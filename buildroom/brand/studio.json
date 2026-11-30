@@ -1,0 +1,1496 @@
+{
+  "brand": "studio",
+  "about": "AI Momentum Studio by AI Momentum Labs: Build Room OS sold as a self-serve subscription, with no Build Room branding and none of the live program. Built from the Build Room source by build-brand.py. Never edit the output; change this file or the Build Room source. See STUDIO.md beside this file for the reasons in plain words.",
+  "names": {
+    "read_me": "A summary for people. The 'rules' below are what the build applies.",
+    "product": "AI Momentum Studio",
+    "company": "AI Momentum Labs",
+    "domain": "studio.aimomentumlabs.com",
+    "customer": "builder",
+    "customer_file": "Studio File (STUDIO_FILE.md)",
+    "tool_run": "build",
+    "tool_prefix": "studio-",
+    "connector_tool_prefix": "studio_"
+  },
+  "undecided": [
+    "Prices, the annual discount and whether there is a free trial. Nothing in the output names a price.",
+    "Colors. 'colors.replace' is empty, so Studio uses the same palette as today until the owner picks one. Add pairs like \"#f97316\": \"#123456\" and they are swapped in every file.",
+    "A logo and a support address. The output names no email address; it says 'the AI Momentum Studio team'."
+  ],
+  "colors": {
+    "replace": {}
+  },
+  "include": [
+    "railway.json",
+    ".dockerignore",
+    "buildroom/README.md",
+    "buildroom/BUSINESS-FILE-SPEC.md",
+    "buildroom/build-skills.sh",
+    "buildroom/build-universal-bundle.sh",
+    "buildroom/skills",
+    "buildroom/shared",
+    "buildroom/templates",
+    "buildroom/connector",
+    "buildroom/tests",
+    "buildroom/rollout/universal",
+    "buildroom/rollout/releases/README.md",
+    "buildroom/rollout/MEMBER-README.md",
+    "buildroom/rollout/ghl-snapshot",
+    "buildroom/rollout/Rent_Calculator.html",
+    "buildroom/rollout/Brainstorm_Board.html",
+    "buildroom/rollout/Business_File_Viewer.html",
+    "buildroom/rollout/BuildRoom_OS_Quick_Start.html"
+  ],
+  "omit": [
+    {
+      "path": "buildroom/tests/studio",
+      "why": "The check that builds Studio. It belongs to the Build Room source, not to the Studio output."
+    },
+    {
+      "path": "buildroom/connector/README.md",
+      "why": "The operator notes for the live Build Room service on Railway (its project name and address). Studio's own service gets its own notes when it is set up."
+    }
+  ],
+  "keep": [
+    {
+      "pattern": "\\bbr_(?=[a-z0-9_*{]|\\b)",
+      "why": "GoHighLevel custom values (br_optin_headline and 117 more) are created by one shared snapshot that both products load. Renaming the prefix would make Studio look for values the snapshot does not hold. The same prefix starts every personal access key; it is an opaque token, not wording."
+    },
+    {
+      "pattern": "\\bBR \\d\\d\\b",
+      "why": "The names of the email templates inside the shared GoHighLevel snapshot (BR 01 Delivery and so on)."
+    },
+    {
+      "pattern": "\\bBUILDROOM_(DATA_DIR|JOIN_CODE|JOIN_UNTIL|PREAPPROVED|ADMIN_KEY_SHA256|MEMBERS_JSON|MEMBER_SOURCE|USAGE_LOG|SKILLS|MEMBERS)\\b",
+      "why": "Settings on the server that only the owner ever sees. Studio runs as its own service with its own settings, so the names cannot clash, and keeping them means one set of operator instructions for both products."
+    },
+    {
+      "pattern": "(?i)\\b(team|crew|audience|community|founding|committee|staff|board|family|club|their|your|its)[ -]members?\\b",
+      "why": "Not the customer: someone on a team, in an audience, or in the customer's own community."
+    },
+    {
+      "pattern": "(?i)\\bmembers? of (the|a|an|their) (cohort|chamber|chat|club|association|group|audience|team)\\b",
+      "why": "Not the customer: a member of somebody else's group."
+    },
+    {
+      "pattern": "often members only",
+      "why": "A chamber of commerce event open to its own members."
+    },
+    {
+      "pattern": "\\bremember\\w*",
+      "why": "Safety: the word contains 'member'."
+    },
+    {
+      "pattern": "Mcp-Session-Id",
+      "why": "A header name fixed by the MCP protocol."
+    },
+    {
+      "pattern": "Brainstorm Session",
+      "why": "The name of a tool."
+    },
+    {
+      "pattern": "the word session",
+      "why": "The one sentence that tells Claude to say 'build' has to name the word it replaces."
+    }
+  ],
+  "rules": [
+    {
+      "section": "The customer's file"
+    },
+    {
+      "find": "BUILDROOM_BUSINESS_FILE",
+      "to": "STUDIO_FILE"
+    },
+    {
+      "find": "Build Room Business File",
+      "to": "Studio File"
+    },
+    {
+      "find": "Business File",
+      "to": "Studio File"
+    },
+    {
+      "find": "business file",
+      "to": "studio file"
+    },
+    {
+      "find": "BUSINESS FILE",
+      "to": "STUDIO FILE"
+    },
+    {
+      "section": "Domain"
+    },
+    {
+      "find": "guide\\.aimomentumlabs\\.com",
+      "to": "studio.aimomentumlabs.com"
+    },
+    {
+      "find": "buildroom\\.ai\\b",
+      "to": "studio.aimomentumlabs.com"
+    },
+    {
+      "section": "Sign-up. Build Room hands out a room code at a live session and the host approves requests. Studio calls it an access code until Stripe decides access"
+    },
+    {
+      "find": "Room code \\(from the host\\)",
+      "to": "Access code"
+    },
+    {
+      "find": "That room code is not right\\. Check it with the host and try again\\.",
+      "to": "That access code is not right. Check it and try again."
+    },
+    {
+      "find": "the room code announced at the live session",
+      "to": "an access code"
+    },
+    {
+      "find": "the room code the host announces",
+      "to": "an access code"
+    },
+    {
+      "find": "and the room code your host gives you",
+      "to": "and your access code"
+    },
+    {
+      "find": "the room code from your host",
+      "to": "your access code"
+    },
+    {
+      "find": "\\broom code\\b",
+      "to": "access code"
+    },
+    {
+      "find": "\\bRoom code\\b",
+      "to": "Access code"
+    },
+    {
+      "find": "Still stuck\\? Bring it to the next Build Room session\\.",
+      "to": "Still stuck? Contact the AI Momentum Studio team."
+    },
+    {
+      "section": "The host. In Build Room a person hosts the sessions and looks after members. In Studio that is the owner or the team"
+    },
+    {
+      "find": "Host dashboard: who is using it, and who needs a nudge",
+      "to": "Owner dashboard: who is using it, and who has gone quiet"
+    },
+    {
+      "find": "Who is using it, and who needs a nudge",
+      "to": "Who is using it, and who has gone quiet"
+    },
+    {
+      "find": "A good nudge:",
+      "to": "A line you could send:"
+    },
+    {
+      "find": "Host Dashboard",
+      "to": "Owner Dashboard"
+    },
+    {
+      "find": "Host only",
+      "to": "Owner only"
+    },
+    {
+      "find": "\\bhost dashboard",
+      "to": "owner dashboard"
+    },
+    {
+      "find": "so the host can see them",
+      "to": "so the AI Momentum Studio team can see them"
+    },
+    {
+      "find": "your host sees them",
+      "to": "the AI Momentum Studio team sees them"
+    },
+    {
+      "find": "Your host can see your numbers",
+      "to": "The AI Momentum Studio team can see your numbers"
+    },
+    {
+      "find": "send it to your host",
+      "to": "send it to the AI Momentum Studio team"
+    },
+    {
+      "find": "Check with the host before pushing",
+      "to": "Check with the AI Momentum Studio team before pushing"
+    },
+    {
+      "find": "\\b([Ff])or the host\\b",
+      "to": "\\1or the owner"
+    },
+    {
+      "find": "what the host needs",
+      "to": "what the owner needs"
+    },
+    {
+      "find": " Want to do it together on a quick call\\?",
+      "to": ""
+    },
+    {
+      "section": "Where a method came from. The credit to the founder's teaching stays; the live-program words go"
+    },
+    {
+      "find": "Reconstructed from the Build Room sessions? of",
+      "to": "Reconstructed from the founder's recorded teaching of"
+    },
+    {
+      "find": "\\bhost Lanny Morton",
+      "to": "Lanny Morton"
+    },
+    {
+      "find": "Build Lab loop",
+      "to": "build loop"
+    },
+    {
+      "section": "The live program's calendar on tool headers (April week 1 and so on)"
+    },
+    {
+      "find": "BUILD ROOM · AI MOMENTUM LABS · (?:[A-Z&]+ )+WEEK \\d · ",
+      "to": "AI MOMENTUM STUDIO · AI MOMENTUM LABS · "
+    },
+    {
+      "find": "BUILD ROOM · AI MOMENTUM LABS · ANYTIME TOOL · ",
+      "to": "AI MOMENTUM STUDIO · AI MOMENTUM LABS · "
+    },
+    {
+      "find": "AUTOMATION & FUNNELS MONTH · WEEK \\d · ",
+      "to": "AI MOMENTUM STUDIO · AI MOMENTUM LABS · "
+    },
+    {
+      "find": "^Automation & Funnels Month \\| Week \\d \\| ",
+      "to": "AI Momentum Studio | "
+    },
+    {
+      "find": "^Automation & Funnels Month \\| Week \\d$",
+      "to": "AI Momentum Studio"
+    },
+    {
+      "find": "Build Room — [A-Za-z&, ]+?,? Week \\d(?= \\||$)",
+      "to": "AI Momentum Studio"
+    },
+    {
+      "find": "Build Room — Anytime Tool",
+      "to": "AI Momentum Studio"
+    },
+    {
+      "section": "The logo. Build Room's has its name drawn into the picture, so Studio shows its name as text until it has a logo"
+    },
+    {
+      "find": "<img class=\"brlogo\" src=\"data:image/svg\\+xml;base64,[A-Za-z0-9+/=]+\" alt=\"[^\"]*\">",
+      "to": "<div class=\"brlogo\" style=\"height:auto;font:800 20px/1.2 system-ui,sans-serif;letter-spacing:.06em\">AI MOMENTUM STUDIO</div>"
+    },
+    {
+      "section": "The product name"
+    },
+    {
+      "find": "Build Room founder",
+      "to": "AI Momentum Labs founder"
+    },
+    {
+      "find": "\\b([Aa]) (?=Build Room\\b)",
+      "to": "\\1n "
+    },
+    {
+      "find": "\\b([Aa]) (\"\\s+\")(?=Build Room\\b)",
+      "to": "\\1n \\2"
+    },
+    {
+      "find": "(?:the |The )?Build Room (?=(?:Ad|Website Design) Studio\\b)",
+      "to": ""
+    },
+    {
+      "find": "(?:Build Room|AI Momentum Studio) membership",
+      "to": "AI Momentum Studio subscription"
+    },
+    {
+      "find": "Build Room OS",
+      "to": "AI Momentum Studio"
+    },
+    {
+      "find": "BUILD ROOM OS",
+      "to": "AI MOMENTUM STUDIO"
+    },
+    {
+      "find": "\\b[Tt]he Build Room(?=[.,\"”’'?!:;)]|$| —| -| is\\b| works\\b| \\()",
+      "to": "AI Momentum Studio"
+    },
+    {
+      "find": "\\b(In|in|for|outside|entire) the Build Room\\b",
+      "to": "\\1 AI Momentum Studio"
+    },
+    {
+      "find": "Build Room",
+      "to": "AI Momentum Studio"
+    },
+    {
+      "find": "BUILD ROOM",
+      "to": "AI MOMENTUM STUDIO"
+    },
+    {
+      "find": "BuildRoom_OS",
+      "to": "AI_Momentum_Studio"
+    },
+    {
+      "find": "BuildRoomOS",
+      "to": "AIMomentumStudio"
+    },
+    {
+      "find": "BuildRoom",
+      "to": "Studio"
+    },
+    {
+      "section": "A tool run is a build, in the names the customer sees"
+    },
+    {
+      "find": "buildroom_start_session",
+      "to": "studio_start_build"
+    },
+    {
+      "find": "buildroom_list_sessions",
+      "to": "studio_list_builds"
+    },
+    {
+      "find": "AI Momentum Studio sessions",
+      "to": "AI Momentum Studio builds"
+    },
+    {
+      "find": "AI Momentum Studio session",
+      "to": "AI Momentum Studio build"
+    },
+    {
+      "find": "Session Log",
+      "to": "Build Log"
+    },
+    {
+      "find": "session log",
+      "to": "build log"
+    },
+    {
+      "find": "\\b([Nn])ext session\\b",
+      "to": "\\1ext build"
+    },
+    {
+      "find": "\\bsessions available\\b",
+      "to": "builds available"
+    },
+    {
+      "section": "On the public pages and in the connector's own messages, every 'session' is a run of a tool, so there it becomes 'build' throughout. In the tools' instructions the word has other meanings too (see STUDIO.md), so there only the safe phrases above change"
+    },
+    {
+      "find": "\\bsessions\\b",
+      "to": "builds",
+      "files": [
+        "buildroom/connector/*",
+        "buildroom/tests/connector/*"
+      ]
+    },
+    {
+      "find": "\\bsession\\b",
+      "to": "build",
+      "files": [
+        "buildroom/connector/*",
+        "buildroom/tests/connector/*"
+      ]
+    },
+    {
+      "find": "\\bSessions\\b",
+      "to": "Builds",
+      "files": [
+        "buildroom/connector/*",
+        "buildroom/tests/connector/*"
+      ]
+    },
+    {
+      "find": "\\bSession\\b",
+      "to": "Build",
+      "files": [
+        "buildroom/connector/*",
+        "buildroom/tests/connector/*"
+      ]
+    },
+    {
+      "find": "\\bSESSIONS\\b",
+      "to": "BUILDS",
+      "files": [
+        "buildroom/connector/*",
+        "buildroom/tests/connector/*"
+      ]
+    },
+    {
+      "find": "\\bSESSION\\b",
+      "to": "BUILD",
+      "files": [
+        "buildroom/connector/*",
+        "buildroom/tests/connector/*"
+      ]
+    },
+    {
+      "section": "Remaining names: folders, tools, settings on the customer's computer"
+    },
+    {
+      "find": "(?<![A-Za-z0-9])\\.buildroom\\b",
+      "to": ".aimomentum-studio"
+    },
+    {
+      "find": "buildroom",
+      "to": "studio"
+    },
+    {
+      "find": "BUILDROOM",
+      "to": "STUDIO"
+    },
+    {
+      "section": "Subscription, not membership, for the product itself"
+    },
+    {
+      "find": "check your membership",
+      "to": "check your subscription"
+    },
+    {
+      "find": "current membership",
+      "to": "current subscription"
+    },
+    {
+      "find": "\\bmembership source",
+      "to": "access source"
+    },
+    {
+      "find": "\\bMembership source",
+      "to": "Access source"
+    },
+    {
+      "find": "every membership rule",
+      "to": "every access rule"
+    },
+    {
+      "section": "In the method notes, 'a member' is someone who was in the room when the founder taught it. That person is not a Studio builder"
+    },
+    {
+      "find": "\\b(A|a|One|one|Some|some|Another|another|two|non-technical) member('s)?\\b",
+      "to": "\\1 participant\\2",
+      "files": [
+        "buildroom/skills/buildroom-agent-forge/references/agent-forge-guide.md",
+        "buildroom/skills/buildroom-boardroom/references/boardroom-guide.md",
+        "buildroom/skills/buildroom-compass/references/compass-guide.md",
+        "buildroom/skills/buildroom-funnel-scorecard/references/leak-finder-guide.md",
+        "buildroom/skills/buildroom-obsidian/references/obsidian-guide.md",
+        "buildroom/skills/buildroom-source-watcher/references/watchers-guide.md",
+        "buildroom/skills/buildroom-sop-creator/references/fde-audit.md",
+        "buildroom/skills/buildroom-lead-capture/references/deploy-pages.md",
+        "buildroom/skills/buildroom-offer-page-copy/references/deploy-pages.md"
+      ]
+    },
+    {
+      "find": "\\b(A|a|One|one|Some|some|Another|another|two|non-technical) members\\b",
+      "to": "\\1 participants",
+      "files": [
+        "buildroom/skills/buildroom-agent-forge/references/agent-forge-guide.md",
+        "buildroom/skills/buildroom-boardroom/references/boardroom-guide.md",
+        "buildroom/skills/buildroom-compass/references/compass-guide.md",
+        "buildroom/skills/buildroom-funnel-scorecard/references/leak-finder-guide.md",
+        "buildroom/skills/buildroom-obsidian/references/obsidian-guide.md",
+        "buildroom/skills/buildroom-source-watcher/references/watchers-guide.md",
+        "buildroom/skills/buildroom-sop-creator/references/fde-audit.md",
+        "buildroom/skills/buildroom-lead-capture/references/deploy-pages.md",
+        "buildroom/skills/buildroom-offer-page-copy/references/deploy-pages.md"
+      ]
+    },
+    {
+      "find": "\\bNo members or clients are named",
+      "to": "No participants or clients are named",
+      "files": [
+        "buildroom/skills/buildroom-agent-forge/references/agent-forge-guide.md",
+        "buildroom/skills/buildroom-boardroom/references/boardroom-guide.md",
+        "buildroom/skills/buildroom-compass/references/compass-guide.md",
+        "buildroom/skills/buildroom-funnel-scorecard/references/leak-finder-guide.md",
+        "buildroom/skills/buildroom-obsidian/references/obsidian-guide.md",
+        "buildroom/skills/buildroom-source-watcher/references/watchers-guide.md",
+        "buildroom/skills/buildroom-sop-creator/references/fde-audit.md",
+        "buildroom/skills/buildroom-lead-capture/references/deploy-pages.md",
+        "buildroom/skills/buildroom-offer-page-copy/references/deploy-pages.md"
+      ]
+    },
+    {
+      "section": "The customer is a builder"
+    },
+    {
+      "find": "\\b([Aa])n? (?=members?\\b)",
+      "to": "\\1 "
+    },
+    {
+      "find": "\\bmembers\\b",
+      "to": "builders"
+    },
+    {
+      "find": "\\bmember\\b",
+      "to": "builder"
+    },
+    {
+      "find": "\\bMembers\\b",
+      "to": "Builders"
+    },
+    {
+      "find": "\\bMember\\b",
+      "to": "Builder"
+    },
+    {
+      "find": "\\bMEMBERS\\b",
+      "to": "BUILDERS"
+    },
+    {
+      "find": "\\bMEMBER\\b",
+      "to": "BUILDER"
+    }
+  ],
+  "edits": [
+    {
+      "file": "buildroom/build-universal-bundle.sh",
+      "find": "#   BuildRoom_OS_Say_These_Words.pdf  the printable trigger-phrase guide\n",
+      "to": "",
+      "why": "Studio has no printed guide yet (the Build Room one has the Build Room logo and wording inside the PDF)."
+    },
+    {
+      "file": "buildroom/build-universal-bundle.sh",
+      "find": "cp rollout/BuildRoom_OS_Say_These_Words.pdf \"$STAGE/\"\n",
+      "to": "",
+      "why": "Studio has no printed guide yet (the Build Room one has the Build Room logo and wording inside the PDF)."
+    },
+    {
+      "file": "buildroom/rollout/universal/update.sh",
+      "find": " BuildRoom_OS_Say_These_Words.pdf",
+      "to": "",
+      "why": "Studio has no printed guide yet (the Build Room one has the Build Room logo and wording inside the PDF)."
+    },
+    {
+      "file": "buildroom/rollout/universal/update.ps1",
+      "find": " \"BuildRoom_OS_Say_These_Words.pdf\",",
+      "to": "",
+      "why": "Studio has no printed guide yet (the Build Room one has the Build Room logo and wording inside the PDF)."
+    },
+    {
+      "file": "buildroom/rollout/universal/START-HERE.md",
+      "find": "| `BuildRoom_OS_Say_These_Words.pdf` | Print it, keep it by your computer: every trigger phrase, what it needs, what it writes. |\n",
+      "to": "",
+      "why": "Studio has no printed guide yet (the Build Room one has the Build Room logo and wording inside the PDF)."
+    },
+    {
+      "file": "buildroom/tests/update/run_tests.py",
+      "find": "    shutil.copy(ROOT / \"rollout\" / \"BuildRoom_OS_Say_These_Words.pdf\", r)\n",
+      "to": "",
+      "why": "Studio has no printed guide yet (the Build Room one has the Build Room logo and wording inside the PDF). The test stages a release the way the zip builder does."
+    },
+    {
+      "file": "buildroom/tests/update/run_tests.py",
+      "find": "sh_files == ps_files and len(sh_files) == 13",
+      "to": "sh_files == ps_files and len(sh_files) == 12",
+      "count": 1,
+      "why": "One file fewer in a Studio release: no printed guide."
+    },
+    {
+      "file": "buildroom/skills/buildroom-ideal-client-avatar/references/prompt-system.md",
+      "find": "Bring your completed ICA to Wednesday's Build Session.\nWeek 2 builds directly on top of what you just created.",
+      "to": "The Signature Offer build works directly from what you just created.",
+      "count": 1,
+      "why": "The Build Room community and its live sessions. Studio has neither."
+    },
+    {
+      "file": "buildroom/skills/buildroom-signature-offer/references/knowledge-base.md",
+      "find": "(using your ICA document from Week 1)",
+      "to": "(using your ICA document)",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-signature-offer/references/prompt-system.md",
+      "find": "ICA Document from Week 1 open beside you?",
+      "to": "ICA Document open beside you?",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-signature-offer/references/prompt-system.md",
+      "find": "your Week 1 ICA.",
+      "to": "your ICA.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-signature-offer/references/prompt-system.md",
+      "find": "[Pull this from your Week 1 ICA document]",
+      "to": "[Pull this from your ICA document]",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-signature-offer/references/prompt-system.md",
+      "find": "[Copy from Week 1 ICA work if you used that prompt]",
+      "to": "[Copy from your ICA work if you used that prompt]",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-signature-offer/references/prompt-system.md",
+      "find": "→ Share your Core Transformation Promise in the Build Room community\n→ Bring your Deliverables Stack to Wednesday's session — we refine live\n",
+      "to": "",
+      "count": 1,
+      "why": "The Build Room community and its live sessions. Studio has neither."
+    },
+    {
+      "file": "buildroom/skills/buildroom-signature-offer/references/prompt-system.md",
+      "find": "Week 3 uses this offer as the raw material for positioning.\nWeek 4 uses both to write your complete offer page.",
+      "to": "The Positioning & Messaging build uses this offer as its raw material.\nThe Offer Page Copy build uses both to write your complete offer page.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-positioning-messaging/references/prompt-system.md",
+      "find": "ICA Document (Week 1) open beside you?",
+      "to": "ICA Document open beside you?",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-positioning-messaging/references/prompt-system.md",
+      "find": "Signature Offer Document (Week 2) open beside you?",
+      "to": "Signature Offer Document open beside you?",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-positioning-messaging/references/prompt-system.md",
+      "find": "Without Weeks 1 and 2, positioning",
+      "to": "Without those two, positioning",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-positioning-messaging/references/prompt-system.md",
+      "find": "→ Share your Tagline and Villain Statement in the Build Room community\n",
+      "to": "",
+      "count": 1,
+      "why": "The Build Room community and its live sessions. Studio has neither."
+    },
+    {
+      "file": "buildroom/skills/buildroom-positioning-messaging/references/prompt-system.md",
+      "find": "Week 4 uses your ICA document",
+      "to": "The Offer Page Copy build uses your ICA document",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/SKILL.md",
+      "find": "everything the member built this month — avatar",
+      "to": "everything the member has built so far — avatar",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/SKILL.md",
+      "find": "it consumes the ICA (Week 1), the Signature Offer (Week 2), and the Messaging Bible (Week 3).",
+      "to": "it consumes the ICA, the Signature Offer, and the Messaging Bible.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
+      "find": "ICA language bank (from Week 1) is essential",
+      "to": "ICA language bank (from the Ideal Client Avatar build) is essential",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
+      "find": "(Damasio, Week 1 research)",
+      "to": "(Damasio, from the Ideal Client Avatar research)",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
+      "find": "This is why Weeks 1-3 of April exist. They are copy research.",
+      "to": "This is why the three builds before this one exist. They are copy research.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
+      "find": "document from Weeks 1-3 ARE your research.",
+      "to": "document from those three builds ARE your research.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
+      "find": "(with a name) from Week 1 matters.",
+      "to": "(with a name) from the Ideal Client Avatar build matters.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
+      "find": "(from Week 1 ICA work)",
+      "to": "(from your ICA work)",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
+      "find": "Source: ICA language bank from Week 1.",
+      "to": "Source: your ICA language bank.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
+      "find": "This is the month's payoff. Everything built in Weeks 1-3\n",
+      "to": "This is the payoff. Everything from the three builds before it\n",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "Verbatim Language Bank (Week 1)",
+      "to": "Verbatim Language Bank",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "Signature Offer Document (Week 2)",
+      "to": "Signature Offer Document",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "Messaging Bible (Week 3)",
+      "to": "Messaging Bible",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "the ICA language bank from Week 1 is your source material",
+      "to": "your ICA language bank is your source material",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "using the 3 anchors from Week 2:",
+      "to": "using the 3 anchors from your Signature Offer document:",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "as it appeared in Week 2 offer document,",
+      "to": "as it appeared in your Signature Offer document,",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "using the objection bank from Week 1.",
+      "to": "using the objection bank from your ICA document.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "FROM WEEK 1 — ICA DOCUMENT:",
+      "to": "FROM YOUR ICA DOCUMENT:",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "FROM WEEK 2 — OFFER DOCUMENT:",
+      "to": "FROM YOUR OFFER DOCUMENT:",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "FROM WEEK 3 — MESSAGING BIBLE:",
+      "to": "FROM YOUR MESSAGING BIBLE:",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "✅ WEEK 1: ",
+      "to": "✅ ",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "✅ WEEK 2: ",
+      "to": "✅ ",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "✅ WEEK 3: ",
+      "to": "✅ ",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "✅ WEEK 4: ",
+      "to": "✅ ",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "the three documents built in Weeks 1-3",
+      "to": "the three documents built before it",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "This is the foundation. Everything in the rest of the year builds on it.\n\nPost your completed offer page in the Build Room community.\nMay's theme drops next week: Lead Generation Engine.\n",
+      "to": "This is the foundation. Everything you build next stands on it.\n",
+      "count": 1,
+      "why": "The Build Room community and its live sessions. Studio has neither."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": " · MONTH COMPLETE",
+      "to": "",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-sop-creator/references/knowledge-base.md",
+      "find": "Members should understand that this month's\nwork compounds",
+      "to": "Members should understand that this\nwork compounds",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-sop-creator/references/prompt-system.md",
+      "find": "Week 2 turns these SOPs into a hiring ad and interview kit —",
+      "to": "The Hiring Kit build turns these SOPs into a hiring ad and interview kit —",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-sop-creator/references/prompt-system.md",
+      "find": "Week 3 turns them into training docs.\nWeek 4 puts the whole operation on one dashboard.",
+      "to": "The Training Docs build turns them into training docs.\nThe Ops Dashboard build puts the whole operation on one dashboard.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-hiring-kit/references/prompt-system.md",
+      "find": "Your SOPs and triage from Week 1 open beside you?",
+      "to": "Your SOPs and triage from the SOP Creator build open beside you?",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-hiring-kit/references/prompt-system.md",
+      "find": "plugs into the four-run ramp from Week 1.",
+      "to": "plugs into the four-run ramp from the SOP Creator build.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-hiring-kit/references/prompt-system.md",
+      "find": "Plug into the four-run ramp from Week 1 for each SOP",
+      "to": "Plug into the four-run ramp from the SOP Creator build for each SOP",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-hiring-kit/references/prompt-system.md",
+      "find": "Week 3 turns your SOPs into training docs for the person you hire.\nWeek 4 puts the whole operation on one dashboard.",
+      "to": "The Training Docs build turns your SOPs into training docs for the person you hire.\nThe Ops Dashboard build puts the whole operation on one dashboard.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-training-docs/references/knowledge-base.md",
+      "find": "matches the four-run ramp from Week 1.",
+      "to": "matches the four-run ramp from the SOP Creator build.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-training-docs/references/knowledge-base.md",
+      "find": "The 📹 shot list from Week 1 becomes",
+      "to": "The 📹 shot list from the SOP Creator build becomes",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-training-docs/references/knowledge-base.md",
+      "find": "That is the compounding this month is for.",
+      "to": "That is the compounding this sequence is for.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-training-docs/references/prompt-system.md",
+      "find": "Your SOPs and checklists from Week 1 open beside you?",
+      "to": "Your SOPs and checklists from the SOP Creator build open beside you?",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-training-docs/references/prompt-system.md",
+      "find": "Your scorecard from Week 2 open beside you?",
+      "to": "Your scorecard from the Hiring Kit build open beside you?",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-training-docs/references/prompt-system.md",
+      "find": "The four-run ramp from Week 1 as the Follow Up step",
+      "to": "The four-run ramp from the SOP Creator build as the Follow Up step",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-training-docs/references/prompt-system.md",
+      "find": "the SOPs it bundles (from Week 2):",
+      "to": "the SOPs it bundles (from the Hiring Kit build):",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-training-docs/references/prompt-system.md",
+      "find": "the SOP library from Week 1]",
+      "to": "the SOP library from the SOP Creator build]",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-training-docs/references/prompt-system.md",
+      "find": "Week 4 puts the whole operation —",
+      "to": "The Ops Dashboard build puts the whole operation —",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-ops-dashboard/SKILL.md",
+      "find": "the machine the member built this month:",
+      "to": "the machine the member has built:",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-ops-dashboard/SKILL.md",
+      "find": "This closes the Operations month —",
+      "to": "This closes the Operations sequence —",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-ops-dashboard/references/knowledge-base.md",
+      "find": "This month you documented your processes, defined a role, and\nbuilt the training. All of that is a machine. This week you build\nthe gauge on the machine.",
+      "to": "You have documented your processes, defined a role, and\nbuilt the training. All of that is a machine. Now you build\nthe gauge on the machine.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-ops-dashboard/references/knowledge-base.md",
+      "find": "Week 3 gave you the checkout",
+      "to": "The Training Docs build gave you the checkout",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-ops-dashboard/references/prompt-system.md",
+      "find": "the sign-off log from Week 3",
+      "to": "the sign-off log from the Training Docs build",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-ops-dashboard/references/prompt-system.md",
+      "find": "This closes the Operations month. Your processes",
+      "to": "This closes the Operations sequence. Your processes",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-ops-dashboard/references/prompt-system.md",
+      "find": "operation is on one page. Next month builds on top of it.",
+      "to": "operation is on one page.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-brainstorm-capture/references/knowledge-base.md",
+      "find": "(from the SOP Creator, Week 1)",
+      "to": "(from the SOP Creator)",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-decision-machine/references/prompt-system.md",
+      "find": "Week 3 builds the front door that feeds this machine:",
+      "to": "The Lead Capture build makes the front door that feeds this machine:",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-lead-capture/SKILL.md",
+      "find": "recommend they revisit Week 2 (offer design).",
+      "to": "recommend they revisit their offer first (the Signature Offer build).",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-lead-capture/SKILL.md",
+      "find": "(that's Week 1 — funnel mapping skill)",
+      "to": "(that's the Funnel Map build)",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-lead-capture/SKILL.md",
+      "find": "(that's Week 2 — the `buildroom-decision-machine` skill, which writes §16)",
+      "to": "(that's the `buildroom-decision-machine` skill, which writes §16)",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-lead-capture/references/prompt-system.md",
+      "find": "You built the funnel (Week 1).\nYou built the follow-up automation (Week 2).",
+      "to": "You built the funnel.\nYou built the follow-up automation.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-os/SKILL.md",
+      "find": "what the Build Room is (guided weekly builds)",
+      "to": "what AI Momentum Studio is (guided builds, run whenever they choose)",
+      "count": 1,
+      "why": "Describes the live program (weekly sessions on a calendar). Studio is self-serve."
+    },
+    {
+      "file": "buildroom/skills/buildroom-os/references/roadmap.md",
+      "find": "The Build Room (AI Momentum Labs) is a monthly-theme, weekly-session program for service businesses, coaches, consultants, and agencies. Each session is a guided build with a Claude skill; every session reads and updates the member's **Build Room Business File**, so the work compounds.",
+      "to": "AI Momentum Studio (AI Momentum Labs) is a set of guided builds for service businesses, coaches, consultants, and agencies. Each build runs with a Claude skill; every build reads and updates the member's **Business File**, so the work compounds.",
+      "count": 1,
+      "why": "Describes the live program (weekly sessions on a calendar). Studio is self-serve."
+    },
+    {
+      "file": "buildroom/skills/buildroom-os/references/roadmap.md",
+      "find": "The founder's Watcher Master (Obsidian month, week 3):",
+      "to": "The founder's Watcher Master:",
+      "count": 1,
+      "why": "Describes the live program (weekly sessions on a calendar). Studio is self-serve."
+    },
+    {
+      "file": "buildroom/skills/buildroom-os/references/roadmap.md",
+      "find": "The Obsidian + Claude Code second brain (June month, weeks 1, 2 and 4):",
+      "to": "The Obsidian + Claude Code second brain:",
+      "count": 1,
+      "why": "Describes the live program (weekly sessions on a calendar). Studio is self-serve."
+    },
+    {
+      "file": "buildroom/skills/buildroom-os/references/roadmap.md",
+      "find": "From community member Jenn: PROJECT,",
+      "to": "Created by Jenn, and credited to her: PROJECT,",
+      "count": 1,
+      "why": "The Build Room community. Studio has none; the credit to the person stays."
+    },
+    {
+      "file": "buildroom/skills/buildroom-os/references/roadmap.md",
+      "find": "### Sessions kept as notes, not skills\n| Session | Why not a skill | Where it lives |\n|---|---|---|\n| Buzz (2026-08-12) | A third-party open-source desktop app where humans and agents share channels, shown as a demo. The founder called it \"just an operation layer\" over the second brain, told members not to let it distract from money-making, and by 08-26 was off the stock app and onto a custom build. No Build Room artifact, unstable vendor onboarding, no member follow-through. If a member asks: the vault is still the brain; the Second Brain and Source Watcher electives are the durable parts. | This note. |\n| Agent Forge app (2026-07-29) | The hosted builder never reached members (workspace-gated publish). The thirteen elements it encoded are the `buildroom-agent-forge` elective. | `buildroom-agent-forge` |\n\n",
+      "to": "",
+      "count": 1,
+      "why": "A list of live sessions that were demos, kept as notes. History of the live program."
+    },
+    {
+      "file": "buildroom/skills/buildroom-os/references/roadmap.md",
+      "find": "## Themes on the 2026 roadmap (sessions arriving through the year)",
+      "to": "## Themes with no tool yet",
+      "count": 1,
+      "why": "Describes the live program (weekly sessions on a calendar). Studio is self-serve."
+    },
+    {
+      "file": "buildroom/skills/buildroom-os/references/roadmap.md",
+      "find": "say it's on the roadmap, note it in their Session Log",
+      "to": "say there is no tool for it yet, note it in their Session Log",
+      "count": 1,
+      "why": "Studio makes no promise about what arrives when."
+    },
+    {
+      "file": "buildroom/skills/buildroom-continuity/SKILL.md",
+      "find": "shared by Jenn, a Build Room community member, and credited to her",
+      "to": "created by Jenn, and credited to her",
+      "count": 1,
+      "why": "The Build Room community. Studio has none; the credit to the person stays."
+    },
+    {
+      "file": "buildroom/rollout/universal/START-HERE.md",
+      "find": "(elective; from community member Jenn)",
+      "to": "(elective; created by Jenn)",
+      "count": 1,
+      "why": "The Build Room community. Studio has none; the credit to the person stays."
+    },
+    {
+      "file": "buildroom/rollout/MEMBER-README.md",
+      "find": "(elective, from community member Jenn)",
+      "to": "(elective, created by Jenn)",
+      "count": 1,
+      "why": "The Build Room community. Studio has none; the credit to the person stays."
+    },
+    {
+      "file": "buildroom/README.md",
+      "find": "from community member Jenn, 2026-11-04",
+      "to": "created by Jenn, 2026-11-04",
+      "count": 1,
+      "why": "The Build Room community. Studio has none; the credit to the person stays."
+    },
+    {
+      "file": "buildroom/rollout/universal/CLAUDE.md",
+      "find": "The Build Room (AI Momentum Labs) is a program of guided weekly builds for",
+      "to": "AI Momentum Studio (AI Momentum Labs) is a set of guided builds for",
+      "count": 1,
+      "why": "Describes the live program (weekly sessions on a calendar). Studio is self-serve."
+    },
+    {
+      "file": "buildroom/skills/buildroom-source-watcher/references/video-to-vault/install.sh",
+      "find": "Need help? Ask in the Build Room.",
+      "to": "Need help? Contact the AI Momentum Studio team.",
+      "count": 1,
+      "why": "The Build Room community. Studio has none; the credit to the person stays."
+    },
+    {
+      "file": "buildroom/skills/buildroom-agent-forge/references/agent-forge-guide.md",
+      "find": "the Build Room session of 2026-07-29 (a seventeen-minute preview, host Lanny Morton, AI Momentum Labs), the same-day bootcamp where the tool was shown again, the 2026-08-03 office hours follow-up, and the 08-06 and 08-13 sessions.",
+      "to": "the founder's recorded teaching of 2026-07-29 (a seventeen-minute preview, Lanny Morton, AI Momentum Labs), the same-day bootcamp where the tool was shown again, and the recordings of 08-03, 08-06 and 08-13.",
+      "count": 1,
+      "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."
+    },
+    {
+      "file": "buildroom/skills/buildroom-agent-forge/references/agent-forge-guide.md",
+      "find": "The app never reached members.",
+      "to": "The app was never released.",
+      "count": 1,
+      "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."
+    },
+    {
+      "file": "buildroom/skills/buildroom-agent-forge/references/agent-forge-guide.md",
+      "find": "- Whether \"refine an existing\" and the community catalogue were ever built: no evidence after 08-03.\n",
+      "to": "",
+      "count": 1,
+      "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."
+    },
+    {
+      "file": "buildroom/skills/buildroom-boardroom/references/boardroom-guide.md",
+      "find": "the Build Room session of 2026-07-01 (host Lanny Morton, AI Momentum Labs), the office hours of 07-06 and 07-20, and the 06-24 session where the board was first shown.",
+      "to": "the founder's recorded teaching of 2026-07-01 (Lanny Morton, AI Momentum Labs), and the recordings of 07-06, 07-20 and 06-24, where the board was first shown.",
+      "count": 1,
+      "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."
+    },
+    {
+      "file": "buildroom/skills/buildroom-boardroom/references/boardroom-guide.md",
+      "find": "## 6. Installing the original plugin (for members who want it outside the Build Room)\n\nThe plugin is a zip from the members' Drive. \"It should run as a plugin, not a skill.\" [L215] Three routes were tried on the call. The drag-into-Cowork \"install this\" route failed for at least two members. The route that worked: **Customize → Personal Plugins + → Add → Upload Plugin → the downloaded zip** [L475–479], then `/boardroom` in any chat. The commonest mistake: pasting the Drive link into Claude instead of downloading the file. \"The link was so you could download the file. That was the step you missed.\" [L566–567] \"It's a zip file. Don't click on it, don't run it, don't do anything. Then just go hit plus, and you upload it.\" [L575]\n\nIn the Build Room this skill installs like every other Build Room skill and needs none of that.\n\n",
+      "to": "## 6. The original plugin\n\nThe founder first shared the board as a plugin. This skill needs none of that: it runs like every other AI Momentum Studio skill.\n\n",
+      "count": 1,
+      "why": "A Build Room resource a Studio builder cannot reach. (the plugin zip on the members' Drive)"
+    },
+    {
+      "file": "buildroom/skills/buildroom-boardroom/references/boardroom-guide.md",
+      "find": "## 8. The member variant the founder called better\n\nA member wrote",
+      "to": "## 8. The variant the founder called better\n\nSomeone in the room wrote",
+      "count": 1,
+      "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."
+    },
+    {
+      "file": "buildroom/skills/buildroom-boardroom/references/boardroom-guide.md",
+      "find": "may supersede the plugin for members on that platform.",
+      "to": "may supersede the plugin on that platform.",
+      "count": 1,
+      "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."
+    },
+    {
+      "file": "buildroom/skills/buildroom-boardroom/references/boardroom-guide.md",
+      "find": "and asked members not to productise it, then shared the plugin a week later. The board is for members' own decisions, not for resale.",
+      "to": "and asked people not to productise it. The board is for the member's own decisions, not for resale.",
+      "count": 1,
+      "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."
+    },
+    {
+      "file": "buildroom/skills/buildroom-obsidian/references/obsidian-guide.md",
+      "find": "the Build Room sessions of 2026-06-03 (Week 1, setup), 2026-06-10 (Week 2, the knowledge base and the YouTube extraction tool), 2026-06-24 (Week 4, the graph, commands, personas, routines), and the office hours of 06-08, 06-15 and 06-29 (host Lanny Morton, AI Momentum Labs). Week 3, the watchers,",
+      "to": "the founder's recorded teaching of 2026-06-03 (W1, setup), 2026-06-10 (W2, the knowledge base and the YouTube extraction tool), 2026-06-24 (W4, the graph, commands, personas, routines), and the recordings of 06-08, 06-15 and 06-29 (Lanny Morton, AI Momentum Labs). W3, the watchers,",
+      "count": 1,
+      "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."
+    },
+    {
+      "file": "buildroom/skills/buildroom-obsidian/references/obsidian-guide.md",
+      "find": "## 5. Failure modes from office hours, with the answers",
+      "to": "## 5. Failure modes seen in practice, with the answers",
+      "count": 1,
+      "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."
+    },
+    {
+      "file": "buildroom/skills/buildroom-funnel-scorecard/references/leak-finder-guide.md",
+      "find": "the founder's sessions of 2026-09-10 (Platinum implementation review), 2026-09-16 (Build Room weekly build), 2026-05-27, and the Build Lab sessions of 08-10 and 08-31 (host Lanny Morton, AI Momentum Labs).",
+      "to": "the founder's recorded teaching of 2026-09-10, 2026-09-16, 2026-05-27, 08-10 and 08-31 (Lanny Morton, AI Momentum Labs).",
+      "count": 1,
+      "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."
+    },
+    {
+      "file": "buildroom/skills/buildroom-lead-capture/references/application-builder.md",
+      "find": "so the loop runs the same way it does in the Build Lab.",
+      "to": "so the loop runs the same way every time.",
+      "count": 1,
+      "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."
+    },
+    {
+      "file": "buildroom/README.md",
+      "find": "rebuilt from the Jun 3/10/24 sessions and office hours",
+      "to": "rebuilt from the founder's recorded teaching of Jun 3/10/24",
+      "count": 1,
+      "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."
+    },
+    {
+      "file": "buildroom/skills/buildroom-brainstorm/references/knowledge-base.md",
+      "find": "with a member on Tuesday or it doesn't",
+      "to": "with a real customer or it doesn't",
+      "count": 1,
+      "why": "An example drawn from the live program's Tuesday session."
+    },
+    {
+      "file": "buildroom/skills/buildroom-brainstorm/references/prompt-system.md",
+      "find": "\"we have a session Tuesday and nothing to give away\"",
+      "to": "\"we have a workshop Tuesday and nothing to give away\"",
+      "count": 1,
+      "why": "An example drawn from the live program's Tuesday session."
+    },
+    {
+      "file": "buildroom/skills/buildroom-brainstorm-capture/references/prompt-system.md",
+      "find": "do we give away at Tuesday's session?\"",
+      "to": "do we give away at Tuesday's workshop?\"",
+      "count": 1,
+      "why": "An example drawn from the live program's Tuesday session."
+    },
+    {
+      "file": "buildroom/connector/guide.html",
+      "find": "<b>BUILD ROOM <i>OS</i></b>",
+      "to": "<b>AI MOMENTUM <i>STUDIO</i></b>",
+      "count": 2,
+      "why": "The name beside the mark at the top of the page."
+    },
+    {
+      "file": "buildroom/connector/start.html",
+      "find": "<b>BUILD ROOM <i>OS</i></b>",
+      "to": "<b>AI MOMENTUM <i>STUDIO</i></b>",
+      "count": 1,
+      "why": "The name beside the mark at the top of the page."
+    },
+    {
+      "file": "buildroom/connector/start.html",
+      "find": "<p class=\"small\">Recorded in a live Build Room session. Pasting the personal link is not shown, because every link is private.</p>",
+      "to": "<p class=\"small\">Pasting the personal link is not shown, because every link is private.</p>",
+      "count": 1,
+      "why": "The Build Room setup video was recorded in a live session. Studio shows a video only once its own is uploaded."
+    },
+    {
+      "file": "buildroom/rollout/Brainstorm_Board.html",
+      "find": "at Tuesday's session that people",
+      "to": "at Tuesday's workshop that people",
+      "count": 1,
+      "why": "An example drawn from the live program's Tuesday session."
+    },
+    {
+      "file": "buildroom/s*business-file-protocol.md",
+      "find": "says to pull from a Week-N document (\"Pull this from your Week 1 ICA document\"), pull it",
+      "to": "says to pull from an earlier document (\"Pull this from your ICA document\"), pull it",
+      "count": "any",
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-hiring-kit/SKILL.md",
+      "find": "the first week mapped onto Week 1's four-run ramp per SOP",
+      "to": "the first week mapped onto the SOP Creator's four-run ramp per SOP",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
+      "find": "THIS IS THE MONTH'S PAYOFF",
+      "to": "THIS IS THE PAYOFF",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-source-watcher/SKILL.md",
+      "find": "(the Week 2 YouTube skills",
+      "to": "(the YouTube skills",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-source-watcher/SKILL.md",
+      "find": "(the Week 3 podcast watcher)",
+      "to": "(the podcast watcher)",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-source-watcher/references/watchers-guide.md",
+      "find": "holds the Week 2 YouTube skills",
+      "to": "holds the YouTube skills",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-source-watcher/references/podcast-watcher-README.md",
+      "find": "Built for Build Room members on Week 3 of the Obsidian KB month.\n\n",
+      "to": "",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/skills/buildroom-source-watcher/references/podcast-watcher-README.md",
+      "find": "## What This Connects To\n\nThis is Week 3 of the Obsidian KB month:\n- **Week 1**: Obsidian.md installation and vault setup\n- **Week 2**: YouTube watcher (automated YouTube monitoring + LLM importance filtering)\n- **Week 3**: Podcast watcher (this) — same architecture, different source\n- **Week 4**: Optimization (better tagging, linking, querying)\n\nThe architecture is identical to Week 2's YouTube watcher — only the input source differs. If you understood Week 2, you understand 90% of this.",
+      "to": "## What This Connects To\n\nThe architecture is identical to the YouTube watcher. Only the input source differs.",
+      "count": 1,
+      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
+    },
+    {
+      "file": "buildroom/connector/server.py",
+      "count": 1,
+      "find": "tell them exactly what is shared, and record their answer with buildroom_sharing.\")",
+      "to": "tell them exactly what is shared, and record their answer with buildroom_sharing. \"\n                \"Wording: the tools' own instructions use the word session for one run of a tool. When you speak \"\n                \"to the member, call it a build.\")",
+      "why": "Studio calls a tool run a build. The tools' instructions still say session in most places, so the connector tells Claude which word to use with the customer."
+    },
+    {
+      "file": "buildroom/connector/start.html",
+      "count": 1,
+      "find": "<p>Lanny explains the setup, and Build Room member Jim shares his screen while he finds the right place in the Claude desktop app. Every step is also written out below.</p>",
+      "to": "<p>Every step is also written out below.</p>",
+      "why": "Describes the Build Room setup video, recorded in a live session with a Build Room member. Studio shows a video only once its own is uploaded, and needs its own line here then."
+    },
+    {
+      "file": "buildroom/skills/buildroom-source-watcher/references/filter-templates.md",
+      "count": 1,
+      "find": "Operators, builders, and members who want",
+      "to": "Operators and builders who want",
+      "why": "'Builders and members' would read 'builders and builders' in Studio."
+    }
+  ],
+  "forbidden": [
+    {
+      "pattern": "build[ _-]?room",
+      "why": "Build Room name"
+    },
+    {
+      "pattern": "guide\\.aimomentumlabs\\.com|buildroom\\.ai|up\\.railway\\.app",
+      "why": "Build Room address"
+    },
+    {
+      "pattern": "\\bbusiness file\\b",
+      "why": "Build Room wording: it is the Studio File"
+    },
+    {
+      "pattern": "\\bmembers?\\b",
+      "why": "Build Room wording: the customer is a builder"
+    },
+    {
+      "pattern": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNjIwIDQyOCI",
+      "why": "Build Room logo (the picture with the name drawn into it)",
+      "ignore_case": false
+    },
+    {
+      "pattern": "room code|from your host|your host\\b|the host announces|host dashboard|host only|needs a nudge|good nudge|quick call\\?",
+      "why": "Live program: room code, host",
+      "where": [
+        "studio/connector/*",
+        "studio/rollout/*",
+        "studio/skills/*"
+      ]
+    },
+    {
+      "pattern": "(studio|momentum labs) community|community member jenn|office hours|members' drive|hot seat|weekly-session program|monthly-theme|guided weekly builds|live (ai momentum )?studio (session|build)|wednesday's|tuesday's session|session tuesday|theme drops|rest of the year|in the build lab|platinum implementation|\\bhost lanny",
+      "why": "Live program: community, live sessions, calendar",
+      "where": [
+        "studio/connector/*",
+        "studio/rollout/*",
+        "studio/skills/*",
+        "studio/shared/*",
+        "studio/templates/*"
+      ]
+    },
+    {
+      "pattern": "\\bweeks? [1-4]\\b|\\b(apr|sep|automation) week \\d|\\b(operations|obsidian|june|funnels) month\\b|month complete|this month you|month's payoff|next month builds",
+      "why": "Live program: the monthly calendar",
+      "where": [
+        "studio/skills/*"
+      ],
+      "except": [
+        "studio/skills/studio-leadgen/*",
+        "studio/skills/studio-funnel-map/references/*",
+        "studio/skills/studio-signature-offer/references/knowledge-base.md",
+        "studio/skills/studio-obsidian/references/obsidian-guide.md",
+        "studio/skills/studio-event-launcher/*",
+        "studio/skills/studio-webinar-builder/*",
+        "studio/skills/studio-linkedin/*",
+        "studio/skills/studio-speaking-engine/*",
+        "studio/skills/studio-book-builder/*",
+        "studio/skills/studio-search-answer-engine/*",
+        "studio/skills/studio-training-docs/references/knowledge-base.md",
+        "studio/skills/studio-source-watcher/references/watchers-guide.md"
+      ],
+      "except_why": "In these files a numbered week is the customer's own plan (a four-week lead gen system, a client's first weeks, a new hire's first month, a launch calendar), or a dated quote in a method note (see 'method_notes'), not the live program."
+    },
+    {
+      "pattern": "\\bmembership\\b",
+      "why": "Build Room wording: Studio is a subscription",
+      "where": [
+        "studio/connector/*"
+      ]
+    },
+    {
+      "pattern": "builder jim|shares his screen|builders, and builders",
+      "why": "A Build Room member presented as a Studio builder",
+      "where": [
+        "studio/*"
+      ]
+    }
+  ],
+  "left_out": [
+    {
+      "path": "buildroom/rollout/BuildRoom_OS_Say_These_Words.pdf",
+      "why": "A printed guide with the Build Room logo and wording inside the file, which no rule can reword. Studio has no printed guide until one is made for it; the edits below take it out of the zip builder and the updater."
+    },
+    {
+      "path": "buildroom/rollout/releases/*.zip, whats-new/, decks/, BuildRoom_OS_One_Pager.html, BuildRoom_OS_Say_These_Words.html, FACILITATOR-RUN-OF-SHOW.md",
+      "why": "Build Room releases, announcements, slide decks and the host's run-of-show for live sessions."
+    },
+    {
+      "path": "buildroom/brand/ (logos), curriculum/, prototypes/, test-run/",
+      "why": "Build Room logos with the name drawn into them, the monthly curriculum, and working notes."
+    }
+  ],
+  "method_notes": {
+    "files": [
+      "agent-forge/references/agent-forge-guide.md",
+      "boardroom/references/boardroom-guide.md",
+      "compass/references/compass-guide.md",
+      "funnel-scorecard/references/leak-finder-guide.md",
+      "obsidian/references/obsidian-guide.md",
+      "source-watcher/references/watchers-guide.md",
+      "sop-creator/references/fde-audit.md",
+      "lead-capture/references/deploy-pages.md",
+      "offer-page-copy/references/deploy-pages.md",
+      "decision-machine/references/knowledge-base.md"
+    ],
+    "why": "Ten reference notes are reconstructions of the founder's recorded teaching, with dated quotes ('on the call', 'the month'). Claude reads them to learn the method; a customer does not see them in normal use. Studio keeps them as cited history, with the Build Room name, the host, office hours, the community and the members' Drive taken out. Rewriting them as plain method notes is a change to make in the Build Room source, where both products get it."
+  }
+}

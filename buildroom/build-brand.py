@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Build another brand of Build Room OS from the Build Room source.
+
+    python3 buildroom/build-brand.py                     # builds buildroom/dist/studio from brand/studio.json
+    python3 buildroom/build-brand.py --check             # build, then fail if anything leaked
+    python3 buildroom/build-brand.py --out DIR --brand buildroom/brand/studio.json
+
+The Build Room source is the single source of truth and is only ever read here. The output is a
+complete, separate tree (its own skills, connector and tests) made by applying the brand file:
+
+    1. include / omit   which source files take part
+    2. edits            exact pieces of source text reworded or dropped for this brand (the live-program
+                        audit). An edit that no longer matches the source stops the build, so a change
+                        to Build Room wording cannot slip through unreviewed.
+    3. keep             names that must not change, hidden from the rules below
+    4. rules            the renames and wording, applied in order to every file and every path
+
+Every text file gets the same keep list and rules, so two files that agreed before still agree after
+(a test and the script it tests, a page and the server behind it). The few rules marked with "files"
+apply to those source files only. Standard library only.
+"""
+import argparse, fnmatch, json, os, re, shutil, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+SKIP_DIRS = {"__pycache__", ".git", "dist", "node_modules"}
+MASK = "\u0001{}\u0002"
+
+
+def fail(msg):
+    print("ERROR " + msg, file=sys.stderr)
+    raise SystemExit(1)
+
+
+class Brand:
+    def __init__(self, path):
+        self.path = Path(path)
+        d = json.loads(self.path.read_text(encoding="utf-8"))
+        self.d = d
+        self.name = d["brand"]
+        self.include = d["include"]
+        self.omit = [o["path"] for o in d.get("omit", [])]
+        self.keep = [re.compile(k["pattern"]) for k in d.get("keep", [])]
+        # (pattern, replacement, source-file glob or None). A rule with "files" applies to those source files only.
+        self.rules = [(re.compile(r["find"], re.M), r["to"], r.get("files")) for r in d["rules"] if "find" in r]
+        self.rules += [(re.compile(re.escape(a), re.I), b, None) for a, b in d.get("colors", {}).get("replace", {}).items()]
+        self.edits = d.get("edits", [])
+        as_list = lambda v: [v] if isinstance(v, str) else list(v)
+        self.forbidden = [(re.compile(f["pattern"], re.I if f.get("ignore_case", True) else 0), as_list(f.get("where", "*")),
+                           as_list(f.get("except", [])), f["why"]) for f in d.get("forbidden", [])]
+
+    def omitted(self, rel):
+        return any(fnmatch.fnmatch(rel, o) or rel.startswith(o.rstrip("/") + "/") for o in self.omit)
+
+    def mask(self, text):
+        """Hide every kept name behind a placeholder. Returns (text, the hidden pieces)."""
+        held = []
+
+        def hide(m):
+            held.append(m.group(0))
+            return MASK.format(len(held) - 1)
+        for k in self.keep:
+            text = k.sub(hide, text)
+        return text, held
+
+    @staticmethod
+    def unmask(text, held):
+        return re.sub("\u0001(\\d+)\u0002", lambda m: held[int(m.group(1))], text)
+
+    def reword(self, text, src=None):
+        """Apply the keep list and the rules. src is the source path, for rules limited to certain files."""
+        text, held = self.mask(text)
+        for rx, to, files in self.rules:
+            if files is None or (src and any(fnmatch.fnmatch(src, g) for g in ([files] if isinstance(files, str) else files))):
+                text = rx.sub(to, text)
+        return self.unmask(text, held)
+
+
+def source_files(brand):
+    """Every file that takes part, as paths relative to the repository root."""
+    out = []
+    for inc in brand.include:
+        p = REPO / inc
+        if p.is_file():
+            out.append(inc)
+        elif p.is_dir():
+            for root, dirs, files in os.walk(p):
+                dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+                out += [str((Path(root) / f).relative_to(REPO)) for f in sorted(files) if not f.endswith(".pyc") and f != ".DS_Store"]
+        else:
+            fail(f"{brand.path.name}: include path not found: {inc}")
+    return [f for f in dict.fromkeys(out) if not brand.omitted(f)]
+
+
+def apply_edits(brand, files, texts):
+    """Apply each edit to the source text of the files it names. Returns the number of replacements."""
+    done = 0
+    for e in brand.edits:
+        targets = [f for f in files if f in texts and any(fnmatch.fnmatch(f, g) for g in ([e["file"]] if isinstance(e["file"], str) else e["file"]))]
+        if not targets:
+            fail(f"edit matches no file: {e['file']}  ({e.get('why', '')})")
+        for f in targets:
+            n = texts[f].count(e["find"])
+            if n == 0:
+                fail(f"edit no longer matches the source.\n  file: {f}\n  text: {e['find'][:160]!r}\n  why:  {e.get('why', '')}\n"
+                     "The Build Room wording changed. Read the new wording and update this edit in the brand file.")
+            if e.get("count", "any") != "any" and n != e["count"]:
+                fail(f"edit expected {e['count']} match(es) and found {n}: {f}: {e['find'][:120]!r}")
+            texts[f] = texts[f].replace(e["find"], e["to"])
+            done += n
+    return done
+
+
+def build(brand, out):
+    out = Path(out).resolve()
+    if out == REPO or REPO in out.parents and out.relative_to(REPO).parts[:2] != ("buildroom", "dist"):
+        fail(f"refusing to write inside the repository outside buildroom/dist: {out}")
+    files = source_files(brand)
+    texts, binaries = {}, []
+    for f in files:
+        raw = (REPO / f).read_bytes()
+        try:
+            texts[f] = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            binaries.append(f)
+    edits = apply_edits(brand, files, texts)
+    if out.exists():
+        shutil.rmtree(out)
+    seen = {}
+    for f in files:
+        dest_rel = brand.reword(f)
+        if dest_rel in seen:
+            fail(f"two source files land on the same path: {seen[dest_rel]} and {f} -> {dest_rel}")
+        seen[dest_rel] = f
+        dest = out / dest_rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if f in texts:
+            dest.write_bytes(brand.reword(texts[f], f).encode("utf-8"))
+        else:
+            fail(f"{f} is not a text file, so its wording cannot be checked. Leave it out in the brand file (omit), with the reason.")
+        shutil.copymode(REPO / f, dest)
+    return {"files": len(files), "binary": binaries, "edits": edits, "out": str(out)}
+
+
+def leaks(brand, out):
+    """Every forbidden pattern found in the output: [(path, line number, why, the line)]. Kept names are not leaks."""
+    out = Path(out)
+    found = []
+    for root, dirs, files in os.walk(out):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        for name in sorted(files):
+            p = Path(root) / name
+            rel = str(p.relative_to(out))
+            rules = [(rx, why) for rx, where, skip, why in brand.forbidden
+                     if any(fnmatch.fnmatch(rel, w) for w in where) and not any(fnmatch.fnmatch(rel, x) for x in skip)]
+            masked_rel, _ = brand.mask(rel)
+            for rx, why in rules:
+                if rx.search(masked_rel):
+                    found.append((rel, 0, why, rel))
+            try:
+                text = p.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+            masked, _ = brand.mask(text)
+            for i, line in enumerate(masked.splitlines(), 1):
+                for rx, why in rules:
+                    if rx.search(line):
+                        found.append((rel, i, why, Brand.unmask(line, _).strip()[:200]))
+    return found
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Build another brand of Build Room OS from the Build Room source.")
+    ap.add_argument("--brand", default=str(HERE / "brand" / "studio.json"))
+    ap.add_argument("--out", default=None, help="output folder (default: buildroom/dist/<brand>)")
+    ap.add_argument("--check", action="store_true", help="after building, fail if any forbidden wording is in the output")
+    ap.add_argument("--quiet", action="store_true")
+    a = ap.parse_args(argv)
+    brand = Brand(a.brand)
+    out = a.out or str(HERE / "dist" / brand.name)
+    r = build(brand, out)
+    if not a.quiet:
+        print(f"built {brand.name}: {r['files']} files, {r['edits']} audited edits applied, in {r['out']}")
+    if a.check:
+        found = leaks(brand, out)
+        for rel, line, why, text in found[:200]:
+            print(f"LEAK  {rel}:{line}: {why}: {text}")
+        if found:
+            print(f"{len(found)} leak(s). Fix them in the brand file (a rule, an edit or an omit), never in the output.")
+            return 1
+        if not a.quiet:
+            print("no leaks")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
