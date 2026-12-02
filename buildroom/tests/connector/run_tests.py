@@ -5,7 +5,7 @@ Usage:  python3 buildroom/tests/connector/run_tests.py
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import json, shutil, subprocess, tempfile, threading, urllib.error, urllib.request  # noqa: E402
+import json, re, shutil, subprocess, tempfile, threading, urllib.error, urllib.request  # noqa: E402
 from datetime import date, datetime, timedelta, timezone  # noqa: E402
 from http.server import ThreadingHTTPServer  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -126,6 +126,33 @@ def main():
         check("get_file: a listed reference, byte for byte", t == (ROOT / "skills/buildroom-search-answer-engine/references/answer-standard.md").read_text())
         for bad in ("../../../etc/passwd", "references/../SKILL.md", "/etc/passwd", "references/nope.md", "SKILL.md", "references\\..\\x"):
             check(f"get_file refuses {bad!r}", text(call(url, key, "buildroom_get_file", {"skill": "buildroom-os", "path": bad})[1])[1])
+        # a session's scripts read files from assets/, and some references sit in a folder: all of it must be reachable
+        t, _ = text(call(url, key, "buildroom_start_session", {"skill": "buildroom-local-presence-audit"})[1])
+        check("start_session: lists the audit's checklist file and says to keep the folder layout", "- assets/findings.json" in t and "scripts/ beside assets/" in t)
+        t, err = text(call(url, key, "buildroom_get_file", {"skill": "buildroom-local-presence-audit", "path": "assets/findings.json"})[1])
+        check("get_file: an assets file, byte for byte", not err and t == (ROOT / "skills/buildroom-local-presence-audit/assets/findings.json").read_text())
+        t, err = text(call(url, key, "buildroom_get_file", {"skill": "buildroom-video-director", "path": "references/playbooks/ad.md"})[1])
+        check("get_file: a reference inside a folder", not err and t == (ROOT / "skills/buildroom-video-director/references/playbooks/ad.md").read_text())
+        missing, odd = [], []
+        for sk in sorted((ROOT / "skills").iterdir()):
+            if not (sk / "SKILL.md").exists():
+                continue
+            listed = text(call(url, key, "buildroom_start_session", {"skill": sk.name})[1])[0]
+            for sub in ("references", "scripts", "assets"):
+                for f in (sk / sub).rglob("*") if (sk / sub).is_dir() else []:
+                    if f.is_file() and "__pycache__" not in f.parts and f"- {f.relative_to(sk).as_posix()}\n" not in listed + "\n":
+                        missing.append(f"{sk.name}/{f.relative_to(sk).as_posix()}")
+            odd += [f"{sk.name}/{x.name}" for x in sk.iterdir() if x.is_dir() and x.name not in ("references", "scripts", "assets")]
+        check("every file of every session is on its list, so none is out of a member's reach", not missing, missing[:8])
+        check("no session keeps files in a folder the connector does not serve", not odd, odd[:8])
+        import tempfile as _tf, subprocess as _sp
+        got = Path(_tf.mkdtemp()) / "buildroom-local-presence-audit"
+        listed = text(call(url, key, "buildroom_start_session", {"skill": "buildroom-local-presence-audit"})[1])[0]
+        for rel in re.findall(r"^- ((?:scripts|assets)/\S+)$", listed, re.M):
+            (got / rel).parent.mkdir(parents=True, exist_ok=True)
+            (got / rel).write_text(text(call(url, key, "buildroom_get_file", {"skill": "buildroom-local-presence-audit", "path": rel})[1])[0])
+        r = _sp.run([sys.executable, "-B", str(got / "scripts/audit.py"), "catalog"], capture_output=True, text=True, timeout=60)
+        check("the audit script runs from files fetched through the connector alone", r.returncode == 0 and "profile-claimed" in r.stdout, r.stderr[-300:])
         for bad in ("../skills", "buildroom-os/../x", "nope", "", None):
             check(f"start_session refuses skill {bad!r}", text(call(url, key, "buildroom_start_session", {"skill": bad})[1])[1])
         t, _ = text(call(url, key, "buildroom_whats_new")[1])

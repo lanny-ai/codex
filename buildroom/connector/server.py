@@ -37,6 +37,7 @@ def media_path(name):
     return Path(d) / "media" / name if d and name in MEDIA_TYPES else None
 SAFE_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
 SAFE_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,120}$")
+FILE_TYPES = (".md", ".py", ".mjs", ".json", ".txt", ".csv", ".css", ".js", ".sh", ".html")
 
 
 def key_hash(key):
@@ -149,12 +150,17 @@ class Content:
         return d if (d / "SKILL.md").exists() else None
 
     def files(self, d):
+        """Every file a session's scripts and instructions can name: references, scripts and assets, folders inside
+        them included. Only this list can be read, so a path that is not on it is refused."""
         out = []
-        for sub in ("references", "scripts"):
+        for sub in ("references", "scripts", "assets"):
             p = d / sub
             if p.is_dir():
-                out += [f"{sub}/{f.name}" for f in sorted(p.iterdir()) if f.is_file() and SAFE_FILE.match(f.name)
-                        and f.suffix in (".md", ".py", ".mjs", ".json", ".txt", ".csv")]
+                for f in sorted(p.rglob("*")):
+                    parts = f.relative_to(d).parts
+                    if (f.is_file() and not f.is_symlink() and len(parts) <= 4 and all(SAFE_FILE.match(x) for x in parts)
+                            and "__pycache__" not in parts and f.suffix in FILE_TYPES):
+                        out.append("/".join(parts))
         return out
 
     def read_file(self, d, rel):
@@ -304,6 +310,9 @@ class App:
                     + ("\n".join(f"- {f}" for f in files) or "- none")
                     + "\n\nScripts named in these instructions run on the member's computer. If one is not already in "
                       "the member's Build Room folder, load it with buildroom_get_file and save it there before running it. "
+                      "Save every file under the same path it has in this list, inside one folder for the session "
+                      "(scripts/ beside assets/ and references/): a script reads its assets/ files from there, so load "
+                      "each assets/ file listed here along with the script. "
                       "Read and write the member's Business File on their computer only."
                       "\n\nWhen this session finishes, or the member stops part-way, call buildroom_report once (labels and numbers only).")
             return text_result(body + note)
