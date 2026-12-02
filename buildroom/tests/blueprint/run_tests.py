@@ -490,9 +490,9 @@ def wiring_tests():
     for doc in ("README.md", "rollout/MEMBER-README.md"):
         check(f"{doc}: lists the skill", "`buildroom-company-blueprint`" in rd(doc))
     check("Quick Start: the phrase is there", "Build my company blueprint" in rd("rollout/BuildRoom_OS_Quick_Start.html"))
-    check("protocol: forty-three sessions", "43 standalone sessions" in rd("shared/business-file-protocol.md"))
+    check("protocol: forty-four sessions", "44 standalone sessions" in rd("shared/business-file-protocol.md"))
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("there are forty-three skills", len(skills) == 43, len(skills))
+    check("there are forty-four skills", len(skills) == 44, len(skills))
     check("no __pycache__ written into the skill folder", not list(SK.rglob("__pycache__")))
 
 

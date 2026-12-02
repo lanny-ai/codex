@@ -131,6 +131,22 @@ PROVIDERS = {
                 "gives": "read contacts, calendars, deals and payments, and draft blog posts, emails and social posts in the member's account",
                 "caution": "What it can do is set by the permissions on the member's integration. With Conversations left off it cannot send a message to anyone."},
     },
+    "cloudflare": {
+        "name": "Cloudflare",
+        "used_for": "Publish pages (an offer page, an audit dossier) to your own domain without a page builder.",
+        "cost": "A Cloudflare account and Cloudflare Pages have a free plan. Check their site for current limits. A domain costs extra if you do not have one.",
+        "steps": [
+            "Sign in to Cloudflare. Click the profile icon, then My Profile, then API Tokens.",
+            "Click Create Token and choose the template named Edit Cloudflare Workers.",
+            "Choose your account, and All zones from that account. Continue to summary, then Create Token.",
+            "Copy the token. Cloudflare shows it once.",
+            "Your Account ID is on your account's overview page, in the right-hand column.",
+        ],
+        "signup": {"plain": "https://www.cloudflare.com"},
+        "fields": [{"env": "CLOUDFLARE_API_TOKEN", "label": "API token", "secret": True, "hint": ""},
+                   {"env": "CLOUDFLARE_ACCOUNT_ID", "label": "Account ID", "secret": False, "hint": "32 letters and digits.", "extract": r"\b([0-9a-f]{32})\b"}],
+        "check": simple_check("Cloudflare", "CLOUDFLARE_API_BASE", "https://api.cloudflare.com", "/client/v4/user/tokens/verify", lambda v: {"Authorization": "Bearer " + v["CLOUDFLARE_API_TOKEN"]}),
+    },
     "kie": {
         "name": "Kie.ai",
         "used_for": "Make images and short video clips for your ads, videos and website.",

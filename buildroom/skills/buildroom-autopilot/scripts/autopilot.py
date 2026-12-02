@@ -37,6 +37,7 @@ TOOLS = [
     ("offer-deep-dive", "Offer Deep Dive", "Make my offer a no-brainer", "needs_you", "it is an interview where you do most of the talking, about value, guarantees and numbers that are yours to set"),
     ("linkedin", "LinkedIn Engine", "Build my LinkedIn engine", "needs_you", "it starts from your current profile, your own stories and what you want to be known for"),
     ("search-answer-engine", "Search & Answer Engine", "Get found on Google", "needs_you", "it starts from questions only you can answer about where and how you work, and a typical client result"),
+    ("local-presence-audit", "Local Presence Audit", "Audit a local business", "needs_you", "it starts from a business that you choose, and what only its owner can tell you"),
     ("compass", "Compass", "Build my compass", "needs_you", "it is an interview about you that only you can answer"),
     ("proof-engine", "Proof Engine", "Capture this win", "needs_you", "it needs a real client win and that client's permission"),
     ("funnel-scorecard", "Funnel Scorecard", "Where is my funnel leaking?", "needs_you", "it needs your real numbers"),
