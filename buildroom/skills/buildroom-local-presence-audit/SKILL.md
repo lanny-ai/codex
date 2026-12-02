@@ -40,7 +40,7 @@ Follow `references/audit-method.md`.
 1. `audit.py site URL --into Audits/SLUG/audit.json` measures the home page and records the checks it can support. Then read the home page yourself for the checks that need judgment (a clear next step, proof, service and area pages).
 2. Where you can search the web: the Google profile, reviews, the three nearest rivals in the same category, listings, social profiles and running ads. Record each as seen, with the address and today's date. Where you cannot search, ask the member to look and tell you, or leave the check `not_checked`.
 3. AI answers: at least three, each from a named tool, with the exact question and the date. Your own answer counts as one tool if you can search; name yourself honestly. The member can run the same question in other tools and report who was named.
-4. Owner-only checks (missed calls, follow-up, repeat customers): only when the owner has agreed and has answered.
+4. Owner-only checks (missed calls, follow-up, repeat customers, and most of the "Runs well" area: weekly numbers, the phone script, written processes, staff training): only when the owner has agreed and has answered. Ask them one at a time, in the owner's words. For a prospect these stay not checked, and the page says so.
 
 ### Phase 3: Check and rank
 

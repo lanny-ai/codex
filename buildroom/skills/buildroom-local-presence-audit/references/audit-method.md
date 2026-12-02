@@ -1,6 +1,6 @@
 # Local Presence Audit: the method
 
-The audit answers four questions a nearby customer settles in a few minutes, usually on a phone:
+The audit answers five questions. A nearby customer settles the first four in a few minutes, usually on a phone; the fifth is what the owner lives with behind the counter:
 
 | Area | The question |
 |---|---|
@@ -8,6 +8,7 @@ The audit answers four questions a nearby customer settles in a few minutes, usu
 | Trusted | Does what they find make them believe it? |
 | Reachable | Can they act on it straight away? |
 | Follow-up | Does the business stay in touch? |
+| Runs well | Does it run without everything living in the owner's head? |
 
 `scripts/audit.py catalog` lists every check with how it is made and what counts as a problem. This file is how to make them well.
 
@@ -18,7 +19,7 @@ Each check is made one of four ways. The catalog says which.
 - **Measured from the website** (`site`): `audit.py site URL --into AUDIT` records what it can support. It reads the home page once, from one place. Its speed figure is how long the server took to send that page; it is not a full speed test, so never call it a "page speed score".
 - **Seen on a public page** (`look`): record the address and today's date. Write what you saw as a fact a stranger could confirm: "62 Google reviews; the newest is dated July 2026".
 - **Asked of an AI tool** (`ask`): record the tool, the exact question and the date. An answer is one answer: the same question tomorrow may name different businesses. Say that; the page does.
-- **Only the owner knows** (`owner`): missed calls, follow-up, repeat customers. The source is "the owner". If the owner has not taken part, the check is `not_checked`. Never infer these from outside.
+- **Only the owner knows** (`owner`): missed calls, follow-up, repeat customers, the weekly numbers, the phone script, written processes and staff training. The source is "the owner". If the owner has not taken part, the check is `not_checked`. Never infer these from outside.
 
 A check you could not make is `not_checked`. A page with eight honest checks is worth more than one with twenty-two guesses, and `audit.py check` refuses guesses.
 

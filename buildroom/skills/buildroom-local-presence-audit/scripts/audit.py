@@ -32,6 +32,10 @@ FINDINGS = {f["id"]: f for f in CATALOG["findings"]}
 STATUSES = ("ok", "problem", "not_checked")
 BOOKING = ("calendly.com", "acuityscheduling.com", "squareup.com/appointments", "square.site", "booksy.com", "vagaro.com", "mindbodyonline.com",
            "leadconnectorhq.com", "msgsndr.com", "setmore.com", "simplybook", "opentable.com", "resy.com", "toasttab.com", "housecallpro.com", "jobber")
+TRACKERS = (("Google Analytics", ("googletagmanager.com/gtag", "google-analytics.com", "gtag(")), ("Google Tag Manager", ("googletagmanager.com/gtm", "gtm.start")),
+            ("Meta Pixel", ("connect.facebook.net", "fbq(")), ("Plausible", ("plausible.io",)), ("Fathom", ("usefathom.com",)), ("Microsoft Clarity", ("clarity.ms",)),
+            ("Hotjar", ("hotjar.com",)), ("TikTok Pixel", ("analytics.tiktok.com",)), ("Cloudflare Web Analytics", ("static.cloudflareinsights.com",)))
+NEWSLETTER = ("mailchimp.com", "list-manage.com", "klaviyo.com", "convertkit.com", "kit.com", "constantcontact.com", "flodesk.com", "beehiiv.com", "substack.com", "mailerlite.com")
 SOCIAL = ("facebook.com", "instagram.com", "tiktok.com", "youtube.com", "linkedin.com", "x.com", "twitter.com", "yelp.com", "nextdoor.com")
 LEFTOVER = re.compile(r"\[needs you|\[draft\]|\bTBD\b|lorem ipsum|\bXX+\b|(?-i:\bYOUR[- ][A-Z])", re.I)
 PROMISE = re.compile(r"\bguarantee[ds]?\b|\bwill (?:double|triple)\b|\b#1\b|\bnumber one\b", re.I)
@@ -44,6 +48,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.title, self.h1, self.meta, self.links, self.forms, self.iframes, self.imgs, self.noalt = "", [], {}, [], 0, [], 0, 0
         self.ld, self._in, self._buf, self.text = [], None, [], []
+        self.scripts, self.inline, self.videos, self.email_inputs, self.inputs = [], [], 0, 0, 0
 
     def handle_starttag(self, tag, attrs):
         a = {k: (v or "") for k, v in attrs}
@@ -55,6 +60,11 @@ class Page(HTMLParser):
             self.links.append(a["href"])
         elif tag == "form":
             self.forms += 1
+        elif tag == "input":
+            self.inputs += 1 if a.get("type", "text").lower() not in ("hidden", "submit", "button") else 0
+            self.email_inputs += 1 if a.get("type", "").lower() == "email" or "email" in (a.get("name", "") + a.get("placeholder", "")).lower() else 0
+        elif tag == "video":
+            self.videos += 1
         elif tag == "iframe" and a.get("src"):
             self.iframes.append(a["src"])
         elif tag == "img":
@@ -63,7 +73,9 @@ class Page(HTMLParser):
         elif tag in ("title", "h1"):
             self._in, self._buf = tag, []
         elif tag == "script":
-            self._in, self._buf = ("ld" if "ld+json" in a.get("type", "") else "skip"), []
+            if a.get("src"):
+                self.scripts.append(a["src"])
+            self._in, self._buf = ("ld" if "ld+json" in a.get("type", "") else "js"), []
         elif tag == "style":
             self._in, self._buf = "skip", []
 
@@ -74,6 +86,8 @@ class Page(HTMLParser):
             self.h1.append(" ".join("".join(self._buf).split()))
         elif self._in == "ld" and tag == "script":
             self.ld.append("".join(self._buf))
+        elif self._in == "js" and tag == "script":
+            self.inline.append("".join(self._buf)[:20000])
         if tag in ("title", "h1", "script", "style"):
             self._in = None
 
@@ -135,6 +149,11 @@ def measure(url, timeout=25):
     link_hosts, frame_hosts = hosts(p.links), hosts(p.iframes)
     booking = sorted({b for b in BOOKING for l in p.links + p.iframes if b in l.lower()})
     types, has = ld_types(p.ld)
+    code = " ".join(p.scripts + p.inline).lower()
+    tags = [name for name, marks in TRACKERS for mk in marks if mk in code]
+    tags = sorted(set(tags))
+    video_hosts = sorted({v for v in ("youtube.com", "youtube-nocookie.com", "youtu.be", "vimeo.com", "wistia", "loom.com") for l in p.iframes if v in l.lower()})
+    signup = sorted({n for n in NEWSLETTER for l in p.links + p.iframes + p.scripts if n in l.lower()})
     return {
         "url": url, "final_url": final, "reached": True, "status": status, "seen": date.today().isoformat(),
         "secure": final.lower().startswith("https://"), "seconds_to_answer": secs, "page_kb": round(len(raw) / 1024),
@@ -142,6 +161,8 @@ def measure(url, timeout=25):
         "headline": (p.h1[0] if p.h1 else "")[:200], "headlines": len(p.h1),
         "tap_to_call": tel, "phone_numbers_in_text": phones,
         "forms": p.forms, "booking_tools": booking,
+        "email_fields": p.email_inputs, "form_fields": p.inputs, "newsletter_tools": signup,
+        "tracking_tags": tags, "videos_on_page": p.videos + len(video_hosts), "video_from": video_hosts,
         "maps_link": any("google.com/maps" in l or "goo.gl/maps" in l or "maps.app.goo.gl" in l or "g.page" in l for l in p.links + p.iframes),
         "social_profiles": [s for s in SOCIAL if any(s == h or h.endswith("." + s) for h in link_hosts)],
         "structured_data_types": types, "marks_up_hours": has["hours"], "marks_up_address": has["address"], "marks_up_phone": has["phone"],
@@ -169,6 +190,11 @@ def site_suggestions(m):
         out["booking-or-form"] = ("ok", ("booking tool: " + ", ".join(m["booking_tools"])) if m["booking_tools"] else f"{m['forms']} form(s) on the home page")
     else:
         out["booking-or-form"] = ("problem", "no form and no booking tool on the home page")
+    out["tracking-installed"] = ("ok", "found on the home page: " + ", ".join(m["tracking_tags"])) if m["tracking_tags"] else ("problem", "no visitor-counting or ad-tracking tag found on the home page")
+    if m["videos_on_page"]:
+        out["video-present"] = ("ok", "a video is on the home page" + (" (" + ", ".join(m["video_from"]) + ")" if m["video_from"] else ""))
+    if m["newsletter_tools"] or (m["email_fields"] and m["form_fields"] <= 2):
+        out["email-signup"] = ("ok", ("email sign-up through " + ", ".join(m["newsletter_tools"])) if m["newsletter_tools"] else "a short email sign-up form is on the home page")
     return out
 
 
@@ -197,7 +223,8 @@ def cmd_new(a):
     folder.mkdir(parents=True, exist_ok=True)
     audit = {
         "catalog_version": CATALOG["version"], "compiled": date.today().isoformat(), "address": secrets.token_urlsafe(9).lower().replace("_", "-"),
-        "business": {"name": a.name, "category": a.category, "town": a.town, "url": a.url or "", "summary": "", "known_for": ""},
+        "business": {"name": a.name, "category": a.category, "town": a.town, "url": a.url or "", "summary": "", "known_for": "",
+                     "rating": None, "reviews": None, "rating_source": "", "rating_on": ""},
         "prepared_by": {"name": "", "contact": "", "accent": "", "ink": "", "paper": ""},
         "permission": {"owner_agreed": False, "note": ""},
         "site": None,
@@ -252,6 +279,14 @@ def problems(audit):
             fix.append(f"{fid}: only the owner knows this. The source must say the owner told you; otherwise mark it not_checked")
     if any(FINDINGS[fid]["how"] == "owner" and fs.get(fid, {}).get("status") in ("ok", "problem") for fid in FINDINGS) and not (audit.get("permission") or {}).get("owner_agreed"):
         fix.append("permission.owner_agreed is false, but checks only the owner can answer are filled in. Either the owner took part (set it true) or those checks are not_checked")
+    for k in ("rating", "reviews"):
+        v = b.get(k)
+        if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float))):
+            fix.append(f"business.{k} is a number, or left out when it was not seen")
+    if (b.get("rating") is not None or b.get("reviews") is not None) and not (str(b.get("rating_source", "")).strip() and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(b.get("rating_on", "")))):
+        fix.append("business.rating or business.reviews is filled in without business.rating_source and business.rating_on (YYYY-MM-DD)")
+    if isinstance(b.get("rating"), (int, float)) and not isinstance(b["rating"], bool) and not 1 <= b["rating"] <= 5:
+        fix.append("business.rating is between 1 and 5")
     for i, r in enumerate(audit.get("rivals") or []):
         tag = f"rivals[{i}]"
         if not str(r.get("name", "")).strip():
@@ -341,50 +376,56 @@ def cmd_catalog(a):
 
 # ---------------------------------------------------------------- the page
 E = lambda s: html.escape(str(s if s is not None else ""), quote=True)
-CSS_CLASSIFIED = """
-:root{--bg:#0a0a0e;--panel:#141018;--line:#2a1c20;--ink:#e8e4dc;--mute:#9a948a;--red:#c8202c;--gold:#d9a441;--ok:#4caf6a}
-body{background:var(--bg);color:var(--ink);font:17px/1.65 'Source Sans 3',system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
-.bar{height:4px;background:linear-gradient(90deg,var(--red),var(--gold),var(--red))}
-.kicker,.meta,.stamp,.foot{font-family:'Special Elite','Courier New',ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase}
-.kicker{color:var(--red);font-size:13px}h1{font-family:'Oswald',Impact,'Arial Narrow',sans-serif;font-size:clamp(34px,7vw,60px);letter-spacing:.06em;text-transform:uppercase;margin:10px 0 6px;line-height:1.05}
-.sub{color:var(--gold);font-family:'Oswald',sans-serif;letter-spacing:.2em;text-transform:uppercase;font-size:15px}
-.meta{color:var(--mute);font-size:11.5px;margin-top:14px}.stamp{display:inline-block;margin-top:16px;border:2px solid var(--red);color:var(--red);padding:4px 16px;transform:rotate(-2deg);font-size:13px}
-.subject{background:linear-gradient(135deg,#231016,#15121c);border:1px solid var(--line)}.subject h2{font-family:'Oswald',sans-serif;font-size:34px;letter-spacing:.04em}
-.subject .org{color:var(--gold)}.subject .url{color:var(--mute);font-family:'Special Elite',monospace;font-size:13px}
-h3{font-family:'Oswald',sans-serif;color:var(--red);letter-spacing:.2em;text-transform:uppercase;font-size:17px;border-bottom:1px solid var(--line);padding-bottom:8px}
-th{font-family:'Oswald',sans-serif;color:var(--gold);letter-spacing:.16em;text-transform:uppercase;font-size:12px}td,th{border-bottom:1px solid var(--line)}
-.card{background:var(--panel);border:1px solid var(--line)}.num{font-family:'Oswald',sans-serif;color:var(--gold)}.edge{color:var(--ok)}
-.pill.problem{background:#3a1216;color:#ff8a8f}.pill.ok{background:#12301c;color:#7fd99a}.pill.not_checked{background:#22222a;color:var(--mute)}
-.meter i{background:linear-gradient(90deg,var(--red),var(--gold))}.meter{background:#1d1820}.note{border-left:3px solid var(--gold);background:var(--panel)}
-a{color:var(--gold)}.foot{color:var(--mute);font-size:11px}.small{color:var(--mute)}
-"""
-CSS_PLAIN = """
-:root{--bg:__PAPER__;--panel:#f5f6f8;--line:#dfe3ea;--ink:__INK__;--mute:#5b6478;--accent:__ACCENT__;--ok:#0f7a4d;--bad:#a4262c}
-body{background:var(--bg);color:var(--ink);font:18px/1.6 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
-.bar{height:6px;background:var(--accent)}.kicker{color:var(--mute);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
-h1{font-size:clamp(30px,6vw,46px);letter-spacing:-.02em;margin:8px 0 4px;line-height:1.1}.sub{color:var(--mute)}.meta{color:var(--mute);font-size:14px;margin-top:10px}.stamp{display:none}
-.subject{background:var(--panel);border:1px solid var(--line)}.subject h2{font-size:30px;letter-spacing:-.01em}.subject .org,.subject .url{color:var(--mute)}
-h3{font-size:22px;letter-spacing:-.01em;border-bottom:2px solid var(--accent);padding-bottom:8px}
-th{color:var(--mute);font-size:13px;letter-spacing:.06em;text-transform:uppercase}td,th{border-bottom:1px solid var(--line)}
-.card{background:var(--panel);border:1px solid var(--line)}.num{color:var(--accent);font-weight:700}.edge{color:var(--ok);font-weight:600}
-.pill.problem{background:#fbe9ea;color:var(--bad)}.pill.ok{background:#e6f4ec;color:var(--ok)}.pill.not_checked{background:#eceef2;color:var(--mute)}
-.meter i{background:var(--accent)}.meter{background:#e6e9ef}.note{border-left:4px solid var(--accent);background:var(--panel)}
-a{color:var(--accent)}.foot,.small{color:var(--mute)}.foot{font-size:14px}
-"""
+THEMES = {
+    "classified": """:root{--bg:#08080c;--panel:#12101a;--panel2:#1a1420;--line:#2b1f27;--ink:#f0ece4;--mute:#a09a90;--accent:#d9a441;--hot:#e0303c;--ok:#3fbf75;--bad:#ff5a64;--idle:#3a3944;
+--head:'Oswald',Impact,'Arial Narrow',sans-serif;--mono:'Special Elite','Courier New',ui-monospace,monospace;--body:'Source Sans 3',system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+h1,h2,h3,.big,.fix,.who,.step b{font-family:var(--head);letter-spacing:.04em;text-transform:uppercase}.kicker,.meta,.stamp,.foot,.tag{font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.kicker{color:var(--hot)}h3{color:var(--hot);letter-spacing:.2em}.stamp{display:inline-block}.bar{background:linear-gradient(90deg,var(--hot),var(--accent),var(--hot))}
+.hero{background:radial-gradient(120% 140% at 0% 0%,#2a1016 0%,#12101a 55%,#0c0c14 100%)}""",
+    "plain": """:root{--bg:__PAPER__;--panel:#f4f6f9;--panel2:#ffffff;--line:#dde2ea;--ink:__INK__;--mute:#566074;--accent:__ACCENT__;--hot:__ACCENT__;--ok:#0f8a55;--bad:#c2303a;--idle:#c9cfda;
+--head:system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;--mono:var(--head);--body:var(--head)}
+h1,h2,.big,.fix,.who{letter-spacing:-.02em}.kicker,.meta,.tag{letter-spacing:.08em;text-transform:uppercase}.kicker{color:var(--mute)}.stamp{display:none}.bar{background:var(--accent)}
+.hero{background:var(--panel)}""",
+}
 CSS_BASE = """
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0}
-.wrap{max-width:900px;margin:0 auto;padding:0 clamp(16px,5vw,40px) 80px}header{text-align:center;padding:44px 0 30px}
-.subject{text-align:center;padding:30px 20px;border-radius:8px;margin:0 0 34px}.subject h2{margin:0 0 4px}.subject p{margin:2px 0}
-section{margin:44px 0 0}h3{margin:0 0 18px}p{margin:0 0 14px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:10px 12px 10px 0;vertical-align:top}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.card{border-radius:8px;padding:16px 18px}
-.card b{display:block;font-size:17px}.card .big{font-size:30px;line-height:1.1;margin:6px 0 2px}
-.opp{display:grid;grid-template-columns:54px 1fr;gap:6px 14px;margin:0 0 22px}.opp .num{font-size:34px;line-height:1}.opp h4{margin:0 0 4px;font-size:19px}.opp p{margin:0 0 6px}
-.pill{display:inline-block;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:600;white-space:nowrap}
-.meter{height:12px;border-radius:99px;overflow:hidden;margin:8px 0 4px}.meter i{display:block;height:100%}
-.note{padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0 0}.small{font-size:14.5px}.foot{text-align:center;margin-top:60px;line-height:1.9}
-.check{padding:12px 0;border-bottom:1px solid var(--line)}.check:last-child{border:0}.check b{font-size:17px}
-@media print{body{background:#fff;color:#000}.bar{display:none}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 var(--body)}
+.bar{height:6px}.wrap{max-width:980px;margin:0 auto;padding:0 clamp(16px,4vw,36px) 90px}
+header{text-align:center;padding:40px 0 26px}.kicker{font-size:13px}h1{font-size:clamp(34px,7vw,64px);line-height:1.02;margin:10px 0 8px}
+.who{font-size:clamp(22px,4vw,30px);color:var(--accent);margin:0}.meta{color:var(--mute);font-size:12px;margin-top:12px}
+.stamp{margin-top:16px;border:2px solid var(--hot);color:var(--hot);padding:4px 16px;transform:rotate(-2deg);font-size:13px}
+section{margin:54px 0 0}h3{font-size:18px;margin:0 0 6px}.lede{font-size:clamp(22px,3.4vw,30px);line-height:1.25;font-weight:700;margin:0 0 22px;letter-spacing:-.01em}
+.hero{border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,40px);display:grid;grid-template-columns:minmax(200px,280px) 1fr;gap:clamp(20px,4vw,48px);align-items:center}
+.ring{position:relative;width:100%;max-width:280px;margin:0 auto}.ring svg{display:block;width:100%;height:auto;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center}.ring .big{font-size:clamp(54px,9vw,84px);line-height:.9;display:block}
+.ring .of{color:var(--mute);font-size:15px;display:block;margin-top:6px}
+.verdict{font-size:clamp(26px,4.6vw,44px);line-height:1.08;font-weight:800;margin:0 0 14px;letter-spacing:-.02em}.verdict em{font-style:normal;color:var(--bad)}.verdict span{color:var(--ok)}
+.first{border-left:5px solid var(--hot);background:var(--panel2);padding:14px 18px;border-radius:0 10px 10px 0}.first small{display:block;color:var(--mute);font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.first b{font-size:21px;line-height:1.25}
+.journey{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.step{background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--idle);border-radius:12px;padding:16px 14px 14px;position:relative}
+.step.problem{border-top-color:var(--bad)}.step.ok{border-top-color:var(--ok)}.step b{display:block;font-size:19px}.step .q{color:var(--mute);font-size:14px;line-height:1.35;display:block;min-height:3.9em;margin:4px 0 10px}
+.step .n{font-size:15px;font-weight:700}.step.problem .n{color:var(--bad)}.step.ok .n{color:var(--ok)}.dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--idle)}.dot.ok{background:var(--ok)}.dot.problem{background:var(--bad)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-top:12px}.legend .dot{display:inline-block;vertical-align:-2px;margin-right:6px}
+.opp{display:grid;grid-template-columns:auto 1fr;gap:4px 22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:0 0 16px}
+.opp .num{font:800 clamp(44px,7vw,68px)/.9 var(--head);color:var(--accent);grid-row:span 3}.fix{font-size:clamp(21px,3vw,27px);line-height:1.15;margin:0 0 8px}
+.seen{font-size:19px;line-height:1.4;margin:0 0 8px}.why{color:var(--mute);font-size:15.5px;margin:0}.pips{display:flex;gap:4px;align-items:center;margin:0 0 10px;color:var(--mute);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.pip{width:22px;height:7px;border-radius:4px;background:var(--idle)}.pip.on{background:var(--hot)}.how{margin:10px 0 0;font-size:15.5px;border-top:1px dashed var(--line);padding-top:10px}
+.h2h{display:grid;gap:12px}.row{display:grid;grid-template-columns:minmax(120px,220px) 1fr auto;gap:12px;align-items:center}.row .nm{font-weight:600;line-height:1.2}.row .nm small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.track{height:30px;background:var(--panel);border-radius:6px;overflow:hidden}.track i{display:block;height:100%;background:var(--idle);border-radius:6px;min-width:4px}.row.you .track i{background:var(--hot)}
+.row .ct{font:800 24px/1 var(--head);min-width:3.2em;text-align:right}.row.you .nm,.row.you .ct{color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.tile{border-radius:12px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-left:8px solid var(--bad)}.tile.yes{border-left-color:var(--ok)}
+.tile .t{font-weight:700;font-size:17px}.tile .v{font:800 26px/1.1 var(--head);margin:6px 0;color:var(--bad)}.tile.yes .v{color:var(--ok)}.tile small{color:var(--mute);font-size:14px;line-height:1.35;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:10px}.chip{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:8px;padding:9px 14px;font-size:16px;font-weight:600}
+.edge{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:18px}.edge div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:15.5px}
+.edge b{display:block;font-size:17px;margin-bottom:4px}.edge .e{color:var(--ok);font-weight:600;display:block;margin-top:6px}
+details{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;background:var(--panel)}summary{cursor:pointer;padding:14px 18px;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}summary span{color:var(--mute);font-weight:400;font-size:15px}details[open] summary{border-bottom:1px solid var(--line)}
+.check{padding:12px 18px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:18px 1fr;gap:4px 12px}.check:last-child{border:0}.check .dot{margin-top:6px}.check b{font-size:16.5px}.check p{margin:2px 0 0;grid-column:2;font-size:15.5px}
+.small{color:var(--mute);font-size:14.5px}.note{border-left:4px solid var(--accent);background:var(--panel);padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0 0}
+.plan{counter-reset:p}.plan div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 10px}.plan b{font-size:18px}.plan p{margin:6px 0 0}
+.foot{text-align:center;color:var(--mute);font-size:12.5px;margin-top:64px;line-height:1.9}a{color:var(--accent)}
+@media (max-width:760px){.hero{grid-template-columns:1fr;text-align:center}.first{text-align:left}.journey{grid-template-columns:1fr 1fr}.step .q{min-height:0}.row{grid-template-columns:1fr auto}.row .track{grid-column:1/-1;order:3}.opp{grid-template-columns:1fr}.opp .num{grid-row:auto}}
+@media print{details{break-inside:avoid}.opp{break-inside:avoid}}
 """
 LABEL = {"problem": "Needs work", "ok": "In place", "not_checked": "Not checked"}
 
@@ -393,90 +434,122 @@ def hexcolor(v, default):
     return v if isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v) else default
 
 
+def ring(ok, total):
+    """A ring that is exactly the share of checks made that are in place. Drawn, not scored."""
+    r, c = 84, 2 * 3.14159265 * 84
+    part = (ok / total) if total else 0
+    return (f'<div class="ring"><svg viewBox="0 0 200 200" role="img" aria-label="{ok} of {total} checks in place">'
+            f'<circle cx="100" cy="100" r="{r}" fill="none" stroke="var(--idle)" stroke-width="18"/>'
+            f'<circle cx="100" cy="100" r="{r}" fill="none" stroke="var(--ok)" stroke-width="18" stroke-linecap="round" stroke-dasharray="{part * c:.1f} {c:.1f}"/></svg>'
+            f'<div class="in"><div><span class="big">{ok}<span style="color:var(--mute)">/{total}</span></span><span class="of">checks in place</span></div></div></div>')
+
+
 def render(audit, style, view):
     b, pb, fs = audit["business"], audit.get("prepared_by") or {}, audit["findings"]
     classified = style == "classified"
-    sc, top = scores(audit), ranked(audit)[:4]
-    checked = sum(s["ok"] + s["problem"] for s in sc)
-    words = {"profile": "Subject Profile", "rivals": "Competitive Intelligence", "ai": "AI Visibility", "opps": "Hidden Multipliers", "all": "Full Findings", "plan": "Recommended Plan",
-             "kick": "// Confidential // Local Presence Intelligence //", "title": "Local Presence Dossier"} if classified else \
-            {"profile": "The business", "rivals": "Nearby competitors", "ai": "What AI tools say", "opps": "Biggest opportunities", "all": "Every check", "plan": "Recommended plan",
-             "kick": "Local presence audit", "title": "Local Presence Audit"}
-    P = []
-    P.append(f'<div class="bar"></div><div class="wrap"><header><div class="kicker">{E(words["kick"])}</div><h1>{E(words["title"])}</h1>'
-             f'<div class="sub">{E(b["category"])} · {E(b["town"])}</div>'
-             f'<div class="meta">Compiled {E(audit.get("compiled", ""))} · {checked} of {len(FINDINGS)} checks made'
-             + (f' · Prepared by {E(pb["name"])}' if pb.get("name") else "") + "</div>"
-             + ('<div class="stamp">Eyes only</div>' if classified else "") + "</header>")
-    P.append(f'<div class="subject"><h2>{E(b["name"])}</h2><p class="org">{E(b["category"])} · {E(b["town"])}</p>' + (f'<p class="url">{E(b["url"])}</p>' if b.get("url") else "") + "</div>")
-    # the four questions
-    P.append('<section><div class="grid">')
+    sc, probs = scores(audit), ranked(audit)
+    top = probs[:4]
+    n_ok, n_bad = sum(s["ok"] for s in sc), sum(s["problem"] for s in sc)
+    checked = n_ok + n_bad
+    W = ({"kick": "// Confidential // Local Presence Intelligence //", "title": "Local Presence Dossier", "journey": "The Customer's Path", "good": "Confirmed Strengths", "opps": "Hidden Multipliers",
+          "rivals": "Competitive Intelligence", "ai": "AI Visibility", "all": "Full Findings", "plan": "Recommended Plan", "profile": "Subject Profile"} if classified else
+         {"kick": "Local presence audit", "title": "Local Presence Audit", "journey": "The customer's path", "good": "What is working", "opps": "Biggest opportunities",
+          "rivals": "Side by side with nearby competitors", "ai": "What AI tools say", "all": "Every check", "plan": "Recommended plan", "profile": "The business"})
+    P = [f'<div class="bar"></div><div class="wrap"><header><div class="kicker">{E(W["kick"])}</div><h1>{E(W["title"])}</h1>'
+         f'<p class="who">{E(b["name"])}</p><div class="meta">{E(b["category"])} · {E(b["town"])} · Compiled {E(audit.get("compiled", ""))}'
+         + (f' · Prepared by {E(pb["name"])}' if pb.get("name") else "") + "</div>" + ('<div class="stamp">Eyes only</div>' if classified else "") + "</header>"]
+    # hero
+    verdict = (f'<em>{n_bad} gap{"s" if n_bad != 1 else ""}</em> found. <span>{n_ok} thing{"s" if n_ok != 1 else ""}</span> in place.' if checked
+               else "No checks have been made yet.")
+    first = (f'<div class="first"><small>Start here</small><b>{E(top[0]["fix_title"])}</b></div>' if top else "")
+    P.append(f'<section style="margin-top:8px"><div class="hero">{ring(n_ok, checked)}<div><p class="verdict">{verdict}</p>'
+             f'<p class="small" style="margin:0 0 16px">{checked} of {len(FINDINGS)} points checked. The rest are marked not checked, not guessed.</p>{first}</div></div></section>')
+    # journey
+    P.append(f'<section><h3>{E(W["journey"])}</h3><p class="lede">Five questions every nearby customer settles before they spend.</p><div class="journey">')
     for s in sc:
-        done = s["ok"] + s["problem"]
-        P.append(f'<div class="card"><b>{E(s["name"])}</b><span class="small">{E(s["question"])}</span>'
-                 f'<div class="big num">{s["ok"]} of {done}</div><span class="small">in place' + (f', {s["not_checked"]} not checked' if s["not_checked"] else "") + "</span></div>")
-    P.append("</div></section>")
-    if b.get("summary") or b.get("known_for"):
-        P.append(f'<section><h3>{E(words["profile"])}</h3>' + (f"<p>{E(b['summary'])}</p>" if b.get("summary") else "")
-                 + (f'<div class="note"><b>Known for:</b> {E(b["known_for"])}</div>' if b.get("known_for") else "") + "</section>")
+        ids = [f["id"] for f in CATALOG["findings"] if f["area"] == s["key"]]
+        state = "problem" if s["problem"] else "ok" if s["ok"] else ""
+        n = (f'{s["problem"]} gap{"s" if s["problem"] != 1 else ""}' if s["problem"] else "All in place" if s["ok"] else "Not checked")
+        dots = "".join(f'<i class="dot {fs.get(i, {}).get("status", "not_checked")}" title="{E(FINDINGS[i]["title"])}"></i>' for i in ids)
+        P.append(f'<div class="step {state}"><b>{E(s["name"])}</b><span class="q">{E(s["question"])}</span><span class="n">{n}</span><div class="dots">{dots}</div></div>')
+    P.append('</div><div class="legend"><span><i class="dot ok"></i>In place</span><span><i class="dot problem"></i>Needs work</span><span><i class="dot"></i>Not checked</span></div></section>')
+    # strengths first: an owner reads faults about their life's work
+    good = [FINDINGS[i] for i in FINDINGS if fs.get(i, {}).get("status") == "ok"]
+    if good or b.get("summary") or b.get("known_for"):
+        P.append(f'<section><h3>{E(W["good"])}</h3>' + (f'<p class="lede">{E(b["known_for"])}</p>' if b.get("known_for") else "")
+                 + (f'<p>{E(b["summary"])}</p>' if b.get("summary") else "")
+                 + ('<div class="chips">' + "".join(f'<span class="chip">{E(f["title"])}</span>' for f in good) + "</div>" if good else "") + "</section>")
     # opportunities
     if top:
-        P.append(f'<section><h3>{E(words["opps"])}</h3>')
+        P.append(f'<section><h3>{E(W["opps"])}</h3><p class="lede">The {len(top)} fix{"es" if len(top) != 1 else ""} worth making first, in order.</p>')
         for i, f in enumerate(top, 1):
             got = fs[f["id"]]
-            fix = ""
+            pips = "".join(f'<i class="pip{" on" if k < f["weight"] else ""}"></i>' for k in range(5))
+            how = ""
             if view == "member":
-                fix = (f'<p class="small"><b>Fix it with:</b> say <b>{E(f["say"])}</b> ({E(f["tool"])})</p>' if f["tool"]
-                       else f'<p class="small"><b>No Build Room tool yet:</b> {E(CATALOG["gaps"][f["gap"]])}. Do this one by hand for now.</p>')
-            P.append(f'<div class="opp"><div class="num">{i:02d}</div><div><h4>{E(f["fix_title"])}</h4><p>{E(got["seen"])}</p><p class="small">{E(f["why"])}</p>{fix}</div></div>')
+                how = (f'<p class="how"><b>Fix it with:</b> say <b>{E(f["say"])}</b> ({E(f["tool"])})</p>' if f["tool"]
+                       else f'<p class="how"><b>No Build Room tool yet:</b> {E(CATALOG["gaps"][f["gap"]])}. Do this one by hand for now.</p>')
+            P.append(f'<div class="opp"><div class="num">{i:02d}</div><div><div class="pips">{pips}<span style="margin-left:6px">Impact</span></div>'
+                     f'<p class="fix">{E(f["fix_title"])}</p><p class="seen">{E(got["seen"])}</p><p class="why">{E(f["why"])}</p>{how}</div></div>')
+        if len(probs) > len(top):
+            P.append(f'<p class="small">{len(probs) - len(top)} more gap{"s" if len(probs) - len(top) != 1 else ""} are listed under {E(W["all"])} below.</p>')
         P.append("</section>")
     elif checked:
-        P.append(f'<section><h3>{E(words["opps"])}</h3><p>No problems were found in the checks that were made.</p></section>')
-    # rivals
+        P.append(f'<section><h3>{E(W["opps"])}</h3><p class="lede">No gaps were found in the checks that were made.</p></section>')
+    # head to head
     rivals = audit.get("rivals") or []
     if rivals:
-        P.append(f'<section><h3>{E(words["rivals"])}</h3><div class="scroll"><table><tr><th>Business</th><th>Rating</th><th>Reviews</th><th>Their strength</th><th>Your edge</th></tr>')
-        for r in rivals:
-            P.append(f'<tr><td>{E(r["name"])}</td><td>{E(r["rating"]) if r.get("rating") is not None else "not seen"}</td><td>{E(r["reviews"]) if r.get("reviews") is not None else "not seen"}</td>'
-                     f'<td>{E(r.get("strength", ""))}</td><td class="edge">{E(r.get("edge", ""))}</td></tr>')
-        srcs = sorted({f'{r["source"]} on {r["on"]}' for r in rivals if r.get("source")})
-        P.append("</table></div>" + (f'<p class="small" style="margin-top:10px">Ratings and review counts as seen at {E("; ".join(srcs))}.</p>' if srcs else "") + "</section>")
+        P.append(f'<section><h3>{E(W["rivals"])}</h3>')
+        rows = [{"name": b["name"], "reviews": b.get("reviews"), "rating": b.get("rating"), "you": True}] + [dict(r, you=False) for r in rivals]
+        counted = [r for r in rows if isinstance(r.get("reviews"), (int, float)) and not isinstance(r.get("reviews"), bool)]
+        if isinstance(b.get("reviews"), (int, float)) and len(counted) >= 2:
+            top_n = max(r["reviews"] for r in counted) or 1
+            ahead = sum(1 for r in counted if not r["you"] and r["reviews"] > b["reviews"])
+            P.append(f'<p class="lede">Google reviews: {E(b["name"])} has {E(b["reviews"])}. ' + (f'{ahead} of {len(counted) - 1} nearby rivals have more.' if ahead else "No nearby rival checked has more.") + '</p><div class="h2h">')
+            for r in sorted(counted, key=lambda r: -r["reviews"]):
+                star = f'<small>{E(r["rating"])} stars</small>' if r.get("rating") is not None else ""
+                P.append(f'<div class="row{" you" if r["you"] else ""}"><div class="nm">{E(r["name"])}{star}</div><div class="track"><i style="width:{max(1, round(100 * r["reviews"] / top_n))}%"></i></div><div class="ct">{E(r["reviews"])}</div></div>')
+            P.append("</div>")
+        notes = [r for r in rivals if r.get("strength") or r.get("edge")]
+        if notes:
+            P.append('<div class="edge">' + "".join(f'<div><b>{E(r["name"])}</b>{E(r.get("strength", ""))}' + (f'<span class="e">Your edge: {E(r["edge"])}</span>' if r.get("edge") else "") + "</div>" for r in notes) + "</div>")
+        srcs = sorted({f'{r["source"]} on {r["on"]}' for r in rivals if r.get("source")} | ({f'{b["rating_source"]} on {b["rating_on"]}'} if b.get("rating_source") else set()))
+        P.append((f'<p class="small" style="margin-top:14px">Ratings and review counts as seen at {E("; ".join(srcs))}.</p>' if srcs else "") + "</section>")
     # AI answers
     ai = audit.get("ai_answers") or []
     if ai:
         named = sum(1 for q in ai if q["named"])
-        P.append(f'<section><h3>{E(words["ai"])}</h3><p><b>{E(b["name"])} was named in {named} of {len(ai)} answers.</b></p>'
-                 f'<div class="meter"><i style="width:{round(100 * named / len(ai))}%"></i></div><div class="scroll"><table><tr><th>Tool</th><th>Question asked</th><th>Named?</th><th>Who it named</th></tr>')
+        qs = sorted({q["question"] for q in ai})
+        P.append(f'<section><h3>{E(W["ai"])}</h3><p class="lede">Asked "{E(qs[0])}"{" and similar" if len(qs) > 1 else ""}: {E(b["name"])} was named in {named} of {len(ai)} answers.</p><div class="tiles">')
         for q in ai:
-            P.append(f'<tr><td>{E(q["tool"])}<br><span class="small">{E(q["on"])}</span></td><td>{E(q["question"])}</td><td>{"Yes" if q["named"] else "No"}</td><td>{E(", ".join(q.get("others") or []))}</td></tr>')
-        P.append('</table></div><p class="small" style="margin-top:10px">AI answers change from one asking to the next. This is what these tools said on the dates shown.</p></section>')
-    # every check
-    P.append(f'<section><h3>{E(words["all"])}</h3>')
-    for key, name, _q in CATALOG["areas"]:
-        P.append(f'<h4 style="margin:22px 0 4px">{E(name)}</h4>')
-        for f in (x for x in CATALOG["findings"] if x["area"] == key):
+            others = ", ".join(q.get("others") or [])
+            P.append(f'<div class="tile{" yes" if q["named"] else ""}"><div class="t">{E(q["tool"])}</div><div class="v">{"Named" if q["named"] else "Not named"}</div>'
+                     + (f'<small>It named: {E(others)}</small>' if others else "") + f'<small>{E(q["on"])}</small></div>')
+        P.append('</div><p class="small" style="margin-top:14px">AI answers change from one asking to the next. This is what these tools said on the dates shown.</p></section>')
+    # every check, folded away
+    P.append(f'<section><h3>{E(W["all"])}</h3><p class="small" style="margin:0 0 14px">Open an area to see what was seen, where and when.</p>')
+    for s in sc:
+        P.append(f'<details{" open" if view == "member" else ""}><summary>{E(s["name"])}<span>{s["ok"]} in place · {s["problem"]} to fix · {s["not_checked"]} not checked</span></summary>')
+        for f in (x for x in CATALOG["findings"] if x["area"] == s["key"]):
             got = fs.get(f["id"], {"status": "not_checked"})
             st = got.get("status", "not_checked")
-            body = (f'<p style="margin:6px 0 2px">{E(got.get("seen", ""))}</p><p class="small" style="margin:0">Seen at {E(got.get("source", ""))} on {E(got.get("on", ""))}.</p>' if st != "not_checked"
-                    else '<p class="small" style="margin:6px 0 0">Not checked for this report.</p>')
-            P.append(f'<div class="check"><span class="pill {st}">{LABEL[st]}</span> <b>{E(f["title"])}</b>{body}</div>')
+            body = (f'<p>{E(got.get("seen", ""))}</p><p class="small">Seen at {E(got.get("source", ""))} on {E(got.get("on", ""))}.</p>' if st != "not_checked" else '<p class="small">Not checked for this report.</p>')
+            P.append(f'<div class="check"><i class="dot {st}" title="{LABEL[st]}"></i><b>{E(f["title"])}</b>{body}</div>')
+        P.append("</details>")
     P.append("</section>")
     plan = audit.get("plan") or []
     if plan:
-        P.append(f'<section><h3>{E(words["plan"])}</h3>')
-        for s in plan:
-            P.append(f'<div class="check"><b>{E(s["title"])}</b>' + (f'<p style="margin:6px 0 0">{E(s["what"])}</p>' if s.get("what") else "") + "</div>")
-        P.append("</section>")
+        P.append(f'<section><h3>{E(W["plan"])}</h3><div class="plan">' + "".join(f'<div><b>{E(x["title"])}</b>' + (f'<p>{E(x["what"])}</p>' if x.get("what") else "") + "</div>" for x in plan) + "</div></section>")
     P.append('<div class="foot">' + (f'Prepared by {E(pb["name"])}' + (f' · {E(pb["contact"])}' if pb.get("contact") else "") + "<br>" if pb.get("name") else "")
              + f'Compiled from public pages{" and what the owner told us" if (audit.get("permission") or {}).get("owner_agreed") else ""} on the dates shown. '
                "Nothing here is an estimate: a check that could not be made is marked not checked.</div></div>")
-    css = CSS_BASE + (CSS_CLASSIFIED if classified else CSS_PLAIN.replace("__PAPER__", hexcolor(pb.get("paper"), "#ffffff")).replace("__INK__", hexcolor(pb.get("ink"), "#0f1424"))
-                      .replace("__ACCENT__", hexcolor(pb.get("accent"), "#12379b")))
-    fonts = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Source+Sans+3:wght@400;600&family=Special+Elite&display=swap" rel="stylesheet">'
+    theme = THEMES["classified"] if classified else (THEMES["plain"].replace("__PAPER__", hexcolor(pb.get("paper"), "#ffffff")).replace("__INK__", hexcolor(pb.get("ink"), "#0f1424"))
+                                                     .replace("__ACCENT__", hexcolor(pb.get("accent"), "#12379b")))
+    fonts = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600;800&family=Special+Elite&display=swap" rel="stylesheet">'
              if classified else "")
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<meta name="robots" content="noindex,nofollow,noarchive">'
-            f'<title>{E(b["name"])}: {E(words["title"])}</title>{fonts}<style>{css}</style></head><body>' + "".join(P) + "</body></html>")
+            f'<title>{E(b["name"])}: {E(W["title"])}</title>{fonts}<style>{theme}{CSS_BASE}</style></head><body>' + "".join(P) + "</body></html>")
 
 
 def cmd_dossier(a):

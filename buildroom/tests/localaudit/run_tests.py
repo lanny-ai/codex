@@ -13,11 +13,11 @@ AUDIT, PUBLISH = SK / "scripts/audit.py", SK / "scripts/publish.py"
 RESULTS = []
 TOKEN = "cf-secret-token-1234567890abcdef"
 
-GOOD = """<!doctype html><html><head><title>Rosa's Bakery | Mesa</title><meta name="viewport" content="width=device-width">
+GOOD = """<!doctype html><html><head><title>Rosa's Bakery | Mesa</title><script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST"></script><meta name="viewport" content="width=device-width">
 <meta name="description" content="Bread and cakes in Mesa."><script type="application/ld+json">{"@context":"https://schema.org","@type":"Bakery",
 "name":"Rosa's Bakery","telephone":"+1-480-555-0100","address":{"@type":"PostalAddress","addressLocality":"Mesa"},"openingHours":"Mo-Sa 06:00-15:00"}</script></head>
 <body><h1>Fresh bread every morning</h1><a href="tel:+14805550100">Call us</a><form action="/x"><input name="e"></form>
-<a href="https://www.facebook.com/rosas">Facebook</a><a href="https://maps.app.goo.gl/abc">Map</a><img src="a.jpg"><img src="b.jpg" alt="Sourdough"></body></html>"""
+<a href="https://www.facebook.com/rosas">Facebook</a><a href="https://maps.app.goo.gl/abc">Map</a><img src="a.jpg"><img src="b.jpg" alt="Sourdough"><iframe src="https://www.youtube.com/embed/abc"></iframe></body></html>"""
 BARE = "<html><head><title>Shop</title></head><body><h1>Welcome</h1><p>Call (480) 555-0199 today.</p></body></html>"
 
 
@@ -49,7 +49,7 @@ def main():
     areas = {a[0] for a in cat["areas"]}
 
     # ---- the catalog
-    check("catalog: twenty-two checks across four areas", len(F) == 22 and all(f["area"] in areas for f in F.values()) and len(areas) == 4)
+    check("catalog: thirty-two checks across five areas", len(F) == 32 and all(f["area"] in areas for f in F.values()) and len(areas) == 5)
     check("catalog: every check is fixed by a tool or is a named gap, never both and never neither",
           all(bool(f["tool"]) != bool(f["gap"]) for f in F.values()), [f["id"] for f in F.values() if bool(f["tool"]) == bool(f["gap"])])
     check("catalog: every tool named is a real Build Room tool", all((ROOT / "skills" / f["tool"] / "SKILL.md").is_file() for f in F.values() if f["tool"]))
@@ -59,7 +59,7 @@ def main():
     check("catalog: the profile, review and listing checks point at the search tool that already covers them",
           all(F[i]["tool"] == "buildroom-search-answer-engine" for i in ("profile-category", "review-volume", "review-replies", "listings-consistent")))
     check("catalog: each check says how it is made and when it is a problem", all(f["how"] in cat["how"] and f["check"] and f["problem_when"] and f["why"] and f["fix_title"] and 1 <= f["weight"] <= 5 for f in F.values()))
-    check("catalog: what only the owner knows is marked so", {i for i, f in F.items() if f["how"] == "owner"} == {"missed-calls", "follow-up", "repeat-customers"})
+    check("catalog: what only the owner knows is marked so", {i for i, f in F.items() if f["how"] == "owner"} == {"missed-calls", "follow-up", "repeat-customers", "weekly-numbers", "phone-script", "processes-written", "staff-training"})
     blob = json.dumps(cat, ensure_ascii=False)
     check("catalog: no dashes, no promises", "—" not in blob and "–" not in blob and not re.search(r"guarantee|#1\b", blob, re.I))
 
@@ -85,6 +85,7 @@ def main():
     check("site: reads the page's facts", m["reached"] and m["phone_layout"] and m["tap_to_call"] == ["+14805550100"] and m["forms"] == 1 and m["maps_link"]
           and m["social_profiles"] == ["facebook.com"] and "Bakery" in m["structured_data_types"] and m["marks_up_hours"] and m["marks_up_address"] and m["marks_up_phone"]
           and m["images"] == 2 and m["images_without_description"] == 1 and m["headline"] == "Fresh bread every morning", out)
+    check("site: finds tracking, video and a short email sign-up", m["tracking_tags"] == ["Google Analytics"] and m["videos_on_page"] == 1 and m["video_from"] == ["youtube.com"] and m["email_fields"] == 0)
     check("site: says what the speed figure is and is not", "not a full speed test" in m["note"])
     check("site: without --into it records nothing", all(v["status"] == "not_checked" for v in json.loads(af.read_text())["findings"].values()))
     a = json.loads(af.read_text())
@@ -98,6 +99,9 @@ def main():
     check("site --into: never overwrites what a person recorded", a["findings"]["tap-to-call"]["source"] == "the owner")
     rc, out, _ = run(w, AUDIT, "site", base + "/bare")
     m = json.loads(out)
+    a3 = json.loads(af.read_text())
+    check("site --into: tracking and video found are recorded; an email sign-up not found is left for a person to judge",
+          a3["findings"]["tracking-installed"]["status"] == "ok" and a3["findings"]["video-present"]["status"] == "ok" and a3["findings"]["email-signup"]["status"] == "not_checked")
     check("site: a number in plain text is not a tap-to-call link", m["tap_to_call"] == [] and m["phone_numbers_in_text"] == ["(480) 555-0199"] and not m["phone_layout"] and m["forms"] == 0)
     rc, out, _ = run(w, AUDIT, "site", base + "/broken")
     check("site: a site that errors is reported, not guessed at", rc == 0 and json.loads(out)["reached"] is False and "error" in json.loads(out)["why"])
@@ -140,6 +144,8 @@ def main():
     check("check: a rival's rating needs where and when it was seen", rc != 0 and "rivals[0]: a rating or review count needs where it was seen" in out)
     rc, out = fixes(lambda b: b.__setitem__("rivals", [{"name": "Desert Crumb", "rating": "about 4.5", "source": "Google Maps", "on": "2026-12-02"}]))
     check("check: a rating is a number, not a guess in words", rc != 0 and "rating is a number" in out)
+    rc, out = fixes(lambda b: b["business"].update(reviews=62))
+    check("check: the business's own review count needs a source too", rc != 0 and "business.rating or business.reviews is filled in without" in out)
     rc, out = fixes(lambda b: b.__setitem__("rivals", [{"name": f"R{i}"} for i in range(6)]))
     check("check: at most five rivals", rc != 0 and "at most five" in out)
 
@@ -173,6 +179,7 @@ def main():
     s("social-rhythm", "problem", "The newest post is from August 2026.", "https://www.facebook.com/rosas")
     s("brand-consistent", "problem", "The logo on Facebook differs from the website.")
     s("ai-answers", "problem", "Named in 1 of 3 answers.", "ChatGPT, Perplexity, Google AI Overview")
+    a["business"].update(rating=4.7, reviews=62, rating_source="Google Maps", rating_on="2026-12-02")
     a["rivals"] = [{"name": "Desert Crumb", "rating": 4.6, "reviews": 233, "strength": "Online ordering", "edge": "Opens two hours earlier", "source": "Google Maps", "on": "2026-12-02"},
                    {"name": "No Numbers Bakery", "strength": "On the same street"}]
     a["ai_answers"] = [{"tool": t, "question": "best bakery in Mesa AZ", "on": "2026-12-02", "named": n, "others": ["Desert Crumb"]} for t, n in (("ChatGPT", False), ("Perplexity", True), ("Google AI Overview", False))]
@@ -200,14 +207,20 @@ def main():
     check("dossier: the opportunities are in the catalog's order of value, four at most", order == sorted(order) and page.count('class="opp"') == 4, order)
     check("dossier: the lower-value problems are not promoted because a tool exists for them", F["brand-consistent"]["fix_title"] not in page)
     check("dossier: the owner's page names no Build Room tool", "buildroom-" not in page and "Fix it with" not in page and "No Build Room tool" not in page and "Build Room" not in page)
-    check("dossier: what was not checked is shown as not checked", "Not checked for this report." in page and "13 of 22 checks made" not in page and re.search(r"\d+ of 22 checks made", page))
-    check("dossier: AI answers are a count with the question and date, not a percentage", "was named in 1 of 3 answers" in page and "best bakery in Mesa AZ" in page and "% Visibility" not in page and "AI answers change" in page)
-    check("dossier: a rival with no figures shows 'not seen', not a number", "No Numbers Bakery" in page and page.count("not seen") == 2)
+    check("dossier: what was not checked is shown as not checked, and counted", "Not checked for this report." in page and re.search(r"\d+ of 32 points checked", page) and "not guessed" in page)
+    check("dossier: AI answers are a count with the question and date, not a percentage", "was named in 1 of 3 answers" in page and "best bakery in Mesa AZ" in page and page.count('class="tile"') == 2 and page.count('class="tile yes"') == 1 and "% Visibility" not in page and "AI answers change" in page)
+    check("dossier: a rival with no figures gets no bar and no number", "No Numbers Bakery" in page and page.count('class="row') == 2 and "Rosa&#x27;s &lt;b&gt;Bakery&lt;/b&gt; has 62" in page and "1 of 1 nearby rivals have more" in page)
+    ring = re.search(r'aria-label="(\d+) of (\d+) checks in place"', page)
+    b2 = json.loads(af.read_text())
+    n_ok = sum(1 for v in b2["findings"].values() if v.get("status") == "ok"); n_bad = sum(1 for v in b2["findings"].values() if v.get("status") == "problem")
+    check("dossier: the ring is the share of checks made that are in place, nothing more", ring and (int(ring.group(1)), int(ring.group(2))) == (n_ok, n_ok + n_bad) and f"<em>{n_bad} gaps</em> found" in page)
+    check("dossier: strengths come before the gaps", page.index("Confirmed Strengths") < page.index("Hidden Multipliers"))
+    check("dossier: every area shows a dot per check, and the full list is folded away", page.count('class="step') == 5 and page.count("<details>") == 5 and page.count('<i class="dot') >= 64)
     check("dossier: the footer says where it came from and that nothing is estimated", "Nothing here is an estimate" in page and "what the owner told us" in page and "Prepared by Northside Local" in page)
     check("dossier: classified style by default", "Local Presence Dossier" in page and "Eyes only" in page and "Hidden Multipliers" in page)
     rc, out, _ = run(w, AUDIT, "dossier", af, "--style", "plain")
     plain = Path(json.loads(out)["page"]).read_text()
-    check("dossier: plain style uses the member's color and drops the theater", "--accent:#0b6e4f" in plain and "Eyes only" not in plain and "Biggest opportunities" in plain and "fonts.googleapis" not in plain)
+    check("dossier: plain style uses the member's color and drops the theater", "--accent:#0b6e4f" in plain and "Eyes only" not in plain and "Biggest opportunities" in plain and "What is working" in plain and "fonts.googleapis" not in plain)
     b = json.loads(af.read_text()); b["prepared_by"]["accent"] = "red;}</style><script>"
     af.write_text(json.dumps(b))
     rc, out, _ = run(w, AUDIT, "dossier", af, "--style", "plain")
@@ -218,7 +231,7 @@ def main():
     ws = Path(json.loads(out)["page"])
     wtxt = ws.read_text()
     check("worksheet: saved beside the audit, never in the folder that is published", ws == (w / "Audits/rosas/worksheet.html").resolve() and not list(site.rglob("worksheet.html")) and len([p for p in site.iterdir() if p.is_dir()]) == 1)
-    check("worksheet: each fix names its tool and the words to say", "say <b>Fix my Google Business Profile</b> (buildroom-search-answer-engine)" in wtxt and "Get more Google reviews" in wtxt)
+    check("worksheet: each fix names its tool and the words to say", "say <b>Fix my Google Business Profile</b> (buildroom-search-answer-engine)" in wtxt and "Get more Google reviews" in wtxt and "<details open>" in wtxt)
     check("worksheet: a gap says there is no tool yet, by name", "No Build Room tool yet:</b> Never Miss a Lead" in wtxt)
 
     # ---- gaps for the flywheel
@@ -232,7 +245,7 @@ def main():
     check("gaps: the connector accepts the report as it is", rec is not None and why is None, why)
     check("gaps: nothing about the business is in it", "Rosa" not in out and "Mesa" not in out)
     rc, out, _ = run(w, AUDIT, "catalog")
-    check("catalog command: lists every check with its fix", rc == 0 and len(json.loads(out)["checks"]) == 22)
+    check("catalog command: lists every check with its fix", rc == 0 and len(json.loads(out)["checks"]) == 32)
 
     # ---- publishing
     rc, out, _ = run(w, PUBLISH, "Audits/_site", "--project", "audits", "--dry-run")
