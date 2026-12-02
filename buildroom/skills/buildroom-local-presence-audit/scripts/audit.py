@@ -3,6 +3,9 @@
 
   audit.py new   SLUG --name "Rosa's Bakery" --category bakery --town "Mesa, AZ" [--url https://...]
                                     start Audits/SLUG/audit.json with every check from the catalog marked not checked
+  audit.py preparer Audits/SLUG/audit.json [--replace]
+                                    fill in who prepared it from the member's own Business File and brand kit (done by `new`
+                                    as well): business name, booking link, colors and logo. Never the audited business
   audit.py site  URL [--into Audits/SLUG/audit.json]
                                     measure the home page (secure, phone layout, speed, tap-to-call, form or booking,
                                     business details marked up for search). Prints the facts; with --into, records them
@@ -30,7 +33,7 @@ What could not be checked is shown as not checked, never guessed.
 `site` goes online to the one address it is given and nowhere else. The other commands stay on this computer.
 Standard library only.
 """
-import argparse, base64, csv, html, json, re, secrets, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, base64, csv, html, json, re, secrets, shutil, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
@@ -224,6 +227,83 @@ def save(path, a):
     Path(path).write_text(json.dumps(a, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def find_up(name, start=None, levels=4):
+    d = Path(start or ".").resolve()
+    for _ in range(levels):
+        if (d / name).exists():
+            return d / name
+        if d.parent == d:
+            break
+        d = d.parent
+    return None
+
+
+def preparer_from_files(audit_dir, start=None):
+    """Who prepared it, read from the member's own Business File and brand kit. Returns (fields, where each came from).
+    Only what is written there is used; a blank or a placeholder is left out."""
+    got, src = {}, {}
+    bf = find_up("BUILDROOM_BUSINESS_FILE.md", start)
+    if bf:
+        text = bf.read_text(encoding="utf-8", errors="replace")
+        m = re.search(r"^\*\*Business:\*\*[ \t]*(.+?)[ \t]*$", text, re.M)
+        if m and not re.fullmatch(r"\[.*\]|—|-|", m.group(1).strip()):
+            got["name"], src["name"] = m.group(1).strip()[:80], bf.name
+        m = re.search(r"^- \*\*How someone books or buys[^*]*\*\*[ \t]*(.*)$", text, re.M)
+        link = re.search(r"https://[^\s)>\]]+", m.group(1)) if m else None
+        if link:
+            got["cta_url"], got["cta_label"] = link.group(0).rstrip(".,;"), "Book a time to talk"
+            src["cta_url"] = bf.name + " (how someone books or buys)"
+        mail = re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", m.group(1)) if m else None
+        if mail:
+            got["contact"], src["contact"] = mail.group(0), bf.name
+    tk = find_up("Design/System/tokens.json", start)
+    if tk:
+        try:
+            t = json.loads(tk.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            t = {}
+        col, br = t.get("color") or {}, t.get("brand") or {}
+        for field, key in (("accent", "accent"), ("ink", "ink"), ("paper", "bg")):
+            if re.fullmatch(r"#[0-9a-fA-F]{6}", str(col.get(key, ""))):
+                got[field], src[field] = col[key], "brand kit"
+        if br.get("name") and "name" not in got:
+            got["name"], src["name"] = str(br["name"])[:80], "brand kit"
+        for field, key in (("logo", "on_light"), ("logo_dark", "on_dark")):
+            rel = (br.get("logo") or {}).get(key)
+            f = (tk.parent / rel).resolve() if rel else None
+            if f and f.is_file() and f.suffix.lower() in IMG and f.stat().st_size <= 2_500_000:
+                name = ("preparer-logo" if field == "logo" else "preparer-logo-dark") + f.suffix.lower()
+                shutil.copyfile(f, Path(audit_dir) / name)
+                got[field], src[field] = name, "brand kit"
+    return got, src
+
+
+def apply_preparer(audit, audit_dir, replace=False, start=None):
+    got, src = preparer_from_files(audit_dir, start)
+    pb = audit.setdefault("prepared_by", {})
+    used = {}
+    had_button = bool(str(pb.get("cta_url", "")).strip())
+    for k, v in got.items():
+        if k == "cta_label" and had_button and not replace:          # the member's own button keeps its own words
+            continue
+        if replace or not str(pb.get(k, "")).strip():
+            pb[k] = v
+            if k in src:
+                used[k] = src[k]
+    return used
+
+
+def cmd_preparer(a):
+    audit = load(a.file)
+    used = apply_preparer(audit, Path(a.file).resolve().parent, a.replace)
+    save(a.file, audit)
+    pb = audit["prepared_by"]
+    missing = [k for k in ("name", "cta_url") if not pb.get(k)]
+    print(json.dumps({"filled_from": used, "prepared_by": {k: pb.get(k, "") for k in ("name", "contact", "cta_label", "cta_url", "accent", "logo", "logo_dark")}, "still_empty": missing,
+                      "note": "Filled from the member's own Business File and brand kit, where they had it. Nothing was made up: ask the member for anything still empty. "
+                              "The button's words are a plain default; change them to the member's own."}, indent=1))
+
+
 def cmd_new(a):
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,50}", a.slug):
         sys.exit("The slug is lower-case letters, digits and hyphens, for example rosas-bakery.")
@@ -236,7 +316,7 @@ def cmd_new(a):
         "catalog_version": CATALOG["version"], "compiled": date.today().isoformat(), "address": secrets.token_urlsafe(9).lower().replace("_", "-"),
         "business": {"name": a.name, "category": a.category, "town": a.town, "url": a.url or "", "summary": "", "known_for": "",
                      "rating": None, "reviews": None, "rating_source": "", "rating_on": "", "screenshot": "", "photo": "", "photo_credit": ""},
-        "prepared_by": {"name": "", "contact": "", "accent": "", "ink": "", "paper": "", "logo": "", "video": "", "cta_label": "", "cta_url": ""},
+        "prepared_by": {"name": "", "contact": "", "accent": "", "ink": "", "paper": "", "logo": "", "logo_dark": "", "video": "", "cta_label": "", "cta_url": ""},
         "permission": {"owner_agreed": False, "note": ""},
         "site": None,
         "rivals": [],
@@ -246,9 +326,13 @@ def cmd_new(a):
         "offer": {"monthly": "", "annual": "", "note": ""},
         "published_url": "",
     }
+    used = apply_preparer(audit, folder)
     save(f, audit)
     if not getattr(a, "quiet", False):
-        print(f"Started {f}. Every check is marked not checked. Next: audit.py site {a.url or 'URL'} --into {f}")
+        print(f"Started {f}. Every check is marked not checked. "
+              + (f"Prepared by {audit['prepared_by']['name']}, filled in from " + ", ".join(sorted(set(used.values()))) + ". " if used.get("name") else
+                 "No Business File or brand kit was found here, so who prepared it is still empty. ")
+              + f"Next: audit.py site {a.url or 'URL'} --into {f}")
 
 
 def cmd_site(a):
@@ -314,7 +398,7 @@ def problems(audit, base=None):
     url = str(audit.get("published_url") or "")
     if url and not (re.match(r"https://[a-z0-9.-]+/\S*$", url) and str(audit.get("address") or "\0") in url):
         fix.append("published_url is the page's full https address and contains this audit's private address")
-    for label, name in (("business.screenshot", b0.get("screenshot")), ("business.photo", b0.get("photo")), ("prepared_by.logo", pb0.get("logo"))):
+    for label, name in (("business.screenshot", b0.get("screenshot")), ("business.photo", b0.get("photo")), ("prepared_by.logo", pb0.get("logo")), ("prepared_by.logo_dark", pb0.get("logo_dark"))):
         if name and base:
             _f, why = image_file(base, name)
             if why:
@@ -776,7 +860,7 @@ def render(audit, style, view, base=None, since=None):
         P.append(f'<section><div class="cta"><p class="lede" style="margin:0 0 6px">{"Ready when you are, " if not classified else "Next move: "}{E(b["name"])}.</p>'
                  + (f'<p style="margin:0 0 18px">{E(pb["name"])} prepared this for you and can walk you through it.</p>' if pb.get("name") else '<p style="margin:0 0 18px">The next step is a short conversation.</p>')
                  + f'<a class="btn" href="{E(pb["cta_url"])}" rel="noopener">{E(pb["cta_label"])}</a></div></section>')
-    logo = data_uri(base, pb.get("logo"))
+    logo = data_uri(base, (pb.get("logo_dark") or pb.get("logo")) if classified else pb.get("logo"))
     if audit.get("published_url"):
         P.append(f'<div class="qr-print">{qr.svg(audit["published_url"], 120)}<span>Scan to open this page<br>{E(audit["published_url"])}</span></div>')
     P.append('<div class="foot">' + (f'<img class="logo" src="{logo}" alt="{E(pb.get("name", ""))}"><br>' if logo else "") + (f'Prepared by {E(pb["name"])}' + (f' · {E(pb["contact"])}' if pb.get("contact") else "") + "<br>" if pb.get("name") else "")
@@ -1007,6 +1091,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("new"); p.add_argument("slug"); p.add_argument("--name", required=True); p.add_argument("--category", required=True)
     p.add_argument("--town", required=True); p.add_argument("--url", default=""); p.set_defaults(fn=cmd_new)
+    p = sub.add_parser("preparer"); p.add_argument("file"); p.add_argument("--replace", action="store_true"); p.set_defaults(fn=cmd_preparer)
     p = sub.add_parser("site"); p.add_argument("url"); p.add_argument("--into"); p.set_defaults(fn=cmd_site)
     p = sub.add_parser("check"); p.add_argument("file"); p.set_defaults(fn=cmd_check)
     p = sub.add_parser("dossier"); p.add_argument("file"); p.add_argument("--style", choices=("classified", "plain"), default="classified")

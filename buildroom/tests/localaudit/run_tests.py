@@ -330,6 +330,36 @@ def main():
     rc, out, _ = run(w, AUDIT, "catalog")
     check("catalog command: lists every check with its fix", rc == 0 and len(json.loads(out)["checks"]) == 32)
 
+    # ---- who prepared it, from the member's own files
+    m = w / "member"
+    (m / "Design/System").mkdir(parents=True); (m / "Design/Brand/logo").mkdir(parents=True)
+    (m / "Design/Brand/logo/wordmark.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 2"><rect width="10" height="2"/></svg>')
+    (m / "Design/Brand/logo/wordmark-on-dark.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 2"><rect width="10" height="2" fill="#fff"/></svg>')
+    (m / "Design/System/tokens.json").write_text(json.dumps({"color": {"accent": "#0b6e4f", "ink": "#10131c", "bg": "#fffdf8"},
+        "brand": {"name": "Kit Name", "logo": {"on_light": "../Brand/logo/wordmark.svg", "on_dark": "../Brand/logo/wordmark-on-dark.svg"}}}))
+    (m / "BUILDROOM_BUSINESS_FILE.md").write_text("# Build Room Business File\n\n**Owner:** Dana Whitfield\n**Business:** Northside Local Marketing\n\n## 1. Business Snapshot\n\n"
+                                                   "- **What I do:** local marketing\n- **How someone books or buys (link if there is one):** Book at https://northside.example/book or dana@northside.example.\n"
+                                                   "- **A typical client result (the honest middle case, or \"none yet\"):** A dentist who went from 40 to 95 reviews.\n")
+    rc, outp, _ = run(m, AUDIT, "new", "joes-diner", "--name", "Joe's Diner", "--category", "Diner", "--town", "Tempe, AZ")
+    jd = json.loads((m / "Audits/joes-diner/audit.json").read_text())
+    pbj = jd["prepared_by"]
+    check("preparer: a new audit picks up the member's business name, booking link and email from their Business File", rc == 0 and pbj["name"] == "Northside Local Marketing"
+          and pbj["cta_url"] == "https://northside.example/book" and pbj["cta_label"] and pbj["contact"] == "dana@northside.example" and "Prepared by Northside Local Marketing" in outp, outp)
+    check("preparer: colors and both logos come from the brand kit, copied beside the audit", pbj["accent"] == "#0b6e4f" and pbj["paper"] == "#fffdf8" and pbj["logo"] == "preparer-logo.svg"
+          and pbj["logo_dark"] == "preparer-logo-dark.svg" and (m / "Audits/joes-diner/preparer-logo-dark.svg").is_file())
+    check("preparer: nothing of the member's file about clients or results is carried over", "dentist" not in json.dumps(jd) and "Dana Whitfield" not in json.dumps(jd))
+    jd["prepared_by"]["name"] = "My Trading Name"; (m / "Audits/joes-diner/audit.json").write_text(json.dumps(jd))
+    rc, outp, _ = run(m, AUDIT, "preparer", "Audits/joes-diner/audit.json")
+    check("preparer: what the member typed is kept unless they ask to replace it", json.loads((m / "Audits/joes-diner/audit.json").read_text())["prepared_by"]["name"] == "My Trading Name")
+    rc, outp, _ = run(m, AUDIT, "preparer", "Audits/joes-diner/audit.json", "--replace")
+    check("preparer --replace: reads it again from the files", json.loads((m / "Audits/joes-diner/audit.json").read_text())["prepared_by"]["name"] == "Northside Local Marketing" and "Nothing was made up" in outp)
+    rc, outp, _ = run(m, AUDIT, "check", "Audits/joes-diner/audit.json")
+    check("preparer: the filled-in audit passes the checker", rc == 0, outp)
+    e = w / "empty"; e.mkdir()
+    (e / "BUILDROOM_BUSINESS_FILE.md").write_text("**Owner:** [your name]\n**Business:** [business name]\n- **How someone books or buys (link if there is one):**\n")
+    rc, outp, _ = run(e, AUDIT, "new", "x-shop", "--name", "X Shop", "--category", "Shop", "--town", "Mesa")
+    check("preparer: a blank Business File fills in nothing, and says so", json.loads((e / "Audits/x-shop/audit.json").read_text())["prepared_by"]["name"] == "" and "still empty" in outp)
+
     # ---- the QR code
     sys.path.insert(0, str(SK / "scripts"))
     import qr
@@ -424,7 +454,7 @@ def main():
     check("site picture: opens one address at a phone width and touches nothing", "isMobile: true" in shot and ".click(" not in shot and ".fill(" not in shot and "The page works without one" in shot)
     pdf = (SK / "scripts/leave_pdf.mjs").read_text()
     check("sheet to PDF: checks it fits one page and goes nowhere online", "fits_one_page" in pdf and "format: 'Letter'" in pdf and "http" not in pdf.split("*/")[1])
-    std = {"hashlib", "csv", "qr", "base64", "argparse", "html", "json", "re", "secrets", "sys", "time", "urllib", "datetime", "pathlib", "os", "shutil", "subprocess"}
+    std = {"shutil", "hashlib", "csv", "qr", "base64", "argparse", "html", "json", "re", "secrets", "sys", "time", "urllib", "datetime", "pathlib", "os", "shutil", "subprocess"}
     for script in (AUDIT, PUBLISH, SK / "scripts/qr.py"):
         tree = ast.parse(script.read_text())
         used = {n.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for n in node.names} | {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}

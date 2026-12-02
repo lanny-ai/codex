@@ -33,6 +33,8 @@ None for the member's own business. For a client's or a prospect's business: the
 
 Which business, what it sells, which town, and its website if it has one. Then: is this the member's own business, a client who has agreed, or a prospect who does not know yet? The answer sets `permission.owner_agreed` and decides whether the owner-only checks can be made. Run `scripts/audit.py new SLUG --name ... --category ... --town ... --url ...` from the member's working folder.
 
+`new` fills in who prepared the audit from the member's own files, when they are in the folder: the business name, booking link and email from the Business File, and the colors and logo from the brand kit (`Design/System/tokens.json`). It says what it found. Ask the member only for what is still empty, and confirm the button's words with them. If their details change later, `audit.py preparer AUDIT --replace` reads them again. Nothing else from the member's file, such as their clients or results, goes into an audit.
+
 ### Phase 2: Gather (no questions to the member unless a check needs the owner)
 
 Follow `references/audit-method.md`.

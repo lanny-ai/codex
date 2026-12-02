@@ -27,7 +27,8 @@ All optional. The page is complete without any of them, and `audit.py check` ref
 | `business.screenshot` | The business's own home page inside a phone frame, beside the numbers that were seen. Take it with `site_shot.mjs`; the file sits in the audit's folder. |
 | `prepared_by.video` | A recorded message near the top, embedded from YouTube, Loom or Vimeo. Only those three are embedded. |
 | `prepared_by.cta_label`, `prepared_by.cta_url` | One button at the end. The address starts with `https://`, `mailto:` or `tel:`. |
-| `prepared_by.logo` | The member's logo in the footer. The file sits in the audit's folder. |
+| `prepared_by.logo`, `prepared_by.logo_dark` | The member's logo in the footer: the dark-background version is used on the classified style. Filled in from the brand kit by `new` and `preparer`, which copy the files into the audit's folder. |
+| `prepared_by.name`, `.contact`, `.accent`, `.ink`, `.paper` | Filled in from the member's Business File and brand kit when those are in the working folder. Anything the member typed by hand is kept. |
 | `business.photo`, `business.photo_credit` | A wide photo of the place above the name. The credit is required: a photo the member took, or one the owner supplied. A picture lifted from a Google profile, a review site or the business's own website is somebody else's work; do not use one without the owner's say-so. |
 | `published_url` | The page's full address once it is live. `publish.py --domain` fills it in. With it, a printed copy of the page and the one-page sheet carry a QR code back to the live page. |
 
