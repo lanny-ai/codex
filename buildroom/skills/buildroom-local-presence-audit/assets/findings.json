@@ -34,7 +34,6 @@
   "owner": "Only the owner knows; ask them, and record that they said it."
  },
  "gaps": {
-  "never-miss-a-lead": "Never Miss a Lead",
   "local-pages": "Local Pages",
   "bring-them-back": "Bring Them Back",
   "social-calendar": "Social Calendar"
@@ -328,9 +327,9 @@
    "how": "owner",
    "problem_when": "Missed calls go to voicemail with no text or callback routine, or web enquiries wait more than an hour.",
    "why": "A 2026 report by Quo on over 16 million calls found most missed business calls are never called back.",
-   "tool": null,
-   "say": null,
-   "gap": "never-miss-a-lead",
+   "tool": "buildroom-never-miss-a-lead",
+   "say": "Never miss a lead",
+   "gap": null,
    "weight": 5,
    "fix_title": "Answer every missed call"
   },
@@ -342,8 +341,8 @@
    "how": "owner",
    "problem_when": "There is no second contact unless the customer chases.",
    "why": "Many people who ask are not ready the same day. Without a second touch, the enquiry goes to whoever follows up.",
-   "tool": "buildroom-funnel-map",
-   "say": "Help me map my funnel",
+   "tool": "buildroom-never-miss-a-lead",
+   "say": "Follow up my enquiries",
    "gap": null,
    "weight": 3,
    "fix_title": "Follow up every enquiry more than once"

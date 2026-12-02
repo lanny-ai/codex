@@ -1,0 +1,142 @@
+{
+ "version": "1.0",
+ "prefix": "br_nml_",
+ "version_key": "br_nml_version",
+ "standalone": true,
+ "note": "These are the Never Miss a Lead messages. They show up in the account only where a workflow or a setting uses them: build that from the setup sheet. Nothing here sends a message by itself.",
+ "merge_tag": "{{ custom_values.KEY }}",
+ "placeholders": [
+  {
+   "key": "br_nml_missed_call_text",
+   "id": "missed_call_text",
+   "group": "Never Miss a Lead",
+   "label": "Missed-call text",
+   "channel": "text",
+   "when": "Sent within a minute when a call is not answered during opening hours.",
+   "type": "text",
+   "max": 320,
+   "required": true,
+   "first_contact": true
+  },
+  {
+   "key": "br_nml_after_hours_text",
+   "id": "after_hours_text",
+   "group": "Never Miss a Lead",
+   "label": "After-hours text",
+   "channel": "text",
+   "when": "Sent when a call comes in while the business is closed.",
+   "type": "text",
+   "max": 320,
+   "required": true,
+   "first_contact": true
+  },
+  {
+   "key": "br_nml_web_form_text",
+   "id": "web_form_text",
+   "group": "Never Miss a Lead",
+   "label": "Web enquiry text",
+   "channel": "text",
+   "when": "Sent when someone fills in the website form and gave a mobile number.",
+   "type": "text",
+   "max": 320,
+   "required": true,
+   "first_contact": true
+  },
+  {
+   "key": "br_nml_web_form_email_subject",
+   "id": "web_form_email_subject",
+   "group": "Never Miss a Lead",
+   "label": "Web enquiry email: subject",
+   "channel": "email",
+   "when": "The subject of the email sent when someone fills in the website form.",
+   "type": "text",
+   "max": 70,
+   "required": true,
+   "first_contact": false
+  },
+  {
+   "key": "br_nml_web_form_email_body",
+   "id": "web_form_email_body",
+   "group": "Never Miss a Lead",
+   "label": "Web enquiry email: message",
+   "channel": "email",
+   "when": "The email sent when someone fills in the website form.",
+   "type": "text",
+   "max": 1200,
+   "required": true,
+   "first_contact": false
+  },
+  {
+   "key": "br_nml_voicemail_greeting",
+   "id": "voicemail_greeting",
+   "group": "Never Miss a Lead",
+   "label": "Voicemail greeting",
+   "channel": "voice",
+   "when": "What a caller hears when nobody picks up. Read aloud by the owner or their staff.",
+   "type": "text",
+   "max": 600,
+   "required": true,
+   "first_contact": false
+  },
+  {
+   "key": "br_nml_follow_up_1",
+   "id": "follow_up_1",
+   "group": "Never Miss a Lead",
+   "label": "Follow-up 1",
+   "channel": "text",
+   "when": "Sent if there is no reply to the first message.",
+   "type": "text",
+   "max": 320,
+   "required": true,
+   "first_contact": false
+  },
+  {
+   "key": "br_nml_follow_up_2",
+   "id": "follow_up_2",
+   "group": "Never Miss a Lead",
+   "label": "Follow-up 2",
+   "channel": "text",
+   "when": "Sent if there is still no reply.",
+   "type": "text",
+   "max": 320,
+   "required": false,
+   "first_contact": false
+  },
+  {
+   "key": "br_nml_follow_up_3",
+   "id": "follow_up_3",
+   "group": "Never Miss a Lead",
+   "label": "Follow-up 3",
+   "channel": "text",
+   "when": "The last nudge before the request is closed.",
+   "type": "text",
+   "max": 320,
+   "required": false,
+   "first_contact": false
+  },
+  {
+   "key": "br_nml_close_out",
+   "id": "close_out",
+   "group": "Never Miss a Lead",
+   "label": "Closing message",
+   "channel": "text",
+   "when": "The last message: it closes the request politely and leaves the door open.",
+   "type": "text",
+   "max": 320,
+   "required": true,
+   "first_contact": false
+  },
+  {
+   "key": "br_nml_version",
+   "id": "version",
+   "group": "Never Miss a Lead",
+   "label": "Kit version",
+   "channel": "none",
+   "when": "",
+   "type": "text",
+   "max": 10,
+   "required": false,
+   "first_contact": false
+  }
+ ]
+}

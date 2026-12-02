@@ -55,13 +55,14 @@ Run once §2 exists and the member has a website or meets customers in person; t
 |---|---|---|---|---|
 | 1 | Search & Answer Engine (eligibility and profile → question map → one answer page a week through the gate → review loop → listings and one mention a month → YouTube brief → monthly citation check) | `buildroom-search-answer-engine` | §21, one §14 channel row, §18 review count, §13 rows | §1 §2 (best with §3 §4 §14 §18) |
 
-### Local businesses — Local Presence Audit
+### Local businesses — Local Presence Audit, Never Miss a Lead
 
 For a member who serves local, brick-and-mortar businesses as clients, or who runs one. No prerequisites. It reads and reports; the fixes are other sessions.
 
 | # | Session | Skill | Builds (file §) | Requires |
 |---|---|---|---|---|
 | 1 | Local Presence Audit (one local business checked the way a nearby customer meets it: Google profile, reviews, website, AI answers, follow-up, and how the business runs: 32 checks → every check is seen and dated or marked not checked, nothing estimated → the biggest opportunities ranked, each tied to the Build Room tool that fixes it or to a named gap → a dossier page for the owner at a private address, in a classified or a plain style, and a worksheet for the member → published to the member's Cloudflare Pages when their key is on the Key Ring) | `buildroom-local-presence-audit` | `Audits/<business>/`; a §8 row only | none |
+| 2 | Never Miss a Lead (who replies to a new enquiry and by when → the missed-call text, after-hours text, web enquiry reply, voicemail greeting and up to three follow-ups with a closing message, written with the owner → checked: replies only, never an advert, the first text names the business and says how to stop, no name tags, no pressure → a page showing each message as the customer sees it, the timeline, setup steps and a test list → on a yes, the words loaded into GoHighLevel as values; nothing is switched on) | `buildroom-never-miss-a-lead` | `LeadKit/`; a §8 row only | none; the owner takes part |
 
 ### Design — Brand Kit and Website Design Studio
 Run **Brand Kit** before anything public is made (a post image, a page, a slide, an ad): about fifteen minutes when the member already has a logo and colours, one session when they have none. Run **Website Design Studio** before the first page goes live, or any time the member's pages look generic. Every skill that designs reads §22.
@@ -207,6 +208,7 @@ When routing, give the member the exact words to start the session:
 - Brainstorm → "Let's brainstorm"
 - Brainstorm Capture → "Capture what we decided"
 - Local Presence Audit (anytime) → "Audit a local business" · "Run a local presence audit" · "Build a dossier for [business]" · "Audit my own shop"
+- Never Miss a Lead (anytime) → "Never miss a lead" · "Set up missed call text back" · "Write my voicemail greeting" · "Follow up my enquiries"
 
 ## Themes on the 2026 roadmap (sessions arriving through the year)
 

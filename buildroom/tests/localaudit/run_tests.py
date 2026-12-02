@@ -315,12 +315,12 @@ def main():
     wtxt = ws.read_text()
     check("worksheet: saved beside the audit, never in the folder that is published", ws == (w / "Audits/rosas/worksheet.html").resolve() and not list(site.rglob("worksheet.html")) and len([p for p in site.iterdir() if p.is_dir()]) == 1)
     check("worksheet: each fix names its tool and the words to say", "say <b>Fix my Google Business Profile</b> (buildroom-search-answer-engine)" in wtxt and "Get more Google reviews" in wtxt and "<details open>" in wtxt)
-    check("worksheet: a gap says there is no tool yet, by name", "No Build Room tool yet:</b> Never Miss a Lead" in wtxt)
+    check("worksheet: missed calls now point at the tool that fixes them", "say <b>Never miss a lead</b> (buildroom-never-miss-a-lead)" in wtxt)
 
     # ---- gaps for the flywheel
     rc, out, _ = run(w, AUDIT, "gaps", af)
     g = json.loads(out)
-    check("gaps: the problems no tool fixes yet, as labels and counts", g["kinds"] == {"gap-never-miss-a-lead": 1, "gap-bring-them-back": 1, "gap-social-calendar": 1}, out)
+    check("gaps: the problems no tool fixes yet, as labels and counts", g["kinds"] == {"gap-bring-them-back": 1, "gap-social-calendar": 1}, out)
     sys.path.insert(0, str(ROOT / "connector"))
     sys.dont_write_bytecode = True
     import usage
