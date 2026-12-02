@@ -3,6 +3,9 @@
 
   publish.py Audits/_site --project my-pages            uploads the whole folder; every dossier keeps its private address
   publish.py Audits/_site --project my-pages --dry-run  shows what would be uploaded and changes nothing
+  publish.py Audits/_site --project my-pages --domain audits.example.com
+                                                        after a good upload, writes each page's full address into its
+                                                        audit (published_url), which puts the QR code on the printed sheet
 
 It runs Cloudflare's own command-line tool (wrangler) through npx, so Node.js must be on the computer. The token comes
 from CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, in the environment or a .env file (the Key Ring writes them:
@@ -35,10 +38,13 @@ def main():
     ap.add_argument("--project", required=True, help="the name of the Cloudflare Pages project kept for audits")
     ap.add_argument("--env", default=".env")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--domain", help="the domain the Pages project answers on, for example audits.example.com")
     a = ap.parse_args()
     folder = Path(a.folder)
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,57}", a.project):
         sys.exit("A Pages project name is lower-case letters, digits and hyphens.")
+    if a.domain and not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+", a.domain):
+        sys.exit("--domain is a bare domain name such as audits.example.com, with no https:// and no path.")
     pages = sorted(str(p.relative_to(folder)) for p in folder.rglob("index.html")) if folder.is_dir() else []
     if not pages:
         sys.exit(f"No pages found in {folder}. Make one first with: audit.py dossier Audits/SLUG/audit.json")
@@ -64,7 +70,19 @@ def main():
     if r.returncode != 0:
         return print(json.dumps({"published": False, "why": "refused", "detail": out.strip()[-600:],
                                  "next": "Read the detail to the member in plain words. A common cause is a project name that does not exist yet in their Cloudflare account."}, indent=1))
-    print(json.dumps({"published": True, "pages": pages, "cloudflare_address": urls[-1] if urls else None,
+    recorded = []
+    if a.domain:
+        for f in sorted(folder.parent.glob("*/audit.json")):
+            try:
+                au = json.loads(f.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            addr = str(au.get("address") or "")
+            if addr and (folder / addr / "index.html").is_file():
+                au["published_url"] = f"https://{a.domain}/{addr}/"
+                f.write_text(json.dumps(au, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+                recorded.append({"audit": str(f), "address": au["published_url"]})
+    print(json.dumps({"published": True, "pages": pages, "cloudflare_address": urls[-1] if urls else None, "recorded": recorded,
                       "note": "Each dossier is at the project's address, or the member's own domain if one is connected, followed by its private path. Open one to confirm before sending the link."}, indent=1))
 
 

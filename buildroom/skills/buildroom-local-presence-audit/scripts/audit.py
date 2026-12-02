@@ -13,6 +13,12 @@
                                     --since adds "what changed" against an earlier audit of the same business
   audit.py plan  Audits/SLUG/audit.json [--replace]
                                     write a twelve-month plan into the audit from the findings, for the member to edit
+  audit.py leave Audits/SLUG/audit.json
+                                    a one-page sheet to print and hand over: Audits/SLUG/leave-behind.html
+  audit.py batch LIST.csv           start an audit for every business in a list (columns: name, category, town, url)
+                                    and measure each website. The other checks are still made one business at a time
+  audit.py index                    Audits/index.html: every audit on this computer, with its counts and its page.
+                                    It stays on this computer and is never published
   audit.py gaps  Audits/SLUG/audit.json
                                     the problems found that no Build Room tool fixes yet, as labels for buildroom_report
   audit.py catalog                  every check, how it is made, and the tool that fixes it
@@ -24,12 +30,14 @@ What could not be checked is shown as not checked, never guessed.
 `site` goes online to the one address it is given and nowhere else. The other commands stay on this computer.
 Standard library only.
 """
-import argparse, base64, html, json, re, secrets, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, base64, csv, html, json, re, secrets, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import qr  # noqa: E402  (the QR drawing that sits beside this file)
 CATALOG = json.loads((HERE.parent / "assets" / "findings.json").read_text(encoding="utf-8"))
 FINDINGS = {f["id"]: f for f in CATALOG["findings"]}
 STATUSES = ("ok", "problem", "not_checked")
@@ -227,7 +235,7 @@ def cmd_new(a):
     audit = {
         "catalog_version": CATALOG["version"], "compiled": date.today().isoformat(), "address": secrets.token_urlsafe(9).lower().replace("_", "-"),
         "business": {"name": a.name, "category": a.category, "town": a.town, "url": a.url or "", "summary": "", "known_for": "",
-                     "rating": None, "reviews": None, "rating_source": "", "rating_on": "", "screenshot": ""},
+                     "rating": None, "reviews": None, "rating_source": "", "rating_on": "", "screenshot": "", "photo": "", "photo_credit": ""},
         "prepared_by": {"name": "", "contact": "", "accent": "", "ink": "", "paper": "", "logo": "", "video": "", "cta_label": "", "cta_url": ""},
         "permission": {"owner_agreed": False, "note": ""},
         "site": None,
@@ -236,9 +244,11 @@ def cmd_new(a):
         "findings": {fid: {"status": "not_checked", "seen": "", "source": "", "on": ""} for fid in FINDINGS},
         "plan": [],
         "offer": {"monthly": "", "annual": "", "note": ""},
+        "published_url": "",
     }
     save(f, audit)
-    print(f"Started {f}. Every check is marked not checked. Next: audit.py site {a.url or 'URL'} --into {f}")
+    if not getattr(a, "quiet", False):
+        print(f"Started {f}. Every check is marked not checked. Next: audit.py site {a.url or 'URL'} --into {f}")
 
 
 def cmd_site(a):
@@ -298,7 +308,13 @@ def video_embed(url):
 def problems(audit, base=None):
     fix, look = [], []
     pb0 = audit.get("prepared_by") or {}
-    for label, name in (("business.screenshot", (audit.get("business") or {}).get("screenshot")), ("prepared_by.logo", pb0.get("logo"))):
+    b0 = audit.get("business") or {}
+    if b0.get("photo") and not str(b0.get("photo_credit", "")).strip():
+        fix.append("business.photo needs business.photo_credit: who took the picture, or who gave permission to use it. Do not copy a photo from a Google profile, a review or a website without the owner's say-so")
+    url = str(audit.get("published_url") or "")
+    if url and not (re.match(r"https://[a-z0-9.-]+/\S*$", url) and str(audit.get("address") or "\0") in url):
+        fix.append("published_url is the page's full https address and contains this audit's private address")
+    for label, name in (("business.screenshot", b0.get("screenshot")), ("business.photo", b0.get("photo")), ("prepared_by.logo", pb0.get("logo"))):
         if name and base:
             _f, why = image_file(base, name)
             if why:
@@ -553,6 +569,8 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--mute);font
 .prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}.price{border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:var(--panel)}
 .price.best{border:2px solid var(--accent)}.price small{display:block;color:var(--mute);letter-spacing:.12em;text-transform:uppercase;font-size:12px;margin-bottom:6px}.price b{font:800 clamp(26px,4vw,36px)/1.1 var(--head)}
 .foot{text-align:center;color:var(--mute);font-size:12.5px;margin-top:64px;line-height:1.9}a{color:var(--accent)}.foot .logo{max-height:56px;max-width:220px;margin-bottom:10px}
+header.has-photo{padding-top:22px}.photo{border-radius:18px;overflow:hidden;aspect-ratio:21/9;max-height:340px;margin:0 auto 26px;border:1px solid var(--line)}.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.qr-print{display:none;align-items:center;gap:16px;justify-content:center;margin-top:40px;font-size:13px;color:var(--mute);text-align:left}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-content:start}.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 20px 16px;border-bottom:6px solid var(--idle)}
 .stat.bad{border-bottom-color:var(--bad)}.stat.good{border-bottom-color:var(--ok)}.stat b{display:block;font:800 clamp(34px,5.4vw,54px)/1 var(--head);margin-bottom:8px}.stat.bad b{color:var(--bad)}.stat.good b{color:var(--ok)}
 .stat b.arrow{font-size:clamp(28px,4vw,40px);white-space:nowrap}.stat b.arrow i{font-style:normal;color:var(--mute);font-family:var(--body)}.stats{align-items:stretch}
@@ -565,7 +583,7 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--mute);font
 .ring circle:last-child{animation:fill 1.2s ease-out both}@keyframes fill{from{stroke-dasharray:0 600}}
 @media (prefers-reduced-motion:reduce){.ring circle:last-child{animation:none}}
 @media (max-width:760px){.hero{grid-template-columns:1fr;text-align:center}.first{text-align:left}.journey{grid-template-columns:1fr 1fr}.seen-grid.with-phone{grid-template-columns:1fr}.phone{max-width:230px;margin:0 auto}.step .q{min-height:0}.row{grid-template-columns:1fr auto}.row .track{grid-column:1/-1;order:3}.opp{grid-template-columns:1fr}.opp .num{grid-row:auto}}
-@media print{details{break-inside:avoid}.opp,.mo,.stat,.tile{break-inside:avoid}.video,.btn{display:none}.ring circle:last-child{animation:none}}
+@media print{details{break-inside:avoid}.opp,.mo,.stat,.tile{break-inside:avoid}.video,.btn{display:none}.ring circle:last-child{animation:none}.qr-print{display:flex}}
 """
 LABEL = {"problem": "Needs work", "ok": "In place", "not_checked": "Not checked"}
 
@@ -617,7 +635,10 @@ def render(audit, style, view, base=None, since=None):
           "rivals": "Competitive Intelligence", "ai": "AI Visibility", "all": "Full Findings", "plan": "Recommended Plan", "profile": "Subject Profile"} if classified else
          {"kick": "Local presence audit", "title": "Local Presence Audit", "journey": "The customer's path", "good": "What is working", "opps": "Biggest opportunities",
           "rivals": "Side by side with nearby competitors", "ai": "What AI tools say", "all": "Every check", "plan": "Recommended plan", "profile": "The business"})
-    P = [f'<div class="bar"></div><div class="wrap"><header><div class="kicker">{E(W["kick"])}</div><h1>{E(b["name"])}</h1>'
+    photo = data_uri(base, b.get("photo"))
+    hp = ' class="has-photo"' if photo else ""
+    P = [f'<div class="bar"></div><div class="wrap"><header{hp}>'
+         + (f'<div class="photo"><img src="{photo}" alt="{E(b["name"])}"></div>' if photo else "") + f'<div class="kicker">{E(W["kick"])}</div><h1>{E(b["name"])}</h1>'
          f'<p class="who">{E(W["title"])}</p><div class="meta">{E(b["category"])} · {E(b["town"])} · Compiled {E(audit.get("compiled", ""))}'
          + (f' · Prepared by {E(pb["name"])}' if pb.get("name") else "") + "</div>" + ('<div class="stamp">Eyes only</div>' if classified else "") + "</header>"]
     # hero
@@ -756,9 +777,12 @@ def render(audit, style, view, base=None, since=None):
                  + (f'<p style="margin:0 0 18px">{E(pb["name"])} prepared this for you and can walk you through it.</p>' if pb.get("name") else '<p style="margin:0 0 18px">The next step is a short conversation.</p>')
                  + f'<a class="btn" href="{E(pb["cta_url"])}" rel="noopener">{E(pb["cta_label"])}</a></div></section>')
     logo = data_uri(base, pb.get("logo"))
+    if audit.get("published_url"):
+        P.append(f'<div class="qr-print">{qr.svg(audit["published_url"], 120)}<span>Scan to open this page<br>{E(audit["published_url"])}</span></div>')
     P.append('<div class="foot">' + (f'<img class="logo" src="{logo}" alt="{E(pb.get("name", ""))}"><br>' if logo else "") + (f'Prepared by {E(pb["name"])}' + (f' · {E(pb["contact"])}' if pb.get("contact") else "") + "<br>" if pb.get("name") else "")
              + f'Compiled from public pages{" and what the owner told us" if (audit.get("permission") or {}).get("owner_agreed") else ""} on the dates shown. '
-               "Nothing here is an estimate: a check that could not be made is marked not checked.</div></div>")
+               "Nothing here is an estimate: a check that could not be made is marked not checked."
+             + (f'<br>Photo: {E(b["photo_credit"])}' if photo and b.get("photo_credit") else "") + "</div></div>")
     theme = THEMES["classified"] if classified else (THEMES["plain"].replace("__PAPER__", hexcolor(pb.get("paper"), "#ffffff")).replace("__INK__", hexcolor(pb.get("ink"), "#0f1424"))
                                                      .replace("__ACCENT__", hexcolor(pb.get("accent"), "#12379b")).replace("__ONACCENT__", on_color(hexcolor(pb.get("accent"), "#12379b"))))
     fonts = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600;800&family=Special+Elite&display=swap" rel="stylesheet">'
@@ -767,6 +791,180 @@ def render(audit, style, view, base=None, since=None):
             '<meta name="robots" content="noindex,nofollow,noarchive">'
             f'<title>{E(b["name"])}: {E(W["title"])}</title><meta property="og:title" content="{E(b["name"])}: {E(W["title"])}">'
             f'<meta property="og:description" content="{n_bad} gaps found, {n_ok} things in place. Prepared for {E(b["name"])}.">{fonts}<style>{theme}{CSS_BASE}</style></head><body>' + "".join(P) + "</body></html>")
+
+
+LEAVE_CSS = """
+@page{size:Letter;margin:0}*{box-sizing:border-box}html,body{margin:0}
+body{font:13.5px/1.42 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#10131c;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{width:8.5in;height:11in;padding:.5in .55in .4in;display:flex;flex-direction:column;overflow:hidden;margin:0 auto}
+.band{height:8px;background:var(--a);margin:-.5in -.55in .28in}
+.k{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#5b6478}h1{font-size:40px;line-height:1.02;margin:4px 0 2px;letter-spacing:-.02em}
+.sub{color:#5b6478;font-size:13px;margin:0 0 .15in}
+.top{display:grid;grid-template-columns:1.55in 1fr;gap:.3in;align-items:center;border:1.5px solid #dfe3ea;border-radius:12px;padding:.18in .24in}
+.ring{position:relative;width:1.55in}.ring svg{display:block;width:100%;transform:rotate(-90deg)}.ring .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800;font-size:27px;line-height:1}
+.ring .in small{display:block;font-weight:500;font-size:9.5px;color:#5b6478;margin-top:3px}
+.v{font-size:25px;font-weight:800;line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}.v em{font-style:normal;color:#c2303a}.v span{color:#0f8a55}
+.nums{display:flex;gap:.22in;flex-wrap:wrap;font-size:12px;color:#5b6478}.nums b{display:block;font-size:20px;color:#10131c;line-height:1.1}
+h2{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--a);margin:.17in 0 .07in}
+.fx{display:grid;grid-template-columns:.42in 1fr;gap:0 .12in;padding:.065in 0;border-bottom:1px solid #e6e9ef}.fx:last-child{border:0}
+.fx i{font:800 26px/1 system-ui;color:var(--a);font-style:normal}.fx b{font-size:15.5px;line-height:1.2;display:block}.fx span{color:#3a4254}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:.3in}
+.row{display:grid;grid-template-columns:1.25in 1fr .5in;gap:.08in;align-items:center;margin:0 0 5px;font-size:12px}.row .t{height:13px;background:#eef0f4;border-radius:4px;overflow:hidden}
+.row .t i{display:block;height:100%;background:#b9c0cc}.row.you .t i{background:var(--a)}.row.you{font-weight:700}.row .c{text-align:right;font-weight:700}
+.ai{display:flex;gap:6px;flex-wrap:wrap}.ai span{border-radius:6px;padding:4px 9px;font-size:12px;font-weight:600;background:#fbe9ea;color:#c2303a}.ai span.y{background:#e6f4ec;color:#0f8a55}
+.end{margin-top:auto;display:grid;grid-template-columns:1fr auto;gap:.3in;align-items:center;border-top:2px solid var(--a);padding-top:.12in}
+.end b{font-size:17px;display:block;margin-bottom:3px}.end svg{display:block}.end .logo{max-height:.5in;max-width:1.8in;display:block;margin-bottom:6px}
+.fine{font-size:9px;color:#7a8296;margin-top:.1in}
+@media screen{body{background:#e9ebf0}.sheet{background:#fff;margin:.3in auto;box-shadow:0 6px 30px rgba(0,0,0,.12)}}
+"""
+
+
+def clip(text, n):
+    t = " ".join(str(text or "").split())
+    return t if len(t) <= n else t[:n - 1].rsplit(" ", 1)[0] + "…"
+
+
+def render_leave(audit, base):
+    """One printed page: the name, the count, the three fixes, the review bars, and a code that leads to the full page."""
+    b, pb, fs = audit["business"], audit.get("prepared_by") or {}, audit["findings"]
+    sc, probs = scores(audit), ranked(audit)
+    n_ok, n_bad = sum(x["ok"] for x in sc), sum(x["problem"] for x in sc)
+    checked, r, c = n_ok + n_bad, 84, 2 * 3.14159265 * 84
+    accent = hexcolor(pb.get("accent"), "#12379b")
+    P = [f'<div class="sheet" style="--a:{accent}"><div class="band"></div><div class="k">Local presence audit · {E(audit.get("compiled", ""))}</div><h1>{E(clip(b["name"], 44))}</h1>'
+         f'<p class="sub">{E(b["category"])} · {E(b["town"])}' + (f' · Prepared by {E(pb["name"])}' if pb.get("name") else "") + "</p>"]
+    nums = []
+    if isinstance(b.get("reviews"), (int, float)) and not isinstance(b.get("reviews"), bool):
+        nums.append((b["reviews"], "Google reviews"))
+    if isinstance(b.get("rating"), (int, float)) and not isinstance(b.get("rating"), bool):
+        nums.append((b["rating"], "star rating"))
+    ai = audit.get("ai_answers") or []
+    if ai:
+        nums.append((f'{sum(1 for q in ai if q["named"])} of {len(ai)}', "AI answers name you"))
+    P.append(f'<div class="top"><div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="{r}" fill="none" stroke="#e6e9ef" stroke-width="18"/>'
+             f'<circle cx="100" cy="100" r="{r}" fill="none" stroke="#0f8a55" stroke-width="18" stroke-linecap="round" stroke-dasharray="{(n_ok / checked if checked else 0) * c:.1f} {c:.1f}"/></svg>'
+             f'<div class="in"><div>{n_ok}/{checked}<small>checks in place</small></div></div></div>'
+             f'<div><p class="v"><em>{n_bad} gap{"s" if n_bad != 1 else ""}</em> found. <span>{n_ok} thing{"s" if n_ok != 1 else ""}</span> in place.</p>'
+             '<div class="nums">' + "".join(f"<div><b>{E(v)}</b>{E(lab)}</div>" for v, lab in nums) + f"<div><b>{checked} of {len(FINDINGS)}</b>points checked</div></div></div></div>")
+    if probs:
+        P.append("<h2>The three fixes worth making first</h2>")
+        for i, f in enumerate(probs[:3], 1):
+            P.append(f'<div class="fx"><i>{i:02d}</i><div><b>{E(f["fix_title"])}</b><span>{E(clip(fs[f["id"]]["seen"], 150))}</span></div></div>')
+    rows = [{"name": b["name"], "reviews": b.get("reviews"), "you": True}] + [dict(x, you=False) for x in (audit.get("rivals") or [])]
+    counted = sorted((x for x in rows if isinstance(x.get("reviews"), (int, float)) and not isinstance(x.get("reviews"), bool)), key=lambda x: -x["reviews"])[:4]
+    if not any(x["you"] for x in counted):
+        counted = []
+    left = ""
+    if len(counted) >= 2:
+        top = max(x["reviews"] for x in counted) or 1
+        left = "<div><h2>Google reviews, side by side</h2>" + "".join(
+            f'<div class="row{" you" if x["you"] else ""}"><div>{E(clip(x["name"], 22))}</div><div class="t"><i style="width:{max(2, round(100 * x["reviews"] / top))}%"></i></div><div class="c">{E(x["reviews"])}</div></div>' for x in counted) + "</div>"
+    right = ""
+    if ai:
+        right = ("<div><h2>Asked for a recommendation, AI tools said</h2><div class=\"ai\">" + "".join(f'<span class="{"y" if q["named"] else ""}">{E(clip(q["tool"], 22))}: {"named" if q["named"] else "not named"}</span>' for q in ai[:5])
+                 + f'</div><p style="margin:6px 0 0;color:#5b6478;font-size:11.5px">Question: "{E(clip(ai[0]["question"], 70))}"</p></div>')
+    good = [FINDINGS[i]["title"] for i in FINDINGS if fs.get(i, {}).get("status") == "ok"][:4]
+    if not right and good:
+        right = "<div><h2>Already in place</h2>" + "".join(f'<div style="margin:0 0 4px">✓ {E(clip(g, 60))}</div>' for g in good) + "</div>"
+    if left or right:
+        P.append(f'<div class="cols">{left}{right}</div>')
+    plan = sorted(audit.get("plan") or [], key=lambda x: x.get("month", 0))[:3]
+    strong = ("<div><h2>Already in place</h2>" + "".join(f'<div style="margin:0 0 4px">✓ {E(clip(g, 62))}</div>' for g in good[:3]) + "</div>") if good and ai else ""
+    first = ("<div><h2>The first three months</h2>" + "".join(f'<div style="margin:0 0 5px"><b>Month {int(x["month"])}:</b> {E(clip("; ".join(x["items"][:2]), 78))}</div>' for x in plan) + "</div>") if plan else ""
+    if strong or first:
+        P.append(f'<div class="cols">{strong}{first}</div>')
+    url = audit.get("published_url") or ""
+    logo = data_uri(base, pb.get("logo"))
+    P.append('<div class="end"><div>' + (f'<img class="logo" src="{logo}" alt="">' if logo else "")
+             + (f"<b>The full report, with every check and a twelve-month plan, is one scan away.</b>" if url else "<b>The full report covers every check and a twelve-month plan.</b>")
+             + (f'{E(pb["name"])}' + (f' · {E(pb["contact"])}' if pb.get("contact") else "") if pb.get("name") else "")
+             + (f'<div style="color:#5b6478;font-size:11px;margin-top:3px">{E(url)}</div>' if url else "") + "</div>" + (qr.svg(url, 118) if url else "<div></div>") + "</div>"
+             '<div class="fine">Compiled from public pages' + (" and what the owner told us" if (audit.get("permission") or {}).get("owner_agreed") else "")
+             + f' on {E(audit.get("compiled", ""))}. Nothing here is an estimate: what could not be checked is not counted.</div></div>')
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'
+            f'<title>{E(b["name"])}: local presence audit, one page</title><style>{LEAVE_CSS}</style></head><body>' + "".join(P) + "</body></html>")
+
+
+def cmd_leave(a):
+    audit = load(a.file)
+    base = Path(a.file).resolve().parent
+    fix, _look = problems(audit, base)
+    if fix:
+        for x in fix:
+            print("FIX   " + x)
+        sys.exit(f"{len(fix)} thing(s) to fix before a sheet is made. Run: audit.py check {a.file}")
+    out = base / "leave-behind.html"
+    out.write_text(render_leave(audit, base), encoding="utf-8")
+    print(json.dumps({"page": str(out), "has_code": bool(audit.get("published_url")),
+                      "note": "One Letter-size page. Print it from a browser, or make a PDF with: node leave_pdf.mjs " + str(out) + ". "
+                              + ("The code leads to the published page." if audit.get("published_url") else "There is no code on it yet: publish the page and set published_url, then run this again.")}, indent=1))
+
+
+def slugify(name):
+    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", str(name).lower())).strip("-")[:50]
+
+
+def cmd_batch(a):
+    try:
+        rows = list(csv.DictReader(Path(a.list).read_text(encoding="utf-8-sig").splitlines()))
+    except OSError as e:
+        sys.exit(f"Cannot read the list: {e}")
+    if not rows or not {"name", "category", "town"} <= {k.strip().lower() for k in rows[0]}:
+        sys.exit("The list is a CSV file whose first line is: name,category,town,url (url may be left empty).")
+    if len(rows) > 50:
+        sys.exit("At most 50 businesses in one list. Each still needs its own checks; a shorter list done well beats a long one done thinly.")
+    out = []
+    for row in rows:
+        r = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
+        slug = slugify(r.get("name", ""))
+        if not (slug and len(slug) >= 2 and r.get("category") and r.get("town")):
+            out.append({"name": r.get("name", ""), "started": False, "why": "a name, a category and a town are all needed"})
+            continue
+        f = Path("Audits") / slug / "audit.json"
+        if f.exists():
+            out.append({"name": r["name"], "slug": slug, "started": False, "why": "an audit with this name is already there; it was left as it is"})
+            continue
+        cmd_new(argparse.Namespace(slug=slug, name=r["name"], category=r["category"], town=r["town"], url=r.get("url", ""), quiet=True))
+        site = None
+        if r.get("url") and not a.no_site:
+            audit = load(f)
+            m = measure(r["url"])
+            audit["site"] = m
+            for fid, (status, seen) in site_suggestions(m).items():
+                audit["findings"][fid] = {"status": status, "seen": seen, "source": m.get("final_url") or m["url"], "on": m["seen"], "by": "audit.py site"}
+            save(f, audit)
+            site = "measured" if m.get("reached") else "not reached"
+        out.append({"name": r["name"], "slug": slug, "started": True, "audit": str(f), "website": site or "no address given"})
+    print(json.dumps({"businesses": out, "note": "Each audit is started and its website measured where an address was given. Every other check is still made one business at a time: "
+                      "do not copy findings from one business to another, and do not mark a check without seeing it for that business. `audit.py index` lists them all."}, indent=1))
+
+
+def cmd_index(a):
+    root = Path("Audits")
+    rows = []
+    for f in sorted(root.glob("*/audit.json")):
+        try:
+            au = json.loads(f.read_text(encoding="utf-8"))
+            sc = scores(au)
+        except (ValueError, KeyError, OSError):
+            continue
+        n_ok, n_bad = sum(x["ok"] for x in sc), sum(x["problem"] for x in sc)
+        page = root / "_site" / str(au.get("address")) / "index.html"
+        rows.append((au["business"], n_ok, n_bad, n_ok + n_bad, f.parent.name, page if page.is_file() else None, au.get("published_url") or "", (f.parent / "leave-behind.html").is_file()))
+    if not rows:
+        sys.exit("No audits found in the Audits folder here.")
+    body = "".join(
+        f'<tr><td><b>{E(b["name"])}</b><br><span>{E(b.get("category", ""))} · {E(b.get("town", ""))}</span></td><td class="bad">{bad}</td><td class="ok">{ok}</td><td>{done} of {len(FINDINGS)}</td><td>'
+        + (f'<a href="{E(page.relative_to(root).as_posix())}">page</a>' if page else "not built") + (f' · <a href="{E(slug)}/leave-behind.html">one-page sheet</a>' if leave else "")
+        + (f'<br><span>{E(url)}</span>' if url else "") + "</td></tr>" for b, ok, bad, done, slug, page, url, leave in sorted(rows, key=lambda x: -x[2]))
+    (root / "index.html").write_text(
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Audits</title>'
+        "<style>body{font:17px/1.5 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;margin:0;padding:32px clamp(16px,5vw,48px);color:#10131c}h1{margin:0 0 4px}p{color:#5b6478;margin:0 0 22px}"
+        ".scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid #dfe3ea;vertical-align:top}"
+        "th{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#5b6478}td span{color:#5b6478;font-size:14.5px}.bad{color:#c2303a;font-weight:800;font-size:22px}.ok{color:#0f8a55;font-weight:800;font-size:22px}</style></head><body>"
+        f"<h1>Audits</h1><p>{len(rows)} on this computer, most gaps first. This list is for you: it stays on this computer and is never published.</p>"
+        f'<div class="scroll"><table><tr><th>Business</th><th>Gaps</th><th>In place</th><th>Checked</th><th>Pages</th></tr>{body}</table></div></body></html>', encoding="utf-8")
+    print(json.dumps({"index": str(root / "index.html"), "audits": len(rows), "note": "This list stays on this computer. It sits outside the folder that is published, so the private addresses are not gathered in one public place."}, indent=1))
 
 
 def cmd_dossier(a):
@@ -814,6 +1012,9 @@ def main():
     p = sub.add_parser("dossier"); p.add_argument("file"); p.add_argument("--style", choices=("classified", "plain"), default="classified")
     p.add_argument("--view", choices=("client", "member"), default="client"); p.add_argument("--since"); p.set_defaults(fn=cmd_dossier)
     p = sub.add_parser("gaps"); p.add_argument("file"); p.set_defaults(fn=cmd_gaps)
+    p = sub.add_parser("leave"); p.add_argument("file"); p.set_defaults(fn=cmd_leave)
+    p = sub.add_parser("batch"); p.add_argument("list"); p.add_argument("--no-site", action="store_true"); p.set_defaults(fn=cmd_batch)
+    p = sub.add_parser("index"); p.set_defaults(fn=cmd_index)
     p = sub.add_parser("plan"); p.add_argument("file"); p.add_argument("--replace", action="store_true"); p.set_defaults(fn=cmd_plan)
     p = sub.add_parser("catalog"); p.set_defaults(fn=cmd_catalog)
     a = ap.parse_args()

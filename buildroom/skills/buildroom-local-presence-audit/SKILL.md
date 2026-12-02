@@ -56,6 +56,7 @@ Write `business.summary` (two or three sentences on what this business is) and `
    - **A recorded message:** if the member records a short video for the owner (YouTube, Loom or Vimeo), put its link in `prepared_by.video`. Suggest it once: a face and a name is what gets a reply.
    - **A way to reply:** `prepared_by.cta_label` (the words on the button) and `prepared_by.cta_url` (the member's booking link, `mailto:` or `tel:`). Ask for this one; a page with no next step wastes the work.
    - **The member's logo:** copy the file into the audit's folder and name it in `prepared_by.logo`.
+   - **A photo of the place:** only one the member took themselves or the owner gave them. Copy it into the audit's folder, name it in `business.photo`, and say whose it is in `business.photo_credit`. Never copy a picture from a Google profile, a review site or the business's website without the owner's say-so.
 2. Ask one question: the classified dossier style, or the plain professional style in the member's brand colors? If the member has a brand kit (`Design/System/tokens.json`), fill `prepared_by` from it for the plain style.
 3. `audit.py dossier Audits/SLUG/audit.json --style ...` builds the owner's page at a private address. `--view member` builds the member's own worksheet, which names the Build Room tool and the words to say for each fix. The worksheet is never published and never sent to the owner.
 4. Publish as `references/dossier.md` says: `scripts/publish.py Audits/_site --project NAME` when the member's Cloudflare key is on the Key Ring; otherwise hand over the file. Say plainly which happened.
@@ -67,6 +68,14 @@ Write `business.summary` (two or three sentences on what this business is) and `
 3. `audit.py gaps Audits/SLUG/audit.json` and pass its `kinds` to `buildroom_report` with this session's name. It carries labels and counts only.
 4. Add one §8 Session Log row to the member's Business File: the date, "Local Presence Audit", and the audit's folder. Nothing about the audited business goes in the member's file.
 5. One next step: the first fix on the list, with its words.
+
+### The one-page sheet
+
+`audit.py leave Audits/SLUG/audit.json` makes one Letter-size page to print and hand over in person: the name, the count, the three fixes worth making first, the review bars, what is already in place and the first three months. `node scripts/leave_pdf.mjs Audits/SLUG/leave-behind.html` turns it into a PDF and says whether it fits one page; without a browser tool, the member prints it from their browser. Once the page is published with `publish.py ... --domain`, run `leave` again: the sheet then carries a QR code that opens the full page.
+
+### Many businesses at once
+
+"Audit every bakery on Main Street": put them in a CSV file (`name,category,town,url`) and run `audit.py batch LIST.csv`. It starts an audit for each (fifty at most) and measures each website. Everything else is still checked one business at a time: never copy a finding from one business to another. `audit.py index` writes `Audits/index.html`, the member's own list of every audit with its counts and pages. That list stays on their computer; it is never published, so the private addresses are not gathered in one public place.
 
 ### Running it again (months 6 and 12 of a program)
 

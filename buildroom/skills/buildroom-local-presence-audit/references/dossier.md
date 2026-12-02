@@ -28,8 +28,18 @@ All optional. The page is complete without any of them, and `audit.py check` ref
 | `prepared_by.video` | A recorded message near the top, embedded from YouTube, Loom or Vimeo. Only those three are embedded. |
 | `prepared_by.cta_label`, `prepared_by.cta_url` | One button at the end. The address starts with `https://`, `mailto:` or `tel:`. |
 | `prepared_by.logo` | The member's logo in the footer. The file sits in the audit's folder. |
+| `business.photo`, `business.photo_credit` | A wide photo of the place above the name. The credit is required: a photo the member took, or one the owner supplied. A picture lifted from a Google profile, a review site or the business's own website is somebody else's work; do not use one without the owner's say-so. |
+| `published_url` | The page's full address once it is live. `publish.py --domain` fills it in. With it, a printed copy of the page and the one-page sheet carry a QR code back to the live page. |
 
 Pictures are stored inside the page itself, so it is still one file that can be emailed. A link to the page previews with the business's name when it is texted or pasted into a chat.
+
+## The one-page sheet
+
+`audit.py leave AUDIT` writes `leave-behind.html` beside the audit: one Letter page on white, in the member's accent color, made to be printed and left on a counter. It never goes in the published folder. `leave_pdf.mjs` makes the PDF and reports `fits_one_page`; if it says false, shorten what was seen on the first three fixes. The QR code is drawn by `qr.py` on the member's computer: no outside service sees the address.
+
+## Many at once, and the member's own list
+
+`audit.py batch LIST.csv` starts up to fifty audits and measures their websites. `audit.py index` writes `Audits/index.html` for the member: every audit, most gaps first, with links to its page and sheet. It is deliberately outside `_site`. A public index would gather every private address in one place, so there is none.
 
 ## What changed since last time
 

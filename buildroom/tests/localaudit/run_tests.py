@@ -170,6 +170,13 @@ def main():
     check("check: a picture that is not there is refused", rc != 0 and "business.screenshot: the file missing.png is not in the audit's folder" in out)
     rc, out = fixes(lambda b: b["prepared_by"].update(logo="../../../etc/passwd"))
     check("check: a picture must sit in the audit's own folder", rc != 0 and "prepared_by.logo: a picture must sit in the audit's own folder" in out)
+    def photo_no_credit(b):
+        (af.parent / "front.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        b["business"].update(photo="front.png", photo_credit="")
+    rc, out = fixes(photo_no_credit)
+    check("check: a photo needs to say whose it is", rc != 0 and "business.photo needs business.photo_credit" in out and "without the owner's say-so" in out)
+    rc, out = fixes(lambda b: b.__setitem__("published_url", "https://example.com/somewhere-else/"))
+    check("check: the published address must be this audit's own page", rc != 0 and "published_url is the page's full https address" in out)
     rc, out = fixes(lambda b: None)
     check("check: a page with no way to reply is flagged", "cta_url is empty" in out)
     rc, out = fixes(lambda b: b.__setitem__("plan", [{"title": "Month one", "what": "old style"}]))
@@ -273,6 +280,25 @@ def main():
     rc, _, err = run(w, AUDIT, "dossier", af, "--since", af.parent / "other.json")
     check("since: an audit of a different business is refused", rc != 0 and "same business" in err)
     (af.parent / "other.json").unlink(); (af.parent / "older.json").unlink()
+    b3 = json.loads(af.read_text())
+    b3["business"].update(photo="site.png", photo_credit="Taken by the member, 2026")
+    b3["published_url"] = f"https://audits.example.com/{b3['address']}/"
+    af.write_text(json.dumps(b3, ensure_ascii=False))
+    rc, out3, _ = run(w, AUDIT, "dossier", af)
+    pg = Path(json.loads(out3)["page"]).read_text()
+    check("dossier: a photo of the place sits above the name, with its credit", '<header class="has-photo"><div class="photo"><img src="data:image/png' in pg and "Photo: Taken by the member, 2026" in pg)
+    check("dossier: a printed copy carries a code back to the live page", 'class="qr-print"' in pg and "<svg" in pg.split('class="qr-print"')[1][:200] and b3["published_url"] in pg)
+    rc, out3, _ = run(w, AUDIT, "leave", af)
+    lv = Path(json.loads(out3)["page"])
+    sheet = lv.read_text()
+    check("leave-behind: one sheet beside the audit, never in the published folder", rc == 0 and lv == (af.parent / "leave-behind.html").resolve() and not list((w / "Audits/_site").rglob("leave-behind.html")))
+    check("leave-behind: the name, the count, three fixes and the code", "<h1>Rosa&#x27;s &lt;b&gt;Bakery&lt;/b&gt;</h1>" in sheet and sheet.count('class="fx"') == 3 and "gaps</em> found" in sheet
+          and "size:Letter" in sheet and 'aria-label="QR code"' in sheet and json.loads(out3)["has_code"] is True)
+    check("leave-behind: names no Build Room tool and promises nothing", "buildroom-" not in sheet and "Build Room" not in sheet and "Nothing here is an estimate" in sheet)
+    b3["published_url"] = ""; af.write_text(json.dumps(b3, ensure_ascii=False))
+    rc, out3, _ = run(w, AUDIT, "leave", af)
+    check("leave-behind: with no published page there is no code, and it says so", json.loads(out3)["has_code"] is False and 'aria-label="QR code"' not in lv.read_text() and "no code on it yet" in out3)
+    b3["business"].update(photo="", photo_credit=""); af.write_text(json.dumps(b3, ensure_ascii=False))
     run(w, AUDIT, "dossier", af)
     check("dossier: the year is laid out month by month, with both prices as the member wrote them", page.count('class="mo"') == 12 and "$750 per month" in page and "$7,500 for the year" in page and 'class="price best"' in page)
     rc, out, _ = run(w, AUDIT, "dossier", af, "--style", "plain")
@@ -304,6 +330,46 @@ def main():
     rc, out, _ = run(w, AUDIT, "catalog")
     check("catalog command: lists every check with its fix", rc == 0 and len(json.loads(out)["checks"]) == 32)
 
+    # ---- the QR code
+    sys.path.insert(0, str(SK / "scripts"))
+    import qr
+    g = qr.matrix("https://audits.example.com/abc123def456/")
+    n = len(g)
+    finder = lambda r0, c0: all(g[r0 + r][c0 + c] == (r in (0, 6) or c in (0, 6) or (2 <= r <= 4 and 2 <= c <= 4)) for r in range(7) for c in range(7))
+    check("qr: a square code with its three corner marks and timing lines", n == 17 + 4 * ((n - 17) // 4) and all(len(row) == n for row in g) and finder(0, 0) and finder(0, n - 7) and finder(n - 7, 0)
+          and all(g[6][i] == (i % 2 == 0) for i in range(8, n - 8)) and g[n - 8][8] is True)
+    known = qr.matrix("HELLO")
+    import hashlib
+    digest = hashlib.sha256("".join("1" if v else "0" for row in g for v in row).encode()).hexdigest()
+    check("qr: this address draws exactly the code an independent QR library drew for it", digest == "c0adbd68c084ff312e19527e421013849552775758da955687aa41d36f474caa", digest)
+    check("qr: draws the same code every time", known == qr.matrix("HELLO") and len(known) == 21)
+    sizes = {len(qr.matrix("https://example.com/" + "a" * k)) for k in (0, 30, 60, 90, 120, 150, 180)}
+    check("qr: grows with the address, up to its limit", len(sizes) >= 6 and max(sizes) == 57)
+    try:
+        qr.matrix("x" * 230)
+        too_long = False
+    except ValueError:
+        too_long = True
+    check("qr: an address too long to draw is refused, not cut short", too_long)
+    check("qr: the picture has a quiet border and no outside parts", 'viewBox="0 0 %d %d"' % (n + 8, n + 8) in qr.svg("https://audits.example.com/abc123def456/") and "http://www.w3.org/2000/svg" in qr.svg("x") and "<script" not in qr.svg("x"))
+
+    # ---- many at once
+    (w / "list.csv").write_text('name,category,town,url\nDesert Crumb,Bakery,"Mesa, AZ",' + base + '/good\nMain Street Bread Co,Bakery,"Mesa, AZ",\n,Bakery,Mesa,\nRosas,Bakery,Mesa,\n')
+    rc, outb, _ = run(w, AUDIT, "batch", "list.csv")
+    bl = json.loads(outb)["businesses"]
+    dc = json.loads((w / "Audits/desert-crumb/audit.json").read_text())
+    check("batch: starts an audit for each business and measures its website", rc == 0 and [x["started"] for x in bl] == [True, True, False, False] and bl[0]["website"] == "measured" and dc["site"]["reached"]
+          and dc["findings"]["tap-to-call"]["status"] == "ok" and bl[1]["website"] == "no address given", outb)
+    check("batch: an audit already there is left as it is", "already there" in bl[3]["why"] and json.loads(af.read_text())["business"]["name"].startswith("Rosa's"))
+    check("batch: every check that needs a person stays not checked", dc["findings"]["review-volume"]["status"] == "not_checked" and "one business at a time" in outb)
+    (w / "big.csv").write_text("name,category,town,url\n" + "".join(f"Shop {i},Bakery,Mesa,\n" for i in range(51)))
+    rc, _, err = run(w, AUDIT, "batch", "big.csv")
+    check("batch: a list over fifty is refused", rc != 0 and "At most 50" in err)
+    rc, outi, _ = run(w, AUDIT, "index")
+    idx = (w / "Audits/index.html").read_text()
+    check("index: lists every audit with its counts, on this computer only", rc == 0 and json.loads(outi)["audits"] == 3 and "Desert Crumb" in idx and "never published" in idx
+          and not (w / "Audits/_site/index.html").read_text().count("Desert Crumb"))
+
     # ---- publishing
     rc, out, _ = run(w, PUBLISH, "Audits/_site", "--project", "audits", "--dry-run")
     check("publish --dry-run: lists the pages and uploads nothing", rc == 0 and sorted(json.loads(out)["would_publish"]) == sorted(["index.html", a["address"] + "/index.html"]))
@@ -323,6 +389,12 @@ def main():
     check("publish: uploads the folder with Cloudflare's own tool and reports the address", r["published"] and r["cloudflare_address"] == "https://abc123.audits.pages.dev"
           and "wrangler pages deploy Audits/_site --project-name audits" in log.read_text(), out)
     check("publish: the token is never printed or put on the command line", TOKEN not in out and TOKEN not in log.read_text())
+    rc, out, _ = run(w, PUBLISH, "Audits/_site", "--project", "audits", "--domain", "audits.example.com", env=path)
+    rec = json.loads(out)["recorded"]
+    check("publish --domain: writes each published page's address into its audit", len(rec) == 1 and json.loads(af.read_text())["published_url"] == f"https://audits.example.com/{a['address']}/"
+          and json.loads((w / "Audits/desert-crumb/audit.json").read_text())["published_url"] == "", out)
+    rc, _, err = run(w, PUBLISH, "Audits/_site", "--project", "audits", "--domain", "https://audits.example.com/x", env=path)
+    check("publish --domain: only a bare domain name is accepted", rc != 0 and "bare domain name" in err)
     npx(1, "Project not found.")
     rc, out, _ = run(w, PUBLISH, "Audits/_site", "--project", "audits", env=path)
     check("publish: a refusal is reported with the token removed", json.loads(out)["published"] is False and json.loads(out)["why"] == "refused" and "Project not found" in out and TOKEN not in out and "***" in out)
@@ -350,8 +422,10 @@ def main():
     check("key ring: Cloudflare can be added without the key entering the chat", '"cloudflare": {' in ring and "CLOUDFLARE_API_TOKEN" in ring and "CLOUDFLARE_ACCOUNT_ID" in ring)
     shot = (SK / "scripts/site_shot.mjs").read_text()
     check("site picture: opens one address at a phone width and touches nothing", "isMobile: true" in shot and ".click(" not in shot and ".fill(" not in shot and "The page works without one" in shot)
-    std = {"base64", "argparse", "html", "json", "re", "secrets", "sys", "time", "urllib", "datetime", "pathlib", "os", "shutil", "subprocess"}
-    for script in (AUDIT, PUBLISH):
+    pdf = (SK / "scripts/leave_pdf.mjs").read_text()
+    check("sheet to PDF: checks it fits one page and goes nowhere online", "fits_one_page" in pdf and "format: 'Letter'" in pdf and "http" not in pdf.split("*/")[1])
+    std = {"hashlib", "csv", "qr", "base64", "argparse", "html", "json", "re", "secrets", "sys", "time", "urllib", "datetime", "pathlib", "os", "shutil", "subprocess"}
+    for script in (AUDIT, PUBLISH, SK / "scripts/qr.py"):
         tree = ast.parse(script.read_text())
         used = {n.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for n in node.names} | {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
         check(f"{script.name}: standard library only", used <= std, used - std)
