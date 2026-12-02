@@ -48,8 +48,9 @@ Follow `references/audit-method.md`.
 
 Write `business.summary` (two or three sentences on what this business is) and `business.known_for` (what its own reviews praise, in plain words). For each rival, one line on its strength and one on this business's edge, each supported by something you saw. If you saw no edge, leave it empty: do not flatter.
 
-### Phase 4: The page
+### Phase 4: The plan and the page
 
+0. `audit.py plan Audits/SLUG/audit.json` writes a twelve-month plan into the audit from the findings: the fixes in order of value, two a month, then upkeep, with the audit run again at months 6 and 12. Read it with the member and change any line to fit how they work. This is what lets the member sell a one-year program. If the member wants prices on the page, ask for them and write them into `offer.monthly` and `offer.annual` exactly as given ("$750 per month", "$7,500 for the year"). Never suggest a price, and never describe what the plan will earn.
 1. Ask one question: the classified dossier style, or the plain professional style in the member's brand colors? If the member has a brand kit (`Design/System/tokens.json`), fill `prepared_by` from it for the plain style.
 2. `audit.py dossier Audits/SLUG/audit.json --style ...` builds the owner's page at a private address. `--view member` builds the member's own worksheet, which names the Build Room tool and the words to say for each fix. The worksheet is never published and never sent to the owner.
 3. Publish as `references/dossier.md` says: `scripts/publish.py Audits/_site --project NAME` when the member's Cloudflare key is on the Key Ring; otherwise hand over the file. Say plainly which happened.

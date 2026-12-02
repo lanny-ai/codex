@@ -11,14 +11,16 @@ Ask the member which they want. Do not choose for them.
 
 ## Two views
 
-- **`--view client`** (default) is for the owner. From the top: a ring showing how many of the checks made are in place, the count of gaps, and the one fix to start with; the customer's path as five tiles with a dot for every check; what is working (strengths come first, because an owner is reading about their life's work); the four fixes worth making first, each with what was seen and an impact marker; review counts side by side with nearby rivals as bars; a tile for each AI answer; every check, folded away by area; and the member's plan if they wrote one. It never names a Build Room tool.
+- **`--view client`** (default) is for the owner. From the top: a ring showing how many of the checks made are in place, the count of gaps, and the one fix to start with; the customer's path as five tiles with a dot for every check; what is working (strengths come first, because an owner is reading about their life's work); the four fixes worth making first, each with what was seen and an impact marker; review counts side by side with nearby rivals as bars; a tile for each AI answer; every check, folded away by area; and the twelve-month plan. It never names a Build Room tool.
+- **The headline is the business's own name.** People look for their own name first; the report's title sits under it.
+- **The twelve-month plan** is a grid of twelve month cards from `audit.py plan`, each with what will be done that month. Under it, if the member gave them, two price cards: month by month, and the full year. The prices are the member's own words; the tool never works out a discount or a saving.
 - For the bars, record the business's own `business.rating` and `business.reviews` with `rating_source` and `rating_on`, and each rival's figures the same way. A rival with no review count gets no bar: nothing is drawn from a guess.
 - Every graphic is drawn from the counts in the audit. The ring is checks in place out of checks made. It is not a score and must never be described as one.
 - **`--view member`** is the member's worksheet, saved beside the audit as `worksheet.html`. Each opportunity adds "Fix it with: say ..." and the tool, or "No Build Room tool yet" for a gap. It is never published and never sent to the owner. `publish.py` refuses a folder that contains one.
 
 ## What is on the owner's page, and what is not
 
-Everything on it was seen and dated, or is marked not checked. The footer says so. The `plan` section is the member's own words about what they would do: write it with them, keep it to the work (not results), and leave prices out unless the member asks for them.
+Everything on it was seen and dated, or is marked not checked. The footer says so. The plan is work that will be done, month by month, never a result. Leave prices out unless the member asks for them.
 
 ## Privacy
 

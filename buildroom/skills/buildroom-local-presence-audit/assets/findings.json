@@ -276,7 +276,7 @@
    "say": "Make my website look like me",
    "gap": null,
    "weight": 3,
-   "fix_title": "Make the phone number one tap"
+   "fix_title": "Make calling one tap"
   },
   {
    "id": "clear-offer",
@@ -488,5 +488,12 @@
    "weight": 2,
    "fix_title": "Write a job ad that attracts the right people"
   }
- ]
+ ],
+ "upkeep": {
+  "found": "Post to the Google profile and re-check the main local searches",
+  "trusted": "Ask every customer for a review and reply to each new one",
+  "reachable": "Test the website, the call link and booking on a phone",
+  "follow-up": "Send the month's message to past customers and follow up open enquiries",
+  "run": "Go through the weekly numbers and update one written process"
+ }
 }

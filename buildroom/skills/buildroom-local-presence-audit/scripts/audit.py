@@ -10,6 +10,8 @@
                                     FIX lines for anything unsupported, LOOK lines to read again. Run until no FIX is left
   audit.py dossier Audits/SLUG/audit.json [--style classified|plain] [--view client|member]
                                     the page: Audits/_site/<private address>/index.html. Refuses while a FIX remains
+  audit.py plan  Audits/SLUG/audit.json [--replace]
+                                    write a twelve-month plan into the audit from the findings, for the member to edit
   audit.py gaps  Audits/SLUG/audit.json
                                     the problems found that no Build Room tool fixes yet, as labels for buildroom_report
   audit.py catalog                  every check, how it is made, and the tool that fixes it
@@ -232,6 +234,7 @@ def cmd_new(a):
         "ai_answers": [],
         "findings": {fid: {"status": "not_checked", "seen": "", "source": "", "on": ""} for fid in FINDINGS},
         "plan": [],
+        "offer": {"monthly": "", "annual": "", "note": ""},
     }
     save(f, audit)
     print(f"Started {f}. Every check is marked not checked. Next: audit.py site {a.url or 'URL'} --into {f}")
@@ -311,15 +314,34 @@ def problems(audit):
     ai = fs.get("ai-answers", {})
     if ai.get("status") in ("ok", "problem") and len(audit.get("ai_answers") or []) < 3:
         fix.append("ai-answers: scored with fewer than three recorded answers. Record at least three, or mark it not_checked")
-    for i, s in enumerate(audit.get("plan") or []):
+    plan = audit.get("plan") or []
+    seen_months = set()
+    for i, s in enumerate(plan):
+        mo = s.get("month")
+        if isinstance(mo, bool) or not isinstance(mo, int) or not 1 <= mo <= 12:
+            fix.append(f"plan[{i}]: month is a whole number from 1 to 12")
+        elif mo in seen_months:
+            fix.append(f"plan[{i}]: month {mo} appears twice")
+        else:
+            seen_months.add(mo)
         if not str(s.get("title", "")).strip():
             fix.append(f"plan[{i}]: no title")
-    blob = json.dumps({k: audit.get(k) for k in ("business", "prepared_by", "rivals", "ai_answers", "findings", "plan")}, ensure_ascii=False)
+        if not isinstance(s.get("items"), list) or not s["items"] or not all(isinstance(x, str) and x.strip() for x in s["items"]):
+            fix.append(f"plan[{i}]: items is a list of at least one thing that will be done that month")
+    offer = audit.get("offer") or {}
+    for k in ("monthly", "annual", "note"):
+        if offer.get(k) is not None and not isinstance(offer.get(k), str):
+            fix.append(f"offer.{k} is text, written as the member wants it shown (for example \"$750 per month\")")
+    blob = json.dumps({k: audit.get(k) for k in ("business", "prepared_by", "rivals", "ai_answers", "findings", "plan", "offer")}, ensure_ascii=False)
     if LEFTOVER.search(blob):
         fix.append("a placeholder is left in the text (for example [needs you], TBD or YOUR NAME)")
     if DASH.search(blob):
         fix.append("an em or en dash is in the text. Use a comma, a period or 'to'")
-    if PROMISE.search(json.dumps([audit.get("business"), audit.get("plan")], ensure_ascii=False)):
+    if plan and len(seen_months) != 12:
+        look.append(f"the plan covers {len(seen_months)} of 12 months. `audit.py plan` writes all twelve from the findings")
+    if (offer.get("monthly") or offer.get("annual")) and not plan:
+        look.append("a price is set but there is no plan: the page shows a price beside the twelve months it buys")
+    if PROMISE.search(json.dumps([audit.get("business"), audit.get("plan"), audit.get("offer")], ensure_ascii=False)):
         look.append("the summary or plan uses a word like 'guarantee' or '#1'. Promise the work, never the result")
     checked = sum(1 for f in fs.values() if f.get("status") in ("ok", "problem"))
     if checked < 8:
@@ -356,6 +378,53 @@ def scores(audit):
         st = [audit["findings"].get(i, {}).get("status", "not_checked") for i in ids]
         out.append({"key": key, "name": name, "question": question, "ok": st.count("ok"), "problem": st.count("problem"), "not_checked": st.count("not_checked"), "of": len(ids)})
     return out
+
+
+def build_plan(audit):
+    """Twelve months from the findings: the fixes in order of value, two a month, then keeping them working.
+    Nothing here is a promise of a result; every line is work that will be done."""
+    probs = ranked(audit)
+    fs = audit["findings"]
+    open_owner = [f for f in CATALOG["findings"] if f["how"] == "owner" and fs.get(f["id"], {}).get("status", "not_checked") == "not_checked"]
+    fix_months = [probs[i:i + 2] for i in range(0, len(probs), 2)][:10]
+    touched = [k for k, _n, _q in CATALOG["areas"] if any(f["area"] == k for f in probs)] or [k for k, _n, _q in CATALOG["areas"]]
+    months = []
+    for mo in range(1, 13):
+        items, title = [], ""
+        batch = fix_months[mo - 1] if mo - 1 < len(fix_months) else []
+        if batch:
+            items += [f["fix_title"] for f in batch]
+            names = {k: n for k, n, _q in CATALOG["areas"]}
+            areas = list(dict.fromkeys(names[f["area"]] for f in batch))
+            title = "Fix: " + " and ".join(areas)
+        if mo == 1 and open_owner:
+            items.append(f"Sit down with the owner to complete the {len(open_owner)} checks only they can answer")
+        done_areas = list(dict.fromkeys(f["area"] for m in fix_months[:mo - 1] for f in m))
+        keep = [CATALOG["upkeep"][k] for k in (done_areas if batch else touched) if k in CATALOG["upkeep"]]
+        if not batch:
+            title = "Keep it working"
+            keep = keep or [CATALOG["upkeep"]["trusted"]]
+            items += list(dict.fromkeys(keep[(mo + i) % len(keep)] for i in range(min(3, len(keep)))))
+        elif keep:
+            items.append(keep[(mo - 1) % len(keep)])
+        if mo in (3, 9):
+            items.append("Ask the AI tools the same question again and record who they name")
+        if mo in (6, 12):
+            items.append("Run this audit again and show what changed since " + ("the start" if mo == 6 else "month 6"))
+            title = ("Half-year review" if mo == 6 else "Year-end review") if not batch else title
+        months.append({"month": mo, "title": title, "items": items})
+    return months
+
+
+def cmd_plan(a):
+    audit = load(a.file)
+    if audit.get("plan") and not a.replace:
+        sys.exit("This audit already has a plan. Edit it in the file, or run again with --replace to write a new one from the findings.")
+    audit["plan"] = build_plan(audit)
+    audit.setdefault("offer", {"monthly": "", "annual": "", "note": ""})
+    save(a.file, audit)
+    print(json.dumps({"months": audit["plan"], "note": "Twelve months written into the audit from the findings, fixes first in order of value, then upkeep, with the audit run again at months 6 and 12. "
+                      "Read it with the member and change any line to fit how they work. Prices go in offer.monthly and offer.annual, in the member's own words; never suggest a figure."}, indent=1))
 
 
 def cmd_gaps(a):
@@ -422,10 +491,14 @@ details{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;backgrou
 summary::-webkit-details-marker{display:none}summary span{color:var(--mute);font-weight:400;font-size:15px}details[open] summary{border-bottom:1px solid var(--line)}
 .check{padding:12px 18px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:18px 1fr;gap:4px 12px}.check:last-child{border:0}.check .dot{margin-top:6px}.check b{font-size:16.5px}.check p{margin:2px 0 0;grid-column:2;font-size:15.5px}
 .small{color:var(--mute);font-size:14.5px}.note{border-left:4px solid var(--accent);background:var(--panel);padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0 0}
-.plan{counter-reset:p}.plan div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 10px}.plan b{font-size:18px}.plan p{margin:6px 0 0}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.mo{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px}
+.mn{font:800 40px/1 var(--head);color:var(--accent);margin-bottom:8px}.mn small{display:block;font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.mo b{display:block;font-size:16.5px;line-height:1.25;margin-bottom:6px}.mo ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.4;color:var(--mute)}.mo li{margin:0 0 5px}
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}.price{border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:var(--panel)}
+.price.best{border:2px solid var(--accent)}.price small{display:block;color:var(--mute);letter-spacing:.12em;text-transform:uppercase;font-size:12px;margin-bottom:6px}.price b{font:800 clamp(26px,4vw,36px)/1.1 var(--head)}
 .foot{text-align:center;color:var(--mute);font-size:12.5px;margin-top:64px;line-height:1.9}a{color:var(--accent)}
 @media (max-width:760px){.hero{grid-template-columns:1fr;text-align:center}.first{text-align:left}.journey{grid-template-columns:1fr 1fr}.step .q{min-height:0}.row{grid-template-columns:1fr auto}.row .track{grid-column:1/-1;order:3}.opp{grid-template-columns:1fr}.opp .num{grid-row:auto}}
-@media print{details{break-inside:avoid}.opp{break-inside:avoid}}
+@media print{details{break-inside:avoid}.opp,.mo{break-inside:avoid}}
 """
 LABEL = {"problem": "Needs work", "ok": "In place", "not_checked": "Not checked"}
 
@@ -455,8 +528,8 @@ def render(audit, style, view):
           "rivals": "Competitive Intelligence", "ai": "AI Visibility", "all": "Full Findings", "plan": "Recommended Plan", "profile": "Subject Profile"} if classified else
          {"kick": "Local presence audit", "title": "Local Presence Audit", "journey": "The customer's path", "good": "What is working", "opps": "Biggest opportunities",
           "rivals": "Side by side with nearby competitors", "ai": "What AI tools say", "all": "Every check", "plan": "Recommended plan", "profile": "The business"})
-    P = [f'<div class="bar"></div><div class="wrap"><header><div class="kicker">{E(W["kick"])}</div><h1>{E(W["title"])}</h1>'
-         f'<p class="who">{E(b["name"])}</p><div class="meta">{E(b["category"])} · {E(b["town"])} · Compiled {E(audit.get("compiled", ""))}'
+    P = [f'<div class="bar"></div><div class="wrap"><header><div class="kicker">{E(W["kick"])}</div><h1>{E(b["name"])}</h1>'
+         f'<p class="who">{E(W["title"])}</p><div class="meta">{E(b["category"])} · {E(b["town"])} · Compiled {E(audit.get("compiled", ""))}'
          + (f' · Prepared by {E(pb["name"])}' if pb.get("name") else "") + "</div>" + ('<div class="stamp">Eyes only</div>' if classified else "") + "</header>"]
     # hero
     verdict = (f'<em>{n_bad} gap{"s" if n_bad != 1 else ""}</em> found. <span>{n_ok} thing{"s" if n_ok != 1 else ""}</span> in place.' if checked
@@ -537,9 +610,18 @@ def render(audit, style, view):
             P.append(f'<div class="check"><i class="dot {st}" title="{LABEL[st]}"></i><b>{E(f["title"])}</b>{body}</div>')
         P.append("</details>")
     P.append("</section>")
-    plan = audit.get("plan") or []
+    plan = sorted(audit.get("plan") or [], key=lambda x: x.get("month", 0))
+    offer = audit.get("offer") or {}
     if plan:
-        P.append(f'<section><h3>{E(W["plan"])}</h3><div class="plan">' + "".join(f'<div><b>{E(x["title"])}</b>' + (f'<p>{E(x["what"])}</p>' if x.get("what") else "") + "</div>" for x in plan) + "</div></section>")
+        P.append(f'<section><h3>{E(W["plan"])}</h3><p class="lede">Twelve months, one step at a time.</p><div class="year">')
+        for x in plan:
+            P.append(f'<div class="mo"><div class="mn"><small>Month</small>{int(x["month"]):02d}</div><b>{E(x["title"])}</b><ul>' + "".join(f"<li>{E(it)}</li>" for it in x["items"]) + "</ul></div>")
+        P.append("</div>")
+        if offer.get("monthly") or offer.get("annual"):
+            P.append('<div class="prices">' + (f'<div class="price"><small>Month by month</small><b>{E(offer["monthly"])}</b></div>' if offer.get("monthly") else "")
+                     + (f'<div class="price best"><small>The full year</small><b>{E(offer["annual"])}</b></div>' if offer.get("annual") else "") + "</div>"
+                     + (f'<p class="small" style="margin-top:12px">{E(offer["note"])}</p>' if offer.get("note") else ""))
+        P.append("</section>")
     P.append('<div class="foot">' + (f'Prepared by {E(pb["name"])}' + (f' · {E(pb["contact"])}' if pb.get("contact") else "") + "<br>" if pb.get("name") else "")
              + f'Compiled from public pages{" and what the owner told us" if (audit.get("permission") or {}).get("owner_agreed") else ""} on the dates shown. '
                "Nothing here is an estimate: a check that could not be made is marked not checked.</div></div>")
@@ -591,6 +673,7 @@ def main():
     p = sub.add_parser("dossier"); p.add_argument("file"); p.add_argument("--style", choices=("classified", "plain"), default="classified")
     p.add_argument("--view", choices=("client", "member"), default="client"); p.set_defaults(fn=cmd_dossier)
     p = sub.add_parser("gaps"); p.add_argument("file"); p.set_defaults(fn=cmd_gaps)
+    p = sub.add_parser("plan"); p.add_argument("file"); p.add_argument("--replace", action="store_true"); p.set_defaults(fn=cmd_plan)
     p = sub.add_parser("catalog"); p.set_defaults(fn=cmd_catalog)
     a = ap.parse_args()
     a.fn(a)

@@ -160,7 +160,12 @@ def main():
     check("check: a dash is refused", rc != 0 and "em or en dash" in out)
     rc, out = fixes(lambda b: b["business"].__setitem__("summary", "TBD"))
     check("check: a placeholder is refused", rc != 0 and "placeholder" in out)
-    rc, out = fixes(lambda b: b.__setitem__("plan", [{"title": "We guarantee more calls"}]))
+    rc, out = fixes(lambda b: b.__setitem__("plan", [{"title": "Month one", "what": "old style"}]))
+    check("check: a plan line needs its month and what will be done", rc != 0 and "plan[0]: month is a whole number from 1 to 12" in out and "plan[0]: items is a list" in out)
+    rc, out = fixes(lambda b: b.__setitem__("plan", [{"month": 2, "title": "a", "items": ["x"]}, {"month": 2, "title": "b", "items": ["y"]}]))
+    check("check: a month cannot appear twice", rc != 0 and "month 2 appears twice" in out)
+    rc, out = fixes(lambda b: b.__setitem__("plan", [{"month": 1, "title": "We guarantee more calls", "items": ["x"]}]))
+    check("check: a short plan is flagged, not refused", "covers 1 of 12 months" in out)
     check("check: a promised result is flagged to read again", "LOOK" in out and "Promise the work, never the result" in out)
 
     # ---- a complete audit
@@ -183,7 +188,20 @@ def main():
     a["rivals"] = [{"name": "Desert Crumb", "rating": 4.6, "reviews": 233, "strength": "Online ordering", "edge": "Opens two hours earlier", "source": "Google Maps", "on": "2026-12-02"},
                    {"name": "No Numbers Bakery", "strength": "On the same street"}]
     a["ai_answers"] = [{"tool": t, "question": "best bakery in Mesa AZ", "on": "2026-12-02", "named": n, "others": ["Desert Crumb"]} for t, n in (("ChatGPT", False), ("Perplexity", True), ("Google AI Overview", False))]
-    a["plan"] = [{"title": "Month one: profile and reviews", "what": "Correct the category and reply to every review."}]
+    af.write_text(json.dumps(a, ensure_ascii=False))
+    rc, out, _ = run(w, AUDIT, "plan", af)
+    plan = json.loads(out)["months"]
+    probs_n = sum(1 for v in a["findings"].values() if v.get("status") == "problem")
+    fixes_in_plan = [it for m in plan for it in m["items"] if it in {f["fix_title"] for f in F.values()}]
+    check("plan: twelve months, written from the findings", rc == 0 and [m["month"] for m in plan] == list(range(1, 13)) and all(m["title"] and m["items"] for m in plan))
+    check("plan: every gap found is in it once, the most valuable first", len(fixes_in_plan) == probs_n == len(set(fixes_in_plan)) and plan[0]["items"][0] == F["profile-category"]["fix_title"], fixes_in_plan)
+    check("plan: the audit is run again at the half year and the year end", any("Run this audit again" in it for it in plan[5]["items"]) and any("since month 6" in it for it in plan[11]["items"]))
+    check("plan: the later months are upkeep, and not all the same", plan[10]["title"] == "Keep it working" and plan[9]["items"] != plan[10]["items"])
+    check("plan: no price is suggested and no result is promised", not re.search(r"\$|guarantee|more customers|more calls|revenue", json.dumps(plan), re.I) and "never suggest a figure" in out)
+    rc, _, err = run(w, AUDIT, "plan", af)
+    check("plan: an edited plan is not overwritten without being asked", rc != 0 and "--replace" in err)
+    a = json.loads(af.read_text())
+    a["offer"] = {"monthly": "$750 per month", "annual": "$7,500 for the year", "note": ""}
     af.write_text(json.dumps(a, ensure_ascii=False))
     rc, out, _ = run(w, AUDIT, "check", af)
     check("check: a complete, sourced audit passes", rc == 0 and "0 to fix" in out, out)
@@ -205,7 +223,7 @@ def main():
     check("dossier: a business name cannot inject markup", "<b>Bakery</b>" not in page and "Rosa&#x27;s &lt;b&gt;Bakery&lt;/b&gt;" in page)
     order = [page.index(html.escape(F[i]["fix_title"], quote=True)) for i in ("profile-category", "review-volume", "missed-calls", "ai-answers")]
     check("dossier: the opportunities are in the catalog's order of value, four at most", order == sorted(order) and page.count('class="opp"') == 4, order)
-    check("dossier: the lower-value problems are not promoted because a tool exists for them", F["brand-consistent"]["fix_title"] not in page)
+    check("dossier: the lower-value problems are not promoted because a tool exists for them", F["brand-consistent"]["fix_title"] not in page.split('class="year"')[0])
     check("dossier: the owner's page names no Build Room tool", "buildroom-" not in page and "Fix it with" not in page and "No Build Room tool" not in page and "Build Room" not in page)
     check("dossier: what was not checked is shown as not checked, and counted", "Not checked for this report." in page and re.search(r"\d+ of 32 points checked", page) and "not guessed" in page)
     check("dossier: AI answers are a count with the question and date, not a percentage", "was named in 1 of 3 answers" in page and "best bakery in Mesa AZ" in page and page.count('class="tile"') == 2 and page.count('class="tile yes"') == 1 and "% Visibility" not in page and "AI answers change" in page)
@@ -218,6 +236,8 @@ def main():
     check("dossier: every area shows a dot per check, and the full list is folded away", page.count('class="step') == 5 and page.count("<details>") == 5 and page.count('<i class="dot') >= 64)
     check("dossier: the footer says where it came from and that nothing is estimated", "Nothing here is an estimate" in page and "what the owner told us" in page and "Prepared by Northside Local" in page)
     check("dossier: classified style by default", "Local Presence Dossier" in page and "Eyes only" in page and "Hidden Multipliers" in page)
+    check("dossier: the business's own name is the headline", "<h1>Rosa&#x27;s &lt;b&gt;Bakery&lt;/b&gt;</h1>" in page and '<p class="who">Local Presence Dossier</p>' in page)
+    check("dossier: the year is laid out month by month, with both prices as the member wrote them", page.count('class="mo"') == 12 and "$750 per month" in page and "$7,500 for the year" in page and 'class="price best"' in page)
     rc, out, _ = run(w, AUDIT, "dossier", af, "--style", "plain")
     plain = Path(json.loads(out)["page"]).read_text()
     check("dossier: plain style uses the member's color and drops the theater", "--accent:#0b6e4f" in plain and "Eyes only" not in plain and "Biggest opportunities" in plain and "What is working" in plain and "fonts.googleapis" not in plain)
