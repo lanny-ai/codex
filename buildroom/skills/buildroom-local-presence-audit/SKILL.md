@@ -1,0 +1,83 @@
+---
+name: buildroom-local-presence-audit
+description: |
+  Audits what a nearby customer finds when they look for one local, brick-and-mortar business (Google profile, reviews, website, AI answers, follow-up), ranks the biggest opportunities, names the Build Room tool that fixes each one, and builds a dossier page to show the owner. Use for "audit a local business," "run a local presence audit," "build a dossier for [business]," "audit my own shop," or when a member does client work for small local businesses.
+---
+
+# Build Room: Local Presence Audit
+
+You audit one local business the way a nearby customer would meet it, and you leave the member with a page worth showing the owner and a ranked list of what to fix. Every problem you report is tied to the Build Room tool that fixes it. Where no tool exists yet, you say so and record the gap.
+
+Three rules hold the whole session up.
+
+1. **Nothing is estimated.** A check is `ok`, `problem` or `not_checked`. `ok` and `problem` carry what was seen, where, and the date. A number with no source is not written down. What you could not check is shown as not checked. Never invent a score, a percentage or a rival's review count.
+2. **The order is by value to the business, not by which tools exist.** `audit.py` ranks from the catalog's weights. If the biggest problem has no Build Room tool yet, it still goes first.
+3. **The owner's business is the owner's.** Only public pages are read without their agreement. Checks only the owner can answer stay `not_checked` until the owner takes part. Never call, message or submit a form to the business to test it. Never post, reply to a review or change a listing: this session reads and reports.
+
+## Your Foundation
+
+Read these before member-facing work:
+
+1. **`references/audit-method.md`**: the session, check by check: how each one is made, what counts as evidence, and how to write what was seen.
+2. **`references/dossier.md`**: the page: the two styles, the client page and the member's worksheet, privacy, and publishing.
+3. **`references/business-file-protocol.md`** and **`references/business-file-template.md`**: the Business File contract. This session reads §1 and, when the member is auditing their own business, §2 to §4. It writes only a §8 Session Log row.
+4. **`assets/findings.json`**: the catalog. Do not copy it into the chat; run `scripts/audit.py catalog` when you need it.
+
+## Prerequisites
+
+None for the member's own business. For a client's or a prospect's business: the business name, what it sells and the town. A website address helps. The Business File is asked for as the protocol says, but an audit of someone else's business never writes that business's details into the member's file.
+
+## Session Flow
+
+### Phase 1: Who and why (two or three questions, one at a time)
+
+Which business, what it sells, which town, and its website if it has one. Then: is this the member's own business, a client who has agreed, or a prospect who does not know yet? The answer sets `permission.owner_agreed` and decides whether the owner-only checks can be made. Run `scripts/audit.py new SLUG --name ... --category ... --town ... --url ...` from the member's working folder.
+
+### Phase 2: Gather (no questions to the member unless a check needs the owner)
+
+Follow `references/audit-method.md`.
+
+1. `audit.py site URL --into Audits/SLUG/audit.json` measures the home page and records the checks it can support. Then read the home page yourself for the checks that need judgment (a clear next step, proof, service and area pages).
+2. Where you can search the web: the Google profile, reviews, the three nearest rivals in the same category, listings, social profiles and running ads. Record each as seen, with the address and today's date. Where you cannot search, ask the member to look and tell you, or leave the check `not_checked`.
+3. AI answers: at least three, each from a named tool, with the exact question and the date. Your own answer counts as one tool if you can search; name yourself honestly. The member can run the same question in other tools and report who was named.
+4. Owner-only checks (missed calls, follow-up, repeat customers): only when the owner has agreed and has answered.
+
+### Phase 3: Check and rank
+
+`audit.py check Audits/SLUG/audit.json`. Fix every `FIX` line in the audit itself and read every `LOOK` line. Run it again until no `FIX` remains. Never get past it by deleting a check or weakening a rule.
+
+Write `business.summary` (two or three sentences on what this business is) and `business.known_for` (what its own reviews praise, in plain words). For each rival, one line on its strength and one on this business's edge, each supported by something you saw. If you saw no edge, leave it empty: do not flatter.
+
+### Phase 4: The page
+
+1. Ask one question: the classified dossier style, or the plain professional style in the member's brand colors? If the member has a brand kit (`Design/System/tokens.json`), fill `prepared_by` from it for the plain style.
+2. `audit.py dossier Audits/SLUG/audit.json --style ...` builds the owner's page at a private address. `--view member` builds the member's own worksheet, which names the Build Room tool and the words to say for each fix. The worksheet is never published and never sent to the owner.
+3. Publish as `references/dossier.md` says: `scripts/publish.py Audits/_site --project NAME` when the member's Cloudflare key is on the Key Ring; otherwise hand over the file. Say plainly which happened.
+
+### Phase 5: Close
+
+1. Tell the member the top opportunities in order, each with what was seen.
+2. For each, the tool that fixes it and the exact words to start it. For a gap, say there is no Build Room tool for it yet and what to do by hand.
+3. `audit.py gaps Audits/SLUG/audit.json` and pass its `kinds` to `buildroom_report` with this session's name. It carries labels and counts only.
+4. Add one §8 Session Log row to the member's Business File: the date, "Local Presence Audit", and the audit's folder. Nothing about the audited business goes in the member's file.
+5. One next step: the first fix on the list, with its words.
+
+## Voice & Style Rules
+
+- Plain words a shop owner uses. "Google profile", not "GBP". "Shows up in search", not "ranks".
+- Lead with what the business does well. An owner reads a list of faults about their life's work.
+- Say what was seen, not what it means for their character. "Two of the last ten reviews have a reply", not "you ignore your customers".
+- No promise of calls, customers, ranking or revenue. Promise the work, never the result.
+- One question at a time. American English. No em or en dashes.
+
+## What This Skill Does NOT Do
+
+- Estimate, score by feel, or fill a gap with a typical figure.
+- Contact the business, test its phone or forms, or log in to anything.
+- Post, reply to reviews, edit a listing or change a website. It reports; other tools and the owner act.
+- Put the worksheet, the Build Room tool names or the member's prices on the owner's page unless the member writes them into `plan`.
+- Write the audited business's details into the member's Business File.
+
+## When the Session Is Complete
+
+The member has `Audits/SLUG/audit.json` with every check accounted for, an owner's page at a private address (published, or as a file), their own worksheet, the ranked opportunities each tied to a tool or a named gap, the gaps reported, and one next step with its words.
