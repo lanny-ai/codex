@@ -51,9 +51,14 @@ Write `business.summary` (two or three sentences on what this business is) and `
 ### Phase 4: The plan and the page
 
 0. `audit.py plan Audits/SLUG/audit.json` writes a twelve-month plan into the audit from the findings: the fixes in order of value, two a month, then upkeep, with the audit run again at months 6 and 12. Read it with the member and change any line to fit how they work. This is what lets the member sell a one-year program. If the member wants prices on the page, ask for them and write them into `offer.monthly` and `offer.annual` exactly as given ("$750 per month", "$7,500 for the year"). Never suggest a price, and never describe what the plan will earn.
-1. Ask one question: the classified dossier style, or the plain professional style in the member's brand colors? If the member has a brand kit (`Design/System/tokens.json`), fill `prepared_by` from it for the plain style.
-2. `audit.py dossier Audits/SLUG/audit.json --style ...` builds the owner's page at a private address. `--view member` builds the member's own worksheet, which names the Build Room tool and the words to say for each fix. The worksheet is never published and never sent to the owner.
-3. Publish as `references/dossier.md` says: `scripts/publish.py Audits/_site --project NAME` when the member's Cloudflare key is on the Key Ring; otherwise hand over the file. Say plainly which happened.
+1. Make the page personal, each only if the member has it; none is required:
+   - **Their own website on a phone:** `node scripts/site_shot.mjs URL Audits/SLUG/site.png`, then set `business.screenshot` to `site.png`. If no browser tool is on the computer, skip it.
+   - **A recorded message:** if the member records a short video for the owner (YouTube, Loom or Vimeo), put its link in `prepared_by.video`. Suggest it once: a face and a name is what gets a reply.
+   - **A way to reply:** `prepared_by.cta_label` (the words on the button) and `prepared_by.cta_url` (the member's booking link, `mailto:` or `tel:`). Ask for this one; a page with no next step wastes the work.
+   - **The member's logo:** copy the file into the audit's folder and name it in `prepared_by.logo`.
+2. Ask one question: the classified dossier style, or the plain professional style in the member's brand colors? If the member has a brand kit (`Design/System/tokens.json`), fill `prepared_by` from it for the plain style.
+3. `audit.py dossier Audits/SLUG/audit.json --style ...` builds the owner's page at a private address. `--view member` builds the member's own worksheet, which names the Build Room tool and the words to say for each fix. The worksheet is never published and never sent to the owner.
+4. Publish as `references/dossier.md` says: `scripts/publish.py Audits/_site --project NAME` when the member's Cloudflare key is on the Key Ring; otherwise hand over the file. Say plainly which happened.
 
 ### Phase 5: Close
 
@@ -62,6 +67,10 @@ Write `business.summary` (two or three sentences on what this business is) and `
 3. `audit.py gaps Audits/SLUG/audit.json` and pass its `kinds` to `buildroom_report` with this session's name. It carries labels and counts only.
 4. Add one §8 Session Log row to the member's Business File: the date, "Local Presence Audit", and the audit's folder. Nothing about the audited business goes in the member's file.
 5. One next step: the first fix on the list, with its words.
+
+### Running it again (months 6 and 12 of a program)
+
+Start a new audit for the same business under a new slug (for example `rosas-bakery-2027-06`), make the same checks, and build the page with `--since` pointing at the earlier `audit.json`. The page opens with what changed: gaps closed, new gaps, and how the review count and AI answers moved. Only checks made in both audits are compared. This is the page that shows the owner what their year bought, in work done and things seen, never in promised results.
 
 ## Voice & Style Rules
 

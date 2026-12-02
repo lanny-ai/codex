@@ -160,6 +160,18 @@ def main():
     check("check: a dash is refused", rc != 0 and "em or en dash" in out)
     rc, out = fixes(lambda b: b["business"].__setitem__("summary", "TBD"))
     check("check: a placeholder is refused", rc != 0 and "placeholder" in out)
+    rc, out = fixes(lambda b: b["prepared_by"].update(cta_label="Book a call", cta_url="javascript:alert(1)"))
+    check("check: the button can only lead to a web page, an email or a phone number", rc != 0 and "cta_url starts with https://, mailto: or tel:" in out)
+    rc, out = fixes(lambda b: b["prepared_by"].update(cta_label="Book a call", cta_url=""))
+    check("check: a button needs both its words and where it leads", rc != 0 and "go together" in out)
+    rc, out = fixes(lambda b: b["prepared_by"].update(video="https://evil.example/embed/1"))
+    check("check: a video is a YouTube, Loom or Vimeo link, nothing else is embedded", rc != 0 and "YouTube, Loom or Vimeo" in out)
+    rc, out = fixes(lambda b: b["business"].update(screenshot="missing.png"))
+    check("check: a picture that is not there is refused", rc != 0 and "business.screenshot: the file missing.png is not in the audit's folder" in out)
+    rc, out = fixes(lambda b: b["prepared_by"].update(logo="../../../etc/passwd"))
+    check("check: a picture must sit in the audit's own folder", rc != 0 and "prepared_by.logo: a picture must sit in the audit's own folder" in out)
+    rc, out = fixes(lambda b: None)
+    check("check: a page with no way to reply is flagged", "cta_url is empty" in out)
     rc, out = fixes(lambda b: b.__setitem__("plan", [{"title": "Month one", "what": "old style"}]))
     check("check: a plan line needs its month and what will be done", rc != 0 and "plan[0]: month is a whole number from 1 to 12" in out and "plan[0]: items is a list" in out)
     rc, out = fixes(lambda b: b.__setitem__("plan", [{"month": 2, "title": "a", "items": ["x"]}, {"month": 2, "title": "b", "items": ["y"]}]))
@@ -202,7 +214,16 @@ def main():
     check("plan: an edited plan is not overwritten without being asked", rc != 0 and "--replace" in err)
     a = json.loads(af.read_text())
     a["offer"] = {"monthly": "$750 per month", "annual": "$7,500 for the year", "note": ""}
+    import base64
+    (af.parent / "site.png").write_bytes(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="))
+    a["business"]["screenshot"] = "site.png"
+    a["prepared_by"].update(video="https://youtu.be/abcDEF12345", cta_label="Book a walkthrough", cta_url="https://example.com/book", logo="site.png")
     af.write_text(json.dumps(a, ensure_ascii=False))
+    older = json.loads(json.dumps(a)); older["compiled"] = "2026-06-02"; older["business"]["reviews"] = 41
+    older["findings"]["review-rating"] = {"status": "problem", "seen": "3.9 stars.", "source": "Google Maps", "on": "2026-06-02"}
+    older["findings"]["profile-category"] = {"status": "ok", "seen": "Bakery.", "source": "Google Maps", "on": "2026-06-02"}
+    older["ai_answers"] = [dict(q, named=False) for q in a["ai_answers"]]
+    (af.parent / "older.json").write_text(json.dumps(older))
     rc, out, _ = run(w, AUDIT, "check", af)
     check("check: a complete, sourced audit passes", rc == 0 and "0 to fix" in out, out)
 
@@ -237,10 +258,26 @@ def main():
     check("dossier: the footer says where it came from and that nothing is estimated", "Nothing here is an estimate" in page and "what the owner told us" in page and "Prepared by Northside Local" in page)
     check("dossier: classified style by default", "Local Presence Dossier" in page and "Eyes only" in page and "Hidden Multipliers" in page)
     check("dossier: the business's own name is the headline", "<h1>Rosa&#x27;s &lt;b&gt;Bakery&lt;/b&gt;</h1>" in page and '<p class="who">Local Presence Dossier</p>' in page)
+    check("dossier: their own website is shown on a phone, with the numbers that were seen", '<div class="phone"><img src="data:image/png;base64,' in page and page.count('class="stat') >= 3 and "The most reviewed nearby rival has 233" in page)
+    check("dossier: a recorded message is embedded from the privacy-friendly player", 'src="https://www.youtube-nocookie.com/embed/abcDEF12345"' in page and "Recorded for Rosa" in page)
+    check("dossier: it ends with one button to reply", '<a class="btn" href="https://example.com/book" rel="noopener">Book a walkthrough</a>' in page and page.index('class="cta"') > page.index('class="year"'))
+    check("dossier: the member's logo is in the footer", '<img class="logo" src="data:image/png;base64,' in page)
+    check("dossier: a shared link previews with the business's name", '<meta property="og:title" content="Rosa&#x27;s &lt;b&gt;Bakery&lt;/b&gt;: Local Presence Dossier">' in page and "gaps found" in page.split("</head>")[0])
+    check("dossier: no what-changed section unless an earlier audit is given", "What changed" not in page and "Progress Report" not in page)
+    rc, out2, _ = run(w, AUDIT, "dossier", af, "--since", af.parent / "older.json")
+    sp = Path(json.loads(out2)["page"]).read_text()
+    check("since: shows what closed, what opened and the counts that moved", "Since the audit of 2026-06-02." in sp and "<b>1</b><span>gap closed</span>" in sp and "<b>1</b><span>new gap</span>" in sp
+          and '41 <i>&rarr;</i> 62' in sp and '0/3 <i>&rarr;</i> 1/3' in sp and "Lift the star rating: done" in sp and "Only checks made in both audits are compared" in sp, sp[sp.find("Progress Report"):][:900])
+    other = json.loads((af.parent / "older.json").read_text()); other["business"]["name"] = "Someone Else"
+    (af.parent / "other.json").write_text(json.dumps(other))
+    rc, _, err = run(w, AUDIT, "dossier", af, "--since", af.parent / "other.json")
+    check("since: an audit of a different business is refused", rc != 0 and "same business" in err)
+    (af.parent / "other.json").unlink(); (af.parent / "older.json").unlink()
+    run(w, AUDIT, "dossier", af)
     check("dossier: the year is laid out month by month, with both prices as the member wrote them", page.count('class="mo"') == 12 and "$750 per month" in page and "$7,500 for the year" in page and 'class="price best"' in page)
     rc, out, _ = run(w, AUDIT, "dossier", af, "--style", "plain")
     plain = Path(json.loads(out)["page"]).read_text()
-    check("dossier: plain style uses the member's color and drops the theater", "--accent:#0b6e4f" in plain and "Eyes only" not in plain and "Biggest opportunities" in plain and "What is working" in plain and "fonts.googleapis" not in plain)
+    check("dossier: plain style uses the member's color and drops the theater", "--accent:#0b6e4f" in plain and "--onaccent:#ffffff" in plain and "Eyes only" not in plain and "Biggest opportunities" in plain and "What is working" in plain and "fonts.googleapis" not in plain)
     b = json.loads(af.read_text()); b["prepared_by"]["accent"] = "red;}</style><script>"
     af.write_text(json.dumps(b))
     rc, out, _ = run(w, AUDIT, "dossier", af, "--style", "plain")
@@ -311,7 +348,9 @@ def main():
     check("docs: listed for members and in the readme", all("buildroom-local-presence-audit" in (ROOT / p).read_text() for p in ("README.md", "rollout/MEMBER-README.md", "rollout/universal/CLAUDE.md")))
     ring = (ROOT / "skills/buildroom-os/scripts/key_ring.py").read_text()
     check("key ring: Cloudflare can be added without the key entering the chat", '"cloudflare": {' in ring and "CLOUDFLARE_API_TOKEN" in ring and "CLOUDFLARE_ACCOUNT_ID" in ring)
-    std = {"argparse", "html", "json", "re", "secrets", "sys", "time", "urllib", "datetime", "pathlib", "os", "shutil", "subprocess"}
+    shot = (SK / "scripts/site_shot.mjs").read_text()
+    check("site picture: opens one address at a phone width and touches nothing", "isMobile: true" in shot and ".click(" not in shot and ".fill(" not in shot and "The page works without one" in shot)
+    std = {"base64", "argparse", "html", "json", "re", "secrets", "sys", "time", "urllib", "datetime", "pathlib", "os", "shutil", "subprocess"}
     for script in (AUDIT, PUBLISH):
         tree = ast.parse(script.read_text())
         used = {n.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for n in node.names} | {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}

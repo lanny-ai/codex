@@ -18,6 +18,23 @@ Ask the member which they want. Do not choose for them.
 - Every graphic is drawn from the counts in the audit. The ring is checks in place out of checks made. It is not a score and must never be described as one.
 - **`--view member`** is the member's worksheet, saved beside the audit as `worksheet.html`. Each opportunity adds "Fix it with: say ..." and the tool, or "No Build Room tool yet" for a gap. It is never published and never sent to the owner. `publish.py` refuses a folder that contains one.
 
+## Making it personal
+
+All optional. The page is complete without any of them, and `audit.py check` refuses one that is malformed.
+
+| Field | What it adds |
+|---|---|
+| `business.screenshot` | The business's own home page inside a phone frame, beside the numbers that were seen. Take it with `site_shot.mjs`; the file sits in the audit's folder. |
+| `prepared_by.video` | A recorded message near the top, embedded from YouTube, Loom or Vimeo. Only those three are embedded. |
+| `prepared_by.cta_label`, `prepared_by.cta_url` | One button at the end. The address starts with `https://`, `mailto:` or `tel:`. |
+| `prepared_by.logo` | The member's logo in the footer. The file sits in the audit's folder. |
+
+Pictures are stored inside the page itself, so it is still one file that can be emailed. A link to the page previews with the business's name when it is texted or pasted into a chat.
+
+## What changed since last time
+
+`audit.py dossier NEW.json --since OLD.json` adds a section at the top: gaps closed, new gaps, and the review count and AI answers then and now. It compares only checks made in both audits, and refuses two audits whose business names differ. Use it for the re-audits the twelve-month plan sets at months 6 and 12.
+
 ## What is on the owner's page, and what is not
 
 Everything on it was seen and dated, or is marked not checked. The footer says so. The plan is work that will be done, month by month, never a result. Leave prices out unless the member asks for them.
