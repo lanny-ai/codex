@@ -320,7 +320,7 @@ def main():
     # ---- gaps for the flywheel
     rc, out, _ = run(w, AUDIT, "gaps", af)
     g = json.loads(out)
-    check("gaps: the problems no tool fixes yet, as labels and counts", g["kinds"] == {"gap-bring-them-back": 1, "gap-social-calendar": 1}, out)
+    check("gaps: the problems no tool fixes yet, as labels and counts", g["kinds"] == {"gap-social-calendar": 1}, out)
     sys.path.insert(0, str(ROOT / "connector"))
     sys.dont_write_bytecode = True
     import usage

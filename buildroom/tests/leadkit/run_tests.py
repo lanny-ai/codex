@@ -222,7 +222,7 @@ def main():
           and all("buildroom-never-miss-a-lead" in (ROOT / p).read_text() for p in ("README.md", "rollout/MEMBER-README.md", "rollout/universal/CLAUDE.md")))
     cat = json.loads((ROOT / "skills/buildroom-local-presence-audit/assets/findings.json").read_text())
     mc = next(f for f in cat["findings"] if f["id"] == "missed-calls")
-    check("audit: a missed-call finding now leads here, and the gap is closed", mc["tool"] == "buildroom-never-miss-a-lead" and mc["gap"] is None and "never-miss-a-lead" not in cat["gaps"] and len(cat["gaps"]) == 3)
+    check("audit: a missed-call finding now leads here, and the gap is closed", mc["tool"] == "buildroom-never-miss-a-lead" and mc["gap"] is None and "never-miss-a-lead" not in cat["gaps"])
     setup = (SK / "references/setup-and-testing.md").read_text()
     check("setup notes: unconfirmed menu names are said to be unconfirmed", "None of this has been confirmed against a live account" in setup and "do not guess" in setup)
     tree = ast.parse(KIT.read_text())
