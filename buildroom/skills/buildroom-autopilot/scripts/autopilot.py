@@ -38,6 +38,7 @@ TOOLS = [
     ("linkedin", "LinkedIn Engine", "Build my LinkedIn engine", "needs_you", "it starts from your current profile, your own stories and what you want to be known for"),
     ("search-answer-engine", "Search & Answer Engine", "Get found on Google", "needs_you", "it starts from questions only you can answer about where and how you work, and a typical client result"),
     ("local-presence-audit", "Local Presence Audit", "Audit a local business", "needs_you", "it starts from a business that you choose, and what only its owner can tell you"),
+    ("never-miss-a-lead", "Never Miss a Lead", "Never miss a lead", "needs_you", "it starts from who replies to a new enquiry and by when, which only the owner can say"),
     ("compass", "Compass", "Build my compass", "needs_you", "it is an interview about you that only you can answer"),
     ("proof-engine", "Proof Engine", "Capture this win", "needs_you", "it needs a real client win and that client's permission"),
     ("funnel-scorecard", "Funnel Scorecard", "Where is my funnel leaking?", "needs_you", "it needs your real numbers"),
