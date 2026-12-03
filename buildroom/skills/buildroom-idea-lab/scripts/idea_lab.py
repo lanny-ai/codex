@@ -59,7 +59,7 @@ FOUND_LABEL = {**dict(SPEC["claims"]), "competitor": "Competitor", "price": "Pri
 VAGUE = re.compile(r"^(?:the |a |an |some |various |several |many )?(?:internet|online|web|google|search|research|various|multiple sources|ai|chatgpt|claude|common knowledge|n/?a|unknown|none"
                    r"|web ?sites?|web ?pages?|blogs?|articles?|forums?|sites?|sources?|(?:google|web|internet|online) (?:search|research)(?:es)?)\W*$", re.I)
 GUESS = re.compile(r"\bfrom memory\b|\b(?:my|our|own|founder'?s?) (?:own )?(?:estimate|guess|guesswork|assumption|hunch)\b|\bI (?:think|guess|assume|reckon)\b"
-                   r"|\b(?:chatgpt|claude|gemini|copilot|gpt|ai|assistant|chatbot) (?:said|says|told|thinks|suggest\w*|estimate[sd]?)\b|\ban ai\b|\bthe assistant\b", re.I)
+                   r"|\b(?:chatgpt|claude|gemini|copilot|gpt|ai|assistant|chatbot) (?:said|says|told|thinks|suggest\w*|estimate[sd]?)\b|\ban ai\b(?! \w+'s| (?:company|vendor|tool|product|firm|app)\b)|\bthe assistant\b", re.I)
 NO_SOURCE = "does not say who or what page. A source is a named person, a page or a record. Without one, the claim is a hypothesis"
 LINK = re.compile(r"https?://[^\s/?#@]+(?:[/?#]\S*)?")  # no name and password before the host
 FOUR = (("recent_behavior", "What they did recently"), ("how_often", "How often it comes up"), ("what_it_cost", "What it cost them"), ("what_they_do_instead", "What they do instead"))
@@ -70,7 +70,7 @@ PRAISED = r"(?:good|great|cool|nice|neat|useful|helpful|handy|interesting|amazin
 WANT = r"(?:love|like|pay|buy|use|try|want|sign|switch|consider|recommend|take|get|have|go for|see (?:us|me|myself|ourselves)|be (?:interested|keen|happy|glad|willing|open|up for))"
 WOULD = re.compile(rf"(?:\b(?:I|we|they|he|she|you|people|everyone)(?:'d| would|'ll| will| might| could| may)|\bwould)(?: not| never| \w+ly| totally| so| love to| like to)* {WANT}\b"
                    rf"|\b(?:would|will|could|might) (?:\w+ )?be (?:\w+ )?{PRAISED}\b|\b(?:sounds?|seems?|looks?)(?: \w+){{0,2}} {PRAISED}\b|\b(?:it|that|this) (?:was|is|'s)(?: \w+){{0,2}} {PRAISED}\b"
-                   rf"|\b{PRAISED} (?:idea|concept|plan|thought)\b|\bloved? (?:it|that|this|the idea)\b|\b(?:definitely|really|very|so|totally|super) (?:interested|keen)\b|\bgood luck\b|\bprobably\b|\bcool\b", re.I)
+                   rf"|\b{PRAISED} (?:idea|concept|plan|thought)\b|\bloved? (?:it|that|this|the idea)\b|\b(?:definitely|really|very|so|totally|super) (?:interested|keen)\b|\bgood luck\b|\bprobably\b|\bcool\b|^\W*(?:(?:very|really|so|pretty|quite) )*{PRAISED}\W*$", re.I)
 HEDGE = re.compile(r"\bwould\b|\bmight\b|\bmaybe\b|\bperhaps\b|\bI (?:think|guess|suppose|imagine|reckon)\b|\bwill\b|\b\w+'ll\b|\b\w+'d (?:say|guess|think|imagine|estimate)\b", re.I)
 HAPPENED = re.compile(rf"\b(?:last (?:week|month|year|time|night|spring|summer|fall|autumn|winter|\w+day)|yesterday|ago|already|twice|\d+ times|used to|in {MONTH}|in (?:19|20)\d\d"
                       r"|paid|bought|spent|lost|went|did|took|got|made|built|wrote|sent|gave|quit|ran|kept|found|had to|ended up|(?!interested|excited|thrilled|delighted|pleased|impressed|relieved|supposed)\w{2,}ed)\b", re.I)
@@ -518,7 +518,7 @@ def phone(text):
     """A phone number written in this text, or nothing. A date and a span of years are not one."""
     for m in PHONE.finditer(text):
         digits = sum(c.isdigit() for c in m.group(0))
-        if 7 <= digits <= 15 and not re.fullmatch(r"\d{4}-\d\d-\d\d|(?:19|20)\d\d ?- ?(?:19|20)\d\d", m.group(0)):
+        if 7 <= digits <= 15 and not re.fullmatch(r"\d{4}-\d\d-\d\d|(?:19|20)\d\d ?- ?(?:19|20)\d\d|\d{1,2}[.:]\d\d ?- ?\d{1,2}[.:]\d\d", m.group(0)):
             return m.group(0)
     return ""
 

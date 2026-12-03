@@ -1535,7 +1535,7 @@ def main():
     for ok in ("Their page offers a 30-day money-back guarantee", "From $99 a month, or $990 a year", "They had about 200 customers in 2024", "Guaranteed next-day repair, says their home page", "Their plan costs $2k a month"):
         rc, out = fixes(lambda k: None, researched(dict(row, finding=ok)))
         check(f"research: a price or a promise someone else makes may be reported ({ok[:30]})", rc == 0 and "0 to fix" in out, out)
-    rc, out = fixes(lambda k: k["parked"][0]["idea"].update(research=[dict(row, finding="We will reach 500 customers by year two")]), base(**held))
+    rc, out = fixes(lambda k: None, base(parked=[dict(name="F", reason="Later", date=today, idea=idea("F", [1] * 10, research=[dict(row, finding="We will reach 500 customers by year two")]), was_chosen=False)]))
     check("research: a forecast in a parked idea's rows is refused too", rc != 0 and "FIX:  parked idea (F): research: it forecasts money or customers" in out, out)
 
     # history never traps the member
@@ -1555,9 +1555,7 @@ def main():
         mod.log(k, event, "Guaranteed Recall")
         e = k["history"][-1]
         check(f"history: a {event} entry never carries words the checks refuse", e["event"] == event and e["chosen"] == "idea 1" and e["note"] == "idea 1" and not mod.faults("\n".join(mod.strings(e))), e)
-    k = base(web_search="no", **held)
-    k["parked"][0].update(name="Guaranteed Income Machine")
-    k["parked"][0]["idea"].update(name="Guaranteed Income Machine")
+    k = base(web_search="no", parked=[dict(name="Guaranteed Income Machine", reason="Later", date=today, idea=idea("Guaranteed Income Machine", [1] * 10), was_chosen=False)])
     d, f = folder(k)
     rc, out, err = run(d, "unpark", f, "Guaranteed Income Machine")
     check("history: bringing back an idea with a refused name records it by its place", rc == 0 and lab(f)["history"][-1]["note"] == "idea 4" and "Guaranteed" not in json.dumps(lab(f)["history"]), out + err)
@@ -1588,7 +1586,7 @@ def main():
 
     # opinions: what someone says they would do, and praise. What already happened is not one
     said_would = ("We'd love something like that", "I will definitely buy it", "Great idea, love it", "sounds useful", "I would use it", "probably", "That would be amazing for us", "We’d pay for that for sure",
-                  "I could see us using it", "It seems useful to me", "Definitely interested, send it over", "Sounds cool", "I would totally use that", "Would buy it tomorrow", "Said it was a cool idea", "They'll want this")
+                  "I could see us using it", "It seems useful to me", "Definitely interested, send it over", "Sounds cool", "I would totally use that", "Would buy it tomorrow", "Said it was a cool idea", "They'll want this", "Nice", "Really interesting.", "Looks good to me")
     for x in said_would:
         check(f"opinion: {x!r} is an opinion", mod.opinion(x)[0] == "opinion", mod.opinion(x))
     did = ("I'd already called them twice", "Maybe ten calls last week", "we tried it in March", "I paid for X last year", "I think we called 40 people in March", "It sounds the alarm at 9",
@@ -1624,7 +1622,7 @@ def main():
     for x in weak:
         rc, out = fixes(lambda k: k["ideas"][1]["basis"].update(current_alternative="reported"), researched(dict(row, source=x)))
         check(f"source: {x!r} is refused on a research row and backs no label", rc != 0 and f"FIX:  {T}: source '{x}' does not say who or what page. A source is a named person, a page or a record. Without one, the claim is a hypothesis" in out, out)
-    for x in ("RecallPro pricing page", "Dana Reyes", "Dr. Lee, Bright Smile Dental", "County records office", "A thread in the office managers forum", "Yelp reviews of Bright Smile Dental", "IRS form 1040 instructions"):
+    for x in ("RecallPro pricing page", "Dana Reyes", "Dr. Lee, Bright Smile Dental", "County records office", "A thread in the office managers forum", "Yelp reviews of Bright Smile Dental", "IRS form 1040 instructions", "An AI vendor's pricing page"):
         rc, out = fixes(lambda k: k["ideas"][1]["basis"].update(current_alternative="reported"), researched(dict(row, source=x)))
         check(f"source: {x!r} names who or what, and is accepted", rc == 0 and "0 to fix" in out, out)
     for x in ("from memory", "me", "ChatGPT said so", "Own estimate", "I think so"):
@@ -1694,7 +1692,7 @@ def main():
                           ("a quoted question the customer asks themselves", dict(demand__promise='Tired of asking "Did anyone call the overdue patients?"')),
                           ("a quoted question standing alone", dict(demand__for_who='"Who is still on the recall list this month?"')),
                           ("a quoted phrase inside a sentence", dict(demand__promise='An end to the "where is my recall list" scramble, every month')),
-                          ("a date and a span of years in the pilot note", dict(demand__pilot_note="This is a pilot. It runs until 2026-03-14 for 3 practices, the first since 2019-2024."))):
+                          ("a date, a span of years and opening hours in the pilot note", dict(demand__pilot_note="This is a pilot. It runs until 2026-03-14 for 3 practices, the first since 2019-2024. Open 9.00 - 17.30."))):
         (rc, out), (rc2, out2), d, made = kitted(**change_)
         check(f"promise page: {name} is fine", rc == 0 and rc2 == 0 and made == SIX, out + out2)
     for name, change_, want in (
