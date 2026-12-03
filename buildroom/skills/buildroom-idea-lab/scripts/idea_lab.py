@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Build Room OS Idea Lab: compare business ideas honestly and test one before building it.
 
-    idea_lab.py new [--folder IdeaLab] --name "Founder name"
+    idea_lab.py new [--folder IdeaLab] --name "Founder name" [--path new|existing] [--fast]
     idea_lab.py check IdeaLab/lab.json        what must change, what to look at, and the one next step
     idea_lab.py sheet IdeaLab/lab.json        IdeaLab/Idea_Lab.html: the ideas side by side, the choice, the tests
+    idea_lab.py checkin IdeaLab/lab.json      where things stand, what changed since last time, and a dated history entry
+    idea_lab.py park IdeaLab/lab.json "Idea name" --reason "..."     set an idea aside, with the reason
+    idea_lab.py unpark IdeaLab/lab.json "Idea name"                  bring a parked idea back
+    idea_lab.py deepen IdeaLab/lab.json       turn a quick pass into a full run, losing nothing
     idea_lab.py ready IdeaLab/lab.json        is there enough evidence to write a build brief, and is the brief complete
     idea_lab.py catalog                       the ten scoring questions, the six tests and the evidence labels
 
@@ -24,10 +28,19 @@ DASH = re.compile("[–—]")
 PROMISE = re.compile(r"\bguarantee[ds]?\b|\$ ?\d[\d,.]* ?(?:k|m|million|billion)\b.{0,40}\b(?:exit|a (?:month|year)|per (?:month|year)|revenue|income)\b|\b(?:exit|revenue|income)\b.{0,30}\$ ?\d[\d,.]* ?(?:k|m|million|billion)\b"
                      r"|\bpassive income\b|\bget rich\b|\bcan(?:not|'t) fail\b|\bsure thing\b|\bwill (?:make|earn) (?:you )?\$|\brisk[- ]free\b|\bovernight success\b", re.I)
 EMPTY_AI = re.compile(r"^\W*(?:it uses|uses|using|because of|powered by|with)?\W*(?:the )?(?:latest|newest|cutting[- ]edge|advanced|modern)?\W*(?:ai|a\.i\.|gpt|chatgpt|llms?|artificial intelligence)\W*$", re.I)
+FORECAST = re.compile(r"(?i:\bmarket size\b|\baddressable market\b|\bprojected (?:revenue|sales|income)\b|\brevenue projection\b|\b\d[\d,.]* ?(?:k|m|million|billion)? (?:customers|users|subscribers) (?:by|in|within) (?:year|month|the first|\d))|\bTAM\b")
 COMPLIMENT = re.compile(r"\b(?:cool|great|nice|love(?:d)? (?:it|the idea)|good luck|interesting|sounds good)\b", re.I)
 
 
+SENSITIVE, THIN = SPEC["sensitive"], SPEC["cost"]["thin_share"]
+EXISTING_FIELDS = SPEC["existing_fields"]
+COST_KEYS = ("per_use", "uses_per_month", "other_per_month", "price_per_month")
+BASE = Path(".")  # the folder that holds the file being read, set by load()
+
+
 def load(path):
+    global BASE
+    BASE = Path(path).parent
     try:
         kit = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
@@ -37,8 +50,24 @@ def load(path):
     return kit
 
 
+def save(path, kit):
+    Path(path).write_text(json.dumps(kit, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def blank_idea():
-    return {**{f: "" for f in IDEA_FIELDS}, "basis": {c: "hypothesis" for c in CLAIMS}, "sources": {}, "scores": {}}
+    return {**{f: "" for f in IDEA_FIELDS}, "basis": {c: "hypothesis" for c in CLAIMS}, "sources": {}, "scores": {}, "sensitive": [], "cost": {}, "research": []}
+
+
+def blank_record():
+    """The choice, the tests and the call, as they are before anything is recorded."""
+    return {"chosen": {"idea": "", "reason": "", "riskiest_assumption": "", "cheapest_test": "", "stop_if": ""},
+            "tests": {"access": {"done": False, "customer": "", "people": 0, "how": ""},
+                      "interviews": [],
+                      "demand": {"done": False, "what_was_shown": "", "where": "", "shown_to": 0, "acted": 0, "what_counted_as_acting": ""},
+                      "delivered": {"done": False, "people": 0, "good_results": 0, "hours_each": "", "what_went_wrong": ""},
+                      "price": {"done": False, "price_shown": "", "asked": 0, "committed": 0, "anyone_charged": False, "they_agreed_to_be_charged": False},
+                      "prototype": {"done": False, "people": 0, "finished_unaided": 0, "where_they_got_stuck": ""}},
+            "decision": {"call": "unknown", "reason": ""}}
 
 
 def cmd_new(a):
@@ -47,26 +76,106 @@ def cmd_new(a):
     if path.exists():
         sys.exit(f"{path} already exists. Open it, or choose another --folder.")
     folder.mkdir(parents=True, exist_ok=True)
-    kit = {"version": SPEC["version"], "started": date.today().isoformat(),
-           "founder": {"name": a.name.strip(), "experience": "", "strengths": "", "constraints": "", "hours_per_week": "", "budget": "",
-                       "people_they_can_reach": "", "problems_seen": ""},
-           "ideas": [],
-           "chosen": {"idea": "", "reason": "", "riskiest_assumption": "", "cheapest_test": "", "stop_if": ""},
-           "tests": {"access": {"done": False, "customer": "", "people": 0, "how": ""},
-                     "interviews": [],
-                     "demand": {"done": False, "what_was_shown": "", "where": "", "shown_to": 0, "acted": 0, "what_counted_as_acting": ""},
-                     "delivered": {"done": False, "people": 0, "good_results": 0, "hours_each": "", "what_went_wrong": ""},
-                     "price": {"done": False, "price_shown": "", "asked": 0, "committed": 0, "anyone_charged": False, "they_agreed_to_be_charged": False},
-                     "prototype": {"done": False, "people": 0, "finished_unaided": 0, "where_they_got_stuck": ""}},
-           "decision": {"call": "unknown", "reason": ""},
-           "brief": {k: ([] if kind == "list" else "") for k, _, kind in BRIEF}}
-    path.write_text(json.dumps(kit, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    founder = {"name": a.name.strip(), "experience": "", "strengths": "", "constraints": "", "hours_per_week": "", "budget": "",
+               "people_they_can_reach": "", "problems_seen": ""}
+    if a.path == "existing":
+        founder.update({k: "" for k, _ in EXISTING_FIELDS}, customers_reachable=0)
+    kit = {"version": SPEC["version"], "started": date.today().isoformat(), "path": a.path, "mode": "fast" if a.fast else "full",
+           "founder": founder, "ideas": [], "parked": [], **blank_record(),
+           "brief": {k: ([] if kind == "list" else "") for k, _, kind in BRIEF}, "history": [], "kits": {}, "web_search": ""}
+    save(path, kit)
     print(f"Started {path}.\nNext: the founder's experience, who they can reach, and the problems they have seen with their own eyes. "
-          "Then three to five ideas, each scored.\nAn idea template:\n" + json.dumps(blank_idea(), indent=1))
+          "Then three to five ideas, each scored.")
+    if a.path == "existing":
+        print("Existing-business path: fill founder.sells, serves, customers, customers_reachable and asked_for from the Business File before asking anything.")
+    if a.fast:
+        print('Fast mode: three questions, three ideas, the ten scores, a choice and the first step. Run "idea_lab.py deepen" later to make it a full run.')
+    print("An idea template:\n" + json.dumps(blank_idea(), indent=1))
 
 
 def txt(v):
     return str(v or "").strip()
+
+
+def V2(kit):
+    return bool(txt(kit.get("version"))) and not txt(kit.get("version")).startswith("1")
+
+
+def FAST(kit):
+    return kit.get("mode") == "fast"
+
+
+def EXISTING(kit):
+    return kit.get("path") == "existing"
+
+
+def whole(v):
+    return isinstance(v, int) and not isinstance(v, bool) and v >= 0
+
+
+def ideas_of(kit):
+    return [i for i in kit.get("ideas") or [] if isinstance(i, dict)]
+
+
+def parked_of(kit):
+    p = kit.get("parked")
+    return [e for e in p if isinstance(e, dict)] if isinstance(p, list) else []
+
+
+def enough_ideas(kit):
+    """Three to compare. Once one is chosen or set aside, the parked ones count toward the three."""
+    n, p = len(ideas_of(kit)), len(parked_of(kit))
+    if txt((kit.get("chosen") or {}).get("idea")) or p:
+        return n >= 1 and n + p >= 3
+    return n >= 3
+
+
+def started(t, g):
+    return bool(t.get("interviews")) if g == "interviews" else bool((t.get(g) or {}).get("done"))
+
+
+def founder_gaps(kit):
+    """What the founder's picture still needs, for the path this file is on."""
+    f = kit.get("founder") or {}
+    need = [("experience", "ideas are matched to what the founder has done"), ("people_they_can_reach", "an idea nobody can be asked about cannot be tested"),
+            ("problems_seen", "the strongest ideas start from a problem the founder has watched happen")]
+    if EXISTING(kit):
+        why = "ideas on this path are new things to offer the customers the business already has"
+        need = [need[0], need[2], ("sells", why), ("serves", why)]
+    out = [f"founder.{k} is empty: {why}" for k, why in need if not txt(f.get(k))]
+    if EXISTING(kit) and not whole(f.get("customers_reachable")):
+        out.append("founder.customers_reachable must be a whole number: how many past and current customers the founder could contact this month")
+    return out
+
+
+def sensitive_of(idea):
+    """The categories an idea touches, or None when the setting has not been made."""
+    v = idea.get("sensitive")
+    return v if isinstance(v, list) and v else None
+
+
+def is_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and 0 <= v < float("inf")
+
+
+def cost_block(idea):
+    c = idea.get("cost")
+    return c if isinstance(c, dict) and any(c.get(k) not in (None, "") for k in COST_KEYS) else None
+
+
+def cost_sums(idea):
+    """What is left for one customer for one month, from the member's own four numbers. Never multiplied by a number of customers."""
+    c = cost_block(idea)
+    if not c or not all(is_num(c.get(k)) for k in COST_KEYS) or c["price_per_month"] <= 0:
+        return None
+    spent = c["per_use"] * c["uses_per_month"] + c["other_per_month"]
+    left = round(c["price_per_month"] - spent, 2)
+    return {**{k: c[k] for k in COST_KEYS}, "left": left, "share": round(100 * left / c["price_per_month"]), "currency": txt(c.get("currency"))}
+
+
+def money(v, cur=""):
+    s = ("%.2f" % abs(v)).rstrip("0").rstrip(".")
+    return ("-" if v < 0 and s != "0" else "") + cur + s
 
 
 def total(idea):
@@ -83,7 +192,9 @@ def passed(kit):
     t = kit.get("tests") or {}
     num = lambda d, k: d.get(k) if isinstance(d.get(k), int) and not isinstance(d.get(k), bool) else 0
     a, d, r, p, pr = (t.get(k) or {} for k in ("access", "demand", "delivered", "price", "prototype"))
-    ok = {"access": bool(a.get("done")) and txt(a.get("customer")) and num(a, "people") >= 5,
+    f = kit.get("founder") or {}
+    from_customers = EXISTING(kit) and txt(f.get("serves")) and whole(f.get("customers_reachable")) and f["customers_reachable"] >= 5
+    ok = {"access": from_customers or (bool(a.get("done")) and txt(a.get("customer")) and num(a, "people") >= 5),
           "interviews": sum(1 for i in t.get("interviews") or [] if good_interview(i)) >= 5,
           "demand": bool(d.get("done")) and num(d, "shown_to") >= 1 and 1 <= num(d, "acted") <= num(d, "shown_to"),
           "delivered": bool(r.get("done")) and num(r, "good_results") >= 3 and num(r, "people") >= num(r, "good_results"),
@@ -99,18 +210,39 @@ def passed(kit):
 def problems(kit):
     fix, look = [], []
     f = kit.get("founder") or {}
-    ideas = [i for i in kit.get("ideas") or [] if isinstance(i, dict)]
+    ideas = ideas_of(kit)
+
+    def soft(line):  # must change in a full run; in a quick pass it is said out loud and left for later
+        look.append(line + " (skipped in the quick pass)") if FAST(kit) else fix.append(line)
+
+    def words(tag, blob, tail="Take it out"):
+        if PROMISE.search(blob):
+            fix.append(f"{tag}: it promises money or a sure result ('{PROMISE.search(blob).group(0)}'). {tail}")
+        if FORECAST.search(blob):
+            fix.append(f"{tag}: it estimates a market or forecasts money or customers ('{FORECAST.search(blob).group(0)}'). Idea Lab keeps no forecasts. Take it out")
+        if LEFTOVER.search(blob):
+            fix.append(f"{tag}: still has a blank or a placeholder ('{LEFTOVER.search(blob).group(0)}')")
+        if DASH.search(blob):
+            fix.append(f"{tag}: has an em or en dash. Use a comma, a full stop or 'to'")
+
+    if kit.get("path", "new") not in ("new", "existing"):
+        fix.append("path must be new or existing")
+    if kit.get("mode", "full") not in ("full", "fast"):
+        fix.append("mode must be full or fast")
     if not txt(f.get("name")):
         fix.append("founder.name is empty")
-    for k, why in (("experience", "ideas are matched to what the founder has done"), ("people_they_can_reach", "an idea nobody can be asked about cannot be tested"),
-                   ("problems_seen", "the strongest ideas start from a problem the founder has watched happen")):
-        if not txt(f.get(k)):
-            fix.append(f"founder.{k} is empty: {why}")
+    for line in founder_gaps(kit):
+        soft(line)
+    if EXISTING(kit):
+        for k, why in (("customers", "A rough count of past and current customers is enough"), ("asked_for", "What customers already ask for is the best place to look for an idea")):
+            if not txt(f.get(k)):
+                look.append(f"founder.{k} is empty. {why}")
+        words("founder", " ".join(txt(f.get(k)) for k, _ in EXISTING_FIELDS), "Describe the business in plain words")
     for k in ("strengths", "constraints", "hours_per_week", "budget"):
         if not txt(f.get(k)):
             look.append(f"founder.{k} is empty. Ask, so the ideas fit the time and money there really is")
 
-    if ideas and not 3 <= len(ideas) <= 5:
+    if ideas and (len(ideas) > 5 or not enough_ideas(kit)):
         fix.append(f"there are {len(ideas)} ideas. Compare three to five: fewer is not a choice, more is a list nobody finishes")
     names = [txt(i.get("name")).lower() for i in ideas]
     for n, idea in enumerate(ideas, 1):
@@ -136,13 +268,39 @@ def problems(kit):
                 fix.append(f"{tag}: scores.{c['id']} must be 0, 1 or 2 ({c['ask']})")
         if all(basis.get(c) == "hypothesis" for c in CLAIMS) and total(idea) >= 16:
             look.append(f"{tag}: scores {total(idea)} out of 20 with nothing checked yet. High scores on guesses are still guesses")
-        blob = " ".join(txt(idea.get(k)) for k in IDEA_FIELDS)
-        if PROMISE.search(blob):
-            fix.append(f"{tag}: it promises money or a sure result ('{PROMISE.search(blob).group(0)}'). Nobody can know that. Describe the customer's result instead")
-        if LEFTOVER.search(blob):
-            fix.append(f"{tag}: still has a blank or a placeholder ('{LEFTOVER.search(blob).group(0)}')")
-        if DASH.search(blob):
-            fix.append(f"{tag}: has an em or en dash. Use a comma, a full stop or 'to'")
+        cost = cost_block(idea)
+        words(tag, " ".join([txt(idea.get(k)) for k in IDEA_FIELDS] + [txt((cost or {}).get("currency"))]), "Nobody can know that. Describe the customer's result instead")
+        sens = sensitive_of(idea)
+        if sens is None:
+            line = f"{tag}: sensitive is not set. Choose any of health, money, legal, children, or none"
+            soft(line) if V2(kit) else look.append(line + " (this file is from an earlier version)")
+        else:
+            bad = [x for x in sens if x not in SENSITIVE and x != "none"]
+            touches = [x for x in sens if x in SENSITIVE]
+            if bad:
+                fix.append(f"{tag}: sensitive has '{bad[0]}'. Use only health, money, legal, children, or none")
+            elif "none" in sens and touches:
+                fix.append(f"{tag}: sensitive says none and something else. Pick one")
+            elif touches and len(txt(idea.get("risks"))) < 20:
+                fix.append(f"{tag}: it touches {' and '.join(touches)} and risks does not say what could go wrong. Write who could be hurt if an answer is wrong and who checks it")
+        if cost:
+            for k in COST_KEYS:
+                if cost.get(k) in (None, ""):
+                    fix.append(f"{tag}: cost.{k} is missing. Fill all four numbers or remove the cost block")
+                elif not is_num(cost[k]):
+                    fix.append(f"{tag}: cost.{k} must be a number, the member's own figure, not '{cost[k]}'")
+            if is_num(cost.get("price_per_month")) and cost["price_per_month"] <= 0:
+                fix.append(f"{tag}: cost.price_per_month must be more than 0")
+
+    if "parked" in kit and not isinstance(kit["parked"], list):
+        fix.append("parked must be a list")
+    for e in parked_of(kit):
+        tag = f"parked ({txt(e.get('name')) or 'no name'})"
+        if not txt(e.get("reason")):
+            fix.append(f"{tag}: has no reason. Say why it was set aside")
+        words(tag, txt(e.get("reason")))
+    if "history" in kit and not isinstance(kit["history"], list):
+        fix.append("history must be a list")
 
     ch = kit.get("chosen") or {}
     chosen = next((i for i in ideas if txt(i.get("name")) and txt(i.get("name")).lower() == txt(ch.get("idea")).lower()), None)
@@ -152,7 +310,7 @@ def problems(kit):
         for k, why in (("reason", "why this one, in the founder's words"), ("riskiest_assumption", "the one belief that sinks the idea if it is wrong"),
                        ("cheapest_test", "the smallest thing that could prove that belief wrong"), ("stop_if", "what result would make the founder stop or change course, decided now")):
             if not txt(ch.get(k)):
-                fix.append(f"chosen.{k} is empty: {why}")
+                (soft if k in ("riskiest_assumption", "stop_if") else fix.append)(f"chosen.{k} is empty: {why}")
         best = max(ideas, key=total)
         if total(best) > total(chosen):
             look.append(f"the chosen idea scores {total(chosen)} and '{txt(best.get('name'))}' scores {total(best)}. The founder may still be right: make sure chosen.reason says why")
@@ -160,15 +318,22 @@ def problems(kit):
             fix.append("the chosen idea scores 0 on reaching the customer. With nobody to ask, none of the tests can run. Pick an idea whose customers the founder can reach, or find a way in first")
         if PROMISE.search(" ".join(txt(v) for v in ch.values())):
             fix.append("chosen: it promises money or a sure result. Take it out")
+        if FORECAST.search(" ".join(txt(v) for v in ch.values())):
+            fix.append(f"chosen: it estimates a market or forecasts money or customers ('{FORECAST.search(' '.join(txt(v) for v in ch.values())).group(0)}'). Idea Lab keeps no forecasts. Take it out")
+        sums = cost_sums(chosen)
+        if sums and sums["left"] <= 0:
+            look.append(f"cost check: nothing is left per customer per month ({money(sums['left'], sums['currency'])} of a price of {money(sums['price_per_month'], sums['currency'])}). "
+                        "The price, the number of uses or the cost of one use has to change")
+        elif sums and sums["share"] < THIN:
+            look.append(f"cost check: little is left per customer per month ({money(sums['left'], sums['currency'])}, {sums['share']}% of the price). Check the numbers with the member")
 
     t = kit.get("tests") or {}
     chain, own = passed(kit)
-    started = lambda g: bool((t.get(g) or {}).get("done")) if g != "interviews" else bool(t.get("interviews"))
-    if any(started(g["id"]) for g in GATES) and not chosen:
+    if any(started(t, g["id"]) for g in GATES) and not chosen:
         fix.append("tests have started but no idea is chosen. Choose one first")
     order = [g["id"] for g in GATES]
     for n, g in enumerate(order):
-        if started(g) and g != "interviews" and not own[g]:
+        if started(t, g) and g != "interviews" and not own[g]:
             fix.append(f"tests.{g} is marked done but does not meet the bar: {GATES[n]['need']}")
         if own[g] and not chain[g]:
             earlier = next(GATES[m]["label"] for m in range(n) if not own[order[m]])
@@ -202,45 +367,193 @@ def problems(kit):
         look.append("the build brief has been started before the tests are done. Fine as notes, but it is not ready to build from")
     if PROMISE.search(json.dumps(b)):
         fix.append("brief: it promises money or a sure result. Take it out")
+    if FORECAST.search(json.dumps(b)):
+        fix.append(f"brief: it estimates a market or forecasts money or customers ('{FORECAST.search(json.dumps(b)).group(0)}'). Idea Lab keeps no forecasts. Take it out")
     return fix, look
 
 
-def next_step(kit):
-    f = kit.get("founder") or {}
-    ideas = [i for i in kit.get("ideas") or [] if isinstance(i, dict)]
-    ch, t, dec = kit.get("chosen") or {}, kit.get("tests") or {}, kit.get("decision") or {}
+def stage(kit):
+    """Where the work stands. next_step() says the same thing in a sentence."""
+    ch, dec = kit.get("chosen") or {}, kit.get("decision") or {}
     chain, _ = passed(kit)
     if dec.get("call") == "stop":
-        return f"The founder stopped this idea: {txt(dec.get('reason')) or 'no reason recorded'}. Go back to the list and choose the next one, or start a new list."
-    if not all(txt(f.get(k)) for k in ("experience", "people_they_can_reach", "problems_seen")):
-        return "Finish the founder's picture: what they have done, who they can reach, and the problems they have seen with their own eyes."
-    if len(ideas) < 3:
-        return "Put three to five ideas side by side, each with who it is for, the job that hurts and the cheapest way to test it."
+        return "stopped"
+    if not FAST(kit) and founder_gaps(kit):
+        return "founder"
+    if not enough_ideas(kit):
+        return "ideas"
     if not txt(ch.get("idea")):
-        return "Score the ideas and choose one. Say why, and name the one belief that would sink it if it were wrong."
+        return "choosing"
     for g in GATES:
         if not chain[g["id"]]:
-            n = sum(1 for i in t.get("interviews") or [] if good_interview(i))
-            extra = f" {n} of 5 done." if g["id"] == "interviews" else ""
-            return f"Run the next test, {g['label'].lower()}: {g['need']}{extra}"
+            return "testing: " + g["id"]
     if dec.get("call") != "continue":
+        return "call"
+    if any(not (kit.get("brief") or {}).get(k) for k, _, _ in BRIEF):
+        return "brief"
+    return "ready"
+
+
+def counted(kit):
+    return sum(1 for i in (kit.get("tests") or {}).get("interviews") or [] if good_interview(i))
+
+
+def next_step(kit):
+    st = stage(kit)
+    if st == "stopped":
+        return f"The founder stopped this idea: {txt((kit.get('decision') or {}).get('reason')) or 'no reason recorded'}. Go back to the list and choose the next one, or start a new list."
+    if st == "founder":
+        return "Finish the founder's picture: what they have done, who they can reach, and the problems they have seen with their own eyes."
+    if st == "ideas":
+        return "Put three to five ideas side by side, each with who it is for, the job that hurts and the cheapest way to test it."
+    if st == "choosing":
+        return "Score the ideas and choose one. Say why, and name the one belief that would sink it if it were wrong."
+    if st.startswith("testing"):
+        g = next(g for g in GATES if g["id"] == st.split(": ")[1])
+        extra = f" {counted(kit)} of 5 done." if g["id"] == "interviews" else ""
+        return f"Run the next test, {g['label'].lower()}: {g['need']}{extra}"
+    if st == "call":
         return "All six tests are recorded. Make the call with the founder: continue, revise or stop, and write down why."
-    missing = [label for k, label, kind in BRIEF if not ((kit.get("brief") or {}).get(k))]
-    if missing:
+    if st == "brief":
+        missing = [label for k, label, kind in BRIEF if not ((kit.get("brief") or {}).get(k))]
         return "Write the build brief: " + ", ".join(missing[:4]) + ("..." if len(missing) > 4 else "") + "."
     return "The brief is complete. Hand it to Build It, or to the Signature Offer session if this is a service."
 
 
-def cmd_check(a):
-    kit = load(a.kit)
+SKIP = (("experience", "What you have done for work"), ("people_they_can_reach", "Who you can reach"), ("problems_seen", "The problems you have seen yourself"),
+        ("sells", "What you sell"), ("serves", "Who you serve"))
+
+
+def skipped(kit):
+    """What a quick pass left for later, in plain words."""
+    f, ch = kit.get("founder") or {}, kit.get("chosen") or {}
+    gaps = " ".join(founder_gaps(kit))
+    out = [label for k, label in SKIP if f"founder.{k} is empty" in gaps]
+    if "customers_reachable" in gaps:
+        out.append("How many customers you can reach this month")
+    out += [label for k, label in (("riskiest_assumption", "The belief that sinks the idea if wrong"), ("stop_if", "What would make you stop")) if not txt(ch.get(k))]
+    return out + [f"The sensitivity setting for {txt(i.get('name')) or 'an idea with no name'}" for i in ideas_of(kit) if sensitive_of(i) is None]
+
+
+def snapshot(kit):
+    chain, _ = passed(kit)
+    return {"stage": stage(kit), "tests_passed": sum(1 for v in chain.values() if v), "ideas": len(ideas_of(kit)), "chosen": txt((kit.get("chosen") or {}).get("idea")),
+            "call": txt((kit.get("decision") or {}).get("call")) or "unknown", "interviews": counted(kit), "parked": len(parked_of(kit))}
+
+
+def log(kit, event, note=""):
+    """Add one dated entry to the history. Earlier entries are never touched."""
+    if not isinstance(kit.setdefault("history", []), list):
+        sys.exit("history in this file is not a list. Run: idea_lab.py check")
     fix, look = problems(kit)
+    kit["history"].append({"date": date.today().isoformat(), "event": event, "fix": len(fix), "look": len(look), "note": note, **snapshot(kit)})
+    return fix, look
+
+
+def report(kit, fix, look):
     for line in fix:
         print("FIX:  " + line)
     for line in look:
         print("LOOK: " + line)
     print(f"\n{len(fix)} to fix, {len(look)} to look at.")
     print("NEXT: " + next_step(kit))
+
+
+def cmd_check(a):
+    kit = load(a.kit)
+    fix, look = problems(kit)
+    report(kit, fix, look)
     sys.exit(1 if fix else 0)
+
+
+CHANGES = (("stage", "stage"), ("tests_passed", "tests passed"), ("ideas", "ideas compared"), ("chosen", "chosen"), ("call", "the call"),
+           ("interviews", "conversations that count"), ("parked", "parked"))
+
+
+def cmd_checkin(a):
+    kit = load(a.kit)
+    last = next((e for e in reversed(kit.get("history") or []) if isinstance(e, dict)), None) if isinstance(kit.get("history"), list) else None
+    fix, look = log(kit, "checkin")
+    now = kit["history"][-1]
+    print(f"CHECK-IN {now['date']}: {txt((kit.get('founder') or {}).get('name'))}")
+    print(f"Stage: {now['stage']}. Tests passed: {now['tests_passed']} of 6. The call: {now['call']}.")
+    if last is None:
+        print("First check-in. Nothing to compare with yet.")
+    else:
+        print(f"Since the last check-in ({txt(last.get('date'))}):")
+        show = lambda v: "none" if v in (None, "") else v
+        lines = [f"- {label}: {show(last.get(k))} to {show(now[k])}" for k, label in CHANGES if last.get(k) != now[k]]
+        print("\n".join(lines or ["- Nothing has changed."]))
+    print(f"{len(fix)} to fix, {len(look)} to look at.")
+    print("NEXT: " + next_step(kit))
+    save(a.kit, kit)
+    sys.exit(1 if fix else 0)
+
+
+def find(items, name):
+    return next((n for n, i in enumerate(items) if isinstance(i, dict) and txt(i.get("name")).lower() == name.lower()), None)
+
+
+def cmd_park(a):
+    kit = load(a.kit)
+    name, reason = a.name.strip(), txt(a.reason)
+    ideas = kit.get("ideas") if isinstance(kit.get("ideas"), list) else []
+    ch, n = kit.get("chosen") or {}, find(ideas, name)
+    if not reason:
+        sys.exit('Cannot park without a reason. Use --reason "..."')
+    if n is None:
+        sys.exit(f"Cannot park '{name}': it is not one of the ideas")
+    if isinstance(kit.get("parked", []), list) is False:
+        sys.exit(f"Cannot park '{name}': parked in this file is not a list. Run: idea_lab.py check")
+    mine = txt(ch.get("idea")).lower() == name.lower()
+    if mine and (kit.get("decision") or {}).get("call") != "stop":
+        sys.exit(f"Cannot park '{name}': it is the chosen idea. Make the call to stop it first, or choose another idea")
+    if not txt(ch.get("idea")) and len(ideas_of(kit)) - 1 < 3:
+        sys.exit(f"Cannot park '{name}': only {len(ideas_of(kit)) - 1} ideas would be left to compare. Add another idea first")
+    entry = {"name": txt(ideas[n].get("name")), "reason": reason, "date": date.today().isoformat(), "idea": ideas.pop(n), "was_chosen": mine}
+    if mine:  # keep the whole record with the idea, then clear the board for the next choice
+        entry["record"] = {k: kit.get(k) for k in ("chosen", "tests", "decision")}
+        kit.update(blank_record())
+    kit.setdefault("parked", []).append(entry)
+    log(kit, "park", entry["name"])
+    save(a.kit, kit)
+    print(f"Parked '{entry['name']}': {reason}\nNEXT: {next_step(kit)}")
+
+
+def cmd_unpark(a):
+    kit = load(a.kit)
+    name = a.name.strip()
+    parked = kit.get("parked") if isinstance(kit.get("parked"), list) else []
+    n = find(parked, name)
+    if n is None:
+        sys.exit(f"Cannot unpark '{name}': it is not in the parking lot")
+    if find(kit.get("ideas") or [], name) is not None:
+        sys.exit(f"Cannot unpark '{name}': an idea on the list already has this name")
+    if len(ideas_of(kit)) >= 5:
+        sys.exit(f"Cannot unpark '{name}': there would be {len(ideas_of(kit)) + 1} ideas. Park one first")
+    entry = parked.pop(n)
+    idea = entry.get("idea") if isinstance(entry.get("idea"), dict) else {"name": txt(entry.get("name"))}
+    if isinstance(entry.get("record"), dict):
+        t = kit.get("tests") or {}
+        if not txt((kit.get("chosen") or {}).get("idea")) and not any(started(t, g["id"]) for g in GATES):
+            kit.update(entry["record"])
+        else:
+            idea["earlier_record"] = entry["record"]
+    kit.setdefault("ideas", []).append(idea)
+    log(kit, "unpark", txt(idea.get("name")))
+    save(a.kit, kit)
+    print(f"Back on the list: '{txt(idea.get('name'))}'\nNEXT: {next_step(kit)}")
+
+
+def cmd_deepen(a):
+    kit = load(a.kit)
+    if not FAST(kit):
+        sys.exit("This is already a full run.")
+    kit["mode"] = "full"
+    fix, look = log(kit, "deepen")
+    save(a.kit, kit)
+    print("Now a full run. Nothing was removed.")
+    report(kit, fix, look)
 
 
 def cmd_ready(a):
@@ -298,9 +611,14 @@ td.s0{color:#b42318}td.s2{color:var(--good);font-weight:700}tr.tot td{font-weigh
 .ladder li.done .n{background:var(--good);color:#fff}.ladder li.now{border-color:var(--accent);box-shadow:0 6px 18px rgba(249,115,22,.12)}.ladder li.now .n{background:var(--accent);color:#1a0f00}
 .ladder b{display:block}.ladder small{color:var(--mute);display:block}.ladder em{font-style:normal;display:block;margin-top:4px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.box,.idea,dd{overflow-wrap:anywhere}.box+.box{margin-top:10px}
+.badge.quick{display:inline-block;margin-left:10px;background:#fff;color:var(--ink);letter-spacing:.08em}
+.risknote{background:#fffaf0;border:1px solid #fcd9a8;border-radius:10px;padding:10px 12px;font-size:14px}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:6px}.timeline li{padding-left:14px;border-left:3px solid var(--line)}.timeline li.more{color:var(--mute);border-left-color:transparent}
+.box ul{margin:0 0 10px;padding-left:20px}
 .note{background:#0b1020;color:#c7cbe0;border-radius:14px;padding:18px 20px;margin:36px 0 0}.note b{color:#fff}
 footer{color:var(--mute);font-size:13px;padding:26px 0 44px}
-@media print{header.top{background:#fff;color:#000;padding:0 0 12px}header.top p{color:#333}.next{box-shadow:none;margin-top:0}.idea,.ladder li,.box{break-inside:avoid}body{background:#fff}}
+@media print{header.top{background:#fff;color:#000;padding:0 0 12px}header.top p{color:#333}.next{box-shadow:none;margin-top:0}.idea,.ladder li,.box,.risknote,.timeline li{break-inside:avoid}.badge.quick{border:1px solid #000}body{background:#fff}}
 """
 
 
@@ -320,8 +638,9 @@ def render(kit):
         rows = "".join("<div><dt>%s%s</dt><dd>%s</dd></div>" % (E(claim_label[c]), chip(basis.get(c, "hypothesis")), E(i.get(c))) for c in CLAIMS)
         rows += "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (lab, E(i.get(k))) for lab, k in (("What AI adds", "why_ai"), ("Cheapest test", "cheapest_test"), ("What could go wrong", "risks")))
         badge = '<span class="badge">Chosen</span>' if mine else ""
-        return ('<article class="idea%s">%s<h3>%s</h3><div class="score"><b>%d</b><small>out of 20</small></div><div class="meter"><i style="width:%d%%"></i></div><dl>%s</dl></article>'
-                % (" pick" if mine else "", badge, E(i.get("name")), total(i), total(i) * 5, rows))
+        care = "".join('<div class="risknote"><b>Take care: %s.</b> %s</div>' % (E(x), E(SENSITIVE[x])) for x in sensitive_of(i) or [] if x in SENSITIVE)
+        return ('<article class="idea%s">%s<h3>%s</h3><div class="score"><b>%d</b><small>out of 20</small></div><div class="meter"><i style="width:%d%%"></i></div><dl>%s</dl>%s</article>'
+                % (" pick" if mine else "", badge, E(i.get("name")), total(i), total(i) * 5, rows, care))
 
     head = "".join("<th>%s</th>" % E(i.get("name")) for i in ranked)
     body = ""
@@ -330,7 +649,7 @@ def render(kit):
         body += '<tr><td><b>%s</b><br><small style="color:var(--mute)">%s</small></td>%s</tr>' % (E(c["label"]), E(c["ask"]), cells)
     body += '<tr class="tot"><td>Total out of 20</td>%s</tr>' % "".join("<td>%d</td>" % total(i) for i in ranked)
 
-    n_int = sum(1 for i in t.get("interviews") or [] if good_interview(i))
+    n_int = counted(kit)
     d, r, p, pr, a = (t.get(k) or {} for k in ("demand", "delivered", "price", "prototype", "access"))
     seen = {"access": f"{E(a.get('people') or 0)} people, {E(a.get('how'))}" if a.get("done") else "",
             "interviews": f"{n_int} of 5 conversations recorded",
@@ -338,6 +657,8 @@ def render(kit):
             "delivered": f"{E(r.get('good_results') or 0)} good results from {E(r.get('people') or 0)} people" if r.get("done") else "",
             "price": f"{E(p.get('committed') or 0)} of {E(p.get('asked') or 0)} committed at {E(p.get('price_shown'))}" if p.get("done") else "",
             "prototype": f"{E(pr.get('finished_unaided') or 0)} of {E(pr.get('people') or 0)} finished without help" if pr.get("done") else ""}
+    if EXISTING(kit) and not a.get("done") and chain["access"]:
+        seen["access"] = "Passed from your existing customers: %s you can reach (%s)" % (E(f.get("customers_reachable")), E(f.get("serves")))
     first_open = next((g["id"] for g in GATES if not chain[g["id"]]), None)
     ladder = ""
     for n, g in enumerate(GATES, 1):
@@ -359,18 +680,52 @@ def render(kit):
     brief_box = ""
     if brief_rows and chain["prototype"]:
         brief_box = '<h2>The build brief</h2><p class="sub">The smallest version worth building, and nothing more.</p><div class="box"><dl>%s</dl></div>' % brief_rows
+    dl = lambda pairs: '<div class="box"><dl>%s</dl></div>' % "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (E(k), E(v)) for k, v in pairs)
+    business = [(label, f.get(k)) for k, label in EXISTING_FIELDS if txt(f.get(k))] if EXISTING(kit) else []
+    business_box = '<h2>Your business today</h2><p class="sub">The ideas below are new things to offer the customers you already have.</p>' + dl(business) if business else ""
+    quick = '<span class="badge quick">Quick pass</span>' if FAST(kit) else ""
+    skip_box = ""
+    if FAST(kit):
+        left_out = skipped(kit)
+        skip_box = ('<h2>Skipped in this quick pass</h2><div class="box">%s<p style="margin:0">Nothing here was tested. A quick pass is a first look, not a decision.</p></div>'
+                    % ("<ul>%s</ul>" % "".join("<li>%s</li>" % E(x) for x in left_out) if left_out else "<p>Nothing was skipped. Run deepen to make this a full run.</p>"))
+    sums = cost_sums(next((i for i in ideas if pick and txt(i.get("name")).lower() == pick), {}))
+    cost_box = ""
+    if sums:
+        cur = sums["currency"]
+        cost_box = ('<h2>The cost check</h2><p class="sub">Sums from your own numbers, for one customer for one month.</p>' + dl((
+            ("Cost of one use", money(sums["per_use"], cur)), ("Uses per customer per month", money(sums["uses_per_month"])),
+            ("Other monthly cost per customer", money(sums["other_per_month"], cur)), ("Price per customer per month", money(sums["price_per_month"], cur)),
+            ("Left per customer per month", money(sums["left"], cur)), ("Share of the price left", "%d%%" % sums["share"])))
+            + '<p class="sub" style="margin-top:10px">This is arithmetic, not a forecast. It says nothing about how many customers there will be.</p>')
+    parked = parked_of(kit)
+    park_box = ""
+    if parked:
+        park_box = '<h2>Parking lot</h2><p class="sub">Set aside, not thrown away.</p>' + "".join(
+            '<div class="box"><b>%s</b><br>%s<br><small style="color:var(--mute)">%s</small></div>' % (E(e.get("name")), E(e.get("reason")), E(e.get("date"))) for e in parked)
+    events = {"checkin": "Check-in", "park": "Set aside", "unpark": "Brought back", "deepen": "Made a full run", "handoff": "Handoff written"}
+    hist = [e for e in kit.get("history") or [] if isinstance(e, dict)] if isinstance(kit.get("history"), list) else []
+    time_box = ""
+    if hist:
+        rows = "".join("<li>%s: %s%s. Stage %s, %s of 6 tests passed, call %s.</li>" % (
+            E(e.get("date")), E(events.get(e.get("event"), e.get("event"))), " (%s)" % E(e.get("note")) if txt(e.get("note")) else "",
+            E(e.get("stage")), E(e.get("tests_passed")), E(e.get("call"))) for e in hist[::-1][:8])
+        if len(hist) > 8:
+            rows += '<li class="more">and %d earlier entries in lab.json</li>' % (len(hist) - 8)
+        time_box = '<h2>Timeline</h2><ol class="timeline">%s</ol>' % rows
     legend = " ".join("%s %s" % (chip(k), E(v)) for k, v in LABELS.items())
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Idea Lab: {E(f.get('name'))}</title><style>{CSS}</style></head><body>
-<header class="top"><div class="wrap"><div class="kicker">Idea Lab</div><h1>{E(f.get('name'))}</h1>
+<header class="top"><div class="wrap"><div class="kicker">Idea Lab{quick}</div><h1>{E(f.get('name'))}</h1>
 <p>{len(ideas)} ideas compared on the same ten questions, one chosen, and the tests it has to pass before anything is built.</p></div></header>
 <div class="wrap"><div class="next"><b>Your next step</b><span>{E(next_step(kit))}</span></div>
+{skip_box}{business_box}
 <h2>The ideas</h2><p class="sub">Each claim is marked with how well it is known. {legend}</p><div class="ideas">{''.join(card(i) for i in ranked)}</div>
 <h2>Side by side</h2><p class="sub">0, 1 or 2 on each question. The total compares these ideas with each other. It is not a forecast.</p>
 <div class="scroll"><table><thead><tr><th>Question</th>{head}</tr></thead><tbody>{body}</tbody></table></div>
-{chosen_box}
+{chosen_box}{cost_box}
 <h2>The tests, in order</h2><p class="sub">Each one is small and cheap. A later test cannot make up for an earlier one, and a failed test is a result, not a defeat.</p><ol class="ladder">{ladder}</ol>
-{dec_box}{brief_box}
+{dec_box}{brief_box}{park_box}{time_box}
 <div class="note"><b>What this page is.</b> A way to choose between ideas and to find out cheaply whether one is worth building. Scores are the founder's own judgment and the tests are small, so nothing here predicts sales, income or what the business will be worth. Nobody can promise those.</div>
 <footer>Started {E(kit.get('started'))}. Updated {date.today().isoformat()}.</footer></div></body></html>"""
 
@@ -380,7 +735,7 @@ def cmd_sheet(a):
     fix, _ = problems(kit)
     if fix:
         sys.exit(f"{len(fix)} thing(s) must change before the page is made. Run: idea_lab.py check {a.kit}")
-    if len([i for i in kit.get("ideas") or [] if isinstance(i, dict)]) < 3:
+    if not enough_ideas(kit):
         sys.exit("The page compares ideas. Add at least three first.")
     out = Path(a.kit).parent / "Idea_Lab.html"
     out.write_text(render(kit), encoding="utf-8")
@@ -391,8 +746,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("new"); s.add_argument("--folder", default="IdeaLab"); s.add_argument("--name", required=True); s.set_defaults(fn=cmd_new)
-    for name, fn in (("check", cmd_check), ("sheet", cmd_sheet), ("ready", cmd_ready)):
+    s.add_argument("--path", choices=("new", "existing"), default="new"); s.add_argument("--fast", action="store_true")
+    for name, fn in (("check", cmd_check), ("sheet", cmd_sheet), ("ready", cmd_ready), ("checkin", cmd_checkin), ("deepen", cmd_deepen)):
         s = sub.add_parser(name); s.add_argument("kit"); s.set_defaults(fn=fn)
+    s = sub.add_parser("park"); s.add_argument("kit"); s.add_argument("name"); s.add_argument("--reason", default=""); s.set_defaults(fn=cmd_park)
+    s = sub.add_parser("unpark"); s.add_argument("kit"); s.add_argument("name"); s.set_defaults(fn=cmd_unpark)
     sub.add_parser("catalog").set_defaults(fn=cmd_catalog)
     a = ap.parse_args()
     a.fn(a)

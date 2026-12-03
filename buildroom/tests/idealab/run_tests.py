@@ -5,6 +5,7 @@ Nothing here goes online.
 Usage:  python3 buildroom/tests/idealab/run_tests.py
 """
 import ast, copy, json, os, re, subprocess, sys, tempfile
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,7 +30,7 @@ def idea(name, scores, basis=None, sources=None, **kw):
     d = {"name": name, "customer": "Office managers at small dental practices", "painful_job": "Working the overdue recall list", "current_alternative": "A printed list and a spare hour",
          "recurring_value": "The list refills every month", "how_to_reach": "Two study clubs", "why_ai": "Drafts a personal message for each patient from their last visit notes",
          "founder_advantage": "Twelve years doing this job", "risks": "Patient records are sensitive", "cheapest_test": "Work one practice's list by hand for a week",
-         "basis": basis or {c: "hypothesis" for c in CLAIMS}, "sources": sources or {}, "scores": dict(zip(IDS, scores))}
+         "basis": basis or {c: "hypothesis" for c in CLAIMS}, "sources": sources or {}, "scores": dict(zip(IDS, scores)), "sensitive": ["none"]}
     d.update(kw)
     return d
 
@@ -211,6 +212,365 @@ def main():
     rc, out, _ = run(w, "catalog")
     cat = json.loads(out)
     check("catalog: the questions with what 0, 1 and 2 mean, the tests and the labels", rc == 0 and len(cat["scoring"]) == 10 and set(cat["scoring"][0]) == {"id", "question", "0", "1", "2"} and len(cat["tests"]) == 6)
+
+    # ================================================================ version 2: the data model and the commands around it
+    today = date.today().isoformat()
+    PAGES = []
+
+    def folder(k=None, *flags):
+        """A fresh member folder, holding the given file when there is one."""
+        d = Path(tempfile.mkdtemp())
+        run(d, "new", "--name", "Dana Reyes", *flags)
+        f = d / "IdeaLab/lab.json"
+        if k is not None:
+            f.write_text(json.dumps(k))
+        return d, f
+
+    lab = lambda f: json.loads(f.read_text())
+    d0, f0 = folder()
+
+    def base(**kw):
+        """A new version 2 file with three honest ideas and a choice, and nothing tested."""
+        k, src = lab(f0), full()
+        k.update(founder=src["founder"], ideas=src["ideas"], chosen=src["chosen"])
+        k.update(kw)
+        return k
+
+    def page_of(k):
+        d, f = folder(k)
+        rc, out, err = run(d, "sheet", f)
+        p = d / "IdeaLab/Idea_Lab.html"
+        page = p.read_text() if p.exists() else ""
+        PAGES.append(page)
+        return rc, page, out + err
+
+    # ---- starting a version 2 file
+    k = lab(f0)
+    check("new: writes a version 2 file on the new path, as a full run", k["version"] == "2.0" and k["path"] == "new" and k["mode"] == "full" and "sells" not in k["founder"] and k["parked"] == [] and k["history"] == [])
+    d, f = folder()
+    f.unlink()
+    rc, out, _ = run(d, "new", "--name", "A", "--path", "existing", "--fast")
+    k = lab(f)
+    check("new: --path existing --fast writes the path, the mode and the business fields", rc == 0 and k["version"] == "2.0" and k["path"] == "existing" and k["mode"] == "fast" and k["founder"]["sells"] == ""
+          and k["founder"]["customers_reachable"] == 0 and k["parked"] == [] and k["history"] == [] and k["kits"] == {} and k["web_search"] == "", k)
+    check("new: says what each flag means", "Existing-business path: fill founder.sells, serves, customers, customers_reachable and asked_for from the Business File before asking anything." in out
+          and 'Fast mode: three questions, three ideas, the ten scores, a choice and the first step. Run "idea_lab.py deepen" later to make it a full run.' in out and out.startswith("Started "), out)
+    check("new: the idea template carries the sensitivity setting, the cost block and the research list", '"sensitive": []' in out and '"cost": {}' in out and '"research": []' in out)
+    check("new: an unknown path is refused", run(Path(tempfile.mkdtemp()), "new", "--name", "A", "--path", "nope")[0] != 0)
+    rc, out = fixes(lambda k: k.update(path="sideways"), base())
+    check("check: a path that is neither new nor existing is refused", rc != 0 and "path must be new or existing" in out)
+    rc, out = fixes(lambda k: k.update(mode="quick"), base())
+    check("check: a mode that is neither full nor fast is refused", rc != 0 and "mode must be full or fast" in out)
+
+    # ---- files from the earlier version still work
+    def v1(version="1.0"):
+        k = base()
+        for key in ("path", "mode", "parked", "history", "kits", "web_search", "version"):
+            k.pop(key)
+        if version:
+            k = {"version": version, **k}
+        for i in k["ideas"]:
+            i.pop("sensitive")
+        return k
+
+    for ver in ("1.0", ""):
+        rc, out = fixes(lambda k: None, v1(ver))
+        check(f"v1: a file from the earlier version checks clean (version {ver or 'missing'})", rc == 0 and "0 to fix" in out
+              and any(l.startswith("LOOK:") and "sensitive is not set" in l and l.endswith("(this file is from an earlier version)") for l in out.splitlines()), out)
+    rc, page, _ = page_of(v1())
+    check("v1: the page is still made from an earlier file", rc == 0 and "<h1>Dana Reyes</h1>" in page and "Quick pass" not in page and "Parking lot" not in page and "Timeline" not in page)
+
+    # ---- how sensitive an idea is
+    for unset in (lambda i: i.pop("sensitive"), lambda i: i.update(sensitive=[]), lambda i: i.update(sensitive="health")):
+        rc, out = fixes(lambda k: unset(k["ideas"][1]), base())
+        check("sensitive: every idea in a version 2 file must carry the setting", rc != 0 and "FIX:  idea 2 (First 30 Days): sensitive is not set. Choose any of health, money, legal, children, or none" in out, out)
+    rc, out = fixes(lambda k: k["ideas"][1].pop("sensitive"), base(mode="fast"))
+    check("sensitive: in a quick pass a missing setting is said, not refused", rc == 0 and "LOOK: idea 2 (First 30 Days): sensitive is not set. Choose any of health, money, legal, children, or none (skipped in the quick pass)" in out, out)
+    rc, out = fixes(lambda k: k["ideas"][1].update(sensitive=["health"], risks="Some."), base())
+    check("sensitive: an idea that touches health must say what could go wrong", rc != 0 and "it touches health and risks does not say what could go wrong" in out and "who checks it" in out, out)
+    rc, out = fixes(lambda k: k["ideas"][1].update(sensitive=["health", "children"], risks="Some."), base(mode="fast"))
+    check("sensitive: several categories are named together, and a quick pass does not relax it", rc != 0 and "it touches health and children and risks does not say" in out, out)
+    rc, out = fixes(lambda k: k["ideas"][1].update(sensitive=["none", "money"]), base())
+    check("sensitive: none cannot sit beside a category", rc != 0 and "sensitive says none and something else. Pick one" in out)
+    rc, out = fixes(lambda k: k["ideas"][1].update(sensitive=["pets"]), base())
+    check("sensitive: only the four categories or none", rc != 0 and "sensitive has 'pets'. Use only health, money, legal, children, or none" in out)
+    kk = base()
+    kk["ideas"][0].update(sensitive=["health", "legal"], risks="A wrong reminder could send a patient the wrong date. The dentist checks every message before it goes.")
+    kk["ideas"][1].update(sensitive=["money", "children"], risks="A wrong sum could cost a family money. The practice owner checks each one.")
+    rc, page, out = page_of(kk)
+    check("sensitive: the page carries a plain note for each category", rc == 0 and all(f"<b>Take care: {c}.</b> {SPEC['sensitive'][c]}".replace("'", "&#x27;") in page for c in ("health", "legal", "money", "children")), out)
+    check("sensitive: ideas marked none carry no note", page.count('class="risknote"') == 4)
+    check("spec: a plain note for each of the four categories", list(SPEC["sensitive"]) == ["health", "money", "legal", "children"] and "hurt someone" in SPEC["sensitive"]["health"] and "professional must check" in SPEC["sensitive"]["health"]
+          and "not legal advice" in SPEC["sensitive"]["legal"] and "lawyer must check" in SPEC["sensitive"]["legal"] and "cost someone money" in SPEC["sensitive"]["money"] and "parent or guardian" in SPEC["sensitive"]["children"])
+
+    # ---- the path for a business that already has customers
+    def existing(reach=12, **founder):
+        k = base(path="existing")
+        k["founder"].update(people_they_can_reach="", sells="Bookkeeping for dental practices", serves="Owners of small dental practices", customers="About sixty over nine years",
+                            asked_for="Help chasing unpaid insurance claims", customers_reachable=reach)
+        k["founder"].update(founder)
+        return k
+
+    rc, out = fixes(lambda k: None, existing())
+    check("existing: test one passes from the customers the business already has", rc == 0 and "0 to fix" in out and "NEXT: Run the next test, five problem conversations" in out, out)
+    rc, page, _ = page_of(existing())
+    check("existing: the page says test one passed from existing customers", rc == 0 and "Passed from your existing customers: 12 you can reach (Owners of small dental practices)" in page and page.count('<li class="done">') == 1)
+    check("existing: the page shows the business as it is today", "<h2>Your business today</h2>" in page and "Bookkeeping for dental practices" in page and "What customers keep asking for that you do not sell" in page)
+    rc, page, _ = page_of(base())
+    check("new path: the page has no business box", rc == 0 and "Your business today" not in page and "Passed from your existing customers" not in page)
+    rc, out = fixes(lambda k: None, existing(3))
+    check("existing: fewer than five reachable customers does not pass test one", rc == 0 and "NEXT: Run the next test, people you can reach" in out, out)
+    rc, out = fixes(lambda k: k["tests"]["access"].update(done=True, customer="Dental practice owners", people=9, how="A study club"), existing(3))
+    check("existing: test one can still be passed the usual way", rc == 0 and "NEXT: Run the next test, five problem conversations" in out, out)
+    rc, out = fixes(lambda k: None, existing(sells=""))
+    check("existing: what the business sells is required", rc != 0 and "founder.sells is empty: ideas on this path are new things to offer the customers the business already has" in out and "people_they_can_reach" not in out, out)
+    rc, out = fixes(lambda k: None, existing(serves=""))
+    check("existing: who the business serves is required", rc != 0 and "founder.serves is empty" in out and "NEXT: Finish the founder's picture" in out, out)
+    for bad in ("many", 2.5, True, -1):
+        rc, out = fixes(lambda k: None, existing(bad))
+        check(f"existing: reachable customers must be a whole number, not {bad!r}", rc != 0 and "founder.customers_reachable must be a whole number: how many past and current customers the founder could contact this month" in out, out)
+    rc, out = fixes(lambda k: None, existing(asked_for="", customers=""))
+    check("existing: what customers ask for is worth asking, not required", rc == 0 and "LOOK: founder.asked_for is empty. What customers already ask for is the best place to look for an idea" in out and "LOOK: founder.customers is empty" in out, out)
+    rc, out = fixes(lambda k: None, existing(asked_for="A guaranteed payout on every claim"))
+    check("existing: a promise in the business fields is refused", rc != 0 and "founder: it promises money or a sure result" in out, out)
+    rc, out = fixes(lambda k: k.update(mode="fast"), existing(sells=""))
+    check("existing: in a quick pass a missing business field is said, not refused", rc == 0 and "LOOK: founder.sells is empty" in out and "(skipped in the quick pass)" in out, out)
+
+    # ---- fast mode
+    def fast():
+        k = base(mode="fast")
+        k["founder"]["problems_seen"] = ""
+        k["chosen"].update(stop_if="", riskiest_assumption="")
+        return k
+
+    rc, out = fixes(lambda k: None, fast())
+    soft = [l for l in out.splitlines() if l.endswith("(skipped in the quick pass)")]
+    check("fast: the founder detail and the stopping point become things to look at", rc == 0 and len(soft) == 3 and all(l.startswith("LOOK: ") for l in soft)
+          and all(any(x in l for l in soft) for x in ("founder.problems_seen is empty", "chosen.stop_if is empty", "chosen.riskiest_assumption is empty")), out)
+    check("fast: the next step moves on without the founder's full picture", "NEXT: Run the next test, people you can reach" in out, out)
+    for name, mut, want in (("a promise", lambda k: k["ideas"][1].update(risks="Guaranteed customers."), "promises money or a sure result"),
+                            ("a claim marked as seen with nothing seen", lambda k: k["ideas"][1]["basis"].update(customer="observed"), "basis.customer is 'observed' but sources.customer is empty"),
+                            ("a made-up label", lambda k: k["ideas"][1]["basis"].update(customer="proven"), "basis.customer must be one of"),
+                            ("two ideas", lambda k: k["ideas"].pop(1), "Compare three to five"),
+                            ("a forecast", lambda k: k["ideas"][1].update(customer="A market size of 2 billion"), "Idea Lab keeps no forecasts"),
+                            ("a dash", lambda k: k["ideas"][1].update(customer="Dentists — new ones"), "em or en dash"),
+                            ("a placeholder", lambda k: k["ideas"][1].update(customer="[who]"), "blank or a placeholder"),
+                            ("a missing score", lambda k: k["ideas"][1]["scores"].pop("margin"), "scores.margin must be 0, 1 or 2"),
+                            ("a choice with no reason", lambda k: k["chosen"].update(reason=""), "chosen.reason is empty"),
+                            ("a choice with no first step", lambda k: k["chosen"].update(cheapest_test=""), "chosen.cheapest_test is empty"),
+                            ("a founder with no name", lambda k: k["founder"].update(name=""), "founder.name is empty"),
+                            ("a chosen idea nobody can be asked about", lambda k: k["ideas"][0]["scores"].update(customer_access=0), "none of the tests can run")):
+        rc, out = fixes(mut, fast())
+        check(f"fast: a quick pass still refuses {name}", rc != 0 and any(l.startswith("FIX:") and want in l for l in out.splitlines()), out)
+    kk = fast()
+    kk["ideas"][2].pop("sensitive")
+    d, f = folder(kk)
+    rc, out, _ = run(d, "sheet", f)
+    page = (d / "IdeaLab/Idea_Lab.html").read_text()
+    PAGES.append(page)
+    check("fast: the page is marked as a quick pass", rc == 0 and '<span class="badge quick">Quick pass</span>' in page and '<span class="badge">Chosen</span>' in page)
+    check("fast: the page lists what was skipped and says nothing was tested", "<h2>Skipped in this quick pass</h2>" in page and all(f"<li>{x}</li>" in page for x in (
+        "The problems you have seen yourself", "The belief that sinks the idea if wrong", "What would make you stop", "The sensitivity setting for Insurance Answers"))
+        and "What you have done for work" not in page and "Nothing here was tested. A quick pass is a first look, not a decision." in page)
+    before = lab(f)
+    rc, out, _ = run(d, "deepen", f)
+    after = lab(f)
+    rest = lambda k: {a: b for a, b in k.items() if a not in ("mode", "history")}
+    check("deepen: makes it a full run and says what must now change", rc == 0 and out.startswith("Now a full run. Nothing was removed.") and out.count("NEXT:") == 1 and "FIX:  chosen.stop_if is empty" in out and "4 to fix" in out, out)
+    check("deepen: nothing but the mode and one history entry changes", rest(before) == rest(after) and before["mode"] == "fast" and after["mode"] == "full" and before["history"] == []
+          and len(after["history"]) == 1 and after["history"][0]["event"] == "deepen" and after["history"][0]["date"] == today and after["history"][0]["fix"] == 4)
+    rc, out, _ = run(d, "check", f)
+    check("deepen: the full rules apply afterwards", rc != 0 and "FIX:  chosen.stop_if is empty" in out and "FIX:  founder.problems_seen is empty" in out and "skipped in the quick pass" not in out, out)
+    rc, out, err = run(d, "deepen", f)
+    check("deepen: a full run cannot be deepened again", rc != 0 and "already a full run" in err and lab(f) == after)
+    after["founder"]["problems_seen"] = "Recall lists nobody works."
+    after["chosen"].update(stop_if="Fewer than two of five say yes.", riskiest_assumption="Practices will let an outsider near the list.")
+    after["ideas"][2]["sensitive"] = ["none"]
+    f.write_text(json.dumps(after))
+    rc, out, _ = run(d, "sheet", f)
+    page = (d / "IdeaLab/Idea_Lab.html").read_text()
+    PAGES.append(page)
+    check("deepen: once filled in, the page is no longer a quick pass", rc == 0 and "Quick pass" not in page and "Skipped in this quick pass" not in page and "Timeline" in page and "Made a full run" in page, out)
+    rc, page, _ = page_of(base(mode="fast"))
+    check("fast: a quick pass with nothing skipped says so", rc == 0 and "Quick pass" in page and "Nothing was skipped. Run deepen to make this a full run." in page)
+
+    # ---- the parking lot
+    blank = lab(f0)
+    d, f = folder(base(chosen=blank["chosen"]))
+    raw = f.read_bytes()
+    rc, out, err = run(d, "park", f, "First 30 Days", "--reason", "No time this year")
+    check("park: refused while a choice is still to be made and fewer than three would be left", rc != 0 and "Cannot park 'First 30 Days': only 2 ideas would be left to compare. Add another idea first" in err and f.read_bytes() == raw, err)
+    d, f = folder(base())
+    raw = f.read_bytes()
+    rc, out, err = run(d, "park", f, "First 30 Days")
+    check("park: needs a reason", rc != 0 and 'Cannot park without a reason. Use --reason "..."' in err and f.read_bytes() == raw, err)
+    rc, out, err = run(d, "park", f, "First 30 Days", "--reason", "   ")
+    check("park: a blank reason is no reason", rc != 0 and "Cannot park without a reason" in err and f.read_bytes() == raw)
+    rc, out, err = run(d, "park", f, "Tooth Fairy", "--reason", "No time")
+    check("park: the idea must be on the list", rc != 0 and "Cannot park 'Tooth Fairy': it is not one of the ideas" in err and f.read_bytes() == raw, err)
+    rc, out, err = run(d, "park", f, "Recall Rescue", "--reason", "No time")
+    check("park: the chosen idea cannot be parked before a call to stop", rc != 0 and "Cannot park 'Recall Rescue': it is the chosen idea. Make the call to stop it first, or choose another idea" in err and f.read_bytes() == raw, err)
+    rc, out, err = run(d, "park", f, "  first 30 days ", "--reason", "No time this year")
+    k = lab(f)
+    check("park: another idea can be set aside once one is chosen", rc == 0 and "Parked 'First 30 Days': No time this year" in out and out.count("NEXT:") == 1 and [i["name"] for i in k["ideas"]] == ["Recall Rescue", "Insurance Answers"], out + err)
+    check("park: the entry keeps the idea, the reason and the date", len(k["parked"]) == 1 and k["parked"][0]["name"] == "First 30 Days" and k["parked"][0]["reason"] == "No time this year" and k["parked"][0]["date"] == today
+          and k["parked"][0]["idea"] == base()["ideas"][1] and k["parked"][0]["was_chosen"] is False and "record" not in k["parked"][0])
+    check("park: it is written into the history", len(k["history"]) == 1 and k["history"][0]["event"] == "park" and k["history"][0]["note"] == "First 30 Days" and k["history"][0]["parked"] == 1 and k["history"][0]["ideas"] == 2)
+    rc, out, _ = run(d, "check", f)
+    check("park: two ideas and one parked still check clean", rc == 0 and "0 to fix" in out, out)
+    rc, out, _ = run(d, "sheet", f)
+    page = (d / "IdeaLab/Idea_Lab.html").read_text()
+    PAGES.append(page)
+    check("page: the parking lot shows the idea and why it was set aside", rc == 0 and "<h2>Parking lot</h2>" in page and "Set aside, not thrown away." in page and "<b>First 30 Days</b><br>No time this year" in page and today in page)
+    k["tests"]["access"] = dict(done=True, customer="Office managers at small dental practices", people=40, how="two study clubs")
+    k["decision"] = dict(call="stop", reason="Nobody would hand over the list.")
+    f.write_text(json.dumps(k))
+    rc, out, err = run(d, "park", f, "Recall Rescue", "--reason", "Stopped after five conversations")
+    k2 = lab(f)
+    check("park: a stopped idea can be parked, and the board is cleared for the next choice", rc == 0 and k2["chosen"] == blank["chosen"] and k2["tests"] == blank["tests"] and k2["decision"] == blank["decision"] and len(k2["ideas"]) == 1, out + err)
+    check("park: the stopped idea keeps its whole record", k2["parked"][1]["was_chosen"] is True and k2["parked"][1]["record"] == {"chosen": k["chosen"], "tests": k["tests"], "decision": k["decision"]}
+          and k2["parked"][1]["record"]["tests"]["access"]["people"] == 40)
+    check("park: the next step is to choose again", "NEXT: Score the ideas and choose one" in out, out)
+    k3 = copy.deepcopy(k2)
+    k3["chosen"] = dict(idea="Insurance Answers", reason="The questions come up every day.", riskiest_assumption="Managers trust a written answer.", cheapest_test="Answer ten questions by hand for one practice.", stop_if="The answers are wrong more than once in ten.")
+    f.write_text(json.dumps(k3))
+    rc, out, _ = run(d, "check", f)
+    check("park: another idea can then be chosen", rc == 0 and "0 to fix" in out and "NEXT: Run the next test, people you can reach" in out, out)
+    rc, out, err = run(d, "unpark", f, "first 30 days")
+    k4 = lab(f)
+    check("unpark: brings an idea back to the end of the list", rc == 0 and "Back on the list: 'First 30 Days'" in out and out.count("NEXT:") == 1 and [i["name"] for i in k4["ideas"]] == ["Insurance Answers", "First 30 Days"]
+          and [e["name"] for e in k4["parked"]] == ["Recall Rescue"] and k4["history"][-1]["event"] == "unpark" and k4["history"][-1]["note"] == "First 30 Days", out + err)
+    raw = f.read_bytes()
+    rc, out, err = run(d, "unpark", f, "Tooth Fairy")
+    check("unpark: refuses a name that is not parked", rc != 0 and "Cannot unpark 'Tooth Fairy': it is not in the parking lot" in err and f.read_bytes() == raw, err)
+    rc, out, err = run(d, "unpark", f, "Recall Rescue")
+    k5 = lab(f)
+    check("unpark: with another idea chosen, the old record stays with the idea and is not judged", rc == 0 and k5["chosen"]["idea"] == "Insurance Answers" and k5["ideas"][-1]["earlier_record"]["decision"]["call"] == "stop"
+          and k5["parked"] == [] and run(d, "check", f)[0] == 0, out + err)
+    f.write_text(json.dumps(k2))
+    rc, out, err = run(d, "unpark", f, "Recall Rescue")
+    k6b = lab(f)
+    check("unpark: with nothing chosen since, the stopped idea comes back with its record", rc == 0 and k6b["chosen"] == k["chosen"] and k6b["tests"] == k["tests"] and k6b["decision"]["call"] == "stop" and "NEXT: The founder stopped this idea" in out, out + err)
+    five = base()
+    five["ideas"] += [idea("D", [1] * 10), idea("E", [1] * 10)]
+    five["parked"] = [dict(name="F", reason="Later", date=today, idea=idea("F", [1] * 10), was_chosen=False), dict(name="E", reason="Twice", date=today, idea=idea("E", [1] * 10), was_chosen=False)]
+    d, f = folder(five)
+    raw = f.read_bytes()
+    rc, out, err = run(d, "unpark", f, "F")
+    check("unpark: refuses a sixth idea", rc != 0 and "Cannot unpark 'F': there would be 6 ideas. Park one first" in err and f.read_bytes() == raw, err)
+    rc, out, err = run(d, "unpark", f, "E")
+    check("unpark: refuses a name already on the list", rc != 0 and "Cannot unpark 'E'" in err and "already has this name" in err and f.read_bytes() == raw, err)
+    rc, out = fixes(lambda k: k["parked"][0].update(reason="It will make you $10k a month."), five)
+    check("park: a promise in a reason is refused", rc != 0 and "parked (F): it promises money or a sure result" in out, out)
+    rc, out = fixes(lambda k: k["parked"][0].update(reason="The market size is small"), five)
+    check("park: a forecast in a reason is refused", rc != 0 and "parked (F): it estimates a market" in out, out)
+    rc, out = fixes(lambda k: k["parked"][0].update(reason=""), five)
+    check("park: a parked idea with no reason is refused", rc != 0 and "parked (F): has no reason" in out, out)
+    rc, out = fixes(lambda k: k["ideas"].append(idea("G", [1] * 10)), five)
+    check("park: parked ideas do not lift the limit of five on the list", rc != 0 and "there are 6 ideas" in out)
+    rc, out = fixes(lambda k: k.update(parked="none"), base())
+    check("check: parked must be a list", rc != 0 and "parked must be a list" in out)
+
+    # ---- the cost check
+    def cost(**c):
+        k = base()
+        k["ideas"][0]["cost"] = dict(per_use=0.4, uses_per_month=30, other_per_month=5, price_per_month=49, currency="$")
+        k["ideas"][0]["cost"].update(c)
+        return k
+
+    rc, page, out = page_of(cost())
+    check("cost: the page shows what is left for one customer for one month", rc == 0 and "<h2>The cost check</h2>" in page and "<dt>Left per customer per month</dt><dd>$32</dd>" in page and "<dt>Share of the price left</dt><dd>65%</dd>" in page
+          and "<dt>Cost of one use</dt><dd>$0.4</dd>" in page and "<dt>Uses per customer per month</dt><dd>30</dd>" in page, out)
+    check("cost: the page says the sums are the member's own and not a forecast", "Sums from your own numbers, for one customer for one month." in page and "This is arithmetic, not a forecast. It says nothing about how many customers there will be." in page)
+    check("cost: the page never says revenue", "revenue" not in page.lower())
+    rc, out = fixes(lambda k: None, cost())
+    check("cost: healthy sums raise nothing", rc == 0 and "cost check" not in out, out)
+    rc, out = fixes(lambda k: None, cost(price_per_month=15))
+    check("cost: nothing left is flagged", rc == 0 and "LOOK: cost check: nothing is left per customer per month (-$2 of a price of $15). The price, the number of uses or the cost of one use has to change" in out, out)
+    rc, out = fixes(lambda k: None, cost(price_per_month=20))
+    check("cost: little left is flagged", rc == 0 and "LOOK: cost check: little is left per customer per month ($3, 15% of the price). Check the numbers with the member" in out, out)
+    for bad in ("cheap", "0.4", True, -1):
+        rc, out = fixes(lambda k: None, cost(per_use=bad))
+        check(f"cost: a figure must be a number, not {bad!r}", rc != 0 and f"idea 1 (Recall Rescue): cost.per_use must be a number, the member's own figure, not '{bad}'" in out, out)
+    rc, out = fixes(lambda k: k["ideas"][0]["cost"].pop("uses_per_month"), cost())
+    check("cost: three of four numbers is refused", rc != 0 and "cost.uses_per_month is missing. Fill all four numbers or remove the cost block" in out, out)
+    rc, out = fixes(lambda k: None, cost(price_per_month=0))
+    check("cost: the price must be more than nothing", rc != 0 and "cost.price_per_month must be more than 0" in out, out)
+    rc, page, out = page_of(cost(per_use="", uses_per_month="", other_per_month="", price_per_month=""))
+    check("cost: a block with no numbers is no cost check", rc == 0 and "The cost check" not in page, out)
+    kk = base()
+    kk["ideas"][1]["cost"] = dict(per_use=1, uses_per_month=30, other_per_month=5, price_per_month=20)
+    rc, page, out = page_of(kk)
+    check("cost: only the chosen idea's sums are shown and flagged", rc == 0 and "The cost check" not in page and "cost check" not in fixes(lambda k: None, kk)[1], out)
+    rc, out = fixes(lambda k: k["ideas"][1].update(cost=dict(per_use="x", uses_per_month=1, other_per_month=1, price_per_month=9)), base())
+    check("cost: numbers are checked on every idea that has them", rc != 0 and "idea 2 (First 30 Days): cost.per_use must be a number" in out)
+    src = KIT.read_text()
+    check("cost: the script holds no sum over a number of customers", "revenue" not in src.split("def cost_sums")[1].split("def total")[0].lower() and "customers_reachable *" not in src and "* f[" not in src)
+
+    # ---- check-in and history
+    d, f = folder(base(chosen=blank["chosen"]))
+    rc, out, _ = run(d, "checkin", f)
+    k = lab(f)
+    check("checkin: the first one has nothing to compare with", rc == 0 and f"CHECK-IN {today}: Dana Reyes" in out and "Stage: choosing. Tests passed: 0 of 6. The call: unknown." in out and "First check-in. Nothing to compare with yet." in out
+          and "0 to fix, 0 to look at." in out and out.count("NEXT:") == 1, out)
+    first = k["history"][0]
+    check("checkin: writes a dated entry with the stage, the tests passed and the call", len(k["history"]) == 1 and first["date"] == today and first["event"] == "checkin" and first["stage"] == "choosing" and first["tests_passed"] == 0
+          and first["call"] == "unknown" and first["chosen"] == "" and first["ideas"] == 3 and first["interviews"] == 0 and first["fix"] == 0 and first["note"] == "", first)
+    k.update(chosen=full()["chosen"])
+    k["tests"]["access"] = dict(done=True, customer="Office managers at small dental practices", people=40, how="two study clubs")
+    k["tests"]["interviews"] = [dict(conv, who="Manager 1")]
+    f.write_text(json.dumps(k))
+    rc, out, _ = run(d, "checkin", f)
+    k = lab(f)
+    check("checkin: says what changed since the last one", rc == 0 and f"Since the last check-in ({today}):" in out and "- tests passed: 0 to 1" in out and "- chosen: none to Recall Rescue" in out and "- stage: choosing to testing: interviews" in out
+          and "- conversations that count: 0 to 1" in out and "First check-in" not in out and out.count("NEXT:") == 1 and "NEXT: Run the next test, five problem conversations" in out, out)
+    check("checkin: earlier entries are left as they were", len(k["history"]) == 2 and k["history"][0] == first and k["history"][1]["tests_passed"] == 1)
+    rc, out, _ = run(d, "checkin", f)
+    check("checkin: says so when nothing has changed", rc == 0 and "- Nothing has changed." in out and len(lab(f)["history"]) == 3, out)
+    rc, out, _ = run(d, "sheet", f)
+    page = (d / "IdeaLab/Idea_Lab.html").read_text()
+    PAGES.append(page)
+    check("page: the timeline shows each check-in, newest first", rc == 0 and "<h2>Timeline</h2>" in page and f"<li>{today}: Check-in. Stage testing: interviews, 1 of 6 tests passed, call unknown.</li>" in page
+          and page.index("Stage testing: interviews") < page.index("Stage choosing") and "earlier entries" not in page)
+    k = lab(f)
+    k["history"] = [dict(first, note=str(n)) for n in range(12)]
+    f.write_text(json.dumps(k))
+    run(d, "sheet", f)
+    page = (d / "IdeaLab/Idea_Lab.html").read_text()
+    check("page: the timeline shows the newest eight and counts the rest", page.count("Check-in (") == 8 and "Check-in (11)" in page and "Check-in (3)" not in page and "and 4 earlier entries in lab.json" in page)
+    k["chosen"]["reason"] = ""
+    f.write_text(json.dumps(k))
+    rc, out, _ = run(d, "checkin", f)
+    check("checkin: counts what must be fixed without listing it, and still writes the entry", rc == 1 and "1 to fix" in out and "FIX:" not in out and out.count("NEXT:") == 1 and len(lab(f)["history"]) == 13 and lab(f)["history"][-1]["fix"] == 1, out)
+    rc, out = fixes(lambda k: k.update(history="none"), base())
+    check("check: history must be a list", rc != 0 and "history must be a list" in out)
+    d, f = folder(tested(6)[0] | {"decision": dict(call="stop", reason="Nobody finished.")})
+    rc, out, _ = run(d, "checkin", f)
+    check("checkin: a stopped idea is reported as stopped", "Stage: stopped. Tests passed: 6 of 6. The call: stop." in out, out)
+
+    # ---- no forecasts
+    for bad in ("A market size of 2 billion", "The addressable market is every dentist", "A TAM of all dental offices", "Projected revenue from year one", "5,000 customers by year two", "10k users in the first year"):
+        rc, out = fixes(lambda k: k["ideas"][1].update(customer=bad), base())
+        check(f"forecast: refused in an idea ({bad[:26]})", rc != 0 and "idea 2 (First 30 Days): it estimates a market or forecasts money or customers" in out and "Idea Lab keeps no forecasts. Take it out" in out, out)
+    rc, out = fixes(lambda k: k["ideas"][1].update(customer="Tamara's team of five hygienists, and customers in the study club"), base())
+    check("forecast: ordinary words are not mistaken for one", rc == 0, out)
+    rc, out = fixes(lambda k: k["chosen"].update(reason="The market size is huge."), base())
+    check("forecast: refused in the choice", rc != 0 and "chosen: it estimates a market" in out, out)
+    rc, out = fixes(lambda k: k["brief"].update(customer="Dentists, with a revenue projection attached"), base())
+    check("forecast: refused in the brief", rc != 0 and "brief: it estimates a market" in out, out)
+
+    # ---- nothing a member types can become markup, and nothing calls an idea allowed
+    kk = existing(serves="<script>alert(1)</script>")
+    kk["founder"]["name"] = "<script>alert(1)</script>"
+    kk["ideas"][0]["cost"] = dict(per_use=1, uses_per_month=2, other_per_month=3, price_per_month=40, currency="<script>alert(1)</script>")
+    kk["parked"] = [dict(name="<script>alert(1)</script>", reason="<script>alert(1)</script>", date="<script>alert(1)</script>", idea=idea("P", [1] * 10), was_chosen=False)]
+    kk["history"] = [dict(first, date="<script>alert(1)</script>", event="<script>alert(1)</script>", note="<script>alert(1)</script>", stage="<script>alert(1)</script>", call="<script>alert(1)</script>")]
+    kk["mode"] = "fast"
+    kk["ideas"][2].update(name="<script>alert(1)</script>", sensitive=[])
+    rc, page, out = page_of(kk)
+    check("page: no new field can inject markup", rc == 0 and "<script" not in page and page.count("&lt;script&gt;alert(1)&lt;/script&gt;") >= 12 and "The cost check" in page and "Parking lot" in page and "Timeline" in page, out)
+    check("pages and the spec never say an idea is allowed", len(PAGES) >= 12 and all(PAGES) and not re.search(r"\bcompliant\b|\bcompliance\b|\bis legal\b|\bapproved\b", " ".join(PAGES) + json.dumps(SPEC), re.I))
+    check("pages carry no dashes", "—" not in " ".join(PAGES) and "–" not in " ".join(PAGES))
 
     # ---- nothing of the old name, nothing promised
     skill = (SK / "SKILL.md").read_text()
