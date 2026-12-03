@@ -51,6 +51,15 @@
  },
  "cost": {"thin_share": 30},
  "research_claims": ["customer", "painful_job", "current_alternative", "recurring_value", "how_to_reach", "competitor", "price", "complaint"],
+ "kit_fixed": {
+  "never_ask": ["Would you use this?", "Do you think this is a good idea?", "How much would you pay?", "If we built this, would you buy it?", "Anything about your idea before they have told you about their week"],
+  "notes_sheet": ["Who", "Date", "What they did the last time", "How often", "What it cost them", "What they do instead", "Their exact words"],
+  "count_sheet": ["Where it was shown", "Date", "Shown to", "Acted", "What counted as acting"],
+  "delivery_sheet": ["Customer", "Hours it took", "Was the result good", "What went wrong"],
+  "price_rules": ["Name the price once, in plain words.", "Then stop talking. Let them answer.", "A no is a result. Write it down and thank them.", "Nobody is charged without their clear agreement and clear terms."],
+  "watch_rules": ["Give the task and nothing else.", "Do not explain, point or help.", "Write down where they stop.", "Thank them."],
+  "first_use_sheet": ["Customer", "Finished without help", "Minutes", "Where they got stuck"]
+ },
  "existing_fields": [
   ["sells", "What you sell"], ["serves", "Who you serve"], ["customers", "Roughly how many past and current customers"],
   ["asked_for", "What customers keep asking for that you do not sell"]
