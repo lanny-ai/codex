@@ -416,7 +416,7 @@ def kit_of(kit, g):
 def cta_href(v):
     """Where the one button on the promise page goes: a plain web link, or an email address as a mailto link. Anything else gives nothing."""
     v = v.strip() if isinstance(v, str) else ""
-    if len(v) > 500:
+    if len(v) > 500 or not v.isprintable():
         return ""
     return v if WEB.fullmatch(v) else "mailto:" + v if MAIL.fullmatch(v) else ""
 
@@ -1354,7 +1354,7 @@ def handoff_files(kit):
     basis, src = idea.get("basis") or {}, idea.get("sources") or {}
     known = []
     for c, text in SPEC["claims"]:
-        known += [md("%s [%s]" % (text, basis.get(c) if basis.get(c) in LABELS else "hypothesis"), idea.get(c)), md("Where that comes from", src.get(c)) if txt(idea.get(c)) else ""]
+        known += [md("%s [%s]" % (text, basis[c] if isinstance(basis.get(c), str) and basis[c] in LABELS else "hypothesis"), idea.get(c)), md("Where that comes from", src.get(c)) if txt(idea.get(c)) else ""]
     for row in rows_of(idea):
         link = " " + row["url"].strip() if isinstance(row.get("url"), str) and LINK.fullmatch(row["url"].strip()) else ""
         if txt(row.get("finding")):
@@ -1370,6 +1370,9 @@ def handoff_files(kit):
                     said.append("%s: %s" % (text, txt(i.get(k))))
                     said += ["%s, in their words from the notes: %s" % (text, x.strip()) for x in (s["quotes"][k] if s and s["found"][k] else [])]
             showed.append(md("Conversation %d" % n, said))
+    dec = kit.get("decision") or {}
+    if dec.get("call") == "continue":
+        showed.append(md("The founder's call: continue. The reason, as recorded", dec.get("reason")))
     touches = [x for x in sensitive_of(idea) or [] if x in SENSITIVE]
     care = ["**%s.** %s\n" % (x.capitalize(), SENSITIVE[x]) for x in touches] + ([md("What could go wrong, as recorded", idea.get("risks"))] if touches else [])
     core = [section("The idea", md("Name", idea.get("name")), md("Why this one", ch.get("reason"))),
