@@ -114,7 +114,8 @@ summary:after{content:" +"}details[open] summary:after{content:" \2212"}
 .more{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .more .say{width:auto;font-size:14.5px;padding:8px 12px;border-radius:999px}
 .more .say small{display:none}
-.empty{display:none;padding:40px 0;color:var(--mute);text-align:center}
+.empty{display:none;padding:40px 0;color:var(--mute);text-align:center}.empty .say,.finder-hint .say{display:inline-flex;width:auto;margin:10px 0 0}
+.finder-hint{margin:22px auto 0;color:var(--mute);font-size:15px}.finder-hint .say{margin:0 0 0 6px;vertical-align:middle}
 
 /* ---------- footer ---------- */
 footer{margin-top:64px;background:var(--navy);color:#b9c1dc;font-size:15px}
@@ -247,17 +248,18 @@ footer a{color:var(--gold2)}
 
 <div class="bar screen">
   <div class="wrap">
-    <label class="search"><span class="sr">Search the tools</span>
+    <label class="search"><span class="sr">Describe what you need and the tools that fit are listed first</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search: leads, book, sales call, hire…" autocomplete="off">
+      <input id="q" type="search" placeholder="Describe what you need: get more reviews, hire help…" autocomplete="off">
     </label>
     <div class="chips" id="chips" role="group" aria-label="Filter by area"></div>
     <span class="count" id="count" aria-live="polite"></span>
   </div>
 </div>
 
+<p class="wrap screen finder-hint" id="hint">Not sure which tool fits? Type what you need in your own words above, or say this in Claude, ChatGPT or Codex: <span id="hintsay"></span></p>
 <div class="wrap screen" id="tools"></div>
-<p class="empty wrap" id="empty">Nothing matches that search. Try a simpler word, like “leads” or “offer.”</p>
+<div class="empty wrap" id="empty"><p>Nothing here matches those words. Ask in your AI tool instead. It reads what you mean, not the exact words:</p><div id="emptysay"></div></div>
 
 <div class="print-table" id="ptable"></div>
 </main>
@@ -290,7 +292,7 @@ const CATS = [
 // [category, slug, name, command, what it does, why it matters, new?, more commands]
 const TOOLS = [
  ["start","os","Build Room OS Navigator","What should I work on next?","Reads your Business File, shows your progress and names the one session to run next.","You never have to wonder where to start or what comes after.",0,
-   ["Add my GoHighLevel key","Show my keys","Are my keys still working?","What keys can I add?","Connect GoHighLevel to Claude","Connect GoHighLevel to Codex"]],
+   ["Find me a tool for","Which tool helps me with","Add my GoHighLevel key","Show my keys","Are my keys still working?","What keys can I add?","Connect GoHighLevel to Claude","Connect GoHighLevel to Codex"]],
  ["start","autopilot","Autopilot","Run autopilot","Drafts your ideal client, offer and positioning, shows them to you on one page to approve, then drafts your offer page, funnel, opt-in page, sales script, follow-up and a lead gen plan.","Hours of interviews become one review. Everything is a draft tagged with where it came from, and nothing is published.",1,
    ["Run the whole build","Build everything for me"]],
  ["start","ideal-client-avatar","Ideal Client Avatar","Help me build my ideal client avatar","Builds a full picture of your best client, in their own words.","Every page, ad and call gets easier when you know exactly who it is for."],
@@ -359,24 +361,68 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sayBtn = c => `<button class="say" type="button" data-say="${esc(c)}" aria-label="Copy the phrase: ${esc(c)}"><q>${esc(c)}</q><small>Copy</small></button>`;
 
-function render(){
-  const q = $("q").value.trim().toLowerCase(), cat = document.querySelector(".chip[aria-pressed=true]").dataset.cat;
-  let shown = 0, html = "";
-  for (const [key, title, blurb] of CATS){
-    if (cat !== "all" && cat !== "new" && cat !== key) continue;
-    const items = TOOLS.filter(t => t[0] === key && (cat !== "new" || t[6]) &&
-      (!q || [t[2], t[3], t[4], t[5], ...(t[7] || [])].join(" ").toLowerCase().includes(q)));
-    if (!items.length) continue;
-    shown += items.length;
-    html += `<section class="cat" id="${key}"><header><h2>${esc(title)}</h2><p>${esc(blurb)}</p></header><div class="grid">` +
-      items.map(t => `<article class="card${t[6] ? " new" : ""}" id="${t[1]}">${t[6] ? '<span class="badge">NEW</span>' : ""}
+const ALIKE = [["lead","client","customer","prospect","buyer"],["lead","prospect","enquiry","inquiry","signup","optin","subscriber"],["client","customer","buyer","patient","shopper","patron"],["website","site","web","webpage","homepage","landing"],["email","newsletter","nurture","sequence","followup","drip","autoresponder"],["ad","advert","advertising","facebook","meta","instagram","campaign","promo","promotion"],["video","reel","youtube","film","clip","tiktok"],["hire","recruit","employee","staff","team","job","assistant","va"],["price","pricing","charge","package","offer","rate","fee"],["sell","sales","selling","close","closing","pitch","objection"],["google","seo","search","rank","ranking","maps","found","visibility","chatgpt"],["review","testimonial","proof","rating","casestudy"],["book","author","manuscript","publish","chapter","kindle"],["speak","speaking","talk","stage","keynote","presentation","podcast"],["webinar","workshop","masterclass","event","training","class","challenge"],["process","sop","procedure","system","checklist","delegate","document","handoff"],["plan","strategy","decide","decision","stuck","focus","priority","overwhelmed","direction","next"],["number","metric","kpi","dashboard","revenue","money","profit","tracking","scorecard"],["brand","logo","color","colour","font","style","look","identity"],["past","repeat","returning","lapsed","winback","reactivate","loyalty","referral","refer"],["call","phone","voicemail","missed","text","sms","reply","respond"],["audit","assess","check","checkup","inspect","diagnose","evaluate","analyze","analyse"],["gohighlevel","ghl","highlevel","crm","automation","workflow","pipeline"],["linkedin","networking","outreach","prospecting","dm","connection"],["post","content","social","caption","calendar","article","blog","write"],["niche","avatar","audience","ideal","target","market","positioning","message","messaging"],["funnel","optin","conversion","convert","leak","page"],["local","shop","store","restaurant","salon","clinic","gym","trades","brick","mortar","neighborhood"],["app","software","build","code","agent","bot","tool"],["idea","brainstorm","think","explore","research"],["start","begin","new","beginner","first","setup","onboard"],["key","api","token","connect","integration","login"],["finish","complete","unfinished","ship","launch","done"]];
+// what people say when they do not know a tool's name, and the tools that answer it
+const NEEDS = [["\\b(more|new|find|get|need|attract|grow)\\b.*\\b(customers?|clients?|leads?|patients?|business|sales)\\b",["leadgen","search-answer-engine","lead-capture"]],["\\b(reviews?|stars?|ratings?)\\b",["search-answer-engine","proof-engine"]],["\\b(miss(ed|ing)?|voicemail|(calls?|rings?|phones?) (them |me |us |people )?back|after hours|(no ?one|nobody) (answers|calls|rings|picks up)|unanswered|too busy to answer)\\b",["never-miss-a-lead"]],["\\b(past|old|previous|former|repeat|lapsed|inactive)\\b.*\\b(customers?|clients?|patients?)\\b|stopped coming|come back|win ?back",["bring-them-back"]],["\\b(charge|price|prices|pricing|how much)\\b",["signature-offer","offer-deep-dive"]],["\\b(audit|check|assess|review|look at)\\b.*\\b(business|client|shop|store|restaurant|prospect|company)\\b",["local-presence-audit","discovery-engine"]],["\\b(where|what)\\b.*\\b(start|next|first)\\b|overwhelm|\\bstuck\\b|\\blost\\b",["os","compass"]],["\\b(hire|hiring|recruit|recruiting|job ad|interview)\\b",["hiring-kit"]],["\\b(everything|all of it|whole thing|do it for me|done for me)\\b",["autopilot"]],["unfinished|half.?(done|finished|built)|too many projects",["triage","finish-it"]],["high ?level|\\bghl\\b|\\bcrm\\b",["os","autopilot","never-miss-a-lead","bring-them-back"]],["not converting|no sales|not buying|nobody buys|\\bleak",["funnel-scorecard","offer-deep-dive"]],["\\b(remember|forget|forgets|notes|second brain|vault)\\b",["obsidian","continuity"]],["\\b(website|site|homepage)\\b",["website-design-studio","search-answer-engine"]]];
+// ---- finder: a member types what they need in their own words; exact wording is not required
+const STOP = new Set("a an and are as at be but by can do does for from get have help how i if in is it me my need of on or our so some that the their them there this to up us want we what when which who will with would you your im id like looking trying something someone thing make should could keep too many dont know just really any about into out all not no more much very am was been has had one".split(" "));
+const stem = w => { w = w.replace(/[^a-z0-9]/g, ""); if (w.length > 4) w = w.replace(/(ies)$/, "y").replace(/(ing|ers|er|ed|es|s)$/, ""); else if (w.length > 3) w = w.replace(/s$/, ""); return w; };
+const split = s => String(s).toLowerCase().replace(/[-’']/g, "").split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w));
+const words = s => split(s).map(stem).filter(Boolean);
+const both = s => [...new Set(split(s).flatMap(w => [stem(w), w]).filter(Boolean))];
+const GROUP = {}; ALIKE.forEach((g, i) => g.forEach(w => { (GROUP[stem(w)] = GROUP[stem(w)] || []).push(i); }));
+// a slip of the keyboard: one wrong, missing, extra or swapped letter (two in a long word)
+const near = (a, b) => { const max = a.length >= 8 ? 2 : 1; if (a.length < 4 || a[0] !== b[0] || Math.abs(a.length - b.length) > max) return false;
+  const d = [...Array(a.length + 1)].map((_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++){ const c = a[i-1] === b[j-1] ? 0 : 1;
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + c);
+    if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1); }
+  return d[a.length][b.length] <= max; };
+const how = (q, w) => q === w ? 1 : (q.length >= 3 && (w.startsWith(q) || (w.length >= 4 && q.startsWith(w)))) ? .8
+  : (GROUP[q] && GROUP[w] && GROUP[q].some(g => GROUP[w].includes(g))) ? .6 : near(q, w) ? .5 : 0;
+const INDEX = new Map();
+const fieldsOf = t => INDEX.get(t) || INDEX.set(t, [[7, both(t[2])], [4, both([t[3], ...(t[7] || [])].join(" "))], [2, both(t[4])], [1, both(t[5])]]).get(t);
+function score(t, qs, raw){
+  let total = 0, hit = 0;
+  for (const [q, r] of qs){ let best = 0; for (const [wt, ws] of fieldsOf(t)) for (const w of ws){ const h = Math.max(how(q, w), r !== q ? how(r, w) : 0) * wt; if (h > best) best = h; }
+    if (best) hit++; total += best; }
+  if (raw.length > 2 && [t[2], t[3], t[4], t[5], ...(t[7] || [])].join(" ").toLowerCase().includes(raw)) { total += 6; hit = Math.max(hit, 1); }
+  for (const [re, slugs] of NEEDS){ const at = slugs.indexOf(t[1]); if (at >= 0 && new RegExp(re).test(raw)) { total += at ? 8 : 12; hit++; } }
+  return {total, hit};
+}
+function find(raw){
+  const seen = new Set(), qs = split(raw).map(w => [stem(w), w]).filter(([q]) => q && !seen.has(q) && seen.add(q));
+  if (!qs.length) return null;
+  const scored = TOOLS.map(t => ({t, ...score(t, qs, raw.trim().toLowerCase())})).filter(x => x.hit);
+  const most = Math.max(0, ...scored.map(x => x.hit));
+  return scored.filter(x => x.hit >= Math.max(1, most - 1) && x.total >= 2).sort((a, b) => b.total - a.total).map(x => x.t);
+}
+const card = t => `<article class="card${t[6] ? " new" : ""}" id="${t[1]}">${t[6] ? '<span class="badge">NEW</span>' : ""}
         <h3>${esc(t[2])}</h3>${sayBtn(t[3])}
         <dl><div class="row"><dt>What it does</dt><dd>${esc(t[4])}</dd></div><div class="row why"><dt>Why it matters</dt><dd>${esc(t[5])}</dd></div></dl>
         ${t[7] ? `<details><summary>${t[7].length} more things you can say</summary><div class="more">${t[7].map(sayBtn).join("")}</div></details>` : ""}
-      </article>`).join("") + `</div></section>`;
+      </article>`;
+
+function render(){
+  const raw = $("q").value.trim(), cat = document.querySelector(".chip[aria-pressed=true]").dataset.cat;
+  const inCat = t => (cat === "all" || (cat === "new" ? t[6] : t[0] === cat));
+  const found = find(raw);
+  let shown = 0, html = "";
+  if (found){
+    const items = found.filter(inCat).slice(0, 12);
+    shown = items.length;
+    if (shown) html = `<section class="cat" id="matches"><header><h2>Best matches</h2><p>The closest fit is first. Each one shows the words that start it.</p></header><div class="grid">${items.map(card).join("")}</div></section>`;
+  } else for (const [key, title, blurb] of CATS){
+    if (cat !== "all" && cat !== "new" && cat !== key) continue;
+    const items = TOOLS.filter(t => t[0] === key && inCat(t));
+    if (!items.length) continue;
+    shown += items.length;
+    html += `<section class="cat" id="${key}"><header><h2>${esc(title)}</h2><p>${esc(blurb)}</p></header><div class="grid">${items.map(card).join("")}</div></section>`;
   }
   $("tools").innerHTML = html;
   $("empty").style.display = shown ? "none" : "block";
+  $("hint").style.display = raw ? "none" : "block";
+  if (!shown) $("emptysay").innerHTML = sayBtn("Find me a tool for " + (raw.replace(/\s+/g, " ").slice(0, 120) || "what I need"));
   $("count").textContent = shown === TOOLS.length ? `${shown} tools` : `${shown} of ${TOOLS.length} tools`;
 }
 
@@ -403,6 +449,7 @@ document.addEventListener("click", async e => { const b = e.target.closest(".say
   const s = b.querySelector("small"); b.classList.add("done"); if (s) s.textContent = "Copied";
   setTimeout(() => { b.classList.remove("done"); if (s) s.textContent = "Copy"; }, 1600); });
 $("pdf").addEventListener("click", () => window.print());
+$("hintsay").innerHTML = sayBtn("Find me a tool for");
 render(); printable();
 </script>
 </body>

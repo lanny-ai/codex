@@ -1,7 +1,7 @@
 ---
 name: buildroom-os
 description: |
-  Build Room navigator: shows progress from the Business File and names the one next session to run. Use when a member asks "where do I start," "what should I work on next," "show my progress," "am I on track," "I'm new here," "set me up," or "what is the Build Room." Also the Key Ring: "add my GoHighLevel key," "add an API key," "show my keys," "are my keys still working," "remove my key," "connect GoHighLevel to Claude," "connect GoHighLevel to Codex."
+  Build Room navigator: shows progress from the Business File and names the one next session to run. Use when a member asks "where do I start," "what should I work on next," "show my progress," "am I on track," "I'm new here," "set me up," or "what is the Build Room." Also the tool finder: "find me a tool for," "which tool helps me with," "is there a tool for," "what can I use to," or any need described without a tool's name. Also the Key Ring: "add my GoHighLevel key," "add an API key," "show my keys," "are my keys still working," "remove my key," "connect GoHighLevel to Claude," "connect GoHighLevel to Codex."
 ---
 
 # Build Room OS
@@ -42,6 +42,18 @@ One recommendation, with reasoning in two or three sentences. Offer the runner-u
 ### Case 2 — Member has a goal ("I want a sales page / more leads / a funnel")
 
 Route goal-first: find the section that goal lives in, walk its `Requires` chain back to the first gap, and show the path as a short numbered list — where they are, what's between them and the goal, and the one session to start now. Never send a member straight to a payoff session whose foundations are missing; explain the cost honestly ("we *can* write the page today from a quick interview, but it gets dramatically stronger with the avatar session done first — and that's one session away").
+
+### Case 2b: Tool finder ("find me a tool for...", "which tool helps me with...", "is there a tool for...")
+
+The member describes what they need in their own words. They never have to know a tool's name or its exact phrase, and you never ask them to rephrase.
+
+1. Match by meaning, not by words. Read every session in `references/roadmap.md` (on the connector: call `buildroom_find_tool` with their words, and `buildroom_list_sessions` if nothing fits) and ask what result the member is after.
+2. Answer in this shape, and nothing longer:
+   - **Best fit:** the tool's name, one line on what they will have when it is done, and the words that start it.
+   - **Also worth knowing:** up to two more, one line each, only if they solve the same need a different way.
+3. If the need is too wide to pick ("grow my business"), ask one question that splits it ("Is the problem that too few people find you, or that the ones who find you do not buy?") and then answer.
+4. Offer to start the best fit now. If its prerequisites are missing from the Business File, say which session comes first and why.
+5. If nothing fits, say so plainly and follow Case 4. Never stretch a tool to cover a need it was not built for.
 
 ### Case 3 — New member, no file
 

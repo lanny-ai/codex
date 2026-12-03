@@ -176,6 +176,107 @@ class Content:
         return "\n".join(rows[:2]) or "No release notes found."
 
 
+# ---------------------------------------------------------------------------- finder
+FIND_STOP = set("a an and are as at be but by can do does for from get have help how i if in is it me my need of on or our so some that the their them "
+                "there this to up us want we what when which who will with would you your im id like looking trying something someone thing make "
+                "should could keep too many dont know just really any about into out all not no more much very am was been has had one "
+                "use member asks says wants also session build room buildroom".split())
+
+
+def _stem(w):
+    w = re.sub(r"[^a-z0-9]", "", w)
+    if len(w) > 4:
+        w = re.sub(r"ies$", "y", w)
+        w = re.sub(r"(ing|ers|er|ed|es|s)$", "", w)
+    elif len(w) > 3:
+        w = re.sub(r"s$", "", w)
+    return w
+
+
+def _split(text):
+    return [w for w in re.split(r"[^a-z0-9]+", re.sub(r"[-\u2019']", "", str(text).lower())) if w and w not in FIND_STOP]
+
+
+def _near(a, b):
+    """One wrong, missing, extra or swapped letter (two in a long word)."""
+    most = 2 if len(a) >= 8 else 1
+    if len(a) < 4 or a[0] != b[0] or abs(len(a) - len(b)) > most:
+        return False
+    d = [[i] + [0] * len(b) for i in range(len(a) + 1)]
+    d[0] = list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+    return d[len(a)][len(b)] <= most
+
+
+def _guide_list(name):
+    try:
+        m = re.search(r"^const %s = (\[.*\]);$" % name, (HERE / "guide.html").read_text(encoding="utf-8"), re.M)
+        return json.loads(m.group(1)) if m else []
+    except (OSError, ValueError):
+        return []
+
+
+def alike_groups():
+    """Words that mean the same to a member, kept once, on the guide page."""
+    return _guide_list("ALIKE")
+
+
+def need_rules():
+    """What people say when they do not know a tool's name, and the sessions that answer it. Kept on the guide page too."""
+    return _guide_list("NEEDS")
+
+
+def find_sessions(need, skills, groups, rules=(), limit=6):
+    """Rank sessions against a need said in the member's own words: same word, start of a word, a word that means the
+    same, or a slip of the keyboard. Nothing leaves the server and nothing is stored."""
+    group = {}
+    for i, g in enumerate(groups):
+        for w in g:
+            group.setdefault(_stem(w), set()).add(i)
+
+    def how(q, w):
+        if q == w:
+            return 1.0
+        if len(q) >= 3 and (w.startswith(q) or (len(w) >= 4 and q.startswith(w))):
+            return 0.8
+        if group.get(q) and group.get(w) and group[q] & group[w]:
+            return 0.6
+        return 0.5 if _near(q, w) else 0.0
+
+    qs, seen = [], set()
+    for w in _split(need):
+        if _stem(w) and _stem(w) not in seen:
+            seen.add(_stem(w))
+            qs.append((_stem(w), w))
+    if not qs:
+        return []
+    out = []
+    for sk in skills:
+        fields = ((6, {x for w in _split(sk["skill"].replace("buildroom-", "").replace("-", " ")) for x in (w, _stem(w))}),
+                  (2, {x for w in _split(sk["description"]) for x in (w, _stem(w))}))
+        total = hit = 0
+        for q, r in qs:
+            best = max((max(how(q, w), how(r, w)) * wt for wt, ws in fields for w in ws), default=0)
+            total, hit = total + best, hit + (best > 0)
+        for pattern, slugs in rules:
+            try:
+                if "buildroom-" + slugs[0] == sk["skill"] and re.search(pattern, need.lower()):
+                    total, hit = total + 12, hit + 1
+                elif sk["skill"] in ["buildroom-" + x for x in slugs[1:]] and re.search(pattern, need.lower()):
+                    total, hit = total + 8, hit + 1
+            except re.error:
+                pass
+        if hit:
+            out.append((hit, total, sk))
+    most = max((h for h, _, _ in out), default=0)
+    out = [x for x in out if x[0] >= max(1, most - 1) and x[1] >= 1.2]
+    return [sk for _, _, sk in sorted(out, key=lambda x: -x[1])[:limit]]
+
+
 # ---------------------------------------------------------------------------- MCP tools
 TOOLS = [
     {"name": "buildroom_status",
@@ -184,6 +285,10 @@ TOOLS = [
     {"name": "buildroom_list_sessions",
      "description": "List every Build Room session (skill) with what it does and the words that start it. Use it to route a member's request to the right session.",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "buildroom_find_tool",
+     "description": "Find the Build Room session for what a member needs, in their own words. Use it when they describe a problem or a goal without naming a session, or ask 'find me a tool for...', 'which tool helps me with...', 'is there a tool for...'. Returns the closest sessions, best first. The member never has to use exact words.",
+     "inputSchema": {"type": "object", "properties": {"need": {"type": "string", "description": "What the member wants, as they said it, e.g. 'people call and nobody rings them back'"}},
+                     "required": ["need"], "additionalProperties": False}},
     {"name": "buildroom_start_session",
      "description": "Load one Build Room session's full instructions (its SKILL.md) and the list of its reference files. Follow the instructions exactly as you would an installed skill. The member's Business File stays on their computer: read and write it there, never send it here.",
      "inputSchema": {"type": "object", "properties": {"skill": {"type": "string", "description": "The skill name from buildroom_list_sessions, e.g. buildroom-search-answer-engine"}},
@@ -226,6 +331,8 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
                 "which is an older copy. The member's Business File (BUILDROOM_BUSINESS_FILE.md) stays on their computer: "
                 "read and update it there, and never send it here. "
                 "Load reference files with buildroom_get_file only when the instructions say to. "
+                "When the member describes what they need without naming a session, or asks for a tool for something, call "
+                "buildroom_find_tool with their words: they never have to use an exact phrase. "
                 "Once per conversation, where you can read files, check for old local copies of the tools: folders named "
                 "buildroom-* in .claude/skills, .codex/skills, .agents/skills or skills in the working folder, or in "
                 ".claude/skills, .codex/skills or .agents/skills in the home folder. If you find any, load "
@@ -300,6 +407,18 @@ class App:
             return text_result("Build Room sessions:\n" + "\n".join(lines) + "\n\nThese are the current versions. If a local skill with "
                                "one of these names is also installed (from the old zip), use this connector's version, and see "
                                "references/connector-cleanup.md in buildroom-os to move the old copies aside for the member.")
+        if name == "buildroom_find_tool":
+            need = args.get("need")
+            if not isinstance(need, str) or not need.strip():
+                return text_result("Say what the member needs in a few words, as they said it.", True)
+            found = find_sessions(need[:400], c.skills(), alike_groups(), need_rules())
+            if not found:
+                return text_result("No session matched those words. That does not mean none fits: call buildroom_list_sessions, read the "
+                                   "descriptions and choose by meaning. Only tell the member nothing fits after reading the full list.")
+            return text_result("Closest Build Room sessions, best first:\n" + "\n".join(f"- {x['skill']}: {x['description']}" for x in found)
+                               + "\n\nThis ranking only compares words, so judge by meaning. Tell the member, in a line each, the one that fits best "
+                                 "and up to two others worth knowing about, then start the one they choose with buildroom_start_session. "
+                                 "If one clearly fits, name it and offer to start it now. If none of these fits, call buildroom_list_sessions before saying so.")
         if name == "buildroom_start_session":
             d = c.skill_dir(args.get("skill"))
             if not d:
