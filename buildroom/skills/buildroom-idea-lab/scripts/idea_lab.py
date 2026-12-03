@@ -52,6 +52,14 @@ SENSITIVE, THIN = SPEC["sensitive"], SPEC["cost"]["thin_share"]
 EXISTING_FIELDS = SPEC["existing_fields"]
 COST_KEYS = ("per_use", "uses_per_month", "other_per_month", "price_per_month")
 BASE = Path(".")  # the folder that holds the file being read, set by load()
+RESEARCH = SPEC["research_claims"]
+FOUND_LABEL = {**dict(SPEC["claims"]), "competitor": "Competitor", "price": "Price", "complaint": "Complaint"}
+VAGUE = re.compile(r"^(?:the )?(?:internet|online|web|google|a search|search|research|various|multiple sources|ai|chatgpt|claude|common knowledge|n/?a|unknown|none)\W*$", re.I)
+LINK = re.compile(r"https?://\S+")
+FOUR = (("recent_behavior", "What they did recently"), ("how_often", "How often it comes up"), ("what_it_cost", "What it cost them"), ("what_they_do_instead", "What they do instead"))
+NOTES = re.compile(r"notes/\d{2}\.txt")
+OPINION = re.compile(r"\bI would\b|\bI'd\b|\bwould (?:use|buy|pay|love|try)\b|\bsounds\b|\bcool\b|\bprobably\b|\bI think\b|\bI guess\b|\bmaybe\b|\bmight\b", re.I)
+STRAIGHT = {0x2018: "'", 0x2019: "'", 0x201C: '"', 0x201D: '"'}
 SHAPE = []  # what tidy() found wrong with the shape of the file being read, set by load()
 
 
@@ -75,10 +83,13 @@ def tidy(kit):
             continue
         for k in ("basis", "sources", "scores", "cost"):
             want(i, k, dict, f"idea {n}: {k}")
+        want(i, "research", list, f"idea {n}: research")
     for e in parked_of(kit):  # a parked idea can come back to the list, so its shape matters too
         for k in ("basis", "sources", "scores", "cost"):
             if isinstance(e.get("idea"), dict):
                 want(e["idea"], k, dict, f"parked idea ({txt(e.get('name')) or 'no name'}): {k}")
+        if isinstance(e.get("idea"), dict):
+            want(e["idea"], "research", list, f"parked idea ({txt(e.get('name')) or 'no name'}): research")
 
     def big(v, where, depth=0):
         if isinstance(v, (int, float)) and not isinstance(v, bool) and not -LIMIT <= v <= LIMIT:
@@ -251,8 +262,63 @@ def total(idea):
     return sum(s[c["id"]] for c in CRIT if isinstance(s.get(c["id"]), int) and not isinstance(s.get(c["id"]), bool) and 0 <= s[c["id"]] <= 2)
 
 
+def day(v):
+    """A real date written as YYYY-MM-DD, or nothing."""
+    if isinstance(v, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", v.strip()):
+        try:
+            return date.fromisoformat(v.strip())
+        except ValueError:
+            pass
+    return None
+
+
+def rows_of(idea):
+    r = idea.get("research")
+    return [x for x in r if isinstance(x, dict)] if isinstance(r, list) else []
+
+
+def backed(idea, claim):
+    """A research row backs a claim when it names its source and the day it was found."""
+    return any(row.get("claim") == claim and txt(row.get("source")) and day(row.get("date")) for row in rows_of(idea))
+
+
+def norm(s):
+    """Text as it is compared: case, curly quote marks and spacing do not count."""
+    return " ".join(s.translate(STRAIGHT).lower().split())
+
+
+def from_notes(i):
+    return isinstance(i, dict) and i.get("notes_file") not in (None, "")
+
+
+def study(i):
+    """One conversation written up from a notes file: its quotes field by field, whether each is in the notes word for word,
+    and which fields rest only on an opinion. The notes file is read and never written."""
+    name, notes = i.get("notes_file"), None
+    if isinstance(name, str) and NOTES.fullmatch(name):
+        try:
+            notes = norm((BASE / name).read_bytes().decode("utf-8", "replace"))
+        except OSError:
+            pass
+    q = i.get("quotes") if isinstance(i.get("quotes"), dict) else {}
+    out = {"notes": notes, "quotes": {}, "found": {}, "opinion": {}}
+    for k, _ in FOUR:
+        v = q.get(k)
+        quotes = [x for x in ([v] if isinstance(v, str) else v if isinstance(v, list) else []) if isinstance(x, str) and x.strip()]
+        out["quotes"][k] = quotes
+        out["found"][k] = bool(quotes) and notes is not None and all(len(norm(x).split()) >= 2 and norm(x) in notes for x in quotes)
+        hits = [OPINION.search(x.translate(STRAIGHT)) for x in quotes]
+        out["opinion"][k] = hits[0].group(0) if hits and all(hits) else ""
+    filled = [k for k, _ in FOUR if txt(i.get(k))]
+    out["only_opinion"] = bool(filled) and all(out["opinion"][k] for k in filled)
+    out["counts"] = all(out["found"][k] for k in filled) and not out["only_opinion"]
+    return out
+
+
 def good_interview(i):
-    return isinstance(i, dict) and all(txt(i.get(k)) for k in ("who", "recent_behavior", "what_they_do_instead"))
+    """A conversation counts toward the five when it says who, what they did and what they do instead.
+    One written up from notes must also rest on quotes found in the notes, and not on opinion alone."""
+    return isinstance(i, dict) and all(txt(i.get(k)) for k in ("who", "recent_behavior", "what_they_do_instead")) and (not from_notes(i) or study(i)["counts"])
 
 
 def passed(kit):
@@ -322,10 +388,22 @@ def problems(kit):
     def words(tag, parts, tail="Take it out", claims=True):
         fix.extend(f"{tag}: {x}" for x in faults("\n".join(txt(x) for x in parts), tail, claims))
 
+    def text(d, k, tag):
+        """The text in a field, or nothing with a line to fix when it holds something that is not text."""
+        v = d.get(k)
+        if v is None or isinstance(v, str):
+            return (v or "").strip()
+        fix.append(f"{tag}: {k} must be text, not {json.dumps(v)[:40]}")
+        return None
+
     if kit.get("path", "new") not in ("new", "existing"):
         fix.append("path must be new or existing")
     if kit.get("mode", "full") not in ("full", "fast"):
         fix.append("mode must be full or fast")
+    if kit.get("web_search") not in (None, "", "yes", "no"):
+        fix.append(f'web_search must be "yes", "no" or left empty, not {json.dumps(kit["web_search"])[:40]}')
+    if V2(kit) and not FAST(kit) and len(ideas) >= 3 and not any(rows_of(i) for i in ideas) and kit.get("web_search") != "no":
+        look.append('no research is recorded for any idea. Search where you can, or set web_search to "no" and tell the member')
     if not txt(f.get("name")):
         fix.append("founder.name is empty")
     elif len(txt(f.get("name"))) > 80:
@@ -360,7 +438,37 @@ def problems(kit):
             if not isinstance(lab, str) or lab not in LABELS:
                 fix.append(f"{tag}: basis.{c} must be one of {', '.join(LABELS)}. If nothing has been checked, it is a hypothesis")
             elif lab in ("observed", "reported") and not txt(src.get(c)):
-                fix.append(f"{tag}: basis.{c} is '{lab}' but sources.{c} is empty. Say what was seen or who said it, or call it a hypothesis")
+                if not backed(idea, c):
+                    fix.append(f"{tag}: basis.{c} is '{lab}' but sources.{c} is empty and no research row backs it. "
+                               "Say what was seen or who said it, add a research row with its source, or call it a hypothesis")
+                elif lab == "observed":
+                    look.append(f"{tag}: basis.{c} is 'observed' on something read, not seen. 'reported' is the honest label")
+        rows = idea.get("research")
+        for r, row in enumerate(rows if isinstance(rows, list) else [], 1):
+            rt = f"{tag} research row {r}"
+            if not isinstance(row, dict):
+                fix.append(f"{rt}: must be a set of named fields (claim, finding, source, url, date), not {json.dumps(row)[:40]}")
+                continue
+            claim, finding, source, url, when = (text(row, k, rt) for k in ("claim", "finding", "source", "url", "date"))
+            if claim is not None and claim not in RESEARCH:
+                fix.append(f"{rt}: claim '{claim[:40]}' must be one of {', '.join(RESEARCH)}")
+            if finding == "":
+                fix.append(f"{rt}: finding is empty. Record what was found, in plain words")
+            if source == "":
+                fix.append(f"{rt}: has no source. Record only what was found, with who said it or the page it is on")
+            elif source and VAGUE.match(source):
+                fix.append(f"{rt}: source '{source}' does not say who or what page. Name the person, the company or the page")
+            if when == "":
+                fix.append(f"{rt}: has no date. Write the day it was found, as YYYY-MM-DD")
+            elif when and not day(when):
+                fix.append(f"{rt}: date '{when[:40]}' is not a date like 2026-03-14")
+            elif when and day(when) > date.today():
+                fix.append(f"{rt}: date '{when}' has not come yet. Write the day it was found")
+            if url and not LINK.fullmatch(url):
+                fix.append(f"{rt}: url must start with http:// or https://, or be left empty")
+            elif url == "" and claim in ("competitor", "price"):
+                look.append(f"{rt}: has no link. Add the page address if there is one")
+            words(rt, [finding, source], claims=False)  # what someone else wrote or said: a fact, which may name money
         s = idea.get("scores") or {}
         for c in CRIT:
             v = s.get(c["id"])
@@ -407,6 +515,7 @@ def problems(kit):
         held = e.get("idea") if isinstance(e.get("idea"), dict) else {}  # parking an idea does not take its words out of checking
         words(f"parked idea ({txt(e.get('name')) or 'no name'})", [e.get("name")] + [held.get(k) for k in IDEA_FIELDS] + [held["cost"].get("currency") if isinstance(held.get("cost"), dict) else ""],
               "Nobody can know that. Describe the customer's result instead")
+        words(f"parked idea ({txt(e.get('name')) or 'no name'}): research", strings(held.get("research")), claims=False)
     if "history" in kit and not isinstance(kit["history"], list):
         fix.append("history must be a list")
     for n, e in enumerate(kit["history"] if isinstance(kit.get("history"), list) else [], 1):
@@ -451,9 +560,53 @@ def problems(kit):
     weak = [i for i in t.get("interviews") or [] if not good_interview(i)]
     if weak:
         look.append(f"{len(weak)} of the conversations do not count yet: each needs who it was, what they did recently about the problem, and what they do instead")
-    for i in t.get("interviews") or []:
-        if isinstance(i, dict) and COMPLIMENT.search(txt(i.get("recent_behavior"))) and len(txt(i.get("recent_behavior"))) < 60:
-            look.append(f"the conversation with {txt(i.get('who')) or 'someone'} records an opinion, not something they did. Ask what happened the last time the problem came up")
+    keys = [k for k, _ in FOUR]
+    for n, i in enumerate(t.get("interviews") or [], 1):
+        if not isinstance(i, dict):
+            fix.append(f"interview {n} must be a set of named fields, not {json.dumps(i)[:40]}")
+            continue
+        tag = f"interview {n} ({txt(i.get('who'))[:60] or 'someone'})"
+        words(tag, [i.get(k) for k in ["who"] + keys], claims=False)  # a record of what someone did, which may name money. Quotes are their words and are left alone
+        if not from_notes(i):
+            if COMPLIMENT.search(txt(i.get("recent_behavior"))) and len(txt(i.get("recent_behavior"))) < 60:
+                look.append(f"the conversation with {txt(i.get('who')) or 'someone'} records an opinion, not something they did. Ask what happened the last time the problem came up")
+            if i.get("quotes"):
+                fix.append(f"{tag}: has quotes but no notes_file. Save the notes as notes/01.txt and name the file here, or remove the quotes")
+            continue
+        s, name, q = study(i), i.get("notes_file"), i.get("quotes")
+        if not (isinstance(name, str) and NOTES.fullmatch(name)):
+            fix.append(f"{tag}: notes_file must look like notes/01.txt, inside the IdeaLab folder")
+        elif s["notes"] is None:
+            fix.append(f"{tag}: notes_file '{name}' was not found beside lab.json")
+        if q is not None and not isinstance(q, dict):
+            fix.append(f"{tag}: quotes must be a set of named fields, with the quotes for each of {', '.join(keys)}, not {json.dumps(q)[:40]}")
+            q = {}
+        for k in q or {}:
+            if k not in keys:
+                fix.append(f"{tag}: quotes has '{k[:40]}'. Use only {', '.join(keys)}")
+        empty = []
+        for k in keys:
+            raw = (q or {}).get(k)
+            if raw is not None and not isinstance(raw, str) and not (isinstance(raw, list) and all(isinstance(x, str) for x in raw)):
+                fix.append(f"{tag}: the quotes for {k} must be text copied from the notes, not {json.dumps(raw)[:40]}")
+            said = text(i, k, tag)
+            for x in s["quotes"][k]:
+                if len(norm(x).split()) < 2:
+                    fix.append(f"{tag}: the quote for {k} is too short to check. Copy at least two words")
+                elif s["notes"] is not None and norm(x) not in s["notes"]:
+                    fix.append(f"{tag}: the quote for {k} does not appear in {name}: '{x.strip()[:80]}'. Quotes are copied word for word, never tidied")
+            if said and not s["quotes"][k]:
+                fix.append(f"{tag}: {k} is filled but has no quote from the notes. Add the words that support it, or leave it empty")
+            elif said == "" and s["quotes"][k]:
+                look.append(f"{tag}: there is a quote for {k} but {k} is empty. Write what it shows, or remove the quote")
+            if said == "":
+                empty.append(k)
+            elif s["opinion"][k]:
+                look.append(f"{tag}: {k} is an opinion ('{s['opinion'][k]}'), not something they did. Ask what happened the last time")
+        if empty:
+            look.append(f"{tag}: not answered, ask next time: {', '.join(empty)}")
+        if s["only_opinion"]:
+            look.append(f"{tag}: everything recorded is opinion. It does not count toward the five")
     d = t.get("demand") or {}
     if d.get("done") and not txt(d.get("what_counted_as_acting")):
         fix.append("tests.demand.what_counted_as_acting is empty. Say what a person had to do to be counted (sign up, reply, pay). A compliment does not count")
@@ -550,7 +703,8 @@ def skipped(kit):
 def snapshot(kit):
     chain, _ = passed(kit)
     return {"stage": stage(kit), "tests_passed": sum(1 for v in chain.values() if v), "ideas": len(ideas_of(kit)), "chosen": txt((kit.get("chosen") or {}).get("idea")),
-            "call": txt((kit.get("decision") or {}).get("call")) or "unknown", "interviews": counted(kit), "parked": len(parked_of(kit))}
+            "call": txt((kit.get("decision") or {}).get("call")) or "unknown", "interviews": counted(kit), "parked": len(parked_of(kit)),
+            "research": sum(len(rows_of(i)) for i in ideas_of(kit))}
 
 
 def log(kit, event, note=""):
@@ -579,7 +733,7 @@ def cmd_check(a):
 
 
 CHANGES = (("stage", "stage"), ("tests_passed", "tests passed"), ("ideas", "ideas compared"), ("chosen", "chosen"), ("call", "the call"),
-           ("interviews", "conversations that count"), ("parked", "parked"))
+           ("interviews", "conversations that count"), ("parked", "parked"), ("research", "research rows"))
 
 
 def cmd_checkin(a):
@@ -596,7 +750,8 @@ def cmd_checkin(a):
     else:
         print(f"Since the last {'check-in' if last.get('event') == 'checkin' else 'entry'} ({txt(last.get('date'))}):")
         show = lambda v: "none" if v in (None, "") else v
-        lines = [f"- {label}: {show(last.get(k))} to {show(now[k])}" for k, label in CHANGES if last.get(k) != now[k]]
+        was = lambda k: last.get(k, 0) if k == "research" else last.get(k)  # entries written before research was counted
+        lines = [f"- {label}: {show(was(k))} to {show(now[k])}" for k, label in CHANGES if was(k) != now[k]]
         print("\n".join(lines or ["- Nothing has changed."]))
     print(f"{len(fix)} to fix, {len(look)} to look at.")
     print("NEXT: " + next_step(kit))
@@ -736,9 +891,12 @@ td.s0{color:#b42318}td.s2{color:var(--good);font-weight:700}tr.tot td{font-weigh
 .risknote{background:#fffaf0;border:1px solid #fcd9a8;border-radius:10px;padding:10px 12px;font-size:14px}
 .timeline{list-style:none;margin:0;padding:0;display:grid;gap:6px}.timeline li{padding-left:14px;border-left:3px solid var(--line)}.timeline li.more{color:var(--mute);border-left-color:transparent}
 .box ul{margin:0 0 10px;padding-left:20px}
+p.sub+p.sub{color:var(--mute);margin:-10px 0 18px;max-width:720px}
+ul.found{margin:0;padding-left:18px}ul.found small{color:var(--mute);display:block}
+q{display:block;font-style:italic;color:var(--mute);margin-top:4px}.talk b{font-size:17px}.talk p{margin:8px 0 0;color:var(--mute);font-size:14px}
 .note{background:#0b1020;color:#c7cbe0;border-radius:14px;padding:18px 20px;margin:36px 0 0}.note b{color:#fff}
 footer{color:var(--mute);font-size:13px;padding:26px 0 44px}
-@media print{header.top{background:#fff;color:#000;padding:0 0 12px}header.top p{color:#333}.next{box-shadow:none;margin-top:0}.idea,.ladder li,.box,.risknote,.timeline li{break-inside:avoid}.badge.quick{border:1px solid #000}body{background:#fff}}
+@media print{header.top{background:#fff;color:#000;padding:0 0 12px}header.top p{color:#333}.next{box-shadow:none;margin-top:0}.idea,.ladder li,.box,.risknote,.timeline li{break-inside:avoid}a{color:#000}.badge.quick{border:1px solid #000}body{background:#fff}}
 """
 
 
@@ -756,6 +914,12 @@ def render(kit):
         mine = bool(pick) and txt(i.get("name")).lower() == pick
         basis = i.get("basis") or {}
         rows = "".join("<div><dt>%s%s</dt><dd>%s</dd></div>" % (E(claim_label[c]), chip(basis.get(c, "hypothesis")), E(i.get(c))) for c in CLAIMS)
+        found = ""
+        for row in rows_of(i):
+            link = ' <a href="%s" rel="noopener nofollow">source page</a>' % E(row["url"].strip()) if isinstance(row.get("url"), str) and LINK.fullmatch(row["url"].strip()) else ""
+            found += "<li><b>%s.</b> %s<small>%s, %s.%s</small></li>" % (E(FOUND_LABEL.get(txt(row.get("claim")), "Found")), E(txt(row.get("finding"))), E(txt(row.get("source"))), E(txt(row.get("date"))), link)
+        if found:
+            rows += '<div><dt>What was found</dt><dd><ul class="found">%s</ul></dd></div>' % found
         rows += "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (lab, E(i.get(k))) for lab, k in (("What AI adds", "why_ai"), ("Cheapest test", "cheapest_test"), ("What could go wrong", "risks")))
         badge = '<span class="badge">Chosen</span>' if mine else ""
         care = "".join('<div class="risknote"><b>Take care: %s.</b> %s</div>' % (E(x), E(SENSITIVE[x])) for x in sensitive_of(i) or [] if x in SENSITIVE)  # each once
@@ -786,6 +950,24 @@ def render(kit):
         cls = "done" if ok else "now" if gid == first_open and pick else ""
         note = "<em>%s</em>" % seen[gid] if seen[gid] and (ok or (gid == "interviews" and n_int)) else ""
         ladder += '<li class="%s"><span class="n">%s</span><div><b>%s</b><small>%s</small>%s</div></li>' % (cls, "&#10003;" if ok else n, E(g["label"]), E(g["need"]), note)
+    talks = ""
+    for i in t.get("interviews") or []:
+        if not isinstance(i, dict):
+            continue
+        s = study(i) if from_notes(i) else None
+        rows = ""
+        for k, label in FOUR:
+            if txt(i.get(k)):
+                quotes = "".join("<q>%s</q>" % E(x.strip()) for x in s["quotes"][k]) if s else ""
+                rows += "<div><dt>%s%s</dt><dd>%s%s</dd></div>" % (label, '<span class="chip unknown">opinion</span>' if s and s["opinion"][k] else "", E(txt(i.get(k))), quotes)
+        gaps = ", ".join(label.lower() for k, label in FOUR if not txt(i.get(k))) if s else ""
+        talks += '<div class="box talk"><b>%s</b>%s<dl>%s</dl>%s</div>' % (
+            E(txt(i.get("who")) or "Someone"), "" if good_interview(i) else '<span class="chip unknown">Does not count yet</span>', rows,
+            "<p>Not answered, ask next time: %s.</p>" % E(gaps) if gaps else "")
+    talk_box = ""
+    if talks:
+        talk_box = '<h2>The conversations</h2><p class="sub">What people said they did, in their words. %d of 5 count.</p>%s' % (n_int, talks)
+    no_web = '<p class="sub">The web could not be searched in this session. Claims without a source stay guesses until someone looks.</p>' if kit.get("web_search") == "no" else ""
     chosen_box = ""
     if pick:
         rows = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (lab, E(ch.get(k))) for lab, k in (
@@ -846,12 +1028,12 @@ def render(kit):
 <p>{len(ideas)} ideas compared on the same ten questions, one chosen, and the tests it has to pass before anything is built.</p></div></header>
 <div class="wrap"><div class="next"><b>Your next step</b><span>{E(next_step(kit))}</span></div>
 {skip_box}{business_box}
-<h2>The ideas</h2><p class="sub">Each claim is marked with how well it is known. {legend}</p><div class="ideas">{''.join(card(i) for i in ranked)}</div>
+<h2>The ideas</h2><p class="sub">Each claim is marked with how well it is known. {legend}</p>{no_web}<div class="ideas">{''.join(card(i) for i in ranked)}</div>
 <h2>Side by side</h2><p class="sub">0, 1 or 2 on each question. The total compares these ideas with each other. It is not a forecast.</p>
 <div class="scroll"><table><thead><tr><th>Question</th>{head}</tr></thead><tbody>{body}</tbody></table></div>
 {chosen_box}{cost_box}
 <h2>The tests, in order</h2><p class="sub">Each one is small and cheap. A later test cannot make up for an earlier one, and a failed test is a result, not a defeat.</p><ol class="ladder">{ladder}</ol>
-{dec_box}{brief_box}{park_box}{time_box}
+{talk_box}{dec_box}{brief_box}{park_box}{time_box}
 <div class="note"><b>What this page is.</b> A way to choose between ideas and to find out cheaply whether one is worth building. Scores are the founder's own judgment and the tests are small, so nothing here predicts sales, income or what the business will be worth. Nobody can promise those.</div>
 <footer>Started {E(kit.get('started'))}. Updated {date.today().isoformat()}.</footer></div></body></html>"""
 

@@ -305,7 +305,7 @@ def main():
 
     # ---- the path for a business that already has customers
     def existing(reach=12, **founder):
-        k = base(path="existing")
+        k = base(path="existing", web_search="no")  # so the reminder to research is not among the lines counted
         k["founder"].update(people_they_can_reach="", sells="Bookkeeping for dental practices", serves="Owners of small dental practices", customers="About sixty over nine years",
                             asked_for="Help chasing unpaid insurance claims", customers_reachable=reach)
         k["founder"].update(founder)
@@ -508,7 +508,7 @@ def main():
     check("cost: the script holds no sum over a number of customers", "revenue" not in src.split("def cost_sums")[1].split("def total")[0].lower() and "customers_reachable *" not in src and "* f[" not in src)
 
     # ---- check-in and history
-    d, f = folder(base(chosen=blank["chosen"]))
+    d, f = folder(base(chosen=blank["chosen"], web_search="no"))
     rc, out, _ = run(d, "checkin", f)
     k = lab(f)
     check("checkin: the first one has nothing to compare with", rc == 0 and f"CHECK-IN {today}: Dana Reyes" in out and "Stage: choosing. Tests passed: 0 of 6. The call: unknown." in out and "First check-in. Nothing to compare with yet." in out
@@ -693,6 +693,14 @@ def main():
     whole_file["history"] = [dict(first)]
     whole_file["parked"][0]["record"] = {k: copy.deepcopy(whole_file[k]) for k in ("chosen", "tests", "decision")}
     whole_file["brief"] = {k: (["One thing"] if kind == "list" else "One thing") for k, _, kind in SPEC["brief"]}
+    whole_file["web_search"] = "no"
+    whole_file["ideas"][0]["research"] = [dict(claim="price", finding="From 99 a month", source="RecallPro pricing page", url="https://example.com/pricing", date="2026-03-14")]
+    whole_file["parked"][0]["idea"]["research"] = [dict(claim="complaint", finding="Slow support", source="A forum thread", url="", date="2026-03-14")]
+    notes_dir = Path(tempfile.mkdtemp())
+    (notes_dir / "notes").mkdir()
+    (notes_dir / "notes/01.txt").write_text("We printed the list in October. It comes up every month. Probably sixty cleanings. The hygienists call.")
+    whole_file["tests"]["interviews"][0].update(notes_file="notes/01.txt", quotes=dict(recent_behavior=["We printed the list"], how_often="It comes up every month", what_it_cost=["Probably sixty cleanings"], what_they_do_instead=["The hygienists call"]))
+    mod.BASE = notes_dir
     wrong = (None, True, 0, -1, 1.5, 10 ** 400, 1e308, float("nan"), float("inf"), "x", "", [], [[]], [None], {}, {"a": 1}, [{"a": [1]}], "\ud800")
 
     def spots(v, path=()):
@@ -805,6 +813,278 @@ def main():
     d, f = folder(kk)
     rc, out, err = run(d, "sheet", f)
     check("wording: with every idea parked, the page asks for one to be brought back", rc != 0 and "every idea is in the parking lot. Add new ideas or bring one back first." in err, err)
+
+    # ================================================================ research and notes
+    row = dict(claim="current_alternative", finding="RecallPro sells a reminder add-on to dental practices", source="RecallPro pricing page", url="https://example.com/pricing", date="2026-03-14")
+
+    def researched(*rows, **kw):
+        k = base(**kw)
+        k["ideas"][1]["research"] = [dict(r) for r in rows]
+        return k
+
+    check("spec: the eight things a research row can be about", SPEC["research_claims"] == CLAIMS + ["competitor", "price", "complaint"])
+    rc, out = fixes(lambda k: None, researched(row))
+    check("research: a row with a claim, a finding, a source and a date passes", rc == 0 and "0 to fix, 0 to look at" in out, out)
+    T = "idea 2 (First 30 Days) research row 1"
+    for name, change, want in (("no source", dict(source=""), f"FIX:  {T}: has no source. Record only what was found, with who said it or the page it is on"),
+                               ("a source of spaces", dict(source="   "), f"{T}: has no source"),
+                               ("no date", dict(date=""), f"FIX:  {T}: has no date. Write the day it was found, as YYYY-MM-DD"),
+                               ("a date in words", dict(date="last week"), f"{T}: date 'last week' is not a date like 2026-03-14"),
+                               ("a day that does not exist", dict(date="2026-02-30"), f"{T}: date '2026-02-30' is not a date like 2026-03-14"),
+                               ("a date written another way", dict(date="20260314"), "is not a date like 2026-03-14"),
+                               ("a date that has not come", dict(date="2999-01-01"), f"{T}: date '2999-01-01' has not come yet"),
+                               ("the internet as a source", dict(source="the internet"), f"FIX:  {T}: source 'the internet' does not say who or what page. Name the person, the company or the page"),
+                               ("an assistant as a source", dict(source="ChatGPT."), "does not say who or what page"),
+                               ("a search as a source", dict(source="Google"), "does not say who or what page"),
+                               ("a claim nobody keeps", dict(claim="tam"), f"FIX:  {T}: claim 'tam' must be one of customer, painful_job, current_alternative, recurring_value, how_to_reach, competitor, price, complaint"),
+                               ("no claim", dict(claim=""), f"{T}: claim '' must be one of"),
+                               ("no finding", dict(finding=""), f"FIX:  {T}: finding is empty. Record what was found, in plain words"),
+                               ("a link with no http", dict(url="example.com/x"), f"FIX:  {T}: url must start with http:// or https://, or be left empty"),
+                               ("a script as a link", dict(url="javascript:alert(1)"), "url must start with http:// or https://"),
+                               ("a link with a space in it", dict(url="https://example.com/a b"), "url must start with http:// or https://"),
+                               ("a placeholder finding", dict(finding="[what they sell]"), f"{T}: still has a blank or a placeholder"),
+                               ("a dash in a source", dict(source="RecallPro — pricing page"), f"{T}: has an em or en dash"),
+                               ("a finding that is a number", dict(finding=7), f"FIX:  {T}: finding must be text, not 7"),
+                               ("a source that is a list", dict(source=["a"]), f"FIX:  {T}: source must be text, not [\"a\"]"),
+                               ("a date that is a number", dict(date=20260314), f"FIX:  {T}: date must be text, not 20260314"),
+                               ("a link that is true", dict(url=True), f"FIX:  {T}: url must be text, not true"),
+                               ("a claim that is a list", dict(claim=["price"]), f"FIX:  {T}: claim must be text")):
+        said, same = calm(researched(dict(row, **change)), "check", "sheet", "ready")
+        check(f"research: {name} is refused in plain words", "Traceback" not in said and want in said and "thing(s) must change before the page is made" in said, said[:500])
+    for bad, want in ((7, "research row 1: must be a set of named fields (claim, finding, source, url, date), not 7"), ("a note", "must be a set of named fields (claim, finding, source, url, date), not \"a note\""), ([row], "must be a set of named fields"), (None, "must be a set of named fields")):
+        k = researched()
+        k["ideas"][1]["research"] = [bad]
+        said, same = calm(k, *every)
+        check(f"research: a row that is {json.dumps(bad)[:12]} gets a plain line from every command", "Traceback" not in said and want in said, said[:400])
+    for bad in ("none", {"a": 1}, 7, True):
+        k = researched(parked=held["parked"])
+        k["ideas"][1]["research"] = bad
+        said, same = calm(k, *every)
+        check(f"research: rows that are {json.dumps(bad)} are a wrong shape, and the file is left alone", "Traceback" not in said and "FIX:  idea 2: research must be a list" in said and same and said.count("have the wrong shape, so nothing was changed") == 4, said[:400])
+    k = researched(parked=[dict(held["parked"][0], idea=idea("F", [1] * 10, research="lots"))])
+    said, same = calm(k, *every)
+    check("research: a parked idea whose rows are text is a wrong shape too", "Traceback" not in said and "FIX:  parked idea (F): research must be a list" in said and same, said[:400])
+    k = researched(parked=[dict(held["parked"][0], idea=idea("F", [1] * 10, research=[dict(row, finding="[fill in]"), 7]))])
+    said, same = calm(k, "check", ("unpark", "F"), "check")
+    check("research: a parked idea's rows keep the placeholder check, and are checked in full once it is back", "Traceback" not in said and "parked idea (F): research: still has a blank or a placeholder" in said
+          and "idea 4 (F) research row 2: must be a set of named fields" in said, said[:600])
+    for ok in ("RecallPro says it guarantees a reply in one day and charges $2k a month in revenue share", "Their page says the market size is 2 billion", "A forum post: this will make you $10k"):
+        rc, out = fixes(lambda k: None, researched(dict(row, finding=ok)))
+        check(f"research: a finding is what someone else wrote, so it may name money ({ok[:24]})", rc == 0 and "0 to fix" in out, out)
+    rc, out = fixes(lambda k: k["ideas"][1].update(risks="This will make you $10k a month."), researched(row))
+    check("research: a row does not relax the promise rule on the idea itself", rc != 0 and "promises money or a sure result" in out)
+    for claim in ("competitor", "price"):
+        rc, out = fixes(lambda k: None, researched(dict(row, claim=claim, url="")))
+        check(f"research: a {claim} row with no link is worth a look", rc == 0 and f"LOOK: {T}: has no link. Add the page address if there is one" in out, out)
+    rc, out = fixes(lambda k: None, researched(dict(row, claim="complaint", url="")))
+    check("research: a complaint heard from a person needs no link", rc == 0 and "has no link" not in out, out)
+
+    # ---- a claim can rest on a research row
+    def rests(label, *rows):
+        k = researched(*rows)
+        k["ideas"][1]["basis"]["current_alternative"] = label
+        return fixes(lambda k: None, k)
+
+    rc, out = rests("reported", row)
+    check("basis: 'reported' backed only by a research row is accepted", rc == 0 and "0 to fix, 0 to look at" in out, out)
+    rc, out = rests("reported")
+    check("basis: without the row it is refused, and the line says how to put it right", rc != 0 and "FIX:  idea 2 (First 30 Days): basis.current_alternative is 'reported' but sources.current_alternative is empty and no research row backs it. "
+          "Say what was seen or who said it, add a research row with its source, or call it a hypothesis" in out, out)
+    rc, out = rests("observed", row)
+    check("basis: 'observed' on something read gets a look, not a refusal", rc == 0 and "LOOK: idea 2 (First 30 Days): basis.current_alternative is 'observed' on something read, not seen. 'reported' is the honest label" in out, out)
+    rc, out = rests("reported", dict(row, claim="price"))
+    check("basis: a row about something else does not back the claim", rc != 0 and "no research row backs it" in out, out)
+    for name, change in (("no source", dict(source="")), ("no date", dict(date="")), ("a date that is not one", dict(date="soon"))):
+        rc, out = rests("reported", dict(row, **change))
+        check(f"basis: a row with {name} does not back a claim", rc != 0 and "no research row backs it" in out, out)
+    k = researched(row, mode="fast")
+    k["ideas"][1]["basis"]["customer"] = "reported"
+    rc, out = fixes(lambda k: None, k)
+    check("basis: a quick pass relaxes none of this", rc != 0 and "FIX:  idea 2 (First 30 Days): basis.customer is 'reported'" in out and "skipped in the quick pass" not in out.split("basis.customer")[1].split("\n")[0], out)
+    rc, out = fixes(lambda k: None, researched(dict(row, source=""), mode="fast"))
+    check("research: a quick pass still refuses a row with no source", rc != 0 and "has no source" in out, out)
+
+    # ---- when the web could not be searched
+    rc, out = fixes(lambda k: None, base())
+    check("research: a full run with nothing looked up is told to look, or to say it could not", rc == 0 and 'LOOK: no research is recorded for any idea. Search where you can, or set web_search to "no" and tell the member' in out, out)
+    for name, kk in (("a quick pass", base(mode="fast")), ("a file that says the web could not be searched", base(web_search="no")), ("a file with one row", researched(row)), ("a file from the earlier version", v1())):
+        rc, out = fixes(lambda k: None, kk)
+        check(f"research: {name} is not given that line", rc == 0 and "no research is recorded" not in out, out)
+    rc, out = fixes(lambda k: None, base(web_search="yes"))
+    check("research: saying the web was searched does not stand in for a row", "no research is recorded for any idea" in out, out)
+    for bad in ("maybe", True, 1, ["no"], {"a": 1}):
+        said, same = calm(base(web_search=bad), "check", "sheet", "checkin")
+        check(f"research: web_search of {json.dumps(bad)} is refused in plain words", "Traceback" not in said and 'FIX:  web_search must be "yes", "no" or left empty, not ' + json.dumps(bad) in said, said[:300])
+    rc, page, out = page_of(base(web_search="no"))
+    check("page: says so when the web could not be searched", rc == 0 and "The web could not be searched in this session. Claims without a source stay guesses until someone looks." in page, out)
+    rc, page, out = page_of(researched(row, dict(row, claim="price", finding="<b>From 99 a month</b>", source="<b>x</b> & co", url="", date="2026-03-15"), dict(row, claim="complaint", url="https://example.com/?a=\"onmouseover=\"x&b=<i>")))
+    card = page.split("First 30 Days</h3>")[1].split("</article>")[0] if rc == 0 else ""
+    check("page: an idea shows what was found, with the source and the date", "<dt>What was found</dt>" in card and "RecallPro sells a reminder add-on to dental practices" in card and "RecallPro pricing page, 2026-03-14." in card
+          and "<b>What they do about it today.</b>" in card and "<b>Price.</b>" in card and "<b>Complaint.</b>" in card and "The web could not be searched" not in page, out)
+    check("page: a link is shown only when it is a web address, and marked not to be followed by robots", card.count("<a ") == 2 and '<a href="https://example.com/pricing" rel="noopener nofollow">source page</a>' in card)
+    check("page: what was found is escaped", "&lt;b&gt;x&lt;/b&gt; &amp; co" in card and "&lt;b&gt;From 99 a month&lt;/b&gt;" in card and "<b>x</b>" not in card and "<b>From" not in card and 'onmouseover="x' not in card
+          and '<a href="https://example.com/?a=&quot;onmouseover=&quot;x&amp;b=&lt;i&gt;" rel="noopener nofollow">' in card)
+    check("page: ideas with nothing found show no empty heading", page.count("<dt>What was found</dt>") == 1)
+
+    # ---- research in the check-in
+    d, f = folder(researched(row))
+    run(d, "checkin", f)
+    k = lab(f)
+    k["ideas"][0]["research"] = [dict(row, claim="price"), dict(row, claim="complaint")]
+    f.write_text(json.dumps(k))
+    rc, out, _ = run(d, "checkin", f)
+    check("checkin: counts research rows and says when the count has changed", rc == 0 and lab(f)["history"][0]["research"] == 1 and lab(f)["history"][1]["research"] == 3 and "- research rows: 1 to 3" in out, out)
+    k = researched(row, history=[{k: v for k, v in first.items() if k != "research"}])
+    d, f = folder(k)
+    rc, out, _ = run(d, "checkin", f)
+    check("checkin: an entry written before research was counted reads as none", "- research rows: 0 to 1" in out and "none to" not in out.split("research rows")[1].split("\n")[0], out)
+
+    # ---- conversations written up from notes
+    NOTE = ("Call with Priya, office manager, three dentists.\nShe said: we printed the   recall list\nin October and got through twenty names.\nIt comes up every month, like clockwork.\n"
+            "I’d say we lose about sixty cleanings — it’s a lot.\nThe hygienists call when someone cancels.\nI would totally use that. Sounds cool. Probably weekly.\n<img src=x> was typed in the chat.\n")
+    rec = dict(who="Priya, office manager, three dentists", notes_file="notes/01.txt", recent_behavior="Printed the list in October and got through twenty names", how_often="Every month",
+               what_it_cost="About sixty cleanings", what_they_do_instead="Hygienists call on cancellations",
+               quotes=dict(recent_behavior=["WE PRINTED the recall list in  October"], how_often="It comes up every month", what_it_cost=["we lose about sixty cleanings — it's a lot"],
+                           what_they_do_instead=["The hygienists call when someone cancels"]))
+
+    def noted(*recs, notes=NOTE, **kw):
+        """A folder whose file has passed test one and holds these conversations, with the notes beside it."""
+        k = base(web_search="no", **kw)
+        k["tests"]["access"] = dict(done=True, customer="Office managers at small dental practices", people=40, how="two study clubs")
+        k["tests"]["interviews"] = [copy.deepcopy(r) for r in recs]
+        d, f = folder(k)
+        (d / "IdeaLab/notes").mkdir()
+        if notes is not None:
+            for n in range(1, 6):
+                (d / f"IdeaLab/notes/{n:02d}.txt").write_text(notes, encoding="utf-8")
+        return d, f
+
+    def said_of(*recs, cmds=("check",), **kw):
+        d, f = noted(*recs, **kw)
+        out = ""
+        for c in cmds:
+            rc, o, e = run(d, c, f)
+            out += o + e
+        return rc, out, d, f
+
+    def change(**kw):
+        r = copy.deepcopy(rec)
+        for k, v in kw.items():
+            if isinstance(v, tuple):  # the field and its quotes together
+                r[k], r["quotes"][k] = v
+            else:
+                r[k] = v
+        return r
+
+    I = "interview 1 (Priya, office manager, three dentists)"
+    rc, out, d, f = said_of(rec)
+    check("notes: a record whose quotes are all in the notes passes and counts", rc == 0 and "0 to fix, 0 to look at" in out and "1 of 5 done" in out, out)
+    check("notes: case, spacing, line breaks and curly apostrophes do not matter when a quote is looked up", "does not appear" not in out and "’" in (d / "IdeaLab/notes/01.txt").read_text(encoding="utf-8"))
+    rc, out, d, f = said_of(change(recent_behavior=(rec["recent_behavior"], ["We printed the recall list in November"])))
+    check("notes: a quote changed by one word is refused", rc != 0 and f"FIX:  {I}: the quote for recent_behavior does not appear in notes/01.txt: 'We printed the recall list in November'. Quotes are copied word for word, never tidied" in out
+          and "0 of 5 done" in out, out)
+    rc, out, d, f = said_of(change(recent_behavior=(rec["recent_behavior"], ["we printed the recall list", "x" * 200 + " y"])))
+    check("notes: a long quote is cut short in the line, and one bad quote among good ones is still refused", rc != 0 and "'" + "x" * 80 + "'. Quotes are copied" in out, out)
+    rc, out, d, f = said_of(change(what_it_cost=("About sixty cleanings", [])))
+    check("notes: a field with no quote behind it is refused", rc != 0 and f"FIX:  {I}: what_it_cost is filled but has no quote from the notes. Add the words that support it, or leave it empty" in out, out)
+    r = copy.deepcopy(rec)
+    del r["quotes"]
+    rc, out, d, f = said_of(r)
+    check("notes: a record with a notes file and no quotes at all is refused field by field", rc != 0 and out.count("is filled but has no quote from the notes") == 4, out)
+    rc, out, d, f = said_of(change(how_often=("Every month", ["monthly"])))
+    check("notes: a one-word quote is too short to check", rc != 0 and f"FIX:  {I}: the quote for how_often is too short to check. Copy at least two words" in out, out)
+    for bad in ("../x.txt", "notes/1.txt", "notes/01.txt/../../lab.json", "/etc/passwd", "notes/01.md", "notes\\01.txt", "notes/001.txt", " notes/01.txt", 7, True, ["notes/01.txt"], {"a": 1}):
+        rc, out, d, f = said_of(change(notes_file=bad), cmds=("check", "sheet", "checkin"))
+        check(f"notes: a notes file named {json.dumps(bad)} is refused", "Traceback" not in out and f"FIX:  {I}: notes_file must look like notes/01.txt, inside the IdeaLab folder" in out and "0 of 5 done" in out, out[:400])
+    rc, out, d, f = said_of(change(notes_file="notes/09.txt"))
+    check("notes: a notes file that is not there is refused", rc != 0 and f"FIX:  {I}: notes_file 'notes/09.txt' was not found beside lab.json" in out and "does not appear" not in out, out)
+    d, f = noted(rec)
+    (d / "IdeaLab/notes/01.txt").unlink()
+    (d / "IdeaLab/notes/01.txt").mkdir()
+    rc, out, err = run(d, "check", f)
+    check("notes: a folder where the notes file should be is refused, not a crash", rc == 1 and "was not found beside lab.json" in out and "Traceback" not in err, out + err)
+    d, f = noted(rec)
+    (d / "IdeaLab/notes/01.txt").write_bytes(b"\xff\xfe\x00 not text \x80")
+    rc, out, err = run(d, "check", f)
+    check("notes: a notes file that is not text is read without a crash, and the quotes are not found in it", rc == 1 and "does not appear in notes/01.txt" in out and "Traceback" not in err, out + err)
+    rc, out, d, f = said_of(change(how_often=("", []), what_it_cost=("", [])), cmds=("check", "sheet", "checkin"))
+    k = lab(f)["tests"]["interviews"][0]
+    check("notes: what the notes do not answer is listed and left empty", f"LOOK: {I}: not answered, ask next time: how_often, what_it_cost" in out and "FIX:" not in out and "Wrote " in out and "1 of 5 done" in out
+          and k["how_often"] == "" and k["what_it_cost"] == "" and k["quotes"]["how_often"] == [], out)
+    check("notes: the script reads the notes and never writes them", (d / "IdeaLab/notes/01.txt").read_text(encoding="utf-8") == NOTE and sorted(p.name for p in (d / "IdeaLab/notes").iterdir()) == ["01.txt", "02.txt", "03.txt", "04.txt", "05.txt"])
+    rc, out, d, f = said_of(change(how_often=("", ["It comes up every month"])))
+    check("notes: a quote for a field left empty is worth a look", rc == 0 and f"LOOK: {I}: there is a quote for how_often but how_often is empty. Write what it shows, or remove the quote" in out, out)
+    rc, out, d, f = said_of(change(what_they_do_instead=("", [])))
+    check("notes: a record missing what they do instead does not count", rc == 0 and "not answered, ask next time: what_they_do_instead" in out and "1 of the conversations do not count yet" in out and "0 of 5 done" in out, out)
+
+    # ---- opinions
+    opinion = dict(who="Sam, practice owner", notes_file="notes/02.txt", recent_behavior="Would use it", how_often="Weekly", what_it_cost="", what_they_do_instead="Thinks it is a good idea",
+                   quotes=dict(recent_behavior=["I would totally use that"], how_often=["Probably weekly"], what_they_do_instead=["Sounds cool"]))
+    five = [dict(copy.deepcopy(rec), who=f"Manager {n}", notes_file=f"notes/0{n}.txt") for n in range(1, 6)]
+    rc, out, d, f = said_of(*five)
+    check("notes: five records that rest on their notes pass the conversations test", rc == 0 and "NEXT: Run the next test, a demand test" in out, out)
+    rc, out, d, f = said_of(five[0], opinion, *five[2:])
+    check("opinion: a record that is only opinion does not count toward the five", rc == 0 and "LOOK: interview 2 (Sam, practice owner): everything recorded is opinion. It does not count toward the five" in out and "4 of 5 done" in out
+          and "1 of the conversations do not count yet" in out and "NEXT: Run the next test, five problem conversations" in out, out)
+    check("opinion: each opinion is named with the words that give it away", "LOOK: interview 2 (Sam, practice owner): recent_behavior is an opinion ('I would'), not something they did. Ask what happened the last time" in out
+          and "how_often is an opinion ('Probably')" in out and "what_they_do_instead is an opinion ('Sounds')" in out, out)
+    mixed = change(how_often=("Weekly, they think", ["Probably weekly"]))
+    rc, out, d, f = said_of(mixed, *five[1:])
+    check("opinion: one opinion in a record of things they did is flagged, and the record still counts", rc == 0 and f"LOOK: {I}: how_often is an opinion ('Probably')" in out and "everything recorded is opinion" not in out
+          and "NEXT: Run the next test, a demand test" in out, out)
+    rc, out, d, f = said_of(change(what_it_cost=("About sixty cleanings", ["I’d say we lose about sixty cleanings"])))
+    check("opinion: a curly apostrophe does not hide one", rc == 0 and "what_it_cost is an opinion ('I'd')" in out, out)
+    rc, out, d, f = said_of(change(how_often=("Every month", ["It comes up every month", "Probably weekly"])))
+    check("opinion: a field with one quote of something they did is not an opinion", rc == 0 and "is an opinion" not in out, out)
+
+    # ---- records typed by hand, and shapes that are wrong
+    rc, out, d, f = said_of(*[dict(conv, who=f"Manager {n}") for n in range(5)])
+    check("notes: records typed by hand with no notes still count as before", rc == 0 and "0 to fix, 0 to look at" in out and "NEXT: Run the next test, a demand test" in out, out)
+    rc, out, d, f = said_of(dict(conv, recent_behavior="Said it was a cool idea"))
+    check("notes: a hand record keeps the earlier line about opinions", rc == 0 and "the conversation with Office manager, three dentists records an opinion, not something they did" in out and "is an opinion ('" not in out, out)
+    rc, out, d, f = said_of(dict(conv, quotes=dict(recent_behavior=["We printed the recall list"])))
+    check("notes: quotes with no notes file cannot be checked, so they are refused", rc != 0 and "FIX:  interview 1 (Office manager, three dentists): has quotes but no notes_file. Save the notes as notes/01.txt and name the file here, or remove the quotes" in out, out)
+    for name, r, want in (("a placeholder in a hand record", dict(conv, what_it_cost="[ask]"), "interview 1 (Office manager, three dentists): still has a blank or a placeholder"),
+                          ("a dash in a record from notes", change(how_often=("Monthly – sometimes more", ["It comes up every month"])), f"{I}: has an em or en dash"),
+                          ("quotes that are text", change(quotes="we printed the recall list"), f"FIX:  {I}: quotes must be a set of named fields, with the quotes for each of recent_behavior, how_often, what_it_cost, what_they_do_instead, not \"we printed"),
+                          ("quotes that are a list", change(quotes=["we printed the recall list"]), f"{I}: quotes must be a set of named fields"),
+                          ("a quote that is a number", change(how_often=("Every month", 7)), f"FIX:  {I}: the quotes for how_often must be text copied from the notes, not 7"),
+                          ("a list of quotes holding a number", change(how_often=("Every month", ["It comes up every month", 7])), f"{I}: the quotes for how_often must be text copied from the notes"),
+                          ("a quote that is a set of fields", change(how_often=("Every month", {"a": "It comes up"})), f"{I}: the quotes for how_often must be text copied from the notes"),
+                          ("quotes under a name nobody keeps", change(quotes=dict(rec["quotes"], mood=["Sounds cool"])), f"FIX:  {I}: quotes has 'mood'. Use only recent_behavior, how_often, what_it_cost, what_they_do_instead"),
+                          ("a field that is a number", change(how_often=(7, ["It comes up every month"])), f"FIX:  {I}: how_often must be text, not 7"),
+                          ("a field that is a list", change(what_it_cost=(["sixty"], rec["quotes"]["what_it_cost"])), f"FIX:  {I}: what_it_cost must be text, not [\"sixty\"]"),
+                          ("a conversation that is text", "Priya said yes", "FIX:  interview 1 must be a set of named fields, not \"Priya said yes\""),
+                          ("a conversation that is a number", 7, "FIX:  interview 1 must be a set of named fields, not 7")):
+        rc, out, d, f = said_of(r, cmds=("check", "sheet", "ready", "checkin"))
+        check(f"bad data: {name} gets a plain line from every command", "Traceback" not in out and want in out and "thing(s) must change before the page is made" in out, out[:500])
+    for ok in ("Lost about $2k a month in revenue to no-shows", "Paid $300 a month in income to a temp", "Their old tool was sold as risk-free"):
+        rc, out, d, f = said_of(dict(conv, what_it_cost=ok))
+        check(f"notes: what a customer did or paid is a fact and may name money ({ok[:20]})", rc == 0 and "0 to fix" in out, out)
+
+    # ---- the conversations on the page
+    shown = change(how_often=("", []), what_it_cost=("<i>Sixty</i> cleanings", ["<img src=x> was typed in the chat"]))
+    rc, out, d, f = said_of(shown, opinion, dict(conv, who="Lee <script>"), dict(who="A friend", recent_behavior="", what_they_do_instead=""), cmds=("check", "sheet"))
+    page = (d / "IdeaLab/Idea_Lab.html").read_text(encoding="utf-8") if (d / "IdeaLab/Idea_Lab.html").exists() else ""
+    PAGES.append(page)
+    talk = page.split("<h2>The conversations</h2>")[1].split("<h2>")[0] if "<h2>The conversations</h2>" in page else ""
+    check("page: the conversations, with how many count", '<p class="sub">What people said they did, in their words. 2 of 5 count.</p>' in talk and talk.count('<div class="box talk">') == 4 and "<b>Priya, office manager, three dentists</b>" in talk, out)
+    check("page: each quote is shown as a quote, word for word", "<q>WE PRINTED the recall list in  October</q>" in talk and "<q>The hygienists call when someone cancels</q>" in talk and talk.count("<q>") == 6)
+    check("page: what was not answered is listed for records from notes only", "<p>Not answered, ask next time: how often it comes up.</p>" in talk and talk.count("Not answered, ask next time") == 2 and "ask next time: what it cost them.</p>" in talk)
+    check("page: opinions are marked and records that do not count say so", talk.count('<span class="chip unknown">opinion</span>') == 3 and talk.count("Does not count yet") == 2)
+    check("page: quotes and records are escaped", "&lt;img src=x&gt; was typed in the chat" in talk and "<img" not in page and "&lt;i&gt;Sixty&lt;/i&gt; cleanings" in talk and "<i>Sixty" not in page and "Lee &lt;script&gt;" in talk and "<script" not in page)
+    rc, page, out = page_of(base())
+    check("page: no conversations section before there is one", rc == 0 and "The conversations" not in page)
+    rc, out, d, f = said_of(*five, cmds=("check", "sheet", "checkin"))
+    k = lab(f)
+    check("notes: check, sheet and check-in leave every quote as it was written", k["tests"]["interviews"] == five and k["history"][-1]["interviews"] == 5 and k["history"][-1]["tests_passed"] == 2, out)
+    d, f = noted(*five, decision=dict(call="stop", reason="Nobody would hand over the list"))
+    rc, out, err = run(d, "park", f, "Recall Rescue", "--reason", "Stopped after five conversations")
+    rc2, out2, err2 = run(d, "unpark", f, "Recall Rescue")
+    rc3, out3, err3 = run(d, "check", f)
+    check("notes: a stopped idea parked and brought back keeps its conversations and their quotes", rc == 0 and rc2 == 0 and lab(f)["tests"]["interviews"] == five and "Traceback" not in err + err2 + err3, out + err + out2 + err2 + out3)
+    src = KIT.read_text()
+    check("notes: the script only ever reads a notes file", src.count("NOTES.fullmatch") == 2 and "read_bytes().decode" in src.split("def study")[1].split("def good_interview")[0] and "write" not in src.split("def study")[1].split("def good_interview")[0])
 
     # ---- nothing of the old name, nothing promised
     skill = (SK / "SKILL.md").read_text()

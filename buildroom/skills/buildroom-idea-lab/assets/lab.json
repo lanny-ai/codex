@@ -50,6 +50,7 @@
   "children": "Anything used by or about children needs a parent or guardian's clear agreement, and extra care with what is collected and kept."
  },
  "cost": {"thin_share": 30},
+ "research_claims": ["customer", "painful_job", "current_alternative", "recurring_value", "how_to_reach", "competitor", "price", "complaint"],
  "existing_fields": [
   ["sells", "What you sell"], ["serves", "Who you serve"], ["customers", "Roughly how many past and current customers"],
   ["asked_for", "What customers keep asking for that you do not sell"]
