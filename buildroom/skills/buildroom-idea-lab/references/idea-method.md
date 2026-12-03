@@ -15,6 +15,10 @@ Ask one question at a time and write the answers in the member's words.
 
 If the member has a Business File, read it first and skip what it answers.
 
+**A member who already has a business** (`new --path existing`) is asked different questions: what they sell, who they serve, roughly how many past and current customers, how many of those they could contact this month, and what customers keep asking for that they do not sell. Read the Business File first and ask only what it does not answer. See `references/existing-business.md`.
+
+**In fast mode** (`new --fast`) ask three questions only: what have you done for work, which problems have you watched happen more than once, and who could you talk to this month without paying for ads. The rest waits for the full run. See `references/fast-mode.md`.
+
 ## 2. From answers to ideas
 
 Start from a problem the founder has seen, for people the founder can reach. Then ask what a small product or service would do about it. Write three to five. Each one needs:
@@ -57,7 +61,9 @@ These come from looking at what lean, AI-using businesses that grew had in commo
 | `hypothesis` | A guess, not yet tested. |
 | `unknown` | Nobody knows. |
 
-`observed` and `reported` need a source written down. A label only goes up when the test result or the record is kept. Most claims start as `hypothesis`. That is the honest starting point, not a weakness.
+`observed` and `reported` need a source written down: what was seen or who said it, in `sources`, or a research row for that claim. A source names a person, a page or a record. "The internet", "from memory" and "an AI said" are not sources. A label only goes up when the test result or the record is kept. Most claims start as `hypothesis`. That is the honest starting point, not a weakness.
+
+**Research.** Before scoring, look for who already sells something similar, what it costs and where these customers complain, and record only what you found, with its source and the day you found it. A research row can raise a claim to `reported`, never to `observed`. If you cannot search the web, set `web_search` to `"no"`, tell the member, and leave every label as it is. The steps are in `references/research-method.md`.
 
 ## 5. Ten questions, 0 to 2 each
 
@@ -75,6 +81,51 @@ The member chooses. If they pick an idea that is not the top score, that is allo
 
 Deciding the stopping point before the test is what keeps a hopeful founder honest afterward. An idea that scores 0 on reaching the customer cannot be chosen: none of the tests can run.
 
-## 7. What the checker refuses
+## 7. The sensitivity setting
 
-Fewer than three or more than five ideas. An empty field. A "seen" or "told" claim with no source. A score that is not 0, 1 or 2. An AI reason that only says it uses AI. Any promise of money, an exit or a sure result. A chosen idea with no reason, no sinking belief, no test or no stopping point. A later test marked done before an earlier one. A demand test that does not say what counted as acting. A charge nobody agreed to. A call to continue without the evidence.
+Every idea carries `sensitive`: a list with any of `health`, `money`, `legal`, `children`, or `["none"]`. Ask one question for each idea: "If this gave someone a wrong answer, could it hurt their health, cost them money, read as legal advice, or involve children?"
+
+| Setting | The note the page shows |
+|---|---|
+| `health` | A wrong answer about health can hurt someone. A qualified health professional must check what this tells people before anyone relies on it. |
+| `money` | A wrong answer about money can cost someone money. A qualified person, such as an accountant, must check it before anyone relies on it. |
+| `legal` | This page is not legal advice. A lawyer must check anything that reads like advice before a customer sees it. |
+| `children` | Anything used by or about children needs a parent or guardian's clear agreement, and extra care with what is collected and kept. |
+
+For a sensitive idea, `risks` must say who could be hurt if an answer is wrong and who checks it. A sensitive idea is not a bad idea. It is one where a named person has to check the work. You never say an idea is legal, safe or allowed: nobody in the session can know that. You name the risk and say who must check.
+
+## 8. The parking lot
+
+An idea the member likes but will not test now is parked, not deleted.
+
+- `idea_lab.py park IdeaLab/lab.json "Idea name" --reason "..."` moves it off the compared list, with the reason and the date. The page shows it under "Parking lot".
+- `idea_lab.py unpark IdeaLab/lab.json "Idea name"` brings it back.
+- Before a choice is made, three ideas must stay on the list. Add one first if parking would leave two.
+- The chosen idea cannot be parked while it is still being tested. If the member makes the call to stop it, it can be parked, its tests and its call are kept with it, and the member chooses another idea from the list.
+- No more than five ideas are compared at once, so park one before bringing a sixth back.
+
+Use it when a member cannot let go of an idea ("we will park it, with your reason, and it will be on the page"), and after a stop.
+
+## 9. The cost check
+
+For an idea with a cost each time it is used, which most AI products have. It goes in the chosen idea's `cost`, and every number is the member's own.
+
+| Field | The question to ask |
+|---|---|
+| `per_use` | What does one use cost you, the AI and anything else? |
+| `uses_per_month` | How many times would one customer use it in a month? |
+| `other_per_month` | What else does one customer cost you each month? |
+| `price_per_month` | What price per customer per month are you thinking of? |
+| `currency` | Optional: the sign or word to show beside the figures. |
+
+The script works out what is left for one customer for one month, and what share of the price that is. The page shows it as "Sums from your own numbers". It prints a `LOOK` line when nothing is left, or when less than 30 percent of the price is left. Then one of the price, the number of uses or the cost of one use has to change, and that is worth knowing before anything is built.
+
+What it never does, and you never do: multiply by a number of customers, show revenue, or guess a number the member does not have. If the member does not know a figure, help them look it up, or leave the block out. Fill all four numbers or none.
+
+## 10. What the checker refuses
+
+Fewer than three or more than five ideas. An empty field. A "seen" or "told" claim with no source and no research row. A source that does not say who or what page. A score that is not 0, 1 or 2. An AI reason that only says it uses AI. Any promise of money, an exit or a sure result. Any forecast of money or customers, and any figure for how big a market is. A claim that the idea is legal or within the rules. A sensitivity setting that is missing, or a sensitive idea whose risks do not say what could go wrong. A cost number that is not a number. A blank, a placeholder, or an em or en dash. A chosen idea with no reason, no sinking belief, no test or no stopping point. A later test marked done before an earlier one. A demand test that does not say what counted as acting. A charge nobody agreed to. A call to continue without the evidence. The refusals for research rows, notes and kits are listed in their own reference files.
+
+In fast mode, the founder's picture, the sinking belief, the stopping point and the sensitivity setting become lines to look at, not lines to fix. Nothing else is relaxed.
+
+The checker is a backstop. It works by pattern and it misses things. You are the first line: do not write what it would refuse, in any wording, and do not reword a refused sentence only to get it through.

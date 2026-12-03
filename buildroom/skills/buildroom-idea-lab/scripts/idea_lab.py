@@ -96,6 +96,8 @@ MODAL = re.compile(r"\bwouldn'?t\b|\bwould(?: (?:you|it|this|that|your))?\b|\b(?
                    r"|\b(?:you|they|he|she|we|i|it|that)'(?:d (?:use|want|like|pay|buy|try|be|consider|switch|recommend|love|need|ever)|ll)\b|\b(?:going to|gonna)\b|\bnext (?:week|month|year|quarter|time)\b|\bin the future\b|\bsome ?day\b", re.I)
 PAST = re.compile(r"\blast (?:time|week|month|year|quarter|night|\w+day)\b|\byesterday\b|\bago\b|\bthe (?:last|most recent|first) time\b|\ba time (?:when |that )?(?:you|your|the|it|a)\b|\bwhat happened\b"
                   r"|\b(?:what|how|who|when|where|why|which)(?: \w+){0,3} did\b|^did \w+|\bdidn't\b|\bhave you (?:tried|ever|done|used|paid)\b|\bwhat have you\b", re.I)
+# A polite request to be told about something past ("Could you walk me through last Monday?") is a question about what happened, not a hypothetical.
+POLITE = re.compile(r"\b(?:could|can|would) you (?:please |kindly |just )?(?=(?:walk me through|talk me through|tell me|show me|describe)\b)", re.I)
 LEADING = re.compile(r"\bdo you (?:think|feel|agree|believe|like|want|wish|prefer|reckon)\b|\b(?:don'?t|doesn'?t|isn'?t|aren'?t) (?:you|it|this|that|the|they)\b|\bhow likely\b|^rate\b|\brate (?:this|it|that|the|how|your (?:interest|experience))\b|\bon a scale\b"
                      r"|\bimagine\b|\bsuppose\b|\bwhat if\b|\bif (?:we|i|someone|there|you|it|a|this|that) (?:\w+ )?(?:built|made|offered|had|was|were|could|did|existed|launched|created)\b|\bmagic wand\b|\bsee yourself\b"
                      r"|\b(?:are|is|am) (?:you|this|it|that|i) (?:\w+ )?(?:interested|something|useful|helpful|valuable|worth|a good|right)\b|\binterested in\b|\b(?:useful|helpful|valuable) ?\?|\bworth (?:it )?to you\b|\bwhat (?:price|is a fair)\b|\bfair price\b"
@@ -555,7 +557,7 @@ def faults(blob, tail="Take it out", claims=True):
     if LEFTOVER.search(blob):
         out.append(f"still has a blank or a placeholder ('{LEFTOVER.search(blob).group(0)[:80]}')")
     if DASH.search(blob):
-        out.append("has an em or en dash. Use a comma, a full stop or 'to'")
+        out.append("has an em or en dash. Use a comma, a period or 'to'")
     return out
 
 
@@ -607,9 +609,10 @@ def scarce(blob):
 
 def asks(q):
     """The words that make an interview question leading, hypothetical or about the future, or nothing. Case, spacing and look-alike letters do not count.
-    A future form is refused wherever it stands. Past that, a sentence about what already happened passes."""
+    A future form is refused wherever it stands, except a polite request to be told about something past. Past that, a sentence about what already happened passes."""
     for part in re.split(r"(?<=[.?!])\s+", " ".join(q.translate(STRAIGHT).translate(LOOKALIKE).split())):
-        found = [m for m in (MODAL.search(part), None if PAST.search(part) else LEADING.search(part)) if m]
+        past = PAST.search(part)
+        found = [m for m in (MODAL.search(POLITE.sub("", part) if past else part), None if past else LEADING.search(part)) if m]
         if found:
             return min(found, key=lambda m: m.start()).group(0)
     return ""
@@ -1068,11 +1071,11 @@ def stage(kit):
 def next_step(kit):
     st = stage(kit)
     if st == "stopped":
-        return f"The founder stopped this idea: {txt((kit.get('decision') or {}).get('reason')).rstrip('. ') or 'no reason recorded'}. Go back to the list and choose the next one, or start a new list."
+        return f"You stopped this idea: {txt((kit.get('decision') or {}).get('reason')).rstrip('. ') or 'no reason recorded'}. Go back to the list and choose the next one, or start a new list."
     if st == "founder" and EXISTING(kit):
-        return "Finish the founder's picture: what the business sells, who it serves, how many customers they can reach this month, and the problems they have seen with their own eyes."
+        return "Finish your picture as a founder: what your business sells, who it serves, how many customers you can reach this month, and the problems you have seen with your own eyes."
     if st == "founder":
-        return "Finish the founder's picture: what they have done, who they can reach, and the problems they have seen with their own eyes."
+        return "Finish your picture as a founder: what you have done, who you can reach, and the problems you have seen with your own eyes."
     if st == "ideas":
         return "Put three to five ideas side by side, each with who it is for, the job that hurts and the cheapest way to test it."
     if st == "choosing":
@@ -1082,7 +1085,7 @@ def next_step(kit):
         extra = f" {counted(kit)} of 5 done." if g["id"] == "interviews" else ""
         return f"Run the next test, {g['label'].lower()}: {g['need']}{extra}"
     if st == "call":
-        return "All six tests are recorded. Make the call with the founder: continue, revise or stop, and write down why."
+        return "All six tests are recorded. Make the call: continue, revise or stop, and write down why."
     if st == "brief":
         missing = [label for k, label, kind in BRIEF if not ((kit.get("brief") or {}).get(k))]
         return "Write the build brief: " + ", ".join(missing[:4]) + ("..." if len(missing) > 4 else "") + "."
@@ -1408,7 +1411,7 @@ def render(kit):
     if pick:
         rows = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (lab, E(ch.get(k))) for lab, k in (
             ("Why this one", "reason"), ("The belief that sinks it if wrong", "riskiest_assumption"), ("The smallest test of that belief", "cheapest_test"), ("Stop or change course if", "stop_if")))
-        chosen_box = '<h2>The choice</h2><p class="sub">Why this one, and what would change the founder\'s mind.</p><div class="box"><dl>%s</dl></div>' % rows
+        chosen_box = '<h2>The choice</h2><p class="sub">Why this one, and what would change your mind.</p><div class="box"><dl>%s</dl></div>' % rows
     dec = kit.get("decision") or {}
     dec_box = ""
     if dec.get("call") in ("continue", "revise", "stop"):
@@ -1470,7 +1473,7 @@ def render(kit):
 {chosen_box}{cost_box}
 <h2>The tests, in order</h2><p class="sub">Each one is small and cheap. A later test cannot make up for an earlier one, and a failed test is a result, not a defeat.</p><ol class="ladder">{ladder}</ol>
 {talk_box}{dec_box}{brief_box}{park_box}{time_box}
-<div class="note"><b>What this page is.</b> A way to choose between ideas and to find out cheaply whether one is worth building. Scores are the founder's own judgment and the tests are small, so nothing here predicts sales, income or what the business will be worth. Nobody can promise those.</div>
+<div class="note"><b>What this page is.</b> A way to choose between ideas and to find out cheaply whether one is worth building. Scores are your own judgment and the tests are small, so nothing here predicts sales, income or what the business will be worth. Nobody can promise those.</div>
 <footer>Started {E(kit.get('started'))}. Updated {date.today().isoformat()}.</footer></div></body></html>"""
 
 

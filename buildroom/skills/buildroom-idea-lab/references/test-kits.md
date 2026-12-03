@@ -1,0 +1,189 @@
+# Idea Lab: the six test kits
+
+A kit is everything the member needs in hand to run one test: the words to say, the things to do, and a sheet to write on. You prepare each kit for this customer and this idea, write it into `kits` in `lab.json`, and run `idea_lab.py kit IdeaLab/lab.json`. The script adds the fixed rules and the sheets, and writes one printable page for each prepared kit under `IdeaLab/kits/`.
+
+Prepare the kit for the test the member is on, not all six at once. An idea must be chosen first. `kit` refuses while any `FIX` line remains in the file, and `kit --test interviews` writes one kit only.
+
+Every example below is made up, for a made-up founder who wants to help small dog grooming salons rebook their regulars. Write the member's kit in the member's words, for their customer. Do not copy these.
+
+## The rule above all the others
+
+The script checks kits by the shape of the words. It is a backstop. You are the first line: you do not write a leading question, a pitch, an invented testimonial, false scarcity, a promised result or a price where none belongs, in any wording, whether or not the script would catch it. When a `FIX` line is right, change what is being said. When it refuses honest words, reword plainly and tell the member what you changed and why.
+
+## 1. `access`: people you can reach
+
+| Field | What goes in it |
+|---|---|
+| `places` | A list of where the founder knows these people: a club, a past job, a customer list. Required. |
+| `note` | One line of your own to the member. Optional. |
+
+The page gives five ruled lines under each place for names. The bar is five people the founder can reach without paid ads.
+
+Example: `"places": ["The Saturday groomers' meetup", "Salons I trained people for", "The supplier's morning delivery round"]`
+
+On the existing-business path this kit is usually not needed: test one passes from the customers the business already has.
+
+## 2. `interviews`: five problem conversations
+
+| Field | What goes in it |
+|---|---|
+| `outreach` | The short message that asks for the conversation. Required. |
+| `questions` | 6 to 9 questions, written for this customer, about what already happened. |
+
+The page adds the fixed "Never ask" list and five notes sheets, one for each conversation: who, date, what they did the last time, how often, what it cost them, what they do instead, their exact words.
+
+### The outreach message
+
+It asks for a short talk about how they handle the problem today. It does not describe a product, name a price or sell.
+
+Good:
+
+> Hi Sam, it is Mara from the Saturday meetup. I am learning how small salons keep track of dogs that are due back. Could I ask you about the last time you did that? Fifteen minutes, and there is nothing to buy.
+
+Bad, and why:
+
+| Message | What is wrong |
+|---|---|
+| "Hi Sam, I have built a tool that sends rebooking notes for salons. Can I show you a quick demo?" | It describes the product and asks for a demo. That is a pitch. |
+| "Hi Sam, I am launching a rebooking service at 29 a month. Early access is open, sign up this week." | It names a price and sells. |
+| "Hi Sam, could I get your thoughts on my new app?" | It asks for an opinion about the idea, not about their week. |
+
+### The questions
+
+Ask about the last time it happened. People are kind about the future and accurate about the past.
+
+Good:
+
+1. Tell me about the last time a regular left without booking the next visit.
+2. Could you walk me through what you did that day?
+3. How did you find out the dog was overdue?
+4. How many times did that come up last month?
+5. What did it cost you the last time, in hours or in a lost slot?
+6. What did you try before the way you do it now?
+
+Bad, and why:
+
+| Question | What is wrong |
+|---|---|
+| "Would you use a tool that sends rebooking notes?" | About the future. Everyone says yes. |
+| "Do you think reminders are a good idea?" | Asks for an opinion. |
+| "How much would you pay for this?" | A price nobody has to pay is a guess. The price test asks for real. |
+| "If I built this, would you buy it?" | Hypothetical, and it pitches. |
+| "Don't you find rebooking a pain?" | Leading. It hands them the answer. |
+| "How likely are you to switch?" | A forecast of their own behavior. |
+
+A polite request about the past is fine: "Could you walk me through last Monday?", "Can you tell me about the last time it happened?", "Would you show me how you did it last week?" The same opening about the future is not: "Could you see yourself using this?"
+
+The fixed "Never ask" list on the page: "Would you use this?", "Do you think this is a good idea?", "How much would you pay?", "If we built this, would you buy it?", and anything about your idea before they have told you about their week.
+
+When the member comes back with notes, follow `references/notes-to-records.md`.
+
+## 3. `demand`: the promise page
+
+| Field | What goes in it |
+|---|---|
+| `for_who` | Who the page is for, in words they would use for themselves. |
+| `promise` | The one result the person gets. This is the headline. |
+| `what_they_get` | A list of what the person gets in the pilot. |
+| `cta_label` | The words on the one button. 60 letters at most. |
+| `cta_target` | Where the button goes: one `https://` link or one email address. **The member supplies it.** |
+| `pilot_note` | A plain note that this is a pilot and what that means for the person. It must use the word "pilot". |
+| `from` | Who is offering this. Optional. |
+
+`kit` writes two files: `IdeaLab/kits/demand.html` (how to count, and a count sheet: where it was shown, date, shown to, acted, what counted as acting) and the page itself, `IdeaLab/promise/index.html`.
+
+### The rules of the page
+
+1. **One call to action.** One button, one target. No second link, no phone number, no "or email me", no social handle, no "book a call" anywhere in the text.
+2. **The member supplies the target.** Ask: "Where should people go to say yes? A link of yours or your email address." Never invent an address. An email address becomes a button that opens an email to it. Tell the member to try the button before showing the page to anyone.
+3. **A pilot note.** It says plainly that this is a pilot: done by hand, small, and what the person can expect.
+4. **No testimonials and no customer counts.** A pilot has none yet. No quote from a customer, no star rating, no "trusted by", no "used by", no logos, no "as seen in".
+5. **No scarcity and no time pressure.** No "only 3 spots left", no "offer ends Friday". A true size for the pilot is fine ("I can take three salons"). The script asks you to confirm it with the member. Ask them.
+6. **No promise of money or results.** No amount of money, no percentage, no "double", no "more bookings", no "never again", no hours saved with a number. Say what the person gets, not what it will earn them. The price is not on this page. It belongs in the price test.
+7. **Nothing collected, nothing loaded.** The page is one file. It has no form, no tracking and nothing from other sites. The counting is the member's, by hand.
+8. **The member publishes.** They decide where the page goes and who sees it: sent as a file, or put anywhere they can share a page from. You publish nothing and send nothing.
+
+Good:
+
+| Field | Example |
+|---|---|
+| `for_who` | For owners of small dog grooming salons |
+| `promise` | A rebooking note for every dog that is due, written for you each Monday |
+| `what_they_get` | A list each Monday of the dogs that are due back. A short note for each owner, in your words, ready for you to send. A Friday summary of who replied. |
+| `cta_label` | Email me to take part |
+| `cta_target` | (the member's own email address) |
+| `pilot_note` | This is a pilot. I do the work by hand for three salons for four weeks. There is no charge during the pilot, you send every note yourself, and you can stop at any time. |
+
+Bad, and why:
+
+| Text | What is wrong |
+|---|---|
+| "Fill every empty slot and double your bookings" | A promised result. Nobody can know that. |
+| "Save 5 hours a week" | A result with a number. Say what they get: "A note for each owner, ready to send". |
+| "This saved my salon." Jo, salon owner | An invented testimonial. There are no customers yet. |
+| "Trusted by 40 salons" | An invented customer count. |
+| "Only 3 spots left, offer ends Friday" | False scarcity and time pressure. |
+| "Or call me on 555 010 0199" | A second thing to do. |
+| "It costs $29 a month" | A price on the promise page. |
+
+One result of the founder's own may be stated, in their own voice, once the delivered test is recorded as done: "I have done this by hand for three salons", for no more people than the record shows good results for.
+
+## 4. `delivered`: the result, by hand
+
+| Field | What goes in it |
+|---|---|
+| `steps` | A list of what the founder does by hand, in order. Required. |
+| `good_looks_like` | What a good result looks like, in one or two sentences. |
+
+The page shows the steps as a tick list and three record sheets, one for each customer: customer, hours it took, was the result good, what went wrong.
+
+Example steps: "Ask the salon for the list of dogs and their last visit", "Mark every dog that is past its usual gap", "Write one short note for each owner", "Give the notes to the salon owner on Monday morning", "On Friday, ask who replied and who booked".
+
+No product yet. The point is to learn what the work really takes before any of it is built.
+
+## 5. `price`: a price test
+
+| Field | What goes in it |
+|---|---|
+| `price` | The one specific price. The price and nothing else. |
+| `say` | The words that name the price. |
+| `after` | What to do after naming it. |
+| `commitment` | What counts as a yes: a deposit, a signed order, a booked start date. |
+
+The page adds the fixed rules: name the price once, in plain words. Then stop talking. A no is a result: write it down and thank them. Nobody is charged without their clear agreement and clear terms. It ends with a tally: asked, committed.
+
+Good: `say`: "It is $29 a month for one salon." `after`: "Say nothing more until they answer. If they say no, thank them and write it down." `commitment`: "A yes in writing with the date they want to start. Saying they like it does not count."
+
+Bad, and why:
+
+| Words | What is wrong |
+|---|---|
+| "It is $29 a month, but the price goes up on Friday." | Pressure. |
+| "What would it take to get you started today?" | Pressure. A no is a result. |
+| "Everyone else has said yes." | Pressure, and not true. |
+
+"You can decide now or next week" is fine. It takes pressure off.
+
+## 6. `prototype`: a first-use test
+
+| Field | What goes in it |
+|---|---|
+| `task` | The one first task the customer tries alone. Required. |
+| `say_before` | What the founder says before they start. |
+| `watch_for` | A list of things to watch for. Optional. |
+
+The page adds the fixed watch rules: give the task and nothing else. Do not explain, point or help. Write down where they stop. Thank them. Then three record sheets: customer, finished without help, minutes, where they got stuck.
+
+Example: `task`: "Open this week's list and send the first note." `say_before`: "I am going to stay quiet while you try this. There is no wrong way to do it."
+
+## What the checker refuses, in one place
+
+- **Any kit:** a promise of money or a sure result, a forecast, a claim that the idea is legal or within the rules, a blank or a placeholder, an em or en dash, a field name it does not know, text over 2,000 letters, a list over 30 items, kits with no idea chosen.
+- **`access`:** no places.
+- **`interviews`:** no outreach message; fewer than 6 or more than 9 questions; a question that is leading, hypothetical or about the future; the same question twice; a question too short to be one; an outreach message that pitches, sells, describes the product or names a price or a discount.
+- **`demand`:** an empty required field; a pilot note that does not say it is a pilot; a target that is not one https link or one email address; more than one call to action; a testimonial or a customer count; false scarcity; a promise of money or a result; any amount of money or percentage; a result of the founder's own that the record does not hold.
+- **`delivered`:** no steps.
+- **`price`:** no price, no words that name it, nothing that counts as a commitment; a script that pressures; anything promised beside the price.
+- **`prototype`:** no task.
+
+A kit can pass every one of these and still be dishonest. The list is what the script can see. The rule is yours to keep.
