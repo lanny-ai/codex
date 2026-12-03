@@ -1,0 +1,46 @@
+{
+ "version": "1.0",
+ "note": "Idea Lab scores opportunities and tracks what has been tested. A score is a way to compare ideas, never a forecast. Passing a gate means only that the next small test is worth running.",
+ "labels": {
+  "observed": "You saw it yourself, or you hold the record.",
+  "reported": "A named person told you. Not checked.",
+  "inferred": "Reasoned from what you saw or were told.",
+  "hypothesis": "A guess that has not been tested.",
+  "unknown": "Nobody knows yet."
+ },
+ "claims": [
+  ["customer", "Who it is for"],
+  ["painful_job", "The job that hurts"],
+  ["current_alternative", "What they do about it today"],
+  ["recurring_value", "Why they would come back"],
+  ["how_to_reach", "How you would reach them"]
+ ],
+ "criteria": [
+  {"id": "customer_access", "label": "You can reach them", "ask": "Can you talk to five of these people this month without paying for ads?", "anchors": ["No way in yet", "Through someone else", "You know them already"]},
+  {"id": "pain", "label": "It hurts, and often", "ask": "How often does the problem come up, and what does it cost them when it does?", "anchors": ["Rare or mild", "Either often or costly", "Often and costly"]},
+  {"id": "current_spend", "label": "They already pay or work around it", "ask": "Do they spend money or real time on it today?", "anchors": ["They do nothing", "A free or clumsy workaround", "They pay for something now"]},
+  {"id": "recurring_value", "label": "They would come back", "ask": "Is the value there every week or month, or once?", "anchors": ["Once", "Now and then", "On a regular rhythm"]},
+  {"id": "first_use_value", "label": "It helps the first time", "ask": "Do they get a useful result in the first sitting?", "anchors": ["Only after weeks", "After some setup", "In the first sitting"]},
+  {"id": "narrow_scope", "label": "It is one small thing", "ask": "Could the first version do one job for one kind of person?", "anchors": ["It needs many parts", "A few parts", "One job, one person"]},
+  {"id": "advantage", "label": "You have an edge", "ask": "Do you know something, hold data or have trust here that others lack?", "anchors": ["None yet", "Some experience", "Years in it, or data nobody else has"]},
+  {"id": "distribution", "label": "You have a way to be seen", "ask": "Is there a place these people already gather where you are welcome?", "anchors": ["No channel", "One you would have to build", "One you already have"]},
+  {"id": "margin", "label": "The sums could work", "ask": "After the cost of delivering it, including any AI cost, is there room left at a price they would pay?", "anchors": ["Unlikely", "Unclear", "Clearly"]},
+  {"id": "safety", "label": "It is safe to offer", "ask": "Are privacy, safety and platform rules manageable for one person?", "anchors": ["Heavy rules or real risk", "Some care needed", "Light"]}
+ ],
+ "gates": [
+  {"id": "access", "label": "People you can reach", "need": "A narrow customer is named and you can reach at least five of them without paid ads."},
+  {"id": "interviews", "label": "Five problem conversations", "need": "At least five conversations about the problem, with no pitch: what they did recently, how often, what it cost, what they do instead."},
+  {"id": "demand", "label": "A demand test", "need": "A clear promise and one thing to do, shown to real target customers. Count who saw it and who acted. Compliments do not count."},
+  {"id": "delivered", "label": "The result, delivered by hand", "need": "You produce the promised result by hand for at least three real customers and record the time, the quality and what went wrong."},
+  {"id": "price", "label": "A price test", "need": "Real prospects see a specific price or are asked to commit. Saying they would pay is weak evidence. Nobody is charged without their clear agreement."},
+  {"id": "prototype", "label": "A first-use test", "need": "At least three real customers try the first task without your help. Record who finished, how long it took and where they got stuck."}
+ ],
+ "brief": [
+  ["customer", "One customer", "text"], ["job", "One job", "text"], ["promised_result", "One promised result", "text"],
+  ["first_value_journey", "The steps to the first useful result", "list"], ["recurring_value_loop", "Why they come back", "text"],
+  ["ai_necessity", "What AI makes possible here", "text"], ["ai_failure_and_fallback", "What happens when the AI is wrong", "text"],
+  ["acquisition_path", "One way customers find it", "text"], ["purchase_model", "How they pay (a guess to test)", "text"],
+  ["smallest_version", "What the first version includes", "list"], ["out_of_scope", "What it leaves out", "list"],
+  ["acceptance_tests", "How you will know it works", "list"], ["stop_conditions", "What would make you stop", "list"]
+ ]
+}
