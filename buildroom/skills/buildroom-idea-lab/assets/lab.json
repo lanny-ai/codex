@@ -1,5 +1,5 @@
 {
- "version": "1.0",
+ "version": "2.0",
  "note": "Idea Lab scores opportunities and tracks what has been tested. A score is a way to compare ideas, never a forecast. Passing a gate means only that the next small test is worth running.",
  "labels": {
   "observed": "You saw it yourself, or you hold the record.",
@@ -42,5 +42,16 @@
   ["acquisition_path", "One way customers find it", "text"], ["purchase_model", "How they pay (a guess to test)", "text"],
   ["smallest_version", "What the first version includes", "list"], ["out_of_scope", "What it leaves out", "list"],
   ["acceptance_tests", "How you will know it works", "list"], ["stop_conditions", "What would make you stop", "list"]
+ ],
+ "sensitive": {
+  "health": "A wrong answer about health can hurt someone. A qualified health professional must check what this tells people before anyone relies on it.",
+  "money": "A wrong answer about money can cost someone money. A qualified person, such as an accountant, must check it before anyone relies on it.",
+  "legal": "This page is not legal advice. A lawyer must check anything that reads like advice before a customer sees it.",
+  "children": "Anything used by or about children needs a parent or guardian's clear agreement, and extra care with what is collected and kept."
+ },
+ "cost": {"thin_share": 30},
+ "existing_fields": [
+  ["sells", "What you sell"], ["serves", "Who you serve"], ["customers", "Roughly how many past and current customers"],
+  ["asked_for", "What customers keep asking for that you do not sell"]
  ]
 }
