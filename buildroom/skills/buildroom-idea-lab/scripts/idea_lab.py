@@ -47,7 +47,6 @@ MARKET = re.compile(rf"\bmarket size\b|\baddressable market\b|\btam of\b|\btam\b
 TARGET = re.compile(rf"(?:\d[\d,.]*(?: ?(?:k|m|million|thousand|hundred))? (?:paying |new |active |monthly |total )?{PEOPLE}|\b{MONEY} of (?:about |around |over )?{AMOUNT}|{AMOUNT} (?:a (?:year|month) )?in {MONEY}),? {WHEN}", re.I)
 ALLOWED = re.compile(r"\b(?:idea|product|service|tool|app|business|this|it|that) is (?:fully |completely |100 ?% )?(?:compliant|legal)\b|\b(?:fully|completely|100 ?%) (?:compliant|legal)\b", re.I)
 LIMIT = 1_000_000_000  # no count or price in a first test is larger than this
-COMPLIMENT = re.compile(r"\b(?:cool|great|nice|love(?:d)? (?:it|the idea)|good luck|interesting|sounds good)\b", re.I)
 
 
 SENSITIVE, THIN = SPEC["sensitive"], SPEC["cost"]["thin_share"]
@@ -56,12 +55,26 @@ COST_KEYS = ("per_use", "uses_per_month", "other_per_month", "price_per_month")
 BASE = Path(".")  # the folder that holds the file being read, set by load()
 RESEARCH = SPEC["research_claims"]
 FOUND_LABEL = {**dict(SPEC["claims"]), "competitor": "Competitor", "price": "Price", "complaint": "Complaint"}
-VAGUE = re.compile(r"^(?:the )?(?:internet|online|web|google|a search|search|research|various|multiple sources|ai|chatgpt|claude|common knowledge|n/?a|unknown|none)\W*$", re.I)
-LINK = re.compile(r"https?://\S+")
+# A source says who or what: a named person, a page or a record. A kind of place, a guess or an assistant's say-so is not one.
+VAGUE = re.compile(r"^(?:the |a |an |some |various |several |many )?(?:internet|online|web|google|search|research|various|multiple sources|ai|chatgpt|claude|common knowledge|n/?a|unknown|none"
+                   r"|web ?sites?|web ?pages?|blogs?|articles?|forums?|sites?|sources?|(?:google|web|internet|online) (?:search|research)(?:es)?)\W*$", re.I)
+GUESS = re.compile(r"\bfrom memory\b|\b(?:my|our|own|founder'?s?) (?:own )?(?:estimate|guess|guesswork|assumption|hunch)\b|\bI (?:think|guess|assume|reckon)\b"
+                   r"|\b(?:chatgpt|claude|gemini|copilot|gpt|ai|assistant|chatbot) (?:said|says|told|thinks|suggest\w*|estimate[sd]?)\b|\ban ai\b|\bthe assistant\b", re.I)
+NO_SOURCE = "does not say who or what page. A source is a named person, a page or a record. Without one, the claim is a hypothesis"
+LINK = re.compile(r"https?://[^\s/?#@]+(?:[/?#]\S*)?")  # no name and password before the host
 FOUR = (("recent_behavior", "What they did recently"), ("how_often", "How often it comes up"), ("what_it_cost", "What it cost them"), ("what_they_do_instead", "What they do instead"))
-NOTES = re.compile(r"notes/\d{2}\.txt")
-OPINION = re.compile(r"\bI would\b|\bI'd\b|\bwould (?:use|buy|pay|love|try)\b|\bsounds\b|\bcool\b|\bprobably\b|\bI think\b|\bI guess\b|\bmaybe\b|\bmight\b", re.I)
-STRAIGHT = {0x2018: "'", 0x2019: "'", 0x201C: '"', 0x201D: '"'}
+NOTES = re.compile(r"notes/[0-9]{2}\.txt")
+NOTES_MAX = 2_000_000  # bytes: far more than one conversation
+# An opinion is what someone says they would do, or praise. What already happened is not one, whatever small words sit beside it.
+PRAISED = r"(?:good|great|cool|nice|neat|useful|helpful|handy|interesting|amazing|awesome|fantastic|brilliant|wonderful|excellent|perfect|promising|exciting|clever|smart)"
+WANT = r"(?:love|like|pay|buy|use|try|want|sign|switch|consider|recommend|take|get|have|go for|see (?:us|me|myself|ourselves)|be (?:interested|keen|happy|glad|willing|open|up for))"
+WOULD = re.compile(rf"(?:\b(?:I|we|they|he|she|you|people|everyone)(?:'d| would|'ll| will| might| could| may)|\bwould)(?: not| never| \w+ly| totally| so| love to| like to)* {WANT}\b"
+                   rf"|\b(?:would|will|could|might) (?:\w+ )?be (?:\w+ )?{PRAISED}\b|\b(?:sounds?|seems?|looks?)(?: \w+){{0,2}} {PRAISED}\b|\b(?:it|that|this) (?:was|is|'s)(?: \w+){{0,2}} {PRAISED}\b"
+                   rf"|\b{PRAISED} (?:idea|concept|plan|thought)\b|\bloved? (?:it|that|this|the idea)\b|\b(?:definitely|really|very|so|totally|super) (?:interested|keen)\b|\bgood luck\b|\bprobably\b|\bcool\b", re.I)
+HEDGE = re.compile(r"\bwould\b|\bmight\b|\bmaybe\b|\bperhaps\b|\bI (?:think|guess|suppose|imagine|reckon)\b|\bwill\b|\b\w+'ll\b|\b\w+'d (?:say|guess|think|imagine|estimate)\b", re.I)
+HAPPENED = re.compile(rf"\b(?:last (?:week|month|year|time|night|spring|summer|fall|autumn|winter|\w+day)|yesterday|ago|already|twice|\d+ times|used to|in {MONTH}|in (?:19|20)\d\d"
+                      r"|paid|bought|spent|lost|went|did|took|got|made|built|wrote|sent|gave|quit|ran|kept|found|had to|ended up|(?!interested|excited|thrilled|delighted|pleased|impressed|relieved|supposed)\w{2,}ed)\b", re.I)
+STRAIGHT = {0x2018: "'", 0x2019: "'", 0x02BC: "'", 0x201C: '"', 0x201D: '"', 0x200B: None, 0xFEFF: None}
 # A research row may repeat a price or a claim someone else made, but never a figure for how big a market is.
 SIZE = re.compile(rf"(?i:\bmarket size\b|\b(?:total )?addressable market\b|{LARGE}[ -](?:dollar |usd |pound |euro )?market\b)|\bTAM\b")
 KIT_FIXED = SPEC["kit_fixed"]
@@ -70,15 +83,21 @@ KIT_FIELDS = {"access": (("note",), ("places",)), "interviews": (("outreach",), 
               "price": (("price", "say", "after", "commitment"), ()), "prototype": (("task", "say_before"), ("watch_for",))}
 LEADING = re.compile(r"\bwould you\b|\bwould it\b|\bwouldn'?t\b|\bdo you think\b|\bdon'?t you\b|\bhow much would you pay\b|\bif (?:we|i|someone|there) (?:built|made|had|was|were|offered)\b|\bwill you\b|\bcould you see yourself\b|\bimagine\b", re.I)
 PITCH = re.compile(r"\$ ?\d|\b\d+ ?(?:dollars|usd)\b|\bpric(?:e|ed|ing)\b|\bdiscount\b|(?<!nothing to )\bbuy\b|\bsign up\b|\bdemo\b|\bfree trial\b|\bspecial offer\b|\bearly access\b|\bmy (?:new )?(?:product|app|tool|software)\b|\bwe (?:built|made|are building)\b", re.I)
-TESTIMONIAL = re.compile(r"\btestimonials?\b|\btrusted by\b|\bas seen (?:on|in)\b|\b(?:customers|clients|users|people) (?:love|rave|say)\b|\b\d[\d,]*\+? (?:happy |satisfied )?(?:customers|clients|users|members)\b|\b(?:five|5)[- ]stars?\b|\u2605"
-                         r'|"[^"]{12,}"', re.I)
+TESTIMONIAL = re.compile(r"\btestimonials?\b|\btrusted by\b|\bas seen (?:on|in)\b|\b(?:customers|clients|users|people) (?:love|rave|say)\b|\b\d[\d,]*\+? (?:happy |satisfied )?(?:customers|clients|users|members)\b|\b(?:five|5)[- ]stars?\b|\u2605", re.I)
+# Words in double quote marks are a testimonial when someone is named as saying them, when they praise, or when they stand alone as a line. A quoted question is not.
+QUOTED = re.compile(r'"([^"\n]{12,})"')
+SAID_BY = re.compile(r"\s*(?:(?:,|\.)?\s*(?:-+|~)\s*|,\s*|\s(?:says?|said|wrote|writes|from|by)\s+)(?:[A-Z]|(?:an?|one|our|my) (?:\w+ )?(?:customer|client|user|member|owner|manager)\b)")
+SAYS = re.compile(r"\b(?:says?|said|told (?:us|me)|wrote|writes)[,:]?\s*$", re.I)
+PRAISE = re.compile(r"\b(?:love[ds]?|great|best|amazing|awesome|fantastic|excellent|wonderful|brilliant|recommend\w*|life ?saver|game[- ]changer|thanks?|saved (?:me|us|my|our)|changed (?:my|our)|helped (?:me|us)|worth every|so (?:easy|good|helpful)|could ?n[o']t (?:live|work|manage) without)\b", re.I)
 SCARCITY = re.compile(r"\bonly \d+ (?:spots?|places?|seats?|left)\b|\blimited (?:time|spots?|offer)\b|\b(?:filling|going|selling) fast\b|\bact now\b|\bhurry\b|\blast chance\b|\bends (?:tonight|today|soon)\b|\bdon'?t miss\b|\bbefore it'?s (?:gone|too late)\b|\bcountdown\b", re.I)
-RESULTS = re.compile(r"\b(?:double|triple|10x)\b|\b\d+ ?% (?:more|increase|growth|boost)\b|\b(?:make|earn|save) \$ ?\d|\bproven\b|\bmore (?:sales|revenue|income|profit|customers|clients|leads)\b|\bresults in \d+ (?:days|weeks)\b", re.I)
+RESULTS = re.compile(r"\b(?:doubl|tripl|quadrupl)(?:e|es|ed|ing)(?= (?:your|their|our|my)\b| (?:sales|revenue|income|profit|leads)\b)|\b10x\b|\b\d+ ?% (?:more|increase|growth|boost)\b|\b(?:make|earn|save) \$ ?\d|\bproven\b|\bmore (?:sales|revenue|income|profit|customers|clients|leads)\b|\bresults in \d+ (?:days|weeks)\b", re.I)
 PRESSURE = re.compile(r"\blast chance\b|\bact now\b|\btoday only\b|\bprice goes up\b|\bonly \d+ (?:spots?|left)\b|\bhurry\b|\byou(?:'ll| will) regret\b|\bdon'?t miss\b|\bnow or never\b|\bcan'?t afford not to\b|\bwhat would it take\b"
                       r"|\b(?:sign|decide|pay) (?:right )?now\b|\bif you (?:commit|sign|pay|decide) today\b", re.I)
 ADDRESS = re.compile(r"https?://\S*|\bwww\.\S+|[^\s,;]+@[^\s,;]+\.[^\s,;]+", re.I)  # anything a reader could follow: a link or an email address
 WEB = re.compile(r"https?://[^\s\"'<>\\`/?#@:]+\.[^\s\"'<>\\`/?#@:]+(?::\d{1,5})?(?:[/?#][^\s\"'<>\\`]*)?")
 MAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+PHONE = re.compile(r"(?<![\w$,.-])\+?\(?\d[\d ().-]{5,}\d(?![\w%])")
+READ = {}  # each notes file is read once for each command, set by load()
 SHAPE = []  # what tidy() found wrong with the shape of the file being read, set by load()
 
 
@@ -126,6 +145,7 @@ def tidy(kit):
 def load(path):
     global BASE, SHAPE
     BASE = Path(path).parent
+    READ.clear()
     try:
         kit = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError, RecursionError) as e:
@@ -300,7 +320,7 @@ def rows_of(idea):
 
 def backed(idea, claim):
     """A research row backs a claim when it names its source and the day it was found."""
-    return any(row.get("claim") == claim and txt(row.get("source")) and day(row.get("date")) for row in rows_of(idea))
+    return any(txt(row.get("claim")) == claim and txt(row.get("source")) and day(row.get("date")) for row in rows_of(idea))
 
 
 def norm(s):
@@ -312,34 +332,108 @@ def from_notes(i):
     return isinstance(i, dict) and i.get("notes_file") not in (None, "")
 
 
-def study(i):
-    """One conversation written up from a notes file: its quotes field by field, whether each is in the notes word for word,
-    and which fields rest only on an opinion. The notes file is read and never written."""
-    name, notes = i.get("notes_file"), None
-    if isinstance(name, str) and NOTES.fullmatch(name):
+def weak_source(v):
+    """True when a source does not say who or what: too short to name anything, a kind of place, the founder's own guess or an assistant's say-so."""
+    return sum(c.isalnum() for c in v) < 4 or bool(VAGUE.match(v.strip()) or GUESS.search(v.translate(STRAIGHT)))
+
+
+def link_ok(v):
+    return isinstance(v, str) and bool(LINK.fullmatch(v.strip())) and v.strip().isprintable()
+
+
+def opinion(s):
+    """Whether these words are an opinion: 'opinion', 'unsure' when a pattern cannot tell, or '' for something that happened. With the words that give it away."""
+    s = s.translate(STRAIGHT)
+    did, m = HAPPENED.search(s), WOULD.search(s)
+    if m:
+        return ("unsure" if did else "opinion"), m.group(0)
+    m = HEDGE.search(s)
+    return ("unsure", m.group(0)) if m and not did else ("", "")
+
+
+def read_notes(name):
+    """The text of one notes file as it is compared, or nothing and the reason. The file is read and never written."""
+    if name not in READ:
+        path, text, why = BASE / name, None, f"notes_file '{name}' was not found beside lab.json"
         try:
-            notes = norm((BASE / name).read_bytes().decode("utf-8", "replace"))
+            if path.is_symlink():
+                why = f"notes_file '{name}' is a link to another file. Save the notes themselves as {name}"
+            elif path.stat().st_size > NOTES_MAX:
+                why = f"notes_file '{name}' is too large to be the notes of one conversation. Keep one conversation in each file"
+            else:
+                text = path.read_bytes().decode("utf-8")
+                if "\x00" in text:
+                    raise ValueError
         except OSError:
             pass
+        except ValueError:
+            text, why = None, f"notes_file '{name}' could not be read as text. Save it again as plain text (UTF-8)"
+        READ[name] = (norm(text) if text is not None else None, why)
+    return READ[name]
+
+
+def quotes_of(i):
+    """The quotes of one conversation, field by field. Anything that is not text is left out."""
     q = i.get("quotes") if isinstance(i.get("quotes"), dict) else {}
-    out = {"notes": notes, "quotes": {}, "found": {}, "opinion": {}}
+    return {k: [x for x in ([q.get(k)] if isinstance(q.get(k), str) else q.get(k) if isinstance(q.get(k), list) else []) if isinstance(x, str) and x.strip()] for k, _ in FOUR}
+
+
+def in_notes(quote, notes):
+    """A quote is in the notes when it is there as whole words, and is at least two words long."""
+    q = norm(quote)
+    return len(re.findall(r"\w+", q)) >= 2 and re.search(r"(?<!\w)" + re.escape(q) + r"(?!\w)", notes) is not None
+
+
+def study(i):
+    """One conversation written up from a notes file: its quotes field by field, whether each is in the notes word for word,
+    and which fields rest only on an opinion."""
+    name = i.get("notes_file")
+    notes, why = read_notes(name) if isinstance(name, str) and NOTES.fullmatch(name) else (None, "")
+    out = {"notes": notes, "why": why, "quotes": quotes_of(i), "found": {}, "opinion": {}, "unsure": {}}
     for k, _ in FOUR:
-        v = q.get(k)
-        quotes = [x for x in ([v] if isinstance(v, str) else v if isinstance(v, list) else []) if isinstance(x, str) and x.strip()]
-        out["quotes"][k] = quotes
-        out["found"][k] = bool(quotes) and notes is not None and all(len(norm(x).split()) >= 2 and norm(x) in notes for x in quotes)
-        hits = [OPINION.search(x.translate(STRAIGHT)) for x in quotes]
-        out["opinion"][k] = hits[0].group(0) if hits and all(hits) else ""
+        quotes = out["quotes"][k]
+        out["found"][k] = bool(quotes) and notes is not None and all(in_notes(x, notes) for x in quotes)
+        kinds = [opinion(x) for x in quotes]
+        out["opinion"][k] = kinds[0][1] if kinds and all(kind == "opinion" for kind, _ in kinds) else ""
+        out["unsure"][k] = next(w for kind, w in kinds if kind == "unsure") if kinds and not out["opinion"][k] and all(kind for kind, _ in kinds) else ""
     filled = [k for k, _ in FOUR if txt(i.get(k))]
     out["only_opinion"] = bool(filled) and all(out["opinion"][k] for k in filled)
     out["counts"] = all(out["found"][k] for k in filled) and not out["only_opinion"]
     return out
 
 
+def complete(i):
+    return isinstance(i, dict) and all(txt(i.get(k)) for k in ("who", "recent_behavior", "what_they_do_instead"))
+
+
 def good_interview(i):
     """A conversation counts toward the five when it says who, what they did and what they do instead.
-    One written up from notes must also rest on quotes found in the notes, and not on opinion alone."""
-    return isinstance(i, dict) and all(txt(i.get(k)) for k in ("who", "recent_behavior", "what_they_do_instead")) and (not from_notes(i) or study(i)["counts"])
+    One written up from notes must also rest on quotes found in the notes, and not on opinion alone. One typed by hand must record something they did."""
+    return complete(i) and (study(i)["counts"] if from_notes(i) else opinion(txt(i.get("recent_behavior")))[0] != "opinion")
+
+
+def talks(kit):
+    """Which conversations count toward the five, by position, and which repeat an earlier one: the same person saying the same thing,
+    or the same notes file with the same quotes. A conversation recorded twice counts once."""
+    seen, good, again = {}, [], {}
+    for n, i in enumerate((kit.get("tests") or {}).get("interviews") or [], 1):
+        if not good_interview(i):
+            continue
+        keys = [("said", norm(txt(i.get("who"))), norm(txt(i.get("recent_behavior"))))]
+        if from_notes(i):
+            keys.append(("notes", i["notes_file"]) + tuple(tuple(sorted(norm(x) for x in v)) for v in quotes_of(i).values()))
+        first = next((seen[k] for k in keys if k in seen), None)
+        if first:
+            again[n] = first
+        else:
+            good.append(n)
+        for k in keys:
+            seen.setdefault(k, n)
+    return good, again
+
+
+def counted(kit):
+    return len(talks(kit)[0])
 
 
 def passed(kit):
@@ -350,7 +444,7 @@ def passed(kit):
     f = kit.get("founder") or {}
     from_customers = EXISTING(kit) and txt(f.get("serves")) and whole(f.get("customers_reachable")) and f["customers_reachable"] >= 5
     ok = {"access": from_customers or (bool(a.get("done")) and txt(a.get("customer")) and num(a, "people") >= 5),
-          "interviews": sum(1 for i in t.get("interviews") or [] if good_interview(i)) >= 5,
+          "interviews": counted(kit) >= 5,
           "demand": bool(d.get("done")) and num(d, "shown_to") >= 1 and 1 <= num(d, "acted") <= num(d, "shown_to"),
           "delivered": bool(r.get("done")) and num(r, "good_results") >= 3 and num(r, "people") >= num(r, "good_results"),
           "price": bool(p.get("done")) and txt(p.get("price_shown")) and num(p, "asked") >= 1,
@@ -396,6 +490,37 @@ def faults(blob, tail="Take it out", claims=True):
     if DASH.search(blob):
         out.append("has an em or en dash. Use a comma, a full stop or 'to'")
     return out
+
+
+def figures(blob):
+    """What research may never carry: a figure for how big a market is, or money or customers stated as a target for a time to come."""
+    size = SIZE.search(blob)
+    if size:
+        return [f"it states the size of a market ('{size.group(0)}'). Idea Lab keeps no figures for how big a market is. Record instead what customers do, pay or complain about"]
+    if forecast(blob):
+        return [f"it forecasts money or customers ('{forecast(blob)}'). A research row records what was found, not a figure for a time to come. Take it out"]
+    return []
+
+
+def testimonial(blob):
+    """The words that read as a testimonial or a customer count on the promise page, or nothing."""
+    m = TESTIMONIAL.search(blob)
+    if m:
+        return m.group(0)
+    for m in QUOTED.finditer(blob):
+        alone = not blob[:m.start()].rpartition("\n")[2].strip() and not blob[m.end():].partition("\n")[0].strip(" .")
+        if SAID_BY.match(blob, m.end()) or SAYS.search(blob[:m.start()]) or (not m.group(1).rstrip().endswith("?") and (alone or PRAISE.search(m.group(1)))):
+            return m.group(0)
+    return ""
+
+
+def phone(text):
+    """A phone number written in this text, or nothing. A date and a span of years are not one."""
+    for m in PHONE.finditer(text):
+        digits = sum(c.isdigit() for c in m.group(0))
+        if 7 <= digits <= 15 and not re.fullmatch(r"\d{4}-\d\d-\d\d|(?:19|20)\d\d ?- ?(?:19|20)\d\d", m.group(0)):
+            return m.group(0)
+    return ""
 
 
 def prepared(kit, g):
@@ -458,11 +583,12 @@ def kit_faults(kit, chosen):
         said = faults(blob)
         if g == "demand":
             said = [x for x in said if not x.startswith("it promises")]
-            for rule, line in ((TESTIMONIAL, "it shows a testimonial or a customer count ('%s'). A pilot has none yet, and none may be invented"), (SCARCITY, "fake scarcity ('%s'). Take it out"),
-                               (PROMISE, "it promises money or a result ('%s'). Say what the person gets, not what it will earn them"), (RESULTS, "it promises money or a result ('%s'). Say what the person gets, not what it will earn them")):
-                m = rule.search(blob)
+            earn = "it promises money or a result ('%s'). Say what the person gets, not what it will earn them"
+            hits = ((testimonial(blob), "it shows a testimonial or a customer count ('%s'). A pilot has none yet, and none may be invented"), (SCARCITY.search(blob), "fake scarcity ('%s'). Take it out"),
+                    (PROMISE.search(blob), earn), (RESULTS.search(blob), earn))
+            for m, line in hits:
                 if m and f"{tag}: {line.split(' (')[0]}" not in " ".join(fix):
-                    fix.append(f"{tag}: " + line % m.group(0)[:60])
+                    fix.append(f"{tag}: " + line % (m if isinstance(m, str) else m.group(0))[:60])
         fix += [f"{tag}: {x}" for x in said]
 
         if g == "access":
@@ -487,7 +613,7 @@ def kit_faults(kit, chosen):
             if k["pilot_note"] and not re.search(r"\bpilot\b", k["pilot_note"], re.I):
                 fix.append(f"{tag}.pilot_note does not say this is a pilot")
             target = raw.get("cta_target")
-            more = next((m.group(0) for f in texts + lists if f != "cta_target" for x in ([k[f]] if f in texts else k[f]) for m in [ADDRESS.search(x)] if m), "")
+            more = next((y for f in texts + lists if f != "cta_target" for x in ([k[f]] if f in texts else k[f]) for m in [ADDRESS.search(x)] for y in [m.group(0) if m else phone(x)] if y), "")
             if isinstance(target, list) or (isinstance(target, str) and (len(ADDRESS.findall(target)) > 1 or (ADDRESS.search(target) and re.search(r"\s(?:and|or)\s", target, re.I)))):
                 more = more or (json.dumps(target) if isinstance(target, list) else target.strip())
             elif "cta_target" in bad:
@@ -543,6 +669,10 @@ def problems(kit):
         fix.append("founder.name is empty")
     elif len(txt(f.get("name"))) > 80:
         fix.append("founder.name is longer than 80 letters. Use the name the founder goes by")
+    name = txt(f.get("name"))  # the heading of the page
+    if PROMISE.search(name):
+        fix.append(f"founder.name: it promises money or a sure result ('{PROMISE.search(name).group(0)}'). Use the name the founder goes by")
+    words("founder.name", [name], claims=False)
     for line in founder_gaps(kit):
         soft(line)
     if EXISTING(kit):
@@ -591,22 +721,25 @@ def problems(kit):
                 fix.append(f"{rt}: finding is empty. Record what was found, in plain words")
             if source == "":
                 fix.append(f"{rt}: has no source. Record only what was found, with who said it or the page it is on")
-            elif source and VAGUE.match(source):
-                fix.append(f"{rt}: source '{source}' does not say who or what page. Name the person, the company or the page")
+            elif source and weak_source(source):
+                fix.append(f"{rt}: source '{source[:60]}' {NO_SOURCE}")
             if when == "":
                 fix.append(f"{rt}: has no date. Write the day it was found, as YYYY-MM-DD")
             elif when and not day(when):
                 fix.append(f"{rt}: date '{when[:40]}' is not a date like 2026-03-14")
             elif when and day(when) > date.today():
                 fix.append(f"{rt}: date '{when}' has not come yet. Write the day it was found")
-            if url and not LINK.fullmatch(url):
+            elif when and day(when).year < 2000:
+                fix.append(f"{rt}: date '{when}' is too long ago to be the day it was found. Write the day it was found")
+            if url and not link_ok(url):
                 fix.append(f"{rt}: url must start with http:// or https://, or be left empty")
             elif url == "" and claim in ("competitor", "price"):
                 look.append(f"{rt}: has no link. Add the page address if there is one")
-            words(rt, [finding, source], claims=False)  # what someone else wrote or said: a fact, which may name money
-            size = SIZE.search(f"{finding or ''}\n{source or ''}")
-            if size:
-                fix.append(f"{rt}: it states the size of a market ('{size.group(0)}'). Idea Lab keeps no figures for how big a market is. Record instead what customers do, pay or complain about")
+            words(rt, [finding, source], claims=False)  # what someone else wrote or said: a fact, which may name a price or a promise they make
+            fix.extend(f"{rt}: {x}" for x in figures(f"{finding or ''}\n{source or ''}"))
+            same = next((m for m, other in enumerate(rows[:r - 1], 1) if isinstance(other, dict) and all(txt(other.get(k)) == txt(row.get(k)) for k in ("claim", "finding", "source", "url", "date"))), 0)
+            if same:
+                look.append(f"{rt}: is the same as row {same}. Keep one")
         s = idea.get("scores") or {}
         for c in CRIT:
             v = s.get(c["id"])
@@ -617,6 +750,7 @@ def problems(kit):
         cost = cost_block(idea)
         words(tag, [idea.get(k) for k in IDEA_FIELDS] + [(cost or {}).get("currency")], "Nobody can know that. Describe the customer's result instead")
         words(f"{tag}: sources", strings(src), claims=False)
+        fix.extend(f"{tag}: sources.{str(c)[:40]} '{v.strip()[:60]}' {NO_SOURCE}" for c, v in src.items() if isinstance(v, str) and v.strip() and weak_source(v))
         sens = sensitive_of(idea)
         if idea.get("sensitive") is not None and not isinstance(idea["sensitive"], list):
             fix.append(f"{tag}: sensitive must be a list, such as [\"health\"] or [\"none\"], not {json.dumps(idea['sensitive'])[:40]}")
@@ -654,13 +788,13 @@ def problems(kit):
         words(f"parked idea ({txt(e.get('name')) or 'no name'})", [e.get("name")] + [held.get(k) for k in IDEA_FIELDS] + [held["cost"].get("currency") if isinstance(held.get("cost"), dict) else ""],
               "Nobody can know that. Describe the customer's result instead")
         words(f"parked idea ({txt(e.get('name')) or 'no name'}): research", strings(held.get("research")), claims=False)
-        size = SIZE.search("\n".join(strings(held.get("research"))))
-        if size:
-            fix.append(f"parked idea ({txt(e.get('name')) or 'no name'}): research: it states the size of a market ('{size.group(0)}'). Idea Lab keeps no figures for how big a market is. Record instead what customers do, pay or complain about")
+        fix.extend(f"parked idea ({txt(e.get('name')) or 'no name'}): research: {x}" for x in figures("\n".join(strings(held.get("research")))))
     if "history" in kit and not isinstance(kit["history"], list):
         fix.append("history must be a list")
     for n, e in enumerate(kit["history"] if isinstance(kit.get("history"), list) else [], 1):
-        words(f"history entry {n}", strings(e))
+        bad = faults("\n".join(strings(e)))  # an old entry cannot be changed, so it never blocks anything: the page leaves it out
+        if bad:
+            look.append(f"history entry {n}: {bad[0].split('. ')[0]}. The entry stays in the file and will be left out of the page. Nothing needs to change")
 
     ch = kit.get("chosen") or {}
     chosen = next((i for i in ideas if txt(i.get("name")) and txt(i.get("name")).lower() == txt(ch.get("idea")).lower()), None)
@@ -699,19 +833,26 @@ def problems(kit):
     for g in ("access", "demand", "delivered", "price", "prototype"):  # the notes a test leaves are printed on the page; a price shown is a fact
         words(f"tests.{g}", [v for k, v in (t.get(g) or {}).items() if k != "price_shown" and isinstance(v, str)])
         words(f"tests.{g}", [v for k, v in (t.get(g) or {}).items() if k == "price_shown"], claims=False)
-    weak = [i for i in t.get("interviews") or [] if not good_interview(i)]
+    weak = [i for i in t.get("interviews") or [] if not complete(i)]
     if weak:
         look.append(f"{len(weak)} of the conversations do not count yet: each needs who it was, what they did recently about the problem, and what they do instead")
-    keys = [k for k, _ in FOUR]
+    keys, again = [k for k, _ in FOUR], talks(kit)[1]
     for n, i in enumerate(t.get("interviews") or [], 1):
         if not isinstance(i, dict):
             fix.append(f"interview {n} must be a set of named fields, not {json.dumps(i)[:40]}")
             continue
         tag = f"interview {n} ({txt(i.get('who'))[:60] or 'someone'})"
-        words(tag, [i.get(k) for k in ["who"] + keys], claims=False)  # a record of what someone did, which may name money. Quotes are their words and are left alone
+        words(tag, [i.get(k) for k in ["who"] + keys if isinstance(i.get(k), str)], claims=False)  # a record of what someone did, which may name money. Quotes are their words and are left alone
+        if i.get("who") is not None and not isinstance(i["who"], str):
+            fix.append(f"{tag}: who must be text, not {json.dumps(i['who'])[:40]}")
+        if n in again:
+            look.append(f"{tag}: is the same conversation as interview {again[n]}. It counts once toward the five")
         if not from_notes(i):
-            if COMPLIMENT.search(txt(i.get("recent_behavior"))) and len(txt(i.get("recent_behavior"))) < 60:
-                look.append(f"the conversation with {txt(i.get('who')) or 'someone'} records an opinion, not something they did. Ask what happened the last time the problem came up")
+            kind, said = opinion(txt(i.get("recent_behavior")))
+            if kind == "opinion":
+                look.append(f"the conversation with {txt(i.get('who'))[:60] or 'someone'} records an opinion, not something they did ('{said}'). It does not count toward the five. Ask what happened the last time the problem came up")
+            elif kind:
+                look.append(f"{tag}: recent_behavior may be an opinion ('{said}'). It still counts. Ask what they actually did the last time the problem came up")
             if i.get("quotes"):
                 fix.append(f"{tag}: has quotes but no notes_file. Save the notes as notes/01.txt and name the file here, or remove the quotes")
             continue
@@ -719,7 +860,7 @@ def problems(kit):
         if not (isinstance(name, str) and NOTES.fullmatch(name)):
             fix.append(f"{tag}: notes_file must look like notes/01.txt, inside the IdeaLab folder")
         elif s["notes"] is None:
-            fix.append(f"{tag}: notes_file '{name}' was not found beside lab.json")
+            fix.append(f"{tag}: {s['why']}")
         if q is not None and not isinstance(q, dict):
             fix.append(f"{tag}: quotes must be a set of named fields, with the quotes for each of {', '.join(keys)}, not {json.dumps(q)[:40]}")
             q = {}
@@ -733,9 +874,9 @@ def problems(kit):
                 fix.append(f"{tag}: the quotes for {k} must be text copied from the notes, not {json.dumps(raw)[:40]}")
             said = text(i, k, tag)
             for x in s["quotes"][k]:
-                if len(norm(x).split()) < 2:
+                if len(re.findall(r"\w+", norm(x))) < 2:
                     fix.append(f"{tag}: the quote for {k} is too short to check. Copy at least two words")
-                elif s["notes"] is not None and norm(x) not in s["notes"]:
+                elif s["notes"] is not None and not in_notes(x, s["notes"]):
                     fix.append(f"{tag}: the quote for {k} does not appear in {name}: '{x.strip()[:80]}'. Quotes are copied word for word, never tidied")
             if said and not s["quotes"][k]:
                 fix.append(f"{tag}: {k} is filled but has no quote from the notes. Add the words that support it, or leave it empty")
@@ -745,6 +886,8 @@ def problems(kit):
                 empty.append(k)
             elif s["opinion"][k]:
                 look.append(f"{tag}: {k} is an opinion ('{s['opinion'][k]}'), not something they did. Ask what happened the last time")
+            elif s["unsure"][k]:
+                look.append(f"{tag}: {k} may be an opinion ('{s['unsure'][k]}'). It still counts. Ask what they actually did the last time")
         if empty:
             look.append(f"{tag}: not answered, ask next time: {', '.join(empty)}")
         if s["only_opinion"]:
@@ -795,10 +938,6 @@ def stage(kit):
     if any(not (kit.get("brief") or {}).get(k) for k, _, _ in BRIEF):
         return "brief"
     return "ready"
-
-
-def counted(kit):
-    return sum(1 for i in (kit.get("tests") or {}).get("interviews") or [] if good_interview(i))
 
 
 def next_step(kit):
@@ -854,7 +993,13 @@ def log(kit, event, note=""):
     if not isinstance(kit.setdefault("history", []), list):
         sys.exit("history in this file is not a list. Run: idea_lab.py check")
     fix, look = problems(kit)
-    kit["history"].append({"date": date.today().isoformat(), "event": event, "fix": len(fix), "look": len(look), "note": note, **snapshot(kit)})
+
+    def plain(name):  # history can never be edited, so it never carries a name the word checks refuse: the idea is named by its place in the list
+        n = find(kit.get("ideas") or [], name)
+        return name if not faults(name) else f"idea {n + 1}" if n is not None else "an idea"
+
+    now = snapshot(kit)
+    kit["history"].append({"date": date.today().isoformat(), "event": event, "fix": len(fix), "look": len(look), "note": plain(note), **now, "chosen": plain(now["chosen"])})
     return fix, look
 
 
@@ -918,6 +1063,9 @@ def cmd_park(a):
         sys.exit(f"Cannot park '{name}': it is not one of the ideas")
     if isinstance(kit.get("parked", []), list) is False:
         sys.exit(f"Cannot park '{name}': parked in this file is not a list. Run: idea_lab.py check")
+    bad = faults("\n".join(txt(ideas[n].get(k)) for k in IDEA_FIELDS))
+    if bad:
+        sys.exit(f"Cannot park '{name}': fix the words first, then park it. In this idea, {bad[0]}")
     mine = txt(ch.get("idea")).lower() == name.lower()
     if mine and (kit.get("decision") or {}).get("call") != "stop":
         sys.exit(f"Cannot park '{name}': it is the chosen idea. Make the call to stop it first, or choose another idea")
@@ -1053,7 +1201,7 @@ def seen_lines(kit):
     d, r, p, pr, a = (t.get(k) or {} for k in ("demand", "delivered", "price", "prototype", "access"))
     S = lambda v: str(v if v is not None else "")
     seen = {"access": f"{a.get('people') or 0} people, {S(a.get('how'))}" if a.get("done") else "",
-            "interviews": f"{counted(kit)} of 5 conversations recorded",
+            "interviews": f"{counted(kit)} of 5 conversations recorded" if counted(kit) >= min(5, len(t.get("interviews") or [])) else f"{counted(kit)} of 5 conversations count, of {len(t['interviews'])} recorded",
             "demand": f"{d.get('acted') or 0} of {d.get('shown_to') or 0} acted ({S(d.get('what_counted_as_acting'))})" if d.get("done") else "",
             "delivered": f"{r.get('good_results') or 0} good results from {r.get('people') or 0} people" if r.get("done") else "",
             "price": f"{p.get('committed') or 0} of {p.get('asked') or 0} committed at {S(p.get('price_shown'))}" if p.get("done") else "",
@@ -1079,7 +1227,7 @@ def render(kit):
         rows = "".join("<div><dt>%s%s</dt><dd>%s</dd></div>" % (E(claim_label[c]), chip(basis.get(c, "hypothesis")), E(i.get(c))) for c in CLAIMS)
         found = ""
         for row in rows_of(i):
-            link = ' <a href="%s" rel="noopener nofollow">source page</a>' % E(row["url"].strip()) if isinstance(row.get("url"), str) and LINK.fullmatch(row["url"].strip()) else ""
+            link = ' <a href="%s" rel="noopener nofollow">source page</a>' % E(row["url"].strip()) if link_ok(row.get("url")) else ""
             found += "<li><b>%s.</b> %s<small>%s, %s.%s</small></li>" % (E(FOUND_LABEL.get(txt(row.get("claim")), "Found")), E(txt(row.get("finding"))), E(txt(row.get("source"))), E(txt(row.get("date"))), link)
         if found:
             rows += '<div><dt>What was found</dt><dd><ul class="found">%s</ul></dd></div>' % found
@@ -1105,8 +1253,8 @@ def render(kit):
         cls = "done" if ok else "now" if gid == first_open and pick else ""
         note = "<em>%s</em>" % seen[gid] if seen[gid] and (ok or (gid == "interviews" and n_int)) else ""
         ladder += '<li class="%s"><span class="n">%s</span><div><b>%s</b><small>%s</small>%s</div></li>' % (cls, "&#10003;" if ok else n, E(g["label"]), E(g["need"]), note)
-    talks = ""
-    for i in t.get("interviews") or []:
+    boxes, count = "", talks(kit)[0]
+    for n, i in enumerate(t.get("interviews") or [], 1):
         if not isinstance(i, dict):
             continue
         s = study(i) if from_notes(i) else None
@@ -1114,14 +1262,15 @@ def render(kit):
         for k, label in FOUR:
             if txt(i.get(k)):
                 quotes = "".join("<q>%s</q>" % E(x.strip()) for x in s["quotes"][k]) if s else ""
-                rows += "<div><dt>%s%s</dt><dd>%s%s</dd></div>" % (label, '<span class="chip unknown">opinion</span>' if s and s["opinion"][k] else "", E(txt(i.get(k))), quotes)
+                said = s["opinion"][k] if s else k == "recent_behavior" and opinion(txt(i.get(k)))[0] == "opinion"
+                rows += "<div><dt>%s%s</dt><dd>%s%s</dd></div>" % (label, '<span class="chip unknown">opinion</span>' if said else "", E(txt(i.get(k))), quotes)
         gaps = ", ".join(label.lower() for k, label in FOUR if not txt(i.get(k))) if s else ""
-        talks += '<div class="box talk"><b>%s</b>%s<dl>%s</dl>%s</div>' % (
-            E(txt(i.get("who")) or "Someone"), "" if good_interview(i) else '<span class="chip unknown">Does not count yet</span>', rows,
+        boxes += '<div class="box talk"><b>%s</b>%s<dl>%s</dl>%s</div>' % (
+            E(txt(i.get("who")) or "Someone"), "" if n in count else '<span class="chip unknown">%s</span>' % ("Recorded twice, counts once" if good_interview(i) else "Does not count yet"), rows,
             "<p>Not answered, ask next time: %s.</p>" % E(gaps) if gaps else "")
     talk_box = ""
-    if talks:
-        talk_box = '<h2>The conversations</h2><p class="sub">What people said they did, in their words. %d of 5 count.</p>%s' % (n_int, talks)
+    if boxes:
+        talk_box = '<h2>The conversations</h2><p class="sub">What people said they did, in their words. %d of 5 count.</p>%s' % (n_int, boxes)
     no_web = '<p class="sub">The web could not be searched in this session. Claims without a source stay guesses until someone looks.</p>' if kit.get("web_search") == "no" else ""
     chosen_box = ""
     if pick:
@@ -1164,7 +1313,7 @@ def render(kit):
     events = {"checkin": "Check-in", "park": "Set aside", "unpark": "Brought back", "deepen": "Made a full run", "handoff": "Handoff written"}
     hist = []  # one line each; a check-in that repeats the line before it is not listed twice
     for e in kit["history"] if isinstance(kit.get("history"), list) else []:
-        if isinstance(e, dict):
+        if isinstance(e, dict) and not faults("\n".join(strings(e))):  # an entry the word checks refuse stays in the file and off the page
             line = "<li>%s: %s%s. Stage %s, %s of 6 tests passed, call %s.</li>" % (
                 E(e.get("date")), E(events.get(txt(e.get("event")), txt(e.get("event")))), " (%s)" % E(e.get("note")) if txt(e.get("note")) else "",
                 E(e.get("stage")), E(e.get("tests_passed")), E(e.get("call")))
@@ -1356,13 +1505,13 @@ def handoff_files(kit):
     for c, text in SPEC["claims"]:
         known += [md("%s [%s]" % (text, basis[c] if isinstance(basis.get(c), str) and basis[c] in LABELS else "hypothesis"), idea.get(c)), md("Where that comes from", src.get(c)) if txt(idea.get(c)) else ""]
     for row in rows_of(idea):
-        link = " " + row["url"].strip() if isinstance(row.get("url"), str) and LINK.fullmatch(row["url"].strip()) else ""
+        link = " " + row["url"].strip() if link_ok(row.get("url")) else ""
         if txt(row.get("finding")):
             known.append(md("Found (%s)" % FOUND_LABEL.get(txt(row.get("claim")), "other"), "%s (%s, %s)%s" % (txt(row.get("finding")), txt(row.get("source")), txt(row.get("date")), link)))
     seen = seen_lines(kit)
     showed, n = [md(g["label"], seen[g["id"]]) for g in GATES], 0
-    for i in t.get("interviews") or []:
-        if good_interview(i):
+    for at, i in enumerate(t.get("interviews") or [], 1):
+        if at in talks(kit)[0]:
             n, s = n + 1, study(i) if from_notes(i) else None
             said = ["Who it was: " + txt(i.get("who"))]
             for k, text in FOUR:

@@ -609,9 +609,14 @@ def main():
     kk["ideas"][1].update(name="Guaranteed Income Machine", recurring_value="passive income of $10k a month, market size 2 billion")
     d, f = folder(kk)
     rc1 = run(d, "check", f)[0]
+    raw = f.read_bytes()
     rc2, out2, err2 = run(d, "park", f, "Guaranteed Income Machine", "--reason", "Maybe later")
+    check("park: an idea that fails the word checks is not parked, and the line says to fix the words first", rc1 == 1 and rc2 != 0 and f.read_bytes() == raw
+          and "Cannot park 'Guaranteed Income Machine': fix the words first, then park it. In this idea, it promises money or a sure result ('Guaranteed')" in err2, out2 + err2)
+    kk["parked"] = [dict(name="Guaranteed Income Machine", reason="Maybe later", date=today, idea=kk["ideas"].pop(1), was_chosen=False)]
+    d, f = folder(kk)
     rc3, out3, _ = run(d, "check", f)
-    check("park: parking an idea does not take its promises out of checking", rc1 == 1 and rc2 == 0 and rc3 == 1 and "FIX:  parked idea (Guaranteed Income Machine): it promises money or a sure result" in out3
+    check("park: an idea in the parking lot keeps its promises in checking", rc3 == 1 and "FIX:  parked idea (Guaranteed Income Machine): it promises money or a sure result" in out3
           and "FIX:  parked idea (Guaranteed Income Machine): it estimates a market" in out3 and run(d, "sheet", f)[0] != 0 and not (d / "IdeaLab/Idea_Lab.html").exists(), out3 + err2)
     rc, out = fixes(lambda k: k["parked"][0]["idea"].update(customer="Dentists — [who]"), five)
     check("park: a parked idea is checked for dashes and blanks too", rc != 0 and "parked idea (F): still has a blank or a placeholder" in out and "parked idea (F): has an em or en dash" in out, out)
@@ -619,8 +624,7 @@ def main():
     for name, mut, tag in (("the reason for the call", lambda k: k.update(decision=dict(call="revise", reason="Guaranteed income of $10k a month, market size 2 billion")), "decision.reason"),
                            ("a note on test one", lambda k: k["tests"]["access"].update(how="They said it is guaranteed income, projected revenue $1m"), "tests.access"),
                            ("what was shown in the demand test", lambda k: k["tests"]["demand"].update(what_was_shown="A page promising passive income, a market size of 2 billion"), "tests.demand"),
-                           ("what counted as acting", lambda k: k["tests"]["demand"].update(what_counted_as_acting="Signed up for guaranteed results, we expect 500 customers"), "tests.demand"),
-                           ("a history note", lambda k: k.update(history=[dict(first, note="Guaranteed income, TAM of 2 billion")]), "history entry 1")):
+                           ("what counted as acting", lambda k: k["tests"]["demand"].update(what_counted_as_acting="Signed up for guaranteed results, we expect 500 customers"), "tests.demand")):
         rc, out = fixes(mut, t3)
         check(f"words: a promise and a forecast are refused in {name}", rc != 0 and f"FIX:  {tag}: it promises money or a sure result" in out and f"FIX:  {tag}: it estimates a market" in out, out)
     t6 = tested(6)[0]
@@ -629,14 +633,13 @@ def main():
                            ("the reason for the choice", lambda k: k["chosen"].update(reason="Because — [TBD]"), "chosen"),
                            ("the reason for the call", lambda k: k.update(decision=dict(call="revise", reason="Later — [TBD]")), "decision.reason"),
                            ("the brief", lambda k: k["brief"].update(out_of_scope=["Billing — [TBD]"]), "brief"),
-                           ("a history note", lambda k: k.update(history=[dict(first, note="Later — [TBD]")]), "history entry 1"),
                            ("a source", lambda k: k["ideas"][0]["sources"].update(customer="Her own practice — [TBD]"), "idea 1 (Recall Rescue): sources")):
         rc, out = fixes(mut, t6)
         check(f"words: a dash and a blank are refused in {name}", rc != 0 and f"FIX:  {tag}: still has a blank or a placeholder ('[TBD]')" in out and f"FIX:  {tag}: has an em or en dash" in out, out)
     rc, out = fixes(lambda k: k["tests"]["price"].update(price_shown="$2k a month, a guaranteed rate"), tested(5)[0])
     check("words: the price shown in the price test is a fact and may name money", rc == 0, out)
     rc, out = fixes(lambda k: k["founder"].update(name="Guaranteed Income Dana"), base())
-    check("words: the founder's name is not word-checked", rc == 0, out)
+    check("words: a promise in the founder's name is refused, since it is the page heading", rc != 0 and "FIX:  founder.name: it promises money or a sure result ('Guaranteed'). Use the name the founder goes by" in out, out)
     rc, out = fixes(lambda k: k["founder"].update(name="D" * 81), base())
     check("words: the founder's name has a sensible length", rc != 0 and "founder.name is longer than 80 letters" in out, out)
 
@@ -841,7 +844,7 @@ def main():
                                ("a day that does not exist", dict(date="2026-02-30"), f"{T}: date '2026-02-30' is not a date like 2026-03-14"),
                                ("a date written another way", dict(date="20260314"), "is not a date like 2026-03-14"),
                                ("a date that has not come", dict(date="2999-01-01"), f"{T}: date '2999-01-01' has not come yet"),
-                               ("the internet as a source", dict(source="the internet"), f"FIX:  {T}: source 'the internet' does not say who or what page. Name the person, the company or the page"),
+                               ("the internet as a source", dict(source="the internet"), f"FIX:  {T}: source 'the internet' does not say who or what page. A source is a named person, a page or a record. Without one, the claim is a hypothesis"),
                                ("an assistant as a source", dict(source="ChatGPT."), "does not say who or what page"),
                                ("a search as a source", dict(source="Google"), "does not say who or what page"),
                                ("a claim nobody keeps", dict(claim="tam"), f"FIX:  {T}: claim 'tam' must be one of customer, painful_job, current_alternative, recurring_value, how_to_reach, competitor, price, complaint"),
@@ -1014,7 +1017,8 @@ def main():
     d, f = noted(rec)
     (d / "IdeaLab/notes/01.txt").write_bytes(b"\xff\xfe\x00 not text \x80")
     rc, out, err = run(d, "check", f)
-    check("notes: a notes file that is not text is read without a crash, and the quotes are not found in it", rc == 1 and "does not appear in notes/01.txt" in out and "Traceback" not in err, out + err)
+    check("notes: a notes file that is not text is refused in plain words, not a crash", rc == 1 and f"FIX:  {I}: notes_file 'notes/01.txt' could not be read as text. Save it again as plain text (UTF-8)" in out
+          and "does not appear" not in out and "Traceback" not in err, out + err)
     rc, out, d, f = said_of(change(how_often=("", []), what_it_cost=("", [])), cmds=("check", "sheet", "checkin"))
     k = lab(f)["tests"]["interviews"][0]
     check("notes: what the notes do not answer is listed and left empty", f"LOOK: {I}: not answered, ask next time: how_often, what_it_cost" in out and "FIX:" not in out and "Wrote " in out and "1 of 5 done" in out
@@ -1033,15 +1037,16 @@ def main():
     check("notes: five records that rest on their notes pass the conversations test", rc == 0 and "NEXT: Run the next test, a demand test" in out, out)
     rc, out, d, f = said_of(five[0], opinion, *five[2:])
     check("opinion: a record that is only opinion does not count toward the five", rc == 0 and "LOOK: interview 2 (Sam, practice owner): everything recorded is opinion. It does not count toward the five" in out and "4 of 5 done" in out
-          and "1 of the conversations do not count yet" in out and "NEXT: Run the next test, five problem conversations" in out, out)
-    check("opinion: each opinion is named with the words that give it away", "LOOK: interview 2 (Sam, practice owner): recent_behavior is an opinion ('I would'), not something they did. Ask what happened the last time" in out
-          and "how_often is an opinion ('Probably')" in out and "what_they_do_instead is an opinion ('Sounds')" in out, out)
+          and "do not count yet" not in out and "NEXT: Run the next test, five problem conversations" in out, out)
+    check("opinion: each opinion is named with the words that give it away", "LOOK: interview 2 (Sam, practice owner): recent_behavior is an opinion ('I would totally use'), not something they did. Ask what happened the last time" in out
+          and "how_often is an opinion ('Probably')" in out and "what_they_do_instead is an opinion ('Sounds cool')" in out, out)
     mixed = change(how_often=("Weekly, they think", ["Probably weekly"]))
     rc, out, d, f = said_of(mixed, *five[1:])
     check("opinion: one opinion in a record of things they did is flagged, and the record still counts", rc == 0 and f"LOOK: {I}: how_often is an opinion ('Probably')" in out and "everything recorded is opinion" not in out
           and "NEXT: Run the next test, a demand test" in out, out)
     rc, out, d, f = said_of(change(what_it_cost=("About sixty cleanings", ["I’d say we lose about sixty cleanings"])))
-    check("opinion: a curly apostrophe does not hide one", rc == 0 and "what_it_cost is an opinion ('I'd')" in out, out)
+    check("opinion: a curly apostrophe does not hide a hedge, and a hedge the pattern cannot judge still counts", rc == 0 and f"LOOK: {I}: what_it_cost may be an opinion ('I'd say'). It still counts. Ask what they actually did the last time" in out
+          and "1 of 5 done" in out, out)
     rc, out, d, f = said_of(change(how_often=("Every month", ["It comes up every month", "Probably weekly"])))
     check("opinion: a field with one quote of something they did is not an opinion", rc == 0 and "is an opinion" not in out, out)
 
@@ -1092,7 +1097,7 @@ def main():
     rc3, out3, err3 = run(d, "check", f)
     check("notes: a stopped idea parked and brought back keeps its conversations and their quotes", rc == 0 and rc2 == 0 and lab(f)["tests"]["interviews"] == five and "Traceback" not in err + err2 + err3, out + err + out2 + err2 + out3)
     src = KIT.read_text()
-    check("notes: the script only ever reads a notes file", src.count("NOTES.fullmatch") == 2 and "read_bytes().decode" in src.split("def study")[1].split("def good_interview")[0] and "write" not in src.split("def study")[1].split("def good_interview")[0])
+    check("notes: the script only ever reads a notes file", src.count("NOTES.fullmatch") == 2 and "read_bytes().decode" in src.split("def read_notes")[1].split("def quotes_of")[0] and "write" not in src.split("def read_notes")[1].split("def good_interview")[0])
 
     # ================================================================ test kits and the handoff
     for bad in ("Their page says the market size is 2 billion", "Total addressable market: every clinic in the state", "Their deck puts the TAM at every dentist", "They call it a 2 billion dollar market",
@@ -1502,6 +1507,212 @@ def main():
     tree = ast.parse(KIT.read_text())
     used = {n.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for n in node.names} | {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
     check("idea_lab.py: standard library only, and it never goes online", used <= {"argparse", "html", "json", "re", "sys", "datetime", "pathlib"} and "urllib" not in KIT.read_text() and "socket" not in KIT.read_text())
+
+    # ---- the fix batch after the second QA report
+    # forecasts never ride in on a research row; a promise someone else makes may be reported
+    T = "idea 2 (First 30 Days) research row 1"
+
+    def swap(**kw):
+        """The notes record with some fields changed. A pair is the field and its quotes together."""
+        r = copy.deepcopy(rec)
+        for k, v in kw.items():
+            if isinstance(v, tuple):
+                r[k], r["quotes"][k] = v
+            else:
+                r[k] = v
+        return r
+
+    qa_row = dict(row, claim="customer", finding="The market size is 2 billion and we will reach 500 customers by year two with projected revenue of $1m", source="Own estimate")
+    rc, out = fixes(lambda k: k["ideas"][1]["basis"].update(customer="reported"), researched(qa_row))
+    check("research: the forecast row from the QA report is refused, and so is its source", rc != 0 and f"FIX:  {T}: it states the size of a market ('market size')" in out
+          and f"FIX:  {T}: source 'Own estimate' does not say who or what page. A source is a named person, a page or a record. Without one, the claim is a hypothesis" in out, out)
+    for bad in ("We will reach 500 customers by year two", "Projected revenue of $1m", "They expect 2,000 users within 12 months", "Revenue of $1m by 2031", "TAM of 4 billion", "Their page says the market size is 2 billion"):
+        rc, out = fixes(lambda k: None, researched(dict(row, finding=bad, source="Acme investor page")))
+        check(f"research: a forecast in a finding is refused ({bad[:30]})", rc != 0 and (f"FIX:  {T}: it forecasts money or customers ('" in out and "A research row records what was found, not a figure for a time to come. Take it out" in out
+                                                                                    if "market" not in bad and "TAM" not in bad else f"FIX:  {T}: it states the size of a market ('" in out), out)
+    rc, out = fixes(lambda k: None, researched(dict(row, source="Acme, who expect 500 customers by next year")))
+    check("research: a forecast in a source is refused", rc != 0 and f"FIX:  {T}: it forecasts money or customers" in out, out)
+    for ok in ("Their page offers a 30-day money-back guarantee", "From $99 a month, or $990 a year", "They had about 200 customers in 2024", "Guaranteed next-day repair, says their home page", "Their plan costs $2k a month"):
+        rc, out = fixes(lambda k: None, researched(dict(row, finding=ok)))
+        check(f"research: a price or a promise someone else makes may be reported ({ok[:30]})", rc == 0 and "0 to fix" in out, out)
+    rc, out = fixes(lambda k: k["parked"][0]["idea"].update(research=[dict(row, finding="We will reach 500 customers by year two")]), base(**held))
+    check("research: a forecast in a parked idea's rows is refused too", rc != 0 and "FIX:  parked idea (F): research: it forecasts money or customers" in out, out)
+
+    # history never traps the member
+    bad_name = base(web_search="no")
+    bad_name["ideas"][0]["name"] = bad_name["chosen"]["idea"] = "Guaranteed Recall"
+    d, f = folder(bad_name)
+    rc, out, _ = run(d, "checkin", f)
+    k = lab(f)
+    check("history: a check-in on a refused idea name records the idea by its place, not its name", rc == 1 and len(k["history"]) == 1 and k["history"][0]["chosen"] == "idea 1" and "Guaranteed" not in json.dumps(k["history"]), k["history"])
+    k["ideas"][0]["name"] = k["chosen"]["idea"] = "Recall Rescue"
+    f.write_text(json.dumps(k))
+    rc, out, _ = run(d, "check", f)
+    rc2, out2, err2 = run(d, "sheet", f)
+    check("history: once the name is fixed, nothing in the history stands in the way", rc == 0 and "history entry" not in out and "0 to fix, 0 to look at" in out and rc2 == 0 and "Wrote " in out2, out + out2 + err2)
+    for event in ("checkin", "park", "unpark", "deepen", "handoff"):
+        k = copy.deepcopy(bad_name)
+        mod.log(k, event, "Guaranteed Recall")
+        e = k["history"][-1]
+        check(f"history: a {event} entry never carries words the checks refuse", e["event"] == event and e["chosen"] == "idea 1" and e["note"] == "idea 1" and not mod.faults("\n".join(mod.strings(e))), e)
+    k = base(web_search="no", **held)
+    k["parked"][0].update(name="Guaranteed Income Machine")
+    k["parked"][0]["idea"].update(name="Guaranteed Income Machine")
+    d, f = folder(k)
+    rc, out, err = run(d, "unpark", f, "Guaranteed Income Machine")
+    check("history: bringing back an idea with a refused name records it by its place", rc == 0 and lab(f)["history"][-1]["note"] == "idea 4" and "Guaranteed" not in json.dumps(lab(f)["history"]), out + err)
+    old = [dict(first, note="Guaranteed income, TAM of 2 billion", chosen="Guaranteed Recall"), dict(first, date="2026-01-05", note="Later — [TBD]"), dict(first, date="2026-02-02")]
+    d, f = folder(base(web_search="no", history=old))
+    rc, out, _ = run(d, "check", f)
+    check("history: an old entry with refused words is a LOOK that says it will be left out of the page, never a FIX", rc == 0 and "FIX:" not in out
+          and "LOOK: history entry 1: it promises money or a sure result ('Guaranteed'). The entry stays in the file and will be left out of the page. Nothing needs to change" in out
+          and "LOOK: history entry 2: still has a blank or a placeholder ('[TBD]'). The entry stays in the file and will be left out of the page" in out and "history entry 3" not in out, out)
+    rc2, out2, err2 = run(d, "sheet", f)
+    page = (d / "IdeaLab/Idea_Lab.html").read_text(encoding="utf-8") if rc2 == 0 else ""
+    check("history: the page leaves the refused entries out and shows the rest", rc2 == 0 and "Guaranteed" not in page and "TBD" not in page and "2 billion" not in page and page.count("<li>2026-02-02: Check-in") == 1 and "2026-01-05" not in page, out2 + err2)
+    rc3, out3, _ = run(d, "checkin", f)
+    check("history: stays append-only on disk", rc3 == 0 and lab(f)["history"][:3] == old and len(lab(f)["history"]) == 4, out3)
+
+    # one conversation recorded five times counts once
+    rc, out, d, f = said_of(*[dict(conv, who=w_) for w_ in ("Manager 1", "manager  1", "MANAGER 1", "Manager 1 ", "Manager 1")], cmds=("check", "sheet"))
+    page = (d / "IdeaLab/Idea_Lab.html").read_text(encoding="utf-8")
+    check("same conversation: a hand record repeated five times counts once, with a line for each repeat", "1 of 5 done" in out and out.count("is the same conversation as interview 1. It counts once toward the five") == 4
+          and "LOOK: interview 2 (manager  1): is the same conversation as interview 1" in out and "NEXT: Run the next test, five problem conversations" in out, out)
+    check("same conversation: the page says so", page.count("Recorded twice, counts once") == 4 and "1 of 5 count." in page and "1 of 5 conversations count, of 5 recorded" in page, out)
+    rc, out, d, f = said_of(*[dict(copy.deepcopy(rec), who=f"Manager {n}") for n in range(5)])
+    check("same conversation: five records from the same notes file with the same quotes count once", rc == 0 and "1 of 5 done" in out and out.count("It counts once toward the five") == 4, out)
+    rc, out, d, f = said_of(rec, rec, rec, rec, rec)
+    check("same conversation: the same record five times does not pass the conversations test", rc == 0 and "1 of 5 done" in out and "NEXT: Run the next test, five problem conversations" in out, out)
+    rc, out, d, f = said_of(conv, dict(conv, recent_behavior="Called 30 overdue patients in November"), dict(conv, who="Another manager"))
+    check("same conversation: the same person saying something else, or someone else saying the same, counts", rc == 0 and "3 of 5 done" in out and "counts once" not in out, out)
+
+    # opinions: what someone says they would do, and praise. What already happened is not one
+    said_would = ("We'd love something like that", "I will definitely buy it", "Great idea, love it", "sounds useful", "I would use it", "probably", "That would be amazing for us", "We’d pay for that for sure",
+                  "I could see us using it", "It seems useful to me", "Definitely interested, send it over", "Sounds cool", "I would totally use that", "Would buy it tomorrow", "Said it was a cool idea", "They'll want this")
+    for x in said_would:
+        check(f"opinion: {x!r} is an opinion", mod.opinion(x)[0] == "opinion", mod.opinion(x))
+    did = ("I'd already called them twice", "Maybe ten calls last week", "we tried it in March", "I paid for X last year", "I think we called 40 people in March", "It sounds the alarm at 9",
+           "Printed the list in October and got through 20 names", "We lose about sixty cleanings", "The hygienists call when someone cancels", "We’d called every one of them by Friday")
+    for x in did:
+        check(f"opinion: {x!r} is something that happened, not an opinion", mod.opinion(x) == ("", ""), mod.opinion(x))
+    for x in ("I think it takes us about two hours", "I would call each one by hand", "I would use it, we tried one like it in March"):
+        check(f"opinion: {x!r} cannot be judged by a pattern, so it counts and is worth a look", mod.opinion(x)[0] == "unsure", mod.opinion(x))
+    praise = dict(who="Sam, practice owner", notes_file="notes/01.txt", recent_behavior="Loves it", how_often="", what_it_cost="", what_they_do_instead="Would pay",
+                  quotes=dict(recent_behavior=["Great idea, love it", "We'd love something like that"], what_they_do_instead=["I will definitely buy it"]))
+    rc, out, d, f = said_of(praise, notes="Great idea, love it. We'd love something like that. I will definitely buy it.\n")
+    check("opinion: a notes record made of praise and promises does not count", rc == 0 and "0 of 5 done" in out and "everything recorded is opinion. It does not count toward the five" in out
+          and "recent_behavior is an opinion ('Great idea')" in out and "what_they_do_instead is an opinion ('I will definitely buy')" in out, out)
+    facts = dict(who="Lee, office manager", notes_file="notes/01.txt", recent_behavior="Called them twice", how_often="Ten calls a week", what_it_cost="", what_they_do_instead="An alarm at 9",
+                 quotes=dict(recent_behavior=["I'd already called them twice", "I think we called 40 people in March"], how_often=["Maybe ten calls last week"], what_they_do_instead=["It sounds the alarm at 9"]))
+    rc, out, d, f = said_of(facts, notes="I'd already called them twice. I think we called 40 people in March.\nMaybe ten calls last week. It sounds the alarm at 9.\n")
+    check("opinion: a notes record of things that happened counts, with no word about opinion", rc == 0 and "1 of 5 done" in out and "opinion" not in out, out)
+    fan = dict(who="Fan", recent_behavior="I would use it", what_they_do_instead="Sounds cool")
+    rc, out, d, f = said_of(fan)
+    check("opinion: a hand record that is only opinion does not count, and says why", rc == 0 and "0 of 5 done" in out and "do not count yet: each needs" not in out
+          and "LOOK: the conversation with Fan records an opinion, not something they did ('I would use'). It does not count toward the five. Ask what happened the last time the problem came up" in out, out)
+    rc, out, d, f = said_of(*five[:3], fan, dict(fan, who="Another fan", recent_behavior="Great idea, love it"), cmds=("check", "sheet"))
+    page = (d / "IdeaLab/Idea_Lab.html").read_text(encoding="utf-8")
+    check("opinion: three real conversations and two opinion-only hand records do not pass the test", "3 of 5 done" in out and "NEXT: Run the next test, five problem conversations" in out
+          and page.count("Does not count yet") == 2 and "3 of 5 conversations count, of 5 recorded" in page, out)
+    rc, out, d, f = said_of(dict(conv, recent_behavior="I think it takes us about two hours"))
+    check("opinion: a hand record the pattern cannot judge counts, with a line asking what they did", rc == 0 and "1 of 5 done" in out
+          and "LOOK: interview 1 (Office manager, three dentists): recent_behavior may be an opinion ('I think'). It still counts. Ask what they actually did the last time the problem came up" in out, out)
+
+    # a source says who or what
+    weak = (".", "x", "abc", "a website", "some blog", "google search", "Internet research", "from memory", "ChatGPT said so", "Own estimate", "my guess", "I think", "ChatGPT said", "Claude said", "AI said", "an AI",
+            "the assistant", "My own estimate, from memory", "Asked an AI")
+    for x in weak:
+        rc, out = fixes(lambda k: k["ideas"][1]["basis"].update(current_alternative="reported"), researched(dict(row, source=x)))
+        check(f"source: {x!r} is refused on a research row and backs no label", rc != 0 and f"FIX:  {T}: source '{x}' does not say who or what page. A source is a named person, a page or a record. Without one, the claim is a hypothesis" in out, out)
+    for x in ("RecallPro pricing page", "Dana Reyes", "Dr. Lee, Bright Smile Dental", "County records office", "A thread in the office managers forum", "Yelp reviews of Bright Smile Dental", "IRS form 1040 instructions"):
+        rc, out = fixes(lambda k: k["ideas"][1]["basis"].update(current_alternative="reported"), researched(dict(row, source=x)))
+        check(f"source: {x!r} names who or what, and is accepted", rc == 0 and "0 to fix" in out, out)
+    for x in ("from memory", "me", "ChatGPT said so", "Own estimate", "I think so"):
+        rc, out = fixes(lambda k: k["ideas"][0]["sources"].update(customer=x))
+        check(f"source: {x!r} is refused in sources too", rc != 0 and f"FIX:  idea 1 (Recall Rescue): sources.customer '{x}' does not say who or what page. A source is a named person, a page or a record. Without one, the claim is a hypothesis" in out, out)
+
+    # the founder's name is the page heading
+    for x, want in (("Guaranteed Income Dana", "founder.name: it promises money or a sure result ('Guaranteed')"), ("Dana — [TBD]", "founder.name: still has a blank or a placeholder ('[TBD]')"), ("Dana – Reyes", "founder.name: has an em or en dash")):
+        rc, out = fixes(lambda k: k["founder"].update(name=x), base())
+        check(f"founder name: {x!r} is refused", rc != 0 and f"FIX:  {want}" in out, out)
+    for x in ("Dana Reyes", "María-José O'Neil", "Dr. Kwame Mensah Jr.", "Li Wei (Vivian)", "The Garcia Family Bakery"):
+        rc, out = fixes(lambda k: k["founder"].update(name=x), base(web_search="no"))
+        check(f"founder name: a real name passes ({x})", rc == 0 and "0 to fix, 0 to look at" in out, out)
+
+    # the low items
+    rc, out = fixes(lambda k: None, researched(row, dict(row), dict(row, finding="Another finding")))
+    check("research: a row written twice is worth a look", rc == 0 and "LOOK: idea 2 (First 30 Days) research row 2: is the same as row 1. Keep one" in out and "row 3: is the same" not in out, out)
+    for x in ("1900-01-01", "0001-01-01", "1999-12-31"):
+        rc, out = fixes(lambda k: None, researched(dict(row, date=x)))
+        check(f"research: the date {x} is too long ago to be the day it was found", rc != 0 and f"FIX:  {T}: date '{x}' is too long ago to be the day it was found" in out, out)
+    for x in ("https://example.com/‮gnp.exe", "https://user:pass@example.com/pricing", "https://user@example.com/"):
+        rc, out = fixes(lambda k: None, researched(dict(row, url=x)))
+        check(f"research: the link {ascii(x)[:40]} is refused", rc != 0 and f"FIX:  {T}: url must start with http:// or https://, or be left empty" in out, out)
+        check(f"research: the link {ascii(x)[:40]} never reaches a page", "<a " not in mod.render(researched(dict(row, url=x))).split("What was found")[1].split("</ul>")[0])
+    rc, out = fixes(lambda k: k["ideas"][1]["basis"].update(current_alternative="reported"), researched(dict(row, claim=" current_alternative ")))
+    check("research: a claim written with spaces around it still backs its label", rc == 0 and "0 to fix" in out, out)
+    for x in (". .", "- -", "? !"):
+        rc, out, d, f = said_of(swap(how_often=("Every month", [x])))
+        check(f"notes: a quote of marks alone ({x}) is too short to check", rc != 0 and f"FIX:  {I}: the quote for how_often is too short to check. Copy at least two words" in out, out)
+    for x in ("rinted the reca", "he recall list in Octobe", "comes up every mon"):
+        rc, out, d, f = said_of(swap(how_often=("Every month", [x])))
+        check(f"notes: a quote cut through a word ({x}) is not in the notes", rc != 0 and f"FIX:  {I}: the quote for how_often does not appear in notes/01.txt: '{x}'" in out, out)
+    rc, out, d, f = said_of(swap(how_often=("Every month", ["like clockwork.", "It comes up every month,"])))
+    check("notes: a quote may start or end at a comma or a full stop", rc == 0 and "0 to fix" in out, out)
+    d, f = noted(rec)
+    (d / "outside.txt").write_text(NOTE, encoding="utf-8")
+    (d / "IdeaLab/notes/01.txt").unlink()
+    (d / "IdeaLab/notes/01.txt").symlink_to(d / "outside.txt")
+    rc, out, err = run(d, "check", f)
+    check("notes: a notes file that is a link to another file is not read", rc == 1 and f"FIX:  {I}: notes_file 'notes/01.txt' is a link to another file. Save the notes themselves as notes/01.txt" in out and "0 of 5 done" in out, out + err)
+    d, f = noted(rec, notes=NOTE + "x" * 2_000_001)
+    rc, out, err = run(d, "check", f)
+    check("notes: a notes file far too large for one conversation is not read", rc == 1 and f"FIX:  {I}: notes_file 'notes/01.txt' is too large to be the notes of one conversation. Keep one conversation in each file" in out, out + err)
+    for name, raw in (("UTF-16", NOTE.encode("utf-16")), ("Latin-1 with an accent", (NOTE + "café").replace("’", "'").replace("—", "-").encode("latin-1"))):
+        d, f = noted(rec)
+        (d / "IdeaLab/notes/01.txt").write_bytes(raw)
+        rc, out, err = run(d, "check", f)
+        check(f"notes: a notes file saved as {name} says it could not be read as text", rc == 1 and "could not be read as text. Save it again as plain text (UTF-8)" in out and "does not appear" not in out and "Traceback" not in err, out + err)
+    rc, out, d, f = said_of(swap(how_often=("Every month", ["It comes​ up every month"]), what_they_do_instead=("Hygienists call on cancellations", ["The hygienists﻿ call when someone cancels"]),
+                                   what_it_cost=("About sixty cleanings", ["itʼs a lot"])))
+    check("notes: a zero-width space or a letter-like apostrophe in a quote does not stop it being found", rc == 0 and "0 to fix" in out, out)
+    rc, out, d, f = said_of(swap(notes_file="notes/١٢.txt"))
+    check("notes: a file name with digits from another script is refused", rc != 0 and f"FIX:  {I}: notes_file must look like notes/01.txt, inside the IdeaLab folder" in out, out)
+    rc, out, d, f = said_of(swap(how_often=["Printed"]))
+    check("notes: a field given as a list gets one line, not a second wrong one", rc != 0 and f"FIX:  {I}: how_often must be text, not [\"Printed\"]" in out and "placeholder" not in out, out)
+    for r in (dict(conv, who=7), swap(who=7)):
+        rc, out, d, f = said_of(r)
+        check("notes: who given as a number is refused" + (" in a record from notes" if "notes_file" in r else " in a hand record"), rc != 0 and "FIX:  interview 1 (7): who must be text, not 7" in out, out)
+    rc, out, d, f = said_of(*five[:3], opinion, dict(opinion, who="Another owner", notes_file="notes/03.txt"), cmds=("check", "sheet"))
+    page = (d / "IdeaLab/Idea_Lab.html").read_text(encoding="utf-8")
+    check("notes: a record that does not count for being opinion is not summed up as missing who or what they did", "3 of 5 done" in out and "do not count yet: each needs" not in out and out.count("everything recorded is opinion") == 2, out)
+    check("page: the test ladder says how many conversations count when not all do", "3 of 5 conversations count, of 5 recorded" in page and "3 of 5 conversations recorded" not in page and "3 of 5 count." in page)
+
+    # the promise page: plain uses of double, quoted phrases, and a second thing to do
+    for name, change_ in (("no more double bookings", dict(demand__promise="No more double bookings")), ("a plain use of triple", dict(demand__what_they_get=["An end to triple checking the calendar", "One month, done with you by hand"])),
+                          ("a double room", dict(demand__for_who="For hosts who rent a double room")),
+                          ("a quoted question the customer asks themselves", dict(demand__promise='Tired of asking "Did anyone call the overdue patients?"')),
+                          ("a quoted question standing alone", dict(demand__for_who='"Who is still on the recall list this month?"')),
+                          ("a quoted phrase inside a sentence", dict(demand__promise='An end to the "where is my recall list" scramble, every month')),
+                          ("a date and a span of years in the pilot note", dict(demand__pilot_note="This is a pilot. It runs until 2026-03-14 for 3 practices, the first since 2019-2024."))):
+        (rc, out), (rc2, out2), d, made = kitted(**change_)
+        check(f"promise page: {name} is fine", rc == 0 and rc2 == 0 and made == SIX, out + out2)
+    for name, change_, want in (
+            ("double your bookings", dict(demand__promise="Double your bookings"), "kits.demand: it promises money or a result ('Double')"),
+            ("triple your sales", dict(demand__promise="Triple your sales"), "kits.demand: it promises money or a result ('Triple')"),
+            ("doubling your revenue", dict(demand__what_they_get=["Doubling your revenue in a season"]), "kits.demand: it promises money or a result ('Doubling')"),
+            ("double sales", dict(demand__promise="Double sales with one list"), "kits.demand: it promises money or a result ('Double')"),
+            ("praise in quote marks inside a sentence", dict(demand__promise='People call it "the best thing we did all year"'), "kits.demand: it shows a testimonial or a customer count"),
+            ("a quote with a name after a dash", dict(demand__what_they_get=['"It keeps the list moving" - Sam, office manager']), "kits.demand: it shows a testimonial or a customer count"),
+            ("a quote someone is said to have said", dict(demand__pilot_note='This is a pilot. One manager said: "It keeps the list moving for us"'), "kits.demand: it shows a testimonial or a customer count"),
+            ("a quote standing alone as a line", dict(demand__what_they_get=['"I got my Friday afternoons back"']), "kits.demand: it shows a testimonial or a customer count"),
+            ("a phone number in the pilot note", dict(demand__pilot_note="This is a pilot. Call 555-010-1234 to ask about it."), "kits.demand: more than one call to action ('555-010-1234')"),
+            ("a phone number with a country code in the footer", dict(demand__from="Dana Reyes, +1 (555) 010-1234"), "kits.demand: more than one call to action ('+1 (555) 010-1234')"),
+            ("a phone number in what they get", dict(demand__what_they_get=["A call on 5550101234 every Monday"]), "kits.demand: more than one call to action ('5550101234')"),
+            ("a second email address in the promise", dict(demand__promise="Your recall list, worked for you. Write to dana@example.com"), "kits.demand: more than one call to action ('dana@example.com')"),
+            ("a second web address in the promise", dict(demand__promise="Your recall list, worked for you. See https://b.example"), "kits.demand: more than one call to action ('https://b.example')")):
+        (rc, out), (rc2, out2), d, made = kitted(**change_)
+        check(f"promise page: {name} is refused, and no page is made", rc != 0 and f"FIX:  {want}" in out and rc2 != 0 and made == [] and "Traceback" not in out + out2, out)
 
     # ---- wired into Build Room OS
     guide = (ROOT / "connector/guide.html").read_text()
