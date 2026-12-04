@@ -175,6 +175,7 @@ All take `IdeaLab/lab.json` except `new` and `catalog`.
 | `ready` | Says whether the tests and the brief are complete. |
 | `handoff` | Writes the three handoff files, or withdraws them when the record is no longer ready. |
 | `catalog` | Lists the ten scoring questions, the six tests and the evidence labels. |
+| `selfcheck` | Prints the script version, the assets version and `ready`, or one plain line saying what is missing. |
 
 ## Voice & Style Rules
 
