@@ -2207,6 +2207,12 @@ def main():
     hostile("a row of 1,000 @ signs as the button target", lambda k: k["kits"]["demand"].update(cta_target="a@" * 1000), "where the button goes must be one https:// link or one email address")
     hostile("a row of 5,000 @ signs in the promise", lambda k: k["kits"]["demand"].update(promise="a@" * 5000), "the promise is too long")
     hostile("a row of 50,000 @ signs in the promise", lambda k: k["kits"]["demand"].update(promise="a@" * 50000), "FIX:  file: kits.demand.promise is 100,000 " + TOO_LONG)
+    hostile("5,000 dotted letters in the promise", lambda k: k["kits"]["demand"].update(promise="x." * 5000), "the promise is too long")
+    hostile("5,000 dotted figures in the pilot note", lambda k: k["kits"]["demand"].update(pilot_note="This is a pilot. " + "1." * 5000), "the pilot note is too long")
+    hostile("1,600 times 'I did' in what they get", lambda k: k["kits"]["demand"].update(what_they_get=["I did " * 300] * 30), "it holds more than 10,000 letters in all. Shorten it")
+    hostile("thirty rows of dotted letters in what they get", lambda k: k["kits"]["demand"].update(what_they_get=["x." * 1000] * 30), "it holds more than 10,000 letters in all")
+    hostile("10,000 dotted letters in an idea", lambda k: k["ideas"][0].update(risks="x." * 5000), "to fix")
+    hostile("5,000 short lines in an idea", lambda k: k["ideas"][0].update(risks="A b\n" * 2500), "to fix")
     hostile("20,000 figures in a row in an idea", lambda k: k["ideas"][0].update(risks="1" * 20000), "FIX:  file: ideas[0].risks is 20,000 " + TOO_LONG)
     hostile("10,000 figures with commas in an idea", lambda k: k["ideas"][0].update(risks="1," * 5000), "to fix")
     hostile("10,000 figures with spaces in the pilot note", lambda k: k["kits"]["demand"].update(pilot_note="This is a pilot. " + "1 " * 900), "to fix")
@@ -2222,7 +2228,8 @@ def main():
     rc, out, err = run(d, "checkin", f)
     check("bounds: a file past the bounds is checked but never saved over", rc == 1 and "the wrong shape, so nothing was changed" in err and f.read_bytes() == raw, out + err)
     check("EMPTY_AI: only a short answer is tested, and it still catches the empty ones", mod.problems(dict(base(), ideas=[idea("A", [1] * 10, why_ai="It uses  ---  AI!!!"), *base()["ideas"][1:]]))[0] != [] and any("only says it uses AI" in x for x in mod.problems(dict(base(), ideas=[idea("A", [1] * 10, why_ai="It uses  ---  AI!!!"), *base()["ideas"][1:]]))[0]))
-    check("addresses: one email address is still one, two are still two, and a row of @ signs is none", len(mod.ADDRESS.findall("write to dana@example.com or sam@example.org")) == 2 and mod.ADDRESS.findall("a@a@a@a.com") == [] and mod.ELSEWHERE.search("mail dana@example.com now").group(0) == "dana@example.com")
+    check("addresses: one email address is still one, two are still two, and a row of @ signs is none", len(mod.ADDRESS.findall("write to dana@example.com or sam@example.org")) == 2 and mod.ADDRESS.findall("a@a@a@a.com") == [] and mod.ELSEWHERE.search("mail dana@example.com now").group(0) == "dana@example.com"
+          and mod.ELSEWHERE.search("see shop.example.com/pilot today").group(0) == "shop.example.com/pilot" and mod.ELSEWHERE.search("See:Example.COM") and not mod.ELSEWHERE.search("x." * 50))
     big_notes = ("We printed the recall list in October. " * 6000)[:200000]
     recs = [dict(rec, who=f"Manager {n}", notes_file=f"notes/{n:02d}.txt", quotes=dict(rec["quotes"], recent_behavior=["We printed the recall list in October"], how_often=[], what_it_cost=[], what_they_do_instead=["recall list in October. We printed"]), how_often="", what_it_cost="") for n in range(1, 41)]
     d, f = noted(*recs, notes=None)

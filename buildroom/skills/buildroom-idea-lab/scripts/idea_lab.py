@@ -180,7 +180,7 @@ PRESSURE = re.compile(r"\blast chance\b|\bact now\b|\btoday only\b|\bprice goes 
 # Anything that sends the reader of the promise page somewhere other than its one button: an address of any kind, a handle, or words that name another way to reach the member.
 ADDRESS = re.compile(r"https?://\S*|\bwww\.\S+|(?<![^\s,;])[^\s,;@]+@[^\s,;@]+\.[^\s,;]+", re.I)
 TLD = r"(?:com|net|org|io|co|ly|app|dev|ai|uk|ca|au|de|fr|info|biz|page|site|link|gov|edu|shop|store|online|xyz|tv|example)"
-ELSEWHERE = re.compile(rf"\b[a-z][a-z0-9+.-]*://\S*|(?<![\w/:])//\w\S*|\b(?:tel|sms|mailto|whatsapp|skype):\S+|\bwww\.\S+|(?<![^\s,;])[^\s,;@]+@[^\s,;@]+\.[^\s,;]+|\b(?:[a-z0-9-]+\.)+{TLD}\b(?:/\S*)?|\b\w+ dot (?:com|net|org|io|co)\b|(?<![\w.])@\w{{2,}}", re.I)
+ELSEWHERE = re.compile(rf"\b[a-z][a-z0-9+.-]*://\S*|(?<![\w/:])//\w\S*|\b(?:tel|sms|mailto|whatsapp|skype):\S+|\bwww\.\S+|(?<![^\s,;])[^\s,;@]+@[^\s,;@]+\.[^\s,;]+|(?<![a-z0-9.-])(?:[a-z0-9-]+\.)+{TLD}\b(?:/\S*)?|\b\w+ dot (?:com|net|org|io|co)\b|(?<![\w.])@\w{{2,}}", re.I)
 AWAY = re.compile(r"\bor (?:call|email|e-mail|text|message|write|ring|phone|visit|reply|dm|book|whatsapp)\b|\b(?:call|text|ring|phone|email|e-mail|message|dm|whatsapp|write to|find|follow|reach|contact) (?:me|us)\b|\bvisit (?:us|me|my|our)\b"
                   r"|\bbook (?:at|on|via|through|a (?:call|time|slot|demo|meeting))\b|\bsign up (?:for|to|at|on)\b|\bsubscribe\b|\bnewsletter\b|\bsee more at\b|\btext \S+ to \d{3,}\b"
                   r"|\b(?:calendly|instagram|linkedin|facebook|whatsapp|tiktok|telegram|youtube|twitter|booking link|calendar link|booking page|my calendar)\b|\bDMs?\b", re.I)
@@ -776,8 +776,8 @@ def kit_of(kit, g):
     """One kit with every field present and of the right kind, so a page can be made from it without tripping."""
     k = (kit.get("kits") or {}).get(g) if isinstance(kit.get("kits"), dict) else None
     k, (texts, lists) = k if isinstance(k, dict) else {}, KIT_FIELDS[g]
-    out = {f: k[f].translate(HIDDEN).strip() if isinstance(k.get(f), str) and f != "cta_target" else k[f].strip() if isinstance(k.get(f), str) else "" for f in texts}
-    out.update({f: [x.translate(HIDDEN).strip() for x in k[f] if isinstance(x, str) and x.translate(HIDDEN).strip()] if isinstance(k.get(f), list) else [] for f in lists})
+    out = {f: k[f].translate(HIDDEN).strip()[:2001] if isinstance(k.get(f), str) and f != "cta_target" else k[f].strip()[:2001] if isinstance(k.get(f), str) else "" for f in texts}  # past its limit nothing is read
+    out.update({f: [x.translate(HIDDEN).strip()[:2001] for x in k[f][:40] if isinstance(x, str) and x.translate(HIDDEN).strip()] if isinstance(k.get(f), list) else [] for f in lists})
     return out
 
 
@@ -824,6 +824,9 @@ def kit_faults(kit, chosen):
 
         # the words: a link is checked as a link, and a price is a fact that may name money
         blob = "\n".join([k[f] for f in texts if f not in ("cta_target", "price")] + [x for f in lists for x in k[f]]).translate(STRAIGHT)
+        if len(blob) > LONGEST:  # the words are checked as one text, and no kit is this long
+            fix.append(f"{tag}: it holds more than {LONGEST:,} letters in all. Shorten it")
+            blob = blob[:LONGEST]
         if g == "price" and k["price"]:
             blob = re.sub(re.escape(k["price"].translate(STRAIGHT)), "the price", blob, flags=re.I)
             fix += [f"{tag}: {x}" for x in faults(k["price"], claims=False)]
