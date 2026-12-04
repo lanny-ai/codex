@@ -815,7 +815,8 @@ def read_notes(name):
             elif kind.st_size > NOTES_MAX:
                 why = f"notes_file '{name}' is too large to be the notes of one conversation. Keep one conversation in each file"
             else:
-                text = path.read_bytes().decode("utf-8-sig")
+                raw = path.read_bytes()
+                text = raw.decode("utf-16") if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else raw.decode("utf-8-sig")  # notes saved by a Windows tool may carry either mark
                 if "\x00" in text:
                     raise ValueError
         except OSError:
@@ -924,9 +925,9 @@ COUNTS = {"demand": ("shown_to", "acted", "more people acted than were shown it"
           "price": ("asked", "committed", "more people committed than were asked"), "prototype": ("people", "finished_unaided", "more people finished than tried")}
 
 
-def failed(kit, g):
-    """A test that was run and did not pass. That is a normal record, not a mistake in the file."""
-    return g in COUNTS and bool(((kit.get("tests") or {}).get(g) or {}).get("done")) and not passed(kit)[1][g]
+def failed(kit, g, own=None):
+    """A test that was run and did not pass. That is a normal record, not a mistake in the file. own is what passed() found, when the caller already has it."""
+    return g in COUNTS and bool(((kit.get("tests") or {}).get(g) or {}).get("done")) and not (own or passed(kit)[1])[g]
 
 
 def forecast(blob):
@@ -949,7 +950,8 @@ def result_number(blob):
     for m in GAINED.finditer(blob):
         clause = re.split(r"[.!?;\n]", blob[:m.start()])[-1] + m.group(0) + re.split(r"[.!?;\n]", blob[m.end():])[0]  # the sentence the sum stands in
         gain = re.search(rf"\b{GAIN}\b", clause, re.I) or re.search(r" (?:of|in) (?:\w+ )?(?:revenue|income|sales|profits?|savings|earnings|turnover|bookings|booked|extra)\b", m.group(0), re.I)  # a word that makes the sum a gain
-        if (gain or not SPENT.search(clause)) and not DENY.search(re.split(r"[.!?;:,\n]", blob[:m.start()])[-1]):  # not denied in its own clause
+        priced = SPENT.search(clause) or re.search(r"\b(?:at|for) $", blob[:m.start()], re.I)  # "two said yes at $29 a month": a price someone was shown, not a gain
+        if (gain or not priced) and not DENY.search(re.split(r"[.!?;:,\n]", blob[:m.start()])[-1]):  # not denied in its own clause
             return "result", m.group(0)
     for part in re.split(r"[.!?;\n]", blob):  # a share is a result only beside a word of improvement, in the same sentence; a multiple is one by itself
         m = SHARE.search(part)
@@ -1781,13 +1783,13 @@ def print_of(v):
 
 
 def snapshot(kit):
-    chain, _ = passed(kit)
+    chain, own = passed(kit)
     t, ideas = kit.get("tests") or {}, ideas_of(kit)
     marks = {"founder": kit.get("founder"), "ideas": [{k: v for k, v in i.items() if k not in ("research", "earlier_record")} for i in ideas], "research": [i.get("research") for i in ideas],
              "choice": kit.get("chosen"), "talks": t.get("interviews"), "tests": {k: v for k, v in t.items() if k != "interviews"}, "kits": kit.get("kits"), "call": kit.get("decision"),
              "brief": kit.get("brief"), "parked": [e.get("name") for e in parked_of(kit)]}
     first_open = next((g["id"] for g in GATES if not chain[g["id"]]), "")
-    return {"failed": [g for g in COUNTS if failed(kit, g)], "revising": first_open if (kit.get("decision") or {}).get("call") == "revise" else "",
+    return {"failed": [g for g in COUNTS if failed(kit, g, own)], "revising": first_open if (kit.get("decision") or {}).get("call") == "revise" else "",
             "recorded": len([i for i in t.get("interviews") or [] if isinstance(i, dict)]), "kits": sum(1 for g in KIT_FIELDS if prepared(kit, g)), "marks": {k: print_of(v) for k, v in marks.items()},
             "stage": stage(kit), "tests_passed": sum(1 for v in chain.values() if v), "ideas": len(ideas_of(kit)), "chosen": one_line(choice(kit)),
             "work_for": kit["work_for"].strip() if isinstance(kit.get("work_for"), str) else "", "chosen_id": idea_id(picked(kit)),
@@ -2242,9 +2244,11 @@ def runs_line(kit, g, plain=False):
     return " ".join(parts + ["%s run: %s." % (ORDINAL[len(old)], ran(g, now, plain))] if now.get("done") else parts)
 
 
-def seen_lines(kit, plain=False):
-    """What each test recorded, in one plain line. Nothing for a test that is not done. plain=True is for the page, which says 'said yes' where the record says 'committed'."""
+def seen_lines(kit, plain=False, got=None):
+    """What each test recorded, in one plain line. Nothing for a test that is not done. plain=True is for the page, which says 'said yes' where the record says 'committed'.
+    got is what passed() found, when the caller already has it."""
     t, f = kit.get("tests") or {}, kit.get("founder") or {}
+    chain, own = got or passed(kit)
     d, r, p, pr, a = (t.get(k) or {} for k in ("demand", "delivered", "price", "prototype", "access"))
     S = lambda v: str(v if v is not None else "")
     n_good, n_all = counted(kit), len(t.get("interviews") or [])
@@ -2255,9 +2259,9 @@ def seen_lines(kit, plain=False):
             "price": ran("price", p, plain) if p.get("done") else "",
             "prototype": ran("prototype", pr) if pr.get("done") else ""}
     for g in COUNTS:
-        if failed(kit, g):
+        if failed(kit, g, own):
             seen[g] = "Did not pass yet: " + seen[g]
-    if EXISTING(kit) and not a.get("done") and passed(kit)[0]["access"]:
+    if EXISTING(kit) and not a.get("done") and chain["access"]:
         seen["access"] = "Passed from your existing customers: %s you can reach (%s)" % (S(f.get("customers_reachable")), S(f.get("serves")))
     return seen
 
@@ -2302,7 +2306,7 @@ def unscored_only(kit, fix):
 
 def render(kit):
     f, ideas, ch, t = kit.get("founder") or {}, [i for i in kit.get("ideas") or [] if isinstance(i, dict)], kit.get("chosen") or {}, kit.get("tests") or {}
-    chain, _ = passed(kit)
+    chain, own = passed(kit)
     mine = picked(kit)
     pick = mine is not None
     stopped = (kit.get("decision") or {}).get("call") == "stop"
@@ -2344,6 +2348,7 @@ def render(kit):
         if about:
             care += '<div class="risknote"><b>Take care: %s.</b> %s <span>This is about: %s.</span></div>' % (E(x), E(SENSITIVE[x]), E(", ".join(about)))
 
+    care_here = any(x in SENSITIVE for x in sensitive_of(mine or {}) or [])  # under the choice when the chosen idea needs it, with the ideas otherwise
     # the ten questions. Before anything is scored the table lists the questions alone; a score not given yet says so, and a total shows only for an idea scored on all ten
     cols = ranked if any(total(i) or (i.get("scores") or {}) for i in ranked) else []
     head = "".join('<th scope="col">%s%s</th>' % (E(i.get("name")), "<span>%s</span>" % ("stopped" if stopped else "chosen") if is_pick(i) else "") for i in cols)
@@ -2368,7 +2373,7 @@ def render(kit):
                  else "Not scored yet. Each idea gets a 0, 1 or 2 on each of these questions. The total will compare these ideas with each other. It is not a forecast.")
 
     n_int = counted(kit)
-    seen = seen_lines(kit, plain=True)
+    seen = seen_lines(kit, plain=True, got=(chain, own))
     first_open = next((g["id"] for g in GATES if not chain[g["id"]]), None)
     kits_here = not misplaced(kit)  # a kit written for another idea is never offered under this one
     st = stage(kit)
@@ -2380,7 +2385,7 @@ def render(kit):
     ladder, first_kit = "", True
     for n, g in enumerate(GATES, 1):
         gid, ok = g["id"], chain[g["id"]]
-        here, fell = gid == first_open and bool(pick) and not stopped, failed(kit, gid)
+        here, fell = gid == first_open and bool(pick) and not stopped, failed(kit, gid, own)
         state = "Passed" if ok else "Did not pass yet" if fell else "You are here" if here else "Not started"
         shown = seen[gid][len("Did not pass yet: "):] if fell else seen[gid]
         note = "<em>%s</em>" % E(shown[:1].upper() + shown[1:]) if shown and (ok or (gid == "interviews" and n_int) or fell) else ""
@@ -2422,7 +2427,7 @@ def render(kit):
         left_out = lambda k: "Skipped in the quick pass" if FAST(kit) and not txt(ch.get(k)) else ch.get(k)
         rows = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (lab, E(left_out(k))) for lab, k in (
             ("Why this one", "reason"), ("What would have to be true", "riskiest_assumption"), ("The smallest test of that", "cheapest_test"), ("Stop or change course if", "stop_if")))
-        chosen_box = '<h2>The choice</h2><p class="sub">Why this one, and what would change your mind.</p><div class="box"><dl>%s</dl></div>%s' % (rows, care)
+        chosen_box = '<h2>The choice</h2><p class="sub">Why this one, and what would change your mind.</p><div class="box"><dl>%s</dl></div>%s' % (rows, care if care_here else "")
     dec = kit.get("decision") or {}
     dec_box = ""
     if dec.get("call") in ("continue", "revise", "stop"):
@@ -2483,7 +2488,7 @@ def render(kit):
     if pick and others:  # once one is chosen, the others fold away: they are a click off, and the tests come first. On paper they are all there
         cards = '<div class="ideas">%s</div>%s' % ("".join(card(i) for i in ranked if is_pick(i)),
                                                    fold("The %s you compared it with" % ("other idea" if len(others) == 1 else "%d other ideas" % len(others)), '<div class="ideas">%s</div>' % "".join(card(i) for i in others), "fold others"))
-    sections = {"ideas": ("The ideas", '<h2>The ideas</h2><p class="sub">Each thing said about the customer is marked with how well it is known. %s</p>%s%s%s' % (legend, no_web, "" if pick else care, cards)),
+    sections = {"ideas": ("The ideas", '<h2>The ideas</h2><p class="sub">Each thing said about the customer is marked with how well it is known. %s</p>%s%s%s' % (legend, no_web, "" if care_here else care, cards)),
                 "scores": ("Side by side", '<h2>Side by side</h2><p class="sub">%s</p>%s' % (table_sub, table)),
                 "choice": ("The choice", chosen_box), "cost": ("The cost check", cost_box),
                 "tests": ("The tests", '<h2>The tests, in order</h2><p class="sub">Each one is small and cheap. They are tests of the idea, not of you. A later test cannot make up for an earlier one, and a test that does not pass is a result, not a defeat.</p>'
@@ -2573,7 +2578,7 @@ SET_ASIDE = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 
 # How many ruled lines each thing to write down gets. A line is 9.5 mm high, and the lines of one sheet fill one printed page.
 LINES = {"Who": 2, "Date": 2, "Customer": 2, "Minutes": 1, "Hours it took": 1, "Shown to": 1, "Acted": 1, "Asked": 1, "Said yes": 1, "Finished without help": 1, "Was the result good": 1, "Where it was shown": 1,
-         "How often": 2, "What went wrong": 17, "Where they got stuck": 17}
+         "How often": 2, "What it cost them": 2, "What went wrong": 17, "Where they got stuck": 17}
 
 
 def sheet(title, fields, cls="block sheet", lines=3, tip=""):
@@ -2669,7 +2674,7 @@ def set_aside(kit, folder, every=False):
     """Kit pages and the promise page that the record no longer stands behind are replaced with a short notice, so nothing on disk looks current when it is not:
     every page when the work on the board belongs to another idea or the chosen idea has just changed, and otherwise the page of any kit that is not prepared.
     Returns the files replaced."""
-    every, gone, today = every or bool(misplaced(kit)) or bool(owner(kit)[1]), [], date.today().isoformat()
+    every, gone, today = every or bool(misplaced(kit)) or bool(owner(kit)[1]), [], nice(date.today().isoformat())
     for g in KIT_FIELDS:
         if every or not prepared(kit, g):
             gone += [Path(folder) / "kits" / f"{g}.html"] + ([Path(folder) / "promise" / "index.html"] if g == "demand" else [])
@@ -2725,14 +2730,14 @@ def cmd_kit(a):
 def summary(kit):
     """The record in a few plain lines, to paste into the conversation: the next step, the chosen idea, each test with where it stands, and the ideas with
     their totals. No command and no file name is in it, and every word went through the same checks as the page."""
-    f, mine, chain = kit.get("founder") or {}, picked(kit), passed(kit)[0]
-    stopped, seen = (kit.get("decision") or {}).get("call") == "stop", seen_lines(kit, plain=True)
+    f, mine, (chain, own) = kit.get("founder") or {}, picked(kit), passed(kit)
+    stopped, seen = (kit.get("decision") or {}).get("call") == "stop", seen_lines(kit, plain=True, got=(chain, own))
     first_open = next((g["id"] for g in GATES if not chain[g["id"]]), None)
     out = ["Idea Lab for %s, %s%s" % (txt(f.get("name")), nice(date.today().isoformat()), " (a quick pass)" if FAST(kit) else ""), "", "Your next step: " + next_step(kit), ""]
     if mine is not None:
         out += ["Your idea: %s%s" % (txt(mine.get("name")), " (stopped)" if stopped else ""), "For: %s. The job that hurts: %s" % (txt(mine.get("customer")).rstrip(". "), txt(mine.get("painful_job"))), "", "The tests, in order:"]
         for n, g in enumerate(GATES, 1):
-            gid, fell = g["id"], failed(kit, g["id"])
+            gid, fell = g["id"], failed(kit, g["id"], own)
             state = "Passed" if chain[gid] else "Did not pass yet" if fell else "You are here" if gid == first_open and not stopped else "Not started"
             shown = seen[gid][len("Did not pass yet: "):] if fell else seen[gid] if chain[gid] or (gid == "interviews" and counted(kit)) else ""
             out.append("%d. %s (%s)%s" % (n, TEST_NAME[gid], state, ": " + (runs_line(kit, gid, True) or shown) if shown else ""))

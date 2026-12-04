@@ -211,7 +211,7 @@ When routing, give the member the exact words to start the session:
 - Brainstorm Capture → "Capture what we decided"
 - Local Presence Audit (anytime) → "Audit a local business" · "Run a local presence audit" · "Build a dossier for [business]" · "Audit my own shop"
 - Never Miss a Lead (anytime) → "Never miss a lead" · "Set up missed call text back" · "Write my voicemail greeting" · "Follow up my enquiries"
-- Idea Lab (anytime) → "Find me a business idea" · "Open the Idea Lab" · "What business should I start?" · "Is my idea worth building?" · "Test my idea before I build it" · "Continue my Idea Lab" · "Check in on my Idea Lab" · "Idea Lab quick pass" · "I have 15 minutes, find me an idea" · "New product for my existing customers" · "Find a new product for my business" · "Prepare my interview questions" · "Here are my interview notes" · "Park this idea" · "Hand my idea to Build It"
+- Idea Lab (anytime) → "Find me a business idea" · "Open the Idea Lab" · "What business should I start?" · "Is my idea worth building?" · "Test my idea before I build it" · "Continue my Idea Lab" · "Check in on my Idea Lab" · "Idea Lab quick pass" · "I have 15 minutes, find me an idea" · "New product for my existing customers" · "Find a new product for my business" · "Prepare my interview questions" · "Here are my interview notes" · "Park this idea" · "Hand my idea to Build It" · "Make my Idea Lab a full run"
 - Bring Them Back (anytime) → "Bring them back" · "Win back past customers" · "Set up a customer reminder" · "Ask for referrals" · "Plan my seasonal promotions"
 
 ## Themes on the 2026 roadmap (sessions arriving through the year)
