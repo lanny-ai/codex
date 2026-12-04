@@ -84,6 +84,6 @@ Make it a full run only when the member asks ("Make my Idea Lab a full run", "fi
 5. Ask whether three ideas were enough. This is the moment to add a fourth or to park one.
 6. `check` until no `FIX` line is left, then `sheet`. The "Quick pass" mark is gone. Carry on with the tests.
 
-`deepen` on a record that is already a full run says so, changes nothing and ends with exit code 1. `quick` on a record that is already a quick pass does the same.
+`deepen` on a record that is already a full run says so in one plain line, changes nothing and ends with exit code 0. `quick` on a record that is already a quick pass does the same.
 
 **To undo it.** If the member is called away before the questions are answered, run `idea_lab.py quick IdeaLab/lab.json` (`deepen --undo` does the same). Nothing else is changed, so the record is a quick pass again and the page and the kits can be made as before. The timeline shows both steps: "Made a full run", then "Made a quick pass again". No hand edit is needed.

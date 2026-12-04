@@ -615,7 +615,7 @@ def main():
     rc, out, _ = run(d, "check", f)
     check("deepen: the full rules apply afterwards", rc != 0 and "FIX:  chosen: What would make you stop is empty" in out and "FIX:  founder: The problems you have seen yourself is empty" in out and "skipped in the quick pass" not in out, out)
     rc, out, err = run(d, "deepen", f)
-    check("deepen: a full run cannot be deepened again", rc != 0 and "already a full run" in err and lab(f) == after)
+    check("deepen: a full run cannot be deepened again", rc == 0 and "already a full run" in out and lab(f) == after)
     after["founder"]["problems_seen"] = "Recall lists nobody works."
     after["chosen"].update(stop_if="Fewer than two of five say yes.", riskiest_assumption="Practices will let an outsider near the list.")
     after["ideas"][2]["sensitive"] = ["none"]
@@ -1629,7 +1629,7 @@ def main():
           ("**What the first version includes**", "**The steps to the first useful result**", "**How you will know it works**", "**What AI makes possible here**", "**What happens when the AI is wrong**"))
           and "**Where first users got stuck**\n\n> Uploading the list" in files["build-it.md"].split("## For this session")[1])
     check("handoff: Signature Offer gets the price test, the delivery by hand, why they come back and how they pay", all(x in files["signature-offer.md"].split("## For this session")[1] for x in
-          ("**Price shown**\n\n> $300 a month", "**Asked**\n\n> 6", "**Committed**\n\n> 2", "**Delivered by hand to**\n\n> 3", "**Good results**\n\n> 3", "**Hours each**\n\n> 4", "**What went wrong**\n\n> Two wrong phone numbers"))
+          ("**Price shown**\n\n> $300 a month", "**Asked**\n\n> 6", "**Said yes**\n\n> 2", "**Delivered by hand to**\n\n> 3", "**Good results**\n\n> 3", "**Hours each**\n\n> 4", "**What went wrong**\n\n> Two wrong phone numbers"))
           and all(files["signature-offer.md"].count(x) == 1 for x in ("**Why they come back**", "**How they pay (a guess to test)**")))
     check("handoff: Lead Capture gets the demand test and the one way customers find it", all(x in files["lead-capture.md"].split("## For this session")[1] for x in
           ("**What was shown in the demand test**\n\n> One page with a sign-up", "**Where**\n\n> The Facebook group", "**Shown to**\n\n> 120", "**Acted**\n\n> 9", "**What counted as acting**")) and files["lead-capture.md"].count("**One way customers find it**") == 1)
@@ -2847,8 +2847,8 @@ def main():
     refusals_ = (("check a file that is not there", ("check", d / "nope.json")), ("park with no reason", ("park", f, "First 30 Days")), ("park an idea nobody has", ("park", f, "Nope", "--reason", "x")), ("unpark an idea nobody parked", ("unpark", f, "Nope")),
                  ("deepen a full run", ("deepen", f)), ("kit for a test nobody has", ("kit", f, "--test", "survey")), ("ready too early", ("ready", f)), ("handoff too early", ("handoff", f)), ("new over a file that is there", ("new", "--name", "X")), ("sheet with something to fix", ("sheet", f)))
     counts = {name: (run(d, *args)) for name, args in refusals_}
-    check("refusals: every one of them prints exactly one NEXT line, and no command name inside it", all(rc != 0 and out.count("NEXT:") == 1 and "idea_lab" not in next(l for l in out.splitlines() if l.startswith("NEXT:")) for rc, out, err in counts.values()),
-          {n: (rc, out.count("NEXT:")) for n, (rc, out, err) in counts.items() if rc == 0 or out.count("NEXT:") != 1})
+    check("refusals: every one of them prints exactly one NEXT line, and no command name inside it", all((rc != 0 or name == "deepen a full run") and out.count("NEXT:") == 1 and "idea_lab" not in next(l for l in out.splitlines() if l.startswith("NEXT:")) for name, (rc, out, err) in counts.items()),
+          {n: (rc, out.count("NEXT:")) for n, (rc, out, err) in counts.items() if (rc == 0 and n != "deepen a full run") or out.count("NEXT:") != 1})  # 2.5: deepen on a full run has nothing to change, and ends with 0
 
     # ---- UX-15, UX-21, UX-22: kinder and more exact words
     rc, page, _ = page_of(stages["stopped"])
@@ -4311,7 +4311,7 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
     r3, r4, r5 = run(d, "sheet", f), run(d, "quick", f), run(d, "deepen", f, "--undo")
     check("quick: undoing deepen is a command, nothing else changes, the page can be made again, and the timeline says so", mid["mode"] == "full" and r1[1].startswith("Now a full run.") and r2[0] == 0 and back["mode"] == "fast"
           and r2[1].startswith("A quick pass again. Nothing was removed.") and r2[1].count("NEXT:") == 1 and same_words(f, json.dumps(dict(mid, mode="fast"))) and r3[0] == 0
-          and "Made a quick pass again" in (d / "IdeaLab/Idea_Lab.html").read_text() and "Made a full run" in (d / "IdeaLab/Idea_Lab.html").read_text() and r4[0] == 1 and "already a quick pass" in r4[2] and r5[0] == 1, r2[1] + r4[2])
+          and "Made a quick pass again" in (d / "IdeaLab/Idea_Lab.html").read_text() and "Made a full run" in (d / "IdeaLab/Idea_Lab.html").read_text() and r4[0] == 0 and "already a quick pass" in r4[1] and r5[0] == 0, r2[1] + r4[1])
     d, f = readied()
     run(d, "deepen", f, "--undo")
     check("quick: deepen --undo does the same", lab(f)["mode"] == "fast" and lab(f)["history"][-1]["event"] == "quick")
@@ -4641,7 +4641,97 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
         check(f"D11: a second idea with the name of the chosen one, {name}, gets the two lines about the name and nothing about whose work it is", rc == 1 and out.count("two ideas share this name") == 2
               and "belong to" not in out and "RUN:" not in out and "NEXT: Fix the 2 things above first." in out and out.count("FIX:") == 2, out)
 
-    check("versions: script 2.4 with assets 2.2", mod.VERSION == "2.4" and SPEC["version"] == "2.2" and run(d, "selfcheck")[1].strip() == "Idea Lab script 2.4, assets 2.2: ready")
+    # ---- 2.5: the last small fixes
+    d, f = readied()
+    was = lab(f)["chosen"]
+    pages = {p: p.read_text(encoding="utf-8") for p in sorted((d / "IdeaLab/kits").glob("*.html"))}
+    edit(f, lambda k: k["chosen"].update(idea=B, idea_id=next(i["id"] for i in k["ideas"] if i["name"] == B)))
+    rc, out, err = sw(d, f, A)
+    now = lab(f)
+    check("F1: a choice typed over by hand, then a switch to the idea that owns the board: its four choice fields stay, its pages stay, and the switch says it only repaired the choice", rc == 0 and now["chosen"] == was
+          and all(was[x] and now["chosen"][x] == was[x] for x in ("reason", "riskiest_assumption", "cheapest_test", "stop_if")) and len(pages) == 6 and all(p.read_text(encoding="utf-8") == t for p, t in pages.items())
+          and "Only the choice was repaired: its name and its id." in out and "nothing was moved or set aside" in out and "back on the board" not in out and "Set aside" not in out and out.count("NEXT:") == 1
+          and "earlier_record" not in next(i for i in now["ideas"] if i["name"] == A) and now["history"][-1]["event"] == "switch" and live_handoff(d) and run(d, "check", f)[1].startswith("\n0 to fix, 0 to look at."), out + err + json.dumps(now["chosen"]))
+    d, f = readied()
+    edit(f, lambda k: k["chosen"].update(idea=B, idea_id=next(i["id"] for i in k["ideas"] if i["name"] == B)))
+    rc, out, err = sw(d, f, B)
+    check("F1: the switch the tool prints still moves the work: the first idea keeps everything and the other starts clean", rc == 0 and "Everything done for 'Recall Rescue' was kept with it" in out
+          and "'First 30 Days' starts with a clean board." in out and next(i for i in lab(f)["ideas"] if i["name"] == A)["earlier_record"]["tests"]["price"]["done"] is True, out + err)
+
+    d, f = readied()
+    for c in (("park", f, "No Such Idea", "--reason", "No time."), ("park", f, A, "--reason", ""), ("switch", f, "No Such Idea", "--reason", "The member asked."), ("switch", f, A, "--reason", "The member asked."), ("unpark", f, "No Such Idea")):
+        p = subprocess.run([sys.executable, "-B", str(KIT), *map(str, c)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=str(d), timeout=60, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        lines = p.stdout.strip().split("\n")
+        check(f"F2: {c[0]} that refuses prints the reason first and the one next step last ({lines[0][:40]})", p.returncode == 1 and len(lines) == 2 and lines[0].startswith("Cannot ") and lines[1].startswith("NEXT: ")
+              and run(d, *c)[2].startswith("Cannot ") and run(d, *c)[1].startswith("NEXT: "), p.stdout)
+    for c, word in ((("deepen", f), "This is already a full run. Nothing was changed."), (("quick", f), ""), (("quick", f), "This is already a quick pass. Nothing was changed."), (("deepen", f, "--undo"), "This is already a quick pass. Nothing was changed.")):
+        raw = f.read_text()
+        p = subprocess.run([sys.executable, "-B", str(KIT), *map(str, c)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=str(d), timeout=60, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        lines = p.stdout.strip().split("\n")
+        if word:
+            check(f"F3: {' '.join(map(str, c[::2]))} with nothing to change says so in one line, gives one next step, changes nothing and ends with 0", p.returncode == 0 and lines[0] == word and len(lines) == 2
+                  and lines[1].startswith("NEXT: ") and f.read_text() == raw, p.stdout)
+    docs = (SK / "SKILL.md").read_text(encoding="utf-8"), (SK / "references/fast-mode.md").read_text(encoding="utf-8")
+    check("F3: the session and the fast-mode guide say the same: one plain line and exit code 0", "Both end with 0, after one plain line and one `NEXT:` line, when there is nothing to change" in docs[0] and "Both also end with 1" not in docs[0]
+          and "says so in one plain line, changes nothing and ends with exit code 0" in docs[1])
+
+    def asked(q):
+        """What the kit rules say about six honest kits whose first question is this one: the lines to fix."""
+        mod.SHAPE = []
+        return [x for x in mod.problems(base(web_search="no", kits=kits(interviews__questions=qs(q))))[0] if x.startswith("kits: ")]
+
+    for q in ("Could you walk me through how you decided whether it was any good?", "Could you walk me through what you did that day?", "Can you tell me how you handled it?", "Would you describe what you tried before that?"):
+        check(f"F4: a request to describe what the person did passes ({q[:44]})", mod.asks(q) == "" and asked(q) == [], (mod.asks(q), asked(q)))
+    for q in ("Would you use this?", "How much would you pay for this?", "Do you not find the log a waste of time?", "Could you walk me through how you would decide?", "Could you walk me through it?", "Could you tell me how you need it to work?",
+              "Could you tell me how you decided, and would you pay for a fix?", "Would you use it the way you used the last one?"):
+        check(f"F4: a hypothetical, a price guess and a leading no are still refused ({q[:44]})", mod.asks(q) != "" and any("is leading or about the future" in x for x in asked(q)), mod.asks(q))
+
+    d, f = folder(base())
+    sw(d, f, B)
+    edit(f, lambda k: (k["chosen"].update(WHY), k["decision"].update(call="stop", reason="No one answered.")))
+    rc, out, err = run(d, "park", f, B, "--reason", "Stopped.")
+    empty = next(i for i in lab(f)["ideas"] if i["name"] == A)["earlier_record"]
+    check("F5: after a stopped idea is parked, an idea whose kept board is empty is not said to have earlier tests kept", rc == 0 and not mod.tested(empty["tests"]) and "earlier tests kept" not in out
+          and "NEXT: Score the ideas and choose one." in out and not mod.holds(empty), out)
+    d, f = folder(base(tests=copy.deepcopy(T1)))
+    run(d, "checkin", f), sw(d, f, B)
+    edit(f, lambda k: (k["chosen"].update(WHY), k["decision"].update(call="stop", reason="No one answered.")))
+    rc, out, err = run(d, "park", f, B, "--reason", "Stopped.")
+    check("F5: an idea whose kept record holds a recorded test is still named", rc == 0 and "Recall Rescue has earlier tests kept, and they come back with the switch." in out
+          and mod.holds({"kits": kits()}) and mod.holds({"brief": {"customer": "Office managers"}}) and not mod.holds({}) and not mod.holds(blank), out)
+
+    d, f = folder(apart(ready_file(kits=kits())))
+    proto = lab(f)["tests"]["prototype"]
+    edit(f, lambda k: (k["tests"].update(prototype=copy.deepcopy(blank["tests"]["prototype"])), k["decision"].update(call="unknown", reason="")))
+    run(d, "checkin", f)
+    edit(f, lambda k: (k["tests"].update(prototype=proto), recust(k)))
+    got = every(d, f, ("check", "text", "ready"))
+    every_test = ": " + ", ".join(SPEC["plain"]["tests"][g] for g in mod.TEST_IDS) + ". They were recorded for the earlier"
+    check("F6: a test recorded after the last entry is listed with the others when the customer changes: the line to look at, the summary and ready name all six", "Can they use it without help?" in every_test
+          and "was changed after these tests were recorded" + every_test + " customer or job" in got["check"][1] and "was changed after these tests were recorded" + every_test + " wording" in got["text"][1]
+          and "Will they pay?, Can they use it without help?)" in got["ready"][1], got["check"][1] + got["text"][1] + got["ready"][1])
+
+    NOTHING = "This is a quick pass: some parts were skipped, and nothing has been tested yet. It is a first look, not a decision."
+    k = base(mode="fast", web_search="no", path="existing")
+    k["founder"].update(sells="Cleanings and checkups", serves="Families within ten minutes of the practice", customers_reachable=40)
+    outs = [run(d, "text", f) for d, f in (folder(base(mode="fast", web_search="no")), folder(k), folder(base(mode="fast", web_search="no", tests=copy.deepcopy(T1))))]
+    check("F7: the summary of a quick pass says nothing has been tested yet until a test is recorded, before any kit exists and when the first step is met from the member's own customers",
+          all(r[0] == 0 for r in outs) and NOTHING in outs[0][1] and NOTHING in outs[1][1] and "nothing has been tested yet" not in outs[2][1]
+          and "This is a quick pass: some parts were skipped. It is a first look, not a decision." in outs[2][1], outs[1][1][:600] + outs[1][2])
+
+    d, f = folder(base())
+    edit(f, lambda k: k["ideas"][0].update(cost=dict(per_user=3, price=9)))
+    rc, out, err = run(d, "check", f)
+    check("F8: an unknown key in the cost check gets a line to look at that names it and the keys that are read", rc == 0 and line_at(out, "ideas[0].cost", "LOOK: idea: Idea 1 (Recall Rescue), the cost check has keys that the script does not read: per_user, price.",
+          "The keys it reads are: per_use, uses_per_month, other_per_month, price_per_month, your_hours_per_customer_per_month, currency"), out)
+    edit(f, lambda k: k["ideas"][0].update(cost=dict(per_use=1, uses_per_month=10, other_per_month=5, price_per_month=60, your_hours_per_customer_per_month=2, currency="$")))
+    check("F8: a cost check with only the keys that are read gets no such line", "does not read" not in run(d, "check", f)[1])
+
+    d, f = readied()
+    so = (d / "IdeaLab/handoff/signature-offer.md").read_text(encoding="utf-8")
+    check("handoff: the Signature Offer file says 'Said yes', not 'Committed'", "**Said yes**\n\n> 2" in so and "**Committed**" not in so, so[-900:])
+
+    check("versions: script 2.5 with assets 2.2", mod.VERSION == "2.5" and SPEC["version"] == "2.2" and run(d, "selfcheck")[1].strip() == "Idea Lab script 2.5, assets 2.2: ready")
 
     print(f"\n{sum(RESULTS)}/{len(RESULTS)} passed")
     sys.exit(0 if all(RESULTS) else 1)

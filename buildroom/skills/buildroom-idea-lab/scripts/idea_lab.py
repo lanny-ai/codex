@@ -24,7 +24,7 @@ import argparse, functools, html, json, os, re, stat, sys
 from datetime import date
 from pathlib import Path
 
-VERSION = "2.4"
+VERSION = "2.5"
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / "assets" / "lab.json"
 NEEDS = ("version", "note", "labels", "plain", "claims", "criteria", "gates", "brief", "sensitive", "cost", "research_claims", "kit_fixed", "existing_fields")
@@ -324,6 +324,8 @@ PAST = re.compile(r"\blast (?:time|week|month|year|quarter|night|\w+day)\b|\byes
                   r"|\b(?:what|how|who|when|where|why|which)(?: \w+){0,3} did\b|^did \w+|\bdidn't\b|\bhave you (?:tried|ever|done|used|paid)\b|\bwhat have you\b", re.I)
 # A polite request to be told about something past ("Could you walk me through last Monday?") is a question about what happened, not a hypothetical.
 POLITE = re.compile(r"\b(?:could|can|would) you (?:please |kindly |just )?(?=(?:walk me through|talk me through|take me through|tell me|show me|describe)\b)", re.I)
+# What a polite request asks to be told, when it is about what the person did: "how you decided", "what you did that day". Only read after a polite opening.
+TOLD = re.compile(r"\b(?:what|how|why|when|where) (?:you|they|he|she|we) (?:(?!need\b|feed\b|speed\b|proceed\b|succeed\b)\w{2,}ed|did|chose|went|got|made|found|knew|took|came|dealt|paid|ran|kept|told|saw|began|spent|wrote|sent|picked)\b", re.I)
 # A question that asks for a no to be taken back is leading, whatever tense it is in: "Do you not find the log a waste of time?"
 NEGATIVE = re.compile(r"^\W*(?:do|does|did|is|are|was|were|have|has|had|would|could|should|can) (?:you|it|that|this|they|he|she|we) not\b|^\W*(?:don'?t|doesn'?t|didn'?t|isn'?t|aren'?t|wasn'?t|weren'?t|haven'?t|wouldn'?t) (?:you|it|that|this|they)\b", re.I)
 # An opinion-seeking or hypothetical form in a question: do you think, how likely, imagine, if we built, my idea, right?
@@ -443,12 +445,17 @@ def one_line(s):
     return " ".join(re.sub(r"[\x00-\x1f\x7f\x85\u2028\u2029]", " ", str(s)).translate(HIDDEN).split())  # every control code and line or paragraph break
 
 
-def refuse(msg, nxt, run=""):
-    """Stop with one plain line saying why, after the one next step."""
+def refuse(msg, nxt, run="", first=False):
+    """Stop with one plain line saying why, after the one next step. first=True prints the reason first and the next step last."""
+    if first:
+        sys.stdout.flush()
+        print(one_line(msg), file=sys.stderr)
+        sys.stderr.flush()
+        msg = 1
     print("NEXT: " + one_line(nxt))
     if run:
         print("RUN: " + one_line(run))
-    sys.exit(one_line(msg))
+    sys.exit(msg if first else one_line(msg))
 
 
 def tidy(kit):
@@ -800,6 +807,12 @@ def kept(i):
     return isinstance(i, dict) and isinstance(i.get("earlier_record"), dict) and bool(i["earlier_record"])
 
 
+def holds(rec):
+    """True when work kept with an idea holds something recorded: a test, a kit or a brief. A clean board that was kept holds nothing."""
+    t = rec.get("tests") if isinstance(rec.get("tests"), dict) else {}
+    return bool(any(started(t, g) for g in TEST_IDS if g == "interviews" or isinstance(t.get(g), dict)) or any(prepared(rec, g) for g in KIT_FIELDS) or "".join(strings(rec.get("brief"))).strip())
+
+
 FILLER = frozenset("ok okay same na none yes yep fine nothing nope".split())  # words that say nothing about what changed
 
 
@@ -846,7 +859,7 @@ def drift(kit, own=None):
     if not (isinstance(was, list) and len(was) == 2) or prints(own) == was or not tested(t):
         return None
     what = " and ".join(w for w, a, b in zip(("who it is for", "the job that hurts"), was, prints(own)) if a != b)
-    began = [g for g in (base["started"] if isinstance(base.get("started"), list) else []) if g in TEST_IDS] or [g for g in TEST_IDS if started(t, g)]
+    began = [g for g in TEST_IDS if g in (base["started"] if isinstance(base.get("started"), list) else []) or started(t, g)]  # every recorded test, the ones recorded since that entry included
     raw = ch.get("changed_after_tests")
     said = sentence(raw, own)
     fresh = bool(said) and (print_of(said) != base.get("ack_print") or base.get("acked_for") == prints(own))
@@ -1446,7 +1459,7 @@ def asks(q):
     """The words that make an interview question leading, hypothetical or about the future, or nothing. Case, spacing and look-alike letters do not count.
     A future form is refused wherever it stands, except a polite request to be told about something past. Past that, a sentence about what already happened passes."""
     for part in re.split(r"(?<=[.?!])\s+", " ".join(q.translate(STRAIGHT).translate(LOOKALIKE).split())):  # one sentence at a time
-        past = PAST.search(part) or re.search(r"\bthe last \w+\b", part, re.I)  # "the last day a machine was down" is about what happened
+        past = PAST.search(part) or re.search(r"\bthe last \w+\b", part, re.I) or (POLITE.search(part) and TOLD.search(part))  # "the last day a machine was down" is about what happened
         found = [m for m in (NEGATIVE.search(part), MODAL.search(POLITE.sub("", part) if past else part), None if past else LEADING.search(part)) if m]
         if found:
             return min(found, key=lambda m: m.start()).group(0)
@@ -1839,6 +1852,10 @@ def problems(kit):
                 fix.append(f"{tag}: it touches {' and '.join(touches)} and 'what could go wrong' does not say enough. Write who could be hurt if an answer is wrong and who checks it")
             elif touches and re.search(r"\bnothing\b[^.!?\n]{0,30}\b(?:wrong|bad|happen)|\bno (?:real |big |serious |known )?(?:risks?|danger|downside)\b|\bcan(?:not|'t) (?:go wrong|fail|hurt)\b|\b(?:completely|totally|perfectly|100 ?%) safe\b", txt(idea.get("risks")), re.I):  # a risk waved away
                 look.append(f"{tag}: it touches {' and '.join(touches)}, and 'what could go wrong' says nothing can. Ask who could be hurt if an answer is wrong, and who checks it")
+        odd = [one_line(k)[:40] for k in idea["cost"] if k not in COST_KEYS + (HOURS_KEY, "currency")] if isinstance(idea.get("cost"), dict) else []
+        if odd:
+            look.append(Done(f"idea: {lead}, the cost check has {'a key' if len(odd) == 1 else 'keys'} that the script does not read: {', '.join(odd[:5])}. "
+                             f"The keys it reads are: {', '.join(COST_KEYS + (HOURS_KEY, 'currency'))} [{here}.cost]"))
         if cost:
             for k in COST_KEYS:
                 if cost.get(k) in (None, ""):
@@ -2149,7 +2166,7 @@ def next_step(kit, below=False):
     if st == "ideas":
         return "Put three to five ideas side by side, each with who it is for, the job that hurts and the cheapest way to test it."
     if st == "choosing":
-        held = [one_line(txt(i.get("name")))[:60] for i in ideas_of(kit) if kept(i) and txt(i.get("name"))]
+        held = [one_line(txt(i.get("name")))[:60] for i in ideas_of(kit) if kept(i) and holds(i["earlier_record"]) and txt(i.get("name"))]
         if held:  # an idea that holds work is never chosen by typing its name: its work would stay behind
             return (f"Pick the idea to work on next and ask your assistant to switch to it. {' and '.join(held[:3])} {'has' if len(held) == 1 else 'have'} earlier tests kept, "
                     "and they come back with the switch.")
@@ -2481,7 +2498,7 @@ def cmd_park(a):
     name, reason = one_line(a.name), one_line(a.reason)
     ideas = kit.get("ideas") if isinstance(kit.get("ideas"), list) else []
     n = find(ideas, a.name.strip())
-    no = lambda why: refuse(why, next_line(kit, []))
+    no = lambda why: refuse(why, next_line(kit, []), first=True)
     if not reason:
         no('Cannot park without a reason. Use --reason "..."')
     if faults(reason):
@@ -2489,7 +2506,7 @@ def cmd_park(a):
     if n is None:
         no(f"Cannot park '{name}': it is not one of the ideas")
     if isinstance(kit.get("parked", []), list) is False:
-        refuse(f"Cannot park '{name}': parked in this file is not a list.", "Fix the shape of the record first.", f"idea_lab.py check {a.kit}")
+        refuse(f"Cannot park '{name}': parked in this file is not a list.", "Fix the shape of the record first.", f"idea_lab.py check {a.kit}", first=True)
     bad = faults("\n".join(txt(ideas[n].get(k)) for k in IDEA_FIELDS))
     if bad:
         no(f"Cannot park '{name}': fix the words first, then park it. In this idea, {bad[0]}")
@@ -2552,7 +2569,7 @@ def cmd_unpark(a):
     name = one_line(a.name)
     parked = kit.get("parked") if isinstance(kit.get("parked"), list) else []
     n = find(parked, a.name.strip())
-    no = lambda why: refuse(why, next_line(kit, []))
+    no = lambda why: refuse(why, next_line(kit, []), first=True)
     if n is None:
         no(f"Cannot unpark '{name}': it is not in the parking lot")
     if find(kit.get("ideas") or [], a.name.strip()) is not None:
@@ -2588,7 +2605,7 @@ def cmd_switch(a):
     kit = load(a.kit)
     sound(a.kit)
     name, reason = one_line(a.name), one_line(a.reason)
-    no = lambda why: refuse(why, next_line(kit, []))
+    no = lambda why: refuse(why, next_line(kit, []), first=True)
     if not reason:
         no('Cannot switch without a reason. Use --reason "..."')
     if faults(reason):
@@ -2597,8 +2614,23 @@ def cmd_switch(a):
     if target is None:
         no(f"Cannot switch to '{name}': it is in the parking lot. Bring it back first" if named(kit, a.name.strip(), True) is not None else f"Cannot switch to '{name}': it is not one of the ideas")
     if owner(kit)[1] or [x for x in stamp_faults(kit) if "[id]" in x or "[chosen.idea_id]" in x]:
-        refuse(f"Cannot switch to '{name}': the ids in this record must be fixed first.", "Fix the ids in the record first.", f"idea_lab.py check {a.kit}")
+        refuse(f"Cannot switch to '{name}': the ids in this record must be fixed first.", "Fix the ids in the record first.", f"idea_lab.py check {a.kit}", first=True)
     stamp(kit)
+    if owner(kit)[0] is target and picked(kit) is not target and has_work(kit) and not kept(target):
+        # the work on the board is already this idea's, and only the choice was typed over by hand: the choice is repaired, and nothing else moves
+        ch = kit["chosen"] if isinstance(kit.get("chosen"), dict) else {}
+        kit["chosen"] = {**blank_record()["chosen"], **ch, "idea": txt(target.get("name")), "idea_id": idea_id(target)}
+        log(kit, "switch", txt(target.get("name")))
+        kit["history"][-1]["reason"] = reason
+        save(a.kit, kit)
+        called = one_line(txt(target.get("name")))
+        print(f"'{called}' is the chosen idea again: {reason}")
+        print(f"The tests, kits and brief on the board were already the work of '{called}', so nothing was moved or set aside. Only the choice was repaired: its name and its id.")
+        fix = problems(kit)[0]
+        print("NEXT: " + next_line(kit, fix))
+        if run_line(kit, fix, a.kit):
+            print("RUN: " + run_line(kit, fix, a.kit))
+        return
     again = picked(kit) is target and not misplaced(kit)
     if again and not kept(target):
         no(f"Cannot switch to '{name}': it is already the chosen idea")
@@ -2637,7 +2669,9 @@ def cmd_deepen(a):
     kit = load(a.kit)
     sound(a.kit)
     if not FAST(kit):
-        refuse("This is already a full run.", next_line(kit, []))
+        print("This is already a full run. Nothing was changed.")
+        print("NEXT: " + next_line(kit, problems(kit)[0]))
+        return
     kit["mode"] = "full"
     stamp(kit)
     fix, look = log(kit, "deepen")
@@ -2652,7 +2686,9 @@ def cmd_quick(a):
     kit = load(a.kit)
     sound(a.kit)
     if FAST(kit):
-        refuse("This is already a quick pass.", next_line(kit, []))
+        print("This is already a quick pass. Nothing was changed.")
+        print("NEXT: " + next_line(kit, problems(kit)[0]))
+        return
     kit["mode"] = "fast"
     stamp(kit)
     fix, look = log(kit, "quick")
@@ -3366,7 +3402,7 @@ def summary(kit):
     first_open = next((g["id"] for g in GATES if not chain[g["id"]]), None)
     out = ["Idea Lab for %s, %s%s" % (txt(f.get("name")), nice(date.today().isoformat()), " (a quick pass)" if FAST(kit) else ""), "", "Your next step: " + next_step(kit, below=True), ""]
     if FAST(kit):  # said in so many words, so the summary can stand in for the page on a phone
-        out += ["This is a quick pass: some parts were skipped%s. It is a first look, not a decision." % ("" if any(chain.values()) else ", and nothing has been tested yet"), ""]
+        out += ["This is a quick pass: some parts were skipped%s. It is a first look, not a decision." % ("" if any(started(kit.get("tests") or {}, g) for g in TEST_IDS) else ", and nothing has been tested yet"), ""]
     if mine is not None:
         out += ["Your idea: %s%s" % (txt(mine.get("name")), " (stopped)" if stopped else ""), "For: %s. The job that hurts: %s" % (txt(mine.get("customer")).rstrip(". "), txt(mine.get("painful_job"))), "", "The tests, in order:"]
         for n, g in enumerate(GATES, 1):
@@ -3501,7 +3537,7 @@ def handoff_files(kit, when=""):
     own = {"build-it": [md("Where first users got stuck", pr.get("where_they_got_stuck")),
                         md("What went wrong when it was done by hand", r.get("what_went_wrong")), md("What the founder wants to stay away from", f.get("constraints")),
                         md("Hours a week the founder has", f.get("hours_per_week")), web] + cost,
-           "signature-offer": [md("Price shown", p.get("price_shown")), md("Asked", p.get("asked")), md("Committed", p.get("committed")), md("Delivered by hand to", r.get("people")), md("Good results", r.get("good_results")),
+           "signature-offer": [md("Price shown", p.get("price_shown")), md("Asked", p.get("asked")), md("Said yes", p.get("committed")), md("Delivered by hand to", r.get("people")), md("Good results", r.get("good_results")),
                                md("Hours each", r.get("hours_each")), md("What went wrong", r.get("what_went_wrong"))],
            "lead-capture": [md("What was shown in the demand test", d.get("what_was_shown")), md("Where", d.get("where")), md("Shown to", d.get("shown_to")), md("Acted", d.get("acted")), md("What counted as acting", d.get("what_counted_as_acting")),
                             md("The promise page: who it is for", demand.get("for_who")), md("The promise page: the promise", demand.get("promise")), md("The promise page: what they get", demand.get("what_they_get")),
