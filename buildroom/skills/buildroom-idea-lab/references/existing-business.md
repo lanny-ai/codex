@@ -11,7 +11,7 @@ Someone who already has customers starts ahead. They can reach real people this 
 | `sells` | What the business sells today. | Business File §1, "What I do", and §3. |
 | `serves` | Who it serves. | Business File §1, "Who I serve", and §2. |
 | `customers` | Roughly how many past and current customers. A rough count is enough. | Ask, if the file does not say. |
-| `customers_reachable` | A whole number: how many past and current customers they could contact this month. | Ask. |
+| `customers_reachable` | A whole number: how many past and current customers they could contact this month. It starts empty, and the script asks for a number until one is given. 0 is a real answer. | Ask. |
 | `asked_for` | What customers keep asking for that the business does not sell. | Ask. This is the best place to look for an idea. |
 
 ## 2. Read the Business File first, and do not re-ask
@@ -43,7 +43,7 @@ Watch for one trap. A customer who buys one thing from the business will not alw
 
 On the new path the founder writes a list of names. Here, test one passes when `serves` is filled and `customers_reachable` is 5 or more. Do not ask for a separate list. The page says "Passed from your existing customers" with the number and who they are.
 
-If `customers_reachable` is under 5, the test does not pass this way. The member can still run it the usual way, with the `access` kit and a list of names.
+If `customers_reachable` is under 5 (0 included), the test does not pass this way. The member can still run it the usual way, with the `access` kit and a list of names.
 
 Every other test runs as on the new path: five conversations, the demand test, the result by hand, the price, the first use. Existing customers are easier to reach, and politer. Remind the member that a kind word from a loyal customer is still not demand.
 

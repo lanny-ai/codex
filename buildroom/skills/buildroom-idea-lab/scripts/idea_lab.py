@@ -46,8 +46,11 @@ SPEC = spec()
 LABELS, CLAIMS = SPEC["labels"], [c[0] for c in SPEC["claims"]]
 CRIT, GATES, BRIEF = SPEC["criteria"], SPEC["gates"], SPEC["brief"]
 IDEA_FIELDS = ["name"] + CLAIMS + ["why_ai", "founder_advantage", "risks", "cheapest_test"]
+# A blank left to fill in: square or curly brackets, TBD, lorem ipsum, XX.
 LEFTOVER = re.compile(r"\[[^\]]*\]|\{[^}]*\}|\bTBD\b|lorem ipsum|\bXX+\b", re.I)
+# An em or en dash, which the tool's own text and the member's pages never carry.
 DASH = re.compile("[–—]")
+# A promise of money or a sure result: a guarantee, an income or exit figure, passive income, risk free, a multiple of your money.
 PROMISE = re.compile(r"\bguarantee\w*|\$ ?\d[\d,.]{0,40} ?(?:k|m|million|billion)\b.{0,40}\b(?:exit|a (?:month|year)|per (?:month|year)|revenue|income)\b|\b(?:exit|revenue|income)\b.{0,30}\$ ?\d[\d,.]{0,40} ?(?:k|m|million|billion)\b"
                      r"|\b(?:revenue|income|profit) of (?:about |around |over )?\d[\d,.]{0,40} ?(?:k|m|million|billion)\b|\$ ?\d[\d,.]{0,40} (?:a|per) (?:week|month|year) in (?:income|profit)\b"
                      r"|\bpassive income\b|\bget rich\b|\bcan(?:not|'t) fail\b|\bsure thing\b|\bwill (?:make|earn) (?:you )?(?:\$|six|seven|eight)|\brisk[- ]free\b|\bovernight success\b"
@@ -55,18 +58,26 @@ PROMISE = re.compile(r"\bguarantee\w*|\$ ?\d[\d,.]{0,40} ?(?:k|m|million|billion
 # Tested only on a short answer: a long one says more than "it uses AI".
 EMPTY_AI = re.compile(r"^\W*(?:it uses|uses|using|because of|powered by|with)?\W*(?:the )?(?:latest|newest|cutting[- ]edge|advanced|modern)?\W*(?:ai|a\.i\.|gpt|chatgpt|llms?|artificial intelligence)\W*$", re.I)
 # A forecast is a market estimate, or money or a count of people stated as a target for a time to come. A plain count is a fact and is left alone.
+# A figure, with or without a money sign and a word for its size (used inside the forecast patterns).
 AMOUNT = r"\$? ?\d[\d,.]{0,40}(?: ?(?:k|m|bn|million|billion|trillion|thousand)\b)?"
+# A figure in the thousands or more, as a market estimate is written (used inside the forecast patterns).
 LARGE = r"\$? ?\d[\d,.]{0,40} ?(?:k|m|bn|million|billion|trillion)"
+# Words for people counted, words for money earned, and a small count (used inside the forecast patterns).
 PEOPLE, MONEY, NTH = r"(?:customers|users|subscribers|clients|members|buyers|sales|sign-?ups|orders)", r"(?:revenue|income|sales|profit|turnover|earnings)", r"(?:one|two|three|four|five|\d+)"
+# The name of a month, long or short.
 MONTH = r"(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)"
+# A point in time still to come: by a year, by a month, in the first year, within N months.
 WHEN = (rf"(?:by (?:the )?(?:end of |start of )?(?:(?P<year>(?:19|20)\d\d)|year {NTH}|month {NTH}|{MONTH}|q[1-4])\b|by (?:the )?(?:end|start|middle) of (?:the |this |next )?(?:year|month|quarter)\b"
         rf"|by next (?:year|month|quarter)\b|in (?:year|month) {NTH}\b|in (?:the|our|its|their) first (?:\w+ )?(?:year|month|quarter|years|months|weeks|days)\b|(?:next|this coming) (?:year|month|quarter)\b"
         r"|within (?:\d+|a|one|two|three|four|five|six|nine|twelve|the first|the next)(?: \w+)? (?:day|week|month|year|quarter)s?\b)")
+# An estimate of a market or a forecast, in so many words: how big a market is, money expected, customers expected, a recurring-money figure.
 MARKET = re.compile(rf"\bmarket size\b|\baddressable market\b|\btam of\b|\btam\b[^.\n]{{0,20}}?{LARGE}\b|{LARGE}[ -](?:dollar |usd |pound |euro )?market\b|\bmarket (?:is |was )?(?:worth|valued at)\b"
                     rf"|\b(?:projected|forecast|forecasted|expected) {MONEY}\b|\b{MONEY} (?:projection|forecast)s?\b"
                     rf"|\b(?:expect|forecast|predict)\w* (?:to (?:have|reach|get|sign|hit|win) )?(?:about |around |over )?{AMOUNT} (?:\w+ )?{PEOPLE}\b"
                     rf"|{AMOUNT} (?:in |of )?(?:arr|mrr)\b|\b(?:arr|mrr) (?:of |is |at |to )?\$? ?\d", re.I)
+# A count of people or an amount of money tied to a time still to come: a target, not a fact.
 TARGET = re.compile(rf"(?:\d[\d,.]{{0,40}}(?: ?(?:k|m|million|thousand|hundred))? (?:paying |new |active |monthly |total )?{PEOPLE}|\b{MONEY} of (?:about |around |over )?{AMOUNT}|{AMOUNT} (?:a (?:year|month) )?in {MONEY}),? {WHEN}", re.I)
+# A statement that the idea is legal or compliant, which nobody in the session can know.
 ALLOWED = re.compile(r"\b(?:idea|product|service|tool|app|business|this|it|that) is (?:fully |completely |100 ?% )?(?:compliant|legal)\b|\b(?:fully|completely|100 ?%) (?:compliant|legal)\b", re.I)
 LIMIT = 1_000_000_000  # no count or price in a first test is larger than this
 
@@ -79,22 +90,30 @@ RECORD = Path("IdeaLab/lab.json")  # the file being read, set by load()
 RESEARCH = SPEC["research_claims"]
 FOUND_LABEL = {**dict(SPEC["claims"]), "competitor": "Competitor", "price": "Price", "complaint": "Complaint"}
 # A source says who or what: a named person, a page or a record. A kind of place, a guess or an assistant's say-so is not one.
+# A source that is only a kind of place: the internet, a website, Google, various sources.
 VAGUE = re.compile(r"^(?:the |a |an |some |various |several |many )?(?:internet|online|web|google|search|research|various|multiple sources|ai|chatgpt|claude|common knowledge|n/?a|unknown|none"
                    r"|web ?sites?|web ?pages?|blogs?|articles?|forums?|sites?|sources?|(?:google|web|internet|online) (?:search|research)(?:es)?)\W*$", re.I)
+# A source that is the founder's guess or an assistant's say-so: from memory, my estimate, ChatGPT said.
 GUESS = re.compile(r"\b(?:from|my|our|own) memory\b|\btraining data\b|\bgeneral knowledge\b|\b(?:my|our|own|founder'?s?) (?:own )?(?:estimate|guess|guesswork|assumption|hunch)\b|\bI (?:think|guess|assume|reckon)\b"
                    r"|\b(?:chatgpt|claude|gemini|copilot|gpt|ai|assistant|chatbot) (?:said|says|told|thinks|suggest\w*|estimate[sd]?)\b|\ban ai\b(?! \w+'s| (?:company|vendor|tool|product|firm|app)\b)|\bthe assistant\b", re.I)
 NO_SOURCE = "does not say who or what page. A source is a named person, a page or a record. Without one, the claim is a hypothesis"
 LINK = re.compile(r"https?://[^\s/?#@]+(?:[/?#]\S*)?")  # no name and password before the host
 FOUR = (("recent_behavior", "What they did recently"), ("how_often", "How often it comes up"), ("what_it_cost", "What it cost them"), ("what_they_do_instead", "What they do instead"))
+# The only shape a notes file name may have: notes/01.txt.
 NOTES = re.compile(r"notes/[0-9]{2}\.txt")
 NOTES_MAX = 2_000_000  # bytes: far more than one conversation
 # An opinion is what someone says they would do, or praise. What already happened is not one, whatever small words sit beside it.
+# Words of praise (used inside the opinion patterns).
 PRAISED = r"(?:good|great|cool|nice|neat|useful|helpful|handy|interesting|amazing|awesome|fantastic|brilliant|wonderful|excellent|perfect|promising|exciting|clever|smart)"
+# Verbs of wanting or intending (used inside the opinion patterns).
 WANT = r"(?:love|like|pay|buy|use|try|want|sign|switch|consider|recommend|take|get|have|go for|see (?:us|me|myself|ourselves)|be (?:interested|keen|happy|glad|willing|open|up for))"
+# An opinion: what someone says they would do, or praise of the idea.
 WOULD = re.compile(rf"(?:\b(?:I|we|they|he|she|you|people|everyone)(?:'d| would|'ll| will| might| could| may)|\bwould)(?: not| never| \w+ly| totally| so| love to| like to)* {WANT}\b"
                    rf"|\b(?:would|will|could|might) (?:\w+ )?be (?:\w+ )?{PRAISED}\b|\b(?:sounds?|seems?|looks?)(?: \w+){{0,2}} {PRAISED}\b|\b(?:it|that|this) (?:was|is|'s)(?: \w+){{0,2}} {PRAISED}\b"
                    rf"|\b{PRAISED} (?:idea|concept|plan|thought)\b|\bloved? (?:it|that|this|the idea)\b|\b(?:definitely|really|very|so|totally|super) (?:interested|keen)\b|\bgood luck\b|\bprobably\b|\bcool\b|^\W*(?:(?:very|really|so|pretty|quite) )*{PRAISED}\W*$", re.I)
+# A hedge that may mark a guess: would, might, maybe, I think.
 HEDGE = re.compile(r"\bwould\b|\bmight\b|\bmaybe\b|\bperhaps\b|\bI (?:think|guess|suppose|imagine|reckon)\b|\bwill\b|\b\w+'ll\b|\b\w+'d (?:say|guess|think|imagine|estimate)\b", re.I)
+# A mark that something already happened: last week, ago, twice, a past-tense verb.
 HAPPENED = re.compile(rf"\b(?:last (?:week|month|year|time|night|spring|summer|fall|autumn|winter|\w+day)|yesterday|ago|already|twice|\d+ times|used to|in {MONTH}|in (?:19|20)\d\d"
                       r"|paid|bought|spent|lost|went|did|took|got|made|built|wrote|sent|gave|quit|ran|kept|found|had to|ended up|(?!interested|excited|thrilled|delighted|pleased|impressed|relieved|supposed)\w{2,}ed)\b", re.I)
 # Letters nobody can see: zero-width marks and the marks that turn the direction of the text around. They are taken out before anything is checked or written.
@@ -117,17 +136,22 @@ KIT_FIELDS = {"access": (("note",), ("places",)), "interviews": (("outreach",), 
 # The kit rules go by the shape of what is said, not by a list of phrases. They are a backstop: the assistant's own judgment comes first.
 # A sentence that denies a promise promises nothing: "there is no guarantee" passes.
 DENY = re.compile(r"\b(?:no|not|never|nothing|nobody|none|cannot|can't|won't|don't|doesn't|isn't|aren't|without|neither|nor)\b(?! only\b)", re.I)
+# A number written as a word.
 NUM = r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|a dozen|a few|several)"
+# A count, in digits or in words.
 COUNT = rf"(?:\d[\d,.]{{0,40}}\+?|{NUM}(?:[- ]{NUM})*)"
 WORD_NUMBER = {w: n for n, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)}
 # An interview question. A future or hypothetical form is refused wherever it stands. A sentence about what already happened passes. Anything else is checked for an opinion-seeking form.
 LOOKALIKE = str.maketrans("\u0430\u0435\u043e\u0440\u0441\u0445\u0443\u0456\u0410\u0415\u041e\u0420\u0421\u0425", "aeopcxyiAEOPCX")  # Cyrillic letters that look like Latin ones
+# A future or hypothetical form in a question: would, will you, you'd use, going to, next year.
 MODAL = re.compile(r"\bwouldn'?t\b|\bwould(?: (?:you|it|this|that|your))?\b|\b(?:will|could|might|won'?t|couldn'?t|shall) (?:you|this|it|your|that|they|we|i|u|people|anyone|someone)\b|\bshould (?:we|i)\b"
                    r"|\b(?:you|they|he|she|we|i|it|that)'(?:d (?:use|want|like|pay|buy|try|be|consider|switch|recommend|love|need|ever)|ll)\b|\b(?:going to|gonna)\b|\bnext (?:week|month|year|quarter|time)\b|\bin the future\b|\bsome ?day\b", re.I)
+# A mark that a question is about what already happened: last time, ago, what did, have you tried.
 PAST = re.compile(r"\blast (?:time|week|month|year|quarter|night|\w+day)\b|\byesterday\b|\bago\b|\bthe (?:last|most recent|first) time\b|\ba time (?:when |that )?(?:you|your|the|it|a)\b|\bwhat happened\b"
                   r"|\b(?:what|how|who|when|where|why|which)(?: \w+){0,3} did\b|^did \w+|\bdidn't\b|\bhave you (?:tried|ever|done|used|paid)\b|\bwhat have you\b", re.I)
 # A polite request to be told about something past ("Could you walk me through last Monday?") is a question about what happened, not a hypothetical.
 POLITE = re.compile(r"\b(?:could|can|would) you (?:please |kindly |just )?(?=(?:walk me through|talk me through|tell me|show me|describe)\b)", re.I)
+# An opinion-seeking or hypothetical form in a question: do you think, how likely, imagine, if we built, my idea, right?
 LEADING = re.compile(r"\bdo you (?:think|feel|agree|believe|like|want|wish|prefer|reckon)\b|\b(?:don'?t|doesn'?t|isn'?t|aren'?t) (?:you|it|this|that|the|they)\b|\bhow likely\b|^rate\b|\brate (?:this|it|that|the|how|your (?:interest|experience))\b|\bon a scale\b"
                      r"|\bimagine\b|\bsuppose\b|\bwhat if\b|\bif (?:we|i|someone|there|you|it|a|this|that) (?:\w+ )?(?:built|made|offered|had|was|were|could|did|existed|launched|created)\b|\bmagic wand\b|\bsee yourself\b"
                      r"|\b(?:are|is|am) (?:you|this|it|that|i) (?:\w+ )?(?:interested|something|useful|helpful|valuable|worth|a good|right)\b|\binterested in\b|\b(?:useful|helpful|valuable) ?\?|\bworth (?:it )?to you\b|\bwhat (?:price|is a fair)\b|\bfair price\b"
@@ -152,8 +176,11 @@ NAMED = re.compile(r"\b(?!(?:It|This|That|What|Which|Who|Nobody|Everything|Nothi
                    r"|\b(?:says?|said) (?:one|an?|our|my|the) (?:\w+ )?(?:customer|client|user|member|owner|manager|patient|dentist)\b")
 # Words in quote marks of any style are a testimonial when someone is named as saying them, when they praise, or when they stand alone as a line. A quoted question is not.
 QUOTED = re.compile(r'"([^"\n]{3,})"|(?<!\w)\'((?:[^\'\n]|(?<=\w)\'(?=\w)){3,})\'(?!\w)')
+# What follows a quotation when someone is named as having said it: a dash and a name, says, from a customer.
 SAID_BY = re.compile(r"\s*[,.]?\s*(?:[-~]+\s*\w|(?:says?|said|wrote|writes)\b|(?:from|by) (?:[A-Z]|(?:an?|one|our|my)\b)|,\s*[A-Z]|[A-Z][a-z]+\.?(?:\s*$|\s*\n|\s*[,.]|\s+[A-Z]))")
+# Words just before a quotation that hand it to a speaker: says, said, told us.
 SAYS = re.compile(r"\b(?:says?|said|told (?:us|me)|wrote|writes)[,:]?\s*$", re.I)
+# Praise inside a quotation, which makes it read as a testimonial.
 PRAISE = re.compile(r"\b(?:love[ds]?|great|best|amazing|awesome|fantastic|excellent|wonderful|brilliant|recommend\w*|life ?saver|game[- ]changer|thanks?|saved (?:me|us|my|our)|changed (?:my|our)|helped (?:me|us)|worth every|so (?:easy|good|helpful)|could ?n[o']t (?:live|work|manage) without)\b", re.I)
 # The one result of the member's own that may be stated: work done by hand, in their own voice, and only what the delivered test records.
 BYHAND = re.compile(rf"\b(?:I|we)(?:'ve| have)? (?:\w+ )?(?:done|did|helped|worked|delivered|served|run|ran|tested|tried)\b[^.!?\n]*?\b(\d+|{NUM})\b (?!(?:years?|months?|weeks?|days?|hours?|minutes?|times?)\b)\w+", re.I)
@@ -163,29 +190,40 @@ SCARCITY = re.compile(rf"\bonly (?:{COUNT}|a few) (?:more )?(?:spots?|places?|se
                       r"|\b(?:filling|going|selling)(?: out| up)? fast\b|\bact (?:now|fast|today)\b|\bhurry\b|\b(?:last|final) (?:chance|call|few|day|days|hours)\b|\b(?:ends?|ending|closes?|closing|expires?|expiring) (?:(?:at|on|by) )?(?:tonight|today|soon|tomorrow|midnight|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b"
                       r"|\b(?:offer|deal|sale|price|doors?|enrollment|registration|sign-?ups?) (?:ends?|closes?|expires?)\b|\btoday only\b|\bdon'?t (?:miss|wait|delay)\b|\bbefore (?:it'?s|it is|they'?re|they are) (?:gone|too late)\b|\bcountdown\b"
                       r"|\balmost (?:full|gone|sold out)\b|\bwhile (?:supplies|stocks?|spots|places) last\b|\bfirst come,? first served\b|\blimited to the (?:first|next)\b|\bnow or never\b|\bsold out\b", re.I)
+# A stated size for the pilot: room for five, I can take three.
 ROOM = re.compile(rf"\b(?:room for|space for|places? for|can (?:only |just )?take|(?:am|are) (?:only |just )?taking|taking on|open to|working with)(?: only| just| up to)? {COUNT} \w+", re.I)
 # Money, a percentage, a multiplier or a result promised for the customer's income or volume. A plain statement of what the customer gets passes.
 CASH = re.compile(rf"[$\u00a3\u20ac\u00a5\u20b9] ?\d[\d,.]{{0,40}}(?: ?(?:k|m|bn)\b)?|\b\d[\d,.]{{0,40}} ?(?:k|m|bn)? ?(?:dollars?|bucks|usd|pounds?|gbp|euros?|eur|cents?|grand)\b|\b(?:usd|gbp|eur) ?\d[\d,.]{{0,40}}|\b{NUM}(?:[- ]{NUM})* (?:dollars?|bucks|pounds?|euros?|grand)\b"
                   r"|\b(?:six|seven|eight)[- ]figures?\b|\d[\d,.]{0,40} ?%|\b\d[\d,.]{0,40} ?per ?cent\b|\bpercent\b", re.I)
+# Words for a customer's income or volume (used inside the results pattern).
 VOLUME = r"(?:bookings?|revenue|sales|customers|clients|patients|leads|income|profits?|money|appointments|orders|sign-?ups|members|subscribers|turnover|earnings|business)"
+# A result promised for the customer's income or volume: double your, more bookings, pays for itself, never again, hours saved with a number.
 RESULTS = re.compile(rf"\b(?:doubl|tripl|quadrupl)(?:e|es|ed|ing)(?= (?:your|their|our|my)\b| (?:\w+ )?(?:sales|revenue|income|profit|leads|rates?)\b)|\b\d+(?:\.\d+)? ?x\b(?!-)|\btwice (?:the|as|your)\b|\b(?:\d+|two|three|four|five|ten) times (?:the|as|more|your)\b"
                      rf"|\b(?:increas(?:e|es|ed|ing)|boost(?:s|ed|ing)?|grow(?:s|ing)?|add(?:s|ed|ing)?|recover(?:s|ed|ing)?|rais(?:e|es|ed|ing)|maximi[sz](?:e|es|ing)|skyrocket(?:s|ing)?|multipl(?:y|ies|ying)) (?:(?:your|the|their|our|my|more|new|extra|lost|monthly|total) ){{0,2}}(?:{VOLUME}|practice|company)\b"
                      rf"|\bmore (?:\w+ )?{VOLUME}\b|\b\d[\d,]{{0,40}} (?:more |new |extra |lost )?{VOLUME} (?:a|per|every|each) (?:day|week|month|year)\b|\bpa(?:ys?|id) for itself\b|\bearn\w* (?:\w+ ){{0,3}}back\b|\bmoney[- ]back\b|\broi\b|\breturn on (?:investment|your)\b"
                      r"|\bproven\b|\bresults in \d+ (?:days|weeks)\b|\bresults,? (?:fast|quick\w*)\b|\bnever \w+(?: \w+){0,4} again\b|\bfill(?:s|ed|ing)? (?:every|all|your|the|each)\b(?: \w+)? (?:chairs?|seats?|slots?|calendar|schedule|diary|books?|tables?|rooms?|class(?:es)?|gaps?)\b"
                      r"|\bworks? every time\b|\balways works\b|\b(?:you will|you'll) (?:see|get) (?:results|more)\b|\b(?:you will|you'll) (?:fill|earn|make|win|gain|double|triple)\b"
                      rf"|\bsav(?:e|es|ed|ing) (?:you |up to |about )*(?:(?:\d+|{NUM}) (?:hours?|days?|minutes?)|hundreds|thousands|millions)\b|\b(?:cut|cuts|cutting|slash\w*|reduc\w+)\b[^.\n]{{0,30}}\b(?:in|by) half\b", re.I)
+# Pressure in a price script: last chance, price goes up, decide now, everyone else.
 PRESSURE = re.compile(r"\blast chance\b|\bact now\b|\btoday only\b|\bprice goes up\b|\bonly \d+ (?:spots?|left)\b|\bhurry\b|\byou(?:'ll| will) regret\b|\bdon'?t miss\b|\bnow or never\b|\bcan'?t afford not to\b|\bwhat would it take\b"
                       r"|\b(?:sign|decide|pay) (?:right )?now\b(?! or (?:next|later|in)\b)|\bif you (?:commit|sign|pay|decide) today\b|\bhold (?:this|the) (?:rate|price)\b|\bexpires?\b|\bright now\b|\bin or out\b|\beveryone else\b|\bbefore you (?:leave|go)\b|\bno[- ]brainer\b|\bneed an answer\b"
                       r"|\b(?:spots?|places?) are (?:going|filling)\b", re.I)
 # Anything that sends the reader of the promise page somewhere other than its one button: an address of any kind, a handle, or words that name another way to reach the member.
+# A web or email address inside the call-to-action target, to count how many it holds.
 ADDRESS = re.compile(r"https?://\S*|\bwww\.\S+|(?<![^\s,;])[^\s,;@]+@[^\s,;@]+\.[^\s,;]+", re.I)
+# Common endings of a web address (used to spot a bare domain).
 TLD = r"(?:com|net|org|io|co|ly|app|dev|ai|uk|ca|au|de|fr|info|biz|page|site|link|gov|edu|shop|store|online|xyz|tv|example)"
+# An address of any kind in the words of the promise page: a link, a scheme, an email, a bare domain, a handle.
 ELSEWHERE = re.compile(rf"\b[a-z][a-z0-9+.-]*://\S*|(?<![\w/:])//\w\S*|\b(?:tel|sms|mailto|whatsapp|skype):\S+|\bwww\.\S+|(?<![^\s,;])[^\s,;@]+@[^\s,;@]+\.[^\s,;]+|(?<![a-z0-9.-])(?:[a-z0-9-]+\.)+{TLD}\b(?:/\S*)?|\b\w+ dot (?:com|net|org|io|co)\b|(?<![\w.])@\w{{2,}}", re.I)
+# Words that name another way to reach the member: or call, email me, visit us, book a call, the name of a social site.
 AWAY = re.compile(r"\bor (?:call|email|e-mail|text|message|write|ring|phone|visit|reply|dm|book|whatsapp)\b|\b(?:call|text|ring|phone|email|e-mail|message|dm|whatsapp|write to|find|follow|reach|contact) (?:me|us)\b|\bvisit (?:us|me|my|our)\b"
                   r"|\bbook (?:at|on|via|through|a (?:call|time|slot|demo|meeting))\b|\bsign up (?:for|to|at|on)\b|\bsubscribe\b|\bnewsletter\b|\bsee more at\b|\btext \S+ to \d{3,}\b"
                   r"|\b(?:calendly|instagram|linkedin|facebook|whatsapp|tiktok|telegram|youtube|twitter|booking link|calendar link|booking page|my calendar)\b|\bDMs?\b", re.I)
+# A whole web link that is safe to print as the one button's target.
 WEB = re.compile(r"https?://[^\s\"'<>\\`/?#@:]+\.[^\s\"'<>\\`/?#@:]+(?::\d{1,5})?(?:[/?#][^\s\"'<>\\`]*)?")
+# A whole plain email address.
 MAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+# Something shaped like a phone number.
 PHONE = re.compile(r"(?<![\w$,.-])\+?\(?\d[\d ().-]{5,}\d(?![\w%])")
 READ = {}  # each notes file is read once for each command, set by load()
 SHAPE = []  # what tidy() found wrong with the shape of the file being read, set by load()
@@ -198,7 +236,7 @@ class Done(str):
 def one_line(s):
     """Text made safe to print on one line: letters nobody can see are taken out, and every line break and control code becomes a space.
     Nothing a stranger said can start a line of its own or reach the terminal as a command."""
-    return " ".join(re.sub(r"[\x00-\x1f\x7f\x85\u2028\u2029]", " ", str(s)).translate(HIDDEN).split())
+    return " ".join(re.sub(r"[\x00-\x1f\x7f\x85\u2028\u2029]", " ", str(s)).translate(HIDDEN).split())  # every control code and line or paragraph break
 
 
 def refuse(msg, nxt, run=""):
@@ -365,7 +403,7 @@ def txt(v):
 
 
 def V2(kit):
-    m = re.match(r"\d{1,6}", txt(kit.get("version")))
+    m = re.match(r"\d{1,6}", txt(kit.get("version")))  # the whole number a version starts with
     return bool(m) and int(m.group()) >= 2
 
 
@@ -470,7 +508,7 @@ def total(idea):
 
 def day(v):
     """A real date written as YYYY-MM-DD, or nothing."""
-    if isinstance(v, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", v.strip()):
+    if isinstance(v, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", v.strip()):  # the shape of a date: YYYY-MM-DD
         try:
             return date.fromisoformat(v.strip())
         except ValueError:
@@ -554,9 +592,9 @@ def quotes_of(i):
 def in_notes(quote, notes):
     """A quote is in the notes when it is there as whole words, and is at least two words long."""
     q = norm(quote)
-    if len(re.findall(r"\w+", q)) < 2:
+    if len(re.findall(r"\w+", q)) < 2:  # words, counted
         return False
-    whole_words, at = re.compile(r"(?<!\w)" + re.escape(q) + r"(?!\w)"), notes.find(q)
+    whole_words, at = re.compile(r"(?<!\w)" + re.escape(q) + r"(?!\w)"), notes.find(q)  # the quote, standing as whole words
     while at >= 0:  # find is far faster than a pattern that starts with a look-behind; the pattern then decides, exactly as before
         if whole_words.match(notes, at):
             return True
@@ -668,6 +706,7 @@ def strings(v, depth=0):
 
 
 THEIRS = re.compile(r"\b(?:who|whose|their)\b(?: [\w'-]+){0,6} $", re.I)  # "Roofers who offer a workmanship guarantee": a fact about them
+# A word that makes a guarantee the member's own: I, we, our, you, your.
 OURS = re.compile(r"\b(?:I|we|our|my|us|you|your)\b", re.I)
 
 
@@ -675,10 +714,10 @@ def claimed(pattern, blob):
     """The first words in this text that match and are not denied in their own clause, or nothing. 'There is no guarantee' promises nothing,
     and neither does a guarantee that the customer or someone else is said to offer."""
     for m in pattern.finditer(blob):
-        clause = re.split(r"[.!?;:,\n]|\bbut\b|\band\b", blob[:m.start()])[-1]
+        clause = re.split(r"[.!?;:,\n]|\bbut\b|\band\b", blob[:m.start()])[-1]  # the clause the match stands in: back to the last stop, but or and
         if m.group(0).lower().startswith("guarantee") and THEIRS.search(clause) and not OURS.search(clause):
             continue
-        if not DENY.search(clause) or re.search(r"\bwhy not\b", clause, re.I):
+        if not DENY.search(clause) or re.search(r"\bwhy not\b", clause, re.I):  # "why not" urges, it does not deny
             return m.group(0)
     return ""
 
@@ -740,7 +779,7 @@ def scarce(blob):
     """Words of time pressure or vague scarcity, or nothing. The member's own time being short is not scarcity, and neither is a denial."""
     for m in SCARCITY.finditer(blob):
         before = blob[:m.start()]
-        if re.search(r"\b(?:I|we)(?: only| just)? have $", before, re.I) or DENY.search(re.split(r"[.!?;:,\n]", before)[-1]):
+        if re.search(r"\b(?:I|we)(?: only| just)? have $", before, re.I) or DENY.search(re.split(r"[.!?;:,\n]", before)[-1]):  # "I only have limited time": the member's own time, not the offer; then a denial in the same clause
             continue
         return m.group(0)
     return ""
@@ -749,7 +788,7 @@ def scarce(blob):
 def asks(q):
     """The words that make an interview question leading, hypothetical or about the future, or nothing. Case, spacing and look-alike letters do not count.
     A future form is refused wherever it stands, except a polite request to be told about something past. Past that, a sentence about what already happened passes."""
-    for part in re.split(r"(?<=[.?!])\s+", " ".join(q.translate(STRAIGHT).translate(LOOKALIKE).split())):
+    for part in re.split(r"(?<=[.?!])\s+", " ".join(q.translate(STRAIGHT).translate(LOOKALIKE).split())):  # one sentence at a time
         past = PAST.search(part)
         found = [m for m in (MODAL.search(POLITE.sub("", part) if past else part), None if past else LEADING.search(part)) if m]
         if found:
@@ -761,7 +800,7 @@ def phone(text):
     """A phone number written in this text, or nothing. A date and a span of years are not one."""
     for m in PHONE.finditer(text):
         digits = sum(c.isdigit() for c in m.group(0))
-        if 7 <= digits <= 15 and not re.fullmatch(r"\d{4}-\d\d-\d\d|(?:19|20)\d\d ?- ?(?:19|20)\d\d|\d{1,2}[.:]\d\d ?- ?\d{1,2}[.:]\d\d", m.group(0)):
+        if 7 <= digits <= 15 and not re.fullmatch(r"\d{4}-\d\d-\d\d|(?:19|20)\d\d ?- ?(?:19|20)\d\d|\d{1,2}[.:]\d\d ?- ?\d{1,2}[.:]\d\d", m.group(0)):  # not a date, a span of years or opening hours
             return m.group(0)
     return ""
 
@@ -787,7 +826,7 @@ def cta_href(v):
     if len(v) > 500 or not v.isprintable():
         return ""
     if WEB.fullmatch(v):
-        host, _, port = re.split(r"[/?#]", v.split("://")[1])[0].partition(":")
+        host, _, port = re.split(r"[/?#]", v.split("://")[1])[0].partition(":")  # the host and the port, cut at the first slash, question mark or hash
         numbers = re.fullmatch(r"[\d.]+", host)  # an address made of numbers names nobody
         return "" if numbers or ".." in host or host.startswith(("-", ".")) or host.endswith("-") or (port and int(port) > 65535) else v
     return "mailto:" + v if MAIL.fullmatch(v) else ""
@@ -828,7 +867,7 @@ def kit_faults(kit, chosen):
             fix.append(f"{tag}: it holds more than {LONGEST:,} letters in all. Shorten it")
             blob = blob[:LONGEST]
         if g == "price" and k["price"]:
-            blob = re.sub(re.escape(k["price"].translate(STRAIGHT)), "the price", blob, flags=re.I)
+            blob = re.sub(re.escape(k["price"].translate(STRAIGHT)), "the price", blob, flags=re.I)  # the stated price is a fact, so it is taken out before the promise check
             fix += [f"{tag}: {x}" for x in faults(k["price"], claims=False)]
             sure = claimed(PROMISE, re.sub(r"[$\u00a3\u20ac]? ?\d[\d,.]* ?(?:k|m)?\b", " ", k["price"].translate(STRAIGHT)))  # the figure is a fact; anything promised beside it is not
             if sure:
@@ -873,12 +912,14 @@ def kit_faults(kit, chosen):
             need("what_they_get", "List what the person gets in the pilot")
             need("cta_label", "Write the words on the one button")
             need("pilot_note", "Say plainly that this is a pilot and what that means for the person")
-            if k["pilot_note"] and not claimed(re.compile(r"(?<!airline )\bpilot\b", re.I), k["pilot_note"]):
+            if k["pilot_note"] and not claimed(re.compile(r"(?<!airline )\bpilot\b", re.I), k["pilot_note"]):  # the word pilot, said and not denied
                 fix.append(f"{tag}.pilot_note does not say this is a pilot")
+            if re.match(r"\W*this is a pilot\b", k["pilot_note"], re.I):  # the note opens with the words of its own heading
+                look.append(f"{tag}.pilot_note starts with 'This is a pilot', and the page already prints those words as the heading above it. Start with what the pilot means for the person")
             target = raw.get("cta_target")
             more = next((y for f in texts + lists if f != "cta_target" for x in ([k[f]] if f in texts else k[f])  # the words on the button may say "Email me": that is the one thing to do
                          for m in [ELSEWHERE.search(x) or (None if f == "cta_label" else AWAY.search(x))] for y in [m.group(0) if m else phone(x)] if y), "")
-            if isinstance(target, list) or (isinstance(target, str) and len(target) <= 500 and (len(ADDRESS.findall(target)) > 1 or (ADDRESS.search(target) and re.search(r"\s(?:and|or)\s", target, re.I)))):
+            if isinstance(target, list) or (isinstance(target, str) and len(target) <= 500 and (len(ADDRESS.findall(target)) > 1 or (ADDRESS.search(target) and re.search(r"\s(?:and|or)\s", target, re.I)))):  # two addresses, or one address joined to something else by and or or
                 more = more or (json.dumps(target) if isinstance(target, list) else target.strip())
             elif "cta_target" in bad:
                 pass
@@ -898,8 +939,8 @@ def kit_faults(kit, chosen):
             m = claimed(PRESSURE, (k["say"] + "\n" + k["after"]).translate(STRAIGHT))
             if m:
                 fix.append(f"{tag}: the script pressures ('{m}'). Name the price, then stop talking. A no is a result")
-            figures_ = re.findall(r"\d+", k["price"].replace(",", ""))
-            if k["say"] and figures_ and not all(x in re.findall(r"\d+", k["say"].replace(",", "")) for x in figures_):
+            figures_ = re.findall(r"\d+", k["price"].replace(",", ""))  # the figures of the price, to see that the words name them
+            if k["say"] and figures_ and not all(x in re.findall(r"\d+", k["say"].replace(",", "")) for x in figures_):  # every figure of the price is said in the words
                 look.append(f"{tag}.say does not seem to name the price ('{k['price'][:40]}'). Name it once, in plain words")
         elif g == "prototype":
             need("task", "Name the one first task the customer tries alone")
@@ -942,7 +983,7 @@ def present(raw, tags):
     label, lead, path = tags[tag] if tag else ("file", None, "")
     text, rest = raw, raw[len(tag):]
     if lead is not None:
-        m = re.match(r"(?:\.|: )([a-z_]+)(?:\.([a-z_]+))?(?![\w.])", rest)
+        m = re.match(r"(?:\.|: )([a-z_]+)(?:\.([a-z_]+))?(?![\w.])", rest)  # the field name that follows the tag, and a second one inside it
         a, b = m.groups() if m else ("", "")
         words = FIELD.get(label, {}).get(a, "")
         if words and b:
@@ -1072,7 +1113,7 @@ def problems(kit):
         group([k for k in IDEA_FIELDS if not txt(idea.get(k))], f"{tag}: %s is empty", ("%d parts are still empty", "", ""), FIELD["idea"])
         if names.count(txt(idea.get("name")).lower()) > 1 and txt(idea.get("name")):
             fix.append(f"{tag}: two ideas share this name")
-        if len(txt(idea.get("why_ai"))) <= 200 and EMPTY_AI.match(re.sub(r"(\W\W)\W+", r"\1", txt(idea.get("why_ai")))):
+        if len(txt(idea.get("why_ai"))) <= 200 and EMPTY_AI.match(re.sub(r"(\W\W)\W+", r"\1", txt(idea.get("why_ai")))):  # a run of marks is cut to two before the test, so it cannot hold the check up
             fix.append(f"{tag}: why_ai only says it uses AI. Say what the customer gets that they could not get without it. If the answer is nothing, AI is not the point of this idea")
         basis, src = idea.get("basis") or {}, idea.get("sources") or {}
         group([c for c in CLAIMS if not isinstance(basis.get(c), str) or basis[c] not in LABELS], f"{tag}: basis.%s must be one of {', '.join(LABELS)}. If nothing has been checked, it is a hypothesis",
@@ -1270,7 +1311,7 @@ def problems(kit):
                 fix.append(f"{tag}: {k} has quotes that are not text copied from the notes, but {json.dumps(raw)[:40]}")
             said = text(i, k, tag)
             for x in s["quotes"][k]:
-                if len(re.findall(r"\w+", norm(x))) < 2:
+                if len(re.findall(r"\w+", norm(x))) < 2:  # words, counted
                     fix.append(f"{tag}: {k} has a quote too short to check. Copy at least two words")
                 elif s["notes"] is not None and not in_notes(x, s["notes"]):
                     fix.append(f"{tag}: {k} has a quote that does not appear in {name}: '{x.strip()[:80]}'. Quotes are copied word for word, never tidied")
@@ -1394,7 +1435,7 @@ def things(n):
 
 def next_line(kit, fix):
     """The one next step. Anything that must be fixed comes before everything else."""
-    return f"Fix the {things(len(fix))} above first." if fix else next_step(kit)
+    return f"Fix the {things(len(fix))} above first." if fix and not unscored_only(kit, fix) else next_step(kit)
 
 
 def run_line(kit, fix, path):
@@ -1501,8 +1542,10 @@ def cmd_checkin(a):
         look.append(old)
         kit["history"][-1]["look"] = len(look)
     save(a.kit, kit)  # the entry is on disk before anything is printed
+    aside = set_aside(kit, Path(a.kit).parent)  # a kit page the record no longer stands behind does not stay on disk looking current
     now = kit["history"][-1]
     print(f"CHECK-IN {now['date']}: {one_line(txt((kit.get('founder') or {}).get('name')))}")
+    aside_lines(aside)
     print(f"Stage: {now['stage']}. Tests passed: {now['tests_passed']} of 6. The call: {now['call']}.")
     if last is None:
         print("First check-in. Nothing to compare with yet.")
@@ -1554,9 +1597,13 @@ def cmd_park(a):
     kit.setdefault("parked", []).append(entry)
     log(kit, "park", entry["name"])
     save(a.kit, kit)
+    home = Path(a.kit).parent
+    aside, gone = (set_aside(kit, home), withdraw(home)) if mine else ([], [])  # its pages and handoff files do not stay on disk looking current
     print(f"Parked '{one_line(entry['name'])}': {reason}")
     if mine:
         print("Its tests, its test kits and its brief were set aside with it, and come back if it does.")
+    aside_lines(aside)
+    withdrawn_lines(gone)
     print(f"NEXT: {next_step(kit)}")
 
 
@@ -1574,7 +1621,7 @@ def cmd_unpark(a):
     if len(ideas_of(kit)) >= 5:
         no(f"Cannot unpark '{name}': there would be {len(ideas_of(kit)) + 1} ideas. Park one first")
     stamp(kit)
-    entry = parked.pop(n)
+    entry, back = parked.pop(n), False
     idea = entry.get("idea") if isinstance(entry.get("idea"), dict) else {"name": txt(entry.get("name"))}
     if isinstance(entry.get("record"), dict):
         t = kit.get("tests") or {}
@@ -1582,12 +1629,18 @@ def cmd_unpark(a):
         full = any(prepared(kit, g) for g in KIT_FIELDS) or "".join(strings(kit.get("brief"))).strip()  # kits or a brief on the board are never written over
         if free and not (full and ("kits" in entry["record"] or "brief" in entry["record"])):
             kit.update(entry["record"])
+            back = any(prepared(kit, g) for g in KIT_FIELDS)
         else:
             idea["earlier_record"] = entry["record"]
     kit.setdefault("ideas", []).append(idea)
     log(kit, "unpark", txt(idea.get("name")))
     save(a.kit, kit)
-    print(f"Back on the list: '{one_line(txt(idea.get('name')))}'\nNEXT: {next_step(kit)}")
+    print(f"Back on the list: '{one_line(txt(idea.get('name')))}'")
+    if back:
+        print("Its test kits are back in the record. Their pages were set aside when it was parked, so make the kit pages again.")
+    print(f"NEXT: {next_step(kit)}")
+    if back:
+        print(f"RUN: idea_lab.py kit {a.kit}")
 
 
 def cmd_deepen(a):
@@ -1651,34 +1704,47 @@ def cmd_selfcheck(a):
 # ---------------------------------------------------------------- the page
 E = lambda s: html.escape(str(s if s is not None else "").translate(HIDDEN), quote=True)  # letters nobody can see never reach a page
 CSS = """
-:root{--ink:#0b1020;--mute:#5b6478;--line:#e3e6ee;--bg:#f5f6fa;--card:#fff;--accent:#f97316;--good:#0b7a53;--warn:#b45309;--soft:#fff7ed}
+:root{--ink:#0b1020;--mute:#5b6478;--line:#e3e6ee;--bg:#f5f6fa;--card:#fff;--accent:#f97316;--good:#0b7a53;--warn:#b45309;--bad:#b42318;--soft:#fff7ed}
 *{box-sizing:border-box}body{margin:0;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 header.top{background:var(--ink);color:#fff;padding:44px 0 36px}
-.kicker{font:700 12px/1 inherit;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.kicker{font-weight:700;font-size:13px;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:12px 0 10px;letter-spacing:-.02em}
 header.top p{color:#c7cbe0;max-width:680px;margin:0}
 h2{font-size:24px;letter-spacing:-.01em;margin:44px 0 6px}h2+p.sub{color:var(--mute);margin:0 0 18px;max-width:720px}
+small{font-size:14px}a{color:var(--ink)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .next{background:var(--soft);border:1px solid #fed7aa;border-left:6px solid var(--accent);border-radius:14px;padding:18px 20px;margin-top:-22px;position:relative;box-shadow:0 8px 24px rgba(11,16,32,.08)}
-.next b{display:block;font:700 12px/1 inherit;letter-spacing:.12em;text-transform:uppercase;color:var(--warn);margin-bottom:6px}.next span{font-size:18px;font-weight:600}
+.next b{display:block;font-weight:700;font-size:13px;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;color:var(--warn);margin-bottom:6px}.next span{font-size:18px;font-weight:600}
+nav.jump{display:flex;flex-wrap:wrap;gap:4px 18px;margin:14px 0 0;font-size:15px}nav.jump b{color:var(--mute);font-weight:400;padding:6px 0}nav.jump a{padding:6px 0}
 .ideas{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
 .idea{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0;display:flex;flex-direction:column;gap:10px}
 .idea.pick{border:2px solid var(--accent);box-shadow:0 10px 28px rgba(249,115,22,.14)}
-.idea h3{margin:0;font-size:19px}.badge{align-self:flex-start;background:var(--accent);color:#1a0f00;font:700 11px/1 inherit;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:999px}
-.score{display:flex;align-items:baseline;gap:8px}.score b{font-size:34px;letter-spacing:-.02em}.score small{color:var(--mute)}
+.idea h3{margin:0;font-size:19px}.badge{align-self:flex-start;background:var(--accent);color:#1a0f00;font-weight:700;font-size:13px;line-height:1.2;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:999px}
+.score{display:flex;align-items:baseline;gap:8px}.score b{font-size:34px;letter-spacing:-.02em}.score small,.unscored{color:var(--mute)}.unscored{margin:0}
 .meter{height:8px;border-radius:999px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--accent)}
-dl{margin:0;display:grid;gap:8px}dt{font:700 11px/1.2 inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}dd{margin:2px 0 0}
-.chip{display:inline-block;font:600 11px/1 inherit;padding:3px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;border:1px solid var(--line);color:var(--mute);background:#fff;text-transform:none;letter-spacing:0}
+dl{margin:0;display:grid;gap:8px}dt{font-weight:700;font-size:13px;line-height:1.2;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}dd{margin:2px 0 0}
+.chip{display:inline-block;font-weight:700;font-size:13px;line-height:1.2;padding:3px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;border:1px solid var(--line);color:var(--mute);background:#fff;text-transform:none;letter-spacing:0}
 .chip.observed{color:var(--good);border-color:#a7dcc8;background:#effaf5}.chip.reported{color:#1d4ed8;border-color:#bfd3fb;background:#f1f6ff}.chip.hypothesis,.chip.unknown{color:var(--warn);border-color:#fcd9a8;background:#fffaf0}
-table{width:100%;overflow-wrap:normal;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
-th,td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}thead th{background:#fafbfe;font-size:12px;color:var(--mute);vertical-align:bottom}
-td.s0{color:#b42318}td.s2{color:var(--good);font-weight:700}tr.tot td{font-weight:700;border-bottom:0;background:#fafbfe}col.pick{background:#fff7ed}
-.scroll{overflow-x:auto}
+details.others{margin-top:16px}details.others summary{cursor:pointer;font-weight:600;padding:8px 0}details.others[open] summary{margin-bottom:8px}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}.scroll:focus{outline:3px solid var(--ink);outline-offset:2px}
+table{width:100%;overflow-wrap:normal;border-collapse:collapse;font-size:15px}caption{text-align:left;color:var(--mute);padding:12px 12px 8px;font-size:15px}
+th,td{padding:9px 12px;text-align:center;border-top:1px solid var(--line)}thead th{background:#fafbfe;font-size:14px;color:var(--mute);vertical-align:bottom}thead th:first-child{text-align:left}
+thead th span{display:block;color:var(--warn);font-weight:700}
+tbody th{text-align:left;font-weight:400;position:sticky;left:0;background:var(--card);min-width:210px}tbody th small{display:block;color:var(--mute)}
+td.s0{color:var(--bad)}td.s2{color:var(--good);font-weight:700}td.none{color:var(--mute);font-size:14px}tr.tot th,tr.tot td{font-weight:700;background:#fafbfe}col.pick{background:#fff7ed}
+@media (max-width:600px){.scroll{overflow-x:visible;background:none;border:0}table,tbody,tbody tr,tbody th,td{display:block}table{overflow-wrap:anywhere}colgroup{display:none}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}caption{padding:0 0 8px}
+tbody tr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+tbody th{position:static;min-width:0;padding:0 0 8px;border:0;font-size:16px;background:none}tbody th small{font-size:16px}
+td{display:flex;justify-content:space-between;gap:14px;text-align:right;padding:7px 0}td::before{content:attr(data-label);min-width:0;text-align:left;font-weight:400;color:var(--ink)}tr.tot th,tr.tot td{background:none}}
 .ladder{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .ladder li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:start}
-.ladder .n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line);color:var(--mute)}
+.ladder .n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line);color:var(--ink)}
 .ladder li.done .n{background:var(--good);color:#fff}.ladder li.now{border-color:var(--accent);box-shadow:0 6px 18px rgba(249,115,22,.12)}.ladder li.now .n{background:var(--accent);color:#1a0f00}
-.ladder b{display:block}.ladder small{color:var(--mute);display:block}.ladder em{font-style:normal;display:block;margin-top:4px}
+.ladder b{display:block}.ladder small{color:var(--mute);display:block}.ladder em{font-style:normal;display:block;margin-top:4px}.ladder p{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 18px}.ladder p a{padding:4px 0;font-weight:600}
+.state{display:inline-block;font-weight:700;font-size:13px;line-height:1.2;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:#fff;margin-bottom:5px}
+.done .state{color:var(--good);border-color:#a7dcc8;background:#effaf5}.now .state{color:var(--warn);border-color:#fcd9a8;background:#fffaf0}.state.fell{color:var(--bad);border-color:#f3c0b8;background:#fff5f3}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .box+.box{margin-top:10px}
 .badge.quick{display:inline-block;margin-left:10px;background:#fff;color:var(--ink);letter-spacing:.08em}
@@ -1686,11 +1752,15 @@ td.s0{color:#b42318}td.s2{color:var(--good);font-weight:700}tr.tot td{font-weigh
 .timeline{list-style:none;margin:0;padding:0;display:grid;gap:6px}.timeline li{padding-left:14px;border-left:3px solid var(--line)}.timeline li.more{color:var(--mute);border-left-color:transparent}
 .box ul{margin:0 0 10px;padding-left:20px}
 p.sub+p.sub{color:var(--mute);margin:-10px 0 18px;max-width:720px}
-ul.found{margin:0;padding-left:18px}ul.found small{color:var(--mute);display:block}
-q{display:block;font-style:italic;color:var(--mute);margin-top:4px}.talk b{font-size:17px}.talk p{margin:8px 0 0;color:var(--mute);font-size:14px}
+ul.found{margin:0;padding-left:18px}ul.found small{color:var(--mute);display:block}ul.found a{color:var(--mute)}
+blockquote{margin:6px 0 0;padding-left:12px;border-left:3px solid var(--line);font-style:italic;color:var(--mute)}.hint{margin:6px 0 0;color:var(--warn);font-size:14px}
+.talk h3{margin:0 0 6px;font-size:17px}.talk .chip{margin:0 0 8px}.talk p.gap{margin:8px 0 0;color:var(--mute);font-size:14px}
 .note{background:#0b1020;color:#c7cbe0;border-radius:14px;padding:18px 20px;margin:36px 0 0}.note b{color:#fff}
-footer{color:var(--mute);font-size:13px;padding:26px 0 44px}
-@media print{header.top{background:#fff;color:#000;padding:0 0 12px}header.top p{color:#333}.next{box-shadow:none;margin-top:0}.idea,.ladder li,.box,.risknote,.timeline li{break-inside:avoid}a{color:#000}.badge.quick{border:1px solid #000}body{background:#fff}}
+footer{color:var(--mute);font-size:14px;padding:26px 0 44px}
+@media print{header.top{background:#fff;color:#000;padding:0 0 12px}header.top p{color:#333}.kicker{color:#000}.next{box-shadow:none;margin-top:0}nav.jump,.ladder p{display:none}
+.ideas{display:block}.idea{margin-bottom:12px}.idea,.ladder li,.box,.risknote,.timeline li,tr{break-inside:avoid}h2,h2+p.sub,h3,summary{break-after:avoid}
+a{color:#000}.badge.quick{border:1px solid #000}body{background:#fff}.scroll{overflow:visible}tbody th{position:static;min-width:0}
+.note{background:#fff;color:#000;border:1px solid #000}.note b{color:#000}footer{break-before:avoid;color:#000}}
 """
 
 
@@ -1713,49 +1783,110 @@ def seen_lines(kit):
     return seen
 
 
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+# Where the work stood, said the way the page says things. The timeline never shows the short names the record keeps.
+STOOD = {"founder": "Filling in your picture as a founder", "ideas": "Writing the ideas", "choosing": "Scoring the ideas and choosing one", "revise": "Changing what failed, to test it again",
+         "testing: access": "Testing who you can reach", "testing: interviews": "Having the five conversations", "testing: demand": "Running the demand test",
+         "testing: delivered": "Delivering the result by hand", "testing: price": "Testing the price", "testing: prototype": "Watching first use", "call": "Making the call",
+         "brief": "Writing the build brief", "ready": "Ready to hand on", "handed": "Handed on", "stopped": "Stopped"}
+ASIDE = b"<title>Set aside on "  # how a page that was set aside starts
+
+
+def live(path):
+    """True when a page stands here as an ordinary file and has not been set aside."""
+    try:
+        if not stat.S_ISREG(os.lstat(str(path)).st_mode):
+            return False
+        with open(str(path), "rb") as f:
+            return ASIDE not in f.read(600)
+    except OSError:
+        return False
+
+
+def scored(idea):
+    """True when the idea has a 0, 1 or 2 on every one of the ten questions."""
+    s = idea.get("scores") or {}
+    return all(isinstance(s.get(c["id"]), int) and not isinstance(s.get(c["id"]), bool) and 0 <= s[c["id"]] <= 2 for c in CRIT)
+
+
+def unscored_only(kit, fix):
+    """True when no idea is chosen yet and the only things left to fix are scores nobody has given yet. The first page can be made then:
+    the ideas side by side, each marked as not scored. Anything else to fix still stops the page."""
+    if not fix or txt((kit.get("chosen") or {}).get("idea")) or any(not re.search(r"\[ideas\[\d+\]\.scores(?:[.:][^\]]*)?\]$", x) for x in fix):  # a line whose place in the file is an idea's scores
+        return False
+    return all(v is None or (isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 2) for i in ideas_of(kit) for v in (i.get("scores") or {}).values())
+
+
 def render(kit):
     f, ideas, ch, t = kit.get("founder") or {}, [i for i in kit.get("ideas") or [] if isinstance(i, dict)], kit.get("chosen") or {}, kit.get("tests") or {}
     chain, _ = passed(kit)
     pick = txt(ch.get("idea")).lower()
+    stopped = (kit.get("decision") or {}).get("call") == "stop"
     ranked = sorted(ideas, key=lambda i: (txt(i.get("name")).lower() != pick, -total(i)))
     claim_label = dict(SPEC["claims"])
+    is_pick = lambda i: bool(pick) and txt(i.get("name")).lower() == pick
 
-    def chip(label):
-        return '<span class="chip %s">%s</span>' % (E(label), E(label))
+    def chip(label, lead="how well this is known: "):
+        return '<span class="chip %s"><span class="vh">%s</span>%s</span>' % (E(label), lead, E(label))
 
     def card(i):
-        mine = bool(pick) and txt(i.get("name")).lower() == pick
+        mine = is_pick(i)
         basis = i.get("basis") or {}
         rows = "".join("<div><dt>%s%s</dt><dd>%s</dd></div>" % (E(claim_label[c]), chip(basis.get(c, "hypothesis")), E(i.get(c))) for c in CLAIMS)
         found = ""
         for row in rows_of(i):
-            link = ' <a href="%s" rel="noopener nofollow">source page</a>' % E(row["url"].strip()) if link_ok(row.get("url")) else ""
-            found += "<li><b>%s.</b> %s<small>%s, %s.%s</small></li>" % (E(FOUND_LABEL.get(txt(row.get("claim")), "Found")), E(txt(row.get("finding"))), E(txt(row.get("source"))), E(txt(row.get("date"))), link)
+            source = E(txt(row.get("source")))
+            if link_ok(row.get("url")):  # the name of the source is the link: it says where the link goes
+                source = '<a href="%s" rel="noopener nofollow">%s</a>' % (E(row["url"].strip()), source or "the page")
+            found += "<li><b>%s.</b> %s<small>%s, %s.</small></li>" % (E(FOUND_LABEL.get(txt(row.get("claim")), "Found")), E(txt(row.get("finding"))), source, E(txt(row.get("date"))))
         if found:
             rows += '<div><dt>What was found</dt><dd><ul class="found">%s</ul></dd></div>' % found
         rows += "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (lab, E(i.get(k))) for lab, k in (("What AI adds", "why_ai"), ("Cheapest test", "cheapest_test"), ("What could go wrong", "risks")))
-        badge = '<span class="badge">%s</span>' % ("Stopped" if (kit.get("decision") or {}).get("call") == "stop" else "Chosen") if mine else ""
+        badge = '<span class="badge">%s</span>' % ("Stopped" if stopped else "Chosen") if mine else ""
         care = "".join('<div class="risknote"><b>Take care: %s.</b> %s</div>' % (E(x), E(SENSITIVE[x])) for x in sensitive_of(i) or [] if x in SENSITIVE)  # each once
-        return ('<article class="idea%s">%s<h3>%s</h3><div class="score"><b>%d</b><small>out of 20</small></div><div class="meter"><i style="width:%d%%"></i></div><dl>%s</dl>%s</article>'
-                % (" pick" if mine else "", badge, E(i.get("name")), total(i), total(i) * 5, rows, care))
+        score = ('<div class="score"><b>%d</b><small>out of 20</small></div><div class="meter"><i style="width:%d%%"></i></div>' % (total(i), total(i) * 5) if scored(i)
+                 else '<p class="unscored">Not scored yet</p>')
+        return '<article class="idea%s">%s<h3>%s</h3>%s<dl>%s</dl>%s</article>' % (" pick" if mine else "", badge, E(i.get("name")), score, rows, care)
 
-    head = "".join("<th>%s</th>" % E(i.get("name")) for i in ranked)
+    # the ten questions. Before anything is scored the table lists the questions alone; a score not given yet says so, and a total shows only for an idea scored on all ten
+    cols = ranked if any(total(i) or (i.get("scores") or {}) for i in ranked) else []
+    head = "".join('<th scope="col">%s%s</th>' % (E(i.get("name")), "<span>%s</span>" % ("stopped" if stopped else "chosen") if is_pick(i) else "") for i in cols)
     body = ""
     for c in CRIT:
-        got = [(i.get("scores") or {}).get(c["id"], "") for i in ranked]  # only 0, 1 or 2 ever names a style
-        cells = "".join('<td class="s%d">%s</td>' % (v if isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 2 else 0, E(v)) for v in got)
-        body += '<tr><td><b>%s</b><br><small style="color:var(--mute)">%s</small></td>%s</tr>' % (E(c["label"]), E(c["ask"]), cells)
-    body += '<tr class="tot"><td>Total out of 20</td>%s</tr>' % "".join("<td>%d</td>" % total(i) for i in ranked)
+        cells = ""
+        for i in cols:
+            v = (i.get("scores") or {}).get(c["id"])  # only 0, 1 or 2 ever names a style
+            if v is None:
+                cells += '<td class="none" data-label="%s">not scored yet</td>' % E(i.get("name"))
+            else:
+                cells += '<td class="s%d" data-label="%s">%s</td>' % (v if isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 2 else 0, E(i.get("name")), E(v))
+        body += '<tr><th scope="row"><b>%s</b><small>%s</small></th>%s</tr>' % (E(c["label"]), E(c["ask"]), cells)
+    if any(scored(i) for i in cols):
+        body += '<tr class="tot"><th scope="row">Total out of 20</th>%s</tr>' % "".join(
+            '<td data-label="%s">%s</td>' % (E(i.get("name")), total(i)) if scored(i) else '<td class="none" data-label="%s">not scored yet</td>' % E(i.get("name")) for i in cols)
+    table = ('<div class="scroll" tabindex="0" role="region" aria-label="The scores side by side"><table><caption>%s</caption><colgroup><col>%s</colgroup>'
+             '<thead><tr><th scope="col">Question</th>%s</tr></thead><tbody>%s</tbody></table></div>'
+             % ("Each idea on each of the ten questions." if cols else "The ten questions. No idea is scored yet.", "".join('<col class="pick">' if is_pick(i) else "<col>" for i in cols), head, body))
+    table_sub = ("0, 1 or 2 on each question. The total compares these ideas with each other. It is not a forecast." if cols
+                 else "Not scored yet. Each idea gets a 0, 1 or 2 on each of these questions. The total will compare these ideas with each other. It is not a forecast.")
 
     n_int = counted(kit)
-    seen = {g: E(line) for g, line in seen_lines(kit).items()}
+    seen = seen_lines(kit)
     first_open = next((g["id"] for g in GATES if not chain[g["id"]]), None)
+    kits_here = not any(x.startswith("kits:") for x in moved(kit))  # a kit written for another idea is never offered under this one
     ladder = ""
     for n, g in enumerate(GATES, 1):
         gid, ok = g["id"], chain[g["id"]]
-        cls = "done" if ok else "now" if gid == first_open and pick else ""
-        note = "<em>%s</em>" % seen[gid] if seen[gid] and (ok or (gid == "interviews" and n_int) or failed(kit, gid)) else ""
-        ladder += '<li class="%s"><span class="n">%s</span><div><b>%s</b><small>%s</small>%s</div></li>' % (cls, "&#10003;" if ok else n, E(g["label"]), E(g["need"]), note)
+        here, fell = gid == first_open and bool(pick) and not stopped, failed(kit, gid)
+        state = "Passed" if ok else "Did not pass yet" if fell else "You are here" if here else "Not started"
+        shown = seen[gid][len("Did not pass yet: "):] if fell else seen[gid]
+        note = "<em>%s</em>" % E(shown[:1].upper() + shown[1:]) if shown and (ok or (gid == "interviews" and n_int) or fell) else ""
+        links = ['<a href="kits/%s.html">Open the kit</a>' % gid] if kits_here and prepared(kit, gid) and live(BASE / "kits" / f"{gid}.html") else []
+        if links and gid == "demand" and live(BASE / "promise" / "index.html"):
+            links.append('<a href="promise/index.html">Open your promise page</a>')
+        ladder += '<li class="%s"%s><span class="n">%s</span><div><span class="state%s">%s</span><b>%s</b><small>%s</small>%s%s</div></li>' % (
+            "done" if ok else "now" if here else "", ' aria-current="step"' if here else "", "&#10003;" if ok else n, " fell" if fell else "", state, E(g["label"]), E(g["need"]), note,
+            "<p>%s</p>" % "".join(links) if links else "")
     boxes, count = "", talks(kit)[0]
     for n, i in enumerate(t.get("interviews") or [], 1):
         if not isinstance(i, dict):
@@ -1764,13 +1895,15 @@ def render(kit):
         rows = ""
         for k, label in FOUR:
             if txt(i.get(k)):
-                quotes = "".join("<q>%s</q>" % E(x.strip()) for x in s["quotes"][k]) if s else ""
-                said = s["opinion"][k] if s else k == "recent_behavior" and opinion(txt(i.get(k)))[0] == "opinion"
-                rows += "<div><dt>%s%s</dt><dd>%s%s</dd></div>" % (label, '<span class="chip unknown">opinion</span>' if said else "", E(txt(i.get(k))), quotes)
+                quotes = "".join("<blockquote>%s</blockquote>" % E(x.strip()) for x in s["quotes"][k]) if s else ""
+                kind, word = ("opinion", s["opinion"][k]) if s and s["opinion"][k] else ("", "") if s or k != "recent_behavior" else opinion(txt(i.get(k)))
+                guess = '<p class="hint">This reads as a guess (%s). Next time, ask what happened the last time.</p>' % E("'%s'" % word) if kind == "opinion" else ""
+                rows += "<div><dt>%s</dt><dd>%s%s%s</dd></div>" % (label, E(txt(i.get(k))), quotes, guess)
         gaps = ", ".join(label.lower() for k, label in FOUR if not txt(i.get(k))) if s else ""
-        boxes += '<div class="box talk"><b>%s</b>%s<dl>%s</dl>%s</div>' % (
+        boxes += '<div class="box talk"><h3>%s</h3>%s<dl>%s</dl>%s</div>' % (
             E(txt(i.get("who")) or "Someone"), "" if n in count else '<span class="chip unknown">%s</span>' % ("Recorded twice, counts once" if good_interview(i) else "Does not count yet"), rows,
-            "<p>Not answered, ask next time: %s.</p>" % E(gaps) if gaps else "")
+            '<p class="gap">Not answered, ask next time: %s.</p>' % E(gaps) if gaps else "")
+    part = lambda name, inner: '<section id="%s">%s</section>' % (name, inner) if inner else ""
     talk_box = ""
     if boxes:
         talk_box = '<h2>The conversations</h2><p class="sub">What people said they did, in their words. %s</p>%s' % ("%d of 5 count." % n_int if n_int <= 5 else "%d count, 5 needed." % n_int, boxes)
@@ -1797,9 +1930,9 @@ def render(kit):
     if FAST(kit):
         left_out = skipped(kit)
         skip_box = ('<h2>Skipped in this quick pass</h2><div class="box">%s<p style="margin:0">%sA quick pass is a first look, not a decision.</p></div>'
-                    % ("<ul>%s</ul>" % "".join("<li>%s</li>" % E(x) for x in left_out) if left_out else "<p>Nothing was skipped. Ask your assistant to make this a full run.</p>",
-                       "" if any(chain.values()) else "Nothing here was tested. "))
-    sums = cost_sums(next((i for i in ideas if pick and txt(i.get("name")).lower() == pick), {}))
+                    % ("<ul>%s</ul><p>To finish these, tell your assistant: Continue my Idea Lab.</p>" % "".join("<li>%s</li>" % E(x) for x in left_out) if left_out
+                       else "<p>Nothing was skipped. To make this a full run, tell your assistant: Continue my Idea Lab.</p>", "" if any(chain.values()) else "Nothing here was tested. "))
+    sums = cost_sums(next((i for i in ideas if is_pick(i)), {}))
     cost_box = ""
     if sums:
         cur = sums["currency"]
@@ -1814,12 +1947,18 @@ def render(kit):
         park_box = '<h2>Parking lot</h2><p class="sub">Set aside, not thrown away.</p>' + "".join(
             '<div class="box"><b>%s</b><br>%s<br><small style="color:var(--mute)">%s</small></div>' % (E(e.get("name")), E(e.get("reason")), E(e.get("date"))) for e in parked)
     events = {"checkin": "Check-in", "park": "Set aside", "unpark": "Brought back", "deepen": "Made a full run", "handoff": "Handoff written"}
+
+    def when(v):  # "Dec 3, 2026" for a real date, and whatever else was written as it is
+        d = day(v)
+        return "%s %d, %d" % (MONTHS[d.month - 1], d.day, d.year) if d else txt(v)
+
     hist = []  # one line each; a check-in that repeats the line before it is not listed twice
     for e in kit["history"] if isinstance(kit.get("history"), list) else []:
         if isinstance(e, dict) and not faults("\n".join(strings(e))):  # an entry the word checks refuse stays in the file and off the page
-            line = "<li>%s: %s%s. Stage %s, %s of 6 tests passed, call %s.</li>" % (
-                E(e.get("date")), E(events.get(txt(e.get("event")), txt(e.get("event")))), " (%s)" % E(e.get("note")) if txt(e.get("note")) else "",
-                E(e.get("stage")), E(e.get("tests_passed")), E(e.get("call")))
+            done = e.get("tests_passed")
+            line = "<li>%s: %s%s. %s. %s</li>" % (
+                E(when(e.get("date"))), E(events.get(txt(e.get("event")), txt(e.get("event")))), " (%s)" % E(e.get("note")) if txt(e.get("note")) else "",
+                E(STOOD.get(e.get("stage") if isinstance(e.get("stage"), str) else "", txt(e.get("stage")))), "%s of 6 tests passed." % E(done) if done else "No tests passed yet.")
             if not hist or line != hist[-1]:
                 hist.append(line)
     time_box = ""
@@ -1828,28 +1967,40 @@ def render(kit):
         if len(hist) > 8:
             rows += '<li class="more">and %d earlier %s in lab.json</li>' % (len(hist) - 8, "entry" if len(hist) == 9 else "entries")
         time_box = '<h2>Timeline</h2><ol class="timeline">%s</ol>' % rows
-    legend = " ".join("%s %s" % (chip(k), E(v)) for k, v in LABELS.items())
+    legend = " ".join("%s %s" % (chip(k, "label: "), E(v)) for k, v in LABELS.items())
+    others = [i for i in ranked if not is_pick(i)]
+    cards = '<div class="ideas">%s</div>' % "".join(card(i) for i in ranked)
+    if pick and others:  # once one is chosen, the others fold away: they are a click off, and the tests come first
+        cards = '<div class="ideas">%s</div><details class="others"><summary>The %s you compared it with</summary><div class="ideas">%s</div></details>' % (
+            "".join(card(i) for i in ranked if is_pick(i)), "other idea" if len(others) == 1 else "%d other ideas" % len(others), "".join(card(i) for i in others))
+    sections = {"ideas": ("The ideas", '<h2>The ideas</h2><p class="sub">Each claim is marked with how well it is known. %s</p>%s%s' % (legend, no_web, cards)),
+                "scores": ("Side by side", '<h2>Side by side</h2><p class="sub">%s</p>%s' % (table_sub, table)),
+                "choice": ("The choice", chosen_box), "cost": ("The cost check", cost_box),
+                "tests": ("The tests", '<h2>The tests, in order</h2><p class="sub">Each one is small and cheap. A later test cannot make up for an earlier one, and a failed test is a result, not a defeat.</p>'
+                                       '<ol class="ladder">%s</ol>' % ladder),
+                "talks": ("The conversations", talk_box), "call": ("The call", dec_box), "brief": ("The build brief", brief_box), "parked": ("Parking lot", park_box), "timeline": ("Timeline", time_box)}
+    # before a choice the ideas lead. Once one is chosen, the choice and its tests come straight after the next step
+    order = ("choice", "tests", "talks", "call", "brief", "cost", "ideas", "scores", "parked", "timeline") if pick else ("ideas", "scores", "tests", "talks", "call", "brief", "parked", "timeline")
+    order = [k for k in order if sections[k][1]]
+    jump = '<nav class="jump" aria-label="On this page"><b>On this page:</b>%s</nav>' % "".join('<a href="#%s">%s</a>' % (k, sections[k][0]) for k in order)
+    lead = (f"{len(ideas)} ideas compared on the same ten questions, one chosen, and the tests it has to pass before anything is built." if pick
+            else f"{len(ideas)} ideas side by side on the same ten questions. One gets chosen, and then it is tested before anything is built.")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Idea Lab: {E(f.get('name'))}</title><style>{CSS}</style></head><body>
 <header class="top"><div class="wrap"><div class="kicker">Idea Lab{quick}</div><h1>{E(f.get('name'))}</h1>
-<p>{len(ideas)} ideas compared on the same ten questions, one chosen, and the tests it has to pass before anything is built.</p></div></header>
-<div class="wrap"><div class="next"><b>Your next step</b><span>{E(next_step(kit))}</span></div>
-{skip_box}{business_box}
-<h2>The ideas</h2><p class="sub">Each claim is marked with how well it is known. {legend}</p>{no_web}<div class="ideas">{''.join(card(i) for i in ranked)}</div>
-<h2>Side by side</h2><p class="sub">0, 1 or 2 on each question. The total compares these ideas with each other. It is not a forecast.</p>
-<div class="scroll"><table><thead><tr><th>Question</th>{head}</tr></thead><tbody>{body}</tbody></table></div>
-{chosen_box}{cost_box}
-<h2>The tests, in order</h2><p class="sub">Each one is small and cheap. A later test cannot make up for an earlier one, and a failed test is a result, not a defeat.</p><ol class="ladder">{ladder}</ol>
-{talk_box}{dec_box}{brief_box}{park_box}{time_box}
+<p>{lead}</p></div></header>
+<main class="wrap"><div class="next"><b>Your next step</b><span>{E(next_step(kit))}</span></div>{jump}
+{part('skipped', skip_box)}{part('business', business_box)}
+{''.join(part(k, sections[k][1]) for k in order)}
 <div class="note"><b>What this page is.</b> A way to choose between ideas and to find out cheaply whether one is worth building. Scores are your own judgment and the tests are small, so nothing here predicts sales, income or what the business will be worth. Nobody can promise those.</div>
-<footer>Started {E(kit.get('started'))}. Updated {date.today().isoformat()}.</footer></div></body></html>"""
+<footer>Started {E(kit.get('started'))}. Updated {date.today().isoformat()}.</footer></main></body></html>"""
 
 
 def cmd_sheet(a):
     kit = load(a.kit)
     fix, _ = problems(kit)
     out = Path(a.kit).parent / "Idea_Lab.html"
-    if fix:
+    if fix and not unscored_only(kit, fix):
         listed(fix)
         refuse(f"{things(len(fix))} must change before the page is made.{older([out], 'page')}", next_line(kit, fix), f"idea_lab.py check {a.kit}")
     if not ideas_of(kit) and parked_of(kit):
@@ -1865,19 +2016,26 @@ def cmd_sheet(a):
 # ---------------------------------------------------------------- the test kits
 KIT_CSS = """
 *{box-sizing:border-box}body{margin:0;overflow-wrap:anywhere;background:#fff;color:#0b1020;font:18px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:28px 20px 48px}
-.kicker{font:700 12px/1 inherit;letter-spacing:.14em;text-transform:uppercase;color:#b45309}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 48px}a{color:#0b1020}
+.kicker{font-weight:700;font-size:13px;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;color:#b45309}
+.back{margin:0 0 16px;font-size:16px}.back a{display:inline-block;padding:4px 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 h1{font-size:clamp(26px,6vw,38px);line-height:1.12;margin:10px 0 14px;letter-spacing:-.02em}h2{font-size:22px;margin:34px 0 8px}h3{font-size:18px;margin:0 0 4px}
-.bar{background:#fff7ed;border:1px solid #fed7aa;border-left:6px solid #f97316;border-radius:12px;padding:14px 16px;margin:0}
+.bar{background:#fff7ed;border:1px solid #fed7aa;border-left:6px solid #f97316;border-radius:12px;padding:14px 16px;margin:0}.bar b{display:block;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#b45309;margin-bottom:4px}
 .say{white-space:pre-wrap;font-size:20px;border-left:4px solid #0b1020;padding-left:14px;margin:10px 0}
 .block{border:1px solid #c9cedb;border-radius:12px;padding:16px;margin:14px 0}
 .rule{border-bottom:1px solid #5b6478;height:36px}
-.field{margin-top:12px}.field b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#5b6478}
+.field{margin-top:12px}.field b{display:block;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#5b6478}
+table.who{width:100%;border-collapse:collapse;margin-top:10px;font-size:16px}table.who th,table.who td{border:1px solid #5b6478;padding:6px 8px;text-align:left;height:40px}
+table.who th{font-size:14px;color:#5b6478;height:auto}table.who td:first-child,table.who th:first-child{width:2.4em;text-align:center}
+pre.copy{white-space:pre-wrap;font:inherit;font-size:16px;background:#f5f6fa;border:1px solid #c9cedb;border-radius:12px;padding:14px 16px;margin:12px 0}
 ol,ul{margin:8px 0;padding-left:26px}li{margin:8px 0}
 ul.tick{list-style:none;padding-left:0}ul.tick li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px}ul.tick i{width:22px;height:22px;border:2px solid #0b1020;border-radius:4px;margin-top:4px}
-footer{color:#5b6478;font-size:13px;margin-top:36px}
-@media print{body{font-size:15px}.wrap{max-width:none;padding:0}h1{font-size:26px}h2{font-size:19px;margin-top:22px}.say{font-size:16px}
-.block,.bar,.say,li{break-inside:avoid}.sheet{break-before:page}.first{break-before:auto}.lead{break-before:page}h1,h2,h3,.lead+p{break-after:avoid}.rule{height:30px}.field{margin-top:9px}a{color:#000}}
+.phone{display:none;font-size:16px;color:#5b6478}
+footer{color:#5b6478;font-size:14px;margin-top:36px}
+@media screen and (max-width:600px){.paper,.rule{display:none}.phone{display:block}}
+@media print{body{font-size:15px}.wrap{max-width:none;padding:0}h1{font-size:26px}h2{font-size:19px;margin-top:22px}.say{font-size:16px}.back,footer,.phone{display:none}
+.block,.bar,.say,li,tr{break-inside:avoid}.sheet{break-before:page}.first{break-before:auto}.lead{break-before:page}h1,h2,h3,.lead+p{break-after:avoid}.rule{height:30px}.field{margin-top:9px}a{color:#000}}
 """
 PROMISE_CSS = """
 *{box-sizing:border-box}body{margin:0;overflow-wrap:anywhere;background:#f5f6fa;color:#0b1020;font:18px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
@@ -1887,10 +2045,14 @@ h1{font-size:clamp(30px,7vw,48px);line-height:1.08;letter-spacing:-.02em;margin:
 ul{margin:0 0 30px;padding-left:24px}li{margin:8px 0}li,.pilot p{white-space:pre-line}
 .cta{display:inline-block;max-width:100%;background:#f97316;color:#1a0f00;font-weight:700;font-size:20px;text-decoration:none;padding:16px 26px;border-radius:12px}
 .cta:focus,.cta:hover{outline:3px solid #0b1020;outline-offset:2px}
+.target{margin:10px 0 0;font-size:16px}.onpaper{display:none}
 .pilot{background:#fff;border:1px solid #e3e6ee;border-left:6px solid #0b1020;border-radius:12px;padding:18px 20px;margin-top:36px}.pilot p{margin:0}
 footer{color:#5b6478;font-size:14px;margin-top:28px}
-@media print{body{background:#fff}main{padding:0}.cta{border:2px solid #000;background:#fff;color:#000}}
+@media print{body{background:#fff}main{padding:0}.cta{border:2px solid #000;background:#fff;color:#000}.onpaper{display:block}footer{color:#000}}
 """
+SET_ASIDE = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex,nofollow">'
+             "<title>Set aside on %s</title></head><body><main><h1>Set aside on %s</h1>"
+             "<p>This page was written for an idea that is not being tested now. It is no longer in use, and nothing on it is current.</p></main></body></html>\n")
 
 
 ONE_LINE = {"Who", "Date", "Customer", "Minutes", "Hours it took", "Shown to", "Acted", "Asked", "Committed", "Finished without help", "Was the result good", "Where it was shown"}
@@ -1904,12 +2066,26 @@ def sheet(title, fields, cls="block sheet", lines=3):
 
 def sheets(heading, intro, name, fields, count, lines):
     """One sheet for each record, each on its own printed page. The heading starts the first of those pages, so it is never left behind alone."""
-    return ('<h2 class="lead">%s</h2>%s' % (heading, "<p>%s</p>" % intro if intro else "")
-            + "".join(sheet("%s %d" % (name, n), fields, "block sheet first" if n == 1 else "block sheet", lines) for n in range(1, count + 1)))
+    return ('<section class="paper"><h2 class="lead">%s</h2>%s' % (heading, "<p>%s</p>" % intro if intro else "")
+            + "".join(sheet("%s %d" % (name, n), fields, "block sheet first" if n == 1 else "block sheet", lines) for n in range(1, count + 1)) + "</section>")
+
+
+def who_sheet(title, last):
+    """Five numbered rows to write on by hand: who it was, the day, and what they did or said."""
+    return ('<div class="block paper"><h3>%s</h3><table class="who"><thead><tr><th scope="col"><span class="vh">Number</span></th><th scope="col">Name</th><th scope="col">Date</th><th scope="col">%s</th></tr></thead>'
+            "<tbody>%s</tbody></table></div>" % (title, last, "".join("<tr><td>%d</td><td></td><td></td><td></td></tr>" % n for n in range(1, 6))))
 
 
 def bullets(items, tag="ul"):
     return "<%s>%s</%s>" % (tag, "".join("<li>%s</li>" % E(x) for x in items), tag)
+
+
+def promise_text(kit):
+    """The promise page as plain text, to paste into an email or a message: the same words in the same order, the same one thing to do, and nothing added."""
+    k = kit_of(kit, "demand")
+    parts = [k["for_who"], k["promise"], "What you get:\n" + "\n".join("- " + x for x in k["what_they_get"]) if k["what_they_get"] else "",
+             "%s: %s" % (k["cta_label"], k["cta_target"]) if cta_href(k["cta_target"]) else "", "This is a pilot\n" + k["pilot_note"] if k["pilot_note"] else "", k["from"]]
+    return "\n\n".join(x for x in parts if x.strip())
 
 
 def kit_page(kit, g):
@@ -1924,30 +2100,43 @@ def kit_page(kit, g):
                 + sheets("Notes, one sheet for each conversation", "Write what they did, not what they think. Copy their exact words where you can.", "Conversation", KIT_FIXED["notes_sheet"], 5, 3))
     elif g == "demand":
         body = ('<h2>The page</h2><p>Your promise page is the file <b>promise/index.html</b>, in the promise folder beside the kits folder: <a href="../promise/index.html">open it</a>. '
-                "To show it to people, send them the file or put it anywhere you can share a page from. It collects nothing and counts nothing, so the counting is yours.</p>"
-                "<p>Share only that one file. The rest of the IdeaLab folder holds your notes and other people's words: never upload or send the folder.</p>"
+                "It opens in your browser. It collects nothing and counts nothing, so the counting is yours.</p>"
                 "<p>The one thing to do on it is <b>%s</b>, which goes to <b>%s</b>. Check that it reaches you before you show the page to anyone.</p>" % (E(k["cta_label"]), E(k["cta_target"]))
-                + "<h2>How to count</h2><p>Count each person you showed it to, and each person who did the one thing. Compliments do not count.</p>" + sheet("Count sheet", KIT_FIXED["count_sheet"], "block", 2))
+                + "<h2>Two ways to show it to people</h2>"
+                "<ol><li><b>Print it, or save it as a PDF.</b> Open the page and choose Print. Print it on paper and hand it over, or choose Save as PDF and send the PDF.</li>"
+                "<li><b>Paste it as plain text.</b> Copy the words in the box below into an email or a message. They are the same words, with the same one thing to do.</li></ol>"
+                + '<pre class="copy">%s</pre>' % E(promise_text(kit))
+                + "<p>Share only that one page. The rest of the IdeaLab folder holds your notes and other people's words: never upload or send the folder.</p>"
+                "<p>If you would rather have it online as a web page, ask your assistant for the Lead Capture session.</p>"
+                "<h2>How to count</h2><p>Count each person you showed it to, and each person who did the one thing. Compliments do not count.</p>" + sheet("Count sheet", KIT_FIXED["count_sheet"], "block paper", 2)
+                + who_sheet("Who you showed it to", "Did the one thing? Yes, no, or what they said"))
     elif g == "delivered":
         body = ("<h2>The steps, by hand</h2>" + '<ul class="tick">%s</ul>' % "".join("<li><i></i><span>%s</span></li>" % E(x) for x in k["steps"]) + say("What a good result looks like", k["good_looks_like"])
                 + sheets("The record, one sheet for each customer", "", "Customer", KIT_FIXED["delivery_sheet"], 3, 16))
     elif g == "price":
         body = (say("The price", k["price"]) + say("Say this", k["say"]) + say("After you have named the price", k["after"]) + "<h2>The rules</h2>" + bullets(KIT_FIXED["price_rules"])
-                + say("What counts as a commitment", k["commitment"]) + sheet("Tally", ["Asked", "Committed"], "block"))
+                + say("What counts as a commitment", k["commitment"]) + who_sheet("Who you named the price to", "Yes, no, or what they said") + sheet("Tally", ["Asked", "Committed"], "block paper"))
     else:
         body = (say("The one task", k["task"]) + say("Say this before they start", k["say_before"]) + "<h2>Watch, do not coach</h2>" + bullets(KIT_FIXED["watch_rules"])
                 + ("<h2>Watch for</h2>" + bullets(k["watch_for"]) if k["watch_for"] else "") + sheets("The record, one sheet for each customer", "", "Customer", KIT_FIXED["first_use_sheet"], 3, 16))
     title = E("%s: kit for %s" % (gate["label"], txt((kit.get("founder") or {}).get("name"))))
+    back = '<p class="back"><a href="../Idea_Lab.html">Back to your Idea Lab page</a></p>' if live(BASE / "Idea_Lab.html") else ""
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex,nofollow"><title>%s</title><style>%s</style></head><body>\n'
-            '<div class="wrap"><div class="kicker">Idea Lab test kit</div><h1>%s</h1><p class="bar">%s</p>\n%s\n<footer>Made %s. Print this page, or keep it open on your phone.</footer></div></body></html>\n'
-            % (title, KIT_CSS, title, E(gate["need"]), body, date.today().isoformat()))
+            '<main class="wrap">%s<div class="kicker">Idea Lab test kit, made %s</div><h1>%s</h1><p class="bar"><b>This test passes when:</b> %s</p>\n'
+            '<p class="phone">On a small screen the sheets to write on are left out. Print this page to get them, or type your notes in your notes app and paste them to your assistant.</p>\n%s\n'
+            "<footer>Print this page. On a phone, read the questions here and type notes in your notes app, then paste them to your assistant.</footer></main></body></html>\n"
+            % (title, KIT_CSS, back, date.today().isoformat(), title, E(gate["need"]), body))
 
 
 def promise_page(kit):
-    """The one-page promise for the demand test. It stands alone: one thing to do, nothing collected, nothing loaded from anywhere else."""
+    """The one-page promise for the demand test. It stands alone: one thing to do, nothing collected, nothing loaded from anywhere else.
+    The target of the button is also printed as plain text under it, so the page still works on paper and where no mail app opens."""
     k = kit_of(kit, "demand")
     href = cta_href(k["cta_target"])
-    cta = '<p><a class="cta" href="%s">%s</a></p>' % (E(href), E(k["cta_label"])) if href else ""
+    mail = href.startswith("mailto:")
+    if mail:  # the email opens with the headline as its subject. Every letter that is not a plain letter or digit is written as a percent code
+        href += "?subject=" + "".join(c if c.isascii() and c.isalnum() else "".join("%%%02X" % b for b in c.encode("utf-8", "replace")) for c in one_line(k["promise"])[:120])
+    cta = '<p><a class="cta" href="%s">%s</a></p><p class="target%s">%s</p>' % (E(href), E(k["cta_label"]), "" if mail else " onpaper", E(k["cta_target"])) if href else ""
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex,nofollow"><title>%s</title><style>%s</style></head><body>\n'
             '<main><p class="who">%s</p><h1>%s</h1><h2>What you get</h2>%s%s<section class="pilot"><h2>This is a pilot</h2><p>%s</p></section>%s</main></body></html>\n'
             % (E(k["promise"]), PROMISE_CSS, E(k["for_who"]), E(k["promise"]), bullets(k["what_they_get"]), cta, E(k["pilot_note"]), "<footer>%s</footer>" % E(k["from"]) if k["from"] else ""))
@@ -1959,6 +2148,23 @@ def put(files):
         write(path, body, BASE)
 
 
+def set_aside(kit, folder):
+    """Kit pages and the promise page that the record no longer stands behind are replaced with a short notice, so nothing on disk looks current when it is not:
+    every page when the kits were written for another idea, and otherwise the page of any kit that is not prepared. Returns the files replaced."""
+    every, gone, today = any(x.startswith("kits:") for x in moved(kit)), [], date.today().isoformat()
+    for g in KIT_FIELDS:
+        if every or not prepared(kit, g):
+            gone += [Path(folder) / "kits" / f"{g}.html"] + ([Path(folder) / "promise" / "index.html"] if g == "demand" else [])
+    files = [(path, SET_ASIDE % (today, today)) for path in gone if not path.parent.is_symlink() and live(path)]
+    put(files)
+    return [path for path, _ in files]
+
+
+def aside_lines(paths):
+    for path in paths:
+        print(f"Set aside {path}: it was written for an idea that is not being tested now, and it now says so")
+
+
 def cmd_kit(a):
     kit = load(a.kit)
     fix, _ = problems(kit)
@@ -1966,11 +2172,14 @@ def cmd_kit(a):
     if a.test and a.test not in KIT_FIELDS:
         refuse(f"There is no kit called '{a.test[:40]}'. The kits are: {', '.join(KIT_FIELDS)}", next_line(kit, fix))
     noted = not SHAPE and stamp(kit)
-    fix += [x for x in moved(kit) if x.startswith("kits:")]  # kits written for another idea are never printed under this one's name
+    other = [x for x in moved(kit) if x.startswith("kits:")]  # kits written for another idea are never printed under this one's name
+    fix += other
     folder = Path(a.kit).parent
     if fix:
+        aside = set_aside(kit, folder) if other and not SHAPE else []  # and their pages do not stay on disk looking current
         listed(fix)
-        refuse(f"{things(len(fix))} must change before the kits are made." + older([folder / "kits" / f"{g}.html" for g in ([a.test] if a.test else KIT_FIELDS)], "kit pages"),
+        aside_lines(aside)
+        refuse(f"{things(len(fix))} must change before the kits are made." + ("" if aside else older([folder / "kits" / f"{g}.html" for g in ([a.test] if a.test else KIT_FIELDS)], "kit pages")),
                next_line(kit, fix), f"idea_lab.py check {a.kit}")
     if a.test and a.test not in ready:
         refuse(f"The {a.test} kit is not prepared yet. Fill kits.{a.test} first.", next_step(kit))
@@ -1984,8 +2193,10 @@ def cmd_kit(a):
     if noted:
         save(a.kit, kit)  # which idea these kits are for, kept with them
     put(files)
+    aside = set_aside(kit, folder)  # a page left from a kit that is no longer in the record
     for path, _ in files:
         print(f"Wrote {path}")
+    aside_lines(aside)
     if len(ready) < len(KIT_FIELDS):
         print("Not prepared yet: " + ", ".join(g for g in KIT_FIELDS if g not in ready))
     print("NEXT: " + next_step(kit))
@@ -1999,7 +2210,7 @@ def quoted(v):
     """One recorded answer on one quoted line. Line breaks become spaces, a first letter that would start a heading or a list is escaped,
     and so is every start of a tag or a link target, so nothing the member wrote can change the shape of the document or pull anything in."""
     s = one_line(v).replace("<", "\\<").replace("](", "]\\(")  # no tag, comment or picture link survives inside an answer
-    return "> " + re.sub(r"^(?=[#>+*=|~`<\uff03\uff1e-]|\d+[.)])", lambda m: "\\", s)
+    return "> " + re.sub(r"^(?=[#>+*=|~`<\uff03\uff1e-]|\d+[.)])", lambda m: "\\", s)  # a first letter that would start a heading, a list, a quote, a table or a tag
 
 
 def md(label, value):
@@ -2093,7 +2304,7 @@ def current(kit, files):
     so the record is written out again for that day and compared."""
     again = {}  # the three files usually carry the same day, so the record is written out once for it
     for name, text in files.items():
-        when = re.search(r"^From [^\n]{1,300} on (\d{4}-\d\d-\d\d)\. Every answer", text, re.M)
+        when = re.search(r"^From [^\n]{1,300} on (\d{4}-\d\d-\d\d)\. Every answer", text, re.M)  # the day the file says it was written
         if not when or again.setdefault(when.group(1), handoff_files(kit, when.group(1)))[name] != text:
             return False
     return len(files) == len(HANDOFFS)
@@ -2114,19 +2325,29 @@ def stale(kit, folder):
     return ""
 
 
+def withdraw(home):
+    """Replace each handoff file that still reads as live with the notice that it is withdrawn. Returns the files replaced."""
+    old = [(Path(home) / "handoff" / f"{name}.md", WITHDRAWN % date.today().isoformat()) for name, text in handed(home).items() if not text.startswith("Withdrawn on ")]
+    put(old)
+    return [path for path, _ in old]
+
+
+def withdrawn_lines(paths):
+    for path in paths:
+        print(f"Withdrew {path}: it now says the record is no longer ready to build")
+
+
 def cmd_handoff(a):
     kit = load(a.kit)
     noted = not SHAPE and stamp(kit)
     why, n, fix = not_ready(kit)
     home = Path(a.kit).parent
     if why:  # files written when the record was ready must not be built from now
-        old = [(home / "handoff" / f"{name}.md", WITHDRAWN % date.today().isoformat()) for name, text in handed(home).items() if not text.startswith("Withdrawn on ")]
-        put(old)
+        old = withdraw(home)
         print(f"Not ready to hand on yet: {things(n)} left.")
         for w in why:
             print("- " + w)
-        for path, _ in old:
-            print(f"Withdrew {path}: it now says the record is no longer ready to build")
+        withdrawn_lines(old)
         print("NEXT: " + next_line(kit, fix))
         sys.exit(1)
     texts = handoff_files(kit)

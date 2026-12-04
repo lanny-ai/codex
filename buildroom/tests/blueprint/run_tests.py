@@ -485,7 +485,7 @@ def wiring_tests():
     check("navigator: the progress view runs to §25", "§14–§25" in rd("skills/buildroom-os/SKILL.md"))
     cl, sh = rd("rollout/universal/CLAUDE.md"), rd("rollout/universal/START-HERE.md")
     check("CLAUDE.md: the skill, the range and the rule", "`buildroom-company-blueprint` (§25" in cl and "§1–§25" in cl
-          and "- **Company blueprint:**" in cl and "Forty-two skills" in cl)
+          and "- **Company blueprint:**" in cl and "Forty-seven skills" in cl)
     check("START-HERE: forty-three skills, twenty-five sections", "forty-three skills" in sh and "twenty-five sections" in sh)
     for doc in ("README.md", "rollout/MEMBER-README.md"):
         check(f"{doc}: lists the skill", "`buildroom-company-blueprint`" in rd(doc))

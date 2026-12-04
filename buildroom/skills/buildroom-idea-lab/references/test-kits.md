@@ -4,6 +4,10 @@ A kit is everything the member needs in hand to run one test: the words to say, 
 
 Prepare the kit for the test the member is on, not all six at once. An idea must be chosen first. `kit` refuses while any `FIX` line remains in the file, and `kit --test interviews` writes one kit only.
 
+Each time `kit` writes a page, tell the member the file name (for example `IdeaLab/kits/interviews.html`), that it opens in a browser, and that it prints from there. Every kit page starts with a box, "This test passes when:", and links back to the main page. On a phone the sheets to write on are left out: the member reads the questions there, types notes in their notes app, and pastes them to you.
+
+The kits belong to the chosen idea, noted in `kits_for`. If the chosen idea changes, `kit` refuses to print the old kits under the new name: rewrite them for the new idea, then put its name in `kits_for`. A kit page on disk that the record no longer stands behind is replaced with a short notice that begins "Set aside on", and the command says which.
+
 Every example below is made up, for a made-up founder who wants to help small dog grooming salons rebook their regulars. Write the member's kit in the member's words, for their customer. Do not copy these.
 
 ## The rule above all the others
@@ -84,24 +88,24 @@ When the member comes back with notes, follow `references/notes-to-records.md`.
 |---|---|
 | `for_who` | Who the page is for, in words they would use for themselves. |
 | `promise` | The one result the person gets. This is the headline. |
-| `what_they_get` | A list of what the person gets in the pilot. |
+| `what_they_get` | A list, one item for each thing the person gets in the pilot. A list in `lab.json`, not one long string. |
 | `cta_label` | The words on the one button. 60 letters at most. |
-| `cta_target` | Where the button goes: one `https://` link or one email address. **The member supplies it.** |
-| `pilot_note` | A plain note that this is a pilot and what that means for the person. It must use the word "pilot". |
-| `from` | Who is offering this. Optional. |
+| `cta_target` | Where the button goes: one link or one email address. A link starts with `https://` in small letters (`http://` also works). **The member supplies it.** |
+| `pilot_note` | A plain note on what the pilot means for the person. It must use the word "pilot". The page prints the heading "This is a pilot" above it, so do not start the note with those words: the script prints a line to look at if you do. |
+| `from` | One line on who is offering this: a name, a business name, a town. Optional. It gets the same word checks as the rest of the page, so no phone number, address or link. |
 
-`kit` writes two files: `IdeaLab/kits/demand.html` (how to count, and a count sheet: where it was shown, date, shown to, acted, what counted as acting) and the page itself, `IdeaLab/promise/index.html`.
+`kit` writes two files. `IdeaLab/kits/demand.html` is for the member: how to share the page, the page's words as plain text to paste, how to count, a count sheet (where it was shown, date, shown to, acted, what counted as acting) and five numbered rows for who they showed it to. `IdeaLab/promise/index.html` is the page itself, for other people.
 
 ### The rules of the page
 
 1. **One call to action.** One button, one target. No second link, no phone number, no "or email me", no social handle, no "book a call" anywhere in the text.
-2. **The member supplies the target.** Ask: "Where should people go to say yes? A link of yours or your email address." Never invent an address. An email address becomes a button that opens an email to it. Tell the member to try the button before showing the page to anyone.
+2. **The member supplies the target.** Ask: "Where should people go to say yes? A link of yours or your email address." Never invent an address. An email address becomes a button that opens an email to it, with the headline as the subject. The page also prints the target as plain text under the button, so someone holding a printout, or with no mail app, can still answer. That printed target is the same one thing to do, not a second one. Tell the member to try the button before showing the page to anyone.
 3. **A pilot note.** It says plainly that this is a pilot: done by hand, small, and what the person can expect.
 4. **No testimonials and no customer counts.** A pilot has none yet. No quote from a customer, no star rating, no "trusted by", no "used by", no logos, no "as seen in".
 5. **No scarcity and no time pressure.** No "only 3 spots left", no "offer ends Friday". A true size for the pilot is fine ("I can take three salons"). The script asks you to confirm it with the member. Ask them.
 6. **No promise of money or results.** No amount of money, no percentage, no "double", no "more bookings", no "never again", no hours saved with a number. Say what the person gets, not what it will earn them. The price is not on this page. It belongs in the price test.
 7. **Nothing collected, nothing loaded.** The page is one file. It has no form, no tracking and nothing from other sites. The counting is the member's, by hand.
-8. **The member publishes.** They decide where the page goes and who sees it: sent as a file, or put anywhere they can share a page from. You publish nothing and send nothing.
+8. **The member shares it, and only it.** The kit page gives two ways anyone can do. One: open the page, choose Print, and either print it or save it as a PDF, then hand over the paper or send the PDF. Two: paste the plain-text version from the kit page into an email or a message. It has the same words and the same one thing to do, and nothing added. Say to the member: share only that one page. The rest of the IdeaLab folder holds your notes and other people's words: never upload or send the folder. If they want it online as a web page, offer the Lead Capture session. You publish nothing and send nothing.
 
 Good:
 
@@ -109,10 +113,10 @@ Good:
 |---|---|
 | `for_who` | For owners of small dog grooming salons |
 | `promise` | A rebooking note for every dog that is due, written for you each Monday |
-| `what_they_get` | A list each Monday of the dogs that are due back. A short note for each owner, in your words, ready for you to send. A Friday summary of who replied. |
+| `what_they_get` | ["A list each Monday of the dogs that are due back", "A short note for each owner, in your words, ready for you to send", "A Friday summary of who replied"] |
 | `cta_label` | Email me to take part |
 | `cta_target` | (the member's own email address) |
-| `pilot_note` | This is a pilot. I do the work by hand for three salons for four weeks. There is no charge during the pilot, you send every note yourself, and you can stop at any time. |
+| `pilot_note` | This pilot runs for four weeks. I do the work by hand for three salons. There is no charge, you send every note yourself, and you can stop at any time. |
 
 Bad, and why:
 
@@ -150,7 +154,7 @@ No product yet. The point is to learn what the work really takes before any of i
 | `after` | What to do after naming it. |
 | `commitment` | What counts as a yes: a deposit, a signed order, a booked start date. |
 
-The page adds the fixed rules: name the price once, in plain words. Then stop talking. A no is a result: write it down and thank them. Nobody is charged without their clear agreement and clear terms. It ends with a tally: asked, committed.
+The page adds the fixed rules: name the price once, in plain words. Then stop talking. A no is a result: write it down and thank them. Nobody is charged without their clear agreement and clear terms. It ends with five numbered rows for who the price was named to (name, date, yes, no or what they said) and a tally: asked, committed.
 
 Good: `say`: "It is $29 a month for one salon." `after`: "Say nothing more until they answer. If they say no, thank them and write it down." `commitment`: "A yes in writing with the date they want to start. Saying they like it does not count."
 
@@ -181,9 +185,11 @@ Example: `task`: "Open this week's list and send the first note." `say_before`: 
 - **Any kit:** a promise of money or a sure result, a forecast, a claim that the idea is legal or within the rules, a blank or a placeholder, an em or en dash, a field name it does not know, text over 2,000 letters, a list over 30 items, kits with no idea chosen.
 - **`access`:** no places.
 - **`interviews`:** no outreach message; fewer than 6 or more than 9 questions; a question that is leading, hypothetical or about the future; the same question twice; a question too short to be one; an outreach message that pitches, sells, describes the product or names a price or a discount.
-- **`demand`:** an empty required field; a pilot note that does not say it is a pilot; a target that is not one https link or one email address; more than one call to action; a testimonial or a customer count; false scarcity; a promise of money or a result; any amount of money or percentage; a result of the founder's own that the record does not hold.
+- **`demand`:** an empty required field; a pilot note that does not say it is a pilot; a target that is not one link or one email address; more than one call to action; a testimonial or a customer count; false scarcity; a promise of money or a result; any amount of money or percentage; a result of the founder's own that the record does not hold.
 - **`delivered`:** no steps.
 - **`price`:** no price, no words that name it, nothing that counts as a commitment; a script that pressures; anything promised beside the price.
 - **`prototype`:** no task.
+
+It prints a line to look at for a stated pilot size (confirm it with the member), for a pilot note that starts with the words of its own heading, and for price words that do not seem to name the price.
 
 A kit can pass every one of these and still be dishonest. The list is what the script can see. The rule is yours to keep.

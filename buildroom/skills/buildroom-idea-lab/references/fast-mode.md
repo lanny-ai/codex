@@ -1,27 +1,31 @@
-# Idea Lab: fast mode (15 minutes)
+# Idea Lab: fast mode (about 15 to 20 minutes)
 
-A quick pass is for a live session or a first sitting. In fifteen minutes the member sees three ideas side by side, picks one and leaves with one first step. It is a first look, not a decision, and you say so.
+A quick pass is for a live session or a first sitting. In about 15 to 20 minutes the member sees three ideas side by side, picks one and leaves with one first step. It is a first look, not a decision, and you say so.
+
+For a quick pass you read this file and the "Fast mode" section of the session, and nothing else. The other reference files are for the full run.
 
 ## 1. What a quick pass covers, and what it skips
 
 | Covered | Skipped until later |
 |---|---|
 | Three founder questions | The rest of the founder's picture: strengths, limits, hours, budget |
-| Three ideas, every field filled | Research |
-| The ten scores for each | The sensitivity setting for each idea |
+| Three ideas, every field filled, drafted by you | Research |
+| The ten scores for each, proposed by you and corrected by the member | The sensitivity setting for each idea |
 | A choice, why, and the smallest test | The belief that sinks the idea, and the stopping point |
 | The page, marked "Quick pass" | All six tests |
 
-## 2. The fifteen minutes
+## 2. The time, honestly
 
 | Minutes | Step |
 |---|---|
-| 1 | Say what this is: "A quick pass. A first look, not a decision. Nothing gets tested today." Run `idea_lab.py new --name "..." --fast`. |
-| 4 | The three questions, one at a time. |
-| 4 | Three ideas. You draft, the member corrects. |
-| 3 | The ten scores, idea by idea. |
+| 1 | Say what this is: "A quick pass, about 15 to 20 minutes. A first look, not a decision. Nothing gets tested today." Run `idea_lab.py new --name "..." --fast`. |
+| 3 to 4 | The three questions, one at a time. |
+| 4 to 5 | Three ideas. You draft every field. You read each back in one sentence. The member corrects. |
+| 4 to 5 | The scores. You propose all of them with one short reason each. The member changes only the ones they disagree with. |
 | 2 | The member chooses. `check`, then `sheet`. |
-| 1 | Read the `NEXT:` line and the skipped list. |
+| 2 | The member opens the page. You give the next step and say what was skipped. |
+
+It does not fit in 15 minutes if you ask the member for each of thirty scores one by one, or read every field of every idea aloud. Do neither.
 
 ## 3. The three questions
 
@@ -29,21 +33,22 @@ A quick pass is for a live session or a first sitting. In fifteen minutes the me
 2. Which problems have you watched happen, more than once? (`founder.problems_seen`)
 3. Who could you talk to this month without paying for ads? (`founder.people_they_can_reach`)
 
-For a member with a business (`--path existing --fast`), read the Business File first and ask instead: what do you sell and to whom (`sells`, `serves`, skipped if the file answers), how many customers could you contact this month (`customers_reachable`), and what do they keep asking for that you do not sell (`asked_for`).
+For a member with a business (`--path existing --fast`), read the Business File first and ask instead: what do you sell and to whom (`sells`, `serves`, skipped if the file answers), how many customers could you contact this month (`customers_reachable`, a whole number), and what do they keep asking for that you do not sell (`asked_for`).
 
 ## 4. Three ideas, fast
 
-1. Draft all three yourself from the answers. Each needs every field: name, who it is for, the job that hurts, what they do today, why they would come back, how to reach them, what AI adds, the founder's edge, what could go wrong, the cheapest test.
-2. Read each back in one sentence: "For office staff at small schools: chasing permission forms. Right?" Change what the member corrects.
-3. Label every claim `hypothesis` unless the member tells you they saw it or who told them. In fifteen minutes almost everything is a guess. The page shows that, and that is the point.
+1. Draft all three yourself from the answers. Each needs every field: `name`, `customer`, `painful_job`, `current_alternative`, `recurring_value`, `how_to_reach`, `why_ai`, `founder_advantage`, `risks`, `cheapest_test`. `new` prints the template.
+2. Read each back in one sentence, not field by field: "For office staff at small schools: chasing permission forms. Right?" Change what the member corrects.
+3. Label every claim `hypothesis` unless the member tells you they saw it or who told them. In a quick pass almost everything is a guess. The page shows that, and that is the point.
 4. If the member arrives with an idea, it is one of the three.
 
 ## 5. Scores, choice, page
 
-1. Go through the ten questions for each idea: 0, 1 or 2. Keep it moving. A first answer is fine.
-2. The member chooses. Write `chosen.idea`, `chosen.reason` in their words, and `chosen.cheapest_test`.
-3. `idea_lab.py check IdeaLab/lab.json`. In fast mode the skipped items come back as `LOOK` lines ending "(skipped in the quick pass)", not as `FIX` lines.
-4. `idea_lab.py sheet IdeaLab/lab.json`. The page carries a "Quick pass" mark and a box, "Skipped in this quick pass", that lists what was left out and says nothing was tested.
+1. `idea_lab.py catalog` lists the ten questions and their ids. Propose all ten scores for each idea yourself, 0, 1 or 2, and say them with one short reason each: "Reach: 2, you know forty of them. Pain: 1, it comes up monthly. Already paying: 0, nobody pays for this today."
+2. Ask one question for each idea: "Which of these do you disagree with?" Change only those. Do not defend a score. The scores are the member's judgment, and the page says so.
+3. The member chooses. Write `chosen.idea`, `chosen.reason` in their words, and `chosen.cheapest_test`.
+4. `idea_lab.py check IdeaLab/lab.json`. In fast mode the skipped items come back as `LOOK` lines ending "(skipped in the quick pass)", not as `FIX` lines: the founder's picture, the research, the belief that sinks the idea, the stopping point and the sensitivity setting.
+5. `idea_lab.py sheet IdeaLab/lab.json`. Tell the member: "Open the file IdeaLab/Idea_Lab.html. It opens in your browser." The page carries a "Quick pass" mark and a box, "Skipped in this quick pass", that lists what was left out, says nothing was tested, and says how to finish: tell your assistant "Continue my Idea Lab".
 
 ## 6. What fast mode never relaxes
 
@@ -60,15 +65,15 @@ In a live session there is pressure to make an idea sound good. Do not. Say "tha
 
 ## 7. Say it out loud at the end
 
-"This was a quick pass. We skipped the belief that would sink the idea, the point where you would stop, the risk check and the research. Nothing here has been tested. Your next step is one thing:" and then the `NEXT:` line.
+"This was a quick pass. We skipped the belief that would sink the idea, the point where you would stop, the risk check and the research. Nothing here has been tested. Your next step is one thing:" and then the `NEXT:` line, in your own words.
 
 ## 8. Turning it into a full run
 
 When the member comes back ("Continue my Idea Lab"):
 
 1. `idea_lab.py checkin IdeaLab/lab.json`.
-2. `idea_lab.py deepen IdeaLab/lab.json`. It changes the record to a full run and removes nothing. Ideas, scores and the choice stay as they are. It prints what was skipped as `FIX` lines.
-3. Fill each one with the member: the rest of the founder's picture, `chosen.riskiest_assumption`, `chosen.stop_if`, and `sensitive` for every idea (with `risks` written out for a sensitive one).
+2. `idea_lab.py deepen IdeaLab/lab.json`. It changes the record to a full run and removes nothing. Ideas, scores and the choice stay as they are. It prints "Now a full run. Nothing was removed." and then what a check prints: each skipped item that must now be filled as a `FIX` line (at most seven at a time), the `LOOK` lines, the totals and one `NEXT:` line. It ends with exit code 1 while any `FIX` line remains. That is expected, not a failure: the record is already a full run.
+3. Fill each one with the member: the founder's picture, `chosen.riskiest_assumption`, `chosen.stop_if`, and `sensitive` for every idea (with `risks` written out for a sensitive one). Run `check` after each few, since more lines may appear once the first seven are done.
 4. Do the research now, following `references/research-method.md`, or set `web_search` to `"no"` and say so.
 5. Ask whether three ideas were enough. This is the moment to add a fourth or to park one.
 6. `check` until no `FIX` line is left, then `sheet`. The "Quick pass" mark is gone. Carry on with the tests.
