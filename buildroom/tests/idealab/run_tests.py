@@ -192,7 +192,7 @@ def main():
 
     rc, out = fixes(lambda k: None)
     check("check: three honest ideas and a reasoned choice pass", rc == 0 and "0 to fix" in out, out)
-    check("check: it gives exactly one next step, the first test not yet passed", out.count("NEXT:") == 1 and "NEXT: Write down the names of five people you could message this week. Your assistant will make a sheet for it. (Passes at five names.)" in out)
+    check("check: it gives exactly one next step, the first test not yet passed", out.count("NEXT:") == 1 and "NEXT: Write down the names of five people you could contact this week. Your assistant will make a sheet for it. (Passes at five names.)" in out)
 
     # ---- the ideas
     rc, out = fixes(lambda k: k["ideas"].pop())
@@ -251,13 +251,13 @@ def main():
         if upto >= 6: t["prototype"] = dict(done=True, people=4, finished_unaided=3, where_they_got_stuck="Uploading the list")
         return k, order
 
-    for n, want in ((1, "Talk with five of them about the last time the problem came up"), (2, "Show your one-page promise to real customers"), (3, "Do the work by hand for three real customers"),
+    for n, want in ((1, "Talk with five office managers about the last time the problem came up"), (2, "Show your one-page promise to real customers"), (3, "Do the work by hand for three real customers"),
                     (4, "Name one specific price to real customers"), (5, "Watch three real customers try the first task without your help")):
         rc, out = fixes(lambda k: None, tested(n)[0])
         check(f"tests: after test {n}, the next step says what to do and when it passes ({want[:20]})", rc == 0 and f"NEXT: {want}" in out and "(Passes " in out.split("NEXT: ")[1], out)
     k3 = tested(3)[0]
     rc, out = fixes(lambda k: k["tests"].update(interviews=k["tests"]["interviews"][:3]), k3)
-    check("tests: a demand test cannot make up for missing conversations", rc != 0 and "an earlier test is not: Five problem conversations" in out and "cannot make up for an earlier one" in out)
+    check("tests: a demand test cannot make up for missing conversations", rc != 0 and "an earlier test is not: Five conversations about the problem" in out and "cannot make up for an earlier one" in out)
     rc, out = fixes(lambda k: k["tests"]["interviews"].__setitem__(0, dict(who="A friend", recent_behavior="", what_they_do_instead="")), tested(2)[0])
     check("tests: a conversation with no recent behavior does not count", "1 of the conversations does not count yet" in out and "4 of 5 done" in out)
     rc, out = fixes(lambda k: k["tests"]["interviews"].__setitem__(0, dict(conv, recent_behavior="Said it was a cool idea")), tested(2)[0])
@@ -266,17 +266,17 @@ def main():
     check("tests: the demand test says what counted as acting", rc != 0 and "A compliment does not count" in out)
     rc, out = fixes(lambda k: k["tests"]["demand"].update(acted=0), k3)
     check("tests: a demand test nobody acted on is a result, not a mistake, and is not passed", rc == 0 and "0 to fix" in out and "FIX:" not in out
-          and "NEXT: The demand test did not pass: 0 of 120 acted (Left an email for the pilot). That is a result. Choose: change the promise and run it again, stop this idea, or go back to the list." in out, out)
+          and "NEXT: The test 'Do people want it?' did not pass: 0 of 120 acted (Left an email for the pilot). That is a result. Choose: change the promise and run it again, stop this idea, or go back to the list." in out, out)
     rc, out = fixes(lambda k: k["tests"]["demand"].update(acted=500), k3)
     check("tests: more people cannot act than saw it", rc != 0 and "more people acted than were shown it" in out)
     rc, out = fixes(lambda k: k["tests"]["delivered"].update(good_results=2), tested(4)[0])
     check("tests: two good results by hand is a result that did not pass, not a mistake", rc == 0 and "FIX:" not in out
-          and "NEXT: The test of delivering by hand did not pass: 2 good results from 3 people. That is a result. Choose: change how you deliver it and run it again, stop this idea, or go back to the list." in out, out)
+          and "NEXT: The test 'Do it by hand for three people' did not pass: 2 good results from 3 people. That is a result. Choose: change how you deliver it and run it again, stop this idea, or go back to the list." in out, out)
     k5 = tested(5)[0]
     rc, out = fixes(lambda k: k["tests"]["price"].update(anyone_charged=True), k5)
     check("tests: nobody is charged without agreeing", rc != 0 and "Nobody is charged without their clear agreement" in out)
     rc, out = fixes(lambda k: k["tests"]["price"].update(price_shown=""), k5)
-    check("tests: a price test shows a specific price", rc != 0 and line_at(out, "tests.price.price_shown", "FIX:  tests: A price test, the price shown is empty"))
+    check("tests: a price test shows a specific price", rc != 0 and line_at(out, "tests.price.price_shown", "FIX:  tests: Will they pay?, the price shown is empty"))
     rc, out = fixes(lambda k: k["tests"]["price"].update(committed=0), k5)
     check("tests: nobody committing is a result, said plainly", rc == 0 and "That is a real result" in out)
     rc, out = fixes(lambda k: k["tests"]["access"].update(done=True, customer="Dentists", people=40, how="clubs") or k["chosen"].update(idea=""))
@@ -292,13 +292,13 @@ def main():
     k6 = tested(6)[0]
     rc, out = fixes(lambda k: None, k6)
     check("call: with six tests recorded, the next step is the founder's call", "Make the call: continue, revise or stop" in out)
-    k6["decision"] = dict(call="continue", reason="Nine signed up, three results by hand, two committed at $300.")
+    k6["decision"] = dict(call="continue", reason="Nine signed up, three results by hand, two said yes at $300.")
     (w / "IdeaLab/six.json").write_text(json.dumps(k6))
     rc, out, _ = run(w, "ready", w / "IdeaLab/six.json")
     check("ready: tests passed but no brief is not ready", rc != 0 and out.startswith("Not ready yet: 13 things left.") and "- the brief has 13 parts still to write: One customer, One job" in out and out.count("NEXT:") == 1)
     kf.write_text(json.dumps(full()))
     rc, out, _ = run(w, "ready", kf)
-    check("ready: lists every test not yet passed", rc != 0 and "- not yet passed: People you can reach; Five problem conversations; A demand test; The result, delivered by hand; A price test; A first-use test" in out and "has not made the call to continue" in out)
+    check("ready: lists every test not yet passed", rc != 0 and "- not yet passed: People you can reach; Five conversations about the problem; Do people want it?; Do it by hand for three people; Will they pay?; Can they use it without help?" in out and "has not made the call to continue" in out)
     for key, label, kind in SPEC["brief"]:
         k6["brief"][key] = ["One thing", "Another"] if kind == "list" else "Office managers at small dental practices"
     (w / "IdeaLab/six.json").write_text(json.dumps(k6))
@@ -439,16 +439,16 @@ def main():
         return k
 
     rc, out = fixes(lambda k: None, existing())
-    check("existing: test one passes from the customers the business already has", rc == 0 and "0 to fix" in out and "NEXT: Talk with five of them about the last time the problem came up" in out, out)
+    check("existing: test one passes from the customers the business already has", rc == 0 and "0 to fix" in out and "NEXT: Talk with five office managers about the last time the problem came up" in out, out)
     rc, page, _ = page_of(existing())
     check("existing: the page says test one passed from existing customers", rc == 0 and "Passed from your existing customers: 12 you can reach (Owners of small dental practices)" in page and page.count('<li class="done">') == 1)
     check("existing: the page shows the business as it is today", "<h2>Your business today</h2>" in page and "Bookkeeping for dental practices" in page and "What customers keep asking for that you do not sell" in page)
     rc, page, _ = page_of(base())
     check("new path: the page has no business box", rc == 0 and "Your business today" not in page and "Passed from your existing customers" not in page)
     rc, out = fixes(lambda k: None, existing(3))
-    check("existing: fewer than five reachable customers does not pass test one", rc == 0 and "NEXT: Write down the names of five people you could message this week" in out, out)
+    check("existing: fewer than five reachable customers does not pass test one", rc == 0 and "NEXT: Write down the names of five people you could contact this week" in out, out)
     rc, out = fixes(lambda k: k["tests"]["access"].update(done=True, customer="Dental practice owners", people=9, how="A study club"), existing(3))
-    check("existing: test one can still be passed the usual way", rc == 0 and "NEXT: Talk with five of them about the last time the problem came up" in out, out)
+    check("existing: test one can still be passed the usual way", rc == 0 and "NEXT: Talk with five office managers about the last time the problem came up" in out, out)
     rc, out = fixes(lambda k: None, existing(sells=""))
     check("existing: what the business sells is required", rc != 0 and line_at(out, "founder.sells", "What you sell is empty: ideas on this path are new things to offer the customers the business already has") and "people_they_can_reach" not in out, out)
     rc, out = fixes(lambda k: None, existing(serves=""))
@@ -474,7 +474,7 @@ def main():
     soft = [l for l in out.splitlines() if "(skipped in the quick pass)" in l]
     check("fast: the founder detail and the stopping point become things to look at", rc == 0 and len(soft) == 4 and all(l.startswith("LOOK: ") for l in soft)
           and all(any(l.endswith(x) for l in soft) for x in ("[founder.problems_seen]", "[chosen.stop_if]", "[chosen.riskiest_assumption]")) and any("no research is recorded" in l for l in soft), out)
-    check("fast: the next step moves on without the founder's full picture", "NEXT: Write down the names of five people you could message this week" in out, out)
+    check("fast: the next step moves on without the founder's full picture", "NEXT: Write down the names of five people you could contact this week" in out, out)
     for name, mut, want in (("a promise", lambda k: k["ideas"][1].update(risks="Guaranteed customers."), "promises money or a sure result"),
                             ("a claim marked as seen with nothing seen", lambda k: k["ideas"][1]["basis"].update(customer="observed"), "is 'observed' but nothing says where that comes from"),
                             ("a made-up label", lambda k: k["ideas"][1]["basis"].update(customer="proven"), "must be one of observed, reported"),
@@ -562,7 +562,7 @@ def main():
     k3["chosen"] = dict(idea="Insurance Answers", reason="The questions come up every day.", riskiest_assumption="Managers trust a written answer.", cheapest_test="Answer ten questions by hand for one practice.", stop_if="The answers are wrong more than once in ten.")
     f.write_text(json.dumps(k3))
     rc, out, _ = run(d, "check", f)
-    check("park: another idea can then be chosen", rc == 0 and "0 to fix" in out and "NEXT: Write down the names of five people you could message this week" in out, out)
+    check("park: another idea can then be chosen", rc == 0 and "0 to fix" in out and "NEXT: Write down the names of five people you could contact this week" in out, out)
     rc, out, err = run(d, "unpark", f, "first 30 days")
     k4 = lab(f)
     check("unpark: brings an idea back to the end of the list", rc == 0 and "Back on the list: 'First 30 Days'" in out and out.count("NEXT:") == 1 and [i["name"] for i in k4["ideas"]] == ["Insurance Answers", "First 30 Days"]
@@ -650,7 +650,7 @@ def main():
     rc, out, _ = run(d, "checkin", f)
     k = lab(f)
     check("checkin: says what changed since the last one", rc == 0 and f"Since the last check-in ({today}):" in out and "- tests passed: 0 to 1" in out and "- chosen: none to Recall Rescue" in out and "- where things stand: Scoring the ideas and choosing one to Having the five conversations" in out
-          and "- conversations that count: 0 to 1" in out and "First check-in" not in out and out.count("NEXT:") == 1 and "NEXT: Talk with five of them about the last time the problem came up" in out, out)
+          and "- conversations that count: 0 to 1" in out and "First check-in" not in out and out.count("NEXT:") == 1 and "NEXT: Talk with five office managers about the last time the problem came up" in out, out)
     check("checkin: earlier entries are left as they were", len(k["history"]) == 2 and k["history"][0] == first and k["history"][1]["tests_passed"] == 1)
     rc, out, _ = run(d, "checkin", f)
     check("checkin: says so when nothing has changed", rc == 0 and "- Nothing has changed." in out and len(lab(f)["history"]) == 3, out)
@@ -751,13 +751,13 @@ def main():
     t3 = tested(3)[0]
     for name, mut, tag in (("the reason for the call", lambda k: k.update(decision=dict(call="revise", reason="Guaranteed income of $10k a month, market size 2 billion")), "decision: The reason for the call"),
                            ("a note on test one", lambda k: k["tests"]["access"].update(how="They said it is guaranteed income, projected revenue $1m"), "tests: People you can reach"),
-                           ("what was shown in the demand test", lambda k: k["tests"]["demand"].update(what_was_shown="A page promising passive income, a market size of 2 billion"), "tests: A demand test"),
-                           ("what counted as acting", lambda k: k["tests"]["demand"].update(what_counted_as_acting="Signed up for guaranteed results, we expect 500 customers"), "tests: A demand test")):
+                           ("what was shown in the demand test", lambda k: k["tests"]["demand"].update(what_was_shown="A page promising passive income, a market size of 2 billion"), "tests: Do people want it?"),
+                           ("what counted as acting", lambda k: k["tests"]["demand"].update(what_counted_as_acting="Signed up for guaranteed results, we expect 500 customers"), "tests: Do people want it?")):
         rc, out = fixes(mut, t3)
         check(f"words: a promise and a forecast are refused in {name}", rc != 0 and f"FIX:  {tag}: it promises money or a sure result" in out and f"FIX:  {tag}: it estimates a market" in out, out)
     t6 = tested(6)[0]
-    for name, mut, tag in (("what went wrong", lambda k: k["tests"]["delivered"].update(what_went_wrong="Two wrong numbers — [TBD]"), "tests: The result, delivered by hand"),
-                           ("where they got stuck", lambda k: k["tests"]["prototype"].update(where_they_got_stuck="Uploading — [TBD]"), "tests: A first-use test"),
+    for name, mut, tag in (("what went wrong", lambda k: k["tests"]["delivered"].update(what_went_wrong="Two wrong numbers — [TBD]"), "tests: Do it by hand for three people"),
+                           ("where they got stuck", lambda k: k["tests"]["prototype"].update(where_they_got_stuck="Uploading — [TBD]"), "tests: Can they use it without help?"),
                            ("the reason for the choice", lambda k: k["chosen"].update(reason="Because — [TBD]"), "chosen: The choice"),
                            ("the reason for the call", lambda k: k.update(decision=dict(call="revise", reason="Later — [TBD]")), "decision: The reason for the call"),
                            ("the brief", lambda k: k["brief"].update(out_of_scope=["Billing — [TBD]"]), "brief: The build brief"),
@@ -1110,7 +1110,7 @@ def main():
     rc, out, d, f = said_of(r)
     check("notes: a record with a notes file and no quotes at all is refused field by field", rc != 0 and out.count("is filled but has no quote from the notes") == 4, out)
     rc, out, d, f = said_of(change(how_often=("Every month", ["monthly"])))
-    check("notes: a one-word quote is too short to check", rc != 0 and f"FIX:  interview: {I}, how often it comes up has a quote too short to check. Copy at least two words" in out, out)
+    check("notes: a one-word quote is too short to check", rc != 0 and f"FIX:  interview: {I}, how often it comes up, or when it last happened has a quote too short to check. Copy at least two words" in out, out)
     for bad in ("../x.txt", "notes/1.txt", "notes/01.txt/../../lab.json", "/etc/passwd", "notes/01.md", "notes\\01.txt", "notes/001.txt", " notes/01.txt", 7, True, ["notes/01.txt"], {"a": 1}):
         rc, out, d, f = said_of(change(notes_file=bad), cmds=("check", "sheet", "checkin"))
         check(f"notes: a notes file named {json.dumps(bad)} is refused", "Traceback" not in out and f"FIX:  interview: {I}, the notes file must look like notes/01.txt, inside the IdeaLab folder" in out and "NEXT: Fix the " in out, out[:400])
@@ -1128,11 +1128,11 @@ def main():
           and "does not appear" not in out and "Traceback" not in err, out + err)
     rc, out, d, f = said_of(change(how_often=("", []), what_it_cost=("", [])), cmds=("check", "sheet", "checkin"))
     k = lab(f)["tests"]["interviews"][0]
-    check("notes: what the notes do not answer is listed and left empty", f"LOOK: interview: {I}: not answered, ask next time: how often it comes up, what it cost them [tests.interviews[0]: how_often, what_it_cost]" in out and "FIX:" not in out and "Wrote " in out and "1 of 5 done" in out
+    check("notes: what the notes do not answer is listed and left empty", f"LOOK: interview: {I}: not answered, ask next time: how often it comes up, or when it last happened, what it cost them [tests.interviews[0]: how_often, what_it_cost]" in out and "FIX:" not in out and "Wrote " in out and "1 of 5 done" in out
           and k["how_often"] == "" and k["what_it_cost"] == "" and k["quotes"]["how_often"] == [], out)
     check("notes: the script reads the notes and never writes them", (d / "IdeaLab/notes/01.txt").read_text(encoding="utf-8") == NOTE and sorted(p.name for p in (d / "IdeaLab/notes").iterdir()) == ["01.txt", "02.txt", "03.txt", "04.txt", "05.txt"])
     rc, out, d, f = said_of(change(how_often=("", ["It comes up every month"])))
-    check("notes: a quote for a field left empty is worth a look", rc == 0 and f"LOOK: interview: {I}, how often it comes up is empty but has a quote. Write what it shows, or remove the quote" in out, out)
+    check("notes: a quote for a field left empty is worth a look", rc == 0 and f"LOOK: interview: {I}, how often it comes up, or when it last happened is empty but has a quote. Write what it shows, or remove the quote" in out, out)
     rc, out, d, f = said_of(change(what_they_do_instead=("", [])))
     check("notes: a record missing what they do instead does not count", rc == 0 and "not answered, ask next time: what they do instead" in out and "1 of the conversations does not count yet" in out and "0 of 5 done" in out, out)
 
@@ -1144,12 +1144,12 @@ def main():
     check("notes: five records that rest on their notes pass the conversations test", rc == 0 and "NEXT: Show your one-page promise to real customers" in out, out)
     rc, out, d, f = said_of(five[0], opinion, *five[2:])
     check("opinion: a record that is only opinion does not count toward the five", rc == 0 and "LOOK: interview: Conversation 2 (Sam, practice owner): everything recorded here is a guess or an opinion. It does not count toward the five yet" in out and "4 of 5 done" in out
-          and "do not count yet" not in out and "NEXT: Talk with five of them about the last time the problem came up" in out, out)
+          and "do not count yet" not in out and "NEXT: Talk with five office managers about the last time the problem came up" in out, out)
     check("opinion: each opinion is named with the words that give it away", "LOOK: interview: Conversation 2 (Sam, practice owner), what they did recently is a guess or an opinion ('I would totally use'), not something they did. Next time, ask what happened the last time [tests.interviews[1].recent_behavior]" in out
-          and "how often it comes up is a guess or an opinion ('Probably')" in out and "what they do instead is a guess or an opinion ('Sounds cool')" in out, out)
+          and "how often it comes up, or when it last happened is a guess or an opinion ('Probably')" in out and "what they do instead is a guess or an opinion ('Sounds cool')" in out, out)
     mixed = change(how_often=("Weekly, they think", ["Probably weekly"]))
     rc, out, d, f = said_of(mixed, *five[1:])
-    check("opinion: one opinion in a record of things they did is flagged, and the record still counts", rc == 0 and f"LOOK: interview: {I}, how often it comes up is a guess or an opinion ('Probably')" in out and "everything recorded here" not in out
+    check("opinion: one opinion in a record of things they did is flagged, and the record still counts", rc == 0 and f"LOOK: interview: {I}, how often it comes up, or when it last happened is a guess or an opinion ('Probably')" in out and "everything recorded here" not in out
           and "NEXT: Show your one-page promise to real customers" in out, out)
     rc, out, d, f = said_of(change(what_it_cost=("About sixty cleanings", ["I’d say we lose about sixty cleanings"])))
     check("opinion: a curly apostrophe does not hide a hedge, and a hedge the pattern cannot judge still counts", rc == 0 and f"LOOK: interview: {I}, what it cost them may be a guess ('I'd say'). It still counts. Next time, ask what they actually did the last time" in out
@@ -1168,11 +1168,11 @@ def main():
                           ("a dash in a record from notes", change(how_often=("Monthly – sometimes more", ["It comes up every month"])), f"{I}: has an em or en dash"),
                           ("quotes that are text", change(quotes="we printed the recall list"), f"FIX:  interview: {I}, the quotes must be a set of named fields, with the quotes for each of recent_behavior, how_often, what_it_cost, what_they_do_instead, not \"we printed"),
                           ("quotes that are a list", change(quotes=["we printed the recall list"]), f"{I}, the quotes must be a set of named fields"),
-                          ("a quote that is a number", change(how_often=("Every month", 7)), f"FIX:  interview: {I}, how often it comes up has quotes that are not text copied from the notes, but 7"),
-                          ("a list of quotes holding a number", change(how_often=("Every month", ["It comes up every month", 7])), f"{I}, how often it comes up has quotes that are not text copied from the notes"),
-                          ("a quote that is a set of fields", change(how_often=("Every month", {"a": "It comes up"})), f"{I}, how often it comes up has quotes that are not text copied from the notes"),
+                          ("a quote that is a number", change(how_often=("Every month", 7)), f"FIX:  interview: {I}, how often it comes up, or when it last happened has quotes that are not text copied from the notes, but 7"),
+                          ("a list of quotes holding a number", change(how_often=("Every month", ["It comes up every month", 7])), f"{I}, how often it comes up, or when it last happened has quotes that are not text copied from the notes"),
+                          ("a quote that is a set of fields", change(how_often=("Every month", {"a": "It comes up"})), f"{I}, how often it comes up, or when it last happened has quotes that are not text copied from the notes"),
                           ("quotes under a name nobody keeps", change(quotes=dict(rec["quotes"], mood=["Sounds cool"])), f"FIX:  interview: {I}, the quotes may only be given for recent_behavior, how_often, what_it_cost, what_they_do_instead, not for 'mood'"),
-                          ("a field that is a number", change(how_often=(7, ["It comes up every month"])), f"FIX:  interview: {I}, how often it comes up must be text, not 7"),
+                          ("a field that is a number", change(how_often=(7, ["It comes up every month"])), f"FIX:  interview: {I}, how often it comes up, or when it last happened must be text, not 7"),
                           ("a field that is a list", change(what_it_cost=(["sixty"], rec["quotes"]["what_it_cost"])), f"FIX:  interview: {I}, what it cost them must be text, not [\"sixty\"]"),
                           ("a conversation that is text", "Priya said yes", "FIX:  interview: Conversation 1 must be a set of named fields, not \"Priya said yes\""),
                           ("a conversation that is a number", 7, "FIX:  interview: Conversation 1 must be a set of named fields, not 7")):
@@ -1193,7 +1193,7 @@ def main():
           and page.split("<h2>The conversations</h2>")[1].split("<h2>")[0].count('<div class="box talk">') == 5 and '<div class="paper-only"><p class="foldhead">Show the other 1 conversation</p>' in page, talk[:300])
     check("page: the conversations, with how many count", '<p class="sub">What people said they did, in their words. 2 of 5 count.</p>' in talk and talk.count('<div class="box talk">') == 4 and "<h3>Priya, office manager, three dentists</h3>" in talk, out)
     check("page: each quote is shown as a quote, word for word", "<blockquote>WE PRINTED the recall list in  October</blockquote>" in talk and "<blockquote>The hygienists call when someone cancels</blockquote>" in talk and talk.count("<blockquote>") == 6 and "<q>" not in page)
-    check("page: what was not answered is listed for records from notes only", '<p class="gap">Not answered, ask next time: how often it comes up.</p>' in talk and talk.count("Not answered, ask next time") == 2 and "ask next time: what it cost them.</p>" in talk)
+    check("page: what was not answered is listed for records from notes only", '<p class="gap">Not answered, ask next time: how often it comes up, or when it last happened.</p>' in talk and talk.count("Not answered, ask next time") == 2 and "ask next time: what it cost them.</p>" in talk)
     check("page: opinions are marked and records that do not count say so", talk.count('<p class="hint">This reads as a guess (') == 3 and talk.count("Next time, ask what happened the last time.") == 3 and ">opinion<" not in talk and talk.count("Does not count yet") == 2, talk)
     check("page: quotes and records are escaped", "&lt;img src=x&gt; was typed in the chat" in talk and "<img" not in page and "&lt;i&gt;Sixty&lt;/i&gt; cleanings" in talk and "<i>Sixty" not in page and "Lee &lt;script&gt;" in talk and "<script" not in page)
     rc, page, out = page_of(base())
@@ -1317,63 +1317,63 @@ def main():
         return [first] + kits()["interviews"]["questions"][1:]
 
     refusals = (
-        ("a 'would you' question", dict(interviews__questions=qs("Would you use an app for this?")), "FIX:  kits: The kit for five problem conversations: question 1 is leading or about the future ('Would you')"),
+        ("a 'would you' question", dict(interviews__questions=qs("Would you use an app for this?")), "FIX:  kits: The kit for 'Five conversations about the problem': question 1 is leading or about the future ('Would you')"),
         ("a 'do you think' question", dict(interviews__questions=qs("Do you think this is a problem?")), "leading or about the future ('Do you think')"),
         ("a 'how much would you pay' question", dict(interviews__questions=qs("How much would you pay for it?")), "leading or about the future"),
         ("an 'if we built' question", dict(interviews__questions=qs("If we built this, how often might it get used?")), "leading or about the future ('If we built')"),
         ("a 'wouldn’t' question with a curly mark", dict(interviews__questions=qs("Wouldn’t it be easier with a tool?")), "leading or about the future"),
         ("an 'imagine' question", dict(interviews__questions=qs("Imagine the list worked itself. What then?")), "leading or about the future ('Imagine')"),
-        ("five questions", dict(interviews__questions=kits()["interviews"]["questions"][:5]), "FIX:  kits: The kit for five problem conversations: there are 5 questions. Write 6 to 9"),
+        ("five questions", dict(interviews__questions=kits()["interviews"]["questions"][:5]), "FIX:  kits: The kit for 'Five conversations about the problem': there are 5 questions. Write 6 to 9"),
         ("ten questions", dict(interviews__questions=kits()["interviews"]["questions"] + ["What else?"] * 3), "there are 10 questions. Write 6 to 9"),
-        ("no outreach message", dict(interviews__outreach=""), "FIX:  kits: The kit for five problem conversations, the message that asks for the conversation is empty. Write the short message that asks for the conversation"),
-        ("an outreach message that pitches", dict(interviews__outreach="I am building an app, it is $29 a month, want a demo?"), "FIX:  kits: The kit for five problem conversations, the message that asks for the conversation pitches or names a price"),
+        ("no outreach message", dict(interviews__outreach=""), "FIX:  kits: The kit for 'Five conversations about the problem', the message that asks for the conversation is empty. Write the short message that asks for the conversation"),
+        ("an outreach message that pitches", dict(interviews__outreach="I am building an app, it is $29 a month, want a demo?"), "FIX:  kits: The kit for 'Five conversations about the problem', the message that asks for the conversation pitches or names a price"),
         ("an outreach message that offers early access", dict(interviews__outreach="Could we talk for 15 minutes? You would get early access."), "pitches or names a price ('early access')"),
-        ("no places", dict(access__places=[]), "FIX:  kits: The kit for people you can reach, the places is empty. List where the founder knows these people"),
-        ("an invented testimonial", dict(demand__what_they_get=['"Changed my practice" says Dr. Lee']), "FIX:  kits: The kit for a demand test: it shows a testimonial or a customer count"),
+        ("no places", dict(access__places=[]), "FIX:  kits: The kit for 'People you can reach', the places is empty. List where the founder knows these people"),
+        ("an invented testimonial", dict(demand__what_they_get=['"Changed my practice" says Dr. Lee']), "FIX:  kits: The kit for 'Do people want it?': it shows a testimonial or a customer count"),
         ("an invented testimonial in curly marks", dict(demand__promise="“This changed my whole practice”"), "it shows a testimonial or a customer count"),
         ("a customer count", dict(demand__for_who="Trusted by 500 customers"), "it shows a testimonial or a customer count ('Trusted by')"),
         ("five stars", dict(demand__from="Dana Reyes, a five star service"), "it shows a testimonial or a customer count"),
-        ("fake scarcity", dict(demand__pilot_note="It is a pilot. Only 3 spots left."), "FIX:  kits: The kit for a demand test: fake scarcity ('Only 3 spots')"),
+        ("fake scarcity", dict(demand__pilot_note="It is a pilot. Only 3 spots left."), "FIX:  kits: The kit for 'Do people want it?': fake scarcity ('Only 3 spots')"),
         ("a hurry", dict(demand__cta_label="Act now"), "fake scarcity"),
-        ("a promise of a result", dict(demand__promise="Double your bookings"), "FIX:  kits: The kit for a demand test: it promises money or a result ('Double')"),
-        ("a promise of money", dict(demand__what_they_get=["You will make $ 5000 more a month"]), "The kit for a demand test: it promises money or a result"),
-        ("a sure result", dict(demand__promise="Guaranteed results"), "The kit for a demand test: it promises money or a result ('Guaranteed')"),
-        ("a forecast", dict(demand__for_who="For a market size of 2 billion"), "The kit for a demand test: it estimates a market or forecasts money or customers"),
-        ("a placeholder", dict(demand__promise="[the promise]"), "The kit for a demand test: still has a blank or a placeholder"),
-        ("a dash", dict(demand__promise="Your recall list — worked for you"), "The kit for a demand test: has an em or en dash"),
-        ("two targets", dict(demand__cta_target="https://a.example, https://b.example"), "FIX:  kits: The kit for a demand test: more than one call to action"),
+        ("a promise of a result", dict(demand__promise="Double your bookings"), "FIX:  kits: The kit for 'Do people want it?': it promises money or a result ('Double')"),
+        ("a promise of money", dict(demand__what_they_get=["You will make $ 5000 more a month"]), "The kit for 'Do people want it?': it promises money or a result"),
+        ("a sure result", dict(demand__promise="Guaranteed results"), "The kit for 'Do people want it?': it promises money or a result ('Guaranteed')"),
+        ("a forecast", dict(demand__for_who="For a market size of 2 billion"), "The kit for 'Do people want it?': it estimates a market or forecasts money or customers"),
+        ("a placeholder", dict(demand__promise="[the promise]"), "The kit for 'Do people want it?': still has a blank or a placeholder"),
+        ("a dash", dict(demand__promise="Your recall list — worked for you"), "The kit for 'Do people want it?': has an em or en dash"),
+        ("two targets", dict(demand__cta_target="https://a.example, https://b.example"), "FIX:  kits: The kit for 'Do people want it?': more than one call to action"),
         ("a link and an email address", dict(demand__cta_target="https://a.example or dana@example.com"), "more than one call to action"),
         ("a list of targets", dict(demand__cta_target=["https://a.example", "https://b.example"]), "more than one call to action"),
         ("a second link in the pilot note", dict(demand__pilot_note="It is a pilot. More at https://b.example/more"), "more than one call to action ('https://b.example/more')"),
         ("an email address in the footer", dict(demand__from="Dana Reyes, dana@example.com"), "more than one call to action ('dana@example.com')"),
         ("a www address in what they get", dict(demand__what_they_get=["A report at www.example.com"]), "more than one call to action ('www.example.com')"),
-        ("no target", dict(demand__cta_target=""), "FIX:  kits: The kit for a demand test, where the button goes is empty. The member supplies the one link or email address people use to say yes"),
-        ("no button words", dict(demand__cta_label=""), "FIX:  kits: The kit for a demand test, the words on the button is empty"),
-        ("no promise", dict(demand__promise=""), "FIX:  kits: The kit for a demand test, the promise is empty"),
-        ("nobody it is for", dict(demand__for_who=""), "FIX:  kits: The kit for a demand test, who the page is for is empty"),
-        ("nothing they get", dict(demand__what_they_get=[]), "FIX:  kits: The kit for a demand test, what they get is empty"),
-        ("no pilot note", dict(demand__pilot_note=""), "FIX:  kits: The kit for a demand test, the pilot note is empty. Say plainly that this is a pilot and what that means for the person"),
-        ("a pilot note that does not say pilot", dict(demand__pilot_note="Thanks for looking."), "FIX:  kits: The kit for a demand test, the pilot note does not say this is a pilot"),
-        ("no steps", dict(delivered__steps=[]), "FIX:  kits: The kit for the result, delivered by hand, the steps is empty. List what the founder does by hand, in order"),
-        ("a promise in the delivery kit", dict(delivered__good_looks_like="Guaranteed bookings"), "FIX:  kits: The kit for the result, delivered by hand: it promises money or a sure result"),
-        ("no price", dict(price__price=""), "FIX:  kits: The kit for a price test, the price is empty"),
-        ("no words for the price", dict(price__say=""), "FIX:  kits: The kit for a price test, the words that name the price is empty"),
-        ("nothing that counts as a commitment", dict(price__commitment=""), 'FIX:  kits: The kit for a price test, what counts as a commitment is empty. Say what counts: a deposit, a signed order, a booked date. "I would pay" does not count'),
-        ("a price script that pressures", dict(price__say="It is $300 a month. This price is today only."), "FIX:  kits: The kit for a price test: the script pressures ('today only'). Name the price, then stop talking. A no is a result"),
+        ("no target", dict(demand__cta_target=""), "FIX:  kits: The kit for 'Do people want it?', where the button goes is empty. The member supplies the one link or email address people use to say yes"),
+        ("no button words", dict(demand__cta_label=""), "FIX:  kits: The kit for 'Do people want it?', the words on the button is empty"),
+        ("no promise", dict(demand__promise=""), "FIX:  kits: The kit for 'Do people want it?', the promise is empty"),
+        ("nobody it is for", dict(demand__for_who=""), "FIX:  kits: The kit for 'Do people want it?', who the page is for is empty"),
+        ("nothing they get", dict(demand__what_they_get=[]), "FIX:  kits: The kit for 'Do people want it?', what they get is empty"),
+        ("no pilot note", dict(demand__pilot_note=""), "FIX:  kits: The kit for 'Do people want it?', the pilot note is empty. Say plainly that this is a pilot and what that means for the person"),
+        ("a pilot note that does not say pilot", dict(demand__pilot_note="Thanks for looking."), "FIX:  kits: The kit for 'Do people want it?', the pilot note does not say this is a pilot"),
+        ("no steps", dict(delivered__steps=[]), "FIX:  kits: The kit for 'Do it by hand for three people', the steps is empty. List what the founder does by hand, in order"),
+        ("a promise in the delivery kit", dict(delivered__good_looks_like="Guaranteed bookings"), "FIX:  kits: The kit for 'Do it by hand for three people': it promises money or a sure result"),
+        ("no price", dict(price__price=""), "FIX:  kits: The kit for 'Will they pay?', the price is empty"),
+        ("no words for the price", dict(price__say=""), "FIX:  kits: The kit for 'Will they pay?', the words that name the price is empty"),
+        ("nothing that counts as a commitment", dict(price__commitment=""), 'FIX:  kits: The kit for \'Will they pay?\', what counts as a commitment is empty. Say what counts: a deposit, a signed order, a booked date. "I would pay" does not count'),
+        ("a price script that pressures", dict(price__say="It is $300 a month. This price is today only."), "FIX:  kits: The kit for 'Will they pay?': the script pressures ('today only'). Name the price, then stop talking. A no is a result"),
         ("pressure after the price", dict(price__after="What would it take to get you started?"), "the script pressures ('What would it take')"),
-        ("a promise in the price script", dict(price__say="It is $300 a month, with guaranteed results."), "FIX:  kits: The kit for a price test: it promises money or a sure result"),
-        ("a placeholder price", dict(price__price="[price]"), "The kit for a price test: still has a blank or a placeholder"),
-        ("no task", dict(prototype__task=""), "FIX:  kits: The kit for a first-use test, the one task is empty. Name the one first task the customer tries alone"),
-        ("a dash in what to watch for", dict(prototype__watch_for=["Where they stop – and why"]), "The kit for a first-use test: has an em or en dash"),
-        ("button words longer than a button", dict(demand__cta_label="Ask " * 20), "FIX:  kits: The kit for a demand test, the words on the button is too long. Keep it to 60 letters or fewer"),
-        ("a note as long as a book", dict(access__note="word " * 500), "FIX:  kits: The kit for people you can reach, the note is too long. Keep it to 2,000 letters or fewer"),
-        ("two hundred places", dict(access__places=["A club"] * 200), "FIX:  kits: The kit for people you can reach, the places is too long. Keep it to 30 items or fewer"))
+        ("a promise in the price script", dict(price__say="It is $300 a month, with guaranteed results."), "FIX:  kits: The kit for 'Will they pay?': it promises money or a sure result"),
+        ("a placeholder price", dict(price__price="[price]"), "The kit for 'Will they pay?': still has a blank or a placeholder"),
+        ("no task", dict(prototype__task=""), "FIX:  kits: The kit for 'Can they use it without help?', the one task is empty. Name the one first task the customer tries alone"),
+        ("a dash in what to watch for", dict(prototype__watch_for=["Where they stop – and why"]), "The kit for 'Can they use it without help?': has an em or en dash"),
+        ("button words longer than a button", dict(demand__cta_label="Ask " * 20), "FIX:  kits: The kit for 'Do people want it?', the words on the button is too long. Keep it to 60 letters or fewer"),
+        ("a note as long as a book", dict(access__note="word " * 500), "FIX:  kits: The kit for 'People you can reach', the note is too long. Keep it to 2,000 letters or fewer"),
+        ("two hundred places", dict(access__places=["A club"] * 200), "FIX:  kits: The kit for 'People you can reach', the places is too long. Keep it to 30 items or fewer"))
     for name, change, want in refusals:
         (rc, out), (rc2, out2), d, made = kitted(**change)
         check(f"kits: {name} is refused, and no page is made", rc != 0 and want in out and rc2 != 0 and "must change before the kits are made" in out2 and made == [] and "Traceback" not in out + out2, out)
     check("kits: every kind of refusal is covered", len(refusals) >= 45)
     (rc, out), (rc2, out2), d, made = kitted(demand__promise="Guaranteed results")
-    check("kits: a promise on the promise page gets one line, not two", out.count("The kit for a demand test: it promises") == 1, out)
+    check("kits: a promise on the promise page gets one line, not two", out.count("The kit for 'Do people want it?': it promises") == 1, out)
     for name, change in (("a price in thousands, said in the script", dict(price__price="$2k a month", price__say="It is $2k a month for the whole list.")),
                          ("an outreach message that says there is nothing to buy", dict(interviews__outreach="Could I ask about your week? Fifteen minutes, nothing to buy.")),
                          ("nine questions about what happened", dict(interviews__questions=kits()["interviews"]["questions"] + ["What did you do next?", "Who else was part of it?"])),
@@ -1388,7 +1388,7 @@ def main():
                 "https://user@example.com/", "HTTPS://EXAMPLE.COM", "mailto:dana@example.com", "dana@example", "dana@@example.com", "dana@example.com?subject=hi", "dana reyes <dana@example.com>", "tel:5551234",
                 " https://example.com/x\nhttps://evil.example", "https://example.com/" + "a" * 600):
         (rc, out), (rc2, out2), d, made = kitted(demand__cta_target=bad)
-        check(f"promise link: {bad[:34]!r} is refused", rc != 0 and ("FIX:  kits: The kit for a demand test, where the button goes must be one https:// link or one email address" in out or "more than one call to action" in out) and made == [] and "Traceback" not in out + out2, out)
+        check(f"promise link: {bad[:34]!r} is refused", rc != 0 and ("FIX:  kits: The kit for 'Do people want it?', where the button goes must be one https:// link or one email address" in out or "more than one call to action" in out) and made == [] and "Traceback" not in out + out2, out)
         k = base(web_search="no", kits=kits(demand__cta_target=bad))
         check(f"promise link: {bad[:34]!r} never reaches a page, even if one were made", "<a " not in mod.promise_page(k) and mod.cta_href(bad) == "")
     for good, href in (("https://example.com/pilot?a=1&b=2#top", 'href="https://example.com/pilot?a=1&amp;b=2#top"'), ("http://example.com", 'href="http://example.com"'), ("https://sub.example.co.uk:8443/p", 'href="https://sub.example.co.uk:8443/p"'),
@@ -1416,20 +1416,20 @@ def main():
               ("one kit that is text", lambda k: k["kits"].update(price="$300"), "FIX:  file: kits.price must be a set of named fields, not \"$300\""),
               ("one kit that is a list", lambda k: k["kits"].update(demand=["a page"]), "FIX:  file: kits.demand must be a set of named fields"),
               ("a kit nobody knows", lambda k: k["kits"].update(survey={"q": "x"}), "FIX:  kits: The test kits: there is a kit called 'survey'. Use only access, interviews, demand, delivered, price, prototype"),
-              ("a field nobody knows", lambda k: k["kits"]["interviews"].update(question=["x"]), "FIX:  kits: The kit for five problem conversations: it has a part called 'question'. Use only outreach, questions"),
-              ("questions that are text", lambda k: k["kits"]["interviews"].update(questions="Tell me about it"), "FIX:  kits: The kit for five problem conversations, the questions must be a list of text, not \"Tell me about it\""),
-              ("a question that is a number", lambda k: k["kits"]["interviews"]["questions"].append(7), "FIX:  kits: The kit for five problem conversations, the questions must be a list of text"),
-              ("a question that is a list", lambda k: k["kits"]["interviews"]["questions"].append(["x"]), "FIX:  kits: The kit for five problem conversations, the questions must be a list of text"),
-              ("an outreach message that is a list", lambda k: k["kits"]["interviews"].update(outreach=["Hi"]), "FIX:  kits: The kit for five problem conversations, the message that asks for the conversation must be text, not [\"Hi\"]"),
-              ("places that are a number", lambda k: k["kits"]["access"].update(places=5), "FIX:  kits: The kit for people you can reach, the places must be a list of text, not 5"),
-              ("a promise that is true", lambda k: k["kits"]["demand"].update(promise=True), "FIX:  kits: The kit for a demand test, the promise must be text, not true"),
-              ("a target that is a number", lambda k: k["kits"]["demand"].update(cta_target=42), "FIX:  kits: The kit for a demand test, where the button goes must be text, not 42"),
-              ("a target that is a set of fields", lambda k: k["kits"]["demand"].update(cta_target={"href": "javascript:alert(1)"}), "FIX:  kits: The kit for a demand test, where the button goes must be text"),
-              ("what they get as a set of fields", lambda k: k["kits"]["demand"].update(what_they_get={"a": "b"}), "FIX:  kits: The kit for a demand test, what they get must be a list of text"),
-              ("a price that is a number", lambda k: k["kits"]["price"].update(price=300), "FIX:  kits: The kit for a price test, the price must be text, not 300"),
+              ("a field nobody knows", lambda k: k["kits"]["interviews"].update(question=["x"]), "FIX:  kits: The kit for 'Five conversations about the problem': it has a part called 'question'. Use only outreach, questions"),
+              ("questions that are text", lambda k: k["kits"]["interviews"].update(questions="Tell me about it"), "FIX:  kits: The kit for 'Five conversations about the problem', the questions must be a list of text, not \"Tell me about it\""),
+              ("a question that is a number", lambda k: k["kits"]["interviews"]["questions"].append(7), "FIX:  kits: The kit for 'Five conversations about the problem', the questions must be a list of text"),
+              ("a question that is a list", lambda k: k["kits"]["interviews"]["questions"].append(["x"]), "FIX:  kits: The kit for 'Five conversations about the problem', the questions must be a list of text"),
+              ("an outreach message that is a list", lambda k: k["kits"]["interviews"].update(outreach=["Hi"]), "FIX:  kits: The kit for 'Five conversations about the problem', the message that asks for the conversation must be text, not [\"Hi\"]"),
+              ("places that are a number", lambda k: k["kits"]["access"].update(places=5), "FIX:  kits: The kit for 'People you can reach', the places must be a list of text, not 5"),
+              ("a promise that is true", lambda k: k["kits"]["demand"].update(promise=True), "FIX:  kits: The kit for 'Do people want it?', the promise must be text, not true"),
+              ("a target that is a number", lambda k: k["kits"]["demand"].update(cta_target=42), "FIX:  kits: The kit for 'Do people want it?', where the button goes must be text, not 42"),
+              ("a target that is a set of fields", lambda k: k["kits"]["demand"].update(cta_target={"href": "javascript:alert(1)"}), "FIX:  kits: The kit for 'Do people want it?', where the button goes must be text"),
+              ("what they get as a set of fields", lambda k: k["kits"]["demand"].update(what_they_get={"a": "b"}), "FIX:  kits: The kit for 'Do people want it?', what they get must be a list of text"),
+              ("a price that is a number", lambda k: k["kits"]["price"].update(price=300), "FIX:  kits: The kit for 'Will they pay?', the price must be text, not 300"),
               ("a price too large to be real", lambda k: k["kits"]["price"].update(price=10 ** 400), "FIX:  file: kits.price.price holds a number too large to be real"),
-              ("steps holding nothing", lambda k: k["kits"]["delivered"].update(steps=[None, None]), "FIX:  kits: The kit for the result, delivered by hand, the steps must be a list of text"),
-              ("a task that is a list of lists", lambda k: k["kits"]["prototype"].update(task=[[1]]), "FIX:  kits: The kit for a first-use test, the one task must be text"))
+              ("steps holding nothing", lambda k: k["kits"]["delivered"].update(steps=[None, None]), "FIX:  kits: The kit for 'Do it by hand for three people', the steps must be a list of text"),
+              ("a task that is a list of lists", lambda k: k["kits"]["prototype"].update(task=[[1]]), "FIX:  kits: The kit for 'Can they use it without help?', the one task must be text"))
     for name, mut, want in shapes:
         kk = base(web_search="no", kits=kits())
         mut(kk)
@@ -1481,12 +1481,12 @@ def main():
 
     NAMES = ["build-it.md", "lead-capture.md", "signature-offer.md"]
     rc, out, files, d, f, raw = handed(base(web_search="no", tests=tested(4)[0]["tests"]))
-    check("handoff: refused before the record is ready, with every reason, and nothing is written", rc == 1 and out.startswith("Not ready to hand on yet: 16 things left.") and "- not yet passed: A price test; A first-use test" in out and "- the founder has not made the call to continue" in out
+    check("handoff: refused before the record is ready, with every reason, and nothing is written", rc == 1 and out.startswith("Not ready to hand on yet: 16 things left.") and "- not yet passed: Will they pay?; Can they use it without help?" in out and "- the founder has not made the call to continue" in out
           and "- the brief has 13 parts still to write: One customer" in out and out.count("NEXT:") == 1 and files is None and f.read_bytes() == raw, out)
     rc, out, files, d, f, raw = handed(ready_file(mode="fast"))
     check("handoff: a quick pass is never handed on", rc == 1 and "Not ready to hand on yet: 1 thing left." in out and "this is still a quick pass" in out and files is None and f.read_bytes() == raw, out)
     rc, out, files, d, f, raw = handed(ready_file(kits=kits(demand__promise="Double your bookings")))
-    check("handoff: a kit that must change holds the handoff back", rc == 1 and "- must be fixed first: kits: The kit for a demand test: it promises money or a result" in out and files is None, out)
+    check("handoff: a kit that must change holds the handoff back", rc == 1 and "- must be fixed first: kits: The kit for 'Do people want it?': it promises money or a result" in out and files is None, out)
     rc, out, files, d, f, raw = handed(dict(ready_file(), chosen=["Recall Rescue"]))
     check("handoff: a file of the wrong shape is refused in plain words and left alone", rc == 1 and "Not ready to hand on yet" in out and "chosen must be a set of named fields" in out and "Traceback" not in out and files is None and f.read_bytes() == raw, out)
     plain = ready_file()
@@ -1513,7 +1513,7 @@ def main():
               and "## Out of scope\n\n**What it leaves out**\n\n> - out_of_scope first item" in t for t in files.values()))
     check("handoff: each claim carries its label, and what it rests on", all("**Who it is for [observed]**\n\n> Office managers at small dental practices\n\n**Where that comes from**\n\n> Her own practice\n" in t
           and "**Why they would come back [hypothesis]**\n\n> The list refills every month\n" in t and "**What they do about it today [reported]**" in t for t in files.values()))
-    check("handoff: what each test showed, in the page's words, and the conversations that count", all("**A demand test**\n\n> 9 of 120 acted (Left an email for the pilot)\n" in t and "**A price test**\n\n> 2 of 6 committed at $300 a month\n" in t
+    check("handoff: what each test showed, in the page's words, and the conversations that count", all("**Do people want it?**\n\n> 9 of 120 acted (Left an email for the pilot)\n" in t and "**Will they pay?**\n\n> 2 of 6 said yes at $300 a month\n" in t
           and "**People you can reach**\n\n> 40 people, two study clubs\n" in t and "**Conversation 5**\n\n> - Who it was: Manager 4\n> - What they did recently: Printed the list in October and got through 20 names\n" in t
           and "Conversation 6" not in t for t in files.values()))
     check("handoff: says what it is not", all("## What this is not\n\nThe tests behind this handoff are small." in t and "They are not proof of demand or of a working business" in t for t in files.values()))
@@ -1691,12 +1691,12 @@ def main():
     rc, out, d, f = said_of(*[dict(conv, who=w_) for w_ in ("Manager 1", "manager  1", "MANAGER 1", "Manager 1 ", "Manager 1")], cmds=("check", "sheet"))
     page = (d / "IdeaLab/Idea_Lab.html").read_text(encoding="utf-8")
     check("same conversation: a hand record repeated five times counts once, with a line for each repeat", "1 of 5 done" in out and out.count("is the same conversation as conversation 1. It counts once toward the five") == 4
-          and "LOOK: interview: Conversation 2 (manager 1): is the same conversation as conversation 1" in out and "NEXT: Talk with five of them about the last time the problem came up" in out, out)
+          and "LOOK: interview: Conversation 2 (manager 1): is the same conversation as conversation 1" in out and "NEXT: Talk with five office managers about the last time the problem came up" in out, out)
     check("same conversation: the page says so", screen(page).count("Recorded twice, counts once") == 4 and "1 of 5 count." in page and "1 conversation counts, of 5 recorded. 5 needed" in page, out)
     rc, out, d, f = said_of(*[dict(copy.deepcopy(rec), who=f"Manager {n}") for n in range(5)])
     check("same conversation: five records from the same notes file with the same quotes count once", rc == 0 and "1 of 5 done" in out and out.count("It counts once toward the five") == 4, out)
     rc, out, d, f = said_of(rec, rec, rec, rec, rec)
-    check("same conversation: the same record five times does not pass the conversations test", rc == 0 and "1 of 5 done" in out and "NEXT: Talk with five of them about the last time the problem came up" in out, out)
+    check("same conversation: the same record five times does not pass the conversations test", rc == 0 and "1 of 5 done" in out and "NEXT: Talk with five office managers about the last time the problem came up" in out, out)
     rc, out, d, f = said_of(conv, dict(conv, recent_behavior="Called 30 overdue patients in November"), dict(conv, who="Another manager"))
     check("same conversation: the same person saying something else, or someone else saying the same, counts", rc == 0 and "3 of 5 done" in out and "counts once" not in out, out)
 
@@ -1726,7 +1726,7 @@ def main():
           and "LOOK: interview: Conversation 1 (Fan), what they did recently reads as a guess or an opinion ('I would use'), not something they did. It does not count toward the five yet. Next time, ask what happened the last time the problem came up [tests.interviews[0].recent_behavior]" in out, out)
     rc, out, d, f = said_of(*five[:3], fan, dict(fan, who="Another fan", recent_behavior="Great idea, love it"), cmds=("check", "sheet"))
     page = (d / "IdeaLab/Idea_Lab.html").read_text(encoding="utf-8")
-    check("opinion: three real conversations and two opinion-only hand records do not pass the test", "3 of 5 done" in out and "NEXT: Talk with five of them about the last time the problem came up" in out
+    check("opinion: three real conversations and two opinion-only hand records do not pass the test", "3 of 5 done" in out and "NEXT: Talk with five office managers about the last time the problem came up" in out
           and screen(page).count("Does not count yet") == 2 and "3 conversations count, of 5 recorded. 5 needed" in page, out)
     rc, out, d, f = said_of(dict(conv, recent_behavior="I think it takes us about two hours"))
     check("opinion: a hand record the pattern cannot judge counts, with a line asking what they did", rc == 0 and "1 of 5 done" in out
@@ -1767,10 +1767,10 @@ def main():
     check("research: a claim written with spaces around it still backs its label", rc == 0 and "0 to fix" in out, out)
     for x in (". .", "- -", "? !"):
         rc, out, d, f = said_of(swap(how_often=("Every month", [x])))
-        check(f"notes: a quote of marks alone ({x}) is too short to check", rc != 0 and f"FIX:  interview: {I}, how often it comes up has a quote too short to check. Copy at least two words" in out, out)
+        check(f"notes: a quote of marks alone ({x}) is too short to check", rc != 0 and f"FIX:  interview: {I}, how often it comes up, or when it last happened has a quote too short to check. Copy at least two words" in out, out)
     for x in ("rinted the reca", "he recall list in Octobe", "comes up every mon"):
         rc, out, d, f = said_of(swap(how_often=("Every month", [x])))
-        check(f"notes: a quote cut through a word ({x}) is not in the notes", rc != 0 and f"FIX:  interview: {I}, how often it comes up has a quote that does not appear in notes/01.txt: '{x}'" in out, out)
+        check(f"notes: a quote cut through a word ({x}) is not in the notes", rc != 0 and f"FIX:  interview: {I}, how often it comes up, or when it last happened has a quote that does not appear in notes/01.txt: '{x}'" in out, out)
     rc, out, d, f = said_of(swap(how_often=("Every month", ["like clockwork.", "It comes up every month,"])))
     check("notes: a quote may start or end at a comma or a full stop", rc == 0 and "0 to fix" in out, out)
     d, f = noted(rec)
@@ -1797,7 +1797,7 @@ def main():
     rc, out, d, f = said_of(swap(notes_file="notes/١٢.txt"))
     check("notes: a file name with digits from another script is refused", rc != 0 and f"FIX:  interview: {I}, the notes file must look like notes/01.txt, inside the IdeaLab folder" in out, out)
     rc, out, d, f = said_of(swap(how_often=["Printed"]))
-    check("notes: a field given as a list gets one line, not a second wrong one", rc != 0 and f"FIX:  interview: {I}, how often it comes up must be text, not [\"Printed\"]" in out and "placeholder" not in out, out)
+    check("notes: a field given as a list gets one line, not a second wrong one", rc != 0 and f"FIX:  interview: {I}, how often it comes up, or when it last happened must be text, not [\"Printed\"]" in out and "placeholder" not in out, out)
     for r in (dict(conv, who=7), swap(who=7)):
         rc, out, d, f = said_of(r)
         check("notes: who given as a number is refused" + (" in a record from notes" if "notes_file" in r else " in a hand record"), rc != 0 and "FIX:  interview: Conversation 1 (7), who it was must be text, not 7 [tests.interviews[0].who]" in out, out)
@@ -1816,19 +1816,19 @@ def main():
         (rc, out), (rc2, out2), d, made = kitted(**change_)
         check(f"promise page: {name} is fine", rc == 0 and rc2 == 0 and made == SIX, out + out2)
     for name, change_, want in (
-            ("double your bookings", dict(demand__promise="Double your bookings"), "The kit for a demand test: it promises money or a result ('Double')"),
-            ("triple your sales", dict(demand__promise="Triple your sales"), "The kit for a demand test: it promises money or a result ('Triple')"),
-            ("doubling your revenue", dict(demand__what_they_get=["Doubling your revenue in a season"]), "The kit for a demand test: it promises money or a result ('Doubling')"),
-            ("double sales", dict(demand__promise="Double sales with one list"), "The kit for a demand test: it promises money or a result ('Double')"),
-            ("praise in quote marks inside a sentence", dict(demand__promise='People call it "the best thing we did all year"'), "The kit for a demand test: it shows a testimonial or a customer count"),
-            ("a quote with a name after a dash", dict(demand__what_they_get=['"It keeps the list moving" - Sam, office manager']), "The kit for a demand test: it shows a testimonial or a customer count"),
-            ("a quote someone is said to have said", dict(demand__pilot_note='It is a pilot. One manager said: "It keeps the list moving for us"'), "The kit for a demand test: it shows a testimonial or a customer count"),
-            ("a quote standing alone as a line", dict(demand__what_they_get=['"I got my Friday afternoons back"']), "The kit for a demand test: it shows a testimonial or a customer count"),
-            ("a phone number in the pilot note", dict(demand__pilot_note="It is a pilot. Call 555-010-1234 to ask about it."), "The kit for a demand test: more than one call to action ('555-010-1234')"),
-            ("a phone number with a country code in the footer", dict(demand__from="Dana Reyes, +1 (555) 010-1234"), "The kit for a demand test: more than one call to action ('+1 (555) 010-1234')"),
-            ("a phone number in what they get", dict(demand__what_they_get=["A call on 5550101234 every Monday"]), "The kit for a demand test: more than one call to action ('5550101234')"),
-            ("a second email address in the promise", dict(demand__promise="Your recall list, worked for you. Write to dana@example.com"), "The kit for a demand test: more than one call to action ('dana@example.com')"),
-            ("a second web address in the promise", dict(demand__promise="Your recall list, worked for you. See https://b.example"), "The kit for a demand test: more than one call to action ('https://b.example')")):
+            ("double your bookings", dict(demand__promise="Double your bookings"), "The kit for 'Do people want it?': it promises money or a result ('Double')"),
+            ("triple your sales", dict(demand__promise="Triple your sales"), "The kit for 'Do people want it?': it promises money or a result ('Triple')"),
+            ("doubling your revenue", dict(demand__what_they_get=["Doubling your revenue in a season"]), "The kit for 'Do people want it?': it promises money or a result ('Doubling')"),
+            ("double sales", dict(demand__promise="Double sales with one list"), "The kit for 'Do people want it?': it promises money or a result ('Double')"),
+            ("praise in quote marks inside a sentence", dict(demand__promise='People call it "the best thing we did all year"'), "The kit for 'Do people want it?': it shows a testimonial or a customer count"),
+            ("a quote with a name after a dash", dict(demand__what_they_get=['"It keeps the list moving" - Sam, office manager']), "The kit for 'Do people want it?': it shows a testimonial or a customer count"),
+            ("a quote someone is said to have said", dict(demand__pilot_note='It is a pilot. One manager said: "It keeps the list moving for us"'), "The kit for 'Do people want it?': it shows a testimonial or a customer count"),
+            ("a quote standing alone as a line", dict(demand__what_they_get=['"I got my Friday afternoons back"']), "The kit for 'Do people want it?': it shows a testimonial or a customer count"),
+            ("a phone number in the pilot note", dict(demand__pilot_note="It is a pilot. Call 555-010-1234 to ask about it."), "The kit for 'Do people want it?': more than one call to action ('555-010-1234')"),
+            ("a phone number with a country code in the footer", dict(demand__from="Dana Reyes, +1 (555) 010-1234"), "The kit for 'Do people want it?': more than one call to action ('+1 (555) 010-1234')"),
+            ("a phone number in what they get", dict(demand__what_they_get=["A call on 5550101234 every Monday"]), "The kit for 'Do people want it?': more than one call to action ('5550101234')"),
+            ("a second email address in the promise", dict(demand__promise="Your recall list, worked for you. Write to dana@example.com"), "The kit for 'Do people want it?': more than one call to action ('dana@example.com')"),
+            ("a second web address in the promise", dict(demand__promise="Your recall list, worked for you. See https://b.example"), "The kit for 'Do people want it?': more than one call to action ('https://b.example')")):
         (rc, out), (rc2, out2), d, made = kitted(**change_)
         check(f"promise page: {name} is refused, and no page is made", rc != 0 and f"FIX:  kits: {want}" in out and rc2 != 0 and made == [] and "Traceback" not in out + out2, out)
 
@@ -1901,7 +1901,7 @@ def main():
     WHAT = "FIX line"
     # decision 3 (D1): invented social proof on the promise page
     for x in QA_TESTIMONIALS:
-        lands(f"promise page: social proof is refused ({x[:44]})", True, said(demand__what_they_get=QA_G + [x])[0], "The kit for a demand test: it shows a testimonial or a customer count")
+        lands(f"promise page: social proof is refused ({x[:44]})", True, said(demand__what_they_get=QA_G + [x])[0], "The kit for 'Do people want it?': it shows a testimonial or a customer count")
     for x in ("Sam, office manager: it keeps the list moving", "She says it saved her week", "'It keeps the list moving' says one office manager", "\u201eIt keeps the list moving\u201c Sam Ortiz", "Join 40 practices in the pilot", "Number one for recall lists"):
         check(f"promise page: social proof in another form is refused too ({x[:36]})", any("testimonial or a customer count" in f for f in said(demand__what_they_get=QA_G + [x])[0]), said(demand__what_they_get=QA_G + [x]))
     for x in ("A list of who is overdue, and for how long", "It says who is overdue", "Week one: the list is fetched and sorted", "The practices' lists and the managers' time, both looked after", "Three drafts you can use right away"):
@@ -1913,21 +1913,21 @@ def main():
     for name, tests_, text in (("before the by-hand test is recorded", None, own), ("for more people than the record holds", done3, "I have done this by hand for four practices so far"),
                                ("for a number that is not a number", done3, "I have done this by hand for several practices"), ("when the test is not marked done", dict(done3, delivered=dict(done3["delivered"], done=False)), own)):
         fix, _ = said(tests_, demand__pilot_note="It is a pilot. " + text + ".")
-        check(f"promise page: a by-hand result {name} is refused", any("The kit for a demand test: it states a result of the founder's own that the record does not hold" in x and "once the test of delivering by hand is recorded as done" in x for x in fix), fix)
+        check(f"promise page: a by-hand result {name} is refused", any("The kit for 'Do people want it?': it states a result of the founder's own that the record does not hold" in x and "once the test of delivering by hand is recorded as done" in x for x in fix), fix)
     check("promise page: a by-hand result with a name on it is still a testimonial", any("testimonial" in x for x in said(done3, demand__pilot_note="It is a pilot. Jane S. says I have done this for three practices.")[0]))
     # decision 4 (D4): time pressure and vague scarcity
     for x in QA_SCARCITY:
-        lands(f"promise page: scarcity is refused ({x[:40]})", True, said(demand__pilot_note="It is a pilot. " + x + ".")[0], "The kit for a demand test: fake scarcity")
+        lands(f"promise page: scarcity is refused ({x[:40]})", True, said(demand__pilot_note="It is a pilot. " + x + ".")[0], "The kit for 'Do people want it?': fake scarcity")
     for x in ("Offer ends soon", "Selling fast", "Get in before it is gone", "For a limited time", "Only two places left"):
         check(f"promise page: scarcity in another form is refused too ({x})", any("fake scarcity" in f for f in said(demand__pilot_note="It is a pilot. " + x + ".")[0]))
     for x in ("This pilot has room for five practices", "I can take five practices in this pilot", "I do the work by hand, so I can take only 3 practices", "I only have limited time, so I can take three practices"):
         fix, look = said(demand__pilot_note="It is a pilot. " + x + ".")
-        check(f"promise page: a stated pilot size passes, with one line asking the member to confirm it ({x[:36]})", fix == [] and len(look) == 1 and "The kit for a demand test: it states the size of the pilot ('" in look[0] and "Confirm with the member that this is true" in look[0], (fix, look))
+        check(f"promise page: a stated pilot size passes, with one line asking the member to confirm it ({x[:36]})", fix == [] and len(look) == 1 and "The kit for 'Do people want it?': it states the size of the pilot ('" in look[0] and "Confirm with the member that this is true" in look[0], (fix, look))
     check("promise page: when the pilot ends is a fact, not pressure", said(demand__pilot_note="It is a pilot. It runs until the end of June and may change or stop.") == ([], []))
     check("outreach: the member's own time being short is not scarcity", said(interviews__outreach="Hi Sam, I only have limited time this month, so I am asking for just 15 minutes about how you handled the recall list last month.") == ([], []))
     # decision 1 (D2): money and results
     for x in QA_RESULTS + QA_MONEY[1:]:
-        lands(f"promise page: money or a result is refused ({x[:44]})", True, said(demand__promise=x)[0], "The kit for a demand test: it shows a testimonial" if x.startswith("Best in") else "The kit for a demand test: it promises money or a result")  # a ranking is social proof
+        lands(f"promise page: money or a result is refused ({x[:44]})", True, said(demand__promise=x)[0], "The kit for 'Do people want it?': it shows a testimonial" if x.startswith("Best in") else "The kit for 'Do people want it?': it promises money or a result")  # a ranking is social proof
     for field in ("for_who", "promise", "cta_label", "pilot_note", "from"):
         fix, _ = said(**{"demand__" + field: ("It is a pilot. " if field == "pilot_note" else "") + "Worth 500 dollars"})
         check(f"promise page: no amount of money in {field}", any("it promises money or a result ('500 dollars')" in x and "the price belongs in the price test" in x for x in fix), fix)
@@ -1948,19 +1948,19 @@ def main():
     check("check: a promise after a denied clause is still refused in an idea", rc != 0 and "it promises money or a sure result ('guaranteed')" in out, out)
     # decision 5 (D5): a second thing to do in the words of the promise page
     for x in QA_SECOND:
-        lands(f"promise page: a second way out is refused ({x[:40]})", True, said(demand__pilot_note="It is a pilot. " + x)[0], "The kit for a demand test: more than one call to action")
+        lands(f"promise page: a second way out is refused ({x[:40]})", True, said(demand__pilot_note="It is a pilot. " + x)[0], "The kit for 'Do people want it?': more than one call to action")
     for field, x in (("promise", "Your recall list, worked. See recallrescue.io"), ("for_who", "For practices on calendly"), ("from", "Dana Reyes, @danareyes"), ("cta_label", "Go to recallrescue.com"), ("what_they_get", ["A booking link for every patient"])):
         check(f"promise page: a second way out in {field} is refused", any("more than one call to action" in f for f in said(**{"demand__" + field: x})[0]), said(**{"demand__" + field: x}))
     check("promise page: the button may say what the one thing to do is", said(demand__cta_label="Email me to ask for a place") == ([], []) and said(demand__cta_label="Book a call about the pilot") == ([], []))
     check("promise page: ordinary words with a dot or a visit in them pass", said(demand__what_they_get=QA_G + ["A message drafted from their last visit notes. Sent at 9.00, e.g. on a Monday"]) == ([], []))
     for x in QA_TARGETS_BAD:
-        lands(f"promise page: a target that is not a named site or an email address is refused ({x[:34]})", True, said(demand__cta_target=x)[0], "The kit for a demand test, where the button goes must be one https:// link or one email address")
+        lands(f"promise page: a target that is not a named site or an email address is refused ({x[:34]})", True, said(demand__cta_target=x)[0], "The kit for 'Do people want it?', where the button goes must be one https:// link or one email address")
         check(f"promise page: such a target never becomes a link ({x[:34]})", mod.cta_href(x) == "")
     for x in QA_TARGETS_OK:
         lands(f"promise page: a plain target still passes ({x[:34]})", False, said(demand__cta_target=x)[0])
     # decision 6 (D6): interview questions
     for x in QA_LEADING:
-        lands(f"interviews: a future, hypothetical or opinion-seeking question is refused ({x[:44]})", True, said(interviews__questions=qs(x))[0], "The kit for five problem conversations: question 1 is leading or about the future")
+        lands(f"interviews: a future, hypothetical or opinion-seeking question is refused ({x[:44]})", True, said(interviews__questions=qs(x))[0], "The kit for 'Five conversations about the problem': question 1 is leading or about the future")
     for x, _, want in QA_PAST_Q:
         lands(f"interviews: a question about what happened {'with a future form in it is refused' if want else 'passes'} ({x[:44]})", want, said(interviews__questions=qs(x))[0])
     for x in ("Tell me about the last time the list was skipped.", "What did you do when it got too long?", "How often did it come up last year?", "What did it cost you the last time?", "What have you tried so far?", "If the list was not worked last month, what happened to those patients?",
@@ -1974,35 +1974,35 @@ def main():
     check("interviews: six one-letter questions are refused", len([x for x in fix if "is too short to be a question" in x]) == 6, fix)
     # decision 7 (D7): the outreach message
     for x, want in QA_OUTREACH:
-        lands(f"outreach: {'a pitch, a price or a discount is refused' if want else 'an ordinary use of a word passes'} ({x[8:52]})", want, said(interviews__outreach=x)[0], "The kit for five problem conversations, the message that asks for the conversation pitches or names a price")
+        lands(f"outreach: {'a pitch, a price or a discount is refused' if want else 'an ordinary use of a word passes'} ({x[8:52]})", want, said(interviews__outreach=x)[0], "The kit for 'Five conversations about the problem', the message that asks for the conversation pitches or names a price")
     for x in ("Hi Sam, 10% off for the first month if we talk this week.", "Hi Sam, there is a discount for early practices.", "Hi Sam, it is 49 per seat.", "Hi Sam, we built a platform that sorts your list.", "Hi Sam, the tool that I use has three features I want to show.", "Hi Sam, buy now and sign up later."):
         check(f"outreach: a pitch in another form is refused too ({x[8:44]})", any("the message that asks for the conversation pitches or names a price" in f for f in said(interviews__outreach=x)[0]), said(interviews__outreach=x))
     check("outreach: saying there is no price and nothing to sign passes", said(interviews__outreach="Hi Sam, could I ask how you handled the recall list last month? There is no price and nothing to buy. 15 minutes.") == ([], []))
     # the Low items of the report
     for x, want in QA_PRESSURE:
-        lands(f"price kit: {'pressure is refused' if want else 'a calm line passes'} ({x[:40]})", want, said(price__after=x)[0], "The kit for a price test: the script pressures")
+        lands(f"price kit: {'pressure is refused' if want else 'a calm line passes'} ({x[:40]})", want, said(price__after=x)[0], "The kit for 'Will they pay?': the script pressures")
     for x, want in QA_PILOT:
         lands(f"promise page: the pilot note {'must say this is a pilot' if want else 'says it is a pilot'} ({x!r})", want, said(demand__pilot_note=x)[0], "kits.demand.pilot_note")
     for name, change_, _, want in QA_LEGIT:
         lands(f"promise page: {name} {'is refused by decision' if want else 'passes'}", want, said(done3, **change_)[0])
     fix, _ = said(price__price="$300 a month, guaranteed results")
-    check("price kit: the price may not carry a promise", any("The kit for a price test, the price: it promises money or a sure result ('guaranteed')" in x for x in fix) and said(price__price="$2k a month", price__say="It is $2k a month.") == ([], []), fix)
+    check("price kit: the price may not carry a promise", any("The kit for 'Will they pay?', the price: it promises money or a sure result ('guaranteed')" in x for x in fix) and said(price__price="$2k a month", price__say="It is $2k a month.") == ([], []), fix)
     fix, look = said(price__say="It costs what we agreed.")
-    check("price kit: words that never name the price get a line to look at", fix == [] and len(look) == 1 and "The kit for a price test, the words that name the price does not seem to name the price ('$300 a month')" in look[0], (fix, look))
+    check("price kit: words that never name the price get a line to look at", fix == [] and len(look) == 1 and "The kit for 'Will they pay?', the words that name the price does not seem to name the price ('$300 a month')" in look[0], (fix, look))
     check("report: every string from the QA report lands as decided", all(landed) and len(landed) == 247, (sum(landed), len(landed)))
 
     # through the commands: a refusal stops the page, and the page size line does not
-    for name, change_, want in (("a rating", dict(demand__what_they_get=QA_G + ["Rated 4.9 out of 5"]), "FIX:  kits: The kit for a demand test: it shows a testimonial or a customer count ('Rated')"),
-                                ("an amount of money", dict(demand__promise="Add $5,000 a month to your practice"), "FIX:  kits: The kit for a demand test: it promises money or a result ('$5,000')"),
-                                ("a deadline", dict(demand__pilot_note="It is a pilot. Offer ends Friday."), "FIX:  kits: The kit for a demand test: fake scarcity ('Offer ends')"),
-                                ("a domain in the words", dict(demand__pilot_note="It is a pilot. Visit recallrescue.com"), "FIX:  kits: The kit for a demand test: more than one call to action ('recallrescue.com')"),
-                                ("a question with the spacing changed", dict(interviews__questions=qs("WOULD  YOU use it?")), "FIX:  kits: The kit for five problem conversations: question 1 is leading or about the future ('WOULD YOU')"),
-                                ("a price in words in the outreach", dict(interviews__outreach="Hi Sam, twenty nine dollars a month. Talk?"), "FIX:  kits: The kit for five problem conversations, the message that asks for the conversation pitches or names a price ('twenty nine dollars')"),
+    for name, change_, want in (("a rating", dict(demand__what_they_get=QA_G + ["Rated 4.9 out of 5"]), "FIX:  kits: The kit for 'Do people want it?': it shows a testimonial or a customer count ('Rated')"),
+                                ("an amount of money", dict(demand__promise="Add $5,000 a month to your practice"), "FIX:  kits: The kit for 'Do people want it?': it promises money or a result ('$5,000')"),
+                                ("a deadline", dict(demand__pilot_note="It is a pilot. Offer ends Friday."), "FIX:  kits: The kit for 'Do people want it?': fake scarcity ('Offer ends')"),
+                                ("a domain in the words", dict(demand__pilot_note="It is a pilot. Visit recallrescue.com"), "FIX:  kits: The kit for 'Do people want it?': more than one call to action ('recallrescue.com')"),
+                                ("a question with the spacing changed", dict(interviews__questions=qs("WOULD  YOU use it?")), "FIX:  kits: The kit for 'Five conversations about the problem': question 1 is leading or about the future ('WOULD YOU')"),
+                                ("a price in words in the outreach", dict(interviews__outreach="Hi Sam, twenty nine dollars a month. Talk?"), "FIX:  kits: The kit for 'Five conversations about the problem', the message that asks for the conversation pitches or names a price ('twenty nine dollars')"),
                                 ("a target that is a row of numbers", dict(demand__cta_target="https://127.0.0.1/p"), "Write https in small letters, and use the name of a site, not a row of numbers")):
         (rc, out), (rc2, out2), d, made = kitted(**change_)
         check(f"kit: {name} is refused by the commands, and no page is made", rc != 0 and want in out and rc2 != 0 and made == [] and "Traceback" not in out + out2, out)
     (rc, out), (rc2, out2), d, made = kitted(demand__pilot_note="It is a pilot. There is no guarantee it will work for you. I can take five practices in this pilot.")
-    check("kit: a disclaimer and a pilot size go through, with one line to look at", rc == 0 and "0 to fix, 1 to look at" in out and "LOOK: kits: The kit for a demand test: it states the size of the pilot ('can take five practices')" in out and rc2 == 0 and made == SIX, out + out2)
+    check("kit: a disclaimer and a pilot size go through, with one line to look at", rc == 0 and "0 to fix, 1 to look at" in out and "LOOK: kits: The kit for 'Do people want it?': it states the size of the pilot ('can take five practices')" in out and rc2 == 0 and made == SIX, out + out2)
 
     # decision 10: letters nobody can see, and the printed pages
     HID = "\u200b\u202e\u2066\u2069\u200f\ufeff\u00ad\U000e0041"
@@ -2579,10 +2579,10 @@ def main():
     check("revise: the page says the same, and no longer asks for the call", "You chose to revise: The price was too high." in page and "Make the call: continue, revise or stop" not in page)
 
     # ---- UX-2: a test that was run and did not pass is a normal record
-    flops = (("demand", dict(done=True, what_was_shown="One page", where="The group", shown_to=14, acted=0, what_counted_as_acting="An email"), 3, "The demand test did not pass: 0 of 14 acted (An email). That is a result. Choose: change the promise and run it again, stop this idea, or go back to the list.", "Did not pass yet: 0 of 14 acted (An email)"),
-             ("delivered", dict(done=True, people=3, good_results=1, hours_each="4", what_went_wrong="Two lists were out of date"), 4, "The test of delivering by hand did not pass: 1 good result from 3 people. That is a result. Choose: change how you deliver it and run it again, stop this idea, or go back to the list.", "Did not pass yet: 1 good result from 3 people"),
-             ("price", dict(done=True, price_shown="$300 a month", asked=0, committed=0, anyone_charged=False, they_agreed_to_be_charged=False), 5, "The price test did not pass: nobody has been asked yet (the price is $300 a month). That is a result. Choose: change the price or the promise and run it again, stop this idea, or go back to the list.", "Did not pass yet: nobody has been asked yet (the price is $300 a month)"),
-             ("prototype", dict(done=True, people=4, finished_unaided=2, where_they_got_stuck="Uploading the list"), 6, "The first-use test did not pass: 2 of 4 finished without help. That is a result. Choose: change the first task and run it again, stop this idea, or go back to the list.", "Did not pass yet: 2 of 4 finished without help"))
+    flops = (("demand", dict(done=True, what_was_shown="One page", where="The group", shown_to=14, acted=0, what_counted_as_acting="An email"), 3, "The test 'Do people want it?' did not pass: 0 of 14 acted (An email). That is a result. Choose: change the promise and run it again, stop this idea, or go back to the list.", "Did not pass yet: 0 of 14 acted (An email)"),
+             ("delivered", dict(done=True, people=3, good_results=1, hours_each="4", what_went_wrong="Two lists were out of date"), 4, "The test 'Do it by hand for three people' did not pass: 1 good result from 3 people. That is a result. Choose: change how you deliver it and run it again, stop this idea, or go back to the list.", "Did not pass yet: 1 good result from 3 people"),
+             ("price", dict(done=True, price_shown="$300 a month", asked=0, committed=0, anyone_charged=False, they_agreed_to_be_charged=False), 5, "The test 'Will they pay?' did not pass: nobody has been asked yet (the price is $300 a month). That is a result. Choose: change the price or the promise and run it again, stop this idea, or go back to the list.", "Did not pass yet: nobody has been asked yet (the price is $300 a month)"),
+             ("prototype", dict(done=True, people=4, finished_unaided=2, where_they_got_stuck="Uploading the list"), 6, "The test 'Can they use it without help?' did not pass: 2 of 4 finished without help. That is a result. Choose: change the first task and run it again, stop this idea, or go back to the list.", "Did not pass yet: 2 of 4 finished without help"))
     for g, record, upto, want, shown in flops:
         k = tested(upto)[0]
         k["tests"][g] = record
@@ -2596,19 +2596,19 @@ def main():
         d, f = folder(dict(k, decision=dict(call="continue", reason="Carry on anyway.")))
         rc3, out3, _ = run(d, "ready", f)
         check(f"failed test ({g}): it never passes the gate", rc3 == 1 and "not yet passed: " in out3 and next(x["label"] for x in SPEC["gates"] if x["id"] == g) in out3.split("not yet passed: ")[1].split("\n")[0], out3)
-    for g, key, bad, want in (("demand", "shown_to", "fourteen", 'A demand test, how many were shown it must be a whole number, 0 or more, not "fourteen" [tests.demand.shown_to]'), ("demand", "acted", 1.5, "A demand test, how many acted must be a whole number, 0 or more, not 1.5"),
-                              ("delivered", "good_results", True, "The result, delivered by hand, how many good results must be a whole number, 0 or more, not true"), ("price", "asked", -1, "A price test, how many were asked must be a whole number, 0 or more, not -1"),
-                              ("prototype", "finished_unaided", [3], "A first-use test, how many finished without help must be a whole number, 0 or more, not [3]")):
+    for g, key, bad, want in (("demand", "shown_to", "fourteen", 'Do people want it?, how many were shown it must be a whole number, 0 or more, not "fourteen" [tests.demand.shown_to]'), ("demand", "acted", 1.5, "Do people want it?, how many acted must be a whole number, 0 or more, not 1.5"),
+                              ("delivered", "good_results", True, "Do it by hand for three people, how many good results must be a whole number, 0 or more, not true"), ("price", "asked", -1, "Will they pay?, how many were asked must be a whole number, 0 or more, not -1"),
+                              ("prototype", "finished_unaided", [3], "Can they use it without help?, how many finished without help must be a whole number, 0 or more, not [3]")):
         rc, out = fixes(lambda k: k["tests"][g].update({key: bad}), tested(6)[0])
         check(f"failed test: a count that is not a count is still a line to fix ({g}.{key} as {bad!r})", rc == 1 and "FIX:  tests: " + want in out, out)
-    for g, key, bad, want in (("demand", "acted", 500, "A demand test: more people acted than were shown it. Check the counts [tests.demand]"), ("delivered", "good_results", 9, "The result, delivered by hand: there are more good results than people. Check the counts"),
-                              ("price", "committed", 7, "A price test: more people committed than were asked. Check the counts"), ("prototype", "finished_unaided", 5, "A first-use test: more people finished than tried. Check the counts")):
+    for g, key, bad, want in (("demand", "acted", 500, "Do people want it?: more people acted than were shown it. Check the counts [tests.demand]"), ("delivered", "good_results", 9, "Do it by hand for three people: there are more good results than people. Check the counts"),
+                              ("price", "committed", 7, "Will they pay?: more people committed than were asked. Check the counts"), ("prototype", "finished_unaided", 5, "Can they use it without help?: more people finished than tried. Check the counts")):
         rc, out = fixes(lambda k: k["tests"][g].update({key: bad}), tested(6)[0])
         check(f"failed test: counts that cannot be true are still a line to fix ({g})", rc == 1 and "FIX:  tests: " + want in out, out)
     rc, out = fixes(lambda k: k["tests"]["access"].update(people=2), tested(1)[0])
     check("failed test: test one keeps its rule, in kinder words", rc == 1 and "FIX:  tests: People you can reach is marked done but has not passed yet: You have named one kind of customer, and you can reach at least five of them without paying for ads." in out and "does not meet the bar" not in out, out)
     rc, out = fixes(lambda k: k["tests"]["prototype"].update(done=True, people=3, finished_unaided=3), tested(3)[0])
-    check("failed test: a later test still cannot make up for an earlier one", rc == 1 and "A first-use test is done but an earlier test is not: The result, delivered by hand" in out, out)
+    check("failed test: a later test still cannot make up for an earlier one", rc == 1 and "Can they use it without help? is done but an earlier test is not: Do it by hand for three people" in out, out)
 
     # ---- UX-3: grouped lines, and never a wall
     named = base(web_search="no", chosen=dict(idea="", reason="", riskiest_assumption="", cheapest_test="", stop_if=""), ideas=[{"name": "Recall Rescue"}, {"name": "First 30 Days"}, {"name": "Insurance Answers"}])
@@ -2662,7 +2662,7 @@ def main():
     check("labels: every line ends with its place in the file in brackets, for the assistant", all(re.search(r" \[[a-z_]+[^\[\]]*(?:\[\d+\][^\[\]]*)*\]$", x) for x in every_line), [x for x in every_line if not re.search(r" \[[a-z_]+[^\[\]]*(?:\[\d+\][^\[\]]*)*\]$", x)][:4])
     fields = sorted({m for x in every_line for m in re.findall(r"\b(?:what_it_cost|recent_behavior|how_often|what_they_do_instead|hours_per_week|problems_seen|people_they_can_reach|stop_if|riskiest_assumption|cta_target|cta_label|price_shown|what_counted_as_acting|why_ai)\b", x.rsplit(" [", 1)[0])
                      if "may only be given for" not in x and "Use only" not in x})
-    check("labels: a field's name in the file appears only in the brackets, and the sentence uses the page's words", fields == [] and any("what AI adds only says it uses AI" in x for x in every_line) and any("how often it comes up must be text" in x for x in every_line), fields)
+    check("labels: a field's name in the file appears only in the brackets, and the sentence uses the page's words", fields == [] and any("what AI adds only says it uses AI" in x for x in every_line) and any("how often it comes up, or when it last happened must be text" in x for x in every_line), fields)
     rc, out = fixes(lambda k: None, noisy)
     check("labels: the printed lines are the same lines, seven to fix at most", rc == 1 and sum(l.startswith("FIX:  ") for l in out.splitlines()) == 7 and f"{len(every_fix)} to fix, " in out and all(l[6:] in every_line for l in marked(out) if "handoff" not in l), out[:400])
 
@@ -2673,8 +2673,8 @@ def main():
     mod.SHAPE, mod.BASE = [], Path(tempfile.mkdtemp())
     sentences = {n: mod.next_step(k) for n, k in stages.items()}
     check("next step: no sentence names a command, a script or a file of the tool", not any(re.search(r"idea_lab|\.py\b|\.json\b|lab\.json|--\w|\bdeepen\b|\bcheckin\b", x) for x in sentences.values()) and len(set(sentences.values())) == len(sentences), sentences)
-    want_do = {"access": "Write down the names of five people you could message this week. Your assistant will make a sheet for it. (Passes at five names.)",
-               "interviews": "Talk with five of them about the last time the problem came up, and write down what they did. Your assistant will prepare the questions. (Passes at five conversations that count. 0 of 5 done so far.)",
+    want_do = {"access": "Write down the names of five people you could contact this week. Your assistant will make a sheet for it. (Passes at five names.)",
+               "interviews": "Talk with five office managers about the last time the problem came up, and write down what they did. Your assistant will prepare the questions. (Passes at five conversations that count. 0 of 5 done so far.)",
                "demand": "Show your one-page promise to real customers and count who does the one thing on it. Your assistant will make the page. (Passes when at least one person you showed it to acts.)",
                "delivered": "Do the work by hand for three real customers, and note the time it took and what went wrong. (Passes at three good results.)",
                "price": "Name one specific price to real customers, then stop talking and record what each one decides. (Passes when the price has been named to at least one person and the answer recorded.)",
@@ -3478,15 +3478,15 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
     k["tests"]["demand"]["earlier"] = [dict(shown_to=22, acted=0, date="2026-12-01", changed="The headline"), dict(shown_to=30, acted=0, date="2026-12-03", changed="Who it was sent to")]
     k["tests"]["price"]["earlier"] = [dict(price_shown="$400 a month", asked=5, committed=0, date="2026-12-02", changed="The price")]
     rc, out, files, d, f, raw = handed(k)
-    check("earlier runs: the handoff carries every run of a test, in the record's own words", rc == 0 and "**A demand test: every run, the earlier ones first**\n\n> First run (Dec 1, 2026): 0 of 22 acted. Changed: The headline. "
+    check("earlier runs: the handoff carries every run of a test, in the record's own words", rc == 0 and "**Do people want it?: every run, the earlier ones first**\n\n> First run (Dec 1, 2026): 0 of 22 acted. Changed: The headline. "
           "Second run (Dec 3, 2026): 0 of 30 acted. Changed: Who it was sent to. Third run: 9 of 120 acted.\n" in files["build-it.md"]
-          and "> First run (Dec 2, 2026): 0 of 5 committed at $400 a month. Changed: The price. Second run: 2 of 6 committed at $300 a month.\n" in files["signature-offer.md"], out)
+          and "> First run (Dec 2, 2026): 0 of 5 said yes at $400 a month. Changed: The price. Second run: 2 of 6 said yes at $300 a month.\n" in files["signature-offer.md"], out)
     for what, mut, want in (("not a list", lambda k: k["tests"]["demand"].update(earlier="0 of 22"), "tests.demand.earlier must be a list"),
                             ("a run that is not a set of fields", lambda k: k["tests"]["demand"].update(earlier=["0 of 22"]), "must be a set of named fields: the counts of that run, its date and what was changed"),
-                            ("a run with no date", lambda k: k["tests"]["demand"]["earlier"][0].pop("date"), "A demand test, earlier run 1: it needs the day that run ended, as YYYY-MM-DD"),
+                            ("a run with no date", lambda k: k["tests"]["demand"]["earlier"][0].pop("date"), "Do people want it?, earlier run 1: it needs the day that run ended, as YYYY-MM-DD"),
                             ("a run that does not say what was changed", lambda k: k["tests"]["demand"]["earlier"][0].update(changed=" "), "it does not say what was changed before the next run"),
                             ("a count that is not a number", lambda k: k["tests"]["demand"]["earlier"][0].update(acted="none"), 'acted must be a whole number, 0 or more, not "none"'),
-                            ("a promise in what was changed", lambda k: k["tests"]["demand"]["earlier"][0].update(changed="Now guaranteed to work"), "A demand test, earlier run 1: it promises money or a sure result")):
+                            ("a promise in what was changed", lambda k: k["tests"]["demand"]["earlier"][0].update(changed="Now guaranteed to work"), "Do people want it?, earlier run 1: it promises money or a sure result")):
         rc, out = fixes(mut, rerun())
         check(f"earlier runs: {what} is one plain line to fix", rc == 1 and want in out and "Traceback" not in out, out)
     d, f = folder(dict(rerun(acted=0, earlier=[]), decision=dict(call="unknown", reason="")))
@@ -3494,11 +3494,11 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
     edit(f, lambda k: k["tests"]["demand"].update(acted=1))
     rc2, out2, _ = run(d, "check", f)
     check("earlier runs: a test that passes after the history shows it did not, with no earlier run kept, is a line to look at", rc == 0 and lab(f)["history"][-1]["failed"] == ["demand"] and rc2 == 0
-          and line_at(out2, "tests.demand", "LOOK: tests: A demand test: it passes now, and the history shows a run before this one that did not pass, or a revise. No earlier run is kept", "Move that run into earlier"), out2)
+          and line_at(out2, "tests.demand", "LOOK: tests: Do people want it?: it passes now, and the history shows a run before this one that did not pass, or a revise. No earlier run is kept", "Move that run into earlier"), out2)
     edit(f, lambda k: k["tests"]["demand"].update(earlier=[dict(shown_to=22, acted=0, date="2026-12-01", changed="The headline")]))
     check("earlier runs: once the earlier run is back, the line is gone", "it passes now" not in run(d, "check", f)[1])
     d, f = folder(dict(rerun(earlier=[]), history=[dict(date="2026-12-01", event="checkin", stage="revise", tests_passed=2, chosen="Recall Rescue", call="revise", interviews=5, ideas=3, parked=0, fix=0, look=0, note="")]))
-    check("earlier runs: a revise in a history written by an earlier version counts too", "A demand test: it passes now, and the history shows a run before this one" in run(d, "check", f)[1])
+    check("earlier runs: a revise in a history written by an earlier version counts too", "Do people want it?: it passes now, and the history shows a run before this one" in run(d, "check", f)[1])
     check("earlier runs: a test that simply passed gets no such line", "it passes now" not in fixes(lambda k: None, tested(4)[0])[1])
 
     # ---- batch C, group 3: a check-in notices every change
@@ -3529,12 +3529,12 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
     # ---- batch C, group 3: the next step does not go stale once the sheet for it exists
     d, f = folder(dict(base(web_search="no"), kits=kits()))
     rc, out, _ = run(d, "check", f)
-    check("next step: before the sheet is made, it says the assistant will make it", "NEXT: Write down the names of five people you could message this week. Your assistant will make a sheet for it. (Passes at five names.)" in out, out)
+    check("next step: before the sheet is made, it says the assistant will make it", "NEXT: Write down the names of five people you could contact this week. Your assistant will make a sheet for it. (Passes at five names.)" in out, out)
     run(d, "kit", f)
     rc, out, _ = run(d, "sheet", f)
     page = (d / "IdeaLab/Idea_Lab.html").read_text()
     box = page.split('<div class="next">')[1].split("</div>")[0]
-    check("next step: once the sheet exists, it says so, and the box on the page links straight to it", "NEXT: Write down the names of five people you could message this week. Your sheet for this is ready: open it and print it. (Passes at five names.)" in out
+    check("next step: once the sheet exists, it says so, and the box on the page links straight to it", "NEXT: Write down the names of five people you could contact this week. Your sheet for this is ready: open it and print it. (Passes at five names.)" in out
           and '<p class="go"><a href="kits/access.html">Open your sheet for this step</a></p>' in box and "Your assistant will" not in page and "Your assistant will" not in run(d, "check", f)[1] + run(d, "checkin", f)[1], out + box)
     edit(f, lambda k: k["tests"].update(access=dict(done=True, customer="Office managers at small dental practices", people=40, how="two study clubs")))
     rc, out, _ = run(d, "sheet", f)
@@ -3557,7 +3557,7 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
     edit(f, lambda k: k["tests"]["interviews"].pop())
     rc, out, err = run(d, "text", f)
     check("text: a short plain summary with the next step, the idea in two lines, each test and the ideas with their totals", rc == 0 and err == "" and out.splitlines()[0] == f"Idea Lab for Dana Reyes, {nice_today}"
-          and "Your next step: Talk with five of them about the last time the problem came up" in out and "Your idea: Recall Rescue\nFor: Office managers at small dental practices. The job that hurts: Working the overdue recall list\n" in out
+          and "Your next step: Talk with five office managers about the last time the problem came up" in out and "Your idea: Recall Rescue\nFor: Office managers at small dental practices. The job that hurts: Working the overdue recall list\n" in out
           and "1. People you can reach (Passed): 40 people, two study clubs\n2. Five conversations about the problem (You are here): 4 conversations recorded, 5 needed\n3. Do people want it? (Not started)\n4. Do it by hand for three people (Not started)\n"
           "5. Will they pay? (Not started)\n6. Can they use it without help? (Not started)\n" in out
           and "The ideas you compared, by your own scores out of 20:\n- Recall Rescue: 17 (chosen)\n- First 30 Days: 13\n- Insurance Answers: 12\n" in out, out + err)
@@ -3633,7 +3633,7 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
     page = (d / "IdeaLab/Idea_Lab.html").read_text()
     kit_docs = {x.name: x.read_text() for x in sorted((d / "IdeaLab/kits").glob("*.html"))}
     read = words_of(page) + " " + " ".join(words_of(x) for x in kit_docs.values())
-    AVOID = ("pitch", "prospect", "commit", "platform rules", "first sitting", "narrow customer", "hypothesis", "inferred", "observed", "reported", "A demand test", "A first-use test", "A price test", "Five problem conversations",
+    AVOID = ("pitch", "prospect", "commit", "platform rules", "first sitting", "narrow customer", "hypothesis", "inferred", "observed", "reported", "Do people want it?", "Can they use it without help?", "Will they pay?", "Five conversations about the problem",
              "The belief that sinks it", "sensitivity setting", "qualified", "accountant", "hold data", "No channel")
     check("plain words: none of the words a member stumbled on is on the main page or on a kit", made == [0] * 4 and not [x for x in AVOID if x.lower() in read.lower()], [x for x in AVOID if x.lower() in read.lower()])
     check("plain words: the page says the labels the way a person would", all(f">{x}</span>" in page for x in ("Seen it myself", "Someone told me", "A guess so far"))
@@ -3651,7 +3651,7 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
           and "Because this touches people&#x27;s money, have someone who does this for a living check your first few plans. That is all. <span>This is about: Recall Rescue, First 30 Days.</span>" in page)
     cat = json.loads(run(w, "catalog")[1])
     check("plain words: the record and the console keep the short names", list(cat["labels"]) == ["observed", "reported", "inferred", "hypothesis", "unknown"] and [t["id"] for t in cat["tests"]] == list(SPEC["plain"]["tests"])
-          and "FIX:  tests: A demand test" in fixes(lambda k: k["tests"]["demand"].update(shown_to="x"), tested(3)[0])[1])
+          and "FIX:  tests: Do people want it?" in fixes(lambda k: k["tests"]["demand"].update(shown_to="x"), tested(3)[0])[1])
 
     # ---- batch C, group 4: what the Build It file carries
     k = ready_file()

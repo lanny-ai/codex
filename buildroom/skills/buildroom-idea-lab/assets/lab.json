@@ -1,5 +1,5 @@
 {
- "version": "2.1",
+ "version": "2.2",
  "note": "Idea Lab scores opportunities and tracks what has been tested. A score is a way to compare ideas, never a forecast. Passing a gate means only that the next small test is worth running.",
  "labels": {
   "observed": "You saw it yourself, or you hold the record.",
@@ -38,15 +38,15 @@
  "gates": [
   {"id": "access", "label": "People you can reach", "need": "You have named one kind of customer, and you can reach at least five of them without paying for ads.",
    "bar": "At least 5 people of one kind, written down, whom you can reach without paying for ads."},
-  {"id": "interviews", "label": "Five problem conversations", "need": "At least five conversations about the problem, without selling anything: what they did recently, how often, what it cost, what they do instead.",
+  {"id": "interviews", "label": "Five conversations about the problem", "need": "At least five conversations about the problem, without selling anything: what they did recently, how often, what it cost, what they do instead.",
    "bar": "At least 5 conversations that count. Each one says who it was, what they did the last time the problem came up, and what they do instead."},
-  {"id": "demand", "label": "A demand test", "need": "A clear promise and one thing to do, shown to real customers of the kind you named. Count who saw it and who acted. Compliments do not count.",
+  {"id": "demand", "label": "Do people want it?", "need": "A clear promise and one thing to do, shown to real customers of the kind you named. Count who saw it and who acted. Compliments do not count.",
    "bar": "At least 1 of the people you show it to does the one thing on the page. Compliments do not count."},
-  {"id": "delivered", "label": "The result, delivered by hand", "need": "You produce the promised result by hand for at least three real customers and record the time, the quality and what went wrong.",
+  {"id": "delivered", "label": "Do it by hand for three people", "need": "You produce the promised result by hand for at least three real customers and record the time, the quality and what went wrong.",
    "bar": "At least 3 real customers get a good result from you, done by hand."},
-  {"id": "price", "label": "A price test", "need": "Real customers hear one specific price and are asked to say yes or no. Saying they would pay does not count. Nobody is charged without their clear agreement.",
-   "bar": "You have named the price to at least 1 real customer and written down the answer. Count how many of them say yes."},
-  {"id": "prototype", "label": "A first-use test", "need": "At least three real customers finish the first task without your help. Record who finished, how long it took and where they got stuck.",
+  {"id": "price", "label": "Will they pay?", "need": "Real customers hear one specific price and are asked to say yes or no, and at least one says yes. Saying they would pay does not count. Nobody is charged without their clear agreement.",
+   "bar": "At least 1 real customer says yes to the price you named. If nobody says yes, the test did not pass: write down the count, such as 0 of 4 said yes. That is a result too."},
+  {"id": "prototype", "label": "Can they use it without help?", "need": "At least three real customers finish the first task without your help. Record who finished, how long it took and where they got stuck.",
    "bar": "At least 3 real customers finish the first task without your help."}
  ],
  "brief": [
@@ -67,7 +67,7 @@
  "research_claims": ["customer", "painful_job", "current_alternative", "recurring_value", "how_to_reach", "competitor", "price", "complaint"],
  "kit_fixed": {
   "never_ask": ["Would you use this?", "Do you think this is a good idea?", "How much would you pay?", "If we built this, would you buy it?", "Anything about your idea before they have told you what happened"],
-  "notes_sheet": ["Who", "Date", "What they did the last time", "How often", "What it cost them", "What they do instead", "Their exact words"],
+  "notes_sheet": ["Who", "Date", "What they did the last time", "How often, or when it last happened", "What it cost them", "What they do instead", "Their exact words"],
   "count_sheet": ["Where it was shown", "Date", "Shown to", "Acted", "What counted as acting"],
   "delivery_sheet": ["Customer", "Hours it took", "Was the result good", "What went wrong"],
   "price_rules": ["Name the price once, in plain words.", "Then stop talking. Let them answer.", "A no is a result. Write it down and thank them.", "Nobody is charged without their clear agreement and clear terms."],
