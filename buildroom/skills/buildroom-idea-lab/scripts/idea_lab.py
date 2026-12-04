@@ -3370,8 +3370,7 @@ def withdrawn_lines(paths):
 
 def cmd_handoff(a):
     kit = load(a.kit)
-    was = len(entries(kit))
-    keep(kit, a.kit, "handoff")
+    keep(kit, a.kit, "check")  # the entry that says a handoff was written is added only once the files are
     why, n, fix = not_ready(kit)
     home = Path(a.kit).parent
     if why:  # files written when the record was ready must not be built from now
@@ -3384,7 +3383,7 @@ def cmd_handoff(a):
         sys.exit(1)
     texts = handoff_files(kit)
     files = [(home / "handoff" / f"{name}.md", text) for name, text in texts.items()]
-    if handed(home) != texts and len(entries(kit)) == was:  # the same files written again on the same day are one handoff, not two
+    if handed(home) != texts:  # the same files written again on the same day are one handoff, not two
         log(kit, "handoff")
     put(files)
     save(a.kit, kit)
