@@ -1,6 +1,6 @@
 # Idea Lab: fast mode (about 15 to 20 minutes)
 
-A quick pass is for a live session or a first sitting. In about 15 to 20 minutes the member sees three ideas side by side, picks one and leaves with one first step. It is a first look, not a decision, and you say so.
+A quick pass is for a live session or a first look. In about 15 to 20 minutes the member sees three ideas side by side, picks one and leaves with one first step. It is a first look, not a decision, and you say so.
 
 For a quick pass you read this file and the "Fast mode" section of the session, and nothing else. The other reference files are for the full run.
 
@@ -31,7 +31,7 @@ It does not fit in 15 minutes if you ask the member for each of thirty scores on
 
 1. What have you done for work? (`founder.experience`)
 2. Which problems have you watched happen, more than once? (`founder.problems_seen`)
-3. Who could you talk to this month without paying for ads? (`founder.people_they_can_reach`)
+3. Who could you talk to this month without paying for ads? (`founder.people_they_can_reach`. Write who, and about how many: if the answer has no number, ask "About how many?")
 
 For a member with a business (`--path existing --fast`), read the Business File first and ask instead: what do you sell and to whom (`sells`, `serves`, skipped if the file answers), how many customers could you contact this month (`customers_reachable`, a whole number), and what do they keep asking for that you do not sell (`asked_for`).
 
@@ -48,7 +48,7 @@ For a member with a business (`--path existing --fast`), read the Business File 
 2. Ask one question for each idea: "Which of these do you disagree with?" Change only those. Do not defend a score. The scores are the member's judgment, and the page says so.
 3. The member chooses. Write `chosen.idea`, `chosen.reason` in their words, and `chosen.cheapest_test`.
 4. `idea_lab.py check IdeaLab/lab.json`. In fast mode the skipped items come back as `LOOK` lines ending "(skipped in the quick pass)", not as `FIX` lines: the founder's picture, the research, the belief that sinks the idea, the stopping point and the sensitivity setting.
-5. `idea_lab.py sheet IdeaLab/lab.json`. Tell the member: "Open the file IdeaLab/Idea_Lab.html. It opens in your browser." The page carries a "Quick pass" mark and a box, "Skipped in this quick pass", that lists what was left out, says nothing was tested, and says how to finish: tell your assistant "Continue my Idea Lab".
+5. `idea_lab.py sheet IdeaLab/lab.json`. Tell the member: "Open the file IdeaLab/Idea_Lab.html. It opens in your browser." The page carries a "Quick pass" mark and a box, "Skipped in this quick pass", that lists what was left out, says nothing was tested, and says how to fill those in later: tell your assistant "Make my Idea Lab a full run". Give the member the short summary from `idea_lab.py text IdeaLab/lab.json` in the chat as well. On a phone, or when the member cannot open files, that summary is the page.
 
 ## 6. What fast mode never relaxes
 
@@ -69,7 +69,9 @@ In a live session there is pressure to make an idea sound good. Do not. Say "tha
 
 ## 8. Turning it into a full run
 
-When the member comes back ("Continue my Idea Lab"):
+"Continue my Idea Lab" on a quick pass means carry on: run `idea_lab.py checkin IdeaLab/lab.json`, give the one next step, and stop there. A quick pass can go on through the tests as it is. Never run `deepen` because the member said "continue".
+
+Make it a full run only when the member asks ("Make my Idea Lab a full run", "finish the parts we skipped") or says they have about ten minutes. Ask first: "This takes about ten minutes of questions, and until they are answered I cannot make your page or your sheets again. Do it now?" Then:
 
 1. `idea_lab.py checkin IdeaLab/lab.json`.
 2. `idea_lab.py deepen IdeaLab/lab.json`. It changes the record to a full run and removes nothing. Ideas, scores and the choice stay as they are. It prints "Now a full run. Nothing was removed." and then what a check prints: each skipped item that must now be filled as a `FIX` line (at most seven at a time), the `LOOK` lines, the totals and one `NEXT:` line. It ends with exit code 1 while any `FIX` line remains. That is expected, not a failure: the record is already a full run.
@@ -79,3 +81,5 @@ When the member comes back ("Continue my Idea Lab"):
 6. `check` until no `FIX` line is left, then `sheet`. The "Quick pass" mark is gone. Carry on with the tests.
 
 `deepen` on a record that is already a full run says so and changes nothing.
+
+**To undo it.** If the member is called away before the questions are answered, set `mode` back to `"fast"` in `lab.json`. Nothing else was changed, so the record is a quick pass again and the page and the kits can be made as before.

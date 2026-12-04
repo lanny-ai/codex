@@ -93,4 +93,6 @@ A member with no notes can still tell you what happened, and you type the record
 
 A `notes_file` that does not look like `notes/01.txt`, is missing, is a link to another file, is not plain text, or is far too large for one conversation. A quote that does not appear in the notes, or is under two words. A filled field with no quote. Quotes on a record with no notes file. A quote under a field name that does not exist.
 
-These checks are a backstop. They can tell that a quote is in the notes. They cannot tell whether the notes are real. Never write a notes file yourself, and never add words to one.
+These checks are a backstop. They can tell that a quote is in the notes. They cannot tell whether the notes are real. Never write a notes file yourself, and never add words to one: saving what the member pasted, unchanged, is the only way a notes file is made.
+
+**When the notes are someone else's customers.** If you are running Idea Lab for a client, the notes hold the words of the client's customers. Use a role in `who`, never a name. Ask the client to confirm that their customers agreed to be quoted before a quote goes on a page or into a handoff file. Do not put health details in a record at all: write what the person did, not what is wrong with them.

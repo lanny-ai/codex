@@ -65,7 +65,7 @@ If you cannot name the source, you do not have a finding. Leave the row out.
 3. `competitor`, `price` and `complaint` rows raise no label. They inform the scores and the conversations.
 4. A claim with no source and no row stays a `hypothesis`. That is the honest label, not a weakness.
 
-When you have recorded at least one row, set `web_search` to `"yes"`.
+When you have searched and recorded at least one row, set `web_search` to `"yes"`. If you could not search and the only rows are from pages the member opened themselves, leave it at `"no"`: the page then still says the web was not searched, which is true, and shows the member's rows with their sources. In the source of such a row, say who opened the page ("RecallPro pricing page, opened by the member").
 
 ## 6. With no web access
 
