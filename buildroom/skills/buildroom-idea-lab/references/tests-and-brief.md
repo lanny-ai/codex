@@ -50,7 +50,7 @@ Each is a good outcome of a cheap test. Say so, and let the member choose. Never
 
 **A price nobody said yes to did not pass.** Record it as it happened: `asked` 4, `committed` 0. The page, the summary, the kit box and the handoff say it flat out, "Did not pass: 0 of 4 said yes at $149 a month", and the record cannot be handed on with it. It is a real result and a useful one: the member lowers the price, changes the promise, or stops.
 
-**Who it is for and the job stay as they were tested.** If the member changes the customer or the job that hurts after tests are recorded, those tests were recorded for the earlier wording. Either it is a new idea (add it and `switch` to it), or the tests still apply and the record says why in one sentence, in `chosen.changed_after_tests`. `check` prints a line to look at naming the tests, and `ready` and `handoff` refuse until one of the two is done. The session has the steps under Phase 5.
+**Who it is for and the job stay as they were tested.** If the member changes the customer or the job that hurts after tests are recorded, those tests were recorded for the earlier wording. Either it is a new idea (add it and `switch` to it), or the tests still apply and the record says why in one sentence, in `chosen.changed_after_tests`. `check` prints a line to look at naming the tests, and `ready` and `handoff` refuse until one of the two is done. The sentence has to be a real one, at least four words, and it stays for as long as the wording differs from what was tested. Switching away, parking and bringing the idea back never clear the line: the tests keep a note of the customer and the job they were recorded for. The session has the steps under Phase 5.
 
 **Every run is kept.** When one of tests 3 to 6 is run again, do not write over the run that did not pass. Move it into that test's `earlier` list first: the same fields as they stood, plus `date` (the day that run ended, as YYYY-MM-DD) and `changed` (what was changed before the next run, in a few words). Then record the new run in the usual fields.
 
@@ -92,7 +92,7 @@ The tests take days or weeks, so the member comes and goes. Each time they come 
 
 Written only after the tests, with the member. One of each:
 
-- **One customer, one job, one promised result.**
+- **One customer, one job, one promised result.** The customer is the chosen idea's customer, word for word, and the job is written in the words of the idea's job that hurts. A brief that names another customer or job than the idea gets a line to look at, and `ready` and `handoff` refuse until the brief is put back in the idea's words or the member's sentence in `chosen.changed_after_tests` says why the tests still apply.
 - **The steps to the first useful result**, in order.
 - **Why they come back.**
 - **What AI makes possible here**, and **what happens when the AI is wrong**: who checks it, and what the customer sees.

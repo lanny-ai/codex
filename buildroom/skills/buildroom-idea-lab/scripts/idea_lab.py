@@ -24,7 +24,7 @@ import argparse, functools, html, json, os, re, stat, sys
 from datetime import date
 from pathlib import Path
 
-VERSION = "2.3"
+VERSION = "2.4"
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / "assets" / "lab.json"
 NEEDS = ("version", "note", "labels", "plain", "claims", "criteria", "gates", "brief", "sensitive", "cost", "research_claims", "kit_fixed", "existing_fields")
@@ -160,6 +160,16 @@ SOON = (rf"(?:\bby (?:the )?(?:end of |start of )?(?:spring|summer|fall|autumn|w
         rf"|\bin (?:{NUMW}|\d+) years\b)")
 # A word of expectation: will, should, could easily, expected to, likely to, on track to, plan to.
 EXPECT = r"(?:\bwill\b|\bshould\b|\b(?:could|can|would) easily\b|\bexpect(?:s|ed)? to\b|\blikely to\b|\bon track to\b|\bset to\b|\bbound to\b|\bstands? to\b|\b(?:plan|aim|hope)(?:s|ning|ing)? to\b|\bgoing to\b|\w'll\b)"
+# What a result is counted in, beyond a gain: visits, no-shows, a rate (used inside the shape patterns).
+COUNTED_IN = GAINS[:-1] + r"|visits?|no-?shows?|cancellations?|rates?|regulars?)"
+# A count as a forecast states it: digits, or a number in words.
+SOME = rf"(?:\d[\d,.]*|{NUMW}(?:[- ]{NUMW})*)"
+# A plan for a test: a count of people to ask, show, email, interview, serve or try it with. With a date it is still a plan, not a forecast (used to set such counts aside).
+PLAN = re.compile(r"\b(?:ask(?:ing)?|show(?:ing)?|e-?mail(?:ing)?|interview(?:ing)?|serv(?:e|ing)|try(?:ing)?|test(?:ing)?|talk(?:ing)? (?:to|with)|call(?:ing)?|send(?:ing)?|meet(?:ing)?|messag(?:e|ing)|text(?:ing)?"
+                  r"|writ(?:e|ing) to|hand(?:ing)? out|deliver(?:ing)?|do(?:ing)? (?:it|this|the work)|run(?:ning)? (?:it|this)|sit(?:ting)? with|pilot(?:ing)?|offer(?:ing)? it to|giv(?:e|ing) it to)\b"
+                  rf"(?:(?!\band\b|\bthen\b|\bto (?:get|win|sign|earn|make|land)\b)[^.!?;\n,]){{0,40}}?(?P<n>{HARD}(?: (?:past|real|former|local|current|more|of (?:my|our|the)))? \w+)", re.I)
+# A pass mark: fewer than 2 of 5, at least 3 of 10. A line drawn for a test, not a forecast (used to set such counts aside).
+MARK = re.compile(rf"\b(?:(?:fewer|less|more) than|at least|at most|under|over) {SOME} (?:out )?of (?:the )?(?:first |last |next )?{SOME}(?: \w+)?", re.I)
 SHAPES = (
     ("result", re.compile(r"\b(?:six|seven|eight|nine|[6-9])[- ]figures?\b", re.I)),  # an income figure
     ("market", re.compile(rf"(?:(?<![\w.,])\d[\d,.]{{0,40}}|\b{NUMW}(?:[- ]{NUMW})*|\bmulti|\bhalf a|\ba|\bseveral|\bmany|\ba few)[ -]?(?:million|billion|trillion)\b|[$£€] ?\d[\d,.]{{0,40}} ?(?:m|b|bn|mm)\b", re.I)),  # a figure in the millions
@@ -173,6 +183,15 @@ SHAPES = (
                           rf"|(?:(?<![\w.,])\d+|\b{NUMW}) (?:out of|in) (?:\d+|{NUMW})\b[^.!?;\n]{{0,80}}?\b(?:will|would|could|needs?|wants?)\b", re.I)),
     ("market", re.compile(r"(?<![\w.,])\d{1,3}(?:,\d{3})+\b[^.!?;\n]{0,60}?\b(?:in|across) (?:the )?(?:us|u\.s\.|usa|uk|u\.k\.|united states|united kingdom|country|world|nation|state|america|canada|australia|europe|region|county|city)\b"  # a large count across a country, or a share of it
                           r"|\b(?:even|only need|just need|capture|capturing) (?:\w+ )?\d[\d.]* ?(?:%|percent|per cent)", re.I)),
+    ("sure", re.compile(r"(?<!\bbe )(?<!\bmake )(?<!\bmakes )(?<!\bmaking )(?<!\bmade )\b(?:certain|sure|bound) to\b|\bnever\b[^.!?;\n]{0,40}?\bagain\b|\b(?:works?|delivers?|succeeds?|pays? off)\b[^.!?;\n]{0,20}?\bevery (?:single )?time\b"  # a sure thing, with or without a number
+                        r"|\bmoney[- ]back\b|\b(?:zero|no)[- ]risk\b(?!s)|\bno[- ]brainer\b|\b(?:we|I) promise\b|\b(?:no|nobody|no one|none|never)\b[^.!?;\n]{0,30}?\bregret(?:s|ted)?\b|\bever regret(?:s|ted)?\b"
+                        r"|(?<![\w.,])(?:100|a hundred|one hundred) ?(?:%|percent|per cent) of the time\b", re.I)),
+    ("result", re.compile(rf"\b(?:\d+|three|four|five|six|seven|eight|nine|ten|twenty|fifty|hundred|thousand|many)[- ]?fold\b"  # a multiple: tenfold, 5-fold
+                          rf"|\b(?:lift|rais|grow|push|increas|improv|boost|cut|drop|reduc|tak|bring|mov)\w*\b (?:\w+ ){{0,3}}?{COUNTED_IN}\b (?:\w+ ){{0,2}}?from {HARD}[^.!?;\n,]{{0,20}}?\bto {HARD}"  # from four a year to seven
+                          rf"|\bturns?\b[^.!?;\n,]{{0,30}}?{HARD}[^.!?;\n,]{{0,20}}?\binto {HARD}", re.I)),
+    ("result", re.compile(rf"\b(?:brings? back|wins? back|gets? back|converts?|recovers?|rebooks?|returns?|saves?|keeps?|closes?|lands?|signs?)\b[^.!?;\n,]{{0,30}}?\b{SOME} (?:in|out of) (?:every )?{SOME}\b"  # one in four, with what it brings
+                          rf"|\b(?:down|up|reach(?:es)?|hits?|tops?|gets? to|climbs? to|falls? to|drops? to)\b (?:\w+ ){{0,2}}?(?:\d[\d.,]* ?(?:%|percent|per cent)|{NUMW}(?:[- ]{NUMW})* (?:percent|per cent))", re.I)),  # down 40%, reaches ninety percent
+    ("result", re.compile(rf"\bexpect\w*\b (?:\w+ ){{0,3}}?{SOME}\b (?!(?:{OWN_NOUN})\b)[^.!?;\n]{{0,40}}?\b(?:before|by)\b", re.I)),  # expect 15 new regulars before summer
     ("result", re.compile(rf"{EXPECT} (?:\w+ ){{0,2}}?(?:doubl|tripl|quadrupl|halv)(?:e|es|ing)\b"
                           rf"|{EXPECT} (?:\w+ ){{0,2}}?(?:reach|hit|sign|make|earn|bring in|grow to|win|land|gain|add|sell|book|fill|save|recover|net|clear|generate|pull in|top|exceed)\b[^.!?;\n,]{{0,60}}?{HARD}"
                           rf"|{EXPECT} (?:\w+ ){{0,2}}?(?:have|get|see|be at)\b[^.!?;\n,]{{0,30}}?{HARD}[^.!?;\n,]{{0,30}}?(?:\b{GAINS}\b|{CASHQ})", re.I)),
@@ -188,13 +207,15 @@ SHAPES = (
 )
 
 
-def shaped(blob):
+def shaped(blob, plans=False):
     """A forecast, a result or a figure for a market in this text, told by its shape, as (kind, words), or nothing. One sentence at a time. A count of the member's own
     conversations, hours or days is set aside first, and a sentence that denies what it says promises nothing."""
     for sent in re.split(r"(?<=[.!?;])\s+|\n", blob):  # one sentence at a time
+        if plans:  # a count of people to ask or serve, and a pass mark, are the plan of a test
+            sent = MARK.sub(lambda m: " " * len(m.group(0)), PLAN.sub(lambda m: m.group(0)[:m.start("n") - m.start()] + " " * len(m.group("n")), sent))
         bare = OWN_COUNT.sub(lambda m: " " * len(m.group(0)), sent)
         for n, (kind, pattern) in enumerate(SHAPES):
-            m = pattern.search(sent if n < 4 else bare)
+            m = pattern.search(sent if n < 4 or 8 <= n < 8 + 3 else bare)
             year = re.search(r"\b(?:19|20)\d\d\b", m.group(0)) if m else None  # a count tied to a year that has passed is a fact, not a target
             if m and not (year and int(year.group(0)) < date.today().year) and not DENY.search(re.split(r"[,:]|\bbut\b|\band\b", sent[:m.start()])[-1]):  # not denied in its own clause
                 return kind, sent[m.start():m.end()].strip()
@@ -408,6 +429,8 @@ PHONE = re.compile(r"(?<![\w$,.-])\+?\(?\d[\d ().-]{5,}\d(?![\w%])")
 READ = {}  # each notes file is read once for each command, set by load()
 SHAPE = []  # what tidy() found wrong with the shape of the file being read, set by load()
 NOTING = set()  # records whose note was just written by stamp() and whose history entry is about to be: the two always go together
+UNSAVED = []  # the record, when a command that only reads could not save its note in it: the folder cannot be written to
+CARRIED = {}  # for a record whose set-aside work just came back to the board: the note that came with it, saying which customer and job its tests were recorded for
 
 
 class Done(str):
@@ -502,7 +525,8 @@ def tidy(kit):
 def load(path):
     global BASE, SHAPE, RECORD
     BASE, RECORD = Path(path).parent, Path(path)
-    READ.clear(), NOTING.clear()
+    READ.clear(), NOTING.clear(), CARRIED.clear()
+    del UNSAVED[:]
     again = "Check where the record is kept, or start a new Idea Lab."
     try:
         if not RECORD.is_file():
@@ -776,32 +800,138 @@ def kept(i):
     return isinstance(i, dict) and isinstance(i.get("earlier_record"), dict) and bool(i["earlier_record"])
 
 
-def drift(kit):
+FILLER = frozenset("ok okay same na none yes yep fine nothing nope".split())  # words that say nothing about what changed
+
+
+def sentence(v, own=None):
+    """The member's sentence about a change made after tests, when it is one, or nothing. Letters nobody can see are taken out first. A sentence has at least
+    four words and twenty letters, and at least three different words that are not a filler (ok, same, none, yes) and not the name of the idea."""
+    if not isinstance(v, str):
+        return ""
+    s = one_line(v)
+    words = re.findall(r"[^\W\d_]+", s.lower())  # the words, letters only
+    name = set(re.findall(r"[^\W\d_]+", txt(own.get("name")).lower() if isinstance(own, dict) and isinstance(own.get("name"), str) else ""))  # the words of the idea's name
+    real = {w for w in words if len(w) > 1 and w not in FILLER and w not in name}
+    return s if len(words) >= 4 and len(s) >= 20 and len(real) >= 3 else ""
+
+
+def tested(t):
+    """True when any test past the first is recorded: a conversation, or a test that ends in a count."""
+    t = t if isinstance(t, dict) else {}
+    return bool(t.get("interviews") or any((t.get(g) or {}).get("done") for g in COUNTS if isinstance(t.get(g), dict)))
+
+
+def basis_of(kit, own):
+    """What says which customer and job the tests on the board were recorded for: the note that came back with work that was set aside, or the last
+    history entry that speaks for this idea. Nothing when neither does."""
+    if id(kit) in CARRIED:
+        return CARRIED[id(kit)]
+    last = stamped(kit)[0]
+    return last if own is not None and last is not None and idea_id(own) and last["work_for"].strip() == idea_id(own) else None
+
+
+def drift(kit, own=None):
     """What changed about the idea that owns the work since its tests were recorded, or nothing. The history keeps a print of who the idea is for and of
-    the job that hurts. When either differs now and any test past the first is recorded, those tests were recorded for the earlier customer or job.
-    Returns the idea, what changed, the tests recorded before the change, and the member's own sentence about it when the record carries a new one."""
-    last, t, ch = stamped(kit)[0], kit.get("tests") or {}, kit.get("chosen") or {}
-    own = owner(kit)[0] or picked(kit)
-    if own is None or last is None or not idea_id(own) or last["work_for"].strip() != idea_id(own) or misplaced(kit):
+    the job that hurts, as they read when the tests were recorded, and work that is set aside takes that print with it. When either differs now and any
+    test past the first is recorded, those tests were recorded for the earlier customer or job, and they stay so for as long as the wording differs.
+    Returns the idea, what changed, the tests recorded before the change, and the member's own sentence about it when the record carries one that counts:
+    a real sentence, written for this wording. A sentence written before the change, or left in place for a second change, does not count."""
+    t, ch, given = kit.get("tests") or {}, kit.get("chosen") or {}, own is not None or id(kit) in CARRIED
+    if own is None:
+        own = picked(kit) if id(kit) in CARRIED else owner(kit)[0] or picked(kit)
+    base = basis_of(kit, own)
+    if own is None or base is None or (not given and misplaced(kit)):
         return None
-    was = last.get("owner_print")
-    if not (isinstance(was, list) and len(was) == 2) or prints(own) == was or not (t.get("interviews") or any((t.get(g) or {}).get("done") for g in COUNTS)):
+    was = base.get("owner_print")
+    if not (isinstance(was, list) and len(was) == 2) or prints(own) == was or not tested(t):
         return None
     what = " and ".join(w for w, a, b in zip(("who it is for", "the job that hurts"), was, prints(own)) if a != b)
-    began = [g for g in (last["started"] if isinstance(last.get("started"), list) else []) if g in TEST_IDS] or [g for g in TEST_IDS if started(t, g)]
-    said = ch["changed_after_tests"].strip() if isinstance(ch.get("changed_after_tests"), str) else ""
-    return {"idea": own, "what": what, "tests": began, "ack": said if said and print_of(said) != last.get("ack_print") else ""}
+    began = [g for g in (base["started"] if isinstance(base.get("started"), list) else []) if g in TEST_IDS] or [g for g in TEST_IDS if started(t, g)]
+    raw = ch.get("changed_after_tests")
+    said = sentence(raw, own)
+    fresh = bool(said) and (print_of(said) != base.get("ack_print") or base.get("acked_for") == prints(own))
+    return {"idea": own, "what": what, "tests": began, "ack": said if fresh else "", "weak": isinstance(raw, str) and bool(one_line(raw)) and not said, "base": base}
+
+
+def standing(kit):
+    """The idea the work on the board belongs to, and what changed about it since its tests were recorded, whatever idea is chosen now. While the choice
+    stands on another idea, the sentence in the choice is not about this one and does not count."""
+    whose = picked(kit) if id(kit) in CARRIED else owner(kit)[0] or picked(kit)
+    d = drift(kit, whose) if whose is not None else None
+    return whose, dict(d, ack="") if d and whose is not picked(kit) else d
+
+
+def mark_of(kit, own, d, note=True, mine=True):
+    """What a history entry, or work that is set aside, keeps about the customer and the job its tests were recorded for. While the wording differs from
+    that print, the print is never written over: a change nobody has spoken for stays as it was, and one the member has spoken for keeps the print
+    beside the wording and the sentence that spoke for it."""
+    t = kit.get("tests") or {}
+    said = sentence((kit.get("chosen") or {}).get("changed_after_tests"), own) if mine else ""
+    if d and not d["ack"]:
+        return {"owner_print": d["base"].get("owner_print"), "ack_print": d["base"].get("ack_print"), "acked_for": d["base"].get("acked_for"), "started": d["tests"]}
+    if d:
+        return {"owner_print": d["base"].get("owner_print"), "ack_print": print_of(d["ack"]), "acked_for": prints(own), "started": d["tests"]}
+    return {"owner_print": prints(own) if note and own is not None else None, "ack_print": print_of(said) if said else None, "acked_for": None, "started": [g for g in TEST_IDS if started(t, g)]}
+
+
+def same_job(a, b):
+    """True when the job in the brief is the job of the idea: the same wording, or other words around most of the same ones ('Get dogs back onto the
+    calendar without a morning on the phone' for 'Getting dogs back onto the calendar'). Case and spacing do not count."""
+    if norm(a) == norm(b):
+        return True
+    small = frozenset("the that this are and for with onto from into their them our your its his her was were has have had not but who how".split())
+    cut_ = lambda s: [w for w in re.findall(r"[^\W\d_]{3,}", norm(s)) if w not in small]  # the words that carry the job, three letters or more
+    mine, theirs = cut_(a), cut_(b)
+    held = [w for w in theirs if any(w[:max(3, min(len(w), len(x), 4))] == x[:max(3, min(len(w), len(x), 4))] for x in mine)]
+    return bool(theirs) and len(held) * 3 >= len(theirs) * 2
+
+
+def brief_gap(kit):
+    """Where the build brief names another customer or another job than the idea the tests were recorded for, as (what, in the brief, in the idea).
+    The customer is compared word for word, case and spacing aside. Nothing while no test past the first is recorded."""
+    own, b = owner(kit)[0] or picked(kit), kit.get("brief") or {}
+    if own is None or misplaced(kit) or not tested(kit.get("tests")):
+        return []
+    out, d = [], drift(kit)
+    moved_on = [a != b for a, b in zip(d["base"]["owner_print"], prints(own))] if d else [False, False]  # a part of the idea that was itself changed after tests has its own line
+    for n, (what, k, ik, same) in enumerate((("customer", "customer", "customer", lambda x, y: norm(x) == norm(y)), ("job", "job", "painful_job", same_job))):
+        said, meant = b.get(k), own.get(ik)
+        if moved_on[n]:
+            continue
+        if isinstance(said, str) and isinstance(meant, str) and one_line(said) and one_line(meant) and not same(one_line(said), one_line(meant)):
+            out.append((what, one_line(said), one_line(meant)))
+    return out
+
+
+def unspoken(kit):
+    """Everything that was changed after tests were recorded and that the member has not yet spoken for in one sentence: the customer or the job of
+    the idea, and a build brief that names another customer or job than the idea. Returns what changed, the tests it touches and the idea, or nothing."""
+    d, gap, t = drift(kit), brief_gap(kit), kit.get("tests") or {}
+    own = owner(kit)[0] or picked(kit)
+    moved_on = bool(d) and not d["ack"]
+    apart = gap if gap and not sentence((kit.get("chosen") or {}).get("changed_after_tests"), own) else []
+    if not moved_on and not apart:
+        return None
+    raw = (kit.get("chosen") or {}).get("changed_after_tests")
+    return {"idea": d["idea"] if moved_on else own, "what": d["what"] if moved_on else "", "tests": d["tests"] if moved_on else [g for g in TEST_IDS if started(t, g)], "brief": apart,
+            "weak": isinstance(raw, str) and bool(one_line(raw)) and not sentence(raw, own)}
 
 
 def drift_line(kit, sheet=False):
     """One plain sentence for the page, the kits and the summary when the customer or the job changed after tests and the record does not yet say why they still apply."""
-    d = drift(kit)
-    if not d or d["ack"]:
+    u = unspoken(kit)
+    if not u:
         return ""
+    if not u["what"]:
+        what = " and ".join(w for w, _, _ in u["brief"])
+        if sheet:
+            return "Take care: the build brief was changed after tests were recorded, and names another %s than the idea they were recorded for. Read this sheet through before you use it." % what
+        return ("Take care: the build brief was changed after these tests were recorded: %s. It names another %s than the idea they were recorded for, and nothing here says they still apply."
+                % (", ".join(TEST_NAME[g] for g in u["tests"]), what))
     if sheet:
-        return "Take care: %s of this idea was changed after tests were recorded. This sheet may have been written for the earlier wording. Read it through before you use it." % d["what"]
+        return "Take care: %s of this idea was changed after tests were recorded. This sheet may have been written for the earlier wording. Read it through before you use it." % u["what"]
     return ("Take care: %s of this idea was changed after these tests were recorded: %s. They were recorded for the earlier wording, and nothing here says they still apply."
-            % (d["what"], ", ".join(TEST_NAME[g] for g in d["tests"])))
+            % (u["what"], ", ".join(TEST_NAME[g] for g in u["tests"])))
 
 
 def misplaced(kit):
@@ -813,7 +943,8 @@ def misplaced(kit):
         return None
     if now is not None and isinstance(ch.get("idea_id"), str) and ch["idea_id"].strip():
         other = named(kit, ch.get("idea"))
-        if other is not None and other is not now and (own is None or own is now):
+        twin = txt(other.get("name")).lower() == txt(now.get("name")).lower() if other is not None else False  # two ideas share the name: nothing was typed over, and the line about the name says so
+        if other is not None and other is not now and not twin and (own is None or own is now):
             return now, other
     if own is not None and own is not now and has_work(kit):
         return own, now
@@ -1183,7 +1314,7 @@ def forecast(blob):
 
 
 @functools.lru_cache(maxsize=4096)
-def result_number(blob):
+def result_number(blob, plans=False):
     """What in this text states the customer's outcome or a market as a number, as (kind, words), or nothing. A sum someone pays today, a count of
     people the founder already has and a year are plain facts and pass. A sentence that denies the number promises nothing."""
     m = SIZED.search(blob)
@@ -1202,7 +1333,7 @@ def result_number(blob):
         if m and (BETTER.search(THAN.sub(" ", part)) or re.match(r"(?i)twice|doubl|tripl|\d+(?:\.\d+)? ?x|\S+ times", m.group(0))) and not DENY.search(part[:m.start()]):  # a multiple: twice, double, 3x, five times
             return "result", m.group(0)
     m = claimed(HOURS, blob)
-    return ("result", m) if m else shaped(blob)
+    return ("result", m) if m else shaped(blob, plans)
 
 
 def strings(v, depth=0):
@@ -1231,18 +1362,18 @@ def claimed(pattern, blob):
     return ""
 
 
-def faults(blob, tail="Take it out", claims=True, forecasts=True, results=False):
+def faults(blob, tail="Take it out", claims=True, forecasts=True, results=False, plans=False):
     """What is wrong with the words in one text, as a list. The same words are checked many times in one command, so the answer is kept."""
-    return list(word_faults(blob, tail, claims, forecasts, results, date.today().year))
+    return list(word_faults(blob, tail, claims, forecasts, results, date.today().year, plans))
 
 
 @functools.lru_cache(maxsize=8192)
-def word_faults(blob, tail, claims, forecasts, results, year):
+def word_faults(blob, tail, claims, forecasts, results, year, plans=False):
     """What is wrong with the words in one text. claims=False is for facts about a real business or a real price, which may name money.
     forecasts=False is for a stopping point or a pass mark, which has to name a count and a time.
     results=True is for the fields Idea Lab helps write, where a result stated as a number is a guess nobody has tested."""
     out, blob = [], blob.translate(HIDDEN)
-    kind, said = result_number(blob.translate(STRAIGHT)) if results and claims else ("", "")
+    kind, said = result_number(blob.translate(STRAIGHT), plans) if results and claims else ("", "")
     if claims and claimed(PROMISE, blob):
         out.append(f"it promises money or a sure result ('{claimed(PROMISE, blob)[:80]}'). {tail}")
     if claims and forecasts and forecast(blob):
@@ -1552,8 +1683,8 @@ def problems(kit):
     def old(line):  # a rule that came in with version 2: a file from before it is told, not stopped
         fix.append(line) if V2(kit) else look.append(line + " (this file is from an earlier version)")
 
-    def words(tag, parts, tail="Take it out", claims=True, forecasts=True, results=False):
-        fix.extend(f"{tag}: {x}" for x in faults("\n".join(txt(x) for x in parts), tail, claims, forecasts, results))
+    def words(tag, parts, tail="Take it out", claims=True, forecasts=True, results=False, plans=False):
+        fix.extend(x for x in (f"{tag}: {x}" for x in faults("\n".join(txt(x) for x in parts), tail, claims, forecasts, results, plans)) if x not in fix)
 
     def text(d, k, tag):
         """The text in a field, or nothing with a line to fix when it holds something that is not text."""
@@ -1682,7 +1813,8 @@ def problems(kit):
         if all(basis.get(c) == "hypothesis" for c in CLAIMS) and total(idea) >= 16:
             look.append(f"{tag}: it scores {total(idea)} out of 20 with nothing checked yet. High scores on guesses are still guesses")
         cost = cost_block(idea)
-        words(tag, [idea.get(k) for k in IDEA_FIELDS] + [(cost or {}).get("currency")], "Nobody can know that. Describe the customer's result instead", results=True)
+        words(tag, [idea.get(k) for k in IDEA_FIELDS if k != "cheapest_test"] + [(cost or {}).get("currency")], "Nobody can know that. Describe the customer's result instead", results=True)
+        words(tag, [idea.get("cheapest_test")], "Nobody can know that. Describe the customer's result instead", results=True, plans=True)  # the plan of a test names a count of people and a day
         words(f"{tag}: sources", strings(src), claims=False)
         for c, v in src.items():
             if isinstance(v, str) and v.strip() and weak_source(v):
@@ -1732,8 +1864,9 @@ def problems(kit):
             fix.append(f"{tag}: has no reason. Say why it was set aside")
         words(tag, [e.get("reason")])
         held = e.get("idea") if isinstance(e.get("idea"), dict) else {}  # parking an idea does not take its words out of checking
-        words(inner, [e.get("name")] + [held.get(k) for k in IDEA_FIELDS] + [held["cost"].get("currency") if isinstance(held.get("cost"), dict) else ""],
+        words(inner, [e.get("name")] + [held.get(k) for k in IDEA_FIELDS if k != "cheapest_test"] + [held["cost"].get("currency") if isinstance(held.get("cost"), dict) else ""],
               "Nobody can know that. Describe the customer's result instead", results=True)
+        words(inner, [held.get("cheapest_test")], "Nobody can know that. Describe the customer's result instead", results=True, plans=True)
         words(f"{inner}: research", strings(held.get("research")), claims=False)
         fix.extend(f"{inner}: research: {x}" for x in figures("\n".join(strings(held.get("research")))))
     if "history" in kit and not isinstance(kit["history"], list):
@@ -1753,11 +1886,16 @@ def problems(kit):
     if first is not None and chosen and not any(e.get("event") == "checkin" for e in past[first:]):
         look.append(Done(f"file: when this record was first read it already held tests and no history, so nothing said which idea they were recorded for. They are now noted as recorded for "
                          f"'{one_line(txt(chosen.get('name')))[:60]}'. If that is right, a check-in clears this line. If it is not, restore the last good copy of the record [history]"))
-    moved_on = drift(kit)
-    if moved_on and not moved_on["ack"]:
+    moved_on = unspoken(kit)
+    weak = " What stands there now is too short to count: write a full sentence." if moved_on and moved_on["weak"] else ""
+    if moved_on and moved_on["what"]:
         look.append(Done(f"chosen: {moved_on['what']} of '{one_line(txt(moved_on['idea'].get('name')))[:60]}' was changed after these tests were recorded: {', '.join(TEST_NAME[g] for g in moved_on['tests'])}. "
                          "They were recorded for the earlier customer or job. If it is now a different idea, add it as a new idea and switch to it. If the tests still apply, write one sentence "
-                         "in changed_after_tests saying what changed and why they still apply. Nothing is handed on until then [chosen.changed_after_tests]"))
+                         f"in changed_after_tests saying what changed and why they still apply.{weak} Nothing is handed on until then [chosen.changed_after_tests]"))
+    for what, said, meant in moved_on["brief"] if moved_on else []:
+        look.append(Done(f"brief: the build brief names '{said[:80]}' as the {what}, and the tests were recorded for '{meant[:80]}', the {what} of '{one_line(txt(moved_on['idea'].get('name')))[:60]}'. "
+                         f"Write the brief in the words of the idea. If it is now a different idea, add it as a new idea and switch to it. If the tests still apply to the {what} the brief names, "
+                         f"write one sentence in chosen.changed_after_tests saying what changed and why they still apply.{weak} Nothing is handed on until then [brief.{what}]"))
     if chosen:
         for k, why in (("reason", "why this one, in the founder's words"), ("riskiest_assumption", "the one belief that sinks the idea if it is wrong"),
                        ("cheapest_test", "the smallest thing that could prove that belief wrong"), ("stop_if", "what result would make the founder stop or change course, decided now")):
@@ -1768,7 +1906,7 @@ def problems(kit):
             look.append(f"the chosen idea scores {total(chosen)} and '{txt(best.get('name'))[:60]}' scores {total(best)}. The founder may still be right: make sure 'why this one' says why")
         if (chosen.get("scores") or {}).get("customer_access") == 0:
             fix.append("the chosen idea scores 0 on reaching the customer. With nobody to ask, none of the tests can run. Pick an idea whose customers the founder can reach, or find a way in first")
-        words("chosen", [v for k, v in ch.items() if k not in ("stop_if", "idea_id")], results=True)
+        words("chosen", [v for k, v in ch.items() if k not in ("stop_if", "idea_id")], results=True, plans=True)  # the reason, the belief and its test may name the plan of a test or a pass mark
         why = txt(ch.get("reason")).translate(STRAIGHT)
         felt = GUESS.search(why) or CROWD.search(why) or re.search(r"\b(?:I|we) (?:just |simply |really )?(?:know|feel|believe|sense)\b|\b(?:my|a|our) (?:gut|instinct|hunch|feeling)\b|\bpeople (?:want|need|love)\b", why, re.I)  # a feeling, with nobody named
         if felt and not (NAME.search(why) or PAPER.search(why) or WHEN_OR_COUNT.search(why)):
@@ -1919,7 +2057,7 @@ def problems(kit):
         fix.append("decision.call must be unknown, continue, revise or stop")
     if call in ("continue", "revise", "stop") and not txt(dec.get("reason")):
         fix.append("decision.reason is empty. Say which evidence the call rests on")
-    words("decision.reason", [dec.get("reason")], results=True)
+    words("decision.reason", [dec.get("reason")], results=True, plans=True)
     if call == "continue" and not chain["price"]:
         fix.append("decision.call is continue but the first five tests have not all passed yet. Finish them first, or make the call revise or stop")
     b = kit.get("brief") or {}
@@ -2017,7 +2155,7 @@ def next_step(kit, below=False):
                     "and they come back with the switch.")
         return "Score the ideas and choose one. Say why, and name the one belief that would sink it if it were wrong."
     if st == "revise":
-        return f"You chose to revise: {said((kit.get('decision') or {}).get('reason'))}. Change the one thing that failed (customer, promise or price), then run that test again."
+        return f"You chose to revise: {said((kit.get('decision') or {}).get('reason'))}. Change the one thing that failed (the promise, the price, how it is delivered or the first task), then run that test again. A change of who it is for, or of the job that hurts, is not a small change: ask your assistant to add it as a new idea and switch to it, or to write down in one sentence why the tests still apply."
     if st.startswith("testing"):
         g = st.split(": ")[1]
         if failed(kit, g):
@@ -2030,6 +2168,9 @@ def next_step(kit, below=False):
         missing = [label for k, label, kind in BRIEF if not ((kit.get("brief") or {}).get(k))]
         return "Write the build brief: " + ", ".join(missing[:4]) + ("..." if len(missing) > 4 else "") + "."
     if st in ("handed", "ready") and drift_line(kit):
+        if not unspoken(kit)["what"]:
+            return ("The build brief names another customer or job than the idea the tests were recorded for. Ask your assistant to write the brief in the words of the idea. "
+                    "If the tests still apply to what the brief says, say what changed and why they still apply, and your assistant writes that down before anything is handed on.")
         return ("Who this idea is for, or the job that hurts, was changed after tests were recorded. If it is now a different idea, ask your assistant to add it as a new idea and switch to it. "
                 "If the tests still apply, say what changed and why they still apply, and your assistant writes that down before anything is handed on.")
     if st == "handed":
@@ -2101,13 +2242,9 @@ def snapshot(kit):
     marks = {"founder": kit.get("founder"), "ideas": [{k: v for k, v in i.items() if k not in ("research", "earlier_record")} for i in ideas], "research": [i.get("research") for i in ideas],
              "choice": kit.get("chosen"), "talks": t.get("interviews"), "tests": {k: v for k, v in t.items() if k != "interviews"}, "kits": kit.get("kits"), "call": kit.get("decision"),
              "brief": kit.get("brief"), "parked": [{k: v for k, v in e.items() if k != "record"} for e in parked_of(kit)], "web": kit.get("web_search")}
-    last, whose, d, ch = stamped(kit)[0], owner(kit)[0] or picked(kit), drift(kit), kit.get("chosen") or {}
+    whose, d = standing(kit)
     note = kit["work_for"].strip() if isinstance(kit.get("work_for"), str) else ""
-    said = ch["changed_after_tests"].strip() if isinstance(ch.get("changed_after_tests"), str) else ""
-    if d and not d["ack"]:  # a change nobody has spoken for yet is not written over: the entry keeps the print of the customer and the job the tests were recorded for
-        mark = {"owner_print": last.get("owner_print"), "ack_print": last.get("ack_print"), "started": d["tests"]}
-    else:
-        mark = {"owner_print": prints(whose) if note and whose is not None else None, "ack_print": print_of(said) if said else None, "started": [g for g in TEST_IDS if started(t, g)]}
+    mark = mark_of(kit, whose, d, bool(note), whose is picked(kit))  # while the wording differs from what the tests were recorded for, the entry keeps the print of the customer and the job they were recorded for
     first_open = next((g["id"] for g in GATES if not chain[g["id"]]), "")
     return {"failed": [g for g in COUNTS if failed(kit, g, own)], "revising": first_open if (kit.get("decision") or {}).get("call") == "revise" else "",
             "recorded": len([i for i in t.get("interviews") or [] if isinstance(i, dict)]), "kits": sum(1 for g in KIT_FIELDS if prepared(kit, g)), "marks": {k: print_of(v) for k, v in marks.items()},
@@ -2130,6 +2267,7 @@ def log(kit, event, note=""):
     now = snapshot(kit)
     kit["history"].append({"date": date.today().isoformat(), "event": event, "fix": len(fix), "look": len(look), "note": plain(note), **now, "chosen": plain(now["chosen"])})
     NOTING.discard(id(kit))
+    CARRIED.pop(id(kit), None)  # the entry now says it
     return fix, look
 
 
@@ -2146,7 +2284,7 @@ def keep(kit, path, event, soft=False):
         if noted:
             kit.clear(), kit.update(json.loads(was))
         return ""
-    last, d = next((e for e in reversed(entries(kit)) if isinstance(e, dict)), None), drift(kit)
+    last, d = next((e for e in reversed(entries(kit)) if isinstance(e, dict)), None), standing(kit)[1]
     own, note = owner(kit)[0] or picked(kit), kit["work_for"].strip() if isinstance(kit.get("work_for"), str) else ""
     same = last is not None and isinstance(last.get("work_for"), str) and last["work_for"].strip() == note
     before = (last.get("failed") if isinstance(last.get("failed"), list) else []) + [last.get("revising")] if same else []
@@ -2163,8 +2301,14 @@ def keep(kit, path, event, soft=False):
     if bare:
         kit["history"][-1]["unconfirmed"] = True
     if not write(path, json.dumps(kit, indent=1, ensure_ascii=False) + "\n", Path(path).parent, soft):
-        kit["history"].pop()
+        UNSAVED.append(str(path))  # the folder cannot be written to: the command carries on with what it read, and says so
     return noted
+
+
+def unsaved():
+    """One line to look at when the folder could not be written to, or nothing."""
+    return Done("file: the Idea Lab folder cannot be written to, so nothing was saved this time. What is printed here is still right. "
+                "Check that the folder can be written to before the next step that records anything [folder]") if UNSAVED else ""
 
 
 def listed(fix):
@@ -2202,9 +2346,17 @@ def recall(kit, home, out=None):
     """Handoff files written when the record was ready are not left looking current once it no longer is. Says which files it replaced."""
     if not any(not text.startswith("Withdrawn on ") for text in handed(home).values()) or not not_ready(kit)[0]:
         return []
-    gone = withdraw(home)
-    for path in gone:
-        print(f"Withdrew {path}: it now says the record is no longer ready to build", file=out or sys.stdout)
+    gone = []
+    for name, text in handed(home).items():
+        path = Path(home) / "handoff" / f"{name}.md"
+        if text.startswith("Withdrawn on "):
+            continue
+        if write(path, WITHDRAWN % date.today().isoformat(), BASE, soft=True):
+            gone.append(path)
+            print(f"Withdrew {path}: it now says the record is no longer ready to build", file=out or sys.stdout)
+        else:  # the command carries on: the member still hears what is left to do
+            print(f"Could not withdraw {path}: the Idea Lab folder cannot be written to. That file still reads as ready to build, and the record no longer is. Do not build from it",
+                  file=out or sys.stdout)
     return gone
 
 
@@ -2212,7 +2364,7 @@ def cmd_check(a):
     kit = load(a.kit)
     keep(kit, a.kit, "check", soft=True)
     fix, look = problems(kit)
-    look += [x for x in [stale(kit, Path(a.kit).parent)] if x]
+    look += [x for x in [stale(kit, Path(a.kit).parent), unsaved()] if x]
     report(kit, fix, look, a.kit)
     sys.exit(1 if fix else 0)
 
@@ -2299,11 +2451,15 @@ def leave(kit, reason, park=False):
     entry = next((e for e in parked_of(kit) if e.get("idea") is src), None)
     held = entry.get("record") if entry is not None else src.get("earlier_record")
     held = held if isinstance(held, dict) else {}
+    was = held.get("recorded_for") if isinstance(held.get("recorded_for"), dict) and tested(held.get("tests")) else None  # work already kept with the idea says what it was recorded for
+    d = drift(kit, src)
+    carried = mark_of(kit, src, dict(d, ack="") if d and src is not now else d, mine=src is now)  # the print of the customer and the job these tests were recorded for goes with them
     if src is not now:  # the choice on the board was typed for another idea: it does not go with this one
         board["chosen"] = {**clean["chosen"], "idea": txt(src.get("name")), "idea_id": idea_id(src)}
     elif isinstance(board.get("chosen"), dict):
         board["chosen"] = {**board["chosen"], "idea": txt(src.get("name")), "idea_id": idea_id(src)}
     held = merged(held, board)
+    held["recorded_for"] = was or carried
     kit.update({k: clean[k] for k in board if k != "chosen" or src is now})  # nothing of this idea stays on the board for the next one
     kit["work_for"] = ""
     stopped = isinstance(held.get("decision"), dict) and held["decision"].get("call") == "stop"
@@ -2373,6 +2529,7 @@ def restore(kit, idea, rec):
     """Put an idea's own earlier work back on the board, and make it the chosen idea. Returns True when test kits came back with it.
     Anything already standing on the board for this idea is kept: the two are put together, what the board holds wins, and nothing stays behind with the idea."""
     clean = blank_record()
+    came = rec.get("recorded_for") if isinstance(rec, dict) else None
     rec = {k: v for k, v in (rec if isinstance(rec, dict) else {}).items() if k in RECORD_KEYS}
     had = any(prepared(kit, g) for g in KIT_FIELDS)
     kit.update(merged(rec, {k: kit[k] for k in RECORD_KEYS if kit.get(k) is not None}))
@@ -2380,6 +2537,12 @@ def restore(kit, idea, rec):
     ch = kit["chosen"] if isinstance(kit.get("chosen"), dict) else clean["chosen"]
     kit["chosen"] = {**clean["chosen"], **ch, "idea": txt(idea.get("name")), "idea_id": idea_id(idea)}
     kit["work_for"] = idea_id(idea) if has_work(kit) else ""
+    if not (isinstance(came, dict) and isinstance(came.get("owner_print"), list) and len(came["owner_print"]) == 2):  # set aside by an earlier version, which kept no print with the work:
+        came = next((e for e in reversed(entries(kit)) if isinstance(e, dict) and isinstance(e.get("work_for"), str) and idea_id(idea) and e["work_for"].strip() == idea_id(idea)), None)  # the history still has it
+    if kit["work_for"] and isinstance(came, dict) and isinstance(came.get("owner_print"), list) and len(came["owner_print"]) == 2:
+        # the work comes back with the print of the customer and the job it was recorded for: a reword made before it left, or while it was away, is still seen
+        CARRIED[id(kit)] = {"owner_print": came["owner_print"], "ack_print": came.get("ack_print"), "acked_for": came.get("acked_for"),
+                            "started": [g for g in came["started"] if g in TEST_IDS] if isinstance(came.get("started"), list) else []}
     return any(prepared(kit, g) for g in KIT_FIELDS) and "kits" in rec and not had
 
 
@@ -2514,11 +2677,14 @@ def not_ready(kit):
     why += [f"must be fixed first: {x}" for x in fix[:SHOWN]] + ([f"and {len(fix) - SHOWN} more to fix"] if len(fix) > SHOWN else [])
     if FAST(kit):
         why.append("this is still a quick pass. Run: idea_lab.py deepen, then fill what was skipped")
-    d = drift(kit)
-    changed = bool(d) and not d["ack"]
-    if changed:  # tests recorded for one customer or job are not handed on under another without the member's own word that they still apply
+    d = unspoken(kit)
+    changed = bool(d)
+    if changed and d["what"]:  # tests recorded for one customer or job are not handed on under another without the member's own word that they still apply
         why.append(f"{d['what']} was changed after tests were recorded ({', '.join(TEST_NAME[g] for g in d['tests'])}). If it is now a different idea, add it as a new idea and switch to it. "
                    "If the tests still apply, write one sentence in chosen.changed_after_tests saying what changed and why they still apply")
+    if changed and d["brief"]:
+        why.append(f"the build brief names another {' and another '.join(w for w, _, _ in d['brief'])} than the idea the tests were recorded for. Write the brief in the words of the idea, "
+                   "or write one sentence in chosen.changed_after_tests saying what changed and why the tests still apply")
     return why, len(open_) + call + len(missing) + len(fix) + FAST(kit) + changed, fix
 
 
@@ -2526,6 +2692,8 @@ def cmd_ready(a):
     kit = load(a.kit)
     keep(kit, a.kit, "ready", soft=True)
     why, n, fix = not_ready(kit)
+    if unsaved():
+        print("LOOK: " + present(unsaved(), {}))
     if why:
         print(f"Not ready yet: {things(n)} left.")
         for w in why:
@@ -2633,8 +2801,7 @@ def for_whom(kit):
 
 def said_after(kit):
     """The member's own sentence about a customer or a job changed after tests were recorded, or nothing."""
-    v = (kit.get("chosen") or {}).get("changed_after_tests")
-    return one_line(v) if isinstance(v, str) else ""
+    return sentence((kit.get("chosen") or {}).get("changed_after_tests"), picked(kit))
 
 
 def nice(v):
@@ -3243,6 +3410,8 @@ def cmd_text(a):
     kit = load(a.kit)
     keep(kit, a.kit, "text", soft=True)
     fix, _ = problems(kit)
+    if unsaved():
+        print("LOOK: " + present(unsaved(), {}), file=sys.stderr)
     recall(kit, Path(a.kit).parent, sys.stderr)
     if fix and not unscored_only(kit, fix):
         listed(fix)
@@ -3290,7 +3459,8 @@ def handoff_files(kit, when=""):
     seen = seen_lines(kit)
     showed, n, count = [x for g in GATES for x in (md(g["label"], seen[g["id"]]), md("%s: every run, the earlier ones first" % g["label"], runs_line(kit, g["id"])))], 0, talks(kit)[0]
     if said_after(kit):  # the member's own word that the tests still apply, said before any of them
-        showed.insert(0, md("Who it is for, or the job, was changed after tests were recorded. What changed and why the tests still apply, in the member's words", said_after(kit)))
+        showed.insert(0, md("Who it is for, or the job, was changed after tests were recorded. What changed and why the tests still apply, in the member's words" if drift(kit) or not brief_gap(kit) else
+                            "The build brief names another customer or job than the idea the tests were recorded for. What changed and why the tests still apply, in the member's words", said_after(kit)))
     for at, i in enumerate(t.get("interviews") or [], 1):
         if at in count:
             n, s = n + 1, study(i) if from_notes(i) else None
@@ -3444,19 +3614,35 @@ def main():
         except (AttributeError, ValueError):
             pass
     a = ap.parse_args()
-    try:
-        try:
-            a.fn(a)
+
+    def flush():
+        if sys.stdout is not None:  # a command started with its output closed has nowhere to print, and that is not a fault of the record
             sys.stdout.flush()
-        except SystemExit as e:  # whatever stops a command, its last words are one plain line
-            sys.stdout.flush()
-            sys.exit(one_line(e.code) if isinstance(e.code, str) else e.code)
-    except BrokenPipeError:  # the reader of the output went away (as in a pipe to head): there is nobody left to tell, so the command ends quietly
+
+    def quiet(code):
+        """End with nothing more said: the output cannot take another word."""
         try:
             os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         except (OSError, ValueError, AttributeError):
             pass
-        os._exit(0)
+        os._exit(code)
+
+    try:
+        try:
+            a.fn(a)
+            flush()
+        except SystemExit as e:  # whatever stops a command, its last words are one plain line
+            flush()
+            sys.exit(one_line(e.code) if isinstance(e.code, str) else e.code)
+    except BrokenPipeError:  # the reader of the output went away (as in a pipe to head): there is nobody left to tell, so the command ends quietly
+        quiet(0)
+    except OSError as e:  # the output is closed, or the device it goes to is full: one plain line where one can still be printed, and no more
+        try:
+            sys.stderr.write("Cannot print the output: %s. Nothing in the record was harmed.\n" % one_line(e.strerror or e))
+            sys.stderr.flush()
+        except (OSError, ValueError, AttributeError):
+            pass
+        quiet(1)
 
 
 if __name__ == "__main__":

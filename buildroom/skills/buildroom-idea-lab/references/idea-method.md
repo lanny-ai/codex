@@ -32,7 +32,7 @@ Start from a problem the founder has seen, for people the founder can reach. The
 - **What AI adds**: what the customer gets that they could not get without it. "It uses AI" is not an answer. If nothing, the idea may still be good, but AI is not its point.
 - **The founder's edge**: experience, trust, or information others lack.
 - **What could go wrong**: privacy, safety, the rules of a site or app it depends on, a wrong answer that costs someone money.
-- **The cheapest test**: usually doing it by hand for one customer.
+- **The cheapest test**: usually doing it by hand for one customer. A plan may name how many people and by when ("Show the page to ten owners by March 1"). It may not say what they will do or what it will earn.
 
 Do not assume the idea is an app, sold to consumers, free to start, or a subscription. Those are choices to test, not defaults.
 
