@@ -167,7 +167,8 @@ def main():
                            ("interview questions for my receptionist opening", "hiring-kit"), ("my interview notes for the open position", "hiring-kit"), ("prepare interview questions to vet a contractor", "hiring-kit"),
                            ("here are my notes from interviewing a candidate", "hiring-kit"), ("help me interview potential customers about their problem", "idea-lab"), ("a new service for clients I already have", "idea-lab"),
                            ("here is a transcript of my call with a customer", "idea-lab"), ("what else could I sell to my current customers", "idea-lab"), ("my customers keep asking for something I do not sell", "idea-lab"),
-                           ("I interviewed three salon owners yesterday, what next", "idea-lab")):
+                           ("I interviewed three salon owners yesterday, what next", "idea-lab"),
+                           ("questions for interviewing a nanny", "hiring-kit"), ("interview scorecard for a sales rep", "hiring-kit")):
             got, _, err = found(need)
             check(f"find_tool: {need!r} leads to {want}", not err and got[:1] == [want], got[:4])
         for need, want in (("hirng someone", "hiring-kit"), ("make a vidoe", "video-director"), ("webnar", "webinar-builder"), ("posisioning", "positioning-messaging")):

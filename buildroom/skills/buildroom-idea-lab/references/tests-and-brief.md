@@ -10,10 +10,10 @@ The tests run in order. A later one cannot make up for an earlier one. Each is t
 | 2 | `interviews` | Five conversations about the problem | At least 5 conversations that count, without selling anything: what they did recently, how often, what it cost, what they do instead. | Ask about the last time it happened. Never ask "would you use this?" |
 | 3 | `demand` | Do people want it? | At least 1 of the people shown the promise does the one thing on the page. Count who saw it and who acted. | A one-page description with one thing to do, a post in the group, or a direct message with a yes or no ask. |
 | 4 | `delivered` | Do it by hand for three people | At least 3 real customers get a good result, done by hand, with the time, the quality and what went wrong recorded. | Do the job yourself, with ordinary tools. No product yet. |
-| 5 | `price` | Will they pay? | One specific price has been named to at least 1 real customer and the answer written down. Count how many say yes. | Name the price in the conversation or on the page. Nobody is charged without their clear agreement and clear terms. |
+| 5 | `price` | Will they pay? | One specific price has been named to real customers and at least 1 of them says yes. Naming the price is not enough. | Name the price in the conversation or on the page. Nobody is charged without their clear agreement and clear terms. |
 | 6 | `prototype` | Can they use it without help? | At least 3 real customers finish the first task without help. | A rough working version. Watch, do not coach. Note where they stop. |
 
-The record, the `FIX` lines and the handoff keep the older names (a demand test, a price test, a first-use test). When you speak to the member, use the plain words in the third column. Every kit page states the pass mark as a number in its top box. Say "customers", not "prospects", and "says yes", not "commits".
+The record keeps the short names in the second column. The `FIX` and `LOOK` lines, `catalog`, the page, the kits and the handoff all use the plain words in the third column, and so do you when you speak to the member. Every kit page states the pass mark as a number in its top box. Say "customers", not "prospects", and "says yes", not "commits".
 
 Five conversations is a direction, not proof of a market. Say so.
 
@@ -48,6 +48,10 @@ A test that was run and fell short is a result, and it is recorded like any othe
 
 Each is a good outcome of a cheap test. Say so, and let the member choose. Never record a test as not done because it went badly, and never nudge the counts.
 
+**A price nobody said yes to did not pass.** Record it as it happened: `asked` 4, `committed` 0. The page, the summary, the kit box and the handoff say it flat out, "Did not pass: 0 of 4 said yes at $149 a month", and the record cannot be handed on with it. It is a real result and a useful one: the member lowers the price, changes the promise, or stops.
+
+**Who it is for and the job stay as they were tested.** If the member changes the customer or the job that hurts after tests are recorded, those tests were recorded for the earlier wording. Either it is a new idea (add it and `switch` to it), or the tests still apply and the record says why in one sentence, in `chosen.changed_after_tests`. `check` prints a line to look at naming the tests, and `ready` and `handoff` refuse until one of the two is done. The session has the steps under Phase 5.
+
 **Every run is kept.** When one of tests 3 to 6 is run again, do not write over the run that did not pass. Move it into that test's `earlier` list first: the same fields as they stood, plus `date` (the day that run ended, as YYYY-MM-DD) and `changed` (what was changed before the next run, in a few words). Then record the new run in the usual fields.
 
 ```
@@ -55,7 +59,7 @@ Each is a good outcome of a cheap test. Say so, and let the member choose. Never
            "earlier": [{"shown_to": 22, "acted": 0, "what_counted_as_acting": "A reply", "date": "2026-12-01", "changed": "The headline"}]}
 ```
 
-The page and the handoff then show both: "First run (Dec 1, 2026): 0 of 22 acted. Changed: the headline. Second run: 1 of 22 acted." When a test passes after the history shows a run that did not pass, or a revise, and `earlier` is empty, `check` prints a line to look at. A result that did not pass is evidence, and it stays in the record.
+The page and the handoff then show both: "First run (Dec 1, 2026): 0 of 22 acted. Changed: the headline. Second run: 1 of 22 acted." When a test passes after the history shows a run that did not pass, or a revise, and `earlier` is empty, `check` prints a line to look at. Every command that reads the record notes a run that did not pass, so this holds even when no check-in came between the two runs. A result that did not pass is evidence, and it stays in the record. With more than nine earlier runs, the page shows the latest nine and says how many came before.
 
 ## What counts and what does not
 

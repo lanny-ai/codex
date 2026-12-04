@@ -21,7 +21,8 @@ Add one record to `tests.interviews` in `lab.json`.
 | `who` | Who it was. A role, not a full name, unless the member asks otherwise. |
 | `notes_file` | The file, written as `notes/01.txt`. |
 | `recent_behavior` | What they did the last time the problem came up. |
-| `how_often` | How often it comes up. |
+| `how_often` | How often it comes up, or when it last happened. For something that happens once in years (a remodel), the last time is the answer. |
+| `asked_no_answer` | Optional. A list of the fields above that the member did ask about and the person had no answer to, for example `["what_it_cost"]`. The "not answered, ask next time" line then leaves them out, and the page says "Asked, and they had no answer". |
 | `what_it_cost` | What it cost them: time, money, a lost customer. |
 | `what_they_do_instead` | What they do about it today. |
 | `quotes` | For each field you filled, the words from the notes that support it. |

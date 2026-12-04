@@ -699,10 +699,11 @@ def stamped(kit):
 
 def moved(kit, own, last):
     """The idea the last entry really meant. When the idea that holds the id no longer has the customer and the job the entry kept a print of,
-    and another idea has exactly those, the id was moved by hand and the work belongs to that other idea."""
+    and another idea has exactly those and the name the entry kept, the id was moved by hand and the work belongs to that other idea."""
     was = last.get("owner_print") if last is not None and own is not None and isinstance(last.get("work_for"), str) and last["work_for"].strip() == idea_id(own) else None
-    if isinstance(was, list) and len(was) == 2 and prints(own) != was:
-        return next((i for i in all_ideas(kit) if i is not own and prints(i) == was), own)
+    if isinstance(was, list) and len(was) == 2 and prints(own) != was:  # two ideas may share a customer and a job, so the other idea must also carry the name the entry kept
+        told = last["chosen"].strip().lower() if isinstance(last.get("chosen"), str) else ""
+        return next((i for i in all_ideas(kit) if i is not own and prints(i) == was and told and txt(i.get("name")).lower() == told), own)
     told = last.get("chosen") if last is not None and own is not None and was is None and last.get("chosen_id") == last.get("work_for") == idea_id(own) else None
     if isinstance(told, str) and told.strip() and txt(own.get("name")).lower() != told.strip().lower():  # an entry from before prints were kept names the idea: another idea carrying that name now holds the work
         return named(kit, told, True) or own
@@ -752,7 +753,22 @@ def owner(kit):
             if e.get("was_chosen") and isinstance(e.get("record"), dict) and isinstance(e.get("idea"), dict) and "kits" not in e["record"] and "brief" not in e["record"] \
                     and (any(prepared(kit, g) for g in KIT_FIELDS) or "".join(strings(kit.get("brief"))).strip()):
                 return e["idea"], ""
+    if stamped(kit)[0] is None and has_work(kit):  # a record no command of this version has read yet: the handoff files on disk still say which idea its work was handed on for
+        i = named(kit, handed_name(), True)
+        if i is not None and i is not now:
+            return i, ""
     return None, ""
+
+
+def handed_name():
+    """The name of the idea that the live handoff files beside this record were written for, or nothing. Read once for each command."""
+    if "\0handed" not in READ:
+        said = ""
+        for text in handed(BASE).values():
+            m = re.search(r"^\*\*Name\*\*\n\n> (.+)$", text, re.M) if not text.startswith("Withdrawn on ") else None  # the line under the heading Name
+            said = said or (m.group(1).strip() if m else "")
+        READ["\0handed"] = said
+    return READ["\0handed"]
 
 
 def kept(i):
@@ -1732,6 +1748,11 @@ def problems(kit):
     if txt(ch.get("idea")) and not chosen and not (isinstance(ch.get("idea_id"), str) and ch["idea_id"].strip()):
         fix.append(f"chosen.idea '{txt(ch.get('idea'))[:60]}' is not the name of one of the ideas")
     fix += stamp_faults(kit)
+    past = [e for e in entries(kit) if isinstance(e, dict)]
+    first = next((n for n, e in enumerate(past) if e.get("unconfirmed") is True), None)
+    if first is not None and chosen and not any(e.get("event") == "checkin" for e in past[first:]):
+        look.append(Done(f"file: when this record was first read it already held tests and no history, so nothing said which idea they were recorded for. They are now noted as recorded for "
+                         f"'{one_line(txt(chosen.get('name')))[:60]}'. If that is right, a check-in clears this line. If it is not, restore the last good copy of the record [history]"))
     moved_on = drift(kit)
     if moved_on and not moved_on["ack"]:
         look.append(Done(f"chosen: {moved_on['what']} of '{one_line(txt(moved_on['idea'].get('name')))[:60]}' was changed after these tests were recorded: {', '.join(TEST_NAME[g] for g in moved_on['tests'])}. "
@@ -2136,7 +2157,11 @@ def keep(kit, path, event, soft=False):
     free = bool(note) and same and d is None and prints(own) != last.get("owner_print")  # reworded before any test past the first, or a record from before prints were kept: the print follows
     if not ((noted and (not soft or has_choice(kit) or has_work(kit))) or unseen or free):
         return noted
+    t = kit.get("tests") or {}
+    bare = last is None and bool(t.get("interviews") or any((t.get(g) or {}).get("done") for g in COUNTS))  # tests past the first, and no history at all: nothing says which idea they were recorded for
     log(kit, event)
+    if bare:
+        kit["history"][-1]["unconfirmed"] = True
     if not write(path, json.dumps(kit, indent=1, ensure_ascii=False) + "\n", Path(path).parent, soft):
         kit["history"].pop()
     return noted
@@ -2210,9 +2235,10 @@ def cmd_checkin(a):
     gone = withdraw(home) if not_ready(kit)[0] else []  # handoff files written when the record was ready are not left looking current
     old = stale(kit, home)
     fix, look = log(kit, "checkin")
+    look = [x for x in look if "when this record was first read" not in x]  # this check-in is what that line asks for
     if old:
         look.append(old)
-        kit["history"][-1]["look"] = len(look)
+    kit["history"][-1]["look"] = len(look)
     save(a.kit, kit)  # the entry is on disk before anything is printed
     aside = set_aside(kit, home)  # a kit page the record no longer stands behind does not stay on disk looking current
     now = kit["history"][-1]
@@ -3202,6 +3228,10 @@ def summary(kit):
                 lines = ["The price: " + k["price"], "Say this: " + k["say"]] + (["After you have named the price: " + k["after"]] if k["after"] else []) + ["What counts as a yes: " + k["commitment"]]
             else:
                 lines = ["The one task: " + k["task"]] + (["Say this before they start: " + k["say_before"]] if k["say_before"] else []) + ["Watch for: " + x for x in k["watch_for"]]
+            out += [y for x in lines for y in (x.split("\n") if x else [""])] + [""]
+        if g == "access" and prepared(kit, "interviews") and not misplaced(kit):  # a quick pass ends with the questions ready, one step ahead: they are given here too
+            k = kit_of(kit, "interviews")
+            lines = ["For the step after this one, the message that asks for the conversation:", k["outreach"], "", "The questions:"] + ["%d. %s" % (n, q) for n, q in enumerate(k["questions"], 1)]
             out += [y for x in lines for y in (x.split("\n") if x else [""])] + [""]
     out.append("The ideas you compared, by your own scores out of 20:" if any(scored(i) for i in ideas_of(kit)) else "The ideas side by side, not scored yet:")
     out += ["- %s%s%s" % (txt(i.get("name")), ": %d" % total(i) if scored(i) else "", " (chosen)" if i is mine and not stopped else " (stopped)" if i is mine else "")

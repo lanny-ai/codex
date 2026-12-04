@@ -34,7 +34,7 @@ On the existing-business path this kit is usually not needed: test one passes fr
 | `outreach` | The short message that asks for the conversation. Required. |
 | `questions` | 6 to 9 questions, written for this customer, about what already happened. |
 
-The page adds the fixed "Never ask" list and five notes sheets, one for each conversation: who, date, what they did the last time, how often, what it cost them, what they do instead, their exact words.
+The page adds the fixed "Never ask" list and five notes sheets, one for each conversation. Each sheet follows the questions on this member's page: who and the date, then one box for each question, labeled with its number and its first words, then their exact words. So the member writes the answer to question 4 in the box marked 4.
 
 ### The outreach message
 
@@ -93,16 +93,17 @@ When the member comes back with notes, follow `references/notes-to-records.md`.
 | `cta_target` | Where the button goes: one link or one email address. A link starts with `https://` in small letters (`http://` also works). **The member supplies it.** |
 | `pilot_note` | A plain note on what the pilot means for the person. It must use the word "pilot". The page prints the heading "This is a pilot" above it, so do not start the note with those words: the script prints a line to look at if you do. |
 | `from` | One line on who is offering this: a name, a business name, a town. Optional. It gets the same word checks as the rest of the page, so no phone number, address or link. |
+| `size_confirmed` | Not printed. When the page states the size of the pilot ("I can take three salons"), the script asks you to confirm it with the member. Write their answer here ("yes"), and the line to look at goes away. |
 
 `kit` writes two files. `IdeaLab/kits/demand.html` is for the member: how to share the page, the page's words as plain text to paste, how to count, a count sheet (where it was shown, date, shown to, acted, what counted as acting) and five numbered rows for who they showed it to. `IdeaLab/promise/index.html` is the page itself, for other people.
 
 ### The rules of the page
 
-1. **One call to action.** One button, one target. No second link, no phone number, no "or email me", no social handle, no "book a call" anywhere in the text, and no second thing to do in the words on the button itself: "Email Priya or call the front desk" is two.
+1. **One call to action.** One button, one target. No second link, no phone number, no "or email me", no social handle, no "book a call" anywhere in the text, and no second thing to do in the words on the button itself: "Email Priya or call the front desk" is two. The button is one action, so its words carry no "or", "and", "then", "plus", slash, ampersand, bracket, comma or second sentence that brings in another one ("Yes, I want to try it" is one action and is fine). The text names no other way to answer either: not a phone, a voicemail, a code to scan, a visit to the shop, a waiting list at the till.
 2. **The member supplies the target.** Ask: "Where should people go to say yes? A link of yours or your email address." Never invent an address. An email address becomes a button that opens an email to it, with the headline as the subject. The page also prints the target as plain text under the button, so someone holding a printout, or with no mail app, can still answer. That printed target is the same one thing to do, not a second one. Tell the member to try the button before showing the page to anyone.
 3. **A pilot note.** It says plainly that this is a pilot: done by hand, small, and what the person can expect.
-4. **No testimonials and no customer counts.** A pilot has none yet. No quote from a customer, no praise handed to a named person with or without quote marks ("Tom says it is the best report he has seen"), no star rating, no "trusted by", no "used by", no logos, no "as seen in".
-5. **No scarcity and no time pressure.** No "only 3 spots left", no "offer ends Friday", no deadline for answering ("reply by Friday to get in"). A true size for the pilot is fine ("I can take three salons"). The script asks you to confirm it with the member. Ask them.
+4. **No testimonials and no customer counts.** A pilot has none yet. No quote from a customer, no praise handed to a named person or business with or without quote marks ("Tom says it is the best report he has seen", "Dana at Paws loves it", "Dana Smith: so easy"), none handed to a crowd ("groomers everywhere are talking about it", "the owners I work with love it"), no star rating, no "trusted by", no "used by", no logos, no "as seen in".
+5. **No scarcity and no time pressure.** No "only 3 spots left", no "offer ends Friday", no deadline for answering ("reply by Friday to get in"). A true size for the pilot is fine ("I can take three salons"). The script asks you to confirm it with the member. Ask them, then write their answer in `size_confirmed`. Words of hurry are refused whatever they are tied to: "this week only", "time is running out", "decide today", "before the price goes up", "48 hours to reply", "before the list fills".
 6. **No promise of money or results.** No amount of money, no percentage, no share ("a third of the time", "half the cost"), no "double", no "more bookings", no "never again", no hours saved with a number. Say what the person gets, not what it will earn them. The price is not on this page. It belongs in the price test.
 7. **Nothing collected, nothing loaded.** The page is one file. It has no form, no tracking and nothing from other sites. The counting is the member's, by hand.
 8. **The member shares it, and only it.** The kit page gives two ways anyone can do. One: open the page, choose Print, and either print it or save it as a PDF, then hand over the paper or send the PDF. Two: paste the plain-text version from the kit page into an email or a message. It has the same words and the same one thing to do, and nothing added. Say to the member: share only that one page. The rest of the IdeaLab folder holds your notes and other people's words: never upload or send the folder. If they want it online as a web page, offer the Lead Capture session. You publish nothing and send nothing.
@@ -154,7 +155,9 @@ No product yet. The point is to learn what the work really takes before any of i
 | `after` | What to do after naming it. |
 | `commitment` | What counts as a yes: a deposit, a signed order, a booked start date. |
 
-The page adds the fixed rules: name the price once, in plain words. Then stop talking. A no is a result: write it down and thank them. Nobody is charged without their clear agreement and clear terms. It ends with five numbered rows for who the price was named to (name, date, yes, no or what they said) and a tally: asked, committed.
+The page adds the fixed rules: name the price once, in plain words. Then stop talking. A no is a result: write it down and thank them. Nobody is charged without their clear agreement and clear terms. It ends with five numbered rows for who the price was named to (name, date, yes, no or what they said) and a tally: asked, said yes.
+
+**The test passes only on a yes.** The box at the top of the page says so: at least 1 real customer says yes to the price you named. If nobody does, the test did not pass, and the member writes down the count ("0 of 4 said yes"). That is a result too: lower the price, change the promise, or stop.
 
 Good: `say`: "It is $29 a month for one salon." `after`: "Say nothing more until they answer. If they say no, thank them and write it down." `commitment`: "A yes in writing with the date they want to start. Saying they like it does not count."
 

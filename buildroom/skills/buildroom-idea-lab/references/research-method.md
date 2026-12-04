@@ -49,10 +49,11 @@ Rules for a row:
 
 ## 4. What counts as a source
 
-A source is a named person, a page or a record. The script refuses a row without one, and refuses these because they do not say who or what page:
+A source is a named person, a page or a record. The script looks for what a source names, and passes it when it names at least one of: a person, by name or by role ("the owner", "a client", "my accountant"); a place or a business; a record (a list, a log, a spreadsheet, an invoice, notes, an email, a call, a booking system, a receipt, a count); a page or a link; a date, a year or a count. It refuses a row without one, and refuses these because they do not say who or what page:
 
 - a kind of place: "the internet", "a website", "some blog", "Google search", "online research", "various sources";
-- a guess: "from memory", "my memory", "training data", "general knowledge", "my own estimate", "I think";
+- a guess: "from memory", "my memory", "training data", "general knowledge", "my own estimate";
+- a nameless crowd or an opinion: "studies show", "research says", "experts agree", "industry reports", "everybody in the industry says it", "lots of plant managers have told me", "people keep telling me", "I have seen it a hundred times", "a friend thinks so";
 - an assistant's say-so: "ChatGPT said", "Claude said", "an AI", "the assistant";
 - anything under four letters that is not a well-known short name.
 

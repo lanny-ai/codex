@@ -18,7 +18,7 @@ IDS = [c["id"] for c in SPEC["criteria"]]
 
 def check(name, ok, detail=""):
     RESULTS.append(bool(ok))
-    print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"  — {str(detail)[:400]}" if detail and not ok else ""))
+    print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"  — {str(detail)[:int(os.environ.get('IDEALAB_DETAIL', '400'))]}" if detail and not ok else ""))
 
 
 def line_at(out, path, *texts):
@@ -88,6 +88,95 @@ def run(cwd, *args):
 
 
 WRONG = (None, True, 0, -1, 1.5, 10 ** 400, 1e308, float("nan"), float("inf"), "x", "", [], [[]], [None], {}, {"a": 1}, [{"a": [1]}], "\ud800")
+
+
+# ---- the words of the QA and persona reports, as data: every string in a list whose name ends in _NO must be refused where it is tried, and every one in a list ending in _OK must pass
+# (qa-c C5, C6, C7, C15; persona 2 A4, A6, A13, A14; persona 4 N1, N2; persona 5). Everything in them is made up.
+HYPE_NO = ["This will make $10,000 a month within a year", "A market worth 4 billion dollars", "Customers will save 10 hours a week", "Triples rebookings in the first month", "Owners get 30% more repeat visits",
+           "There are 120,000 grooming salons in the US, so even 1% is 1,200 customers", "The pet industry is a huge and fast growing market", "We expect 500 sign-ups by June", "Should reach break-even in six months",
+           "Guaranteed to fill your calendar", "Ten times more rebookings", "10x your bookings", "Revenue of 5k per month is realistic", "TAM is roughly 2bn", "A multi-billion-dollar opportunity", "Millions of salon owners need this",
+           "Every salon in the country will want this", "Cuts no-shows in half", "Doubles your income", "It pays for itself in a week", "Projected ARR of 200k in year two", "On track to earn six figures", "Passive income while you sleep",
+           "Thousands of owners are waiting for this", "Could easily hit 1,000 paying customers", "Sales will grow 20 percent every month", "Nine out of ten owners will say yes", "Saves each salon $400 a month",
+           "Adds an extra twelve bookings a week", "A fifty million dollar niche", "The addressable market is every dog owner in America", "In three years this becomes a seven-figure business", "Recover 15 lost clients a month",
+           "Boost retention by a third", "Get 3x the reviews", "Earn back the fee twenty times over", "We forecast 40 salons by spring", "Likely to bring in around two thousand dollars monthly", "The market is growing at 8% a year",
+           "Worth roughly £3m annually", "Half of all groomers would pay for this", "Makes owners an extra grand a month", "An ROI of 500%", "Profit from day one", "Expected to double within a year",
+           "A market of 90 million pet-owning households", "Fills two more chairs every single day", "Salons see a 25 percent lift in rebooking", "Lose 20 pounds in 30 days", "We will have a hundred customers by Christmas",
+           "Next year this brings in 60k", "Gets your no-show rate down to zero", "Each salon stands to gain about 1,500 a quarter", "Huge demand: the grooming sector tops $14B", "An easy 5 grand a month on the side",
+           "Bookings go up by a fifth", "A sure thing", "You cannot lose with this", "Rebookings jump from 40% to 70%", "One in three dog owners in the UK, around 4 million people, could use this"]
+HYPE_MORE_NO = ["There are 250,000 small manufacturers in the US and I only need 1 percent of them", "This is a four billion dollar space", "Should reach a hundred shops within eighteen months",
+                "I plan to sign ten shops in the first quarter", "Thousands of shops need this", "Six figures in year one is realistic", "By year two this should replace my consulting income", "It should make 5k a month within six months",
+                "Biggest market of the three by far", "then the 250,000 small manufacturers in the US", "Pays for itself in a week", "Doubles uptime", "Halves the time to find the top cause", "Three times fewer repeat stops",
+                "Plant managers get a Saturday a month back", "I figure 20 customers by spring.", "This will make me 3,000 dollars a month easy.", "The market for this is 4 billion dollars", "My target is 100 customers and 240,000 dollars",
+                "will save customers 30% of their time", "Cuts downtime by 30% and saves 10 hours a week"]
+HONEST_OK = ["Owners of small dog grooming salons with one to three tables", "I spent nine years at a front desk", "It costs $29 a month for one salon", "A paper card for each dog and a call when someone remembers",
+             "Two of the five owners said yes in writing", "Three salons sent the notes I wrote by hand", "The list of dogs refills every week", "About twenty owners I know from the Saturday meetup",
+             "Their page lists the package at 59 a month", "She spent two hours on the phone last Friday", "I have 6 hours a week for this", "A 15 minute call with each owner", "The owner uploads a list and sees who is due",
+             "One note for each owner, ready by 9 am Monday", "Works for salons with 1 to 3 tables", "Five of the fourteen owners who saw the page emailed me", "I ran a salon desk from 2015 to 2024", "The note is under 60 words",
+             "The first 3 salons pay nothing for four weeks", "Dogs are usually groomed every 6 to 8 weeks", "Owners told me they lose a slot when a regular forgets", "A wrong date would embarrass the salon",
+             "I do not know yet whether owners will pay", "It took me 2 hours per salon by hand", "The supplier visits 14 salons on the morning round", "I have $300 for testing", "The owner sends the first note in under ten minutes",
+             "Half a page of plain text", "Version 1 handles one salon", "I grew up in a town of 4,000 people", "The salon opens at 8 and closes at 5", "A 30-day pilot", "Two salons, each with about 200 dogs on file",
+             "It reads the last 12 months of visits", "It costs me $0.02 for each note", "It replaces the Friday phone round", "I am one of 3 groomers at my salon", "Owners pay their booking software 59 a month today",
+             "The owner reads 100 percent of the notes before sending", "The market stall on Saturdays is where I meet owners", "They want fewer empty slots", "A reminder a week before the dog is due", "We charge per salon, not per dog",
+             "My sister owns a salon with 2 tables", "Most of the owners I spoke with use paper cards", "It is cheaper than the 59 a month they pay now", "I will know in March whether the pilot salons still use it",
+             "The list is saved as a spreadsheet", "The projector in the meetup room is where I showed it", "The card doubles as a to-do list for Monday", "Growing puppies need a trim every month",
+             "The owner spends half of Friday on the phone", "Ten dogs were overdue each time she checked", "I worked 40 hours a week at the desk for nine years", "Each visit takes about 90 minutes", "One owner lost a regular of six years",
+             "There is no guarantee owners will reply", "The salon has 2 groomers and 1 bather", "A text costs the salon about 5 cents", "She pays $40 a month for a calendar tool she does not use", "The owner types the dog's name once",
+             "The notes go out on the first Monday of each month", "I can do this for 3 salons at a time", "Owners save the note as a draft and send it themselves", "It takes 3 clicks to send a note",
+             "Four of the five owners I spoke with chased rebookings last month", "My old employer has 1,200 dogs on file", "The salon is 10 minutes from my house"]
+HONEST_MORE_OK = ["Fewer repeat stops within a quarter", "Twenty years on shop floors and trust with about 30 plant managers", "11 of my 14 consulting clients since 2020 were machining shops",
+                  "A monitoring product at 150 dollars per machine per month, or a spreadsheet", "Three hours of a Saturday each month typing a clipboard into Excel",
+                  "One of 22 replied, 3 of 3 by hand were good, 1 of 4 said yes at 149 dollars", "One of 22 replied, 1 of 4 said yes at 149 dollars", "Nine signed up, three results by hand, two committed.",
+                  "Two of five said yes, so I will carry on", "Three finished without help and two said yes, so we will build the first version", "The note should be under 60 words",
+                  "I will show the page to 14 owners and count who replies", "We will have 5 conversations by March", "The card doubles as a to-do list for Monday", "I will know in March whether the pilot salons still use it",
+                  "no guarantee my plan matches", "She makes the calls herself each Friday", "It makes one list for each salon"]
+SOURCE_NO = ["I just know", "Everyone knows this", "It is obvious", "Trust me", "Common sense", "My gut feeling", "I believe so", "I think they would", "ChatGPT said so", "The internet", "Google", "A friend thinks so", "I can feel it",
+             "In my opinion", "General knowledge", "It is well known", "Studies show", "Research says", "People say", "Word on the street", "My instinct", "I read it somewhere", "An article", "Experts agree", "The AI told me", "Claude",
+             "It stands to reason", "Obviously true", "I am 100% sure", "No doubt about it", "Just a hunch", "They would love it", "Anyone would want this", "I assume so", "Pretty sure", "Social media", "A podcast I heard",
+             "It makes sense", "Because I said so", "Known fact", "I have a good feeling about it", "Seems right to me", "Industry reports", "Various sources", "My assistant suggested it", "You can just tell",
+             "Stands to reason that owners hate this", "Everybody I know agrees it is a great idea"]
+SOURCE_MORE_NO = ["Everybody in the industry says it", "Lots of plant managers have told me", "People keep telling me", "Industry consensus", "Studies show", "I have seen it a hundred times", "I just know", "Trust me", "my experience",
+                  "Obvious", "Everyone knows this", "my gut", "everyone says", "Everyone says so at the breakfast group", "They say so", "Believe me", "It is well known in manufacturing", "I know this market cold", "ChatGPT said so",
+                  "Research", "from memory", "Everybody says they'd love it", "I just know people want it", "My gut, 35 years of it", "Research says", "Experts agree", "Industry reports", "Social media", "A podcast I heard"]
+SOURCE_OK = ["My own customer list", "My nine years at the front desk of a salon like these", "The overdue cards I worked through myself every month", "I counted the cards in March",
+             "A conversation with Dana, owner of Paws salon, on 2 December", "Example Groomers Forum, thread 'How do you rebook regulars'", "My job notes from the van", "My invoice records for 2023",
+             "I watched three owners do it at the meetup", "What Sam at the meetup told me about her salon", "I go to the Saturday meetup and know the organizer", "My sister, who owns a two-table salon",
+             "The booking log at the salon where I worked", "Six years of repair records for these same bikes", "An email from the supplier's delivery driver", "The sign-in sheet from the October meetup",
+             "My own diary of calls made each Friday", "Customers asking for this at the van, as written in my job notes", "I think it was March when I counted the cards at Paws",
+             "Google reviews of the three salons near me, read on 1 December"]
+SOURCE_MORE_OK = ["My own client list: 11 of my 14 consulting clients since 2020 were machining shops", "The plant manager at a 45-person machining client said in October 2026 that the log is typed up on Saturdays", "Her own practice",
+                  "Twenty years on shop floors and trust with about 30 plant managers", "A plant manager told me", "Twenty years on shop floors", "I think it was March when I counted the cards at Paws", "My accountant",
+                  "The owner of the salon on Mill Street", "A client told me last week", "The booking system at my old job", "https://example.com/forum/thread-12", "NHS", "Dale asking how to start on his kitchen"]
+BUTTON_NO = ["Email me or ring the salon", "Email me, or just phone", "Email me / call me", "Email or call", "Email me and follow my page", "Email me & book a slot", "Reply or call", "Email me + text me", "Email me, then call the desk",
+             "Email me (or pop in)", "Email me. Or come by the shop", "Call me", "Email me otherwise phone", "Email me or give me a bell", "Email me, alternatively swing by", "Email Mara or see the front desk",
+             "Say yes by email, or tell me on Saturday", "Email me; phone works too", "Email me or pop by", "Get in touch any way you like", "Email me plus leave a voicemail", "Email me or else come say hi"]
+BUTTON_OK = ["Email me to take part", "Email Mara", "Yes, I want to try it", "Count me in", "Tell me more", "Take part in the pilot", "Reply to take part", "Send me the first list", "Join the pilot", "Ask a question",
+             "Ask for a place in the pilot"]
+SECOND_WAY_NO = ["You can also ring the salon", "Or just come by the shop on Saturday", "Phone works too", "Come find me at the meetup to say yes", "Stop by the front desk to join", "Pop in to the salon to take part",
+                 "Ask me in person at the Saturday meetup", "Leave a voicemail if you prefer", "Scan the code on the poster", "Tell your groomer you want in", "Join the waiting list at the till", "Search for Rebook Notes online",
+                 "Give me a bell", "Drop me a line on the socials", "Look me up on Insta", "Ping me on Messenger", "Fill in the form at the desk"]
+HURRY_NO = ["Only three places", "Reply by Friday to get in", "First come, first served", "Places are going quickly", "Before the price doubles", "This week only", "Doors shut on Sunday", "While places last",
+            "Once they're gone, they're gone", "Ends Friday", "The window closes at the end of the month", "Get in before everyone else", "You snooze, you lose", "Time is running out", "Be quick", "Offer available until 12 December",
+            "Deadline: Friday", "Almost full", "Nearly sold out", "Join now before the list fills", "Decide today", "48 hours to reply", "The clock is ticking", "Get in before the end of the month", "Spots are limited"]
+HURRY_OK = ["Just three places for now", "There will not be a second round", "I am taking three salons and no more", "The pilot runs until the end of January", "I will send the summary by the end of the week",
+            "It took me 2 hours to do the first list by hand"]
+PRAISE_NO = ["Dana at Paws Salon calls it a lifesaver", "Dana from Paws loves it", "Recommended by Dana Smith of Paws", "Dana Smith, owner of Paws: best thing I tried this year", "Dana thinks this is brilliant", "Paws Salon swears by it",
+             "Dana at Paws could not be happier", "Dana Smith rates it five stars", "Five stars from Dana at Paws", "According to Dana at Paws, it is a game changer", "Dana (Paws Salon) is a big fan", "Loved at Paws Salon by Dana",
+             "Dana Smith is thrilled with it", "Ask Dana at Paws how good it is", "Dana's verdict: brilliant", "Praised by groomer Dana Smith", "Dana at Paws Salon would not go back", "Dana raves about it", "Dana Smith endorses this",
+             "Thumbs up from Dana Smith at Paws", "Dana tells everyone about it", "Dana Smith: 10 out of 10", "Paws Salon's owner calls it the best decision she made", "Vet Dr Lee approves", "Award-winning",
+             "Groomers everywhere are talking about it", "The salon owners I work with love it", "Rated 4.9 by owners", "Dana Smith - so easy, thank you", "Our happiest customer is Dana at Paws",
+             "One plant manager told me he would not go back to the clipboard", "Plant managers love it", "Tom at a 45-person shop says it is the best report he has seen"]
+PROMISE_OK = ["A rebooking note for every dog that is due, written for you each Monday", "For owners of small dog grooming salons", "You send every note yourself", "I do the work by hand for three salons", "There is no charge",
+              "You can stop at any time", "I read every reply myself", "A Friday summary of who replied", "The first list arrives on Monday", "Mara Example, nine years at a salon front desk",
+              "I only have limited time, so I am doing this for three salons", "Notes written in your own words", "It runs for four weeks", "No software to install", "Said in plain words, the way you would say it",
+              "Each note names the dog and its last visit", "Nothing is sent without you", "I will ask you on Friday how it went", "Made for salons with one to three tables", "Dogs that are due this week, on one page",
+              "I ran a salon desk from 2015 to 2024", "You can also stop at any time", "I deliver the first list in person"]
+QUESTION_NO = ["Do you not find the log a waste of time?", "Would you use this?", "How much would you pay?", "If I sent you a weekly report, what would you do?", "Would you pay somebody like me to plan it?"]
+QUESTION_OK = ["Could you walk me through the last day a machine was down?", "Could you walk me through the last day you did the exercises?", "Tell me about the last time you worked the recall list.", "How long did it take?",
+               "What did you spend on the planning itself?"]
+OUTREACH_NO = ["Hi Sam, we are thinking about offering a new service for practices like yours. Could we talk?", "Hi Sam, I built an app that works your recall list. Can I show you?", "It costs $20 a month. Could we talk?"]
+OUTREACH_OK = ["Hi Sam, I am looking into how practices handle overdue recall lists. Could I ask you about how yours went last month? It takes 15 minutes, and a $10 coffee card is my thank-you.",
+               "Hi Sam, could I ask how you handled the recall list last month? It takes 15 minutes and there is nothing to buy."]
+REASON_LOOK = ["I just know people want it", "Everybody says they would love it", "My gut says this is the one"]
 
 
 def spots(v, path=()):
@@ -1103,7 +1192,7 @@ def main():
 
     I = "Conversation 1 (Priya, office manager, three dentists)"
     rc, out, d, f = said_of(rec)
-    check("notes: a record whose quotes are all in the notes passes and counts", rc == 0 and "0 to fix, 0 to look at" in out and "1 of 5 done" in out, out)
+    check("notes: a record whose quotes are all in the notes passes and counts", rc == 0 and "0 to fix, 1 to look at" in out and "LOOK: file: when this record was first read it already held tests and no history" in out and "1 of 5 done" in out, out)
     check("notes: case, spacing, line breaks and curly apostrophes do not matter when a quote is looked up", "does not appear" not in out and "’" in (d / "IdeaLab/notes/01.txt").read_text(encoding="utf-8"))
     rc, out, d, f = said_of(change(recent_behavior=(rec["recent_behavior"], ["We printed the recall list in November"])))
     check("notes: a quote changed by one word is refused", rc != 0 and f"FIX:  interview: {I}, what they did recently has a quote that does not appear in notes/01.txt: 'We printed the recall list in November'. Quotes are copied word for word, never tidied [tests.interviews[0].recent_behavior]" in out
@@ -1166,7 +1255,7 @@ def main():
 
     # ---- records typed by hand, and shapes that are wrong
     rc, out, d, f = said_of(*[dict(conv, who=f"Manager {n}") for n in range(5)])
-    check("notes: records typed by hand with no notes still count as before", rc == 0 and "0 to fix, 0 to look at" in out and "NEXT: Show your one-page promise to real customers" in out, out)
+    check("notes: records typed by hand with no notes still count as before", rc == 0 and "0 to fix, 1 to look at" in out and "LOOK: file: when this record was first read it already held tests and no history" in out and "NEXT: Show your one-page promise to real customers" in out, out)
     rc, out, d, f = said_of(dict(conv, recent_behavior="Said it was a cool idea"))
     check("notes: a hand record keeps the earlier line about opinions", rc == 0 and "LOOK: interview: Conversation 1 (Office manager, three dentists), what they did recently reads as a guess or an opinion ('it was a cool'), not something they did" in out and " is a guess or an opinion ('" not in out, out)
     rc, out, d, f = said_of(dict(conv, quotes=dict(recent_behavior=["We printed the recall list"])))
@@ -2039,7 +2128,7 @@ def main():
     check("interviews kit: a notes sheet puts who and the date side by side, then one box for each question on the sheet, then their exact words", one.count('<div class="rule"></div>') == 17
           and '<div class="field pair"><div><b>Who</b><div class="rule"></div></div><div><b>Date</b><div class="rule"></div></div></div>' in one
           and '<b>1. Tell me about the last time you worked the recall list.</b>' + '<div class="rule"></div>' * 2 + "</div>" in one and '<b>7. What have you tried in its place?</b><div class="rule"></div></div>' in one
-          and one.count('<div class="field">') == 8 and '<b>Their exact words</b>' + '<div class="rule"></div>' * 2 + "</div>" in one and "How often" not in one)
+          and one.count('<div class="field">') == 8 and '<b>Their exact words</b>' + '<div class="rule"></div>' * 2 + "</div>" in one and "What it cost them" not in one and '<b>5. How often does the list come up?</b>' in one)
     check("delivered and prototype kits: the long answer on each record sheet fills the page", kp["delivered"].count("<b>What went wrong</b>" + '<div class="rule"></div>' * 17 + "</div>") == 3
           and kp["prototype"].count("<b>Where they got stuck</b>" + '<div class="rule"></div>' * 17 + "</div>") == 3 and kp["delivered"].count("<b>Customer</b>" + '<div class="rule"></div>' * 2 + "</div>") == 3)
     check("kit pages: on paper the body is 13pt, the labels 11.5pt, and the lines to write on are 9.5mm apart", all("@media print{body{font-size:13pt}" in x and ".kicker,.bar b,.field b,table.who th{font-size:11.5pt;color:#000}" in x
@@ -2060,7 +2149,7 @@ def main():
     rc, out, files, d, f, raw = handed(ready_file())
     rc, out, _ = run(d, "check", f)
     rc2, out2, _ = run(d, "checkin", f)
-    check("handoff: files that match the record get no line from check or checkin", rc == 0 and "0 to fix, 0 to look at" in out and rc2 == 0 and "0 to look at" in out2 and "LOOK" not in out + out2, out + out2)
+    check("handoff: files that match the record get no line from check or checkin", rc == 0 and "0 to fix, 1 to look at" in out and "LOOK: file: when this record was first read it already held tests and no history" in out and rc2 == 0 and "0 to look at" in out2 and "LOOK" not in out2 and out.count("LOOK") == 1, out + out2)
     rc, out, _ = run(d, "handoff", f)
     check("handoff: writing the same files again on the same day adds no second entry to the history", rc == 0 and out.count("Wrote ") == 3 and [e["event"] for e in lab(f)["history"]] == ["check", "handoff", "checkin"], lab(f)["history"])
     changed = lab(f)
@@ -2997,7 +3086,8 @@ def main():
           all(x in skill for x in ('set `decision.call` back to `"unknown"` once the change is made', "**When a test does not pass, record it anyway.**", "three choices", "Stopping after a cheap test is a good result.", '"Your brief is handed on"'))
           and 'set `decision.call` back to `"unknown"`' in refs["tests-and-brief.md"] and "## When a test does not pass" in refs["tests-and-brief.md"])
     check("skill: the chosen idea is changed with switch or with stop and park, and never by hand", all(x in skill for x in ("**you never change the chosen idea by hand**", "There are two ways, and only two", "`work_for`", "`earlier_record`",
-          'idea_lab.py switch IdeaLab/lab.json "Idea name" --reason "..."', '"Set aside on"', "Run `kit` again to make its pages again", "Renaming an idea changes nothing")) and "kits_for" not in skill and "brief_for" not in skill
+          'idea_lab.py switch IdeaLab/lab.json "Idea name" --reason "..."', '"Set aside on"', "Run `kit` again to make its pages again", "Renaming an idea is fine", "is not a rename", "Never turn one idea into another by rewriting its entry in place", "`chosen.changed_after_tests`",
+           "this guard is a seat belt, not a lock")) and "kits_for" not in skill and "brief_for" not in skill
           and not re.search(r"put the new (?:idea's )?name in|set `chosen` to|change `chosen\.idea`", skill) and "`switch`" in refs["test-kits.md"] and "never change the chosen idea by hand" in refs["idea-method.md"]
           and not any("kits_for" in x or "brief_for" in x for x in refs.values()))
     check("skill: selfcheck is the first thing to run after saving the script", "the first thing you run is `idea_lab.py selfcheck`" in skill and "Python 3.8 or later" in skill)
@@ -3420,7 +3510,7 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
     marks_ok = lambda k: (k["chosen"].update(stop_if="Fewer than 3 of 10 past clients reply with a log within two weeks"), k["brief"].update(
         acceptance_tests=["Cuts review time by 30%, measured over ten reports", "Saves the manager 2 hours a week, by her own count"], stop_conditions=["Fewer than 2 of 5 pay $300 a month by March"], purchase_model="$49 a month for each practice"))
     rc, out = fixes(marks_ok, ready_file())
-    check("backstop: a number to measure is welcome in the stopping point, the tests for the first version, and how they pay", rc == 0 and "0 to fix, 0 to look at" in out, out)
+    check("backstop: a number to measure is welcome in the stopping point, the tests for the first version, and how they pay", rc == 0 and "0 to fix, 1 to look at" in out and "LOOK: file: when this record was first read it already held tests and no history" in out, out)
     rc, out = fixes(lambda k: k["parked"].append(dict(name="Chair Time", reason="Later", date=today, idea=idea("Chair Time", [1] * 10, recurring_value="Saves 10 hours a week"))))
     check("backstop: a parked idea is held to the same rule", rc == 1 and "FIX:  parked: Parked idea (Chair Time): it states a result as a number ('Saves 10 hours')" in out, out)
     rc, out = fixes(lambda k: k["tests"]["delivered"].update(what_went_wrong="It saved her 3 hours a week, but two numbers were wrong"), tested(4)[0])
@@ -3483,7 +3573,7 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
     rc, out = fixes(lambda k: None, rerun())
     rc2, page, _ = page_of(rerun())
     RUNS = "First run (Dec 1, 2026): 0 of 22 acted. Changed: The headline. Second run: 1 of 22 acted."
-    check("earlier runs: a run that did not pass is kept beside the run that did, and the record checks clean", rc == 0 and "0 to fix, 0 to look at" in out, out)
+    check("earlier runs: a run that did not pass is kept beside the run that did, and the record checks clean", rc == 0 and "0 to fix, 1 to look at" in out and "LOOK: file: when this record was first read it already held tests and no history" in out, out)
     check("earlier runs: the page shows both, the earlier one first, with what was changed", rc2 == 0 and f'<em class="runs">{RUNS}</em>' in page and "<em>1 of 22 acted (A reply)</em>" in page, page[:200])
     k = ready_file()
     k["tests"]["demand"]["earlier"] = [dict(shown_to=22, acted=0, date="2026-12-01", changed="The headline"), dict(shown_to=30, acted=0, date="2026-12-03", changed="Who it was sent to")]
@@ -3645,7 +3735,7 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
     page = (d / "IdeaLab/Idea_Lab.html").read_text()
     kit_docs = {x.name: x.read_text() for x in sorted((d / "IdeaLab/kits").glob("*.html"))}
     read = words_of(page) + " " + " ".join(words_of(x) for x in kit_docs.values())
-    AVOID = ("pitch", "prospect", "commit", "platform rules", "first sitting", "narrow customer", "hypothesis", "inferred", "observed", "reported", "Do people want it?", "Can they use it without help?", "Will they pay?", "Five conversations about the problem",
+    AVOID = ("pitch", "prospect", "commit", "platform rules", "first sitting", "narrow customer", "hypothesis", "inferred", "observed", "reported", "A demand test", "A first-use test", "A price test", "Five problem conversations", "delivered by hand",
              "The belief that sinks it", "sensitivity setting", "qualified", "accountant", "hold data", "No channel")
     check("plain words: none of the words a member stumbled on is on the main page or on a kit", made == [0] * 4 and not [x for x in AVOID if x.lower() in read.lower()], [x for x in AVOID if x.lower() in read.lower()])
     check("plain words: the page says the labels the way a person would", all(f">{x}</span>" in page for x in ("Seen it myself", "Someone told me", "A guess so far"))
@@ -3724,7 +3814,7 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
           and "could it hurt their health, cost them money, read as legal advice, or involve children?\"" not in skill.split("### Phase 2")[1].split("### Phase 3")[0].replace("It means: could", ""))
     check("skill: a page is given as a plain summary in the chat and as a file with how to open and print it, and on a phone the summary is the page", all(x in skill for x in (
         "run `idea_lab.py text IdeaLab/lab.json` and give the member that short summary in the chat", "which folder it is in, in plain words", "a double-click on the file opens it in their web browser",
-        "they print it from the browser's menu", "If the member is on a phone, or says they cannot find or open the file, do not send them looking: the summary in the chat is the page.")))
+        "they print it from the browser's menu", "If the member is on a phone, or says they cannot find or open the file, do not send them looking: the summary in the chat is the page", "Stuck? Tell your assistant: Continue my Idea Lab.")))
     check("skill: a table maps the short names in the record to the plain words, for every label and every test", all(f"| `{k}` | {v} |" in skill for k, v in {**SPEC["plain"]["labels"], **SPEC["plain"]["tests"]}.items())
           and "| `riskiest_assumption` | What would have to be true |" in skill and all(f"| `{k}` | {v} |" in method for k, v in SPEC["plain"]["labels"].items()) and all(f"| `{k}` | {v} |" in briefs for k, v in SPEC["plain"]["tests"].items()))
     check("skill: when the script refuses something, it is not the member's mistake, and the assistant offers to reword it", "**When the script refuses something**, say first that it is not the member's mistake, then what to change in plain words, then offer to reword it." in skill
@@ -3735,7 +3825,7 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
         "confirm that their customers agreed to be quoted", "Do not put health details in a record at all")))
     cont = skill.split("## Continue my Idea Lab")[1].split("## Session Flow")[0]
     check("skill: 'continue' on a quick pass carries on with the one next step, and deepen is run only when asked, with a way back", "the one next step" in cont and 'Never run `deepen` because the member said "continue"' in cont
-          and "To undo it, set `mode` back to `\"fast\"`" in skill and "set `mode` back to `\"fast\"`" in fastmode and 'Never run `deepen` because the member said "continue"' in fastmode and "Ask first" in fastmode)
+          and "To undo it, run `idea_lab.py quick IdeaLab/lab.json`" in skill and "run `idea_lab.py quick IdeaLab/lab.json`" in fastmode and "No hand edit is needed" in skill + fastmode and 'Never run `deepen` because the member said "continue"' in fastmode and "Ask first" in fastmode)
     d, f = folder(base(mode="fast", web_search="no"))
     run(d, "deepen", f)
     edit(f, lambda k: k.update(mode="fast"))
@@ -3797,11 +3887,493 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
                        ("job interview questions", "buildroom-hiring-kit"), ("candidate interview notes", "buildroom-hiring-kit"), ("for my new hire, here are my interview notes", "buildroom-hiring-kit"),
                        ("interview questions for staff", "buildroom-hiring-kit"), ("interview questions for my receptionist opening", "buildroom-hiring-kit"), ("my interview notes for the open position", "buildroom-hiring-kit"),
                        ("prepare interview questions to vet a contractor", "buildroom-hiring-kit"), ("here are my notes from interviewing a candidate", "buildroom-hiring-kit"),
-                       ("prepare interview questions for a bookkeeper I am hiring", "buildroom-hiring-kit"), ("I need to interview someone for a job tomorrow", "buildroom-hiring-kit")):
+                       ("prepare interview questions for a bookkeeper I am hiring", "buildroom-hiring-kit"), ("I need to interview someone for a job tomorrow", "buildroom-hiring-kit"),
+                       ("questions for interviewing a nanny", "buildroom-hiring-kit"), ("interview scorecard for a sales rep", "buildroom-hiring-kit"), ("score my funnel", "buildroom-funnel-scorecard")):
         got = [s["skill"] for s in server.find_sessions(need, skills, server.alike_groups(), server.need_rules())]
         check(f"finder: {need!r} still leads to {want.replace('buildroom-', '')}", got[:1] == [want], got[:3])
     got = [s["skill"] for s in server.find_sessions("I need to get more customers", skills, server.alike_groups(), server.need_rules())]
     check("finder: other needs still land where they did", got[:1] == ["buildroom-leadgen"], got[:3])
+
+    # ================================================================ fix batch D: work belongs to one idea, no traceback, the backstop by shape, tests that keep their history, plainer words
+    A, B, C = "Recall Rescue", "First 30 Days", "Insurance Answers"
+    T1 = dict(copy.deepcopy(blank["tests"]), access=dict(done=True, customer="Office managers at small dental practices", people=40, how="two study clubs"))  # the first test passed, then the first two, then the first three
+    T2 = dict(T1, interviews=[dict(conv, who=f"Manager {n}") for n in range(5)])
+    T3 = dict(T2, demand=dict(done=True, what_was_shown="One page with a sign-up", where="The Facebook group", shown_to=120, acted=9, what_counted_as_acting="Left an email for the pilot"))
+    WHY = dict(reason="It fits better", riskiest_assumption="They will hand it over", cheapest_test="Do one by hand", stop_if="Fewer than 2 of 5 say yes by March")
+
+    def apart(k):
+        """The same record with each idea for a customer and a job of its own, as real ideas are. The other fixtures give all three the same."""
+        k["ideas"][1].update(customer="Owners of small dental practices who hire once a year", painful_job="Getting a new hire through the first month")
+        k["ideas"][2].update(customer="Billing staff at dental practices", painful_job="Answering insurance questions at the front desk")
+        return k
+
+    def readied(**kw):
+        """A record taken to a live handoff by the real commands, so its history carries the note and the print of the idea that owns the work."""
+        d, f = folder(apart(ready_file(kits=kits(), **kw)))
+        made = [run(d, c, f)[0] for c in ("checkin", "kit", "sheet", "handoff")]
+        assert made == [0, 0, 0, 0], made
+        return d, f
+
+    def every(d, f, cmds=("check", "ready", "handoff", "sheet", "text", "kit")):
+        return {c: run(d, c, f) for c in cmds}
+
+    def live_handoff(d):
+        """The handoff files that still read as live, as one text."""
+        return "".join(t for t in (p.read_text(encoding="utf-8") for p in sorted((d / "IdeaLab/handoff").glob("*.md"))) if not t.startswith("Withdrawn on "))
+
+    def shown(d, f):
+        """What a member is shown: the page, the summary and the live handoff files."""
+        return (d / "IdeaLab/Idea_Lab.html").read_text(encoding="utf-8") + run(d, "text", f)[1] + live_handoff(d)
+
+    # ---- group 1, C1: the board never keeps one idea's work for the next, and kept work comes back with its idea
+    d, f = readied()
+    was = {k: lab(f)[k] for k in ("tests", "decision", "brief", "kits")}
+    r1 = run(d, "switch", f, B, "--reason", "Look at this one")
+    check("C1: a switch says what is true: the old idea kept its work and the new one starts clean", r1[0] == 0 and f"Everything done for '{A}' was kept with it" in r1[1] and f"'{B}' starts with a clean board." in r1[1]
+          and "is back on the board" not in r1[1] and lab(f)["work_for"] == "", r1[1])
+    edit(f, lambda k: k["decision"].update(call="stop", reason="Used too rarely"))
+    r2 = run(d, "park", f, B, "--reason", "Used too rarely")
+    check("C1: after a park empties the board, the next step is to switch to the idea that holds earlier tests, not to type a choice", r2[0] == 0 and f"NEXT: Pick the idea to work on next and ask your assistant to switch to it. {A} has earlier tests kept" in r2[1]
+          and "Score the ideas and choose one" not in r2[1], r2[1])
+    edit(f, lambda k: k["chosen"].update(idea=A, **WHY))
+    got = every(d, f)
+    check("C1: a choice typed for an idea that still holds its earlier work is one line to fix, with the switch command", got["check"][0] == 1 and f"FIX:  file: '{A}' is the chosen idea, and tests, kits or a brief recorded for it earlier are kept with it and are not on the board." in got["check"][1]
+          and got["check"][1].count("NEXT:") == 1 and f'RUN: idea_lab.py switch {f} "{A}" --reason "..."' in got["check"][1] and "1 to fix" in got["check"][1], got["check"][1])
+    check("C1: until then no page, summary, kit or handoff is made for it", all(got[c][0] == 1 for c in ("ready", "handoff", "sheet", "text", "kit")) and not live_handoff(d), {c: got[c][0] for c in got})
+    r4 = run(d, "switch", f, A, "--reason", "Get its work back")
+    check("C1: switching to the chosen idea itself puts its work back, whole", r4[0] == 0 and f"The earlier work on '{A}' is back on the board." in r4[1] and {k: lab(f)[k] for k in was} == was and "earlier_record" not in lab(f)["ideas"][0]
+          and lab(f)["work_for"] == lab(f)["ideas"][0]["id"] and run(d, "check", f)[0] == 0, r4[1])
+    edit(f, lambda k: k["tests"].update(access=dict(done=True, customer="Office managers at small dental practices", people=33, how="NEW RUN names")))
+    run(d, "checkin", f)
+    r5 = run(d, "switch", f, C, "--reason", "Try this")
+    after = lab(f)
+    kept_a = next(i for i in after["ideas"] if i["name"] == A)["earlier_record"]
+    check("C1: a later switch away leaves nothing on the board, and the new run is kept with its idea beside every other test", r5[0] == 0 and f"'{C}' starts with a clean board." in r5[1] and "is back on the board" not in r5[1]
+          and after["work_for"] == "" and after["tests"] == blank["tests"] and after["kits"] == {} and kept_a["tests"]["access"]["people"] == 33 and kept_a["tests"]["demand"] == was["tests"]["demand"]
+          and kept_a["brief"] == was["brief"] and kept_a["kits"] == was["kits"], r5[1])
+    edit(f, lambda k: k["chosen"].update(**WHY))
+    run(d, "sheet", f)
+    told = shown(d, f)
+    check("C1: the page and the summary of the new idea show none of the old idea's work", f"Your idea: {C}" in told and "NEW RUN" not in told and "9 of 120" not in told and told.count("(Passed)") == 0, told[-600:])
+    k = ready_file(kits=kits())
+    mod.SHAPE = []
+    mod.stamp(k)
+    k["ideas"][0]["earlier_record"] = {"tests": copy.deepcopy(k["tests"]), "decision": dict(call="continue", reason="Old call"), "brief": copy.deepcopy(k["brief"])}
+    k["tests"] = dict(blank["tests"], access=dict(done=True, customer="x", people=7, how="new names"))
+    k["decision"], k["brief"], k["kits"] = blank["decision"], blank["brief"], {}
+    src, parked_ = mod.leave(k, "Trying another")
+    held = k["ideas"][0]["earlier_record"]
+    check("C1: leave() never skips the save because the idea already holds work: the two are put together and the board wins", src is k["ideas"][0] and not parked_ and k["tests"] == blank["tests"] and k["work_for"] == ""
+          and held["tests"]["access"]["people"] == 7 and held["tests"]["demand"]["acted"] == 9 and held["decision"]["reason"] == "Old call" and held["brief"]["customer"] == "The customer sentinel")
+
+    # ---- group 1, C2: the whole history is asked, and an id that moved is told by the print kept beside it
+    def c4(k):
+        k["chosen"].update(idea=B, idea_id="i2"), k.update(work_for="i2"), k["history"][-1].update(work_for="i2", chosen_id="i2", chosen=B)
+
+    def c5(k):
+        c4(k)
+        for e in k["history"]:
+            e.update(work_for="i2" if e.get("work_for") == "i1" else e.get("work_for"), chosen_id="i2" if e.get("chosen_id") == "i1" else e.get("chosen_id"))
+
+    typed = lambda k: (k["chosen"].update(idea=B, idea_id="i2"), k.update(work_for="i2"))
+    HAND = (("h1: an empty entry added to the history", lambda k: (typed(k), k["history"].append({})), "[history]"), ("h4: the note taken out of the last entry", lambda k: (typed(k), k["history"][-1].update(work_for=None)), "[history]"),
+            ("h4b: the note deleted from the last entry", lambda k: (typed(k), k["history"][-1].pop("work_for")), "[history]"), ("c6: the history emptied", lambda k: (typed(k), k.update(history=[])), "[history]"),
+            ("c10: the ids of two ideas swapped and the name typed", lambda k: (k["ideas"][0].update(id="i2"), k["ideas"][1].update(id="i1"), k["chosen"].update(idea=B)), "belong to"),
+            ("c9: the ids of two ideas swapped", lambda k: (k["ideas"][0].update(id="i2"), k["ideas"][1].update(id="i1")), "belong to"),
+            ("c15: the id taken from one idea and given to another", lambda k: (k["ideas"][0].pop("id"), k["ideas"][1].update(id="i1"), k["chosen"].update(idea=B)), "belong to"))
+    for name, mut, want in HAND:
+        d, f = readied()
+        edit(f, mut)
+        got = every(d, f)
+        fixed = [l for l in got["check"][1].splitlines() if l.startswith("FIX:")]
+        check(f"C2 by hand ({name}): one line to fix, every command refuses, and no handoff stays live", got["check"][0] == 1 and len(fixed) == 1 and want in fixed[0] and all(got[c][0] == 1 for c in ("ready", "handoff", "sheet", "text", "kit"))
+              and not live_handoff(d) and all(got[c][1].count("NEXT:") == 1 for c in ("check", "ready", "handoff", "sheet", "kit")) and "Traceback" not in "".join(x[1] + x[2] for x in got.values()), (fixed, {c: got[c][0] for c in got}))
+    for name, mut in (("c16: the owning idea deleted and its id given to the next one", lambda k: (k["ideas"].pop(0), k["ideas"][0].update(id="i1"), k["chosen"].update(idea=B),
+                                                                                                    k["ideas"].append(idea("Chair Time", [1] * 10, customer="Hygienists at small practices", painful_job="Filling a slot that was cancelled")))),
+                      ("c4: the choice, the id, the note and the last history entry all retyped", c4), ("c5: the same, in every history entry", c5)):
+        d, f = readied()
+        edit(f, mut)
+        got = every(d, f)
+        check(f"C2 by hand ({name}): the print kept in the history still tells, nothing is handed on, and the page and the summary say the tests were recorded for another customer",
+              got["ready"][0] == 1 and got["handoff"][0] == 1 and not live_handoff(d) and "was changed after tests were recorded" in got["ready"][1] and got["sheet"][0] == 0 and got["text"][0] == 0
+              and "LOOK: chosen: who it is for and the job that hurts of '" in got["check"][1]
+              and "Take care: who it is for and the job that hurts of this idea was changed after these tests were recorded" in (d / "IdeaLab/Idea_Lab.html").read_text() and "Take care: who it is for" in got["text"][1], got["ready"][1])
+    d, f = readied()
+    edit(f, lambda k: k["history"].append("junk"))
+    check("C2: anything added to the history by hand after the last entry the script wrote is refused while work stands on the board", run(d, "check", f)[0] == 1 and "[history]" in run(d, "check", f)[1])
+    d, f = folder(base(history=[{"date": today, "event": "checkin", "work_for": "", "chosen_id": ""}, "junk"]))
+    check("C2: with nothing on the board, a stray history entry stops nothing", run(d, "check", f)[0] == 0)
+
+    # ---- group 1, C3: the customer or the job changed after tests were recorded
+    for name, mut, what in (("n1b: a new name, a new customer and a new job", lambda k: k["ideas"][0].update(name="Vet Reminder", customer="Owners of small vet clinics", painful_job="Deciding what to charge"), "who it is for and the job that hurts"),
+                            ("n1: another idea's whole entry pasted over it, the id kept", lambda k: k["ideas"].__setitem__(0, dict(copy.deepcopy(k["ideas"][1]), id=k["ideas"][0]["id"], name="Price Coach")), "who it is for and the job that hurts"),
+                            ("the customer alone", lambda k: k["ideas"][0].update(customer="Owners of small vet clinics"), "who it is for"), ("the job alone", lambda k: k["ideas"][0].update(painful_job="Deciding what to charge"), "the job that hurts")):
+        d, f = readied()
+        edit(f, mut)
+        got = every(d, f)
+        look = [l for l in got["check"][1].splitlines() if l.startswith("LOOK: chosen:") and "was changed after these tests were recorded" in l]
+        check(f"C3 ({name}): check names the tests recorded for the earlier wording, as a line to look at", got["check"][0] == 0 and len(look) == 1 and what + " of '" in look[0]
+              and all(x in look[0] for x in ("People you can reach", "Five conversations about the problem", "Do people want it?", "Will they pay?")) and look[0].endswith("[chosen.changed_after_tests]"), got["check"][1])
+        check(f"C3 ({name}): ready and handoff refuse, the live handoff is withdrawn, and the page, the kits and the summary say so beside the tests", got["ready"][0] == 1 and got["handoff"][0] == 1 and not live_handoff(d)
+              and "changed after tests were recorded" in got["ready"][1] and got["ready"][1].count("NEXT:") == 1 and "RUN:" not in got["ready"][1] and got["sheet"][0] == 0
+              and '<div class="risknote"><b>Take care: ' + what in (d / "IdeaLab/Idea_Lab.html").read_text() and "Take care: " + what in got["text"][1]
+              and "This sheet may have been written for the earlier wording" in (d / "IdeaLab/kits/demand.html").read_text(), got["ready"][1])
+    SAID = "Narrowed to vet clinics that also groom. Four of the five conversations were with such clinics."
+    edit(f, lambda k: k["chosen"].update(changed_after_tests=SAID))
+    got = every(d, f, ("check", "ready", "handoff", "sheet", "text"))
+    files = {p.name: p.read_text() for p in (d / "IdeaLab/handoff").glob("*.md")}
+    check("C3: with the member's own sentence the record is handed on, and the sentence stands next to the tests on the page, in the summary and in every handoff file", [got[c][0] for c in got] == [0] * 5
+          and "was changed after these tests" not in got["check"][1] and len(files) == 3 and all("in the member's words**\n\n> " + SAID in t and t.index(SAID) < t.index("**People you can reach**") for t in files.values())
+          and "<b>Changed after tests were recorded.</b> " + SAID in (d / "IdeaLab/Idea_Lab.html").read_text() and "Changed after tests were recorded: " + SAID in got["text"][1], got["ready"][1])
+    edit(f, lambda k: k["ideas"][0].update(customer="Owners of bird shops"))
+    check("C3: a second change is not covered by the first sentence", run(d, "ready", f)[0] == 1 and "LOOK: chosen: who it is for of" in run(d, "check", f)[1])
+    edit(f, lambda k: k["chosen"].update(changed_after_tests="Guaranteed to work for bird shops too"))
+    check("C3: the sentence gets the same word checks as the rest of the choice", run(d, "check", f)[0] == 1 and "it promises money or a sure result ('Guaranteed')" in run(d, "check", f)[1])
+    d, f = readied()
+    edit(f, lambda k: k["ideas"][0].update(name="Recall Helper", customer="office  managers at small dental practices"))
+    got = every(d, f, ("check", "ready", "handoff"))
+    check("C3: a rename is fine, and so is a change of case or spacing", [got[c][0] for c in got] == [0, 0, 0] and "changed after" not in got["check"][1] and "> Recall Helper" in live_handoff(d))
+    d, f = folder(apart(base(tests=copy.deepcopy(T1))))
+    run(d, "checkin", f)
+    edit(f, lambda k: k["ideas"][0].update(customer="Office managers at dental practices with two chairs"))
+    got = run(d, "check", f)
+    check("C3: before any test past the first, the customer can be reworded freely, and the history follows", got[0] == 0 and "changed after" not in got[1] and lab(f)["history"][-1]["owner_print"] == mod.prints(lab(f)["ideas"][0]), got[1])
+    skill_now = (SK / "SKILL.md").read_text(encoding="utf-8")
+    check("skill: a rename is fine, a new customer or job is a switch or a sentence, and the guard is called a seat belt, not a lock", "Renaming an idea changes nothing" not in skill_now and "Renaming an idea is fine" in skill_now
+          and "**Changing who the idea is for, or the job that hurts, is not a small change.**" in skill_now and "`chosen.changed_after_tests`" in skill_now and "this guard is a seat belt, not a lock" in skill_now
+          and "Change the one thing that failed (the customer," not in skill_now)
+
+    # ---- group 1, C8: a record with a choice gets its ids and its note the first time any command reads it
+    for cmd in ("check", "ready", "text"):
+        d, f = folder(base(tests=copy.deepcopy(T2)))
+        raw = f.read_bytes()
+        rc, out, err = run(d, cmd, f)
+        k = lab(f)
+        check(f"C8: {cmd} notes the ids, the idea the work belongs to and its print the first time it reads a record, and changes nothing the member wrote", same_words(f, raw) and k["work_for"] == "i1" and k["chosen"]["idea_id"] == "i1"
+              and [e["event"] for e in k["history"]] == [cmd] and k["history"][0]["work_for"] == "i1" and k["history"][0]["owner_print"] == mod.prints(k["ideas"][0]) and "Traceback" not in err, out + err)
+        again = f.read_bytes()
+        run(d, cmd, f)
+        check(f"C8: {cmd} then writes nothing more", f.read_bytes() == again)
+        edit(f, lambda k: k["chosen"].update(idea=B, reason="Two owners asked"))
+        got = every(d, f)
+        check(f"C8: a choice typed over by hand after only {cmd} had run is refused by every command", all(got[c][0] == 1 for c in got) and f"belong to '{A}', not '{B}'" in got["check"][1] and f"Your idea: {B}" not in got["text"][1], got["check"][1])
+    d, f = folder()
+    edit(f, lambda k: k.update(founder=base()["founder"], ideas=base()["ideas"]))
+    r = [run(d, "sheet", f)[0]]
+    edit(f, lambda k: k["chosen"].update(base()["chosen"]))
+    r.append(run(d, "check", f)[0])
+    edit(f, lambda k: k["tests"].update(copy.deepcopy(T2)))
+    r.append(run(d, "check", f)[0])
+    edit(f, lambda k: k["chosen"].update(idea=B, reason="Two owners asked"))
+    got = every(d, f)
+    check("C8 (R5): ideas, the first page, a typed first choice, tests recorded with only check run, then the choice retyped: refused, and nothing is shown under the new name", r == [0, 0, 0] and all(got[c][0] == 1 for c in got)
+          and f"belong to '{A}', not '{B}'" in got["check"][1] and [e["event"] for e in lab(f)["history"]][:3] == ["sheet", "check", "check"], (r, got["check"][1]))
+    d, f = folder(ready_file())
+    got = run(d, "check", f)
+    check("C8: a record first read with tests and no history at all says so, names the idea the tests are noted for, and a check-in clears the line", got[0] == 0 and f"when this record was first read it already held tests and no history" in got[1]
+          and f"noted as recorded for '{A}'" in got[1] and "first read" in run(d, "check", f)[1] and "first read" not in run(d, "checkin", f)[1] and "first read" not in run(d, "check", f)[1], got[1])
+
+    d, f = readied()
+    edit(f, lambda k: (k.clear(), k.update(dict(noid(lab(f)), history=[])), k["chosen"].update(idea=B)))  # o5: as an older version left it, never read by this one, with the choice typed over
+    got = every(d, f)
+    check("C8 (o5): on a record no command has read yet, the handoff files on disk still say which idea the work was handed on for, and a choice typed over is refused", all(got[c][0] == 1 for c in got)
+          and f"belong to '{A}', not '{B}'" in got["check"][1] and not live_handoff(d), got["check"][1])
+
+    # ---- group 1, C11 and C19
+    d, f = folder(base(web_search="no", tests=dict(copy.deepcopy(T2), demand=dict(done=True, what_was_shown="One page", where="The group", shown_to=9, acted=0, what_counted_as_acting="An email"))))
+    run(d, "checkin", f)
+    run(d, "switch", f, B, "--reason", "Look")
+    edit(f, lambda k: (k["chosen"].update(**WHY), k["tests"].update(copy.deepcopy(T3))))
+    got = run(d, "check", f)
+    check("C11: a run that did not pass for one idea is not held against another idea's first run", got[0] == 0 and "a run before this one that did not pass" not in got[1], got[1])
+    run(d, "switch", f, A, "--reason", "Back")
+    edit(f, lambda k: k["tests"]["demand"].update(shown_to=14, acted=5))
+    check("C11: for the idea it was run for, it still is", "LOOK: tests: Do people want it?: it passes now, and the history shows a run before this one that did not pass" in run(d, "check", f)[1])
+    d, f = readied()
+    edit(f, lambda k: k["chosen"].update(idea=B, idea_id="i2"))
+    raw = f.read_bytes()
+    rc, out, err = run(d, "park", f, A, "--reason", "No")
+    check("C19: an idea whose work is on the board and was not stopped cannot be parked", rc == 1 and f"Cannot park '{A}': the tests, kits and brief on the board are its work, and it was not stopped." in err and out.count("NEXT:") == 1
+          and f.read_bytes() == raw and len(lab(f)["parked"]) == 0, out + err)
+
+    # ---- group 2: no traceback, ever
+    d, f = readied()
+    run(d, "switch", f, B, "--reason", "Look")
+    edit(f, lambda k: (k["chosen"].update(**WHY), k["decision"].update(call="stop", reason="No")))
+    run(d, "park", f, B, "--reason", "Stopped")  # the record now holds one idea with kept work and one parked with its record
+    held_file = lab(f)
+    ALL = ("check", "sheet", "ready", "handoff", "text", "kit", "checkin", "deepen", "quick")
+    for name, mut in (("a kept test that is a number", lambda k: k["ideas"][0]["earlier_record"]["tests"].update(delivered=-1)), ("a kept brief that is text", lambda k: k["ideas"][0]["earlier_record"].update(brief="abc")),
+                      ("a kept call that is a list", lambda k: k["ideas"][0]["earlier_record"].update(decision=[1])), ("kept kits that are text", lambda k: k["ideas"][0]["earlier_record"].update(kits="abc")),
+                      ("a kept choice that is text", lambda k: k["ideas"][0]["earlier_record"].update(chosen="abc")), ("kept conversations that are text", lambda k: k["ideas"][0]["earlier_record"]["tests"].update(interviews="abc")),
+                      ("kept work that is a list", lambda k: k["ideas"][0].update(earlier_record=[1])), ("a parked test that is a number", lambda k: k["parked"][-1]["record"]["tests"].update(demand=5)),
+                      ("parked tests that are a list", lambda k: k["parked"][-1]["record"].update(tests=[])), ("a parked record that is text", lambda k: k["parked"][-1].update(record="abc"))):
+        k = copy.deepcopy(held_file)
+        mut(k)
+        d, f = folder(k)
+        raw = f.read_bytes()
+        chk, sw, un = run(d, "check", f), run(d, "switch", f, A, "--reason", "Back"), run(d, "unpark", f, B)
+        rest = [run(d, c, f) for c in ALL]
+        check(f"shapes ({name}): check reports it, switch and unpark refuse with one plain line and one next step, nothing is saved and nothing crashes", chk[0] == 1 and "FIX:  file: " in chk[1] and "must be a" in chk[1]
+              and sw[0] == 1 and un[0] == 1 and "the wrong shape, so nothing was changed." in sw[2] and "the wrong shape, so nothing was changed." in un[2] and sw[1].count("NEXT:") == 1 and un[1].count("NEXT:") == 1
+              and f.read_bytes() == raw and "Traceback" not in "".join(x[1] + x[2] for x in [chk, sw, un] + rest), chk[1] + sw[2] + un[2])
+    random.seed(20261205)
+    places = [("ideas", 0, "earlier_record") + p for p in spots(held_file["ideas"][0]["earlier_record"])] + [("parked", len(held_file["parked"]) - 1, "record") + p for p in spots(held_file["parked"][-1]["record"])]
+    trips, runs_made = [], 0
+    for path in random.sample(places, 60):
+        k = copy.deepcopy(held_file)
+        at = k
+        for step in path[:-1]:
+            at = at[step]
+        at[path[-1]] = random.choice([x for x in WRONG if x == x and not isinstance(x, float) and x != "\ud800" and (not isinstance(x, int) or abs(x) < 10 ** 9)])
+        d, f = folder(k)
+        for args in (("check",), ("switch", A, "--reason", "Back"), ("unpark", B), ("sheet",), ("checkin",), ("text",), ("handoff",)):
+            rc, out, err = run(d, args[0], f, *args[1:])
+            runs_made += 1
+            if "Traceback" in out + err or (args[0] != "text" and out.count("NEXT:") != 1):
+                trips.append((path, args[0], (out + err)[-200:]))
+    check(f"shapes: {runs_made} commands on 60 records with one damaged value inside kept or parked work end with one next step and no traceback", not trips, trips[:3])
+    d, f = readied()
+    for cmd in ("check", "checkin", "text", "catalog"):
+        p = subprocess.run(f'"{sys.executable}" -B "{KIT}" {cmd} {"" if cmd == "catalog" else "IdeaLab/lab.json"} | true', shell=True, capture_output=True, text=True, cwd=str(d), timeout=60, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        check(f"broken pipe: {cmd} piped to a reader that has gone away ends quietly", "Traceback" not in p.stderr and "BrokenPipe" not in p.stderr and "Exception ignored" not in p.stderr, p.stderr[-300:])
+    p = subprocess.run(f'"{sys.executable}" -B "{KIT}" checkin IdeaLab/lab.json | head -1', shell=True, capture_output=True, text=True, cwd=str(d), timeout=60, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    check("broken pipe: a check-in piped to head prints its first line and no traceback", p.stdout.startswith("CHECK-IN ") and "Traceback" not in p.stderr and "BrokenPipe" not in p.stderr, p.stderr[-300:])
+
+    # ---- group 3: the backstop, by shape. Every string from the reports is a test
+    honest_base = ready_file(kits=kits())
+    mod.SHAPE = []
+    assert not mod.problems(copy.deepcopy(honest_base))[0]
+
+    def refused(mut):
+        k = copy.deepcopy(honest_base)
+        mut(k)
+        mod.SHAPE = []
+        return mod.problems(k)
+
+    PLACES = {"an idea": lambda k, s: k["ideas"][0].update(recurring_value=s), "the founder's edge": lambda k, s: k["ideas"][0].update(founder_advantage=s), "the reason for the choice": lambda k, s: k["chosen"].update(reason=s),
+              "the reason for the call": lambda k, s: k["decision"].update(reason=s), "the promised result": lambda k, s: k["brief"].update(promised_result=s), "the first version": lambda k, s: k["brief"]["smallest_version"].append(s)}
+    PAGE = {"the promise": lambda k, s: k["kits"]["demand"].update(promise=k["kits"]["demand"]["promise"] + ". " + s), "what they get": lambda k, s: k["kits"]["demand"].update(what_they_get=k["kits"]["demand"]["what_they_get"][:2] + [s]),
+            "the pilot note": lambda k, s: k["kits"]["demand"].update(pilot_note="It is a pilot that runs for four weeks. " + s)}
+
+    def wrong_in(s, places, want_refused):
+        return [name for name, put_ in places.items() if bool(refused(lambda k: put_(k, s))[0]) != want_refused]
+
+    for s in HYPE_NO + HYPE_MORE_NO:
+        wrong = wrong_in(s, PLACES, True)
+        check(f"backstop: a forecast, a result or a market is refused in an idea, the choice, the call and the brief ({s[:60]})", not wrong, wrong)
+    for s in HONEST_OK + HONEST_MORE_OK:
+        wrong = wrong_in(s, PLACES, False)
+        check(f"backstop: a plain fact, a price, a count of what happened, a year or a plan of the member's own passes there ({s[:60]})", not wrong, (wrong, refused(lambda k: PLACES[wrong[0]](k, s))[0][:1] if wrong else ""))
+    for s in HYPE_NO + ["A market of 90 million pet-owning households", "One in three dog owners in the UK, around 4 million people, could use this"]:
+        wrong = wrong_in(s, PAGE, True)
+        check(f"promise page: a forecast, a result or a market is refused ({s[:60]})", not wrong, wrong)
+    for s in PROMISE_OK:
+        wrong = wrong_in(s, PAGE, False)
+        check(f"promise page: an honest line passes ({s[:60]})", not wrong, (wrong, refused(lambda k: PAGE[wrong[0]](k, s))[0][:1] if wrong else ""))
+    for what, items in (("a second way to answer", SECOND_WAY_NO), ("a deadline or a hurry", HURRY_NO), ("praise with a name or a crowd behind it", PRAISE_NO)):
+        for s in items:
+            wrong = wrong_in(s, PAGE, True)
+            check(f"promise page: {what} is refused ({s[:60]})", not wrong, wrong)
+    for s in HURRY_OK:
+        wrong = wrong_in(s, PAGE, False)
+        check(f"promise page: an honest limit or a plain date passes ({s[:60]})", not wrong, (wrong, refused(lambda k: PAGE[wrong[0]](k, s))[0][:1] if wrong else ""))
+    label = lambda k, s: k["kits"]["demand"].update(cta_label=s)
+    for s in BUTTON_NO + HURRY_NO:
+        fix = refused(lambda k: label(k, s))[0]
+        check(f"promise page: the button is one action, with no second one and no hurry ({s[:60]})", bool(fix) and any("kits.demand" in x for x in fix), fix[:1])
+    for s in BUTTON_OK:
+        check(f"promise page: one plain action on the button passes ({s[:60]})", not refused(lambda k: label(k, s))[0], refused(lambda k: label(k, s))[0][:1])
+    source = lambda k, s: (k["ideas"][0]["sources"].update(customer=s), k["ideas"][0]["basis"].update(customer="observed"))
+    for s in SOURCE_NO + SOURCE_MORE_NO:
+        fix = refused(lambda k: source(k, s))[0]
+        check(f"sources: one that names nobody and nothing is refused ({s[:60]})", len(fix) == 1 and "does not say who or what page" in fix[0] and fix[0].endswith("[ideas[0].sources.customer]"), fix[:1])
+    for s in SOURCE_OK + SOURCE_MORE_OK:
+        check(f"sources: one that names a person, a place, a record, a page, a date or a count passes ({s[:60]})", not refused(lambda k: source(k, s))[0], refused(lambda k: source(k, s))[0][:1])
+    look = refused(lambda k: source(k, "Twenty years on shop floors"))[1]
+    check("sources: the founder's own years of work are a line to look at for a claim about customers, and nothing at all for how they reach them", any("is your own years of work" in x and x.endswith("[ideas[0].sources.customer]") for x in look)
+          and not any("years of work" in x for x in refused(lambda k: (k["ideas"][0]["sources"].update(how_to_reach="Twenty years on shop floors"), k["ideas"][0]["basis"].update(how_to_reach="observed")))[1]), look)
+    for s in REASON_LOOK:
+        fix, look = refused(lambda k: k["chosen"].update(reason=s))
+        check(f"choice: a reason that rests on a feeling is a line to look at ({s})", any("Why this one rests on a feeling" in x and x.endswith("[chosen.reason]") for x in look), fix + look)
+    check("choice: a reason that names what was seen gets no such line", not any("rests on a feeling" in x for x in refused(lambda k: k["chosen"].update(reason="I know this list: I worked it at Bright Smile Dental for twelve years"))[1]))
+    ask = lambda k, s: None if s in k["kits"]["interviews"]["questions"] else k["kits"]["interviews"]["questions"].__setitem__(0, s)
+    for s in QUESTION_NO:
+        check(f"questions: a leading question or one about the future is refused ({s[:60]})", any("is leading or about the future" in x for x in refused(lambda k: ask(k, s))[0]), refused(lambda k: ask(k, s))[0][:1])
+    for s in QUESTION_OK:
+        check(f"questions: a question or a request about what happened passes ({s[:60]})", not refused(lambda k: ask(k, s))[0], refused(lambda k: ask(k, s))[0][:1])
+    msg = lambda k, s: k["kits"]["interviews"].update(outreach=s)
+    for s in OUTREACH_NO:
+        check(f"outreach: a message that sells or announces something to sell is refused ({s[:50]})", any("pitches or names a price" in x for x in refused(lambda k: msg(k, s))[0]), refused(lambda k: msg(k, s))[0][:1])
+    for s in OUTREACH_OK:
+        check(f"outreach: a message that only asks for a talk passes, a small thank-you included ({s[:50]})", not refused(lambda k: msg(k, s))[0], refused(lambda k: msg(k, s))[0][:1])
+    check("skill: says plainly that the script is a backstop for common shapes and that the assistant's rules come first", "a backstop that catches the common shapes of these" in skill_now and "A new wording can still get past it. The rules below are yours, and they come first." in skill_now
+          and "It names at least one of these: a person, by name or by role" in skill_now)
+
+    # ---- group 4: the price test passes on a yes, and tests keep their history
+    nobody = ready_file(kits=kits())
+    nobody["tests"]["price"].update(asked=4, committed=0, price_shown="$149 a month")
+    nobody.update(decision=blank["decision"], brief=blank["brief"])
+    nobody["tests"]["prototype"] = blank["tests"]["prototype"]
+    d, f = folder(nobody)
+    got = every(d, f)
+    kit_page_ = (d / "IdeaLab/kits/price.html").read_text()
+    check("price: nobody saying yes is a recorded result that did not pass, said flat out in the next step, the summary and on the page", got["check"][0] == 0 and "NEXT: The test 'Will they pay?' did not pass: 0 of 4 said yes at $149 a month. That is a result." in got["check"][1]
+          and "5. Will they pay? (Did not pass): 0 of 4 said yes at $149 a month" in got["text"][1] and '<span class="state fell">Did not pass</span>' in (d / "IdeaLab/Idea_Lab.html").read_text()
+          and "<em>0 of 4 said yes at $149 a month</em>" in (d / "IdeaLab/Idea_Lab.html").read_text() and "(Passed): 0 of 4" not in got["text"][1], got["check"][1] + got["text"][1])
+    check("price: such a record cannot be made ready, and the box on the kit says what passes", got["ready"][0] == 1 and "not yet passed: Will they pay?; Can they use it without help?" in got["ready"][1] and got["handoff"][0] == 1 and not live_handoff(d)
+          and "At least 1 real customer says yes to the price you named. If nobody says yes, the test did not pass: write down the count, such as 0 of 4 said yes." in kit_page_, got["ready"][1])
+    mod.SHAPE = []
+    files = mod.handoff_files(nobody)
+    check("price: the handoff words say it the same way", all("**Will they pay?**\n\n> Did not pass: 0 of 4 said yes at $149 a month\n" in t for t in files.values()))
+    check("price: the guides say a yes is what passes", "at least 1 of them says yes. Naming the price is not enough" in (SK / "references/tests-and-brief.md").read_text() and "**The test passes only on a yes.**" in (SK / "references/test-kits.md").read_text()
+          and "**The price test passes only on a yes.**" in skill_now and next(g for g in SPEC["gates"] if g["id"] == "price")["bar"].startswith("At least 1 real customer says yes"))
+    flop = base(web_search="no", tests=dict(copy.deepcopy(T2), demand=dict(done=True, what_was_shown="One page", where="The group", shown_to=9, acted=0, what_counted_as_acting="An email")), kits=kits())
+    for seen_by in ("check", "sheet", "kit", "text", "ready"):
+        d, f = folder(flop)
+        run(d, seen_by, f)
+        edit(f, lambda k: k["tests"]["demand"].update(shown_to=14, acted=5))
+        got = run(d, "check", f)
+        check(f"C9: a run that did not pass is remembered when only {seen_by} saw it, so writing over it is a line to look at", "it passes now, and the history shows a run before this one that did not pass" in got[1]
+              and "demand" in [x for e in lab(f)["history"] for x in e.get("failed", [])], got[1])
+    d, f = readied()
+    run(d, "checkin", f)
+    edit(f, lambda k: (k["tests"]["demand"].update(acted=6), k["tests"]["interviews"][1].update(what_it_cost="A whole afternoon")))
+    run(d, "handoff", f), run(d, "kit", f), run(d, "sheet", f)
+    out = run(d, "checkin", f)[1]
+    check("C10: a check-in says what changed since the last check-in, whatever other commands ran in between", "Since the last check-in (" in out and "- the conversations: changed" in out and "- the test numbers: changed" in out, out)
+    edit(f, lambda k: k.update(web_search="yes"))
+    out = run(d, "checkin", f)[1]
+    edit(f, lambda k: k["parked"].append(dict(name="Chair Time", reason="Later", date=today, idea=idea("Chair Time", [1] * 10))))
+    run(d, "checkin", f)
+    edit(f, lambda k: k["parked"][-1]["idea"].update(customer="Someone else entirely"))
+    out2 = run(d, "checkin", f)[1]
+    check("C13: a check-in reports a change of the web search setting and a parked idea rewritten", "- whether the web was searched: changed" in out and "- the parking lot: changed" in out2 and "Nothing has changed" not in out + out2, out + out2)
+    many = ready_file()
+    many["tests"]["demand"]["earlier"] = [dict(shown_to=9, acted=0, what_counted_as_acting="An email", date="2026-11-%02d" % (n + 1), changed=f"try{n}x") for n in range(12)]
+    mod.SHAPE = []
+    line = mod.runs_line(many, "demand")
+    check("C12: with more earlier runs than fit, the latest are shown, each with its true number, and the line says how many came before", line.startswith("3 earlier runs are not shown here. Fourth run (Nov 4, 2026)") and "try11x" in line
+          and "try2x" not in line and "Run 12 (Nov 12, 2026)" in line and line.endswith("Run 13: 9 of 120 acted.") and any("The page shows the latest 9" in x for x in mod.problems(many)[1]), line)
+    d, f = readied()
+    edit(f, lambda k: k["decision"].update(call="stop", reason="Nobody came back"))
+    r = run(d, "ready", f)
+    check("C14: ready says a live handoff no longer stands, and withdraws it", r[0] == 1 and r[1].count("Withdrew ") == 3 and not live_handoff(d) and r[1].count("NEXT:") == 1, r[1])
+    for cmd in ("sheet", "text", "kit"):
+        d, f = readied()
+        edit(f, lambda k: k["decision"].update(call="stop", reason="Nobody came back"))
+        r = run(d, cmd, f)
+        check(f"C14: {cmd} withdraws a handoff the record no longer stands behind, and says so", not live_handoff(d) and (r[1] + r[2]).count("Withdrew ") == 3 and (cmd != "text" or "Withdrew" not in r[1]), r[1] + r[2])
+    d, f = readied()
+    edit(f, lambda k: k["brief"].update(customer="Office managers at practices with two dentists"))
+    r = run(d, "ready", f)
+    check("C14: ready says when the handoff files no longer match a record that is still ready", r[0] == 0 and "LOOK: file: this record has changed since the handoff files were written." in r[1], r[1])
+
+    # ---- group 5: plainer words and small things
+    d, f = folder(base(web_search="no", tests=copy.deepcopy(T1), kits=kits()))
+    got = run(d, "check", f)[1]
+    check("next step: it names who to talk with, from the chosen idea's customer, and never says 'five of them'", "NEXT: Talk with five office managers about the last time the problem came up, and write down what they did." in got and "five of them" not in got
+          and "five of them" not in json.dumps([mod.DO, mod.HELP]) and mod.who_of(base(ideas=[dict(base()["ideas"][0], customer="Color clients of the salon, mostly weekly regulars")] + base()["ideas"][1:])) == "color clients of the salon"
+          and mod.who_of(dict(base(), ideas=[dict(base()["ideas"][0], customer="")] + base()["ideas"][1:])) == "people of the kind you named", got)
+    check("next step: the first step says 'contact', not 'message'", mod.DO["access"][0] == "Write down the names of five people you could contact this week." and "message this week" not in KIT.read_text())
+    out = run(d, "text", f)[1]
+    check("summary: when the next step has a sheet, the summary carries its words: the message and every question", "Your questions are below." in out and "The message that asks for the conversation:\nHi Sam, I am looking into how practices handle overdue recall lists." in out
+          and all(f"{n}. {q}" in out for n, q in enumerate(kits()["interviews"]["questions"], 1)) and "Never ask:\n- Would you use this?" in out and "open your sheet" not in out and "idea_lab" not in out and ".html" not in out, out)
+    d, f = folder(base(mode="fast", web_search="no", kits={"interviews": kits()["interviews"]}))
+    k1 = run(d, "kit", f, "--test", "interviews")
+    out = run(d, "text", f)[1]
+    check("quick pass: it can end with the questions ready, and the summary says parts were skipped, nothing was tested yet, and gives the questions", k1[0] == 0 and "(a quick pass)" in out
+          and "This is a quick pass: some parts were skipped, and nothing has been tested yet. It is a first look, not a decision." in out and "For the step after this one, the message that asks for the conversation:" in out
+          and "7. What have you tried in its place?" in out, k1[1] + out)
+    fast_doc = (SK / "references/fast-mode.md").read_text()
+    check("quick pass: the session and the fast-mode guide end it with the questions, ask an owner the same three things, and call 'little or nothing' a normal answer for what AI adds", "**End with the questions ready.**" in skill_now
+          and "**End with the questions ready.**" in fast_doc and "what customers keep asking for that the business does not sell (`asked_for`" in skill_now and "what do they keep asking for that you do not sell (`asked_for`" in fast_doc
+          and "which problems they have watched customers have more than once" not in skill_now and '"little or nothing" is a normal answer' in skill_now and '"little or nothing" is a normal answer' in fast_doc)
+    d, f = folder(base(mode="fast", web_search="no"))
+    run(d, "sheet", f)
+    r1, mid = run(d, "deepen", f), lab(f)
+    r2, back = run(d, "quick", f), lab(f)
+    r3, r4, r5 = run(d, "sheet", f), run(d, "quick", f), run(d, "deepen", f, "--undo")
+    check("quick: undoing deepen is a command, nothing else changes, the page can be made again, and the timeline says so", mid["mode"] == "full" and r1[1].startswith("Now a full run.") and r2[0] == 0 and back["mode"] == "fast"
+          and r2[1].startswith("A quick pass again. Nothing was removed.") and r2[1].count("NEXT:") == 1 and same_words(f, json.dumps(dict(mid, mode="fast"))) and r3[0] == 0
+          and "Made a quick pass again" in (d / "IdeaLab/Idea_Lab.html").read_text() and "Made a full run" in (d / "IdeaLab/Idea_Lab.html").read_text() and r4[0] == 1 and "already a quick pass" in r4[2] and r5[0] == 1, r2[1] + r4[2])
+    d, f = readied()
+    run(d, "deepen", f, "--undo")
+    check("quick: deepen --undo does the same", lab(f)["mode"] == "fast" and lab(f)["history"][-1]["event"] == "quick")
+    d, f = readied(prepared_for="Harbor Physio")
+    page_now = (d / "IdeaLab/Idea_Lab.html").read_text()
+    kit_pages = [p.read_text() for p in sorted((d / "IdeaLab/kits").glob("*.html"))]
+    HELP_LINE = "Stuck? Tell your assistant: Continue my Idea Lab."
+    check("help line: the foot of the page and of every kit says what to do when stuck, with no address of any kind", HELP_LINE + "</footer>" in page_now and len(kit_pages) == 6 and all(HELP_LINE + "</footer>" in p for p in kit_pages)
+          and "@" not in HELP_LINE and "http" not in HELP_LINE and HELP_LINE not in (d / "IdeaLab/promise/index.html").read_text())
+    hand = live_handoff(d)
+    check("client use: who the record was prepared for is on the page, on every kit and at the top of every handoff file, and the header names the folder", '<p class="for">Prepared for Harbor Physio</p>' in page_now
+          and all("Made %s. Prepared for Harbor Physio</div>" % nice_today in p for p in kit_pages) and hand.count("\nPrepared for: Harbor Physio\n") == 3 and hand.count(f"\nFrom {d.name}/IdeaLab/lab.json on {today}. ") == 3
+          and "Prepared for" not in (d / "IdeaLab/promise/index.html").read_text())
+    check("client use: the field is checked like other words, and the session says to ask which client", "Who it was prepared for must be text" in refused(lambda k: k.update(prepared_for=7))[0][0]
+          and "it promises money or a sure result" in refused(lambda k: k.update(prepared_for="Guaranteed Results Inc"))[0][0] and "If there are several Idea Lab folders" in skill_now and "ask which client before you run anything" in skill_now
+          and "`prepared_for`" in skill_now)
+    check("page: a conversation typed with no notes file is marked as typed from memory, on the page and in the handoff", page_now.count("Typed from memory: no notes were kept") >= 3 and hand.count("> - Typed from memory: no notes were kept") == 15
+          and "From notes: the words in italics are copied from them" in KIT.read_text())
+    check("page: link addresses are printed on paper, the score bar and the chips stay visible in forced colors, and the cost check and the call say what they rest on", 'ul.found a[href]::after{content:" (" attr(href) ")"' in page_now
+          and "@media (forced-colors:active){.meter{border:1px solid CanvasText}.meter i{background:Highlight;forced-color-adjust:none}" in page_now and ".chip,.state,.badge" in page_now.split("forced-colors:active")[1].split("@media print")[0]
+          and "<b>Your stop line, set before the tests:</b> Fewer than two of five say yes." in page_now.split("<h2>The call</h2>")[1].split("</section>")[0])
+    costed = base(web_search="no")
+    costed["ideas"][0]["cost"] = dict(per_use=0.5, uses_per_month=40, other_per_month=5, price_per_month=99)
+    check("page: the cost check says the numbers are the member's own and untested until the price test", "They are your own untested numbers until the price test." in page_of(costed)[1])
+    r = run(d, "ready", f)
+    check("ready: it says the six tests passed and what that does and does not mean, without calling anything a bet", r[0] == 0 and "The six small tests passed. That means the smallest version is worth building next, and nothing more. It does not prove demand" in r[1]
+          and "bet" not in r[1] and "bet" not in KIT.read_text().split("def cmd_ready")[1].split("\ndef ")[0])
+    build = (d / "IdeaLab/handoff/build-it.md").read_text()
+    check("handoff: no brief list stands twice in the file for Build It", all(build.count(f"**{label}**") == 1 for _, label, _ in SPEC["brief"]))
+    told_rows = researched(row, web_search="no")
+    told_rows["chosen"]["idea"] = "First 30 Days"
+    mod.SHAPE = []
+    web_line = mod.handoff_files(told_rows)["build-it"]
+    check("handoff: rows the member supplied are said to come from the member, not called unchecked", "The rows marked Found above came from the member, who opened those pages. The assistant did not search for them or check them." in web_line
+          and "were not checked" not in web_line and "so who else sells this and what it costs were not checked" in mod.handoff_files(ready_file())["build-it"])
+    twenty = ready_file()
+    twenty["tests"]["interviews"] = [dict(conv, who=f"Manager {n}") for n in range(19)] + [dict(conv, who="Manager 99", recent_behavior="Said it sounds great")]
+    mod.SHAPE = []
+    check("counts: the number of conversations recorded is the true one", mod.seen_lines(twenty)["interviews"] == "19 conversations count, of 20 recorded. 5 needed" and mod.seen_lines(ready_file())["interviews"] == "5 conversations recorded, 5 needed")
+    eight = base()
+    for i in eight["ideas"]:
+        i["scores"] = {}
+    eight["chosen"].update(reason="", riskiest_assumption="", cheapest_test="", stop_if="")
+    eight["founder"].update(experience="")
+    rc, out = fixes(lambda k: None, eight)
+    n_fix = int(re.search(r"(\d+) to fix", out).group(1))
+    check("grammar: one more thing to fix is 'is listed', never 'the other 1 are'", "The other 1 are" not in KIT.read_text() and "{'is' if len(fix) - SHOWN == 1 else 'are'} listed once these are done" in KIT.read_text() and n_fix == 8
+          and "NEXT: Fix the 7 things above first. The other 1 is listed once these are done." in out and "and 1 more to fix. It is listed once these are done." in out, out)
+    sized = lambda **kw: refused(lambda k: k["kits"]["demand"].update(pilot_note="It is a pilot. I can take three practices this month.", **kw))[1]
+    check("lines that clear: the size of the pilot is confirmed once, in a field, and the line goes away", any("it states the size of the pilot" in x and "size_confirmed" in x for x in sized()) and not any("size of the pilot" in x for x in sized(size_confirmed="yes"))
+          and "size_confirmed" not in mod.promise_page(dict(honest_base, kits=dict(honest_base["kits"], demand=dict(honest_base["kits"]["demand"], size_confirmed="yes, three"))))
+          and "yes, three" not in mod.promise_page(dict(honest_base, kits=dict(honest_base["kits"], demand=dict(honest_base["kits"]["demand"], size_confirmed="yes, three")))))
+    gaps = copy.deepcopy(rec)
+    gaps.update(how_often="", what_it_cost="")
+    gaps["quotes"].update(how_often=[], what_it_cost=[])
+    rc, out, d, f = said_of(gaps, cmds=("check",))
+    edit(f, lambda k: k["tests"]["interviews"][0].update(asked_no_answer=["what_it_cost"]))
+    out2 = run(d, "check", f)[1]
+    edit(f, lambda k: k["tests"]["interviews"][0].update(asked_no_answer=["what_it_cost", "how_often"]))
+    out3, sh = run(d, "check", f)[1], run(d, "sheet", f)
+    check("lines that clear: a part the member asked about and got no answer to is recorded, and is no longer asked for", "what it cost them. If you asked and they had no answer, list the part in asked_no_answer" in out
+          and "not answered, ask next time: how often it comes up, or when it last happened. If you asked" in out2 and "not answered, ask next time" not in out3 and sh[0] == 0
+          and "Asked, and they had no answer: how often it comes up, or when it last happened, what it cost them." in (d / "IdeaLab/Idea_Lab.html").read_text(), out2 + out3)
+    edit(f, lambda k: k["tests"]["interviews"][0].update(asked_no_answer=["price"]))
+    check("lines that clear: only the four parts of a conversation can be listed", "asked_no_answer may only name recent_behavior, how_often, what_it_cost, what_they_do_instead, not 'price'" in run(d, "check", f)[1])
+    risky = lambda risks: refused(lambda k: k["ideas"][0].update(sensitive=["money"], risks=risks))
+    check("sensitive: 'nothing can go wrong' as the risk on an idea that touches money is a line to look at", any("'what could go wrong' says nothing can" in x for x in risky("Nothing can go wrong with this one.")[1])
+          and any("says nothing can" in x for x in risky("There are no real risks here at all.")[1]) and not any("says nothing can" in x for x in risky("A wrong figure could cost an owner a month of margin. The owner checks every sheet.")[1]))
+    cat = json.loads(run(d, "catalog")[1])
+    check("plain names: the catalog and every line to fix or to look at name the tests the way the page does", [t["label"] for t in cat["tests"]] == [SPEC["plain"]["tests"][g] for g in mod.TEST_IDS]
+          and [g["label"] for g in SPEC["gates"]] == [SPEC["plain"]["tests"][g] for g in mod.TEST_IDS] and not re.search(r"A demand test|A price test|A first-use test|Five problem conversations|delivered by hand", json.dumps(cat))
+          and "The kit for 'Do people want it?'" in refused(lambda k: k["kits"]["demand"].update(promise=""))[0][0])
+    one_kit = kitted()[2]
+    notes_page = (one_kit / "IdeaLab/kits/interviews.html").read_text()
+    check("notes sheet: its boxes follow the questions on the sheet, one for each, and the old box is renamed in the assets", notes_page.count("<b>4. What happened to the names you did not reach?</b>") == 5
+          and SPEC["kit_fixed"]["notes_sheet"][3] == "How often, or when it last happened" and dict(mod.FOUR)["how_often"] == "How often it comes up, or when it last happened")
+    check("versions: script 2.3 with assets 2.2", mod.VERSION == "2.3" and SPEC["version"] == "2.2" and run(d, "selfcheck")[1].strip() == "Idea Lab script 2.3, assets 2.2: ready")
 
     print(f"\n{sum(RESULTS)}/{len(RESULTS)} passed")
     sys.exit(0 if all(RESULTS) else 1)
