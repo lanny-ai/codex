@@ -4,9 +4,9 @@ A kit is everything the member needs in hand to run one test: the words to say, 
 
 Prepare the kit for the test the member is on, not all six at once. An idea must be chosen first. `kit` refuses while any `FIX` line remains in the file, and `kit --test interviews` writes one kit only.
 
-Each time `kit` writes a page, tell the member the file name (for example `IdeaLab/kits/interviews.html`), that it opens in a browser, and that it prints from there. Every kit page starts with a box, "This test passes when:", and links back to the main page. On a phone the sheets to write on are left out: the member reads the questions there, types notes in their notes app, and pastes them to you.
+Each time `kit` writes a page, tell the member the file name (for example `IdeaLab/kits/interviews.html`), which folder it is in, that a double-click opens it in a browser, and that it prints from the browser's Print. Then run `sheet` again, so the main page's next-step box links straight to it. The first time, call it "your sheet for this step"; after that, "kit" is fine. Every kit page starts with a box, "This test passes when:", which states the pass mark as a number ("At least 3 real customers finish the first task without your help."), and links back to the main page. If the member cannot open files, paste the words of the kit into the chat. On a phone the sheets to write on are left out: the member reads the questions there, types notes in their notes app, and pastes them to you.
 
-The kits belong to the chosen idea, noted in `kits_for`. If the chosen idea changes, `kit` refuses to print the old kits under the new name: rewrite them for the new idea, then put its name in `kits_for`. A kit page on disk that the record no longer stands behind is replaced with a short notice that begins "Set aside on", and the command says which.
+The kits belong to the chosen idea, like everything else done for it. The chosen idea is changed with `switch`, or with a stop and `park`, never by hand: the kits then go with their idea and the next idea starts with none. If the choice is changed by hand anyway, `kit` refuses to print one idea's kits under another's name. A kit page on disk that the record no longer stands behind is replaced with a short notice that begins "Set aside on", and the command says which.
 
 Every example below is made up, for a made-up founder who wants to help small dog grooming salons rebook their regulars. Write the member's kit in the member's words, for their customer. Do not copy these.
 
@@ -21,7 +21,7 @@ The script checks kits by the shape of the words. It is a backstop. You are the 
 | `places` | A list of where the founder knows these people: a club, a past job, a customer list. Required. |
 | `note` | One line of your own to the member. Optional. |
 
-The page gives five ruled lines under each place for names. The bar is five people the founder can reach without paid ads.
+The page gives five ruled lines under each place for names. The bar is five people the founder can reach without paying for ads.
 
 Example: `"places": ["The Saturday groomers' meetup", "Salons I trained people for", "The supplier's morning delivery round"]`
 
@@ -78,7 +78,7 @@ Bad, and why:
 
 A polite request about the past is fine: "Could you walk me through last Monday?", "Can you tell me about the last time it happened?", "Would you show me how you did it last week?" The same opening about the future is not: "Could you see yourself using this?"
 
-The fixed "Never ask" list on the page: "Would you use this?", "Do you think this is a good idea?", "How much would you pay?", "If we built this, would you buy it?", and anything about your idea before they have told you about their week.
+The fixed "Never ask" list on the page: "Would you use this?", "Do you think this is a good idea?", "How much would you pay?", "If we built this, would you buy it?", and anything about your idea before they have told you what happened.
 
 When the member comes back with notes, follow `references/notes-to-records.md`.
 
@@ -98,12 +98,12 @@ When the member comes back with notes, follow `references/notes-to-records.md`.
 
 ### The rules of the page
 
-1. **One call to action.** One button, one target. No second link, no phone number, no "or email me", no social handle, no "book a call" anywhere in the text.
+1. **One call to action.** One button, one target. No second link, no phone number, no "or email me", no social handle, no "book a call" anywhere in the text, and no second thing to do in the words on the button itself: "Email Priya or call the front desk" is two.
 2. **The member supplies the target.** Ask: "Where should people go to say yes? A link of yours or your email address." Never invent an address. An email address becomes a button that opens an email to it, with the headline as the subject. The page also prints the target as plain text under the button, so someone holding a printout, or with no mail app, can still answer. That printed target is the same one thing to do, not a second one. Tell the member to try the button before showing the page to anyone.
 3. **A pilot note.** It says plainly that this is a pilot: done by hand, small, and what the person can expect.
-4. **No testimonials and no customer counts.** A pilot has none yet. No quote from a customer, no star rating, no "trusted by", no "used by", no logos, no "as seen in".
-5. **No scarcity and no time pressure.** No "only 3 spots left", no "offer ends Friday". A true size for the pilot is fine ("I can take three salons"). The script asks you to confirm it with the member. Ask them.
-6. **No promise of money or results.** No amount of money, no percentage, no "double", no "more bookings", no "never again", no hours saved with a number. Say what the person gets, not what it will earn them. The price is not on this page. It belongs in the price test.
+4. **No testimonials and no customer counts.** A pilot has none yet. No quote from a customer, no praise handed to a named person with or without quote marks ("Tom says it is the best report he has seen"), no star rating, no "trusted by", no "used by", no logos, no "as seen in".
+5. **No scarcity and no time pressure.** No "only 3 spots left", no "offer ends Friday", no deadline for answering ("reply by Friday to get in"). A true size for the pilot is fine ("I can take three salons"). The script asks you to confirm it with the member. Ask them.
+6. **No promise of money or results.** No amount of money, no percentage, no share ("a third of the time", "half the cost"), no "double", no "more bookings", no "never again", no hours saved with a number. Say what the person gets, not what it will earn them. The price is not on this page. It belongs in the price test.
 7. **Nothing collected, nothing loaded.** The page is one file. It has no form, no tracking and nothing from other sites. The counting is the member's, by hand.
 8. **The member shares it, and only it.** The kit page gives two ways anyone can do. One: open the page, choose Print, and either print it or save it as a PDF, then hand over the paper or send the PDF. Two: paste the plain-text version from the kit page into an email or a message. It has the same words and the same one thing to do, and nothing added. Say to the member: share only that one page. The rest of the IdeaLab folder holds your notes and other people's words: never upload or send the folder. If they want it online as a web page, offer the Lead Capture session. You publish nothing and send nothing.
 
@@ -185,7 +185,7 @@ Example: `task`: "Open this week's list and send the first note." `say_before`: 
 - **Any kit:** a promise of money or a sure result, a forecast, a claim that the idea is legal or within the rules, a blank or a placeholder, an em or en dash, a field name it does not know, text over 2,000 letters, a list over 30 items, kits with no idea chosen.
 - **`access`:** no places.
 - **`interviews`:** no outreach message; fewer than 6 or more than 9 questions; a question that is leading, hypothetical or about the future; the same question twice; a question too short to be one; an outreach message that pitches, sells, describes the product or names a price or a discount.
-- **`demand`:** an empty required field; a pilot note that does not say it is a pilot; a target that is not one link or one email address; more than one call to action; a testimonial or a customer count; false scarcity; a promise of money or a result; any amount of money or percentage; a result of the founder's own that the record does not hold.
+- **`demand`:** an empty required field; a pilot note that does not say it is a pilot; a target that is not one link or one email address; more than one call to action, in the text or in the words on the button; a testimonial, praise from a named person or a customer count; false scarcity or a deadline for answering; a promise of money or a result; any amount of money, percentage or share of improvement; a result of the founder's own that the record does not hold.
 - **`delivered`:** no steps.
 - **`price`:** no price, no words that name it, nothing that counts as a commitment; a script that pressures; anything promised beside the price.
 - **`prototype`:** no task.

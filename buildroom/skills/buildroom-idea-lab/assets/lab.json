@@ -1,5 +1,5 @@
 {
- "version": "2.0",
+ "version": "2.1",
  "note": "Idea Lab scores opportunities and tracks what has been tested. A score is a way to compare ideas, never a forecast. Passing a gate means only that the next small test is worth running.",
  "labels": {
   "observed": "You saw it yourself, or you hold the record.",
@@ -7,6 +7,14 @@
   "inferred": "Reasoned from what you saw or were told.",
   "hypothesis": "A guess that has not been tested.",
   "unknown": "Nobody knows yet."
+ },
+ "plain": {
+  "labels": {"observed": "Seen it myself", "reported": "Someone told me", "inferred": "Worked out", "hypothesis": "A guess so far", "unknown": "Not known yet"},
+  "source": {"observed": "seen", "reported": "told by", "inferred": "worked out from", "hypothesis": "from", "unknown": "from"},
+  "tests": {"access": "People you can reach", "interviews": "Five conversations about the problem", "demand": "Do people want it?", "delivered": "Do it by hand for three people",
+            "price": "Will they pay?", "prototype": "Can they use it without help?"},
+  "founder": [["experience", "What you have done for work"], ["strengths", "What you are good at"], ["problems_seen", "Problems you have watched happen"], ["people_they_can_reach", "Who you can reach"],
+              ["constraints", "What you want to stay away from"], ["hours_per_week", "Hours a week for testing"], ["budget", "Money for testing"]]
  },
  "claims": [
   ["customer", "Who it is for"],
@@ -20,20 +28,26 @@
   {"id": "pain", "label": "It hurts, and often", "ask": "How often does the problem come up, and what does it cost them when it does?", "anchors": ["Rare or mild", "Either often or costly", "Often and costly"]},
   {"id": "current_spend", "label": "They already pay or work around it", "ask": "Do they spend money or real time on it today?", "anchors": ["They do nothing", "A free or clumsy workaround", "They pay for something now"]},
   {"id": "recurring_value", "label": "They would come back", "ask": "Is the value there every week or month, or once?", "anchors": ["Once", "Now and then", "On a regular rhythm"]},
-  {"id": "first_use_value", "label": "It helps the first time", "ask": "Do they get a useful result in the first sitting?", "anchors": ["Only after weeks", "After some setup", "In the first sitting"]},
+  {"id": "first_use_value", "label": "It helps the first time", "ask": "Do they get a useful result the first time they use it?", "anchors": ["Only after weeks", "After some setup", "The first time"]},
   {"id": "narrow_scope", "label": "It is one small thing", "ask": "Could the first version do one job for one kind of person?", "anchors": ["It needs many parts", "A few parts", "One job, one person"]},
-  {"id": "advantage", "label": "You have an edge", "ask": "Do you know something, hold data or have trust here that others lack?", "anchors": ["None yet", "Some experience", "Years in it, or data nobody else has"]},
-  {"id": "distribution", "label": "You have a way to be seen", "ask": "Is there a place these people already gather where you are welcome?", "anchors": ["No channel", "One you would have to build", "One you already have"]},
+  {"id": "advantage", "label": "You have an edge", "ask": "Do you know something, have records or have trust here that others lack?", "anchors": ["None yet", "Some experience", "Years in it, or records nobody else has"]},
+  {"id": "distribution", "label": "You have a way to be seen", "ask": "Is there a place these people already gather where you are welcome?", "anchors": ["Nowhere yet", "One you would have to build", "One you already have"]},
   {"id": "margin", "label": "The sums could work", "ask": "After the cost of delivering it, including any AI cost, is there room left at a price they would pay?", "anchors": ["Unlikely", "Unclear", "Clearly"]},
-  {"id": "safety", "label": "It is safe to offer", "ask": "Are privacy, safety and platform rules manageable for one person?", "anchors": ["Heavy rules or real risk", "Some care needed", "Light"]}
+  {"id": "safety", "label": "It is safe to offer", "ask": "Can one person handle the privacy and safety side of this, and the rules of any site or app it depends on?", "anchors": ["Heavy rules or real risk", "Some care needed", "Light"]}
  ],
  "gates": [
-  {"id": "access", "label": "People you can reach", "need": "A narrow customer is named and you can reach at least five of them without paid ads."},
-  {"id": "interviews", "label": "Five problem conversations", "need": "At least five conversations about the problem, with no pitch: what they did recently, how often, what it cost, what they do instead."},
-  {"id": "demand", "label": "A demand test", "need": "A clear promise and one thing to do, shown to real target customers. Count who saw it and who acted. Compliments do not count."},
-  {"id": "delivered", "label": "The result, delivered by hand", "need": "You produce the promised result by hand for at least three real customers and record the time, the quality and what went wrong."},
-  {"id": "price", "label": "A price test", "need": "Real prospects see a specific price or are asked to commit. Saying they would pay is weak evidence. Nobody is charged without their clear agreement."},
-  {"id": "prototype", "label": "A first-use test", "need": "At least three real customers try the first task without your help. Record who finished, how long it took and where they got stuck."}
+  {"id": "access", "label": "People you can reach", "need": "You have named one kind of customer, and you can reach at least five of them without paying for ads.",
+   "bar": "At least 5 people of one kind, written down, whom you can reach without paying for ads."},
+  {"id": "interviews", "label": "Five problem conversations", "need": "At least five conversations about the problem, without selling anything: what they did recently, how often, what it cost, what they do instead.",
+   "bar": "At least 5 conversations that count. Each one says who it was, what they did the last time the problem came up, and what they do instead."},
+  {"id": "demand", "label": "A demand test", "need": "A clear promise and one thing to do, shown to real customers of the kind you named. Count who saw it and who acted. Compliments do not count.",
+   "bar": "At least 1 of the people you show it to does the one thing on the page. Compliments do not count."},
+  {"id": "delivered", "label": "The result, delivered by hand", "need": "You produce the promised result by hand for at least three real customers and record the time, the quality and what went wrong.",
+   "bar": "At least 3 real customers get a good result from you, done by hand."},
+  {"id": "price", "label": "A price test", "need": "Real customers hear one specific price and are asked to say yes or no. Saying they would pay does not count. Nobody is charged without their clear agreement.",
+   "bar": "You have named the price to at least 1 real customer and written down the answer. Count how many of them say yes."},
+  {"id": "prototype", "label": "A first-use test", "need": "At least three real customers finish the first task without your help. Record who finished, how long it took and where they got stuck.",
+   "bar": "At least 3 real customers finish the first task without your help."}
  ],
  "brief": [
   ["customer", "One customer", "text"], ["job", "One job", "text"], ["promised_result", "One promised result", "text"],
@@ -44,15 +58,15 @@
   ["acceptance_tests", "How you will know it works", "list"], ["stop_conditions", "What would make you stop", "list"]
  ],
  "sensitive": {
-  "health": "A wrong answer about health can hurt someone. A qualified health professional must check what this tells people before anyone relies on it.",
-  "money": "A wrong answer about money can cost someone money. A qualified person, such as an accountant, must check it before anyone relies on it.",
-  "legal": "This page is not legal advice. A lawyer must check anything that reads like advice before a customer sees it.",
-  "children": "Anything used by or about children needs a parent or guardian's clear agreement, and extra care with what is collected and kept."
+  "health": "Because this touches people's health, have a health professional check the first few things it tells people. That is all.",
+  "money": "Because this touches people's money, have someone who does this for a living check your first few plans. That is all.",
+  "legal": "Because this can read as legal advice, have a lawyer read the first few things it tells people. This page is not legal advice.",
+  "children": "Because this involves children, ask a parent or guardian to agree first, and keep as little about a child as you can."
  },
  "cost": {"thin_share": 30},
  "research_claims": ["customer", "painful_job", "current_alternative", "recurring_value", "how_to_reach", "competitor", "price", "complaint"],
  "kit_fixed": {
-  "never_ask": ["Would you use this?", "Do you think this is a good idea?", "How much would you pay?", "If we built this, would you buy it?", "Anything about your idea before they have told you about their week"],
+  "never_ask": ["Would you use this?", "Do you think this is a good idea?", "How much would you pay?", "If we built this, would you buy it?", "Anything about your idea before they have told you what happened"],
   "notes_sheet": ["Who", "Date", "What they did the last time", "How often", "What it cost them", "What they do instead", "Their exact words"],
   "count_sheet": ["Where it was shown", "Date", "Shown to", "Acted", "What counted as acting"],
   "delivery_sheet": ["Customer", "Hours it took", "Was the result good", "What went wrong"],

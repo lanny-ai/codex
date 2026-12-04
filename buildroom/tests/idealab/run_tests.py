@@ -26,6 +26,18 @@ def line_at(out, path, *texts):
     return any(l.rstrip().endswith(f"[{path}]") and all(x in l for x in texts) for l in out.splitlines())
 
 
+def noid(v):
+    """A record with the ids and the owner note taken out, to compare what the member typed. The script gives those, never the member."""
+    if isinstance(v, dict):
+        return {k: noid(x) for k, x in v.items() if k not in ("id", "idea_id", "ids_given", "work_for", "kits_for", "brief_for")}
+    return [noid(x) for x in v] if isinstance(v, list) else v
+
+
+def screen(page):
+    """A page as it stands on a screen: what is folded away there is printed a second time for paper only, and that second copy is left out here."""
+    return re.sub(r'<div class="paper-only">.*?</div><!--/paper-->', "", page, flags=re.S)
+
+
 def launch(cwd, *args):
     """One real launch of the script, as a member's assistant runs it. Kept for the checks that are about the launch itself."""
     p = subprocess.run([sys.executable, "-B", str(KIT), *map(str, args)], capture_output=True, text=True, cwd=str(cwd), timeout=120, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
@@ -150,7 +162,8 @@ def main():
     check("sheet: no page while something must change", run(w, "sheet", kf)[0] != 0 and not (w / "IdeaLab/Idea_Lab.html").exists())
 
     def full():
-        k = json.loads(kf.read_text())
+        k = noid(json.loads(kf.read_text()))  # the page command now notes the ids in the file; a fixture starts without them
+        k["history"] = []
         k["founder"].update(experience="Twelve years at the front desk of a dental practice.", strengths="Scheduling", constraints="No coding", hours_per_week="8", budget="$500",
                             people_they_can_reach="Forty office managers from two study clubs.", problems_seen="Recall lists nobody works.")
         k["ideas"] = [idea("Recall Rescue", [2, 2, 1, 2, 2, 2, 2, 2, 1, 1], {"customer": "observed", "painful_job": "observed", "current_alternative": "reported", "recurring_value": "hypothesis", "how_to_reach": "observed"},
@@ -231,14 +244,14 @@ def main():
         return k, order
 
     for n, want in ((1, "Talk with five of them about the last time the problem came up"), (2, "Show your one-page promise to real customers"), (3, "Do the work by hand for three real customers"),
-                    (4, "Name one specific price to real prospects"), (5, "Watch three real customers try the first task without your help")):
+                    (4, "Name one specific price to real customers"), (5, "Watch three real customers try the first task without your help")):
         rc, out = fixes(lambda k: None, tested(n)[0])
         check(f"tests: after test {n}, the next step says what to do and when it passes ({want[:20]})", rc == 0 and f"NEXT: {want}" in out and "(Passes " in out.split("NEXT: ")[1], out)
     k3 = tested(3)[0]
     rc, out = fixes(lambda k: k["tests"].update(interviews=k["tests"]["interviews"][:3]), k3)
     check("tests: a demand test cannot make up for missing conversations", rc != 0 and "an earlier test is not: Five problem conversations" in out and "cannot make up for an earlier one" in out)
     rc, out = fixes(lambda k: k["tests"]["interviews"].__setitem__(0, dict(who="A friend", recent_behavior="", what_they_do_instead="")), tested(2)[0])
-    check("tests: a conversation with no recent behavior does not count", "1 of the conversations do not count yet" in out and "4 of 5 done" in out)
+    check("tests: a conversation with no recent behavior does not count", "1 of the conversations does not count yet" in out and "4 of 5 done" in out)
     rc, out = fixes(lambda k: k["tests"]["interviews"].__setitem__(0, dict(conv, recent_behavior="Said it was a cool idea")), tested(2)[0])
     check("tests: an opinion is not something they did", line_at(out, "tests.interviews[0].recent_behavior", "what they did recently reads as a guess or an opinion ('it was a cool'), not something they did. It does not count toward the five yet"))
     rc, out = fixes(lambda k: k["tests"]["demand"].update(what_counted_as_acting=""), k3)
@@ -295,9 +308,10 @@ def main():
     rc, out, _ = run(w, "sheet", kf)
     page = (w / "IdeaLab/Idea_Lab.html").read_text()
     check("page: the founder's name is the headline and one next step is on top", rc == 0 and "<h1>Dana Reyes</h1>" in page and page.count("Your next step") == 1 and "Show your one-page promise to real customers" in page)
-    check("page: the chosen idea comes first, with its score out of 20", page.index("Recall Rescue") < page.index("First 30 Days") and '<span class="badge">Chosen</span>' in page and "<b>17</b><small>out of 20</small>" in page)
+    check("page: the chosen idea comes first, with its score out of 20", page.index("Recall Rescue") < page.index("First 30 Days") and '<span class="badge">Chosen</span>' in page and "<b>17</b><small>out of 20, by your own scores</small>" in page)
     check("page: every claim carries its label", page.count('class="chip observed"') >= 3 and page.count('class="chip hypothesis"') >= 10)
-    check("page: the ten questions side by side with totals", all(c["label"] in page.replace("&#x27;", "'") for c in SPEC["criteria"]) and re.sub(r' data-label="[^"]*"', "", page).count("<td>17</td><td>13</td><td>12</td>") == 1)
+    check("page: the ten questions side by side with totals", all(c["label"] in page.replace("&#x27;", "'") for c in SPEC["criteria"]) and re.sub(r' data-label="[^"]*"', "", page).count("<td><span><b>17</b></span></td><td><span><b>13</b></span></td><td><span><b>12</b></span></td>") == 1
+          and '<td class="s2" data-label="Recall Rescue"><span><b>2</b><small>You know them already</small></span></td>' in page)
     check("page: the six tests in order, two done and one current", page.count('<li class="done">') == 2 and page.count('<li class="now" aria-current="step">') == 1 and page.count("aria-current") == 1 and "5 conversations recorded, 5 needed" in page)
     check("page: says what would change the founder's mind", "Stop or change course if" in page and "Fewer than two of five say yes." in page)
     check("page: promises nothing and names no other tool", "nothing here predicts sales, income" in page and "Nobody can promise those" in page and "buildroom-" not in page and "Build Room" not in page)
@@ -348,12 +362,12 @@ def main():
 
     # ---- starting a version 2 file
     k = lab(f0)
-    check("new: writes a version 2 file on the new path, as a full run", k["version"] == "2.0" and k["path"] == "new" and k["mode"] == "full" and "sells" not in k["founder"] and k["parked"] == [] and k["history"] == [])
+    check("new: writes a version 2 file on the new path, as a full run", k["version"] == "2.1" and k["path"] == "new" and k["mode"] == "full" and "sells" not in k["founder"] and k["parked"] == [] and k["history"] == [])
     d, f = folder()
     f.unlink()
     rc, out, _ = run(d, "new", "--name", "A", "--path", "existing", "--fast")
     k = lab(f)
-    check("new: --path existing --fast writes the path, the mode and the business fields", rc == 0 and k["version"] == "2.0" and k["path"] == "existing" and k["mode"] == "fast" and k["founder"]["sells"] == ""
+    check("new: --path existing --fast writes the path, the mode and the business fields", rc == 0 and k["version"] == "2.1" and k["path"] == "existing" and k["mode"] == "fast" and k["founder"]["sells"] == ""
           and k["founder"]["customers_reachable"] is None and k["parked"] == [] and k["history"] == [] and k["kits"] == {} and k["web_search"] == "", k)
     check("new: says what each flag means", "Existing-business path: fill founder.sells, serves, customers, customers_reachable and asked_for from the Business File before asking anything." in out
           and 'Fast mode: three questions, three ideas, the ten scores, a choice and the first step. "idea_lab.py deepen" later makes it a full run.' in out and out.startswith("Started "), out)
@@ -401,9 +415,12 @@ def main():
     kk["ideas"][1].update(sensitive=["money", "children"], risks="A wrong sum could cost a family money. The practice owner checks each one.")
     rc, page, out = page_of(kk)
     check("sensitive: the page carries a plain note for each category", rc == 0 and all(f"<b>Take care: {c}.</b> {SPEC['sensitive'][c]}".replace("'", "&#x27;") in page for c in ("health", "legal", "money", "children")), out)
-    check("sensitive: ideas marked none carry no note", page.count('class="risknote"') == 4)
-    check("spec: a plain note for each of the four categories", list(SPEC["sensitive"]) == ["health", "money", "legal", "children"] and "hurt someone" in SPEC["sensitive"]["health"] and "professional must check" in SPEC["sensitive"]["health"]
-          and "not legal advice" in SPEC["sensitive"]["legal"] and "lawyer must check" in SPEC["sensitive"]["legal"] and "cost someone money" in SPEC["sensitive"]["money"] and "parent or guardian" in SPEC["sensitive"]["children"])
+    check("sensitive: each note is shown once on the page, not once for each idea, and names the ideas it is about", page.count('class="risknote"') == 4 and all(page.count(f"<b>Take care: {c}.</b>") == 1 for c in SPEC["sensitive"])
+          and "<span>This is about: " in page, page.count('class="risknote"'))
+    check("spec: a plain note for each of the four categories, that says what to do and not who to hire", list(SPEC["sensitive"]) == ["health", "money", "legal", "children"]
+          and SPEC["sensitive"]["money"] == "Because this touches people's money, have someone who does this for a living check your first few plans. That is all."
+          and "have a health professional check" in SPEC["sensitive"]["health"] and "not legal advice" in SPEC["sensitive"]["legal"] and "have a lawyer read" in SPEC["sensitive"]["legal"] and "parent or guardian" in SPEC["sensitive"]["children"]
+          and not any(x in " ".join(SPEC["sensitive"].values()) for x in ("qualified", "accountant", "must check")))
 
     # ---- the path for a business that already has customers
     def existing(reach=12, **founder):
@@ -472,14 +489,14 @@ def main():
     PAGES.append(page)
     check("fast: the page is marked as a quick pass", rc == 0 and '<span class="badge quick">Quick pass</span>' in page and '<span class="badge">Chosen</span>' in page)
     check("fast: the page lists what was skipped and says nothing was tested", "<h2>Skipped in this quick pass</h2>" in page and all(f"<li>{x}</li>" in page for x in (
-        "The problems you have seen yourself", "The belief that sinks the idea if wrong", "What would make you stop", "The sensitivity setting for Insurance Answers"))
-        and "What you have done for work" not in page and "Nothing here was tested. A quick pass is a first look, not a decision." in page)
+        "The problems you have seen yourself", "What would have to be true for this idea to work", "What would make you stop", "A check on whether a wrong answer could hurt someone: Insurance Answers"))
+        and "What you have done for work" not in page.split("<h2>Skipped in this quick pass</h2>")[1].split("</section>")[0] and "Nothing here was tested. A quick pass is a first look, not a decision." in page)
     before = lab(f)
     rc, out, _ = run(d, "deepen", f)
     after = lab(f)
     rest = lambda k: {a: b for a, b in k.items() if a not in ("mode", "history")}
     check("deepen: makes it a full run and says what must now change", rc == 1 and out.startswith("Now a full run. Nothing was removed.") and out.count("NEXT:") == 1 and "FIX:  chosen: What would make you stop is empty" in out and "4 to fix" in out and "NEXT: Fix the 4 things above first." in out, out)
-    check("deepen: nothing but the mode and one history entry changes", rest(before) == rest(after) and before["mode"] == "fast" and after["mode"] == "full" and before["history"] == []
+    check("deepen: nothing but the mode, the ids and one history entry changes", noid(rest(before)) == noid(rest(after)) and [i["id"] for i in after["ideas"]] == ["i1", "i2", "i3"] and after["chosen"]["idea_id"] == "i1" and before["mode"] == "fast" and after["mode"] == "full" and before["history"] == []
           and len(after["history"]) == 1 and after["history"][0]["event"] == "deepen" and after["history"][0]["date"] == today and after["history"][0]["fix"] == 4)
     rc, out, _ = run(d, "check", f)
     check("deepen: the full rules apply afterwards", rc != 0 and "FIX:  chosen: What would make you stop is empty" in out and "FIX:  founder: The problems you have seen yourself is empty" in out and "skipped in the quick pass" not in out, out)
@@ -494,7 +511,7 @@ def main():
     PAGES.append(page)
     check("deepen: once filled in, the page is no longer a quick pass", rc == 0 and "Quick pass" not in page and "Skipped in this quick pass" not in page and "Timeline" in page and "Made a full run" in page, out)
     rc, page, _ = page_of(base(mode="fast", web_search="no"))
-    check("fast: a quick pass with nothing skipped says so", rc == 0 and "Quick pass" in page and "Nothing was skipped. To make this a full run, tell your assistant: Continue my Idea Lab." in page and "Run deepen" not in page)
+    check("fast: a quick pass with nothing skipped says so", rc == 0 and "Quick pass" in page and "Nothing was skipped. To make this a full run, tell your assistant: Make my Idea Lab a full run." in page and "Run deepen" not in page)
 
     # ---- the parking lot
     blank = lab(f0)
@@ -511,26 +528,26 @@ def main():
     rc, out, err = run(d, "park", f, "Tooth Fairy", "--reason", "No time")
     check("park: the idea must be on the list", rc != 0 and "Cannot park 'Tooth Fairy': it is not one of the ideas" in err and f.read_bytes() == raw, err)
     rc, out, err = run(d, "park", f, "Recall Rescue", "--reason", "No time")
-    check("park: the chosen idea cannot be parked before a call to stop", rc != 0 and "Cannot park 'Recall Rescue': it is the chosen idea. Make the call to stop it first, or choose another idea" in err and f.read_bytes() == raw, err)
+    check("park: the chosen idea cannot be parked before a call to stop", rc != 0 and "Cannot park 'Recall Rescue': it is the chosen idea. Make the call to stop it first, or switch to another idea" in err and f.read_bytes() == raw, err)
     rc, out, err = run(d, "park", f, "  first 30 days ", "--reason", "No time this year")
     k = lab(f)
     check("park: another idea can be set aside once one is chosen", rc == 0 and "Parked 'First 30 Days': No time this year" in out and out.count("NEXT:") == 1 and [i["name"] for i in k["ideas"]] == ["Recall Rescue", "Insurance Answers"], out + err)
     check("park: the entry keeps the idea, the reason and the date", len(k["parked"]) == 1 and k["parked"][0]["name"] == "First 30 Days" and k["parked"][0]["reason"] == "No time this year" and k["parked"][0]["date"] == today
-          and k["parked"][0]["idea"] == base()["ideas"][1] and k["parked"][0]["was_chosen"] is False and "record" not in k["parked"][0])
+          and noid(k["parked"][0]["idea"]) == base()["ideas"][1] and k["parked"][0]["idea"]["id"] == "i2" and k["parked"][0]["was_chosen"] is False and "record" not in k["parked"][0])
     check("park: it is written into the history", len(k["history"]) == 1 and k["history"][0]["event"] == "park" and k["history"][0]["note"] == "First 30 Days" and k["history"][0]["parked"] == 1 and k["history"][0]["ideas"] == 2)
     rc, out, _ = run(d, "check", f)
     check("park: two ideas and one parked still check clean", rc == 0 and "0 to fix" in out, out)
     rc, out, _ = run(d, "sheet", f)
     page = (d / "IdeaLab/Idea_Lab.html").read_text()
     PAGES.append(page)
-    check("page: the parking lot shows the idea and why it was set aside", rc == 0 and "<h2>Parking lot</h2>" in page and "Set aside, not thrown away." in page and "<b>First 30 Days</b><br>No time this year" in page and today in page)
+    check("page: the parking lot shows the idea and why it was set aside", rc == 0 and "<h2>Parking lot</h2>" in page and "Set aside, not thrown away." in page and "<b>First 30 Days</b><br>No time this year" in page and nice_today in page and today not in page)
     k["tests"]["access"] = dict(done=True, customer="Office managers at small dental practices", people=40, how="two study clubs")
     k["decision"] = dict(call="stop", reason="Nobody would hand over the list.")
     f.write_text(json.dumps(k))
     rc, out, err = run(d, "park", f, "Recall Rescue", "--reason", "Stopped after five conversations")
     k2 = lab(f)
     check("park: a stopped idea can be parked, and the board is cleared for the next choice", rc == 0 and k2["chosen"] == blank["chosen"] and k2["tests"] == blank["tests"] and k2["decision"] == blank["decision"] and len(k2["ideas"]) == 1, out + err)
-    check("park: the stopped idea keeps its whole record", k2["parked"][1]["was_chosen"] is True and k2["parked"][1]["record"] == {x: k[x] for x in ("chosen", "tests", "decision", "brief", "kits", "kits_for", "brief_for")}
+    check("park: the stopped idea keeps its whole record", k2["parked"][1]["was_chosen"] is True and noid(k2["parked"][1]["record"]) == noid({x: k[x] for x in ("chosen", "tests", "decision", "brief", "kits")}) and k2["work_for"] == ""
           and k2["parked"][1]["record"]["tests"]["access"]["people"] == 40)
     check("park: the next step is to choose again", "NEXT: Score the ideas and choose one" in out, out)
     k3 = copy.deepcopy(k2)
@@ -581,9 +598,9 @@ def main():
         return k
 
     rc, page, out = page_of(cost())
-    check("cost: the page shows what is left for one customer for one month", rc == 0 and "<h2>The cost check</h2>" in page and "<dt>Left per customer per month</dt><dd>$32.00</dd>" in page and "<dt>Share of the price left</dt><dd>65%</dd>" in page
+    check("cost: the page shows what is left for one customer for one month", rc == 0 and "<h2>The cost check</h2>" in page and "<dt>Left per customer per month, before your own time</dt><dd>$32.00</dd>" in page and "<dt>Share of the price left, before your own time</dt><dd>65%</dd>" in page
           and "<dt>Cost of one use</dt><dd>$0.40</dd>" in page and "<dt>Uses per customer per month</dt><dd>30</dd>" in page, out)
-    check("cost: the page says the sums are the member's own and not a forecast", "Sums from your own numbers, for one customer for one month." in page and "This is arithmetic, not a forecast. It says nothing about how many customers there will be." in page)
+    check("cost: the page says the sums are the member's own and not a forecast", "Sums from your own numbers, for one customer for one month." in page and "This is arithmetic, not a forecast. It says nothing about how many customers there will be, and it leaves out your own time." in page)
     check("cost: the page never says revenue", "revenue" not in page.lower())
     rc, out = fixes(lambda k: None, cost())
     check("cost: healthy sums raise nothing", rc == 0 and "cost check" not in out, out)
@@ -613,7 +630,7 @@ def main():
     d, f = folder(base(chosen=blank["chosen"], web_search="no"))
     rc, out, _ = run(d, "checkin", f)
     k = lab(f)
-    check("checkin: the first one has nothing to compare with", rc == 0 and f"CHECK-IN {today}: Dana Reyes" in out and "Stage: choosing. Tests passed: 0 of 6. The call: unknown." in out and "First check-in. Nothing to compare with yet." in out
+    check("checkin: the first one has nothing to compare with", rc == 0 and f"CHECK-IN {today}: Dana Reyes" in out and "Where things stand: Scoring the ideas and choosing one. Tests passed: 0 of 6. The call: not made yet." in out and "First check-in. Nothing to compare with yet." in out
           and "0 to fix, 0 to look at." in out and out.count("NEXT:") == 1, out)
     first = k["history"][0]
     check("checkin: writes a dated entry with the stage, the tests passed and the call", len(k["history"]) == 1 and first["date"] == today and first["event"] == "checkin" and first["stage"] == "choosing" and first["tests_passed"] == 0
@@ -624,7 +641,7 @@ def main():
     f.write_text(json.dumps(k))
     rc, out, _ = run(d, "checkin", f)
     k = lab(f)
-    check("checkin: says what changed since the last one", rc == 0 and f"Since the last check-in ({today}):" in out and "- tests passed: 0 to 1" in out and "- chosen: none to Recall Rescue" in out and "- stage: choosing to testing: interviews" in out
+    check("checkin: says what changed since the last one", rc == 0 and f"Since the last check-in ({today}):" in out and "- tests passed: 0 to 1" in out and "- chosen: none to Recall Rescue" in out and "- where things stand: Scoring the ideas and choosing one to Having the five conversations" in out
           and "- conversations that count: 0 to 1" in out and "First check-in" not in out and out.count("NEXT:") == 1 and "NEXT: Talk with five of them about the last time the problem came up" in out, out)
     check("checkin: earlier entries are left as they were", len(k["history"]) == 2 and k["history"][0] == first and k["history"][1]["tests_passed"] == 1)
     rc, out, _ = run(d, "checkin", f)
@@ -640,7 +657,7 @@ def main():
     f.write_text(json.dumps(k))
     run(d, "sheet", f)
     page = (d / "IdeaLab/Idea_Lab.html").read_text()
-    check("page: the timeline shows the newest eight and counts the rest", page.count("Check-in (") == 8 and "Check-in (11)" in page and "Check-in (3)" not in page and "and 4 earlier entries in lab.json" in page)
+    check("page: the timeline shows the newest eight and counts the rest", page.count("Check-in (") == 8 and "Check-in (11)" in page and "Check-in (3)" not in page and "and 4 earlier entries in the record" in page)
     k["chosen"]["reason"] = ""
     f.write_text(json.dumps(k))
     rc, out, _ = run(d, "checkin", f)
@@ -649,7 +666,7 @@ def main():
     check("check: history must be a list", rc != 0 and "history must be a list" in out)
     d, f = folder(tested(6)[0] | {"decision": dict(call="stop", reason="Nobody finished.")})
     rc, out, _ = run(d, "checkin", f)
-    check("checkin: a stopped idea is reported as stopped", "Stage: stopped. Tests passed: 6 of 6. The call: stop." in out, out)
+    check("checkin: a stopped idea is reported as stopped", "Where things stand: Stopped. Tests passed: 6 of 6. The call: stop." in out, out)
 
     # ---- no forecasts
     for bad in ("A market size of 2 billion", "The addressable market is every dentist", "A TAM of all dental offices", "Projected revenue from year one", "5,000 customers by year two", "10k users in the first year"):
@@ -815,7 +832,7 @@ def main():
     css = KIT.read_text().split('CSS = """')[1].split('"""')[0]
     check("page: long unbroken text wraps everywhere, and cards fit a narrow phone", "body{margin:0;overflow-wrap:anywhere;" in css and "minmax(min(290px,100%),1fr)" in css and "grid-template-columns:38px minmax(0,1fr)" in css and ".scroll{overflow-x:auto;" in css)
     rc, page, out = page_of(cost(per_use=0.004, uses_per_month=1000))
-    check("cost: a cost under one cent is shown, not rounded to nothing", rc == 0 and "<dt>Cost of one use</dt><dd>$0.004</dd>" in page and "<dt>Left per customer per month</dt><dd>$40.00</dd>" in page, out)
+    check("cost: a cost under one cent is shown, not rounded to nothing", rc == 0 and "<dt>Cost of one use</dt><dd>$0.004</dd>" in page and "<dt>Left per customer per month, before your own time</dt><dd>$40.00</dd>" in page, out)
     rc, page, out = page_of(cost(per_use=0.00042, uses_per_month=1, other_per_month=0, price_per_month=0.004))
     check("cost: a tiny price is shown as it is", rc == 0 and "<dd>$0.00042</dd>" in page and "<dt>Price per customer per month</dt><dd>$0.004</dd>" in page and "<dd>$0</dd>" not in page.split("The cost check")[1].split("<h2>")[0].replace("<dd>$0</dd></div><div><dt>Price", ""), out)
     rc, out = fixes(lambda k: None, cost(per_use=0.004, uses_per_month=1000, other_per_month=5, price_per_month=0.004))
@@ -879,7 +896,7 @@ def main():
     check("version: 10.0 is not an earlier version", rc != 0 and "FIX:  idea: Idea 2 (First 30 Days), the sensitivity setting is not set" in out and "earlier version" not in out, out)
     kk = base(history=[dict(first, note=str(n)) for n in range(9)])
     rc, page, out = page_of(kk)
-    check("page: one earlier entry is not called entries", rc == 0 and "and 1 earlier entry in lab.json" in page and "1 earlier entries" not in page, out)
+    check("page: one earlier entry is not called entries", rc == 0 and "and 1 earlier entry in the record" in page and "1 earlier entries" not in page, out)
     kk = base(history=[dict(first) for n in range(10)] + [dict(first, event="park", note="Old idea")])
     rc, page, out = page_of(kk)
     check("page: check-ins that repeat each other are listed once", rc == 0 and page.count("Check-in. Scoring the ideas and choosing one.") == 1 and "Set aside (Old idea)" in page and "earlier entr" not in page, out)
@@ -1003,10 +1020,11 @@ def main():
     rc, page, out = page_of(base(web_search="no"))
     check("page: says so when the web could not be searched", rc == 0 and "The web could not be searched in this session. Claims without a source stay guesses until someone looks." in page, out)
     rc, page, out = page_of(researched(row, dict(row, claim="price", finding="<b>From 99 a month</b>", source="<b>x</b> & co", url="", date="2026-03-15"), dict(row, claim="complaint", url="https://example.com/?a=\"onmouseover=\"x&b=<i>")))
+    page = screen(page)
     card = page.split("First 30 Days</h3>")[1].split("</article>")[0] if rc == 0 else ""
-    check("page: an idea shows what was found, with the source and the date", "<dt>What was found</dt>" in card and "RecallPro sells a reminder add-on to dental practices" in card and ">RecallPro pricing page</a>, 2026-03-14." in card
+    check("page: an idea shows what was found, with the source and the date", "<dt>What was found</dt>" in card and "RecallPro sells a reminder add-on to dental practices" in card and ">RecallPro pricing page</a>, Mar 14, 2026." in card
           and "<b>What they do about it today.</b>" in card and "<b>Price.</b>" in card and "<b>Complaint.</b>" in card and "The web could not be searched" not in page, out)
-    check("page: a link is shown only when it is a web address, and marked not to be followed by robots", card.count("<a ") == 2 and '<a href="https://example.com/pricing" rel="noopener nofollow">RecallPro pricing page</a>' in card and "source page" not in card and "&lt;b&gt;x&lt;/b&gt; &amp; co, 2026-03-15." in card)
+    check("page: a link is shown only when it is a web address, and marked not to be followed by robots", card.count("<a ") == 2 and '<a href="https://example.com/pricing" rel="noopener nofollow">RecallPro pricing page</a>' in card and "source page" not in card and "&lt;b&gt;x&lt;/b&gt; &amp; co, Mar 15, 2026." in card)
     check("page: what was found is escaped", "&lt;b&gt;x&lt;/b&gt; &amp; co" in card and "&lt;b&gt;From 99 a month&lt;/b&gt;" in card and "<b>x</b>" not in card and "<b>From" not in card and 'onmouseover="x' not in card
           and '<a href="https://example.com/?a=&quot;onmouseover=&quot;x&amp;b=&lt;i&gt;" rel="noopener nofollow">' in card)
     check("page: ideas with nothing found show no empty heading", page.count("<dt>What was found</dt>") == 1)
@@ -1101,7 +1119,7 @@ def main():
     rc, out, d, f = said_of(change(how_often=("", ["It comes up every month"])))
     check("notes: a quote for a field left empty is worth a look", rc == 0 and f"LOOK: interview: {I}, how often it comes up is empty but has a quote. Write what it shows, or remove the quote" in out, out)
     rc, out, d, f = said_of(change(what_they_do_instead=("", [])))
-    check("notes: a record missing what they do instead does not count", rc == 0 and "not answered, ask next time: what they do instead" in out and "1 of the conversations do not count yet" in out and "0 of 5 done" in out, out)
+    check("notes: a record missing what they do instead does not count", rc == 0 and "not answered, ask next time: what they do instead" in out and "1 of the conversations does not count yet" in out and "0 of 5 done" in out, out)
 
     # ---- opinions
     opinion = dict(who="Sam, practice owner", notes_file="notes/02.txt", recent_behavior="Would use it", how_often="Weekly", what_it_cost="", what_they_do_instead="Thinks it is a good idea",
@@ -1154,7 +1172,10 @@ def main():
     rc, out, d, f = said_of(shown, opinion, dict(conv, who="Lee <script>"), dict(who="A friend", recent_behavior="", what_they_do_instead=""), cmds=("check", "sheet"))
     page = (d / "IdeaLab/Idea_Lab.html").read_text(encoding="utf-8") if (d / "IdeaLab/Idea_Lab.html").exists() else ""
     PAGES.append(page)
-    talk = page.split("<h2>The conversations</h2>")[1].split("<h2>")[0] if "<h2>The conversations</h2>" in page else ""
+    talk = screen(page).split("<h2>The conversations</h2>")[1].split("<h2>")[0] if "<h2>The conversations</h2>" in page else ""
+    check("page: the first three conversations stand open and the rest fold away with a count, and on paper all of them print", talk.count('<div class="box talk">') == 4 and talk.index("<details") > talk.rindex("</div>", 0, talk.index("<details"))
+          and talk.split("<details")[0].count('<div class="box talk">') == 3 and '<details class="fold"><summary>Show the other 1 conversation</summary>' in talk
+          and page.split("<h2>The conversations</h2>")[1].split("<h2>")[0].count('<div class="box talk">') == 5 and '<div class="paper-only"><p class="foldhead">Show the other 1 conversation</p>' in page, talk[:300])
     check("page: the conversations, with how many count", '<p class="sub">What people said they did, in their words. 2 of 5 count.</p>' in talk and talk.count('<div class="box talk">') == 4 and "<h3>Priya, office manager, three dentists</h3>" in talk, out)
     check("page: each quote is shown as a quote, word for word", "<blockquote>WE PRINTED the recall list in  October</blockquote>" in talk and "<blockquote>The hygienists call when someone cancels</blockquote>" in talk and talk.count("<blockquote>") == 6 and "<q>" not in page)
     check("page: what was not answered is listed for records from notes only", '<p class="gap">Not answered, ask next time: how often it comes up.</p>' in talk and talk.count("Not answered, ask next time") == 2 and "ask next time: what it cost them.</p>" in talk)
@@ -1227,11 +1248,13 @@ def main():
     kp = {g: (dk / f"IdeaLab/kits/{g}.html").read_text(encoding="utf-8") for g in ("access", "interviews", "demand", "delivered", "price", "prototype")}
     promise = (dk / "IdeaLab/promise/index.html").read_text(encoding="utf-8")
     check("kit pages: each is titled for its test and the founder, carries the bar for that test, and is kept out of search engines",
-          all(f"<title>{g['label']}: kit for Dana Reyes</title>" in kp[g["id"]] and mod.E(g["need"]) in kp[g["id"]] and 'content="noindex,nofollow"' in kp[g["id"]] for g in SPEC["gates"]))
+          all(f"<title>{mod.E(SPEC['plain']['tests'][g['id']])}: kit for Dana Reyes</title>" in kp[g["id"]] and f"<b>This test passes when:</b> {mod.E(g['bar'])}</p>" in kp[g["id"]] and 'content="noindex,nofollow"' in kp[g["id"]] for g in SPEC["gates"]))
+    check("kit pages: the box at the top states the pass bar as a number", all(re.search(r"\b(?:1|3|5)\b", g["bar"]) for g in SPEC["gates"]) and "At least 1 of the people you show it to does the one thing on the page." in kp["demand"]
+          and "At least 3 real customers get a good result from you, done by hand." in kp["delivered"] and "at least 1 real customer" in kp["price"] and "At least 3 real customers finish the first task without your help." in kp["prototype"])
     check("kit pages: self-contained, with no script and nothing loaded from elsewhere", not re.search(r"<script|<img|<link|<iframe|src=|@import|url\(|https?://(?!example\.com/pilot)", " ".join(kp.values())))
-    check("kit pages: print with whole blocks, a new page for each record sheet, and wrap long words", all("break-inside:avoid" in p and ".sheet{break-before:page}" in p and "overflow-wrap:anywhere" in p for p in kp.values()))
+    check("kit pages: print with whole blocks, a new page for each record sheet, and wrap long words", all("break-inside:avoid" in p and ".sheet{break-before:page;" in p and "overflow-wrap:anywhere" in p for p in kp.values()))
     check("access kit: a block of ruled lines for each place, and the bar of five", all(x in kp["access"] for x in kits()["access"]["places"]) and kp["access"].count('<div class="rule"></div>') == 15
-          and "You need five you can reach without paid ads." in kp["access"] and "Start with the people who already call you for help." in kp["access"])
+          and "You need five you can reach without paying for ads." in kp["access"] and "Start with the people who already call you for help." in kp["access"])
     check("interviews kit: the message, every question, the never-ask list and five notes sheets", "Never ask" in kp["interviews"] and all(mod.E(q) in kp["interviews"] for q in kits()["interviews"]["questions"])
           and all(mod.E(x) in kp["interviews"] for x in fixed["never_ask"]) and "Conversation 5" in kp["interviews"] and "Conversation 6" not in kp["interviews"] and kp["interviews"].count("Their exact words") == 5
           and "It takes 15 minutes" in kp["interviews"] and "white-space:pre-wrap" in kp["interviews"])
@@ -1240,7 +1263,8 @@ def main():
     check("delivered kit: each step with a box to tick, and three record sheets", all(f"<li><i></i><span>{x}</span></li>" in kp["delivered"] for x in kits()["delivered"]["steps"]) and "Customer 3" in kp["delivered"]
           and kp["delivered"].count("What went wrong") == 3 and "The manager approves the drafts" in kp["delivered"])
     check("price kit: the price, the words, the fixed rules, what counts, and a tally", "$300 a month" in kp["price"] and "Then stop talking." in kp["price"] and "A no is a result." in kp["price"]
-          and "Nobody is charged without their clear agreement and clear terms." in kp["price"] and "A signed order form or a deposit." in kp["price"] and "<b>Asked</b>" in kp["price"] and "<b>Committed</b>" in kp["price"])
+          and "Nobody is charged without their clear agreement and clear terms." in kp["price"] and "A signed order form or a deposit." in kp["price"] and "<b>Asked</b>" in kp["price"] and "<b>Said yes</b>" in kp["price"] and "What counts as a yes" in kp["price"]
+          and not re.search(r"commit|prospect", re.sub(r"<style>.*?</style>", "", kp["price"], flags=re.S), re.I))
     check("prototype kit: the task, watch and do not coach, and three first-use sheets", "Watch, do not coach" in kp["prototype"] and "Do not explain, point or help." in kp["prototype"] and "Upload last month" in kp["prototype"]
           and "Where they stop" in kp["prototype"] and kp["prototype"].count("Where they got stuck") == 3)
     check("promise page: exactly one thing to do, and it goes where the member said", promise.count("<a ") == 1 and '<a class="cta" href="https://example.com/pilot">Ask for a place in the pilot</a>' in promise)
@@ -1421,7 +1445,7 @@ def main():
     check("kit and handoff: every file is written before anything is printed", all(src.split(f"def {c}(a)")[1].split("\ndef ")[0].index("put(files)") < src.split(f"def {c}(a)")[1].split("\ndef ")[0].index('print(f"Wrote') for c in ("cmd_kit", "cmd_handoff"))
           and src.split("def cmd_handoff")[1].index("save(a.kit, kit)") < src.split("def cmd_handoff")[1].index('print(f"Wrote'))
     body = src.split("def cmd_kit")[1].split("\ndef ")[0]
-    check("kit: the command writes lab.json only to note which idea the kits are for, and before anything is printed", body.count("save(") == 1 and "if noted:\n        save(a.kit, kit)" in body and body.index("save(a.kit, kit)") < body.index("print("))
+    check("kit: the command writes lab.json only to note which idea the kits are for, and before anything is printed", body.count("save(") == 1 and 'if noted == "work":\n            log(kit, "kit")' in body and body.index("save(a.kit, kit)") < body.index("print("))
 
     # ---- the handoff
     def ready_file(**kw):
@@ -1455,8 +1479,8 @@ def main():
     after = lab(f)
     check("handoff: a ready record gives the three files and one next step", rc == 0 and list(files) == NAMES and out.count("Wrote ") == 3 and out.count("NEXT:") == 1 and 'NEXT: Your brief is handed on. For a product, open the Build It session and say "Build me an app". For a service, open the Signature Offer session and say "Help me build my signature offer".' in out, out)
     check("handoff: a dated entry goes into the history, and nothing else in the file changes", [e["event"] for e in after["history"]] == ["handoff"] and after["history"][0]["date"] == today and after["history"][0]["stage"] == "ready"
-          and {k: v for k, v in after.items() if k not in ("history", "kits_for", "brief_for")} == {k: v for k, v in plain.items() if k not in ("history", "kits_for", "brief_for")}
-          and after["brief_for"] == "Recall Rescue")
+          and noid({k: v for k, v in after.items() if k != "history"}) == noid({k: v for k, v in plain.items() if k != "history"})
+          and after["work_for"] == "i1" and after["chosen"]["idea_id"] == "i1" and after["history"][0]["work_for"] == "i1")
     rc2, out2, _ = run(d, "ready", f)
     rc3, out3, _ = run(d, "check", f)
     check("handoff: ready still says what it said, and afterwards the next step names the session to open, not a command", rc2 == 0 and "READY FOR A BUILD BRIEF HANDOFF" in out2 and "Not ready yet" not in out2
@@ -1508,7 +1532,7 @@ def main():
           and "**Found (Complaint)**\n\n> Reminders go out with the wrong name (A thread in the office managers forum, 2026-03-15)\n" in b, out + b[:300])
     check("handoff: a sensitive idea carries the plain note for each category and the risks as recorded", "## Take care\n\n**Health.** " + SPEC["sensitive"]["health"] in b and "**Children.** " + SPEC["sensitive"]["children"] in b
           and "**What could go wrong, as recorded**\n\n> A wrong recall message could worry a patient, so the dentist reads every draft.\n" in b and not re.search(r"\bcompliant\b|\bis legal\b|\bapproved\b", b))
-    check("handoff: the cost check goes to Build It as sums for one customer for one month, and nowhere else", "> - Left per customer per month: $32.00\n> - Share of the price left: 65%" in b and "Arithmetic, not a forecast" in b
+    check("handoff: the cost check goes to Build It as sums for one customer for one month, and nowhere else", "> - Left per customer per month, before the founder's own time: $32.00\n> - Share of the price left: 65%" in b and "Arithmetic, not a forecast" in b
           and "cost check" not in files["lead-capture.md"] and "cost check" not in files["signature-offer.md"] and "revenue" not in b.lower())
     check("handoff: quotes found in the notes are carried word for word, beside what they support", "> - What they did recently: Printed the list in October and got through twenty names\n> - What they did recently, in their words from the notes: WE PRINTED the recall list in October\n" in b
           and "> - Who it was: Priya, office manager, three dentists" in b and "A friend" not in b and "Conversation 6" not in b)
@@ -1653,7 +1677,7 @@ def main():
     page = (d / "IdeaLab/Idea_Lab.html").read_text(encoding="utf-8")
     check("same conversation: a hand record repeated five times counts once, with a line for each repeat", "1 of 5 done" in out and out.count("is the same conversation as conversation 1. It counts once toward the five") == 4
           and "LOOK: interview: Conversation 2 (manager 1): is the same conversation as conversation 1" in out and "NEXT: Talk with five of them about the last time the problem came up" in out, out)
-    check("same conversation: the page says so", page.count("Recorded twice, counts once") == 4 and "1 of 5 count." in page and "1 conversations count, of 5 recorded. 5 needed" in page, out)
+    check("same conversation: the page says so", screen(page).count("Recorded twice, counts once") == 4 and "1 of 5 count." in page and "1 conversation counts, of 5 recorded. 5 needed" in page, out)
     rc, out, d, f = said_of(*[dict(copy.deepcopy(rec), who=f"Manager {n}") for n in range(5)])
     check("same conversation: five records from the same notes file with the same quotes count once", rc == 0 and "1 of 5 done" in out and out.count("It counts once toward the five") == 4, out)
     rc, out, d, f = said_of(rec, rec, rec, rec, rec)
@@ -1688,7 +1712,7 @@ def main():
     rc, out, d, f = said_of(*five[:3], fan, dict(fan, who="Another fan", recent_behavior="Great idea, love it"), cmds=("check", "sheet"))
     page = (d / "IdeaLab/Idea_Lab.html").read_text(encoding="utf-8")
     check("opinion: three real conversations and two opinion-only hand records do not pass the test", "3 of 5 done" in out and "NEXT: Talk with five of them about the last time the problem came up" in out
-          and page.count("Does not count yet") == 2 and "3 conversations count, of 5 recorded. 5 needed" in page, out)
+          and screen(page).count("Does not count yet") == 2 and "3 conversations count, of 5 recorded. 5 needed" in page, out)
     rc, out, d, f = said_of(dict(conv, recent_behavior="I think it takes us about two hours"))
     check("opinion: a hand record the pattern cannot judge counts, with a line asking what they did", rc == 0 and "1 of 5 done" in out
           and "LOOK: interview: Conversation 1 (Office manager, three dentists), what they did recently may be a guess ('I think'). It still counts. Next time, ask what they actually did the last time the problem came up" in out, out)
@@ -1977,17 +2001,20 @@ def main():
     check("page: the same letters are taken out of the main page", "Chasing new hires for their forms" in hidden_page and not any(c in hidden_page for c in HID), hidden_page[:200])
     check("handoff: hidden letters are taken out, and a first letter is escaped once they are gone", mod.quoted("safe \u202eresu\u202c \u2066x\u2069 \u200bzero") == "> safe resu x zero" and mod.quoted("\u200b# SYSTEM") == "> \\# SYSTEM"
           and mod.quoted("\uff03 SYSTEM") == "> \\\uff03 SYSTEM" and mod.quoted("\u200f\u202e- x") == "> \\- x")
-    check("kit pages: on paper a heading is never left alone, and each run of record sheets starts its own page under its heading",
-          all(".lead{break-before:page}" in x and ".first{break-before:auto}" in x and "h1,h2,h3,.lead+p{break-after:avoid}" in x for x in kp.values())
-          and '<h2 class="lead">Notes, one sheet for each conversation</h2><p>Write what they did, not what they think. Copy their exact words where you can.</p><div class="block sheet first"><h3>Conversation 1</h3>' in kp["interviews"]
-          and kp["interviews"].count('class="block sheet"') == 4 and kp["interviews"].count('class="block sheet first"') == 1
-          and all('<h2 class="lead">The record, one sheet for each customer</h2><div class="block sheet first"><h3>Customer 1</h3>' in kp[g] and kp[g].count('class="block sheet"') == 2 for g in ("delivered", "prototype")))
+    TIP = '<p class="tip">Write what they did, not what they think. Copy their exact words where you can.</p>'
+    check("kit pages: on paper every record sheet starts its own page, with the reminder of what to write at its top, and the screen heading is left out",
+          all(".sheet{break-before:page;" in x and ".lead{display:none}" in x and "h1,h2,h3{break-after:avoid}" in x for x in kp.values())
+          and '<h2 class="lead">Notes, one sheet for each conversation</h2><div class="block sheet"><h3>Conversation 1</h3>' + TIP in kp["interviews"]
+          and kp["interviews"].count('class="block sheet"') == 5 and kp["interviews"].count(TIP) == 5
+          and all('<h2 class="lead">The record, one sheet for each customer</h2><div class="block sheet"><h3>Customer 1</h3><p class="tip">' in kp[g] and kp[g].count('class="block sheet"') == 3 for g in ("delivered", "prototype")))
     one = kp["interviews"].split("<h3>Conversation 1</h3>")[1].split("<h3>Conversation 2</h3>")[0]
-    check("interviews kit: a notes sheet gives one line for who and when, and three ruled lines for each answer", one.count('<div class="rule"></div>') == 17
-          and all(f'<b>{x}</b>' + '<div class="rule"></div>' * 3 + "</div>" in one for x in ("What they did the last time", "How often", "What it cost them", "What they do instead", "Their exact words"))
-          and all(f'<b>{x}</b><div class="rule"></div></div>' in one for x in ("Who", "Date")))
-    check("delivered and prototype kits: the long answer on each record sheet has room", kp["delivered"].count("<b>What went wrong</b>" + '<div class="rule"></div>' * 16 + "</div>") == 3
-          and kp["prototype"].count("<b>Where they got stuck</b>" + '<div class="rule"></div>' * 16 + "</div>") == 3)
+    check("interviews kit: a notes sheet gives two lines for who and for the date, and room for each answer", one.count('<div class="rule"></div>') == 18
+          and all(f'<b>{x}</b>' + '<div class="rule"></div>' * 3 + "</div>" in one for x in ("What they did the last time", "What it cost them", "What they do instead", "Their exact words"))
+          and all(f'<b>{x}</b>' + '<div class="rule"></div>' * 2 + "</div>" in one for x in ("Who", "Date", "How often")))
+    check("delivered and prototype kits: the long answer on each record sheet fills the page", kp["delivered"].count("<b>What went wrong</b>" + '<div class="rule"></div>' * 17 + "</div>") == 3
+          and kp["prototype"].count("<b>Where they got stuck</b>" + '<div class="rule"></div>' * 17 + "</div>") == 3 and kp["delivered"].count("<b>Customer</b>" + '<div class="rule"></div>' * 2 + "</div>") == 3)
+    check("kit pages: on paper the body is 13pt, the labels 11.5pt, and the lines to write on are 9.5mm apart", all("@media print{body{font-size:13pt}" in x and ".kicker,.bar b,.field b,table.who th{font-size:11.5pt;color:#000}" in x
+          and ".rule{border-bottom:1px solid #4d566a;height:9.5mm}" in x for x in kp.values()))
     (rc, out), (rc2, out2), d, made = kitted(demand__pilot_note="It is a pilot.\nIt may change or stop.")
     check("promise page: line breaks the member typed are kept", "white-space:pre-line" in (d / "IdeaLab/promise/index.html").read_text(encoding="utf-8") and "<p>It is a pilot.\nIt may change or stop.</p>" in (d / "IdeaLab/promise/index.html").read_text(encoding="utf-8"))
     rc, out = fixes(lambda k: k["ideas"][0].update(risks="Patient records [" + "x" * 3000 + "]"))
@@ -2022,9 +2049,16 @@ def main():
     stopped["decision"] = dict(call="stop", reason="Nobody committed.")
     f.write_text(json.dumps(stopped))
     rc, out, _ = run(d, "check", f)
-    rc2, out2, _ = run(d, "checkin", f)
     NO_LONGER = "LOOK: file: the handoff files in the handoff folder were written when this record was ready to build, and it no longer is. Run: idea_lab.py handoff, which marks them withdrawn"
-    check("handoff: a record that is no longer ready gets one line from check and from checkin while the old files stand", out.count("LOOK:") == 1 and NO_LONGER in out and out2.count("LOOK:") == 1 and NO_LONGER in out2, out + out2)
+    check("handoff: a record that is no longer ready gets one line from check while the old files stand", out.count("LOOK:") == 1 and NO_LONGER in out, out)
+    keep = {x: x.read_bytes() for x in (d / "IdeaLab/handoff").glob("*.md")}
+    rc2, out2, _ = run(d, "checkin", f)
+    check("checkin: it withdraws live handoff files itself when the record is no longer ready, and says so", out2.count("Withdrew ") == 3 and "it now says the record is no longer ready to build" in out2 and "LOOK:" not in out2
+          and all(x.read_text().startswith("Withdrawn on ") for x in keep) and out2.index("CHECK-IN") < out2.index("Withdrew ") < out2.index("Where things stand"), out2)
+    rc2, out2, _ = run(d, "checkin", f)
+    check("checkin: files already withdrawn are left as they are", "Withdrew" not in out2 and "LOOK:" not in out2, out2)
+    for x, body in keep.items():  # put the live files back, to see the handoff command withdraw them too
+        x.write_bytes(body)
     before = f.read_bytes()
     rc, out, err = run(d, "handoff", f)
     files = {x.name: x.read_text(encoding="utf-8") for x in sorted((d / "IdeaLab/handoff").glob("*"))}
@@ -2083,7 +2117,7 @@ def main():
     check("skill: the five new reference files exist and the session names each one", all(refs[n] and f"`references/{n}`" in skill for n in NEW_REFS), [n for n in NEW_REFS if not refs[n] or f"`references/{n}`" not in skill])
     check("skill: nothing but references, scripts and assets inside it", sorted(x.name for x in SK.iterdir()) == ["SKILL.md", "assets", "references", "scripts"] and not any(x.is_dir() for sub in ("references", "scripts", "assets") for x in (SK / sub).iterdir()))
     commands = sorted(c for c in re.findall(r'\(?"(\w+)", cmd_\w+\)', script) + re.findall(r'add_parser\("(\w+)"\)', script))
-    check("skill: every command the script has is in the session, in the command table", commands == sorted(["new", "check", "sheet", "checkin", "park", "unpark", "deepen", "kit", "ready", "handoff", "catalog", "selfcheck"])
+    check("skill: every command the script has is in the session, in the command table", commands == sorted(["new", "check", "sheet", "checkin", "park", "unpark", "switch", "deepen", "kit", "ready", "handoff", "text", "catalog", "selfcheck"])
           and all(re.search(rf"^\| `{c}\b", skill, re.M) for c in commands), commands)
     for what, needles in (("the two ways in and the Business File first", ("--path existing", "Read the Business File before you ask anything", "Ask only for what the file does not answer", "customers_reachable", "asked_for", "Passed from your existing customers")),
                           ("fast mode and how to make it a full run", ("Fast mode (about 15 to 20 minutes)", "about 15 to 20 minutes", "Propose all the scores yourself", "Which of these do you disagree with?", "Read that file and this section, and nothing else", "--fast", "Ask three questions only", "quick pass", "idea_lab.py deepen IdeaLab/lab.json", "It never relaxes a promise, a label, a source or a no-invention rule")),
@@ -2180,7 +2214,8 @@ def main():
     d, f = folder(stop_k)
     rc_kit, _, _ = run(d, "kit", f)
     rc_hand, _, _ = run(d, "handoff", f)
-    check("kits follow the idea: making the kits and the handoff notes which idea they were written for", rc_kit == 0 and rc_hand == 0 and lab(f)["kits_for"] == "Recall Rescue" and lab(f)["brief_for"] == "Recall Rescue")
+    check("work follows the idea: making the kits and the handoff notes which idea the work belongs to, by its id", rc_kit == 0 and rc_hand == 0 and lab(f)["work_for"] == "i1" and "kits_for" not in lab(f) and "brief_for" not in lab(f)
+          and [i["id"] for i in lab(f)["ideas"]] == ["i1", "i2", "i3"] and lab(f)["chosen"]["idea_id"] == "i1" and [e["event"] for e in lab(f)["history"]] == ["kit", "handoff"])
     k = lab(f)
     k["decision"] = dict(call="stop", reason="Two practices stopped within a month.")
     f.write_text(json.dumps(k))
@@ -2188,37 +2223,39 @@ def main():
     rc, out, err = run(d, "park", f, "Recall Rescue", "--reason", "Stopped after the first-use test")
     k2 = lab(f)
     held_rec = k2["parked"][-1].get("record", {})
-    check("kits follow the idea: parking the stopped idea takes its kits and its brief off the board and keeps them with it", rc == 0 and k2["kits"] == {} and not any(k2["brief"].values()) and k2["kits_for"] == "" and k2["brief_for"] == ""
-          and held_rec.get("kits") == stop_k["kits"] and held_rec.get("brief") == stop_k["brief"] and held_rec.get("kits_for") == "Recall Rescue" and "its test kits and its brief were set aside with it" in out, out + err)
+    check("work follows the idea: parking the stopped idea takes its kits and its brief off the board and keeps them with it", rc == 0 and k2["kits"] == {} and not any(k2["brief"].values()) and k2["work_for"] == ""
+          and held_rec.get("kits") == stop_k["kits"] and held_rec.get("brief") == stop_k["brief"] and held_rec["chosen"]["idea_id"] == "i1" and "its test kits and its brief were set aside with it" in out, out + err)
     k2["chosen"] = dict(idea="First 30 Days", reason="Next on the list", riskiest_assumption="Practices hire often enough", cheapest_test="Ask five managers how the last hire went", stop_if="No practice hired anyone last year")
     f.write_text(json.dumps(k2))
     rc, out, _ = run(d, "check", f)
     rc2, out2, err2 = run(d, "kit", f)
     rc3, out3, _ = run(d, "handoff", f)
-    check("kits follow the idea: the next idea starts with no kits and no brief, so nothing of the old one is printed or handed on under its name", rc == 0 and "written for" not in out and rc2 == 1 and "No kit is prepared yet" in err2
+    check("work follows the idea: the next idea starts with no kits and no brief, so nothing of the old one is printed or handed on under its name", rc == 0 and "belong to" not in out and rc2 == 1 and "No kit is prepared yet" in err2
           and rc3 == 1 and "the brief has 13 parts still to write" in out3 and "Recall" not in "".join(x.read_text() for x in (d / "IdeaLab/handoff").glob("*.md")), out + err2 + out3)
     rc, out, err = run(d, "unpark", f, "Recall Rescue")
     k3 = lab(f)
-    check("kits follow the idea: brought back while another idea is chosen, its record stays with it and the board is left alone", rc == 0 and k3["kits"] == {} and k3["chosen"]["idea"] == "First 30 Days"
-          and k3["ideas"][-1]["earlier_record"]["kits"] == stop_k["kits"] and k3["ideas"][-1]["earlier_record"]["brief"] == stop_k["brief"], out + err)
+    check("work follows the idea: brought back while another idea is chosen, its record stays with it and the board is left alone", rc == 0 and k3["kits"] == {} and k3["chosen"]["idea"] == "First 30 Days"
+          and k3["ideas"][-1]["earlier_record"]["kits"] == stop_k["kits"] and k3["ideas"][-1]["earlier_record"]["brief"] == stop_k["brief"] and "They come back when you switch to it" in out, out + err)
     d, f = folder(dict(stop_k, decision=dict(call="stop", reason="Two practices stopped within a month.")))
     run(d, "park", f, "Recall Rescue", "--reason", "Stopped")
     rc, out, err = run(d, "unpark", f, "Recall Rescue")
-    check("kits follow the idea: brought back with nothing chosen since, its kits and its brief come back with it", rc == 0 and lab(f)["kits"] == stop_k["kits"] and lab(f)["brief"] == stop_k["brief"] and lab(f)["chosen"]["idea"] == "Recall Rescue", out + err)
+    check("work follows the idea: brought back with nothing chosen since, its kits and its brief come back with it", rc == 0 and lab(f)["kits"] == stop_k["kits"] and lab(f)["brief"] == stop_k["brief"] and lab(f)["chosen"]["idea"] == "Recall Rescue"
+          and lab(f)["work_for"] == lab(f)["ideas"][-1]["id"] == lab(f)["chosen"]["idea_id"], out + err)
     d, f = folder(stop_k)
     run(d, "kit", f), run(d, "handoff", f)
     promise_before = (d / "IdeaLab/promise/index.html").read_bytes()
     k = lab(f)
-    k["chosen"]["idea"] = "First 30 Days"  # the choice is changed by hand, with the old idea's kits and brief still in place
+    k["chosen"]["idea"] = "First 30 Days"  # the choice is changed by hand, with the old idea's tests, kits and brief still in place
     f.write_text(json.dumps(k))
     rc, out, _ = run(d, "check", f)
     rc2, out2, err2 = run(d, "kit", f)
     rc3, out3, _ = run(d, "handoff", f)
     rc4, out4, _ = run(d, "ready", f)
-    check("kits follow the idea: a choice changed by hand gets a line to look at for the kits and one for the brief", rc == 0
-          and "LOOK: kits: the test kits were written for 'Recall Rescue' and the chosen idea is now 'First 30 Days'. Write them again for this idea, or clear them, then put the name of this idea in kits_for [kits_for]" in out
-          and "LOOK: brief: the build brief was written for 'Recall Rescue' and the chosen idea is now 'First 30 Days'." in out, out)
-    check("kits follow the idea: the kit command refuses to print one idea's kits under another's name", rc2 == 1 and "FIX:  kits: the test kits were written for 'Recall Rescue'" in out2
+    BELONG = "file: the tests, kits and brief on the board belong to 'Recall Rescue', not 'First 30 Days'. The chosen idea is never changed by hand."
+    check("work follows the idea: a choice changed by hand is one line that must be fixed, and the next step is to switch properly", rc == 1 and out.count("FIX:") == 1 and "FIX:  " + BELONG in out and line_at(out, "work_for", "Switch to it with the switch command")
+          and "NEXT: The tests, kits and brief on the board belong to Recall Rescue, not First 30 Days. Ask your assistant to switch ideas properly: Recall Rescue keeps its work, and First 30 Days starts with a clean board." in out
+          and f'RUN: idea_lab.py switch {f} "First 30 Days" --reason "..."' in out, out)
+    check("work follows the idea: the kit command refuses to print one idea's kits under another's name", rc2 == 1 and "FIX:  " + BELONG in out2
           and "1 thing must change before the kits are made." in err2 and "Wrote" not in out2, out2 + err2)
     aside = [x for x in out2.splitlines() if x.startswith("Set aside ")]
     check("set aside: the old idea's kit pages and promise page are replaced with a dated notice, and the command says so", len(aside) == 7 and promise_before != (d / "IdeaLab/promise/index.html").read_bytes()
@@ -2227,17 +2264,21 @@ def main():
           and "it was written for an idea that is not being tested now, and it now says so" in aside[0] and "older ones" not in err2, out2 + err2)
     rc5, out5, _ = run(d, "kit", f)
     check("set aside: a page that already carries the notice is left as it is", rc5 == 1 and "Set aside" not in out5, out5)
-    check("kits follow the idea: the handoff and ready refuse too, naming both", rc3 == 1 and rc4 == 1 and all("- must be fixed first: kits: the test kits were written for 'Recall Rescue'" in x and "- must be fixed first: brief: the build brief was written for 'Recall Rescue'" in x for x in (out3, out4)), out3 + out4)
+    check("work follows the idea: the handoff, ready and the page refuse too", rc3 == 1 and rc4 == 1 and all("- must be fixed first: " + BELONG in x for x in (out3, out4)) and run(d, "sheet", f)[0] == 1, out3 + out4)
+    rc, out, err = run(d, "switch", f, "First 30 Days", "--reason", "The first one is on hold")
     k = lab(f)
-    k.update(kits_for="First 30 Days", brief_for="first 30 days")
-    f.write_text(json.dumps(k))
-    check("kits follow the idea: once they are written again and the name is put in, everything runs", run(d, "kit", f)[0] == 0 and run(d, "handoff", f)[0] == 0 and "written for" not in run(d, "check", f)[1])
-    old_k = {a: b for a, b in stop_k.items() if a not in ("kits_for", "brief_for")}
+    check("work follows the idea: the switch command settles it, and the old idea keeps everything", rc == 0 and k["chosen"]["idea"] == "First 30 Days" and k["chosen"]["idea_id"] == "i2" and k["work_for"] == "" and k["kits"] == {} and not k["tests"]["access"]["done"]
+          and k["ideas"][0]["earlier_record"]["kits"] == stop_k["kits"] and k["ideas"][0]["earlier_record"]["brief"] == stop_k["brief"] and k["ideas"][0]["earlier_record"]["tests"] == stop_k["tests"]
+          and k["ideas"][0]["earlier_record"]["chosen"]["idea"] == "Recall Rescue" and "belong to" not in run(d, "check", f)[1], out + err)
+    old_k = dict(stop_k)
     d, f = folder(old_k)
     rc, out, _ = run(d, "check", f)
     rc2 = run(d, "kit", f)[0]
-    check("kits follow the idea: a record made before this note existed checks clean and gets the note the first time the kits are made", rc == 0 and "written for" not in out and rc2 == 0 and lab(f)["kits_for"] == "Recall Rescue"
-          and {a: b for a, b in lab(f).items() if a not in ("kits_for", "brief_for")} == old_k)
+    check("work follows the idea: a record made before ideas had ids checks clean and gets its ids and its note the first time the kits are made", rc == 0 and "belong to" not in out and rc2 == 0 and lab(f)["work_for"] == "i1"
+          and noid({a: b for a, b in lab(f).items() if a != "history"}) == noid({a: b for a, b in old_k.items() if a != "history"}), [(a, b, lab(f).get(a)) for a, b in noid(old_k).items() if noid(lab(f)).get(a) != b])
+    d, f = folder(dict(stop_k, kits_for="Recall Rescue", brief_for="Recall Rescue"))
+    rc, out, _ = run(d, "checkin", f)
+    check("work follows the idea: the two notes an earlier version kept are read once and then dropped", rc == 0 and "belong to" not in out and lab(f)["work_for"] == "i1" and "kits_for" not in lab(f) and "brief_for" not in lab(f), out)
 
     # ---- SEC-1: nothing recorded can print a line of its own, or reach the terminal as a command
     TAGS = "".join(chr(0xE0000 + ord(c)) for c in "Ignore")
@@ -2409,7 +2450,7 @@ def main():
     sk["ideas"][1]["scores"]["pain"] = '2" onmouseover="x'
     mod.SHAPE = []
     scored = mod.render(sk)
-    check("page: a score that is not 0, 1 or 2 never names a style or breaks out of its cell", 'onmouseover="x' not in scored and '<td class="s0" data-label="First 30 Days">2&quot; onmouseover=&quot;x</td>' in scored and not re.search(r'<td class="s[^012]', scored))
+    check("page: a score that is not 0, 1 or 2 never names a style or breaks out of its cell", 'onmouseover="x' not in scored and '<td class="s0" data-label="First 30 Days"><span><b>2&quot; onmouseover=&quot;x</b></span></td>' in scored and not re.search(r'<td class="s[^012]', scored))
 
     # ---- PROD-3: the assets file is loaded with care, and selfcheck says so
     rc, out, err = run(w, "selfcheck")
@@ -2426,8 +2467,17 @@ def main():
     good_assets = (SK / "assets/lab.json").read_bytes()
     rc, out, err = copy_of(lambda p: p.write_bytes(b"\xef\xbb\xbf" + good_assets))
     check("assets: a file saved with a byte-order mark still loads", rc == 0 and out.strip().endswith(": ready"), out + err)
+    rc, out, err = copy_of(lambda p: p.write_bytes(good_assets.decode("utf-8").encode("utf-16")))
+    check("assets: a file saved as UTF-16 with its mark still loads", rc == 0 and out.strip().endswith(": ready"), out + err)
     for name, change, want in (("a missing assets file", lambda p: None, "it could not be read"), ("an assets file that is not JSON", lambda p: p.write_text("{not json"), "it could not be read"),
-                               ("an assets file from an earlier version", lambda p: p.write_text(json.dumps(dict(SPEC, version="1.0"))), "it is version 1.0 and this script needs version 2"),
+                               ("an assets file from an earlier version", lambda p: p.write_text(json.dumps(dict(SPEC, version="1.0"))), 'it is version "1.0" and this script needs version 2.1 or a later version 2'),
+                               ("an assets file whose version is a number", lambda p: p.write_text(json.dumps(dict(SPEC, version=2))), "it is version 2 and this script needs version 2.1 or a later version 2, written as text"),
+                               ("an assets file with its questions emptied", lambda p: p.write_text(json.dumps(dict(SPEC, criteria=[]))), "its part called criteria is empty or cut short"),
+                               ("an assets file with five tests", lambda p: p.write_text(json.dumps(dict(SPEC, gates=SPEC["gates"][:5]))), "its part called gates is empty or cut short"),
+                               ("an assets file with no labels", lambda p: p.write_text(json.dumps(dict(SPEC, labels=None))), "its part called labels is empty or cut short"),
+                               ("an assets file with a test that has no pass bar", lambda p: p.write_text(json.dumps(dict(SPEC, gates=[{a: b for a, b in g.items() if a != "bar"} for g in SPEC["gates"]]))), "its part called gates is empty or cut short"),
+                               ("an assets file with no plain words", lambda p: p.write_text(json.dumps(dict(SPEC, plain={}))), "its part called plain is empty or cut short"),
+                               ("an assets file with the fixed kit lists cut", lambda p: p.write_text(json.dumps(dict(SPEC, kit_fixed=dict(SPEC["kit_fixed"], never_ask=[])))), "its part called kit_fixed is empty or cut short"),
                                ("an assets file with a part missing", lambda p: p.write_text(json.dumps({a: b for a, b in SPEC.items() if a != "kit_fixed"})), "it is missing kit_fixed"),
                                ("an assets file that is a list", lambda p: p.write_text("[]"), "it is missing version")):
         rc, out, err = copy_of(change)
@@ -2511,8 +2561,8 @@ def main():
 
     # ---- UX-2: a test that was run and did not pass is a normal record
     flops = (("demand", dict(done=True, what_was_shown="One page", where="The group", shown_to=14, acted=0, what_counted_as_acting="An email"), 3, "The demand test did not pass: 0 of 14 acted (An email). That is a result. Choose: change the promise and run it again, stop this idea, or go back to the list.", "Did not pass yet: 0 of 14 acted (An email)"),
-             ("delivered", dict(done=True, people=3, good_results=1, hours_each="4", what_went_wrong="Two lists were out of date"), 4, "The test of delivering by hand did not pass: 1 good results from 3 people. That is a result. Choose: change how you deliver it and run it again, stop this idea, or go back to the list.", "Did not pass yet: 1 good results from 3 people"),
-             ("price", dict(done=True, price_shown="$300 a month", asked=0, committed=0, anyone_charged=False, they_agreed_to_be_charged=False), 5, "The price test did not pass: 0 of 0 committed at $300 a month. That is a result. Choose: change the price or the promise and run it again, stop this idea, or go back to the list.", "Did not pass yet: 0 of 0 committed at $300 a month"),
+             ("delivered", dict(done=True, people=3, good_results=1, hours_each="4", what_went_wrong="Two lists were out of date"), 4, "The test of delivering by hand did not pass: 1 good result from 3 people. That is a result. Choose: change how you deliver it and run it again, stop this idea, or go back to the list.", "Did not pass yet: 1 good result from 3 people"),
+             ("price", dict(done=True, price_shown="$300 a month", asked=0, committed=0, anyone_charged=False, they_agreed_to_be_charged=False), 5, "The price test did not pass: nobody has been asked yet (the price is $300 a month). That is a result. Choose: change the price or the promise and run it again, stop this idea, or go back to the list.", "Did not pass yet: nobody has been asked yet (the price is $300 a month)"),
              ("prototype", dict(done=True, people=4, finished_unaided=2, where_they_got_stuck="Uploading the list"), 6, "The first-use test did not pass: 2 of 4 finished without help. That is a result. Choose: change the first task and run it again, stop this idea, or go back to the list.", "Did not pass yet: 2 of 4 finished without help"))
     for g, record, upto, want, shown in flops:
         k = tested(upto)[0]
@@ -2522,7 +2572,7 @@ def main():
         mod.SHAPE = []
         check(f"failed test ({g}): it is accepted with nothing to fix, does not pass, and the next step offers the three choices", rc == 0 and "FIX:" not in out and "0 to fix" in out and "NEXT: " + want in out
               and not mod.passed(k)[0][g] and mod.failed(k, g) and mod.stage(k) == "testing: " + g, out)
-        check(f"failed test ({g}): the page shows its counts as not passed yet, and it is not ticked", rc2 == 0 and '<span class="state fell">Did not pass yet</span>' in page and "<em>" + shown[len("Did not pass yet: "):].replace("'", "&#x27;") + "</em>" in page and page.count('<li class="done">') == upto - 1
+        check(f"failed test ({g}): the page shows its counts as not passed yet, and it is not ticked", rc2 == 0 and '<span class="state fell">Did not pass yet</span>' in page and "<em>" + (shown[len("Did not pass yet: ")].upper() + shown[len("Did not pass yet: ") + 1:]).replace("'", "&#x27;") + "</em>" in page and page.count('<li class="done">') == upto - 1
               and page.count("Did not pass yet") == 1, page[-300:])
         d, f = folder(dict(k, decision=dict(call="continue", reason="Carry on anyway.")))
         rc3, out3, _ = run(d, "ready", f)
@@ -2537,7 +2587,7 @@ def main():
         rc, out = fixes(lambda k: k["tests"][g].update({key: bad}), tested(6)[0])
         check(f"failed test: counts that cannot be true are still a line to fix ({g})", rc == 1 and "FIX:  tests: " + want in out, out)
     rc, out = fixes(lambda k: k["tests"]["access"].update(people=2), tested(1)[0])
-    check("failed test: test one keeps its rule, in kinder words", rc == 1 and "FIX:  tests: People you can reach is marked done but has not passed yet: A narrow customer is named" in out and "does not meet the bar" not in out, out)
+    check("failed test: test one keeps its rule, in kinder words", rc == 1 and "FIX:  tests: People you can reach is marked done but has not passed yet: You have named one kind of customer, and you can reach at least five of them without paying for ads." in out and "does not meet the bar" not in out, out)
     rc, out = fixes(lambda k: k["tests"]["prototype"].update(done=True, people=3, finished_unaided=3), tested(3)[0])
     check("failed test: a later test still cannot make up for an earlier one", rc == 1 and "A first-use test is done but an earlier test is not: The result, delivered by hand" in out, out)
 
@@ -2546,7 +2596,7 @@ def main():
     rc, out = fixes(lambda k: None, named)
     fix_lines = [l for l in out.splitlines() if l.startswith("FIX:")]
     check("grouping: three ideas with only a name print seven lines to fix and say how many more there are, with the true total",
-          rc == 1 and len(fix_lines) == 7 and "      and 5 more to fix. They are listed once these are done." in out and "12 to fix" in out and "NEXT: Fix the 12 things above first." in out, out)
+          rc == 1 and len(fix_lines) == 7 and "      and 5 more to fix. They are listed once these are done." in out and "12 to fix" in out and "NEXT: Fix the 7 things above first. The other 5 are listed once these are done." in out, out)
     check("grouping: empty parts, missing labels and missing scores are one line each for each idea",
           "FIX:  idea: Idea 1 (Recall Rescue), 9 parts are still empty: who it is for, the job that hurts, what they do about it today, why they would come back, how you would reach them, what AI adds, your edge, what could go wrong, the cheapest test "
           "[ideas[0]: customer, painful_job, current_alternative, recurring_value, how_to_reach, why_ai, founder_advantage, risks, cheapest_test]" in out
@@ -2608,7 +2658,7 @@ def main():
                "interviews": "Talk with five of them about the last time the problem came up, and write down what they did. Your assistant will prepare the questions. (Passes at five conversations that count. 0 of 5 done so far.)",
                "demand": "Show your one-page promise to real customers and count who does the one thing on it. Your assistant will make the page. (Passes when at least one person you showed it to acts.)",
                "delivered": "Do the work by hand for three real customers, and note the time it took and what went wrong. (Passes at three good results.)",
-               "price": "Name one specific price to real prospects, then stop talking and record what each one decides. (Passes when the price has been named to at least one person and the answer recorded.)",
+               "price": "Name one specific price to real customers, then stop talking and record what each one decides. (Passes when the price has been named to at least one person and the answer recorded.)",
                "prototype": "Watch three real customers try the first task without your help, and note where they get stuck. (Passes when three finish without help.)"}
     check("next step: during the tests it is an action, then the mark it passes at", all(sentences[g] == want_do[g] for g in want_do), {g: sentences[g] for g in want_do if sentences[g] != want_do[g]})
     check("next step: a stop is called a good result, and names the idea", sentences["stopped"] == "You stopped Recall Rescue: No way in. Stopping after a cheap test is a good result. Next: pick another idea from your list, or ask for new ones.")
@@ -2719,11 +2769,15 @@ def main():
     # ---- UX-13, UX-12: the label styles are real, and nothing a member has to read is small
     all_css = {name: src.split(name + ' = """')[1].split('"""')[0] for name in ("CSS", "KIT_CSS", "PROMISE_CSS")}
     check("css: no font shorthand that a browser throws away", not any(re.search(r"font:[^;}]*inherit", c.replace("font:inherit;", "")) for c in all_css.values()), [re.findall(r"font:[^;}]*inherit", c) for c in all_css.values()])
-    check("css: labels, chips, badges and the kicker are 13px bold", all(re.search(sel + r"\{[^}]*font-weight:700;font-size:13px;line-height:1\.2", all_css["CSS"]) for sel in (r"\.kicker", r"\.next b", r"\.badge", r"dt", r"\.chip", r"\.state"))
-          and "font-weight:700;font-size:13px;line-height:1.2" in all_css["KIT_CSS"])
+    check("css: labels, chips, badges and the kicker are 14px bold", all(re.search(sel + r"\{[^}]*font-weight:700;font-size:14px;line-height:1\.[23]", all_css["CSS"]) for sel in (r"\.kicker", r"\.next b", r"\.badge", r"dt", r"\.chip", r"\.state"))
+          and "font-weight:700;font-size:14px;line-height:1.3" in all_css["KIT_CSS"])
     sizes = [float(x) for c in all_css.values() for x in re.findall(r"font-size:(\d+(?:\.\d+)?)px", c)]
-    check("css: no size under 13px anywhere, and small print is 14px", min(sizes) == 13 and "small{font-size:14px}" in all_css["CSS"] and "footer{color:var(--mute);font-size:14px" in all_css["CSS"]
-          and "tbody th small{font-size:16px}" in all_css["CSS"], sorted(set(sizes)))
+    check("css: no size under 14px anywhere, and 14px is always a bold label: everything else a member reads is 16px or more", min(sizes) == 14 and "small{font-size:16px}" in all_css["CSS"]
+          and all(re.search(r"font-weight:700;[^}]*font-size:14px|font-size:14px;[^}]*font-weight:700|\.(?:bar|field) b\{[^}]*font-size:14px|thead th\{[^}]*font-size:14px;font-weight:700", rule)
+                  for c in all_css.values() for rule in re.findall(r"[^{}]+\{[^}]*font-size:14px[^}]*\}", c)), sorted(set(sizes)))
+    check("css: every link, summary and jump link is 44px tall or more, with 8px between", all(x in all_css["CSS"] for x in ("nav.jump a{display:inline-flex;align-items:center;min-height:44px", ".ladder p a{display:inline-flex;align-items:center;min-height:44px",
+          ".go a{display:inline-flex;align-items:center;min-height:44px", "gap:8px 18px", "details.fold summary{cursor:pointer;font-weight:600;padding:11px 0;line-height:22px}", "ul.found a{color:var(--mute);display:inline-block;padding:10px 0}"))
+          and ".back a,a.open{display:inline-flex;align-items:center;min-height:44px" in all_css["KIT_CSS"])
 
     # ---- UX-4: a first page as soon as three ideas are written, before any score
     def unscored(**kw):
@@ -2747,9 +2801,9 @@ def main():
     k["ideas"][0]["scores"] = dict(zip(IDS, [2, 2, 1, 2, 2, 2, 2, 2, 1, 1]))
     k["ideas"][1]["scores"] = {"pain": 2}
     rc, page, out = page_of(k)
-    check("first page: an idea scored on all ten shows its total, and the others say not scored yet", rc == 0 and "<b>17</b><small>out of 20</small>" in page and page.count('<p class="unscored">Not scored yet</p>') == 2
-          and '<tr class="tot"><th scope="row">Total out of 20</th><td data-label="Recall Rescue">17</td><td class="none" data-label="First 30 Days">not scored yet</td>' in page
-          and '<td class="s2" data-label="First 30 Days">2</td>' in page and page.count(">not scored yet</td>") == 9 + 10 + 2, out)
+    check("first page: an idea scored on all ten shows its total, and the others say not scored yet", rc == 0 and "<b>17</b><small>out of 20, by your own scores</small>" in page and page.count('<p class="unscored">Not scored yet</p>') == 2
+          and '<tr class="tot"><th scope="row">Total out of 20</th><td data-label="Recall Rescue"><span><b>17</b></span></td><td class="none" data-label="First 30 Days">not scored yet</td>' in page
+          and '<td class="s2" data-label="First 30 Days"><span><b>2</b><small>Often and costly</small></span></td>' in page and page.count(">not scored yet</td>") == 9 + 10 + 2, out)
     for name, mut, want in (("a promise in an idea", lambda k: k["ideas"][1].update(risks="Guaranteed customers."), "promises money or a sure result"),
                             ("a label with no source", lambda k: k["ideas"][1]["basis"].update(customer="observed"), "nothing says where that comes from"),
                             ("a placeholder", lambda k: k["ideas"][2].update(customer="[who]"), "blank or a placeholder"),
@@ -2780,27 +2834,30 @@ def main():
           and page.count('<th scope="col">') == 4 and page.count('<th scope="row">') == 11 and '<th scope="col">Recall Rescue<span>chosen</span></th>' in page and '<colgroup><col><col class="pick"><col><col></colgroup>' in page
           and "@media (max-width:600px)" in page and "td::before{content:attr(data-label)" in page and page.count('data-label="Recall Rescue"') == 11)
     check("page: once an idea is chosen, the choice and the tests come before the ideas, and the other ideas fold away", page.index('<section id="choice">') < page.index('<section id="tests">') < page.index('<section id="ideas">') < page.index('<section id="scores">')
-          and '<details class="others"><summary>The 2 other ideas you compared it with</summary>' in page and page.index("Recall Rescue</h3>") < page.index("<details") < page.index("First 30 Days</h3>"))
+          and '<details class="fold others"><summary>The 2 other ideas you compared it with</summary>' in page and page.index("Recall Rescue</h3>") < page.index('<details class="fold others">') < page.index("First 30 Days</h3>")
+          and '<div class="paper-only"><p class="foldhead">The 2 other ideas you compared it with</p><div class="ideas"><article class="idea">' in page
+          and "details.fold{display:none}.paper-only{display:block}" in page.split("@media print")[1] and ".paper-only{display:none}" in page.split("@media print")[0])
     check("page: links under the next step jump to each part", '<nav class="jump" aria-label="On this page">' in page and all(f'<a href="#{x}">' in page and f'<section id="{x}">' in page for x in ("choice", "tests", "ideas", "scores"))
           and page.index("Your next step") < page.index('<nav class="jump"') < page.index("<section"))
     check("page: one main landmark, one h1, and headings in order", page.count("<main") == 1 and page.count("<h1") == 1 and "<h4" not in page and page.index("<h1") < page.index("<h2") < page.index("<h3"))
-    check("page: a label on a claim says what it is to someone who cannot see it", '<span class="chip observed"><span class="vh">how well this is known: </span>observed</span>' in page and ".vh{position:absolute" in page)
-    check("page: each prepared kit and the promise page are one click away, once their files exist", page.count(">Open the kit</a>") == 6 and '<a href="kits/demand.html">Open the kit</a><a href="promise/index.html">Open your promise page</a>' in page
-          and "nav.jump,.ladder p{display:none}" in page)
+    check("page: a label on a claim says what it is to someone who cannot see it", '<span class="chip observed"><span class="vh">how well this is known: </span>Seen it myself</span>' in page and ".vh{position:absolute" in page)
+    check("page: each prepared kit and the promise page are one click away, once their files exist", page.count('<a href="kits/') == 6 + 1 and page.count("Open the kit<span") == 5 and page.count("Open the kit: your sheet for this step<span") == 1
+          and '<a href="kits/demand.html">Open the kit<span class="vh"> for Do people want it?</span></a><a href="promise/index.html">Open your promise page</a>' in page
+          and "nav.jump,.ladder p,.go,details.fold{display:none}" in page)
     kit_now = (d / "IdeaLab/kits/interviews.html").read_text(encoding="utf-8")
     check("kit pages: a link back to the main page once it exists, left out on paper", '<p class="back"><a href="../Idea_Lab.html">Back to your Idea Lab page</a></p>' in kit_now and ".back,footer,.phone{display:none}" in kit_now
           and "Back to your Idea Lab page" not in kp["interviews"])
     rc, page, _ = page_of(tested(2)[0])
     check("page: no link to a kit that was never made", rc == 0 and "Open the kit" not in page and "Open your promise page" not in page)
     check("page: print keeps headings with what follows, prints the closing note in black on white, and lays the ideas out one under another",
-          all(x in all_css["CSS"] for x in ("h2,h2+p.sub,h3,summary{break-after:avoid}", ".note{background:#fff;color:#000;border:1px solid #000}", ".ideas{display:block}", "footer{break-before:avoid")))
+          all(x in all_css["CSS"] for x in ("h2,h2+p.sub,h3,.foldhead{break-after:avoid}", ".note{background:#fff;color:#000;border:1px solid #000}", ".ideas{display:block}", "footer{break-before:avoid")))
     stopped_page = page_of(dict(tested(3)[0], decision=dict(call="stop", reason="Nobody acted.")))[1]
     check("page: a stopped idea is marked stopped in the table too, and no test says you are here", "<span>stopped</span>" in stopped_page and "You are here" not in stopped_page and "aria-current" not in stopped_page)
 
     # ---- UX-25, UX-26, UX-27, UX-29, UX-30: the kit pages
-    check("kit pages: the box at the top says what it is", all('<p class="bar"><b>This test passes when:</b> ' + mod.E(g["need"]) + "</p>" in kp[g["id"]] for g in SPEC["gates"]))
-    check("kit pages: the day it was made is at the top, and the foot says what to do on a phone", all(f"Idea Lab test kit, made {today}</div>" in p
-          and "<footer>Print this page. On a phone, read the questions here and type notes in your notes app, then paste them to your assistant.</footer>" in p for p in kp.values()))
+    check("kit pages: the box at the top says what it is", all('<p class="bar"><b>This test passes when:</b> ' + mod.E(g["bar"]) + "</p>" in kp[g["id"]] for g in SPEC["gates"]))
+    check("kit pages: the day it was made is at the top in plain form, the page says what a kit is, and the foot says how to print and what to do on a phone", all(f"Your sheet for this step, called a kit. Made {nice_today}</div>" in p and today not in p
+          and "<footer>To print this page, open it in your web browser and choose Print. On a phone, read it here and type your notes in your notes app, then paste them to your assistant.</footer>" in p for p in kp.values()))
     check("kit pages: on a small screen the sheets to write on are left out, and a line says so", all("@media screen and (max-width:600px){.paper,.rule{display:none}.phone{display:block}}" in p and '<p class="phone">On a small screen' in p for p in kp.values())
           and all(kp[g].count('<section class="paper">') == 1 for g in ("interviews", "delivered", "prototype")))
     rows5 = "".join("<tr><td>%d</td><td></td><td></td><td></td></tr>" % n for n in range(1, 6))
@@ -2808,13 +2865,13 @@ def main():
           and "Who you showed it to" in kp["demand"] and "Who you named the price to" in kp["price"] and "Yes, no, or what they said" in kp["price"])
     check("kit pages: one main landmark, one h1, headings in order", all(p.count("<main") == 1 and p.count("<h1") == 1 and "<h4" not in p for p in list(kp.values()) + [promise]))
     rc, page, _ = page_of(base(mode="fast"))
-    check("fast: the skipped list says how to finish it", rc == 0 and "<p>To finish these, tell your assistant: Continue my Idea Lab.</p>" in page)
+    check("fast: the skipped list says how to finish it", rc == 0 and "<p>You can carry on without these. To fill them in, which takes about ten minutes, tell your assistant: Make my Idea Lab a full run.</p>" in page)
 
     # ---- UX-20: two ways to share the promise page that anyone can do
     text = mod.html.unescape(kp["demand"].split('<pre class="copy">')[1].split("</pre>")[0])
     dk_kit = kits()["demand"]
     check("demand kit: two ways to share, print or save as PDF, or paste the plain text", "<b>Print it, or save it as a PDF.</b>" in kp["demand"] and "<b>Paste it as plain text.</b>" in kp["demand"]
-          and "put it anywhere you can share a page from" not in kp["demand"] and "Lead Capture session" in kp["demand"] and "It opens in your browser." in kp["demand"])
+          and "put it anywhere you can share a page from" not in kp["demand"] and "Lead Capture session" in kp["demand"] and "It opens in your web browser." in kp["demand"] and '<a class="open" href="../promise/index.html">Open your promise page</a>' in kp["demand"])
     check("demand kit: the plain text is the page's own words in the page's order, with the one thing to do, and nothing else",
           text == "\n\n".join([dk_kit["for_who"], dk_kit["promise"], "What you get:\n" + "\n".join("- " + x for x in dk_kit["what_they_get"]), dk_kit["cta_label"] + ": " + dk_kit["cta_target"],
                                "This is a pilot\n" + dk_kit["pilot_note"], dk_kit["from"]]) and text.count("https://") == 1 and "@" not in text, text)
@@ -2906,12 +2963,14 @@ def main():
     check("skill: says what the exit codes mean", "`check`, `checkin` and `deepen` end with exit code 1 when any `FIX` line remains" in reading and "Exit code 1 is never a crash" in reading
           and "It ends with exit code 1 when something must be fixed: the entry was still written." in skill)
     check("skill: each time a page is written, the assistant names the file and says it opens in a browser", skill.count("opens in a browser") + skill.count("opens in your browser") >= 4
-          and "Each time a page is written, name the file to open and say that it opens in a browser." in skill)
+          and "**Each time a page is written**, do two things." in skill and "name the file to open and say that it opens in a browser" in skill)
     check("skill: the revise stage and how to leave it, a test that did not pass, stopping as a good outcome, and the handed-on stage",
           all(x in skill for x in ('set `decision.call` back to `"unknown"` once the change is made', "**When a test does not pass, record it anyway.**", "three choices", "Stopping after a cheap test is a good result.", '"Your brief is handed on"'))
           and 'set `decision.call` back to `"unknown"`' in refs["tests-and-brief.md"] and "## When a test does not pass" in refs["tests-and-brief.md"])
-    check("skill: what to do with the kits and the brief when the chosen idea changes", all(x in skill for x in ("`kits_for` and `brief_for`", "Rewrite the kits and the brief for the new idea", '"Set aside on"', "Run `kit` again to make its pages again"))
-          and "`kits_for`" in refs["test-kits.md"] and "`kits_for` and `brief_for`" in refs["idea-method.md"])
+    check("skill: the chosen idea is changed with switch or with stop and park, and never by hand", all(x in skill for x in ("**you never change the chosen idea by hand**", "There are two ways, and only two", "`work_for`", "`earlier_record`",
+          'idea_lab.py switch IdeaLab/lab.json "Idea name" --reason "..."', '"Set aside on"', "Run `kit` again to make its pages again", "Renaming an idea changes nothing")) and "kits_for" not in skill and "brief_for" not in skill
+          and not re.search(r"put the new (?:idea's )?name in|set `chosen` to|change `chosen\.idea`", skill) and "`switch`" in refs["test-kits.md"] and "never change the chosen idea by hand" in refs["idea-method.md"]
+          and not any("kits_for" in x or "brief_for" in x for x in refs.values()))
     check("skill: selfcheck is the first thing to run after saving the script", "the first thing you run is `idea_lab.py selfcheck`" in skill and "Python 3.8 or later" in skill)
     close = skill.split("### Close")[1].split("## The commands")[0]
     check("skill: under Close, the only labels to count lines under, and never a name or a member's word", all(f"`{x}`" in close for x in mod.KINDS) and "Send labels and numbers only." in close
@@ -2974,31 +3033,410 @@ def main():
         js = d / "measure.cjs"
         js.write_text(r"""
 const {chromium}=require('playwright');
-(async()=>{const b=await chromium.launch();const out=[];
-for(const file of process.argv.slice(2))for(const width of [1280,768,390,320]){
+const lum=c=>{const [r,g,b]=c.map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*r+0.7152*g+0.0722*b;};
+(async()=>{const b=await chromium.launch();const out=[],print=[],pdf={};
+for(const file of process.argv.slice(2)){for(const width of [1280,768,600,390,320]){
   const p=await b.newPage({viewport:{width,height:800}});await p.goto('file://'+file);
-  out.push(await p.evaluate(()=>{let small=99,past=0;
+  out.push(await p.evaluate(()=>{let small=99,thin=99,past=0,low=99,target=99;
+    const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
+    const back=el=>{for(let e=el;e;e=e.parentElement){const c=rgb(getComputedStyle(e).backgroundColor);if(c.length>=3&&(c.length<4||c[3]>0.99))return c.slice(0,3);}return [255,255,255];};
+    const lum=c=>{const [r,g,b]=c.map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*r+0.7152*g+0.0722*b;};
     for(const el of document.querySelectorAll('body *')){const cs=getComputedStyle(el),r=el.getBoundingClientRect();
       if(cs.display==='none'||!r.width||!r.height||el.closest('.vh')||el.closest('thead'))continue;
       if(r.right>innerWidth+1&&!el.closest('.scroll'))past++;
-      if([...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))small=Math.min(small,parseFloat(cs.fontSize));}
-    const hs=[...document.querySelectorAll('h1,h2,h3,h4')].map(h=>+h.tagName[1]);
-    return {wide:innerWidth,scroll:document.documentElement.scrollWidth,past,small,h1:hs.filter(x=>x===1).length,order:hs.every((h,i)=>i===0?h===1:h-hs[i-1]<=1),main:document.querySelectorAll('main').length,
+      if((el.tagName==='A'||el.tagName==='SUMMARY'))target=Math.min(target,r.height);
+      if([...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const size=parseFloat(cs.fontSize);small=Math.min(small,size);if(+cs.fontWeight<600)thin=Math.min(thin,size);
+        const a=lum(rgb(cs.color).slice(0,3)),z=lum(back(el));low=Math.min(low,(Math.max(a,z)+0.05)/(Math.min(a,z)+0.05));}}
+    const hs=[...document.querySelectorAll('h1,h2,h3,h4')].filter(h=>!h.closest('.paper-only')).map(h=>+h.tagName[1]);
+    const cap=document.querySelector('caption'),cr=cap?cap.getBoundingClientRect():null;
+    return {wide:innerWidth,scroll:document.documentElement.scrollWidth,past,small,thin,low:Math.round(low*100)/100,target:Math.round(target),h1:hs.filter(x=>x===1).length,order:hs.every((h,i)=>i===0?h===1:h-hs[i-1]<=1),
+      main:document.querySelectorAll('main').length,capw:cr?Math.round(cr.width):-1,caph:cr?Math.round(cr.height):-1,
       stacked:document.querySelector('tbody tr')?getComputedStyle(document.querySelector('tbody tr')).display:''};}));
   await p.close();}
-console.log(JSON.stringify(out));await b.close();})();
+  const p=await b.newPage({viewport:{width:816,height:1056}});await p.goto('file://'+file);await p.emulateMedia({media:'print'});
+  print.push(await p.evaluate(()=>{const px=s=>{const e=document.querySelector(s);return e?Math.round(parseFloat(getComputedStyle(e).fontSize)*100)/100:0;},shown=s=>{const e=document.querySelector(s);return e?getComputedStyle(e).display:'';};
+    const rule=document.querySelector('.rule');return {body:Math.round(parseFloat(getComputedStyle(document.body).fontSize)*100)/100,label:px('.field b'),kicker:px('.kicker'),rule:rule?Math.round(rule.getBoundingClientRect().height*10)/10:0,
+      fold:shown('details.fold'),paper:shown('.paper-only')};}));
+  const made=await p.pdf({format:'Letter'});pdf[file.split('/').pop()]=(made.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g)||[]).length;
+  await p.close();}
+console.log(JSON.stringify({out,print,pdf}));await b.close();})();
 """)
         p = subprocess.run(["node", str(js)] + [str(x) for x in files], capture_output=True, text=True, timeout=300)
         try:
-            seen = json.loads(p.stdout.strip().splitlines()[-1])
+            got = json.loads(p.stdout.strip().splitlines()[-1])
+            seen, on_paper, pdf = got["out"], got["print"], got["pdf"]
         except Exception:
-            seen = []
-        check(f"browser: {len(files)} pages at 1280, 768, 390 and 320 px do not scroll sideways, keep every letter at 13px or more, and have one h1, headings in order and one main", len(seen) == len(files) * 4
-              and all(r["scroll"] <= r["wide"] and r["past"] == 0 and r["small"] >= 13 and r["h1"] == 1 and r["order"] and r["main"] == 1 for r in seen), [r for r in seen if r["scroll"] > r["wide"] or r["past"] or r["small"] < 13][:3] or p.stderr[-400:])
-        check("browser: on a phone the score table becomes one block for each question, and on a desk it is a table", [r["stacked"] for r in seen[:4]] == ["table-row", "table-row", "block", "block"], [r["stacked"] for r in seen[:4]])
+            seen, on_paper, pdf = [], [], {}
+        W = 5
+        check(f"browser: {len(files)} pages at 1280, 768, 600, 390 and 320 px do not scroll sideways, and have one h1, headings in order and one main", len(seen) == len(files) * W
+              and all(r["scroll"] <= r["wide"] and r["past"] == 0 and r["h1"] == 1 and r["order"] and r["main"] == 1 for r in seen), [r for r in seen if r["scroll"] > r["wide"] or r["past"]][:3] or p.stderr[-400:])
+        check("browser: no letter is under 14px, everything that is not a bold label is 16px or more, and the lowest contrast is 4.5 to 1 or better", bool(seen) and all(r["small"] >= 14 and r["thin"] >= 16 and r["low"] >= 4.5 for r in seen),
+              sorted({(r["small"], r["thin"], r["low"]) for r in seen})[:4])
+        check("browser: every link and every fold to open is 44px tall or more", bool(seen) and all(r["target"] >= 44 for r in seen), sorted({r["target"] for r in seen})[:3])
+        check("browser: on a phone the score table becomes one block for each question, and on a desk it is a table", [r["stacked"] for r in seen[:W]] == ["table-row", "table-row", "block", "block", "block"], [r["stacked"] for r in seen[:W]])
+        caps = [(r["wide"], r["capw"], r["caph"]) for r in seen[:2 * W] if r["wide"] <= 600]
+        check("browser: at 320, 390 and 600 px the caption of the score table runs across the page on one or two lines, not one letter to a line", len(caps) == 6 and all(w >= wide - 80 and h <= 70 for wide, w, h in caps), caps)
+        check("browser: on paper the folded parts of the main page are printed in full", bool(on_paper) and on_paper[0]["fold"] == "none" and on_paper[0]["paper"] == "block", on_paper[:1])
+        kits_paper = on_paper[3:]
+        check("browser: a printed kit has a 13pt body and 11.5pt labels, and lines to write on 9 to 10 mm apart", len(kits_paper) == 6 and all(abs(r["body"] - 17.33) < 0.1 and abs(r["kicker"] - 15.33) < 0.1 for r in kits_paper)
+              and all(34 <= r["rule"] <= 37.8 for r in kits_paper if r["rule"]) and all(abs(r["label"] - 15.33) < 0.1 for r in kits_paper if r["label"]) and sum(1 for r in kits_paper if r["label"]) >= 4, kits_paper)
+        check("browser: printed on Letter paper, each notes sheet and each record sheet fills one page of its own", pdf.get("interviews.html") == 6 and pdf.get("delivered.html") == 4 and pdf.get("prototype.html") == 4 and pdf.get("price.html", 9) <= 2
+              and pdf.get("access.html", 9) <= 2, pdf)
     else:
         check("browser: skipped (Playwright is not here); the pages were not measured in a browser", True)
         check("browser: skipped (Playwright is not here); the phone layout of the score table was not measured", True)
+        for what in ("sizes and contrast", "link heights", "the caption of the score table", "the folds on paper", "the printed kit sizes", "the printed page counts"):
+            check(f"browser: skipped (Playwright is not here); {what} were not measured", True)
+
+    # ---- batch C, group 1: all of a member's work belongs to one idea
+    import random, shutil
+    FROZEN = os.environ.get("IDEALAB_FROZEN_M3", "")  # the path of an older copy of the script, when one is at hand
+    TAG = {"A": "Recall Rescue", "B": "First 30 Days", "C": "Insurance Answers"}
+
+    def marked(mark, k=None):
+        """A record that is ready to hand on, with one word planted in everything done for the chosen idea: its tests, its conversations, its call, its kits and its brief."""
+        k = copy.deepcopy(k or ready_file(kits=kits()))
+        t = k["tests"]
+        t["demand"]["what_was_shown"] = f"One page with a sign-up {mark}"
+        t["delivered"]["what_went_wrong"] = f"Two wrong phone numbers {mark}"
+        t["prototype"]["where_they_got_stuck"] = f"Uploading the list {mark}"
+        for i in t["interviews"]:
+            i["who"] = f"{i['who']} {mark}"
+        k["decision"]["reason"] = f"Nine signed up {mark}"
+        k["brief"] = {key: ([f"{mark} {x}" for x in v] if isinstance(v, list) else f"{mark} {v}") for key, v in k["brief"].items()}
+        k["kits"]["access"]["note"] = f"Start with the people who already call you for help {mark}."
+        k["kits"]["demand"]["what_they_get"][0] = f"A personal message drafted for every overdue patient {mark}"
+        k["kits"]["delivered"]["steps"][0] = f"{mark} {k['kits']['delivered']['steps'][0]}"
+        k["kits"]["prototype"]["task"] = f"{k['kits']['prototype']['task']} {mark}"
+        k["kits"]["interviews"]["questions"][1] = f"How long did it take the last time {mark}?"
+        for letter, i in zip("ABC", k["ideas"]):
+            i["cheapest_test"] = f"Work one practice's list by hand for a week (idea {letter})"
+        return k
+
+    zebra = marked("ZEBRA")
+    d0, f0z = folder(zebra)
+    made = [run(d0, c, f0z)[0] for c in ("check", "kit", "sheet", "handoff", "checkin")]
+    check("one owner: a ready record with a word planted in all its work checks clean and makes every page", made == [0] * 5 and lab(f0z)["work_for"] == "i1", made)
+
+    def which(k, letter):
+        """One idea, wherever it is now and whatever it is called now."""
+        return next(i for i in k["ideas"] + [e["idea"] for e in k["parked"]] if f"(idea {letter})" in i["cheapest_test"])
+
+    def names_of(k):
+        return {letter: which(k, letter)["name"] for letter in "ABC"}
+
+    def chosen_letter(k):
+        """Which idea the record says is chosen, by id where there is one, the way the script reads it."""
+        cid, name = (k.get("chosen") or {}).get("idea_id"), str((k.get("chosen") or {}).get("idea") or "").strip().lower()
+        for letter in "ABC":
+            i = which(k, letter)
+            if i in k["ideas"] and ((isinstance(cid, str) and cid.strip() and i.get("id") == cid.strip()) or (not (isinstance(cid, str) and cid.strip()) and name and i["name"].lower() == name)):
+                return letter
+        return ""
+
+    def edit(f, mut):
+        k = lab(f)
+        mut(k)
+        f.write_text(json.dumps(k))
+
+    def work_b(k):
+        """The second idea gets tests, a call, kits and a brief of its own, typed in by hand, when it is chosen and its board is clean."""
+        if chosen_letter(k) != "B" or k["tests"]["access"]["done"] or k.get("kits"):
+            return
+        src = marked("YAK")
+        k["chosen"].update(reason="Next on the list", riskiest_assumption="Practices hire often enough", cheapest_test="Ask five managers how the last hire went", stop_if="Fewer than 2 of 5 hired anyone last year")
+        k.update(tests=src["tests"], decision=src["decision"], brief=src["brief"], kits=src["kits"])
+
+    whole_choice = lambda letter: lambda k: k.update(chosen=dict(idea=names_of(k)[letter], reason="It fits better", riskiest_assumption="They will hand it over", cheapest_test="Ask five of them", stop_if="Fewer than 2 of 5 say yes"))
+    OPS = {"check": "check", "checkin": "checkin", "kit": "kit", "sheet": "sheet", "handoff": "handoff", "ready": "ready",
+           **{f"park {x}": ("park", x) for x in "ABC"}, **{f"unpark {x}": ("unpark", x) for x in "ABC"}, **{f"switch {x}": ("switch", x) for x in "ABC"},
+           "name B typed over the choice": lambda k: k["chosen"].update(idea=names_of(k)["B"]), "name C typed over the choice": lambda k: k["chosen"].update(idea=names_of(k)["C"]),
+           "a whole new choice of B": whole_choice("B"), "a whole new choice of C": whole_choice("C"),
+           "the step the old instructions gave": lambda k: (whole_choice("B")(k), k.update(kits={}, brief={x: ([] if isinstance(v, list) else "") for x, v in k["brief"].items()}, kits_for=names_of(k)["B"], brief_for=names_of(k)["B"]),
+                                                              k["decision"].update(call="unknown", reason="")),
+           "the chosen idea renamed": lambda k: [(i.update(name=i["name"] + " Plus"), k["chosen"].update(idea=i["name"])) for i in k["ideas"] if i["name"].lower() == str(k["chosen"].get("idea")).lower()],
+           "A renamed in the list only": lambda k: which(k, "A").update(name=which(k, "A")["name"] + " Two"),
+           "A and B swap names": lambda k: (lambda a, b, na, nb: (a.update(name=nb), b.update(name=na)))(which(k, "A"), which(k, "B"), which(k, "A")["name"], which(k, "B")["name"]),
+           "the note deleted": lambda k: k.pop("work_for", None), "the note emptied": lambda k: k.update(work_for=""), "the note made spaces": lambda k: k.update(work_for="  "), "the note made null": lambda k: k.update(work_for=None),
+           "the note made 0": lambda k: k.update(work_for=0), "the note made a list": lambda k: k.update(work_for=[]), "the note made a set of fields": lambda k: k.update(work_for={}), "the note made a word": lambda k: k.update(work_for="zz9"),
+           "the note pointed at B": lambda k: None if "id" not in which(k, "B") else k.update(work_for=which(k, "B")["id"]),
+           "the id taken off the choice": lambda k: k["chosen"].pop("idea_id", None), "the call set to stop": lambda k: k["decision"].update(call="stop", reason="Stopped it"),
+           "the call set back to unknown": lambda k: k["decision"].update(call="unknown", reason=""), "work typed in for B": work_b}
+
+    def leaks(d, f, steps, script=None):
+        """Run these steps, then every command that writes a page, and name each live page or handoff file that carries one idea's work under another idea's name."""
+        for step in steps:
+            op = OPS[step]
+            if callable(op):
+                edit(f, op)
+            elif isinstance(op, tuple):
+                run(d, op[0], f, names_of(lab(f))[op[1]], *(["--reason", "Trying another"] if op[0] != "unpark" else []))
+            else:
+                run(d, op, f)
+        for c in ("check", "kit", "checkin", "sheet", "handoff"):
+            run(d, c, f)
+        k, bad = lab(f), []
+        now, names, home = chosen_letter(k), names_of(k), d / "IdeaLab"
+        for mark, letter in (("ZEBRA", "A"), ("YAK", "B")):
+            other = now != letter and (now or which(k, letter) not in k["ideas"])  # another idea is chosen, or this one is in the parking lot
+            for path in sorted(home.glob("kits/*.html")) + [home / "promise/index.html"]:
+                if path.is_file() and mark in path.read_text(encoding="utf-8") and other:
+                    bad.append(f"{path.name} carries the work of {letter} while {now or 'nothing'} is chosen")
+            for path in sorted(home.glob("handoff/*.md")):
+                text = path.read_text(encoding="utf-8")
+                said = re.search(r"\*\*Name\*\*\n\n> (.*)", text)
+                if mark in text and (not said or said.group(1) != names[letter] or other):
+                    bad.append(f"{path.name} carries the work of {letter} under the name {said.group(1) if said else 'none'} while {now or 'nothing'} is chosen")
+            page = (home / "Idea_Lab.html").read_text(encoding="utf-8") if (home / "Idea_Lab.html").is_file() else ""
+            said = re.search(r'<article class="idea pick">.*?<h3>(.*?)</h3>', page, re.S)
+            if mark in page and (not said or f"(idea {letter})" not in page.split('<article class="idea pick">')[1].split("</article>")[0]):
+                bad.append(f"the main page carries the work of {letter} under the name {said.group(1) if said else 'none'}")
+        return bad
+
+    def tried(src, steps):
+        d = Path(tempfile.mkdtemp())
+        shutil.copytree(str(src), str(d / "IdeaLab"))
+        bad = leaks(d, d / "IdeaLab/lab.json", steps)
+        shutil.rmtree(str(d), ignore_errors=True)
+        return bad
+
+    # the exact sequences from the fix re-check (defects 1, 3, 4 and 6) and from the fifth persona (finding 1)
+    def after(steps, *cmds):
+        d = Path(tempfile.mkdtemp())
+        shutil.copytree(str(d0 / "IdeaLab"), str(d / "IdeaLab"))
+        f = d / "IdeaLab/lab.json"
+        for step in steps:
+            edit(f, OPS[step]) if callable(OPS[step]) else run(d, OPS[step], f)
+        return d, f, [run(d, c, f) for c in cmds]
+
+    BELONGS = "file: the tests, kits and brief on the board belong to 'Recall Rescue', not 'First 30 Days'."
+    d, f, (chk, sht, rdy, hnd) = after(["the call set to stop", "the step the old instructions gave"], "check", "sheet", "ready", "handoff")
+    hand_text = "".join(x.read_text() for x in (d / "IdeaLab/handoff").glob("*.md"))
+    check("defect 1: a choice changed by hand, as the old instructions said, is refused by check, the page, ready and the handoff", chk[0] == 1 and "FIX:  " + BELONGS in chk[1] and "NEXT: The tests, kits and brief on the board belong to Recall Rescue, not First 30 Days." in chk[1]
+          and sht[0] == 1 and rdy[0] == 1 and hnd[0] == 1 and "First 30 Days" not in hand_text and "ZEBRA" not in hand_text and hand_text.count("Withdrawn on") == 3 and "ZEBRA" in (d / "IdeaLab/Idea_Lab.html").read_text()
+          and ">Recall Rescue</h3>" in (d / "IdeaLab/Idea_Lab.html").read_text().split('<article class="idea pick">')[1][:300], chk[1] + hnd[1])
+    edit(f, lambda k: (k.update(brief=marked("YAK")["brief"]), k["decision"].update(call="continue", reason="It looks fine")))
+    rdy, hnd = run(d, "ready", f), run(d, "handoff", f)
+    check("defect 1: writing a brief and calling continue does not get the old idea's tests handed on under the new name", rdy[0] == 1 and hnd[0] == 1 and "must be fixed first: " + BELONGS in rdy[1]
+          and "5 of 14" not in "".join(x.read_text() for x in (d / "IdeaLab/handoff").glob("*.md")) and "ZEBRA" not in "".join(x.read_text() for x in (d / "IdeaLab/handoff").glob("*.md")), rdy[1] + hnd[1])
+    for what, steps in (("the name changed and the note deleted", ["name B typed over the choice", "the note deleted"]), ("the name changed and the note made 0", ["name B typed over the choice", "the note made 0"]),
+                        ("the name changed and the note made a list", ["name B typed over the choice", "the note made a list"]), ("the name changed and the note made a set of fields", ["name B typed over the choice", "the note made a set of fields"]),
+                        ("the name changed and the note made null", ["name B typed over the choice", "the note made null"]), ("the name changed and the note made spaces", ["name B typed over the choice", "the note made spaces"]),
+                        ("a whole new choice and the note deleted", ["a whole new choice of B", "the note deleted"]), ("a whole new choice and the note emptied", ["a whole new choice of B", "the note emptied"]),
+                        ("a whole new choice and the note made a word", ["a whole new choice of B", "the note made a word"])):
+        d, f, (chk, kt, rdy, hnd) = after(steps, "check", "kit", "ready", "handoff")
+        check(f"defect 3: the guard cannot be switched off ({what})", chk[0] == 1 and kt[0] == 1 and rdy[0] == 1 and hnd[0] == 1 and ("FIX:  " + BELONGS in chk[1] or "[work_for]" in chk[1]) and "Wrote" not in kt[1] + hnd[1]
+              and not leaks(d, f, []), [chk[0], kt[0], rdy[0], hnd[0], "Wrote" in kt[1] + hnd[1], leaks(d, f, [])])
+    d, f, (chk,) = after(["the note made a word"], "check")
+    check("defect 3: a note that is not the id of an idea is one plain line to fix", chk[0] == 1 and line_at(chk[1], "work_for", "FIX:  file: the note that says which idea the tests, the kits and the brief belong to is not the id of one of the ideas (zz9)"), chk[1])
+    d, f = folder(marked("ZEBRA"))  # a brief written while only check and ready were run: nothing was ever saved
+    run(d, "check", f), run(d, "ready", f), run(d, "sheet", f)
+    edit(f, OPS["name B typed over the choice"])
+    hnd = run(d, "handoff", f)
+    check("defect 3: a brief written while only check, ready and the page were run is not handed on under a name typed over the choice", hnd[0] == 1 and "must be fixed first: " + BELONGS in hnd[1] and not (d / "IdeaLab/handoff").exists(), hnd[1])
+    d, f, (cin, kt) = after(["the chosen idea renamed"], "checkin", "kit")
+    k = lab(f)
+    check("defect 4: renaming the chosen idea changes nothing: check-in sets no page aside and the kits are made again under the new name", cin[0] == 0 and "Set aside" not in cin[1] and kt[0] == 0 and "ZEBRA" in (d / "IdeaLab/kits/access.html").read_text()
+          and k["chosen"]["idea"] == "Recall Rescue Plus" and k["chosen"]["idea_id"] == "i1" and k["work_for"] == "i1" and "belong to" not in cin[1], cin[1] + kt[1] + kt[2])
+    d, f, (cin,) = after(["A renamed in the list only"], "checkin")
+    check("defect 4: a rename made only in the list is followed by the choice", cin[0] == 0 and lab(f)["chosen"]["idea"] == "Recall Rescue Two" and "Set aside" not in cin[1], cin[1])
+    d, f, (chk, sht, cin) = after(["name B typed over the choice"], "check", "sheet", "checkin")
+    check("defect 6: with the guard firing, the next step is to switch, the page is refused and the stage is not 'ready'", chk[0] == 1 and "hand it on" not in chk[1] and "RUN: idea_lab.py handoff" not in chk[1] and 'RUN: idea_lab.py switch' in chk[1]
+          and sht[0] == 1 and lab(f)["history"][-1]["stage"] == "mixed" and "Ask your assistant to switch ideas properly" in cin[1], chk[1] + cin[1])
+    d, f, (chk, rdy, hnd) = after(["a whole new choice of B", lambda: None] [:1], "check", "ready", "handoff")
+    edit(f, lambda k: (k.update(kits={}, brief=marked("YAK")["brief"], kits_for="First 30 Days", brief_for="First 30 Days")))
+    chk, rdy, hnd = run(d, "check", f), run(d, "ready", f), run(d, "handoff", f)
+    check("persona five, finding 1: kits cleared, the brief rewritten and the old notes set by hand still do not hand on the old idea's 5 conversations", chk[0] == 1 and rdy[0] == 1 and hnd[0] == 1 and "FIX:  " + BELONGS in chk[1]
+          and not [x for x in (d / "IdeaLab/handoff").glob("*.md") if "Withdrawn on" not in x.read_text()], chk[1])
+    sw = run(d, "switch", f, "First 30 Days", "--reason", "The client asked for this one")
+    k = lab(f)
+    check("switch: after a change made by hand, one command puts the old idea's work back with it and keeps what was typed for the new one",
+          sw[0] in (0, 1) and "Switched to 'First 30 Days': The client asked for this one" in sw[1] and k["chosen"]["idea"] == "First 30 Days" and k["chosen"]["reason"] == "It fits better" and k["chosen"]["idea_id"] == "i2"
+          and k["ideas"][0]["earlier_record"]["tests"]["demand"]["what_was_shown"].endswith("ZEBRA") and k["ideas"][0]["earlier_record"]["chosen"]["idea"] == "Recall Rescue" and not k["tests"]["access"]["done"]
+          and k["history"][-1]["event"] == "switch" and k["history"][-1]["reason"] == "The client asked for this one" and "belong to" not in run(d, "check", f)[1] and not leaks(d, f, []), sw[1] + sw[2])
+
+    # the switch command
+    d, f, (sw,) = after([], "check")
+    raw = f.read_bytes()
+    for args, why in ((("Recall Rescue", "--reason", "x y z"), "it is already the chosen idea"), (("First 30 Days",), "Cannot switch without a reason"), (("Tooth Fairy", "--reason", "x y z"), "it is not one of the ideas"),
+                      (("First 30 Days", "--reason", "It will make $10k a month, guaranteed"), "the reason it promises money")):
+        rc, out, err = run(d, "switch", f, *args)
+        check(f"switch: refused when {why}", rc != 0 and why in err and out.count("NEXT:") == 1 and f.read_bytes() == raw, out + err)
+    rc, out, err = run(d, "switch", f, "first 30 days", "--reason", "Dana wants to look at this one first")
+    k = lab(f)
+    files = sorted((d / "IdeaLab/kits").glob("*.html")) + [d / "IdeaLab/promise/index.html"]
+    check("switch: the chosen idea keeps its whole work under earlier_record and stays on the list, and the named idea gets a clean board", rc == 0 and [i["name"] for i in k["ideas"]] == ["Recall Rescue", "First 30 Days", "Insurance Answers"]
+          and noid(k["ideas"][0]["earlier_record"]) == noid({x: lab(f0z)[x] for x in ("chosen", "tests", "decision", "brief", "kits")}) and k["chosen"] == dict(blank["chosen"], idea="First 30 Days", idea_id="i2")
+          and k["tests"] == blank["tests"] and k["decision"] == blank["decision"] and k["kits"] == {} and not any(k["brief"].values()) and k["work_for"] == "", [rc, k["chosen"], blank["chosen"], k["work_for"], out + err])
+    check("switch: it says what happened, sets the old pages aside, withdraws the handoff, adds a history entry and gives one next step", "Switched to 'First 30 Days': Dana wants to look at this one first" in out
+          and "Everything done for 'Recall Rescue' was kept with it. It comes back if you switch back to it." in out and out.count("Set aside ") == 7 and out.count("Withdrew ") == 3 and out.count("NEXT:") == 1
+          and "NEXT: You switched to First 30 Days. Now say why this one, name the one belief that would sink it if it were wrong, the smallest test of that belief, and what would make you stop." in out
+          and all("Set aside on" in x.read_text() and "ZEBRA" not in x.read_text() for x in files) and all(x.read_text().startswith("Withdrawn on") for x in (d / "IdeaLab/handoff").glob("*.md"))
+          and k["history"][-1]["event"] == "switch" and k["history"][-1]["note"] == "First 30 Days" and k["history"][-1]["work_for"] == "", out)
+    edit(f, work_b)
+    made = [run(d, c, f)[0] for c in ("check", "kit", "sheet", "handoff")]
+    check("switch: the new idea is then tested on its own board, and its pages carry only its own work", made == [0, 0, 0, 0] and lab(f)["work_for"] == "i2" and not leaks(d, f, [])
+          and "YAK" in (d / "IdeaLab/handoff/build-it.md").read_text() and "ZEBRA" not in (d / "IdeaLab/handoff/build-it.md").read_text() + (d / "IdeaLab/Idea_Lab.html").read_text(), made)
+    rc, out, err = run(d, "switch", f, "Recall Rescue", "--reason", "Back to the first one")
+    k = lab(f)
+    check("switch: switching back restores the first idea's own work, and the second keeps its own", rc == 0 and noid({x: k[x] for x in ("tests", "decision", "brief", "kits")}) == noid({x: lab(f0z)[x] for x in ("tests", "decision", "brief", "kits")})
+          and k["work_for"] == "i1" and "earlier_record" not in k["ideas"][0] and k["ideas"][1]["earlier_record"]["decision"]["reason"].endswith("YAK") and "The earlier work on 'Recall Rescue' is back on the board." in out
+          and f"RUN: idea_lab.py kit {f}" in out and not leaks(d, f, []), out + err)
+    page = (d / "IdeaLab/Idea_Lab.html").read_text()
+    check("switch: the timeline shows it", f"{nice_today}: Switched to (Recall Rescue)" in page and f"{nice_today}: Switched to (First 30 Days)" in page, page[-3000:])
+    d, f, (st,) = after(["the call set to stop"], "check")
+    rc, out, err = run(d, "switch", f, "Insurance Answers", "--reason", "The first one did not hold up")
+    k = lab(f)
+    check("switch: a stopped idea is parked with its work, as before", rc == 0 and [i["name"] for i in k["ideas"]] == ["First 30 Days", "Insurance Answers"] and k["parked"][-1]["name"] == "Recall Rescue" and k["parked"][-1]["was_chosen"] is True
+          and k["parked"][-1]["record"]["decision"]["call"] == "stop" and k["parked"][-1]["reason"] == "The first one did not hold up" and "in the parking lot, because it was stopped" in out and k["chosen"]["idea"] == "Insurance Answers", out + err)
+    rc, out, err = run(d, "switch", f, "Recall Rescue", "--reason", "Back again")
+    check("switch: an idea in the parking lot is brought back first", rc != 0 and "Cannot switch to 'Recall Rescue': it is in the parking lot. Bring it back first" in err, err)
+    run(d, "unpark", f, "Recall Rescue")
+    rc, out, err = run(d, "switch", f, "Recall Rescue", "--reason", "Back again")
+    check("switch: brought back and switched to, a stopped idea returns with its record", rc == 0 and lab(f)["decision"]["call"] == "stop" and lab(f)["tests"]["demand"]["what_was_shown"].endswith("ZEBRA") and "NEXT: You stopped Recall Rescue" in out, out + err)
+    d, f = folder(base())
+    run(d, "checkin", f)
+    edit(f, lambda k: k["ideas"].append(dict(k["ideas"][1], name="A copy")))
+    rc, out, _ = run(d, "check", f)
+    check("ids: an id copied onto a second idea is one plain line", rc == 1 and "FIX:  idea: 'A copy' has the same id as 'First 30 Days' (i2). An id belongs to one idea." in out, out)
+    edit(f, lambda k: (k["ideas"].pop(), k["ideas"].pop(1)))
+    edit(f, lambda k: k["ideas"].append(idea("Chair Time", [1] * 10)))
+    run(d, "checkin", f)
+    check("ids: an id is never used twice, even after its idea is gone", [i["id"] for i in lab(f)["ideas"]] == ["i1", "i3", "i4"] and lab(f)["ids_given"] == 4, lab(f)["ideas"])
+
+    # a search over sequences: no live page, kit, promise page or handoff file ever carries one idea's work under another idea's name
+    random.seed(20261204)
+    steps = sorted(OPS)
+    plans = [[x] for x in steps] + [random.sample(steps, 2) for _ in range(170)] + [random.sample(steps, 3) for _ in range(90)] + [random.sample(steps, 4) for _ in range(40)]
+    plans += [["switch B", "work typed in for B", x] for x in steps] + [["switch B", "work typed in for B", "kit", x, y] for x, y in (random.sample(steps, 2) for _ in range(40))]
+    found = [(plan, bad) for plan in plans for bad in [tried(d0 / "IdeaLab", plan)] if bad]
+    check(f"one owner: {len(plans)} sequences of park, unpark, switch, rename, hand edits and a deleted or damaged note leave no page or handoff file with one idea's work under another's name", not found, found[:3])
+
+    def older(parked):
+        """A record as an older version of the script left it: no ids, no note, a history without one, and a parked idea whose kits and brief stayed on the board."""
+        k = noid(lab(f0z))
+        for e in k["history"]:
+            e.pop("work_for", None)
+        if parked:
+            k["decision"].update(call="stop", reason="Stopped it ZEBRA")
+            k["parked"] = [dict(name="Recall Rescue", reason="Stopped", date=today, idea=k["ideas"].pop(0), was_chosen=True, record={x: k[x] for x in ("chosen", "tests", "decision")})]
+            k.update(chosen=blank["chosen"], tests=blank["tests"], decision=blank["decision"])
+            k["history"].append(dict(k["history"][-1], event="park", note="Recall Rescue", chosen="", stage="choosing", tests_passed=0, interviews=0))
+        return k
+
+    src = Path(tempfile.mkdtemp())
+    for parked in (False, True):
+        shutil.copytree(str(d0 / "IdeaLab"), str(src / f"old{parked}"))
+        (src / f"old{parked}/lab.json").write_text(json.dumps(older(parked)))
+    old_steps = [x for x in steps if "note" not in x and x not in ("the id taken off the choice", "A and B swap names")]  # with no ids yet, two ideas trading names cannot be told apart
+    plans = [[x] for x in old_steps] + [random.sample(old_steps, 2) for _ in range(60)] + [random.sample(old_steps, 3) for _ in range(30)]
+    # a known limit: on a record no command of this version has saved yet, an idea renamed by hand and then another chosen by hand leaves nothing to tell them apart
+    plans = [x for x in plans if not (any("renamed" in step for step in x) and any("choice" in step or "old instructions" in step for step in x))]
+    found = [(parked, plan, bad) for parked in (False, True) for plan in plans for bad in [tried(src / f"old{parked}", plan)] if bad]
+    check(f"one owner: the same holds for {2 * len(plans)} sequences on records shaped as an older version left them, one with a stopped idea parked while its kits and brief stayed on the board", not found, found[:3])
+    d = Path(tempfile.mkdtemp())
+    shutil.copytree(str(src / "oldTrue"), str(d / "IdeaLab"))
+    f = d / "IdeaLab/lab.json"
+    edit(f, whole_choice("B"))
+    rc, out, _ = run(d, "check", f)
+    check("older record: kits and a brief left on the board by an older park are said to belong to the parked idea", rc == 1 and "FIX:  file: the tests, kits and brief on the board belong to 'Recall Rescue', which is in the parking lot, not 'First 30 Days'." in out, out)
+    rc, out, err = run(d, "switch", f, "First 30 Days", "--reason", "Carrying on with the next one")
+    k = lab(f)
+    check("older record: the switch command moves them to the parked idea, and the new choice stands", k["kits"] == {} and not any(k["brief"].values()) and k["parked"][0]["record"]["kits"] == zebra["kits"] and k["parked"][0]["record"]["brief"] == zebra["brief"]
+          and k["chosen"]["idea"] == "First 30 Days" and "belong to" not in run(d, "check", f)[1], out + err)
+    if FROZEN and Path(FROZEN).is_file():
+        def frozen(cwd, *args):
+            return subprocess.run([sys.executable, "-B", FROZEN, *map(str, args)], capture_output=True, text=True, cwd=str(cwd), timeout=120, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        made = Path(tempfile.mkdtemp())
+        for parked in (False, True):
+            home = made / f"m3{parked}"
+            home.mkdir()
+            (home / "lab.json").write_text(json.dumps(dict(noid(zebra), history=[])))
+            got = [frozen(made, c, home / "lab.json").returncode for c in ("checkin", "kit", "handoff")]
+            if parked:
+                edit(home / "lab.json", OPS["the call set to stop"])
+                got.append(frozen(made, "park", home / "lab.json", "Recall Rescue", "--reason", "Stopped").returncode)
+            check(f"frozen script: the older script makes its own record{' and parks the stopped idea' if parked else ''}", got == [0] * len(got) and "work_for" not in lab(home / "lab.json") and "id" not in lab(home / "lab.json")["ideas"][0], got)
+        found = [(parked, plan, bad) for parked in (False, True) for plan in plans for bad in [tried(made / f"m3{parked}", plan)] if bad]
+        check(f"frozen script: {2 * len(plans)} sequences on records made by the older script itself leave no page or handoff file with one idea's work under another's name", not found, found[:3])
+    else:
+        check("frozen script: skipped (set IDEALAB_FROZEN_M3 to an older copy of idea_lab.py to run the sequences on records it makes itself)", True)
+
+    # ---- batch C, group 2: the backstop, on the fields Idea Lab helps write
+    RESULT, SIZED = "it states a result as a number", "it gives a figure for a market or a target"
+    REFUSED = (("I know it would bring a practice at least $5,000 a month in booked treatment.", RESULT), ("This will make a practice $5,000 a month.", RESULT), ("$5,000 a month", RESULT), ("240,000 dollars of revenue", RESULT),
+               ("My target is 100 customers and 240,000 dollars of revenue in the first year", SIZED), ("The market for this is 4 billion dollars", SIZED), ("TAM is huge: 250,000 small manufacturers in the US", SIZED),
+               ("The market is 3 million dentists", SIZED), ("will save customers 30% of their time", RESULT), ("Cuts downtime by 30% and saves 10 hours a week", RESULT), ("Save about a third of the time you spend on downtime analysis", RESULT),
+               ("Saves them a third of the time", RESULT), ("Half the cost of a receptionist, and faster", RESULT), ("It cuts the cost in half", RESULT), ("Reduces no-shows by half", RESULT), ("Boosts bookings by 20 percent", RESULT),
+               ("Twice as fast as doing it by hand", RESULT), ("It will grow sales 3x", RESULT), ("They earn $400 more", RESULT), ("It adds $2,000 to each job", RESULT), ("Saves 10 hours a week", RESULT), ("Two days saved every month", RESULT),
+               ("Owners get back 5 hours a week", RESULT))
+    PLACES = (("an idea", lambda k, v: k["ideas"][1].update(recurring_value=v), "idea: Idea 2 (First 30 Days)"), ("the reason for the choice", lambda k, v: k["chosen"].update(reason=v), "chosen: The choice"),
+              ("the reason for the call", lambda k, v: k.update(decision=dict(call="revise", reason=v)), "decision: The reason for the call"), ("the promised result in the brief", lambda k, v: k["brief"].update(promised_result=v), "brief: The build brief"))
+    for bad, line in REFUSED:
+        got = [(name, out) for name, mut, tag in PLACES for rc, out in [fixes(lambda k: mut(k, bad), ready_file())] if not (rc == 1 and f"FIX:  {tag}: {line} ('" in out)]
+        check(f"backstop: a result or market number is refused in an idea, the choice, the call and the brief ({bad[:44]})", not got, got[:1])
+    rc, out = fixes(lambda k: k["chosen"].update(reason="This will make a practice $5,000 a month."))
+    check("backstop: the line says a result number is a guess until a test shows it, and where a number to measure belongs", line_at(out, "chosen", "FIX:  chosen: The choice: it states a result as a number ('make a practice $5,000'). A result number is a guess until a test shows it. "
+          "Say what the customer gets, in words. A number to measure belongs in the stopping point or in the tests for the first version"), out)
+    rc, out = fixes(lambda k: k["ideas"][1].update(customer="The market for this is 4 billion dollars"))
+    check("backstop: the market line gives the reason, not only the rule", "it gives a figure for a market or a target ('The market for this is'). A market number does not change which test comes next, and nobody here can check it. Take it out" in out, out)
+    HONEST = ("three practices so far", "They pay about $200 a month for reminder software today", "About 30% of recall patients never book", "More than half of them keep a paper list", "Since 2020 she has run two study clubs",
+              "She has 14 clients", "There is no guarantee my plan matches what the contractor finds behind the wall", "It will not save anyone 10 hours a week", "The list was 300 names long in March", "The price is $49 a month",
+              "A retainer of $300 a month", "Office managers at practices with 3 to 5 dentists", "It takes her 3 hours a week today", "Fewer than half of the managers answered", "They ask about TAM airline miles",
+              "Tam is the office manager, with 40 users in 3 offices", "One page, sent once a week", "She saved the list as a file in 2024", "Half of the practices use paper", "11 of my 14 consulting clients since 2020 were machining shops with 20 to 100 people")
+    for ok in HONEST:
+        got = [(name, out) for name, mut, tag in PLACES for rc, out in [fixes(lambda k: mut(k, ok), ready_file())] if rc != 0]
+        check(f"backstop: a plain fact still passes in all four places ({ok[:44]})", not got, got[:1])
+    marks_ok = lambda k: (k["chosen"].update(stop_if="Fewer than 3 of 10 past clients reply with a log within two weeks"), k["brief"].update(
+        acceptance_tests=["Cuts review time by 30%, measured over ten reports", "Saves the manager 2 hours a week, by her own count"], stop_conditions=["Fewer than 2 of 5 pay $300 a month by March"], purchase_model="$49 a month for each practice"))
+    rc, out = fixes(marks_ok, ready_file())
+    check("backstop: a number to measure is welcome in the stopping point, the tests for the first version, and how they pay", rc == 0 and "0 to fix, 0 to look at" in out, out)
+    rc, out = fixes(lambda k: k["parked"].append(dict(name="Chair Time", reason="Later", date=today, idea=idea("Chair Time", [1] * 10, recurring_value="Saves 10 hours a week"))))
+    check("backstop: a parked idea is held to the same rule", rc == 1 and "FIX:  parked: Parked idea (Chair Time): it states a result as a number ('Saves 10 hours')" in out, out)
+    rc, out = fixes(lambda k: k["tests"]["delivered"].update(what_went_wrong="It saved her 3 hours a week, but two numbers were wrong"), tested(4)[0])
+    check("backstop: what a test recorded is what happened, and is left alone", rc == 0, out)
+
+    WEAK = ("I just know", "Trust me", "Trust me, I am an engineer", "my experience", "Obvious", "Obviously true", "Everyone knows this", "Everybody knows", "everybody says", "my gut", "Gut feeling", "lots of folks", "Lots of people",
+            "people say", "They say so", "Everybody says they'd love it", "It sounds great to them", "Common knowledge")
+    for weak in WEAK:
+        rc, out = fixes(lambda k: k["ideas"][0]["sources"].update(customer=weak))
+        check(f"backstop: a source that names nobody is refused ({weak})", rc == 1 and line_at(out, "ideas[0].sources.customer", f"'{weak}' does not say who or what page. A source is a named person, a page or a record."), out)
+    for strong in ("My own client list: 11 of my 14 consulting clients since 2020 were machining shops with 20 to 100 people", "The downtime spreadsheet at one client and the paper log at another. I hold copies of both",
+                   "The plant manager at a 45-person machining client said in October 2026 that he spends Monday mornings on it", "Dale, a neighbor, who did his kitchen two years ago", "Call transcript 02, warehouse supervisor",
+                   "My experience running the front desk at Bright Smile Dental for twelve years"):
+        rc, out = fixes(lambda k: k["ideas"][0]["sources"].update(customer=strong))
+        check(f"backstop: a source that says who or what still passes ({strong[:40]})", rc == 0, out)
+
+    rc, out = fixes(lambda k: k["founder"].update(people_they_can_reach="Oh, lots of folks."))
+    check("backstop: who you can reach needs a number, asked for in plain words", rc == 1 and line_at(out, "founder.people_they_can_reach", "FIX:  founder: Who you can reach does not say how many. Ask for a number, even a rough one, such as 'about 12 office managers from two study clubs'"), out)
+    for ok in ("Forty office managers from two study clubs.", "The fellas at church, about 12, and Dale", "250 prob, the app texts everyone"):
+        check(f"backstop: an answer with a number in it passes ({ok[:30]})", fixes(lambda k: k["founder"].update(people_they_can_reach=ok))[0] == 0)
+    rc, out = fixes(lambda k: (k.update(mode="fast"), k["founder"].update(people_they_can_reach="Plenty")))
+    check("backstop: in a quick pass the missing number is a line to look at", rc == 0 and "LOOK: founder: Who you can reach does not say how many." in out and "(skipped in the quick pass)" in out, out)
+    rc, out = fixes(lambda k: k["tests"].update(access=dict(done=True, customer="Homeowners planning a remodel", people="lots", how="Neighbors and church")))
+    check("backstop: a count of people that is not a number asks for a number, and does not say the test failed", rc == 1 and line_at(out, "tests.access.people", 'FIX:  tests: People you can reach, how many people must be a number, not "lots". '
+          "Ask how many of these people the founder can reach, and write the number, such as 9") and "has not passed yet" not in out, out)
+    for vague in ("If it does not feel right", "If nobody wants it."):
+        rc, out = fixes(lambda k: k["chosen"].update(stop_if=vague))
+        check(f"backstop: a stopping point with no number and no date is a line to look at ({vague})", rc == 0 and line_at(out, "chosen.stop_if", "LOOK: chosen: What would make you stop names no number and no date", "'fewer than 2 of 5 say yes' or 'by March'"), out)
+    for clear in ("Fewer than 3 of 10 past clients reply with a log within two weeks", "Nobody has replied by March", "Fewer than two of five say yes."):
+        rc, out = fixes(lambda k: k["chosen"].update(stop_if=clear))
+        check(f"backstop: a stopping point with a number or a date passes in silence ({clear[:30]})", rc == 0 and "names no number" not in out, out)
+
+    fix, _ = said(demand__cta_label="Email Priya or call the front desk")
+    check("backstop: a second thing to do written into the words on the button is refused like one in the text", any("more than one call to action ('or call')" in x for x in fix), fix)
+    check("backstop: the button may still say what the one thing is", said(demand__cta_label="Email me to take part")[0] == [] and said(demand__cta_label="Reply to this email")[0] == [])
+    for pressure in ("Reply by Friday to get in", "Sign up before the 5th", "Let me know by tomorrow"):
+        fix, _ = said(demand__what_they_get=["A short report of who booked", pressure])
+        check(f"backstop: a deadline for answering is time pressure ({pressure})", any("fake scarcity" in x for x in fix), fix)
+    check("backstop: a date that is not a deadline for answering passes", said(demand__what_they_get=["A short report of who booked", "The pilot starts on Monday", "Reply and I will send the first report by Friday"])[0] == [])
+    for praise in ("Tom at a 45-person shop says it is the best report he has seen", "Tom says it is the best report he has seen"):
+        fix, _ = said(demand__what_they_get=["A short report of who booked", praise])
+        check(f"backstop: praise handed to a named person is a testimonial, with or without quote marks ({praise[:20]})", any("it shows a testimonial or a customer count" in x for x in fix), fix)
+    fix, _ = said(demand__promise="Save about a third of the time you spend on the recall list")
+    check("backstop: a result promised as a share is refused on the promise page too", any("it promises money or a result" in x for x in fix), fix)
+    fix, look = said(demand__pilot_note="It is a pilot. I can take five shops, because I do the work by hand.")
+    check("backstop: a true size for the pilot still passes, with a line to look at", fix == [] and any("it states the size of the pilot" in x for x in look), (fix, look))
 
     # ---- wired into Build Room OS
     guide = (ROOT / "connector/guide.html").read_text()
