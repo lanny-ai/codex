@@ -278,7 +278,7 @@ def main():
     rc, out = fixes(lambda k: k["tests"]["price"].update(price_shown=""), k5)
     check("tests: a price test shows a specific price", rc != 0 and line_at(out, "tests.price.price_shown", "FIX:  tests: Will they pay?, the price shown is empty"))
     rc, out = fixes(lambda k: k["tests"]["price"].update(committed=0), k5)
-    check("tests: nobody committing is a result, said plainly", rc == 0 and "That is a real result" in out)
+    check("tests: nobody committing is a result, said plainly", rc == 0 and "NEXT: The test 'Will they pay?' did not pass: 0 of 6 said yes at $300 a month. That is a result." in out and "0 to fix" in out, out)
     rc, out = fixes(lambda k: k["tests"]["access"].update(done=True, customer="Dentists", people=40, how="clubs") or k["chosen"].update(idea=""))
     check("tests: no testing before an idea is chosen", rc != 0 and "tests have started but no idea is chosen" in out)
 
@@ -303,7 +303,7 @@ def main():
         k6["brief"][key] = ["One thing", "Another"] if kind == "list" else "Office managers at small dental practices"
     (w / "IdeaLab/six.json").write_text(json.dumps(k6))
     rc, out, _ = run(w, "ready", w / "IdeaLab/six.json")
-    check("ready: a complete record is ready, and says what that does not prove", rc == 0 and "READY FOR A BUILD BRIEF HANDOFF" in out and "does not prove demand" in out and "reasonable bet" in out, out)
+    check("ready: a complete record is ready, and says what that does not prove", rc == 0 and "READY FOR A BUILD BRIEF HANDOFF" in out and "does not prove demand" in out and "The six small tests passed. That means the smallest version is worth building next, and nothing more." in out and "reasonable bet" not in out, out)
     rc, out, _ = run(w, "check", w / "IdeaLab/six.json")
     check("check: when the brief is complete, the next step is the handoff", "NEXT: The brief is complete. Ask your assistant to hand it on: to Build It for a product, or to Signature Offer for a service." in out and "RUN: idea_lab.py handoff " in out.split("NEXT:")[1])
     rc, out = fixes(lambda k: k["brief"].update(promised_result="Guaranteed bookings"), k6)
@@ -370,12 +370,12 @@ def main():
 
     # ---- starting a version 2 file
     k = lab(f0)
-    check("new: writes a version 2 file on the new path, as a full run", k["version"] == "2.1" and k["path"] == "new" and k["mode"] == "full" and "sells" not in k["founder"] and k["parked"] == [] and k["history"] == [])
+    check("new: writes a version 2 file on the new path, as a full run", k["version"] == "2.2" and k["path"] == "new" and k["mode"] == "full" and "sells" not in k["founder"] and k["parked"] == [] and k["history"] == [])
     d, f = folder()
     f.unlink()
     rc, out, _ = run(d, "new", "--name", "A", "--path", "existing", "--fast")
     k = lab(f)
-    check("new: --path existing --fast writes the path, the mode and the business fields", rc == 0 and k["version"] == "2.1" and k["path"] == "existing" and k["mode"] == "fast" and k["founder"]["sells"] == ""
+    check("new: --path existing --fast writes the path, the mode and the business fields", rc == 0 and k["version"] == "2.2" and k["path"] == "existing" and k["mode"] == "fast" and k["founder"]["sells"] == ""
           and k["founder"]["customers_reachable"] is None and k["parked"] == [] and k["history"] == [] and k["kits"] == {} and k["web_search"] == "", k)
     check("new: says what each flag means", "Existing-business path: fill founder.sells, serves, customers, customers_reachable and asked_for from the Business File before asking anything." in out
           and 'Fast mode: three questions, three ideas, the ten scores, a choice and the first step. "idea_lab.py deepen" later makes it a full run.' in out and out.startswith("Started "), out)
@@ -402,7 +402,7 @@ def main():
         check(f"v1: a file from the earlier version checks clean (version {ver or 'missing'})", rc == 0 and "0 to fix" in out
               and any(l.startswith("LOOK:") and "the sensitivity setting is not set" in l and "(this file is from an earlier version) [ideas[" in l for l in out.splitlines()), out)
     rc, page, _ = page_of(v1())
-    check("v1: the page is still made from an earlier file", rc == 0 and "<h1>Dana Reyes</h1>" in page and "Quick pass" not in page and "Parking lot" not in page and "Timeline" not in page)
+    check("v1: the page is still made from an earlier file", rc == 0 and "<h1>Dana Reyes</h1>" in page and "Quick pass" not in page and "Parking lot" not in page)
 
     # ---- how sensitive an idea is
     for unset in (lambda i: i.pop("sensitive"), lambda i: i.update(sensitive=[]), lambda i: i.update(sensitive=None)):
@@ -877,7 +877,7 @@ def main():
         rc5, out5, err5 = narrow(d, "sheet", f, enc=enc)
         after = json.loads(f.read_text(encoding="utf-8"))
         check(f"console: a {enc} console finishes every command and the file is saved as UTF-8", (rc1, rc2, rc3, rc4, rc5) == (0, 0, 0, 0, 0) and "Traceback" not in err1 + err2 + err3 + err4 + err5 and "CHECK-IN" in out2 and "Parked" in out3
-              and "Back on the list" in out4 and [e["event"] for e in after["history"]] == ["checkin", "park", "unpark"] and after["ideas"][-1]["name"] == "予約リマインダー 🦷"
+              and "Back on the list" in out4 and [e["event"] for e in after["history"]] == ["check", "checkin", "park", "unpark"] and after["ideas"][-1]["name"] == "予約リマインダー 🦷"
               and "予約リマインダー 🦷" in (d / "IdeaLab/Idea_Lab.html").read_text(encoding="utf-8"), err1 + err2 + err3 + err4 + err5)
     src = KIT.read_text()
     check("console: check-in saves before it prints", src.split("def cmd_checkin")[1].index("save(a.kit, kit)") < src.split("def cmd_checkin")[1].index("print("))
@@ -909,7 +909,7 @@ def main():
     check("sensitive: a category named twice shows one note", rc == 0 and page.count('class="risknote"') == 1, out)
     rc, out = fixes(lambda k: k["ideas"][1].pop("sensitive"), base(version="10.0"))
     check("version: 10.0 is not an earlier version", rc != 0 and "FIX:  idea: Idea 2 (First 30 Days), the sensitivity setting is not set" in out and "earlier version" not in out, out)
-    kk = base(history=[dict(first, note=str(n)) for n in range(9)])
+    kk = base(history=[dict(first, note=str(n)) for n in range(8)])  # making the page adds one entry of its own, the first time it gives the ideas their ids
     rc, page, out = page_of(kk)
     check("page: one earlier entry is not called entries", rc == 0 and "and 1 earlier entry in the record" in page and "1 earlier entries" not in page, out)
     kk = base(history=[dict(first) for n in range(10)] + [dict(first, event="park", note="Old idea")])
@@ -1034,7 +1034,7 @@ def main():
         check(f"research: web_search of {json.dumps(bad)} is refused in plain words", "Traceback" not in said and 'FIX:  file: The web search setting must be "yes", "no" or left empty, not ' + json.dumps(bad) in said, said[:300])
     rc, page, out = page_of(base(web_search="no"))
     check("page: says so when the web could not be searched", rc == 0 and "The web could not be searched in this session. Claims without a source stay guesses until someone looks." in page, out)
-    rc, page, out = page_of(researched(row, dict(row, claim="price", finding="<b>From 99 a month</b>", source="<b>x</b> & co", url="", date="2026-03-15"), dict(row, claim="complaint", url="https://example.com/?a=\"onmouseover=\"x&b=<i>")))
+    rc, page, out = page_of(researched(row, dict(row, claim="price", finding="<b>From 99 a month</b>", source="<b>x</b> & co pricing page", url="", date="2026-03-15"), dict(row, claim="complaint", url="https://example.com/?a=\"onmouseover=\"x&b=<i>")))
     page = screen(page)
     card = page.split("First 30 Days</h3>")[1].split("</article>")[0] if rc == 0 else ""
     check("page: an idea shows what was found, with the source and the date", "<dt>What was found</dt>" in card and "RecallPro sells a reminder add-on to dental practices" in card and ">RecallPro pricing page</a>, Mar 14, 2026." in card

@@ -718,7 +718,7 @@ def owner(kit):
     if raw is not None and not isinstance(raw, str):
         return None, "shape"
     last, loose = stamped(kit)
-    if loose:
+    if loose and (has_work(kit) or (raw and raw.strip())):  # with nothing on the board there is nothing for the history to speak for
         return None, "history"
     if raw and raw.strip():
         i = by_id(kit, raw, True)
@@ -2970,7 +2970,7 @@ h1{font-size:clamp(26px,6vw,38px);line-height:1.12;margin:10px 0 14px;letter-spa
 .say{white-space:pre-wrap;font-size:20px;border-left:4px solid #0b1020;padding-left:14px;margin:10px 0}
 .block{border:1px solid #c9cedb;border-radius:12px;padding:16px;margin:14px 0}.tip{margin:0 0 6px;color:#4d566a}
 .rule{border-bottom:1px solid #4d566a;height:9.5mm}
-.field{margin-top:12px}.field b{display:block;font-size:14px;letter-spacing:.04em;color:#4d566a}
+.field{margin-top:12px}.field b{display:block;font-size:14px;letter-spacing:.04em;color:#4d566a}.pair{display:flex;gap:8mm}.pair>div{flex:1;min-width:0}
 table.who{width:100%;border-collapse:collapse;margin-top:10px;font-size:16px}table.who th,table.who td{border:1px solid #4d566a;padding:6px 8px;text-align:left;height:10mm}
 table.who th{font-size:14px;font-weight:700;color:#4d566a;height:auto}table.who td:first-child,table.who th:first-child{width:2.4em;text-align:center}
 pre.copy{white-space:pre-wrap;font-family:inherit;font-size:16px;line-height:1.55;background:#f5f6fa;border:1px solid #c9cedb;border-radius:12px;padding:14px 16px;margin:12px 0}
@@ -3002,7 +3002,7 @@ SET_ASIDE = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 
 
 # How many ruled lines each thing to write down gets. A line is 9.5 mm high, and the lines of one sheet fill one printed page.
-LINES = {"Who": 1, "Date": 1, "Their exact words": 3, "Customer": 2, "Minutes": 1, "Hours it took": 1, "Shown to": 1, "Acted": 1, "Asked": 1, "Said yes": 1, "Finished without help": 1, "Was the result good": 1, "Where it was shown": 1,
+LINES = {"Who": 2, "Date": 2, "Customer": 2, "Minutes": 1, "Hours it took": 1, "Shown to": 1, "Acted": 1, "Asked": 1, "Said yes": 1, "Finished without help": 1, "Was the result good": 1, "Where it was shown": 1,
          "How often": 2, "What it cost them": 2, "What went wrong": 17, "Where they got stuck": 17}
 
 
@@ -3015,6 +3015,21 @@ def sheet(title, fields, cls="block sheet", lines=3, tip=""):
 def sheets(heading, tip, name, fields, count, lines=3):
     """One sheet for each record, each on its own printed page, with the reminder of what to write at its top."""
     return ('<section class="paper"><h2 class="lead">%s</h2>' % heading + "".join(sheet("%s %d" % (name, n), fields, "block sheet", lines, tip) for n in range(1, count + 1)) + "</section>")
+
+
+def notes_sheets(questions):
+    """Five sheets for the notes of five conversations, each on one printed page: who and the date side by side, one box for each question on this member's
+    sheet, labeled with its number and its first words, then a box for their exact words. The lines are shared out so that the sheet fills its page."""
+    who, when, exact = KIT_FIXED["notes_sheet"][0], KIT_FIXED["notes_sheet"][1], KIT_FIXED["notes_sheet"][-1]
+    n = len(questions)
+    each, extra = divmod(max(n, int((233 - 9 * (n + 2)) / 9.5) - 3), n) if n else (0, 0)  # a line is 9.5 mm, a label about 9 mm, and a printed page has about 233 mm for both
+    box = lambda label, lines: '<div class="field"><b>%s</b>%s</div>' % (E(label), '<div class="rule"></div>' * lines)
+    short = lambda q: q if len(q) <= 70 else q[:67].rsplit(" ", 1)[0] + "..."
+    rows = ('<div class="field pair"><div><b>%s</b><div class="rule"></div></div><div><b>%s</b><div class="rule"></div></div></div>' % (E(who), E(when))
+            + "".join(box("%d. %s" % (at, short(q)), each + (1 if at <= extra else 0)) for at, q in enumerate(questions, 1)) + box(exact, 2))
+    tip = '<p class="tip">Write what they did, not what they think. Copy their exact words where you can.</p>'
+    return ('<section class="paper"><h2 class="lead">Notes, one sheet for each conversation</h2>'
+            + "".join('<div class="block sheet"><h3>Conversation %d</h3>%s%s</div>' % (at, tip, rows) for at in range(1, 6)) + "</section>")
 
 
 def who_sheet(title, last):
@@ -3043,10 +3058,8 @@ def kit_page(kit, g):
         body = ("<h2>Names, place by place</h2><p>Write down who you know in each place. You need five you can reach without paying for ads.</p>" + ('<p class="say">%s</p>' % E(k["note"]) if k["note"] else "")
                 + "".join('<div class="block"><h3>%s</h3>%s</div>' % (E(x), '<div class="rule"></div>' * 5) for x in k["places"]))
     elif g == "interviews":
-        short = lambda n, q: "%d. %s" % (n, q if len(q) <= 70 else q[:67].rsplit(" ", 1)[0] + "...")  # the box for an answer carries the number of its question and its first words
-        boxes = KIT_FIXED["notes_sheet"][:2] + [short(n, q) for n, q in enumerate(k["questions"], 1)] + KIT_FIXED["notes_sheet"][-1:]  # who and the date, one box for each question on this sheet, then their exact words
         body = (say("The message that asks for the conversation", k["outreach"]) + "<h2>The questions</h2>" + bullets(k["questions"], "ol") + "<h2>Never ask</h2>" + bullets(KIT_FIXED["never_ask"])
-                + sheets("Notes, one sheet for each conversation", "Write what they did, not what they think. Copy their exact words where you can. The boxes follow the questions above.", "Conversation", boxes, 5, 2))
+                + notes_sheets(k["questions"]))
     elif g == "demand":
         body = ('<h2>The page</h2><p>Your promise page is the file <b>promise/index.html</b>, in the promise folder beside the kits folder.</p><p><a class="open" href="../promise/index.html">Open your promise page</a></p>'
                 "<p>It opens in your web browser. It collects nothing and counts nothing, so the counting is yours.</p>"
