@@ -45,7 +45,7 @@ On the new path the founder writes a list of names. Here, test one passes when `
 
 If `customers_reachable` is under 5 (0 included), the test does not pass this way. The member can still run it the usual way, with the `access` kit and a list of names.
 
-Every other test runs as on the new path: five conversations, the demand test, the result by hand, the price, the first use. Existing customers are easier to reach, and politer. Remind the member that a kind word from a loyal customer is still not demand.
+Every other test runs as on the new path: the five conversations, the one-page promise, the result by hand, the price, and the first use without help. Existing customers are easier to reach, and politer. Remind the member that a kind word from a loyal customer is still not demand.
 
 ## 5. The page and the handoff
 

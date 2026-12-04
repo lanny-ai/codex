@@ -59,7 +59,7 @@ Each is a good outcome of a cheap test. Say so, and let the member choose. Never
            "earlier": [{"shown_to": 22, "acted": 0, "what_counted_as_acting": "A reply", "date": "2026-12-01", "changed": "The headline"}]}
 ```
 
-The page and the handoff then show both: "First run (Dec 1, 2026): 0 of 22 acted. Changed: the headline. Second run: 1 of 22 acted." When a test passes after the history shows a run that did not pass, or a revise, and `earlier` is empty, `check` prints a line to look at. Every command that reads the record notes a run that did not pass, so this holds even when no check-in came between the two runs. A result that did not pass is evidence, and it stays in the record. With more than nine earlier runs, the page shows the latest nine and says how many came before.
+The page, the summary and the handoff then show both: "First run (Dec 1, 2026): 0 of 22 acted. Changed: The headline. Second run: 1 of 22 acted." When a test passes after the history shows a run that did not pass, or a revise, and `earlier` is empty, `check` prints a line to look at. Every command that reads the record notes a run that did not pass, so this holds even when no check-in came between the two runs. A result that did not pass is evidence, and it stays in the record. With more than nine earlier runs, the page shows the latest nine and says how many came before.
 
 ## What counts and what does not
 
@@ -78,7 +78,7 @@ These are sensible defaults, not laws.
 
 A stop after two weeks of cheap tests is a win. Say that to the member: stopping after a cheap test is a good result. The page marks the idea "Stopped". Then go back to the list. The stopped idea can go to the parking lot with its record, its kits and its brief, and the member chooses the next one or asks for new ones.
 
-**Changing to another idea.** Never change the chosen idea by hand. After a stop, `park` the idea. To work on another idea without stopping this one, `idea_lab.py switch IdeaLab/lab.json "Idea name" --reason "..."`: the first idea keeps everything done for it and gets it back when you switch back.
+**Changing to another idea.** Never change the chosen idea by hand. After a stop, `park` the idea, then `switch` to the next one. To work on another idea without stopping this one, `idea_lab.py switch IdeaLab/lab.json "Idea name" --reason "..."`: the first idea keeps everything done for it and gets it back when you switch back.
 
 **The call in the record.** `decision.call` is `continue`, `revise` or `stop`, with `decision.reason`. Revise and stop can be called at any time. Continue needs the first five tests passed. The script asks for the call once all six are recorded.
 
@@ -113,8 +113,8 @@ Once `ready` passes, `idea_lab.py handoff IdeaLab/lab.json` writes three files i
 | File | For | What it adds to the shared record |
 |---|---|---|
 | `build-it.md` | Build It | The smallest version, the steps to the first useful result, how to know it works, what AI adds and what happens when it is wrong, where first users got stuck, what went wrong when it was done by hand, what the founder wants to stay away from and the hours they have, a line saying whether the web could be searched, the cost check |
-| `signature-offer.md` | Signature Offer | The price shown, how many were asked and committed, the by-hand delivery record, why they come back, how they pay |
-| `lead-capture.md` | Lead Capture | What the demand test showed and counted, the words of the promise page, the one way customers find it |
+| `signature-offer.md` | Signature Offer | The price shown, how many were asked and how many said yes, the record of doing it by hand, why they come back, how they pay |
+| `lead-capture.md` | Lead Capture | What was shown in the test "Do people want it?" and the counts, the words of the promise page, the one way customers find it |
 
 Every file carries the idea, the customer, the promised result, the brief, each claim with its label, what each test showed (every run of it, when earlier runs are kept), the conversations that count, the stop conditions, what is out of scope and any risk note. Only recorded words go in. Empty fields are left out. Nothing is added, and each file says the tests were small and prove nothing beyond the next step.
 
@@ -122,7 +122,7 @@ Each of the three sessions reads its file first, treats it as the member's recor
 
 Once the files are written, the next step reads "Your brief is handed on" and names the session to open.
 
-**When the record changes after a handoff.** `check` prints a `LOOK` line when the handoff files no longer match the record. `checkin` withdraws them itself when the record is no longer ready, and prints a "Withdrew" line for each: tell the member. Otherwise run `handoff` again. If the record is still ready, it writes the files again. If the record is no longer ready (the call changed, a test was taken back, the brief lost a field), it replaces each file with a short notice that begins "Withdrawn on" and tells the next session not to build or write from it. A session that finds a withdrawn file stops and tells the member. Tell the member yourself as well, and why. When the record is ready again, `handoff` writes the files again.
+**When the record changes after a handoff.** `check` prints a `LOOK` line when the handoff files no longer match the record. When the record is no longer ready (the call changed, a test was taken back, the brief lost a field), `checkin`, `sheet`, `kit`, `ready`, `text` and `handoff` each withdraw the files themselves, and print a "Withdrew" line for each: tell the member. A withdrawn file is replaced with a short notice that begins "Withdrawn on" and tells the next session not to build or write from it. A session that finds a withdrawn file stops and tells the member. Tell the member yourself as well, and why. When the record is ready again, or when it is still ready and only its details changed, run `handoff` and it writes the files again.
 
 A quick pass can never be handed on. Make it a full run first.
 
@@ -142,9 +142,9 @@ Hand off once, with the handoff file. Building, publishing, spending on ads and 
 A guide, not a promise that anything is finished in thirty days.
 
 - **Week 1:** the list of people, and the five conversations.
-- **Week 2:** the one-page promise and the demand test.
+- **Week 2:** the one-page promise, shown to real customers ("Do people want it?").
 - **Week 3:** the result by hand for three customers, and the price.
-- **Week 4:** the rough version, the first-use test, and the call.
+- **Week 4:** the rough version, watching three customers use it without help, and the call.
 
 ## When the member is afraid to start
 
