@@ -28,6 +28,9 @@ fi
 git -C "$WT" rm -rq --ignore-unmatch . >/dev/null 2>&1 || true
 find "$WT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 cp -R "$OUT/tree/." "$WT/"
+# Railway redeploys only when a watched path changes (studio/connector, studio/skills). A release that
+# changes something else, such as .dockerignore, must still deploy, so each one carries its source commit here.
+echo "$SRC" > "$WT/studio/connector/RELEASE"
 git -C "$WT" add -A
 if git -C "$WT" diff --cached --quiet; then echo "Studio is already up to date with $SRC."; exit 0; fi
 git -C "$WT" commit -q -m "AI Momentum Studio, built from $SRC"
