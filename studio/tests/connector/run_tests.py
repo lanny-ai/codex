@@ -373,6 +373,11 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
               df.count("COPY ") == 3 and "join.py" in df and "guide.html" in df and "start.html" in df and "usage.py" in df and "dashboard.html" in df and all(f"example-{n}.html" in df for n in ("review", "build", "onepage", "offer-page", "sales-script", "referrals")) and "USER connector" in df and "builders.json" not in df)
         di = (ROOT.parent / ".dockerignore").read_text()
         check(".dockerignore: everything excluded except what the image needs", di.splitlines()[1] == "*" and "!studio/skills/**" in di and "!studio/connector/guide.html" in di)
+        import fnmatch
+        copied = [w for l in (CON / "Dockerfile").read_text().splitlines() if l.startswith("COPY ") for w in l.split()[1:-1]]
+        let_in = [l[1:] for l in di.splitlines() if l.startswith("!")]
+        blocked = [f for f in copied if not any(fnmatch.fnmatch(f, g) or f == g.split("/**")[0] for g in let_in)]
+        check(".dockerignore: every file the Dockerfile copies is let through", copied and not blocked, blocked)
 
         # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
         import hashlib as _h

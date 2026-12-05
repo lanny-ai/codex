@@ -4,6 +4,7 @@
 !studio/connector/builders.py
 !studio/connector/join.py
 !studio/connector/usage.py
+!studio/connector/billing.py
 !studio/connector/dashboard.html
 !studio/connector/guide.html
 !studio/connector/start.html
