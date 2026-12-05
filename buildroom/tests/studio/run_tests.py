@@ -117,7 +117,7 @@ def main():
         server = (S / "connector" / "server.py").read_text(encoding="utf-8")
         tools = re.findall(r'\{"name": "([a-z_]+)"', server)
         check("names: every connector tool is studio_*, and a tool run is a build",
-              len(tools) == 8 and all(t.startswith("studio_") for t in tools) and {"studio_start_build", "studio_list_builds"} <= set(tools), tools)
+              len(tools) == 9 and all(t.startswith("studio_") for t in tools) and {"studio_start_build", "studio_list_builds", "studio_find_tool"} <= set(tools), tools)
         check("names: the connector introduces itself as AI Momentum Studio", '"title": "AI Momentum Studio"' in server and 'SERVER_NAME = "studio"' in server)
         check("wording: the connector tells Claude to say build to the customer", "the word session for one run of a tool" in server and "call it a build" in server)
         join = (S / "connector" / "join.py").read_text(encoding="utf-8")
@@ -165,7 +165,8 @@ def main():
                 names = subprocess.run(["unzip", "-Z1", str(z)], capture_output=True, text=True).stdout
                 check("studio: the zip it builds carries no Build Room name", not re.search(r"build[ _-]?room", names, re.I) and "AI_Momentum_Studio/skills/studio-os/SKILL.md" in names)
             suites = sorted(p.parent.name for p in (S / "tests").glob("*/run_tests.py"))
-            check("studio: all 18 Build Room suites are in the Studio output", len(suites) == 18 and "studio" not in suites, suites)
+            src_suites = sorted(p.parent.name for p in (ROOT / "tests").glob("*/run_tests.py") if p.parent.name != "studio")
+            check(f"studio: all {len(src_suites)} Build Room suites are in the Studio output", suites == src_suites, suites)
             for n in suites:
                 clean_pycache(S)
                 p = subprocess.run([sys.executable, f"tests/{n}/run_tests.py"], cwd=S, capture_output=True, text=True, env=env, timeout=1200)

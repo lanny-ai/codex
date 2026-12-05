@@ -1383,6 +1383,13 @@
       "find": "Operators, builders, and members who want",
       "to": "Operators and builders who want",
       "why": "'Builders and members' would read 'builders and builders' in Studio."
+    },
+    {
+      "file": "buildroom/connector/server.py",
+      "count": 1,
+      "find": "\"use member asks says wants also session build room buildroom\".split())",
+      "to": "\"use asks says wants also session build buildroom momentum\".split())",
+      "why": "Words the tool finder ignores in a request. Build Room's list names itself and 'member'. In Studio 'member' would become 'builder', which is a word in tool names (Webinar Builder, Book Builder) and must stay searchable."
     }
   ],
   "forbidden": [
