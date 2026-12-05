@@ -139,6 +139,14 @@ def main():
         check("kept: the shared snapshot's value names are unchanged", a == b and a > 100, (a, b))
         check("kept: access keys still start br_", 'key = "br_" + secrets.token_urlsafe(24)' in join)
         check("kept: the server's own setting names are unchanged", "BUILDROOM_DATA_DIR" in server and "BUILDROOM_JOIN_CODE" in join and "STUDIO_DATA_DIR" not in server)
+        bill = (S / "connector" / "billing.py").read_text(encoding="utf-8")
+        check("kept: Stripe's event names are untouched, so Studio recognizes a real payment",
+              '"checkout.session.completed"' in bill and "checkout.build" not in bill and '"invoice.paid"' in bill and '"customer.subscription.deleted"' in bill)
+        renamed = sorted({m for p in (S / "connector").glob("*.py") for m in re.findall(r"\bSTUDIO_[A-Z0-9_]+", p.read_text(encoding="utf-8")) if m != "STUDIO_FILE"})
+        check("kept: no server setting was renamed (a new one must be added to 'keep' in the brand file)", not renamed, renamed)
+        src_env = sorted({m for p in (ROOT / "connector").glob("*.py") for m in re.findall(r"os\.environ\.get\(\"([A-Z0-9_]+)\"", p.read_text(encoding="utf-8"))})
+        out_env = sorted({m for p in (S / "connector").glob("*.py") for m in re.findall(r"os\.environ\.get\(\"([A-Z0-9_]+)\"", p.read_text(encoding="utf-8"))})
+        check("kept: the Studio server reads exactly the settings the Build Room server reads", src_env == out_env and "BUILDROOM_BILLING_MODE" in out_env, sorted(set(src_env) ^ set(out_env)))
         ev = (S / "skills" / "studio-event-launcher" / "references" / "format-chooser.md").read_text(encoding="utf-8")
         wb = (S / "skills" / "studio-webinar-builder" / "SKILL.md").read_text(encoding="utf-8")
         check("kept: the customer's own events keep their words (founding-member launch, a member of the cohort, live session)",

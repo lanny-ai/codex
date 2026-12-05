@@ -61,7 +61,7 @@
       "why": "The names of the email templates inside the shared GoHighLevel snapshot (BR 01 Delivery and so on)."
     },
     {
-      "pattern": "\\bBUILDROOM_(DATA_DIR|JOIN_CODE|JOIN_UNTIL|PREAPPROVED|ADMIN_KEY_SHA256|MEMBERS_JSON|MEMBER_SOURCE|USAGE_LOG|SKILLS|MEMBERS)\\b",
+      "pattern": "\\bBUILDROOM_(DATA_DIR|JOIN_CODE|JOIN_UNTIL|PREAPPROVED|ADMIN_KEY_SHA256|MEMBERS_JSON|MEMBER_SOURCE|USAGE_LOG|SKILLS|MEMBERS|BILLING_MODE|BILLING_PROVISION|BILLING_URL|STRIPE_PRODUCTS|CHARGE_MATCH|ANNUAL_MIN_CENTS|CHECKOUT_SKUS|WELCOME_HOOK_URL|WELCOME_FROM|PUBLIC_URL)\\b",
       "why": "Settings on the server that only the owner ever sees. Studio runs as its own service with its own settings, so the names cannot clash, and keeping them means one set of operator instructions for both products."
     },
     {
@@ -91,6 +91,14 @@
     {
       "pattern": "the word session",
       "why": "The one sentence that tells Claude to say 'build' has to name the word it replaces."
+    },
+    {
+      "pattern": "checkout\\.session\\b(\\.[a-z_]+)*",
+      "why": "Stripe's own names for its events and objects (checkout.session.completed). Reworded, Studio would not recognize a real payment."
+    },
+    {
+      "pattern": "\\b[Cc]heckout session\\b|\\bsession_id\\b|\\bsession id\\b|\\bsession ID\\b|\\bpaid session\\b|\\bsession_hash\\b",
+      "why": "A Stripe Checkout session, in comments and messages about payments. It is Stripe's word, not a tool run."
     }
   ],
   "rules": [
