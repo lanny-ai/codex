@@ -160,7 +160,15 @@ def main():
         for need, want in (("I need to get more customers", "leadgen"), ("people call and nobody rings them back", "never-miss-a-lead"),
                            ("my old customers stopped coming in", "bring-them-back"), ("what should I charge", "signature-offer"),
                            ("I have too many half done projects", "triage"), ("check a local business for a client", "local-presence-audit"),
-                           ("I do not know where to start", "os"), ("my website looks bad", "website-design-studio")):
+                           ("I do not know where to start", "os"), ("my website looks bad", "website-design-studio"),
+                           ("here are my interview notes", "idea-lab"), ("prepare my interview questions", "idea-lab"), ("new product for my existing customers", "idea-lab"),
+                           ("interview questions for a new hire", "hiring-kit"), ("I am hiring an assistant", "hiring-kit"), ("get more customers", "leadgen"),
+                           ("job interview questions", "hiring-kit"), ("candidate interview notes", "hiring-kit"), ("for my new hire, here are my interview notes", "hiring-kit"), ("interview questions for staff", "hiring-kit"),
+                           ("interview questions for my receptionist opening", "hiring-kit"), ("my interview notes for the open position", "hiring-kit"), ("prepare interview questions to vet a contractor", "hiring-kit"),
+                           ("here are my notes from interviewing a candidate", "hiring-kit"), ("help me interview potential customers about their problem", "idea-lab"), ("a new service for clients I already have", "idea-lab"),
+                           ("here is a transcript of my call with a customer", "idea-lab"), ("what else could I sell to my current customers", "idea-lab"), ("my customers keep asking for something I do not sell", "idea-lab"),
+                           ("I interviewed three salon owners yesterday, what next", "idea-lab"),
+                           ("questions for interviewing a nanny", "hiring-kit"), ("interview scorecard for a sales rep", "hiring-kit")):
             got, _, err = found(need)
             check(f"find_tool: {need!r} leads to {want}", not err and got[:1] == [want], got[:4])
         for need, want in (("hirng someone", "hiring-kit"), ("make a vidoe", "video-director"), ("webnar", "webinar-builder"), ("posisioning", "positioning-messaging")):
@@ -197,7 +205,8 @@ await p.fill('#q','');out.back=await p.$$eval('#tools h3',h=>h.length);
 out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
 """)
             qs = {"get more customers": "leadgen", "nobody calls back": "never-miss-a-lead", "hirng someone": "hiring-kit", "old customers stopped coming": "bring-them-back",
-                  "what should I charge": "signature-offer", "facebook ads": "ad-studio", "i dont know what to do next": "os", "make a vidoe": "video-director", "leads": "leadgen"}
+                  "what should I charge": "signature-offer", "facebook ads": "ad-studio", "i dont know what to do next": "os", "make a vidoe": "video-director", "leads": "leadgen",
+                  "here are my interview notes": "idea-lab", "prepare my interview questions": "idea-lab", "new product for my existing customers": "idea-lab", "interview questions for a new hire": "hiring-kit"}
             r = subprocess.run(["node", str(drive), str(ROOT / "connector/guide.html"), json.dumps(list(qs))], capture_output=True, text=True, timeout=120)
             o = json.loads(r.stdout) if r.returncode == 0 else {}
             check("guide page: runs without a script error and lists every tool before a search", o.get("errs") == [] and o.get("all") == len(slugs) and o.get("hint") == "block", r.stderr[-300:])

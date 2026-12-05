@@ -522,8 +522,8 @@ def main():
           not any("LinkedIn and search work" in rd(p) for p in ("connector/guide.html", "connector/start.html", "rollout/MEMBER-README.md", "rollout/releases/README.md", "README.md",
                                                                 "skills/buildroom-os/references/roadmap.md")))
     check("wired: the roadmap names it and its phrases", "buildroom-autopilot" in rd("skills/buildroom-os/references/roadmap.md") and '"Run autopilot"' in rd("skills/buildroom-os/references/roadmap.md"))
-    check("wired: the protocol counts forty-six sessions", "46 standalone sessions" in proto)
-    check("wired: there are forty-six skills", len(on_disk) == 46, len(on_disk))
+    check("wired: the protocol counts forty-seven sessions", "47 standalone sessions" in proto)
+    check("wired: there are forty-seven skills", len(on_disk) == 47, len(on_disk))
     check("wired: the member README and the repo README list it", "buildroom-autopilot" in rd("rollout/MEMBER-README.md") and "buildroom-autopilot" in rd("README.md"))
 
     print(f"\n{sum(RESULTS)}/{len(RESULTS)} checks passed")
