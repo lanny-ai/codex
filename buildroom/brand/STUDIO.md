@@ -92,10 +92,13 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 - Still to do: point studio.aimomentumlabs.com at the service, and set the owner's own admin key on it.
 - Pooling results with Build Room. Each service keeps its own usage log, and the two logs name things differently (`studio_report` and `buildroom_report`, `builder` and `member`). The benchmark needs one reader that takes both logs. The list of results that can be shared is identical in both, and a test checks that it stays so.
 
-**Stripe billing-to-access**
-- The one place access is decided is the membership source in `connector/server.py`. Its Stripe version is not built ("gohighlevel" and "mightynetworks" are placeholders there today).
-- It replaces the access code on the join page and the approvals page. The messages "the team will check your subscription" go with them.
-- Wording for a subscription that has lapsed or been cancelled already exists ("Your AI Momentum Studio subscription is not current, so new builds are paused").
+**Payment to access (built 2026-12-05, in `connector/billing.py`)**
+- Stripe tells the Studio service about every payment at `/webhooks/stripe`. A first payment for a Studio offer creates the builder's access. A renewal moves the paid-through date. A cancellation stops access at once. A missed payment stops it seven days after the paid-through date.
+- The buyer gets their link by email (the welcome hook hands it to a mail tool) and on the page they land on after paying (`/welcome`). Either one is enough.
+- Settings on the Studio service: `BUILDROOM_BILLING_MODE=enforce`, `BUILDROOM_BILLING_PROVISION=on`, `BUILDROOM_STRIPE_PRODUCTS` (the monthly product), `BUILDROOM_CHECKOUT_SKUS` (`studio_month:31,studio_year:365`), `STRIPE_WEBHOOK_SECRET`, and optionally `BUILDROOM_WELCOME_HOOK_URL`.
+- A new offer with a new product or a new `offer_sku` must be added to those two settings, or its payments are ignored.
+- A refund of the one-time yearly payment is not automatic. It shows on the owner page under Payments, Needs a look.
+- The same code is in Build Room, switched off: it records nothing and changes nobody's access until its own settings are set.
 
 **Studio's own guide and onboarding email**
 - The Quick Start Guide and Start Here pages build for Studio today, but they are Build Room's pages with the names changed. They still list a join page with an access code.
