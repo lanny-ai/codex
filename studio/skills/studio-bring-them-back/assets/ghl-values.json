@@ -1,0 +1,394 @@
+{
+ "version": "1.0",
+ "prefix": "br_btb_",
+ "version_key": "br_btb_version",
+ "standalone": true,
+ "note": "These are the Bring Them Back messages. They reach a customer only through a campaign or workflow the owner builds and switches on. Nothing here sends a message by itself.",
+ "merge_tag": "{{ custom_values.KEY }}",
+ "campaigns": [
+  {
+   "id": "thank_you",
+   "label": "Thank you",
+   "when": "After a visit or a finished job",
+   "kind": "always",
+   "offer_allowed": false
+  },
+  {
+   "id": "win_back",
+   "label": "We miss you",
+   "when": "When a customer has not been back for a set number of days",
+   "kind": "always",
+   "offer_allowed": true
+  },
+  {
+   "id": "reminder",
+   "label": "It is about that time",
+   "when": "When their next visit or service is due",
+   "kind": "always",
+   "offer_allowed": true
+  },
+  {
+   "id": "referral",
+   "label": "Know someone?",
+   "when": "After a good visit: ask them to pass the business on",
+   "kind": "always",
+   "offer_allowed": false
+  },
+  {
+   "id": "birthday",
+   "label": "Happy birthday",
+   "when": "In the month of their birthday, where the business holds the date with permission",
+   "kind": "always",
+   "offer_allowed": true
+  },
+  {
+   "id": "seasonal_1",
+   "label": "Seasonal 1",
+   "when": "In a month the owner chooses",
+   "kind": "month",
+   "offer_allowed": true
+  },
+  {
+   "id": "seasonal_2",
+   "label": "Seasonal 2",
+   "when": "In a month the owner chooses",
+   "kind": "month",
+   "offer_allowed": true
+  },
+  {
+   "id": "seasonal_3",
+   "label": "Seasonal 3",
+   "when": "In a month the owner chooses",
+   "kind": "month",
+   "offer_allowed": true
+  },
+  {
+   "id": "seasonal_4",
+   "label": "Seasonal 4",
+   "when": "In a month the owner chooses",
+   "kind": "month",
+   "offer_allowed": true
+  }
+ ],
+ "placeholders": [
+  {
+   "key": "br_btb_thank_you_subject",
+   "id": "thank_you.subject",
+   "campaign": "thank_you",
+   "part": "subject",
+   "group": "Bring Them Back",
+   "label": "Thank you: email subject",
+   "type": "text",
+   "max": 70,
+   "required": false
+  },
+  {
+   "key": "br_btb_thank_you_body",
+   "id": "thank_you.body",
+   "campaign": "thank_you",
+   "part": "body",
+   "group": "Bring Them Back",
+   "label": "Thank you: email",
+   "type": "text",
+   "max": 1500,
+   "required": false
+  },
+  {
+   "key": "br_btb_thank_you_text",
+   "id": "thank_you.text",
+   "campaign": "thank_you",
+   "part": "text",
+   "group": "Bring Them Back",
+   "label": "Thank you: text",
+   "type": "text",
+   "max": 320,
+   "required": false
+  },
+  {
+   "key": "br_btb_win_back_subject",
+   "id": "win_back.subject",
+   "campaign": "win_back",
+   "part": "subject",
+   "group": "Bring Them Back",
+   "label": "We miss you: email subject",
+   "type": "text",
+   "max": 70,
+   "required": false
+  },
+  {
+   "key": "br_btb_win_back_body",
+   "id": "win_back.body",
+   "campaign": "win_back",
+   "part": "body",
+   "group": "Bring Them Back",
+   "label": "We miss you: email",
+   "type": "text",
+   "max": 1500,
+   "required": false
+  },
+  {
+   "key": "br_btb_win_back_text",
+   "id": "win_back.text",
+   "campaign": "win_back",
+   "part": "text",
+   "group": "Bring Them Back",
+   "label": "We miss you: text",
+   "type": "text",
+   "max": 320,
+   "required": false
+  },
+  {
+   "key": "br_btb_reminder_subject",
+   "id": "reminder.subject",
+   "campaign": "reminder",
+   "part": "subject",
+   "group": "Bring Them Back",
+   "label": "It is about that time: email subject",
+   "type": "text",
+   "max": 70,
+   "required": false
+  },
+  {
+   "key": "br_btb_reminder_body",
+   "id": "reminder.body",
+   "campaign": "reminder",
+   "part": "body",
+   "group": "Bring Them Back",
+   "label": "It is about that time: email",
+   "type": "text",
+   "max": 1500,
+   "required": false
+  },
+  {
+   "key": "br_btb_reminder_text",
+   "id": "reminder.text",
+   "campaign": "reminder",
+   "part": "text",
+   "group": "Bring Them Back",
+   "label": "It is about that time: text",
+   "type": "text",
+   "max": 320,
+   "required": false
+  },
+  {
+   "key": "br_btb_referral_subject",
+   "id": "referral.subject",
+   "campaign": "referral",
+   "part": "subject",
+   "group": "Bring Them Back",
+   "label": "Know someone?: email subject",
+   "type": "text",
+   "max": 70,
+   "required": false
+  },
+  {
+   "key": "br_btb_referral_body",
+   "id": "referral.body",
+   "campaign": "referral",
+   "part": "body",
+   "group": "Bring Them Back",
+   "label": "Know someone?: email",
+   "type": "text",
+   "max": 1500,
+   "required": false
+  },
+  {
+   "key": "br_btb_referral_text",
+   "id": "referral.text",
+   "campaign": "referral",
+   "part": "text",
+   "group": "Bring Them Back",
+   "label": "Know someone?: text",
+   "type": "text",
+   "max": 320,
+   "required": false
+  },
+  {
+   "key": "br_btb_birthday_subject",
+   "id": "birthday.subject",
+   "campaign": "birthday",
+   "part": "subject",
+   "group": "Bring Them Back",
+   "label": "Happy birthday: email subject",
+   "type": "text",
+   "max": 70,
+   "required": false
+  },
+  {
+   "key": "br_btb_birthday_body",
+   "id": "birthday.body",
+   "campaign": "birthday",
+   "part": "body",
+   "group": "Bring Them Back",
+   "label": "Happy birthday: email",
+   "type": "text",
+   "max": 1500,
+   "required": false
+  },
+  {
+   "key": "br_btb_birthday_text",
+   "id": "birthday.text",
+   "campaign": "birthday",
+   "part": "text",
+   "group": "Bring Them Back",
+   "label": "Happy birthday: text",
+   "type": "text",
+   "max": 320,
+   "required": false
+  },
+  {
+   "key": "br_btb_seasonal_1_subject",
+   "id": "seasonal_1.subject",
+   "campaign": "seasonal_1",
+   "part": "subject",
+   "group": "Bring Them Back",
+   "label": "Seasonal 1: email subject",
+   "type": "text",
+   "max": 70,
+   "required": false
+  },
+  {
+   "key": "br_btb_seasonal_1_body",
+   "id": "seasonal_1.body",
+   "campaign": "seasonal_1",
+   "part": "body",
+   "group": "Bring Them Back",
+   "label": "Seasonal 1: email",
+   "type": "text",
+   "max": 1500,
+   "required": false
+  },
+  {
+   "key": "br_btb_seasonal_1_text",
+   "id": "seasonal_1.text",
+   "campaign": "seasonal_1",
+   "part": "text",
+   "group": "Bring Them Back",
+   "label": "Seasonal 1: text",
+   "type": "text",
+   "max": 320,
+   "required": false
+  },
+  {
+   "key": "br_btb_seasonal_2_subject",
+   "id": "seasonal_2.subject",
+   "campaign": "seasonal_2",
+   "part": "subject",
+   "group": "Bring Them Back",
+   "label": "Seasonal 2: email subject",
+   "type": "text",
+   "max": 70,
+   "required": false
+  },
+  {
+   "key": "br_btb_seasonal_2_body",
+   "id": "seasonal_2.body",
+   "campaign": "seasonal_2",
+   "part": "body",
+   "group": "Bring Them Back",
+   "label": "Seasonal 2: email",
+   "type": "text",
+   "max": 1500,
+   "required": false
+  },
+  {
+   "key": "br_btb_seasonal_2_text",
+   "id": "seasonal_2.text",
+   "campaign": "seasonal_2",
+   "part": "text",
+   "group": "Bring Them Back",
+   "label": "Seasonal 2: text",
+   "type": "text",
+   "max": 320,
+   "required": false
+  },
+  {
+   "key": "br_btb_seasonal_3_subject",
+   "id": "seasonal_3.subject",
+   "campaign": "seasonal_3",
+   "part": "subject",
+   "group": "Bring Them Back",
+   "label": "Seasonal 3: email subject",
+   "type": "text",
+   "max": 70,
+   "required": false
+  },
+  {
+   "key": "br_btb_seasonal_3_body",
+   "id": "seasonal_3.body",
+   "campaign": "seasonal_3",
+   "part": "body",
+   "group": "Bring Them Back",
+   "label": "Seasonal 3: email",
+   "type": "text",
+   "max": 1500,
+   "required": false
+  },
+  {
+   "key": "br_btb_seasonal_3_text",
+   "id": "seasonal_3.text",
+   "campaign": "seasonal_3",
+   "part": "text",
+   "group": "Bring Them Back",
+   "label": "Seasonal 3: text",
+   "type": "text",
+   "max": 320,
+   "required": false
+  },
+  {
+   "key": "br_btb_seasonal_4_subject",
+   "id": "seasonal_4.subject",
+   "campaign": "seasonal_4",
+   "part": "subject",
+   "group": "Bring Them Back",
+   "label": "Seasonal 4: email subject",
+   "type": "text",
+   "max": 70,
+   "required": false
+  },
+  {
+   "key": "br_btb_seasonal_4_body",
+   "id": "seasonal_4.body",
+   "campaign": "seasonal_4",
+   "part": "body",
+   "group": "Bring Them Back",
+   "label": "Seasonal 4: email",
+   "type": "text",
+   "max": 1500,
+   "required": false
+  },
+  {
+   "key": "br_btb_seasonal_4_text",
+   "id": "seasonal_4.text",
+   "campaign": "seasonal_4",
+   "part": "text",
+   "group": "Bring Them Back",
+   "label": "Seasonal 4: text",
+   "type": "text",
+   "max": 320,
+   "required": false
+  },
+  {
+   "key": "br_btb_footer",
+   "id": "footer",
+   "campaign": "",
+   "part": "footer",
+   "group": "Bring Them Back",
+   "label": "Email footer: how to stop, and the postal address",
+   "type": "text",
+   "max": 400,
+   "required": true
+  },
+  {
+   "key": "br_btb_version",
+   "id": "version",
+   "campaign": "",
+   "part": "version",
+   "group": "Bring Them Back",
+   "label": "Kit version",
+   "type": "text",
+   "max": 10,
+   "required": false
+  }
+ ]
+}

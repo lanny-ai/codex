@@ -1,0 +1,13 @@
+# Only the AI Momentum Studio connector is built as an image (see railway.json).
+*
+!studio/connector/server.py
+!studio/connector/builders.py
+!studio/connector/join.py
+!studio/connector/usage.py
+!studio/connector/dashboard.html
+!studio/connector/guide.html
+!studio/connector/start.html
+!studio/connector/example-*.html
+!studio/skills/**
+!studio/rollout/releases/README.md
+studio/skills/**/__pycache__

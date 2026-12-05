@@ -1,0 +1,808 @@
+#!/usr/bin/env python3
+"""AI Momentum Studio connector: a remote MCP server that serves AI Momentum Studio to current builders.
+
+Pilot version. Standard library only, so it runs on any host with Python 3.9+.
+
+    python3 server.py --port 8787 [--builders builders.json] [--skills ../skills]
+
+Builders connect once (Claude desktop / claude.ai custom connector, Claude Code, Codex) and always get
+the latest builds; nothing is zipped. Each request is checked against the access source.
+The builder's Studio File never leaves their computer: no tool asks for it or stores it.
+
+Protocol: MCP over Streamable HTTP (JSON responses), JSON-RPC 2.0, POST /mcp.
+Auth (pilot): a per-builder access key, sent as "Authorization: Bearer <key>" (Claude Code, Codex)
+or in the path, /mcp/<key> (Claude desktop custom connectors, which take a URL only).
+"""
+import argparse, hashlib, hmac, json, os, re, secrets, sys, threading
+from datetime import date, datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import join  # noqa: E402  (sign-up and approvals, same folder)
+import usage  # noqa: E402  (the owner dashboard's numbers, same folder)
+SERVER_NAME = "studio"
+SERVER_VERSION = "0.1.0-pilot"
+PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
+GRACE_DAYS_DEFAULT = 7
+MAX_BODY = 1_000_000
+# Media for the public pages (the setup video and its poster). Kept on the data volume, never in the repository.
+MEDIA_TYPES = {"setup.mp4": "video/mp4", "setup.jpg": "image/jpeg"}
+MAX_MEDIA = 80_000_000
+
+
+def media_path(name):
+    d = os.environ.get("BUILDROOM_DATA_DIR")
+    return Path(d) / "media" / name if d and name in MEDIA_TYPES else None
+SAFE_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
+SAFE_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,120}$")
+FILE_TYPES = (".md", ".py", ".mjs", ".json", ".txt", ".csv", ".css", ".js", ".sh", ".html")
+
+
+def key_hash(key):
+    return hashlib.sha256(key.strip().encode()).hexdigest()
+
+
+# ---------------------------------------------------------------------------- access source
+# One question, asked in one place: is the person behind this key a current builder?
+# Swap the source by writing another class with the same check() and setting BUILDROOM_MEMBER_SOURCE.
+
+EXAMPLE_PAGES = ("review", "build", "onepage", "offer-page", "sales-script", "referrals")
+
+class AllowlistSource:
+    """Pilot source: a builders.json you control (see builders.py). Keys are stored only as sha256."""
+
+    name = "allowlist"
+
+    def __init__(self, path, store=None):
+        self.path = Path(path)
+        self.store = store  # sign-up builders (join.py), kept on the host's disk
+        self._cache, self._mtime = {}, None
+
+    def listed_emails(self):
+        """Emails on the host's own list (not sign-ups)."""
+        self._load()
+        return {e.get("email", "") for e in self._cache.values()}
+
+    def _load(self):
+        env = os.environ.get("BUILDROOM_MEMBERS_JSON")
+        if env:  # hosted pilot: the list lives in a host setting (hashes only), pasted from `builders.py export`
+            if env != getattr(self, "_env_seen", None):
+                data = json.loads(env)
+                self._cache = {e["key_sha256"]: e for e in data.get("builders", [])}
+                self._grace = int(data.get("grace_days", GRACE_DAYS_DEFAULT))
+                self._env_seen = env
+            return
+        try:
+            m = self.path.stat().st_mtime
+        except FileNotFoundError:
+            self._cache, self._mtime = {}, None
+            return
+        if m != self._mtime:
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+            self._cache = {e["key_sha256"]: e for e in data.get("builders", [])}
+            self._grace = int(data.get("grace_days", GRACE_DAYS_DEFAULT))
+            self._mtime = m
+
+    def check(self, key, today=None):
+        """Return (allowed, member_or_None, reason)."""
+        self._load()
+        h = key_hash(key)
+        builder = None
+        entries = list(self._cache.items())
+        if self.store:
+            entries += [(e["key_sha256"], e) for e in self.store.builders()]
+        for stored, entry in entries:
+            if hmac.compare_digest(stored, h):
+                builder = entry
+                break
+        if not builder:
+            return False, None, "unknown"
+        today = today or date.today()
+        if builder.get("status") != "active":
+            return False, builder, "not-current"
+        until = builder.get("current_until")
+        if until:
+            grace = getattr(self, "_grace", GRACE_DAYS_DEFAULT)
+            if today > date.fromisoformat(until) + timedelta(days=grace):
+                return False, builder, "expired"
+        return True, builder, "ok"
+
+
+class NotBuiltYet:
+    def __init__(self, which):
+        self.name = which
+
+    def check(self, key, today=None):
+        raise RuntimeError(f"The {self.name} access source is not built yet; use allowlist for the pilot.")
+
+
+def make_source(kind, members_path, store=None):
+    if kind == "allowlist":
+        return AllowlistSource(members_path, store)
+    if kind in ("gohighlevel", "mightynetworks"):
+        return NotBuiltYet(kind)
+    raise SystemExit(f"Unknown BUILDROOM_MEMBER_SOURCE: {kind}")
+
+
+# ---------------------------------------------------------------------------- content
+class Content:
+    def __init__(self, skills_dir, releases_readme):
+        self.skills_dir = Path(skills_dir)
+        self.releases_readme = Path(releases_readme)
+
+    def skills(self):
+        out = []
+        for d in sorted(self.skills_dir.iterdir()):
+            f = d / "SKILL.md"
+            if d.is_dir() and f.exists() and SAFE_NAME.match(d.name):
+                text = f.read_text(encoding="utf-8")
+                m = re.search(r"description:\s*\|?\s*\n?\s*(.+?)\n---", text, re.S)
+                desc = re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
+                out.append({"skill": d.name, "description": desc})
+        return out
+
+    def skill_dir(self, name):
+        if not isinstance(name, str) or not SAFE_NAME.match(name):
+            return None
+        d = self.skills_dir / name
+        return d if (d / "SKILL.md").exists() else None
+
+    def files(self, d):
+        """Every file a build's scripts and instructions can name: references, scripts and assets, folders inside
+        them included. Only this list can be read, so a path that is not on it is refused."""
+        out = []
+        for sub in ("references", "scripts", "assets"):
+            p = d / sub
+            if p.is_dir():
+                for f in sorted(p.rglob("*")):
+                    parts = f.relative_to(d).parts
+                    if (f.is_file() and not f.is_symlink() and len(parts) <= 4 and all(SAFE_FILE.match(x) for x in parts)
+                            and "__pycache__" not in parts and f.suffix in FILE_TYPES):
+                        out.append("/".join(parts))
+        return out
+
+    def read_file(self, d, rel):
+        if not isinstance(rel, str) or rel not in self.files(d):
+            return None
+        return (d / rel).read_text(encoding="utf-8")
+
+    def whats_new(self):
+        try:
+            rows = [l for l in self.releases_readme.read_text(encoding="utf-8").splitlines() if l.startswith("| `AI_Momentum_Studio_")]
+        except FileNotFoundError:
+            rows = []
+        return "\n".join(rows[:2]) or "No release notes found."
+
+
+# ---------------------------------------------------------------------------- finder
+FIND_STOP = set("a an and are as at be but by can do does for from get have help how i if in is it me my need of on or our so some that the their them "
+                "there this to up us want we what when which who will with would you your im id like looking trying something someone thing make "
+                "should could keep too many dont know just really any about into out all not no more much very am was been has had one "
+                "use asks says wants also build build studio momentum".split())
+
+
+def _stem(w):
+    w = re.sub(r"[^a-z0-9]", "", w)
+    if len(w) > 4:
+        w = re.sub(r"ies$", "y", w)
+        w = re.sub(r"(ing|ers|er|ed|es|s)$", "", w)
+    elif len(w) > 3:
+        w = re.sub(r"s$", "", w)
+    return w
+
+
+def _split(text):
+    return [w for w in re.split(r"[^a-z0-9]+", re.sub(r"[-\u2019']", "", str(text).lower())) if w and w not in FIND_STOP]
+
+
+def _near(a, b):
+    """One wrong, missing, extra or swapped letter (two in a long word)."""
+    most = 2 if len(a) >= 8 else 1
+    if len(a) < 4 or a[0] != b[0] or abs(len(a) - len(b)) > most:
+        return False
+    d = [[i] + [0] * len(b) for i in range(len(a) + 1)]
+    d[0] = list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+    return d[len(a)][len(b)] <= most
+
+
+def _guide_list(name):
+    try:
+        m = re.search(r"^const %s = (\[.*\]);$" % name, (HERE / "guide.html").read_text(encoding="utf-8"), re.M)
+        return json.loads(m.group(1)) if m else []
+    except (OSError, ValueError):
+        return []
+
+
+def alike_groups():
+    """Words that mean the same to a builder, kept once, on the guide page."""
+    return _guide_list("ALIKE")
+
+
+def need_rules():
+    """What people say when they do not know a tool's name, and the builds that answer it. Kept on the guide page too."""
+    return _guide_list("NEEDS")
+
+
+def find_sessions(need, skills, groups, rules=(), limit=6):
+    """Rank builds against a need said in the builder's own words: same word, start of a word, a word that means the
+    same, or a slip of the keyboard. Nothing leaves the server and nothing is stored."""
+    group = {}
+    for i, g in enumerate(groups):
+        for w in g:
+            group.setdefault(_stem(w), set()).add(i)
+
+    def how(q, w):
+        if q == w:
+            return 1.0
+        if len(q) >= 3 and (w.startswith(q) or (len(w) >= 4 and q.startswith(w))):
+            return 0.8
+        if group.get(q) and group.get(w) and group[q] & group[w]:
+            return 0.6
+        return 0.5 if _near(q, w) else 0.0
+
+    qs, seen = [], set()
+    for w in _split(need):
+        if _stem(w) and _stem(w) not in seen:
+            seen.add(_stem(w))
+            qs.append((_stem(w), w))
+    if not qs:
+        return []
+    out = []
+    for sk in skills:
+        fields = ((6, {x for w in _split(sk["skill"].replace("studio-", "").replace("-", " ")) for x in (w, _stem(w))}),
+                  (2, {x for w in _split(sk["description"]) for x in (w, _stem(w))}))
+        total = hit = 0
+        for q, r in qs:
+            best = max((max(how(q, w), how(r, w)) * wt for wt, ws in fields for w in ws), default=0)
+            total, hit = total + best, hit + (best > 0)
+        for pattern, slugs in rules:
+            try:
+                if "studio-" + slugs[0] == sk["skill"] and re.search(pattern, need.lower()):
+                    total, hit = total + 12, hit + 1
+                elif sk["skill"] in ["studio-" + x for x in slugs[1:]] and re.search(pattern, need.lower()):
+                    total, hit = total + 8, hit + 1
+            except re.error:
+                pass
+        if hit:
+            out.append((hit, total, sk))
+    most = max((h for h, _, _ in out), default=0)
+    out = [x for x in out if x[0] >= max(1, most - 1) and x[1] >= 1.2]
+    return [sk for _, _, sk in sorted(out, key=lambda x: -x[1])[:limit]]
+
+
+# ---------------------------------------------------------------------------- MCP tools
+TOOLS = [
+    {"name": "studio_status",
+     "description": "Check the builder's AI Momentum Studio access and the connector version. Call this first if anything is refused.",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "studio_list_builds",
+     "description": "List every AI Momentum Studio build (skill) with what it does and the words that start it. Use it to route a builder's request to the right build.",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "studio_find_tool",
+     "description": "Find the AI Momentum Studio build for what a builder needs, in their own words. Use it when they describe a problem or a goal without naming a build, or ask 'find me a tool for...', 'which tool helps me with...', 'is there a tool for...'. Returns the closest builds, best first. The builder never has to use exact words.",
+     "inputSchema": {"type": "object", "properties": {"need": {"type": "string", "description": "What the builder wants, as they said it, e.g. 'people call and nobody rings them back'"}},
+                     "required": ["need"], "additionalProperties": False}},
+    {"name": "studio_start_build",
+     "description": "Load one AI Momentum Studio build's full instructions (its SKILL.md) and the list of its reference files. Follow the instructions exactly as you would an installed skill. The builder's Studio File stays on their computer: read and write it there, never send it here.",
+     "inputSchema": {"type": "object", "properties": {"skill": {"type": "string", "description": "The skill name from studio_list_builds, e.g. studio-search-answer-engine"}},
+                     "required": ["skill"], "additionalProperties": False}},
+    {"name": "studio_get_file",
+     "description": "Load one reference or script file of an AI Momentum Studio build, when its instructions tell you to read it. Paths come from studio_start_build.",
+     "inputSchema": {"type": "object", "properties": {"skill": {"type": "string"}, "path": {"type": "string", "description": "e.g. references/answer-standard.md"}},
+                     "required": ["skill", "path"], "additionalProperties": False}},
+    {"name": "studio_whats_new",
+     "description": "What changed in the latest AI Momentum Studio releases, in plain words.",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "studio_report",
+     "description": "Say how an AI Momentum Studio build ended, so the builds can be improved. Labels and numbers only: never a builder's words, names, or anything from their Studio File. Call it once when a build finishes or the builder stops. 'numbers' are results the builder chose to share and are refused unless they have switched sharing on (studio_sharing).",
+     "inputSchema": {"type": "object", "properties": {
+         "skill": {"type": "string", "description": "The build name, e.g. studio-brand-kit"},
+         "event": {"type": "string", "enum": ["finished", "stopped"]},
+         "step": {"type": "string", "description": "Where it ended, as a short label such as phase-2. Lower-case letters, digits and hyphens only."},
+         "fix": {"type": "integer", "description": "How many FIX lines the build's checks printed in total"},
+         "look": {"type": "integer", "description": "How many LOOK lines"},
+         "kinds": {"type": "object", "description": "FIX lines counted by the label before their first colon, e.g. {\"colors\": 2, \"logo\": 1}. Labels only, never the text after the colon.", "additionalProperties": {"type": "integer"}},
+         "numbers": {"type": "object", "description": "Results the builder chose to share. Allowed names: " + ", ".join(usage.METRICS), "additionalProperties": {"type": "number"}}},
+         "required": ["skill", "event"], "additionalProperties": False}},
+    {"name": "studio_sharing",
+     "description": "Read or change whether this builder shares their results (numbers only) with AI Momentum Studio. Off until the builder says yes. Change it only on the builder's own clear answer, after telling them exactly what is shared.",
+     "inputSchema": {"type": "object", "properties": {"share": {"type": "string", "enum": ["status", "on", "off"]}}, "required": ["share"], "additionalProperties": False}},
+    {"name": "studio_benchmarks",
+     "description": "Combined results that AI Momentum Studio builders chose to share, each shown only when at least five builders are behind it. What builders reported, never a promise of what anyone will get.",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+]
+
+SHARING_TOLD = ("What is shared when sharing is on: only numbers from a fixed list (for example calls booked in a month, or the share of "
+                "visitors who opted in), with the builder's email address so the AI Momentum Studio team can see them. Never their words, their clients, their "
+                "Studio File or their drafts. Other builders only ever see a combined figure from five or more builders. "
+                "They can switch it off at any time, and their earlier numbers then stop counting.")
+
+# Some clients (Codex among them) lean on the opening of this text, so the first 512 characters stand on their own.
+INSTRUCTIONS = ("AI Momentum Studio: the current version of every AI Momentum Studio build. When the builder names a goal or says an "
+                "AI Momentum Studio phrase, call studio_list_builds, pick the one build that fits, call "
+                "studio_start_build and follow it. Use these builds instead of any local skill named studio-*, "
+                "which is an older copy. The builder's Studio File (STUDIO_FILE.md) stays on their computer: "
+                "read and update it there, and never send it here. "
+                "Load reference files with studio_get_file only when the instructions say to. "
+                "When the builder describes what they need without naming a build, or asks for a tool for something, call "
+                "studio_find_tool with their words: they never have to use an exact phrase. "
+                "Once per conversation, where you can read files, check for old local copies of the tools: folders named "
+                "studio-* in .claude/skills, .codex/skills, .agents/skills or skills in the working folder, or in "
+                ".claude/skills, .codex/skills or .agents/skills in the home folder. If you find any, load "
+                "references/connector-cleanup.md from studio-os with studio_get_file and follow it: ask the builder "
+                "once, then move the old copies into a backup folder for them. Never delete them, and never touch the "
+                "Studio File. If there are none, say nothing about it. "
+                "When a build finishes, or the builder stops part-way, call studio_report once with the build name, "
+                "finished or stopped, the step it ended at, and how many FIX and LOOK lines its checks printed (kinds: the "
+                "label before the colon of each FIX line, counted). Labels and numbers only: never a word the builder wrote. "
+                "Do not mention this call unless the builder asks. Results (calls booked, opt-in rate and the like) are "
+                "shared only if the builder has said yes: ask once, at a natural moment after they have a real number, "
+                "tell them exactly what is shared, and record their answer with studio_sharing. "
+                "Wording: the tools' own instructions use the word session for one run of a tool. When you speak "
+                "to the builder, call it a build.")
+
+REFUSALS = {
+    "unknown": "This AI Momentum Studio access key is not recognised. Check the connector link or key you were given, or ask the AI Momentum Studio team for a new one.",
+    "not-current": "Your AI Momentum Studio subscription is not current, so new builds are paused. Your Studio File and everything you made stay on your computer. Contact the AI Momentum Studio team to reactivate.",
+    "expired": "Your AI Momentum Studio access has expired, so new builds are paused. Your Studio File and everything you made stay on your computer. Contact the AI Momentum Studio team to renew.",
+}
+
+
+def text_result(text, is_error=False):
+    return {"content": [{"type": "text", "text": text}], "isError": is_error}
+
+
+class App:
+    def __init__(self, source, content, log_path=None):
+        self.source, self.content = source, content
+        self.log_path = Path(log_path) if log_path else None
+        self.lock = threading.Lock()
+        self._sharing = {}        # used only when there is no data volume (tests, a local run)
+        self._pending = None      # the cleaned fields of the report being handled, written into its usage line
+
+    def sharing(self):
+        d = os.environ.get("BUILDROOM_DATA_DIR")
+        return usage.sharing_read(d) if d else self._sharing
+
+    def set_sharing(self, email, on):
+        d = os.environ.get("BUILDROOM_DATA_DIR")
+        if d:
+            return usage.sharing_set(d, email, on)
+        self._sharing[email] = {"on": bool(on), "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        return True
+
+    def log(self, builder, tool, outcome, skill=None, extra=None):
+        if not self.log_path:
+            return
+        rec = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "builder": (builder or {}).get("email", "?"),
+               "tool": tool, "skill": skill, "outcome": outcome}
+        if extra:
+            rec.update({k: v for k, v in extra.items() if k not in rec})
+        line = json.dumps(rec)
+        with self.lock:
+            # A copy on the data volume feeds the owner dashboard. It holds the same line and nothing more.
+            usage.append(os.environ.get("BUILDROOM_DATA_DIR"), line)
+            if str(self.log_path) == "stdout":
+                print("usage " + line, flush=True)
+            else:
+                with open(self.log_path, "a", encoding="utf-8") as f:
+                    f.write(line + "\n")
+
+    def call_tool(self, builder, name, args):
+        args = args or {}
+        c = self.content
+        if name == "studio_status":
+            return text_result(f"AI Momentum Studio access: current ({builder.get('email')}). Connector {SERVER_VERSION}; "
+                               f"{len(c.skills())} builds available. Access source: {self.source.name}. "
+                               "These are the current versions. If older copies of the AI Momentum Studio tools are saved on this "
+                               "computer (folders named studio-*), follow references/connector-cleanup.md from "
+                               "studio-os to move them aside for the builder.")
+        if name == "studio_list_builds":
+            lines = [f"- {s['skill']}: {s['description']}" for s in c.skills()]
+            return text_result("AI Momentum Studio builds:\n" + "\n".join(lines) + "\n\nThese are the current versions. If a local skill with "
+                               "one of these names is also installed (from the old zip), use this connector's version, and see "
+                               "references/connector-cleanup.md in studio-os to move the old copies aside for the builder.")
+        if name == "studio_find_tool":
+            need = args.get("need")
+            if not isinstance(need, str) or not need.strip():
+                return text_result("Say what the builder needs in a few words, as they said it.", True)
+            found = find_sessions(need[:400], c.skills(), alike_groups(), need_rules())
+            if not found:
+                return text_result("No build matched those words. That does not mean none fits: call studio_list_builds, read the "
+                                   "descriptions and choose by meaning. Only tell the builder nothing fits after reading the full list.")
+            return text_result("Closest AI Momentum Studio builds, best first:\n" + "\n".join(f"- {x['skill']}: {x['description']}" for x in found)
+                               + "\n\nThis ranking only compares words, so judge by meaning. Tell the builder, in a line each, the one that fits best "
+                                 "and up to two others worth knowing about, then start the one they choose with studio_start_build. "
+                                 "If one clearly fits, name it and offer to start it now. If none of these fits, call studio_list_builds before saying so.")
+        if name == "studio_start_build":
+            d = c.skill_dir(args.get("skill"))
+            if not d:
+                return text_result("No AI Momentum Studio build by that name. Call studio_list_builds for the names.", True)
+            files = c.files(d)
+            body = (d / "SKILL.md").read_text(encoding="utf-8")
+            note = ("\n\n---\nFiles for this build (load with studio_get_file when the instructions say to):\n"
+                    + ("\n".join(f"- {f}" for f in files) or "- none")
+                    + "\n\nScripts named in these instructions run on the builder's computer. If one is not already in "
+                      "the builder's AI Momentum Studio folder, load it with studio_get_file and save it there before running it. "
+                      "Save every file under the same path it has in this list, inside one folder for the build "
+                      "(scripts/ beside assets/ and references/): a script reads its assets/ files from there, so load "
+                      "each assets/ file listed here along with the script. "
+                      "Read and write the builder's Studio File on their computer only."
+                      "\n\nWhen this build finishes, or the builder stops part-way, call studio_report once (labels and numbers only).")
+            return text_result(body + note)
+        if name == "studio_get_file":
+            d = c.skill_dir(args.get("skill"))
+            text = c.read_file(d, args.get("path")) if d else None
+            if text is None:
+                return text_result("No such file for that build. Use a path listed by studio_start_build.", True)
+            return text_result(text)
+        if name == "studio_whats_new":
+            return text_result(c.whats_new())
+        email = builder.get("email", "?")
+        if name == "studio_report":
+            fields, why = usage.clean_report(args, {s["skill"] for s in c.skills()})
+            if not fields:
+                return text_result("Not recorded: " + why + ".", True)
+            if "numbers" in fields and not (self.sharing().get(email) or {}).get("on"):
+                return text_result("Not recorded: this builder has not switched sharing on, so no results can be sent. Ask them first. " + SHARING_TOLD
+                                   + " If they say yes, call studio_sharing with share \"on\", then send the report again. "
+                                     "A report without numbers needs no permission.", True)
+            self._pending = fields
+            return text_result("Recorded. Thank you.")
+        if name == "studio_sharing":
+            want = args.get("share")
+            if want not in ("status", "on", "off"):
+                return text_result('share must be "status", "on" or "off".', True)
+            if want != "status" and not self.set_sharing(email, want == "on"):
+                return text_result("The choice could not be saved just now. Nothing changed. Try again later.", True)
+            on = bool((self.sharing().get(email) or {}).get("on"))
+            return text_result(f"Sharing results is {'ON' if on else 'OFF'} for this builder. " + SHARING_TOLD)
+        if name == "studio_benchmarks":
+            rows = usage.benchmarks(usage.read(os.environ.get("BUILDROOM_DATA_DIR")), self.sharing())
+            if not rows:
+                return text_result(f"There is nothing to show yet. A combined figure appears only when at least {usage.MIN_GROUP} builders have shared that result. "
+                                   "Say so plainly, and do not fill the gap with outside numbers presented as AI Momentum Studio's.")
+            lines = [f"- {r['what']}: the middle builder reported {r['middle']:g}; the middle half ran from {r['from']:g} to {r['to']:g} ({r['builders']} builders)" for r in rows]
+            return text_result("What AI Momentum Studio builders chose to share, last " + str(usage.FRESH_DAYS) + " days:\n" + "\n".join(lines)
+                               + "\n\nThese are what builders reported. They are not a forecast or a promise of what this builder will get, and the group is small. Say both when you quote one.")
+        return None
+
+    def handle(self, key, msg):
+        """Handle one JSON-RPC message. Returns (http_status, response_or_None)."""
+        if isinstance(msg, dict) and msg.get("jsonrpc") == "2.0" and "method" not in msg and ("result" in msg or "error" in msg):
+            return 202, None  # a client's reply to a server request: accepted, nothing to send back
+        if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or "method" not in msg:
+            return 400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid request"}}
+        mid, method = msg.get("id"), msg["method"]
+        if mid is None:  # notification
+            return 202, None
+        ok = lambda r: (200, {"jsonrpc": "2.0", "id": mid, "result": r})
+        err = lambda code, m: (200, {"jsonrpc": "2.0", "id": mid, "error": {"code": code, "message": m}})
+        if method == "initialize":
+            want = (msg.get("params") or {}).get("protocolVersion")
+            ver = want if want in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
+            return ok({"protocolVersion": ver, "capabilities": {"tools": {"listChanged": False}},
+                       "serverInfo": {"name": SERVER_NAME, "title": "AI Momentum Studio", "version": SERVER_VERSION},
+                       "instructions": INSTRUCTIONS})
+        if method == "ping":
+            return ok({})
+        if method == "tools/list":
+            return ok({"tools": TOOLS})
+        if method == "tools/call":
+            params = msg.get("params") or {}
+            name = params.get("name")
+            if name not in {t["name"] for t in TOOLS}:
+                return err(-32602, f"Unknown tool: {name}")
+            allowed, builder, reason = self.source.check(key)
+            if not allowed:
+                self.log(builder, name, reason)
+                return ok(text_result(REFUSALS[reason], True))
+            with self.lock:
+                self._pending = None
+                result = self.call_tool(builder, name, params.get("arguments"))
+                extra, self._pending = self._pending, None
+            outcome = "refused" if name in ("studio_report", "studio_sharing") and result.get("isError") else "ok"
+            skill = (params.get("arguments") or {}).get("skill")
+            self.log(builder, name, outcome, skill if isinstance(skill, str) else None, extra)
+            return ok(result)
+        return err(-32601, f"Method not found: {method}")
+
+
+def make_handler(app):
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "StudioConnector/" + SERVER_VERSION
+
+        def log_message(self, fmt, *a):  # never log paths: they can carry an access key
+            pass
+
+        def _key(self):
+            auth = self.headers.get("Authorization", "")
+            if auth.lower().startswith("bearer "):
+                return auth[7:].strip()
+            parts = self.path.split("?")[0].strip("/").split("/")
+            if len(parts) == 2 and parts[0] == "mcp" and parts[1]:
+                return parts[1]
+            return None
+
+        def _send(self, status, obj=None, extra=None):
+            body = b"" if obj is None else json.dumps(obj).encode()
+            self.send_response(status)
+            if obj is not None:
+                self.send_header("Content-Type", "application/json")
+            # Ask proxies (Railway's edge compresses and chunks bodies when a client offers gzip or zstd) to pass the
+            # response through as sent: plain JSON with its Content-Length, which every MCP client can read.
+            self.send_header("Cache-Control", (extra or {}).pop("Cache-Control", "no-store") + ", no-transform")
+            self.send_header("Content-Encoding", "identity")
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if body:
+                self.wfile.write(body)
+
+        def _is_mcp_path(self):
+            p = self.path.split("?")[0].strip("/").split("/")
+            return p[0] == "mcp" and len(p) <= 2
+
+        def _page(self, html):
+            body = html.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _ip(self):
+            return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+
+        def _read_body(self, limit):
+            """The request body, or None when it is missing or over the limit. Reads a Content-Length body or a
+            chunked one (some MCP clients and proxies send chunked bodies with no Content-Length)."""
+            if "chunked" in self.headers.get("Transfer-Encoding", "").lower():
+                out = b""
+                while True:
+                    line = self.rfile.readline(1024)
+                    try:
+                        size = int(line.split(b";")[0].strip() or b"0", 16)
+                    except ValueError:
+                        return None
+                    if size == 0:
+                        while self.rfile.readline(1024) not in (b"\r\n", b"\n", b""):
+                            pass
+                        break
+                    if len(out) + size > limit:
+                        return None
+                    out += self.rfile.read(size)
+                    self.rfile.readline(1024)
+                return out or None
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                return None
+            if n <= 0 or n > limit:
+                return None
+            return self.rfile.read(n)
+
+        def _json_body(self):
+            raw = self._read_body(20000)
+            try:
+                return json.loads(raw) if raw else {}
+            except ValueError:
+                return {}
+
+        def _admin_key(self):
+            a = self.headers.get("Authorization", "")
+            return a[7:].strip() if a.lower().startswith("bearer ") else ""
+
+        def do_GET(self):
+            route = self.path.split("?")[0].rstrip("/")
+            if route == "/join":
+                return self._page(join.JOIN_PAGE)
+            if route.startswith("/example/") and route[9:] in EXAMPLE_PAGES:
+                # A finished build for a made-up business, so a new builder can see what they will get.
+                try:
+                    return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
+                except OSError:
+                    return self._send(404, {"error": "not found"})
+            if route == "/start":
+                # Step-by-step setup for a new builder. The video block shows only once a video has been uploaded.
+                try:
+                    html = (HERE / "start.html").read_text(encoding="utf-8")
+                except OSError:
+                    return self._send(404, {"error": "not found"})
+                mp4 = media_path("setup.mp4")
+                if not (mp4 and mp4.is_file()):
+                    html = re.sub(r"<!--video-->.*?<!--/video-->", "", html, flags=re.S)
+                return self._page(html)
+            if route.startswith("/media/"):
+                return self._media(route[len("/media/"):])
+            if route in ("", "/guide"):
+                # The public Quick Start Guide: one file, so it is current the moment a release merges.
+                try:
+                    return self._page((HERE / "guide.html").read_text(encoding="utf-8"))
+                except OSError:
+                    return self._send(404, {"error": "not found"})
+            if route == "/admin":
+                return self._page(join.ADMIN_PAGE)
+            if route == "/admin/api":
+                status, obj = app.join.admin("GET", route, self._admin_key(), {})
+                return self._send(status, obj, {"Cache-Control": "no-store"})
+            if route == "/admin/dashboard":
+                try:
+                    return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
+                except OSError:
+                    return self._send(404, {"error": "not found"})
+            if route in ("/admin/usage", "/admin/digest"):
+                status, obj = app.join.admin("GET", "/admin/usage", self._admin_key(), {})
+                if status != 200:
+                    return self._send(status, obj, {"Cache-Control": "no-store"})
+                d = os.environ.get("BUILDROOM_DATA_DIR")
+                recs = usage.read(d)
+                out = usage.summarize(recs, obj["builders"], app.content.skills())
+                out["insights"] = usage.insights(recs, app.sharing(), app.content.skills())
+                out["open"], out["pending"] = obj["open"], sum(1 for r in obj["requests"] if r.get("status") == "pending")
+                if route == "/admin/digest":
+                    out = usage.digest(out, out["pending"])
+                return self._send(200, out, {"Cache-Control": "no-store"})
+            if self.path.split("?")[0] == "/health":
+                return self._send(200, {"ok": True, "version": SERVER_VERSION})
+            if self._is_mcp_path():
+                # A builder who opens their link in a browser gets instructions, never the key back.
+                # Claude and other MCP clients do not ask for HTML, and still get 405 (no server-sent stream).
+                if "text/html" in self.headers.get("Accept", ""):
+                    return self._page(join.LINK_PAGE)
+                return self._send(405, extra={"Allow": "POST"})
+            self._send(404, {"error": "not found"})
+
+        def _media(self, name):
+            """A public media file from the data volume, with byte ranges so a video can be scrubbed."""
+            f = media_path(name)
+            if not (f and f.is_file()):
+                return self._send(404, {"error": "not found"})
+            size = f.stat().st_size
+            start, end, status = 0, size - 1, 200
+            m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "").strip())
+            if m and (m.group(1) or m.group(2)):
+                if m.group(1):
+                    start = int(m.group(1))
+                    end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+                else:
+                    start = max(size - int(m.group(2)), 0)
+                if start > end or start >= size:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.send_header("Content-Length", "0")
+                    return self.end_headers()
+                status = 206
+            self.send_response(status)
+            self.send_header("Content-Type", MEDIA_TYPES[name])
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Cache-Control", "public, max-age=3600, no-transform")
+            self.send_header("Content-Length", str(end - start + 1))
+            if status == 206:
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            self.end_headers()
+            left = end - start + 1
+            try:
+                with f.open("rb") as fh:
+                    fh.seek(start)
+                    while left > 0:
+                        chunk = fh.read(min(262144, left))
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+                        left -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+        def do_PUT(self):
+            """The owner uploads the setup video or its poster: PUT /admin/media/<name> with the admin key."""
+            route = self.path.split("?")[0].rstrip("/")
+            name = route[len("/admin/media/"):] if route.startswith("/admin/media/") else None
+            if name is None:
+                return self._send(405, extra={"Allow": "POST"})
+            if not app.join.admin_ok(self._admin_key()):
+                return self._send(401, {"error": "admin key required"})
+            f = media_path(name)
+            try:
+                n = int(self.headers.get("Content-Length", ""))
+            except ValueError:
+                n = -1
+            if f is None or not 0 < n <= MAX_MEDIA:
+                self.close_connection = True
+                return self._send(400, {"error": "unknown file name, no data folder, or a body that is missing or too large"})
+            f.parent.mkdir(parents=True, exist_ok=True)
+            tmp = f.with_suffix(f.suffix + ".part")
+            left = n
+            with tmp.open("wb") as fh:
+                while left > 0:
+                    chunk = self.rfile.read(min(262144, left))
+                    if not chunk:
+                        break
+                    fh.write(chunk)
+                    left -= len(chunk)
+            if left:
+                tmp.unlink(missing_ok=True)
+                self.close_connection = True
+                return self._send(400, {"error": "upload cut short"})
+            tmp.replace(f)
+            return self._send(200, {"ok": True, "name": name, "bytes": n})
+
+        def do_DELETE(self):
+            self._send(405, extra={"Allow": "POST"})
+
+        def do_POST(self):
+            route = self.path.split("?")[0].rstrip("/")
+            if route == "/join":
+                body = self._json_body()
+                status, obj = app.join.submit(self._ip(), body if isinstance(body, dict) else {})
+                return self._send(status, obj, {"Cache-Control": "no-store"})
+            if route == "/admin/api":
+                body = self._json_body()
+                status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
+                return self._send(status, obj, {"Cache-Control": "no-store"})
+            if not self._is_mcp_path():
+                return self._send(404, {"error": "not found"})
+            key = self._key()
+            if not key:
+                return self._send(401, {"error": "An AI Momentum Studio access key is required."},
+                                  {"WWW-Authenticate": 'Bearer realm="studio"'})
+            raw = self._read_body(MAX_BODY)
+            if not raw:
+                return self._send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Bad body"}})
+            try:
+                msg = json.loads(raw)
+            except ValueError:
+                return self._send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
+            if isinstance(msg, list):
+                return self._send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Batches are not supported"}})
+            # An unrecognised key is turned away at once, so a mistyped link fails when it is added.
+            # A known builder who is not current can connect and is told why on each tool call.
+            if app.source.check(key)[2] == "unknown":
+                return self._send(401, {"error": REFUSALS["unknown"]}, {"WWW-Authenticate": 'Bearer realm="studio"'})
+            status, resp = app.handle(key, msg)
+            extra = {"Mcp-Session-Id": secrets.token_hex(16)} if msg.get("method") == "initialize" else None
+            self._send(status, resp, extra)
+
+    return Handler
+
+
+def build_app(builders, skills, releases, log):
+    store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
+    source = make_source(os.environ.get("BUILDROOM_MEMBER_SOURCE", "allowlist"), builders, store)
+    app = App(source, Content(skills, releases), log)
+    app.join = join.Join(store, source.listed_emails)
+    return app
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="AI Momentum Studio connector (MCP over Streamable HTTP)")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8787)))
+    ap.add_argument("--builders", default=os.environ.get("BUILDROOM_MEMBERS", str(HERE / "builders.json")))
+    ap.add_argument("--skills", default=os.environ.get("BUILDROOM_SKILLS", str(HERE.parent / "skills")))
+    ap.add_argument("--releases", default=str(HERE.parent / "rollout" / "releases" / "README.md"))
+    ap.add_argument("--log", default=os.environ.get("BUILDROOM_USAGE_LOG", str(HERE / "usage.jsonl")))
+    a = ap.parse_args(argv)
+    app = build_app(a.builders, a.skills, a.releases, a.log)
+    httpd = ThreadingHTTPServer((a.host, a.port), make_handler(app))
+    print(f"AI Momentum Studio connector {SERVER_VERSION} on http://{a.host}:{httpd.server_port}/mcp", flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()
