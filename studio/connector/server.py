@@ -21,6 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import join  # noqa: E402  (sign-up and approvals, same folder)
+import billing  # noqa: E402  (access that follows payment, same folder)
 import usage  # noqa: E402  (the owner dashboard's numbers, same folder)
 SERVER_NAME = "studio"
 SERVER_VERSION = "0.1.0-pilot"
@@ -55,15 +56,28 @@ class AllowlistSource:
 
     name = "allowlist"
 
-    def __init__(self, path, store=None):
+    def __init__(self, path, store=None, payments=None):
         self.path = Path(path)
         self.store = store  # sign-up builders (join.py), kept on the host's disk
+        self.payments = payments  # billing.Billing: what Stripe says, applied in enforce mode
         self._cache, self._mtime = {}, None
 
     def listed_emails(self):
         """Emails on the host's own list (not sign-ups)."""
         self._load()
         return {e.get("email", "") for e in self._cache.values()}
+
+    def all_members(self):
+        """Every builder by email: the host's list, then sign-ups."""
+        self._load()
+        out = {e.get("email", ""): e for e in self._cache.values()}
+        for e in (self.store.builders() if self.store else []):
+            out.setdefault(e.get("email", ""), e)
+        return out
+
+    def grace_days(self):
+        self._load()
+        return getattr(self, "_grace", GRACE_DAYS_DEFAULT)
 
     def _load(self):
         env = os.environ.get("BUILDROOM_MEMBERS_JSON")
@@ -99,14 +113,17 @@ class AllowlistSource:
                 break
         if not builder:
             return False, None, "unknown"
+        by_payment = False
+        if self.payments:
+            builder, by_payment = self.payments.overlay(builder)
         today = today or date.today()
         if builder.get("status") != "active":
-            return False, builder, "not-current"
+            return False, builder, "payment" if by_payment else "not-current"
         until = builder.get("current_until")
         if until:
             grace = getattr(self, "_grace", GRACE_DAYS_DEFAULT)
             if today > date.fromisoformat(until) + timedelta(days=grace):
-                return False, builder, "expired"
+                return False, builder, "payment" if by_payment else "expired"
         return True, builder, "ok"
 
 
@@ -118,9 +135,9 @@ class NotBuiltYet:
         raise RuntimeError(f"The {self.name} access source is not built yet; use allowlist for the pilot.")
 
 
-def make_source(kind, members_path, store=None):
+def make_source(kind, members_path, store=None, payments=None):
     if kind == "allowlist":
-        return AllowlistSource(members_path, store)
+        return AllowlistSource(members_path, store, payments)
     if kind in ("gohighlevel", "mightynetworks"):
         return NotBuiltYet(kind)
     raise SystemExit(f"Unknown BUILDROOM_MEMBER_SOURCE: {kind}")
@@ -352,7 +369,14 @@ REFUSALS = {
     "unknown": "This AI Momentum Studio access key is not recognised. Check the connector link or key you were given, or ask the AI Momentum Studio team for a new one.",
     "not-current": "Your AI Momentum Studio subscription is not current, so new builds are paused. Your Studio File and everything you made stay on your computer. Contact the AI Momentum Studio team to reactivate.",
     "expired": "Your AI Momentum Studio access has expired, so new builds are paused. Your Studio File and everything you made stay on your computer. Contact the AI Momentum Studio team to renew.",
+    "payment": "Your AI Momentum Studio payment has not gone through, so new builds are paused. Your Studio File and everything you made stay on your computer. Update your card or contact the AI Momentum Studio team, and access comes back as soon as a payment succeeds.",
 }
+
+
+def refusal(reason):
+    text = REFUSALS[reason]
+    link = os.environ.get("STUDIO_BILLING_URL", "").strip()
+    return text + (f" Update your card here: {link}" if reason == "payment" and link else "")
 
 
 def text_result(text, is_error=False):
@@ -503,7 +527,7 @@ class App:
             allowed, builder, reason = self.source.check(key)
             if not allowed:
                 self.log(builder, name, reason)
-                return ok(text_result(REFUSALS[reason], True))
+                return ok(text_result(refusal(reason), True))
             with self.lock:
                 self._pending = None
                 result = self.call_tool(builder, name, params.get("arguments"))
@@ -615,6 +639,8 @@ def make_handler(app):
                     return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                 except OSError:
                     return self._send(404, {"error": "not found"})
+            if route == "/welcome":
+                return self._page(join.WELCOME_PAGE)
             if route == "/start":
                 # Step-by-step setup for a new builder. The video block shows only once a video has been uploaded.
                 try:
@@ -638,6 +664,11 @@ def make_handler(app):
             if route == "/admin/api":
                 status, obj = app.join.admin("GET", route, self._admin_key(), {})
                 return self._send(status, obj, {"Cache-Control": "no-store"})
+            if route == "/admin/billing":
+                if not app.join.admin_ok(self._admin_key()):
+                    return self._send(401, {"error": "Admin key required."})
+                src = app.source
+                return self._send(200, app.billing.view(src.grace_days(), src.all_members()), {"Cache-Control": "no-store"})
             if route == "/admin/dashboard":
                 try:
                     return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
@@ -739,6 +770,41 @@ def make_handler(app):
             tmp.replace(f)
             return self._send(200, {"ok": True, "name": name, "bytes": n})
 
+        def _stripe(self):
+            """A payment event from Stripe. Signed with STRIPE_WEBHOOK_SECRET; anything unsigned is refused."""
+            secret = os.environ.get("STRIPE_WEBHOOK_SECRET", "").strip()
+            if not secret:
+                return self._send(503, {"error": "Payments are not set up on this connector."})
+            raw = self._read_body(MAX_BODY)
+            if not billing.verify(raw, self.headers.get("Stripe-Signature", ""), secret):
+                return self._send(400, {"error": "Bad signature."})
+            try:
+                event = json.loads(raw)
+            except ValueError:
+                return self._send(400, {"error": "Bad body."})
+            if not isinstance(event, dict):
+                return self._send(400, {"error": "Bad body."})
+            host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or ""
+            return self._send(200, {"received": True, **app.billing.handle(event, f"https://{host}" if host else None)})
+
+        def _claim(self):
+            """The page a buyer lands on after paying asks for their link, with the Checkout build ID Stripe gave them."""
+            if app.join.limited(self._ip()):
+                return self._send(429, {"state": "slow_down", "message": "Too many tries. Wait ten minutes and try again."})
+            body = self._json_body()
+            body = body if isinstance(body, dict) else {}
+            state, key, email = app.billing.claim(body.get("session_id"), body.get("replace") is True)
+            masked = (email[:2] + "***" + email[email.index("@"):]) if email and "@" in email else ""
+            out = {"state": state, "email": masked, "message": {
+                "ok": "You're in. Here is your personal link.",
+                "sent": "Your personal link was already sent or shown. If you set it up in Claude, you do not need to do anything. "
+                        "A new link will switch your old one off, and you would have to add the new one to Claude again.",
+                "stopped": "Your AI Momentum Studio access is not current. Please contact the AI Momentum Studio team.",
+                "unknown": "We are still confirming your payment. This usually takes less than a minute."}[state]}
+            if key:
+                out["key"] = key
+            return self._send(200, out, {"Cache-Control": "no-store"})
+
         def do_DELETE(self):
             self._send(405, extra={"Allow": "POST"})
 
@@ -752,6 +818,16 @@ def make_handler(app):
                 body = self._json_body()
                 status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
                 return self._send(status, obj, {"Cache-Control": "no-store"})
+            if route == "/admin/billing":
+                if not app.join.admin_ok(self._admin_key()):
+                    return self._send(401, {"error": "Admin key required."})
+                body = self._json_body()
+                done = app.billing.admin(body if isinstance(body, dict) else {})
+                return self._send(200 if done else 400, {"ok": True} if done else {"error": "Nothing to change."})
+            if route == "/webhooks/stripe":
+                return self._stripe()
+            if route == "/welcome/claim":
+                return self._claim()
             if not self._is_mcp_path():
                 return self._send(404, {"error": "not found"})
             key = self._key()
@@ -780,9 +856,14 @@ def make_handler(app):
 
 def build_app(builders, skills, releases, log):
     store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
-    source = make_source(os.environ.get("BUILDROOM_MEMBER_SOURCE", "allowlist"), builders, store)
+    holder = {}
+    payments = billing.Billing(os.environ.get("BUILDROOM_DATA_DIR"), lambda: set(holder["source"].all_members()),
+                               issue=lambda email, name: store.issue_key(email, name, "payment"))
+    source = make_source(os.environ.get("BUILDROOM_MEMBER_SOURCE", "allowlist"), builders, store, payments)
+    holder["source"] = source
     app = App(source, Content(skills, releases), log)
     app.join = join.Join(store, source.listed_emails)
+    app.billing = payments
     return app
 
 

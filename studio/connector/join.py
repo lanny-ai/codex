@@ -229,6 +229,31 @@ $('f').addEventListener('submit',e=>{e.preventDefault();go(false);});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').textContent);$('copy').textContent='Copied';}catch(e){}});
 </script></main></body></html>"""
 
+WELCOME_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>AI Momentum Studio: you're in</title>""" + STYLE + """</head><body><main>
+<h1>Thank you. Your AI Momentum Studio link is below.</h1><p class="lede">One personal link connects Claude to every AI Momentum Studio build.</p>
+<div class="card"><div id="out" class="msg wait" role="status" aria-live="polite">Confirming your payment...</div></div>
+<div class="card" id="steps" hidden><h2 style="margin-top:0">Your personal link</h2><p class="small">Copy it now and keep it to yourself: it is yours alone, and this page shows it once.</p>
+<div class="link" id="link"></div><button class="ghost" id="copy" type="button">Copy link</button>
+<h2>Set it up in Claude desktop</h2><ol><li>Open Claude, then <b>Customize</b>, then <b>Connectors</b>. On some versions this is under <b>Settings</b>, then <b>Connectors</b>.</li><li>Click <b>Add custom connector</b>.</li>
+<li>Name it <b>AI Momentum Studio</b> and paste your link. Paste it into Claude, not into your browser.</li><li>If Claude asks how to sign in, choose <b>No sign in</b>. Then click <b>Add</b> or <b>Connect</b>, and allow it when Claude asks.</li><li>Start a new chat, open the tools menu under the message box, and switch <b>AI Momentum Studio</b> on.</li>
+<li>Type: <b>I'm new here. Help me get started.</b></li></ol>
+<p class="small">Claude Code, Codex, and every step with more detail: <a href="/start">Start here</a>. You already have your link, so skip its first step.</p></div>
+<script>
+const $=id=>document.getElementById(id);const sid=new URLSearchParams(location.search).get('session_id')||'';let tries=0;
+function say(t,ok){const o=$('out');o.textContent=t;o.className='msg '+(ok?'ok':'wait');}
+async function go(replace){if(!sid){say('This page opens after a payment. If you have paid and do not have your link, contact the AI Momentum Studio team.');return;}
+try{const r=await fetch('/welcome/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid,replace:replace===true})});const j=await r.json();
+if(j.state==='unknown'&&tries++<20){say(j.message);setTimeout(()=>go(false),3000);return;}
+if(j.state==='unknown'){say('We could not confirm your payment yet. Refresh this page in a few minutes. If it still does not show, contact the AI Momentum Studio team.');return;}
+say(j.message,j.state==='ok');
+if(j.state==='sent'){const b=document.createElement('button');b.type='button';b.className='ghost';b.style.marginTop='12px';b.textContent='Give me a new link here';b.addEventListener('click',()=>go(true));$('out').appendChild(document.createElement('br'));$('out').appendChild(b);}
+if(j.key){$('link').textContent=location.origin+'/mcp/'+j.key;$('steps').hidden=false;history.replaceState(null,'',location.pathname);}}
+catch(e){say('Could not reach the AI Momentum Studio server. Refresh this page in a moment.');}}
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').textContent);$('copy').textContent='Copied';}catch(e){}});
+go(false);
+</script></main></body></html>"""
+
 LINK_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Momentum Studio: this link goes into Claude</title>""" + STYLE + """</head><body><main>
 <h1>This link goes into Claude, not your browser</h1>
@@ -255,6 +280,7 @@ ADMIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta
 <div class="card" id="sent" hidden><h2 style="margin-top:0">Link to send to <span id="sendwho"></span></h2><div class="link" id="sendlink"></div><button class="ghost" id="sendcopy" type="button">Copy link</button> <a class="ghost" id="sendmail" href="#" style="display:inline-block;text-decoration:none">Email it to them</a><p class="small">This link is shown once. If you leave or refresh this page before copying it, make a new one.</p></div>
 <div class="card" id="reqs" hidden><h2 style="margin-top:0">Waiting for approval</h2><div id="pending"></div><h2>Decided</h2><div id="done"></div></div>
 <div class="card" id="mems" hidden><h2 style="margin-top:0">Signed up</h2><div id="builders"></div></div>
+<div class="card" id="pay" hidden><h2 style="margin-top:0">Payments</h2><p class="small" id="paymode"></p><div id="paymembers"></div><h2>Needs a look</h2><div id="payreview"></div></div>
 <script>
 const $=id=>document.getElementById(id);let KEY='';try{KEY=sessionStorage.getItem('brk')||''}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -269,7 +295,17 @@ $('state').textContent='Sign-up is '+(j.open?'open':'closed')+(j.until?' (until 
 const p=j.requests.filter(r=>r.status==='pending'),d=j.requests.filter(r=>r.status!=='pending');
 $('pending').innerHTML=p.length?'<table>'+p.map(r=>row(r,b(r.email,'approve','Approve')+b(r.email,'link','Approve and get link',r.name)+b(r.email,'decline','Decline'))).join('')+'</table>':'<p class="small">No one waiting.</p>';
 $('done').innerHTML=d.length?'<table>'+d.map(r=>row(r,r.status==='declined'?b(r.email,'approve','Approve instead'):r.status==='approved'?b(r.email,'link','New link (stops the old one)',r.name):'')).join('')+'</table>':'<p class="small">None yet.</p>';
+loadPay();
 $('builders').innerHTML=j.builders.length?'<table>'+j.builders.map(m=>row(m,m.status==='active'?b(m.email,'lapse','Stop access')+b(m.email,'link','New link (stops the old one)',m.name):b(m.email,'link','Give access back (new link)',m.name))).join('')+'</table>':'<p class="small">No one yet.</p>';}
+const MODES={observe:'Watching only: payments are recorded here, and no one\'s access changes because of them.',enforce:'On: payments decide access, except for builders marked Manual.',off:'Off: payment events are ignored.'};
+function pb(o,label){return '<button class="ghost" data-pay=\''+esc(JSON.stringify(o))+'\'>'+label+'</button>';}
+async function loadPay(){const r=await fetch('/admin/billing',{headers:{'Authorization':'Bearer '+KEY}});if(r.status!==200)return;const j=await r.json();$('pay').hidden=false;
+$('paymode').textContent=MODES[j.mode]||j.mode;
+$('paymembers').innerHTML=j.builders.length?'<table>'+j.builders.map(m=>'<tr><td><b>'+esc(m.email)+'</b><br><span class="small">'+(m.manual?'Manual: payments ignored':'Payments say: '+esc(m.payments_say))+(m.delivery==='waiting'?'<br><b>New buyer: link not sent yet. Use New link below, under Signed up.</b>':m.delivery==='sent'?'<br>New buyer: link emailed':m.delivery==='shown'?'<br>New buyer: link shown after payment':'')+'</span></td><td class="small">paid through '+esc(m.paid_through||'-')+(m.reason?'<br>'+esc(m.reason):'')+(m.failed_at?'<br>last failed '+esc(m.failed_at.slice(0,10)):'')+'</td><td>'+pb({action:'manual',email:m.email,on:!m.manual},m.manual?'Follow payments':'Mark Manual')+'</td></tr>').join('')+'</table>':'<p class="small">No payments recorded yet.</p>';
+$('payreview').innerHTML=j.review.length?'<table>'+j.review.map(r=>'<tr><td><b>'+esc(r.email||'no email')+'</b><br><span class="small">'+esc(r.note)+'</span></td><td class="small">'+esc((r.at||'').slice(0,16).replace('T',' '))+'<br>'+esc(r.type)+'</td><td>'+(r.customer?pb({action:'link',customer:r.customer},'Link to builder'):'')+pb({action:'dismiss',event:r.event},'Dismiss')+'</td></tr>').join('')+'</table>':'<p class="small">Nothing to look at.</p>';}
+document.addEventListener('click',async e=>{const t=e.target;if(!t.dataset||!t.dataset.pay)return;const o=JSON.parse(t.dataset.pay);
+if(o.action==='link'){const em=prompt('Builder email for this Stripe customer:');if(!em)return;o.email=em;}
+await fetch('/admin/billing',{method:'POST',headers:{'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(o)});loadPay();});
 document.addEventListener('click',async e=>{const t=e.target;if(!t.dataset||!t.dataset.d)return;if(t.dataset.d!=='approve'&&!confirm(t.textContent+' for '+t.dataset.e+'?'))return;
 const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
 $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
