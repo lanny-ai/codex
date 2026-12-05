@@ -94,7 +94,7 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 
 **Payment to access (built 2026-12-05, in `connector/billing.py`)**
 - Stripe tells the Studio service about every payment at `/webhooks/stripe`. A first payment for a Studio offer creates the builder's access. A renewal moves the paid-through date. A cancellation stops access at once. A missed payment stops it seven days after the paid-through date.
-- The buyer gets their link by email (the welcome hook hands it to a mail tool) and on the page they land on after paying (`/welcome`). Either one is enough.
+- The buyer gets their link by email, sent by the Studio service through GoHighLevel (`GHL_TOKEN` and `GHL_LOCATION_ID` on the service), and on the page they land on after paying (`/welcome`). Either one is enough. The owner page can email a fresh link to anyone with one button.
 - Settings on the Studio service: `BUILDROOM_BILLING_MODE=enforce`, `BUILDROOM_BILLING_PROVISION=on`, `BUILDROOM_STRIPE_PRODUCTS` (the monthly product), `BUILDROOM_CHECKOUT_SKUS` (`studio_month:31,studio_year:365`), `STRIPE_WEBHOOK_SECRET`, and optionally `BUILDROOM_WELCOME_HOOK_URL`.
 - A new offer with a new product or a new `offer_sku` must be added to those two settings, or its payments are ignored.
 - A refund of the one-time yearly payment is not automatic. It shows on the owner page under Payments, Needs a look.
