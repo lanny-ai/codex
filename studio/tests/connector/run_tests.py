@@ -81,7 +81,7 @@ def main():
         s, r, h = post(url, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}}, key)
         check("initialize: 200, server info, tools capability, instructions", s == 200 and r["result"]["serverInfo"]["name"] == "studio"
               and "tools" in r["result"]["capabilities"] and "Studio File" in r["result"]["instructions"], r)
-        check("initialize: echoes a supported protocol version, issues a build id", r["result"]["protocolVersion"] == "2025-06-18" and h.get("Mcp-Session-Id"))
+        check("initialize: echoes a supported protocol version, issues a session id", r["result"]["protocolVersion"] == "2025-06-18" and h.get("Mcp-Session-Id"))
         s, r, _ = post(url, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "1999-01-01"}}, key)
         check("initialize: an unknown version gets the newest supported", r["result"]["protocolVersion"] == server.PROTOCOL_VERSIONS[0])
         s, r, _ = post(url, {"jsonrpc": "2.0", "method": "notifications/initialized"}, key)
@@ -630,10 +630,10 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
         # ---- payments (billing.py and /webhooks/stripe) ---------------------------------
         import os, time
         import billing
-        pkeep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_ADMIN_KEY_SHA256", "STRIPE_WEBHOOK_SECRET", "STUDIO_BILLING_MODE",
-                                                 "STUDIO_STRIPE_PRODUCTS", "STUDIO_CHARGE_MATCH", "STUDIO_BILLING_URL", "STRIPE_API_KEY", "BUILDROOM_MEMBERS_JSON",
-                                                 "STUDIO_BILLING_PROVISION", "STUDIO_CHECKOUT_SKUS", "STUDIO_WELCOME_HOOK_URL", "STUDIO_PUBLIC_URL",
-                                                 "GHL_TOKEN", "GHL_LOCATION_ID", "STUDIO_WELCOME_FROM")}
+        pkeep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_ADMIN_KEY_SHA256", "STRIPE_WEBHOOK_SECRET", "BUILDROOM_BILLING_MODE",
+                                                 "BUILDROOM_STRIPE_PRODUCTS", "BUILDROOM_CHARGE_MATCH", "BUILDROOM_BILLING_URL", "STRIPE_API_KEY", "BUILDROOM_MEMBERS_JSON",
+                                                 "BUILDROOM_BILLING_PROVISION", "BUILDROOM_CHECKOUT_SKUS", "BUILDROOM_WELCOME_HOOK_URL", "BUILDROOM_PUBLIC_URL",
+                                                 "GHL_TOKEN", "GHL_LOCATION_ID", "BUILDROOM_WELCOME_FROM")}
         try:
             for k in pkeep:
                 os.environ.pop(k, None)
@@ -645,7 +645,7 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
             for who, until in (("sub@example.com", None), ("keap@example.com", None), ("comp@example.com", None), ("year@example.com", None)):
                 keys[who] = next(w for w in members_cli(pmf, "add", who, *(["--until", until] if until else [])).stdout.split() if w.startswith("br_"))
             os.environ.update({"BUILDROOM_DATA_DIR": str(pdata), "BUILDROOM_ADMIN_KEY_SHA256": server.key_hash(akey),
-                               "STUDIO_STRIPE_PRODUCTS": "prod_BR,prod_BR2", "STUDIO_BILLING_URL": "https://pay.example.test/card"})
+                               "BUILDROOM_STRIPE_PRODUCTS": "prod_BR,prod_BR2", "BUILDROOM_BILLING_URL": "https://pay.example.test/card"})
             papp = server.build_app(pmf, ROOT / "skills", ROOT / "rollout/releases/README.md", tmp / "pay-usage.jsonl")
             hp = ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(papp))
             threading.Thread(target=hp.serve_forever, daemon=True).start()
@@ -711,7 +711,7 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
                 check("payments: the host view needs the admin key", e.code == 401)
 
             # enforce
-            os.environ["STUDIO_BILLING_MODE"] = "enforce"
+            os.environ["BUILDROOM_BILLING_MODE"] = "enforce"
             ok_, msg = allowed("sub@example.com")
             check("payments, on: a cancelled subscription stops access, with the card link", not ok_ and "payment has not gone through" in msg and "https://pay.example.test/card" in msg, msg)
             check("payments, on: the refusal still says the Studio File stays with the builder", "Studio File" in msg)
@@ -771,7 +771,7 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
             check("payments: an unknown host action is refused", post(bp + "/admin/billing", {"action": "delete", "email": "comp@example.com"}, akey)[0] == 400)
             # ---- new buyers: a first payment makes the access and hands over the link -----------
             def build(email, sku="studio_month", sid="cs_test_new1", cust="cus_new", paid="paid", name="Pat Buyer"):
-                return {"object": "checkout.build", "id": sid, "customer": cust, "payment_status": paid, "metadata": {"offer_sku": sku},
+                return {"object": "checkout.session", "id": sid, "customer": cust, "payment_status": paid, "metadata": {"offer_sku": sku},
                         "customer_details": {"email": email, "name": name}}
 
             def claim(sid, replace=False):
@@ -790,17 +790,17 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
             brec = lambda e: json.loads((pdata / "billing.json").read_text())["builders"].get(e) or {}
             sent = []
             papp.billing.send = lambda url, payload: (sent.append((url, payload)), True)[1]
-            os.environ["STUDIO_CHECKOUT_SKUS"] = "studio_month:31,studio_annual:365"
-            r = hook(ev("checkout.build.completed", build("stranger@example.com", sid="cs_test_off", cust="cus_off")))[1]
+            os.environ["BUILDROOM_CHECKOUT_SKUS"] = "studio_month:31,studio_annual:365"
+            r = hook(ev("checkout.session.completed", build("stranger@example.com", sid="cs_test_off", cust="cus_off")))[1]
             check("new buyers, switched off: a payment from someone new waits for the owner and makes no access",
                   r.get("outcome") == "review" and "stranger@example.com" not in papp.source.all_members())
-            os.environ.update({"STUDIO_BILLING_PROVISION": "on", "STUDIO_WELCOME_HOOK_URL": "https://mail.example.test/hook",
-                               "STUDIO_PUBLIC_URL": "https://studio.example.test"})
+            os.environ.update({"BUILDROOM_BILLING_PROVISION": "on", "BUILDROOM_WELCOME_HOOK_URL": "https://mail.example.test/hook",
+                               "BUILDROOM_PUBLIC_URL": "https://studio.example.test"})
             check("new buyers: an unpaid build, or one for another product, is ignored",
-                  hook(ev("checkout.build.completed", build("np@example.com", paid="unpaid", sid="cs_test_np")))[1].get("outcome") == "ignored"
-                  and hook(ev("checkout.build.completed", build("np@example.com", sku="a_book", sid="cs_test_bk")))[1].get("outcome") == "ignored"
+                  hook(ev("checkout.session.completed", build("np@example.com", paid="unpaid", sid="cs_test_np")))[1].get("outcome") == "ignored"
+                  and hook(ev("checkout.session.completed", build("np@example.com", sku="a_book", sid="cs_test_bk")))[1].get("outcome") == "ignored"
                   and "np@example.com" not in papp.source.all_members())
-            r = hook(ev("checkout.build.completed", build("new@example.com")))[1]
+            r = hook(ev("checkout.session.completed", build("new@example.com")))[1]
             check("new buyers: a first payment creates the builder", r.get("outcome") == "pay" and r.get("new_buyer") is True
                   and papp.source.all_members().get("new@example.com", {}).get("via") == "payment", r)
             check("new buyers: the welcome hook gets the email, the link and the start page", wait_for(lambda: len(sent) == 1)
@@ -822,12 +822,12 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
                   claim("cs_test_nobody").get("state") == "unknown" and claim("").get("state") == "unknown" and claim(["x"]).get("state") == "unknown"
                   and claim("cs_test_off").get("state") == "stopped")
             # no mail tool set: the buyer gets the link on the page they land on after paying
-            os.environ["STUDIO_WELCOME_HOOK_URL"] = ""
+            os.environ["BUILDROOM_WELCOME_HOOK_URL"] = ""
             r = hook(ev("invoice.paid", {**inv("page@example.com", cust="cus_page"), "customer_name": "Sam Page"}))[1]
             check("new buyers, no mail tool: the builder is made and the link waits", r.get("new_buyer") is True and len(sent) == 1
                   and wait_for(lambda: brec("page@example.com").get("delivery") == "waiting"), brec("page@example.com"))
             check("welcome page: before Stripe's build arrives it says the payment is being confirmed", claim("cs_test_page").get("state") == "unknown")
-            hook(ev("checkout.build.completed", build("page@example.com", sid="cs_test_page", cust="cus_page")))
+            hook(ev("checkout.session.completed", build("page@example.com", sid="cs_test_page", cust="cus_page")))
             c = claim("cs_test_page")
             check("welcome page: the buyer gets their link straight after paying", c.get("state") == "ok" and works(c.get("key", "")) and brec("page@example.com").get("delivery") == "shown", c.get("state"))
             check("welcome page: the page itself is served and asks for no email or code",
@@ -859,27 +859,27 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
                   not any(c in sub_h + body_h for c in "—–") and body_h.startswith("<p>Hi,</p>") and "guarantee" not in body_h.lower())
             check("welcome email: a link with odd characters cannot break the page", "<script>" not in billing.welcome_email('https://x.test/mcp/"><script>', "https://x.test/start")[1])
             del calls[:]
-            os.environ["STUDIO_WELCOME_FROM"] = "studio@example.test"
+            os.environ["BUILDROOM_WELCOME_FROM"] = "studio@example.test"
             newer = fake_ghl(lambda path, body, version: (201, {"contact": {"id": "c_2"}}) if path == "/contacts/upsert" else ((200, {}) if version == "v3" and body.get("status") else (422, {"message": "status is required"})))
             check("welcome email: an account on the newer API version is retried the way it asks, from the sender that is set",
                   billing.ghl_send("b@example.com", "https://x.test/mcp/br_k2", "https://x.test/start", newer) == (True, None) and len(calls) == 3
                   and calls[2][3] == "v3" and calls[2][1].get("status") == "pending" and calls[1][1].get("emailFrom") == "studio@example.test")
-            os.environ["STUDIO_WELCOME_FROM"] = ""
+            os.environ["BUILDROOM_WELCOME_FROM"] = ""
             check("welcome email: a refused contact or a refused email is reported, never raised",
                   billing.ghl_send("c@example.com", "l", "s", fake_ghl(lambda p_, b_, v_: (401, {})))[0] is False
                   and billing.ghl_send("c@example.com", "l", "s", fake_ghl(lambda p_, b_, v_: (201, {"contact": {"id": "c"}}) if p_ == "/contacts/upsert" else (500, {})))[0] is False)
             mailed = []
             papp.billing.mail = lambda email, link, start: (mailed.append((email, link, start)), (True, None))[1]
-            os.environ["STUDIO_WELCOME_HOOK_URL"] = "https://mail.example.test/hook"
+            os.environ["BUILDROOM_WELCOME_HOOK_URL"] = "https://mail.example.test/hook"
             n_hook = len(sent)
-            r = hook(ev("checkout.build.completed", build("mail@example.com", sid="cs_test_mail", cust="cus_mail")))[1]
+            r = hook(ev("checkout.session.completed", build("mail@example.com", sid="cs_test_mail", cust="cus_mail")))[1]
             check("welcome email: a new buyer is emailed their link, and the hook is not also called", r.get("new_buyer") is True and wait_for(lambda: len(mailed) == 1)
                   and mailed[0][0] == "mail@example.com" and mailed[0][1].startswith("https://studio.example.test/mcp/br_") and works(mailed[0][1].rsplit("/", 1)[1])
                   and wait_for(lambda: brec("mail@example.com").get("delivery") == "sent") and len(sent) == n_hook, (mailed[:1], len(sent), n_hook))
             papp.billing.mail = lambda email, link, start: (False, "the email was refused (status 500)")
-            r = hook(ev("checkout.build.completed", build("fall@example.com", sid="cs_test_fall", cust="cus_fall")))[1]
+            r = hook(ev("checkout.session.completed", build("fall@example.com", sid="cs_test_fall", cust="cus_fall")))[1]
             check("welcome email: if GoHighLevel refuses, the hook is tried", r.get("new_buyer") is True and wait_for(lambda: len(sent) == n_hook + 1) and sent[-1][1].get("email") == "fall@example.com")
-            os.environ["STUDIO_WELCOME_HOOK_URL"] = ""
+            os.environ["BUILDROOM_WELCOME_HOOK_URL"] = ""
             papp.billing.mail = lambda email, link, start: (mailed.append((email, link, start)), (True, None))[1]
             old = mailed[0][1].rsplit("/", 1)[1]
             st, rj, _ = post(bp + "/admin/billing", {"action": "resend", "email": "mail@example.com"}, akey)
@@ -893,13 +893,13 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
             st, rj, _ = post(bp + "/admin/billing", {"action": "resend", "email": "mail@example.com"}, akey)
             check("owner page: with no mail set up, resend changes nothing and the working link keeps working", st == 400 and "GoHighLevel is not set up" in rj.get("error", "") and works(now_key))
             check("payments: billing.json and the log still hold no access key", "br_" not in (pdata / "billing.json").read_text())
-            os.environ["STUDIO_BILLING_MODE"] = "observe"
-            r = hook(ev("checkout.build.completed", build("watch@example.com", sid="cs_test_watch", cust="cus_watch")))[1]
+            os.environ["BUILDROOM_BILLING_MODE"] = "observe"
+            r = hook(ev("checkout.session.completed", build("watch@example.com", sid="cs_test_watch", cust="cus_watch")))[1]
             check("new buyers: watch-only mode never makes a builder", r.get("outcome") == "review" and "watch@example.com" not in papp.source.all_members()
                   and claim("cs_test_watch").get("state") == "unknown")
             check("new buyers: the welcome hook refuses an address that is not https", billing.post_hook("http://mail.example.test/hook", {"a": 1}) is False)
-            os.environ["STUDIO_BILLING_MODE"] = "enforce"
-            os.environ["STUDIO_BILLING_MODE"] = "off"
+            os.environ["BUILDROOM_BILLING_MODE"] = "enforce"
+            os.environ["BUILDROOM_BILLING_MODE"] = "off"
             check("payments, off: events are acknowledged and ignored", hook(ev("charge.refunded", charge("sub@example.com", refunded=True)))[1].get("outcome") == "off"
                   and allowed("keap@example.com")[0])
             stored = (pdata / "billing.json").read_text()

@@ -375,7 +375,7 @@ REFUSALS = {
 
 def refusal(reason):
     text = REFUSALS[reason]
-    link = os.environ.get("STUDIO_BILLING_URL", "").strip()
+    link = os.environ.get("BUILDROOM_BILLING_URL", "").strip()
     return text + (f" Update your card here: {link}" if reason == "payment" and link else "")
 
 
@@ -788,7 +788,7 @@ def make_handler(app):
             return self._send(200, {"received": True, **app.billing.handle(event, f"https://{host}" if host else None)})
 
         def _claim(self):
-            """The page a buyer lands on after paying asks for their link, with the Checkout build ID Stripe gave them."""
+            """The page a buyer lands on after paying asks for their link, with the Checkout session ID Stripe gave them."""
             if app.join.limited(self._ip()):
                 return self._send(429, {"state": "slow_down", "message": "Too many tries. Wait ten minutes and try again."})
             body = self._json_body()

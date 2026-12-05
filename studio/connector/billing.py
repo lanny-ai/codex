@@ -11,26 +11,26 @@ period (grace_days, 7 by default) ends access that many days after the paid-thro
 
 Settings (host variables, read each time so a change applies at once):
     STRIPE_WEBHOOK_SECRET       the endpoint's signing secret (whsec_...). Without it the webhook answers 503.
-    STUDIO_BILLING_MODE      observe (default): record what payments say, change no one's access.
+    BUILDROOM_BILLING_MODE      observe (default): record what payments say, change no one's access.
                                 enforce: payments decide access. off: events are acknowledged and ignored.
-    STUDIO_STRIPE_PRODUCTS   comma-separated Stripe product IDs that are AI Momentum Studio (subscriptions, invoices).
-    STUDIO_CHARGE_MATCH      a pattern matched against a charge's description, for payments taken outside
+    BUILDROOM_STRIPE_PRODUCTS   comma-separated Stripe product IDs that are AI Momentum Studio (subscriptions, invoices).
+    BUILDROOM_CHARGE_MATCH      a pattern matched against a charge's description, for payments taken outside
                                 Stripe Billing (Keap). Default: AI Momentum Studio
-    STUDIO_ANNUAL_MIN_CENTS  a matched one-off charge of at least this many cents buys a year; less buys a
+    BUILDROOM_ANNUAL_MIN_CENTS  a matched one-off charge of at least this many cents buys a year; less buys a
                                 month. Default 99700.
-    STUDIO_BILLING_URL       optional link shown to a builder whose access stopped for payment.
-    STUDIO_BILLING_PROVISION on: a first payment from someone who is not on the builder list creates their
+    BUILDROOM_BILLING_URL       optional link shown to a builder whose access stopped for payment.
+    BUILDROOM_BILLING_PROVISION on: a first payment from someone who is not on the builder list creates their
                                 access and gives them their personal link (see "New buyers" below). Enforce
                                 mode only. Default off: such a payment waits under "Needs a look".
-    STUDIO_CHECKOUT_SKUS     for payments taken by a Stripe payment link or Checkout: the offer_sku in the
+    BUILDROOM_CHECKOUT_SKUS     for payments taken by a Stripe payment link or Checkout: the offer_sku in the
                                 build's metadata and the days it buys, e.g. studio_month:31,studio_annual:365
-    STUDIO_WELCOME_HOOK_URL  optional https address. When a new buyer's access is made, the connector posts
+    BUILDROOM_WELCOME_HOOK_URL  optional https address. When a new buyer's access is made, the connector posts
                                 {email, name, link, start_url} to it, so a mail tool can send the link.
     GHL_TOKEN, GHL_LOCATION_ID  a GoHighLevel private integration token (contacts.write and
                                 conversations/message.write) and the sub-account it belongs to. With both set,
                                 the connector emails a new buyer their link itself, through GoHighLevel.
-    STUDIO_WELCOME_FROM      optional sender address for that email. Default: the sub-account's own.
-    STUDIO_PUBLIC_URL        the connector's public address, used in links it hands out. Default: the
+    BUILDROOM_WELCOME_FROM      optional sender address for that email. Default: the sub-account's own.
+    BUILDROOM_PUBLIC_URL        the connector's public address, used in links it hands out. Default: the
                                 address Stripe reached it on.
     STRIPE_API_KEY              optional restricted key with read access to customers and charges. Used only to
                                 look up an email or a disputed charge an event does not carry, and by `sync`.
@@ -39,11 +39,11 @@ Settings (host variables, read each time so a change applies at once):
 billing.json holds emails, Stripe customer IDs, dates and event types. Never card details or amounts beyond
 what an event says, and never a builder's key.
 
-New buyers (STUDIO_BILLING_PROVISION=on). The buyer gets their link in one of two ways, and both can be on:
+New buyers (BUILDROOM_BILLING_PROVISION=on). The buyer gets their link in one of two ways, and both can be on:
   1. By email: the connector sends it through GoHighLevel (GHL_TOKEN), or hands it to the welcome hook.
   2. On the page they land on after paying: point the payment link's "after payment" address at
-     /welcome?session_id={CHECKOUT_SESSION_ID}. The page shows the link once the paid build has arrived
-     here from Stripe. Only a fingerprint of the build ID is kept.
+     /welcome?session_id={CHECKOUT_SESSION_ID}. The page shows the link once the paid session has arrived
+     here from Stripe. Only a fingerprint of the session ID is kept.
 A key is shown or sent once and never stored. Making a new one stops the old one.
 
 One-off check against Stripe (prints what it would change; writes only with --apply):
@@ -72,29 +72,29 @@ def norm(email):
 
 
 def mode():
-    m = os.environ.get("STUDIO_BILLING_MODE", "observe").strip().lower()
+    m = os.environ.get("BUILDROOM_BILLING_MODE", "observe").strip().lower()
     return m if m in MODES else "observe"
 
 
 def products():
-    return {p.strip() for p in os.environ.get("STUDIO_STRIPE_PRODUCTS", "").split(",") if p.strip()}
+    return {p.strip() for p in os.environ.get("BUILDROOM_STRIPE_PRODUCTS", "").split(",") if p.strip()}
 
 
 def charge_pattern():
     try:
-        return re.compile(os.environ.get("STUDIO_CHARGE_MATCH") or r"\bThe AI Momentum Studio\b", re.I)
+        return re.compile(os.environ.get("BUILDROOM_CHARGE_MATCH") or r"\bThe AI Momentum Studio\b", re.I)
     except re.error:
         return re.compile(r"\bThe AI Momentum Studio\b", re.I)
 
 
 def provision_on():
-    return os.environ.get("STUDIO_BILLING_PROVISION", "").strip().lower() in ("on", "1", "true", "yes")
+    return os.environ.get("BUILDROOM_BILLING_PROVISION", "").strip().lower() in ("on", "1", "true", "yes")
 
 
 def checkout_skus():
-    """{offer_sku: days it buys} from STUDIO_CHECKOUT_SKUS."""
+    """{offer_sku: days it buys} from BUILDROOM_CHECKOUT_SKUS."""
     out = {}
-    for part in os.environ.get("STUDIO_CHECKOUT_SKUS", "").split(","):
+    for part in os.environ.get("BUILDROOM_CHECKOUT_SKUS", "").split(","):
         sku, _, days = part.strip().partition(":")
         if sku and days.strip().isdigit() and int(days) > 0:
             out[sku.strip()] = int(days)
@@ -102,7 +102,7 @@ def checkout_skus():
 
 
 def public_url(origin=None):
-    return (os.environ.get("STUDIO_PUBLIC_URL", "").strip() or origin or "").rstrip("/")
+    return (os.environ.get("BUILDROOM_PUBLIC_URL", "").strip() or origin or "").rstrip("/")
 
 
 def session_hash(session_id):
@@ -175,7 +175,7 @@ def ghl_send(email, link, start_url, call=ghl_call):
         return False, f"the contact could not be found or made (status {st})"
     subject, html = welcome_email(link, start_url)
     msg = {"type": "Email", "contactId": cid, "subject": subject, "html": html}
-    sender = os.environ.get("STUDIO_WELCOME_FROM", "").strip()
+    sender = os.environ.get("BUILDROOM_WELCOME_FROM", "").strip()
     if sender:
         msg["emailFrom"] = sender
     st, out = call("/conversations/messages", msg, token, "2021-04-15")
@@ -187,9 +187,9 @@ def ghl_send(email, link, start_url, call=ghl_call):
 
 
 def buyer(event):
-    """(name, checkout build id) an event carries about the person paying, for a new buyer's welcome."""
+    """(name, checkout session id) an event carries about the person paying, for a new buyer's welcome."""
     obj = (event.get("data") or {}).get("object") or {}
-    if str(event.get("type", "")).startswith("checkout.build."):
+    if str(event.get("type", "")).startswith("checkout.session."):
         return ((obj.get("customer_details") or {}).get("name") or "").strip()[:80], obj.get("id")
     return (obj.get("customer_name") or (obj.get("billing_details") or {}).get("name") or "").strip()[:80], None
 
@@ -200,7 +200,7 @@ CLAIM_DAYS = 30
 
 def annual_min():
     try:
-        return int(os.environ.get("STUDIO_ANNUAL_MIN_CENTS", "99700"))
+        return int(os.environ.get("BUILDROOM_ANNUAL_MIN_CENTS", "99700"))
     except ValueError:
         return 99700
 
@@ -319,7 +319,7 @@ class Billing:
             ends = [int((l.get("period") or {}).get("end") or 0) for l in lines]
             return ("pay", day(max(ends)) if max(ends) else day(event.get("created") or time.time()) + timedelta(days=31)), email, cust, "invoice paid"
 
-        if typ in ("checkout.build.completed", "checkout.build.async_payment_succeeded"):
+        if typ in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
             days = checkout_skus().get((obj.get("metadata") or {}).get("offer_sku"))
             if not days or obj.get("payment_status") != "paid":
                 return None, None, cust, None
@@ -459,7 +459,7 @@ class Billing:
     # -- new buyers
     def welcome(self, email, name, key, origin=None):
         """Hand a new buyer's link to the welcome hook, and record whether it went. The link is never stored."""
-        url, base = os.environ.get("STUDIO_WELCOME_HOOK_URL", "").strip(), public_url(origin)
+        url, base = os.environ.get("BUILDROOM_WELCOME_HOOK_URL", "").strip(), public_url(origin)
         sent, why = (self.mail(email, f"{base}/mcp/{key}", f"{base}/start") if base else (False, "no public address is set"))
         if not sent and url and base:
             sent = self.send(url, {"event": "access_ready", "email": email, "name": name,
@@ -494,7 +494,7 @@ class Billing:
 
     def claim(self, session_id, replace=False):
         """The page a buyer lands on after paying. Returns (state, key or None, email or None).
-        States: unknown (not a paid build we have heard of, yet), stopped (access is not current),
+        States: unknown (not a paid session we have heard of, yet), stopped (access is not current),
         sent (the link already went out; ask before making a new one), ok (here is the link)."""
         if not (self.issue and provision_on() and mode() == "enforce") or not isinstance(session_id, str) or not session_id.startswith("cs_"):
             return "unknown", None, None
@@ -608,11 +608,11 @@ def main(argv=None):
     s.add_argument("--apply", action="store_true")
     a = ap.parse_args(argv)
     if not os.environ.get("STRIPE_API_KEY") or not products():
-        print("Set STRIPE_API_KEY (read-only key) and STUDIO_STRIPE_PRODUCTS first.")
+        print("Set STRIPE_API_KEY (read-only key) and BUILDROOM_STRIPE_PRODUCTS first.")
         return 1
     emails = host_member_emails(a.builders, a.data_dir)
     target = Billing(a.data_dir if a.apply else None, lambda: emails)
-    os.environ["STUDIO_BILLING_MODE"] = "observe"  # recording is the same in every mode; this only keeps "off" from skipping it
+    os.environ["BUILDROOM_BILLING_MODE"] = "observe"  # recording is the same in every mode; this only keeps "off" from skipping it
     if not a.apply and a.data_dir:  # start from what is already recorded, so the dry run shows the real result
         target._mem = Billing(a.data_dir, lambda: emails).load()
     for ev in sync_events(a.days):
