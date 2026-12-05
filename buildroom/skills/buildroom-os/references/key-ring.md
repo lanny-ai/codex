@@ -41,7 +41,7 @@ The page checks the key with the provider before it saves. A refused key is not 
 | "Connect GoHighLevel to Claude" (or "to Codex") | `key_ring.py connect gohighlevel --to claude` (or `codex`, or `both`). See below. |
 | "Disconnect GoHighLevel" | `key_ring.py disconnect gohighlevel` |
 
-Providers it knows: `gohighlevel` (also `ghl`), `kie`, `higgsfield`, `heygen`, `submagic`. GoHighLevel, Kie.ai and HeyGen keys are checked on save; GoHighLevel's check was run against a real account. The Kie.ai and HeyGen checks have not been confirmed against the live services, so they count only a clear yes or a clear no, and a member whose good key is refused can press "Save it anyway". Higgsfield and SubMagic keys are saved without a check.
+Providers it knows: `gohighlevel` (also `ghl`), `cloudflare`, `kie`, `higgsfield`, `heygen`, `submagic`. GoHighLevel, Cloudflare, Kie.ai and HeyGen keys are checked on save; GoHighLevel's check was run against a real account. The Cloudflare, Kie.ai and HeyGen checks have not been confirmed against the live services, so they count only a clear yes or a clear no, and a member whose good key is refused can press "Save it anyway". Higgsfield and SubMagic keys are saved without a check.
 
 ## GoHighLevel, specifically
 

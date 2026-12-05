@@ -9,7 +9,8 @@
 The folder is the one `ghl_values.py export` wrote: it holds custom_values.json. Run `plan` first, show the member,
 and run `push` only on their go-ahead.
 
-What it touches: custom values whose names start with br_ and are on the snapshot's list. It never deletes a value,
+What it touches: custom values whose names start with br_ and are on the snapshot's list (or, with --list, on the
+list another Build Room tool ships, such as Never Miss a Lead's messages). It never deletes a value,
 never touches a value it did not name, and never sends an email, publishes a page or switches a workflow on.
 
 Where the token comes from: GHL_TOKEN and GHL_LOCATION_ID, from the environment or from a .env file (--env, default
@@ -28,11 +29,14 @@ VERSION = "2021-07-28"
 LEFTOVER = re.compile(r"\[needs you|\[draft\]|\[reviewed draft\]|\[file:|\[hypothesis\]|\{\{|\}\}|\bTBD\b|lorem ipsum|(?-i:\bYOUR[- ][A-Z])", re.I)
 
 
-def spec():
+def spec(path=None):
+    src = Path(path) if path else LIST
     try:
-        d = json.loads(LIST.read_text(encoding="utf-8"))
+        d = json.loads(src.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
-        sys.exit(f"Cannot read the list of values ({LIST}): {e}")
+        sys.exit(f"Cannot read the list of values ({src}): {e}")
+    if not (isinstance(d.get("placeholders"), list) and str(d.get("prefix", "")).startswith("br_") and all(str(p.get("key", "")).startswith(d["prefix"]) for p in d["placeholders"])):
+        sys.exit(f"{src} is not a list of Build Room values: every key starts with its own br_ prefix.")
     return d, {p["key"]: p for p in d["placeholders"]}
 
 
@@ -156,7 +160,9 @@ def describe(d, sp, known, have, create, update, same, loc_name):
     lines = [f"Account: {loc_name}.", f"Values in the file: {len(d['values'])} of {len(known)}. " + ("Every must-have is there." if d.get("complete") else "The file is marked NOT complete: a must-have is missing.")]
     ours = [n for n in have if isinstance(n, str) and n.startswith(sp["prefix"])]
     acct_ver = (have.get(sp["version_key"]) or {}).get("value")
-    if not ours:
+    if sp.get("standalone"):
+        lines.append(str(sp.get("note") or "These values belong to one Build Room tool and do not need the snapshot."))
+    elif not ours:
         lines.append("LOOK  This account has no Build Room values yet, so the Build Room snapshot is probably not loaded. The values can be written, "
                      "but no page, email or form will show them until the snapshot is in the account.")
     elif acct_ver and str(acct_ver) != str(d.get("snapshot_version")):
@@ -176,7 +182,7 @@ def describe(d, sp, known, have, create, update, same, loc_name):
 
 
 def setup(a):
-    sp, known = spec()
+    sp, known = spec(getattr(a, "list", None))
     d = load_values(a.folder)
     probs = problems(d, known)
     if probs:
@@ -279,6 +285,7 @@ def main():
         p = sub.add_parser(name)
         if name != "ready":
             p.add_argument("folder")
+            p.add_argument("--list", help="another Build Room tool's own list of values (its keys start with br_), in place of the snapshot's list")
         p.add_argument("--env", default=".env")
         if name == "push":
             p.add_argument("--yes", action="store_true", help="the member has seen the plan and said go")

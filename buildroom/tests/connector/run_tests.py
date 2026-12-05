@@ -5,7 +5,7 @@ Usage:  python3 buildroom/tests/connector/run_tests.py
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import json, shutil, subprocess, tempfile, threading, urllib.error, urllib.request  # noqa: E402
+import json, re, shutil, subprocess, tempfile, threading, urllib.error, urllib.request  # noqa: E402
 from datetime import date, datetime, timedelta, timezone  # noqa: E402
 from http.server import ThreadingHTTPServer  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -88,7 +88,7 @@ def main():
         check("notification: 202 with no body", s == 202 and r is None, s)
         s, r, _ = post(url, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, key)
         names = [t["name"] for t in r["result"]["tools"]]
-        check("tools/list: the eight Build Room tools", names == ["buildroom_status", "buildroom_list_sessions", "buildroom_start_session", "buildroom_get_file", "buildroom_whats_new",
+        check("tools/list: the nine Build Room tools", names == ["buildroom_status", "buildroom_list_sessions", "buildroom_find_tool", "buildroom_start_session", "buildroom_get_file", "buildroom_whats_new",
                                                                   "buildroom_report", "buildroom_sharing", "buildroom_benchmarks"], names)
         check("ping answers", post(url, {"jsonrpc": "2.0", "id": 3, "method": "ping"}, key)[1]["result"] == {})
         check("unknown method: JSON-RPC -32601", post(url, {"jsonrpc": "2.0", "id": 4, "method": "nope"}, key)[1]["error"]["code"] == -32601)
@@ -126,6 +126,84 @@ def main():
         check("get_file: a listed reference, byte for byte", t == (ROOT / "skills/buildroom-search-answer-engine/references/answer-standard.md").read_text())
         for bad in ("../../../etc/passwd", "references/../SKILL.md", "/etc/passwd", "references/nope.md", "SKILL.md", "references\\..\\x"):
             check(f"get_file refuses {bad!r}", text(call(url, key, "buildroom_get_file", {"skill": "buildroom-os", "path": bad})[1])[1])
+        # a session's scripts read files from assets/, and some references sit in a folder: all of it must be reachable
+        t, _ = text(call(url, key, "buildroom_start_session", {"skill": "buildroom-local-presence-audit"})[1])
+        check("start_session: lists the audit's checklist file and says to keep the folder layout", "- assets/findings.json" in t and "scripts/ beside assets/" in t)
+        t, err = text(call(url, key, "buildroom_get_file", {"skill": "buildroom-local-presence-audit", "path": "assets/findings.json"})[1])
+        check("get_file: an assets file, byte for byte", not err and t == (ROOT / "skills/buildroom-local-presence-audit/assets/findings.json").read_text())
+        t, err = text(call(url, key, "buildroom_get_file", {"skill": "buildroom-video-director", "path": "references/playbooks/ad.md"})[1])
+        check("get_file: a reference inside a folder", not err and t == (ROOT / "skills/buildroom-video-director/references/playbooks/ad.md").read_text())
+        missing, odd = [], []
+        for sk in sorted((ROOT / "skills").iterdir()):
+            if not (sk / "SKILL.md").exists():
+                continue
+            listed = text(call(url, key, "buildroom_start_session", {"skill": sk.name})[1])[0]
+            for sub in ("references", "scripts", "assets"):
+                for f in (sk / sub).rglob("*") if (sk / sub).is_dir() else []:
+                    if f.is_file() and "__pycache__" not in f.parts and f"- {f.relative_to(sk).as_posix()}\n" not in listed + "\n":
+                        missing.append(f"{sk.name}/{f.relative_to(sk).as_posix()}")
+            odd += [f"{sk.name}/{x.name}" for x in sk.iterdir() if x.is_dir() and x.name not in ("references", "scripts", "assets")]
+        check("every file of every session is on its list, so none is out of a member's reach", not missing, missing[:8])
+        check("no session keeps files in a folder the connector does not serve", not odd, odd[:8])
+        import tempfile as _tf, subprocess as _sp
+        got = Path(_tf.mkdtemp()) / "buildroom-local-presence-audit"
+        listed = text(call(url, key, "buildroom_start_session", {"skill": "buildroom-local-presence-audit"})[1])[0]
+        for rel in re.findall(r"^- ((?:scripts|assets)/\S+)$", listed, re.M):
+            (got / rel).parent.mkdir(parents=True, exist_ok=True)
+            (got / rel).write_text(text(call(url, key, "buildroom_get_file", {"skill": "buildroom-local-presence-audit", "path": rel})[1])[0])
+        r = _sp.run([sys.executable, "-B", str(got / "scripts/audit.py"), "catalog"], capture_output=True, text=True, timeout=60)
+        check("the audit script runs from files fetched through the connector alone", r.returncode == 0 and "profile-claimed" in r.stdout, r.stderr[-300:])
+        # the finder: a member says what they need in their own words, and never has to know a tool's name
+        def found(need):
+            t, err = text(call(url, key, "buildroom_find_tool", {"need": need})[1])
+            return [l[2:].split(":")[0].replace("buildroom-", "") for l in t.splitlines() if l.startswith("- buildroom-")], t, err
+        for need, want in (("I need to get more customers", "leadgen"), ("people call and nobody rings them back", "never-miss-a-lead"),
+                           ("my old customers stopped coming in", "bring-them-back"), ("what should I charge", "signature-offer"),
+                           ("I have too many half done projects", "triage"), ("check a local business for a client", "local-presence-audit"),
+                           ("I do not know where to start", "os"), ("my website looks bad", "website-design-studio")):
+            got, _, err = found(need)
+            check(f"find_tool: {need!r} leads to {want}", not err and got[:1] == [want], got[:4])
+        for need, want in (("hirng someone", "hiring-kit"), ("make a vidoe", "video-director"), ("webnar", "webinar-builder"), ("posisioning", "positioning-messaging")):
+            got, _, _ = found(need)
+            check(f"find_tool: a typo still finds it ({need!r})", want in got[:2], got[:4])
+        got, t, err = found("zzzqqq")
+        check("find_tool: no match says to read the full list before saying nothing fits", not err and not got and "buildroom_list_sessions" in t and "does not mean none fits" in t)
+        got, t, _ = found("I need to get more customers")
+        check("find_tool: at most six, and it tells the assistant to judge by meaning", 1 <= len(got) <= 6 and "judge by meaning" in t)
+        for bad in ("", "   ", None, 7):
+            check(f"find_tool refuses need {bad!r}", text(call(url, key, "buildroom_find_tool", {"need": bad})[1])[1])
+        guide_html = (ROOT / "connector/guide.html").read_text()
+        slugs = set(re.findall(r'^ \["[a-z]+","([a-z0-9-]+)"', guide_html, re.M))
+        rules = server.need_rules()
+        check("finder: the guide and the connector read the same word groups and situation rules", len(server.alike_groups()) >= 20 and len(rules) >= 10)
+        check("finder: every situation rule names real tools, and each pattern is valid", all(set(sl) <= slugs and (ROOT / "skills" / f"buildroom-{sl[0]}").is_dir() and re.compile(pt) for pt, sl in rules),
+              [sl for _, sl in rules if not set(sl) <= slugs])
+        check("guide: the search asks for the member's own words and offers the finder phrase", "Describe what you need" in guide_html and '"Find me a tool for"' in guide_html and "It reads what you mean, not the exact words" in guide_html)
+        nav = (ROOT / "skills/buildroom-os/SKILL.md").read_text()
+        check("navigator: has the tool finder, matches by meaning and never asks the member to rephrase", "Tool finder" in nav and "Match by meaning, not by words" in nav and "never ask them to rephrase" in nav
+              and "find me a tool for" in nav.split("---")[1])
+        check("instructions: the assistant is told the member never needs an exact phrase", "buildroom_find_tool" in server.INSTRUCTIONS and server.INSTRUCTIONS[:512].startswith("Build Room OS: the current version"))
+        if shutil.which("node") and subprocess.run(["node", "-e", "require('playwright')"], capture_output=True).returncode == 0:
+            drive = Path(tempfile.mkdtemp()) / "drive.cjs"
+            drive.write_text(r"""
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+await p.goto('file://'+process.argv[2]);const out={};
+out.all=await p.$$eval('#tools h3',h=>h.length);out.hint=await p.$eval('#hint',e=>getComputedStyle(e).display);
+for(const q of JSON.parse(process.argv[3])){await p.fill('#q',q);out[q]=await p.$$eval('#tools .card',c=>c.map(x=>x.id).slice(0,3));}
+await p.fill('#q','zzzqqq');out.empty=await p.$eval('#empty',e=>getComputedStyle(e).display);out.say=await p.$eval('#emptysay .say',e=>e.dataset.say);
+await p.fill('#q','');out.back=await p.$$eval('#tools h3',h=>h.length);
+out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
+""")
+            qs = {"get more customers": "leadgen", "nobody calls back": "never-miss-a-lead", "hirng someone": "hiring-kit", "old customers stopped coming": "bring-them-back",
+                  "what should I charge": "signature-offer", "facebook ads": "ad-studio", "i dont know what to do next": "os", "make a vidoe": "video-director", "leads": "leadgen"}
+            r = subprocess.run(["node", str(drive), str(ROOT / "connector/guide.html"), json.dumps(list(qs))], capture_output=True, text=True, timeout=120)
+            o = json.loads(r.stdout) if r.returncode == 0 else {}
+            check("guide page: runs without a script error and lists every tool before a search", o.get("errs") == [] and o.get("all") == len(slugs) and o.get("hint") == "block", r.stderr[-300:])
+            for q, want in qs.items():
+                check(f"guide page: {q!r} puts {want} first", o.get(q, [None])[:1] == [want], o.get(q))
+            check("guide page: no match offers the phrase to say, with the member's words in it", o.get("empty") == "block" and o.get("say") == "Find me a tool for zzzqqq" and o.get("back") == len(slugs))
         for bad in ("../skills", "buildroom-os/../x", "nope", "", None):
             check(f"start_session refuses skill {bad!r}", text(call(url, key, "buildroom_start_session", {"skill": bad})[1])[1])
         t, _ = text(call(url, key, "buildroom_whats_new")[1])
@@ -230,7 +308,7 @@ def main():
         s, r = chunked("/mcp", {"jsonrpc": "2.0", "id": 9, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}})
         check("chunked request body (no Content-Length) is read: initialize 200", s == 200 and r["result"]["protocolVersion"] == "2025-03-26", (s, r))
         s, r = chunked("/mcp", {"jsonrpc": "2.0", "id": 10, "method": "tools/list"}, chunks=7)
-        check("chunked tools/list in seven pieces: 200 with the tools", s == 200 and len(r["result"]["tools"]) == 8, s)
+        check("chunked tools/list in seven pieces: 200 with the tools", s == 200 and len(r["result"]["tools"]) == 9, s)
         s, r, h = post(url, {"jsonrpc": "2.0", "id": 11, "method": "tools/list"}, key)
         check("responses ask proxies not to compress or re-chunk them (no-transform, identity)",
               "no-transform" in h.get("Cache-Control", "") and h.get("Content-Encoding") == "identity"
