@@ -822,6 +822,11 @@ def make_handler(app):
                 if not app.join.admin_ok(self._admin_key()):
                     return self._send(401, {"error": "Admin key required."})
                 body = self._json_body()
+                if isinstance(body, dict) and body.get("action") == "resend":
+                    host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or ""
+                    sent, why = app.billing.resend(body.get("email"), f"https://{host}" if host else None)
+                    return self._send(200 if sent else 400, {"ok": True, "message": "A new link was emailed. The old one no longer works."} if sent
+                                      else {"error": "The email was not sent: " + str(why) + "."})
                 done = app.billing.admin(body if isinstance(body, dict) else {})
                 return self._send(200 if done else 400, {"ok": True} if done else {"error": "Nothing to change."})
             if route == "/webhooks/stripe":

@@ -632,7 +632,8 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
         import billing
         pkeep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_ADMIN_KEY_SHA256", "STRIPE_WEBHOOK_SECRET", "STUDIO_BILLING_MODE",
                                                  "STUDIO_STRIPE_PRODUCTS", "STUDIO_CHARGE_MATCH", "STUDIO_BILLING_URL", "STRIPE_API_KEY", "BUILDROOM_MEMBERS_JSON",
-                                                 "STUDIO_BILLING_PROVISION", "STUDIO_CHECKOUT_SKUS", "STUDIO_WELCOME_HOOK_URL", "STUDIO_PUBLIC_URL")}
+                                                 "STUDIO_BILLING_PROVISION", "STUDIO_CHECKOUT_SKUS", "STUDIO_WELCOME_HOOK_URL", "STUDIO_PUBLIC_URL",
+                                                 "GHL_TOKEN", "GHL_LOCATION_ID", "STUDIO_WELCOME_FROM")}
         try:
             for k in pkeep:
                 os.environ.pop(k, None)
@@ -834,6 +835,64 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
             hook(ev("customer.subscription.deleted", sub("canceled", cust="cus_page")))
             check("new buyers: cancelling stops access, and the welcome page gives no new link",
                   not works(c.get("key", "")) and claim("cs_test_page", True).get("state") == "stopped")
+            # ---- the welcome email, through GoHighLevel -----------------------------------------
+            calls = []
+
+            def fake_ghl(answers):
+                def call(path, body, token, version):
+                    calls.append((path, body, token, version))
+                    return answers(path, body, version)
+                return call
+            ok_ghl = fake_ghl(lambda path, body, version: (201, {"new": True, "contact": {"id": "c_1"}}) if path == "/contacts/upsert" else (200, {"messageId": "m_1"}))
+            check("welcome email: without a GoHighLevel token nothing is sent", billing.ghl_send("a@example.com", "https://x.test/mcp/br_k", "https://x.test/start", ok_ghl) == (False, "GoHighLevel is not set up") and not calls)
+            os.environ.update({"GHL_TOKEN": "pit-test-token", "GHL_LOCATION_ID": "loc_test_1"})
+            got = billing.ghl_send("a@example.com", "https://x.test/mcp/br_k", "https://x.test/start", ok_ghl)
+            up, msg = (calls + [None, None])[:2]
+            check("welcome email: the contact is found or made by email, and its tags are left alone",
+                  got == (True, None) and up[0] == "/contacts/upsert" and up[1] == {"locationId": "loc_test_1", "email": "a@example.com", "source": "payment"} and up[2] == "pit-test-token")
+            check("welcome email: it carries the link, the setup steps and the start page",
+                  msg[0] == "/conversations/messages" and msg[1]["type"] == "Email" and msg[1]["contactId"] == "c_1" and msg[1]["subject"] == "Your AI Momentum Studio link"
+                  and "https://x.test/mcp/br_k" in msg[1]["html"] and "Add custom connector" in msg[1]["html"] and "https://x.test/start" in msg[1]["html"]
+                  and "No sign in" in msg[1]["html"] and "emailFrom" not in msg[1])
+            sub_h, body_h = billing.welcome_email("https://x.test/mcp/br_k", "https://x.test/start")
+            check("welcome email: plain wording, no dashes, no name taken from a card",
+                  not any(c in sub_h + body_h for c in "—–") and body_h.startswith("<p>Hi,</p>") and "guarantee" not in body_h.lower())
+            check("welcome email: a link with odd characters cannot break the page", "<script>" not in billing.welcome_email('https://x.test/mcp/"><script>', "https://x.test/start")[1])
+            del calls[:]
+            os.environ["STUDIO_WELCOME_FROM"] = "studio@example.test"
+            newer = fake_ghl(lambda path, body, version: (201, {"contact": {"id": "c_2"}}) if path == "/contacts/upsert" else ((200, {}) if version == "v3" and body.get("status") else (422, {"message": "status is required"})))
+            check("welcome email: an account on the newer API version is retried the way it asks, from the sender that is set",
+                  billing.ghl_send("b@example.com", "https://x.test/mcp/br_k2", "https://x.test/start", newer) == (True, None) and len(calls) == 3
+                  and calls[2][3] == "v3" and calls[2][1].get("status") == "pending" and calls[1][1].get("emailFrom") == "studio@example.test")
+            os.environ["STUDIO_WELCOME_FROM"] = ""
+            check("welcome email: a refused contact or a refused email is reported, never raised",
+                  billing.ghl_send("c@example.com", "l", "s", fake_ghl(lambda p_, b_, v_: (401, {})))[0] is False
+                  and billing.ghl_send("c@example.com", "l", "s", fake_ghl(lambda p_, b_, v_: (201, {"contact": {"id": "c"}}) if p_ == "/contacts/upsert" else (500, {})))[0] is False)
+            mailed = []
+            papp.billing.mail = lambda email, link, start: (mailed.append((email, link, start)), (True, None))[1]
+            os.environ["STUDIO_WELCOME_HOOK_URL"] = "https://mail.example.test/hook"
+            n_hook = len(sent)
+            r = hook(ev("checkout.build.completed", build("mail@example.com", sid="cs_test_mail", cust="cus_mail")))[1]
+            check("welcome email: a new buyer is emailed their link, and the hook is not also called", r.get("new_buyer") is True and wait_for(lambda: len(mailed) == 1)
+                  and mailed[0][0] == "mail@example.com" and mailed[0][1].startswith("https://studio.example.test/mcp/br_") and works(mailed[0][1].rsplit("/", 1)[1])
+                  and wait_for(lambda: brec("mail@example.com").get("delivery") == "sent") and len(sent) == n_hook, (mailed[:1], len(sent), n_hook))
+            papp.billing.mail = lambda email, link, start: (False, "the email was refused (status 500)")
+            r = hook(ev("checkout.build.completed", build("fall@example.com", sid="cs_test_fall", cust="cus_fall")))[1]
+            check("welcome email: if GoHighLevel refuses, the hook is tried", r.get("new_buyer") is True and wait_for(lambda: len(sent) == n_hook + 1) and sent[-1][1].get("email") == "fall@example.com")
+            os.environ["STUDIO_WELCOME_HOOK_URL"] = ""
+            papp.billing.mail = lambda email, link, start: (mailed.append((email, link, start)), (True, None))[1]
+            old = mailed[0][1].rsplit("/", 1)[1]
+            st, rj, _ = post(bp + "/admin/billing", {"action": "resend", "email": "mail@example.com"}, akey)
+            check("owner page: Email a new link sends a fresh link and stops the old one", st == 200 and len(mailed) == 2 and mailed[1][0] == "mail@example.com"
+                  and works(mailed[1][1].rsplit("/", 1)[1]) and not works(old), (st, rj))
+            check("owner page: resend needs the admin key, a real builder, and GoHighLevel set up",
+                  post(bp + "/admin/billing", {"action": "resend", "email": "mail@example.com"}, "nope")[0] == 401
+                  and post(bp + "/admin/billing", {"action": "resend", "email": "nobody@example.com"}, akey)[0] == 400 and len(mailed) == 2)
+            os.environ["GHL_TOKEN"] = ""
+            now_key = mailed[1][1].rsplit("/", 1)[1]
+            st, rj, _ = post(bp + "/admin/billing", {"action": "resend", "email": "mail@example.com"}, akey)
+            check("owner page: with no mail set up, resend changes nothing and the working link keeps working", st == 400 and "GoHighLevel is not set up" in rj.get("error", "") and works(now_key))
+            check("payments: billing.json and the log still hold no access key", "br_" not in (pdata / "billing.json").read_text())
             os.environ["STUDIO_BILLING_MODE"] = "observe"
             r = hook(ev("checkout.build.completed", build("watch@example.com", sid="cs_test_watch", cust="cus_watch")))[1]
             check("new buyers: watch-only mode never makes a builder", r.get("outcome") == "review" and "watch@example.com" not in papp.source.all_members()

@@ -26,6 +26,10 @@ Settings (host variables, read each time so a change applies at once):
                                 build's metadata and the days it buys, e.g. studio_month:31,studio_annual:365
     STUDIO_WELCOME_HOOK_URL  optional https address. When a new buyer's access is made, the connector posts
                                 {email, name, link, start_url} to it, so a mail tool can send the link.
+    GHL_TOKEN, GHL_LOCATION_ID  a GoHighLevel private integration token (contacts.write and
+                                conversations/message.write) and the sub-account it belongs to. With both set,
+                                the connector emails a new buyer their link itself, through GoHighLevel.
+    STUDIO_WELCOME_FROM      optional sender address for that email. Default: the sub-account's own.
     STUDIO_PUBLIC_URL        the connector's public address, used in links it hands out. Default: the
                                 address Stripe reached it on.
     STRIPE_API_KEY              optional restricted key with read access to customers and charges. Used only to
@@ -36,7 +40,7 @@ billing.json holds emails, Stripe customer IDs, dates and event types. Never car
 what an event says, and never a builder's key.
 
 New buyers (STUDIO_BILLING_PROVISION=on). The buyer gets their link in one of two ways, and both can be on:
-  1. By email: the welcome hook above hands the link to whatever sends mail.
+  1. By email: the connector sends it through GoHighLevel (GHL_TOKEN), or hands it to the welcome hook.
   2. On the page they land on after paying: point the payment link's "after payment" address at
      /welcome?session_id={CHECKOUT_SESSION_ID}. The page shows the link once the paid build has arrived
      here from Stripe. Only a fingerprint of the build ID is kept.
@@ -118,6 +122,70 @@ def post_hook(url, payload):
         return False
 
 
+GHL_API = "https://services.leadconnectorhq.com"
+
+
+def welcome_email(link, start_url):
+    """(subject, html) of the email a new buyer gets. It greets nobody by name: the name on a card is
+    often not the buyer's."""
+    esc = lambda t: str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    steps = ["Open Claude, then Customize, then Connectors. On some versions it is Settings, then Connectors.",
+             "Choose Add custom connector.",
+             "Name it AI Momentum Studio and paste the link above. Paste it into Claude, not into your web browser.",
+             "If Claude asks how to sign in, choose No sign in. Then press Add or Connect, and allow it when Claude asks.",
+             "Start a new chat, open the tools menu under the message box, and switch AI Momentum Studio on.",
+             "Type: I'm new here. Help me get started."]
+    html = ("<p>Hi,</p><p>Thank you for your payment. Your AI Momentum Studio access is ready.</p>"
+            "<p>Here is your personal link:</p>"
+            f'<p style="font-family:monospace;word-break:break-all">{esc(link)}</p>'
+            "<p>To set it up in Claude (the desktop app or claude.ai, on a paid Claude plan):</p><ol>"
+            + "".join(f"<li>{esc(x)}</li>" for x in steps) + "</ol>"
+            f'<p>The same steps with more detail, including Claude Code and Codex: <a href="{esc(start_url)}">{esc(start_url)}</a>. '
+            "You already have your link, so you can skip the first step on that page.</p>"
+            "<p>This link is yours alone, so please keep it private. If anything does not work, reply to this email.</p>")
+    return "Your AI Momentum Studio link", html
+
+
+def ghl_call(path, body, token, version):
+    """POST to GoHighLevel. Returns (status, parsed body or {})."""
+    req = urllib.request.Request(GHL_API + path, data=json.dumps(body).encode(), method="POST", headers={
+        "Authorization": "Bearer " + token, "Version": version, "Accept": "application/json", "Content-Type": "application/json",
+        "User-Agent": "connector-welcome/1"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status, json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read() or b"{}")
+        except ValueError:
+            return e.code, {}
+    except Exception:
+        return 0, {}
+
+
+def ghl_send(email, link, start_url, call=ghl_call):
+    """Email a new buyer their link through GoHighLevel. Returns (sent, why not). The contact is found or made
+    by email; its tags are never touched. Nothing here is logged with the link in it."""
+    token, loc = os.environ.get("GHL_TOKEN", "").strip(), os.environ.get("GHL_LOCATION_ID", "").strip()
+    if not (token and loc):
+        return False, "GoHighLevel is not set up"
+    st, out = call("/contacts/upsert", {"locationId": loc, "email": email, "source": "payment"}, token, "2021-07-28")
+    cid = (out.get("contact") or {}).get("id")
+    if st not in (200, 201) or not cid:
+        return False, f"the contact could not be found or made (status {st})"
+    subject, html = welcome_email(link, start_url)
+    msg = {"type": "Email", "contactId": cid, "subject": subject, "html": html}
+    sender = os.environ.get("STUDIO_WELCOME_FROM", "").strip()
+    if sender:
+        msg["emailFrom"] = sender
+    st, out = call("/conversations/messages", msg, token, "2021-04-15")
+    if st in (400, 422):  # the newer API version wants a status on every message
+        st, out = call("/conversations/messages", {**msg, "status": "pending"}, token, "v3")
+    if st not in (200, 201):
+        return False, f"the email was refused (status {st})"
+    return True, None
+
+
 def buyer(event):
     """(name, checkout build id) an event carries about the person paying, for a new buyer's welcome."""
     obj = (event.get("data") or {}).get("object") or {}
@@ -180,12 +248,13 @@ def line_product(line):
 class Billing:
     """billing.json: what payments say about each builder, and the switches the host controls."""
 
-    def __init__(self, data_dir, member_emails, fetch=stripe_get, issue=None, send=post_hook):
+    def __init__(self, data_dir, member_emails, fetch=stripe_get, issue=None, send=post_hook, mail=ghl_send):
         self.path = Path(data_dir) / "billing.json" if data_dir else None
         self.member_emails = member_emails  # callable: every email on the host list or signed up
         self.fetch = fetch
         self.issue = issue  # callable (email, name) -> a new personal key; set by the server. None: no new buyers.
         self.send = send    # callable (url, payload) -> bool: the welcome hook
+        self.mail = mail    # callable (email, link, start_url) -> (sent, why not): the email through GoHighLevel
         self.lock = threading.Lock()
         self._mem = None
 
@@ -391,16 +460,37 @@ class Billing:
     def welcome(self, email, name, key, origin=None):
         """Hand a new buyer's link to the welcome hook, and record whether it went. The link is never stored."""
         url, base = os.environ.get("STUDIO_WELCOME_HOOK_URL", "").strip(), public_url(origin)
-        sent = bool(url and base) and self.send(url, {"event": "access_ready", "email": email, "name": name,
-                                                      "link": f"{base}/mcp/{key}", "start_url": f"{base}/start"})
+        sent, why = (self.mail(email, f"{base}/mcp/{key}", f"{base}/start") if base else (False, "no public address is set"))
+        if not sent and url and base:
+            sent = self.send(url, {"event": "access_ready", "email": email, "name": name,
+                                   "link": f"{base}/mcp/{key}", "start_url": f"{base}/start"})
         with self.lock:
             d = self.load()
             rec = d["builders"].setdefault(email, {})
             if rec.get("delivery") != "shown":
                 rec["delivery"] = "sent" if sent else "waiting"
             self.save(d)
-        print("billing " + json.dumps({"at": now_iso(), "email": email, "welcome": "sent" if sent else "not sent"}), flush=True)
+        print("billing " + json.dumps({"at": now_iso(), "email": email, "welcome": "sent" if sent else "not sent",
+                                       **({} if sent else {"why": why})}), flush=True)
         return sent
+
+    def resend(self, email, origin=None):
+        """The owner sends someone a fresh link by email. The old link stops. Returns (sent, why not)."""
+        email = norm(email)
+        if not self.issue or email not in {norm(e) for e in self.member_emails()}:
+            return False, "no such builder"
+        base = public_url(origin)
+        if not base:
+            return False, "no public address is set"
+        if not (os.environ.get("GHL_TOKEN", "").strip() and os.environ.get("GHL_LOCATION_ID", "").strip()):
+            return False, "GoHighLevel is not set up"  # checked first: a new key must not be made and then lost
+        key = self.issue(email, "")
+        sent, why = self.mail(email, f"{base}/mcp/{key}", f"{base}/start")
+        with self.lock:
+            d = self.load()
+            d["builders"].setdefault(email, {})["delivery"] = "sent" if sent else "waiting"
+            self.save(d)
+        return sent, why
 
     def claim(self, session_id, replace=False):
         """The page a buyer lands on after paying. Returns (state, key or None, email or None).
