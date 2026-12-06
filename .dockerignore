@@ -4,7 +4,6 @@
 !buildroom/connector/members.py
 !buildroom/connector/join.py
 !buildroom/connector/usage.py
-!buildroom/connector/billing.py
 !buildroom/connector/dashboard.html
 !buildroom/connector/guide.html
 !buildroom/connector/start.html

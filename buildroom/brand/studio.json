@@ -1460,7 +1460,8 @@
         "studio/skills/studio-book-builder/*",
         "studio/skills/studio-search-answer-engine/*",
         "studio/skills/studio-training-docs/references/knowledge-base.md",
-        "studio/skills/studio-source-watcher/references/watchers-guide.md"
+        "studio/skills/studio-source-watcher/references/watchers-guide.md",
+        "studio/skills/studio-idea-lab/*"
       ],
       "except_why": "In these files a numbered week is the customer's own plan (a four-week lead gen system, a client's first weeks, a new hire's first month, a launch calendar), or a dated quote in a method note (see 'method_notes'), not the live program."
     },
@@ -1507,5 +1508,9 @@
       "decision-machine/references/knowledge-base.md"
     ],
     "why": "Ten reference notes are reconstructions of the founder's recorded teaching, with dated quotes ('on the call', 'the month'). Claude reads them to learn the method; a customer does not see them in normal use. Studio keeps them as cited history, with the Build Room name, the host, office hours, the community and the members' Drive taken out. Rewriting them as plain method notes is a change to make in the Build Room source, where both products get it."
+  },
+  "overlay": {
+    "folder": "buildroom/brand/studio-overlay",
+    "why": "Payment to access is for Studio only. The owner does not want it in Build Room, where access is given by hand. Everything it needs lives in this folder: the payments module as a file, and its changes to the connector, the sign-up pages, the image and the connector tests as one patch. Build Room's own files do not contain any of it."
   }
 }

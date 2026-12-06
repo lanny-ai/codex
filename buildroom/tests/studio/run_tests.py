@@ -139,14 +139,55 @@ def main():
         check("kept: the shared snapshot's value names are unchanged", a == b and a > 100, (a, b))
         check("kept: access keys still start br_", 'key = "br_" + secrets.token_urlsafe(24)' in join)
         check("kept: the server's own setting names are unchanged", "BUILDROOM_DATA_DIR" in server and "BUILDROOM_JOIN_CODE" in join and "STUDIO_DATA_DIR" not in server)
+        br_server = (ROOT / "connector" / "server.py").read_text(encoding="utf-8")
+        br_join = (ROOT / "connector" / "join.py").read_text(encoding="utf-8")
+        check("studio only: Build Room's connector has no payment code at all",
+              not (ROOT / "connector" / "billing.py").exists() and "billing" not in br_server and "/welcome" not in br_server
+              and "WELCOME_PAGE" not in br_join and "billing" not in (ROOT / "connector" / "Dockerfile").read_text(encoding="utf-8")
+              and "billing" not in (REPO / ".dockerignore").read_text(encoding="utf-8"))
+        check("studio only: the Studio connector has payment to access", (S / "connector" / "billing.py").is_file() and "import billing" in server
+              and "/webhooks/stripe" in server and "WELCOME_PAGE" in join and "billing.py" in (S / "connector" / "Dockerfile").read_text(encoding="utf-8")
+              and "billing.py" in (out / ".dockerignore").read_text(encoding="utf-8") and r["overlay_files"] >= 1 and r["overlay_changes"] >= 10, (r["overlay_files"], r["overlay_changes"]))
+        moved = json.loads(BRAND.read_text(encoding="utf-8"))
+        ov = tmp / "ov"
+        shutil.copytree(REPO / moved["overlay"]["folder"], ov)
+        pt = ov / "payments.patch"
+        pt.write_text(pt.read_text(encoding="utf-8").replace("import billing", "import billing_that_moved", 1).replace(" import join  # noqa", " import join_that_is_gone  # noqa", 1), encoding="utf-8")
+        moved["overlay"]["folder"] = str(ov.relative_to(REPO)) if REPO in ov.parents else None
+        if moved["overlay"]["folder"] is None:  # the temp folder is outside the repository: point at it through a link
+            link = ROOT / "dist" / ".overlay-test"
+            link.parent.mkdir(parents=True, exist_ok=True)
+            if link.exists() or link.is_symlink():
+                link.unlink()
+            link.symlink_to(ov, target_is_directory=True)
+            moved["overlay"]["folder"] = str(link.relative_to(REPO))
+        mp = tmp / "moved.json"
+        mp.write_text(json.dumps(moved), encoding="utf-8")
+        try:
+            with open(os.devnull, "w") as devnull:
+                old, sys.stderr = sys.stderr, devnull
+                try:
+                    bb.build(bb.Brand(mp), tmp / "moved-out")
+                finally:
+                    sys.stderr = old
+            stopped = False
+        except SystemExit:
+            stopped = True
+        finally:
+            lk = ROOT / "dist" / ".overlay-test"
+            if lk.is_symlink():
+                lk.unlink()
+        check("studio only: a Studio change that no longer fits the Build Room file stops the build", stopped)
         bill = (S / "connector" / "billing.py").read_text(encoding="utf-8")
         check("kept: Stripe's event names are untouched, so Studio recognizes a real payment",
               '"checkout.session.completed"' in bill and "checkout.build" not in bill and '"invoice.paid"' in bill and '"customer.subscription.deleted"' in bill)
         renamed = sorted({m for p in (S / "connector").glob("*.py") for m in re.findall(r"\bSTUDIO_[A-Z0-9_]+", p.read_text(encoding="utf-8")) if m != "STUDIO_FILE"})
         check("kept: no server setting was renamed (a new one must be added to 'keep' in the brand file)", not renamed, renamed)
-        src_env = sorted({m for p in (ROOT / "connector").glob("*.py") for m in re.findall(r"os\.environ\.get\(\"([A-Z0-9_]+)\"", p.read_text(encoding="utf-8"))})
+        own = REPO / d["overlay"]["folder"]
+        src_env = sorted({m for p in list((ROOT / "connector").glob("*.py")) + list(own.rglob("*.py")) + list(own.glob("*.patch"))
+                          for m in re.findall(r"os\.environ\.get\(\"([A-Z0-9_]+)\"", p.read_text(encoding="utf-8"))})
         out_env = sorted({m for p in (S / "connector").glob("*.py") for m in re.findall(r"os\.environ\.get\(\"([A-Z0-9_]+)\"", p.read_text(encoding="utf-8"))})
-        check("kept: the Studio server reads exactly the settings the Build Room server reads", src_env == out_env and "BUILDROOM_BILLING_MODE" in out_env, sorted(set(src_env) ^ set(out_env)))
+        check("kept: the Studio server reads the settings under the names they have in the source", src_env == out_env and "BUILDROOM_BILLING_MODE" in out_env, sorted(set(src_env) ^ set(out_env)))
         ev = (S / "skills" / "studio-event-launcher" / "references" / "format-chooser.md").read_text(encoding="utf-8")
         wb = (S / "skills" / "studio-webinar-builder" / "SKILL.md").read_text(encoding="utf-8")
         check("kept: the customer's own events keep their words (founding-member launch, a member of the cohort, live session)",

@@ -12,6 +12,9 @@ complete, separate tree (its own skills, connector and tests) made by applying t
     2. edits            exact pieces of source text reworded or dropped for this brand (the live-program
                         audit). An edit that no longer matches the source stops the build, so a change
                         to Build Room wording cannot slip through unreviewed.
+    2b. overlay         files and changes that exist for this brand only (for Studio: payment to access).
+                        They are written in Build Room's own words and go through the same rules. A change
+                        that no longer fits the Build Room file it changes stops the build.
     3. keep             names that must not change, hidden from the rules below
     4. rules            the renames and wording, applied in order to every file and every path
 
@@ -46,6 +49,7 @@ class Brand:
         self.rules = [(re.compile(r["find"], re.M), r["to"], r.get("files")) for r in d["rules"] if "find" in r]
         self.rules += [(re.compile(re.escape(a), re.I), b, None) for a, b in d.get("colors", {}).get("replace", {}).items()]
         self.edits = d.get("edits", [])
+        self.overlay = d.get("overlay") or {}
         as_list = lambda v: [v] if isinstance(v, str) else list(v)
         self.forbidden = [(re.compile(f["pattern"], re.I if f.get("ignore_case", True) else 0), as_list(f.get("where", "*")),
                            as_list(f.get("except", [])), f["why"]) for f in d.get("forbidden", [])]
@@ -93,6 +97,76 @@ def source_files(brand):
     return [f for f in dict.fromkeys(out) if not brand.omitted(f)]
 
 
+def read_patch(text):
+    """A unified diff as {path: [(old lines, new lines, line it expected to start at)]}. Changes to existing
+    files only: a brand's own new files live in its overlay folder."""
+    out, path, hunk = {}, None, None
+    for line in text.splitlines():
+        if line.startswith("+++ "):
+            path = line[4:].strip()
+            path = path[2:] if path.startswith("b/") else path
+            out[path] = []
+        elif line.startswith("@@") and path:
+            m = re.match(r"@@ -(\d+)", line)
+            hunk = ([], [], int(m.group(1)) if m else 1)
+            out[path].append(hunk)
+        elif hunk is not None and line[:1] in (" ", "-", "+") and not line.startswith(("--- ", "+++ ")):
+            if line[0] in " -":
+                hunk[0].append(line[1:])
+            if line[0] in " +":
+                hunk[1].append(line[1:])
+        elif not line.startswith("\\"):
+            hunk = None if line.startswith(("diff ", "index ", "--- ")) else hunk
+    return out
+
+
+def apply_patch(path, text, hunks):
+    """Apply one file's hunks. Each must match the source exactly, at the place nearest to where it expected
+    to be; if it matches nowhere the build stops, so a change to the Build Room file cannot be lost."""
+    lines = text.split("\n")
+    shift = 0
+    for old, new, start in hunks:
+        want = start - 1 + shift
+        spots = [i for i in range(len(lines) - len(old) + 1) if lines[i:i + len(old)] == old]
+        if not spots:
+            fail(f"an overlay change no longer fits the Build Room file.\n  file: {path}\n  near line {start}: {(old[:1] or [''])[0][:120]!r}\n"
+                 "The Build Room file changed there. Redo this change against the new file and save the patch again.")
+        i = min(spots, key=lambda x: abs(x - want))
+        lines[i:i + len(old)] = new
+        shift += len(new) - len(old)
+    return "\n".join(lines)
+
+
+def apply_overlay(brand, files, texts):
+    """Add the brand's own files and apply its own changes. Returns (files added, changes applied)."""
+    folder = brand.overlay.get("folder")
+    if not folder:
+        return 0, 0
+    root = REPO / folder
+    added = 0
+    for dirpath, dirs, names in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        for n in sorted(names):
+            src = Path(dirpath) / n
+            rel = str(src.relative_to(root))
+            if src.suffix == ".patch" and src.parent == root:
+                continue
+            if rel in texts or rel in files:
+                fail(f"the overlay file {rel} already exists in Build Room. Change it with a patch, not a second copy.")
+            texts[rel] = src.read_text(encoding="utf-8")
+            files.append(rel)
+            brand.overlay_modes[rel] = src
+            added += 1
+    changed = 0
+    for pf in sorted(root.glob("*.patch")):
+        for path, hunks in read_patch(pf.read_text(encoding="utf-8")).items():
+            if path not in texts:
+                fail(f"{pf.name} changes {path}, which is not part of this brand's build.")
+            texts[path] = apply_patch(path, texts[path], hunks)
+            changed += len(hunks)
+    return added, changed
+
+
 def apply_edits(brand, files, texts):
     """Apply each edit to the source text of the files it names. Returns the number of replacements."""
     done = 0
@@ -124,6 +198,8 @@ def build(brand, out):
             texts[f] = raw.decode("utf-8")
         except UnicodeDecodeError:
             binaries.append(f)
+    brand.overlay_modes = {}
+    added, changed = apply_overlay(brand, files, texts)
     edits = apply_edits(brand, files, texts)
     if out.exists():
         shutil.rmtree(out)
@@ -139,8 +215,8 @@ def build(brand, out):
             dest.write_bytes(brand.reword(texts[f], f).encode("utf-8"))
         else:
             fail(f"{f} is not a text file, so its wording cannot be checked. Leave it out in the brand file (omit), with the reason.")
-        shutil.copymode(REPO / f, dest)
-    return {"files": len(files), "binary": binaries, "edits": edits, "out": str(out)}
+        shutil.copymode(brand.overlay_modes.get(f, REPO / f), dest)
+    return {"files": len(files), "binary": binaries, "edits": edits, "out": str(out), "overlay_files": added, "overlay_changes": changed}
 
 
 def leaks(brand, out):
@@ -181,7 +257,8 @@ def main(argv=None):
     out = a.out or str(HERE / "dist" / brand.name)
     r = build(brand, out)
     if not a.quiet:
-        print(f"built {brand.name}: {r['files']} files, {r['edits']} audited edits applied, in {r['out']}")
+        print(f"built {brand.name}: {r['files']} files, {r['edits']} audited edits applied, "
+              f"{r['overlay_files']} own file(s) and {r['overlay_changes']} own change(s) added, in {r['out']}")
     if a.check:
         found = leaks(brand, out)
         for rel, line, why, text in found[:200]:

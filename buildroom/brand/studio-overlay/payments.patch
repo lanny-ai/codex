@@ -1,0 +1,638 @@
+diff --git a/.dockerignore b/.dockerignore
+index dc06fb0..0d33c4e 100644
+--- a/.dockerignore
++++ b/.dockerignore
+@@ -4,6 +4,7 @@
+ !buildroom/connector/members.py
+ !buildroom/connector/join.py
+ !buildroom/connector/usage.py
++!buildroom/connector/billing.py
+ !buildroom/connector/dashboard.html
+ !buildroom/connector/guide.html
+ !buildroom/connector/start.html
+diff --git a/buildroom/connector/Dockerfile b/buildroom/connector/Dockerfile
+index adf51eb..a9aabb1 100644
+--- a/buildroom/connector/Dockerfile
++++ b/buildroom/connector/Dockerfile
+@@ -3,7 +3,7 @@
+ FROM python:3.12-slim
+ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 BUILDROOM_USAGE_LOG=stdout
+ WORKDIR /app
+-COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
++COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
+ COPY buildroom/skills /app/buildroom/skills
+ COPY buildroom/rollout/releases/README.md /app/buildroom/rollout/releases/README.md
+ RUN useradd --create-home --uid 10001 connector && chown -R connector /app
+diff --git a/buildroom/connector/join.py b/buildroom/connector/join.py
+index 4410597..b44b4b2 100644
+--- a/buildroom/connector/join.py
++++ b/buildroom/connector/join.py
+@@ -229,6 +229,31 @@ $('f').addEventListener('submit',e=>{e.preventDefault();go(false);});
+ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').textContent);$('copy').textContent='Copied';}catch(e){}});
+ </script></main></body></html>"""
+ 
++WELCOME_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
++<meta name="robots" content="noindex"><title>Build Room OS: you're in</title>""" + STYLE + """</head><body><main>
++<h1>Thank you. Your Build Room OS link is below.</h1><p class="lede">One personal link connects Claude to every Build Room session.</p>
++<div class="card"><div id="out" class="msg wait" role="status" aria-live="polite">Confirming your payment...</div></div>
++<div class="card" id="steps" hidden><h2 style="margin-top:0">Your personal link</h2><p class="small">Copy it now and keep it to yourself: it is yours alone, and this page shows it once.</p>
++<div class="link" id="link"></div><button class="ghost" id="copy" type="button">Copy link</button>
++<h2>Set it up in Claude desktop</h2><ol><li>Open Claude, then <b>Customize</b>, then <b>Connectors</b>. On some versions this is under <b>Settings</b>, then <b>Connectors</b>.</li><li>Click <b>Add custom connector</b>.</li>
++<li>Name it <b>Build Room OS</b> and paste your link. Paste it into Claude, not into your browser.</li><li>If Claude asks how to sign in, choose <b>No sign in</b>. Then click <b>Add</b> or <b>Connect</b>, and allow it when Claude asks.</li><li>Start a new chat, open the tools menu under the message box, and switch <b>Build Room OS</b> on.</li>
++<li>Type: <b>I'm new here. Help me get started.</b></li></ol>
++<p class="small">Claude Code, Codex, and every step with more detail: <a href="/start">Start here</a>. You already have your link, so skip its first step.</p></div>
++<script>
++const $=id=>document.getElementById(id);const sid=new URLSearchParams(location.search).get('session_id')||'';let tries=0;
++function say(t,ok){const o=$('out');o.textContent=t;o.className='msg '+(ok?'ok':'wait');}
++async function go(replace){if(!sid){say('This page opens after a payment. If you have paid and do not have your link, contact the Build Room team.');return;}
++try{const r=await fetch('/welcome/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid,replace:replace===true})});const j=await r.json();
++if(j.state==='unknown'&&tries++<20){say(j.message);setTimeout(()=>go(false),3000);return;}
++if(j.state==='unknown'){say('We could not confirm your payment yet. Refresh this page in a few minutes. If it still does not show, contact the Build Room team.');return;}
++say(j.message,j.state==='ok');
++if(j.state==='sent'){const b=document.createElement('button');b.type='button';b.className='ghost';b.style.marginTop='12px';b.textContent='Give me a new link here';b.addEventListener('click',()=>go(true));$('out').appendChild(document.createElement('br'));$('out').appendChild(b);}
++if(j.key){$('link').textContent=location.origin+'/mcp/'+j.key;$('steps').hidden=false;history.replaceState(null,'',location.pathname);}}
++catch(e){say('Could not reach the Build Room server. Refresh this page in a moment.');}}
++$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').textContent);$('copy').textContent='Copied';}catch(e){}});
++go(false);
++</script></main></body></html>"""
++
+ LINK_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Build Room OS: this link goes into Claude</title>""" + STYLE + """</head><body><main>
+ <h1>This link goes into Claude, not your browser</h1>
+@@ -255,6 +280,7 @@ ADMIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta
+ <div class="card" id="sent" hidden><h2 style="margin-top:0">Link to send to <span id="sendwho"></span></h2><div class="link" id="sendlink"></div><button class="ghost" id="sendcopy" type="button">Copy link</button> <a class="ghost" id="sendmail" href="#" style="display:inline-block;text-decoration:none">Email it to them</a><p class="small">This link is shown once. If you leave or refresh this page before copying it, make a new one.</p></div>
+ <div class="card" id="reqs" hidden><h2 style="margin-top:0">Waiting for approval</h2><div id="pending"></div><h2>Decided</h2><div id="done"></div></div>
+ <div class="card" id="mems" hidden><h2 style="margin-top:0">Signed up</h2><div id="members"></div></div>
++<div class="card" id="pay" hidden><h2 style="margin-top:0">Payments</h2><p class="small" id="paymode"></p><div id="paymembers"></div><h2>Needs a look</h2><div id="payreview"></div></div>
+ <script>
+ const $=id=>document.getElementById(id);let KEY='';try{KEY=sessionStorage.getItem('brk')||''}catch(e){}
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+@@ -269,7 +295,19 @@ $('state').textContent='Sign-up is '+(j.open?'open':'closed')+(j.until?' (until
+ const p=j.requests.filter(r=>r.status==='pending'),d=j.requests.filter(r=>r.status!=='pending');
+ $('pending').innerHTML=p.length?'<table>'+p.map(r=>row(r,b(r.email,'approve','Approve')+b(r.email,'link','Approve and get link',r.name)+b(r.email,'decline','Decline'))).join('')+'</table>':'<p class="small">No one waiting.</p>';
+ $('done').innerHTML=d.length?'<table>'+d.map(r=>row(r,r.status==='declined'?b(r.email,'approve','Approve instead'):r.status==='approved'?b(r.email,'link','New link (stops the old one)',r.name):'')).join('')+'</table>':'<p class="small">None yet.</p>';
++loadPay();
+ $('members').innerHTML=j.members.length?'<table>'+j.members.map(m=>row(m,m.status==='active'?b(m.email,'lapse','Stop access')+b(m.email,'link','New link (stops the old one)',m.name):b(m.email,'link','Give access back (new link)',m.name))).join('')+'</table>':'<p class="small">No one yet.</p>';}
++const MODES={observe:'Watching only: payments are recorded here, and no one\'s access changes because of them.',enforce:'On: payments decide access, except for members marked Manual.',off:'Off: payment events are ignored.'};
++function pb(o,label){return '<button class="ghost" data-pay=\''+esc(JSON.stringify(o))+'\'>'+label+'</button>';}
++async function loadPay(){const r=await fetch('/admin/billing',{headers:{'Authorization':'Bearer '+KEY}});if(r.status!==200)return;const j=await r.json();$('pay').hidden=false;
++$('paymode').textContent=MODES[j.mode]||j.mode;
++$('paymembers').innerHTML=j.members.length?'<table>'+j.members.map(m=>'<tr><td><b>'+esc(m.email)+'</b><br><span class="small">'+(m.manual?'Manual: payments ignored':'Payments say: '+esc(m.payments_say))+(m.delivery==='waiting'?'<br><b>New buyer: link not sent yet. Use Email a new link.</b>':m.delivery==='sent'?'<br>New buyer: link emailed':m.delivery==='shown'?'<br>New buyer: link shown after payment':'')+'</span></td><td class="small">paid through '+esc(m.paid_through||'-')+(m.reason?'<br>'+esc(m.reason):'')+(m.failed_at?'<br>last failed '+esc(m.failed_at.slice(0,10)):'')+'</td><td>'+pb({action:'manual',email:m.email,on:!m.manual},m.manual?'Follow payments':'Mark Manual')+pb({action:'resend',email:m.email},'Email a new link')+'</td></tr>').join('')+'</table>':'<p class="small">No payments recorded yet.</p>';
++$('payreview').innerHTML=j.review.length?'<table>'+j.review.map(r=>'<tr><td><b>'+esc(r.email||'no email')+'</b><br><span class="small">'+esc(r.note)+'</span></td><td class="small">'+esc((r.at||'').slice(0,16).replace('T',' '))+'<br>'+esc(r.type)+'</td><td>'+(r.customer?pb({action:'link',customer:r.customer},'Link to member'):'')+pb({action:'dismiss',event:r.event},'Dismiss')+'</td></tr>').join('')+'</table>':'<p class="small">Nothing to look at.</p>';}
++document.addEventListener('click',async e=>{const t=e.target;if(!t.dataset||!t.dataset.pay)return;const o=JSON.parse(t.dataset.pay);
++if(o.action==='link'){const em=prompt('Member email for this Stripe customer:');if(!em)return;o.email=em;}
++if(o.action==='resend'&&!confirm('Email a new link to '+o.email+'? Their old link will stop working.'))return;
++const r=await fetch('/admin/billing',{method:'POST',headers:{'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(o)});
++if(o.action==='resend'){const j=await r.json();alert(j.message||j.error||'That did not work. Try again.');}loadPay();});
+ document.addEventListener('click',async e=>{const t=e.target;if(!t.dataset||!t.dataset.d)return;if(t.dataset.d!=='approve'&&!confirm(t.textContent+' for '+t.dataset.e+'?'))return;
+ const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
+ $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
+diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
+index 3b1a185..f525338 100644
+--- a/buildroom/connector/server.py
++++ b/buildroom/connector/server.py
+@@ -21,6 +21,7 @@ from pathlib import Path
+ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE))
+ import join  # noqa: E402  (sign-up and approvals, same folder)
++import billing  # noqa: E402  (access that follows payment, same folder)
+ import usage  # noqa: E402  (the host dashboard's numbers, same folder)
+ SERVER_NAME = "buildroom"
+ SERVER_VERSION = "0.1.0-pilot"
+@@ -55,9 +56,10 @@ class AllowlistSource:
+ 
+     name = "allowlist"
+ 
+-    def __init__(self, path, store=None):
++    def __init__(self, path, store=None, payments=None):
+         self.path = Path(path)
+         self.store = store  # sign-up members (join.py), kept on the host's disk
++        self.payments = payments  # billing.Billing: what Stripe says, applied in enforce mode
+         self._cache, self._mtime = {}, None
+ 
+     def listed_emails(self):
+@@ -65,6 +67,18 @@ class AllowlistSource:
+         self._load()
+         return {e.get("email", "") for e in self._cache.values()}
+ 
++    def all_members(self):
++        """Every member by email: the host's list, then sign-ups."""
++        self._load()
++        out = {e.get("email", ""): e for e in self._cache.values()}
++        for e in (self.store.members() if self.store else []):
++            out.setdefault(e.get("email", ""), e)
++        return out
++
++    def grace_days(self):
++        self._load()
++        return getattr(self, "_grace", GRACE_DAYS_DEFAULT)
++
+     def _load(self):
+         env = os.environ.get("BUILDROOM_MEMBERS_JSON")
+         if env:  # hosted pilot: the list lives in a host setting (hashes only), pasted from `members.py export`
+@@ -99,14 +113,17 @@ class AllowlistSource:
+                 break
+         if not member:
+             return False, None, "unknown"
++        by_payment = False
++        if self.payments:
++            member, by_payment = self.payments.overlay(member)
+         today = today or date.today()
+         if member.get("status") != "active":
+-            return False, member, "not-current"
++            return False, member, "payment" if by_payment else "not-current"
+         until = member.get("current_until")
+         if until:
+             grace = getattr(self, "_grace", GRACE_DAYS_DEFAULT)
+             if today > date.fromisoformat(until) + timedelta(days=grace):
+-                return False, member, "expired"
++                return False, member, "payment" if by_payment else "expired"
+         return True, member, "ok"
+ 
+ 
+@@ -118,9 +135,9 @@ class NotBuiltYet:
+         raise RuntimeError(f"The {self.name} membership source is not built yet; use allowlist for the pilot.")
+ 
+ 
+-def make_source(kind, members_path, store=None):
++def make_source(kind, members_path, store=None, payments=None):
+     if kind == "allowlist":
+-        return AllowlistSource(members_path, store)
++        return AllowlistSource(members_path, store, payments)
+     if kind in ("gohighlevel", "mightynetworks"):
+         return NotBuiltYet(kind)
+     raise SystemExit(f"Unknown BUILDROOM_MEMBER_SOURCE: {kind}")
+@@ -350,9 +367,16 @@ REFUSALS = {
+     "unknown": "This Build Room access key is not recognised. Check the connector link or key you were given, or ask the Build Room team for a new one.",
+     "not-current": "Your Build Room membership is not current, so new sessions are paused. Your Business File and everything you made stay on your computer. Contact the Build Room team to reactivate.",
+     "expired": "Your Build Room access has expired, so new sessions are paused. Your Business File and everything you made stay on your computer. Contact the Build Room team to renew.",
++    "payment": "Your Build Room payment has not gone through, so new sessions are paused. Your Business File and everything you made stay on your computer. Update your card or contact the Build Room team, and access comes back as soon as a payment succeeds.",
+ }
+ 
+ 
++def refusal(reason):
++    text = REFUSALS[reason]
++    link = os.environ.get("BUILDROOM_BILLING_URL", "").strip()
++    return text + (f" Update your card here: {link}" if reason == "payment" and link else "")
++
++
+ def text_result(text, is_error=False):
+     return {"content": [{"type": "text", "text": text}], "isError": is_error}
+ 
+@@ -501,7 +525,7 @@ class App:
+             allowed, member, reason = self.source.check(key)
+             if not allowed:
+                 self.log(member, name, reason)
+-                return ok(text_result(REFUSALS[reason], True))
++                return ok(text_result(refusal(reason), True))
+             with self.lock:
+                 self._pending = None
+                 result = self.call_tool(member, name, params.get("arguments"))
+@@ -613,6 +637,8 @@ def make_handler(app):
+                     return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
+                 except OSError:
+                     return self._send(404, {"error": "not found"})
++            if route == "/welcome":
++                return self._page(join.WELCOME_PAGE)
+             if route == "/start":
+                 # Step-by-step setup for a new member. The video block shows only once a video has been uploaded.
+                 try:
+@@ -636,6 +662,11 @@ def make_handler(app):
+             if route == "/admin/api":
+                 status, obj = app.join.admin("GET", route, self._admin_key(), {})
+                 return self._send(status, obj, {"Cache-Control": "no-store"})
++            if route == "/admin/billing":
++                if not app.join.admin_ok(self._admin_key()):
++                    return self._send(401, {"error": "Admin key required."})
++                src = app.source
++                return self._send(200, app.billing.view(src.grace_days(), src.all_members()), {"Cache-Control": "no-store"})
+             if route == "/admin/dashboard":
+                 try:
+                     return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
+@@ -737,6 +768,41 @@ def make_handler(app):
+             tmp.replace(f)
+             return self._send(200, {"ok": True, "name": name, "bytes": n})
+ 
++        def _stripe(self):
++            """A payment event from Stripe. Signed with STRIPE_WEBHOOK_SECRET; anything unsigned is refused."""
++            secret = os.environ.get("STRIPE_WEBHOOK_SECRET", "").strip()
++            if not secret:
++                return self._send(503, {"error": "Payments are not set up on this connector."})
++            raw = self._read_body(MAX_BODY)
++            if not billing.verify(raw, self.headers.get("Stripe-Signature", ""), secret):
++                return self._send(400, {"error": "Bad signature."})
++            try:
++                event = json.loads(raw)
++            except ValueError:
++                return self._send(400, {"error": "Bad body."})
++            if not isinstance(event, dict):
++                return self._send(400, {"error": "Bad body."})
++            host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or ""
++            return self._send(200, {"received": True, **app.billing.handle(event, f"https://{host}" if host else None)})
++
++        def _claim(self):
++            """The page a buyer lands on after paying asks for their link, with the Checkout session ID Stripe gave them."""
++            if app.join.limited(self._ip()):
++                return self._send(429, {"state": "slow_down", "message": "Too many tries. Wait ten minutes and try again."})
++            body = self._json_body()
++            body = body if isinstance(body, dict) else {}
++            state, key, email = app.billing.claim(body.get("session_id"), body.get("replace") is True)
++            masked = (email[:2] + "***" + email[email.index("@"):]) if email and "@" in email else ""
++            out = {"state": state, "email": masked, "message": {
++                "ok": "You're in. Here is your personal link.",
++                "sent": "Your personal link was already sent or shown. If you set it up in Claude, you do not need to do anything. "
++                        "A new link will switch your old one off, and you would have to add the new one to Claude again.",
++                "stopped": "Your Build Room access is not current. Please contact the Build Room team.",
++                "unknown": "We are still confirming your payment. This usually takes less than a minute."}[state]}
++            if key:
++                out["key"] = key
++            return self._send(200, out, {"Cache-Control": "no-store"})
++
+         def do_DELETE(self):
+             self._send(405, extra={"Allow": "POST"})
+ 
+@@ -750,6 +816,21 @@ def make_handler(app):
+                 body = self._json_body()
+                 status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
+                 return self._send(status, obj, {"Cache-Control": "no-store"})
++            if route == "/admin/billing":
++                if not app.join.admin_ok(self._admin_key()):
++                    return self._send(401, {"error": "Admin key required."})
++                body = self._json_body()
++                if isinstance(body, dict) and body.get("action") == "resend":
++                    host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or ""
++                    sent, why = app.billing.resend(body.get("email"), f"https://{host}" if host else None)
++                    return self._send(200 if sent else 400, {"ok": True, "message": "A new link was emailed. The old one no longer works."} if sent
++                                      else {"error": "The email was not sent: " + str(why) + "."})
++                done = app.billing.admin(body if isinstance(body, dict) else {})
++                return self._send(200 if done else 400, {"ok": True} if done else {"error": "Nothing to change."})
++            if route == "/webhooks/stripe":
++                return self._stripe()
++            if route == "/welcome/claim":
++                return self._claim()
+             if not self._is_mcp_path():
+                 return self._send(404, {"error": "not found"})
+             key = self._key()
+@@ -778,9 +859,14 @@ def make_handler(app):
+ 
+ def build_app(members, skills, releases, log):
+     store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
+-    source = make_source(os.environ.get("BUILDROOM_MEMBER_SOURCE", "allowlist"), members, store)
++    holder = {}
++    payments = billing.Billing(os.environ.get("BUILDROOM_DATA_DIR"), lambda: set(holder["source"].all_members()),
++                               issue=lambda email, name: store.issue_key(email, name, "payment"))
++    source = make_source(os.environ.get("BUILDROOM_MEMBER_SOURCE", "allowlist"), members, store, payments)
++    holder["source"] = source
+     app = App(source, Content(skills, releases), log)
+     app.join = join.Join(store, source.listed_emails)
++    app.billing = payments
+     return app
+ 
+ 
+diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
+index 2c92b9d..4b9487c 100644
+--- a/buildroom/tests/connector/run_tests.py
++++ b/buildroom/tests/connector/run_tests.py
+@@ -382,6 +382,11 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
+               df.count("COPY ") == 3 and "join.py" in df and "guide.html" in df and "start.html" in df and "usage.py" in df and "dashboard.html" in df and all(f"example-{n}.html" in df for n in ("review", "build", "onepage", "offer-page", "sales-script", "referrals")) and "USER connector" in df and "members.json" not in df)
+         di = (ROOT.parent / ".dockerignore").read_text()
+         check(".dockerignore: everything excluded except what the image needs", di.splitlines()[1] == "*" and "!buildroom/skills/**" in di and "!buildroom/connector/guide.html" in di)
++        import fnmatch
++        copied = [w for l in (CON / "Dockerfile").read_text().splitlines() if l.startswith("COPY ") for w in l.split()[1:-1]]
++        let_in = [l[1:] for l in di.splitlines() if l.startswith("!")]
++        blocked = [f for f in copied if not any(fnmatch.fnmatch(f, g) or f == g.split("/**")[0] for g in let_in)]
++        check(".dockerignore: every file the Dockerfile copies is let through", copied and not blocked, blocked)
+ 
+         # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
+         import hashlib as _h
+@@ -631,15 +636,329 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
+                 else:
+                     os.environ[k] = v
+ 
++        # ---- payments (billing.py and /webhooks/stripe) ---------------------------------
++        import os, time
++        import billing
++        pkeep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_ADMIN_KEY_SHA256", "STRIPE_WEBHOOK_SECRET", "BUILDROOM_BILLING_MODE",
++                                                 "BUILDROOM_STRIPE_PRODUCTS", "BUILDROOM_CHARGE_MATCH", "BUILDROOM_BILLING_URL", "STRIPE_API_KEY", "BUILDROOM_MEMBERS_JSON",
++                                                 "BUILDROOM_BILLING_PROVISION", "BUILDROOM_CHECKOUT_SKUS", "BUILDROOM_WELCOME_HOOK_URL", "BUILDROOM_PUBLIC_URL",
++                                                 "GHL_TOKEN", "GHL_LOCATION_ID", "BUILDROOM_WELCOME_FROM")}
++        try:
++            for k in pkeep:
++                os.environ.pop(k, None)
++            secret, akey = "whsec_test_123", "admin-pay-key"
++            pdata = tmp / "paydata"
++            pmf = tmp / "pay-members.json"
++            today = date.today()
++            keys = {}
++            for who, until in (("sub@example.com", None), ("keap@example.com", None), ("comp@example.com", None), ("year@example.com", None)):
++                keys[who] = next(w for w in members_cli(pmf, "add", who, *(["--until", until] if until else [])).stdout.split() if w.startswith("br_"))
++            os.environ.update({"BUILDROOM_DATA_DIR": str(pdata), "BUILDROOM_ADMIN_KEY_SHA256": server.key_hash(akey),
++                               "BUILDROOM_STRIPE_PRODUCTS": "prod_BR,prod_BR2", "BUILDROOM_BILLING_URL": "https://pay.example.test/card"})
++            papp = server.build_app(pmf, ROOT / "skills", ROOT / "rollout/releases/README.md", tmp / "pay-usage.jsonl")
++            hp = ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(papp))
++            threading.Thread(target=hp.serve_forever, daemon=True).start()
++            bp = f"http://127.0.0.1:{hp.server_port}"
++            seq = [0]
++
++            def ev(typ, obj, created=None, eid=None):
++                seq[0] += 1
++                return {"id": eid or f"evt_{seq[0]}", "type": typ, "created": created or int(time.time()) + seq[0], "data": {"object": obj}}
++
++            def hook(event, sig_secret=secret, t=None, raw=None):
++                body = raw if raw is not None else json.dumps(event).encode()
++                req = urllib.request.Request(bp + "/webhooks/stripe", data=body, method="POST",
++                                             headers={"Content-Type": "application/json", "Stripe-Signature": billing.sign(body, sig_secret, t)})
++                try:
++                    with urllib.request.urlopen(req, timeout=10) as r:
++                        return r.status, json.loads(r.read())
++                except urllib.error.HTTPError as e:
++                    return e.code, json.loads(e.read() or b"{}")
++
++            def ts(d):
++                return int(time.mktime(d.timetuple())) + 43200
++
++            def inv(email, product="prod_BR", end=None, cust="cus_sub"):
++                return {"object": "invoice", "customer": cust, "customer_email": email,
++                        "lines": {"data": [{"pricing": {"price_details": {"product": product}}, "period": {"end": ts(end or today + timedelta(days=30))}}]}}
++
++            def sub(status, cust="cus_sub", product="prod_BR"):
++                return {"object": "subscription", "customer": cust, "status": status, "items": {"data": [{"price": {"product": product}}]}}
++
++            def charge(email, amount=29700, desc="Purchase of The Build Room via Keap. Invoice ID 1. Order ID 1.", cust="cus_keap", refunded=False, created=None):
++                return {"object": "charge", "id": "ch_" + str(seq[0]), "customer": cust, "amount": amount, "description": desc, "refunded": refunded,
++                        "billing_details": {"email": email}, "created": created or int(time.time())}
++
++            def allowed(who):
++                r = call(bp + "/mcp", keys[who], "buildroom_status")[1]
++                t, err = text(r)
++                return not err, t
++
++            # signatures
++            body = b'{"id":"evt_x"}'
++            check("payments: a correctly signed event verifies", billing.verify(body, billing.sign(body, secret), secret))
++            check("payments: a wrong secret, an old timestamp or a missing header is refused",
++                  not billing.verify(body, billing.sign(body, "whsec_other"), secret) and not billing.verify(body, billing.sign(body, secret, time.time() - 3600), secret)
++                  and not billing.verify(body, "", secret) and not billing.verify(body, "t=1,v1=abc", secret))
++            check("payments: the webhook is closed until a signing secret is set", hook(ev("invoice.paid", inv("sub@example.com")))[0] == 503)
++            os.environ["STRIPE_WEBHOOK_SECRET"] = secret
++            check("payments: an unsigned or wrongly signed event is refused", hook(ev("invoice.paid", inv("sub@example.com")), sig_secret="whsec_wrong")[0] == 400)
++
++            # observe mode (the default): recorded, nobody's access changes
++            s, r = hook(ev("customer.subscription.deleted", sub("canceled")))
++            s2, r2 = hook(ev("invoice.paid", inv("sub@example.com"), created=int(time.time()) - 100))
++            check("payments: a signed event is accepted", s == 200 and r.get("received") and s2 == 200, (s, r, s2, r2))
++            hook(ev("customer.subscription.deleted", sub("canceled")))
++            check("payments, watching only: a cancellation is recorded but access is unchanged", allowed("sub@example.com")[0])
++            st, bv = (lambda r: (r.status, json.loads(r.read())))(urllib.request.urlopen(urllib.request.Request(bp + "/admin/billing", headers={"Authorization": "Bearer " + akey})))
++            subrow = next((m for m in bv["members"] if m["email"] == "sub@example.com"), {})
++            check("payments, watching only: the host sees what payments would do", st == 200 and bv["mode"] == "observe" and subrow.get("payments_say") == "stopped" and subrow.get("list_says") == "active", subrow)
++            try:
++                urllib.request.urlopen(bp + "/admin/billing")
++                check("payments: the host view needs the admin key", False)
++            except urllib.error.HTTPError as e:
++                check("payments: the host view needs the admin key", e.code == 401)
++
++            # enforce
++            os.environ["BUILDROOM_BILLING_MODE"] = "enforce"
++            ok_, msg = allowed("sub@example.com")
++            check("payments, on: a cancelled subscription stops access, with the card link", not ok_ and "payment has not gone through" in msg and "https://pay.example.test/card" in msg, msg)
++            check("payments, on: the refusal still says the Business File stays with the member", "Business File" in msg)
++            hook(ev("invoice.paid", inv("sub@example.com", end=today + timedelta(days=30))))
++            check("payments, on: a new paid invoice brings access back", allowed("sub@example.com")[0])
++            rec = json.loads((pdata / "billing.json").read_text())["members"]["sub@example.com"]
++            check("payments: the paid-through date is the end of the paid period", rec["paid_through"] == (today + timedelta(days=30)).isoformat(), rec)
++            hook(ev("customer.subscription.updated", sub("canceled"), created=int(time.time()) - 5000))
++            check("payments: an older event arriving late does not undo a newer payment", allowed("sub@example.com")[0])
++            dup = ev("customer.subscription.updated", sub("unpaid"))
++            hook(dup)
++            check("payments, on: a subscription that runs out of retries (unpaid) stops access", not allowed("sub@example.com")[0])
++            hook(ev("invoice.paid", inv("sub@example.com")))
++            check("payments: a repeated event is handled once", hook(dup)[1].get("outcome") == "duplicate" and allowed("sub@example.com")[0])
++            hook(ev("invoice.payment_failed", inv("sub@example.com")))
++            check("payments, on: a failed payment alone does not stop access (retries come first)", allowed("sub@example.com")[0])
++            hook(ev("customer.subscription.updated", sub("past_due")))
++            check("payments, on: past due alone does not stop access either", allowed("sub@example.com")[0])
++            hook(ev("invoice.paid", inv("sub@example.com", product="prod_OTHER")))
++            hook(ev("customer.subscription.deleted", sub("canceled", product="prod_OTHER")))
++            check("payments: other products never touch Build Room access", allowed("sub@example.com")[0])
++
++            # Keap charges (plain charges named for the product)
++            hook(ev("charge.succeeded", charge("Keap@Example.com", created=ts(today - timedelta(days=50)))))
++            ok_, msg = allowed("keap@example.com")
++            check("payments, Keap: a monthly charge 50 days ago has run past its month and grace", not ok_ and "payment" in msg, msg)
++            hook(ev("charge.succeeded", charge("keap@example.com")))
++            check("payments, Keap: this month's charge brings access back", allowed("keap@example.com")[0])
++            krec = json.loads((pdata / "billing.json").read_text())["members"]["keap@example.com"]
++            check("payments, Keap: a monthly charge buys about a month", krec["paid_through"] == (today + timedelta(days=31)).isoformat(), krec)
++            hook(ev("charge.failed", charge("keap@example.com")))
++            check("payments, Keap: a declined charge alone does not stop access", allowed("keap@example.com")[0])
++            hook(ev("charge.succeeded", charge("year@example.com", amount=300000, cust="cus_year")))
++            yrec = json.loads((pdata / "billing.json").read_text())["members"]["year@example.com"]
++            check("payments: a $3,000 one-off payment buys a year", yrec["paid_through"] == (today + timedelta(days=365)).isoformat(), yrec)
++            hook(ev("charge.succeeded", charge("keap@example.com", desc="Purchase of The Build Lab 1/2 Off via Keap. Invoice ID 9.", created=ts(today + timedelta(days=200)))))
++            krec2 = json.loads((pdata / "billing.json").read_text())["members"]["keap@example.com"]
++            check("payments: a Build Lab charge is not a Build Room payment", krec2["paid_through"] == krec["paid_through"])
++            hook(ev("charge.refunded", charge("keap@example.com", refunded=True)))
++            check("payments, on: a full refund stops access", not allowed("keap@example.com")[0])
++            hook(ev("charge.dispute.created", {"object": "dispute", "charge": charge("year@example.com", amount=300000, cust="cus_year")}))
++            check("payments, on: a dispute stops access", not allowed("year@example.com")[0])
++
++            # people the list does not know, links, and Manual
++            hook(ev("invoice.paid", inv("stranger@example.com", cust="cus_stranger")))
++            bv = json.loads(urllib.request.urlopen(urllib.request.Request(bp + "/admin/billing", headers={"Authorization": "Bearer " + akey})).read())
++            check("payments: a payment from someone not on the list waits for the host, and gives no access",
++                  any(r["customer"] == "cus_stranger" for r in bv["review"]) and "stranger@example.com" not in [m["email"] for m in bv["members"]])
++            check("payments: the host can link a Stripe customer to a member", post(bp + "/admin/billing", {"action": "link", "customer": "cus_comp", "email": "comp@example.com"}, akey)[0] == 200)
++            hook(ev("customer.subscription.deleted", sub("canceled", cust="cus_comp")))
++            check("payments: a linked customer's cancellation reaches the right member", not allowed("comp@example.com")[0])
++            post(bp + "/admin/billing", {"action": "manual", "email": "comp@example.com", "on": True}, akey)
++            check("payments: a member marked Manual is not changed by payments", allowed("comp@example.com")[0])
++            post(bp + "/admin/billing", {"action": "manual", "email": "comp@example.com", "on": False}, akey)
++            check("payments: switching Manual off follows payments again", not allowed("comp@example.com")[0])
++            check("payments: host actions need the admin key", post(bp + "/admin/billing", {"action": "manual", "email": "comp@example.com", "on": True}, "nope")[0] == 401)
++            check("payments: an unknown host action is refused", post(bp + "/admin/billing", {"action": "delete", "email": "comp@example.com"}, akey)[0] == 400)
++            # ---- new buyers: a first payment makes the access and hands over the link -----------
++            def session(email, sku="studio_month", sid="cs_test_new1", cust="cus_new", paid="paid", name="Pat Buyer"):
++                return {"object": "checkout.session", "id": sid, "customer": cust, "payment_status": paid, "metadata": {"offer_sku": sku},
++                        "customer_details": {"email": email, "name": name}}
++
++            def claim(sid, replace=False):
++                return post(bp + "/welcome/claim", {"session_id": sid, "replace": replace})[1]
++
++            def works(key):
++                st, r, _ = call(bp + "/mcp", key, "buildroom_status")
++                return st == 200 and not text(r)[1]
++
++            def wait_for(cond, secs=3.0):
++                end = time.time() + secs
++                while time.time() < end and not cond():
++                    time.sleep(0.05)
++                return cond()
++
++            brec = lambda e: json.loads((pdata / "billing.json").read_text())["members"].get(e) or {}
++            sent = []
++            papp.billing.send = lambda url, payload: (sent.append((url, payload)), True)[1]
++            os.environ["BUILDROOM_CHECKOUT_SKUS"] = "studio_month:31,studio_annual:365"
++            r = hook(ev("checkout.session.completed", session("stranger@example.com", sid="cs_test_off", cust="cus_off")))[1]
++            check("new buyers, switched off: a payment from someone new waits for the host and makes no access",
++                  r.get("outcome") == "review" and "stranger@example.com" not in papp.source.all_members())
++            os.environ.update({"BUILDROOM_BILLING_PROVISION": "on", "BUILDROOM_WELCOME_HOOK_URL": "https://mail.example.test/hook",
++                               "BUILDROOM_PUBLIC_URL": "https://studio.example.test"})
++            check("new buyers: an unpaid session, or one for another product, is ignored",
++                  hook(ev("checkout.session.completed", session("np@example.com", paid="unpaid", sid="cs_test_np")))[1].get("outcome") == "ignored"
++                  and hook(ev("checkout.session.completed", session("np@example.com", sku="a_book", sid="cs_test_bk")))[1].get("outcome") == "ignored"
++                  and "np@example.com" not in papp.source.all_members())
++            r = hook(ev("checkout.session.completed", session("new@example.com")))[1]
++            check("new buyers: a first payment creates the member", r.get("outcome") == "pay" and r.get("new_buyer") is True
++                  and papp.source.all_members().get("new@example.com", {}).get("via") == "payment", r)
++            check("new buyers: the welcome hook gets the email, the link and the start page", wait_for(lambda: len(sent) == 1)
++                  and sent[0][0] == "https://mail.example.test/hook" and sent[0][1].get("email") == "new@example.com"
++                  and sent[0][1].get("link", "").startswith("https://studio.example.test/mcp/br_") and sent[0][1].get("start_url") == "https://studio.example.test/start", sent[:1])
++            nkey = sent[0][1]["link"].rsplit("/", 1)[1] if sent else ""
++            check("new buyers: the link works at once", works(nkey))
++            check("new buyers: paid through a month ahead, and marked as emailed", wait_for(lambda: brec("new@example.com").get("delivery") == "sent")
++                  and brec("new@example.com").get("paid_through") >= (today + timedelta(days=30)).isoformat(), brec("new@example.com"))
++            r = hook(ev("invoice.paid", {**inv("new@example.com", cust="cus_new"), "customer_name": "Pat Buyer"}))[1]
++            check("new buyers: the invoice for the same payment makes no second link", r.get("outcome") == "pay" and not r.get("new_buyer") and len(sent) == 1 and works(nkey))
++            c = claim("cs_test_new1")
++            check("welcome page: a link that was already emailed is not replaced without asking",
++                  c.get("state") == "sent" and "key" not in c and c.get("email") == "ne***@example.com" and works(nkey), c)
++            c = claim("cs_test_new1", True)
++            check("welcome page: asking for a new link gives one and stops the old one",
++                  c.get("state") == "ok" and c.get("key", "").startswith("br_") and works(c["key"]) and not works(nkey), c.get("state"))
++            check("welcome page: an unknown or malformed session gets nothing",
++                  claim("cs_test_nobody").get("state") == "unknown" and claim("").get("state") == "unknown" and claim(["x"]).get("state") == "unknown"
++                  and claim("cs_test_off").get("state") == "stopped")
++            # no mail tool set: the buyer gets the link on the page they land on after paying
++            os.environ["BUILDROOM_WELCOME_HOOK_URL"] = ""
++            r = hook(ev("invoice.paid", {**inv("page@example.com", cust="cus_page"), "customer_name": "Sam Page"}))[1]
++            check("new buyers, no mail tool: the member is made and the link waits", r.get("new_buyer") is True and len(sent) == 1
++                  and wait_for(lambda: brec("page@example.com").get("delivery") == "waiting"), brec("page@example.com"))
++            check("welcome page: before Stripe's session arrives it says the payment is being confirmed", claim("cs_test_page").get("state") == "unknown")
++            hook(ev("checkout.session.completed", session("page@example.com", sid="cs_test_page", cust="cus_page")))
++            c = claim("cs_test_page")
++            check("welcome page: the buyer gets their link straight after paying", c.get("state") == "ok" and works(c.get("key", "")) and brec("page@example.com").get("delivery") == "shown", c.get("state"))
++            check("welcome page: the page itself is served and asks for no email or code",
++                  (lambda h: "session_id" in h and "/welcome/claim" in h and '<input' not in h)(urllib.request.urlopen(bp + "/welcome").read().decode()))
++            hook(ev("customer.subscription.deleted", sub("canceled", cust="cus_page")))
++            check("new buyers: cancelling stops access, and the welcome page gives no new link",
++                  not works(c.get("key", "")) and claim("cs_test_page", True).get("state") == "stopped")
++            # ---- the welcome email, through GoHighLevel -----------------------------------------
++            calls = []
++
++            def fake_ghl(answers):
++                def call(path, body, token, version):
++                    calls.append((path, body, token, version))
++                    return answers(path, body, version)
++                return call
++            ok_ghl = fake_ghl(lambda path, body, version: (201, {"new": True, "contact": {"id": "c_1"}}) if path == "/contacts/upsert" else (200, {"messageId": "m_1"}))
++            check("welcome email: without a GoHighLevel token nothing is sent", billing.ghl_send("a@example.com", "https://x.test/mcp/br_k", "https://x.test/start", ok_ghl) == (False, "GoHighLevel is not set up") and not calls)
++            os.environ.update({"GHL_TOKEN": "pit-test-token", "GHL_LOCATION_ID": "loc_test_1"})
++            got = billing.ghl_send("a@example.com", "https://x.test/mcp/br_k", "https://x.test/start", ok_ghl)
++            up, msg = (calls + [None, None])[:2]
++            check("welcome email: the contact is found or made by email, and its tags are left alone",
++                  got == (True, None) and up[0] == "/contacts/upsert" and up[1] == {"locationId": "loc_test_1", "email": "a@example.com", "source": "payment"} and up[2] == "pit-test-token")
++            check("welcome email: it carries the link, the setup steps and the start page",
++                  msg[0] == "/conversations/messages" and msg[1]["type"] == "Email" and msg[1]["contactId"] == "c_1" and msg[1]["subject"] == "Your Build Room OS link"
++                  and "https://x.test/mcp/br_k" in msg[1]["html"] and "Add custom connector" in msg[1]["html"] and "https://x.test/start" in msg[1]["html"]
++                  and "No sign in" in msg[1]["html"] and "emailFrom" not in msg[1])
++            sub_h, body_h = billing.welcome_email("https://x.test/mcp/br_k", "https://x.test/start")
++            check("welcome email: plain wording, no dashes, no name taken from a card",
++                  not any(c in sub_h + body_h for c in "—–") and body_h.startswith("<p>Hi,</p>") and "guarantee" not in body_h.lower())
++            check("welcome email: a link with odd characters cannot break the page", "<script>" not in billing.welcome_email('https://x.test/mcp/"><script>', "https://x.test/start")[1])
++            del calls[:]
++            os.environ["BUILDROOM_WELCOME_FROM"] = "studio@example.test"
++            newer = fake_ghl(lambda path, body, version: (201, {"contact": {"id": "c_2"}}) if path == "/contacts/upsert" else ((200, {}) if version == "v3" and body.get("status") else (422, {"message": "status is required"})))
++            check("welcome email: an account on the newer API version is retried the way it asks, from the sender that is set",
++                  billing.ghl_send("b@example.com", "https://x.test/mcp/br_k2", "https://x.test/start", newer) == (True, None) and len(calls) == 3
++                  and calls[2][3] == "v3" and calls[2][1].get("status") == "pending" and calls[1][1].get("emailFrom") == "studio@example.test")
++            os.environ["BUILDROOM_WELCOME_FROM"] = ""
++            check("welcome email: a refused contact or a refused email is reported, never raised",
++                  billing.ghl_send("c@example.com", "l", "s", fake_ghl(lambda p_, b_, v_: (401, {})))[0] is False
++                  and billing.ghl_send("c@example.com", "l", "s", fake_ghl(lambda p_, b_, v_: (201, {"contact": {"id": "c"}}) if p_ == "/contacts/upsert" else (500, {})))[0] is False)
++            mailed = []
++            papp.billing.mail = lambda email, link, start: (mailed.append((email, link, start)), (True, None))[1]
++            os.environ["BUILDROOM_WELCOME_HOOK_URL"] = "https://mail.example.test/hook"
++            n_hook = len(sent)
++            r = hook(ev("checkout.session.completed", session("mail@example.com", sid="cs_test_mail", cust="cus_mail")))[1]
++            check("welcome email: a new buyer is emailed their link, and the hook is not also called", r.get("new_buyer") is True and wait_for(lambda: len(mailed) == 1)
++                  and mailed[0][0] == "mail@example.com" and mailed[0][1].startswith("https://studio.example.test/mcp/br_") and works(mailed[0][1].rsplit("/", 1)[1])
++                  and wait_for(lambda: brec("mail@example.com").get("delivery") == "sent") and len(sent) == n_hook, (mailed[:1], len(sent), n_hook))
++            papp.billing.mail = lambda email, link, start: (False, "the email was refused (status 500)")
++            r = hook(ev("checkout.session.completed", session("fall@example.com", sid="cs_test_fall", cust="cus_fall")))[1]
++            check("welcome email: if GoHighLevel refuses, the hook is tried", r.get("new_buyer") is True and wait_for(lambda: len(sent) == n_hook + 1) and sent[-1][1].get("email") == "fall@example.com")
++            os.environ["BUILDROOM_WELCOME_HOOK_URL"] = ""
++            papp.billing.mail = lambda email, link, start: (mailed.append((email, link, start)), (True, None))[1]
++            old = mailed[0][1].rsplit("/", 1)[1]
++            st, rj, _ = post(bp + "/admin/billing", {"action": "resend", "email": "mail@example.com"}, akey)
++            check("owner page: Email a new link sends a fresh link and stops the old one", st == 200 and len(mailed) == 2 and mailed[1][0] == "mail@example.com"
++                  and works(mailed[1][1].rsplit("/", 1)[1]) and not works(old), (st, rj))
++            check("owner page: resend needs the admin key, a real member, and GoHighLevel set up",
++                  post(bp + "/admin/billing", {"action": "resend", "email": "mail@example.com"}, "nope")[0] == 401
++                  and post(bp + "/admin/billing", {"action": "resend", "email": "nobody@example.com"}, akey)[0] == 400 and len(mailed) == 2)
++            os.environ["GHL_TOKEN"] = ""
++            now_key = mailed[1][1].rsplit("/", 1)[1]
++            st, rj, _ = post(bp + "/admin/billing", {"action": "resend", "email": "mail@example.com"}, akey)
++            check("owner page: with no mail set up, resend changes nothing and the working link keeps working", st == 400 and "GoHighLevel is not set up" in rj.get("error", "") and works(now_key))
++            check("payments: billing.json and the log still hold no access key", "br_" not in (pdata / "billing.json").read_text())
++            os.environ["BUILDROOM_BILLING_MODE"] = "observe"
++            r = hook(ev("checkout.session.completed", session("watch@example.com", sid="cs_test_watch", cust="cus_watch")))[1]
++            check("new buyers: watch-only mode never makes a member", r.get("outcome") == "review" and "watch@example.com" not in papp.source.all_members()
++                  and claim("cs_test_watch").get("state") == "unknown")
++            check("new buyers: the welcome hook refuses an address that is not https", billing.post_hook("http://mail.example.test/hook", {"a": 1}) is False)
++            os.environ["BUILDROOM_BILLING_MODE"] = "enforce"
++            os.environ["BUILDROOM_BILLING_MODE"] = "off"
++            check("payments, off: events are acknowledged and ignored", hook(ev("charge.refunded", charge("sub@example.com", refunded=True)))[1].get("outcome") == "off"
++                  and allowed("keap@example.com")[0])
++            stored = (pdata / "billing.json").read_text()
++            check("payments: billing.json holds no access key", not any(k in stored for k in keys.values()) and "br_" not in stored)
++            ah = urllib.request.urlopen(bp + "/admin").read().decode()
++            check("payments: the approvals page has a Payments section", 'id="pay"' in ah and "/admin/billing" in ah)
++            hp.shutdown()
++
++            # the one-off sync against Stripe, with Stripe's answers faked
++            import io, contextlib
++            now_ts = int(time.time())
++            fake = {"invoices": [{"id": "in_1", "created": now_ts - 86400, "customer": "cus_s", "customer_email": "sub@example.com",
++                                  "lines": {"data": [{"price": {"product": "prod_BR"}, "period": {"end": ts(today + timedelta(days=20))}}]}}],
++                    "subscriptions": [],
++                    "charges": [{"id": "ch_k", "status": "succeeded", "created": now_ts - 86400 * 60, "customer": "cus_k", "amount": 29700,
++                                 "description": "Purchase of The Build Room via Keap. Invoice ID 2.", "billing_details": {"email": "keap@example.com"}, "refunded": False}]}
++            real_get = billing.stripe_get
++            billing.stripe_get = lambda path, params=None: {"data": fake.get(path.split("/")[0], []), "has_more": False}
++            os.environ["STRIPE_API_KEY"] = "rk_test_fake"
++            sdir = tmp / "syncdata"
++            out = io.StringIO()
++            with contextlib.redirect_stdout(out):
++                rc = billing.main(["sync", "--members", str(pmf), "--data-dir", str(sdir)])
++            o = out.getvalue()
++            check("sync: a dry run lists what payments say and writes nothing",
++                  rc == 0 and "sub@example.com" in o and "allowed" in o and "Dry run" in o and not (sdir / "billing.json").exists(), o[-600:])
++            check("sync: an old monthly Keap charge shows as stopped, and members with no payment are listed for Manual",
++                  any(l.startswith("keap@example.com") and "stopped" in l for l in o.splitlines()) and "comp@example.com" in o.split("no Build Room payment")[1])
++            with contextlib.redirect_stdout(io.StringIO()):
++                rc = billing.main(["sync", "--members", str(pmf), "--data-dir", str(sdir), "--apply"])
++            check("sync: --apply writes billing.json", rc == 0 and "sub@example.com" in (sdir / "billing.json").read_text())
++            billing.stripe_get = real_get
++        finally:
++            for k, v in pkeep.items():
++                if v is None:
++                    os.environ.pop(k, None)
++                else:
++                    os.environ[k] = v
++
+         src = (CON / "server.py").read_text()
+         check("usage: standard library only", all(l.split()[1].split(".")[0] in {"json", "re", "datetime", "pathlib"}
+               for l in (CON / "usage.py").read_text().splitlines() if l.startswith(("import ", "from "))))
+         check("server: no third-party imports (runs on any Python host)",
+-              all(m.strip().split(".")[0] in {"argparse", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "datetime", "http", "pathlib", "join", "usage"}
++              all(m.strip().split(".")[0] in {"argparse", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "datetime", "http", "pathlib", "join", "usage", "billing"}
+                   for l in src.splitlines() if l.startswith(("import ", "from "))
+                   for m in (l.split()[1:2] if l.startswith("from ") else l.split("#")[0][7:].split(","))))
+         check("server: the request log is silenced (paths can carry keys)", "def log_message" in src)
+         check("server: membership source is swappable (allowlist now, GoHighLevel later)", "BUILDROOM_MEMBER_SOURCE" in src and "gohighlevel" in src)
++        df = (CON / "Dockerfile").read_text()
++        check("Dockerfile ships every Python file the server imports", all(f"buildroom/connector/{m}.py" in df for m in ("server", "join", "usage", "billing", "members")))
+         gi = (CON / ".gitignore").read_text()
+         check(".gitignore keeps members.json and usage.jsonl out of git", "members.json" in gi and "usage.jsonl" in gi)
+         check("no em dashes in the connector", not any("—" in p.read_text() for p in CON.glob("*") if p.is_file()))
