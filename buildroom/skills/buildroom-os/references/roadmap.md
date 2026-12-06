@@ -130,6 +130,7 @@ Not sequenced. Run whenever the member has an idea session to hold or one to cap
 |---|---|---|---|
 | Brainstorm Session (with the Brainstorm Board page) | `buildroom-brainstorm` | §13 (via Capture) | — (best with §1; uses §12 constraint and §13 parked items when present) |
 | Brainstorm Capture | `buildroom-brainstorm-capture` | §13 | — |
+| Idea Lab (the founder's experience, reach and the problems they have seen, or the customers an existing business already has → three to five ideas, researched with sources where the assistant can search the web, and scored on the same ten questions, each claim marked for how well it is known → one chosen with the belief that would sink it → six small tests in order, each with a prepared kit, interview notes turned into records → a build brief and handoff files for Build It, Signature Offer and Lead Capture; a quick pass of about 15 to 20 minutes, a parking lot, check-ins; `IdeaLab/Idea_Lab.html`, `IdeaLab/kits/`, `IdeaLab/promise/`, `IdeaLab/handoff/`) | `buildroom-idea-lab` | §8 log only | — (works with no Business File; for a member with no business yet, or one who wants a new product; reads §1 to §3 first on the existing-business path) |
 
 Capture turns a raw brainstorm (board export, transcript, notes) into outcome records — proto-SOPs for process outcomes, build briefs for build outcomes — and Build Plan rows. A `captured` row with no next step for more than four weeks is a routing signal: recommend scheduling or parking it.
 
@@ -210,6 +211,7 @@ When routing, give the member the exact words to start the session:
 - Brainstorm Capture → "Capture what we decided"
 - Local Presence Audit (anytime) → "Audit a local business" · "Run a local presence audit" · "Build a dossier for [business]" · "Audit my own shop"
 - Never Miss a Lead (anytime) → "Never miss a lead" · "Set up missed call text back" · "Write my voicemail greeting" · "Follow up my enquiries"
+- Idea Lab (anytime) → "Find me a business idea" · "Open the Idea Lab" · "What business should I start?" · "Is my idea worth building?" · "Test my idea before I build it" · "Continue my Idea Lab" · "Check in on my Idea Lab" · "Idea Lab quick pass" · "I have 15 minutes, find me an idea" · "New product for my existing customers" · "Find a new product for my business" · "Prepare my interview questions" · "Here are my interview notes" · "Park this idea" · "Hand my idea to Build It" · "Make my Idea Lab a full run"
 - Bring Them Back (anytime) → "Bring them back" · "Win back past customers" · "Set up a customer reminder" · "Ask for referrals" · "Plan my seasonal promotions"
 
 ## Themes on the 2026 roadmap (sessions arriving through the year)
