@@ -1,6 +1,6 @@
 # Studio File Protocol
 
-Every AI Momentum Studio skill follows this protocol. It is what turns 46 standalone sessions into one compounding system: the builder's context persists in a single document — the **Studio File** — that every session reads at the start and updates at the end.
+Every AI Momentum Studio skill follows this protocol. It is what turns 47 standalone sessions into one compounding system: the builder's context persists in a single document — the **Studio File** — that every session reads at the start and updates at the end.
 
 A blank copy of the file lives at `references/business-file-template.md`.
 

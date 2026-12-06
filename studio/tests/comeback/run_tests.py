@@ -210,7 +210,7 @@ def main():
 
     # ---- wired into AI Momentum Studio
     skill, guide = (SK / "SKILL.md").read_text(), (ROOT / "connector/guide.html").read_text()
-    check("skill: named, and answers to the words on the guide", "name: studio-bring-them-back" in skill and '"bring-them-back","Bring Them Back","Bring them back"' in guide and '<span id="n1">46</span>' in guide)
+    check("skill: named, and answers to the words on the guide", "name: studio-bring-them-back" in skill and '"bring-them-back","Bring Them Back","Bring them back"' in guide and '<span id="n1">47</span>' in guide)
     check("skill: the three rules are in the session", "Only people who bought and agreed" in skill and "An honest message, at an honest pace" in skill and "You send nothing" in skill)
     check("skill: never sees the list, never says the owner is compliant", "See, import, clean or upload the customer list" in skill and "never tell them they are compliant" in skill)
     check("skill: carries the Studio File contract", (SK / "references/business-file-protocol.md").is_file() and (SK / "references/business-file-template.md").is_file())

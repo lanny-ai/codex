@@ -40,6 +40,7 @@ TOOLS = [
     ("local-presence-audit", "Local Presence Audit", "Audit a local business", "needs_you", "it starts from a business that you choose, and what only its owner can tell you"),
     ("never-miss-a-lead", "Never Miss a Lead", "Never miss a lead", "needs_you", "it starts from who replies to a new enquiry and by when, which only the owner can say"),
     ("bring-them-back", "Bring Them Back", "Bring them back", "needs_you", "it starts from a customer list only you hold, and why those people can be contacted"),
+    ("idea-lab", "Idea Lab", "Find me a business idea", "needs_you", "it starts from what you have seen and people only you can talk to, and the tests are yours to run"),
     ("compass", "Compass", "Build my compass", "needs_you", "it is an interview about you that only you can answer"),
     ("proof-engine", "Proof Engine", "Capture this win", "needs_you", "it needs a real client win and that client's permission"),
     ("funnel-scorecard", "Funnel Scorecard", "Where is my funnel leaking?", "needs_you", "it needs your real numbers"),
