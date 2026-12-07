@@ -62,7 +62,7 @@ Words like "please stop" or "not interested" are a no whatever the situation loo
 > Thanks for letting me know, Pat. All the best.
 
 ### Ready ("how do I book?", "I'd like to talk")
-Make the next step easy: the booking link or the opt-in from §6 or §7, in one or two sentences.
+Make the next step easy: the booking link or the opt-in from the Business File (§6 or §7), in one or two sentences.
 > Wonderful, thank you. Here is my calendar link: calendly.com/example-coach/20min. Pick any time that suits you.
 
 ### When they write first again, after a no

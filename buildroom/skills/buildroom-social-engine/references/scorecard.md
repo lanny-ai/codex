@@ -17,7 +17,7 @@ Platform facts carry their source type and date (`platform-principles.md` explai
 | Link clicks | taps on the bio link or a story link | the Meta export, or typed |
 | DMs started | new conversations this week | the log (`social_log.py dm add`), or typed |
 | Messages answered within 24 hours | of the conversations started this week | the log |
-| Sign-ups | people who joined the opt-in from social | typed, or the member's GoHighLevel |
+| Sign-ups | people who joined the opt-in from social | typed (from the email list or the contacts in GoHighLevel) |
 | Calls booked | calls booked from a social conversation | the log (`dm stage ID call-booked`), or typed; "not tracked" when the member does not move leads with `dm stage` |
 
 ## 2. Where each number comes from
