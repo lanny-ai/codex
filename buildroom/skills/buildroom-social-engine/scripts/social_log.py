@@ -28,7 +28,8 @@ creates it, and every other command refuses when it is missing.
   social_log.py dm forget ID                    removes that person's conversations and name from the log, on request; after
       a final no only a one-way key, the platform and the date stay, so the no still holds
   social_log.py dm prune [--older-than 180]     blanks the message words of conversations quiet for that many days
-  social_log.py due [--now ISO]                 messages waiting for the member's reply (reply within 24 hours)
+  social_log.py due [--now ISO] [--all]         messages waiting for the member's reply (reply within 24 hours): the
+                                                last 14 days, and one line counting older ones (--all lists them too)
   social_log.py winner --id ID --why-file social/inbox/why.txt [--replace]   copies social/posts/ID.json (a logged post) into social/winners/
   social_log.py winners                         the saved winners, for the next drafts
   social_log.py approve-week --week 2026-W50 --posts ID ... --words-file social/inbox/go-ahead.txt
@@ -69,6 +70,7 @@ STAGES = ("new", "talking", "resource-sent", "call-booked", "client", "no")
 REEL_STYLES = ("on-camera", "voice-over", "hands-and-screen", "text-on-video", "none")
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 FORMATS = social_check.FORMATS
+DUE_DAYS = 14     # due lists conversations whose last message is this recent; --all lists every one
 DUE_HOURS = 20    # listed as "reply now" from here; the habit is a reply within 24 hours
 PILLAR_DAYS = 90
 TEXT_MAX = 2000   # characters kept from one message: enough for any DM, never a pasted book
@@ -87,11 +89,20 @@ LABELS = {
 
 
 class Refused(Exception):
-    pass
+    def __init__(self, msg, nxt=None):
+        super().__init__(msg)
+        self.nxt = nxt
 
 
-def refuse(msg):
-    raise Refused(msg)
+def refuse(msg, nxt=None):
+    """Stop with a plain reason. nxt replaces the usual "Fix that, then run the command again." when there is nothing
+    to fix (a final no)."""
+    raise Refused(msg, nxt)
+
+
+def no_more(d):
+    return ("Send nothing more to {}. If they write first, record it with: social_log.py dm said {} --situation S "
+            "--said-file FILE. Nothing was written.".format(d["who"], d["id"]))
 
 
 def say(lines, nxt):
@@ -385,9 +396,9 @@ def find_dm(data, did):
     refuse("No conversation {} in the log. The waiting ones are listed by: social_log.py due".format(did))
 
 
-def blocked(data, d):
+def blocked(data, d, nos=None):
     """True while the person holds a final no and has not written first again."""
-    return social_check.after_no(data, d) in ("close", "closed")
+    return social_check.after_no(data, d, nos) in ("close", "closed")
 
 
 def said_text(v, what="--said"):
@@ -450,12 +461,14 @@ def cmd_dm(path, a, data):
             if not any(social_check.who_key(d["who"]) == key for d in data["dms"]) and not x.get("who"):
                 refuse("{} said a final no{}, and their conversation was forgotten on request. Nothing more goes to them, on any "
                        "platform. If they wrote to you first, answer them by hand; the log keeps no words of theirs.".format(
-                           who, " on " + str(x.get("platform")).capitalize() if x.get("platform") else ""))
+                           who, " on " + str(x.get("platform")).capitalize() if x.get("platform") else ""),
+                       "Send nothing more to them unless they write first. Nothing was written.")
             refuse("{} said a final no{}{}. Nothing more goes to them, on any platform. If they wrote to you first, "
                    "record it in that conversation: social_log.py dm said {} --situation S --said-file FILE; the log reopens it "
                    "only to answer what they asked.".format(
                        who if not x.get("who") or who == x.get("who") else "{} matches {}, who".format(who, x.get("who")),
-                       " on " + str(x.get("platform")).capitalize() if x.get("platform") else "", " ({})".format(did) if did != "ID" else "", did))
+                       " on " + str(x.get("platform")).capitalize() if x.get("platform") else "", " ({})".format(did) if did != "ID" else "", did),
+                   "Send nothing more to them. If they wrote first, record it with dm said as above. Nothing was written.")
         at = now(a)
         if any(social_check.who_key(d["who"]) == key and d["messages"] and d["messages"][0]["text"] == said
                and d["messages"][0]["at"] == at.isoformat(timespec="minutes") for d in data["dms"]):
@@ -524,12 +537,13 @@ def cmd_dm(path, a, data):
         text = said_text(words(a, "text"), "--text")
         if state == "closed":
             refuse("{} said a final no, and the closing line is already logged. The log refuses any further message unless "
-                   "they write first.".format(d["who"]))
+                   "they write first.".format(d["who"]), no_more(d))
         last = d["messages"][-1] if d["messages"] else {}
         if state == "close":
             if not social_check.close_line(text):
                 refuse("{} said a final no. Send only one of the closing lines (social_log.py dm close-lines), with their first "
-                       "name if you like.".format(d["who"]))
+                       "name if you like.".format(d["who"]), "Pick one closing line from social_log.py dm close-lines, send it by hand, "
+                       "then log it: social_log.py dm reply {} --text-file FILE. Nothing was written.".format(d["id"]))
             d["closed"] = True
         elif state == "open":
             fix, look = [], []
@@ -548,7 +562,7 @@ def cmd_dm(path, a, data):
         refuse("The stage is one of: {}.".format(", ".join(STAGES)))
     if state in ("close", "closed") and a.stage != "no":
         refuse("{} said a final no. The log keeps them out of every later step unless they write first "
-               "(social_log.py dm said {} --situation S --said-file FILE).".format(d["who"], d["id"]))
+               "(social_log.py dm said {} --situation S --said-file FILE).".format(d["who"], d["id"]), no_more(d))
     set_stage(data, d, a.stage, today(a))
     save(path, data)
     return say(["{} is now at {}.".format(d["who"], a.stage)] +
@@ -617,11 +631,15 @@ def dm_prune(path, a, data):
 
 def cmd_due(path, a, data):
     at = now(a, "now")
-    waiting = []
+    nos = social_check.no_people(data)   # built once, so a long log stays quick
+    waiting, older = [], 0
     for d in data["dms"]:
-        if blocked(data, d) or d["stage"] == "no" or not d["messages"] or d["messages"][-1]["from"] != "them":
+        if d["stage"] == "no" or not d["messages"] or d["messages"][-1]["from"] != "them" or blocked(data, d, nos):
             continue
         hours = (at - a_time(d["messages"][-1]["at"], "the log")).total_seconds() / 3600
+        if hours > DUE_DAYS * 24 and not getattr(a, "all", False):
+            older += 1
+            continue
         waiting.append((hours, d))
     waiting.sort(key=lambda x: -x[0])
     lines = []
@@ -634,7 +652,10 @@ def cmd_due(path, a, data):
             mark = "{} hours waiting".format(max(0, int(hours)))
         lines.append("{} · {} · {} · {} · {}".format(d["id"], d["who"], d["platform"].capitalize(), d.get("situation"), mark))
     if not lines:
-        lines = ["No message is waiting for a reply."]
+        lines = ["No message is waiting for a reply{}.".format(" from the last {} days".format(DUE_DAYS) if older else "")]
+    if older:
+        lines.append("{} older conversation{} still {} their message last: social_log.py due --all".format(
+            older, "" if older == 1 else "s", "has" if older == 1 else "have"))
     lines.append("Check Message Requests too: messages from people who do not follow you land there.")
     return say(lines, "Reply to each within 24 hours of their message, oldest first, one question at a time." if waiting else
                "Nothing to answer now. Check again after you post.")
@@ -925,6 +946,7 @@ def parser():
     x.add_argument("--date", dest="date")
     s = mk("due")
     s.add_argument("--now")
+    s.add_argument("--all", action="store_true")
     s = mk("winner")
     s.add_argument("--id", required=True)
     s.add_argument("--why")
@@ -973,7 +995,7 @@ def main(argv=None):
         return fn(path, a, load(path))
     except Refused as e:
         print("REFUSED: {}".format(e))
-        print("NEXT: Fix that, then run the command again. Nothing was written.")
+        print("NEXT: " + (e.nxt or "Fix that, then run the command again. Nothing was written."))
         return 2
     except (KeyError, TypeError, AttributeError, ValueError, IndexError) as e:
         print("REFUSED: {} holds an entry this command cannot read ({}). Restore it from a backup or fix it by hand.".format(

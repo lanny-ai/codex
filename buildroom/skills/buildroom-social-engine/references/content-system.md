@@ -49,7 +49,7 @@ Keep a **story bank** (`social/story-bank.md`): each story with the date told, t
 
 **Readable on a phone:** large type, high contrast, one idea per slide, at most about 12 words in a headline.
 
-**Alt text for every image and every slide** [Meta official: Instagram Help, alt text, n.d.]: one plain sentence saying what it shows and what the words say. Stories have no alt text field, so their key words go in the caption [Meta official: Instagram accessibility announcement, Nov 28, 2018].
+**Alt text for every image and every slide** [Meta official: Instagram Help, alt text, n.d.]: one plain sentence that starts with the words on the image, then says what it shows; no "Slide 2:" label (Instagram says which slide it is) and no colors, typefaces or layout, which the checker marks as a LOOK. Stories have no alt text field, so their key words go in the caption [Meta official: Instagram accessibility announcement, Nov 28, 2018].
 
 **No stock photos, no borrowed images, no AI picture by default.** An AI-made picture only when the member asks and pays (`provider-signup.md`), with the AI label reminder when it looks real (`account-safety.md`).
 

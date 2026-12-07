@@ -87,6 +87,9 @@ WHAT = {"accounts": "the Social Planner accounts", "posts_list": "the Social Pla
         "fields_get": "the contact fields", "field_create": "a new contact field", "values_get": "the custom values",
         "value_create": "a new custom value", "value_update": "a custom value", "pipelines_get": "the pipelines",
         "pipeline_create": "a new pipeline"}
+# An answer that says the address itself is not there (the route was moved or removed), not that an item was not found.
+ROUTE_GONE = re.compile(r"\bcannot\s+(?:get|post|put|patch|delete)\b|\broute\b[^.]*\bnot\s+(?:found|exist)|\bno\s+route\b|"
+                        r"\bendpoint\b[^.]*\b(?:not\s+found|removed|deprecated|no\s+longer)|\bmethod\s+not\s+allowed\b|\bgone\b", re.I)
 READS = {"accounts", "posts_list", "statistics", "tags_get", "fields_get", "values_get", "pipelines_get"}  # safe to ask again
 TAGS = ["ig-lead", "fb-lead", "social-resource-sent", "social-call-booked"]
 FIELDS = [("Social source", "TEXT"), ("Social keyword", "TEXT"), ("First DM date", "DATE")]
@@ -99,6 +102,7 @@ MEDIA_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 DONE = []  # every write made in this run, named in the report if a later call stops it
 SECRETS = []  # the key, hidden from every message this script prints
 KEY_NEXT = "Offer the Key Ring once: \"Add my GoHighLevel key\". Never ask the member to paste a key into the chat."
+BUTTON = "Yes, send it"   # the first DM's button, when the post's keyword part names none
 LOCK_STALE = 15 * 60  # seconds: a schedule lock older than this was left by a run that stopped
 RUN_AGAIN = "Running the same command again is safe: it looks in GoHighLevel first and adds only what is missing."
 
@@ -108,20 +112,24 @@ def workflow(prefix):
     v = lambda k: "{{ custom_values." + prefix + k + " }}"  # noqa: E731
     return [
         "BUILD THE COMMENT-TO-DM WORKFLOW BY HAND (GoHighLevel's API cannot create workflows; references/ghl-setup.md has the full steps)",
+        "  0. Timing: the workflow can only choose a post that is already live on Instagram. Publish the post first, then build and",
+        "     publish this workflow within the hour. It answers only comments made after it is on: reply by hand to any comment that came",
+        "     before (one public reply, and one DM within 7 days of the comment).",
         "  1. Automation, then Workflows, then Create Workflow.",
         "  2. Trigger: \"Instagram Comment(s) On A Post\". Choose the post. Filter \"Contains Phrase\" = the keyword. Turn on",
         "     \"Track First Level Comments Only\".",
         "  3. Action \"Reply In Comments\": " + v("comment_reply_1") + " (the other wordings are " + prefix + "comment_reply_2",
         "     and _3: use one of them in place of _1 now and then, so the public replies do not all read the same).",
         "  4. Action \"Instagram Interactive Messenger\", reply type \"Reply to Comment via DM\": " + v("first_dm"),
-        "     with one button or quick reply. This is the one private reply Meta allows per comment, within 7 days of the comment.",
+        "     with one button labeled " + v("button") + ". This is the one private reply Meta allows per comment, within 7 days of the comment.",
         "  5. Keep the Wait step the action adds, with its timeout branch.",
         "  6. Reply branch (the person answered): send " + v("resource_dm") + " within 24 hours of their reply.",
         "  7. Timeout branch (no answer): stop, or notify a person. No more automatic messages.",
         "  8. Publish the workflow, then test it from a second Instagram account that follows you and one that does not.",
         "  These texts belong to this keyword only: another keyword post gets its own " + "br_social_<keyword>_" + " values and its own workflow.",
         "  Tell commenters to check Message Requests: a DM to someone who does not follow you lands there.",
-        "  Recommended: say in the first DM that it is an automated message.",
+        "  The first DM says it is an automated message: \"" + social_check.AUTO_DM.strip() + "\" is put in front of it when the",
+        "     post's own first DM does not say so.",
         "  The Direct Instagram connection (no Facebook Page) is in GoHighLevel Labs: test first.",
     ]
 
@@ -231,6 +239,7 @@ class GHL:
         self.user = clean(get("GHL_USER_ID"), "GHL_USER_ID", r"[A-Za-z0-9]{10,40}")
         self.pause = a.pause
         self.done = DONE
+        self.ok = 0   # calls GoHighLevel answered: after one, a "not found" route means its API changed, not the key
         if not self.token or not self.loc:
             raise Stop("No GoHighLevel key found. This needs GHL_TOKEN and GHL_LOCATION_ID, in the environment or in the "
                        ".env file ({}). Nothing was sent.".format(a.env), KEY_NEXT)
@@ -279,6 +288,7 @@ class GHL:
                 except ValueError:
                     raise Stop("GoHighLevel answered, but not in the form expected (for {}).".format(WHAT[name]),
                                "Run the same command again in a few minutes. If it happens again, show this message to Build Room support.")
+                self.ok += 1
                 return got if isinstance(got, dict) else {"data": got}
             except urllib.error.HTTPError as e:
                 try:
@@ -338,6 +348,12 @@ class GHL:
                         "Make a new key in GoHighLevel and save it with the Key Ring: \"Change my GoHighLevel key\". Never paste a key into the chat.")
         if code == 403:
             return Stop("The key is not allowed to do this (403). It needs the permission {} ({}) for {}.".format(label, scope, WHAT[name]), perm)
+        if code in (404, 405, 410) and (ROUTE_GONE.search(msg) or self.ok):
+            return Stop("GoHighLevel has changed this part of its API: it answered {} for {}, which this script asks for the way "
+                        "GoHighLevel's documentation says. {}".format(
+                            code, WHAT[name], "This call changed nothing." if self.done else "Nothing was changed."),
+                        "Post from your Today page by hand for now, and tell Build Room support (show them this message). "
+                        "Saving the key again will not help.")
         if code == 404:
             return Stop("GoHighLevel answered \"not found\" (404) for {}. Usually GHL_LOCATION_ID names another sub-account.".format(WHAT[name]),
                         "Check that GHL_LOCATION_ID and the key come from the same sub-account, save them again with the Key Ring, and run this again.")
@@ -465,7 +481,15 @@ def week_plan(week_path, rec):
                     out.append((img, str(s.get("alt") or "")[:ALT_MAX]))
             return out
         stories, story = pictures("stories"), []
-        if stories and all(i.suffix.lower() in (".jpg", ".jpeg") for i, _ in stories) and len(stories) <= CAROUSEL_MAX:
+        need = ["{} ({} sticker)".format(n, " and ".join(social_check.stickers(x))) for n, x in enumerate(lst(p.get("stories")), 1)
+                if isinstance(x, dict) and social_check.stickers(x)]
+        if stories and need:
+            by_hand.append("{}: {} story frame{}, since {} {} a sticker and Social Planner cannot add one: post the story from the "
+                           "Instagram app, with the sticker (the today page has the steps)".format(
+                               pid, len(stories), "" if len(stories) == 1 else "s",
+                               ("frame " + need[0]) if len(need) == 1 else "frames " + ", ".join(need[:-1]) + " and " + need[-1],
+                               "needs" if len(need) == 1 else "need"))
+        elif stories and all(i.suffix.lower() in (".jpg", ".jpeg") for i, _ in stories) and len(stories) <= CAROUSEL_MAX:
             story.append({"id": pid, "key": pid + "-story", "type": "story", "platform": plat, "format": "story", "images": stories,
                           "summary": "", "comment": "", "time": it.get("time")})
         elif stories:
@@ -652,13 +676,17 @@ def schedule_run(a, g, rec, posts, by_hand, week, record_path):
     def save():
         write_json(record_path, {"week": week, "posts": made, "media": uploaded})
     created = []
-    for p in todo:
+    n_up = sum(len(p["images"]) for p in todo)
+    up_i = 0
+    for i, p in enumerate(todo, 1):
         media, urls = [], []
         for img, alt in p["images"]:
             raw = img.read_bytes()
             key = hashlib.sha256(img.name.encode("utf-8") + b"\0" + raw).hexdigest()[:24]
             url = uploaded.get(key)
+            up_i += 1
             if not url:
+                print("  uploading {} of {}: {}".format(up_i, n_up, img.name), flush=True)
                 up = g.call("media_upload", upload=(img.name, raw, MEDIA_TYPES[img.suffix.lower()]))
                 url = str(up.get("url") or "")
                 if not url.startswith("https://"):
@@ -693,6 +721,7 @@ def schedule_run(a, g, rec, posts, by_hand, week, record_path):
                           "at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
         save()
         g.done.append("created " + p["key"])
+        print("  made {} of {}: {} ({})".format(i, len(todo), p["key"], "scheduled" if p["status"] == "scheduled" else "draft"), flush=True)
         created.append("  made  {} ({})".format(p["key"], "scheduled for " + p["note"] if p["status"] == "scheduled" else "draft: " + p["note"]))
     return finish(["Done: {} post{} in Social Planner.".format(len(created), "" if len(created) == 1 else "s")] + created +
                   ["  by hand  " + x for x in by_hand] + ["Record: " + str(record_path)],
@@ -721,7 +750,7 @@ def cmd_setup(a):
                     PIPELINE, "" if len(missing_stages) == 1 else "s", ", ".join(missing_stages), "it" if len(missing_stages) == 1 else "them", PIPELINE)]
     if not new_tags and not new_fields and pipe:
         return finish(lines + hand + ["Nothing to change."],
-                      "Add the missing stages by hand, then tell Claude." if hand else
+                      "Add the missing stages by hand, then tell your assistant." if hand else
                       "Point the Decision Machine follow-up at the \"{}\" pipeline and the ig-lead and fb-lead tags.".format(PIPELINE))
     if not a.yes:
         return finish(lines + hand + ["Nothing was changed. Nothing is ever updated or deleted: only what is missing is created."],
@@ -777,7 +806,8 @@ def keyword_values(path):
                    "Pick a short keyword of plain letters, like GUIDE, in the post's keyword part, then run again.")
     prefix = "br_social_{}_".format(slug)
     values = {prefix + "keyword": word, prefix + "resource_name": str(k.get("resource")).strip(),
-              prefix + "first_dm": str(k.get("first_dm")).strip(), prefix + "resource_dm": str(k.get("resource_dm")).strip()}
+              prefix + "first_dm": social_check.auto_first_dm(k.get("first_dm")), prefix + "resource_dm": str(k.get("resource_dm")).strip(),
+              prefix + "button": str(k.get("button") or BUTTON).strip()[:20]}
     for i, r in enumerate(replies[:3], 1):
         values[prefix + "comment_reply_{}".format(i)] = r
     return prefix, values
@@ -812,6 +842,17 @@ def approved_keyword(post_path):
             str(p.get("id") or f.stem)), reapprove(week))
 
 
+def keyword_record(post_path, prefix):
+    """social/ghl/keyword-<keyword>.json: this keyword's texts are in GoHighLevel for this post, so the today page says the
+    workflow sends the first DM and never asks for one by hand."""
+    f = Path(post_path).resolve()
+    p, _ = social_check.load(str(f))
+    slug = prefix[len("br_social_"):-1]
+    write_json(f.parent.parent / "ghl" / "keyword-{}.json".format(slug),
+               {"post": str((p or {}).get("id") or f.stem), "keyword": str(((p or {}).get("keyword") or {}).get("word") or ""),
+                "values": prefix, "written": dt.date.today().isoformat()})
+
+
 def cmd_keyword(a):
     prefix, values = keyword_values(a.post)
     if a.yes:
@@ -828,6 +869,8 @@ def cmd_keyword(a):
         lines.append("  A workflow already built for this keyword sends the changed texts from then on. Other keywords' values are not touched.")
     lines += [""] + workflow(prefix)
     if not create and not update:
+        if a.yes:
+            keyword_record(a.post, prefix)
         return finish(lines + ["", "Nothing to change."], "Build or check the workflow in GoHighLevel by hand, using the steps above.")
     if not a.yes:
         return finish(lines + ["", "Nothing was changed. No message is sent by this script: the texts sit in custom values until the workflow uses them."],
@@ -838,6 +881,7 @@ def cmd_keyword(a):
     for k in update:
         g.call("value_update", {"name": have[k].get("name") or k, "value": values[k]}, item=str(have[k].get("id")))
         g.done.append(k)
+    keyword_record(a.post, prefix)
     return finish(["Done: {} custom value{} written.".format(len(g.done), "" if len(g.done) == 1 else "s")] + workflow(prefix),
                   "Build the workflow in GoHighLevel by hand with the steps above, then test it from a second account.")
 

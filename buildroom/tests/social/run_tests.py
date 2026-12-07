@@ -340,7 +340,37 @@ FIRST = "Your résumé is not the problem. Your first line is."
 TAGS = "#careerchange #jobsearchover50 #resumetips"
 
 
+_CHECK_MODULE = []
+
+
+def check_module():
+    """social_check.py loaded once, for the in-process runs."""
+    if not _CHECK_MODULE:
+        spec = importlib.util.spec_from_file_location("social_check_inproc", str(CHECK))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _CHECK_MODULE.append(mod)
+    return _CHECK_MODULE[0]
+
+
 def run_check(args):
+    """The checker run in process, through its own main(): the same output and exit code as the command line, without a
+    new Python for each of the hundreds of cases (PERF-4). An exception shows as "Traceback" in the output, as it would
+    on the command line. run_check_cli keeps the real command-line runs for exit codes and format."""
+    import contextlib, io, traceback
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            code = check_module().main([str(a) for a in args])
+    except SystemExit as e:
+        code = e.code if isinstance(e.code, int) else 1
+    except Exception:  # noqa: BLE001
+        buf.write("Traceback (most recent call last):\n" + traceback.format_exc())
+        code = 1
+    return code, buf.getvalue()
+
+
+def run_check_cli(args):
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     r = subprocess.run([sys.executable, "-B", str(CHECK)] + [str(a) for a in args], capture_output=True, text=True, env=env)
     return r.returncode, r.stdout + r.stderr
@@ -1405,7 +1435,7 @@ def checker_tests():
         p["reel"]["seconds"] = 180
         f = tmp / "look.json"
         f.write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
-        code, out = run_check(["post", f])
+        code, out = run_check_cli(["post", f])
         check("checker: a 180 second Reel is a LOOK, not a FIX", code == 0 and "LOOK: reel-length:" in out, out)
 
         # at most 7 lines shown, with the true totals
@@ -1415,7 +1445,7 @@ def checker_tests():
         p["slides"] = [{"image": "x.png"}, {"image": "y.png"}]
         f = tmp / "many.json"
         f.write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
-        code, out = run_check(["post", f])
+        code, out = run_check_cli(["post", f])
         shown = [l for l in out.splitlines() if l.startswith(("FIX: ", "LOOK: "))]
         m = re.search(r"^(\d+) to fix, (\d+) to look at\.$", out, re.M)
         check("checker: at most 7 lines shown, then the true totals", code == 1 and len(shown) == 7 and m is not None and int(m.group(1)) > 7
@@ -1431,7 +1461,7 @@ def checker_tests():
             f = tmp / (d + "-ig.json")
             f.write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
             week.append(f)
-        code, out = run_check(["week"] + week)
+        code, out = run_check_cli(["week"] + week)
         check("checker week: two keyword posts in four is refused", code == 1 and "keyword" in fix_labels(out) and out.count("NEXT: ") == 1, out)
         code, out = run_check(["week", week[0], week[2], "--log", LOG])
         check("checker week: one keyword post in four passes", code == 0 and out.count("NEXT: ") == 1, out)
@@ -1481,12 +1511,12 @@ def checker_tests():
         check("checker: no traceback when a log id is a list", "Traceback" not in out and out.count("NEXT: ") == 1, out[-300:])
         deep = tmp / "deep.json"
         deep.write_text("[" * 100000 + "]" * 100000, encoding="utf-8")
-        code, out = run_check(["post", deep])
+        code, out = run_check_cli(["post", deep])
         check("checker: JSON nested 100,000 deep is a FIX, not a crash", "Traceback" not in out and code == 1 and out.count("NEXT: ") == 1, out[-300:])
-        code, out = run_check(["post", deep, "--log", deep])
+        code, out = run_check_cli(["post", deep, "--log", deep])
         check("checker: a log nested 100,000 deep is a usage error", "Traceback" not in out and code == 2 and out.count("NEXT: ") == 1, out[-300:])
         for args in (["post", tmp], ["week", tmp], ["post", POSTS / "ig-card.json", "--log", tmp]):
-            code, out = run_check(args)
+            code, out = run_check_cli(args)
             check("checker: a folder given as {} is exit 2 with one NEXT".format("the log" if "--log" in args else "a post"),
                   "Traceback" not in out and code == 2 and out.count("NEXT: ") == 1 and len(out.strip().splitlines()) == 2, out[-300:])
 
@@ -1557,15 +1587,15 @@ def checker_tests():
         check("checker: rules says the text rules read English only", "English only" in out, out[:300])
 
         # usage, rules, labels
-        code, out = run_check([])
+        code, out = run_check_cli([])
         check("checker: no command is a usage error (exit 2) with one NEXT line", code == 2 and out.count("NEXT: ") == 1, out)
-        code, out = run_check(["post", tmp / "missing.json"])
+        code, out = run_check_cli(["post", tmp / "missing.json"])
         check("checker: a missing file is a usage error (exit 2) with one NEXT line", code == 2 and out.count("NEXT: ") == 1, out)
         bad = tmp / "bad.json"
         bad.write_text("{not json", encoding="utf-8")
-        code, out = run_check(["post", bad])
+        code, out = run_check_cli(["post", bad])
         check("checker: unreadable JSON is a FIX, not a crash", code == 1 and "post" in fix_labels(out) and out.count("NEXT: ") == 1, out)
-        code, out = run_check(["rules"])
+        code, out = run_check_cli(["rules"])
         check("checker: rules says it is a backstop, lists every label with a source, one NEXT line",
               code == 0 and "backstop" in out and all("{} (".format(l) in out for l, _, _, _ in rules_table()) and out.count("NEXT: ") == 1, out[:200])
         src = CHECK.read_text(encoding="utf-8")
@@ -2110,7 +2140,7 @@ def today_tests():
         # 1. a clean carousel with story frames builds one page with everything on it
         post = base("ig-carousel")
         post["stories"] = [{"image": "renders/2026-12-08-story_{:02d}.png".format(i),
-                            "alt": "Story frame {}: the words Your first line does the sorting".format(i)} for i in (1, 2, 3)]
+                            "alt": "Your first line does the sorting, part {} of the story".format(i)} for i in (1, 2, 3)]
         work = tmp / "clean"
         f = social_folder(work, post)
         out = work / "social/Today.html"
@@ -2126,12 +2156,17 @@ def today_tests():
             check("today: alt text on the page: {}".format(it["alt"][:40]), page.count(html_escape(it["alt"])) >= 2)
         check("today: the caption is on the page", html_escape(post["caption"].strip()) in page)
         buttons = page.count("data-copy=")
-        check("today: at least 3 copy buttons (caption and every alt text)", buttons >= 3 and buttons == 1 + 6 + 3, buttons)
-        check("today: 'Draft, edit before posting' at the top and beside every copy button",
-              page.count(DRAFT) == buttons + 1 and page.index(DRAFT) < page.index("data-copy="), page.count(DRAFT))
-        check("today: the posting checklist (alt text under Advanced settings, Account Status, Message Requests, 24 hours)",
-              all(x in page for x in ("Posting checklist", "Advanced settings, then Write alt text", "Account Status",
-                                      "Message Requests", "within 24 hours", "within the hour")))
+        check("today: copy buttons for the caption, every alt text and all the words at once", buttons == 1 + 6 + 3 + 1, buttons)
+        names = re.findall(r'data-copy="[^"]+">([^<]+)</button>', page)
+        check("today: every copy button has its own name (UX-15)", len(names) == buttons and len(set(names)) == len(names)
+              and "Copy alt text for slide 3" in names and "Copy alt text for story frame 2" in names, names)
+        check("today: one hidden status line says what was copied, not the buttons themselves (UX-15)",
+              page.count('role="status"') == 1 and "aria-live" not in page)
+        check("today: 'Draft, edit before posting' once, at the top (UX-6)",
+              page.count(DRAFT) == 1 and page.index(DRAFT) < page.index("data-copy="), page.count(DRAFT))
+        check("today: the posting checklist (alt text under Advanced settings, Message Requests, 24 hours; no monthly task, UX-23)",
+              all(x in page for x in ("Posting checklist", "Advanced settings, then Write alt text",
+                                      "Message Requests", "within 24 hours", "within the hour")) and "Account Status" not in page)
         check("today: the three hooks, the chosen one marked", all(html_escape(h) in page for h in post["hooks"]) and page.count('class="chosen"') == 1)
         check("today: the shareability line and the topic", html_escape(post["share_check"]) in page and html_escape(post["topic"]) in page)
         check("today: the Stories alt text note", "no alt text field on Stories" in page)
@@ -2707,8 +2742,9 @@ def scorecard_tests():
         code, out = run_py(SCOREPY, ["week", "--week", "2026-W50", "--manual", "social/manual/2026-W50.json"], work)
         card = social / "scorecards/2026-W50.md"
         rec = json.loads((social / "scorecards/2026-W50.json").read_text(encoding="utf-8")) if code == 0 else {}
-        check("scorecard: from typed numbers alone, every number is marked typed",
-              code == 0 and set(rec["numbers"]) == set(typed) and all(v["source"] == "typed" for v in rec["numbers"].values()), out)
+        check("scorecard: from typed numbers alone, every number is marked typed (Reels are counted from the log, on their own row)",
+              code == 0 and set(rec["numbers"]) == set(typed) | {"reels"} and all(v["source"] == "typed" for k, v in rec["numbers"].items()
+                                                                               if k != "reels") and rec["numbers"]["reels"]["source"] == "log", out)
         md = card.read_text(encoding="utf-8") if card.exists() else ""
         rows = [l for l in md.splitlines() if l.startswith("| ") and not l.startswith("| |") and not l.startswith("| Week")]
         check("scorecard: the card shows where each number came from", "Where this number came from" in md
@@ -2980,7 +3016,7 @@ def m4fix_tests():
 
         # M6, M7, L1, L13, L14 on the clean carousel with a keyword-free log LOOK
         p = base("ig-carousel")
-        p["stories"] = [{"image": "renders/2026-12-08-story_01.png", "alt": "Story frame 1: the words Your first line does the sorting"}]
+        p["stories"] = [{"image": "renders/2026-12-08-story_01.png", "alt": "Your first line does the sorting, in large words"}]
         code, txt, pg, w, f = page(p, "clean")
         scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", pg, re.S)
         js = scripts[0] if scripts else ""
@@ -2993,8 +3029,9 @@ def m4fix_tests():
               "Getting the images onto your phone" in top and "<b>renders</b> folder" in top and "AirDrop" in top
               and "Nearby Share" in top and "email them to yourself" in top and "cloud folder" in top and "Photos" in top)
         check("today: the header label is plain text, not a bordered pill (L13)", re.search(r"\.draft\{[^}]*border", pg) is None)
-        check("today: the checklist is in a details block folded on phones; copy items are not (L14)",
-              re.search(r"<details open data-fold><summary>Posting checklist", pg) is not None and 'id="caption"' in pg
+        check("today: the checklist is in a details block with a visible open and close arrow, never folded; copy items are not (L14, UX-4)",
+              re.search(r"<details open><summary>Posting checklist", pg) is not None and 'id="caption"' in pg
+              and 'details>summary::before{content:"\\25B6"' in pg and 'details[open]>summary::before{content:"\\25BC"}' in pg
               and "matchMedia" in js and "beforeprint" in js and not re.search(r"<details[^>]*>(?:(?!</details>).)*id=\"caption\"", pg, re.S))
         check("today: print lets the slides card break across pages (L9)", ".card:not(.pics){break-inside:avoid}" not in pg
               and re.search(r"@media print\{[^@]*\.card\{[^}]*break-inside:avoid", pg) is None)
@@ -3007,7 +3044,7 @@ def m4fix_tests():
         say("Try it this week and you could hear back within 10 days.")(p)
         code, txt, pg, w, f = page(p, "plain-look")
         check("today: the Resolve box speaks to the member and does not repeat the place (L1)",
-              "Tell Claude what you decided" in pg and "Look again (" not in pg and "Before the post is approved" not in pg)
+              "Tell your assistant what you decided" in pg and "Look again (" not in pg and "Before the post is approved" not in pg)
 
         # L4, L5: Facebook wording and the card checklist
         p = base("fb-post")
@@ -3570,7 +3607,7 @@ def ghl_tests():
         check("M6 schedule --yes: one post per approved post, no shape problems", code == 0 and len(f.posts) == 2 and not f.problems, (out, f.problems))
         check("M6 schedule --yes: the Instagram carousel is scheduled at the approved time with its 6 images and alt text",
               ig.get("status") == "scheduled" and ig.get("scheduleDate", "").endswith("Z") and len(ig.get("media") or []) == 6
-              and all(m["altText"].startswith("Slide") for m in ig["media"]) and ig.get("instagramPostDetails") == {"type": "post"}, ig)
+              and all(m["altText"].startswith("Step") for m in ig["media"]) and ig.get("instagramPostDetails") == {"type": "post"}, ig)
         check("M6-fix H2: every new post sends the required top-level type \"post\"", all(p.get("type") == "post" for p in f.posts), f.posts)
         check("M6-fix M1: alt text goes in media[].altText, the field GoHighLevel documents", all("altText" in m and "caption" not in m
               for p in f.posts for m in p.get("media") or []), ig.get("media"))
@@ -3714,8 +3751,11 @@ def ghl_tests():
         code, out = run_ghl(work, ["keyword", "social/posts/2026-12-12-ig.json", "--yes"], base)
         outputs.append(out)
         vals = {v["name"]: v["value"] for v in f.values}
-        check("M6 keyword --yes: writes the keyword, three public replies, the first DM, the resource DM and the resource name",
-              code == 0 and vals.get("br_social_guide_keyword") == "GUIDE" and vals.get("br_social_guide_first_dm") == k["keyword"]["first_dm"]
+        check("M6 keyword --yes: writes the keyword, three public replies, the first DM (saying it is automated), the resource DM, "
+              "the resource name and the button label (UX-10, UX-11)",
+              code == 0 and vals.get("br_social_guide_keyword") == "GUIDE"
+              and vals.get("br_social_guide_first_dm") == "Quick automatic message: " + k["keyword"]["first_dm"]
+              and vals.get("br_social_guide_button") == "Yes, send it"
               and vals.get("br_social_guide_resource_dm") == k["keyword"]["resource_dm"]
               and len({vals.get("br_social_guide_comment_reply_%d" % i) for i in (1, 2, 3)}) == 3
               and "br_social_guide_resource_name" in vals and not f.problems, (out, vals))
@@ -3735,17 +3775,19 @@ def ghl_tests():
         code, out = run_ghl(work, ["keyword", "social/posts/2026-12-12-ig.json", "--yes"], base)
         puts = [c for c in f.writes() if c[0] == "PUT"]
         check("M6 keyword: a changed text is updated in place (one PUT, name and value sent)",
-              code == 0 and len(puts) == 1 and puts[0][2] == {"name": "br_social_guide_first_dm", "value": k2["keyword"]["first_dm"]}, puts)
+              code == 0 and len(puts) == 1 and puts[0][2] == {"name": "br_social_guide_first_dm",
+                                                              "value": "Quick automatic message: " + k2["keyword"]["first_dm"]}, puts)
         before = {v["name"]: v["value"] for v in f.values}
         k3 = dict(k, id="2026-12-19-ig", keyword=dict(k["keyword"], word="MAP", first_dm="Thanks! Want the map? Tap Yes.",
-                                                       comment_replies=["Sent you a DM!", "Check your DMs.", "On its way to your DMs."]))
+                                                       comment_replies=["Sent you a DM!", "Check your DMs.", "Sent you a quick question."]))
         social_folder(work, k3)
         approve_by_hand(work, "2026-12-19-ig")
         code, out = run_ghl(work, ["keyword", "social/posts/2026-12-19-ig.json", "--yes"], base)
         after = {v["name"]: v["value"] for v in f.values}
         check("M6-fix M6: a second keyword post writes its own br_social_map_ values and never changes the first keyword's",
-              code == 0 and all(after.get(n) == v for n, v in before.items()) and after.get("br_social_map_first_dm") == k3["keyword"]["first_dm"]
-              and not [c for c in f.writes()[-7:] if c[0] == "PUT"], (out, after))
+              code == 0 and all(after.get(n) == v for n, v in before.items())
+              and after.get("br_social_map_first_dm") == "Quick automatic message: " + k3["keyword"]["first_dm"]
+              and not [c for c in f.writes()[-8:] if c[0] == "PUT"], (out, after))
     finally:
         f.stop()
         shutil.rmtree(str(work), ignore_errors=True)
@@ -4478,9 +4520,10 @@ def example_tests():
             check("example: the GoHighLevel preview {}changes nothing".format(step.split(" ", 1)[1].strip() + " "),
                   len(part) == 2 and "Nothing was changed" in part[1].split("```")[0], step)
         sched = json.loads(rd(soc / "ghl/schedule-2026-W50.json"))
-        check("example: --yes put three drafts and Tuesday's story in the fake Social Planner as drafts, nothing published",
-              len(sched["posts"]) == 4 and all(v["status"] == "draft" for v in sched["posts"].values())
-              and (sched["posts"].get("2026-12-08-ig-story") or {}).get("type") == "story", sched)
+        check("example: --yes put three drafts in the fake Social Planner, nothing published; Tuesday's story frames ask for a "
+              "sticker, so they stay by hand (UX-2)",
+              len(sched["posts"]) == 3 and all(v["status"] == "draft" for v in sched["posts"].values())
+              and "2026-12-08-ig-story" not in sched["posts"] and "frames 2 (question sticker) and 3 (link sticker) need a sticker" in tr, sched)
         check("M6-fix friction 2: no '1 LOOK line were' in the transcript", "1 LOOK line were" not in tr)
         check("example: GoHighLevel ran against the local fake only", "GHL_API_BASE" in rd(ex / "README.md")
               and "services.leadconnectorhq.com" not in tr)
@@ -4669,6 +4712,293 @@ def handoff_tests():
           and not any(n.split("/", 1)[-1] == "BUILDROOM_BUSINESS_FILE.md" or n == "BUILDROOM_BUSINESS_FILE.md" for n in names), len(names))
 
 
+# --- R-B: scripts and the today page (FINDINGS.md UX-1 to UX-24 where they live in scripts, PROD-5, PERF-3, PERF-5) -------
+
+def rb_page(work, post, log=True, name=None):
+    """Build work/social/Today-<id>.html with the log; returns (code, output, page text)."""
+    f = social_folder(work, post, name)
+    out = work / "social" / "Today-{}.html".format(post.get("id"))
+    code, txt = run_today(["build", f, out] + (["--log", work / "social/log.json"] if log else []), cwd=work)
+    return code, txt, (out.read_text(encoding="utf-8") if out.is_file() else "")
+
+
+def all_words(page):
+    m = re.search(r'<p class="words" id="all-words">(.*?)</p>', page, re.S)
+    return m.group(1) if m else ""
+
+
+def rb_tests():
+    tmp = Path(tempfile.mkdtemp(prefix="social-rb-"))
+    fk = fake_server()
+    try:
+        # UX-2, UX-3, UX-5, UX-15, UX-20, UX-24: a by-hand carousel with story frames that ask for stickers
+        work = tmp / "hand"
+        work.mkdir(parents=True, exist_ok=True)
+        log_init(work, "--ghl", "yes")
+        (work / "BUILDROOM_BUSINESS_FILE.md").write_text("# Build Room Business File\n\n## 1. Business Snapshot\n- **Book:** https://example.com/book\n\n"
+                                                         "## 7. Lead Capture\n- **Landing page:** live · URL: https://example.com/optin\n", encoding="utf-8")
+        post = base("ig-carousel")
+        post["stories"] = [{"image": "renders/2026-12-08-story_01.png", "alt": "New post today: your first line does the sorting."},
+                           {"image": "renders/2026-12-08-story_02.png", "alt": "Quick question: when did you last update it? Answer in the question sticker."},
+                           {"image": "renders/2026-12-08-story_03.png", "alt": "Free first line worksheet. Tap the link sticker to get it."}]
+        code, txt, pg = rb_page(work, post)
+        check("R-B today: a by-hand carousel with sticker frames builds", code == 0 and pg, txt[-300:])
+        main = pg.split("<main", 1)[-1]
+        check("R-B UX-5: the page opens with a short 'What to do today' box, before the words, with jump links",
+              'id="todo-h">What to do today' in main and main.index("What to do today") < main.index('id="caption"')
+              and 'href="#checklist"' in main and 'href="#words-to-phone"' in main and 'id="checklist"' in pg and 'id="words-to-phone"' in pg)
+        words = html_escape(all_words(pg)) and all_words(pg)
+        check("R-B UX-3: 'Send these words to your phone' holds every text in order in one plain block, with one copy button",
+              "Send these words to your phone" in pg and "email to yourself" in pg and "notes app" in pg
+              and words.index("CAPTION:") < words.index("ALT TEXT FOR SLIDE 1:") < words.index("ALT TEXT FOR SLIDE 6:") < words.index("LINK FOR STORY FRAME 3:")
+              and 'data-copy="all-words">Copy all the words<' in pg, words[:300])
+        check("R-B UX-3: the phone steps cover the words as well as the images", "For the words, open the email or note" in pg
+              and "Paste the caption from your email or note." in pg)
+        check("R-B UX-2: frame 2 gets the steps to add a Questions sticker", "Before you share frame 2:</b> add a Questions sticker" in pg
+              and "Story frame 2: add a Questions sticker" in pg)
+        check("R-B UX-2: frame 3 gets the Link sticker steps and the exact address from the Business File, section 7",
+              "Before you share frame 3:</b> add a Link sticker" in pg and "https://example.com/optin" in pg
+              and "Copy the link for story frame 3" in pg and "LINK FOR STORY FRAME 3:\nhttps://example.com/optin" in words)
+        check("R-B UX-2: frame 1 asks for no sticker", "Before you share frame 1:" not in pg)
+        check("R-B UX-19: the build prints the page's full path", "NEXT: Open {}".format((work / "social/Today-2026-12-08-ig.html").resolve()) in txt, txt[-300:])
+        post2 = dict(post, first_comment="", caption=post["caption"])
+        post2["stories"] = [dict(post["stories"][2], link="https://example.com/own")]
+        code, txt, pg2 = rb_page(tmp / "ownlink", post2, log=False)
+        check("R-B UX-2: a frame's own link wins over the Business File", code == 0 and "https://example.com/own" in pg2, txt[-200:])
+        check("R-B UX-6: 'Draft, edit before posting' once, at the top", pg.count(DRAFT) == 1)
+        check("R-B UX-24: tell your assistant, never tell Claude", "tell your assistant" in pg and "Claude" not in pg)
+        check("R-B UX-5: plain words instead of Pillar and Built on", ">Pillar<" not in pg and ">Built on<" not in pg
+              and ">Theme<" in pg and ">Taken from<" in pg)
+        check("R-B UX-23: no monthly task on the daily checklist", "Account Status" not in pg and "Once a month" not in pg)
+        check("R-B UX-4: the checklist starts open with a visible arrow", "<details open><summary>Posting checklist" in pg
+              and "summary::before" in pg and "(tap to open or close)" in pg)
+        static_checks(pg, "R-B by hand")
+
+        # UX-1: the same post, now a draft in Social Planner
+        (work / "social/ghl").mkdir(parents=True, exist_ok=True)
+        (work / "social/ghl/schedule-2026-W50.json").write_text(json.dumps(
+            {"week": "2026-W50", "posts": {"2026-12-08-ig": {"ghl_id": "x", "status": "draft", "type": "post"}}}), encoding="utf-8")
+        code, txt, pg = rb_page(work, post)
+        check("R-B UX-1: a post in Social Planner is checked there, not posted again by hand",
+              code == 0 and "in GoHighLevel Social Planner as a draft" in pg and "Do not post it again from the app" in pg
+              and "Paste the caption" not in pg and "Add the 6 slides" not in pg, txt[-200:])
+        check("R-B UX-1: its caption and slides are not sent to the phone, but the by-hand story still is",
+              "CAPTION:" not in all_words(pg) and "LINK FOR STORY FRAME 3:" in all_words(pg) and "Getting the images onto your phone" in pg
+              and "Post the story frames in order from the Instagram app" in pg)
+        (work / "social/ghl/schedule-2026-W50.json").write_text(json.dumps(
+            {"week": "2026-W50", "posts": {"2026-12-08-ig": {"status": "scheduled", "type": "post"},
+                                           "2026-12-08-ig-story": {"status": "scheduled", "type": "story"}}}), encoding="utf-8")
+        code, txt, pg = rb_page(work, post)
+        check("R-B UX-2: stories that went through Social Planner never mention a sticker step",
+              code == 0 and "Before you share frame" not in pg and "Questions sticker" not in pg and "Link sticker" not in pg
+              and "in Social Planner as one story" in pg and "scheduled" in pg and "Send these words to your phone" not in pg, txt[-200:])
+        run_py(LOGPY, ["init", "--ghl", "no", "--date", "2026-12-01"], work)
+        code, txt, pg = rb_page(work, post)
+        check("R-B UX-1: with GoHighLevel off in the log, the record is not used", "Social Planner" not in pg and "Paste the caption" in pg)
+        code, txt, pg = rb_page(work, post, log=False)
+        check("R-B UX-1: without --log the page stays by hand", "Social Planner" not in pg)
+
+        # UX-1: the keyword post, by hand and with the workflow
+        work = tmp / "kw"
+        work.mkdir(parents=True, exist_ok=True)
+        log_init(work, "--ghl", "yes")
+        kp = base("ig-keyword")
+        code, txt, pg = rb_page(work, kp)
+        check("R-B UX-1: without the workflow, the first DM is sent by hand, with its own copy button",
+              code == 0 and "send the first DM by hand" in pg and ">Copy the first DM<" in pg and ">Copy public reply 2<" in pg
+              and "FIRST DM:" in all_words(pg), txt[-300:])
+        (work / "social/ghl").mkdir(parents=True, exist_ok=True)
+        (work / "social/ghl/keyword-guide.json").write_text(json.dumps({"post": kp["id"], "keyword": "GUIDE"}), encoding="utf-8")
+        code, txt, pg = rb_page(work, kp)
+        low = pg.lower()
+        check("R-B UX-1: with the workflow live, the page never asks for a DM by hand and warns of two private messages",
+              code == 0 and "by hand" in low and "send the first dm by hand" not in low and "two private messages" in pg
+              and "Copy the first DM" not in pg and "FIRST DM:" not in all_words(pg), txt[-300:])
+        check("R-B UX-11: the page shows the first DM as the workflow sends it, saying it is automated",
+              "Quick automatic message: " + html_escape(kp["keyword"]["first_dm"]) in pg)
+        (work / "social/ghl/keyword-guide.json").write_text(json.dumps({"post": "another-post", "keyword": "GUIDE"}), encoding="utf-8")
+        code, txt, pg = rb_page(work, kp)
+        check("R-B UX-1: a keyword record for another post does not count", "send the first DM by hand" in pg)
+
+        # UX-13, UX-14, UX-16, UX-19, UX-20: the checker
+        for name, alt, looked in (("a 'Slide 2:' label", "Slide 2: number 1, plain words here", True),
+                                  ("a color and typeface", "Cream card with deep teal serif words: hello there", True),
+                                  ("the words first", "Your first line does the sorting, in large type", False)):
+            p = base("ig-card")
+            p["images"][0]["alt"] = alt
+            f = tmp / "alt.json"
+            f.write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
+            code, out = run_check(["post", f])
+            check("R-B UX-14: alt text with {} {} a LOOK".format(name, "is" if looked else "is not"),
+                  code == 0 and ("LOOK: alt-text:" in out) == looked, out)
+        p = base("ig-keyword")
+        p["keyword"]["comment_replies"][2] = "On its way to your inbox now."
+        f = tmp / "kw.json"
+        f.write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
+        code, out = run_check(["post", f])
+        check("R-B UX-16: a public reply that says the resource is on its way is a keyword FIX", code == 1 and "keyword comment reply 3" in out, out)
+        rd_ = tmp / "social/reels"
+        rd_.mkdir(parents=True)
+        (rd_ / "2026-12-10.json").write_text(json.dumps(base("ig-reel")), encoding="utf-8")
+        code, out = run_check(["post", rd_ / "2026-12-10.json"])
+        check("R-B UX-19: checking a Reel brief says to hand it to the Video Director, not to build today's page from it",
+              code == 0 and "Video Director" in out.split("NEXT:")[-1] and "build social/posts/2026-12-10-ig.json" in out, out)
+        code, out = run_check(["post", POSTS / "ig-card.json"])
+        check("R-B UX-20: the checker's NEXT names the dated page", "social/Today-2026-12-09-ig.html" in out, out)
+        sk = rd(SK / "SKILL.md") + rd(REF / "todays-post.md")
+        check("R-B UX-20: SKILL.md and todays-post.md use the dated page name", "Today-<id>.html" in sk and "social/Today.html" not in sk
+              and "`Today.html`" not in sk)
+        src = rd(TODAY)
+        check("R-B UX-20: social_today.py suggests the dated page name", "social/Today.html" not in src and "Today-<id>.html" in src)
+
+        # UX-18: the refusal after a final no
+        work = tmp / "no"
+        work.mkdir(parents=True, exist_ok=True)
+        log_init(work)
+        (work / "said.txt").write_text("How does it work?", encoding="utf-8")
+        run_py(LOGPY, ["dm", "add", "--platform", "ig", "--who", "Lou", "--situation", "how", "--said-file", "said.txt", "--at", "2026-12-10T09:00"], work)
+        (work / "no.txt").write_text("No thanks, please stop.", encoding="utf-8")
+        run_py(LOGPY, ["dm", "said", "D1", "--said-file", "no.txt", "--situation", "no", "--at", "2026-12-10T10:00"], work)
+        (work / "close.txt").write_text(social_check_module().close_lines()[0], encoding="utf-8")
+        run_py(LOGPY, ["dm", "reply", "D1", "--text-file", "close.txt", "--at", "2026-12-10T11:00"], work)
+        (work / "more.txt").write_text("Just checking in!", encoding="utf-8")
+        code, out = run_py(LOGPY, ["dm", "reply", "D1", "--text-file", "more.txt", "--at", "2026-12-11T11:00"], work)
+        check("R-B UX-18: after a final no the refusal says send nothing more, never 'Fix that'",
+              code == 2 and "NEXT: Send nothing more to Lou" in out and "Fix that" not in out and one_next(out), out)
+        code, out = run_py(LOGPY, ["dm", "stage", "D1", "talking"], work)
+        check("R-B UX-18: moving a final no along is refused the same way", code == 2 and "Fix that" not in out and "Send nothing more" in out, out)
+
+        # PERF-3: due shows the last 14 days with one count line; --all lists every one; a long log stays quick
+        work = tmp / "due"
+        work.mkdir(parents=True, exist_ok=True)
+        log_init(work)
+        lp = work / "social/log.json"
+        data = json.loads(lp.read_text(encoding="utf-8"))
+        import datetime as _dt
+        start = _dt.datetime(2024, 1, 1, 9, 0)
+        for i in range(3000):
+            at = (start + _dt.timedelta(hours=7 * i)).strftime("%Y-%m-%dT%H:%M")
+            no = i % 7 == 0
+            data["dms"].append({"id": "D{}".format(i + 1), "platform": "instagram", "who": "Person {}".format(i), "situation": "no" if no else "how",
+                                "stage": "no" if no else "talking", "stages": [{"stage": "no" if no else "talking", "date": at[:10]}],
+                                "messages": [{"from": "them", "at": at, "text": "hello", "situation": "how"}]})
+            if no:
+                data["suppressed"].append({"key": "person{}".format(i), "platform": "instagram", "date": at[:10]})
+        data["last_dm"] = 3000
+        lp.write_text(json.dumps(data), encoding="utf-8")
+        last = start + _dt.timedelta(hours=7 * 2999)
+        t0 = time.time()
+        code, out = run_py(LOGPY, ["due", "--now", (last + _dt.timedelta(hours=30)).strftime("%Y-%m-%dT%H:%M")], work)
+        took = time.time() - t0
+        rows = [l for l in out.splitlines() if l.startswith("D")]
+        check("R-B PERF-3: due on 3,000 conversations finishes in under 3 seconds", code == 0 and took < 3, round(took, 2))
+        check("R-B PERF-3: due lists only the last 14 days and counts the older ones in one line",
+              0 < len(rows) <= 14 * 24 // 7 + 2 and re.search(r"^\d[\d,]* older conversations still have their message last: social_log.py due --all$", out, re.M)
+              and one_next(out), out[-400:])
+        code, out = run_py(LOGPY, ["due", "--all", "--now", (last + _dt.timedelta(hours=30)).strftime("%Y-%m-%dT%H:%M")], work)
+        rows_all = [l for l in out.splitlines() if l.startswith("D")]
+        check("R-B PERF-3: due --all lists every waiting conversation", code == 0 and len(rows_all) == 3000 - len(range(0, 3000, 7))
+              and "older conversation" not in out, len(rows_all))
+        check("R-B PERF-3: after_no takes the final-no list built once", "nos=None" in rd(SK / "scripts/social_check.py")
+              and "blocked(data, d, nos)" in rd(LOGPY))
+
+        # UX-7, UX-21: the scorecard
+        work = tmp / "card"
+        work.mkdir(parents=True, exist_ok=True)
+        log_init(work)
+        log_post(work, "2026-12-08-ig", "2026-12-08")
+        log_post(work, "2026-12-11-ig", "2026-12-11", fmt="reel")
+        code, out = run_py(SCOREPY, ["week", "--week", "2026-W50"], work)
+        card = rd(work / "social/scorecards/2026-W50.md") if code == 0 else ""
+        rows = {l.split("|")[1].strip(): l for l in card.splitlines() if l.startswith("| ") and not l.startswith("| |")}
+        check("R-B UX-21: the first week says so once, and the Last week column says 'first week', not 'not counted'",
+              "First week, nothing to compare yet" in card and all(r.split("|")[3].strip() == "first week" for k, r in rows.items() if k not in ("Week", "2026-W50")), card[:600])
+        check("R-B UX-21: Reels are counted on their own row, apart from feed posts",
+              "| Posts (feed) | 1 |" in card and "| Reels | 1 |" in card and "1 a week (your rhythm)" in card, card[:800])
+        check("R-B UX-7: the card says where each number is found (in your app's insights, marked general) and how to get the Meta export",
+              "## Where to find each number" in card and "in your app's insights" in card and "(general)" in card
+              and "Meta Business Suite" in card and "social_scorecard.py inspect" in card)
+        check("R-B UX-23: the monthly Account Status check is on the scorecard in a month's first week",
+              "## Once a month" in card and "Account Status" in card)
+        code, out = run_py(SCOREPY, ["week", "--week", "2026-W51"], work)
+        card2 = rd(work / "social/scorecards/2026-W51.md") if code == 0 else ""
+        check("R-B UX-23: and not in the other weeks; the second week compares with the first", "Once a month" not in card2
+              and "First week, nothing to compare yet" not in card2 and "| Reels | 0 | 1 |" in card2, card2[:800])
+
+        # GoHighLevel: PERF-5 progress lines, UX-2 sticker frames by hand, UX-10 and UX-11 keyword output, PROD-5
+        f = fk.Fake()
+        b = f.start()
+        try:
+            work = tmp / "ghl"
+            work.mkdir(parents=True, exist_ok=True)
+
+            def stickers_in(p):
+                p["stories"] = [{"image": "renders/st_01.jpg", "alt": "Quick question: which one? Answer in the question sticker."},
+                                {"image": "renders/st_02.jpg", "alt": "The worksheet is free. Tap the link sticker to get it."}]
+            wf, ids = ghl_week(work, ig_change=stickers_in)
+            for n in (1, 2):
+                (work / "social/renders/st_{:02d}.jpg".format(n)).write_bytes(tiny_jpeg())
+            approve_by_hand(work, ids[0])
+            run_py(LOGPY, ["approve-week", "--week", wf.stem, "--posts"] + ids + ["--words", "go ahead", "--replace"], work)
+            code, out = run_ghl(work, ["schedule", wf, "--yes"], b)
+            lines = out.splitlines()
+            ups = [l for l in lines if l.startswith("  uploading ")]
+            mades = [l for l in lines if re.match(r"  made \d+ of \d+: ", l)]
+            check("R-B PERF-5: schedule --yes prints one progress line per upload and per post, before the summary",
+                  code == 0 and len(ups) == 6 + len(base("fb-post").get("images") or []) and ups[0].startswith("  uploading 1 of {}: ".format(len(ups)))
+                  and len(mades) == 2
+                  and lines.index(mades[-1]) < lines.index(next(l for l in lines if l.startswith("Done: "))) and one_next(out), out)
+            check("R-B PERF-5: progress lines are flushed as they are printed", rd(GHLPY).count("flush=True") >= 2)
+            check("R-B UX-2: story frames that need a sticker are never put in Social Planner; they are listed by hand",
+                  not [x for x in f.posts if x.get("type") == "story"] and "need a sticker and Social Planner cannot add one" in out, out)
+
+            k = base("ig-keyword")
+            k.update(id="2026-12-12-ig", date="2026-12-12")
+            social_folder(work, k)
+            approve_by_hand(work, "2026-12-12-ig")
+            code, out = run_ghl(work, ["keyword", "social/posts/2026-12-12-ig.json"], b)
+            check("R-B UX-10: keyword prints the timing steps (post live first; reply by hand to earlier comments) and the button value",
+                  code == 0 and "0. Timing" in out and "already live" in out and "reply by hand to any comment that came" in out
+                  and "br_social_guide_button: Yes, send it" in out and "{{ custom_values.br_social_guide_button }}" in out, out)
+            check("R-B UX-11: the console says the first DM says it is automated, and shows it that way",
+                  "Recommended:" not in out and "br_social_guide_first_dm: Quick automatic message: " in out, out)
+            check("R-B UX-1: the preview writes no keyword record", not (work / "social/ghl/keyword-guide.json").exists())
+            code, out = run_ghl(work, ["keyword", "social/posts/2026-12-12-ig.json", "--yes"], b)
+            rec = json.loads(rd(work / "social/ghl/keyword-guide.json")) if (work / "social/ghl/keyword-guide.json").is_file() else {}
+            check("R-B UX-1: keyword --yes records that this post's workflow texts are in GoHighLevel", code == 0 and rec.get("post") == "2026-12-12-ig", (out, rec))
+        finally:
+            f.stop()
+
+        # PROD-5: a moved or removed route after the first call, or with a route-not-found body
+        for name, gone, args, expect_changed in (
+                ("a route-not-found body on the first call", {("GET", "/accounts"): (404, "Cannot GET /social-media-posting/x/accounts")}, ["results", "--week", "2026-W50"], True),
+                ("a 404 after the accounts call succeeded", {("POST", "/statistics"): (404, "Not Found")}, ["results", "--week", "2026-W50"], True),
+                ("a 405 after the accounts call succeeded", {("POST", "/statistics"): (405, "fake")}, ["results", "--week", "2026-W50"], True),
+                ("a 410 after the accounts call succeeded", {("POST", "/statistics"): (410, "fake")}, ["results", "--week", "2026-W50"], True),
+                ("a plain 404 on the first call", {("GET", "/custom-values"): (404, "Location not found")}, ["keyword", "social/posts/k.json"], False)):
+            f = fk.Fake()
+            b = f.start()
+            try:
+                work = tmp / ("prod5-" + str(len(name)))
+                work.mkdir(parents=True, exist_ok=True)
+                log_init(work)
+                social_folder(work, dict(base("ig-keyword"), id="k"), "k")
+                f.gone = gone
+                code, out = run_ghl(work, args, b)
+                changed = "GoHighLevel has changed this part of its API" in out
+                if expect_changed:
+                    ok = (code == 2 and changed and "Nothing was changed." in out and "Post from your Today page by hand" in out
+                          and "Build Room support" in out and "Key Ring" not in out and "GHL_LOCATION_ID" not in out and one_next(out))
+                else:
+                    ok = code == 2 and not changed and "GHL_LOCATION_ID" in out and "Key Ring" in out and one_next(out)
+                check("R-B PROD-5: {} {}".format(name, "says GoHighLevel changed its API, nothing changed, post by hand, tell support"
+                                                   if expect_changed else "keeps the Key Ring advice"), ok, out)
+            finally:
+                f.stop()
+    finally:
+        shutil.rmtree(str(tmp), ignore_errors=True)
+
+
 def main():
     if not (REPO / "shared/business-file-protocol.md").exists():
         print("BUILDROOM_REPO does not point at the repo's buildroom/ folder: {}".format(REPO))
@@ -4701,6 +5031,7 @@ def main():
     registration_tests()
     handoff_tests()
     ra_safety_tests()
+    rb_tests()
     example_tests()
     passed = sum(1 for _, ok in RESULTS if ok)
     print("\n{}/{} checks passed".format(passed, len(RESULTS)))

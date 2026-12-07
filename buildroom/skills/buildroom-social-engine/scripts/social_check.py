@@ -74,7 +74,8 @@ RULES = [
     ("testimonial", "FIX", "A client story, client words, or any result a client, member, student or a person you describe "
      "achieved, only with a Proof Engine story that has social scope; never a made-up or placeholder testimonial.",
      "FTC official: Consumer Reviews and Testimonials Rule, 16 CFR 465, effective Oct 21, 2024"),
-    ("alt-text", "FIX", "Alt text of at least 15 characters for every slide, story frame and image.",
+    ("alt-text", "FIX", "Alt text of at least 15 characters for every slide, story frame and image. Alt text that starts with a "
+     "label (\"Slide 2:\") or names colors, typefaces or layout is a LOOK: start with the words on the image.",
      "Meta official: Instagram blog, Nov 28, 2018 and Instagram Help, n.d. (each carousel image needs its own)"),
     ("reel-length", "FIX", "A Reel of at most 3 minutes, with a first 3 second hook, on-screen text, and the Video Director "
      "handoff. Outside 30 to 90 seconds, or an avatar, is a LOOK.",
@@ -605,11 +606,14 @@ def no_people(data):
     """{key: entry} for everyone the log holds a final no for. Entries are {"key", "platform", "date"} (the one-way key
     alone, so a forgotten person's no still holds; "who" is filled from their conversation when it is still logged, or
     None); an older log's {"who", ...} entries and "platform:name" strings still count."""
-    out = {}
+    out, first = {}, {}
+    for d in data.get("dms") or []:
+        if isinstance(d, dict):
+            first.setdefault(who_key(d.get("who")), d)
     for x in data.get("suppressed") or []:
         if isinstance(x, dict) and isinstance(x.get("key"), str) and who_key(x["key"]):
             k = who_key(x["key"])
-            d = next((d for d in data.get("dms") or [] if isinstance(d, dict) and who_key(d.get("who")) == k), None)
+            d = first.get(k)
             out.setdefault(k, dict(x, who=d.get("who") if d else None, dm=d.get("id") if d else None))
         elif isinstance(x, dict) and isinstance(x.get("who"), str):
             out.setdefault(who_key(x["who"]), x)
@@ -623,10 +627,11 @@ def no_people(data):
     return out
 
 
-def after_no(data, d):
+def after_no(data, d, nos=None):
     """For a conversation whose person said a final no: "open" (they wrote first again; answer what they asked),
-    "close" (one closing line may go) or "closed" (nothing more). None when the person never said no."""
-    if who_key(d.get("who")) not in no_people(data):
+    "close" (one closing line may go) or "closed" (nothing more). None when the person never said no. Pass nos (from
+    no_people) when asking about many conversations, so the list is built once."""
+    if who_key(d.get("who")) not in (no_people(data) if nos is None else nos):
         return None
     if d.get("reopened"):
         return "open"
@@ -993,6 +998,9 @@ def check_post(p, name, fix, look):
             if not isinstance(alt, str) or len(alt.strip()) < 15:
                 F("alt-text", "Write alt text of at least 15 characters that says what the image shows and repeats its words.",
                   "{} {}".format(word, n))
+            elif ALT_LABEL.match(alt.strip()) or ALT_DESIGN.search(alt):
+                L("alt-text", "Start the alt text with the words on the image. Leave out labels like \"Slide 2:\" (Instagram says "
+                  "which slide it is) and colors, typefaces or layout, which can be wrong.", "{} {}".format(word, n))
 
     check_reel(p, F, L)
 
@@ -1054,6 +1062,30 @@ def hashtags(cap):
     return [t for run in re.findall(r"(?<![\w&/#])#[\w#]+", norm(cap)) for t in run.split("#") if re.search(r"[^\W\d_]", t)]
 
 
+# Alt text that starts with a label, or describes the design instead of the words (UX-14, UX-13).
+ALT_LABEL = re.compile(r"(?:slide|story\s+frame|frame|image|card|picture|reel\s+cover|cover)\s*\d*\s*:", re.I)
+ALT_DESIGN = re.compile(r"\b(?:serif|sans|typeface|font|bold\s+type|background|layout|cream|teal|beige|navy|ivory)\b", re.I)
+# A public comment reply that says the resource is already sent, while the first DM asks a question first (UX-16).
+SENT_ALREADY = re.compile(r"\bon\s+(?:its|it's)\s+way\b|\bsent\s+(?:it|you\s+(?:it|the\s+\w+))\b|\bhere\s+it\s+is\b|"
+                          r"\b(?:it's|it\s+is)\s+in\s+your\s+(?:inbox|dms?)\b|\bin\s+your\s+inbox\s+now\b", re.I)
+STICKERS = (("link", re.compile(r"\blink\s+sticker\b", re.I)), ("question", re.compile(r"\bquestions?\s+sticker\b", re.I)),
+            ("poll", re.compile(r"\bpoll\s+sticker\b", re.I)))
+AUTO_DM = "Quick automatic message: "
+
+
+def stickers(item):
+    """The stickers a story frame asks for ("link", "question", "poll"), read from its words and alt text."""
+    words = " ".join(str(item.get(k)) for k in ("alt", "headline", "title", "body", "kicker", "text") if isinstance(item, dict)
+                     and isinstance(item.get(k), str))
+    return [name for name, rx in STICKERS if rx.search(words)]
+
+
+def auto_first_dm(text):
+    """The first DM as GoHighLevel's workflow sends it: it says it is an automated message (Meta's recommendation)."""
+    t = str(text or "").strip()
+    return t if re.search(r"\bautomat(?:ic|ed)\b", t, re.I) else AUTO_DM + t
+
+
 def check_keyword(k, cap, asked, F, L):
     resource = norm(str(k.get("resource") or ""))
     named = [w for w in re.findall(r"[a-z0-9]+", resource.lower())
@@ -1082,6 +1114,11 @@ def check_keyword(k, cap, asked, F, L):
         F("keyword", "Write the message that sends the resource once the person replies.", "keyword resource DM")
     if k.get("send_after_reply") is False:
         F("keyword", "Send the resource only after the person replies; one private reply per comment, then wait.", "keyword send_after_reply")
+    for n, x in enumerate(as_list(k.get("comment_replies")), 1):
+        if isinstance(x, str) and SENT_ALREADY.search(norm(x)):
+            F("keyword", "This public reply says the resource is already on its way, but the first DM asks a question first. "
+              "Say something like \"Sent you a quick question by DM. Check Message Requests if you do not follow me.\"",
+              "keyword comment reply {}".format(n))
     replies = {norm(x).strip().lower() for x in as_list(k.get("comment_replies")) if isinstance(x, str) and x.strip()}
     if len(replies) < 2:
         L("keyword", "Write a few different public comment replies so the answers do not all read the same.", "keyword comment replies")
@@ -1521,7 +1558,11 @@ def main(argv):
     if cmd == "post":
         head = "Checked {}: {}.".format(names[0] if names else args[0], summary(p) if names else "unreadable")
         script = "python3 social_check.py post " + args[0] + (" --log " + log if log else "")
-        done = "Build today's page with social_today.py, labeled draft, edit before posting."
+        pid = str(p.get("id") or Path(args[0]).stem) if names else Path(args[0]).stem
+        done = ("Hand this Reel brief to the Video Director (\"make me a content video\"). The today page comes from the post "
+                "file: social_today.py build social/posts/{0}.json social/Today-{0}.html --log social/log.json".format(pid)
+                if Path(args[0]).resolve().parent.name == "reels" else
+                "Build today's page: python3 social_today.py build {} social/Today-{}.html --log social/log.json".format(args[0], pid))
     else:
         head = "Checked {} posts for the week.".format(len(args))
         script = "python3 social_check.py week " + " ".join(args) + (" --log " + log if log else "")

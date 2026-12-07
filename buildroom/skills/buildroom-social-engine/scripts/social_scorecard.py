@@ -14,7 +14,7 @@ and at most one thing to change. Never contacts Instagram, Facebook or GoHighLev
 The week: --week, or --from its Monday, or by default the last complete Monday to Sunday week before today (or --date).
 
 Typed numbers (social/manual/<week>.json; every key optional):
-  {"posts": 3, "reach": 900, "saves": 14, "shares": 6, "profile_visits": 40, "link_clicks": 5, "dms_started": 4,
+  {"posts": 3, "reels": 1, "reach": 900, "saves": 14, "shares": 6, "profile_visits": 40, "link_clicks": 5, "dms_started": 4,
    "signups": 2, "calls_booked": 1}
 A "followers" key is ignored with a note: follower count is never a goal here.
 
@@ -40,7 +40,8 @@ from pathlib import Path  # noqa: E402
 
 # key, label, what "a starting point" is for it ("" for information only)
 METRICS = [
-    ("posts", "Posts", "your rhythm"),
+    ("posts", "Posts (feed)", "your rhythm"),
+    ("reels", "Reels", "your rhythm"),
     ("reach", "Reach (information only)", ""),
     ("saves", "Saves", "above your own four-week average"),
     ("shares", "Shares or sends", "above your own four-week average"),
@@ -66,6 +67,16 @@ COLUMNS = {
     "description": ("description", "caption", "title", "posttext"),
 }
 NEVER_A_GOAL = "follower count is never a goal here"
+# Where each number is found (UX-7). research/ names no tap-by-tap path, so these say "in your app's insights" (general).
+WHERE = [
+    ("Posts and Reels", "your profile grid; the log counts the ones you told your assistant you posted."),
+    ("Reach, saves, shares or sends, profile visits, link clicks", "in your app's insights, for each post (general)."),
+    ("DMs started and messages answered", "the log, from the conversations you logged with your assistant."),
+    ("Sign-ups", "your email list, or your contacts in GoHighLevel."),
+    ("Calls booked", "your calendar, or the log when you move leads along (social_log.py dm stage)."),
+    ("The Meta export", "Meta Business Suite or Insights can export your post results as a CSV file (general). Save it in "
+     "social/exports/, then check it first with social_scorecard.py inspect social/exports/<file>.csv."),
+]
 DATES = {"mdy": "md", "dmy": "dm"}  # --dates: how the member's Meta export writes 08/12/2026
 
 
@@ -277,7 +288,8 @@ def from_log(path, start, end):
         except (TypeError, ValueError):
             pass
     stages = [s for d in as_list(data.get("dms")) if isinstance(d, dict) for s in as_list(d.get("stages")) if isinstance(s, dict)]
-    nums = {"posts": len(posts), "dms_started": len(started)}
+    reels = [p for p in posts if p.get("format") == "reel"]
+    nums = {"posts": len(posts) - len(reels), "reels": len(reels), "dms_started": len(started)}
     # Calls booked count from the log only when the member moves leads along with dm stage; otherwise "not tracked".
     if any(s.get("stage") in ("resource-sent", "call-booked", "client") for s in stages):
         nums["calls_booked"] = sum(1 for s in stages if s.get("stage") == "call-booked" and inside(s.get("date")))
@@ -510,10 +522,11 @@ def cmd_week(a):
             if key in sources.get(src, {}):
                 numbers[key] = {"value": sources[src][key], "source": src}
                 break
-    if exported and numbers.get("posts", {}).get("source") == "log" and exported > numbers["posts"]["value"]:
+    logged = lognums["posts"] + lognums["reels"]
+    if exported and numbers.get("posts", {}).get("source") == "log" and exported > logged:
         notes.append("The export lists {} posts this week and the log {}; the card counts the export's {}. Log the missing posts "
-                     "(social_log.py post) so the offer rotation and the keyword count stay right.".format(exported, numbers["posts"]["value"], exported))
-        numbers["posts"] = {"value": exported, "source": "export (more posts than the log)"}
+                     "(social_log.py post) so the offer rotation and the keyword count stay right.".format(exported, logged, exported))
+        numbers["posts"] = {"value": exported - lognums["reels"], "source": "export (more posts than the log)"}
     untracked = "calls_booked" not in numbers
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -527,6 +540,7 @@ def cmd_week(a):
     prev = card(wk(start - dt.timedelta(days=7)) + ".json")
     before = [c for c in (card(p.name) for p in sorted(out.glob("*-W*.json")) if p.stem < week) if c][-4:]
     rhythm = st.get("posts_per_week", 3) if isinstance(st.get("posts_per_week"), int) else 3
+    no_reels = st.get("reel_style") in ("none", "no")
     change = one_change(numbers, rhythm, before)
     by_id = {p.get("url"): p.get("id") for p in posts if p.get("url")}
     for t in top:
@@ -537,17 +551,21 @@ def cmd_week(a):
 
     md = ["# Social scorecard, {} ({} to {})".format(week, start, end), ""]
     md += ["> {}".format(x) for x in notes] + ([""] if notes else [])
+    if prev is None:
+        md += ["First week, nothing to compare yet: the Last week column fills in from next week.", ""]
+    last = (lambda key: "first week") if prev is None else (lambda key: fmt(value(prev, key)))
     md += ["| | This week | Last week | A starting point | Where this number came from |", "|---|---|---|---|---|"]
     for key, label, target in METRICS:
         here = numbers.get(key)
-        tgt = "{} a week (your rhythm)".format(rhythm) if key == "posts" else (target or "information only")
+        tgt = ("{} a week (your rhythm)".format(rhythm) if key == "posts" else
+               ("none (you chose no Reels)" if no_reels else "1 a week (your rhythm)") if key == "reels" else (target or "information only"))
         if target.startswith("above") and len(before) < 4:
             tgt = "set after four weeks of your own numbers"
         if key == "calls_booked" and untracked:
             md.append("| {} | not tracked | {} | {} | not tracked: type it, or move leads with social_log.py dm stage |".format(
-                label, fmt(value(prev, key)), tgt))
+                label, last(key), tgt))
             continue
-        md.append("| {} | {} | {} | {} | {} |".format(label, fmt(here and here["value"]), fmt(value(prev, key)), tgt,
+        md.append("| {} | {} | {} | {} | {} |".format(label, fmt(here and here["value"]), last(key), tgt,
                                                     here["source"] if here else "not counted"))
     trend = before[-3:] + [rec]
     md += ["", "## Four-week trend", "", "| Week | Posts | Saves and shares | Profile visits | DMs started | Sign-ups | Calls booked |",
@@ -564,6 +582,12 @@ def cmd_week(a):
             md.append("- {} {}: {} saves and shares{}. Save it: social_log.py winner --id {} --why-file FILE".format(
                 t["date"], t["about"] or t["link"] or "a post", t["saves_and_shares"], " ({})".format(t["link"]) if t["link"] else "",
                 t["id"] or "<post id>"))
+    md += ["", "## Where to find each number", "",
+           "General: Instagram and Facebook move their menus, so these are the usual places, not tap-by-tap steps.", ""] + [
+        "- **{}:** {}".format(k, v) for k, v in WHERE]
+    if start.day <= 7:
+        md += ["", "## Once a month", "", "In the Instagram app, check Settings, then Account Status. If anything is marked there, tell "
+               "your assistant before you post again."]
     md += ["", "_Targets are a starting point, recalibrate after four weeks of your own numbers. There is no reliable public benchmark "
                "for these, so the card compares you with yourself. Reach is shown for information only, and " + NEVER_A_GOAL + "._"]
     (out / (week + ".md")).write_text("\n".join(md) + "\n", encoding="utf-8")

@@ -8,7 +8,8 @@ Platform facts carry their source type and date (`platform-principles.md` explai
 
 | Number | What it is | Where it usually comes from |
 |---|---|---|
-| Posts | posts published this week | the log (`social_log.py post`); the Meta export when it lists more posts than the log, labeled "export (more posts than the log)" |
+| Posts (feed) | feed posts published this week, Reels not included | the log (`social_log.py post`); the Meta export when it lists more posts than the log, labeled "export (more posts than the log)" |
+| Reels | Reels published this week, counted on their own row | the log (a post logged with `--format reel`), or typed as `reels` |
 | Reach | accounts that saw the posts; information only, never a target | the Meta export, GoHighLevel, or typed |
 | Saves | times the posts were saved | the Meta export, GoHighLevel, or typed |
 | Shares or sends | times the posts were shared or sent in a DM | the Meta export, GoHighLevel, or typed |
@@ -30,7 +31,7 @@ Every number on the card says where it came from, in its own column:
 - **GoHighLevel:** the results file `ghl_social.py results` writes (`ghl-integration.md`). It lists every number GoHighLevel did not return, for the member to type. A results file that says it came from another tool is refused; type those numbers instead.
 - **log:** counted from `social/log.json`.
 
-When two places give the same number, the typed one wins, then the export, then GoHighLevel, then the log. One exception: posts come from the log unless the export lists more posts that week, and then the note says to log the missing ones. A number nobody counted shows "not counted", never a zero; calls booked show "not tracked" until the member moves leads with `dm stage`.
+When two places give the same number, the typed one wins, then the export, then GoHighLevel, then the log. One exception: posts come from the log unless the export lists more posts that week, and then the note says to log the missing ones. A number nobody counted shows "not counted", never a zero; in the first week the Last week column says "first week" (nothing to compare yet); calls booked show "not tracked" until the member moves leads with `dm stage`.
 
 Typed numbers look like this (every key optional):
 
@@ -47,7 +48,7 @@ python3 social_scorecard.py week --week 2026-W50 --manual social/manual/2026-W50
     --export social/exports/posts.csv --ghl social/ghl/results-2026-W50.json
 ```
 
-Only `--log` (default `social/log.json`) is needed; the rest are added when the member has them. Without `--week`, the card is for the last complete Monday to Sunday week (on a Sunday, the week ending that day). It writes `social/scorecards/<week>.md` and a `.json` beside it, with last week and a four-week trend.
+Only `--log` (default `social/log.json`) is needed; the rest are added when the member has them. Without `--week`, the card is for the last complete Monday to Sunday week (on a Sunday, the week ending that day). It writes `social/scorecards/<week>.md` and a `.json` beside it, with last week and a four-week trend, a "Where to find each number" list (the usual places, marked general: in your app's insights; research names no tap-by-tap path), and, in the first week of a month, the monthly Account Status check (it is not on the daily checklist).
 
 ## 4. Targets: a starting point
 

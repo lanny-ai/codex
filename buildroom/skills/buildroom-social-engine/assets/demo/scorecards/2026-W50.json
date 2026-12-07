@@ -4,7 +4,11 @@
  "to": "2026-12-13",
  "numbers": {
   "posts": {
-   "value": 4,
+   "value": 3,
+   "source": "typed"
+  },
+  "reels": {
+   "value": 1,
    "source": "typed"
   },
   "reach": {

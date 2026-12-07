@@ -181,35 +181,35 @@ AUTHOR = "Rowan Hale, Second Act Coaching"
 BRAND = "../../Design/System/tokens.json"
 CAROUSEL = [
     {"kind": "hook", "title": "Your old job taught you *more* than your résumé says.", "sub": "Four skills that carry over after 50",
-     "alt": "Slide 1: cream card, large deep teal serif words: Your old job taught you more than your résumé says. Below: four skills that carry over after 50."},
+     "alt": "Your old job taught you more than your résumé says. Below it: four skills that carry over after 50."},
     {"kind": "point", "title": "Calm on the bad day", "body": "You have handled the worst day before. A new team notices that early.",
-     "alt": "Slide 2: number 1, Calm on the bad day. You have handled the worst day before. A new team notices that early."},
+     "alt": "1. Calm on the bad day. You have handled the worst day before. A new team notices that early."},
     {"kind": "point", "title": "Explaining hard things simply", "body": "Years of training new people is teaching. Call it that.",
-     "alt": "Slide 3: number 2, Explaining hard things simply. Years of training new people is teaching. Call it that."},
+     "alt": "2. Explaining hard things simply. Years of training new people is teaching. Call it that."},
     {"kind": "point", "title": "Knowing who to ask", "body": "A network built over decades is a skill, not luck.",
-     "alt": "Slide 4: number 3, Knowing who to ask. A network built over decades is a skill, not luck."},
+     "alt": "3. Knowing who to ask. A network built over decades is a skill, not luck."},
     {"kind": "point", "title": "Finishing what you start", "body": "Long years in one place show you stay through the hard middle.",
-     "alt": "Slide 5: number 4, Finishing what you start. Long years in one place show you stay through the hard middle."},
+     "alt": "4. Finishing what you start. Long years in one place show you stay through the hard middle."},
     {"kind": "cta", "title": "Which one is yours?", "sub": "Save this for the next time you feel you are starting from zero.",
-     "alt": "Slide 6: Which one is yours? Save this for the next time you feel you are starting from zero."},
+     "alt": "Which one is yours? Save this for the next time you feel you are starting from zero."},
 ]
 STORY_FRAMES = [
     {"kicker": "New post", "title": "Four skills your old job gave you", "body": "Swipe through it on my feed today.",
-     "alt": "Story frame 1: New post. Four skills your old job gave you. Swipe through it on my feed today."},
+     "alt": "New post. Four skills your old job gave you. Swipe through it on my feed today."},
     {"kicker": "Quick question", "title": "Which skill did your last job teach you?", "body": "Answer in the question sticker.",
-     "alt": "Story frame 2: Quick question. Which skill did your last job teach you? Answer in the question sticker."},
+     "alt": "Quick question. Which skill did your last job teach you? Answer in the question sticker."},
     {"kicker": "Free worksheet", "title": "Map your own skills", "body": "The Second Act Skills Map. Tap the link sticker.",
-     "alt": "Story frame 3: Free worksheet. Map your own skills. The Second Act Skills Map. Tap the link sticker."},
+     "alt": "Free worksheet. Map your own skills. The Second Act Skills Map. Tap the link sticker."},
 ]
 CARD = {"kicker": "Free worksheet", "headline": "Map your skills *before* you apply anywhere", "sub": "The Second Act Skills Map, 4 pages"}
-CARD_ALT = ("A cream card with deep teal serif words: Map your skills before you apply anywhere. Above: free worksheet. "
+CARD_ALT = ("Map your skills before you apply anywhere. Above it: free worksheet. "
             "Below: The Second Act Skills Map, 4 pages.")
 FB_COPY = {"kicker": "Career change after 50", "headline": "Your old job taught you *more* than your résumé says",
            "sub": "Four skills that carry over"}
-FB_ALT = ("A cream card with deep teal serif words: Your old job taught you more than your résumé says. Above: career change "
+FB_ALT = ("Your old job taught you more than your résumé says. Above it: career change "
           "after 50. Below: four skills that carry over.")
 COVER = [{"kicker": "", "title": "What 28 years in a bank taught me", "body": "Four skills that came with me",
-          "alt": "Reel cover: What 28 years in a bank taught me. Four skills that came with me."}]
+          "alt": "What 28 years in a bank taught me. Four skills that came with me."}]
 
 TAGS_IG = "#careerchange #over50 #secondact #newcareer"
 TUE_CAPTION = ("Your old job taught you more than your résumé says.\n\n"
@@ -282,7 +282,7 @@ def posts():
                         "send_after_reply": True,
                         "comment_replies": ["Sent you a DM. If you do not see it, check your Message Requests.",
                                             "Just messaged you, have a look in your DMs.",
-                                            "On its way to your inbox now."]})
+                                            "Sent you a quick question by DM. Check Message Requests if you do not follow me."]})
     thu = post("2026-12-10-fb", "facebook", "card", PILLARS[1], "Four skills a long career gives you",
                "The Tuesday carousel, adapted for the Page", BASED_TUE, HOOKS_TUE, 1, THU_CAPTION, SHARE_TUE,
                first_comment="The Second Act Skills Map, free, 4 pages: https://example.com/skills-map",
@@ -324,7 +324,7 @@ DMS = [  # (id, platform, who, situation, their words, reply, exchanges, at)
 ]
 LOU_NO = "Thanks, but I've decided to stay where I am for now. Please don't follow up."
 
-TYPED = {"posts": 4, "reach": 1240, "saves": 31, "shares": 12, "profile_visits": 58, "link_clicks": 9, "dms_started": 5,
+TYPED = {"posts": 3, "reels": 1, "reach": 1240, "saves": 31, "shares": 12, "profile_visits": 58, "link_clicks": 9, "dms_started": 5,
          "signups": 4, "calls_booked": 1}
 
 DEMO_README = """# Social Engine demo week (made up)
@@ -530,8 +530,6 @@ def make(out, demo=None):
             files.append("social/posts/{}.json".format(p["id"]))
             run("Check {} ({} {}).".format(p["id"], p["platform"], p["format"]),
                 ["social_check.py", "post", files[-1], "--log", "social/log.json"])
-            run("Build the today page for {}.".format(p["id"]),
-                ["social_today.py", "build", files[-1], "social/Today-{}.html".format(p["id"]), "--log", "social/log.json"])
         reel = posts()[3]
         write_json(soc / "reels" / "2026-12-11.json", reel)
         run("The Reel brief's copy for the Video Director passes the checker too.", ["social_check.py", "post", "social/reels/2026-12-11.json"])
@@ -554,13 +552,18 @@ def make(out, demo=None):
         run("GoHighLevel setup after Rowan's go-ahead.", ["ghl_social.py", "setup", "--yes"], env=ghl)
         run("Run again: nothing is made twice.", ["ghl_social.py", "setup", "--yes"], env=ghl)
         run("Schedule the approved week, the preview (reads only).", ["ghl_social.py", "schedule", wf], env=ghl)
-        run("Schedule after Rowan's go-ahead: drafts in Social Planner (the 4:5 images uploaded first), and Tuesday's JPEG story frames as a story.",
+        run("Schedule after Rowan's go-ahead: drafts in Social Planner (the 4:5 images uploaded first). Tuesday's story frames stay by "
+            "hand, since two of them need a sticker Social Planner cannot add.",
             ["ghl_social.py", "schedule", wf, "--yes"], env=ghl)
         run("Run again: posts already in Social Planner are left as they are.", ["ghl_social.py", "schedule", wf, "--yes"], env=ghl)
         run("The comment-to-DM texts for Wednesday's MAP post, the preview.", ["ghl_social.py", "keyword", "social/posts/2026-12-09-ig.json"], env=ghl)
         run("The comment-to-DM texts after Rowan's go-ahead.", ["ghl_social.py", "keyword", "social/posts/2026-12-09-ig.json", "--yes"], env=ghl)
         if fake.problems or fake.pipeline_writes or any(p.get("status") not in ("draft", "scheduled") for p in fake.posts):
             raise SystemExit("The fake GoHighLevel saw a problem: {} {}".format(fake.problems, fake.pipeline_writes))
+        for p, f in zip(posts(), files):
+            run("Build the today page for {}: it reads the log's GoHighLevel setting and social/ghl/ (what is in Social Planner, "
+                "and whether the keyword workflow sends the first DM).".format(p["id"]),
+                ["social_today.py", "build", f, "social/Today-{}.html".format(p["id"]), "--log", "social/log.json"])
 
         # The week happens: Rowan posts (Social Planner drafts and the app), logs each post, answers DMs by hand.
         for p in posts():
@@ -635,8 +638,8 @@ def readme(steps):
             "comment-keyword post), Thursday Facebook Page post adapted from Tuesday's, Friday Reel brief (copy in `social/reels/`).",
             "- `social/specs/` and `social/renders/`: render specs and images, as JPEG (`\"format\": \"jpg\"`). Instagram and "
             "Facebook images are 1080x1350 (4:5) because the week is scheduled through GoHighLevel, which refuses 3:4; posting in "
-            "the app would use 1080x1440 (3:4), the default. Story frames and the Reel cover are 1080x1920, and the story frames "
-            "go into Social Planner as a story because they are JPEG.",
+            "the app would use 1080x1440 (3:4), the default. Story frames and the Reel cover are 1080x1920. The story frames are posted "
+            "by hand from the app, because two of them need a sticker (a question and a link) that Social Planner cannot add.",
             "- `social/Today-*.html`: the four today pages; `proof/`: each at 390 and 1280 px wide, printed to PDF, and what "
             "the browser measured.",
             "- `social/groups/`, `social/replies/`: a groups answer, a reply to \"how much?\", a reply to \"how does it work?\", "

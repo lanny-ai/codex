@@ -61,7 +61,7 @@ Read these before any member-facing work, in this order:
 
 ## Session Flow
 
-Work in `social/` next to the Business File: `profile.md`, `pillars.md`, `story-bank.md`, `calendar.md`, `routine.md`, `posts/`, `specs/`, `renders/`, `reels/`, `weeks/`, `log.json`, `manual/`, `exports/`, `ghl/`, `scorecards/`, `winners/`, `Today.html`. Create it in Phase 0. Run every script from the folder that holds the Business File, with the skill's scripts path (`python3 <skill>/scripts/social_check.py ...`, `node <skill>/scripts/render_social.mjs ...`), so `social/...` paths resolve.
+Work in `social/` next to the Business File: `profile.md`, `pillars.md`, `story-bank.md`, `calendar.md`, `routine.md`, `posts/`, `specs/`, `renders/`, `reels/`, `weeks/`, `log.json`, `manual/`, `exports/`, `ghl/`, `scorecards/`, `winners/`, `Today-<id>.html` (one page per post, named for its id, like `Today-2026-12-08-ig.html`). Create it in Phase 0. Run every script from the folder that holds the Business File, with the skill's scripts path (`python3 <skill>/scripts/social_check.py ...`, `node <skill>/scripts/render_social.mjs ...`), so `social/...` paths resolve.
 
 ### Phase 0: Where things stand
 

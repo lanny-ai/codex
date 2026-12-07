@@ -14,7 +14,7 @@ Platform facts carry their source type and date (`platform-principles.md` explai
 6. **Story frames** for the same day: a teaser, a question, and a link sticker to the opt-in when the member has one. Rendered at 1080x1920; for a member who schedules through GoHighLevel, as JPEG (`"format": "jpg"` in the story spec), since Social Planner takes Instagram stories as JPEG only and without a caption.
 7. **The shareability line:** who would they send this to, and why. If nobody comes to mind, the post is not ready.
 8. **Check:** `social_check.py post social/posts/<id>.json --log social/log.json`. Fix every FIX line. Then resolve every `promise` LOOK with the member before the post is approved: reword the line, or say in one sentence why it is not a promise. Read the other LOOK lines with them too.
-9. **The page:** `social_today.py build social/posts/<id>.json social/Today.html --log social/log.json`. Tell the member to open it by double-clicking the file.
+9. **The page:** `social_today.py build social/posts/<id>.json social/Today-<id>.html --log social/log.json` (one dated page per post, so building the next day's page never replaces this one). Tell the member to open it by double-clicking the file.
 10. **After posting:** the member says "I posted it" and pastes the link; Log mode records it.
 
 A Facebook post follows `facebook-and-groups.md`: a plainer caption, no comment-keyword ask, and the link in the first comment when the post needs one.
@@ -48,7 +48,7 @@ One file per post: `social/posts/<YYYY-MM-DD>-<ig|fb>.json`. Image paths are rel
 
 ## 3. The page (`social_today.py`)
 
-`social_today.py check POST.json [--log social/log.json]` says whether the page can be built. `social_today.py build POST.json social/Today.html [--log ...]` builds it.
+`social_today.py check POST.json [--log social/log.json]` says whether the page can be built. `social_today.py build POST.json social/Today-<id>.html [--log ...]` builds it.
 
 It refuses, with the FIX line and no file written, when:
 - the checker refuses the post (any FIX from `social_check.py`);
@@ -60,23 +60,24 @@ A bad output path (a folder, or a place that cannot be written) gets one plain m
 LOOK lines do not stop the page. They go in a box at the very top, in plain words for the member, every possible promise first, with the words each one is about, so the assistant and the member resolve them before posting. The renderer's notes appear there too. Notes meant only for the assistant (such as adding `--log`) are printed in the command's output, not on the page.
 
 What the page shows, top to bottom:
-1. "Draft, edit before posting", the platform, the date and the topic.
+1. "Draft, edit before posting" (once, here only), the platform, the date and the topic.
 2. The lines to resolve before posting (when there are any).
-3. "Getting the images onto your phone": which folder the images are in, and plain steps (AirDrop or Nearby Share, emailing them to yourself, or a cloud folder; save them to Photos; pick them in Instagram in slide order).
-4. What the post is: topic, angle, pillar, what it is built on, value or offer.
-5. The three hooks, the chosen one marked.
+3. "What to do today": a few numbered steps with links down the page (the words, the phone steps, the checklist).
+4. "Send these words to your phone": every text the member copies on the phone (caption, first comment, alt texts, keyword replies, a story's link) in order, in one plain-text block with one "Copy all the words" button, to paste into an email to themselves or a notes app they also have on the phone.
+5. "Getting the images onto your phone": which folder the images are in, and plain steps (AirDrop or Nearby Share, emailing them to yourself, or a cloud folder; save them to Photos; pick them in Instagram in slide order; the words from the email or note).
 6. The caption with its character count and hashtag count (Instagram: of 2,200 characters and 5 hashtags; Facebook: of 3 hashtags, or none) and a copy button. For Facebook, the plainer post text.
 7. For Facebook, the first comment with its own copy button.
-8. For an Instagram keyword post, the first DM, the message to send after the person replies, and the public comment replies, each with a copy button.
-9. The carousel slides in order (or the image), each with its file name, its alt text and a "Copy alt text" button.
-10. The story frames with their file names and alt text, and the note that Instagram has no alt text field on Stories, so the key words go on the frame itself [Meta official: Instagram accessibility announcement, Nov 28, 2018].
+8. For an Instagram keyword post, the first DM, the message to send after the person replies, and the public comment replies, each with its own copy button.
+9. The carousel slides in order (or the image), each with its file name, its alt text and its own button ("Copy alt text for slide 3").
+10. The story frames with their file names and alt text, and the note that Instagram has no alt text field on Stories, so the key words go on the frame itself [Meta official: Instagram accessibility announcement, Nov 28, 2018]. A frame whose words ask for a link or question sticker gets the steps to add it, and a link sticker gets the exact address: the post's own link, or else the opt-in page in the Business File, section 7 (or the booking link in section 1).
 11. The Reel brief for the Video Director, when there is one, with a copy button. It says what the member chose: on camera, off camera (voice-over, hands-and-screen, text-on-video), or an avatar only when they chose one.
 12. Who would they send this to.
-13. The posting checklist. Instagram: add each slide, add each one's alt text under Advanced settings, then Write alt text [Meta official: Instagram Help, alt text, n.d.], paste the caption, check Account Status once a month. Facebook: post the text and the images in order, paste each image's alt text if Facebook offers a field for it, then add the link as the first comment. After posting: answer comments within the hour when possible, check Message Requests, reply to every DM within 24 hours. The AI label reminder when the post uses an AI-made image.
+13. The posting checklist, with an open and close arrow. Instagram: add each slide, add each one's alt text under Advanced settings, then Write alt text [Meta official: Instagram Help, alt text, n.d.], paste the caption. Facebook: post the text and the images in order, paste each image's alt text if Facebook offers a field for it, then add the link as the first comment. After posting: answer comments within the hour when possible, check Message Requests, reply to every DM within 24 hours. The AI label reminder when the post uses an AI-made image. The monthly Account Status check is on the scorecard, not here.
+14. About this post, in plain words: what it is about, the point it makes, its theme, what it is taken from, the kind of post, and the three first lines with the chosen one marked.
 
-"Draft, edit before posting" sits at the top and beside every copy button.
+With GoHighLevel (`--log` given, the log's GoHighLevel setting on): a post already in Social Planner (`social/ghl/schedule-<week>.json`) is checked there, not posted again by hand, and its images and caption are not sent to the phone. A story with a sticker frame is never scheduled (Social Planner cannot add a sticker), so it stays on the page as a by-hand story. A keyword post whose texts are in GoHighLevel (`social/ghl/keyword-<keyword>.json`, written by `ghl_social.py keyword --yes`) says the workflow sends the first DM, shows it as the workflow sends it, and never asks for a DM by hand: that would send the person two private messages.
 
-The page is one static file: images by relative path, no web addresses in any link or image, nothing loaded from the internet, and the only script copies text to the clipboard. Every word the member wrote is escaped, so nothing in a caption can run as code. It works on a phone (390 px wide, and a long word or web address in any field wraps instead of pushing the page sideways) and a desktop, with buttons at least 44 px tall and text at least 16 px, and it prints cleanly without the buttons. On a phone the posting checklist (and a Reel brief attached to another post) starts folded, to keep the page short; the words to copy always show. A copy button says "Copied" for a moment, then its own label again.
+The page is one static file: images by relative path, no web addresses in any link or image, nothing loaded from the internet, and the only script copies text to the clipboard. Every word the member wrote is escaped, so nothing in a caption can run as code. It works on a phone (390 px wide, and a long word or web address in any field wraps instead of pushing the page sideways) and a desktop, with buttons at least 44 px tall and text at least 16 px, and it prints cleanly without the buttons. The posting checklist always starts open; on a phone a Reel brief attached to another post starts folded. A copy button says "Copied" for a moment, then its own label again, and a hidden status line tells a screen reader what was copied.
 
 ## 4. What the page never does
 

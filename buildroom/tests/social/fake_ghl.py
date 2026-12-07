@@ -24,6 +24,7 @@ class Fake:
         self.problems = []         # shape or header problems the client caused
         self.pipeline_writes = []
         self.fail = []             # statuses to answer next, in order (429 with retry headers)
+        self.gone = {}             # (method, end of path): (status, message), as when GoHighLevel moves or removes a route
         self.accounts = [
             {"id": IG, "name": "Made-Up Coaching IG", "platform": "instagram", "type": "page", "isExpired": False, "active": True},
             {"id": FB, "name": "Made-Up Coaching Page", "platform": "facebook", "type": "page", "isExpired": False, "active": True}]
@@ -107,6 +108,9 @@ class Fake:
             return 401, {"statusCode": 401, "message": "Invalid JWT", "error": "Unauthorized"}, {}
         if headers.get("Version") != "v3":
             return self.bad("Version header is {!r}, not v3".format(headers.get("Version")))
+        for (m, end), (code, msg) in self.gone.items():
+            if method == m and path.endswith(end):
+                return code, {"statusCode": code, "message": msg, "error": "Not Found"}, {}
         if self.fail:
             code = self.fail.pop(0)
             hdr = {"X-RateLimit-Interval-Milliseconds": "10", "X-RateLimit-Remaining": "0"} if code == 429 else {}
