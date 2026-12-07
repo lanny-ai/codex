@@ -87,7 +87,7 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 
 **The Studio service on Railway (live since 2026-12-05)**
 - Service `studio-connector`, in the same Railway project as the Build Room connector, with its own data volume at `/data` and its own settings (same names as Build Room).
-- It deploys from the branch `studio-release`, which holds the built Studio tree and nothing else. To release: `bash buildroom/brand/publish-studio.sh`. It builds, runs the leak check, and pushes. A merge to `main` does not release Studio by itself yet.
+- It deploys from the branch `studio-release`, which holds the built Studio tree and nothing else. To release: `bash buildroom/brand/publish-studio.sh`. It builds, runs the leak check, and pushes. Once this is on `main`, `.github/workflows/studio-release.yml` does that on every merge that touches Build Room: it builds Studio, runs the checks, and publishes only if they pass. A failed run publishes nothing, so Studio stays on its last good version; the run shows on GitHub under Actions. The full suite (every Build Room suite on the Studio output) is still run by hand before larger changes.
 - Sign-up is closed (no access code is set). The owner page at `/admin` issues links by hand.
 - Still to do: point studio.aimomentumlabs.com at the service, and set the owner's own admin key on it.
 - Pooling results with Build Room. Each service keeps its own usage log, and the two logs name things differently (`studio_report` and `buildroom_report`, `builder` and `member`). The benchmark needs one reader that takes both logs. The list of results that can be shared is identical in both, and a test checks that it stays so.

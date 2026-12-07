@@ -5,6 +5,7 @@ did not, and every Build Room test suite passes on the Studio output.
 
 Usage:  python3 buildroom/tests/studio/run_tests.py            (about six minutes: runs the 18 suites on Studio)
         python3 buildroom/tests/studio/run_tests.py --quick    (the build and leak checks only, a few seconds)
+        python3 buildroom/tests/studio/run_tests.py --only=connector,cleanup   (those suites only, on Studio)
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402  (no __pycache__ anywhere under buildroom/)
@@ -43,6 +44,7 @@ def clean_pycache(folder):
 
 def main():
     quick = "--quick" in sys.argv
+    only = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--only=")), None)
     bb = load_builder()
     brand = bb.Brand(BRAND)
     d = json.loads(BRAND.read_text(encoding="utf-8"))
@@ -217,6 +219,8 @@ def main():
             src_suites = sorted(p.parent.name for p in (ROOT / "tests").glob("*/run_tests.py") if p.parent.name != "studio")
             check(f"studio: all {len(src_suites)} Build Room suites are in the Studio output", suites == src_suites, suites)
             for n in suites:
+                if only and n not in only:
+                    continue
                 clean_pycache(S)
                 p = subprocess.run([sys.executable, f"tests/{n}/run_tests.py"], cwd=S, capture_output=True, text=True, env=env, timeout=1200)
                 tail = (p.stdout.strip().splitlines() or [""])[-1]
