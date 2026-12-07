@@ -10,7 +10,7 @@ The shape, exactly (keep the headings and the order; leave a section with "none"
 
 ```
 BUILD ROOM SOCIAL LOG
-Date: 2026-12-08
+Date: 2026-12-08 7:40 PM
 Keep this private: it holds other people's names and words. Not in a shared folder or a shared note.
 
 FINAL NO (send nothing more unless they write first):
@@ -28,12 +28,12 @@ THIS WEEK'S GO-AHEAD:
 
 Rules for the log:
 - **First session:** there is no log yet, and that is fine. Start one at the end of the session.
-- **Every later session:** at the start, ask the member to attach the log file or paste the log. Read it before drafting anything: every final no, the open conversations, the last four Instagram posts and the go-ahead.
-- **At the end of each session:** write the whole updated log as one block with today's date on the Date line. Offer it as a file to download (name it `social-log.txt`). If this chat cannot make a file, ask the member to copy the block into a note or an email to themselves, and paste it back next time. Say it in two short steps: copy the block, then paste it into the note or email and save it.
-- **Two copies:** if the member attaches or pastes more than one log, use the one with the newest Date line and say which one you used.
+- **Every later session:** at the start, ask the member to attach the log file or paste the log (either is fine). Read it before drafting anything: every final no, the open conversations, the last four Instagram posts and the go-ahead.
+- **At the end of each session:** write the whole updated log as one block with today's date and the time on the Date line (Date: 2026-12-08 7:40 PM), so two copies from the same day can be told apart. Offer it as a file to download (name it `social-log.txt`). If this chat cannot make a file, ask the member to copy the block into a note or an email to themselves, and paste it back next time. Say it in two short steps: copy the block, then paste it into the note or email and save it.
+- **Two copies:** if the member attaches or pastes more than one log, use the one with the newest Date line (latest date and time) for everything, and say which one you used. Then merge the FINAL NO lists: every FINAL NO line in any copy goes into the log you keep, so a no is never dropped. If two copies tie or have no time, merge the FINAL NO lists the same way and ask the member which copy is the latest for the rest.
 - **The final no list is kept in readable form:** names and handles as the member knows them, because in a chat you cannot check a scrambled key. It is the member's private record; say that once.
 - **Forgetting a person on request:** remove their open conversation and every word of theirs from the log. If they said a final no, keep only their line on the FINAL NO list (name or handle, platform, date), so the no still holds. Ask the member to delete any other copy of their words (notes, screenshots, email).
-- **No log at the start:** ask before replying to anyone the member has talked to before, and draft no comment-keyword post. A keyword post needs the POSTS list to keep the one-in-four rule.
+- **No log at the start:** ask before replying to anyone the member has talked to before, and draft no comment-keyword post. A keyword post needs the POSTS list to keep the one-in-four rule, so a brand-new member's first keyword post comes in a later session, once the log has POSTS lines.
 - Keep other people's words short in the log: the gist of what they asked, never health, money or family details.
 
 ## 2. The scripts, done by hand

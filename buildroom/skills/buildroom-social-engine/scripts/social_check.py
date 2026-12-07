@@ -71,12 +71,13 @@ RULES = [
      "(in 30 days, by spring, this year, the first week) or a percentage or multiple is a LOOK. Resolve every promise LOOK before "
      "the post is approved: reword it, or say in one sentence why it is not a promise.",
      "FTC official: Endorsement Guides, Jul 26, 2023 (unusual results need typical results); Build Room house rule"),
-    ("health", "FIX", "No health, cure or pain promise: cure, heal, pain-free, \"for good\", \"never ... again\" or a guarantee next to "
-     "a body, health or pain word (\"cures runner's knee\", \"your calves will never lock up again\", \"fixes it for good\"). "
-     "The session reads every line for this first; this check is a backstop.",
+    ("health", "FIX", "No health, cure or pain promise. A FIX for a cure, a guarantee, or pain-free by a time next to a body, "
+     "health or pain word (\"cures runner's knee\", \"No more headaches, guaranteed\", \"Pain-free in one session\"). "
+     "Heal, fix, reverse, \"for good\", \"never ... again\", say goodbye to, end your, eliminate, relieves or no more next to one "
+     "is a LOOK: read it as a promise and decide. The session reads every line for this first; this check is a backstop.",
      "Build Room house rule (no health, cure or outcome promises), December 2026"),
     ("retired", "FIX", "No line the member retired in the Business File (§1 Retired lines), read from BUILDROOM_BUSINESS_FILE.md "
-     "in the folder the check runs from.", "Build Room Business File protocol"),
+     "in the folder the check runs from or a folder above it; the check says when it finds none.", "Build Room Business File protocol"),
     ("testimonial", "FIX", "A client story, client words, or any result a client, member, student or a person you describe "
      "achieved, only with a Proof Engine story that has social scope; never a made-up or placeholder testimonial.",
      "FTC official: Consumer Reviews and Testimonials Rule, 16 CFR 465, effective Oct 21, 2024"),
@@ -105,11 +106,12 @@ TAG_CAP = {"instagram": 5, "facebook": 3}  # hashtags per caption (references/fa
 # Facebook groups mode (the group command). The promise and dashes rules above apply to the answer too.
 GROUP_RULES = [
     ("group", "FIX", "The group file names the group, the question being answered, and the answer.", "Build Room group file"),
-    ("group-link", "FIX", "A group answer helps in the group itself. Read by structure: no web address or bare domain (word.word), "
-     "no mention of the member's own offer (my or our plus program, course, coaching, service and the like, or \"I offer\", "
-     "\"I sell\"), no invitation to contact the member or move the conversation (DM, message, inbox, email, call, book, Zoom, "
-     "follow, visit), no comment, tag or type ask, and no price or discount on the member's own offer. Someone else's price "
-     "(\"Canva costs about $15 a month\") is fine.",
+    ("group-link", "FIX", "A group answer helps in the group itself. A FIX for a web address or bare domain (word.word), an ask to "
+     "message, call, follow or work with the member (DM me, inbox me, hop on a call), a comment, tag or type ask, or the "
+     "member's own named offer (my or our plus a name and package, program, course or offer, in any spelling), the member's "
+     "own price (\"I do reviews for $99\") or promo code, or the business name from the Business File. A visit, a booking, a discount or a price (book in, stop by, swing by, come see me, half off, % off, "
+     "a free 15-minute check, look me up) or a plain \"my program\" is a LOOK: is this an invitation to your business? "
+     "Someone else's price (\"Canva costs about $15 a month\") is fine.",
      "Build Room owner decision, December 2026 (groups mode: help, no link drops); Meta official: Content Distribution "
      "Guidelines, engagement bait, n.d. (the comment, tag and type asks)"),
     ("group-community", "FIX", "Never suggest moving clients, members or a client community into a Facebook group, "
@@ -480,7 +482,7 @@ OFFER_NOUN = (r"(?:programs?|courses?|coaching|services?|packages?|memberships?|
 NOT_OFFER = (r"(?!\s+(?:of|with|director|directors|manager|managers|coordinator|officer|leader|head|teacher|instructor|advisor|"
              r"adviser|club|clubs|group|groups|store|fair)\b)")
 OWN_OFFER = re.compile(
-    r"\b(?:my|our)\s+(?:(?!old\b|former\b|previous\b|past\b)[\w:'+-]+\s+){0,5}?" + OFFER_NOUN + r"\b" + NOT_OFFER + "|"
+    r"\b(?:my|our)\s+(?:(?!old\b|former\b|previous\b|past\b)[\w'+-]+(?::\w+)?\s+){0,5}?" + OFFER_NOUN + r"\b" + NOT_OFFER + "|"
     r"\b(?:i|we)\s+(?:also\s+|now\s+|just\s+)?(?:offer|sell)\b|"
     r"\b(?:i|we)(?:'m|'re|\s+am|\s+are|'ve|\s+have)?\s+(?:also\s+|now\s+|just\s+)?(?:running|hosting|launching|launched|teaching|"
     r"opening|opened|selling|created|built)\s+(?:a|an|my|our|one|some|the)?\s*(?:[\w:'+-]+\s+){0,3}?" + OFFER_NOUN + r"\b" + NOT_OFFER, re.I)
@@ -493,16 +495,22 @@ CONTACT = re.compile(
     r"\breach\s+out\b(?!\s+to\s+(?!me\b|us\b))|"
     r"\b(?:chat|talk|speak|connect)\s+(?:privately|offline|in\s+private|one[- ]on[- ]one|1:1|by\s+dm|over\s+dm)\b|"
     r"\b(?:book|schedule|grab|hop\s+on|jump\s+on|get\s+on|set\s+up)\s+(?:a|an|some|your)?\s*(?:[\w-]+\s+){0,2}?"
-    r"(?:call|zoom|session|chat|consult\w*|meeting|time|slot|spot)\b|\b(?:on|over)\s+(?:a\s+)?(?:quick\s+)?zoom\b|"
-    r"\bon\s+my\s+calendar\b|\bfind\s+me\s+(?:on|at|over)\b|\bfollow\s+(?:me|us|for)\b|\bfollow\s+my\s+(?:page|account|profile)\b|"
+    r"(?:call|zoom|consult\w*|meeting)\b|\b(?:on|over)\s+(?:a\s+)?(?:quick\s+)?zoom\b|"
+    r"\bon\s+my\s+calendar\b|\bfind\s+me\s+(?:on|over)\b|\bfollow\s+(?:me|us|for)\b|\bfollow\s+my\s+(?:page|account|profile)\b|"
     r"\b(?:check\s+out|visit|go\s+to|head\s+(?:over\s+)?to|search\s+for|search)\s+(?:my|our)\b|"
     r"\bsee\s+my\s+(?:page|profile|site|website|link|bio)\b|"
     r"\blink\s+(?:is\s+)?(?:in|below|above|to\s+my|to\s+our)\b|"
     r"\b(?:let\s+me\s+know|tell\s+me)\s+if\s+you\s+want\s+(?:in|it|one|a\s+copy|my|our)\b|\bwant\s+in\b(?=\s*(?:[,.!?;]|$|\band\b|\bor\b))|"
     r"\bhire\s+me\b|\bwork\s+with\s+(?:me|us)\b|\bsign\s+up\s+(?:now|today|here|for\s+my|for\s+our|with\s+me)\b|"
-    r"\benroll(?:ment)?\s+(?:now|today|here|is\s+open|opens?)\b|"
-    r"\bswing\s+by\b|\bcome\s+(?:and\s+)?(?:see|visit|find)\s+(?:me|us)\b|\b(?:stop|drop|pop)\s+(?:by|in)\b|"
-    r"\bbook\s+(?:in\s+)?with\s+(?:me|us)\b|\blook\s+(?:me|us)\s+up\b|\blook\s+up\s+(?-i:[A-Z])\w+", re.I)
+    r"\benroll(?:ment)?\s+(?:now|today|here|is\s+open|opens?)\b", re.I)
+# (c2) A visit or booking that may be an invitation to the member's business, or plain advice ("Stop by a running shop",
+# "book in with a physio", "Look me up in the member list"): a LOOK in groups, never a FIX.
+INVITE = re.compile(
+    r"\bswing\s+by\b|\bcome\s+(?:and\s+)?(?:see|visit|find)\s+(?:me|us)\b|\b(?:stop|drop|pop)\s+(?:by|in|into)\b|"
+    r"\bbook\s+(?:in\s+)?(?:with\s+(?:me|us)\b|(?:a|an|your|some)\b)|\blook\s+(?:me|us)\s+up\b|\blook\s+up\s+(?-i:[A-Z])\w+|\bgoogle\s+(?-i:[A-Z])\w+|"
+    r"\bfind\s+(?:me|us)\s+at\b|\bmy\s+door\s+is\s+(?:always\s+)?open\b|\b(?:want|like)\s+to\s+come\s+in\b|"
+    r"\b(?:schedule|grab|set\s+up)\s+(?:a|an|some|your)?\s*(?:[\w-]+\s+){0,2}?(?:session|time|slot|spot|chat)\b|"
+    r"\bspots?\s+(?:left|open|remaining)\b|\b(?:only|just|a\s+few)\s+(?:\d+\s+)?spots?\b", re.I)
 # (d) Any comment, tag or type ask (on top of the post bait rules, read the Facebook way).
 COMMENT_ASK = re.compile(r"\b(?:comment|type|drop|reply|write|say)\s+(?:(?-i:[A-Z]{2,})\b|[\"']|yes\b|me\b|below\b|it\s+below\b|"
                          r"in\s+the\s+comments\b|a\s+comment\b|an?\s+emoji\b)|\b(?:comment|leave\s+a\s+comment)\s+(?:below|here|if)\b|"
@@ -516,20 +524,45 @@ OWN_DEAL = re.compile(r"\bhalf\s+(?:off|price)\b|\b\d+\s?%\s*off\b|\b(?:first|yo
                       r"appointment|treatment|massage|month|consult\w*)\s+(?:is\s+|are\s+)?(?:free|half|on\s+(?:me|us|the\s+house)|discounted)\b", re.I)
 CODE = re.compile(r"\b(?:use|with|enter)\s+(?:the\s+|my\s+)?(?:promo\s+|discount\s+|coupon\s+)?code\b|\b(?:promo|coupon|discount)\s+code\b|"
                   r"\bspots?\s+(?:left|open|remaining)\b|\b(?:only|just)\s+\d+\s+spots?\b", re.I)
+PROMO = re.compile(r"\b(?:use|enter)\s+(?:the\s+|my\s+)?(?:promo\s+|discount\s+|coupon\s+)?code\s+(?-i:[A-Z0-9]{3,})\b|"
+                   r"\b(?:promo|coupon|discount)\s+code\b", re.I)
+OWN_PRICE = re.compile(r"[$£€]\s?\d|\b\d[\d,.]*\s?(?:dollars|bucks|usd)\b", re.I)  # a figure; with my, I do or with me it is the member's price
+DEAL = re.compile(r"\bhalf\s+(?:off|price)\b|\b\d+\s?%\s*off\b|\b(?:\w+\s+)?percent\s+off\b|\bfree\s+(?:\d+|one|two|three|five|ten|"
+                  r"fifteen|twenty|thirty)[- ]?(?:minute|min)\b", re.I)
+# (b2) The member's own named offer ("My Back on the Road package", "Our Run Strong 6-week course"): a capitalized name between
+# my or our and the offer word. "My own program when I was training" names nothing, so it is only a LOOK.
+NAMED_OFFER = re.compile(r"\b(?:my|our)\s+(?:[\w'+-]+\s+){0,5}?(?-i:[A-Z])[\w'+-]*\s+(?:[\w'+-]+\s+){0,3}?"
+                         r"(?:packages?|program(?:me)?s?|courses?|offers?)\b", re.I)
+
+
+def business_names():
+    """The member's business and offer names from the Business File (**Business:** and **Offer name:**), lowercased words."""
+    t = business_file_text()
+    names = re.findall(r"^\s*(?:-\s*)?\*\*(?:Business|Offer name):\*\*[ \t]*([^\n\[]{3,80})$", t, re.M)
+    return [k for k in (phrase_key(n) for n in names) if len(k) >= 4]
 
 
 def group_link(s):
-    """What makes one sentence of a group answer a link drop or a pitch, in plain words, or None."""
+    """("fix" or "look", what to do) for one sentence of a group answer, or None. FIX only for a web address, an ask to message
+    or call the member, a comment ask, or the member's own named offer or business name; a visit, a booking, a discount or a
+    plain "my program" is a LOOK, since the same words are often good advice ("book in with a physio", "half off the pace")."""
     if WEB.search(s):
-        return "Take out the web address or email address."
-    if CODE.search(s) or OWN_DEAL.search(s) or (PRICE_ANY.search(s) and PRICE_OWN.search(s)):
-        return "Take out the price, discount or code for what you sell."
-    if OWN_OFFER.search(s):
-        return "Take out the mention of your own program, service or product."
+        return "fix", "Take out the web address or email address."
     if CONTACT.search(s):
-        return "Take out the invitation to message, call, book, follow or visit you."
+        return "fix", "Take out the ask to message, call, follow or work with you."
+    if NAMED_OFFER.search(s):
+        return "fix", "Take out the name of your own package, program or course."
+    k = " " + phrase_key(s) + " "
+    if any(" " + n + " " in k for n in business_names()):
+        return "fix", "Take out your business or offer name (from the Business File)."
     if COMMENT_ASK.search(s) or any(bait_or_keyword(s, True)):
-        return "Take out the ask to comment, tag or type something."
+        return "fix", "Take out the ask to comment, tag or type something."
+    if PROMO.search(s) or (OWN_PRICE.search(s) and PRICE_OWN.search(s)):
+        return "fix", "Take out the price or promo code for what you sell."
+    if (INVITE.search(s) or DEAL.search(s) or CODE.search(s) or OWN_DEAL.search(s) or OWN_OFFER.search(s)
+            or (PRICE_ANY.search(s) and PRICE_OWN.search(s))):
+        return "look", ("Is this an invitation to your business (a visit, a booking, a discount, a price or your own offer)? If it is, "
+                        "take it out. If it is plain advice (a physio, a running shop, a training pace), leave it.")
     return None
 
 
@@ -591,6 +624,13 @@ CLOSE_LINES = ("Thanks for letting me know{name}. All the best.",
                "Understood, thank you{name}. Take care.",
                "Thank you for the reply{name}. Wishing you a good week.")
 CLOSE_NAME = r"(?:,\s*[^\W\d_](?:[^\W\d_]|['-]){0,29})?"
+
+
+# A draft that argues or insults (a LOOK in any reply; a hostile message is where it happens).
+ARGUE = re.compile(r"\b(?:embarrass\w*|pathetic|stupid|idiot\w*|clueless|ignorant|ridiculous|liar|troll|loser|moron\w*|"
+                   r"shut\s+up|grow\s+up|get\s+a\s+life|how\s+dare|educate\s+yourself|do\s+your\s+(?:own\s+)?research|"
+                   r"you(?:'re|\s+are)\s+(?:wrong|clearly|obviously|just\s+jealous)|you\s+clearly\s+(?:don't|do\s+not|have\s+no)|"
+                   r"jealous|haters?|nobody\s+asked)\b", re.I)
 
 
 def close_lines(name=""):
@@ -827,61 +867,78 @@ def promise_in(s):
 
 
 BODY = (r"(?:pain|painful|aches?|aching|sore(?:ness)?|stiff(?:ness)?|tight(?:ness)?|injur(?:y|ies|ed)|knees?|lower\s+back|"
-        r"back\s+(?:pain|aches?|problems?|issues?)|bad\s+back|(?:your|my|their)\s+back|necks?|shoulders?|hips?|calf|calves|"
-        r"hamstrings?|ankles?|feet|foot|heels?|elbows?|wrists?|joints?|muscles?|tendons?|tendinitis|plantar|sciatica|"
-        r"arthritis|migraines?|headaches?|posture|spine|body|bod(?:y|ies)|anxiety|depression|insomnia|sleep|diabetes|"
-        r"blood\s+(?:pressure|sugar)|cancer|disease|illness|symptoms?|inflammation|bloating|ibs|fatigue|burnout|asthma|"
-        r"allerg(?:y|ies)|eczema|acne|cramps?|spasms?|lock(?:s|ed)?\s+up|health)")
+        r"back\s+(?:pain|aches?|problems?|issues?)|bad\s+backs?|(?:your|my|their)\s+backs?|necks?|shoulders?|hips?|calf|calves|"
+        r"hamstrings?|ankles?|feet|foot|heels?|elbows?|wrists?|joints?|muscles?|tendons?|tendinitis|plantar|fasciitis|sciatica|"
+        r"arthritis|migraines?|headaches?|posture|spine|body|bod(?:y|ies)|anxiety|depression|insomnia|sleep|sleepless|diabetes|"
+        r"blood\s+(?:pressure|sugar)|cancer|disease|illness|symptoms?|inflammation|bloating|ibs|guts?|fatigue|burnout|asthma|"
+        r"allerg(?:y|ies)|eczema|acne|cramps?|spasms?|lock(?:s|ed)?\s+up|health|relief|mobility)")
 HEALTH_WORD = re.compile(r"\b" + BODY + r"\b", re.I)
-CURE = re.compile(r"\b(?:cure[sd]?|curing|heals?\s+(?!when\b|while\b|on\s+its\b|itself\b|by\s+itself\b)\w+|healed\s+\w+|"
-                  r"reverses?|reversed)\b", re.I)
-PAIN_FREE = re.compile(r"\bpain[- ]?free\b", re.I)
-FOR_GOOD = re.compile(r"\b(?:fix|fixes|fixed|fixing|cure[sd]?|solve[sd]?|solves|end|ends|stop|stops|gets?\s+rid\s+of|gone|banish\w*|"
-                      r"eliminat\w*|erase[sd]?|beat|beats|kick|kicks|sort|sorts|sorted)\b[^.!?\n]{0,40}?\b(?:for\s+good|forever|permanently)\b", re.I)
-NEVER_AGAIN = re.compile(r"\bnever\b[^.!?\n]{0,60}?\bagain\b", re.I)
+# FIX: the high-confidence promise forms, each next to a body, health or pain word in the same sentence.
+CURE = re.compile(r"\b(?:cure[sd]?|curing)\b", re.I)
+HEALTH_GUARANTEE = re.compile(r"\bguarantee[sd]?\b", re.I)
+PAIN_FREE_BY = re.compile(r"\bpain[- ]?free\s+(?:in|within|by|after|inside)\s+(?:just\s+|only\s+|a\s+single\s+|your\s+first\s+|the\s+first\s+)?"
+                          r"(?:\d|a\b|an\b|one|two|three|four|five|six|seven|eight|nine|ten|a\s+few|days?|weeks?|session|visit|"
+                          r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|tonight|the\s+end)", re.I)
+# LOOK: words that are often a promise and often not ("Reverse lunges", "Heal Studio", "I fixed my posture for good").
+# A capitalized Heal before a capitalized word is a name; reverse before an exercise is the exercise.
+MAYBE = re.compile(r"\b(?:(?!(?-i:Heal\s+[A-Z]))heals?|healed|reverse[sd]?(?!\s+(?:lunges?|planks?|crunch\w*|fly|flies|curls?|grip|"
+                   r"nordics?|hypers?|sit[- ]?ups?|push[- ]?ups?|bridges?|table\s*tops?|snow\s*angels?|lat\w*))|"
+                   r"fix|fixes|fixing|solved|solves?|resolv\w*|eliminat\w*|reliev\w*|banish\w*|erase[sd]?|"
+                   r"say\s+goodbye|goodbye|gets?\s+rid\s+of|end\s+(?:your|the|their)|ends\s+(?:your|the|their)|no\s+more|"
+                   r"stop\s+suffering|disappear\w*|vanish\w*|be\s+gone|(?:is|are|will\s+be)\s+gone|restor\w*|brand\s+new|like\s+new|"
+                   r"pain[- ]?free|never\b[^.!?\n]{0,60}?\bagain|for\s+good|forever|permanently)\b", re.I)
+OWN_PAST = re.compile(r"\b(?:thought|swore|said|i'd)\b", re.I)
+HNEG = re.compile(r"\bno\s+(?:more|longer)\b", re.I)
 
 
 def health_promise(s):
-    """True when one sentence promises a cure, an end to pain or a health result: a cure word, pain-free, "for good",
-    "never ... again" or a guarantee next to a body, health or pain word ("fixes it for good" on its own too)."""
-    if s.rstrip().endswith("?"):
-        return False  # a question: "Is there a cure for runner's knee?"
-    body = HEALTH_WORD.search(s) is not None
-    for m in FOR_GOOD.finditer(s):
-        if not negated(s, m.start()):
-            return True  # "fixes it for good": a permanent fix, whatever it is
-    if not body:
-        return False
-    for rx in (CURE, PAIN_FREE):
-        for m in rx.finditer(s):
-            if not negated(s, m.start()) and not MODAL.search(s[max(0, m.start() - 25):m.start()]):
-                return True
-    own_story = ME.search(s) is not None and READER.search(s) is None  # "I never thought I'd run again": the member's story
-    if not own_story and (NEVER_AGAIN.search(s) or re.search(r"\bfor\s+good\b", s, re.I)):
-        return True
-    return any(not negated(s, m.start()) for m in GUARANTEE.finditer(s))
+    """"fix" when one sentence makes a high-confidence health promise next to a body, health or pain word: a cure ("cures
+    runner's knee"), a guarantee ("No more headaches, guaranteed"), or pain-free by a time ("Pain-free in one session");
+    "look" when it has a word that is often a promise (heal, fix, reverse, for good, never ... again, say goodbye to, end your,
+    eliminate, relieves, no more) next to one; else None. Questions, denials and the member's own past story are not read."""
+    if s.rstrip().endswith("?") or not HEALTH_WORD.search(s):
+        return None
+
+    def denied(at):
+        return negated(HNEG.sub(lambda m: "x" * len(m.group(0)), s), at) or MODAL.search(s[max(0, at - 25):at]) is not None
+
+    for rx in (CURE, HEALTH_GUARANTEE, PAIN_FREE_BY):
+        if any(not denied(m.start()) for m in rx.finditer(s)):
+            return "fix"
+    # the member's own past story: "I fixed my posture for good", "I never thought I'd run again"; "We eliminate headaches" is not
+    own_story = ME.search(s) is not None and READER.search(s) is None and (PAST.search(s) or OWN_PAST.search(s)) is not None
+    if own_story:
+        return None
+    return "look" if any(not denied(m.start()) for m in MAYBE.finditer(s)) else None
 
 
 RETIRED = re.compile(r"^\s*-\s*\*\*Retired lines\*\*[^:\n]*:(.*)$", re.M)
-_RETIRED = {}
+_BF = {}
 
 
 def phrase_key(s):
     return " ".join(re.findall(r"[a-z0-9]+", norm(s).lower().replace("'", "")))
 
 
+def business_file_text():
+    """The Business File, from the folder the check runs from or the nearest folder above it ("" when there is none)."""
+    here = Path.cwd()
+    if str(here) not in _BF:
+        _BF[str(here)] = None
+        for d in [here] + list(here.parents)[:3]:
+            try:
+                _BF[str(here)] = (d / "BUILDROOM_BUSINESS_FILE.md").read_text(encoding="utf-8-sig")[:500000]
+                break
+            except (OSError, UnicodeDecodeError):
+                continue
+    return _BF[str(here)] or ""
+
+
 def retired_lines():
-    """The member's retired lines (Business File §1), from BUILDROOM_BUSINESS_FILE.md in the folder the check runs from."""
-    here = str(Path.cwd())
-    if here not in _RETIRED:
-        try:
-            t = (Path(here) / "BUILDROOM_BUSINESS_FILE.md").read_text(encoding="utf-8-sig")[:500000]
-        except (OSError, UnicodeDecodeError):
-            t = ""
-        m = RETIRED.search(t)
-        quoted = re.findall(r"[\"\u201c]([^\"\u201d\n]{3,300})[\"\u201d]", m.group(1)) if m else []
-        _RETIRED[here] = [k for k in (phrase_key(q) for q in quoted) if len(k) >= 4]
-    return _RETIRED[here]
+    """The member's retired lines (Business File §1)."""
+    m = RETIRED.search(business_file_text())
+    quoted = re.findall(r"[\"\u201c]([^\"\u201d\n]{3,300})[\"\u201d]", m.group(1)) if m else []
+    return [k for k in (phrase_key(q) for q in quoted) if len(k) >= 4]
 
 
 def retired_in(text):
@@ -889,8 +946,11 @@ def retired_in(text):
     return any(" " + r + " " in k for r in retired_lines())
 
 
-HEALTH_FIX = ("Take out the health, cure or pain promise. Say what you do and what people often notice, never that it cures, "
-              "heals or ends a problem.")
+HEALTH_FIX = ("Take out the health promise (a cure, a guarantee, or pain-free by a time). Say what you do and what people "
+              "often notice, never that it cures or ends a problem.")
+HEALTH_LOOK = ("Read this as a promise: is it one? If it says a treatment fixes, heals, reverses or ends a health problem, or that "
+               "it is gone for good, reword it to what you do and what people often notice. An exercise name, a business name, "
+               "advice or your own story is fine.")
 RETIRED_FIX = "This is one of the member's retired lines (Business File §1). Leave it out, in any wording."
 
 
@@ -1082,8 +1142,11 @@ def check_post(p, name, fix, look):
                 L("promise", "A client result with a time frame: say what is typical and that results vary, or leave it out.", place)
             elif net(s):
                 L("promise", NET_LOOK, place)
-            if health_promise(s):
+            hp = health_promise(s)
+            if hp == "fix":
                 F("health", HEALTH_FIX, place)
+            elif hp:
+                L("health", HEALTH_LOOK, place)
         if retired_in(t):
             F("retired", RETIRED_FIX, place)
 
@@ -1271,9 +1334,11 @@ def check_group(g, fix, look):
     answer = norm(g.get("answer"))
     for n, s in enumerate(sentences(answer), 1):
         place = "answer sentence {}".format(n)
-        why = group_link(s)
-        if why:
-            fix.append(("group-link", why + " Help in the group itself; anyone who wants more can find you from your profile.", place))
+        got = group_link(s)
+        if got and got[0] == "fix":
+            fix.append(("group-link", got[1] + " Help in the group itself; anyone who wants more can find you from your profile.", place))
+        elif got:
+            look.append(("group-link", got[1], place))
         for m in GROUP_COMMUNITY.finditer(s):
             if not negated(s, m.start()):
                 fix.append(("group-community", "Never suggest moving clients or a client community into a Facebook group, "
@@ -1284,8 +1349,11 @@ def check_group(g, fix, look):
             fix.append(("promise", "Take out the promise of a result or its time frame. Say what you would do, or what happened to you.", place))
         elif got or net(s):
             look.append(("promise", NET_LOOK, place))
-        if health_promise(s):
+        hp = health_promise(s)
+        if hp == "fix":
             fix.append(("health", HEALTH_FIX, place))
+        elif hp:
+            look.append(("health", HEALTH_LOOK, place))
     if retired_in(answer):
         fix.append(("retired", RETIRED_FIX, "answer"))
     if DASH.search(answer):  # only the member's answer: the group's name and the question are someone else's words
@@ -1315,7 +1383,8 @@ def reply_pitch(t, sit, theirs, ex, reopened=False):
         rest = re.sub(r"\b(?:on|over|by|via)\s+(?:a\s+)?(?:quick\s+|short\s+)?(?:zoom|phone|video)\b", " ", LINK_BIO.sub(" ", s), flags=re.I)
         hits = {"the link": bool(URL.search(s) or WEB.search(s) or bio),
                 "the price": bool(REPLY_PRICE.search(s) or PRICE_ANY.search(s) or re.search(r"\b(?:promo|coupon|discount)\s+code\b", s, re.I)),
-                "the invitation to call, book or message you": bool(REPLY_BOOK.search(rest) or CONTACT.search(rest) or COMMENT_ASK.search(rest)
+                "the invitation to call, book or message you": bool(REPLY_BOOK.search(rest) or CONTACT.search(rest) or INVITE.search(rest)
+                                                                   or COMMENT_ASK.search(rest)
                                                                    or any(bait_or_keyword(rest, True))),
                 "the mention of your own offer": bool(OWN_OFFER.search(s)),
                 "the promise to message them later": bool(LATER.search(s))}
@@ -1362,6 +1431,9 @@ def check_reply(r, fix, look, final_no=False, reopened=False):
         if sit == "hostile":
             look.append(("reply-hostile", "A hostile message needs no reply. If the member answers, one calm sentence, nothing to sell "
                          "and no argument; they can also hide, restrict, block or report it in the app.", "text"))
+        if ARGUE.search(t):
+            look.append(("reply-hostile", "This reads as an argument or an insult. Send nothing, or one calm sentence that does not "
+                         "answer back; an angry reply in public is read by everyone.", "text"))
         if early and sit in ("not-now", "hostile"):
             fix.append(("reply-pitch", "{} Take out {}: thank them and leave it there.".format(
                 "They said not right now." if sit == "not-now" else "This is a hostile message.", " and ".join(early)), "text"))
@@ -1383,8 +1455,11 @@ def check_reply(r, fix, look, final_no=False, reopened=False):
                         "Say what you do, not what they will get by when.", "sentence {}".format(n)))
         elif got or net(s):
             look.append(("promise", NET_LOOK, "sentence {}".format(n)))
-        if health_promise(s):
+        hp = health_promise(s)
+        if hp == "fix":
             fix.append(("health", HEALTH_FIX, "sentence {}".format(n)))
+        elif hp:
+            look.append(("health", HEALTH_LOOK, "sentence {}".format(n)))
     if retired_in(t):
         fix.append(("retired", RETIRED_FIX, "text"))
     allowed = any(isinstance(x, dict) and "social" in scopes(x) and x.get("story") for x in as_list(r.get("proof")))
@@ -1396,7 +1471,8 @@ def check_reply(r, fix, look, final_no=False, reopened=False):
     for place, x in all_strings(r):
         if DASH.search(norm(x)) and place != "their_words":
             fix.append(("dashes", "Replace the long dash with a comma, a period or the word \"to\".", place))
-    if sit in SITUATIONS and sents and not ACK.search(sents[0]) and not (words(sents[0]) & words(theirs)):
+    head = sents[0] + (" " + sents[1] if len(sents) > 1 and len(sents[0].split()) <= 5 else "") if sents else ""  # "Hi Sam!" then the answer
+    if sit in SITUATIONS and sents and not ACK.search(head) and not (words(head) & words(theirs)):
         look.append(("reply-ack", "Start by answering what they said, in their words, before anything else.", "sentence 1"))
 
 
@@ -1466,6 +1542,9 @@ def report(head, fix, look, nxt):
         print("LOOK: " + line(item))
     if len(look) > room:
         print("      and {} more to look at.".format(len(look) - room))
+    if not business_file_text():
+        print("Note: no BUILDROOM_BUSINESS_FILE.md in this folder or the folders above it, so the member's retired lines "
+              "were not checked. Run the check from the Build Room folder.")
     print("\n{} to fix, {} to look at.".format(len(fix), len(look)))
     print("NEXT: " + nxt)
     return 1 if fix else 0

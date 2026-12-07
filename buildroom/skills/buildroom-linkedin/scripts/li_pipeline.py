@@ -237,13 +237,17 @@ FILE_MAX = 200000  # bytes read from a --*-file: far more than any message, neve
 SECRET_WORDS = {"env", "key", "keys", "apikey", "secret", "secrets", "token", "tokens", "password", "passwords", "passwd",
                 "credential", "credentials", "pem", "rsa", "ed25519", "netrc", "npmrc", "pypirc"}
 
+SECRET_ANYWHERE = {"token", "tokens", "secret", "secrets", "password", "passwords", "passwd", "credential", "credentials", "apikey"}
+
 def secret_name(name):
-    """True for .env and a file or folder named like a key or secret, by whole words at the end of the name
-    ("api_key.txt", "my-secret.txt", "secrets/"), never for "my-key-points.txt"."""
+    """True for .env and a file or folder named like a key or secret, by whole words: token, secret, password, credential
+    or api key anywhere in the name ("token-ghl.txt", "secret-notes.txt"), key or another secret word at the end
+    ("api_key.txt", "secrets/"), never for "my-key-points.txt"."""
     low = name.lower()
     stem = low.rsplit(".", 1)[0] if "." in low.lstrip(".") else low
     w = [x for x in re.split(r"[^a-z0-9]+", stem) if x]
-    return low.startswith(".env") or low.endswith((".env", ".pem", ".key")) or (bool(w) and w[-1] in SECRET_WORDS)
+    return (low.startswith(".env") or low.endswith((".env", ".pem", ".key")) or (bool(w) and w[-1] in SECRET_WORDS)
+            or any(x in SECRET_ANYWHERE for x in w) or any(a == "api" and b in ("key", "keys") for a, b in zip(w, w[1:])))
 
 
 def hidden_dirs(p, real, base):

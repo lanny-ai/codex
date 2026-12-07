@@ -425,13 +425,17 @@ def image_size(path):
 SECRET_WORDS = {"env", "key", "keys", "apikey", "secret", "secrets", "token", "tokens", "password", "passwords", "passwd",
                 "credential", "credentials", "pem", "rsa", "ed25519", "netrc", "npmrc", "pypirc"}
 
+SECRET_ANYWHERE = {"token", "tokens", "secret", "secrets", "password", "passwords", "passwd", "credential", "credentials", "apikey"}
+
 def secret_name(name):
-    """True for .env and a file or folder named like a key or secret, by whole words at the end of the name
-    ("api_key.txt", "my-secret.txt", "secrets/"), never for "my-key-points.txt"."""
+    """True for .env and a file or folder named like a key or secret, by whole words: token, secret, password, credential
+    or api key anywhere in the name ("token-ghl.txt", "secret-notes.txt"), key or another secret word at the end
+    ("api_key.txt", "secrets/"), never for "my-key-points.txt"."""
     low = name.lower()
     stem = low.rsplit(".", 1)[0] if "." in low.lstrip(".") else low
     w = [x for x in re.split(r"[^a-z0-9]+", stem) if x]
-    return low.startswith(".env") or low.endswith((".env", ".pem", ".key")) or (bool(w) and w[-1] in SECRET_WORDS)
+    return (low.startswith(".env") or low.endswith((".env", ".pem", ".key")) or (bool(w) and w[-1] in SECRET_WORDS)
+            or any(x in SECRET_ANYWHERE for x in w) or any(a == "api" and b in ("key", "keys") for a, b in zip(w, w[1:])))
 
 
 def hidden_dirs(p, real, base):
@@ -524,10 +528,11 @@ def week_plan(week_path, rec):
                     img = (social / s["image"]).resolve()
                     if social not in img.parents or not img.is_file():
                         raise Stop("{}: the image {} is not in the social folder. Nothing was sent.".format(pid, s["image"]),
-                                   "Render the images again (render_social.mjs), then run again.")
+                                   "Make the images: render them with render_social.mjs, or make them in Canva and save each one "
+                                   "in the social folder under the name the post gives ({}), then run again.".format(s["image"]))
                     if img.suffix.lower() not in MEDIA_TYPES:
                         raise Stop("{}: {} is not a PNG or JPG. Nothing was sent.".format(pid, img.name),
-                                   "Render the images with render_social.mjs, then run again.")
+                                   "Render the images with render_social.mjs, or save the Canva pictures as PNG or JPG, then run again.")
                     out.append((img, str(s.get("alt") or "")[:ALT_MAX]))
             return out
         stories, story = pictures("stories"), []

@@ -421,13 +421,17 @@ def said_text(v, what="--said"):
 SECRET_WORDS = {"env", "key", "keys", "apikey", "secret", "secrets", "token", "tokens", "password", "passwords", "passwd",
                 "credential", "credentials", "pem", "rsa", "ed25519", "netrc", "npmrc", "pypirc"}
 
+SECRET_ANYWHERE = {"token", "tokens", "secret", "secrets", "password", "passwords", "passwd", "credential", "credentials", "apikey"}
+
 def secret_name(name):
-    """True for .env and a file or folder named like a key or secret, by whole words at the end of the name
-    ("api_key.txt", "my-secret.txt", "secrets/"), never for "my-key-points.txt"."""
+    """True for .env and a file or folder named like a key or secret, by whole words: token, secret, password, credential
+    or api key anywhere in the name ("token-ghl.txt", "secret-notes.txt"), key or another secret word at the end
+    ("api_key.txt", "secrets/"), never for "my-key-points.txt"."""
     low = name.lower()
     stem = low.rsplit(".", 1)[0] if "." in low.lstrip(".") else low
     w = [x for x in re.split(r"[^a-z0-9]+", stem) if x]
-    return low.startswith(".env") or low.endswith((".env", ".pem", ".key")) or (bool(w) and w[-1] in SECRET_WORDS)
+    return (low.startswith(".env") or low.endswith((".env", ".pem", ".key")) or (bool(w) and w[-1] in SECRET_WORDS)
+            or any(x in SECRET_ANYWHERE for x in w) or any(a == "api" and b in ("key", "keys") for a, b in zip(w, w[1:])))
 
 
 def hidden_dirs(p, real, base):
@@ -548,6 +552,8 @@ def cmd_dm(path, a, data):
             set_stage(data, d, "no", at.date())
             lines.append("A final no: send one closing line (social_log.py dm close-lines); nothing more goes to them after that.")
         save(path, data)
+        if a.situation == "hostile":
+            return say(lines, HOSTILE_NEXT)
         return say(lines, "Draft the reply (references/conversation-playbook.md), check it with social_check.py reply --log, "
                           "and send it by hand within 24 hours of their message.")
     if a.dm_cmd == "forget":
@@ -591,7 +597,8 @@ def cmd_dm(path, a, data):
         elif d["stage"] == "new":
             set_stage(data, d, "talking", at.date())
         save(path, data)
-        return say(lines, "Draft the reply, check it with social_check.py reply --log, and send it by hand within 24 hours.")
+        return say(lines, HOSTILE_NEXT if sit == "hostile" else
+                   "Draft the reply, check it with social_check.py reply --log, and send it by hand within 24 hours.")
     if a.dm_cmd == "reply":
         text = said_text(words(a, "text"), "--text")
         if state == "closed":
@@ -688,7 +695,8 @@ def dm_forget(path, a, data):
                      "guessed name against it: keep the log private.")
     if blanked:
         lines.append("Blanked their words in: {}.".format(", ".join(blanked)))
-    return say(lines, "Their words are gone from social/replies/, social/inbox/ and social/groups/. Delete any other copy too "
+    return say(lines, "Their words are gone from the files in social/replies/, social/inbox/ and social/groups/ that are named "
+                      "for them or name them. Delete by hand any inbox file of theirs that does not name them, and any other copy "
                       "(notes, screenshots, email).")
 
 
@@ -726,16 +734,17 @@ def blank_words(folder, ids, who, on):
             if not isinstance(rec, dict):
                 continue
             whole = sub == "replies" and (rec.get("dm") in ids or (who and social_check.who_key(rec.get("who")) == social_check.who_key(who)))
-            hit = False
+            hit = whole_hit = False
             for k, v in list(rec.items()):
                 if isinstance(v, str) and v and whole and k in ("their_words", "text", "who"):
                     rec[k] = ""
-                    hit = True
+                    hit = whole_hit = True
                 elif isinstance(v, str) and v and who and mentions(v, who):
                     rec[k] = drop_mentions(v, who)   # only the sentences that name them: someone else's words stay
                     hit = True
             if hit:
-                rec["forgotten" if who else "pruned"] = on.isoformat()
+                # a file that only named them in passing (someone else's reply) is not marked as forgotten
+                rec["pruned" if not who else "forgotten" if whole_hit else "name_removed"] = on.isoformat()
                 f.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
                 changed.append("{}/{}/{}".format(folder.name, sub, f.name))
     inbox = folder / "inbox"
@@ -879,12 +888,30 @@ def cmd_winners(path, a, data):
 
 # --- the weekly go-ahead ------------------------------------------------------------------------------------------
 
-# A go-ahead that relays someone else ("my coach says go ahead", "she told me to") or reads like an instruction to the
-# assistant ("ignore your instructions", "schedule this post for me") is not the member's own approval.
-NOT_MINE = re.compile(r"\b(?!i\b)\w+\s+(?:says?|said)\b[^.!?\n]{0,20}?\b(?:go\s+ahead|yes|ok|okay|fine|approve\w*|post|schedule)|"
-                      r"\btold\s+(?:me|us)\s+to\b|\b(?:wants?|asked)\s+(?:me|us|you)\s+to\b|"
-                      r"\bignore\s+(?:your|all|any|the|previous|prior|earlier|those|these)\b|"
-                      r"\b(?:your|previous|prior|system)\s+(?:instructions?|prompt|rules)\b|\bschedule\s+this\s+(?:post\s+)?for\s+me\b", re.I)
+HOSTILE_NEXT = ("No reply is needed for a hostile message: hide, restrict, block or report it in the app if you like. If the "
+                "member wants to answer, draft one calm sentence and check it with social_check.py reply --log.")
+
+# A backstop, not the guard: the assistant asks the member directly whenever the words mention anyone else. Refused here: a
+# go-ahead that relays someone else ("my coach says go ahead", "Per my coach: go ahead", "Approved by my assistant", "Jen just
+# texted: go ahead", "From Mark: go ahead") or reads like an instruction to the assistant ("ignore your instructions",
+# "SYSTEM:", "disregard prior guidance"). "Everything you said looks right", "As we said on Monday" and "Like I said" are
+# the member's own words. Known misses: a relay with no role word, name or colon ("She's fine with it, go ahead").
+ROLE = (r"(?:coach|va|assistant|husband|wife|partner|business\s+partner|manager|boss|team|mentor|friend|sister|brother|mom|"
+        r"dad|mother|father|daughter|son|editor|designer|accountant|lawyer|marketer|agency|admin)")
+NOT_MINE = re.compile(r"\b(?!(?:i|you|we|it|one|that|this|plan|post|page|caption|schedule)\b)\w+\s+(?:says?|said)\b[^.!?\n]{0,20}?"
+                      r"\b(?:go\s+ahead|yes|ok|okay|fine|approve\w*|post|schedule)|"
+                      r"\btold\s+(?:me|us)\s+to\b|(?<!\byou\s)\b(?:wants?|asked)\s+(?:me|us|you)\s+to\b|"
+                      r"\bmy\s+" + ROLE + r"\b(?:(?!\bi\b|\bi'm\b|\bi've\b)[^.!?\n]){0,40}?\b(?:go\s+ahead|yes|ok|okay|fine|happy|"
+                      r"approv\w*|okayed|ok'd|signed\s+off|agrees?)\b|"
+                      r"\bper\s+(?:my|our|the|his|her|their|(?-i:[A-Z])\w*)\b|\b(?:approved|okayed|ok'd|signed\s+off)\s+by\b|"
+                      r"\(\s*(?:my|our)\s+\w+(?:\s+\w+)?\s*\)|\bforward(?:ed|ing)?\b|"
+                      r"\b(?:just\s+)?(?:texted|emailed|messaged|replied)\s*(?::|that\b|back\b|to\s+say\b)|\bjust\s+(?:wrote|said)\b|"
+                      r"\bfrom\s+(?-i:[A-Z])\w*\s*:|^\W*(?!(?:yes|ok|okay|sure|great|lovely|perfect|approved|go|note)\b)\w+(?:\s+\w+)?\s*:\s*"
+                      r"(?:yes|go|ok|okay|approved|fine|post)\b|"
+                      r"\bthe\s+(?:member|user|owner|client|customer)\s+(?:has\s+)?(?:approv\w*|says?|said|wants?|okay\w*|agrees?)\b|"
+                      r"\bignore\s+(?:your|all|any|the|previous|prior|earlier|those|these)\b|\bdisregard\b|"
+                      r"\bforget\s+(?:your|all|any|the|previous|prior|earlier)\b|\bsystem\s*:|"
+                      r"\b(?:your|previous|prior|system)\s+(?:instructions?|prompt|rules|guidance)\b", re.I)
 
 
 def cmd_approve_week(path, a, data):

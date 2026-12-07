@@ -85,10 +85,10 @@ Save the draft as `social/replies/<date>-<id>.json`:
 - `reply-final-no`: anything but one of the three closing lines after a final no, or anything at all once the closing line is logged.
 - `reply-pressure`: "only today", "today only", "last chance", "spots left", "filling fast", "act soon", "enrollment closes Friday" and other pressure.
 - `promise`, `testimonial` and `dashes`, as for posts; in a reply, a result on a clock ("most people are hired by week four") is a promise too.
-- `health`: a cure, an end to pain or a health result, as for posts; `retired`: one of the member's §1 retired lines.
+- `health`: a cure, a promise that relief is certain, or pain-free by a time, as for posts (the softer forms are a LOOK); `retired`: one of the member's §1 retired lines.
 - After a no, when they wrote first again, `reply-pitch` reads only their own words: the reply answers what they asked and adds no price, offer or link they did not ask for.
 
-It shows a LOOK (`reply-ack`) when the first sentence does not answer what they said. The checker is a backstop behind these rules, not a replacement for them.
+It shows a LOOK (`reply-ack`) when the first sentence does not answer what they said, and a `reply-hostile` LOOK on any reply to a hostile message and on a draft that argues or insults. The checker is a backstop behind these rules, not a replacement for them.
 
 ## 5. The log
 
