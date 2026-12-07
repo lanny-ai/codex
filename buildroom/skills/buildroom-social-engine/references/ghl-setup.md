@@ -1,6 +1,10 @@
 # GoHighLevel setup for the Social Engine
 
-Optional. A member without GoHighLevel uses every other part of this tool: they post by hand from the today page and type their numbers. With GoHighLevel, the tool can put an approved week into Social Planner, set up the DM-lead tags, fields and pipeline, write the comment-to-DM texts, and read results back. Every change is shown first and made only after the member says go ahead.
+**Beta: test with one post first.** The GoHighLevel part was built and tested against a stand-in for GoHighLevel, not yet on a real account. Before you rely on it, schedule one post as a draft, check it in Social Planner, and only then schedule a week.
+
+Optional. A member without GoHighLevel uses every other part of this tool: they post by hand from the today page and type their numbers. With GoHighLevel, the tool can put an approved week into Social Planner (as drafts or at the times you approved), set up the DM-lead tags, fields and pipeline, write the comment-to-DM texts, and read back posts, reach and shares (you type the other numbers). Every change is shown first and made only after the member says go ahead.
+
+**The short version.** Most members need only four steps: a Professional Instagram account (section 1), Instagram and your Facebook Page connected in GoHighLevel (section 2), both added to Social Planner (section 4), and your Build Room key with the Social Engine's permissions turned on (section 5). Your assistant then shows you each change before it makes it. Putting a full week into Social Planner can take a few minutes while the images upload.
 
 Last checked December 2026. Source types: [GoHighLevel official] GoHighLevel's help center, API reference or changelog; [Meta official] Meta's developer pages; [vendor] a company selling tools; [research] the Build Room research of December 6, 2026 (`research/web-safety-ghl.md`), which cites the original pages. Anything in GoHighLevel Labs, or not confirmed in GoHighLevel's own pages, is marked **test first**: try it on your own account before you rely on it.
 
@@ -17,9 +21,9 @@ The member does every step in this guide by hand, in their own accounts. This to
 [GoHighLevel official, Aug 2025; https://help.gohighlevel.com/support/solutions/articles/155000006069]
 
 1. Link Instagram to the Facebook Page: in the Page's settings, open Linked accounts, then Instagram, then Connect.
-2. In Meta Business settings, check that your own Facebook user has full control of the Page with message access, that the Instagram account is listed in the Page's connected assets, and that the LeadConnector app is allowed to manage messages.
-3. In GoHighLevel: Settings, then Integrations, then the Facebook card, then connect. Then open the card's Settings and switch on Instagram messaging.
-4. Test the inbox: from a different Instagram account, send yourself a DM and check it shows in Conversations.
+2. In GoHighLevel: Settings, then Integrations, then the Facebook card, then connect. Then open the card's Settings and switch on Instagram messaging.
+3. Test the inbox: ask a friend or family member to send you a DM on Instagram, and check it shows in Conversations.
+4. Only if the DM does not show: in Meta Business settings, check three things. Your own Facebook user has full control of the Page with message access; the Instagram account is listed in the Page's connected assets; the LeadConnector app is allowed to manage messages. If you made the Page yourself, the first two are usually already true.
 
 ## 3. Direct Instagram connection (Labs): test first
 
@@ -30,7 +34,7 @@ The Direct connection needs no Facebook Page. It is in GoHighLevel **Labs** (bet
 1. In GoHighLevel, open Labs and enable "Instagram Direct Integration" (a Labs feature: test first).
 2. Settings, then Integrations, then Instagram, then connect, then switch on "Messaging & Automations".
 3. Turning on the Direct connection turns off the Page-based one for that Instagram account. A Page-linked account cannot be removed on its own: disconnect the Page first.
-4. Send yourself a test DM from another account, as in section 2.
+4. Ask a friend or family member to send you a DM, as in section 2.
 
 ## 4. Add the accounts to Social Planner
 
@@ -47,14 +51,14 @@ The Direct connection needs no Facebook Page. It is in GoHighLevel **Labs** (bet
 Build Room uses one GoHighLevel key for every tool: the Private Integration the Key Ring saved ("Add my GoHighLevel key"). The Social Engine uses that same key, never a separate integration: a second key would replace the first in the `.env` file and stop the other tools (Autopilot, Decision Machine, Funnel Scorecard). It is yours; you can change what it may do at any time, and you can delete it.
 
 1. **No key yet:** say "Add my GoHighLevel key". The Key Ring walks you through making it and saves it. Never paste the key into the chat; this tool never prints it and never writes it anywhere.
-2. **Add the Social Engine's permissions to that same integration.** In the sub-account: Settings, then Private Integrations, then edit the Build Room integration, turn these on, and save. GoHighLevel lets you change an integration's permissions at any time without changing the key, so nothing needs saving again. [GoHighLevel official, n.d.; PrivateIntegrationsToken.md, "Can I edit the Private Integration permissions without updating the token?"]
-   - Already on it from the Key Ring: **View Custom Values**, **Edit Custom Values**, **View Opportunities**.
-   - Add for Social Planner: **View Social Planner Accounts**, **View Social Planner Posts**, **Edit Social Planner Posts**, **View Social Planner Statistics**, and **Edit Medias** (for the image uploads).
-   - Add for the DM-lead setup: **View Tags**, **Edit Tags**, **View Custom Fields**, **Edit Custom Fields**, **Create Pipelines**.
+2. **Turn on what the tool asks for.** Ask your assistant to preview the setup; when a permission is missing, the tool says which one, in plain words. Then, in the sub-account: Settings, then Private Integrations, then edit the Build Room integration, tick it, and save. Changing permissions never changes the key, so nothing needs saving again. [GoHighLevel official, n.d.; PrivateIntegrationsToken.md, "Can I edit the Private Integration permissions without updating the token?"] The full list, so you can tick them all at once:
+   - Already on from the Key Ring: **View Custom Values**, **Edit Custom Values**, **View Opportunities**.
+   - For Social Planner: **View Social Planner Accounts**, **View Social Planner Posts**, **Edit Social Planner Posts**, **View Social Planner Statistics**, **Edit Medias** (for the image uploads).
+   - For the DM leads: **View Tags**, **Edit Tags**, **View Custom Fields**, **Edit Custom Fields**, **Create Pipelines**.
    - Leave everything under Conversations off. This tool never sends a message for you.
-   - **Test first:** only View Custom Values, Edit Custom Values and View Opportunities are confirmed as the names on GoHighLevel's screen (the Key Ring's steps). The others follow the same pattern but are not confirmed; if a name reads a little differently, pick the closest one. If one is still missing, the tool names it (with GoHighLevel's technical name beside it, such as `socialplanner/post.write`; `ghl-endpoints.md` lists which call needs which) and you add it the same way.
+   - **Test first:** only the three Key Ring names are confirmed as the words on GoHighLevel's screen. If another reads a little differently, pick the closest one; the tool names anything still missing (with GoHighLevel's technical name beside it, such as `socialplanner/post.write`; `ghl-endpoints.md` lists which call needs which).
 3. **Private Integrations not under Settings?** GoHighLevel's page says: "If you don't find it under settings, please make sure that you have enabled the feature on Labs." So open Labs, turn on Private Integrations, and look again (a Labs feature: **test first**). [GoHighLevel official, n.d.; PrivateIntegrationsToken.md]
-4. **Optional: your user id (GHL_USER_ID), to schedule posts at a time instead of as drafts.** GoHighLevel needs it with a scheduled post. Without it, every post goes in as a draft and you set the time in Social Planner. To get it:
+4. **Optional extra, most members skip it: your user id (GHL_USER_ID), to schedule posts at a time instead of as drafts.** Drafts are the default and need nothing more: you set each time in Social Planner. GoHighLevel needs the user id only to schedule a post at a time. To get it:
    1. In Social Planner, make one post by hand and save it as a draft (any words; you can delete it afterwards).
    2. Ask Claude to preview the week's schedule. When GHL_USER_ID is not set, the preview shows the user id that made the posts already in Social Planner (GoHighLevel's post list names who made each post). If the draft you just made is the only one, that id is yours. This step uses a field of GoHighLevel's post list, so **test first**. [GoHighLevel official, n.d.; https://marketplace.gohighlevel.com/docs/ghl/social-planner/get-posts]
    3. Claude runs `ghl_social.py save-user-id <that id>`; it never opens `.env`. The command changes only the GHL_USER_ID line of the `.env` file next to your Business File and prints only "Saved GHL_USER_ID". A user id is not a secret.
@@ -83,7 +87,7 @@ GoHighLevel's API cannot create workflows, so you build this one by hand, once p
 6. **Reply branch** (they answered): send `{{ custom_values.br_social_<keyword>_resource_dm }}` and the link to the resource, within 24 hours of their reply. A booking link may follow in that same window, when they ask for it.
 7. **Timeout branch** (no answer): stop, or notify a person on your team. No more automatic messages.
 8. **People who DM the keyword directly:** a second workflow with the trigger "Customer Replied", the Instagram channel and the keyword. This comes from third-party tutorials, so **test first**. [research, Dec 2026]
-9. Publish the workflow (a draft never runs). Test it from two other Instagram accounts, one that follows you and one that does not, and check that each got the reply and the DM.
+9. Publish the workflow (a draft never runs). Test it: ask a friend or family member to comment the keyword from their own Instagram account (one who follows you and, if you can, one who does not), and check that each got the reply and the DM.
 10. In the caption, tell people to check Message Requests if they do not follow you.
 
 Story replies: no GoHighLevel trigger for replies to a story was found; they may arrive as ordinary DMs. **Test first** before you promise anything on a story. [GoHighLevel official, n.d.; the story reply trigger request on GoHighLevel's ideas board, via research, Dec 2026]

@@ -2,8 +2,12 @@
 """Today's post: one page with the post's words ready to copy, its images with their alt text, and the posting checklist.
 
 Commands (run from the folder that holds the Business File):
-  python3 social_today.py check social/posts/2026-12-08-ig.json [--log social/log.json]
-  python3 social_today.py build social/posts/2026-12-08-ig.json social/Today-2026-12-08-ig.html [--log social/log.json]
+  python3 social_today.py check social/posts/2026-12-08-ig.json [--log social/log.json] [--no-images]
+  python3 social_today.py build social/posts/2026-12-08-ig.json social/Today-2026-12-08-ig.html [--log social/log.json] [--no-images]
+
+--no-images builds the page with no pictures, for a member whose computer cannot render them (no Node, or no image
+maker): each slide and story frame shows its words and alt text, and the member makes the pictures in Canva or the
+phone's Instagram editor from those words. One LOOK line at the top says so.
 
 It runs social_check.py's post rules first and will not build while any FIX stands. It also refuses an image that is
 not a file inside the social/ folder, is not there yet, or that render_social.mjs marked FAILED or did not pass (it reads
@@ -118,7 +122,8 @@ def image_problems(p, root, bases, fix, look):
             place = "{} {}".format(word, n)
             img = it.get("image") if isinstance(it, dict) else None
             if not isinstance(img, str) or not img.strip():
-                fix.append(("image", "Give the file name of this picture under image (render it first with render_social.mjs).", place))
+                fix.append(("image", "Give the file name of this picture under image (render it first with render_social.mjs), or build "
+                            "the page with --no-images when this computer cannot make pictures.", place))
                 continue
             img = img.strip()
             if re.search(r"[\x00-\x1f\x7f]", img):
@@ -384,19 +389,30 @@ def sticker_html(it, n, cx):
 
 
 def figures(p, key, word, found, out_dir, cx=None):
-    """One figure per picture: the image, its alt text and a copy button with its own name."""
+    """One figure per picture: the image, its alt text and a copy button with its own name. With no picture (--no-images),
+    the words to put on it instead."""
     out = []
     items = sc.as_list(p.get(key))
     for n, it in enumerate(items, 1):
         f = found.get((key, n))
         alt = s(it.get("alt")) if isinstance(it, dict) else ""
-        rel = os.path.relpath(str(f.resolve()), str(out_dir.resolve())).replace(os.sep, "/")
         tid = "alt-{}-{}".format(key, n)
         name = "{} {}".format(word, n) if len(items) > 1 or key != "images" else "the image"
         extra = sticker_html(it, n, cx) if key == "stories" and cx is not None and isinstance(it, dict) else ""
-        out.append('<figure><img src="{}" alt="{}"><figcaption><h3>{} {}</h3><p class="file">File: {}</p>'
+        if f is None:
+            said = [s(it.get(k)) for k in ("headline", "text", "body") if isinstance(it, dict) and s(it.get(k))]
+            wid = "words-{}-{}".format(key, n)
+            pic = ('<p class="file">No picture yet: make this {} in Canva or your phone\'s Instagram editor with these words.</p>'
+                   '<p class="words" id="{}">{}</p>{}'.format(E(word), wid, E("\n".join(said) or alt),
+                                                            copy_row(wid, "Copy the words for {}".format(name))))
+            file_line = ""
+        else:
+            rel = os.path.relpath(str(f.resolve()), str(out_dir.resolve())).replace(os.sep, "/")
+            pic = '<img src="{}" alt="{}">'.format(E(urllib.parse.quote(rel, safe="/")), E(alt))
+            file_line = '<p class="file">File: {}</p>'.format(E(f.name))
+        out.append('<figure>{}<figcaption><h3>{} {}</h3>{}'
                    '<p class="alt"><b>Alt text:</b> <span id="{}">{}</span></p>{}{}</figcaption></figure>'.format(
-                       E(urllib.parse.quote(rel, safe="/")), E(alt), E(word.capitalize()), n, E(f.name), tid, E(alt),
+                       pic, E(word.capitalize()), n, file_line, tid, E(alt),
                        copy_row(tid, "Copy alt text for {}".format(name)), extra))
     return "".join(out)
 
@@ -454,6 +470,9 @@ def checklist(p, found, cx):
     n_pics = sum(1 for k in found if k[0] in ("slides", "images"))
     stories = [it for it in sc.as_list(p.get("stories")) if isinstance(it, dict)]
     items = []
+    if found and all(f is None for f in found.values()):
+        items.append("Make the pictures first, in Canva or your phone's Instagram editor: one for each slide and story frame "
+                     "below, with the words shown under it. Save them to your phone's photos.")
     if cx["planner"]:
         items.append(planner_line(cx) + " Do not post it again from the app.")
         if any(k[0] == "stories" for k in found):
@@ -553,7 +572,7 @@ def by_hand_pictures(found, cx):
 
 def phone_box(found, out_dir, ig, cx):
     """Where the images are, and plain steps to get them (and the words) onto a phone (Build Room practice)."""
-    pics = by_hand_pictures(found, cx)
+    pics = {k: f for k, f in by_hand_pictures(found, cx).items() if f is not None}
     if not pics:
         return ""
     folders = sorted({os.path.relpath(str(f.resolve().parent), str(out_dir.resolve())).replace(os.sep, "/") for f in pics.values()})
@@ -697,6 +716,8 @@ def usage(msg):
 def main(argv):
     a = list(argv)
     log = None
+    no_images = "--no-images" in a
+    a = [x for x in a if x != "--no-images"]
     if "--log" in a:
         i = a.index("--log")
         if i + 1 >= len(a):
@@ -725,16 +746,22 @@ def main(argv):
     found = {}
     if not problem:
         root = social_root(post)
-        found = image_problems(p, root, [root, post.resolve().parent], fix, look)
-    again = "python3 social_today.py {} {}{}".format(cmd, " ".join(a[1:]), " --log " + log if log else "")
+        if no_images:
+            found = {(key, n): None for key, _, items in image_lists(p) for n, _ in enumerate(items, 1)}
+            if found:
+                look.append(("image", "No pictures on this page (--no-images): make each slide and story frame in Canva or your "
+                             "phone's Instagram editor with the words shown under it, then add its alt text when you post.", "images"))
+        else:
+            found = image_problems(p, root, [root, post.resolve().parent], fix, look)
+    again = "python3 social_today.py {} {}{}{}".format(cmd, " ".join(a[1:]), " --log " + log if log else "", " --no-images" if no_images else "")
     head = "Today's page for {}: {}.".format(post.name, sc.summary(p) if p else "unreadable")
     if fix:
         return sc.report(head + " Not built." if cmd == "build" else head, fix, look,
                          "Fix the first line above ({}), then run: {}".format(fix[0][0], again))
     if cmd == "check":
         nxt = ("Resolve each LOOK line with the member (every possible promise first), then build: "
-               if look else "Build the page: ") + "python3 social_today.py build {} social/Today-{}.html{}".format(
-            a[1], s(p.get("id")) or post.stem, " --log " + log if log else "")
+               if look else "Build the page: ") + "python3 social_today.py build {} social/Today-{}.html{}{}".format(
+            a[1], s(p.get("id")) or post.stem, " --log " + log if log else "", " --no-images" if no_images else "")
         return sc.report(head, fix, look, nxt)
     if out.is_dir():
         return usage("{} is a folder. Give the page a file name ending in .html, usually social/Today-<id>.html.".format(out))

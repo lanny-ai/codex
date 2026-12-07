@@ -19,6 +19,14 @@ Platform facts carry their source type and date (`platform-principles.md` explai
 
 A Facebook post follows `facebook-and-groups.md`: a plainer caption, no comment-keyword ask, and the link in the first comment when the post needs one.
 
+### No pictures on this computer
+
+When the renderer cannot run (no Node or no Playwright, or the member cannot install them) or there is no image maker, the post and its page still work. Leave out `image` in the post file's slides and story frames, keep each one's `headline` or `text` and `alt`, and build the page with `--no-images`: `social_today.py build social/posts/<id>.json social/Today-<id>.html --log social/log.json --no-images`. The page shows each slide's words and alt text where the picture would be, with one LOOK at the top, and the checklist starts with making the pictures. The member makes each slide in Canva or in the phone's Instagram editor from those words. Say this plainly; never ask a member to install anything they are unsure about.
+
+### Chat only (no files, no scripts)
+
+In a chat with no access to the member's computer, nothing here runs. Write the post in the chat instead: the three hooks, the caption, each slide's words and alt text, the story frame words, and the shareability line, labeled "draft, edit before posting". Check it yourself against `content-system.md` §10 (the post gate) and `account-safety.md`, rule by rule, and say which rules you checked: the scripts' checks did not run. The member makes the pictures in Canva or on the phone from the slide words.
+
 ## 2. The post file
 
 One file per post: `social/posts/<YYYY-MM-DD>-<ig|fb>.json`. Image paths are relative to the `social/` folder, like `renders/2026-12-08-ig_01.png`, with forward slashes; the page looks there first, then beside the post file. Every image must be inside the `social/` folder: a path that leaves it (`../`, or one that starts at the top of the disk) is refused.

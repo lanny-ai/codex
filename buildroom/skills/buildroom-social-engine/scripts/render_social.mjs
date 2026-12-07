@@ -198,6 +198,9 @@ function readJson(file, what) {
   try { return JSON.parse(raw.replace(/^﻿/, '')); } catch (e) { throw new Error(`${what} ${file} is not valid JSON (${e.message})`); }
 }
 
+const NO_IMAGES = 'NEXT: If pictures cannot be made on this computer, build the page without them: social_today.py build ' +
+  'social/posts/<id>.json social/Today-<id>.html --no-images. The member makes each picture in Canva or the phone from the words on the page.';
+
 function loadPlaywright() {
   for (const from of [path.join(process.cwd(), 'noop.js'), fileURLToPath(import.meta.url)]) {
     const req = createRequire(from);
@@ -205,7 +208,7 @@ function loadPlaywright() {
       try { return req(name); } catch { /* next */ }
     }
   }
-  console.error('Playwright not found. Run: npm i playwright && npx playwright install chromium\n(or npm i playwright-core and set CHROME_PATH to an installed Chrome).');
+  console.error('Playwright not found. Run: npm i playwright && npx playwright install chromium\n(or npm i playwright-core and set CHROME_PATH to an installed Chrome).\n' + NO_IMAGES);
   process.exit(2);
 }
 
@@ -228,7 +231,7 @@ async function launch(pw) {
     if (exe && !fs.existsSync(exe)) continue;
     try { return await pw.chromium.launch(exe ? { executablePath: exe } : {}); } catch (e) { last = e; }
   }
-  console.error('Could not start Chromium. Run npx playwright install chromium, or set CHROME_PATH.\n' + (last?.message || ''));
+  console.error('Could not start Chromium. Run npx playwright install chromium, or set CHROME_PATH.\n' + NO_IMAGES + '\n' + (last?.message || ''));
   process.exit(2);
 }
 

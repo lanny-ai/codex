@@ -46,9 +46,12 @@ from pathlib import Path  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     import social_check  # noqa: E402
-except ImportError:
-    print("REFUSED: {} needs social_check.py, and it is not in the same folder ({}).".format(Path(__file__).name, Path(__file__).resolve().parent))
-    print("NEXT: Save social_check.py from the Social Engine's scripts beside {}, then run the command again.".format(Path(__file__).name))
+    for _name in ("AUTO_DM", "auto_first_dm", "check_post", "fingerprint", "load", "stickers"):
+        getattr(social_check, _name)
+except (ImportError, AttributeError):
+    print("REFUSED: {} needs the current social_check.py in the same folder ({}); it is missing or out of date.".format(
+        Path(__file__).name, Path(__file__).resolve().parent))
+    print("NEXT: Save social_check.py from the Social Engine's scripts beside {} (replace any older copy), then run the command again.".format(Path(__file__).name))
     sys.exit(2)
 
 API = "https://services.leadconnectorhq.com"
@@ -411,7 +414,24 @@ def image_size(path):
     return None
 
 
+SECRET_WORDS = {"env", "key", "keys", "apikey", "secret", "secrets", "token", "tokens", "password", "passwords", "passwd",
+                "credential", "credentials", "pem", "rsa", "ed25519", "netrc", "npmrc", "pypirc"}
+
+
+def safe_input(path, what):
+    """Stops on a file this tool must not read: .env or a file named like a key or secret, or one outside the working
+    folder (symlinks followed)."""
+    p, base = Path(path), Path.cwd().resolve()
+    real = p.resolve()
+    named = any(n.lower().startswith(".env") or set(re.split(r"[^a-z0-9]+", n.lower())) & SECRET_WORDS for n in (p.name, real.name))
+    if named or (real != base and base not in real.parents):
+        raise Stop("{} {} {}. This tool reads only the Social Engine's own files inside this folder, never .env or a key "
+                   "file. Nothing was sent.".format(what, path, "is named like a key or secret file" if named else "is outside this folder"),
+                   "Run it from the folder that holds the Business File, with the file under social/.")
+
+
 def load_week(path):
+    safe_input(path, "The week file")
     try:
         rec = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     except FileNotFoundError:
@@ -776,6 +796,7 @@ def cmd_setup(a):
 # --- keyword (comment-to-DM texts) --------------------------------------------------------------------------------
 
 def keyword_values(path):
+    safe_input(path, "The post file")
     p, problem = social_check.load(path)
     if problem:
         raise Stop("{}: {}. Nothing was sent.".format(path, "no such post file" if problem == "missing" else problem),
@@ -896,6 +917,8 @@ def cmd_save_user_id(a):
         raise Stop("That does not look like a GoHighLevel user id (10 to 40 letters and digits). Nothing was saved.",
                    "Copy the user id again (references/ghl-setup.md, section 5), then run: ghl_social.py save-user-id <id>")
     path = Path(a.env)
+    if path.is_symlink():   # write through the link to the real file, so the link stays a link
+        path = path.resolve()
     if not path.is_file():
         raise Stop("No .env file at {}. Nothing was saved.".format(path),
                    "Save the GoHighLevel key first with the Key Ring (\"Add my GoHighLevel key\"), then run this again.")

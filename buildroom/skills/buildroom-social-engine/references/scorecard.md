@@ -11,9 +11,9 @@ Platform facts carry their source type and date (`platform-principles.md` explai
 | Posts (feed) | feed posts published this week, Reels not included | the log (`social_log.py post`); the Meta export when it lists more posts than the log, labeled "export (more posts than the log)" |
 | Reels | Reels published this week, counted on their own row | the log (a post logged with `--format reel`), or typed as `reels` |
 | Reach | accounts that saw the posts; information only, never a target | the Meta export, GoHighLevel, or typed |
-| Saves | times the posts were saved | the Meta export, GoHighLevel, or typed |
+| Saves | times the posts were saved | the Meta export, or typed |
 | Shares or sends | times the posts were shared or sent in a DM | the Meta export, GoHighLevel, or typed |
-| Profile visits | visits to the profile from the posts | the Meta export, GoHighLevel, or typed |
+| Profile visits | visits to the profile from the posts | the Meta export, or typed |
 | Link clicks | taps on the bio link or a story link | the Meta export, or typed |
 | DMs started | new conversations this week | the log (`social_log.py dm add`), or typed |
 | Messages answered within 24 hours | of the conversations started this week | the log |
@@ -28,8 +28,20 @@ Every number on the card says where it came from, in its own column:
   - It reads commas, semicolons or tabs between columns; UTF-8 with or without a byte order mark, UTF-16, or a Windows code page; and any line endings. Column names in another language are not read: switch Meta Business Suite to English, or rename the columns.
   - Dates: year-month-day (2026-12-08), month names (Dec 8, 2026) and day.month.year (08.12.2026) read one way. Slash dates are read the way the file itself shows: a first number over 12 means day first, a second number over 12 means month first. When nothing in the file shows which (08/12/2026 could be August 12 or 8 December), the member can say with `--dates mdy` (month first, US style) or `--dates dmy` (day first). Without it, the scorecard reads month first when the Business File says the member is in the US, day first when it names another country, and month first with a note when it names no country; the note says how to switch. A file that writes dates both ways, or a `--dates` choice the file contradicts, is refused with a plain message: set the date column to year-month-day in a spreadsheet and save it as CSV.
   - Numbers: 1,234 and 1.234 are thousands; 1.5k and 2,3k are 1,500 and 2,300. A negative number or a cell that is not a number is left out of the totals, with a note naming it.
-- **GoHighLevel:** the results file `ghl_social.py results` writes (`ghl-integration.md`). It lists every number GoHighLevel did not return, for the member to type. A results file that says it came from another tool is refused; type those numbers instead.
+- **GoHighLevel:** the results file `ghl_social.py results` writes (`ghl-setup.md`). It lists every number GoHighLevel did not return, for the member to type. A results file that says it came from another tool is refused; type those numbers instead.
 - **log:** counted from `social/log.json`.
+
+GoHighLevel (beta) returns only posts, reach and shares. Everything else is typed, exported or counted from the log.
+
+### Where to find each number
+
+The card prints this same list under "Where to find each number", so the member sees it where they type. These are the usual places, marked general: Instagram and Facebook move their screens often, and the research names no tap-by-tap path, so look in your app's insights rather than following exact taps.
+- **Posts and Reels:** your profile grid; the log counts the ones you told your assistant you posted.
+- **Reach, saves, shares or sends, profile visits, link clicks:** in your app's insights, for each post (general).
+- **DMs started and messages answered:** the log, from the conversations you logged with your assistant.
+- **Sign-ups:** your email list, or your contacts in GoHighLevel.
+- **Calls booked:** your calendar, or the log when you move leads along (social_log.py dm stage).
+- **The Meta export:** Meta Business Suite or Insights can export your post results as a CSV file (general). Save it in social/exports/, then check it first with social_scorecard.py inspect social/exports/<file>.csv.
 
 When two places give the same number, the typed one wins, then the export, then GoHighLevel, then the log. One exception: posts come from the log unless the export lists more posts that week, and then the note says to log the missing ones. A number nobody counted shows "not counted", never a zero; in the first week the Last week column says "first week" (nothing to compare yet); calls booked show "not tracked" until the member moves leads with `dm stage`.
 
@@ -48,7 +60,7 @@ python3 social_scorecard.py week --week 2026-W50 --manual social/manual/2026-W50
     --export social/exports/posts.csv --ghl social/ghl/results-2026-W50.json
 ```
 
-Only `--log` (default `social/log.json`) is needed; the rest are added when the member has them. Without `--week`, the card is for the last complete Monday to Sunday week (on a Sunday, the week ending that day). It writes `social/scorecards/<week>.md` and a `.json` beside it, with last week and a four-week trend, a "Where to find each number" list (the usual places, marked general: in your app's insights; research names no tap-by-tap path), and, in the first week of a month, the monthly Account Status check (it is not on the daily checklist).
+Only `--log` (default `social/log.json`) is needed; the rest are added when the member has them. Without `--week`, the card is for the last complete Monday to Sunday week (on a Sunday, the week ending that day). It writes `social/scorecards/<week>.md` and a `.json` beside it, with last week and a four-week trend, the "Where to find each number" list above, and, in the first week of a month, the monthly Account Status check (it is not on the daily checklist).
 
 ## 4. Targets: a starting point
 

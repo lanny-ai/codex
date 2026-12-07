@@ -25,9 +25,11 @@ creates it, and every other command refuses when it is missing.
   social_log.py dm reply ID --text-file social/inbox/reply.txt [--at ISO]   the member answered (by hand)
   social_log.py dm stage ID new|talking|resource-sent|call-booked|client|no [--date YYYY-MM-DD]
   social_log.py dm close-lines [--plain]        the three closing lines: the only reply after a final no (--plain: no numbers)
-  social_log.py dm forget ID                    removes that person's conversations and name from the log, on request; after
-      a final no only a one-way key, the platform and the date stay, so the no still holds
-  social_log.py dm prune [--older-than 180]     blanks the message words of conversations quiet for that many days
+  social_log.py dm forget ID                    removes that person's conversations and name from the log, on request, and
+      blanks their words in social/replies/, social/inbox/ and social/groups/; after a final no only a one-way key (a
+      salted hash of the name), the platform and the date stay, so the no still holds. A forgotten id is never reused.
+  social_log.py dm prune [--older-than 180]     blanks the words of conversations quiet for that many days, in the log
+                                                and in their social/replies/ and social/inbox/ files
   social_log.py due [--now ISO] [--all]         messages waiting for the member's reply (reply within 24 hours): the
                                                 last 14 days, and one line counting older ones (--all lists them too)
   social_log.py winner --id ID --why-file social/inbox/why.txt [--replace]   copies social/posts/ID.json (a logged post) into social/winners/
@@ -40,9 +42,11 @@ creates it, and every other command refuses when it is missing.
 Words someone wrote never go inside a shell command, where the shell would change a "$500" or run a "$(...)" in them:
 the assistant writes them to a file with its file-writing tool and passes --said-file, --text-file, --who-file,
 --words-file or --why-file (each replaces --said, --text, --who, --words or --why; "-" reads standard input; giving
-both is refused). The same limits apply either way. An inline --who takes only letters, digits, spaces and . @ ' -.
+both is refused). The same limits apply either way. A words file must be inside the working folder (usually
+social/inbox/), never .env or a file named like a key or secret, and hold plain text (no NUL or other control
+characters). An inline --who takes only letters, digits, spaces and . @ ' -.
 
-init also writes social/.gitignore (log.json and inbox/), since both hold other people's words.
+init also writes social/.gitignore (log.json, inbox/, replies/ and groups/), since they hold other people's words.
 The posts list keeps the shape social_check.py reads: {"posts": [{"id", "date", "platform", "kind", "keyword"}]}.
 Every command prints exactly one NEXT line. Exit 0 when done, 2 when refused (nothing is written then). Each write
 goes to a temporary file and is renamed into place, under a lock file (social/log.json.lock), so runs at the same time
@@ -51,15 +55,18 @@ Standard library only.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402  (keeps __pycache__ out of the installed skill folder)
-import argparse, datetime as dt, json, os, re, tempfile, time  # noqa: E402
+import argparse, datetime as dt, json, os, re, secrets, tempfile, time  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     import social_check  # noqa: E402
-except ImportError:
-    print("REFUSED: {} needs social_check.py, and it is not in the same folder ({}).".format(Path(__file__).name, Path(__file__).resolve().parent))
-    print("NEXT: Save social_check.py from the Social Engine's scripts beside {}, then run the command again.".format(Path(__file__).name))
+    for _name in ("SITUATIONS", "FORMATS", "HIDDEN", "who_key", "no_people", "no_for", "name_hash", "after_no", "close_lines"):
+        getattr(social_check, _name)
+except (ImportError, AttributeError):
+    print("REFUSED: {} needs the current social_check.py in the same folder ({}); it is missing or out of date.".format(
+        Path(__file__).name, Path(__file__).resolve().parent))
+    print("NEXT: Save social_check.py from the Social Engine's scripts beside {} (replace any older copy), then run the command again.".format(Path(__file__).name))
     sys.exit(2)
 
 SCHEMA = "buildroom-social/1"
@@ -265,6 +272,7 @@ def cmd_init(path, a):
     p = Path(path)
     data = load(path, init=True) if p.exists() else {"schema": SCHEMA, "created": on.isoformat(), "settings": {"offer_every": 10, "volume_mode": "off"},
                                                      "posts": [], "dms": [], "suppressed": []}
+    salt(data)
     st = data.setdefault("settings", {})
     if a.platforms:
         names = [x for x in re.split(r"[,\s]+", a.platforms.lower()) if x]
@@ -302,9 +310,9 @@ def cmd_init(path, a):
     st.setdefault("posts_per_week", 3)
     st.setdefault("offer_every", 10)
     save(path, data)
-    ignore = Path(path).parent / ".gitignore"   # the log and the inbox hold other people's words: never in git
+    ignore = Path(path).parent / ".gitignore"   # these hold other people's words: never in git
     text = ignore.read_text(encoding="utf-8", errors="replace") if ignore.exists() else ""
-    add = [x for x in (Path(path).name, "inbox/") if x not in [y.strip() for y in text.splitlines()]]
+    add = [x for x in (Path(path).name, "inbox/", "replies/", "groups/") if x not in [y.strip() for y in text.splitlines()]]
     if add:
         with open(str(ignore), "a", encoding="utf-8") as fh:
             fh.write(("\n" if text and not text.endswith("\n") else "") + "\n".join(add) + "\n")
@@ -410,14 +418,38 @@ def said_text(v, what="--said"):
     return text
 
 
+SECRET_WORDS = {"env", "key", "keys", "apikey", "secret", "secrets", "token", "tokens", "password", "passwords", "passwd",
+                "credential", "credentials", "pem", "rsa", "ed25519", "netrc", "npmrc", "pypirc"}
+CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")   # any control character but tab and line breaks
+
+
+def unsafe_file(f):
+    """Why a words file may not be read, or None: never .env or a file named like a key or secret, and never a file
+    outside the working folder (symlinks followed)."""
+    p, base = Path(f), Path.cwd().resolve()
+    real = p.resolve()
+    for name in (p.name, real.name):
+        low = name.lower()
+        if low.startswith(".env") or set(re.split(r"[^a-z0-9]+", low)) & SECRET_WORDS:
+            return "is named like a key or secret file"
+    if real != base and base not in real.parents:
+        return "is outside this folder"
+    return None
+
+
 def words(a, name):
-    """The words for --NAME, or from --NAME-file (a UTF-8 text file, or "-" for standard input): the file form keeps words
-    someone wrote out of the shell. Giving both is refused. None when neither is given."""
+    """The words for --NAME, or from --NAME-file (a UTF-8 text file inside this folder, or "-" for standard input): the
+    file form keeps words someone wrote out of the shell. Giving both is refused. None when neither is given."""
     inline, f = getattr(a, name, None), getattr(a, name + "_file", None)
     if f is None:
         return inline
     if inline is not None:
         refuse("Give --{0} or --{0}-file, not both.".format(name))
+    why = None if f == "-" else unsafe_file(f)
+    if why:
+        refuse("--{}-file {} {}. A words file is read only from inside this folder, never .env or a key file. Nothing was "
+               "written.".format(name, f, why), "Write the words to a file in social/inbox/ with your file-writing tool, "
+               "then pass that file.")
     try:
         raw = sys.stdin.buffer.read(FILE_MAX + 1) if f == "-" else Path(f).read_bytes()[:FILE_MAX + 1]
         text = raw.decode("utf-8-sig")
@@ -425,6 +457,9 @@ def words(a, name):
         refuse("--{}-file {} cannot be read as UTF-8 text. Write the words to that file first.".format(name, f))
     if len(raw) > FILE_MAX:
         refuse("--{}-file {} is over {:,} bytes. Keep the part that matters.".format(name, f, FILE_MAX))
+    if CONTROL.search(text):
+        refuse("--{}-file {} holds a control character (such as a NUL byte), so it is not plain words. Write the words to "
+               "the file again as plain text.".format(name, f))
     return text
 
 
@@ -454,8 +489,8 @@ def cmd_dm(path, a, data):
         said = said_text(words(a, "said"))
         key = social_check.who_key(who)
         nos = social_check.no_people(data)
-        if key in nos:
-            x = nos[key]
+        if social_check.no_for(data, who, nos) is not None:
+            x = social_check.no_for(data, who, nos)
             d0 = next((d for d in data["dms"] if social_check.who_key(d["who"]) == key and d.get("stage") == "no"), None)
             did = (d0 or {}).get("id") or x.get("dm") or "ID"
             if not any(social_check.who_key(d["who"]) == key for d in data["dms"]) and not x.get("who"):
@@ -482,9 +517,13 @@ def cmd_dm(path, a, data):
         lines = ["Logged {} from {} ({}, {}).".format(d["id"], who, d["platform"].capitalize(), a.situation)]
         first = key and who.split(" ")[0]
         near = [x["who"] for k, x in nos.items() if social_check.who_key(str(x.get("who") or "").split(" ")[0]) == social_check.who_key(first)]
+        gone = social_check.name_hash(data, social_check.who_key(first))
         if near:
             lines.append("WARNING: {} said a final no. If {} is the same person, nothing more goes to them: "
                          "social_log.py dm stage {} no".format(near[0], who, d["id"]))
+        elif any(isinstance(x, dict) and x.get("first") == gone and not x.get("who") for x in nos.values()):
+            lines.append("WARNING: someone with the first name {} said a final no and was forgotten on request. If {} is the same "
+                         "person, nothing more goes to them: social_log.py dm stage {} no".format(first, who, d["id"]))
         if a.situation == "no":
             set_stage(data, d, "no", at.date())
             lines.append("A final no: send one closing line (social_log.py dm close-lines); nothing more goes to them after that.")
@@ -571,6 +610,21 @@ def cmd_dm(path, a, data):
                "When the member uses GoHighLevel, move the lead there too (Decision Machine runs the follow-up).")
 
 
+def salt(data):
+    """The log's own random salt for the one-way keys (made once, never changed)."""
+    if not isinstance(data.get("salt"), str) or not data["salt"]:
+        data["salt"] = secrets.token_hex(16)
+    return data["salt"]
+
+
+def no_entry(data, who, platform, date):
+    """A final no kept under one-way keys only: a salted hash of the name and of its first word."""
+    salt(data)
+    first = (str(who).split() or [""])[0]
+    return {"hash": social_check.name_hash(data, social_check.who_key(who)),
+            "first": social_check.name_hash(data, social_check.who_key(first)), "platform": platform, "date": date}
+
+
 def set_stage(data, d, stage, on):
     again = d.get("stage") == "no" and not d.get("reopened")
     d["stage"] = stage
@@ -579,44 +633,107 @@ def set_stage(data, d, stage, on):
         d["reopened"] = False
         if not again:
             d["closed"] = False
-        if social_check.who_key(d["who"]) not in social_check.no_people(dict(data, dms=[])):
-            data["suppressed"].append({"key": social_check.who_key(d["who"]), "platform": d["platform"], "date": on.isoformat()})
+        if social_check.no_for(dict(data, dms=[]), d["who"]) is None:
+            data["suppressed"].append(no_entry(data, d["who"], d["platform"], on.isoformat()))
 
 
 def dm_forget(path, a, data):
     """Removes a person on request: every conversation with them, and their name. After a final no only the one-way
-    key, the platform and the date stay in suppressed, so the no still holds."""
+    keys (salted hashes), the platform and the date stay in suppressed, so the no still holds. Their words are also
+    blanked in social/replies/, social/inbox/ and social/groups/."""
     d = find_dm(data, a.id)
+    salt(data)
     key = social_check.who_key(d["who"])
     nos = social_check.no_people(data)
+    held = social_check.no_for(data, d["who"], nos)
     mine = [x for x in data["dms"] if social_check.who_key(x["who"]) == key]
+    data["last_dm"] = max([data.get("last_dm") if isinstance(data.get("last_dm"), int) else 0] +
+                          [int(m.group(1)) for m in (re.fullmatch(r"D(\d+)", x["id"]) for x in data["dms"]) if m])
     data["dms"] = [x for x in data["dms"] if social_check.who_key(x["who"]) != key]
-    keep = [x for x in data["suppressed"] if not (isinstance(x, dict) and social_check.who_key(x.get("who") or x.get("key")) == key)
+    mark = social_check.name_hash(data, key)
+    keep = [x for x in data["suppressed"] if not (isinstance(x, dict) and (social_check.who_key(x.get("who") or x.get("key")) == key
+                                                                            or x.get("hash") == mark))
             and not (isinstance(x, str) and social_check.who_key(x.split(":", 1)[-1]) == key)]
-    if key in nos:
-        x = nos[key]
-        when = next((s["date"] for c in mine for s in c["stages"] if s.get("stage") == "no"), None) or x.get("date") or today(a).isoformat()
-        keep.append({"key": key, "platform": x.get("platform") or d["platform"], "date": when})
+    if held is not None:
+        when = next((s["date"] for c in mine for s in c["stages"] if s.get("stage") == "no"), None) or held.get("date") or today(a).isoformat()
+        keep.append(no_entry(data, d["who"], held.get("platform") or d["platform"], when))
     data["suppressed"] = keep
     save(path, data)
+    blanked = blank_words(Path(path).parent, {x["id"] for x in mine}, d["who"], today(a))
     lines = ["Forgot {} conversation{} with this person: their name and every message are gone from the log.".format(
         len(mine), "" if len(mine) == 1 else "s")]
-    if key in nos:
-        lines.append("Their final no still holds: the log keeps only a one-way key, the platform and the date, and refuses them later.")
-    return say(lines, "Delete any copy of their words outside the log too (social/inbox/ files, notes, screenshots).")
+    if held is not None:
+        lines.append("Their final no still holds: the log keeps only a one-way key (a scrambled form of the name that cannot be "
+                     "read back), the platform and the date, and refuses them later.")
+    if blanked:
+        lines.append("Blanked their words in: {}.".format(", ".join(blanked)))
+    return say(lines, "Their words are gone from social/replies/, social/inbox/ and social/groups/. Delete any other copy too "
+                      "(notes, screenshots, email).")
+
+
+def mentions(text, who):
+    """True when the text names the person (their full name as written, as whole words, any case)."""
+    name = re.sub(r"\s+", " ", str(who or "")).strip()
+    return bool(name) and re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", str(text), re.I) is not None
+
+
+def blank_words(folder, ids, who, on):
+    """Blanks a person's words outside the log: reply files for their conversations (or naming them), inbox files named
+    for their conversation id or naming them, and group files naming them. Returns the files changed, relative to
+    the folder above social/."""
+    changed = []
+    folder = Path(folder)
+
+    def mine(name):
+        return any(re.match(re.escape(i) + r"(?![0-9])", name) for i in ids)
+
+    for sub in ("replies", "groups"):
+        for f in sorted((folder / sub).glob("*.json")) if (folder / sub).is_dir() else []:
+            try:
+                rec = json.loads(f.read_text(encoding="utf-8-sig"))
+            except (OSError, ValueError, UnicodeDecodeError, RecursionError):
+                continue
+            if not isinstance(rec, dict):
+                continue
+            whole = sub == "replies" and (rec.get("dm") in ids or (who and social_check.who_key(rec.get("who")) == social_check.who_key(who)))
+            hit = False
+            for k, v in list(rec.items()):
+                if isinstance(v, str) and v and (whole and k in ("their_words", "text", "who") or mentions(v, who)):
+                    rec[k] = ""
+                    hit = True
+            if hit:
+                rec["forgotten"] = on.isoformat()
+                f.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+                changed.append("{}/{}/{}".format(folder.name, sub, f.name))
+    inbox = folder / "inbox"
+    for f in sorted(inbox.iterdir()) if inbox.is_dir() else []:
+        if not f.is_file() or f.is_symlink():
+            continue
+        try:
+            text = f.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if text and (mine(f.name) or mentions(text, who)):
+            f.write_text("", encoding="utf-8")
+            changed.append("{}/inbox/{}".format(folder.name, f.name))
+    return changed
 
 
 def dm_prune(path, a, data):
-    """Blanks the message words of every conversation quiet for --older-than days (default 180). Names, stages and dates
-    stay, so a final no still holds and the counts still add up."""
+    """Blanks the message words of every conversation quiet for --older-than days (default 180), and the words in their
+    reply files (social/replies/) and inbox files (social/inbox/<id>-...). Names, stages and dates stay, so a final no
+    still holds and the counts still add up."""
     days = a.older_than
     if not 1 <= days <= 3650:
         refuse("--older-than is a number of days, 1 to 3650 (default {}).".format(PRUNE_DAYS))
     cut = dt.datetime.combine(today(a) - dt.timedelta(days=days), dt.time())
-    n = 0
+    n, quiet = 0, set()
     for d in data["dms"]:
         times = [a_time(m["at"], "the log") for m in d["messages"]] + [a_time(s["date"] + "T00:00", "the log") for s in d["stages"]]
-        if not times or max(times) >= cut or all(not m["text"] for m in d["messages"]):
+        if not times or max(times) >= cut:
+            continue
+        quiet.add(d["id"])
+        if all(not m["text"] for m in d["messages"]):
             continue
         for m in d["messages"]:
             m["text"] = ""
@@ -624,9 +741,12 @@ def dm_prune(path, a, data):
         n += 1
     if n:
         save(path, data)
-    return say(["Blanked the words of {} conversation{} quiet for more than {} days. Names, stages and dates stay.".format(
-        n, "" if n == 1 else "s", days)] if n else ["No conversation has been quiet for more than {} days with words left in it.".format(days)],
-        "Run this once a month. To remove one person entirely, on request: social_log.py dm forget ID")
+    files = blank_words(Path(path).parent, quiet, None, today(a)) if quiet else []
+    lines = ["Blanked the words of {} conversation{} quiet for more than {} days. Names, stages and dates stay.".format(
+        n, "" if n == 1 else "s", days)] if n else ["No conversation has been quiet for more than {} days with words left in it.".format(days)]
+    if files:
+        lines.append("Blanked their words in {} file{}: {}.".format(len(files), "" if len(files) == 1 else "s", ", ".join(files)))
+    return say(lines, "Run this once a month. To remove one person entirely, on request: social_log.py dm forget ID")
 
 
 def cmd_due(path, a, data):

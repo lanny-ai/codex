@@ -13,8 +13,9 @@ DM replies, the week's go-ahead, GoHighLevel preview and --yes runs against the 
 transcript.md holds every command in order with its output; README.md lists them. proof/ holds each today page at 390
 and 1280 px wide and printed to PDF, with what the browser measured.
 
---demo copies the parts a member looks at in Demo mode into the skill's assets/demo/ (text, the today pages and one image of
-each kind, so the demo stays small; never the Business File, the log or anything from GoHighLevel).
+--demo copies the parts a member looks at in Demo mode into the skill's assets/demo/ (text only: the today pages with each
+picture described in words, so the connector can serve all of it; never the Business File, the log or anything from
+GoHighLevel).
 
 Needs Node with Playwright (for the images and the page proofs). Standard library only. Exit 0 when every step ran as
 expected, 1 when one did not (the step and its output are printed).
@@ -329,14 +330,14 @@ TYPED = {"posts": 3, "reels": 1, "reach": 1240, "saves": 31, "shares": 12, "prof
 
 DEMO_README = """# Social Engine demo week (made up)
 
-Rowan Hale and Second Act Coaching are made up, and so is everyone named here. This is the week Demo mode shows a member
-before they start ("Show me how the social engine works"). It was made by running the Social Engine's own scripts end to
-end (tests/social/make_example.py); nothing here is a real account, post, client or number.
+Rowan Hale and Second Act Coaching are made up, and so is everyone named here, and so are the numbers. This is the week
+Demo mode shows a member before they start ("Show me how the social engine works"). It was made by running the Social
+Engine's own scripts end to end (tests/social/make_example.py); nothing here is a real account, post, client or number.
 
 Open in this order:
 1. `build-mode.md`: what the Business File already held, the five questions asked, and the answers.
 2. `profile.md` and `pillars.md`: the first useful output.
-3. `Today-2026-12-08-ig.html`: Tuesday's Instagram carousel with its story frames (open it in a browser).
+3. `Today-2026-12-08-ig.html`: Tuesday's Instagram carousel with its story frames.
 4. `Today-2026-12-09-ig.html`: Wednesday's Instagram card, the week's one comment-keyword post.
 5. `Today-2026-12-10-fb.html`: Thursday's Facebook Page post, adapted from Tuesday's.
 6. `Today-2026-12-11-ig.html`: Friday's Reel brief for the Video Director.
@@ -345,22 +346,24 @@ Open in this order:
 9. `weeks/2026-W50.json`: the member's go-ahead for the week, in their words.
 10. `scorecards/2026-W50.md`: the scorecard from typed numbers, each number labeled with where it came from.
 
-The images are 1080x1350 (4:5) because this member schedules through GoHighLevel, whose limits page allows Instagram
-images from 1.91:1 to 4:5. A member who posts in the Instagram app gets 1080x1440 (3:4) by default. Story frames and the
-Reel cover are 1080x1920. They are JPEG, which Social Planner needs for Instagram stories and which keeps them small.
-To keep the demo small, it holds one image of each kind (the first carousel slide, the first story frame, the card, the
-Facebook image and the Reel cover); the pages say where an image was left out, and still show its alt text.
+The demo is text only, so it works the same through the Build Room connector. Where a member's own page shows a finished
+picture, the demo page says so and gives its alt text, which carries the words on it. A member's own slides are branded
+cards in their brand kit's colors and fonts: 1080x1350 (4:5) for a member who schedules through GoHighLevel, 1080x1440
+(3:4) by default for posting in the Instagram app, and 1080x1920 for story frames and the Reel cover.
 """
 
-# Demo mode ships one image of each kind; the pages note where the others were left out.
-DEMO_IMAGES = ["renders/2026-12-08-ig_01.jpg", "renders/2026-12-08-story_01.jpg", "renders/2026-12-09-ig.jpg", "renders/2026-12-10-fb.jpg",
-               "renders/2026-12-11-cover_01.jpg"]
-LEFT_OUT = '<p class="file">This image is left out of the demo to keep it small. Its alt text is below.</p>'
+# Demo mode ships text only (the connector serves only text files): each picture is described in words.
+DEMO_IMAGES = []
+LEFT_OUT = ('<p class="file">Demo, text only: no picture here. On a member\'s own page the finished image is here, a card in '
+            'their brand colors with these words on it: {}</p>')
+DEMO_BANNER = ('<p class="draft">Example only. Rowan Hale, Second Act Coaching, every person and every number here are made up. '
+               'Do not post this.</p>')
 
 
 def demo_page(html):
-    """A today page as Demo mode ships it: every image not in DEMO_IMAGES is replaced by a short note."""
-    return re.sub(r'<img src="(renders/[^"]+)"[^>]*>', lambda m: m.group(0) if m.group(1) in DEMO_IMAGES else LEFT_OUT, html)
+    """A today page as Demo mode ships it: a made-up banner at the top, and every image replaced by its words."""
+    html = re.sub(r'<img src="renders/[^"]+" alt="([^"]*)">', lambda m: LEFT_OUT.format(m.group(1)), html)
+    return html.replace('<header class="top"><div class="wrap">', '<header class="top"><div class="wrap">' + DEMO_BANNER, 1)
 
 PROOF_JS_PDF = "const pdf = await p.pdf({ format: 'Letter', path: outDir + '/today.pdf' });"
 
@@ -602,6 +605,9 @@ def make(out, demo=None):
             ["social_log.py", "file-lines", "--file", "BUILDROOM_BUSINESS_FILE.md", "--status", "complete", "--date", "2026-12-13"])
     finally:
         fake.stop()
+    # The rules: delete the social/inbox/ files once they are logged (they hold other people's words).
+    for f in sorted((out / "social/inbox").glob("*")):
+        f.unlink()
     if fake_ghl.TOKEN in "".join(s[2] for s in run.steps):
         raise SystemExit("The test key showed up in an output.")
 

@@ -14,8 +14,9 @@ Usage
                           [--posts-per-week 3|5|7]   how often the member posts (default 3); today says whether it is a posting day
                           creates the pipeline on first use and prints the lawful basis it records (edit with --basis)
   li_pipeline.py init     [P] [same options as settings]
-  li_pipeline.py add    [P] --name "Dana Ruiz" --url https://www.linkedin.com/in/danaruiz --role "COO" --company "Ruiz & Co"
-                          --signal sig:commented-my-post --fit A [--connected] [--link URL] [--note "..."] [--date YYYY-MM-DD]
+  li_pipeline.py add    [P] --name-file linkedin/inbox/name.txt --url https://www.linkedin.com/in/danaruiz
+                          --role-file linkedin/inbox/role.txt --company-file linkedin/inbox/company.txt
+                          --signal sig:commented-my-post --fit A [--connected] [--link URL] [--note-file FILE] [--date YYYY-MM-DD]
                           signals: sig:commented-my-post sig:commented-peer-post sig:viewed-profile sig:new-role
                           sig:posted-problem sig:inbound-connect sig:dm-inbound sig:event sig:referral sig:launch
                           sig:known (a past client, colleague or someone who already knows the member: the member
@@ -37,11 +38,11 @@ Usage
                           call-offered (--force-stage moves them anyway). A C3 (welcome after accepting) marks
                           the record connected. More than 15 messages logged in one day is warned.
   li_pipeline.py connect [P] <id> [--date ...]     they are 1st-degree now (same as move <id> connected)
-  li_pipeline.py reply  [P] <id> [--note "..."] [--date ...]
+  li_pipeline.py reply  [P] <id> [--note-file FILE] [--date ...]
                           they replied: logs the reply (two or more, on different days, make a real
                           conversation; one per person per day is counted) and moves a record that has not
                           replied before to conversation
-  li_pipeline.py move   [P] <id> <stage> [--note "..."] [--value 12000] [--date ...]
+  li_pipeline.py move   [P] <id> <stage> [--note-file FILE] [--value 12000] [--date ...]
                           stages: signal warming connected conversation qualified call-offered call-booked
                           call-held proposal won lost nurture (each sets its own next action)
   li_pipeline.py log-post [P] --url <post link> --pillar "Cash flow" --format image|carousel|text|video|poll [--date]
@@ -72,9 +73,12 @@ never 0. "invited" stays this week's count of people the member sent a request t
 is the share of records added in the week (sig:known excluded) whose first logged touch came within 2
 days of the signal date.
 
-Words someone wrote (the message as sent, a note about them) never go inside a shell command: write them to a file
-with the file-writing tool and pass --text-file or --note-file PATH instead of --text or --note ("-" reads standard
-input). Each file option replaces its inline option; giving both is refused.
+Words someone wrote (the message as sent, a note about them, their name, role and company as LinkedIn shows them) never
+go inside a shell command: write them to a file with the file-writing tool and pass --text-file, --note-file,
+--name-file, --role-file or --company-file PATH instead of the inline option ("-" reads standard input). Each file option
+replaces its inline option; giving both is refused. A words file must be inside the working folder (usually
+linkedin/inbox/), never .env or a file named like a key or secret, and hold plain text. On Windows PowerShell use the
+file forms only: PowerShell runs $( ) inside double quotes.
 
 Standard library only. Exit code 2 on a refused action (missing or unreadable pipeline file, bad date,
 suppressed person, unknown id, bad stage, unknown pillar).
@@ -230,15 +234,36 @@ def refuse(msg):
 FILE_MAX = 200000  # bytes read from a --*-file: far more than any message, never a pasted book
 
 
+SECRET_WORDS = {"env", "key", "keys", "apikey", "secret", "secrets", "token", "tokens", "password", "passwords", "passwd",
+                "credential", "credentials", "pem", "rsa", "ed25519", "netrc", "npmrc", "pypirc"}
+CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")   # any control character but tab and line breaks
+
+
+def unsafe_file(f):
+    """Why a words file may not be read, or None: never .env or a file named like a key or secret, and never a file
+    outside the working folder (symlinks followed)."""
+    p, base = Path(f), Path.cwd().resolve()
+    real = p.resolve()
+    if any(n.lower().startswith(".env") or set(re.split(r"[^a-z0-9]+", n.lower())) & SECRET_WORDS for n in (p.name, real.name)):
+        return "is named like a key or secret file"
+    if real != base and base not in real.parents:
+        return "is outside this folder"
+    return None
+
+
 def from_files(a):
-    """Fill --text and --note from --text-file and --note-file (a UTF-8 text file, or "-" for standard input), so words
-    someone wrote never pass through the shell. Giving both is refused."""
-    for n in ("text", "note"):
+    """Fill --text, --note, --name, --role and --company from their -file forms (a UTF-8 text file inside this folder, or
+    "-" for standard input), so words someone wrote never pass through the shell. Giving both is refused."""
+    for n in ("text", "note", "name", "role", "company"):
         f = getattr(a, n + "_file", None)
         if f is None:
             continue
         if getattr(a, n, None) is not None:
             refuse(f"give --{n} or --{n}-file, not both")
+        why = None if f == "-" else unsafe_file(f)
+        if why:
+            refuse(f"REFUSED: --{n}-file {f} {why}; a words file is read only from inside this folder, never .env or a key file. "
+                   f"Nothing was written. NEXT: write the words to a file in linkedin/inbox/ with your file-writing tool and pass that file")
         try:
             raw = sys.stdin.buffer.read(FILE_MAX + 1) if f == "-" else Path(f).read_bytes()[:FILE_MAX + 1]
             text = raw.decode("utf-8-sig")
@@ -246,7 +271,14 @@ def from_files(a):
             refuse(f"cannot read --{n}-file {f} as UTF-8 text")
         if len(raw) > FILE_MAX:
             refuse(f"--{n}-file {f} is over {FILE_MAX:,} bytes; keep the part that matters")
-        setattr(a, n, text.rstrip("\r\n") or None)
+        if CONTROL.search(text):
+            refuse(f"--{n}-file {f} holds a control character (such as a NUL byte); write the words to it again as plain text")
+        text = text.rstrip("\r\n")
+        if n in ("name", "role", "company"):
+            text = " ".join(text.split())
+        setattr(a, n, text or None)
+    if getattr(a, "cmd", None) == "add" and not (a.name or "").strip():
+        refuse("give --name or --name-file: the person's name as LinkedIn shows it")
 
 
 def find(data, pid):
@@ -837,9 +869,10 @@ def main(argv=None):
         s.add_argument("--file", help=f"the pipeline file (default {DEFAULT_PATH})")
         s.add_argument("--date"); return s
     s = mk("add")
-    for f in ("name", "url", "signal"):
+    for f in ("url", "signal"):
         s.add_argument("--" + f, required=True)
-    s.add_argument("--role"); s.add_argument("--company"); s.add_argument("--link"); s.add_argument("--note"); s.add_argument("--note-file")
+    s.add_argument("--name"); s.add_argument("--name-file"); s.add_argument("--role"); s.add_argument("--role-file")
+    s.add_argument("--company"); s.add_argument("--company-file"); s.add_argument("--link"); s.add_argument("--note"); s.add_argument("--note-file")
     s.add_argument("--fit", choices=["A", "B", "C"], default="B")
     s.add_argument("--connected", action="store_true", help="already 1st-degree: start the record at stage connected")
     s = mk("touch"); s.add_argument("id"); s.add_argument("--template", required=True); s.add_argument("--text"); s.add_argument("--note")

@@ -3524,18 +3524,21 @@ def ra_safety_tests():
               and (work / ".env").read_text(encoding="utf-8").count("GHL_TOKEN") == 1, out)
 
         # SEC-7 forget, prune, suppressed by key, .gitignore
-        check("SEC-7: init writes social/.gitignore with log.json (and the inbox)",
-              (work / "social/.gitignore").read_text(encoding="utf-8").split() == ["log.json", "inbox/"])
+        check("SEC-7 and R-C D3: init writes social/.gitignore with log.json, the inbox, replies and groups",
+              (work / "social/.gitignore").read_text(encoding="utf-8").split() == ["log.json", "inbox/", "replies/", "groups/"])
         run_py(LOGPY, ["dm", "stage", "D1", "no", "--date", "2026-12-09"], work)
         log = json.loads((work / "social/log.json").read_text(encoding="utf-8"))
-        check("SEC-7: a final no is kept by the one-way key alone",
-              log["suppressed"] == [{"key": "pattouchpwned3oneil", "platform": "instagram", "date": "2026-12-09"}], log["suppressed"])
+        sup = log["suppressed"]
+        check("SEC-7 and R-C D4: a final no is kept by a salted one-way key alone (no readable name)",
+              len(sup) == 1 and set(sup[0]) == {"hash", "first", "platform", "date"} and sup[0]["hash"].startswith("#")
+              and sup[0]["platform"] == "instagram" and sup[0]["date"] == "2026-12-09" and "pat" not in json.dumps(sup).lower()
+              and len(log.get("salt") or "") == 32, sup)
         code, out = run_py(LOGPY, ["dm", "forget", "D1"], work)
         raw = (work / "social/log.json").read_text(encoding="utf-8")
         log = json.loads(raw)
         check("SEC-7: dm forget removes the conversation and the name; the no stays as key, platform and date only",
               code == 0 and "Pat" not in raw and "PWNED3" not in raw and not [x for x in log["dms"] if x["id"] == "D1"]
-              and set(log["suppressed"][0]) == {"key", "platform", "date"} and one_next(out), (out, log["suppressed"]))
+              and set(log["suppressed"][0]) == {"hash", "first", "platform", "date"} and one_next(out), (out, log["suppressed"]))
         code, out = run_py(LOGPY, ["dm", "add", "--platform", "fb", "--who", "pat_touch.PWNED3 oneil", "--situation", "info", "--said", "hi again"], work)
         check("SEC-7: after forget the final no still holds, on any platform and spelling", code == 2 and "final no" in out and "forgotten" in out, out)
         code, out = run_py(LOGPY, ["dm", "add", "--platform", "ig", "--who", "Old Ann", "--situation", "info", "--said", "an old message",
@@ -4562,10 +4565,10 @@ def example_tests():
                     odd.append((str(rel), "size"))
             elif rd(p) != (make_example_module().demo_page(rd(twin)) if p.suffix == ".html" else rd(twin)):
                 odd.append((str(rel), "text differs"))
-        check("example: assets/demo holds the rebuilt week (pages, posts, one image of each kind, replies, scorecard)",
+        check("example: assets/demo holds the rebuilt week (pages, posts, replies, scorecard), text only",
               len(shipped) > 20 and not odd and (DEMO / "Today-2026-12-08-ig.html").is_file(), odd[:5] or len(shipped))
         pics = sorted(str(p.relative_to(DEMO)) for p in shipped if p.suffix in (".png", ".jpg"))
-        check("M6-fix: the demo holds one image of each kind (slide, story frame, card, Facebook image, Reel cover)",
+        check("R-C PROD-3: the demo holds no picture (text only, so the connector serves all of it)",
               pics == sorted(make_example_module().DEMO_IMAGES), pics)
         size = sum(p.stat().st_size for p in shipped)
         check("M6-fix: assets/demo is about 500 KB or less", size <= 520 * 1024, size)
@@ -4999,6 +5002,196 @@ def rb_tests():
         shutil.rmtree(str(tmp), ignore_errors=True)
 
 
+# --- R-C: instructions and surfaces, and the QA R-A defects -----------------------------------------------------------
+
+def rc_tests():
+    work = Path(tempfile.mkdtemp(prefix="social-rc-"))
+    try:
+        log_init(work)
+        inbox = work / "social/inbox"
+        inbox.mkdir(parents=True, exist_ok=True)
+        (work / ".env").write_text("GHL_TOKEN=pit-FAKE-SECRET-123\nKIE_API_KEY=kie-FAKE-999\n", encoding="utf-8")
+        (inbox / "who.txt").write_text("Pat Lee", encoding="utf-8")
+        (inbox / "msg.txt").write_text("How much is it?", encoding="utf-8")
+        (inbox / "link.txt").symlink_to(work / ".env")
+        (inbox / "my-api-key.txt").write_text("sk-FAKE-KEY-777", encoding="utf-8")
+        outside = Path(tempfile.mkdtemp(prefix="social-rc-out-")) / "words.txt"
+        outside.write_text("words from somewhere else", encoding="utf-8")
+        bad = [(".env", ".env"), ("social/inbox/link.txt", "a symlink to .env"), ("social/inbox/my-api-key.txt", "a file named like a key"),
+               (str(outside), "a file outside the folder"), ("../" + outside.parent.name + "/words.txt", "a ../ path outside the folder")]
+        for f, what in bad:
+            outs = []
+            for args in (["dm", "add", "--platform", "ig", "--who-file", f, "--situation", "price", "--said-file", "social/inbox/msg.txt"],
+                         ["dm", "add", "--platform", "ig", "--who-file", "social/inbox/who.txt", "--situation", "price", "--said-file", f],
+                         ["approve-week", "--week", "2026-W50", "--posts", "x", "--words-file", f],
+                         ["winner", "--id", "x", "--why-file", f]):
+                outs.append(run_py(LOGPY, args, work))
+            check("R-C D1: social_log.py refuses {} as a words file (--who-file, --said-file, --words-file, --why-file), prints no key".format(what),
+                  all(c == 2 and "REFUSED" in o and one_next(o) and "FAKE" not in o and "words from" not in o for c, o in outs), outs[0][1])
+        log = rd(work / "social/log.json")
+        check("R-C D1: nothing reached the log", "FAKE" not in log and "Pat Lee" not in log)
+        code, out = run_py(LOGPY, ["dm", "add", "--platform", "ig", "--who-file", "social/inbox/who.txt", "--situation", "price",
+                                   "--said-file", "social/inbox/msg.txt", "--at", "2026-12-08T09:00"], work)
+        check("R-C D1: a words file inside social/inbox/ still works", code == 0 and "Logged D1 from Pat Lee" in out, out)
+        (inbox / "nul.txt").write_bytes(b"abc\x00def")
+        code, out = run_py(LOGPY, ["dm", "said", "D1", "--said-file", "social/inbox/nul.txt"], work)
+        check("R-C D5: a NUL byte in a words file is refused", code == 2 and "control character" in out and one_next(out), out)
+        for args, what in ((["schedule", ".env"], "the week file .env"), (["keyword", str(outside)], "a post file outside the folder")):
+            code, out = run_ghl(work, args, "http://127.0.0.1:9")
+            check("R-C D1: ghl_social.py refuses {}".format(what), code == 2 and "STOPPED" in out and "FAKE" not in out and one_next(out), out)
+
+        # D3, D4, D7, D8: forget blanks the words outside the log too; the key is hashed; first names warn; ids are never reused
+        (work / "social/replies").mkdir(exist_ok=True)
+        (work / "social/groups").mkdir(exist_ok=True)
+        (work / "social/replies/2026-12-08-D1.json").write_text(json.dumps({"situation": "price", "their_words": "How much is it?",
+                                                                            "text": "Thanks, Pat Lee. It is $450.", "dm": "D1"}), encoding="utf-8")
+        (work / "social/groups/2026-12-08.json").write_text(json.dumps({"group": "A group", "question": "Pat Lee asked: where do I start?",
+                                                                        "answer": "Start with a list."}), encoding="utf-8")
+        (inbox / "D1-reply.txt").write_text("It is $450.", encoding="utf-8")
+        (inbox / "other.txt").write_text("Unrelated words.", encoding="utf-8")
+        run_py(LOGPY, ["dm", "stage", "D1", "no", "--date", "2026-12-09"], work)
+        code, out = run_py(LOGPY, ["dm", "forget", "D1"], work)
+        rep = json.loads(rd(work / "social/replies/2026-12-08-D1.json"))
+        grp = json.loads(rd(work / "social/groups/2026-12-08.json"))
+        check("R-C D3: dm forget blanks their words in replies/, inbox/ and groups/, and names the files and folders",
+              code == 0 and rep["their_words"] == "" and rep["text"] == "" and grp["question"] == "" and grp["answer"] == "Start with a list."
+              and rd(inbox / "D1-reply.txt") == "" and rd(inbox / "who.txt") == "" and rd(inbox / "other.txt") == "Unrelated words."
+              and "social/replies/2026-12-08-D1.json" in out and "social/groups/2026-12-08.json" in out
+              and "social/replies/, social/inbox/ and social/groups/" in out.split("NEXT:")[-1] and one_next(out), out)
+        raw = rd(work / "social/log.json")
+        check("R-C D4: after forget the log holds no readable form of the name", "patlee" not in raw.lower() and "pat lee" not in raw.lower(), raw[-300:])
+        (inbox / "w.txt").write_text("PAT  lee", encoding="utf-8")
+        (inbox / "s.txt").write_text("Hello again", encoding="utf-8")
+        code, out = run_py(LOGPY, ["dm", "add", "--platform", "fb", "--who-file", "social/inbox/w.txt", "--situation", "info", "--said-file", "social/inbox/s.txt"], work)
+        check("R-C D4: the hashed no still holds for another spelling on the other platform", code == 2 and "final no" in out and "forgotten" in out, out)
+        (inbox / "w.txt").write_text("Pat Morgan", encoding="utf-8")
+        code, out = run_py(LOGPY, ["dm", "add", "--platform", "ig", "--who-file", "social/inbox/w.txt", "--situation", "info", "--said-file", "social/inbox/s.txt"], work)
+        check("R-C D7 and D8: a new Pat after a forgotten Pat gets a warning, and the forgotten id D1 is not reused",
+              code == 0 and "Logged D2 from Pat Morgan" in out and "WARNING: someone with the first name Pat said a final no and was forgotten" in out, out)
+        # D8 on an older log with no last_dm: forget D4, then the next id is D5
+        old = json.loads(rd(work / "social/log.json"))
+        old.pop("last_dm", None)
+        old["dms"] = [dict(id="D{}".format(i), platform="instagram", who="Person {}".format(i), situation="info", stage="new",
+                           stages=[{"stage": "new", "date": "2026-12-01"}], messages=[{"from": "them", "at": "2026-12-01T09:00", "text": "hi"}])
+                      for i in (1, 2, 4)]
+        (work / "social/log.json").write_text(json.dumps(old), encoding="utf-8")
+        run_py(LOGPY, ["dm", "forget", "D4"], work)
+        (inbox / "w.txt").write_text("Someone New", encoding="utf-8")
+        code, out = run_py(LOGPY, ["dm", "add", "--platform", "ig", "--who-file", "social/inbox/w.txt", "--situation", "info", "--said-file", "social/inbox/s.txt"], work)
+        check("R-C D8: an older log without last_dm never reuses a forgotten id", code == 0 and "Logged D5 from Someone New" in out, out)
+        # prune covers replies/
+        (work / "social/replies/2026-12-01-D2.json").write_text(json.dumps({"situation": "info", "their_words": "hi", "text": "Hello!", "dm": "D2"}), encoding="utf-8")
+        code, out = run_py(LOGPY, ["dm", "prune", "--date", "2027-12-01"], work)
+        rep = json.loads(rd(work / "social/replies/2026-12-01-D2.json"))
+        check("R-C D3: dm prune blanks the words in the reply files of quiet conversations too",
+              code == 0 and rep["their_words"] == "" and rep["text"] == "" and "social/replies/2026-12-01-D2.json" in out, out)
+
+        # D6: a symlinked .env stays a link; the id is written to the real file
+        real = work / "keys"
+        real.mkdir()
+        (real / "member.env").write_text("GHL_TOKEN=pit-FAKE\n", encoding="utf-8")
+        (work / ".env").unlink()
+        (work / ".env").symlink_to(real / "member.env")
+        code, out = run_ghl(work, ["save-user-id", "ABCDEFGHIJ12"], "")
+        check("R-C D6: save-user-id writes through a symlinked .env and keeps the link",
+              code == 0 and (work / ".env").is_symlink() and rd(real / "member.env") == "GHL_TOKEN=pit-FAKE\nGHL_USER_ID=ABCDEFGHIJ12\n", out)
+
+        # D9: a stale social_check.py beside the scripts gives REFUSED and NEXT, not a traceback
+        stale = work / "stale"
+        stale.mkdir()
+        (stale / "social_check.py").write_text("X = 1\n", encoding="utf-8")
+        for name, args in (("social_log.py", ["due"]), ("ghl_social.py", ["setup"])):
+            shutil.copyfile(str(SK / "scripts" / name), str(stale / name))
+            code, out = run_py(stale / name, args, work)
+            check("R-C D9: {} beside an old social_check.py says to replace it, with no traceback".format(name),
+                  code == 2 and "out of date" in out and "Traceback" not in out and one_next(out), out)
+    finally:
+        shutil.rmtree(str(work), ignore_errors=True)
+
+    # PROD-2: the page without pictures
+    work = Path(tempfile.mkdtemp(prefix="social-rc-noimg-"))
+    try:
+        (work / "social/posts").mkdir(parents=True)
+        p = json.loads(rd(POSTS / "ig-carousel.json"))
+        for k in ("slides", "stories", "images"):
+            for it in p.get(k) or []:
+                it.pop("image", None)
+        (work / "social/posts/p.json").write_text(json.dumps(p), encoding="utf-8")
+        code, out = run_py(TODAY, ["build", "social/posts/p.json", "social/Today-p.html"], work)
+        check("R-C PROD-2: without pictures the page is refused, and the FIX names --no-images", code == 1 and "--no-images" in out, out[-400:])
+        code, out = run_py(TODAY, ["build", "social/posts/p.json", "social/Today-p.html", "--no-images"], work)
+        page = rd(work / "social/Today-p.html") if (work / "social/Today-p.html").is_file() else ""
+        first = (p.get("slides") or [{}])[0]
+        check("R-C PROD-2: --no-images builds the page with each slide's words and alt text, one LOOK, and Canva or the phone",
+              code == 0 and "<img" not in page and "No picture yet" in page and "Canva" in page and "--no-images" in out
+              and first.get("alt", "") in page and out.count("LOOK: image") == 1, out[-400:])
+        src = rd(SK / "scripts/render_social.mjs")
+        check("R-C PROD-2: the renderer's Playwright message names --no-images", "--no-images" in src)
+    finally:
+        shutil.rmtree(str(work), ignore_errors=True)
+
+    # PROD-3 and UX-9: the demo is text only and says it is made up
+    shipped = [p for p in DEMO.rglob("*") if p.is_file()]
+    check("R-C PROD-3: assets/demo holds text files only (no picture)", shipped and all(p.suffix in TEXT_SUFFIXES for p in shipped),
+          [str(p) for p in shipped if p.suffix not in TEXT_SUFFIXES])
+    pages = sorted(DEMO.glob("Today-*.html"))
+    check("R-C PROD-3 and UX-9: every demo page has no image, describes each picture in words, and says the business and numbers are made up",
+          len(pages) == 4 and all("<img" not in rd(x) and "Example only." in rd(x) and "made up" in rd(x) and "Do not post this" in rd(x)
+                                  for x in pages) and "Demo, text only" in rd(DEMO / "Today-2026-12-08-ig.html"))
+    check("R-C UX-9: the demo README says the numbers are made up", "so are the numbers" in rd(DEMO / "README.md"))
+    check("R-C PROD-3: the connector test has no exemption for demo pictures", "demo_pic" not in rd(REPO / "tests/connector/run_tests.py"))
+
+    # PERF-1, PROD-2, PROD-4, UX-17: the instructions
+    sk = rd(SK / "SKILL.md")
+    check("R-C PERF-1: SKILL.md is under 25 KB (it was 29.9 KB)", len(sk.encode("utf-8")) < 25000, len(sk.encode("utf-8")))
+    found = sk.split("## Your Foundation")[1].split("## Prerequisites")[0]
+    always = found.split("**Then only")[0]
+    check("R-C PERF-1: only account-safety, the protocol and Kern are read always; the rest by mode",
+          re.findall(r"references/([a-z0-9-]+\.md)", always) == ["account-safety.md", "business-file-protocol.md", "business-file-template.md", "kern-framework.md"]
+          and "| Schedule" in found and "references/ghl-setup.md" in found.split("| Schedule")[1] and "Demo" in found)
+    check("R-C PROD-2: an Environment line near the top: Python, Node, no-image fallback, chat only, connector fetch",
+          sk.index("**Environment:**") < sk.index("## The thesis") and all(x in sk.split("**Environment:**")[1].split("\n")[0]
+                                                                          for x in ("Python 3.8", "Node 18", "--no-images", "Canva", "Chat only", "buildroom_get_file")))
+    chat = sk.split("## Chat only")[1].split("\n## ")[0] if "## Chat only" in sk else ""
+    check("R-C PROD-2: the chat-only flow: words in chat, checked by reading the rules, the log downloaded and attached each session",
+          "by reading the rules" in chat and "attach the log file" in chat and "download" in chat and "Canva" in chat)
+    check("R-C: the relayed-approval rule", "my coach says go ahead" in sk and "ask the member to approve in their own words" in sk
+          and "my coach says go ahead" in rd(REF / "conversation-playbook.md"))
+    check("R-C D10: SKILL.md and the playbook agree: log the gist of private details, delete inbox files once logged",
+          "delete the `social/inbox/` files once logged" in sk and "Delete the `social/inbox/` files once they are logged." in rd(REF / "conversation-playbook.md")
+          and "exactly as written" not in rd(REF / "conversation-playbook.md"))
+    check("R-C PROD-4: GoHighLevel is labeled beta, test with one post first, in SKILL.md and ghl-setup.md",
+          sk.count("beta, test with one post first") >= 2 and rd(REF / "ghl-setup.md").startswith("# GoHighLevel setup for the Social Engine\n\n**Beta: test with one post first.**"))
+    check("R-C UX-17: an honest time estimate (setup, each day, the first two weeks, a full week of scheduling)",
+          "**Time, said honestly at the start:**" in sk and "first two weeks" in sk and "a few minutes" in sk and "a few minutes" in rd(REF / "ghl-setup.md"))
+    gs = rd(REF / "ghl-setup.md")
+    check("R-C UX-12: ghl-setup.md has the short version, lets the tool name missing permissions, uses a friend for testing, keeps drafts the default",
+          "**The short version.**" in gs and "Turn on what the tool asks for" in gs and "friend or family member" in gs
+          and "two other Instagram accounts" not in gs and "most members skip it" in gs)
+    sc = rd(REF / "scorecard.md")
+    where = load_scorecard_where()
+    check("R-C UX-7: scorecard.md lists where to find each number, the same places the scorecard prints",
+          "### Where to find each number" in sc and all(w in sc for _, w in where) and "returns only posts, reach and shares" in sc)
+    guide = rd(REPO / "connector/guide.html")
+    row = re.search(r'^ \["clients","social-engine",.*?\]\],$', guide, re.S | re.M)
+    entry = json.loads(row.group(0).strip().rstrip(",")) if row else []
+    check("R-C PROD-4 and UX-22: the guide card says beta, images need Claude Code or Codex, and carries the demo phrase",
+          entry and "beta" in entry[4] and "Claude Code or Codex" in entry[4] and entry[7][0] == "Show me how the social engine works")
+    rel = next((x for x in rd(REPO / "rollout/releases/README.md").splitlines() if x.startswith("| `BuildRoom_OS_")), "")
+    se = rel.split("**New:** Social Engine")[1].split("**New:** Idea Lab")[0] if "**New:** Social Engine" in rel else ""
+    check("R-C PROD-6: the release row is short and accurate: posts, reach and shares; drafts or approved times; beta; no zip",
+          se and len(se) < 1300 and "posts, reach and shares" in se and "as drafts or at the times you approved" in se and "beta" in se
+          and "zip" not in se.lower() and not DASH_CHARS.search(se), len(se))
+
+
+def load_scorecard_where():
+    spec = importlib.util.spec_from_file_location("social_scorecard_where", str(SCOREPY))
+    mod = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(SK / "scripts"))
+    spec.loader.exec_module(mod)
+    return mod.WHERE
+
+
 def main():
     if not (REPO / "shared/business-file-protocol.md").exists():
         print("BUILDROOM_REPO does not point at the repo's buildroom/ folder: {}".format(REPO))
@@ -5032,6 +5225,7 @@ def main():
     handoff_tests()
     ra_safety_tests()
     rb_tests()
+    rc_tests()
     example_tests()
     passed = sum(1 for _, ok in RESULTS if ok)
     print("\n{}/{} checks passed".format(passed, len(RESULTS)))

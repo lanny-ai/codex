@@ -90,6 +90,31 @@ def gen_safety_tests(work, py, G, env, port):
         check(f"gen: download refuses {what} and a path outside the jobs folder",
               p.stdout.count("REFUSED") == 2 and "DOWNLOADED" not in p.stdout and not (work / "dl/a.png").exists()
               and not (work / "outside.png").exists(), p.stdout + p.stderr)
+    # R-C (QA R-A D1, D9): a job's words files stay inside the jobs folder and never name a key file; the base is
+    # compared lower case with spaces trimmed; gen.py alone, without ledger.py, says what to do. Dry runs only: no network.
+    jd = work / "jobs-rc"
+    jd.mkdir(exist_ok=True)
+    (jd / "p.txt").write_text("a plain prompt")
+    (work / "secret.env").write_text("KIE_API_KEY=kie-FAKE-SHOULD-NOT-PRINT")
+    (jd / "link.txt").symlink_to(work / "secret.env")
+    for rel, what in (("../secret.env", ".env outside the jobs folder"), ("link.txt", "a symlink to a key file"),
+                      ("my-api-key.txt", "a file named like a key"), ("/etc/hostname", "an absolute path outside")):
+        (jd / "j.json").write_text(json.dumps({"provider": "kie", "jobs": [{"key": "k1", "asset_id": "A", "kind": "image", "model": "m",
+                                                                            "prompt_file": rel, "out": "o.png"}]}))
+        ok, out, code = sh([py, G, "--dry-run", jd / "j.json"], work, no_flag, ok_codes=(1, 2))
+        check(f"gen: prompt_file refuses {what}, and prints no key", ok and "REFUSED" in out and "NEXT" in out
+              and "kie-FAKE-SHOULD-NOT-PRINT" not in out and "Traceback" not in out, out[-300:])
+    (jd / "j.json").write_text(json.dumps({"provider": "kie", "jobs": [{"key": "k1", "asset_id": "A", "kind": "image", "model": "m",
+                                                                        "prompt_file": "p.txt", "out": "o.png"}]}))
+    ok, out, code = sh([py, G, "--dry-run", jd / "j.json"], work, {**no_flag, "KIE_API_BASE": "  HTTPS://API.KIE.AI/  "})
+    check("gen: the base is trimmed and lower-cased before the check, and the request names the provider's own address",
+          ok and "POST https://api.kie.ai/api/v1/jobs/createTask" in out and "a plain prompt" in out, out[-300:])
+    lone = work / "lone"
+    lone.mkdir(exist_ok=True)
+    shutil.copyfile(str(G), str(lone / "gen.py"))
+    ok, out, code = sh([py, lone / "gen.py", "--dry-run", jd / "j.json"], work, no_flag, ok_codes=(2,))
+    check("gen: run alone without ledger.py, it prints REFUSED and NEXT, not a traceback",
+          ok and "REFUSED" in out and "ledger.py" in out and "Traceback" not in out, out[-300:])
     catch.shutdown(); bounce.shutdown()
 
 

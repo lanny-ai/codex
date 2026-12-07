@@ -26,7 +26,7 @@ one-in-four keyword rule and the offer rotation: {"posts": [{"id", "date", "plat
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import datetime, json, math, re, unicodedata  # noqa: E402
+import datetime, hashlib, json, math, re, unicodedata  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 SHOWN = 7  # lines printed at once: enough to work on, never a wall
@@ -602,16 +602,28 @@ def who_key(s):
     return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", HIDDEN.sub("", str(s or ""))).casefold())
 
 
+def name_hash(data, key):
+    """The one-way key a forgotten person's final no is kept under: a salted hash of their simplified name (who_key),
+    using the log's own random salt. The name cannot be read back from it."""
+    salt = data.get("salt") if isinstance(data.get("salt"), str) else ""
+    return "#" + hashlib.sha256((salt + "\n" + str(key)).encode("utf-8")).hexdigest()[:32]
+
+
 def no_people(data):
-    """{key: entry} for everyone the log holds a final no for. Entries are {"key", "platform", "date"} (the one-way key
-    alone, so a forgotten person's no still holds; "who" is filled from their conversation when it is still logged, or
-    None); an older log's {"who", ...} entries and "platform:name" strings still count."""
-    out, first = {}, {}
+    """{key: entry} for everyone the log holds a final no for. Entries are {"hash", "first", "platform", "date"} (a salted
+    one-way key, so a forgotten person's no still holds; "who" is filled from their conversation when it is still
+    logged, or None). They are listed under the name's who_key when a logged conversation matches, and always under the
+    hash. An older log's {"key", ...} and {"who", ...} entries and "platform:name" strings still count."""
+    out, first, hashes = {}, {}, {}
     for d in data.get("dms") or []:
         if isinstance(d, dict):
-            first.setdefault(who_key(d.get("who")), d)
+            k = who_key(d.get("who"))
+            first.setdefault(k, d)
     for x in data.get("suppressed") or []:
-        if isinstance(x, dict) and isinstance(x.get("key"), str) and who_key(x["key"]):
+        if isinstance(x, dict) and isinstance(x.get("hash"), str) and x["hash"]:
+            hashes[x["hash"]] = x
+            out.setdefault(x["hash"], dict(x, who=None, dm=None))
+        elif isinstance(x, dict) and isinstance(x.get("key"), str) and who_key(x["key"]):
             k = who_key(x["key"])
             d = first.get(k)
             out.setdefault(k, dict(x, who=d.get("who") if d else None, dm=d.get("id") if d else None))
@@ -620,6 +632,11 @@ def no_people(data):
         elif isinstance(x, str) and who_key(x.split(":", 1)[-1]):
             plat, _, name = x.partition(":") if ":" in x else ("", "", x)
             out.setdefault(who_key(name), {"who": name, "platform": plat})
+    if hashes:
+        for k, d in first.items():
+            x = hashes.get(name_hash(data, k)) if k else None
+            if x is not None:
+                out.setdefault(k, dict(x, who=d.get("who"), dm=d.get("id")))
     for d in data.get("dms") or []:
         if isinstance(d, dict) and any(isinstance(s, dict) and s.get("stage") == "no" for s in d.get("stages") or []):
             out.setdefault(who_key(d.get("who")), {"who": d.get("who"), "platform": d.get("platform"), "dm": d.get("id")})
@@ -627,11 +644,20 @@ def no_people(data):
     return out
 
 
+def no_for(data, who, nos=None):
+    """The final-no entry that holds for this name (by its who_key, or by the one-way key of a forgotten person), or None."""
+    k = who_key(who)
+    if not k:
+        return None
+    nos = no_people(data) if nos is None else nos
+    return nos.get(k) or nos.get(name_hash(data, k))
+
+
 def after_no(data, d, nos=None):
     """For a conversation whose person said a final no: "open" (they wrote first again; answer what they asked),
     "close" (one closing line may go) or "closed" (nothing more). None when the person never said no. Pass nos (from
     no_people) when asking about many conversations, so the list is built once."""
-    if who_key(d.get("who")) not in (no_people(data) if nos is None else nos):
+    if no_for(data, d.get("who"), nos) is None:
         return None
     if d.get("reopened"):
         return "open"
@@ -1404,7 +1430,7 @@ def reply_log(path, r, fix):
         mine = [x for x in dms if who_key(x["who"]) == who_key(who)]
         d = next((x for x in reversed(mine) if x.get("reopened")), mine[-1] if mine else None)
         if d is None:
-            return ("closed" if who_key(who) in no_people(data) else None), None
+            return ("closed" if no_for(data, who) else None), None
     if d is None:
         fix.append(("reply", "With --log, name who the reply is for: \"dm\": \"D3\" (the id social_log.py printed) or \"who\": "
                     "their first name or handle.", "dm"))

@@ -97,7 +97,7 @@ The one rule for the whole Build Room on Instagram and Facebook:
 - **Tell commenters to check Message Requests:** DMs to people who do not follow the account land there [Meta official: Instagram Platform, Private Replies, n.d.].
 - Bait is refused, always: "comment YES if you agree", "tag 3 friends", "type 1 if". Instagram said genuine lead offers are not bait, but asks made only to game reach are [press: Social Media Today quoting Instagram, Jun 2024].
 
-Members sending by hand follow the same shape: one helpful message, then wait. GoHighLevel members build the workflow from `ghl-integration.md`.
+Members sending by hand follow the same shape: one helpful message, then wait. GoHighLevel members build the workflow from `ghl-setup.md`.
 
 ## 9. Facebook
 

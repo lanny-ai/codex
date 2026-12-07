@@ -55,11 +55,16 @@ Environment (the member's .env; values are never printed)
   server only when BUILDROOM_TEST_FAKE_API=1 is set in the process environment, for tests). A redirect on a call that
   carries the key is refused, never followed; results download only from https addresses into the jobs folder.
 """
-import argparse, copy, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, copy, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ledger  # noqa: E402
+try:
+    import ledger  # noqa: E402
+except ImportError:
+    print(f"REFUSED: gen.py needs ledger.py, and it is not in the same folder ({Path(__file__).resolve().parent}).")
+    print("NEXT: Save ledger.py from the same skill's scripts beside gen.py, then run the command again. Nothing was sent.")
+    sys.exit(2)
 
 # ---- Provider shapes: UNVERIFIED against live docs. Fix here after --probe if needed. ----
 PROVIDERS = {
@@ -147,13 +152,17 @@ def base(provider):
     """The provider's address: only https on its own default host (a local fake only in tests)."""
     p = PROVIDERS[provider]
     v = os.environ.get(p["base_env"], p["base"]).strip().rstrip("/")
-    u = urllib.parse.urlparse(v)
-    own = u.scheme == "https" and u.hostname == urllib.parse.urlparse(p["base"]).hostname
+    u = urllib.parse.urlparse(v.lower())
+    try:
+        port = u.port
+    except ValueError:
+        port = "bad"
+    own = u.scheme == "https" and u.hostname == urllib.parse.urlparse(p["base"]).hostname and port != "bad"
     fake = TEST_FAKE and u.scheme in ("http", "https") and u.hostname in LOCAL
     if "\\" in v or not (own or fake):
         raise SystemExit(f"{p['base_env']} points at {u.hostname or v}, not {p['base']}. Refused: the key goes only to the "
                          f"provider's own address over https. Remove {p['base_env']} from the environment and .env. Nothing was sent.")
-    return v
+    return v if fake else p["base"] + (f":{port}" if port else "")
 
 
 class Redirected(Exception):
@@ -238,12 +247,29 @@ def http(method, url, headers, body=None, timeout=60):
         raise
 
 
+SECRET_WORDS = {"env", "key", "keys", "apikey", "secret", "secrets", "token", "tokens", "password", "passwords", "passwd",
+                "credential", "credentials", "pem", "rsa", "ed25519", "netrc", "npmrc", "pypirc"}
+
+
+def words_file(job, field, root):
+    """The words in a job's prompt_file or script_file: only a plain text file inside the jobs folder (symlinks
+    followed), never .env or a file named like a key or secret."""
+    rel = str(job[field])
+    f = (root / rel).resolve()
+    named = any(n.lower().startswith(".env") or set(re.split(r"[^a-z0-9]+", n.lower())) & SECRET_WORDS for n in (Path(rel).name, f.name))
+    if named or root.resolve() not in f.parents:
+        raise SystemExit(f"REFUSED: {job.get('key')}: {field} {rel} " + ("is named like a key or secret file" if named else
+                         "is outside the jobs folder") + ". Nothing was sent.\nNEXT: Write the words to a .txt file inside the "
+                         "jobs folder and name that file in jobs.json.")
+    return f.read_text(encoding="utf-8").strip()
+
+
 def job_values(job, root):
     v = dict(job)
     if job.get("prompt_file"):
-        v["prompt"] = (root / job["prompt_file"]).read_text(encoding="utf-8").strip()
+        v["prompt"] = words_file(job, "prompt_file", root)
     if job.get("script_file"):
-        v["script"] = (root / job["script_file"]).read_text(encoding="utf-8").strip()
+        v["script"] = words_file(job, "script_file", root)
     urls = job.get("image_urls") or []
     for u in urls:
         if not str(u).startswith("https://"):
