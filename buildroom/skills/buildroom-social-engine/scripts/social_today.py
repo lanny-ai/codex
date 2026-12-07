@@ -35,7 +35,15 @@ if not (HERE / "social_check.py").is_file():
     sys.exit(2)
 _spec = importlib.util.spec_from_file_location("social_check", str(HERE / "social_check.py"))
 sc = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(sc)
+try:
+    _spec.loader.exec_module(sc)
+    for _name in ("NET_LOOK", "across", "as_list", "auto_first_dm", "check_post", "hashtags", "load", "read_log", "report",
+                  "stickers", "summary", "texts"):
+        getattr(sc, _name)
+except (ImportError, AttributeError, SyntaxError):
+    print("REFUSED: {} needs the current social_check.py in the same folder ({}); it is missing or out of date.".format(Path(__file__).name, HERE))
+    print("NEXT: Save social_check.py from the Social Engine's scripts beside {} (replace any older copy), then run the command again.".format(Path(__file__).name))
+    sys.exit(2)
 
 E = html.escape
 DRAFT = "Draft, edit before posting"
@@ -153,7 +161,8 @@ def image_problems(p, root, bases, fix, look):
                 if any(x.is_file() for x in failed):
                     fix.append(("image", "The renderer marked this image FAILED. Read its report.json, fix the spec and render again.", place))
                 else:
-                    fix.append(("image", "The file {} is not there yet. Render it first, or check the name.".format(img), place))
+                    fix.append(("image", "The file {} is not there yet. Render it first, or check the name; or build the page with --no-images "
+                                "when this computer cannot make pictures.".format(img), place))
                 continue
             found[(key, n)] = f
             files, broken = reports(f.parent, cache)
@@ -319,11 +328,12 @@ figcaption h3{margin-top:0}.grid,.grid.tall{grid-template-columns:minmax(0,1fr)}
 JS = """
 function copyByHand(t){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.top="0";a.style.opacity="0";
 document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(a);return ok}
-var copiedNote=document.getElementById("copied");
+var copiedNote=document.getElementById("copied"),noteTimer;
 document.querySelectorAll("button[data-copy]").forEach(function(b){var label=b.textContent,timer;b.addEventListener("click",function(){
 var t=document.getElementById(b.getAttribute("data-copy")).textContent;
 function done(ok){b.textContent=ok?"Copied":"Select the words and copy them";copiedNote.textContent=ok?"Copied: "+label.replace(/^Copy /,""):"Select the words and copy them";
-clearTimeout(timer);timer=setTimeout(function(){b.textContent=label;copiedNote.textContent=""},1800)}
+clearTimeout(timer);timer=setTimeout(function(){b.textContent=label},1800);
+clearTimeout(noteTimer);noteTimer=setTimeout(function(){copiedNote.textContent=""},4000)}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done(true)},function(){done(copyByHand(t))})}else{done(copyByHand(t))}})});
 var folds=document.querySelectorAll("details[data-fold]");if(window.matchMedia("(max-width:700px)").matches){folds.forEach(function(d){d.open=false})}
 window.addEventListener("beforeprint",function(){document.querySelectorAll("details").forEach(function(d){d.open=true})});
@@ -361,8 +371,9 @@ STICKER_STEPS = {
 
 
 def for_member(look):
-    """The LOOK lines that belong on the page: notes meant for the assistant (such as adding --log) stay in its output."""
-    return [x for x in look if x[2] != "log" and "--log" not in x[1]]
+    """The LOOK lines that belong on the page: notes meant for the assistant (such as adding --log, or the renderer's notes
+    about the brand kit and the images) stay in its output."""
+    return [x for x in look if x[2] != "log" and "--log" not in x[1] and not x[1].startswith("The image check noted")]
 
 
 def looks_html(p, look):
@@ -403,8 +414,9 @@ def sticker_html(it, n, cx):
                 out.append('<p class="sticker"><b>Before you share frame {}:</b> {} <span class="words" id="{}">{}</span></p>{}'.format(
                     n, E(STICKER_STEPS["link"]), tid, E(url), copy_row(tid, "Copy the link for story frame {}".format(n))))
             else:
-                out.append('<p class="sticker"><b>Before you share frame {}:</b> {} the web address of your opt-in page (it is in '
-                           'your Business File, section 7).</p>'.format(n, E(STICKER_STEPS["link"][:-1] + ",")))
+                out.append('<p class="sticker"><b>Before you share frame {}:</b> {} the web address of the page you want people to '
+                           'visit. No address was found for it yet: ask your assistant to add it to this page.</p>'.format(
+                               n, E(STICKER_STEPS["link"][:-1] + ",")))
         else:
             out.append('<p class="sticker"><b>Before you share frame {}:</b> {}</p>'.format(n, E(STICKER_STEPS[kind])))
     return "".join(out)
@@ -430,7 +442,7 @@ def figures(p, key, word, found, out_dir, cx=None):
             file_line = ""
         else:
             rel = os.path.relpath(str(f.resolve()), str(out_dir.resolve())).replace(os.sep, "/")
-            pic = '<img src="{}" alt="{}">'.format(E(urllib.parse.quote(rel, safe="/")), E(alt))
+            pic = '<img src="{}" alt="">'.format(E(urllib.parse.quote(rel, safe="/")))  # its alt text is read once, just below
             file_line = '<p class="file">File: {}</p>'.format(E(f.name))
         out.append('<figure>{}<figcaption><h3>{} {}</h3>{}'
                    '<p class="alt"><b>Alt text:</b> <span id="{}">{}</span></p>{}{}</figcaption></figure>'.format(
@@ -523,7 +535,8 @@ def checklist(p, found, cx):
         for n, it in enumerate(stories, 1):
             for kind in sc.stickers(it):
                 step = STICKER_STEPS[kind]
-                items.append("Story frame {}: {}".format(n, step + " " + (s(it.get("link")) or cx["link"] or "your opt-in page's address")
+                items.append("Story frame {}: {}".format(n, step + " " + (s(it.get("link")) or cx["link"] or
+                                                                          "the address of the page you want people to visit (none on this page yet)")
                                                           if kind == "link" else step))
     if not ig and s(p.get("first_comment")):
         items.append("Social Planner adds the first comment under the post when it is published: check it is there, and do not add it "
@@ -544,10 +557,18 @@ def checklist(p, found, cx):
     return "".join('<li><label><input type="checkbox"> <span>{}</span></label></li>'.format(E(x)) for x in items)
 
 
-def phone_words(p, cx):
-    """[(label, text)]: every text the member copies on the phone, in the order they need it."""
+def phone_words(p, cx, found=None):
+    """[(label, text)]: every text the member copies on the phone, in the order they need it. With no pictures (--no-images),
+    the words to put on each slide and story frame come first, so the member can make them on the phone."""
     ig = p.get("platform") == "instagram"
     out = []
+    for key, word in (("slides", "slide"), ("images", "image"), ("stories", "story frame")):
+        items = sc.as_list(p.get(key))
+        for n, it in enumerate(items, 1):
+            if found is not None and (key, n) in found and found[(key, n)] is None and isinstance(it, dict):
+                said = "\n".join(s(it.get(k)) for k in ("headline", "text", "body") if s(it.get(k)))
+                if said:
+                    out.append(("Words for {} {}".format(word, n), said))
     if not cx["planner"]:
         if s(p.get("caption")):
             out.append(("Caption" if ig else "Post text", s(p.get("caption"))))
@@ -574,8 +595,8 @@ def phone_words(p, cx):
     return out
 
 
-def words_box(p, cx):
-    words = phone_words(p, cx)
+def words_box(p, cx, found=None):
+    words = phone_words(p, cx, found)
     if not words:
         return ""
     block = "\n\n".join("{}:\n{}".format(label.upper(), text) for label, text in words)
@@ -629,6 +650,10 @@ def todo_box(p, found, cx):
     elif p.get("format") == "reel" and ig:
         steps.append("Hand the Reel brief to the Video Director, then post the finished Reel with the caption.")
         steps.append('Send the caption to your phone. <a href="#words-to-phone">Go to the phone steps</a>')
+    elif found and all(f is None for f in found.values()):
+        steps.append('Send the words to your phone. <a href="#words-to-phone">Go to the phone steps</a>')
+        steps.append("Make each picture in Canva or the {} editor from its words, then post from the {} app, one step at a time.".format(
+            "Instagram" if ig else "Facebook", plat))
     else:
         steps.append('Send the words and the images to your phone. <a href="#words-to-phone">Go to the phone steps</a>')
         steps.append("Post from the {} app, one step at a time.".format(plat))
@@ -649,14 +674,15 @@ def build(p, look, found, out_dir, cx):
     fmt = str(p.get("format"))
     cap = p.get("caption") if isinstance(p.get("caption"), str) else ""
     o = ['<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-         '<title>Today\'s {} post, {}</title><style>{}</style></head><body>'.format(plat, E(str(p.get("date"))), CSS)]
+         '<title>Today\'s {} post, {}</title><style>{}</style></head><body{}>'.format(
+             plat, E(str(p.get("date"))), CSS, ' data-no-images="1"' if found and all(f is None for f in found.values()) else "")]
     o.append('<header class="top"><div class="wrap"><p class="eyebrow">Build Room OS, {} {}, {}</p><h1>Today\'s {} post</h1>'
              '<p class="topic">{}</p><p class="draft">{}</p>{}</div></header><main class="wrap">'.format(
                  plat, E(FORMAT_NAMES.get(fmt, fmt)), E(nice_date(str(p.get("date")))), plat, E(s(p.get("topic")) or s(p.get("angle"))),
                  DRAFT, "" if for_member(look) else '<p class="clean">The checker found nothing to fix or look at. It is a backstop: read every word as yours before you post.</p>'))
     o.append(looks_html(p, look))
     o.append(todo_box(p, found, cx))
-    o.append(words_box(p, cx))
+    o.append(words_box(p, cx, found))
     o.append(phone_box(found, out_dir, ig, cx))
 
     o.append('<div id="post-words"></div>')
@@ -714,7 +740,7 @@ def build(p, look, found, out_dir, cx):
 
     r = p.get("reel")
     if isinstance(r, dict) and r:
-        o.append('<section class="card"><details open{}><summary>Reel brief for the Video Director</summary><p class="note">Say '
+        o.append('<section class="card"><details open{}><summary><h2 style="margin:0;font:inherit">Reel brief for the Video Director</h2></summary><p class="note">Say '
                  '"make me a content video" and share this brief. The Video Director films and edits; nothing is posted for you.</p>'
                  '<p class="words" id="reel">{}</p>{}</details></section>'.format(
                      "" if fmt == "reel" else " data-fold", E(reel_text(r)), copy_row("reel", "Copy the Reel brief")))
@@ -744,7 +770,8 @@ def build(p, look, found, out_dir, cx):
 
 def usage(msg):
     print(msg)
-    print("NEXT: Run: python3 social_today.py build social/posts/<id>.json social/Today-<id>.html --log social/log.json")
+    print("NEXT: Run: python3 social_today.py build social/posts/<id>.json social/Today-<id>.html --log social/log.json "
+          "(add --no-images when this computer cannot make pictures)")
     return 2
 
 
@@ -760,7 +787,7 @@ def main(argv):
         log = a[i + 1]
         del a[i:i + 2]
     if not a or a[0] not in ("check", "build") or (a[0] == "check" and len(a) != 2) or (a[0] == "build" and len(a) != 3):
-        return usage("Usage: social_today.py check POST.json [--log FILE] | build POST.json OUT.html [--log FILE]")
+        return usage("Usage: social_today.py check POST.json [--log FILE] [--no-images] | build POST.json OUT.html [--log FILE] [--no-images]")
     cmd, post = a[0], Path(a[1])
     out = Path(a[2]) if cmd == "build" else None
     if out is not None and out.suffix.lower() != ".html":
@@ -784,7 +811,7 @@ def main(argv):
         if no_images:
             found = {(key, n): None for key, _, items in image_lists(p) for n, _ in enumerate(items, 1)}
             if found:
-                look.append(("image", "No pictures on this page (--no-images): make each slide and story frame in Canva or your "
+                look.append(("image", "No pictures on this page: make each slide and story frame in Canva or your "
                              "phone's Instagram editor with the words shown under it, then add its alt text when you post.", "images"))
         else:
             found = image_problems(p, root, [root, post.resolve().parent], fix, look)

@@ -129,7 +129,8 @@ def workflow(prefix):
         "  5. Keep the Wait step the action adds, with its timeout branch.",
         "  6. Reply branch (the person answered): send " + v("resource_dm") + " within 24 hours of their reply.",
         "  7. Timeout branch (no answer): stop, or notify a person. No more automatic messages.",
-        "  8. Publish the workflow, then test it from a second Instagram account that follows you and one that does not.",
+        "  8. Publish the workflow, then test it: ask a friend or family member to comment the keyword from their own Instagram account "
+        "(one who follows you and, if you can, one who does not).",
         "  These texts belong to this keyword only: another keyword post gets its own " + "br_social_<keyword>_" + " values and its own workflow.",
         "  Tell commenters to check Message Requests: a DM to someone who does not follow you lands there.",
         "  The first DM says it is an automated message: \"" + social_check.AUTO_DM.strip() + "\" is put in front of it when the",
@@ -424,16 +425,38 @@ def image_size(path):
 SECRET_WORDS = {"env", "key", "keys", "apikey", "secret", "secrets", "token", "tokens", "password", "passwords", "passwd",
                 "credential", "credentials", "pem", "rsa", "ed25519", "netrc", "npmrc", "pypirc"}
 
+def secret_name(name):
+    """True for .env and a file or folder named like a key or secret, by whole words at the end of the name
+    ("api_key.txt", "my-secret.txt", "secrets/"), never for "my-key-points.txt"."""
+    low = name.lower()
+    stem = low.rsplit(".", 1)[0] if "." in low.lstrip(".") else low
+    w = [x for x in re.split(r"[^a-z0-9]+", stem) if x]
+    return low.startswith(".env") or low.endswith((".env", ".pem", ".key")) or (bool(w) and w[-1] in SECRET_WORDS)
+
+
+def hidden_dirs(p, real, base):
+    """The folders on the way to a file, as given and as resolved, that are hidden (.git, .ssh, .config) or named like a
+    key or secret folder."""
+    given = [x for x in Path(p).parts[:-1] if x not in (".", "..", Path(p).anchor)]
+    try:
+        given += list(real.relative_to(base).parts[:-1])
+    except ValueError:
+        pass
+    return [x for x in given if x.startswith(".") or secret_name(x)]
+
+
 
 def safe_input(path, what):
     """Stops on a file this tool must not read: .env or a file named like a key or secret, or one outside the working
     folder (symlinks followed)."""
     p, base = Path(path), Path.cwd().resolve()
     real = p.resolve()
-    named = any(n.lower().startswith(".env") or set(re.split(r"[^a-z0-9]+", n.lower())) & SECRET_WORDS for n in (p.name, real.name))
-    if named or (real != base and base not in real.parents):
+    named = secret_name(p.name) or secret_name(real.name)
+    outside = real != base and base not in real.parents
+    if named or outside or hidden_dirs(p, real, base):
         raise Stop("{} {} {}. This tool reads only the Social Engine's own files inside this folder, never .env or a key "
-                   "file. Nothing was sent.".format(what, path, "is named like a key or secret file" if named else "is outside this folder"),
+                   "file. Nothing was sent.".format(what, path, "is named like a key or secret file" if named else "is outside this folder"
+                                                    if outside else "is in a hidden folder or one named like a key or secret folder"),
                    "Run it from the folder that holds the Business File, with the file under social/.")
 
 
@@ -643,7 +666,12 @@ def rebuild_pages(social, ids):
         page, post = social / "Today-{}.html".format(pid), social / "posts" / "{}.json".format(pid)
         if not page.is_file() or not post.is_file():
             continue
-        args = [sys.executable, "-B", str(today_py), "build", str(post), str(page)] + (["--log", str(log)] if log.is_file() else [])
+        try:
+            no_images = 'data-no-images="1"' in page.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            no_images = False
+        flag = ["--no-images"] if no_images else []
+        args = [sys.executable, "-B", str(today_py), "build", str(post), str(page)] + (["--log", str(log)] if log.is_file() else []) + flag
         try:
             r = subprocess.run(args, cwd=str(social.parent), capture_output=True, text=True, timeout=120,
                                env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1")) if today_py.is_file() else None
@@ -653,7 +681,8 @@ def rebuild_pages(social, ids):
             lines.append("  page rebuilt  social/{}".format(page.name))
         else:
             lines.append("  page NOT rebuilt  social/{}: build it again before posting (social_today.py build social/posts/{}.json "
-                         "social/{} --log social/log.json), or it may say to post or DM by hand.".format(page.name, pid, page.name))
+                         "social/{} --log social/log.json{}), or it may say to post or DM by hand.".format(
+                             page.name, pid, page.name, " --no-images" if no_images else ""))
     return lines
 
 
@@ -776,7 +805,8 @@ def schedule_run(a, g, rec, posts, by_hand, week, record_path):
         print("  made {} of {}: {} ({})".format(i, len(todo), p["key"], "scheduled" if p["status"] == "scheduled" else "draft"), flush=True)
         created.append("  made  {} ({})".format(p["key"], "scheduled for " + p["note"] if p["status"] == "scheduled" else "draft: " + p["note"]))
     pages = rebuild_pages(Path(a.week_file).resolve().parent.parent, sorted({k[:-len("-story")] if k.endswith("-story") else k for k in made}))
-    return finish(["Done: {} post{} in Social Planner.".format(len(created), "" if len(created) == 1 else "s")] + created +
+    there = [x for x in lines if x.startswith("  already there  ")]
+    return finish(["Done: {} post{} in Social Planner.".format(len(created), "" if len(created) == 1 else "s")] + created + there +
                   ["  by hand  " + x for x in by_hand] + ["Record: " + str(record_path)] + pages,
                   "Open Social Planner, check each post (images, alt text, caption, time), and post the by-hand items from the app.")
 
@@ -836,7 +866,7 @@ def keyword_values(path):
                    "Give the keyword post's file: ghl_social.py keyword social/posts/<id>.json")
     if p.get("platform") != "instagram":
         raise Stop("This post is for {}. Comment-keyword offers are for Instagram only, never on Facebook. Nothing was sent.".format(
-            p.get("platform") or "no platform"), "Offer the resource on Facebook with a link in the first comment instead.")
+            str(p.get("platform")).capitalize() if p.get("platform") else "no platform"), "Offer the resource on Facebook with a link in the first comment instead.")
     k = p.get("keyword")
     if not isinstance(k, dict):
         raise Stop("This post has no keyword offer. Nothing was sent.", "Write the keyword part of the post first (todays-post.md), then check it.")
@@ -949,7 +979,7 @@ def cmd_keyword(a):
     keyword_record(a.post, prefix)
     pages = rebuild_pages(social_dir(a.post), [str(keyword_values_id(a.post))])
     return finish(["Done: {} custom value{} written.".format(len(g.done), "" if len(g.done) == 1 else "s")] + workflow(prefix) + pages,
-                  "Build the workflow in GoHighLevel by hand with the steps above, then test it from a second account.")
+                  "Build the workflow in GoHighLevel by hand with the steps above, then ask a friend or family member to test it.")
 
 
 # --- save-user-id -------------------------------------------------------------------------------------------------
@@ -1055,6 +1085,9 @@ def cmd_results(a):
              "Posts counts every post on these accounts that week, including any not made with the Social Engine.",
              "Not read (GoHighLevel does not return these): " + ", ".join(not_read) + ". The member types them.",
              "Follower count is not written: it is never a goal here.", "Written: {}. Nothing in GoHighLevel was changed.".format(out)]
+    if dt.date.today() < sunday:
+        lines.insert(1, "This week is not over yet (it ends {}), so these numbers are partial. Read it again after {} for the "
+                        "real week.".format(sunday, sunday))
     return finish(lines, "Type the numbers not read in social/manual/{w}.json, then run: social_scorecard.py week --week {w} --ghl {o} "
                          "--manual social/manual/{w}.json".format(w=a.week, o=out))
 

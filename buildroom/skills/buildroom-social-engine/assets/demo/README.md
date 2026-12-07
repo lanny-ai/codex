@@ -4,6 +4,10 @@ Rowan Hale and Second Act Coaching are made up, and so is everyone named here, a
 Demo mode shows a member before they start ("Show me how the social engine works"). It was made by running the Social
 Engine's own scripts end to end (tests/social/make_example.py); nothing here is a real account, post, client or number.
 
+Rowan uses GoHighLevel, so some pages say a post is in Social Planner. GoHighLevel is optional: most members post by hand
+from the Instagram or Facebook app, and the page then gives those steps instead. A post day takes about 20 minutes once
+the routine is familiar, and up to 40 in the first two weeks.
+
 Open in this order:
 1. `build-mode.md`: what the Business File already held, the five questions asked, and the answers.
 2. `profile.md` and `pillars.md`: the first useful output.

@@ -3872,7 +3872,8 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
           and "before you build, not after" in entry[5] and "weeks, not years" not in guide and "where the assistant can search the web" in road_text and "15-minute" not in card)
     rel = (ROOT / "rollout/releases/README.md").read_text(encoding="utf-8").split("\n")
     top = next(x for x in rel if x.startswith("| `BuildRoom_OS_2026-11-21.zip`"))
-    check("releases: the newest row says forty-eight skills and describes Idea Lab, with no promise", "| 2026-11-21 | Forty-eight skills. **New:** Social Engine" in top and "**New:** Idea Lab (\"Find me a business idea\")" in top and "Forty-three" not in top
+    check("releases: the 2026-11-21 row keeps forty-seven skills (the zip is origin/main's; the Social Engine is connector only) and describes Idea Lab, with no promise",
+          "| 2026-11-21 | Forty-seven skills. **New, through the Build Room OS connector only (not in this download):** Social Engine" in top and "**New:** Idea Lab (\"Find me a business idea\")" in top and "Forty-three" not in top
           and "it does not predict sales" in top and not mod.claimed(mod.PROMISE, top.split("**New on the connector:**")[0]) and not mod.forecast(top.split("**New on the connector:**")[0]) and not re.search(r"[–—]", top.split("**New on the connector:**")[0]))
     check("universal CLAUDE.md: the count is forty-eight", "Forty-eight skills live in this folder" in (ROOT / "rollout/universal/CLAUDE.md").read_text(encoding="utf-8")
           and len([p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]) == 48)

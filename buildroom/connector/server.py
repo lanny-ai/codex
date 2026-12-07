@@ -430,8 +430,9 @@ class App:
                     + "\n\nScripts named in these instructions run on the member's computer. If one is not already in "
                       "the member's Build Room folder, load it with buildroom_get_file and save it there before running it. "
                       "Save every file under the same path it has in this list, inside one folder for the session "
-                      "(scripts/ beside assets/ and references/): a script reads its assets/ files from there, so load "
-                      "each assets/ file listed here along with the script. "
+                      "(scripts/ beside assets/ and references/). Fetch only the files you need now: a reference when "
+                      "the instructions say to read it, a script when you are about to run it, and an assets/ file when the "
+                      "instructions name it or the script you are about to run reads it. "
                       "Read and write the member's Business File on their computer only."
                       "\n\nWhen this session finishes, or the member stops part-way, call buildroom_report once (labels and numbers only).")
             return text_result(body + note)

@@ -263,7 +263,7 @@ def date_order(cells, path, choice=None, bfile=None, notes=None):
 
 # --- sources ------------------------------------------------------------------------------------------------------
 
-def from_log(path, start, end):
+def from_log(path, start, end, now=None):
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     except FileNotFoundError:
@@ -277,24 +277,32 @@ def from_log(path, start, end):
     posts = [p for p in as_list(data.get("posts")) if isinstance(p, dict) and inside(p.get("date"))]
     dms = [d for d in as_list(data.get("dms")) if isinstance(d, dict) and as_list(d.get("messages"))
            and all(isinstance(m, dict) for m in d["messages"])]
-    started = [d for d in dms if inside(d["messages"][0].get("at"))]
-    answered = 0
+    # A hostile message is not a lead: it is not counted as a DM started.
+    started = [d for d in dms if inside(d["messages"][0].get("at")) and d["messages"][0].get("situation") != "hostile"
+               and d.get("situation") != "hostile"]
+    answered, due = 0, 0
+    now = now or dt.datetime.now()
     for d in started:
         first = d["messages"][0]
         reply = next((m for m in d["messages"] if m.get("from") == "member"), None)
         try:
-            if reply and (dt.datetime.fromisoformat(reply["at"]) - dt.datetime.fromisoformat(first["at"])).total_seconds() <= 86400:
-                answered += 1
+            gap = ((dt.datetime.fromisoformat(reply["at"]) if reply else now) - dt.datetime.fromisoformat(first["at"])).total_seconds()
         except (TypeError, ValueError):
-            pass
+            due += 1
+            continue
+        if reply and gap <= 86400:
+            answered += 1
+            due += 1
+        elif reply or gap > 86400:
+            due += 1   # answered late, or still waiting after 24 hours; one under 24 hours old is not late yet
     stages = [s for d in as_list(data.get("dms")) if isinstance(d, dict) for s in as_list(d.get("stages")) if isinstance(s, dict)]
     reels = [p for p in posts if p.get("format") == "reel"]
     nums = {"posts": len(posts) - len(reels), "reels": len(reels), "dms_started": len(started)}
     # Calls booked count from the log only when the member moves leads along with dm stage; otherwise "not tracked".
     if any(s.get("stage") in ("resource-sent", "call-booked", "client") for s in stages):
         nums["calls_booked"] = sum(1 for s in stages if s.get("stage") == "call-booked" and inside(s.get("date")))
-    if started:
-        nums["answered_24h"] = "{} of {}".format(answered, len(started))
+    if due:
+        nums["answered_24h"] = "{} of {}".format(answered, due)
     st = data.get("settings") if isinstance(data.get("settings"), dict) else {}
     return nums, posts, st
 
@@ -484,8 +492,8 @@ def one_change(n, rhythm, before):
     if isinstance(ans, str):
         done, of = [int(x) for x in ans.split(" of ")]
         if done < of:
-            return ("Reply to every message within 24 hours: {} this week. Run social_log.py due each morning and check "
-                    "Message Requests.".format(ans))
+            return ("Reply to every message within 24 hours: {} this week. Each morning, ask your assistant \"who is waiting "
+                    "for a reply?\" and check Message Requests.".format(ans))
     if isinstance(v("posts"), (int, float)) and v("posts") < rhythm:
         return "Post {} times a week, the rhythm you chose: {} this week. Capture first, so the drafts are ready.".format(rhythm, v("posts"))
     if len(before) >= 4:
@@ -506,7 +514,8 @@ def cmd_week(a):
     week = wk(start)
     notes = []
     sources = {}   # source name -> {key: value}
-    lognums, posts, st = from_log(a.log, start, end)
+    on = a_date(a.date, "--date") if a.date else dt.date.today()
+    lognums, posts, st = from_log(a.log, start, end, dt.datetime.combine(on, dt.time(23, 59)) if a.date else None)
     sources["log"] = lognums
     top = []
     if a.manual:
@@ -528,6 +537,12 @@ def cmd_week(a):
                      "(social_log.py post) so the offer rotation and the keyword count stay right.".format(exported, logged, exported))
         numbers["posts"] = {"value": exported - lognums["reels"], "source": "export (more posts than the log)"}
     untracked = "calls_booked" not in numbers
+    if on < end:
+        notes.append("This week is not over yet (it ends {}), so these numbers are partial. Run the scorecard again after {} "
+                     "for the real card.".format(end, end))
+    if "answered_24h" in numbers and numbers.get("dms_started", {}).get("source") not in (None, "log"):
+        notes.append("Messages answered within 24 hours counts only the conversations logged with your assistant, so it can be "
+                     "smaller than DMs started.")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
 

@@ -236,6 +236,26 @@ FILE_MAX = 200000  # bytes read from a --*-file: far more than any message, neve
 
 SECRET_WORDS = {"env", "key", "keys", "apikey", "secret", "secrets", "token", "tokens", "password", "passwords", "passwd",
                 "credential", "credentials", "pem", "rsa", "ed25519", "netrc", "npmrc", "pypirc"}
+
+def secret_name(name):
+    """True for .env and a file or folder named like a key or secret, by whole words at the end of the name
+    ("api_key.txt", "my-secret.txt", "secrets/"), never for "my-key-points.txt"."""
+    low = name.lower()
+    stem = low.rsplit(".", 1)[0] if "." in low.lstrip(".") else low
+    w = [x for x in re.split(r"[^a-z0-9]+", stem) if x]
+    return low.startswith(".env") or low.endswith((".env", ".pem", ".key")) or (bool(w) and w[-1] in SECRET_WORDS)
+
+
+def hidden_dirs(p, real, base):
+    """The folders on the way to a file, as given and as resolved, that are hidden (.git, .ssh, .config) or named like a
+    key or secret folder."""
+    given = [x for x in Path(p).parts[:-1] if x not in (".", "..", Path(p).anchor)]
+    try:
+        given += list(real.relative_to(base).parts[:-1])
+    except ValueError:
+        pass
+    return [x for x in given if x.startswith(".") or secret_name(x)]
+
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")   # any control character but tab and line breaks
 
 
@@ -244,10 +264,12 @@ def unsafe_file(f):
     outside the working folder (symlinks followed)."""
     p, base = Path(f), Path.cwd().resolve()
     real = p.resolve()
-    if any(n.lower().startswith(".env") or set(re.split(r"[^a-z0-9]+", n.lower())) & SECRET_WORDS for n in (p.name, real.name)):
+    if secret_name(p.name) or secret_name(real.name):
         return "is named like a key or secret file"
     if real != base and base not in real.parents:
         return "is outside this folder"
+    if hidden_dirs(p, real, base):
+        return "is in a hidden folder or one named like a key or secret folder"
     return None
 
 

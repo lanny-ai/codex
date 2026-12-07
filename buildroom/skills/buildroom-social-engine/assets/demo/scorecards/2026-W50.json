@@ -48,7 +48,9 @@
    "source": "typed"
   }
  },
- "notes": [],
+ "notes": [
+  "Messages answered within 24 hours counts only the conversations logged with your assistant, so it can be smaller than DMs started."
+ ],
  "change": "Nothing to change this week. Keep the routine, and save the post that did best as a winner.",
  "top_posts": []
 }

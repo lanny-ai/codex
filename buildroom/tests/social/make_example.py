@@ -153,13 +153,14 @@ Face filling most of the circle, plain background, the same photo on Instagram a
 
 PILLARS_MD = """# Pillars (held for 90 days, until {until})
 
-Made-up example. Three pillars in Diane's words (§2), each pointing at the Second Act Plan (§3).
+Made-up example. Three pillars in the words of Diane, Rowan's made-up ideal client (§2), each pointing at the Second Act
+Plan (§3).
 
 1. **{p0}** The question under every first message. Answered honestly, with what changes after 50 and what does not.
    Points at the offer because the Plan starts by naming a direction that fits this stage of life.
-2. **{p1}** Carousels that name skills a long career builds. Points at the offer because the Plan's first month is the
+2. **{p1}.** Carousels that name skills a long career builds. Points at the offer because the Plan's first month is the
    Skills Map, and the free worksheet is the bio link.
-3. **{p2}** Rowan's own story from the bank to coaching, told in small honest pieces. Points at the offer because it is
+3. **{p2}.** Rowan's own story from the bank to coaching, told in small honest pieces. Points at the offer because it is
    the proof behind "start from what you already know" while there is no client story with social permission yet.
 
 Rhythm: three posts a week (Tuesday, Wednesday, Thursday) plus one Reel on Friday, on camera, filmed and edited with the
@@ -333,6 +334,10 @@ DEMO_README = """# Social Engine demo week (made up)
 Rowan Hale and Second Act Coaching are made up, and so is everyone named here, and so are the numbers. This is the week
 Demo mode shows a member before they start ("Show me how the social engine works"). It was made by running the Social
 Engine's own scripts end to end (tests/social/make_example.py); nothing here is a real account, post, client or number.
+
+Rowan uses GoHighLevel, so some pages say a post is in Social Planner. GoHighLevel is optional: most members post by hand
+from the Instagram or Facebook app, and the page then gives those steps instead. A post day takes about 20 minutes once
+the routine is familiar, and up to 40 in the first two weeks.
 
 Open in this order:
 1. `build-mode.md`: what the Business File already held, the five questions asked, and the answers.

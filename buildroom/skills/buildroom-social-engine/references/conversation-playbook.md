@@ -26,7 +26,7 @@ Platform facts carry their source type and date (`platform-principles.md` explai
 - **Comments:** answer comments within the hour after posting when the member can; a real question in a comment can move to a DM with the person's yes ("Happy to say more in a message, shall I?").
 - **Facebook:** messages come through the Page inbox and Messenger (evidence below). Check them every day as well.
 
-## 3. The seven situations
+## 3. The situations
 
 Each situation below has what it usually means, the reply's shape, and an example from a made-up career coach. Adapt each to the member's offer and voice in Phase 4 (the reply sheet).
 
@@ -68,6 +68,9 @@ Make the next step easy: the booking link or the opt-in from §6 or §7, in one 
 ### When they write first again, after a no
 Sometimes a person who said no comes back on their own ("Actually, how do I book?"). Only they can reopen the conversation, and only to get an answer to what they asked. Record their words in the same conversation as their initiative: write them to `social/inbox/D3.txt`, then `social_log.py dm said D3 --situation ready --said-file social/inbox/D3.txt`. The first reply answers their question and nothing more: it may name the price, the link or the call only when that is what they asked about. If they say no again, it is final again. Never start a new conversation for them with `dm add`; the log refuses it and names the conversation to use.
 
+### A hostile message (abuse, mockery, a public attack)
+Use `--situation hostile`. It is not a lead: the log and the scorecard do not count it as a conversation started, and `due` shows that no reply is needed. No reply is fine, and often best. If the member wants to answer, one calm sentence, nothing to sell and no argument, in public only if it was public. They can also hide the comment, restrict, block or report the account from the app; never argue in DMs. The checker shows a `reply-hostile` LOOK as a reminder.
+
 ## 4. Checking a reply
 
 Save the draft as `social/replies/<date>-<id>.json`:
@@ -82,6 +85,8 @@ Save the draft as `social/replies/<date>-<id>.json`:
 - `reply-final-no`: anything but one of the three closing lines after a final no, or anything at all once the closing line is logged.
 - `reply-pressure`: "only today", "today only", "last chance", "spots left", "filling fast", "act soon", "enrollment closes Friday" and other pressure.
 - `promise`, `testimonial` and `dashes`, as for posts; in a reply, a result on a clock ("most people are hired by week four") is a promise too.
+- `health`: a cure, an end to pain or a health result, as for posts; `retired`: one of the member's §1 retired lines.
+- After a no, when they wrote first again, `reply-pitch` reads only their own words: the reply answers what they asked and adds no price, offer or link they did not ask for.
 
 It shows a LOOK (`reply-ack`) when the first sentence does not answer what they said. The checker is a backstop behind these rules, not a replacement for them.
 

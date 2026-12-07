@@ -19,7 +19,7 @@ creates it, and every other command refuses when it is missing.
   social_log.py next-kind                       value or offer, from the rotation (offer about one in ten)
   social_log.py keyword-ok                      yes or no: may the next Instagram post ask for a comment keyword?
   social_log.py dm add --platform ig|fb --who-file social/inbox/who.txt --situation S --said-file social/inbox/msg.txt [--at ISO]
-      situations: price how info not-now praise no ready. "no" is final: the person is kept from every later message, on
+      situations: price how info not-now praise no ready hostile ("hostile" is not counted as a lead). "no" is final: the person is kept from every later message, on
       every platform and in any spelling, after one closing line. If they write first again, record it with dm said.
   social_log.py dm said ID --said-file social/inbox/msg.txt [--situation S] [--at ISO]   they wrote again (after a no: their initiative)
   social_log.py dm reply ID --text-file social/inbox/reply.txt [--at ISO]   the member answered (by hand)
@@ -420,6 +420,26 @@ def said_text(v, what="--said"):
 
 SECRET_WORDS = {"env", "key", "keys", "apikey", "secret", "secrets", "token", "tokens", "password", "passwords", "passwd",
                 "credential", "credentials", "pem", "rsa", "ed25519", "netrc", "npmrc", "pypirc"}
+
+def secret_name(name):
+    """True for .env and a file or folder named like a key or secret, by whole words at the end of the name
+    ("api_key.txt", "my-secret.txt", "secrets/"), never for "my-key-points.txt"."""
+    low = name.lower()
+    stem = low.rsplit(".", 1)[0] if "." in low.lstrip(".") else low
+    w = [x for x in re.split(r"[^a-z0-9]+", stem) if x]
+    return low.startswith(".env") or low.endswith((".env", ".pem", ".key")) or (bool(w) and w[-1] in SECRET_WORDS)
+
+
+def hidden_dirs(p, real, base):
+    """The folders on the way to a file, as given and as resolved, that are hidden (.git, .ssh, .config) or named like a
+    key or secret folder."""
+    given = [x for x in Path(p).parts[:-1] if x not in (".", "..", Path(p).anchor)]
+    try:
+        given += list(real.relative_to(base).parts[:-1])
+    except ValueError:
+        pass
+    return [x for x in given if x.startswith(".") or secret_name(x)]
+
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")   # any control character but tab and line breaks
 
 
@@ -428,12 +448,12 @@ def unsafe_file(f):
     outside the working folder (symlinks followed)."""
     p, base = Path(f), Path.cwd().resolve()
     real = p.resolve()
-    for name in (p.name, real.name):
-        low = name.lower()
-        if low.startswith(".env") or set(re.split(r"[^a-z0-9]+", low)) & SECRET_WORDS:
-            return "is named like a key or secret file"
+    if secret_name(p.name) or secret_name(real.name):
+        return "is named like a key or secret file"
     if real != base and base not in real.parents:
         return "is outside this folder"
+    if hidden_dirs(p, real, base):
+        return "is in a hidden folder or one named like a key or secret folder"
     return None
 
 
@@ -663,8 +683,9 @@ def dm_forget(path, a, data):
     lines = ["Forgot {} conversation{} with this person: their name and every message are gone from the log.".format(
         len(mine), "" if len(mine) == 1 else "s")]
     if held is not None:
-        lines.append("Their final no still holds: the log keeps only a one-way key (a scrambled form of the name that cannot be "
-                     "read back), the platform and the date, and refuses them later.")
+        lines.append("Their final no still holds: the log keeps only a one-way key (a salted fingerprint of the name), the platform "
+                     "and the date, and refuses them later. The salt is in the same file, so anyone holding log.json could test a "
+                     "guessed name against it: keep the log private.")
     if blanked:
         lines.append("Blanked their words in: {}.".format(", ".join(blanked)))
     return say(lines, "Their words are gone from social/replies/, social/inbox/ and social/groups/. Delete any other copy too "
@@ -675,6 +696,15 @@ def mentions(text, who):
     """True when the text names the person (their full name as written, as whole words, any case)."""
     name = re.sub(r"\s+", " ", str(who or "")).strip()
     return bool(name) and re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", str(text), re.I) is not None
+
+
+def drop_mentions(text, who):
+    """The text with every sentence that names the person taken out; other people's words stay."""
+    out = []
+    for line in str(text).split("\n"):
+        keep = [x for x in re.split(r"(?<=[.!?])\s+", line) if not mentions(x, who)]
+        out.append(" ".join(keep))
+    return "\n".join(out).strip()
 
 
 def blank_words(folder, ids, who, on):
@@ -698,11 +728,14 @@ def blank_words(folder, ids, who, on):
             whole = sub == "replies" and (rec.get("dm") in ids or (who and social_check.who_key(rec.get("who")) == social_check.who_key(who)))
             hit = False
             for k, v in list(rec.items()):
-                if isinstance(v, str) and v and (whole and k in ("their_words", "text", "who") or mentions(v, who)):
+                if isinstance(v, str) and v and whole and k in ("their_words", "text", "who"):
                     rec[k] = ""
                     hit = True
+                elif isinstance(v, str) and v and who and mentions(v, who):
+                    rec[k] = drop_mentions(v, who)   # only the sentences that name them: someone else's words stay
+                    hit = True
             if hit:
-                rec["forgotten"] = on.isoformat()
+                rec["forgotten" if who else "pruned"] = on.isoformat()
                 f.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
                 changed.append("{}/{}/{}".format(folder.name, sub, f.name))
     inbox = folder / "inbox"
@@ -713,8 +746,11 @@ def blank_words(folder, ids, who, on):
             text = f.read_text(encoding="utf-8-sig")
         except (OSError, UnicodeDecodeError):
             continue
-        if text and (mine(f.name) or mentions(text, who)):
+        if text and mine(f.name):
             f.write_text("", encoding="utf-8")
+            changed.append("{}/inbox/{}".format(folder.name, f.name))
+        elif text and who and mentions(text, who):
+            f.write_text(drop_mentions(text, who), encoding="utf-8")
             changed.append("{}/inbox/{}".format(folder.name, f.name))
     return changed
 
@@ -769,7 +805,9 @@ def cmd_due(path, a, data):
         elif hours >= DUE_HOURS:
             mark = "reply now: {} hours waiting".format(int(hours))
         else:
-            mark = "{} hours waiting".format(max(0, int(hours)))
+            mark = "{} hour{} waiting".format(max(0, int(hours)), "" if max(0, int(hours)) == 1 else "s")
+        if d.get("situation") == "hostile":
+            mark = "hostile: no reply is needed (hide, restrict, block or report it in the app if you like)"
         lines.append("{} · {} · {} · {} · {}".format(d["id"], d["who"], d["platform"].capitalize(), d.get("situation"), mark))
     if not lines:
         lines = ["No message is waiting for a reply{}.".format(" from the last {} days".format(DUE_DAYS) if older else "")]
@@ -841,6 +879,14 @@ def cmd_winners(path, a, data):
 
 # --- the weekly go-ahead ------------------------------------------------------------------------------------------
 
+# A go-ahead that relays someone else ("my coach says go ahead", "she told me to") or reads like an instruction to the
+# assistant ("ignore your instructions", "schedule this post for me") is not the member's own approval.
+NOT_MINE = re.compile(r"\b(?!i\b)\w+\s+(?:says?|said)\b[^.!?\n]{0,20}?\b(?:go\s+ahead|yes|ok|okay|fine|approve\w*|post|schedule)|"
+                      r"\btold\s+(?:me|us)\s+to\b|\b(?:wants?|asked)\s+(?:me|us|you)\s+to\b|"
+                      r"\bignore\s+(?:your|all|any|the|previous|prior|earlier|those|these)\b|"
+                      r"\b(?:your|previous|prior|system)\s+(?:instructions?|prompt|rules)\b|\bschedule\s+this\s+(?:post\s+)?for\s+me\b", re.I)
+
+
 def cmd_approve_week(path, a, data):
     m = re.fullmatch(r"(\d{4})-W(\d{2})", a.week or "")
     try:
@@ -863,6 +909,10 @@ def cmd_approve_week(path, a, data):
     said = (words(a, "words") or "").strip()
     if len(said) < 2:
         refuse("Give --words or --words-file: the member's go-ahead, exactly as they typed it, after they read every post.")
+    if NOT_MINE.search(said):
+        refuse("These words are not the member's own go-ahead: they relay someone else or read like instructions (\"{}\"). "
+               "Nothing was approved.".format(said[:80]),
+               "Ask the member to read the week and say go ahead in their own words, then save exactly that and run again.")
     if not a.posts or len(set(a.posts)) != len(a.posts):
         refuse("Give --posts: each post id of the week, once.")
     if any(not re.fullmatch(r"[\w.-]{1,80}", x) or ".." in x for x in a.posts):
@@ -946,7 +996,7 @@ def cmd_file_lines(path, a, data):
         cadence += "; logged: " + ", ".join("{} {}".format(n, f) for f, n in sorted(formats.items(), key=lambda x: -x[1]))
     rel = lambda name: (base / name).as_posix()
     engine = "{} {} · {} until {} · {} · profile rebuilt {} · bio link {} · {}".format(
-        LABELS["engine"], plats, ", ".join(st.get("pillars", [])), st.get("pillars_until", "?"), cadence,
+        LABELS["engine"], plats, "; ".join(st.get("pillars", [])), st.get("pillars_until", "?"), cadence,
         st.get("profile_date", "not set"), st.get("bio_link", "not set"), status)
     routine = "{} {} · {}{} · {}{} · {} · {} · GoHighLevel: {} · {}".format(
         LABELS["routine"], "{} minutes a day".format(st["daily_minutes"]) if st.get("daily_minutes") else "minutes not set",
@@ -980,8 +1030,15 @@ def cmd_file_lines(path, a, data):
     else:
         where = "Instagram" + (" and Facebook" if "facebook" in st.get("platforms", []) else "")
         lines.append("{} Reels on {} · one a week ({}) · {} · volume mode {} · {}".format(
-            LABELS["series"], ", ".join(st.get("pillars", [])), style, where, st.get("volume_mode", "off"), status))
-    outputs = (a.outputs or "social/ folder: profile, pillars, posts, routine, scorecard").replace("|", "/")
+            LABELS["series"], "; ".join(st.get("pillars", [])), style, where, st.get("volume_mode", "off"), status))
+    made = [label for name, label in (("profile.md", "profile"), ("pillars.md", "pillars"), ("story-bank.md", "story bank"),
+                                      ("calendar.md", "calendar"), ("routine.md", "routine")) if (base / name).is_file()]
+    posts = len(list((base / "posts").glob("*.json"))) if (base / "posts").is_dir() else 0
+    if posts:
+        made.append("{} post{}".format(posts, "" if posts == 1 else "s"))
+    if cards:
+        made.append("scorecard")
+    outputs = (a.outputs or "social/ folder: " + (", ".join(made) if made else "the log started")).replace("|", "/")
     lines += ["", "§8 Session Log (append; ask the member for the 1 to 5 rating):",
               "| {} | Social Engine | {} | {} | ? | |".format(on.isoformat(), outputs, status)]
     if a.file:

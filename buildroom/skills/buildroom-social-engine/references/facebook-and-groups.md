@@ -32,10 +32,11 @@ Many of the member's buyers already spend time in Facebook groups (a writers' gr
 **What the group check refuses:**
 - `group-link`, read by the shape of the sentence rather than a list of phrases. It refuses:
   - any web address or bare domain (a word.word ending in two or more letters, like `example.ca` or `firstline.co.uk`; "e.g." and file names like `notes.pdf` do not count), an email address, or one spelled out ("dot com");
-  - the member's own offer: "my" or "our" with an offer word (program, course, coaching, service, package, membership, session, call, consult, workshop, class, masterclass, challenge, template, guide, ebook, book), including "my 6-week program" or "my 1:1 coaching", and "I offer" or "I sell";
-  - any invitation to contact the member or move the conversation: DM, message, inbox, ping, "hit me up", "reach out", "email me", "text me", "call me", booking a call, Zoom, "chat privately", "follow me", "check out my";
+  - the member's own offer: "my" or "our" with an offer word (program, course, coaching, service, package, membership, session, call, consult, workshop, class, masterclass, challenge, template, guide, ebook, book), including "my 6-week program", "my 1:1 coaching" or a named one ("my Back on the Road package"), and "I offer" or "I sell";
+  - any invitation to contact the member or move the conversation: DM, message, inbox, ping, "hit me up", "reach out", "email me", "text me", "call me", booking a call, Zoom, "chat privately", "follow me", "check out my", "come see me", "swing by", "stop by", "book in with me", "look me up" or "look up" the business by name;
   - any comment, tag or type ask ("Comment GUIDE", "Tag a friend", "Type YES"), the engagement bait Meta demotes;
-  - a price or discount on the member's own offer, or a code.
+  - a price or discount on the member's own offer ("half off", "20% off", "first visit is free"), or a code.
+- `health`: a cure, an end to pain or a health result, as for posts.
 
   Honest mentions pass: someone else's price ("Canva costs about $15 a month"), "my free time", "my program director", "my website was a mess". The answer helps in the group itself. Anyone who wants more can find the member from their profile, which is why the profile is a landing page (`profile-playbook.md`).
 - `group-community`: any suggestion to move clients, members or a client community into a Facebook group, or to join the member's own group ("I have a group just for this").

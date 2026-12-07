@@ -250,16 +250,38 @@ def http(method, url, headers, body=None, timeout=60):
 SECRET_WORDS = {"env", "key", "keys", "apikey", "secret", "secrets", "token", "tokens", "password", "passwords", "passwd",
                 "credential", "credentials", "pem", "rsa", "ed25519", "netrc", "npmrc", "pypirc"}
 
+def secret_name(name):
+    """True for .env and a file or folder named like a key or secret, by whole words at the end of the name
+    ("api_key.txt", "my-secret.txt", "secrets/"), never for "my-key-points.txt"."""
+    low = name.lower()
+    stem = low.rsplit(".", 1)[0] if "." in low.lstrip(".") else low
+    w = [x for x in re.split(r"[^a-z0-9]+", stem) if x]
+    return low.startswith(".env") or low.endswith((".env", ".pem", ".key")) or (bool(w) and w[-1] in SECRET_WORDS)
+
+
+def hidden_dirs(p, real, base):
+    """The folders on the way to a file, as given and as resolved, that are hidden (.git, .ssh, .config) or named like a
+    key or secret folder."""
+    given = [x for x in Path(p).parts[:-1] if x not in (".", "..", Path(p).anchor)]
+    try:
+        given += list(real.relative_to(base).parts[:-1])
+    except ValueError:
+        pass
+    return [x for x in given if x.startswith(".") or secret_name(x)]
+
+
 
 def words_file(job, field, root):
     """The words in a job's prompt_file or script_file: only a plain text file inside the jobs folder (symlinks
     followed), never .env or a file named like a key or secret."""
     rel = str(job[field])
     f = (root / rel).resolve()
-    named = any(n.lower().startswith(".env") or set(re.split(r"[^a-z0-9]+", n.lower())) & SECRET_WORDS for n in (Path(rel).name, f.name))
-    if named or root.resolve() not in f.parents:
+    named = secret_name(Path(rel).name) or secret_name(f.name)
+    outside = root.resolve() not in f.parents
+    if named or outside or hidden_dirs(rel, f, root.resolve()):
         raise SystemExit(f"REFUSED: {job.get('key')}: {field} {rel} " + ("is named like a key or secret file" if named else
-                         "is outside the jobs folder") + ". Nothing was sent.\nNEXT: Write the words to a .txt file inside the "
+                         "is outside the jobs folder" if outside else "is in a hidden folder or one named like a key or secret folder") +
+                         ". Nothing was sent.\nNEXT: Write the words to a .txt file inside the "
                          "jobs folder and name that file in jobs.json.")
     return f.read_text(encoding="utf-8").strip()
 
