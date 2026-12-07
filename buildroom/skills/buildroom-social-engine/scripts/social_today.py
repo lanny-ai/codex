@@ -228,6 +228,27 @@ def context(p, root, log):
     return {"ghl": ghl, "planner": planner, "story": story, "workflow": workflow, "link": link or business_link(root)}
 
 
+def context_notes(p, root, log, cx):
+    """LOOK lines about what the page could not know: a link sticker with no address anywhere, a GoHighLevel record that
+    cannot be read, and GoHighLevel records when the page is built without --log."""
+    look = []
+    if not cx["story"]:
+        for n, it in enumerate(sc.as_list(p.get("stories")), 1):
+            if isinstance(it, dict) and "link" in sc.stickers(it) and not (s(it.get("link")) or cx["link"]):
+                look.append(("link-sticker", "Story frame {} asks people to tap a link sticker, but no web address was found in the post "
+                             "or in the Business File (section 7). Add the address as the frame's \"link\", or take the sticker out of the "
+                             "frame.".format(n), "story frame {}".format(n)))
+    records = sorted((root / "ghl").glob("schedule-*.json")) + sorted((root / "ghl").glob("keyword-*.json")) if (root / "ghl").is_dir() else []
+    for f in records:
+        if not read_json(f):
+            look.append(("ghl", "The GoHighLevel record {} cannot be read, so this page may say to post by hand what is already in "
+                         "Social Planner, or to send a DM your workflow sends. Check Social Planner and the workflow before posting.".format(f.name), f.name))
+    if records and not log:
+        look.append(("log", "social/ghl/ holds GoHighLevel records, but the page was built without --log, so it says to post by hand. "
+                     "Build it again with --log social/log.json.", "log"))
+    return look
+
+
 # --- the page ------------------------------------------------------------------------------------------------------
 
 CSS = """
@@ -298,11 +319,11 @@ figcaption h3{margin-top:0}.grid,.grid.tall{grid-template-columns:minmax(0,1fr)}
 JS = """
 function copyByHand(t){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.top="0";a.style.opacity="0";
 document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(a);return ok}
-var status=document.getElementById("copied");
+var copiedNote=document.getElementById("copied");
 document.querySelectorAll("button[data-copy]").forEach(function(b){var label=b.textContent,timer;b.addEventListener("click",function(){
 var t=document.getElementById(b.getAttribute("data-copy")).textContent;
-function done(ok){b.textContent=ok?"Copied":"Select the words and copy them";status.textContent=ok?"Copied: "+label.replace(/^Copy /,""):"Select the words and copy them";
-clearTimeout(timer);timer=setTimeout(function(){b.textContent=label;status.textContent=""},1800)}
+function done(ok){b.textContent=ok?"Copied":"Select the words and copy them";copiedNote.textContent=ok?"Copied: "+label.replace(/^Copy /,""):"Select the words and copy them";
+clearTimeout(timer);timer=setTimeout(function(){b.textContent=label;copiedNote.textContent=""},1800)}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done(true)},function(){done(copyByHand(t))})}else{done(copyByHand(t))}})});
 var folds=document.querySelectorAll("details[data-fold]");if(window.matchMedia("(max-width:700px)").matches){folds.forEach(function(d){d.open=false})}
 window.addEventListener("beforeprint",function(){document.querySelectorAll("details").forEach(function(d){d.open=true})});
@@ -328,7 +349,8 @@ def nice_date(d):
 
 
 KINDS = {"promise": "Possible promise", "keyword": "Comment keyword", "image": "Image", "hooks": "First line of the caption",
-         "slides": "Number of slides", "reel-length": "Reel", "rotation": "Offer posts", "link-promise": "Link", "alt-text": "Alt text"}
+         "slides": "Number of slides", "reel-length": "Reel", "rotation": "Offer posts", "link-promise": "Link", "alt-text": "Alt text",
+         "link-sticker": "Link sticker", "ghl": "GoHighLevel"}
 PROMISE_NOTE = ("This line puts a time frame or a figure on what someone will get. If it reads as a promise of a result, "
                 "take out the time frame or the figure.")
 STICKER_STEPS = {
@@ -459,7 +481,7 @@ def keyword_lines(k, cx):
         return ["Your GoHighLevel workflow answers each {} comment in public and sends the first DM. Do not send a DM by hand as "
                 "well: the person would get two private messages, and Meta allows one per comment.".format(word),
                 "Build and publish the workflow right after the post is up, and choose this post in it. Answer comments that came "
-                "in before it was on in public, by hand."]
+                "in before it was on by hand: one public reply, and one DM within 7 days of the comment."]
     return ["Reply to each keyword comment in public, then send the first DM by hand. Send the resource only after the person "
             "replies, and tell commenters to check Message Requests."]
 
@@ -504,14 +526,17 @@ def checklist(p, found, cx):
                 items.append("Story frame {}: {}".format(n, step + " " + (s(it.get("link")) or cx["link"] or "your opt-in page's address")
                                                           if kind == "link" else step))
     if not ig and s(p.get("first_comment")):
-        items.append("Then add the first comment with the link, as soon as the post is up.")
+        items.append("Social Planner adds the first comment under the post when it is published: check it is there, and do not add it "
+                     "again by hand." if cx["planner"] else "Then add the first comment with the link, as soon as the post is up.")
     if not ig and fmt == "reel":
         items.append("Hand the Reel brief to the Video Director well before posting day.")
     if ig and isinstance(p.get("keyword"), dict):
         items += keyword_lines(p["keyword"], cx)
     if p.get("ai_image") or any(isinstance(x, dict) and x.get("ai") for _, _, xs in image_lists(p) for x in xs):
         items.append("This post uses an AI-made image: turn on the AI label when you post, and never remove it.")
-    items += ["After posting, answer every comment within the hour when you can.",
+    items += ["After posting, answer every other comment within the hour when you can (the workflow already answers the keyword "
+              "comments)." if ig and isinstance(p.get("keyword"), dict) and cx["workflow"] else
+              "After posting, answer every comment within the hour when you can.",
               "Check Message Requests every day: messages from people who do not follow you land there." if ig else
               "Check the Page inbox and Messenger's message requests every day.",
               "Reply to every DM within 24 hours, one question at a time.",
@@ -536,12 +561,12 @@ def phone_words(p, cx):
                                 s(it.get("alt"))))
     k = p.get("keyword")
     if ig and isinstance(k, dict) and not cx["workflow"]:
+        for n, r in enumerate([s(x) for x in sc.as_list(k.get("comment_replies")) if s(x)], 1):
+            out.append(("Public reply {}".format(n), r))
         if s(k.get("first_dm")):
             out.append(("First DM", s(k.get("first_dm"))))
         if s(k.get("resource_dm")):
             out.append(("After they reply", s(k.get("resource_dm"))))
-        for n, r in enumerate([s(x) for x in sc.as_list(k.get("comment_replies")) if s(x)], 1):
-            out.append(("Public reply {}".format(n), r))
     if not cx["story"]:
         for n, it in enumerate(sc.as_list(p.get("stories")), 1):
             if isinstance(it, dict) and "link" in sc.stickers(it) and (s(it.get("link")) or cx["link"]):
@@ -556,7 +581,7 @@ def words_box(p, cx):
     block = "\n\n".join("{}:\n{}".format(label.upper(), text) for label, text in words)
     return ('<section class="card phone" id="words-to-phone" aria-labelledby="words-h"><h2 id="words-h">Send these words to your phone</h2>'
             '<p>The copy buttons on this page copy to this computer. To have the words on your phone:</p><ol>'
-            '<li>Tap Copy all the words.</li>'
+            '<li>Click Copy all the words.</li>'
             '<li>Paste them into an email to yourself, or into a note in a notes app you also have on your phone (Apple Notes, '
             'Google Keep, OneNote).</li>'
             '<li>On your phone, open that email or note, and copy each part from there when you need it.</li></ol>'
@@ -578,12 +603,13 @@ def phone_box(found, out_dir, ig, cx):
     folders = sorted({os.path.relpath(str(f.resolve().parent), str(out_dir.resolve())).replace(os.sep, "/") for f in pics.values()})
     where = " and ".join("the <b>{}</b> folder next to this page".format(E(x)) if x != "." else "the same folder as this page" for x in folders)
     return ('<section class="card phone" id="images-to-phone" aria-labelledby="phone-h"><h2 id="phone-h">Getting the images onto your phone</h2>'
-            '<p>The images are in {}. Each one is named under its picture below.</p><ol>'
+            '<p>{}The images are in {}. Each one is named under its picture below.</p><ol>'
             '<li>Send them to your phone: AirDrop (iPhone and Mac), Nearby Share (Android), email them to yourself, or put them in a '
             'cloud folder such as iCloud Drive, Google Drive or Dropbox and open it on your phone.</li>'
             '<li>Save each one to Photos (or Gallery).</li>'
             '<li>In {}, {}.</li>'
             '<li>For the words, open the email or note you sent yourself (above) and copy each part from there.</li></ol></section>'.format(
+                "Only the story frames go to your phone: the slides and images are already in Social Planner. " if cx["planner"] else "",
                 where, "Instagram" if ig else "Facebook",
                 "pick them in order: 01 first, then 02, and so on" if len(pics) > 1 else "pick it from your photos"))
 
@@ -594,10 +620,12 @@ def todo_box(p, found, cx):
     plat = "Instagram" if ig else "Facebook"
     steps = ['Read the words below and make them sound like you. <a href="#post-words">Go to the words</a>']
     if cx["planner"]:
-        steps.append(E(planner_line(cx)) + " If you change a word here, change it in Social Planner too.")
+        steps.append(E(planner_line(cx)) + " To change a word, change it in Social Planner itself: this page is for checking.")
         if story_by_hand(found, cx):
-            steps.append('Send the story frames and the words to your phone, then post the story from the {} app. '
-                         '<a href="#words-to-phone">Go to the phone steps</a>'.format(plat))
+            steps.append('Send the story frames{} to your phone, then post the story from the {} app. '
+                         '<a href="#{}">Go to the phone steps</a>'.format(
+                             " and the words" if phone_words(p, cx) else "", plat,
+                             "words-to-phone" if phone_words(p, cx) else "images-to-phone"))
     elif p.get("format") == "reel" and ig:
         steps.append("Hand the Reel brief to the Video Director, then post the finished Reel with the caption.")
         steps.append('Send the caption to your phone. <a href="#words-to-phone">Go to the phone steps</a>')
@@ -605,6 +633,10 @@ def todo_box(p, found, cx):
         steps.append('Send the words and the images to your phone. <a href="#words-to-phone">Go to the phone steps</a>')
         steps.append("Post from the {} app, one step at a time.".format(plat))
     if ig and isinstance(p.get("keyword"), dict):
+        if cx["workflow"]:
+            steps.append(E("Not built the GoHighLevel workflow for this keyword yet? Build and publish it right after the post is up "
+                           "(the steps are in the checklist). Until it is on, answer each comment by hand: one public reply, and one DM "
+                           "within 7 days of the comment."))
         steps.append(E(keyword_lines(p["keyword"], cx)[0]))
     steps.append('Tick off the posting checklist as you go. <a href="#checklist">Go to the checklist</a>')
     return ('<section class="card todo" aria-labelledby="todo-h"><h2 id="todo-h">What to do today</h2><ol>{}</ol></section>'
@@ -636,7 +668,10 @@ def build(p, look, found, out_dir, cx):
                      "Caption" if ig else "Post text (plainer for a Facebook Page)", counts, E(cap.strip()),
                      copy_row("caption", "Copy the caption" if ig else "Copy the post text")))
     fc = s(p.get("first_comment"))
-    if fc:
+    if fc and cx["planner"]:
+        o.append('<section class="card"><h2>First comment</h2><p class="note">Social Planner posts this comment under the post when it '
+                 'is published. Do not add it again by hand. It is here so you can check it.</p><p class="words">{}</p></section>'.format(E(fc)))
+    elif fc:
         o.append('<section class="card"><h2>First comment</h2><p class="note">Add it as soon as the post is up.</p>'
                  '<p class="words" id="first-comment">{}</p>{}</section>'.format(E(fc), copy_row("first-comment", "Copy the first comment")))
 
@@ -753,6 +788,9 @@ def main(argv):
                              "phone's Instagram editor with the words shown under it, then add its alt text when you post.", "images"))
         else:
             found = image_problems(p, root, [root, post.resolve().parent], fix, look)
+    cx = None if problem else context(p, social_root(post), log)
+    if cx is not None:
+        look += context_notes(p, social_root(post), log, cx)
     again = "python3 social_today.py {} {}{}{}".format(cmd, " ".join(a[1:]), " --log " + log if log else "", " --no-images" if no_images else "")
     head = "Today's page for {}: {}.".format(post.name, sc.summary(p) if p else "unreadable")
     if fix:
@@ -768,7 +806,7 @@ def main(argv):
     tmp = out.with_name("." + out.name + ".part")
     try:
         out.parent.mkdir(parents=True, exist_ok=True)
-        tmp.write_text(build(p, look, found, out.parent, context(p, social_root(post), log)), encoding="utf-8")
+        tmp.write_text(build(p, look, found, out.parent, cx), encoding="utf-8")
         os.replace(str(tmp), str(out))
     except OSError as e:
         try:

@@ -40,7 +40,7 @@ library only. Exit 0 when done, 2 when stopped.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402  (keeps __pycache__ out of the installed skill folder)
-import argparse, datetime as dt, hashlib, http.client, json, os, re, struct, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid  # noqa: E402
+import argparse, datetime as dt, hashlib, http.client, json, os, re, struct, subprocess, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -93,6 +93,7 @@ WHAT = {"accounts": "the Social Planner accounts", "posts_list": "the Social Pla
 # An answer that says the address itself is not there (the route was moved or removed), not that an item was not found.
 ROUTE_GONE = re.compile(r"\bcannot\s+(?:get|post|put|patch|delete)\b|\broute\b[^.]*\bnot\s+(?:found|exist)|\bno\s+route\b|"
                         r"\bendpoint\b[^.]*\b(?:not\s+found|removed|deprecated|no\s+longer)|\bmethod\s+not\s+allowed\b|\bgone\b", re.I)
+ITEM_MISSING = re.compile(r"\b(?:custom\s+value|value|tag|field|pipeline|post|media|contact|item|record)\b[^.]{0,20}\bnot\s+found\b", re.I)
 READS = {"accounts", "posts_list", "statistics", "tags_get", "fields_get", "values_get", "pipelines_get"}  # safe to ask again
 TAGS = ["ig-lead", "fb-lead", "social-resource-sent", "social-call-booked"]
 FIELDS = [("Social source", "TEXT"), ("Social keyword", "TEXT"), ("First DM date", "DATE")]
@@ -351,12 +352,18 @@ class GHL:
                         "Make a new key in GoHighLevel and save it with the Key Ring: \"Change my GoHighLevel key\". Never paste a key into the chat.")
         if code == 403:
             return Stop("The key is not allowed to do this (403). It needs the permission {} ({}) for {}.".format(label, scope, WHAT[name]), perm)
+        if code == 404 and self.ok and not ROUTE_GONE.search(msg) and ITEM_MISSING.search(msg):
+            return Stop("GoHighLevel answered \"{}\" (404) for {}: the item was there a moment ago and is gone now (removed in "
+                        "GoHighLevel while this ran). {}".format(msg[:80], WHAT[name], "This call changed nothing." if self.done else "Nothing was changed."),
+                        "Run the same command again: it reads GoHighLevel afresh.")
         if code in (404, 405, 410) and (ROUTE_GONE.search(msg) or self.ok):
             return Stop("GoHighLevel has changed this part of its API: it answered {} for {}, which this script asks for the way "
                         "GoHighLevel's documentation says. {}".format(
                             code, WHAT[name], "This call changed nothing." if self.done else "Nothing was changed."),
-                        "Post from your Today page by hand for now, and tell Build Room support (show them this message). "
-                        "Saving the key again will not help.")
+                        ("Send the first DM by hand for now (your Today page has it), and tell Build Room support (show them this message). "
+                         if name.startswith("value") else
+                         "Post from your Today page by hand for now, and tell Build Room support (show them this message). ")
+                        + "Saving the key again will not help.")
         if code == 404:
             return Stop("GoHighLevel answered \"not found\" (404) for {}. Usually GHL_LOCATION_ID names another sub-account.".format(WHAT[name]),
                         "Check that GHL_LOCATION_ID and the key come from the same sub-account, save them again with the Key Ring, and run this again.")
@@ -626,6 +633,30 @@ class ScheduleLock(object):
         return False
 
 
+def rebuild_pages(social, ids):
+    """Builds again each post's Today page that already exists, so it says what is now in Social Planner or sent by the
+    workflow (a page built before would still say to post or DM by hand). Returns the lines to print."""
+    today_py = Path(__file__).resolve().parent / "social_today.py"
+    log = social / "log.json"
+    lines = []
+    for pid in ids:
+        page, post = social / "Today-{}.html".format(pid), social / "posts" / "{}.json".format(pid)
+        if not page.is_file() or not post.is_file():
+            continue
+        args = [sys.executable, "-B", str(today_py), "build", str(post), str(page)] + (["--log", str(log)] if log.is_file() else [])
+        try:
+            r = subprocess.run(args, cwd=str(social.parent), capture_output=True, text=True, timeout=120,
+                               env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1")) if today_py.is_file() else None
+        except (OSError, subprocess.SubprocessError):
+            r = None
+        if r is not None and r.returncode == 0:
+            lines.append("  page rebuilt  social/{}".format(page.name))
+        else:
+            lines.append("  page NOT rebuilt  social/{}: build it again before posting (social_today.py build social/posts/{}.json "
+                         "social/{} --log social/log.json), or it may say to post or DM by hand.".format(page.name, pid, page.name))
+    return lines
+
+
 def cmd_schedule(a):
     rec = load_week(a.week_file)
     posts, by_hand = week_plan(a.week_file, rec)
@@ -687,7 +718,8 @@ def schedule_run(a, g, rec, posts, by_hand, week, record_path):
             "To find the member's user id: make one draft by hand in Social Planner, then run this preview again "
             "(references/ghl-setup.md, section 5)."))
     if not todo:
-        return finish(lines + ["Nothing to change: every post of the week is already in Social Planner."],
+        pages = rebuild_pages(Path(a.week_file).resolve().parent.parent, sorted({k[:-6] if k.endswith("-story") else k for k in made})) if a.yes else []
+        return finish(lines + ["Nothing to change: every post of the week is already in Social Planner."] + pages,
                       "Open Social Planner and check the week's posts there.")
     if not a.yes:
         return finish(lines + ["Nothing was changed. Nothing is ever published by this script: posts go in as drafts or at the approved times."],
@@ -743,8 +775,9 @@ def schedule_run(a, g, rec, posts, by_hand, week, record_path):
         g.done.append("created " + p["key"])
         print("  made {} of {}: {} ({})".format(i, len(todo), p["key"], "scheduled" if p["status"] == "scheduled" else "draft"), flush=True)
         created.append("  made  {} ({})".format(p["key"], "scheduled for " + p["note"] if p["status"] == "scheduled" else "draft: " + p["note"]))
+    pages = rebuild_pages(Path(a.week_file).resolve().parent.parent, sorted({k[:-len("-story")] if k.endswith("-story") else k for k in made}))
     return finish(["Done: {} post{} in Social Planner.".format(len(created), "" if len(created) == 1 else "s")] + created +
-                  ["  by hand  " + x for x in by_hand] + ["Record: " + str(record_path)],
+                  ["  by hand  " + x for x in by_hand] + ["Record: " + str(record_path)] + pages,
                   "Open Social Planner, check each post (images, alt text, caption, time), and post the by-hand items from the app.")
 
 
@@ -874,6 +907,15 @@ def keyword_record(post_path, prefix):
                 "values": prefix, "written": dt.date.today().isoformat()})
 
 
+def social_dir(post_path):
+    return Path(post_path).resolve().parent.parent
+
+
+def keyword_values_id(post_path):
+    p, _ = social_check.load(str(post_path))
+    return str((p or {}).get("id") or Path(post_path).stem)
+
+
 def cmd_keyword(a):
     prefix, values = keyword_values(a.post)
     if a.yes:
@@ -890,9 +932,11 @@ def cmd_keyword(a):
         lines.append("  A workflow already built for this keyword sends the changed texts from then on. Other keywords' values are not touched.")
     lines += [""] + workflow(prefix)
     if not create and not update:
+        pages = []
         if a.yes:
             keyword_record(a.post, prefix)
-        return finish(lines + ["", "Nothing to change."], "Build or check the workflow in GoHighLevel by hand, using the steps above.")
+            pages = rebuild_pages(social_dir(a.post), [str(keyword_values_id(a.post))])
+        return finish(lines + ["", "Nothing to change."] + pages, "Build or check the workflow in GoHighLevel by hand, using the steps above.")
     if not a.yes:
         return finish(lines + ["", "Nothing was changed. No message is sent by this script: the texts sit in custom values until the workflow uses them."],
                       "Show the member this plan. On their go-ahead run: ghl_social.py keyword {} --yes".format(a.post))
@@ -903,7 +947,8 @@ def cmd_keyword(a):
         g.call("value_update", {"name": have[k].get("name") or k, "value": values[k]}, item=str(have[k].get("id")))
         g.done.append(k)
     keyword_record(a.post, prefix)
-    return finish(["Done: {} custom value{} written.".format(len(g.done), "" if len(g.done) == 1 else "s")] + workflow(prefix),
+    pages = rebuild_pages(social_dir(a.post), [str(keyword_values_id(a.post))])
+    return finish(["Done: {} custom value{} written.".format(len(g.done), "" if len(g.done) == 1 else "s")] + workflow(prefix) + pages,
                   "Build the workflow in GoHighLevel by hand with the steps above, then test it from a second account.")
 
 

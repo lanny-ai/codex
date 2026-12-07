@@ -37,11 +37,13 @@ GoHighLevel (beta) returns only posts, reach and shares. Everything else is type
 
 The card prints this same list under "Where to find each number", so the member sees it where they type. These are the usual places, marked general: Instagram and Facebook move their screens often, and the research names no tap-by-tap path, so look in your app's insights rather than following exact taps.
 - **Posts and Reels:** your profile grid; the log counts the ones you told your assistant you posted.
-- **Reach, saves, shares or sends, profile visits, link clicks:** in your app's insights, for each post (general).
+- **Reach, saves, shares or sends, profile visits, link clicks:** in your app's insights, for each post.
 - **DMs started and messages answered:** the log, from the conversations you logged with your assistant.
 - **Sign-ups:** your email list, or your contacts in GoHighLevel.
-- **Calls booked:** your calendar, or the log when you move leads along (social_log.py dm stage).
-- **The Meta export:** Meta Business Suite or Insights can export your post results as a CSV file (general). Save it in social/exports/, then check it first with social_scorecard.py inspect social/exports/<file>.csv.
+- **Calls booked:** your calendar, or the log when you tell your assistant a call was booked.
+- **The Meta export:** Meta Business Suite or Insights can export your post results as a CSV file. Save it in your social exports folder and tell your assistant, who checks it first.
+
+The assistant moves leads along with `social_log.py dm stage` and checks an export with `social_scorecard.py inspect social/exports/<file>.csv` before using it.
 
 When two places give the same number, the typed one wins, then the export, then GoHighLevel, then the log. One exception: posts come from the log unless the export lists more posts that week, and then the note says to log the missing ones. A number nobody counted shows "not counted", never a zero; in the first week the Last week column says "first week" (nothing to compare yet); calls booked show "not tracked" until the member moves leads with `dm stage`.
 

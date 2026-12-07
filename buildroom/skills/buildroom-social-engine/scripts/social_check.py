@@ -1025,8 +1025,8 @@ def check_post(p, name, fix, look):
                 F("alt-text", "Write alt text of at least 15 characters that says what the image shows and repeats its words.",
                   "{} {}".format(word, n))
             elif ALT_LABEL.match(alt.strip()) or ALT_DESIGN.search(alt):
-                L("alt-text", "Start the alt text with the words on the image. Leave out labels like \"Slide 2:\" (Instagram says "
-                  "which slide it is) and colors, typefaces or layout, which can be wrong.", "{} {}".format(word, n))
+                L("alt-text", "Start the alt text with the words on the image (for a photo, with what it shows). Leave out labels like "
+                  "\"Slide 2:\" (Instagram says which slide it is); for a made card, leave out colors, typefaces or layout, which can be wrong.", "{} {}".format(word, n))
 
     check_reel(p, F, L)
 
@@ -1093,7 +1093,8 @@ ALT_LABEL = re.compile(r"(?:slide|story\s+frame|frame|image|card|picture|reel\s+
 ALT_DESIGN = re.compile(r"\b(?:serif|sans|typeface|font|bold\s+type|background|layout|cream|teal|beige|navy|ivory)\b", re.I)
 # A public comment reply that says the resource is already sent, while the first DM asks a question first (UX-16).
 SENT_ALREADY = re.compile(r"\bon\s+(?:its|it's)\s+way\b|\bsent\s+(?:it|you\s+(?:it|the\s+\w+))\b|\bhere\s+it\s+is\b|"
-                          r"\b(?:it's|it\s+is)\s+in\s+your\s+(?:inbox|dms?)\b|\bin\s+your\s+inbox\s+now\b", re.I)
+                          r"\b(?:it's|it\s+is)\s+in\s+your\s+(?:inbox|dms?)\b|\bin\s+your\s+inbox\s+now\b|\bsending\s+it\s+(?:over|now|your\s+way)\b|"
+                          r"\bcoming\s+your\s+way\b|\blink\s+is\s+in\s+your\s+(?:inbox|dms?)\b|\bcheck\s+your\s+inbox\b[^.!?]{0,20}\bthere\b", re.I)
 STICKERS = (("link", re.compile(r"\blink\s+sticker\b", re.I)), ("question", re.compile(r"\bquestions?\s+sticker\b", re.I)),
             ("poll", re.compile(r"\bpoll\s+sticker\b", re.I)))
 AUTO_DM = "Quick automatic message: "

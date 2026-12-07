@@ -4391,6 +4391,8 @@ def same_text(a, b, a_root, b_root):
     """Two text files match once each names its own folder the same way."""
     ta = rd(a).replace(str(a_root), "<folder>")
     tb = rd(b).replace(str(b_root), "<folder>")
+    if a.name == "log.json":   # the log's salt is random on every rebuild, and so are the one-way keys made with it
+        ta, tb = (re.sub(r'"#[0-9a-f]{32}"|("salt": )"[0-9a-f]{32}"', r'\1"<random>"', t) for t in (ta, tb))
     return ta == tb
 
 
@@ -4918,9 +4920,11 @@ def rb_tests():
               "First week, nothing to compare yet" in card and all(r.split("|")[3].strip() == "first week" for k, r in rows.items() if k not in ("Week", "2026-W50")), card[:600])
         check("R-B UX-21: Reels are counted on their own row, apart from feed posts",
               "| Posts (feed) | 1 |" in card and "| Reels | 1 |" in card and "1 a week (your rhythm)" in card, card[:800])
-        check("R-B UX-7: the card says where each number is found (in your app's insights, marked general) and how to get the Meta export",
-              "## Where to find each number" in card and "in your app's insights" in card and "(general)" in card
-              and "Meta Business Suite" in card and "social_scorecard.py inspect" in card)
+        check("R-B UX-7 and QA R-B D8: the card says where each number is found and how to get the Meta export, in member words "
+              "(no source tag, no command)", "## Where to find each number" in card and "in your app's insights" in card
+              and "(general)" not in card and "Meta Business Suite" in card and "tell your assistant" in card
+              and "social_scorecard.py" not in card.split("## Where to find each number")[1].split("\n## ")[0]
+              and "social_log.py" not in card.split("## Where to find each number")[1].split("\n## ")[0])
         check("R-B UX-23: the monthly Account Status check is on the scorecard in a month's first week",
               "## Once a month" in card and "Account Status" in card)
         code, out = run_py(SCOREPY, ["week", "--week", "2026-W51"], work)
@@ -5184,6 +5188,101 @@ def rc_tests():
           and "zip" not in se.lower() and not DASH_CHARS.search(se), len(se))
 
 
+def rbqa_tests():
+    """QA R-B defects: the Facebook first comment in Social Planner (D1), pages rebuilt by schedule --yes and keyword --yes (D2),
+    the Copied announcement (D3), the keyword page's top box (D4), jump links (D5), a link sticker with no address (D6),
+    page wording (D7), unreadable GoHighLevel records and a build without --log (D11)."""
+    tmp = Path(tempfile.mkdtemp(prefix="social-rbqa-"))
+    f = fake_server().Fake()
+    b = f.start()
+    try:
+        work = tmp / "week"
+        wf, ids = ghl_week(work)
+        run_py(LOGPY, ["init", "--ghl", "yes", "--date", "2026-12-01"], work)
+        pages = {i: work / "social/Today-{}.html".format(i) for i in ids}
+        for i in ids:
+            run_today(["build", "social/posts/{}.json".format(i), pages[i], "--log", "social/log.json"], cwd=work)
+        fb = rd(pages[ids[1]])
+        check("QA R-B D2 setup: pages built before scheduling say to post by hand", "Add it as soon as the post is up" in fb
+              and "Social Planner" not in rd(pages[ids[0]]).split("What to do today")[1].split("</ol>")[0])
+        code, out = run_ghl(work, ["schedule", wf, "--yes"], b)
+        ig, fb = rd(pages[ids[0]]), rd(pages[ids[1]])
+        check("QA R-B D2: schedule --yes rebuilds the week's existing Today pages, which now say the posts are in Social Planner",
+              code == 0 and out.count("page rebuilt") == 2 and "in GoHighLevel Social Planner" in ig and "in GoHighLevel Social Planner" in fb, out[-500:])
+        check("QA R-B D1: a Facebook post in Social Planner never says to add the first comment by hand",
+              "Social Planner posts this comment under the post" in fb and "Then add the first comment" not in fb
+              and "Add it as soon as the post is up" not in fb and 'data-copy="first-comment"' not in fb)
+        check("QA R-B D7: a Planner page says to change words in Social Planner itself, and only story frames go to the phone",
+              "If you change a word here" not in ig and "change it in Social Planner itself" in ig)
+        for name, pg in (("instagram", ig), ("facebook", fb)):
+            missing = [h for h in re.findall(r'href="#([\w-]+)"', pg) if 'id="{}"'.format(h) not in pg]
+            check("QA R-B D5: every jump link on the {} page has its target".format(name), not missing, missing)
+        check("QA R-B D3: the page script never names a variable status (window.status swallows it)",
+              "var status" not in ig and "copiedNote.textContent" in ig)
+
+        # D2 and D4: keyword --yes rebuilds the page; the top box says to build the workflow first if not built
+        k = base("ig-keyword")
+        k.update(id="2026-12-12-ig", date="2026-12-12")
+        social_folder(work, k)
+        approve_by_hand(work, "2026-12-12-ig")
+        kp = work / "social/Today-2026-12-12-ig.html"
+        run_today(["build", "social/posts/2026-12-12-ig.json", kp, "--log", "social/log.json"], cwd=work)
+        before = rd(kp)
+        code, out = run_ghl(work, ["keyword", "social/posts/2026-12-12-ig.json", "--yes"], b)
+        pg = rd(kp)
+        top = pg.split("What to do today")[1].split("</ol>")[0]
+        check("QA R-B D2: keyword --yes rebuilds the keyword post's page", code == 0 and "page rebuilt" in out and pg != before
+              and "Your GoHighLevel workflow answers each" in pg, out[-400:])
+        check("QA R-B D4: the top box says to build the workflow if it is not built, with the 7-day DM for earlier comments",
+              "Not built the GoHighLevel workflow for this keyword yet?" in top and "one DM within 7 days of the comment" in top
+              and "one DM within 7 days of the comment" in pg.split('id="checklist"')[1] and "answer every other comment" in pg)
+        words = all_words(before)
+        check("QA R-B D7: on a by-hand keyword page the public replies come before the DMs in the words for the phone",
+              "PUBLIC REPLY 1:" in words and words.index("PUBLIC REPLY 1:") < words.index("FIRST DM:"), words[:300])
+        check("QA R-B D7: the page says click, not tap, for the copy button on the computer", "Click Copy all the words" in before)
+
+        # D6: a link sticker with no address anywhere; D11: an unreadable record, and records with no --log
+        p = base("ig-carousel")
+        p.update(id="2026-12-14-ig", date="2026-12-14", first_comment="", caption=p["caption"].replace("https://", "x "))
+        p["stories"] = [{"image": "renders/s6.png", "alt": "Free worksheet. Tap the link sticker to get it."}]
+        social_folder(work, p)
+        (work / "social/ghl/keyword-broken.json").write_text("{not json", encoding="utf-8")
+        code, out = run_today(["build", "social/posts/2026-12-14-ig.json", "social/Today-2026-12-14-ig.html", "--log", "social/log.json"], cwd=work)
+        check("QA R-B D6: a link sticker with no address anywhere gets a LOOK", "LOOK: link-sticker" in out and "no web address" in out, out[-500:])
+        check("QA R-B D11: an unreadable GoHighLevel record gets a LOOK", "LOOK: ghl" in out and "keyword-broken.json" in out, out[-500:])
+        code, out = run_today(["build", "social/posts/2026-12-14-ig.json", "social/Today-2026-12-14-ig.html"], cwd=work)
+        check("QA R-B D11: a build without --log when GoHighLevel records exist says to build again with --log",
+              "Build it again with --log social/log.json" in out, out[-400:])
+        # D10: a missing item is not "GoHighLevel changed its API"; on the keyword path the step is to send the first DM by hand
+        for msg, want in (("Custom value not found", "removed in GoHighLevel while this ran"), ("Cannot POST /custom-values", "Send the first DM by hand")):
+            f2 = fake_server().Fake()
+            b2 = f2.start()
+            try:
+                w2 = tmp / ("d10-" + str(len(msg)))
+                w2.mkdir(parents=True, exist_ok=True)
+                log_init(w2)
+                social_folder(w2, dict(base("ig-keyword"), id="k"), "k")
+                approve_by_hand(w2, "k")
+                f2.gone = {("POST", "/custom-values"): (404, msg)}
+                code, out = run_ghl(w2, ["keyword", "social/posts/k.json", "--yes"], b2)
+                check("QA R-B D10: a 404 {!r} on the keyword path says: {}".format(msg, want), code == 2 and want in out and one_next(out), out[-400:])
+            finally:
+                f2.stop()
+        # D3 in a browser: clicking a copy button fills the role=status line
+        if shutil.which("node") and subprocess.run(["node", "-e", "require('playwright')"], capture_output=True).returncode == 0:
+            js = ("const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();"
+                  "await p.goto('file://'+process.argv[1]);await p.click('button[data-copy]');await p.waitForTimeout(300);"
+                  "console.log('STATUS='+await p.textContent('#copied'));await b.close()})().catch(e=>{console.log('ERR '+e);process.exit(1)})")
+            r = subprocess.run(["node", "-e", js, str(pages[ids[0]])], capture_output=True, text=True, timeout=120)
+            check("QA R-B D3: in a browser, a copy button fills the hidden Copied line", r.returncode == 0 and re.search(r"STATUS=\S", r.stdout),
+                  r.stdout + r.stderr[-300:])
+        else:
+            print("SKIP  QA R-B D3 browser check (Node with Playwright is not installed here)")
+    finally:
+        f.stop()
+        shutil.rmtree(str(tmp), ignore_errors=True)
+
+
 def load_scorecard_where():
     spec = importlib.util.spec_from_file_location("social_scorecard_where", str(SCOREPY))
     mod = importlib.util.module_from_spec(spec)
@@ -5226,6 +5325,7 @@ def main():
     ra_safety_tests()
     rb_tests()
     rc_tests()
+    rbqa_tests()
     example_tests()
     passed = sum(1 for _, ok in RESULTS if ok)
     print("\n{}/{} checks passed".format(passed, len(RESULTS)))

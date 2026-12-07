@@ -67,15 +67,15 @@ COLUMNS = {
     "description": ("description", "caption", "title", "posttext"),
 }
 NEVER_A_GOAL = "follower count is never a goal here"
-# Where each number is found (UX-7). research/ names no tap-by-tap path, so these say "in your app's insights" (general).
+# Where each number is found (UX-7). research/ names no tap-by-tap path, so these name the usual places in general terms.
 WHERE = [
     ("Posts and Reels", "your profile grid; the log counts the ones you told your assistant you posted."),
-    ("Reach, saves, shares or sends, profile visits, link clicks", "in your app's insights, for each post (general)."),
+    ("Reach, saves, shares or sends, profile visits, link clicks", "in your app's insights, for each post."),
     ("DMs started and messages answered", "the log, from the conversations you logged with your assistant."),
     ("Sign-ups", "your email list, or your contacts in GoHighLevel."),
-    ("Calls booked", "your calendar, or the log when you move leads along (social_log.py dm stage)."),
-    ("The Meta export", "Meta Business Suite or Insights can export your post results as a CSV file (general). Save it in "
-     "social/exports/, then check it first with social_scorecard.py inspect social/exports/<file>.csv."),
+    ("Calls booked", "your calendar, or the log when you tell your assistant a call was booked."),
+    ("The Meta export", "Meta Business Suite or Insights can export your post results as a CSV file. Save it in your social "
+     "exports folder and tell your assistant, who checks it first."),
 ]
 DATES = {"mdy": "md", "dmy": "dm"}  # --dates: how the member's Meta export writes 08/12/2026
 
