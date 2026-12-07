@@ -14,7 +14,7 @@ Exit code 0 when every check passes.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402  (no __pycache__ in the skill folder or here)
-import ast, copy, importlib.util, json, os, re, shutil, struct, subprocess, tempfile, time  # noqa: E402
+import ast, copy, importlib.util, json, os, re, shutil, struct, subprocess, tempfile, time, zipfile  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -4445,6 +4445,44 @@ def registration_tests():
           in rd(REPO / "skills/buildroom-autopilot/scripts/autopilot.py"))
 
 
+def handoff_tests():
+    """M9: the neighboring tools hand Instagram and Facebook to the Social Engine; LinkedIn stays with the LinkedIn Engine."""
+    ts = rd(REPO / "skills/buildroom-funnel-map/references/traffic-strategy.md")
+    short = next((x for x in ts.splitlines() if x.startswith("| **Content: short-form social**")), "")
+    check("Funnel Map: the short-form social row sends Instagram and Facebook to the Social Engine, LinkedIn to the LinkedIn Engine",
+          'Instagram and Facebook: **Social Engine** ("{}")'.format(PHRASE) in short and 'LinkedIn: **LinkedIn Engine** ("Build my LinkedIn engine")' in short
+          and "TikTok, X: Lead Gen Machine module 4" in short, short[-200:])
+    groups = next((x for x in ts.splitlines() if x.startswith("| **Communities and groups**")), "")
+    check("Funnel Map: the groups row sends Facebook groups to the Social Engine groups mode, the rest to Lead Gen module 4",
+          "Facebook groups: **Social Engine** groups mode" in groups and "Skool, forums, associations: Lead Gen Machine module 4" in groups, groups[-200:])
+    lg = rd(REPO / "skills/buildroom-leadgen/SKILL.md")
+    check("Lead Gen: the routing line hands Instagram and Facebook to the Social Engine",
+          '- "Help me with Instagram" / "What should I post on Facebook" → hand to **Social Engine** (`{}`); Module 4 keeps the cross-channel content plan and points its Instagram and Facebook rows there'.format(SLUG) in lg)
+    nd = lg.split("## What This Skill Does NOT Do")[-1]
+    check("Lead Gen: a matching does-not-do line, and the LinkedIn lines stay",
+          "- Run Instagram or Facebook as a channel in depth" in nd and "**Social Engine** (`{}`".format(SLUG) in nd
+          and "hand to **LinkedIn Engine** (`buildroom-linkedin`)" in lg and "that's the **LinkedIn Engine** (§14 LinkedIn lines)" in nd)
+    w4 = rd(REPO / "skills/buildroom-leadgen/references/w4-content-pipeline.md")
+    check("Lead Gen Module 4: the platform line notes the handoffs",
+          'Instagram and Facebook: hand to the Social Engine, "{}"'.format(PHRASE) in w4 and "LinkedIn: hand to the LinkedIn Engine" in w4)
+    cat = json.loads(rd(REPO / "skills/buildroom-local-presence-audit/assets/findings.json"))
+    sr = next((f for f in cat["findings"] if f["id"] == "social-rhythm"), {})
+    check("Local Presence Audit: the social finding names the Social Engine, and the social-calendar gap is gone",
+          sr.get("tool") == SLUG and sr.get("say") == PHRASE and sr.get("gap") is None and "social-calendar" not in cat["gaps"]
+          and len(cat["findings"]) == 32, sr)
+    for rel in ("skills/buildroom-video-director/references/playbooks/content.md", "skills/buildroom-video-director/references/volume-mode.md"):
+        line = next((x for x in rd(REPO / rel).splitlines() if "keyword" in x.lower() and "message requests" in x.lower()), "")
+        low = line.lower()
+        check("Video Director {}: the keyword line matches the policy".format(rel.rsplit("/", 1)[-1]),
+              all(s in low for s in ("instagram only", "one in four", "never on facebook", "real named resource", "first dm asks a question",
+                                     "after the person replies", "content-system.md")), line[:160])
+    zp = REPO / "rollout/releases/BuildRoom_OS_2026-11-21.zip"
+    names = zipfile.ZipFile(zp).namelist() if zp.exists() else []
+    check("release zip: the skill in skills/, .claude/skills/ and .codex/skills/, no __pycache__, no Business File at the root",
+          sum(1 for n in names if n.endswith("skills/{}/SKILL.md".format(SLUG))) == 3 and not any("__pycache__" in n for n in names)
+          and not any(n.split("/", 1)[-1] == "BUILDROOM_BUSINESS_FILE.md" or n == "BUILDROOM_BUSINESS_FILE.md" for n in names), len(names))
+
+
 def main():
     if not (REPO / "shared/business-file-protocol.md").exists():
         print("BUILDROOM_REPO does not point at the repo's buildroom/ folder: {}".format(REPO))
@@ -4475,6 +4513,7 @@ def main():
     m6fix_reference_tests()
     dates_tests()
     registration_tests()
+    handoff_tests()
     example_tests()
     passed = sum(1 for _, ok in RESULTS if ok)
     print("\n{}/{} checks passed".format(passed, len(RESULTS)))

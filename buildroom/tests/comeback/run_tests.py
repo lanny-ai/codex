@@ -219,7 +219,7 @@ def main():
           and all("buildroom-bring-them-back" in (ROOT / p).read_text() for p in ("README.md", "rollout/MEMBER-README.md", "rollout/universal/CLAUDE.md")))
     cat = json.loads((ROOT / "skills/buildroom-local-presence-audit/assets/findings.json").read_text())
     rcu = next(f for f in cat["findings"] if f["id"] == "repeat-customers")
-    check("audit: 'past customers are never invited back' now leads here, and two gaps remain", rcu["tool"] == "buildroom-bring-them-back" and rcu["gap"] is None and sorted(cat["gaps"]) == ["local-pages", "social-calendar"])
+    check("audit: 'past customers are never invited back' now leads here, and two gaps remain", rcu["tool"] == "buildroom-bring-them-back" and rcu["gap"] is None and sorted(cat["gaps"]) == ["local-pages"])
     setup = (SK / "references/setup-and-counting.md").read_text()
     check("setup notes: unconfirmed menu names are said to be unconfirmed", "None of this has been confirmed against a live account" in setup and "Never tell the owner what number to expect" in setup)
     tree = ast.parse(KIT.read_text())
