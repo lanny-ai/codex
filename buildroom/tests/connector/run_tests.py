@@ -604,6 +604,7 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
             _pg = (ROOT / "connector/join.py").read_text()
             check("the link to send shows above the lists and scrolls into view", _pg.index('id="sent"') < _pg.index('id="reqs"') and "scrollIntoView" in _pg and 'id="sendcopy"' in _pg)
             check("the owner page writes the member's email for the owner to send, and says nothing is emailed by itself", "mailto:" in _pg and 'id="sendmail"' in _pg and "Nothing is emailed for you" in _pg)
+            check("the access email and the setup page warn that Copy link address can add a Google address in front of the link", "Do not use Copy link address" in _pg and "adds a Google address in front" in _pg and "Copy link address</b> can add a Google address in front" in (ROOT / "connector" / "start.html").read_text())
             s, r, _ = adm("POST", {"email": "nope@example.com", "decision": "link"})
             check("admin: approve and get link gives a working link to send", r.get("key") and not text(call(b3 + "/mcp", r["key"], "buildroom_status")[1])[1])
             adm("POST", {"email": "payer@example.com", "decision": "lapse"})
