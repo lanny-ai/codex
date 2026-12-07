@@ -445,12 +445,12 @@ def body(rd, work):
     check("font pairings: the same vetted list the Website Design Studio uses", rd("skills/buildroom-brand-kit/assets/font-pairs.json") == rd("skills/buildroom-website-design-studio/assets/font-pairs.json"))
     tpl = rd("templates/BUILDROOM_BUSINESS_FILE.md")
     s22 = tpl[tpl.index("## 22. Design System"):tpl.index("## 23.")]
-    check("template: version 1.13, §22 is built by Brand Kit and the Website Design Studio, with a Brand kit line first", "**File version:** 1.13" in tpl
+    check("template: version 1.13 or later, §22 is built by Brand Kit and the Website Design Studio, with a Brand kit line first", re.search(r"\*\*File version:\*\* 1\.1[3-9]\b", tpl)
           and "Built by: Brand Kit" in s22 and s22.index("- **Brand kit** (yours or made here") < s22.index("- **Taste vault**"))
     check("template: every skill's copy matches", all(rd(f"skills/{p.name}/references/business-file-template.md") == tpl
                                                      for p in (ROOT / "skills").iterdir() if (p / "references/business-file-template.md").exists()))
     spec = rd("BUSINESS-FILE-SPEC.md")
-    check("spec: 1.13 records the field and the shared section", "**Version 1.13" in spec and "| 22 | Design System | Brand Kit · Website Design Studio |" in spec and "Version 1.13 adds one field to §22" in spec)
+    check("spec: 1.13 or later records the field and the shared section", re.search(r"\*\*Version 1\.1[3-9]\b", spec) and "| 22 | Design System | Brand Kit · Website Design Studio |" in spec and "Version 1.13 adds one field to §22" in spec)
     road = rd("skills/buildroom-os/references/roadmap.md")
     check("roadmap: Brand Kit comes before anything public is made, with its phrases", "`buildroom-brand-kit`" in road and "before anything public is made" in road and "\"Set up my brand kit\"" in road)
     uni = rd("rollout/universal/CLAUDE.md")
@@ -458,8 +458,8 @@ def body(rd, work):
           and "Never add glows, gradients, pills, badges" in uni)
     check("member docs: the tool is listed", "`buildroom-brand-kit`" in rd("rollout/MEMBER-README.md") and "`buildroom-brand-kit`" in rd("README.md"))
     guide = rd("connector/guide.html")
-    check("guide page: Brand Kit is a tool, and the count is forty-seven", '"brand-kit","Brand Kit","Set up my brand kit"' in guide and '<span id="n1">47</span>' in guide)
-    check("there are forty-seven skills", len([p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]) == 47)
+    check("guide page: Brand Kit is a tool, and the count is forty-eight", '"brand-kit","Brand Kit","Set up my brand kit"' in guide and '<span id="n1">48</span>' in guide)
+    check("there are forty-eight skills", len([p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]) == 48)
     dl = rd("skills/buildroom-website-design-studio/scripts/design_lock.py")
     wds = rd("skills/buildroom-website-design-studio/SKILL.md")
     check("website design studio: a re-lock keeps the brand block, and directions start from the kit", 'tokens["brand"] = old["brand"]' in dl and "A brand kit in §22" in wds)

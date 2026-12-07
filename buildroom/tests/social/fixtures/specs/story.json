@@ -1,0 +1,5 @@
+{"id": "story", "layout": "story", "brand": "../tokens.json",
+ "frames": [
+  {"kicker": "New post today", "title": "Your first line does the sorting", "body": "Six steps to rewrite it. Tap to read.", "alt": "Story frame 1: New post today, Your first line does the sorting."},
+  {"kicker": "Quick question", "title": "When did you last update your résumé?", "alt": "Story frame 2: a question about when you last updated your résumé."},
+  {"title": "Free first line worksheet", "body": "Tap the link sticker to get it.", "alt": "Story frame 3: Free first line worksheet, tap the link sticker."}]}

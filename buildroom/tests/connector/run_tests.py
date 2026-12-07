@@ -140,7 +140,9 @@ def main():
             listed = text(call(url, key, "buildroom_start_session", {"skill": sk.name})[1])[0]
             for sub in ("references", "scripts", "assets"):
                 for f in (sk / sub).rglob("*") if (sk / sub).is_dir() else []:
-                    if f.is_file() and "__pycache__" not in f.parts and f"- {f.relative_to(sk).as_posix()}\n" not in listed + "\n":
+                    # A demo's sample pictures (.jpg, .png under assets/demo/) come with the installed zip only; the connector serves text.
+                    demo_pic = f.suffix in (".jpg", ".png") and f.relative_to(sk).parts[:2] == ("assets", "demo")
+                    if f.is_file() and "__pycache__" not in f.parts and not demo_pic and f"- {f.relative_to(sk).as_posix()}\n" not in listed + "\n":
                         missing.append(f"{sk.name}/{f.relative_to(sk).as_posix()}")
             odd += [f"{sk.name}/{x.name}" for x in sk.iterdir() if x.is_dir() and x.name not in ("references", "scripts", "assets")]
         check("every file of every session is on its list, so none is out of a member's reach", not missing, missing[:8])

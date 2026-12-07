@@ -1,6 +1,6 @@
 # Build Room Business File — Specification
 
-**Version 1.13 · 2026-11-21** (1.12 · 2026-11-21; 1.11 · 2026-11-15; 1.10 · 2026-11-15; 1.9 · 2026-11-14; 1.8 · 2026-11-13; 1.7 · 2026-11-11; 1.6 · 2026-10-28; 1.5 · 2026-10-17; 1.4 · 2026-10-16; 1.3 · 2026-10-14; 1.2 · 2026-10-14; 1.1 · 2026-09-30; 1.0 · 2026-08-26)
+**Version 1.14 · 2026-12-07** (1.13 · 2026-11-21; 1.12 · 2026-11-21; 1.11 · 2026-11-15; 1.10 · 2026-11-15; 1.9 · 2026-11-14; 1.8 · 2026-11-13; 1.7 · 2026-11-11; 1.6 · 2026-10-28; 1.5 · 2026-10-17; 1.4 · 2026-10-16; 1.3 · 2026-10-14; 1.2 · 2026-10-14; 1.1 · 2026-09-30; 1.0 · 2026-08-26)
 
 ## Why this exists
 
@@ -24,7 +24,7 @@ The Business File moves that discipline into the skills. It is **one markdown do
 | `shared/business-file-protocol.md` | The behavioral contract every skill embeds (read/write/conflict/size rules). |
 | `skills/*/references/business-file-{template,protocol}.md` | Per-skill embedded copies (skills are standalone installers; `build-skills.sh` syncs them from the canonical sources). |
 
-## Section registry (v1.13)
+## Section registry (v1.14)
 
 | § | Section | Written by | Requires |
 |---|---|---|---|
@@ -40,7 +40,7 @@ The Business File moves that discipline into the skills. It is **one markdown do
 | 11 | Training & Onboarding | Team Training Doc Builder | §9, §10 |
 | 12 | Weekly Ops | Weekly Ops Dashboard | §9, §11 |
 | 13 | Build Plan | Brainstorm Capture (any session may append) | — |
-| 14 | Lead Generation Engine | Lead Gen Machine (four modules); LinkedIn Engine (the three LinkedIn lines) | §1; best with §2, §3 |
+| 14 | Lead Generation Engine | Lead Gen Machine (four modules); LinkedIn Engine (the three LinkedIn lines); Social Engine (the three Social lines) | §1; best with §2, §3 |
 | 15 | Sales Conversations | Sales Conversations | §3; best with §2, §4 |
 | 16 | Follow-Up Engine | Decision Machine | §3, §6; best with §2, §7 |
 | 17 | Founder Compass | Compass (anytime; redo when circumstances change) | — |
@@ -82,4 +82,6 @@ Version 1.12 adds four fields to §1: *How someone books or buys*, *Background a
 
 Version 1.13 adds one field to §22, *Brand kit* (whether the brand is the member's own or was made here, the logo files, the brand sheet and the lock date), written by the **Brand Kit** session, which now shares §22 with the Website Design Studio: Brand Kit locks the logo, colours and typefaces; the Website Design Studio builds pages on them and keeps the `brand` block when it locks again. Both write the same `Design/System/tokens.json`. Older files simply lack the field.
 
-The file carries `File version: 1.13` in its header (the spec version above). Additive changes (new sections, new fields) bump the minor version and require no migration. Skills treat unknown sections as opaque and preserve them byte-for-byte on rewrite — this is what lets a member's file move safely between skill generations.
+Version 1.14 adds three lines to §14, *Social engine*, *Social routine* and *Social last 4 weeks* (Instagram and Facebook: platforms, pillars, the daily routine and the last four weeks' real numbers), written by the **Social Engine** session after the LinkedIn lines. §14 stays shared with the Lead Gen Machine and the LinkedIn Engine; each writes only its own lines. Older files simply lack them, and the Social Engine adds them the first time it has something to put there.
+
+The file carries `File version: 1.14` in its header (the spec version above). Additive changes (new sections, new fields) bump the minor version and require no migration. Skills treat unknown sections as opaque and preserve them byte-for-byte on rewrite — this is what lets a member's file move safely between skill generations.

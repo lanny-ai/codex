@@ -113,6 +113,7 @@ Paths in the `brand` block are relative to `Design/System/`. When a member's log
 | Session | Uses |
 |---|---|
 | **LinkedIn Engine** | Every image spec sets `"brand": "<path to Design/System/tokens.json>"`: the logo, colors and typefaces come from the kit, on the brand's own ground or the reverse. |
+| **Social Engine** | Every Instagram and Facebook image spec (slides, single images, story frames, Reel covers) sets `"brand": "<path to Design/System/tokens.json>"`: the logo, colors and typefaces come from the kit. |
 | **Website Design Studio** | Starts from the kit instead of a blank palette. Its lock keeps the `brand` block. |
 | **Lead Capture, Offer Page Copy** | `tokens.css` in every page; the logo files in the header. |
 | **Ad Studio, Video Director** | Colors, typefaces, logo and photo rules for the ad brand kit, end cards and captions. |

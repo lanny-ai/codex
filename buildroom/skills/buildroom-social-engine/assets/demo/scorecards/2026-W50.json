@@ -1,0 +1,50 @@
+{
+ "week": "2026-W50",
+ "from": "2026-12-07",
+ "to": "2026-12-13",
+ "numbers": {
+  "posts": {
+   "value": 4,
+   "source": "typed"
+  },
+  "reach": {
+   "value": 1240,
+   "source": "typed"
+  },
+  "saves": {
+   "value": 31,
+   "source": "typed"
+  },
+  "shares": {
+   "value": 12,
+   "source": "typed"
+  },
+  "profile_visits": {
+   "value": 58,
+   "source": "typed"
+  },
+  "link_clicks": {
+   "value": 9,
+   "source": "typed"
+  },
+  "dms_started": {
+   "value": 5,
+   "source": "typed"
+  },
+  "answered_24h": {
+   "value": "2 of 2",
+   "source": "log"
+  },
+  "signups": {
+   "value": 4,
+   "source": "typed"
+  },
+  "calls_booked": {
+   "value": 1,
+   "source": "typed"
+  }
+ },
+ "notes": [],
+ "change": "Nothing to change this week. Keep the routine, and save the post that did best as a winner.",
+ "top_posts": []
+}

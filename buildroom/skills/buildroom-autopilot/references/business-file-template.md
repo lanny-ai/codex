@@ -4,7 +4,7 @@ _One file. Every Build Room session reads it before asking you anything, and upd
 
 **Owner:** [your name]
 **Business:** [business name]
-**File version:** 1.13
+**File version:** 1.14
 **Last updated:** [YYYY-MM-DD] by [session name]
 
 > **How to use this file:** Leave it in your Build Room folder. Each session reads it, skips every question it already answers, saves its changes here and tells you what changed. You can edit anything by hand at any time — your edits win.
@@ -228,7 +228,7 @@ _Built by: Brainstorm Capture (and any session that produces an idea) · Require
 ## 14. Lead Generation Engine
 
 **Status:** not started · **Updated:** — · **By:** —
-_Built by: Lead Gen Machine (four modules, one session each); LinkedIn Engine (the LinkedIn lines) · Requires: §1; best with §2, §3_
+_Built by: Lead Gen Machine (four modules, one session each); LinkedIn Engine (the LinkedIn lines); Social Engine (the social lines) · Requires: §1; best with §2, §3_
 
 - **Modules run** (module · date · status):
   - 1 Warm Network: — · 2 Outreach Machine: — · 3 Referral System: — · 4 Content + Pipeline: —
@@ -243,6 +243,9 @@ _Built by: Lead Gen Machine (four modules, one session each); LinkedIn Engine (t
 - **LinkedIn engine** (pillars · cadence and formats · profile rebuilt date · Featured asset · button or Services):
 - **LinkedIn routine** (daily minutes · watch list · story bank · calendar · pipeline file · scorecard day):
 - **LinkedIn last 4 weeks** (posts · comments · conversations · calls · clients · best pillar and format):
+- **Social engine** (platforms · pillars · cadence and formats · profile rebuilt date · bio link):
+- **Social routine** (daily minutes · story bank · calendar · log file · scorecard day · GoHighLevel connected):
+- **Social last 4 weeks** (posts · saves and shares · profile visits · DMs started · sign-ups · calls · best pillar and format):
 - **Full Lead Gen Pack:** [filename or link]
 
 ---

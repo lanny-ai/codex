@@ -1,0 +1,34 @@
+{
+ "id": "2026-12-10-fb",
+ "date": "2026-12-10",
+ "platform": "facebook",
+ "kind": "value",
+ "format": "card",
+ "pillar": "Skills you already have",
+ "topic": "Four skills a long career gives you",
+ "angle": "The Tuesday carousel, adapted for the Page",
+ "based_on": "Story bank 1: my own notes from leaving the bank at 54, listing what I actually did each day",
+ "hooks": [
+  "What did 30 years in one job actually teach you?",
+  "Your old job taught you more than your résumé says.",
+  "At 54 I thought I had nothing to offer a new field."
+ ],
+ "hook_chosen": 1,
+ "caption": "Your old job taught you more than your résumé says.\n\nWhen I left the bank at 54, I wrote down what I actually did all day. Four skills kept showing up: staying calm on the bad day, explaining hard things simply, knowing who to ask, and finishing what you start.\n\nIf you are thinking about a change after 50, start by naming yours. I made a free worksheet for it, the Second Act Skills Map. The link is in the first comment.",
+ "first_comment": "The Second Act Skills Map, free, 4 pages: https://example.com/skills-map",
+ "share_check": "A friend who just left a long career and feels they are starting over, because it names four skills they can claim today.",
+ "slides": [],
+ "stories": [],
+ "images": [
+  {
+   "image": "renders/2026-12-10-fb.jpg",
+   "alt": "A cream card with deep teal serif words: Your old job taught you more than your résumé says. Above: career change after 50. Below: four skills that carry over.",
+   "ai": false
+  }
+ ],
+ "keyword": null,
+ "proof": [],
+ "ai_image": false,
+ "ai_label": false,
+ "reel": null
+}
