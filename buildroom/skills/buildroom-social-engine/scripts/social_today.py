@@ -23,6 +23,10 @@ import datetime, html, importlib.util, json, os, re, urllib.parse  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
+if not (HERE / "social_check.py").is_file():
+    print("REFUSED: {} needs social_check.py, and it is not in the same folder ({}).".format(Path(__file__).name, HERE))
+    print("NEXT: Save social_check.py from the Social Engine's scripts beside {}, then run the command again.".format(Path(__file__).name))
+    sys.exit(2)
 _spec = importlib.util.spec_from_file_location("social_check", str(HERE / "social_check.py"))
 sc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sc)

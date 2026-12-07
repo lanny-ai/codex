@@ -18,15 +18,23 @@
   ghl_social.py results --week 2026-W50 [--out social/ghl/results-2026-W50.json]
       Reads the week's results for the connected Instagram and Facebook accounts and writes the file
       social_scorecard.py reads. Changes nothing in GoHighLevel. Every number it cannot read is listed as not read.
+  ghl_social.py save-user-id ID [--env .env]
+      Saves the member's GoHighLevel user id as GHL_USER_ID in the .env file: it replaces that one line (or adds it)
+      through a temporary file, leaves every other line as it is, and prints only "Saved GHL_USER_ID". The session
+      uses this instead of opening .env, which holds the key.
 
 Without --yes nothing in GoHighLevel changes: the command reads the account and prints the plan. The session runs
---yes only after showing the plan and hearing the member's go-ahead.
+--yes only after showing the plan and hearing the member's go-ahead. keyword --yes also needs the approved week
+(social/weeks/) that lists the post, unchanged since that go-ahead, since GoHighLevel sends its texts automatically.
 
 The key: GHL_TOKEN (or GHL_API_KEY) and GHL_LOCATION_ID, from the environment or from a .env file (--env, default .env
 in the member's folder, outside any repo), saved there by the Key Ring. Optional: GHL_USER_ID, needed by GoHighLevel to
 schedule a post at a time (without it, posts go in as drafts). The key is never a command-line argument, never printed
-and never written to a file, and it is never sent on to another address when an answer redirects. This is the only
-Social Engine script that goes online, and only to GoHighLevel's API (services.leadconnectorhq.com). It never contacts
+and never written to a file, and it is never sent on to another address when an answer redirects. GHL_API_BASE is for
+the tests' fake server only: it is read from the process environment (never from .env) and used only when
+BUILDROOM_TEST_FAKE_GHL=1 is set there too. This is the only Social Engine script that goes online in normal use, and
+only to GoHighLevel's API (services.leadconnectorhq.com); gen.py goes online only for an AI picture the member asked
+for. It never contacts
 Instagram or Facebook. Every endpoint it calls is listed, with its doc page, in references/ghl-endpoints.md. Standard
 library only. Exit 0 when done, 2 when stopped.
 """
@@ -36,7 +44,12 @@ import argparse, datetime as dt, hashlib, http.client, json, os, re, struct, tem
 from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import social_check  # noqa: E402
+try:
+    import social_check  # noqa: E402
+except ImportError:
+    print("REFUSED: {} needs social_check.py, and it is not in the same folder ({}).".format(Path(__file__).name, Path(__file__).resolve().parent))
+    print("NEXT: Save social_check.py from the Social Engine's scripts beside {}, then run the command again.".format(Path(__file__).name))
+    sys.exit(2)
 
 API = "https://services.leadconnectorhq.com"
 API_HOST = "services.leadconnectorhq.com"
@@ -198,7 +211,8 @@ def clean(value, name, pattern=None):
         raise Stop("{} has a space, a line break or another character a GoHighLevel {} never has. Nothing was sent.".format(
             name, "key" if name in ("GHL_TOKEN", "GHL_API_KEY") else "id"),
             "Save it again with the Key Ring: \"Change my GoHighLevel key\". Never paste a key into the chat." if name in ("GHL_TOKEN", "GHL_API_KEY")
-            else "Copy the id again and save it as {} in the .env file next to the Business File.".format(name))
+            else "Copy the id again and save it: ghl_social.py save-user-id <id>" if name == "GHL_USER_ID"
+            else "Copy the id again and save it as {} with the Key Ring.".format(name))
     return v
 
 
@@ -223,12 +237,14 @@ class GHL:
         if not re.fullmatch(r"[A-Za-z0-9]{10,40}", self.loc):
             raise Stop("GHL_LOCATION_ID does not look like a sub-account id. Nothing was sent.",
                        "Copy the id from the sub-account's web address (the part after /location/) and save it again with the Key Ring.")
-        base = (get("GHL_API_BASE") or API).strip().rstrip("/")
+        # The tests' fake server only: from the process environment (never .env), and only with BUILDROOM_TEST_FAKE_GHL=1.
+        base = (os.environ.get("GHL_API_BASE") or API).strip().rstrip("/")
         u = urllib.parse.urlparse(base)
-        local = u.hostname in ("127.0.0.1", "localhost") and u.scheme in ("http", "https")
+        local = (os.environ.get("BUILDROOM_TEST_FAKE_GHL") == "1" and u.hostname in ("127.0.0.1", "localhost")
+                 and u.scheme in ("http", "https"))
         if not (local or (u.scheme == "https" and u.hostname == API_HOST)) or "\\" in base:
             raise Stop("GHL_API_BASE points at {}, not GoHighLevel. This script talks only to {}. Nothing was sent.".format(
-                u.hostname or base, API_HOST), "Remove GHL_API_BASE from the environment and the .env file, then run again.")
+                u.hostname or base, API_HOST), "Remove GHL_API_BASE from the environment, then run again.")
         self.base = base
 
     def call(self, name, body=None, query=None, item=None, upload=None):
@@ -384,7 +400,7 @@ def load_week(path):
         rec = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     except FileNotFoundError:
         raise Stop("{} was not found. Nothing was sent.".format(path),
-                   "Record the member's go-ahead first: social_log.py approve-week --week <week> --posts ... --words \"...\"")
+                   "Record the member's go-ahead first: social_log.py approve-week --week <week> --posts ... --words-file FILE")
     except (OSError, ValueError, UnicodeDecodeError):
         raise Stop("{} cannot be read as a week file. Nothing was sent.".format(path),
                    "Write it again with social_log.py approve-week (add --replace to change an earlier go-ahead).")
@@ -398,7 +414,7 @@ def load_week(path):
 
 def reapprove(week):
     return ("Show the member the post as it is now. On their go-ahead, record it again: social_log.py approve-week --week {} "
-            "--posts ... --words \"...\" --replace, then run this again.".format(week))
+            "--posts ... --words-file FILE --replace, then run this again.".format(week))
 
 
 def week_plan(week_path, rec):
@@ -622,8 +638,8 @@ def schedule_run(a, g, rec, posts, by_hand, week, record_path):
         ids = sorted({str(x.get("createdBy") or dct(x.get("user")).get("id") or "") for x in have} - {""})
         ids = [i for i in ids if re.fullmatch(r"[A-Za-z0-9]{10,40}", i)][:3]
         lines.append("GHL_USER_ID is not set, so posts with an approved time go in as drafts. " + (
-            "Posts already in Social Planner were made by the user id {}. If one is the member's own, save it as GHL_USER_ID in the .env "
-            "file next to the Business File (a user id is not a secret), then run this again.".format(" or ".join(ids)) if ids else
+            "Posts already in Social Planner were made by the user id {}. If one is the member's own, save it with "
+            "ghl_social.py save-user-id <id> (never by opening .env), then run this again.".format(" or ".join(ids)) if ids else
             "To find the member's user id: make one draft by hand in Social Planner, then run this preview again "
             "(references/ghl-setup.md, section 5)."))
     if not todo:
@@ -767,8 +783,39 @@ def keyword_values(path):
     return prefix, values
 
 
+def approved_keyword(post_path):
+    """With --yes: the latest approved week (social/weeks/) that lists this post, and the post unchanged since the
+    member's go-ahead (the same fingerprint schedule checks). Stops otherwise, before anything is read or written."""
+    f = Path(post_path).resolve()
+    social = f.parent.parent
+    weeks = []
+    for w in sorted((social / "weeks").glob("*.json")):
+        try:
+            rec = json.loads(w.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError, UnicodeDecodeError):
+            continue
+        appr = rec.get("approved") if isinstance(rec, dict) else None
+        if not (isinstance(appr, dict) and str(appr.get("words") or "").strip() and appr.get("date")):
+            continue
+        for it in lst(rec.get("posts")):
+            if isinstance(it, dict) and isinstance(it.get("file"), str) and (social / it["file"]).resolve() == f:
+                weeks.append((str(rec.get("week") or w.stem), it))
+    if not weeks:
+        raise Stop("{} is not in a week the member approved, and GoHighLevel sends these texts automatically to everyone who "
+                   "comments. Nothing was sent.".format(f.name),
+                   "Show the member the week's posts. On their go-ahead, record it: social_log.py approve-week --week <week> "
+                   "--posts ... --words-file FILE, then run this again.")
+    week, it = weeks[-1]
+    p, _ = social_check.load(str(f))
+    if not it.get("fingerprint") or social_check.fingerprint(p, social) != it["fingerprint"]:
+        raise Stop("{} changed after the member's go-ahead: its words or images are not what they approved. Nothing was sent.".format(
+            str(p.get("id") or f.stem)), reapprove(week))
+
+
 def cmd_keyword(a):
     prefix, values = keyword_values(a.post)
+    if a.yes:
+        approved_keyword(a.post)
     g = GHL(a)
     have = {str(x.get("name") or ""): x for x in lst(g.call("values_get").get("customValues")) if isinstance(x, dict)}
     create = [k for k in sorted(values) if k not in have]
@@ -793,6 +840,52 @@ def cmd_keyword(a):
         g.done.append(k)
     return finish(["Done: {} custom value{} written.".format(len(g.done), "" if len(g.done) == 1 else "s")] + workflow(prefix),
                   "Build the workflow in GoHighLevel by hand with the steps above, then test it from a second account.")
+
+
+# --- save-user-id -------------------------------------------------------------------------------------------------
+
+def cmd_save_user_id(a):
+    """Writes GHL_USER_ID=<id> into .env without reading any other line aloud: replaces that one line (or adds it)
+    through a temporary file beside it. Prints only "Saved GHL_USER_ID"."""
+    uid = (a.id or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9]{10,40}", uid):
+        raise Stop("That does not look like a GoHighLevel user id (10 to 40 letters and digits). Nothing was saved.",
+                   "Copy the user id again (references/ghl-setup.md, section 5), then run: ghl_social.py save-user-id <id>")
+    path = Path(a.env)
+    if not path.is_file():
+        raise Stop("No .env file at {}. Nothing was saved.".format(path),
+                   "Save the GoHighLevel key first with the Key Ring (\"Add my GoHighLevel key\"), then run this again.")
+    old = path.read_bytes()
+    lines = old.splitlines(True)
+    pat = re.compile(rb"^(\xef\xbb\xbf)?[ \t]*(?:export[ \t]+)?GHL_USER_ID[ \t]*=")
+    new, found = [], False
+    for line in lines:
+        m = pat.match(line)
+        if m:
+            end = line[len(line.rstrip(b"\r\n")):] or b"\n"
+            new.append((m.group(1) or b"") + b"GHL_USER_ID=" + uid.encode("ascii") + end)
+            found = True
+        else:
+            new.append(line)
+    if not found:
+        nl = b"\r\n" if b"\r\n" in old else b"\n"
+        if new and not new[-1].endswith(b"\n"):
+            new[-1] += nl
+        new.append(b"GHL_USER_ID=" + uid.encode("ascii") + nl)
+    fd, tmp = tempfile.mkstemp(dir=str(path.resolve().parent), prefix=".env.", suffix=".part")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(b"".join(new))
+        try:
+            os.chmod(tmp, path.stat().st_mode & 0o777)
+        except OSError:
+            pass
+        os.replace(tmp, str(path))
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
+    return finish(["Saved GHL_USER_ID"], "Run the same Schedule preview again: posts with an approved time can now be scheduled at it.")
 
 
 # --- results ------------------------------------------------------------------------------------------------------
@@ -862,6 +955,10 @@ def main(argv=None):
             pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd")
+    s = sub.add_parser("save-user-id")
+    s.add_argument("id")
+    s.add_argument("--env", default=".env")
+    s.add_argument("--pause", type=float, default=1.0, help=argparse.SUPPRESS)
     for name in ("schedule", "setup", "keyword", "results"):
         s = sub.add_parser(name)
         if name == "schedule":
@@ -879,10 +976,11 @@ def main(argv=None):
         s.add_argument("--pause", type=float, default=1.0, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     if not a.cmd:
-        return finish(["Usage: ghl_social.py schedule WEEK.json | setup | keyword POST.json | results --week YYYY-Www (see --help)"],
+        return finish(["Usage: ghl_social.py schedule WEEK.json | setup | keyword POST.json | results --week YYYY-Www | save-user-id ID (see --help)"],
                       "Run: python3 ghl_social.py --help", 2)
     try:
-        return {"schedule": cmd_schedule, "setup": cmd_setup, "keyword": cmd_keyword, "results": cmd_results}[a.cmd](a)
+        return {"schedule": cmd_schedule, "setup": cmd_setup, "keyword": cmd_keyword, "results": cmd_results,
+                "save-user-id": cmd_save_user_id}[a.cmd](a)
     except Stop as e:
         lines = ["STOPPED: " + e.msg]
         if DONE:

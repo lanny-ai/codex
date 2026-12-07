@@ -26,7 +26,7 @@ Usage
                           The URL is reduced to linkedin.com/in/<slug> (decoded, lower case, no sub-domain, query,
                           fragment or extra path) for duplicates, suppression and import-connections. A member-ID
                           link (/in/ACoA...) is warned: open the profile and copy the public link.
-  li_pipeline.py touch  [P] <id> --template D1 [--text "the message as sent"] [--note "..."] [--force-stage] [--date ...]
+  li_pipeline.py touch  [P] <id> --template D1 [--text-file FILE] [--note-file FILE] [--force-stage] [--date ...]
                           logs a message the member sent and schedules the next step.
                           C1 blank request · C2 request with note · C3 welcome · D1–D4 first DM · R1 reactivation
                           (someone who already knows you; scheduled like a first DM) · D5 call ask
@@ -71,6 +71,10 @@ least 14 days old by the week's last day), accepted by that day. An empty cohort
 never 0. "invited" stays this week's count of people the member sent a request to. "signals_answered_rate"
 is the share of records added in the week (sig:known excluded) whose first logged touch came within 2
 days of the signal date.
+
+Words someone wrote (the message as sent, a note about them) never go inside a shell command: write them to a file
+with the file-writing tool and pass --text-file or --note-file PATH instead of --text or --note ("-" reads standard
+input). Each file option replaces its inline option; giving both is refused.
 
 Standard library only. Exit code 2 on a refused action (missing or unreadable pipeline file, bad date,
 suppressed person, unknown id, bad stage, unknown pillar).
@@ -221,6 +225,28 @@ def save(path, data):
 
 def refuse(msg):
     print(json.dumps({"error": msg}, ensure_ascii=False)); sys.exit(2)
+
+
+FILE_MAX = 200000  # bytes read from a --*-file: far more than any message, never a pasted book
+
+
+def from_files(a):
+    """Fill --text and --note from --text-file and --note-file (a UTF-8 text file, or "-" for standard input), so words
+    someone wrote never pass through the shell. Giving both is refused."""
+    for n in ("text", "note"):
+        f = getattr(a, n + "_file", None)
+        if f is None:
+            continue
+        if getattr(a, n, None) is not None:
+            refuse(f"give --{n} or --{n}-file, not both")
+        try:
+            raw = sys.stdin.buffer.read(FILE_MAX + 1) if f == "-" else Path(f).read_bytes()[:FILE_MAX + 1]
+            text = raw.decode("utf-8-sig")
+        except (OSError, UnicodeDecodeError):
+            refuse(f"cannot read --{n}-file {f} as UTF-8 text")
+        if len(raw) > FILE_MAX:
+            refuse(f"--{n}-file {f} is over {FILE_MAX:,} bytes; keep the part that matters")
+        setattr(a, n, text.rstrip("\r\n") or None)
 
 
 def find(data, pid):
@@ -813,14 +839,15 @@ def main(argv=None):
     s = mk("add")
     for f in ("name", "url", "signal"):
         s.add_argument("--" + f, required=True)
-    s.add_argument("--role"); s.add_argument("--company"); s.add_argument("--link"); s.add_argument("--note")
+    s.add_argument("--role"); s.add_argument("--company"); s.add_argument("--link"); s.add_argument("--note"); s.add_argument("--note-file")
     s.add_argument("--fit", choices=["A", "B", "C"], default="B")
     s.add_argument("--connected", action="store_true", help="already 1st-degree: start the record at stage connected")
     s = mk("touch"); s.add_argument("id"); s.add_argument("--template", required=True); s.add_argument("--text"); s.add_argument("--note")
+    s.add_argument("--text-file"); s.add_argument("--note-file")
     s.add_argument("--force-stage", action="store_true")
-    s = mk("reply"); s.add_argument("id"); s.add_argument("--note")
+    s = mk("reply"); s.add_argument("id"); s.add_argument("--note"); s.add_argument("--note-file")
     s = mk("connect"); s.add_argument("id")
-    s = mk("move"); s.add_argument("id"); s.add_argument("stage"); s.add_argument("--note"); s.add_argument("--value", type=float)
+    s = mk("move"); s.add_argument("id"); s.add_argument("stage"); s.add_argument("--note"); s.add_argument("--note-file"); s.add_argument("--value", type=float)
     s = mk("log-post"); s.add_argument("--url"); s.add_argument("--pillar"); s.add_argument("--format", required=True)
     s = mk("log-comments"); s.add_argument("n", type=int)
     s = mk("log-requests"); s.add_argument("n", type=int)
@@ -837,6 +864,7 @@ def main(argv=None):
         s.add_argument("--pillars", nargs="+"); s.add_argument("--basis")
         s.add_argument("--posts-per-week", type=int, choices=(3, 5, 7), dest="posts_per_week")
     a = ap.parse_args(argv)
+    from_files(a)
     if a.file and a.path and Path(a.file) != Path(a.path):
         refuse(f"two pipeline files given ({a.path} and --file {a.file}); pass one")
     path = a.file or a.path or DEFAULT_PATH

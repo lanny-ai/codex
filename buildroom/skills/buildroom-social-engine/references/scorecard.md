@@ -68,7 +68,7 @@ The card names at most one change, in this order: unanswered messages first, the
 The card lists the posts with the most saves and shares this week. The member picks the ones that worked, and the skill saves each to `social/winners/` with a few words on why:
 
 ```
-python3 social_log.py winner --id 2026-12-08-ig --why "many saves; a plain checklist"
+python3 social_log.py winner --id 2026-12-08-ig --why-file social/inbox/why.txt   # why.txt: many saves; a plain checklist
 ```
 
 Before drafting, Today's post reads `social_log.py winners` and starts from the pillar, format or kind of hook that worked, with new material from the story bank. A winner is never reposted as it was.

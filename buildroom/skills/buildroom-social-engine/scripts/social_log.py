@@ -18,21 +18,30 @@ creates it, and every other command refuses when it is missing.
                      [--url LINK] [--keyword] [--date YYYY-MM-DD]          a post the member published
   social_log.py next-kind                       value or offer, from the rotation (offer about one in ten)
   social_log.py keyword-ok                      yes or no: may the next Instagram post ask for a comment keyword?
-  social_log.py dm add --platform ig|fb --who "first name or handle" --situation S --said "what they wrote" [--at ISO]
+  social_log.py dm add --platform ig|fb --who-file social/inbox/who.txt --situation S --said-file social/inbox/msg.txt [--at ISO]
       situations: price how info not-now praise no ready. "no" is final: the person is kept from every later message, on
       every platform and in any spelling, after one closing line. If they write first again, record it with dm said.
-  social_log.py dm said ID --said "..." [--situation S] [--at ISO]      they wrote again (after a no: their initiative)
-  social_log.py dm reply ID --text "what the member sent" [--at ISO]   the member answered (by hand)
+  social_log.py dm said ID --said-file social/inbox/msg.txt [--situation S] [--at ISO]   they wrote again (after a no: their initiative)
+  social_log.py dm reply ID --text-file social/inbox/reply.txt [--at ISO]   the member answered (by hand)
   social_log.py dm stage ID new|talking|resource-sent|call-booked|client|no [--date YYYY-MM-DD]
   social_log.py dm close-lines [--plain]        the three closing lines: the only reply after a final no (--plain: no numbers)
+  social_log.py dm forget ID                    removes that person's conversations and name from the log, on request; after
+      a final no only a one-way key, the platform and the date stay, so the no still holds
+  social_log.py dm prune [--older-than 180]     blanks the message words of conversations quiet for that many days
   social_log.py due [--now ISO]                 messages waiting for the member's reply (reply within 24 hours)
-  social_log.py winner --id ID --why "..." [--replace]   copies social/posts/ID.json (a logged post) into social/winners/
+  social_log.py winner --id ID --why-file social/inbox/why.txt [--replace]   copies social/posts/ID.json (a logged post) into social/winners/
   social_log.py winners                         the saved winners, for the next drafts
-  social_log.py approve-week --week 2026-W50 --posts ID ... --words "the member's go-ahead, in their words"
+  social_log.py approve-week --week 2026-W50 --posts ID ... --words-file social/inbox/go-ahead.txt
                      [--times ID=2026-12-09T09:30 ...] [--replace]   writes social/weeks/2026-W50.json
   social_log.py file-lines [--file BUILDROOM_BUSINESS_FILE.md] [--status complete|provisional] [--outputs "..."]
       prints the §14 Social lines, the §19 Content series line and a §8 row to paste. It never edits the Business File.
 
+Words someone wrote never go inside a shell command, where the shell would change a "$500" or run a "$(...)" in them:
+the assistant writes them to a file with its file-writing tool and passes --said-file, --text-file, --who-file,
+--words-file or --why-file (each replaces --said, --text, --who, --words or --why; "-" reads standard input; giving
+both is refused). The same limits apply either way. An inline --who takes only letters, digits, spaces and . @ ' -.
+
+init also writes social/.gitignore (log.json and inbox/), since both hold other people's words.
 The posts list keeps the shape social_check.py reads: {"posts": [{"id", "date", "platform", "kind", "keyword"}]}.
 Every command prints exactly one NEXT line. Exit 0 when done, 2 when refused (nothing is written then). Each write
 goes to a temporary file and is renamed into place, under a lock file (social/log.json.lock), so runs at the same time
@@ -45,7 +54,12 @@ import argparse, datetime as dt, json, os, re, tempfile, time  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import social_check  # noqa: E402
+try:
+    import social_check  # noqa: E402
+except ImportError:
+    print("REFUSED: {} needs social_check.py, and it is not in the same folder ({}).".format(Path(__file__).name, Path(__file__).resolve().parent))
+    print("NEXT: Save social_check.py from the Social Engine's scripts beside {}, then run the command again.".format(Path(__file__).name))
+    sys.exit(2)
 
 SCHEMA = "buildroom-social/1"
 DEFAULT = "social/log.json"
@@ -59,6 +73,9 @@ DUE_HOURS = 20    # listed as "reply now" from here; the habit is a reply within
 PILLAR_DAYS = 90
 TEXT_MAX = 2000   # characters kept from one message: enough for any DM, never a pasted book
 WHO_MAX = 80
+WHO_SAFE = re.compile(r"[\w .@'-]{1,80}")   # what an inline --who may hold; any other name goes in --who-file
+FILE_MAX = 200000  # bytes read from a --*-file before the limits below apply
+PRUNE_DAYS = 180
 LOCK_WAIT = 10    # seconds a write waits for another update to finish
 # The Business File labels, exactly as the template writes them (§14 and §19).
 LABELS = {
@@ -274,6 +291,12 @@ def cmd_init(path, a):
     st.setdefault("posts_per_week", 3)
     st.setdefault("offer_every", 10)
     save(path, data)
+    ignore = Path(path).parent / ".gitignore"   # the log and the inbox hold other people's words: never in git
+    text = ignore.read_text(encoding="utf-8", errors="replace") if ignore.exists() else ""
+    add = [x for x in (Path(path).name, "inbox/") if x not in [y.strip() for y in text.splitlines()]]
+    if add:
+        with open(str(ignore), "a", encoding="utf-8") as fh:
+            fh.write(("\n" if text and not text.endswith("\n") else "") + "\n".join(add) + "\n")
     return say(["Log ready: {}.".format(path),
                 "Platforms: {}. Posts a week: {}. Offer post about one in {}.".format(" and ".join(x.capitalize() for x in st["platforms"]),
                                                                                        st["posts_per_week"], st["offer_every"]),
@@ -370,15 +393,34 @@ def blocked(data, d):
 def said_text(v, what="--said"):
     text = (v or "").strip()
     if not text:
-        refuse("Give {}: their words, as they wrote them.".format(what) if what == "--said" else "Give --text, the reply as the member sent it.")
+        refuse("Give {0} or {0}-file: their words, as they wrote them.".format(what) if what == "--said" else "Give --text or --text-file, the reply as the member sent it.")
     if len(text) > TEXT_MAX:
         refuse("{} is {:,} characters; the log keeps up to {:,}. Paste the part that matters.".format(what, len(text), TEXT_MAX))
     return text
 
 
+def words(a, name):
+    """The words for --NAME, or from --NAME-file (a UTF-8 text file, or "-" for standard input): the file form keeps words
+    someone wrote out of the shell. Giving both is refused. None when neither is given."""
+    inline, f = getattr(a, name, None), getattr(a, name + "_file", None)
+    if f is None:
+        return inline
+    if inline is not None:
+        refuse("Give --{0} or --{0}-file, not both.".format(name))
+    try:
+        raw = sys.stdin.buffer.read(FILE_MAX + 1) if f == "-" else Path(f).read_bytes()[:FILE_MAX + 1]
+        text = raw.decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        refuse("--{}-file {} cannot be read as UTF-8 text. Write the words to that file first.".format(name, f))
+    if len(raw) > FILE_MAX:
+        refuse("--{}-file {} is over {:,} bytes. Keep the part that matters.".format(name, f, FILE_MAX))
+    return text
+
+
 def next_id(data):
     nums = [int(m.group(1)) for m in (re.fullmatch(r"D(\d+)", d["id"]) for d in data["dms"]) if m]
-    return "D{}".format(max(nums + [len(data["dms"])]) + 1)
+    last = data.get("last_dm") if isinstance(data.get("last_dm"), int) else 0   # a forgotten conversation's id is never reused
+    return "D{}".format(max(nums + [len(data["dms"]), last]) + 1)
 
 
 def cmd_dm(path, a, data):
@@ -389,24 +431,30 @@ def cmd_dm(path, a, data):
             return 0
         return say(["{}. {}".format(n, x) for n, x in enumerate(social_check.close_lines(), 1)] +
                    ["Add their first name after the first words if you like: \"{}\"".format(social_check.close_lines("Pat")[0])],
-                   "After a final no, send one of these by hand, then log it: social_log.py dm reply ID --text \"...\". Nothing else goes to them.")
+                   "After a final no, send one of these by hand, then log it: social_log.py dm reply ID --text-file FILE. Nothing else goes to them.")
     if a.dm_cmd == "add":
         if a.situation not in SITUATIONS:
             refuse("--situation is one of: {}.".format(", ".join(SITUATIONS)))
-        who = re.sub(r"\s+", " ", social_check.HIDDEN.sub("", a.who or "")).strip()
+        if a.who is not None and a.who_file is None and not WHO_SAFE.fullmatch(social_check.HIDDEN.sub("", a.who).strip() or "-"):
+            refuse("--who takes only letters, digits, spaces and . @ ' -. Write their name to a file and pass --who-file.")
+        who = re.sub(r"\s+", " ", social_check.HIDDEN.sub("", words(a, "who") or "")).strip()
         if not social_check.who_key(who) or len(who) > WHO_MAX:
-            refuse("Give --who: their first name or handle (up to {} characters).".format(WHO_MAX))
-        said = said_text(a.said)
+            refuse("Give --who or --who-file: their first name or handle (up to {} characters).".format(WHO_MAX))
+        said = said_text(words(a, "said"))
         key = social_check.who_key(who)
         nos = social_check.no_people(data)
         if key in nos:
             x = nos[key]
             d0 = next((d for d in data["dms"] if social_check.who_key(d["who"]) == key and d.get("stage") == "no"), None)
             did = (d0 or {}).get("id") or x.get("dm") or "ID"
+            if not any(social_check.who_key(d["who"]) == key for d in data["dms"]) and not x.get("who"):
+                refuse("{} said a final no{}, and their conversation was forgotten on request. Nothing more goes to them, on any "
+                       "platform. If they wrote to you first, answer them by hand; the log keeps no words of theirs.".format(
+                           who, " on " + str(x.get("platform")).capitalize() if x.get("platform") else ""))
             refuse("{} said a final no{}{}. Nothing more goes to them, on any platform. If they wrote to you first, "
-                   "record it in that conversation: social_log.py dm said {} --situation S --said \"...\"; the log reopens it "
+                   "record it in that conversation: social_log.py dm said {} --situation S --said-file FILE; the log reopens it "
                    "only to answer what they asked.".format(
-                       who if who == x.get("who") else "{} matches {}, who".format(who, x.get("who")),
+                       who if not x.get("who") or who == x.get("who") else "{} matches {}, who".format(who, x.get("who")),
                        " on " + str(x.get("platform")).capitalize() if x.get("platform") else "", " ({})".format(did) if did != "ID" else "", did))
         at = now(a)
         if any(social_check.who_key(d["who"]) == key and d["messages"] and d["messages"][0]["text"] == said
@@ -417,9 +465,10 @@ def cmd_dm(path, a, data):
         d["messages"].append({"from": "them", "at": at.isoformat(timespec="minutes"), "text": said, "situation": a.situation})
         d["stages"].append({"stage": "new", "date": at.date().isoformat()})
         data["dms"].append(d)
+        data["last_dm"] = int(d["id"][1:])
         lines = ["Logged {} from {} ({}, {}).".format(d["id"], who, d["platform"].capitalize(), a.situation)]
         first = key and who.split(" ")[0]
-        near = [x["who"] for k, x in nos.items() if social_check.who_key(str(x.get("who")).split(" ")[0]) == social_check.who_key(first)]
+        near = [x["who"] for k, x in nos.items() if social_check.who_key(str(x.get("who") or "").split(" ")[0]) == social_check.who_key(first)]
         if near:
             lines.append("WARNING: {} said a final no. If {} is the same person, nothing more goes to them: "
                          "social_log.py dm stage {} no".format(near[0], who, d["id"]))
@@ -429,10 +478,14 @@ def cmd_dm(path, a, data):
         save(path, data)
         return say(lines, "Draft the reply (references/conversation-playbook.md), check it with social_check.py reply --log, "
                           "and send it by hand within 24 hours of their message.")
+    if a.dm_cmd == "forget":
+        return dm_forget(path, a, data)
+    if a.dm_cmd == "prune":
+        return dm_prune(path, a, data)
     d = find_dm(data, a.id)
     state = social_check.after_no(data, d)
     if a.dm_cmd == "said":
-        said = said_text(a.said)
+        said = said_text(words(a, "said"))
         at = now(a)
         msg = {"from": "them", "at": at.isoformat(timespec="minutes"), "text": said}
         if state in ("close", "closed"):
@@ -468,7 +521,7 @@ def cmd_dm(path, a, data):
         save(path, data)
         return say(lines, "Draft the reply, check it with social_check.py reply --log, and send it by hand within 24 hours.")
     if a.dm_cmd == "reply":
-        text = said_text(a.text, "--text")
+        text = said_text(words(a, "text"), "--text")
         if state == "closed":
             refuse("{} said a final no, and the closing line is already logged. The log refuses any further message unless "
                    "they write first.".format(d["who"]))
@@ -489,13 +542,13 @@ def cmd_dm(path, a, data):
         save(path, data)
         return say(["Logged the reply to {}.".format(d["who"])],
                    "Nothing more is sent to them unless they write first." if state == "close" else
-                   "Wait for their answer. When they write again: social_log.py dm said {} --said \"...\"".format(d["id"]))
+                   "Wait for their answer. When they write again: social_log.py dm said {} --said-file FILE".format(d["id"]))
     # stage
     if a.stage not in STAGES:
         refuse("The stage is one of: {}.".format(", ".join(STAGES)))
     if state in ("close", "closed") and a.stage != "no":
         refuse("{} said a final no. The log keeps them out of every later step unless they write first "
-               "(social_log.py dm said {} --situation S --said \"...\").".format(d["who"], d["id"]))
+               "(social_log.py dm said {} --situation S --said-file FILE).".format(d["who"], d["id"]))
     set_stage(data, d, a.stage, today(a))
     save(path, data)
     return say(["{} is now at {}.".format(d["who"], a.stage)] +
@@ -513,7 +566,53 @@ def set_stage(data, d, stage, on):
         if not again:
             d["closed"] = False
         if social_check.who_key(d["who"]) not in social_check.no_people(dict(data, dms=[])):
-            data["suppressed"].append({"who": d["who"], "platform": d["platform"], "date": on.isoformat(), "dm": d["id"]})
+            data["suppressed"].append({"key": social_check.who_key(d["who"]), "platform": d["platform"], "date": on.isoformat()})
+
+
+def dm_forget(path, a, data):
+    """Removes a person on request: every conversation with them, and their name. After a final no only the one-way
+    key, the platform and the date stay in suppressed, so the no still holds."""
+    d = find_dm(data, a.id)
+    key = social_check.who_key(d["who"])
+    nos = social_check.no_people(data)
+    mine = [x for x in data["dms"] if social_check.who_key(x["who"]) == key]
+    data["dms"] = [x for x in data["dms"] if social_check.who_key(x["who"]) != key]
+    keep = [x for x in data["suppressed"] if not (isinstance(x, dict) and social_check.who_key(x.get("who") or x.get("key")) == key)
+            and not (isinstance(x, str) and social_check.who_key(x.split(":", 1)[-1]) == key)]
+    if key in nos:
+        x = nos[key]
+        when = next((s["date"] for c in mine for s in c["stages"] if s.get("stage") == "no"), None) or x.get("date") or today(a).isoformat()
+        keep.append({"key": key, "platform": x.get("platform") or d["platform"], "date": when})
+    data["suppressed"] = keep
+    save(path, data)
+    lines = ["Forgot {} conversation{} with this person: their name and every message are gone from the log.".format(
+        len(mine), "" if len(mine) == 1 else "s")]
+    if key in nos:
+        lines.append("Their final no still holds: the log keeps only a one-way key, the platform and the date, and refuses them later.")
+    return say(lines, "Delete any copy of their words outside the log too (social/inbox/ files, notes, screenshots).")
+
+
+def dm_prune(path, a, data):
+    """Blanks the message words of every conversation quiet for --older-than days (default 180). Names, stages and dates
+    stay, so a final no still holds and the counts still add up."""
+    days = a.older_than
+    if not 1 <= days <= 3650:
+        refuse("--older-than is a number of days, 1 to 3650 (default {}).".format(PRUNE_DAYS))
+    cut = dt.datetime.combine(today(a) - dt.timedelta(days=days), dt.time())
+    n = 0
+    for d in data["dms"]:
+        times = [a_time(m["at"], "the log") for m in d["messages"]] + [a_time(s["date"] + "T00:00", "the log") for s in d["stages"]]
+        if not times or max(times) >= cut or all(not m["text"] for m in d["messages"]):
+            continue
+        for m in d["messages"]:
+            m["text"] = ""
+        d["pruned"] = today(a).isoformat()
+        n += 1
+    if n:
+        save(path, data)
+    return say(["Blanked the words of {} conversation{} quiet for more than {} days. Names, stages and dates stay.".format(
+        n, "" if n == 1 else "s", days)] if n else ["No conversation has been quiet for more than {} days with words left in it.".format(days)],
+        "Run this once a month. To remove one person entirely, on request: social_log.py dm forget ID")
 
 
 def cmd_due(path, a, data):
@@ -552,9 +651,9 @@ def cmd_winner(path, a, data):
     src = base / "posts" / "{}.json".format(a.id)
     if not src.exists():
         refuse("No post file at {}. A winner is a post the member published from social/posts/.".format(src))
-    why = (a.why or "").strip()
+    why = (words(a, "why") or "").strip()
     if len(why) < 5:
-        refuse("Give --why: what made it work, in a few words (for example \"many saves; a plain checklist\").")
+        refuse("Give --why or --why-file: what made it work, in a few words (for example \"many saves; a plain checklist\").")
     out = base / "winners" / src.name
     if out.exists() and not a.replace:
         refuse("{} is already a winner. To change why it worked, ask the member, then run again with --replace.".format(a.id))
@@ -595,7 +694,7 @@ def cmd_winners(path, a, data):
         lines.append("{} · {} · {} · {} · hook: {} · why: {}".format(p.get("id", "?"), p.get("platform", "?"), p.get("pillar", "?"),
                                                                     p.get("format", "?"), hook or "?", w.get("why", "?")))
     if not ws:
-        return say(lines + ["No winners saved yet."], "After the weekly scorecard, save a post that worked: social_log.py winner --id ID --why \"...\"")
+        return say(lines + ["No winners saved yet."], "After the weekly scorecard, save a post that worked: social_log.py winner --id ID --why-file FILE")
     return say(lines, "Draft the next post from the same pillar, format or kind of hook as a winner, with new material from the story bank.")
 
 
@@ -620,9 +719,9 @@ def cmd_approve_week(path, a, data):
         refuse("{} was already approved{}{}. Ask the member before changing it; then run again with --replace.".format(
             a.week, " on " + str(old.get("date")) if isinstance(old, dict) and old.get("date") else "",
             " (\"{}\")".format(old.get("words")) if isinstance(old, dict) and old.get("words") else ""))
-    words = (a.words or "").strip()
-    if len(words) < 2:
-        refuse("Give --words: the member's go-ahead, in their own words, after they read every post.")
+    said = (words(a, "words") or "").strip()
+    if len(said) < 2:
+        refuse("Give --words or --words-file: the member's go-ahead, exactly as they typed it, after they read every post.")
     if not a.posts or len(set(a.posts)) != len(a.posts):
         refuse("Give --posts: each post id of the week, once.")
     if any(not re.fullmatch(r"[\w.-]{1,80}", x) or ".." in x for x in a.posts):
@@ -662,9 +761,9 @@ def cmd_approve_week(path, a, data):
         refuse("The week cannot be approved while a post fails the checker. First: {}: {} [{}]. "
                "Run social_check.py week on the posts and fix every FIX line.".format(label, text, place))
     rec = {"week": a.week, "from": monday.isoformat(), "to": sunday.isoformat(),
-           "approved": {"date": today(a).isoformat(), "words": words[:500]}, "posts": items}
+           "approved": {"date": today(a).isoformat(), "words": said[:500]}, "posts": items}
     write_json(out, rec)
-    lines = ["Approved {}: {} post{}, in the member's words: \"{}\".".format(a.week, len(items), "" if len(items) == 1 else "s", words)]
+    lines = ["Approved {}: {} post{}, in the member's words: \"{}\".".format(a.week, len(items), "" if len(items) == 1 else "s", said)]
     if look:
         lines.append("{} LOOK line{} read with the member before the go-ahead.".format(len(look), " was" if len(look) == 1 else "s were"))
     return say(lines, "The member posts each one by hand, or, with GoHighLevel, Schedule mode puts the week into Social Planner after a preview.")
@@ -796,35 +895,47 @@ def parser():
     dm = s.add_subparsers(dest="dm_cmd")
     x = dm.add_parser("add")
     x.add_argument("--platform", required=True)
-    x.add_argument("--who", required=True)
+    x.add_argument("--who")
+    x.add_argument("--who-file")
     x.add_argument("--situation", required=True)
-    x.add_argument("--said", required=True)
+    x.add_argument("--said")
+    x.add_argument("--said-file")
     x.add_argument("--at")
     x = dm.add_parser("said")
     x.add_argument("id")
-    x.add_argument("--said", required=True)
+    x.add_argument("--said")
+    x.add_argument("--said-file")
     x.add_argument("--situation")
     x.add_argument("--at")
     x = dm.add_parser("reply")
     x.add_argument("id")
-    x.add_argument("--text", required=True)
+    x.add_argument("--text")
+    x.add_argument("--text-file")
     x.add_argument("--at")
     x = dm.add_parser("stage")
     x.add_argument("id")
     x.add_argument("stage")
     x.add_argument("--date", dest="date")
     dm.add_parser("close-lines").add_argument("--plain", action="store_true", help="only the lines, without numbers")
+    x = dm.add_parser("forget")
+    x.add_argument("id")
+    x.add_argument("--date", dest="date")
+    x = dm.add_parser("prune")
+    x.add_argument("--older-than", type=int, default=PRUNE_DAYS)
+    x.add_argument("--date", dest="date")
     s = mk("due")
     s.add_argument("--now")
     s = mk("winner")
     s.add_argument("--id", required=True)
-    s.add_argument("--why", required=True)
+    s.add_argument("--why")
+    s.add_argument("--why-file")
     s.add_argument("--replace", action="store_true")
     mk("winners")
     s = mk("approve-week")
     s.add_argument("--week", required=True)
     s.add_argument("--posts", nargs="+")
-    s.add_argument("--words", required=True)
+    s.add_argument("--words")
+    s.add_argument("--words-file")
     s.add_argument("--times", nargs="+")
     s.add_argument("--replace", action="store_true")
     s = mk("file-lines")
@@ -842,7 +953,7 @@ def main(argv=None):
             pass
     a = parser().parse_args(argv)
     if not a.cmd or (a.cmd == "dm" and not getattr(a, "dm_cmd", None)):
-        print("Usage: social_log.py init | post | next-kind | keyword-ok | dm add|said|reply|stage | due | winner | winners | "
+        print("Usage: social_log.py init | post | next-kind | keyword-ok | dm add|said|reply|stage|forget|prune | due | winner | winners | "
               "approve-week | file-lines (see --help)")
         print("NEXT: Run: python3 social_log.py --help")
         return 2

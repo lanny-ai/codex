@@ -24,12 +24,12 @@ Name · LinkedIn URL · role and company as they show them · the signal (tag an
 `li_pipeline.py` commands (run from the folder that holds the Business File; the pipeline file defaults to `linkedin/pipeline.json`, or pass `--file P`; `li_pipeline.py --help` and the script's header list every option):
 ```
 settings [--premium yes|no] [--notes-limit N] [--pillars "A" "B"] [--basis "..."]   # creates the pipeline (only settings or init does)
-add      --name --url --role --company --signal sig:commented-my-post --fit A [--connected] [--link URL] [--note "..."]
+add      --name --url --role --company --signal sig:commented-my-post --fit A [--connected] [--link URL] [--note-file FILE]
 connect  <id>                                   # they are a 1st-degree connection now (or C3 / import-connections)
-touch    <id> --template C2|D1|… --text "the message as sent" [--note "..."]   # logs a message the member sent; schedules the next step
-                                                # --text is what the length checks read (C2 note 200/300, DM 400)
-reply    <id> [--note "..."]                    # they replied; two or more replies make a real conversation
-move     <id> <stage> [--value N] [--note "..."]
+touch    <id> --template C2|D1|… --text-file FILE [--note-file FILE]   # logs a message the member sent; schedules the next step
+                                                # the text is what the length checks read (C2 note 200/300, DM 400)
+reply    <id> [--note-file FILE]                # they replied; two or more replies make a real conversation
+move     <id> <stage> [--value N] [--note-file FILE]
 log-post --url <post link> --pillar "<one of the stored pillars>" --format image|carousel|text|video|poll
 log-comments <n>                                # substantive comments written today
 log-requests <n>                                # blank requests to people not in the pipeline (counted for pace, no names kept)
@@ -42,7 +42,7 @@ import-connections Connections.csv              # the member's own 1st-degree ex
 ghl-build [--pipeline existing|separate] [--pipeline-name "..."] [--stages "..." ...]   # the CRM plan, JSON
 list
 ```
-Every command takes `--date YYYY-MM-DD` to log something on the day it happened. An early call ask (D5 before they have replied) is logged with a warning and does not move the stage; a DM to someone not yet connected is warned.
+The message as sent and any note are written to a file first with the file-writing tool (for example `linkedin/inbox/msg.txt`) and passed with `--text-file` or `--note-file`, never typed inside the command: a `$` or a quote in someone's words would be changed or run by the shell. `-` reads standard input. Every command takes `--date YYYY-MM-DD` to log something on the day it happened. An early call ask (D5 before they have replied) is logged with a warning and does not move the stage; a DM to someone not yet connected is warned.
 
 ## 3. Handing off to GoHighLevel (§6)
 

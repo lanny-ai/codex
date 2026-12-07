@@ -20,6 +20,10 @@ runs every search and sends every message by hand, and tells this tool what they
   li_prospect.py reply --text "what they wrote back"   what kind of reply it is, and the honest way to answer it
   li_prospect.py brief CONVERSATION.json            a one-page brief for a booked call, in the person's own words
 
+Words someone wrote (what they wrote back, their post, a drafted line) never go inside a shell command: write them to a
+file with the file-writing tool and pass --text-file, --hook-file or --post-file PATH instead of --text, --hook or --post
+("-" reads standard input). Each file option replaces its inline option; giving both is refused.
+
 CONVERSATION.json: what was actually sent and received, typed or pasted by the member.
   {"name": "Dana Ruiz", "role": "Owner", "company": "Ruiz Dental", "url": "...", "hook": "what the member noticed",
    "messages": [{"from": "me", "stage": "open", "text": "..."}, {"from": "them", "text": "..."}], "call": "2026-12-02 10:00"}
@@ -69,6 +73,31 @@ thank hello there really think thought wondering wanted things something anythin
 def die(msg):
     print(msg, file=sys.stderr)
     sys.exit(2)
+
+
+FILE_MAX = 200000  # bytes read from a --*-file: far more than any message, never a pasted book
+
+
+def from_files(a, names, required=()):
+    """Fill --NAME from --NAME-file (a UTF-8 text file, or "-" for standard input), so words someone wrote never pass
+    through the shell. Giving both is refused; a required one needs one of the two."""
+    for n in names:
+        f, inline = getattr(a, n + "_file", None), getattr(a, n, None)
+        opt = "--" + n.replace("_", "-")
+        if f is not None and inline is not None:
+            die(f"Give {opt} or {opt}-file, not both.")
+        if f is not None:
+            try:
+                raw = sys.stdin.buffer.read(FILE_MAX + 1) if f == "-" else Path(f).read_bytes()[:FILE_MAX + 1]
+                text = raw.decode("utf-8-sig")
+            except (OSError, UnicodeDecodeError):
+                die(f"Cannot read {opt}-file {f} as UTF-8 text.")
+            if len(raw) > FILE_MAX:
+                die(f"{opt}-file {f} is over {FILE_MAX:,} bytes. Keep the part that matters.")
+            inline = text.rstrip("\r\n")
+        if inline is None and n in required:
+            die(f"Give {opt} or {opt}-file.")
+        setattr(a, n, inline if inline is not None else "")
 
 
 def load(path):
@@ -581,7 +610,7 @@ def cmd_handoff(a):
     probs = prospect_problems(d, a.premium, a.pipeline)
     if probs:
         die(f"{len(probs)} thing(s) to fix first. Run: li_prospect.py check")
-    q = lambda v: '"' + str(v).replace('"', "'") + '"'  # noqa: E731
+    q = lambda v: '"' + re.sub(r'([$`\\])', r'\\\1', str(v).replace('"', "'")) + '"'  # noqa: E731  ($, ` and \ stay literal in the shell)
     print("Log each person you decide to approach, then follow li_pipeline.py today. Nothing is sent by either tool.")
     print("If there is no pipeline file yet, create it first: li_pipeline.py settings --premium yes|no\n")
     left = [p["name"] for p in d["prospects"] if p.get("fit") == "C"]
@@ -603,16 +632,17 @@ def main():
     p = sub.add_parser("searches"); p.add_argument("plan"); p.set_defaults(fn=cmd_searches)
     p = sub.add_parser("network"); p.add_argument("plan"); p.add_argument("csv"); p.add_argument("--max", type=int, default=40); p.set_defaults(fn=cmd_network)
     p = sub.add_parser("check"); p.add_argument("file"); p.add_argument("--premium", action="store_true"); p.add_argument("--pipeline"); p.add_argument("--business-file"); p.set_defaults(fn=cmd_check)
-    p = sub.add_parser("opener"); p.add_argument("--kind", required=True); p.add_argument("--hook", default=""); p.add_argument("--text", required=True)
-    p.add_argument("--premium", action="store_true"); p.add_argument("--business-file"); p.set_defaults(fn=cmd_opener)
+    p = sub.add_parser("opener"); p.add_argument("--kind", required=True); p.add_argument("--hook"); p.add_argument("--hook-file"); p.add_argument("--text"); p.add_argument("--text-file")
+    p.add_argument("--premium", action="store_true"); p.add_argument("--business-file"); p.set_defaults(fn=cmd_opener, words=("hook", "text"))
     p = sub.add_parser("next"); p.add_argument("--stage", required=True, choices=STAGES); p.add_argument("--exchanges", type=int, default=0); p.set_defaults(fn=cmd_next)
-    p = sub.add_parser("say"); p.add_argument("--stage", required=True, choices=STAGES); p.add_argument("--text", required=True)
-    p.add_argument("--exchanges", type=int, default=0); p.add_argument("--they-asked", action="store_true"); p.add_argument("--business-file"); p.set_defaults(fn=cmd_say)
+    p = sub.add_parser("say"); p.add_argument("--stage", required=True, choices=STAGES); p.add_argument("--text"); p.add_argument("--text-file")
+    p.add_argument("--exchanges", type=int, default=0); p.add_argument("--they-asked", action="store_true"); p.add_argument("--business-file"); p.set_defaults(fn=cmd_say, words=("text",))
     p = sub.add_parser("handoff"); p.add_argument("file"); p.add_argument("--premium", action="store_true"); p.add_argument("--pipeline"); p.set_defaults(fn=cmd_handoff)
-    p = sub.add_parser("comment"); p.add_argument("--post", default=""); p.add_argument("--text", required=True); p.set_defaults(fn=cmd_comment)
-    p = sub.add_parser("reply"); p.add_argument("--text", required=True); p.set_defaults(fn=cmd_reply)
+    p = sub.add_parser("comment"); p.add_argument("--post"); p.add_argument("--post-file"); p.add_argument("--text"); p.add_argument("--text-file"); p.set_defaults(fn=cmd_comment, words=("post", "text"))
+    p = sub.add_parser("reply"); p.add_argument("--text"); p.add_argument("--text-file"); p.set_defaults(fn=cmd_reply, words=("text",))
     p = sub.add_parser("brief"); p.add_argument("file"); p.set_defaults(fn=cmd_brief)
     a = ap.parse_args()
+    from_files(a, getattr(a, "words", ()), required=("text",))
     a.fn(a)
 
 

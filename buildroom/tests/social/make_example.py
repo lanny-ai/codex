@@ -502,7 +502,7 @@ def make(out, demo=None):
     fake = fake_ghl.Fake()
     base = fake.start()
     run = Run(out, base)
-    ghl = {"GHL_TOKEN": fake_ghl.TOKEN, "GHL_LOCATION_ID": fake_ghl.LOC, "GHL_API_BASE": base}
+    ghl = {"GHL_TOKEN": fake_ghl.TOKEN, "GHL_LOCATION_ID": fake_ghl.LOC, "GHL_API_BASE": base, "BUILDROOM_TEST_FAKE_GHL": "1"}
     try:
         # Build mode, Phases 1 and 2: the log, the pillars, the profile.
         run("Phase 1: start the log with the platforms, the rhythm, the three pillars and the settings from Build mode.",
@@ -541,9 +541,14 @@ def make(out, demo=None):
         run("Groups mode: Rowan's answer in a Facebook group, checked for links and pitches.",
             ["social_check.py", "group", "social/groups/2026-12-08.json"])
 
+        # Words someone wrote go to a file (written with the file-writing tool, never through the shell), then the file is passed.
+        def inbox(name, text):
+            write(soc / "inbox" / name, text + "\n")
+            return "social/inbox/" + name
+
         # The weekly go-ahead, then GoHighLevel: previews first, --yes only after the go-ahead, all against the fake.
-        run("Rowan read all four posts and said go ahead, in these words.",
-            ["social_log.py", "approve-week", "--week", WEEK, "--posts"] + PAGES + ["--words", GO_AHEAD, "--date", "2026-12-06"])
+        run("Rowan read all four posts and said go ahead, in these words (saved to a file exactly as typed).",
+            ["social_log.py", "approve-week", "--week", WEEK, "--posts"] + PAGES + ["--words-file", inbox("go-ahead.txt", GO_AHEAD), "--date", "2026-12-06"])
         wf = "social/weeks/{}.json".format(WEEK)
         run("GoHighLevel setup, the preview (reads only).", ["ghl_social.py", "setup"], env=ghl)
         run("GoHighLevel setup after Rowan's go-ahead.", ["ghl_social.py", "setup", "--yes"], env=ghl)
@@ -563,14 +568,15 @@ def make(out, demo=None):
                 ["social_log.py", "post", "--id", p["id"], "--platform", p["platform"], "--kind", p["kind"], "--format", p["format"],
                  "--pillar", p["pillar"], "--date", p["date"]] + (["--keyword"] if p["keyword"] else []))
         for did, plat, who, sit, said, text, ex, at, at2 in DMS:
-            run("{} wrote to Rowan ({}).".format(who, sit), ["social_log.py", "dm", "add", "--platform", plat, "--who", who,
-                                                           "--situation", sit, "--said", said, "--at", at])
+            run("{} wrote to Rowan ({}); their name and words saved to files first.".format(who, sit),
+                ["social_log.py", "dm", "add", "--platform", plat, "--who-file", inbox(did + "-who.txt", who),
+                 "--situation", sit, "--said-file", inbox(did + "-said.txt", said), "--at", at])
             rf = "social/replies/{}-{}.json".format(at[:10], did)
             write_json(out / rf, {"situation": sit, "their_words": said, "text": text, "exchanges": ex, "dm": did})
             run("Check the reply to {} before Rowan sends it by hand.".format(who), ["social_check.py", "reply", rf, "--log", "social/log.json"])
-            run("Rowan sent it by hand.", ["social_log.py", "dm", "reply", did, "--text", text, "--at", at2])
+            run("Rowan sent it by hand.", ["social_log.py", "dm", "reply", did, "--text-file", inbox(did + "-reply.txt", text), "--at", at2])
         run("Maya booked a call from the bio link.", ["social_log.py", "dm", "stage", "D1", "call-booked", "--date", "2026-12-10"])
-        run("Lou wrote back: a final no.", ["social_log.py", "dm", "said", "D2", "--said", LOU_NO, "--situation", "no", "--at", "2026-12-11T09:02"])
+        run("Lou wrote back: a final no.", ["social_log.py", "dm", "said", "D2", "--said-file", inbox("D2-said-2.txt", LOU_NO), "--situation", "no", "--at", "2026-12-11T09:02"])
         run("Mark it final: Lou gets nothing more after one closing line.", ["social_log.py", "dm", "stage", "D2", "no", "--date", "2026-12-11"])
         close = run("The only replies allowed after a final no.", ["social_log.py", "dm", "close-lines"])
         line = next(l.strip().strip('"') for l in close.splitlines() if l.strip().startswith(("1.", "\"")) or "Thank you for the reply" in l)
@@ -578,8 +584,8 @@ def make(out, demo=None):
         rf = "social/replies/2026-12-11-D2-no.json"
         write_json(out / rf, {"situation": "no", "their_words": LOU_NO, "text": line, "exchanges": 1, "dm": "D2"})
         run("Check the closing line to Lou.", ["social_check.py", "reply", rf, "--log", "social/log.json"])
-        run("Rowan sent the closing line by hand.", ["social_log.py", "dm", "reply", "D2", "--text", line, "--at", "2026-12-11T10:30"])
-        run("Anything else to Lou is refused.", ["social_log.py", "dm", "reply", "D2", "--text", "Just checking in again!", "--at", "2026-12-12T10:00"], expect=2)
+        run("Rowan sent the closing line by hand.", ["social_log.py", "dm", "reply", "D2", "--text-file", inbox("D2-reply-2.txt", line), "--at", "2026-12-11T10:30"])
+        run("Anything else to Lou is refused.", ["social_log.py", "dm", "reply", "D2", "--text-file", inbox("D2-reply-3.txt", "Just checking in again!"), "--at", "2026-12-12T10:00"], expect=2)
         run("Messages waiting for a reply (within 24 hours).", ["social_log.py", "due", "--now", "2026-12-13T20:00"])
 
         # Scorecard day: typed numbers, the scorecard, a winner, the Business File lines.
@@ -588,7 +594,7 @@ def make(out, demo=None):
             ["social_scorecard.py", "week", "--week", WEEK, "--manual", "social/manual/{}.json".format(WEEK), "--log", "social/log.json",
              "--out", "social/scorecards", "--date", "2026-12-13"])
         run("Tuesday's carousel goes to the winners folder.",
-            ["social_log.py", "winner", "--id", "2026-12-08-ig", "--why", "Most saves of the week, and Maya's DM started from it"])
+            ["social_log.py", "winner", "--id", "2026-12-08-ig", "--why-file", inbox("why-2026-12-08-ig.txt", "Most saves of the week, and Maya's DM started from it")])
         run("The Business File lines to paste (the script never edits the file).",
             ["social_log.py", "file-lines", "--file", "BUILDROOM_BUSINESS_FILE.md", "--status", "complete", "--date", "2026-12-13"])
     finally:
@@ -641,7 +647,8 @@ def readme(steps):
             "- `transcript.md`: every command with its output.", "",
             "## The commands, in order", "",
             "Run from this folder. `<skill>` is `skills/buildroom-social-engine`. The GoHighLevel commands ran with GHL_TOKEN, "
-            "GHL_LOCATION_ID and GHL_API_BASE pointing at the fake.", "", "```"]
+            "GHL_LOCATION_ID and GHL_API_BASE pointing at the fake, with BUILDROOM_TEST_FAKE_GHL=1 (the only way the script "
+            "accepts an address other than GoHighLevel's). Words people wrote go to files in social/inbox/ first.", "", "```"]
     rows += [s[1] for s in steps] + ["```", ""]
     return "\n".join(rows)
 

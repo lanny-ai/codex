@@ -561,7 +561,7 @@ def cmd_week(a):
     if top:
         md += ["", "## Posts that worked this week", ""]
         for t in top:
-            md.append("- {} {}: {} saves and shares{}. Save it: social_log.py winner --id {} --why \"...\"".format(
+            md.append("- {} {}: {} saves and shares{}. Save it: social_log.py winner --id {} --why-file FILE".format(
                 t["date"], t["about"] or t["link"] or "a post", t["saves_and_shares"], " ({})".format(t["link"]) if t["link"] else "",
                 t["id"] or "<post id>"))
     md += ["", "_Targets are a starting point, recalibrate after four weeks of your own numbers. There is no reliable public benchmark "
@@ -576,7 +576,7 @@ def cmd_week(a):
     for x in notes:
         print("NOTE: " + x)
     print("NEXT: Show the member the card and the one thing to change. " +
-          ("Save the post that did best as a winner." if top else "Save a post that did well as a winner: social_log.py winner --id ID --why \"...\""))
+          ("Save the post that did best as a winner." if top else "Save a post that did well as a winner: social_log.py winner --id ID --why-file FILE"))
     return 0
 
 

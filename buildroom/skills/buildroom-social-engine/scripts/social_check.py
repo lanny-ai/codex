@@ -602,11 +602,16 @@ def who_key(s):
 
 
 def no_people(data):
-    """{key: entry} for everyone the log holds a final no for. Entries are {"who", "platform", "date", "dm"}; an older log's
-    "platform:name" strings still count."""
+    """{key: entry} for everyone the log holds a final no for. Entries are {"key", "platform", "date"} (the one-way key
+    alone, so a forgotten person's no still holds; "who" is filled from their conversation when it is still logged, or
+    None); an older log's {"who", ...} entries and "platform:name" strings still count."""
     out = {}
     for x in data.get("suppressed") or []:
-        if isinstance(x, dict) and isinstance(x.get("who"), str):
+        if isinstance(x, dict) and isinstance(x.get("key"), str) and who_key(x["key"]):
+            k = who_key(x["key"])
+            d = next((d for d in data.get("dms") or [] if isinstance(d, dict) and who_key(d.get("who")) == k), None)
+            out.setdefault(k, dict(x, who=d.get("who") if d else None, dm=d.get("id") if d else None))
+        elif isinstance(x, dict) and isinstance(x.get("who"), str):
             out.setdefault(who_key(x["who"]), x)
         elif isinstance(x, str) and who_key(x.split(":", 1)[-1]):
             plat, _, name = x.partition(":") if ":" in x else ("", "", x)
@@ -1405,7 +1410,7 @@ def main_reply(args):
         who = (d or {}).get("who") or r.get("who") or "This person"
         if state == "closed":
             fix.append(("reply-final-no", "{} said a final no and the closing line is logged. Nothing more goes to them, on any "
-                        "platform, unless they write first; then record their words: social_log.py dm said {} --said \"...\" "
+                        "platform, unless they write first; then record their words: social_log.py dm said {} --said-file FILE "
                         "--situation S.".format(who, (d or {}).get("id", "ID")), "log"))
         elif state == "open":
             since = replies_since_reopen(d)
@@ -1415,8 +1420,8 @@ def main_reply(args):
             check_reply(r, fix, look, final_no=state == "close")
     final = not problem and (r.get("situation") == "no" or state in ("close", "closed"))
     send = ("Show the member the reply, labeled draft, edit before sending. They send it by hand within 24 hours of the message"
-            + (", then log it: social_log.py dm reply ID --text \"...\" (and dm stage ID no if it is not logged yet). Nothing more goes to them."
-               if final else ", then log it: social_log.py dm reply ID --text \"...\""))
+            + (", then log it: social_log.py dm reply ID --text-file FILE (and dm stage ID no if it is not logged yet). Nothing more goes to them."
+               if final else ", then log it: social_log.py dm reply ID --text-file FILE"))
     if fix:
         nxt = "Fix the first line above ({}), then run: python3 social_check.py reply {}{}".format(fix[0][0], args[0], " --log " + log if log else "")
     elif look:

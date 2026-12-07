@@ -36,6 +36,63 @@ def sh(args, cwd, env=None, ok_codes=(0,)):
     return p.returncode in ok_codes, p.stdout + p.stderr, p.returncode
 
 
+def gen_safety_tests(work, py, G, env, port):
+    """gen.py sends a key only to the provider's own https host: no redirects, no other base, no parent .env, and
+    results only from https into the jobs folder."""
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    got = []
+
+    class Catch(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            got.append(self.headers.get("Authorization") or self.headers.get("X-Api-Key") or "-")
+            self.send_response(200); self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"{}")
+
+    catch = HTTPServer(("127.0.0.1", 0), Catch)
+    threading.Thread(target=catch.serve_forever, daemon=True).start()
+
+    class Bounce(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            self.send_response(302); self.send_header("Location", f"http://localhost:{catch.server_address[1]}/x")
+            self.send_header("Content-Length", "0"); self.end_headers()
+
+    bounce = HTTPServer(("127.0.0.1", 0), Bounce)
+    threading.Thread(target=bounce.serve_forever, daemon=True).start()
+    e2 = {**env, "KIE_API_BASE": f"http://127.0.0.1:{bounce.server_address[1]}"}
+    ok, out, _ = sh([py, G, "--probe", "--provider", "kie"], work, e2)
+    check("gen: a redirect is refused, never followed, and the key never reaches the other host",
+          "redirect" in out and "key accepted" not in out and not got, out[-300:])
+    no_flag = {k: v for k, v in env.items() if k != "BUILDROOM_TEST_FAKE_API"}
+    ok, out, code = sh([py, G, "--probe", "--provider", "kie"], work, no_flag, ok_codes=(1, 2))
+    check("gen: a local *_API_BASE is refused without the test-only variable", ok and "Refused" in out and "key accepted" not in out, out[-300:])
+    ok, out, code = sh([py, G, "--probe", "--provider", "kie"], work, {**no_flag, "KIE_API_BASE": "http://api.kie.ai"}, ok_codes=(1, 2))
+    check("gen: a plain http base is refused, even on the provider's host", ok and "Refused" in out, out[-300:])
+    ok, out, code = sh([py, G, "--probe", "--provider", "kie"], work, {**no_flag, "KIE_API_BASE": "https://kie.example.com"}, ok_codes=(1, 2))
+    check("gen: another https host is refused", ok and "Refused" in out, out[-300:])
+    sub = work / "nested"
+    sub.mkdir(exist_ok=True)
+    bare = {k: v for k, v in env.items() if not k.endswith("_API_KEY") and k != "HIGGSFIELD_API_SECRET"}
+    ok, out, code = sh([py, G, "--probe", "--provider", "kie"], sub, bare, ok_codes=(1,))
+    check("gen: only the working folder's .env is read, never a parent folder's", ok and "KIE_API_KEY is not set" in out, out[-300:])
+    probe = ("import sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv[1]); import gen\n"
+             "from pathlib import Path\nroot = Path(sys.argv[2])\n"
+             "for url, out in ((sys.argv[3], root / 'a.png'), ('https://example.com/a.png', root / '../outside.png')):\n"
+             "    try:\n        gen.download(url, out, root)\n        print('DOWNLOADED')\n"
+             "    except SystemExit as e:\n        print('REFUSED', e)\n")
+    (work / "secret.txt").write_text("secret")
+    for url, what in (((work / "secret.txt").as_uri(), "a file: address"), (f"http://127.0.0.1:{port}/file/k.png", "plain http without the test variable")):
+        p = subprocess.run([py, "-c", probe, str(VD), str(work / "dl"), url], cwd=work, env=no_flag, capture_output=True, text=True)
+        check(f"gen: download refuses {what} and a path outside the jobs folder",
+              p.stdout.count("REFUSED") == 2 and "DOWNLOADED" not in p.stdout and not (work / "dl/a.png").exists()
+              and not (work / "outside.png").exists(), p.stdout + p.stderr)
+    catch.shutdown(); bounce.shutdown()
+
+
 def main():
     keep = "--keep" in sys.argv
     work = Path(tempfile.mkdtemp(prefix="buildroom-media-tests-"))
@@ -45,7 +102,7 @@ def main():
     env = {**os.environ, "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost",
            "KIE_API_BASE": f"http://127.0.0.1:{port}", "HIGGSFIELD_API_BASE": f"http://127.0.0.1:{port}",
            "HEYGEN_API_BASE": f"http://127.0.0.1:{port}", "SUBMAGIC_API_BASE": f"http://127.0.0.1:{port}",
-           "GEN_POLL_SECONDS": "0.1", "FFMPEG": ffmpeg_bin(), "PYTHONDONTWRITEBYTECODE": "1"}
+           "GEN_POLL_SECONDS": "0.1", "FFMPEG": ffmpeg_bin(), "PYTHONDONTWRITEBYTECODE": "1", "BUILDROOM_TEST_FAKE_API": "1"}
     (work / ".env").write_text("KIE_API_KEY=testkey\nHIGGSFIELD_API_KEY=hid\nHIGGSFIELD_API_SECRET=hsec\n"
                                "HEYGEN_API_KEY=hgkey\nSUBMAGIC_API_KEY=sk-test\n")
     L, G = VD / "ledger.py", VD / "gen.py"
@@ -437,6 +494,7 @@ def main():
         else:
             check("renderer: end card in 9:16 and 16:9", code == 0 and (work / "cards/R_9x16.png").exists(), out[-300:])
 
+    gen_safety_tests(work, py, G, env, port)
     srv.shutdown()
     passed = sum(1 for _, ok, _ in RESULTS if ok)
     print(f"\n{passed}/{len(RESULTS)} checks passed" + (f" · work dir kept: {work}" if keep else ""))

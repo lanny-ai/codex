@@ -51,6 +51,9 @@ Environment (the member's .env; values are never printed)
   KIE_API_KEY, KIE_API_BASE (default https://api.kie.ai)
   HIGGSFIELD_API_KEY, HIGGSFIELD_API_SECRET, HIGGSFIELD_API_BASE (default https://platform.higgsfield.ai)
   HEYGEN_API_KEY, HEYGEN_API_BASE (default https://api.heygen.com)
+  Only the .env in the working folder is read. A *_API_BASE must be https on the provider's own host (a local fake
+  server only when BUILDROOM_TEST_FAKE_API=1 is set in the process environment, for tests). A redirect on a call that
+  carries the key is refused, never followed; results download only from https addresses into the jobs folder.
 """
 import argparse, copy, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
@@ -123,22 +126,61 @@ def need(name):
     return v
 
 
+# Test-only: a fake provider on this computer (http://127.0.0.1 or localhost) is allowed only when the process
+# environment sets this before the script starts. A .env file can never set it.
+TEST_FAKE = os.environ.get("BUILDROOM_TEST_FAKE_API") == "1"
+LOCAL = ("127.0.0.1", "localhost")
+
+
 def load_dotenv():
-    """Read the nearest .env (cwd and up to three parents) without printing anything."""
-    for d in [Path.cwd(), *Path.cwd().parents][:4]:
-        f = d / ".env"
-        if f.is_file():
-            for line in f.read_text(encoding="utf-8").splitlines():
-                line = line.strip()
-                if line and not line.startswith("#") and "=" in line:
-                    k, v = line.split("=", 1)
-                    os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
-            return
+    """Read the .env in the working folder (never a parent folder's) without printing anything."""
+    f = Path.cwd() / ".env"
+    if f.is_file():
+        for line in f.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
 def base(provider):
+    """The provider's address: only https on its own default host (a local fake only in tests)."""
     p = PROVIDERS[provider]
-    return os.environ.get(p["base_env"], p["base"]).rstrip("/")
+    v = os.environ.get(p["base_env"], p["base"]).strip().rstrip("/")
+    u = urllib.parse.urlparse(v)
+    own = u.scheme == "https" and u.hostname == urllib.parse.urlparse(p["base"]).hostname
+    fake = TEST_FAKE and u.scheme in ("http", "https") and u.hostname in LOCAL
+    if "\\" in v or not (own or fake):
+        raise SystemExit(f"{p['base_env']} points at {u.hostname or v}, not {p['base']}. Refused: the key goes only to the "
+                         f"provider's own address over https. Remove {p['base_env']} from the environment and .env. Nothing was sent.")
+    return v
+
+
+class Redirected(Exception):
+    """A 3xx answer to a call that carries the key: never followed and never retried."""
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect is never followed: the key would go with it to another address."""
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+class HttpsRedirect(urllib.request.HTTPRedirectHandler):
+    """For downloads (no key is sent): a redirect is followed only to another https address."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not allowed_download(newurl):
+            raise urllib.error.HTTPError(newurl, code, "redirect to a non-https address refused", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = urllib.request.build_opener(NoRedirect)
+DOWNLOADER = urllib.request.build_opener(HttpsRedirect)
+
+
+def allowed_download(url):
+    u = urllib.parse.urlparse(str(url))
+    return u.scheme == "https" or (TEST_FAKE and u.scheme == "http" and u.hostname in LOCAL)
 
 
 def dig(obj, path):
@@ -184,9 +226,16 @@ def http(method, url, headers, body=None, timeout=60):
     req = urllib.request.Request(url, data=data, method=method,
                                  headers={**headers, "Content-Type": "application/json",
                                           "Accept": "application/json", "User-Agent": "buildroom-media/1"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        raw = r.read().decode("utf-8", "replace")
-        return r.status, (json.loads(raw) if raw.strip() else {})
+    try:
+        with OPENER.open(req, timeout=timeout) as r:
+            raw = r.read().decode("utf-8", "replace")
+            return r.status, (json.loads(raw) if raw.strip() else {})
+    except urllib.error.HTTPError as e:
+        if 300 <= e.code < 400:
+            to = urllib.parse.urlparse(e.headers.get("Location") or "").hostname or "another address"
+            raise Redirected(f"{urllib.parse.urlparse(url).hostname} answered with a redirect (HTTP {e.code}) to {to}. Refused: "
+                             "the key is never sent on to another address, and the call is not retried.")
+        raise
 
 
 def job_values(job, root):
@@ -268,6 +317,8 @@ def cmd_probe(provider):
         status, body = http("GET", url, p["auth"](), timeout=30)
         print(f"{provider}: HTTP {status} · key accepted")
         print(redact(json.dumps(body, ensure_ascii=False)[:800]))
+    except Redirected as e:
+        print(f"{provider}: {e}")
     except urllib.error.HTTPError as e:
         text = redact(e.read().decode("utf-8", "replace")[:800])
         if e.code == 404 and p.get("probe_404_ok"):
@@ -303,6 +354,8 @@ def poll(provider, job_id):
     while time.time() < deadline:
         try:
             _, body = http("GET", url, p["auth"](), timeout=30)
+        except Redirected as e:
+            raise SystemExit(f"  {e} Job {job_id} stays pending; check the provider's dashboard, then run --resume.")
         except (urllib.error.URLError, TimeoutError) as e:
             print(f"  poll error (will retry): {e}")
             time.sleep(POLL_SECONDS)
@@ -316,10 +369,16 @@ def poll(provider, job_id):
     return "pending", [], None
 
 
-def download(url, out):
+def download(url, out, root):
+    """Save a result file: only from an https address, and only inside the jobs folder."""
+    if not allowed_download(url):
+        raise SystemExit(f"  the result address {str(url)[:120]} is not https; refused, nothing was downloaded.")
+    root = Path(root).resolve()
+    if root not in Path(out).resolve().parents:
+        raise SystemExit(f"  the job's out path {out} is outside {root}; refused, nothing was downloaded.")
     out.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(url, headers={"User-Agent": "buildroom-media/1"})
-    with urllib.request.urlopen(req, timeout=300) as r, open(out, "wb") as fh:
+    with DOWNLOADER.open(req, timeout=300) as r, open(out, "wb") as fh:
         while True:
             chunk = r.read(1 << 20)
             if not chunk:
@@ -337,7 +396,7 @@ def rec(project, key, status, **kw):
 def finish(project, provider, job, job_id, root):
     state, urls, body = poll(provider, job_id)
     if state == "completed" and urls:
-        download(urls[0], root / job["out"])
+        download(urls[0], root / job["out"], root)
         rec(project, job["key"], "completed", result=str(job["out"]))
         print(f"  done → {job['out']}  (record the actual charge when the provider shows it:"
               f" ledger.py record {project} --key {job['key']} --status completed --charged N"
@@ -370,6 +429,10 @@ def cmd_run(jobs_path, project, prices_path):
         rec(project, job["key"], "submitting")
         try:
             status, resp = http("POST", url, headers, body)
+        except Redirected as e:
+            rec(project, job["key"], "no_submission", evidence=str(e)[:300])
+            print(f"  {e} Recorded no_submission.")
+            continue
         except urllib.error.HTTPError as e:
             text = redact(e.read().decode("utf-8", "replace")[:300])
             if 400 <= e.code < 500:
