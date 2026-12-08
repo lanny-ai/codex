@@ -1,0 +1,46 @@
+# AI Momentum Studio is built from the Build Room source (buildroom/brand/STUDIO.md).
+# Every merge to main that touches Build Room rebuilds Studio, checks it, and publishes it to the
+# studio-release branch, which the Studio service on Railway deploys from.
+# If a check fails, nothing is published and Studio stays on its last good version.
+# This workflow never touches Build Room: Build Room deploys from main by itself, as before.
+name: Studio release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "buildroom/**"
+      - "railway.json"
+      - ".dockerignore"
+      - ".github/workflows/studio-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: studio-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Studio and check it (leaks, names, the Studio-only payment step, the connector)
+        run: python3 buildroom/tests/studio/run_tests.py --only=connector,cleanup,update,keyring
+      - name: Build Room's own connector still passes
+        run: python3 buildroom/tests/connector/run_tests.py
+      - name: Publish to studio-release
+        run: |
+          git config user.name "studio-release"
+          git config user.email "studio-release@users.noreply.github.com"
+          find . -name __pycache__ -type d -prune -exec rm -rf {} +
+          git status --porcelain
+          bash buildroom/brand/publish-studio.sh
