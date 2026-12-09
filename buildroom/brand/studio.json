@@ -1303,10 +1303,17 @@
     },
     {
       "file": "buildroom/connector/start.html",
-      "find": "<p class=\"small\">Recorded in a live Build Room session. Pasting the personal link is not shown, because every link is private.</p>",
-      "to": "<p class=\"small\">Pasting the personal link is not shown, because every link is private.</p>",
+      "find": "<p data-i18n=\"w3\" class=\"small\">Recorded in a live Build Room session. Pasting the personal link is not shown, because every link is private.</p>",
+      "to": "<p data-i18n=\"w3\" class=\"small\">Pasting the personal link is not shown, because every link is private.</p>",
       "count": 1,
       "why": "The Build Room setup video was recorded in a live session. Studio shows a video only once its own is uploaded."
+    },
+    {
+      "file": "buildroom/connector/start.html",
+      "find": "\"w3\": \"Grabado en una sesión en vivo de Build Room. No se muestra cuando se pega el enlace personal, porque cada enlace es privado.\"",
+      "to": "\"w3\": \"No se muestra cuando se pega el enlace personal, porque cada enlace es privado.\"",
+      "count": 1,
+      "why": "The same line in Spanish."
     },
     {
       "file": "buildroom/rollout/Brainstorm_Board.html",
@@ -1381,9 +1388,16 @@
     {
       "file": "buildroom/connector/start.html",
       "count": 1,
-      "find": "<p>Lanny explains the setup, and Build Room member Jim shares his screen while he finds the right place in the Claude desktop app. Every step is also written out below.</p>",
-      "to": "<p>Every step is also written out below.</p>",
+      "find": "<p data-i18n=\"w2\">Lanny explains the setup, and Build Room member Jim shares his screen while he finds the right place in the Claude desktop app. Every step is also written out below.</p>",
+      "to": "<p data-i18n=\"w2\">Every step is also written out below.</p>",
       "why": "Describes the Build Room setup video, recorded in a live session with a Build Room member. Studio shows a video only once its own is uploaded, and needs its own line here then."
+    },
+    {
+      "file": "buildroom/connector/start.html",
+      "count": 1,
+      "find": "\"w2\": \"Lanny explica la configuración, y Jim, miembro de Build Room, comparte su pantalla mientras encuentra el lugar correcto en la app de escritorio de Claude. El video está en inglés. Cada paso también está escrito abajo.\"",
+      "to": "\"w2\": \"Cada paso también está escrito abajo.\"",
+      "why": "The same line in Spanish."
     },
     {
       "file": "buildroom/skills/buildroom-source-watcher/references/filter-templates.md",

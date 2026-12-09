@@ -180,9 +180,9 @@ class Content:
 FIND_STOP = set("a an and are as at be but by can do does for from get have help how i if in is it me my need of on or our so some that the their them "
                 "there this to up us want we what when which who will with would you your im id like looking trying something someone thing make "
                 "should could keep too many dont know just really any about into out all not no more much very am was been has had one "
-                "use member asks says wants also session build room buildroom "
-                # Spanish filler words, written without accents (accents are dropped before matching), as on the guide page
-                "quiero quieres necesito para por de del la el los las un una unos unas en con que y o mi mis tu tus su sus al lo le les se como mas muy ya "
+                "use member asks says wants also session build room buildroom".split())
+# Spanish filler words, written without accents (accents are dropped before matching), as on the guide page
+FIND_STOP |= set("quiero quieres necesito para por de del la el los las un una unos unas en con que y o mi mis tu tus su sus al lo le les se como mas muy ya "
                 "este esta esto estos estas ese esa tengo tiene puedo puede debo deberia hazme ayudame ayuda dame algo alguien cosa cosas donde cuando cual quien "
                 "sobre pero porque si aqui es estoy ser estar".split())
 _FOLD = str.maketrans("áéíóúüñàèìòù", "aeiouunaeiou")
