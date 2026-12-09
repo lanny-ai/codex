@@ -181,6 +181,16 @@ FIND_STOP = set("a an and are as at be but by can do does for from get have help
                 "there this to up us want we what when which who will with would you your im id like looking trying something someone thing make "
                 "should could keep too many dont know just really any about into out all not no more much very am was been has had one "
                 "use member asks says wants also session build room buildroom".split())
+# Spanish filler words, written without accents (accents are dropped before matching), as on the guide page
+FIND_STOP |= set("quiero quieres necesito para por de del la el los las un una unos unas en con que y o mi mis tu tus su sus al lo le les se como mas muy ya "
+                "este esta esto estos estas ese esa tengo tiene puedo puede debo deberia hazme ayudame ayuda dame algo alguien cosa cosas donde cuando cual quien "
+                "sobre pero porque si aqui es estoy ser estar".split())
+_FOLD = str.maketrans("áéíóúüñàèìòù", "aeiouunaeiou")
+
+
+def _fold(text):
+    """Lower case without accents, so "página" and "pagina" are the same word."""
+    return str(text).lower().translate(_FOLD)
 
 
 def _stem(w):
@@ -194,7 +204,7 @@ def _stem(w):
 
 
 def _split(text):
-    return [w for w in re.split(r"[^a-z0-9]+", re.sub(r"[-\u2019']", "", str(text).lower())) if w and w not in FIND_STOP]
+    return [w for w in re.split(r"[^a-z0-9]+", re.sub(r"[-\u2019']", "", _fold(text))) if w and w not in FIND_STOP]
 
 
 def _near(a, b):
@@ -264,9 +274,9 @@ def find_sessions(need, skills, groups, rules=(), limit=6):
             total, hit = total + best, hit + (best > 0)
         for pattern, slugs in rules:
             try:
-                if "buildroom-" + slugs[0] == sk["skill"] and re.search(pattern, need.lower()):
+                if "buildroom-" + slugs[0] == sk["skill"] and re.search(pattern, _fold(need)):
                     total, hit = total + 12, hit + 1
-                elif sk["skill"] in ["buildroom-" + x for x in slugs[1:]] and re.search(pattern, need.lower()):
+                elif sk["skill"] in ["buildroom-" + x for x in slugs[1:]] and re.search(pattern, _fold(need)):
                     total, hit = total + 8, hit + 1
             except re.error:
                 pass
