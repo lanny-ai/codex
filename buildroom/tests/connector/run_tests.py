@@ -178,6 +178,10 @@ def main():
         for need, want in (("hirng someone", "hiring-kit"), ("make a vidoe", "video-director"), ("webnar", "webinar-builder"), ("posisioning", "positioning-messaging")):
             got, _, _ = found(need)
             check(f"find_tool: a typo still finds it ({need!r})", want in got[:2], got[:4])
+        for need, want in (("quiero conseguir más clientes", "leadgen"), ("escribir mi libro", "book-builder"), ("guion de ventas", "sales-script"),
+                           ("página de ventas", "offer-page-copy"), ("¿cuánto debo cobrar?", "signature-offer"), ("contratar a alguien", "hiring-kit")):
+            got, _, err = found(need)
+            check(f"find_tool in Spanish: {need!r} leads to {want}", not err and got[:1] == [want], got[:4])
         got, t, err = found("zzzqqq")
         check("find_tool: no match says to read the full list before saying nothing fits", not err and not got and "buildroom_list_sessions" in t and "does not mean none fits" in t)
         got, t, _ = found("I need to get more customers")
@@ -217,6 +221,88 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
             for q, want in qs.items():
                 check(f"guide page: {q!r} puts {want} first", o.get(q, [None])[:1] == [want], o.get(q))
             check("guide page: no match offers the phrase to say, with the member's words in it", o.get("empty") == "block" and o.get("say") == "Find me a tool for zzzqqq" and o.get("back") == len(slugs))
+            # ---- English and Spanish: a switch at the top of the guide and the Start Here page, remembered between them
+            drive.write_text(r"""
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const out={errs:[],q:{}};
+const G='file://'+process.argv[2],S='file://'+process.argv[3];
+const ctx=await b.newContext({viewport:{width:1280,height:900},locale:'en-US'});const p=await ctx.newPage();p.on('pageerror',e=>out.errs.push(String(e)));
+const snap=()=>p.evaluate(()=>({lang:document.documentElement.lang,title:document.title,text:document.body.innerText,html:document.body.innerHTML,
+  desc:document.querySelector('meta[name=description]').content,ph:(document.querySelector('#q')||{}).placeholder||'',
+  pressed:[...document.querySelectorAll('#lang button')].map(x=>x.dataset.lang+':'+x.getAttribute('aria-pressed')).join(' ')}));
+const cards=()=>p.$$eval('#tools .card',c=>c.map(x=>[x.id,x.querySelector('.say').dataset.say,[...x.querySelectorAll('dd')].map(d=>d.textContent).join('|'),[...x.querySelectorAll('.more .say')].map(s=>s.dataset.say).join('|')]));
+await p.goto(G);out.en=await snap();
+out.toggle=await p.evaluate(()=>{const g=document.querySelector('header #lang');return g?{label:g.getAttribute('aria-label'),role:g.getAttribute('role'),btns:[...g.querySelectorAll('button')].map(x=>x.textContent.trim())}:null;});
+out.enCards=await cards();
+await p.focus('#lang button[data-lang=es]');await p.keyboard.press('Enter');
+out.es=await snap();out.esCards=await cards();
+out.esBits=await p.evaluate(()=>({pdf:document.querySelector('#pdf').innerText.trim(),h1:document.querySelector('h1').innerText,h2:[...document.querySelectorAll('.h2')].map(h=>h.textContent),
+  chips:[...document.querySelectorAll('.chip')].map(c=>c.textContent),groups:[...document.querySelectorAll('#tools .cat h2')].map(h=>h.textContent),hint:document.querySelector('#hintsay .say').dataset.say,
+  foot:document.querySelector('footer h4').textContent,start:document.querySelector('a.btn.gold').getAttribute('href'),count:document.querySelector('#count').textContent,
+  print:document.querySelector('#ptable h2').textContent,missing:I18N.filter(x=>!ES[x.key]).map(x=>x.key)}));
+for(const q of JSON.parse(process.argv[4])){await p.fill('#q',q);out.q[q]=await p.$$eval('#tools .card',c=>c.map(x=>x.id).slice(0,3));}
+await p.fill('#q','zzzqqq');out.esEmpty=await p.$eval('#emptysay .say',e=>e.dataset.say);await p.fill('#q','');
+await p.reload();out.remembered=(await snap()).lang;
+await p.click('#lang button[data-lang=en]');out.back=await snap();
+await p.goto(G+'?lang=es');out.urlEs=(await snap()).lang;
+await p.goto(S);out.sEn=await snap();
+await p.click('#lang button[data-lang=es]');out.sEs=await snap();
+out.sBits=await p.evaluate(()=>({first:document.querySelector('#q-new').textContent,test:document.querySelector('#q-test').textContent,copy:document.querySelector('[data-copy]').textContent,
+  guide:document.querySelector('a.btn.ghost').getAttribute('href'),code:document.querySelector('#c-codex').textContent,missing:I18N.filter(x=>!ES[x.key]).map(x=>x.key),toggle:!!document.querySelector('header #lang')}));
+await p.goto(G);out.shared=(await snap()).lang;
+await p.goto(S);await p.click('#lang button[data-lang=en]');out.sBack=await snap();
+await p.goto(S+'?lang=es');out.sUrlEs=(await snap()).lang;await p.goto(G+'?lang=en');out.urlEn=(await snap()).lang;
+const c2=await b.newContext({locale:'es-MX'});const p2=await c2.newPage();await p2.goto(G);out.browserEs=await p2.evaluate(()=>document.documentElement.lang);
+out.layout={};
+for(const w of [390,1280])for(const [n,u] of [['guide',G],['start',S]])for(const l of ['en','es']){
+  const c=await b.newContext({viewport:{width:w,height:844}});const pg=await c.newPage();await pg.goto(u+'?lang='+l);
+  out.layout[n+' '+l+' '+w]=await pg.evaluate(()=>{const r=e=>e.getBoundingClientRect(),t=r(document.querySelector('#lang'));
+    const hit=[...document.querySelectorAll('.top>*:not(#lang)')].some(e=>{const o=r(e);return o.left<t.right&&t.left<o.right&&o.top<t.bottom&&t.top<o.bottom;});
+    const right=[...document.querySelectorAll('.top>*')].every(e=>r(e).right<=t.right+1)&&t.top<=r(document.querySelector('.brand')).bottom;
+    return {visible:t.width>0&&t.left>=0&&t.right<=innerWidth,overlap:hit,topRight:right,scroll:document.documentElement.scrollWidth>innerWidth};});
+  await pg.emulateMedia({media:'print'});out.layout[n+' '+l+' '+w].print=await pg.$eval('#lang',e=>getComputedStyle(e).display);await c.close();}
+console.log(JSON.stringify(out));await b.close();})();
+""")
+            es_q = {"quiero conseguir más clientes": "leadgen", "publicaciones para Instagram": "social-engine", "escribir mi libro": "book-builder", "guion de ventas": "sales-script",
+                    "correo de seguimiento": "decision-machine", "página de ventas": "offer-page-copy", "¿cuánto debo cobrar?": "signature-offer", "precio": "signature-offer",
+                    "conferencias": "speaking-engine", "anuncios en Facebook": "ad-studio", "publicar en Instagram": "social-engine", "contratar a alguien": "hiring-kit",
+                    "no sé por dónde empezar": "os", "mis clientes antiguos ya no vienen": "bring-them-back", "llamadas perdidas": "never-miss-a-lead", "clientes": "leadgen",
+                    "conseguir clientes": "leadgen", "libro": "book-builder", "anuncios": "ad-studio", "reseñas en Google": "search-answer-engine",
+                    "tengo demasiados proyectos sin terminar": "triage", "mi sitio web se ve mal": "website-design-studio"}
+            r = subprocess.run(["node", str(drive), str(ROOT / "connector/guide.html"), str(ROOT / "connector/start.html"), json.dumps(list(es_q), ensure_ascii=False)],
+                               capture_output=True, text=True, timeout=180)
+            o = json.loads(r.stdout) if r.returncode == 0 else {}
+            en, es, eb = o.get("en", {}), o.get("es", {}), o.get("esBits", {})
+            check("language: no script error on either page while switching", o.get("errs") == [], (o.get("errs"), r.stderr[-300:]))
+            check("language: an EN | ES switch in the header, labelled Language / Idioma, English by default", o.get("toggle") == {"label": "Language / Idioma", "role": "group", "btns": ["EN", "ES"]}
+                  and en.get("lang") == "en" and en.get("pressed") == "en:true es:false" and en.get("title", "").startswith("Build Room OS Quick Start Guide"))
+            check("language: Spanish by keyboard sets lang, title, description and the search box", es.get("lang") == "es" and es.get("pressed") == "en:false es:true"
+                  and es.get("title", "").startswith("Guía de inicio rápido") and es.get("desc", "").startswith("Todas las herramientas") and es.get("ph", "").startswith("Describe lo que necesitas"), {k: es.get(k) for k in ("lang", "title", "ph")})
+            check("language: the header, hero, sections, buttons, groups, footer and print sheet read in Spanish", eb.get("pdf") == "Exportar como PDF" and "Una sola conexión" in eb.get("h1", "")
+                  and eb.get("h2") == ["Empieza en tres pasos", "Mira lo que obtienes"] and eb.get("chips", [])[:3] == ["Todas", "Nuevas", "Empieza aquí"] and eb.get("groups", [])[:2] == ["Empieza aquí", "Consigue clientes"]
+                  and eb.get("hint") == "Encuéntrame una herramienta para" and eb.get("foot") == "Lo que Build Room OS hace y lo que no hace" and eb.get("count") == f"{len(slugs)} herramientas"
+                  and eb.get("print") == "Empieza aquí" and eb.get("missing") == [] and "Export as PDF" not in es.get("text", "") and "What it does" not in es.get("text", ""), eb)
+            enc, esc_ = {c[0]: c[1:] for c in o.get("enCards", [])}, {c[0]: c[1:] for c in o.get("esCards", [])}
+            same = [k for k in enc if k not in esc_ or esc_[k][0] == enc[k][0] or esc_[k][1] == enc[k][1] or (enc[k][2] and esc_[k][2] == enc[k][2])]
+            check("language: every tool card has its phrase, description and extra phrases in Spanish", len(enc) == len(slugs) and len(esc_) == len(slugs) and not same, same[:6])
+            for q, want in es_q.items():
+                check(f"guide page in Spanish: {q!r} puts {want} first", o.get("q", {}).get(q, [None])[:1] == [want], o.get("q", {}).get(q))
+            check("guide page in Spanish: no match offers the phrase to say in Spanish", o.get("esEmpty") == "Encuéntrame una herramienta para zzzqqq", o.get("esEmpty"))
+            check("language: the choice is remembered, and switching back restores the English page exactly", o.get("remembered") == "es" and all(o.get("back", {}).get(k) == en.get(k) for k in ("lang", "title", "text", "html", "desc", "ph"))
+                  and en.get("html") and eb.get("start") == "/start?lang=es")
+            check("language: ?lang=es and ?lang=en win over what was remembered, and a Spanish browser gets Spanish", o.get("urlEs") == "es" and o.get("urlEn") == "en" and o.get("browserEs") == "es")
+            se, sb = o.get("sEs", {}), o.get("sBits", {})
+            check("start page: the same switch, and Spanish sets lang, title and the phrases to copy", sb.get("toggle") and o.get("sEn", {}).get("lang") == "en" and se.get("lang") == "es"
+                  and se.get("title", "").startswith("Empieza aquí") and sb.get("first") == "Soy nuevo aquí. Ayúdame a empezar." and sb.get("test") == "¿Qué sesiones de Build Room tengo?"
+                  and sb.get("copy") == "Copiar" and sb.get("missing") == [] and "Ejecuta Autopilot" in se.get("text", "") and "Si algo sale mal" in se.get("text", ""), sb)
+            check("start page in Spanish: commands and the connector address are unchanged, and the warnings are kept", sb.get("code") == 'codex mcp add buildroom --url "YOUR-PERSONAL-LINK"'
+                  and "https://guide.aimomentumlabs.com/mcp/" in se.get("text", "") and "No sign in" in se.get("text", "") and "Copy link address" in se.get("text", "") and "dirección de Google" in se.get("text", ""))
+            check("start page: the choice is shared with the guide, links keep it, and switching back restores English exactly", o.get("shared") == "es" and sb.get("guide") == "/guide?lang=es"
+                  and all(o.get("sBack", {}).get(k) == o.get("sEn", {}).get(k) for k in ("lang", "title", "text", "html", "desc")) and o.get("sUrlEs") == "es")
+            lay = o.get("layout", {})
+            check("language: the switch sits top right, visible, with no overlap and no sideways scroll, at 390 and 1280 px on both pages in both languages",
+                  len(lay) == 8 and all(v["visible"] and not v["overlap"] and v["topRight"] and not v["scroll"] for v in lay.values()), lay)
+            check("language: the switch is hidden in print", lay and all(v.get("print") == "none" for v in lay.values()))
         for bad in ("../skills", "buildroom-os/../x", "nope", "", None):
             check(f"start_session refuses skill {bad!r}", text(call(url, key, "buildroom_start_session", {"skill": bad})[1])[1])
         t, _ = text(call(url, key, "buildroom_whats_new")[1])

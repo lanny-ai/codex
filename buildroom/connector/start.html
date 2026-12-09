@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Start Here · Build Room OS · AI Momentum Labs</title>
-<meta name="description" content="New to Build Room OS? Connect it to Claude or Codex step by step, then say one sentence to build your Business File.">
+<meta name="description" data-i18n-content="desc" content="New to Build Room OS? Connect it to Claude or Codex step by step, then say one sentence to build your Business File.">
 <style>
 :root{
   --navy:#0b1020;--ink:#0f1424;--ink2:#2b3247;--mute:#667089;--line:#e2e6ef;--panel:#f5f6fa;--paper:#fff;
@@ -16,7 +16,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--panel);color:var(--ink);font:18px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--panel);color:var(--ink);font:18px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 a{color:var(--link);font-weight:700}
 .wrap{max-width:900px;margin:0 auto;padding:0 24px}
 .sr{position:absolute;left:-9999px}
@@ -29,7 +29,11 @@ a{color:var(--link);font-weight:700}
   linear-gradient(180deg,#0b1020,#0e1430)}
 .hero>*{position:relative}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}
-.brand{display:flex;align-items:center;gap:13px;text-decoration:none;color:#fff}
+.brand{display:flex;align-items:center;gap:13px;text-decoration:none;color:#fff;margin-right:auto}
+.lang{display:inline-flex;flex:none;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.lang button{appearance:none;border:0;cursor:pointer;font:800 13px/1 var(--sans);letter-spacing:.08em;color:#cdd4ea;background:transparent;padding:0 12px;min-width:44px;height:38px;border-radius:999px}
+.lang button:hover{color:#fff}
+.lang button[aria-pressed="true"]{color:#1a1206;background:linear-gradient(180deg,var(--gold1),var(--gold2) 55%,var(--orange))}
 .brand svg{width:44px;height:44px;border-radius:11px;flex:none;box-shadow:0 6px 22px rgba(249,115,22,.35)}
 .brand b{display:block;font:800 17px/1.1 var(--display);letter-spacing:.14em}
 .brand b i{font-style:normal;color:var(--gold2)}
@@ -92,12 +96,13 @@ footer .wrap{padding-top:28px;padding-bottom:34px}
 footer a{color:var(--gold2)}
 @media (max-width:560px){
   body{font-size:17px}.wrap{padding:0 16px}.card{padding:22px 18px}
-  .top{flex-direction:column;align-items:flex-start}
+  .top{flex-wrap:wrap;gap:14px 12px}.top>.btn{order:3}
   .say{flex-direction:column;align-items:flex-start}
   td:first-child{width:auto}
   table,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 0}tr{border-bottom:1px solid var(--line);padding:10px 0}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.lang{display:none}}
 </style>
 </head>
 <body>
@@ -117,23 +122,27 @@ footer a{color:var(--gold2)}
 <header class="hero">
   <div class="wrap">
     <div class="top">
-      <a class="brand" href="/guide" aria-label="Build Room OS by AI Momentum Labs, back to the guide">
+      <a class="brand" href="/guide" aria-label="Build Room OS by AI Momentum Labs, back to the guide" data-i18n-aria-label="brand">
         <svg aria-hidden="true"><use href="#mark"/></svg>
         <div><b>BUILD ROOM <i>OS</i></b><span>AI Momentum Labs</span></div>
       </a>
-      <a class="btn ghost" href="/guide">See all the tools</a>
+      <a data-i18n="all" class="btn ghost" href="/guide">See all the tools</a>
+      <div class="lang" id="lang" role="group" aria-label="Language / Idioma">
+        <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
+      </div>
     </div>
     <div class="lede">
-      <div class="eyebrow">Start here</div>
-      <h1>Brand new? <em>Four steps and one sentence.</em></h1>
-      <p>Connect Build Room OS to Claude or Codex once. Then say one sentence, and it starts building the file that remembers your business. Plan on about fifteen minutes.</p>
+      <div data-i18n="eyebrow" class="eyebrow">Start here</div>
+      <h1 data-i18n="h1">Brand new? <em>Four steps and one sentence.</em></h1>
+      <p data-i18n="lede">Connect Build Room OS to Claude or Codex once. Then say one sentence, and it starts building the file that remembers your business. Plan on about fifteen minutes.</p>
       <ol class="path">
-        <li><a href="#s1"><b>1</b> Get your link</a></li>
-        <li><a href="#s2"><b>2</b> Add it to Claude or Codex</a></li>
-        <li><a href="#s3"><b>3</b> Check it works</a></li>
-        <li><a href="#s4"><b>4</b> Say the first sentence</a></li>
-        <li><a href="#s5"><b>5</b> Keep your Business File</a></li>
-        <li><a href="#autopilot"><b>+</b> Already a member? Run Autopilot</a></li>
+        <li><a data-i18n="p1" href="#s1"><b>1</b> Get your link</a></li>
+        <li><a data-i18n="p2" href="#s2"><b>2</b> Add it to Claude or Codex</a></li>
+        <li><a data-i18n="p3" href="#s3"><b>3</b> Check it works</a></li>
+        <li><a data-i18n="p4" href="#s4"><b>4</b> Say the first sentence</a></li>
+        <li><a data-i18n="p5" href="#s5"><b>5</b> Keep your Business File</a></li>
+        <li><a data-i18n="p6" href="#autopilot"><b>+</b> Already a member? Run Autopilot</a></li>
       </ol>
     </div>
   </div>
@@ -144,199 +153,363 @@ footer a{color:var(--gold2)}
 
 <!--video-->
 <section class="card" id="watch">
-  <h2>Watch it done first (4 minutes)</h2>
-  <p>Lanny explains the setup, and Build Room member Jim shares his screen while he finds the right place in the Claude desktop app. Every step is also written out below.</p>
+  <h2 data-i18n="w1">Watch it done first (4 minutes)</h2>
+  <p data-i18n="w2">Lanny explains the setup, and Build Room member Jim shares his screen while he finds the right place in the Claude desktop app. Every step is also written out below.</p>
   <video controls preload="metadata" playsinline poster="/media/setup.jpg"><source src="/media/setup.mp4" type="video/mp4">Your browser cannot play this video. The written steps below cover everything in it.</video>
-  <p class="small">Recorded in a live Build Room session. Pasting the personal link is not shown, because every link is private.</p>
+  <p data-i18n="w3" class="small">Recorded in a live Build Room session. Pasting the personal link is not shown, because every link is private.</p>
 </section>
 <!--/video-->
 
 <section class="card">
-  <h2>What you need before you start</h2>
+  <h2 data-i18n="n0">What you need before you start</h2>
   <ul>
-    <li><b>A Build Room membership.</b> You will use the email you joined with, and the room code your host gives you.</li>
-    <li><b>Claude or Codex.</b> Claude needs a paid plan to add a connector. The Claude desktop app is the easiest place to begin.</li>
+    <li data-i18n="n1"><b>A Build Room membership.</b> You will use the email you joined with, and the room code your host gives you.</li>
+    <li data-i18n="n2"><b>Claude or Codex.</b> Claude needs a paid plan to add a connector. The Claude desktop app is the easiest place to begin.</li>
   </ul>
 </section>
 
 <section class="card" id="s1">
-  <div class="head"><span class="n">1</span><h2>Get your personal link</h2></div>
+  <div class="head"><span class="n">1</span><h2 data-i18n="s1h">Get your personal link</h2></div>
   <ol>
-    <li>Open the <a href="/join" target="_blank" rel="noopener">join page</a>. It opens in a new tab so you can keep these steps in view.</li>
-    <li>Type your name and the email you use for the Build Room.</li>
-    <li>Type the room code from your host. If you paste it, check there is no blank space before or after it.</li>
-    <li>Press <b>Get my link</b>.</li>
+    <li data-i18n="s1a">Open the <a href="/join" target="_blank" rel="noopener">join page</a>. It opens in a new tab so you can keep these steps in view.</li>
+    <li data-i18n="s1b">Type your name and the email you use for the Build Room.</li>
+    <li data-i18n="s1c">Type the room code from your host. If you paste it, check there is no blank space before or after it.</li>
+    <li data-i18n="s1d">Press <b>Get my link</b>.</li>
   </ol>
-  <div class="see"><b>What you should see:</b> your personal link, farther down on the same page, with a Copy button. It is not sent by email. If the page says the team will check your membership, come back a little later and enter the same email.</div>
-  <div class="note"><b>Keep it to yourself.</b> The link is yours alone. It goes into Claude or Codex, not into your web browser.</div>
+  <div data-i18n="s1e" class="see"><b>What you should see:</b> your personal link, farther down on the same page, with a Copy button. It is not sent by email. If the page says the team will check your membership, come back a little later and enter the same email.</div>
+  <div data-i18n="s1f" class="note"><b>Keep it to yourself.</b> The link is yours alone. It goes into Claude or Codex, not into your web browser.</div>
 </section>
 
 <section class="card" id="s2">
-  <div class="head"><span class="n">2</span><h2>Add it to Claude or Codex</h2></div>
-  <p>Pick the one you use. You only do this once.</p>
-  <div class="tabs" role="tablist" aria-label="Which app do you use?">
-    <button class="tab" role="tab" aria-selected="true" aria-controls="p-claude" id="t-claude" type="button">Claude app</button>
+  <div class="head"><span class="n">2</span><h2 data-i18n="s2h">Add it to Claude or Codex</h2></div>
+  <p data-i18n="s2p">Pick the one you use. You only do this once.</p>
+  <div class="tabs" role="tablist" aria-label="Which app do you use?" data-i18n-aria-label="tabs">
+    <button data-i18n="tab1" class="tab" role="tab" aria-selected="true" aria-controls="p-claude" id="t-claude" type="button">Claude app</button>
     <button class="tab" role="tab" aria-selected="false" aria-controls="p-cc" id="t-cc" type="button">Claude Code</button>
     <button class="tab" role="tab" aria-selected="false" aria-controls="p-codex" id="t-codex" type="button">Codex</button>
   </div>
 
   <div class="pane" role="tabpanel" id="p-claude" aria-labelledby="t-claude">
-    <p class="small">For the Claude desktop app and claude.ai.</p>
+    <p data-i18n="c0" class="small">For the Claude desktop app and claude.ai.</p>
     <ol>
-      <li>Open Claude. Choose <b>Customize</b>, then <b>Connectors</b>. On some versions it is <b>Settings</b>, then <b>Connectors</b>.</li>
-      <li>Choose <b>Add custom connector</b>. You may find it behind a plus or <b>Add</b> button.</li>
-      <li>In the name box, type <b>Build Room OS</b>.</li>
-      <li>In the second box, paste your personal link. Check that it starts with <b>https://guide.aimomentumlabs.com/mcp/</b>. If you copied it from an email, select the link text itself and copy that; <b>Copy link address</b> can add a Google address in front, and then the connector will not work.</li>
-      <li>If Claude asks how to sign in, choose <b>No sign in</b>. Your link already proves who you are.</li>
-      <li>Press <b>Add</b>. If it then shows a <b>Connect</b> button, press that too.</li>
-      <li>Claude lists what the connector may do. Allow the items so sessions can run without stopping to ask.</li>
+      <li data-i18n="c1">Open Claude. Choose <b>Customize</b>, then <b>Connectors</b>. On some versions it is <b>Settings</b>, then <b>Connectors</b>.</li>
+      <li data-i18n="c2">Choose <b>Add custom connector</b>. You may find it behind a plus or <b>Add</b> button.</li>
+      <li data-i18n="c3">In the name box, type <b>Build Room OS</b>.</li>
+      <li data-i18n="c4">In the second box, paste your personal link. Check that it starts with <b>https://guide.aimomentumlabs.com/mcp/</b>. If you copied it from an email, select the link text itself and copy that; <b>Copy link address</b> can add a Google address in front, and then the connector will not work.</li>
+      <li data-i18n="c5">If Claude asks how to sign in, choose <b>No sign in</b>. Your link already proves who you are.</li>
+      <li data-i18n="c6">Press <b>Add</b>. If it then shows a <b>Connect</b> button, press that too.</li>
+      <li data-i18n="c7">Claude lists what the connector may do. Allow the items so sessions can run without stopping to ask.</li>
     </ol>
-    <div class="see"><b>What you should see:</b> Build Room OS in your list of connectors, with a check mark beside it.</div>
+    <div data-i18n="c8" class="see"><b>What you should see:</b> Build Room OS in your list of connectors, with a check mark beside it.</div>
   </div>
 
   <div class="pane" role="tabpanel" id="p-cc" aria-labelledby="t-cc" hidden>
-    <p class="small">For Claude Code in a terminal.</p>
+    <p data-i18n="k0" class="small">For Claude Code in a terminal.</p>
     <ol>
-      <li>On the join page, under your link, there is a line that begins <b>claude mcp add</b>. It already has your key in it. Copy that line.</li>
-      <li>Paste it into your terminal and press Enter. It has this shape:</li>
+      <li data-i18n="k1">On the join page, under your link, there is a line that begins <b>claude mcp add</b>. It already has your key in it. Copy that line.</li>
+      <li data-i18n="k2">Paste it into your terminal and press Enter. It has this shape:</li>
     </ol>
     <div class="code"><code id="c-cc"></code><button type="button" data-copy="c-cc">Copy</button></div>
     <ol start="3">
-      <li>Start Claude Code in the folder for your business, then type <b>/mcp</b> to check.</li>
+      <li data-i18n="k3">Start Claude Code in the folder for your business, then type <b>/mcp</b> to check.</li>
     </ol>
-    <div class="see"><b>What you should see:</b> <b>buildroom</b> in the list, shown as connected.</div>
+    <div data-i18n="k4" class="see"><b>What you should see:</b> <b>buildroom</b> in the list, shown as connected.</div>
   </div>
 
   <div class="pane" role="tabpanel" id="p-codex" aria-labelledby="t-codex" hidden>
-    <p class="small">For Codex in a terminal, the Codex IDE extension, or the ChatGPT desktop app.</p>
-    <h3>In a terminal</h3>
+    <p data-i18n="x0" class="small">For Codex in a terminal, the Codex IDE extension, or the ChatGPT desktop app.</p>
+    <h3 data-i18n="x1">In a terminal</h3>
     <ol>
-      <li>Run this line, with your own personal link in place of the capital letters. Keep the quotation marks.</li>
+      <li data-i18n="x2">Run this line, with your own personal link in place of the capital letters. Keep the quotation marks.</li>
     </ol>
     <div class="code"><code id="c-codex">codex mcp add buildroom --url "YOUR-PERSONAL-LINK"</code><button type="button" data-copy="c-codex">Copy</button></div>
     <ol start="2">
-      <li>Run <b>codex mcp list</b>, or start Codex and type <b>/mcp</b>, to check.</li>
+      <li data-i18n="x3">Run <b>codex mcp list</b>, or start Codex and type <b>/mcp</b>, to check.</li>
     </ol>
-    <h3>In the IDE extension or the desktop app</h3>
+    <h3 data-i18n="x4">In the IDE extension or the desktop app</h3>
     <ol>
-      <li>Open the gear menu or <b>Settings</b>, then <b>MCP servers</b>, then <b>Add server</b>.</li>
-      <li>Name it <b>buildroom</b>, choose <b>Streamable HTTP</b>, and paste your personal link as the URL. It must start with <b>https://guide.aimomentumlabs.com/mcp/</b>, with no Google address in front.</li>
-      <li>Save, then restart the extension or the app.</li>
+      <li data-i18n="x5">Open the gear menu or <b>Settings</b>, then <b>MCP servers</b>, then <b>Add server</b>.</li>
+      <li data-i18n="x6">Name it <b>buildroom</b>, choose <b>Streamable HTTP</b>, and paste your personal link as the URL. It must start with <b>https://guide.aimomentumlabs.com/mcp/</b>, with no Google address in front.</li>
+      <li data-i18n="x7">Save, then restart the extension or the app.</li>
     </ol>
-    <div class="see"><b>What you should see:</b> <b>buildroom</b> in the list of MCP servers, turned on. It needs no sign in.</div>
+    <div data-i18n="x8" class="see"><b>What you should see:</b> <b>buildroom</b> in the list of MCP servers, turned on. It needs no sign in.</div>
   </div>
 </section>
 
 <section class="card" id="s3">
-  <div class="head"><span class="n">3</span><h2>Check it works</h2></div>
+  <div class="head"><span class="n">3</span><h2 data-i18n="s3h">Check it works</h2></div>
   <ol>
-    <li>Start a new chat.</li>
-    <li>In the Claude app, open the tools menu under the message box and turn <b>Build Room OS</b> on.</li>
-    <li>Type this:</li>
+    <li data-i18n="s3a">Start a new chat.</li>
+    <li data-i18n="s3b">In the Claude app, open the tools menu under the message box and turn <b>Build Room OS</b> on.</li>
+    <li data-i18n="s3c">Type this:</li>
   </ol>
-  <div class="say sm"><q id="q-test">What Build Room sessions do I have?</q><button type="button" data-copy="q-test">Copy</button></div>
-  <div class="see"><b>What you should see:</b> a list of Build Room sessions. That means you are connected.</div>
+  <div class="say sm"><q data-i18n="q1" id="q-test">What Build Room sessions do I have?</q><button type="button" data-copy="q-test">Copy</button></div>
+  <div data-i18n="s3d" class="see"><b>What you should see:</b> a list of Build Room sessions. That means you are connected.</div>
 </section>
 
 <section class="card first" id="s4">
-  <div class="head"><span class="n">4</span><h2>Say the first sentence</h2></div>
-  <p>This is the quick start. Type it exactly, or in your own words.</p>
-  <div class="say"><q id="q-new">I'm new here. Help me get started.</q><button type="button" data-copy="q-new">Copy</button></div>
-  <p>Want to see where this leads first? <a href="/example/onepage">Here is the page a made-up business got from this step</a>, and <a href="/guide#example">a whole finished example</a>.</p>
-  <h3>What happens next</h3>
+  <div class="head"><span class="n">4</span><h2 data-i18n="s4h">Say the first sentence</h2></div>
+  <p data-i18n="s4a">This is the quick start. Type it exactly, or in your own words.</p>
+  <div class="say"><q data-i18n="q2" id="q-new">I'm new here. Help me get started.</q><button type="button" data-copy="q-new">Copy</button></div>
+  <p data-i18n="s4b">Want to see where this leads first? <a href="/example/onepage">Here is the page a made-up business got from this step</a>, and <a href="/guide#example">a whole finished example</a>.</p>
+  <h3 data-i18n="s4c">What happens next</h3>
   <ol>
-    <li><b>A short welcome.</b> A few sentences on how the Build Room works.</li>
-    <li><b>One question first:</b> do you have a website or a LinkedIn page? If you do, and your Claude can browse the web, it reads your page and shows you what it learned about your business, for you to correct. If not, it simply asks.</li>
-    <li><b>A few quick questions,</b> one at a time, only for what is still missing. Plan on about fifteen minutes in all. Short, honest answers are fine, and you can skip any.</li>
-    <li><b>Your business on one page.</b> What you said, in your own words, plus three drafted ways to say what you do: one sentence, one paragraph and a short bio you can use today.</li>
-    <li><b>Your Business File is created.</b> It is one document that every later session reads and adds to, so you never explain your business twice.</li>
-    <li><b>One next step.</b> It recommends the Ideal Client Avatar session first, and gives you the words to start it.</li>
+    <li data-i18n="s4d"><b>A short welcome.</b> A few sentences on how the Build Room works.</li>
+    <li data-i18n="s4e"><b>One question first:</b> do you have a website or a LinkedIn page? If you do, and your Claude can browse the web, it reads your page and shows you what it learned about your business, for you to correct. If not, it simply asks.</li>
+    <li data-i18n="s4f"><b>A few quick questions,</b> one at a time, only for what is still missing. Plan on about fifteen minutes in all. Short, honest answers are fine, and you can skip any.</li>
+    <li data-i18n="s4g"><b>Your business on one page.</b> What you said, in your own words, plus three drafted ways to say what you do: one sentence, one paragraph and a short bio you can use today.</li>
+    <li data-i18n="s4i"><b>Your Business File is created.</b> It is one document that every later session reads and adds to, so you never explain your business twice.</li>
+    <li data-i18n="s4j"><b>One next step.</b> It recommends the Ideal Client Avatar session first, and gives you the words to start it.</li>
   </ol>
-  <div class="note"><b>Already have a filled-in Business File?</b> Skip this sentence. Attach your file to the chat, or open Claude or Codex in the folder that holds it, and ask <b>What should I work on next?</b></div>
+  <div data-i18n="s4k" class="note"><b>Already have a filled-in Business File?</b> Skip this sentence. Attach your file to the chat, or open Claude or Codex in the folder that holds it, and ask <b>What should I work on next?</b></div>
 </section>
 
 <section class="card" id="s5">
-  <div class="head"><span class="n">5</span><h2>Keep your Business File</h2></div>
-  <p>The file is called <b>BUILDROOM_BUSINESS_FILE.md</b>. It lives on your computer. Build Room OS never stores it, so keeping it safe is the one job that is yours.</p>
-  <h3>If you use a regular Claude chat</h3>
+  <div class="head"><span class="n">5</span><h2 data-i18n="s5h">Keep your Business File</h2></div>
+  <p data-i18n="s5a">The file is called <b>BUILDROOM_BUSINESS_FILE.md</b>. It lives on your computer. Build Room OS never stores it, so keeping it safe is the one job that is yours.</p>
+  <h3 data-i18n="s5b">If you use a regular Claude chat</h3>
   <ol>
-    <li>At the end of a session Claude gives you the updated file. Save it to a folder you will remember, over the older copy.</li>
-    <li>Next time, start a new chat, turn Build Room OS on, and attach the file with the plus or paperclip button before you ask for anything.</li>
+    <li data-i18n="s5c">At the end of a session Claude gives you the updated file. Save it to a folder you will remember, over the older copy.</li>
+    <li data-i18n="s5d">Next time, start a new chat, turn Build Room OS on, and attach the file with the plus or paperclip button before you ask for anything.</li>
   </ol>
-  <h3>If you use Cowork, Claude Code or Codex</h3>
+  <h3 data-i18n="s5e">If you use Cowork, Claude Code or Codex</h3>
   <ol>
-    <li>Make one folder for your business and always open the app in that folder.</li>
-    <li>The file is read from that folder and saved back there. You do not attach anything.</li>
+    <li data-i18n="s5f">Make one folder for your business and always open the app in that folder.</li>
+    <li data-i18n="s5g">The file is read from that folder and saved back there. You do not attach anything.</li>
   </ol>
-  <div class="see"><b>What you should see:</b> in later sessions Claude mentions things from your file, such as your ideal client or your offer, without asking for them again.</div>
+  <div data-i18n="s5i" class="see"><b>What you should see:</b> in later sessions Claude mentions things from your file, such as your ideal client or your offer, without asking for them again.</div>
 </section>
 
 <section class="card first" id="autopilot">
-  <h2>Already done your first modules? Run Autopilot</h2>
-  <p>If you have built your ideal client, your offer and your positioning, you do not need to start over. Autopilot keeps what you built, shows it to you on one page to check, then drafts the rest: your offer page, funnel, opt-in page, sales script, follow-up and a lead gen plan.</p>
+  <h2 data-i18n="a0">Already done your first modules? Run Autopilot</h2>
+  <p data-i18n="a1">If you have built your ideal client, your offer and your positioning, you do not need to start over. Autopilot keeps what you built, shows it to you on one page to check, then drafts the rest: your offer page, funnel, opt-in page, sales script, follow-up and a lead gen plan.</p>
   <ol>
-    <li>Open Claude in the folder that holds your Business File, with Build Room OS turned on. Use Cowork, Claude Code or Codex. Autopilot does not run in a regular chat, because it needs a folder to save its work.</li>
-    <li><b>Optional, about 15 minutes.</b> If you have testimonials, client emails, call transcripts or your own posts saved somewhere, say this first. It shows you a list of file names and reads only what you agree to. The drafts then use your clients' real words and sound like you.</li>
+    <li data-i18n="a2">Open Claude in the folder that holds your Business File, with Build Room OS turned on. Use Cowork, Claude Code or Codex. Autopilot does not run in a regular chat, because it needs a folder to save its work.</li>
+    <li data-i18n="a3"><b>Optional, about 15 minutes.</b> If you have testimonials, client emails, call transcripts or your own posts saved somewhere, say this first. It shows you a list of file names and reads only what you agree to. The drafts then use your clients' real words and sound like you.</li>
   </ol>
-  <div class="say sm"><q id="q-research">Research my business first</q><button type="button" data-copy="q-research">Copy</button></div>
+  <div class="say sm"><q data-i18n="q3" id="q-research">Research my business first</q><button type="button" data-copy="q-research">Copy</button></div>
   <ol start="3">
-    <li>Then say this:</li>
+    <li data-i18n="a4">Then say this:</li>
   </ol>
-  <div class="say"><q id="q-auto">Run autopilot</q><button type="button" data-copy="q-auto">Copy</button></div>
-  <h3>What happens next</h3>
+  <div class="say"><q data-i18n="q4" id="q-auto">Run autopilot</q><button type="button" data-copy="q-auto">Copy</button></div>
+  <h3 data-i18n="a5">What happens next</h3>
   <ol>
-    <li><b>A few quick questions,</b> only for things your file does not already answer, such as your price, your guarantee and how people book.</li>
-    <li><b>One page to review.</b> Your ideal client, offer and positioning, with every line tagged as yours, from your files, or drafted for you. Mark what to change and say go.</li>
-    <li><b>The rest is drafted for you.</b> Plan on a couple of hours of it working in the background. It saves its place, so if it stops, say "Run autopilot" again and it carries on.</li>
-    <li><b>One page at the end.</b> What was drafted, with a link to each piece, and a checklist of what still needs you.</li>
+    <li data-i18n="a6"><b>A few quick questions,</b> only for things your file does not already answer, such as your price, your guarantee and how people book.</li>
+    <li data-i18n="a7"><b>One page to review.</b> Your ideal client, offer and positioning, with every line tagged as yours, from your files, or drafted for you. Mark what to change and say go.</li>
+    <li data-i18n="a8"><b>The rest is drafted for you.</b> Plan on a couple of hours of it working in the background. It saves its place, so if it stops, say "Run autopilot" again and it carries on.</li>
+    <li data-i18n="a9"><b>One page at the end.</b> What was drafted, with a link to each piece, and a checklist of what still needs you.</li>
   </ol>
-  <div class="see"><b>Good to know:</b> everything it makes is a draft for you to review. Nothing is published, sent or paid for. Sections you already built are kept, and only the gaps are filled. If you want one redone, ask for that.</div>
-  <div class="note"><b>Not much written down?</b> Skip the research step and say this instead. It asks you a short set of easy questions, about ten minutes, and gives you your business on one page in your own words. Autopilot then has real answers to work from.</div>
-  <div class="say sm"><q id="q-interview">Interview me about my business</q><button type="button" data-copy="q-interview">Copy</button></div>
+  <div data-i18n="a10" class="see"><b>Good to know:</b> everything it makes is a draft for you to review. Nothing is published, sent or paid for. Sections you already built are kept, and only the gaps are filled. If you want one redone, ask for that.</div>
+  <div data-i18n="a11" class="note"><b>Not much written down?</b> Skip the research step and say this instead. It asks you a short set of easy questions, about ten minutes, and gives you your business on one page in your own words. Autopilot then has real answers to work from.</div>
+  <div class="say sm"><q data-i18n="q5" id="q-interview">Interview me about my business</q><button type="button" data-copy="q-interview">Copy</button></div>
 </section>
 
 <section class="card">
-  <h2>If something goes wrong</h2>
+  <h2 data-i18n="t0">If something goes wrong</h2>
   <table>
-    <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+    <thead><tr><th data-i18n="th1">What you see</th><th data-i18n="th2">What to do</th></tr></thead>
     <tbody>
-      <tr><td>You clicked your link and saw a page saying it goes into Claude</td><td>Your link is fine. It is not a web page. Copy it and paste it into Claude or Codex, as in step 2.</td></tr>
-      <tr><td>The join page shows an error</td><td>Type the room code again by hand, with no space before or after it.</td></tr>
-      <tr><td>“The Build Room team will check your membership”</td><td>Wait a little, then go back to the join page and enter the same email.</td></tr>
-      <tr><td>The join page says you already have a link</td><td>Your link still works. Only ask for a new one if you really lost it, because a new link turns the old one off.</td></tr>
-      <tr><td>Claude asks about signing in</td><td>Choose <b>No sign in</b>.</td></tr>
-      <tr><td>The connector is listed but says Connect</td><td>Press <b>Connect</b>.</td></tr>
-      <tr><td>Your screen does not match these steps</td><td>Check whether the app is asking to update. Update it and try again.</td></tr>
-      <tr><td>Claude says your Business File is blank or it cannot find it</td><td>Attach your filled-in file, or open the app in the folder that holds it. See step 5.</td></tr>
-      <tr><td>You used the zip folder before and wonder if you have the newest tools</td><td>You do not need to do anything. The first time you use Build Room OS in that folder, Claude or Codex offers to move the old copies into a backup folder. Say yes. Your Business File and your work are not touched.</td></tr>
-      <tr><td>Anything else</td><td>Take a screenshot and send it to your host.</td></tr>
+      <tr><td data-i18n="t1a">You clicked your link and saw a page saying it goes into Claude</td><td data-i18n="t1b">Your link is fine. It is not a web page. Copy it and paste it into Claude or Codex, as in step 2.</td></tr>
+      <tr><td data-i18n="t2a">The join page shows an error</td><td data-i18n="t2b">Type the room code again by hand, with no space before or after it.</td></tr>
+      <tr><td data-i18n="t3a">“The Build Room team will check your membership”</td><td data-i18n="t3b">Wait a little, then go back to the join page and enter the same email.</td></tr>
+      <tr><td data-i18n="t4a">The join page says you already have a link</td><td data-i18n="t4b">Your link still works. Only ask for a new one if you really lost it, because a new link turns the old one off.</td></tr>
+      <tr><td data-i18n="t5a">Claude asks about signing in</td><td data-i18n="t5b">Choose <b>No sign in</b>.</td></tr>
+      <tr><td data-i18n="t6a">The connector is listed but says Connect</td><td data-i18n="t6b">Press <b>Connect</b>.</td></tr>
+      <tr><td data-i18n="t7a">Your screen does not match these steps</td><td data-i18n="t7b">Check whether the app is asking to update. Update it and try again.</td></tr>
+      <tr><td data-i18n="t8a">Claude says your Business File is blank or it cannot find it</td><td data-i18n="t8b">Attach your filled-in file, or open the app in the folder that holds it. See step 5.</td></tr>
+      <tr><td data-i18n="t9a">You used the zip folder before and wonder if you have the newest tools</td><td data-i18n="t9b">You do not need to do anything. The first time you use Build Room OS in that folder, Claude or Codex offers to move the old copies into a backup folder. Say yes. Your Business File and your work are not touched.</td></tr>
+      <tr><td data-i18n="t10a">Anything else</td><td data-i18n="t10b">Take a screenshot and send it to your host.</td></tr>
     </tbody>
   </table>
 </section>
 
 <section class="card" id="recorded">
-  <h2>What Build Room OS records, and what it never does</h2>
+  <h2 data-i18n="r0">What Build Room OS records, and what it never does</h2>
   <ul>
-    <li><b>Never recorded:</b> anything you type, your Business File, your drafts, your clients, your contacts or your keys. They stay on your computer.</li>
-    <li><b>Recorded for everyone:</b> the time, which tool you used, whether it finished or where it stopped, and how many things its own checks flagged. These are counts and short labels. We use them to fix the tools where people get stuck.</li>
-    <li><b>Only if you say yes:</b> a few results as numbers, such as calls booked in a month. Claude asks you once and tells you exactly what would be shared. Your host can see your numbers. Other members only ever see a combined figure from five or more members.</li>
-    <li><b>Changing your mind:</b> say <b>Stop sharing my results</b> at any time, and your earlier numbers stop counting. To check, say <b>Am I sharing my results?</b></li>
-    <li><b>Seeing what others shared:</b> say <b>What are other members seeing?</b> These are what members reported, not a forecast of your results.</li>
+    <li data-i18n="r1"><b>Never recorded:</b> anything you type, your Business File, your drafts, your clients, your contacts or your keys. They stay on your computer.</li>
+    <li data-i18n="r2"><b>Recorded for everyone:</b> the time, which tool you used, whether it finished or where it stopped, and how many things its own checks flagged. These are counts and short labels. We use them to fix the tools where people get stuck.</li>
+    <li data-i18n="r3"><b>Only if you say yes:</b> a few results as numbers, such as calls booked in a month. Claude asks you once and tells you exactly what would be shared. Your host can see your numbers. Other members only ever see a combined figure from five or more members.</li>
+    <li data-i18n="r4"><b>Changing your mind:</b> say <b>Stop sharing my results</b> at any time, and your earlier numbers stop counting. To check, say <b>Am I sharing my results?</b></li>
+    <li data-i18n="r5"><b>Seeing what others shared:</b> say <b>What are other members seeing?</b> These are what members reported, not a forecast of your results.</li>
   </ul>
 </section>
 
 <section class="card next">
-  <h2>You are set up. Now see everything it can do.</h2>
-  <p>The Quick Start Guide lists every tool, the words that start it, what it does and why it matters. It is always current.</p>
-  <div class="row"><a class="btn gold" href="/guide">Open the Quick Start Guide</a><a class="btn ghost" href="/join" target="_blank" rel="noopener">Get your link</a></div>
+  <h2 data-i18n="z0">You are set up. Now see everything it can do.</h2>
+  <p data-i18n="z1">The Quick Start Guide lists every tool, the words that start it, what it does and why it matters. It is always current.</p>
+  <div class="row"><a data-i18n="z2" class="btn gold" href="/guide">Open the Quick Start Guide</a><a data-i18n="z3" class="btn ghost" href="/join" target="_blank" rel="noopener">Get your link</a></div>
 </section>
 
 </main>
 
-<footer><div class="wrap">Build Room OS, from AI Momentum Labs, for Build Room members. Your Business File and everything you make stay on your own computer. <a href="/guide">Back to the guide</a></div></footer>
+<footer><div data-i18n="foot" class="wrap">Build Room OS, from AI Momentum Labs, for Build Room members. Your Business File and everything you make stay on your own computer. <a href="/guide">Back to the guide</a></div></footer>
 
 <script>
 const $ = id => document.getElementById(id);
+// ---- Spanish: the same page for Spanish speakers, by the key in each data-i18n attribute. English in the page stays the source.
+const ES = {
+ "all": "Ver todas las herramientas",
+ "eyebrow": "Empieza aquí",
+ "h1": "¿Eres nuevo? <em>Cuatro pasos y una frase.</em>",
+ "lede": "Conecta Build Room OS a Claude o Codex una sola vez. Luego di una frase y empezará a crear el archivo que recuerda tu negocio. Calcula unos quince minutos.",
+ "p1": "<b>1</b> Obtén tu enlace",
+ "p2": "<b>2</b> Agrégalo a Claude o Codex",
+ "p3": "<b>3</b> Comprueba que funciona",
+ "p4": "<b>4</b> Di la primera frase",
+ "p5": "<b>5</b> Guarda tu Business File",
+ "p6": "<b>+</b> ¿Ya eres miembro? Ejecuta Autopilot",
+ "w1": "Míralo hecho primero (4 minutos)",
+ "w2": "Lanny explica la configuración, y Jim, miembro de Build Room, comparte su pantalla mientras encuentra el lugar correcto en la app de escritorio de Claude. El video está en inglés. Cada paso también está escrito abajo.",
+ "w3": "Grabado en una sesión en vivo de Build Room. No se muestra cuando se pega el enlace personal, porque cada enlace es privado.",
+ "n0": "Lo que necesitas antes de empezar",
+ "n1": "<b>Una membresía de Build Room.</b> Usarás el correo con el que te uniste y el código de sala que te da tu anfitrión.",
+ "n2": "<b>Claude o Codex.</b> Claude necesita un plan de pago para agregar un conector. La app de escritorio de Claude es el lugar más fácil para empezar.",
+ "s1h": "Obtén tu enlace personal",
+ "s1a": "Abre la <a href=\"/join\" target=\"_blank\" rel=\"noopener\">página de registro</a>. Se abre en una pestaña nueva para que puedas seguir viendo estos pasos.",
+ "s1b": "Escribe tu nombre y el correo que usas para Build Room.",
+ "s1c": "Escribe el código de sala que te dio tu anfitrión. Si lo pegas, revisa que no haya un espacio en blanco antes o después.",
+ "s1d": "Presiona <b>Get my link</b> (Obtener mi enlace).",
+ "s1e": "<b>Lo que deberías ver:</b> tu enlace personal, más abajo en la misma página, con un botón para copiarlo. No se envía por correo. Si la página dice que el equipo revisará tu membresía, vuelve un poco más tarde y escribe el mismo correo.",
+ "s1f": "<b>Guárdalo para ti.</b> El enlace es solo tuyo. Va en Claude o en Codex, no en tu navegador web.",
+ "s2h": "Agrégalo a Claude o Codex",
+ "s2p": "Elige el que usas. Solo haces esto una vez.",
+ "tab1": "App de Claude",
+ "c0": "Para la app de escritorio de Claude y claude.ai.",
+ "c1": "Abre Claude. Elige <b>Customize</b> y luego <b>Connectors</b>. En algunas versiones es <b>Settings</b> y luego <b>Connectors</b>.",
+ "c2": "Elige <b>Add custom connector</b>. Puede estar detrás de un botón con un signo más o de un botón <b>Add</b>.",
+ "c3": "En la casilla del nombre, escribe <b>Build Room OS</b>.",
+ "c4": "En la segunda casilla, pega tu enlace personal. Revisa que empiece con <b>https://guide.aimomentumlabs.com/mcp/</b>. Si lo copiaste de un correo, selecciona el texto del enlace en sí y copia eso; <b>Copy link address</b> (Copiar dirección del enlace) puede agregar una dirección de Google al principio, y entonces el conector no funcionará.",
+ "c5": "Si Claude pregunta cómo iniciar sesión, elige <b>No sign in</b> (sin inicio de sesión). Tu enlace ya demuestra quién eres.",
+ "c6": "Presiona <b>Add</b>. Si luego aparece un botón <b>Connect</b>, presiónalo también.",
+ "c7": "Claude muestra lo que el conector puede hacer. Permite esas acciones para que las sesiones puedan avanzar sin detenerse a preguntar.",
+ "c8": "<b>Lo que deberías ver:</b> Build Room OS en tu lista de conectores, con una marca de verificación al lado.",
+ "k0": "Para Claude Code en una terminal.",
+ "k1": "En la página de registro, debajo de tu enlace, hay una línea que empieza con <b>claude mcp add</b>. Ya trae tu clave. Copia esa línea.",
+ "k2": "Pégala en tu terminal y presiona Enter. Tiene esta forma:",
+ "k3": "Abre Claude Code en la carpeta de tu negocio y luego escribe <b>/mcp</b> para comprobarlo.",
+ "k4": "<b>Lo que deberías ver:</b> <b>buildroom</b> en la lista, marcado como conectado.",
+ "x0": "Para Codex en una terminal, la extensión de Codex para el editor (IDE) o la app de escritorio de ChatGPT.",
+ "x1": "En una terminal",
+ "x2": "Ejecuta esta línea, con tu propio enlace personal en lugar de las letras mayúsculas. Conserva las comillas.",
+ "x3": "Ejecuta <b>codex mcp list</b>, o abre Codex y escribe <b>/mcp</b>, para comprobarlo.",
+ "x4": "En la extensión del editor o en la app de escritorio",
+ "x5": "Abre el menú del engranaje o <b>Settings</b>, luego <b>MCP servers</b> y luego <b>Add server</b>.",
+ "x6": "Ponle de nombre <b>buildroom</b>, elige <b>Streamable HTTP</b> y pega tu enlace personal como URL. Debe empezar con <b>https://guide.aimomentumlabs.com/mcp/</b>, sin ninguna dirección de Google al principio.",
+ "x7": "Guarda y luego reinicia la extensión o la app.",
+ "x8": "<b>Lo que deberías ver:</b> <b>buildroom</b> en la lista de servidores MCP, activado. No necesita iniciar sesión.",
+ "s3h": "Comprueba que funciona",
+ "s3a": "Empieza un chat nuevo.",
+ "s3b": "En la app de Claude, abre el menú de herramientas debajo de la casilla de mensajes y activa <b>Build Room OS</b>.",
+ "s3c": "Escribe esto:",
+ "q1": "¿Qué sesiones de Build Room tengo?",
+ "s3d": "<b>Lo que deberías ver:</b> una lista de sesiones de Build Room. Eso significa que estás conectado.",
+ "s4h": "Di la primera frase",
+ "s4a": "Este es el inicio rápido. Escríbela tal cual, o con tus propias palabras.",
+ "q2": "Soy nuevo aquí. Ayúdame a empezar.",
+ "s4b": "¿Quieres ver primero a dónde lleva esto? <a href=\"/example/onepage\">Aquí está la página que obtuvo un negocio inventado en este paso</a>, y <a href=\"/guide#example\">un ejemplo completo terminado</a>. Las páginas del ejemplo están en inglés.",
+ "s4c": "Qué pasa después",
+ "s4d": "<b>Una breve bienvenida.</b> Unas cuantas frases sobre cómo funciona Build Room.",
+ "s4e": "<b>Primero, una pregunta:</b> ¿tienes un sitio web o una página de LinkedIn? Si la tienes, y tu Claude puede navegar por internet, lee tu página y te muestra lo que aprendió sobre tu negocio, para que lo corrijas. Si no, simplemente te pregunta.",
+ "s4f": "<b>Unas preguntas rápidas,</b> una a la vez, solo sobre lo que todavía falta. Calcula unos quince minutos en total. Las respuestas cortas y honestas están bien, y puedes saltarte cualquiera.",
+ "s4g": "<b>Tu negocio en una página.</b> Lo que dijiste, con tus propias palabras, más tres formas redactadas de decir a qué te dedicas: una frase, un párrafo y una biografía corta que puedes usar hoy.",
+ "s4i": "<b>Se crea tu Business File (el archivo de tu negocio).</b> Es un solo documento que cada sesión posterior lee y amplía, así nunca tienes que explicar tu negocio dos veces.",
+ "s4j": "<b>Un siguiente paso.</b> Te recomienda primero la sesión Ideal Client Avatar (tu cliente ideal) y te da las palabras para empezarla.",
+ "s4k": "<b>¿Ya tienes un Business File lleno?</b> Sáltate esta frase. Adjunta tu archivo al chat, o abre Claude o Codex en la carpeta que lo contiene, y pregunta <b>¿En qué debería trabajar ahora?</b>",
+ "s5h": "Guarda tu Business File",
+ "s5a": "El archivo se llama <b>BUILDROOM_BUSINESS_FILE.md</b>. Vive en tu computadora. Build Room OS nunca lo guarda, así que mantenerlo seguro es la única tarea que te toca a ti.",
+ "s5b": "Si usas un chat normal de Claude",
+ "s5c": "Al final de una sesión, Claude te da el archivo actualizado. Guárdalo en una carpeta que vayas a recordar, encima de la copia anterior.",
+ "s5d": "La próxima vez, empieza un chat nuevo, activa Build Room OS y adjunta el archivo con el botón del signo más o del clip antes de pedir cualquier cosa.",
+ "s5e": "Si usas Cowork, Claude Code o Codex",
+ "s5f": "Crea una carpeta para tu negocio y abre siempre la app en esa carpeta.",
+ "s5g": "El archivo se lee de esa carpeta y se guarda ahí mismo. No tienes que adjuntar nada.",
+ "s5i": "<b>Lo que deberías ver:</b> en sesiones posteriores, Claude menciona cosas de tu archivo, como tu cliente ideal o tu oferta, sin volver a pedírtelas.",
+ "a0": "¿Ya hiciste tus primeros módulos? Ejecuta Autopilot",
+ "a1": "Si ya creaste tu cliente ideal, tu oferta y tu posicionamiento, no necesitas empezar de nuevo. Autopilot conserva lo que construiste, te lo muestra en una sola página para que lo revises y luego redacta el resto: tu página de oferta, tu embudo, tu página de registro, tu guion de ventas, tu seguimiento y un plan para conseguir prospectos.",
+ "a2": "Abre Claude en la carpeta que contiene tu Business File, con Build Room OS activado. Usa Cowork, Claude Code o Codex. Autopilot no funciona en un chat normal, porque necesita una carpeta para guardar su trabajo.",
+ "a3": "<b>Opcional, unos 15 minutos.</b> Si tienes testimonios, correos de clientes, transcripciones de llamadas o tus propias publicaciones guardadas en algún lugar, di esto primero. Te muestra una lista de nombres de archivos y solo lee lo que tú autorizas. Así los borradores usan las palabras reales de tus clientes y suenan como tú.",
+ "q3": "Investiga mi negocio primero",
+ "a4": "Luego di esto:",
+ "q4": "Ejecuta Autopilot",
+ "a5": "Qué pasa después",
+ "a6": "<b>Unas preguntas rápidas,</b> solo sobre lo que tu archivo todavía no responde, como tu precio, tu garantía y cómo te agenda la gente.",
+ "a7": "<b>Una página para revisar.</b> Tu cliente ideal, tu oferta y tu posicionamiento, con cada línea marcada como tuya, tomada de tus archivos o redactada para ti. Marca lo que quieres cambiar y da el visto bueno.",
+ "a8": "<b>El resto se redacta por ti.</b> Calcula un par de horas de trabajo en segundo plano. Guarda su avance, así que si se detiene, vuelve a decir “Ejecuta Autopilot” y continúa.",
+ "a9": "<b>Una página al final.</b> Lo que se redactó, con un enlace a cada parte, y una lista de lo que todavía te necesita.",
+ "a10": "<b>Bueno saberlo:</b> todo lo que crea es un borrador para que lo revises. No se publica, no se envía ni se paga nada. Las secciones que ya construiste se conservan, y solo se llenan los huecos. Si quieres que se rehaga alguna, pídelo.",
+ "a11": "<b>¿No tienes mucho por escrito?</b> Sáltate el paso de investigación y di esto en su lugar. Te hace una serie corta de preguntas fáciles, unos diez minutos, y te da tu negocio en una página con tus propias palabras. Así Autopilot tiene respuestas reales con las cuales trabajar.",
+ "q5": "Entrevístame sobre mi negocio",
+ "t0": "Si algo sale mal",
+ "th1": "Lo que ves",
+ "th2": "Qué hacer",
+ "t1a": "Hiciste clic en tu enlace y viste una página que dice que va en Claude",
+ "t1b": "Tu enlace está bien. No es una página web. Cópialo y pégalo en Claude o en Codex, como en el paso 2.",
+ "t2a": "La página de registro muestra un error",
+ "t2b": "Vuelve a escribir el código de sala a mano, sin espacios antes ni después.",
+ "t3a": "“The Build Room team will check your membership” (el equipo de Build Room revisará tu membresía)",
+ "t3b": "Espera un poco, luego vuelve a la página de registro y escribe el mismo correo.",
+ "t4a": "La página de registro dice que ya tienes un enlace",
+ "t4b": "Tu enlace sigue funcionando. Pide uno nuevo solo si de verdad lo perdiste, porque un enlace nuevo desactiva el anterior.",
+ "t5a": "Claude pregunta por el inicio de sesión",
+ "t5b": "Elige <b>No sign in</b>.",
+ "t6a": "El conector aparece en la lista, pero dice Connect",
+ "t6b": "Presiona <b>Connect</b>.",
+ "t7a": "Tu pantalla no coincide con estos pasos",
+ "t7b": "Revisa si la app te pide actualizarse. Actualízala y vuelve a intentarlo.",
+ "t8a": "Claude dice que tu Business File está vacío o que no lo encuentra",
+ "t8b": "Adjunta tu archivo lleno, o abre la app en la carpeta que lo contiene. Mira el paso 5.",
+ "t9a": "Antes usabas la carpeta zip y te preguntas si tienes las herramientas más nuevas",
+ "t9b": "No necesitas hacer nada. La primera vez que uses Build Room OS en esa carpeta, Claude o Codex te ofrece mover las copias antiguas a una carpeta de respaldo. Di que sí. Tu Business File y tu trabajo no se tocan.",
+ "t10a": "Cualquier otra cosa",
+ "t10b": "Toma una captura de pantalla y envíasela a tu anfitrión.",
+ "r0": "Lo que Build Room OS registra, y lo que nunca registra",
+ "r1": "<b>Nunca se registra:</b> nada de lo que escribes, tu Business File, tus borradores, tus clientes, tus contactos ni tus claves. Se quedan en tu computadora.",
+ "r2": "<b>Se registra para todos:</b> la hora, qué herramienta usaste, si terminó o dónde se detuvo, y cuántas cosas marcaron sus propias revisiones. Son conteos y etiquetas cortas. Los usamos para arreglar las herramientas donde la gente se atora.",
+ "r3": "<b>Solo si dices que sí:</b> algunos resultados como números, por ejemplo las llamadas agendadas en un mes. Claude te pregunta una vez y te dice exactamente qué se compartiría. Tu anfitrión puede ver tus números. Los demás miembros solo ven una cifra combinada de cinco o más miembros.",
+ "r4": "<b>Si cambias de opinión:</b> di <b>Deja de compartir mis resultados</b> en cualquier momento, y tus números anteriores dejan de contar. Para comprobarlo, di <b>¿Estoy compartiendo mis resultados?</b>",
+ "r5": "<b>Para ver lo que otros compartieron:</b> di <b>¿Qué están viendo otros miembros?</b> Es lo que los miembros reportaron, no un pronóstico de tus resultados.",
+ "z0": "Ya está todo listo. Ahora mira todo lo que puede hacer.",
+ "z1": "La Guía de inicio rápido muestra cada herramienta, las palabras que la inician, qué hace y por qué importa. Siempre está al día.",
+ "z2": "Abrir la Guía de inicio rápido",
+ "z3": "Obtén tu enlace",
+ "foot": "Build Room OS, de AI Momentum Labs, para los miembros de Build Room. Tu Business File y todo lo que creas se quedan en tu propia computadora. <a href=\"/guide\">Volver a la guía</a>",
+ "desc": "¿Eres nuevo en Build Room OS? Conéctalo a Claude o Codex paso a paso y luego di una frase para crear tu Business File.",
+ "title": "Empieza aquí · Build Room OS · AI Momentum Labs",
+ "brand": "Build Room OS de AI Momentum Labs, volver a la guía",
+ "tabs": "¿Qué app usas?"
+};
+const T = {en: {copy: "Copy", copied: "Copied"}, es: {copy: "Copiar", copied: "Copiado"}};
+// ?lang= first, then what this viewer chose before (shared with the guide), then the browser, else English
+const LKEY = "buildroom-lang";
+let LANG = "en";
+const pickLang = () => {
+  try { const q = new URLSearchParams(location.search).get("lang"); if (q === "es" || q === "en") return q; } catch (e) {}
+  try { const s = localStorage.getItem(LKEY); if (s === "es" || s === "en") return s; } catch (e) {}
+  try { if (/^es(-|$)/i.test(navigator.language || "")) return "es"; } catch (e) {}
+  return "en";
+};
+const I18N = [...document.querySelectorAll("*")].flatMap(el => el.getAttributeNames().filter(a => a.startsWith("data-i18n")).map(a => {
+  const attr = a === "data-i18n" ? "" : a.slice(10), key = el.getAttribute(a);
+  return {el, attr, key, en: attr ? el.getAttribute(attr) : el.innerHTML}; }));
+const TITLE = document.title;
+function setLang(lang, remember){
+  LANG = lang === "es" ? "es" : "en";
+  const es = LANG === "es";
+  document.documentElement.lang = LANG;
+  document.title = es ? ES.title : TITLE;
+  for (const x of I18N){ const v = es ? ES[x.key] : x.en; if (x.attr) x.el.setAttribute(x.attr, v); else x.el.innerHTML = v; }
+  document.querySelectorAll("#lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === LANG));
+  document.querySelectorAll("[data-copy]").forEach(b => { b.classList.remove("done"); b.textContent = T[LANG].copy; });
+  // links to the guide carry the language, so it opens in the same one
+  document.querySelectorAll('a[href^="/guide"]').forEach(a => { const [path, hash] = a.getAttribute("href").split("#");
+    a.href = path.split("?")[0] + (es ? "?lang=es" : "") + (hash ? "#" + hash : ""); });
+  if (remember){
+    try { localStorage.setItem(LKEY, LANG); } catch (e) {}
+    try { const u = new URL(location.href); if (u.searchParams.has("lang")){ u.searchParams.set("lang", LANG); history.replaceState(null, "", u); } } catch (e) {}
+  }
+}
+$("lang").addEventListener("click", e => { const b = e.target.closest("button[data-lang]"); if (b && b.dataset.lang !== LANG) setLang(b.dataset.lang, true); });
+
 $("c-cc").textContent = 'claude mcp add --transport http buildroom ' + location.origin + '/mcp --header "Authorization: Bearer YOUR-KEY"';
 const tabs = [...document.querySelectorAll(".tab")];
 tabs.forEach(t => t.addEventListener("click", () => tabs.forEach(o => {
@@ -344,9 +517,10 @@ tabs.forEach(t => t.addEventListener("click", () => tabs.forEach(o => {
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-copy]"); if (!b) return;
   try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); } catch (err) { return; }
-  b.classList.add("done"); b.textContent = "Copied";
-  setTimeout(() => { b.classList.remove("done"); b.textContent = "Copy"; }, 1600);
+  b.classList.add("done"); b.textContent = T[LANG].copied;
+  setTimeout(() => { b.classList.remove("done"); b.textContent = T[LANG].copy; }, 1600);
 });
+setLang(pickLang(), false);
 </script>
 </body>
 </html>
