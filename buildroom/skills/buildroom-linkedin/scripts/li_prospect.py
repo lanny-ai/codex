@@ -9,16 +9,22 @@ runs every search and sends every message by hand, and tells this tool what they
   li_prospect.py network PLAN.json Connections.csv [--max 40]
                                                     people the member is ALREADY connected to who match (start here)
   li_prospect.py check PROSPECTS.json [--premium]   every prospect has a real reason to fit and an honest opener
-  li_prospect.py opener --kind C2|DM --hook "what you noticed" --text "the line" [--premium]
+  li_prospect.py opener --kind C2|DM --hook-file linkedin/inbox/hook.txt --text-file linkedin/inbox/line.txt [--premium]
   li_prospect.py next --stage open|situation|problem|cost|want|invite [--exchanges N]
                                                     what the next message is for, and how to ask it
-  li_prospect.py say --stage STAGE --text "the reply you drafted" [--exchanges N] [--they-asked]
+  li_prospect.py say --stage STAGE --text-file linkedin/inbox/draft.txt [--exchanges N] [--they-asked]
                                                     check a drafted reply before the member sends it
-  li_prospect.py handoff PROSPECTS.json             the li_pipeline.py lines that log each prospect
-  li_prospect.py comment --post "what their post says, in the member's words" --text "the comment"
+  li_prospect.py handoff PROSPECTS.json             the li_pipeline.py lines that log each prospect, in the file forms
+  li_prospect.py comment --post-file linkedin/inbox/post.txt --text-file linkedin/inbox/comment.txt
                                                     check a comment written before a connection request
-  li_prospect.py reply --text "what they wrote back"   what kind of reply it is, and the honest way to answer it
+  li_prospect.py reply --text-file linkedin/inbox/reply.txt   what kind of reply it is, and the honest way to answer it
   li_prospect.py brief CONVERSATION.json            a one-page brief for a booked call, in the person's own words
+
+Words someone wrote (what they wrote back, their post, a drafted line) never go inside a shell command: write them to a
+file with the file-writing tool and pass --text-file, --hook-file or --post-file PATH instead of --text, --hook or --post
+("-" reads standard input). Each file option replaces its inline option; giving both is refused. A words file must be
+inside the working folder (usually linkedin/inbox/), never .env or a file named like a key or secret, and hold plain
+text. On Windows PowerShell use the file forms only: PowerShell runs $( ) inside double quotes.
 
 CONVERSATION.json: what was actually sent and received, typed or pasted by the member.
   {"name": "Dana Ruiz", "role": "Owner", "company": "Ruiz Dental", "url": "...", "hook": "what the member noticed",
@@ -69,6 +75,80 @@ thank hello there really think thought wondering wanted things something anythin
 def die(msg):
     print(msg, file=sys.stderr)
     sys.exit(2)
+
+
+FILE_MAX = 200000  # bytes read from a --*-file: far more than any message, never a pasted book
+
+
+SECRET_WORDS = {"env", "key", "keys", "apikey", "secret", "secrets", "token", "tokens", "password", "passwords", "passwd",
+                "credential", "credentials", "pem", "rsa", "ed25519", "netrc", "npmrc", "pypirc"}
+
+SECRET_ANYWHERE = {"token", "tokens", "secret", "secrets", "password", "passwords", "passwd", "credential", "credentials", "apikey"}
+
+def secret_name(name):
+    """True for .env and a file or folder named like a key or secret, by whole words: token, secret, password, credential
+    or api key anywhere in the name ("token-ghl.txt", "secret-notes.txt"), key or another secret word at the end
+    ("api_key.txt", "secrets/"), never for "my-key-points.txt"."""
+    low = name.lower()
+    stem = low.rsplit(".", 1)[0] if "." in low.lstrip(".") else low
+    w = [x for x in re.split(r"[^a-z0-9]+", stem) if x]
+    return (low.startswith(".env") or low.endswith((".env", ".pem", ".key")) or (bool(w) and w[-1] in SECRET_WORDS)
+            or any(x in SECRET_ANYWHERE for x in w) or any(a == "api" and b in ("key", "keys") for a, b in zip(w, w[1:])))
+
+
+def hidden_dirs(p, real, base):
+    """The folders on the way to a file, as given and as resolved, that are hidden (.git, .ssh, .config) or named like a
+    key or secret folder."""
+    given = [x for x in Path(p).parts[:-1] if x not in (".", "..", Path(p).anchor)]
+    try:
+        given += list(real.relative_to(base).parts[:-1])
+    except ValueError:
+        pass
+    return [x for x in given if x.startswith(".") or secret_name(x)]
+
+CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")   # any control character but tab and line breaks
+
+
+def unsafe_file(f):
+    """Why a words file may not be read, or None: never .env or a file named like a key or secret, and never a file
+    outside the working folder (symlinks followed)."""
+    p, base = Path(f), Path.cwd().resolve()
+    real = p.resolve()
+    if secret_name(p.name) or secret_name(real.name):
+        return "is named like a key or secret file"
+    if real != base and base not in real.parents:
+        return "is outside this folder"
+    if hidden_dirs(p, real, base):
+        return "is in a hidden folder or one named like a key or secret folder"
+    return None
+
+
+def from_files(a, names, required=()):
+    """Fill --NAME from --NAME-file (a UTF-8 text file, or "-" for standard input), so words someone wrote never pass
+    through the shell. Giving both is refused; a required one needs one of the two."""
+    for n in names:
+        f, inline = getattr(a, n + "_file", None), getattr(a, n, None)
+        opt = "--" + n.replace("_", "-")
+        if f is not None and inline is not None:
+            die(f"Give {opt} or {opt}-file, not both.")
+        if f is not None:
+            why = None if f == "-" else unsafe_file(f)
+            if why:
+                die(f"REFUSED: {opt}-file {f} {why}. A words file is read only from inside this folder, never .env or a key file.\n"
+                    f"NEXT: Write the words to a file in linkedin/inbox/ with your file-writing tool, then pass that file.")
+            try:
+                raw = sys.stdin.buffer.read(FILE_MAX + 1) if f == "-" else Path(f).read_bytes()[:FILE_MAX + 1]
+                text = raw.decode("utf-8-sig")
+            except (OSError, UnicodeDecodeError):
+                die(f"Cannot read {opt}-file {f} as UTF-8 text.")
+            if len(raw) > FILE_MAX:
+                die(f"{opt}-file {f} is over {FILE_MAX:,} bytes. Keep the part that matters.")
+            if CONTROL.search(text):
+                die(f"{opt}-file {f} holds a control character (such as a NUL byte), so it is not plain words. Write the words to it again as plain text.")
+            inline = text.rstrip("\r\n")
+        if inline is None and n in required:
+            die(f"Give {opt} or {opt}-file.")
+        setattr(a, n, inline if inline is not None else "")
 
 
 def load(path):
@@ -581,20 +661,29 @@ def cmd_handoff(a):
     probs = prospect_problems(d, a.premium, a.pipeline)
     if probs:
         die(f"{len(probs)} thing(s) to fix first. Run: li_prospect.py check")
-    q = lambda v: '"' + str(v).replace('"', "'") + '"'  # noqa: E731
+    sq = lambda v: "'" + str(v).replace("'", "%27") + "'"  # noqa: E731  (a web address, single-quoted: literal in bash, zsh and PowerShell)
     print("Log each person you decide to approach, then follow li_pipeline.py today. Nothing is sent by either tool.")
-    print("If there is no pipeline file yet, create it first: li_pipeline.py settings --premium yes|no\n")
+    print("If there is no pipeline file yet, create it first: li_pipeline.py settings --premium yes|no")
+    print("Names, roles, companies and notes are words other people wrote, so they never go inside a shell command: write each one "
+          "to the file named below with your file-writing tool (never through the shell), then run the line under it.\n")
     left = [p["name"] for p in d["prospects"] if p.get("fit") == "C"]
     if left:
         print("Left out, a poor fit (C): " + ", ".join(left) + "\n")
+    n = 0
     for p in d["prospects"]:
         if p.get("fit") == "C":
             continue
+        n += 1
         h = p["hook"]
-        line = (f"li_pipeline.py add --name {q(p['name'])} --url {p['url']} --role {q(p['role'])} --company {q(p['company'])} "
+        words = [(k, p[k]) for k in ("name", "role", "company")] + ([("note", h["note"])] if h.get("note") else [])
+        f = {k: f"linkedin/inbox/p{n}-{k}.txt" for k, _ in words}
+        print(f"{n}. Fit {p['fit']}. Write these files first:")
+        for k, v in words:
+            print(f"   {f[k]}: {v}")
+        line = (f"   li_pipeline.py add --name-file {f['name']} --url {sq(p['url'])} --role-file {f['role']} --company-file {f['company']} "
                 f"--signal {SIGNAL[h['kind']]} --fit {p['fit']}" + (" --connected" if p.get("connected") else "")
-                + (f" --link {h['link']}" if h.get("link") else "") + (f" --note {q(h['note'])}" if h.get("note") else ""))
-        print(line)
+                + (f" --link {sq(h['link'])}" if h.get("link") else "") + (f" --note-file {f['note']}" if h.get("note") else ""))
+        print(line + "\n")
 
 
 def main():
@@ -603,16 +692,17 @@ def main():
     p = sub.add_parser("searches"); p.add_argument("plan"); p.set_defaults(fn=cmd_searches)
     p = sub.add_parser("network"); p.add_argument("plan"); p.add_argument("csv"); p.add_argument("--max", type=int, default=40); p.set_defaults(fn=cmd_network)
     p = sub.add_parser("check"); p.add_argument("file"); p.add_argument("--premium", action="store_true"); p.add_argument("--pipeline"); p.add_argument("--business-file"); p.set_defaults(fn=cmd_check)
-    p = sub.add_parser("opener"); p.add_argument("--kind", required=True); p.add_argument("--hook", default=""); p.add_argument("--text", required=True)
-    p.add_argument("--premium", action="store_true"); p.add_argument("--business-file"); p.set_defaults(fn=cmd_opener)
+    p = sub.add_parser("opener"); p.add_argument("--kind", required=True); p.add_argument("--hook"); p.add_argument("--hook-file"); p.add_argument("--text"); p.add_argument("--text-file")
+    p.add_argument("--premium", action="store_true"); p.add_argument("--business-file"); p.set_defaults(fn=cmd_opener, words=("hook", "text"))
     p = sub.add_parser("next"); p.add_argument("--stage", required=True, choices=STAGES); p.add_argument("--exchanges", type=int, default=0); p.set_defaults(fn=cmd_next)
-    p = sub.add_parser("say"); p.add_argument("--stage", required=True, choices=STAGES); p.add_argument("--text", required=True)
-    p.add_argument("--exchanges", type=int, default=0); p.add_argument("--they-asked", action="store_true"); p.add_argument("--business-file"); p.set_defaults(fn=cmd_say)
+    p = sub.add_parser("say"); p.add_argument("--stage", required=True, choices=STAGES); p.add_argument("--text"); p.add_argument("--text-file")
+    p.add_argument("--exchanges", type=int, default=0); p.add_argument("--they-asked", action="store_true"); p.add_argument("--business-file"); p.set_defaults(fn=cmd_say, words=("text",))
     p = sub.add_parser("handoff"); p.add_argument("file"); p.add_argument("--premium", action="store_true"); p.add_argument("--pipeline"); p.set_defaults(fn=cmd_handoff)
-    p = sub.add_parser("comment"); p.add_argument("--post", default=""); p.add_argument("--text", required=True); p.set_defaults(fn=cmd_comment)
-    p = sub.add_parser("reply"); p.add_argument("--text", required=True); p.set_defaults(fn=cmd_reply)
+    p = sub.add_parser("comment"); p.add_argument("--post"); p.add_argument("--post-file"); p.add_argument("--text"); p.add_argument("--text-file"); p.set_defaults(fn=cmd_comment, words=("post", "text"))
+    p = sub.add_parser("reply"); p.add_argument("--text"); p.add_argument("--text-file"); p.set_defaults(fn=cmd_reply, words=("text",))
     p = sub.add_parser("brief"); p.add_argument("file"); p.set_defaults(fn=cmd_brief)
     a = ap.parse_args()
+    from_files(a, getattr(a, "words", ()), required=("text",))
     a.fn(a)
 
 

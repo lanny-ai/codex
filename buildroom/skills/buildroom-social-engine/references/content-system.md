@@ -1,0 +1,134 @@
+# The content system
+
+Three posts a week a busy expert can keep up for a year, built from their own words, on 3 or 4 topics that point at the offer, plus one real-person Reel a week made with the Video Director. The skill drafts; the member edits and posts. A member with a full story bank may choose five or seven a week; three stays the default, and a thin post is never used to fill a day.
+
+Platform facts carry their source type and date (`platform-principles.md` explains the tags). Last checked December 2026. Everything untagged is Build Room practice.
+
+## 1. Pillars (3 or 4, held for 90 days)
+
+Viewers can see and edit the topics Instagram thinks they like [press: The Next Web and Social Media Today, Jun 2026], so a member who posts about everything gives Instagram, and readers, nothing to file them under. Build the pillars from the file:
+
+| Pillar | Comes from | Job |
+|---|---|---|
+| **Know-how and point of view:** how the member thinks about the buyer's core problem | §3 method, §4 differentiator | Designed to invite saves and sends |
+| **Proof:** client wins, before and after, process breakdowns | §18 proof vault with `social` scope, §3 results | The bridge to a conversation |
+| **Personal and values:** lessons, mistakes, why the member works this way | §17 Compass, §1 story | Trust; makes the member a person |
+| **Behind the scenes** (optional fourth): what working together looks like | §3 delivery, §11 onboarding | Answers "how does it work?" before it is asked |
+
+Name each pillar in the buyer's words, not the member's ("Finding work after 50", not "Career transition coaching"). The member confirms or edits. Write them to `social/pillars.md` with the date 90 days out, and to §14.
+
+## 2. Capture before drafting
+
+The member's specific stories are the one thing no one else can post. So the skill never invents a story, a client, a number or a quote. It collects them.
+
+**The weekly capture (20 minutes, voice or typed):** three prompts, one at a time. Good prompts ask for a specific moment:
+- "Tell me about the last time a client [situation from §2]. What happened, what did you do, what changed?"
+- "What do most people get wrong about [pillar topic]? When did you first notice?"
+- "What is a mistake you made early on that you would stop a younger you from making?"
+- "A client asked you [real question from §15 or §2 objections]. What did you say?"
+- "Show me a photo from your work this week. What is going on in it?"
+
+Keep a **story bank** (`social/story-bank.md`): each story with the date told, the pillar, the facts (who, when, numbers), whether a client is named, whether the Proof Engine holds `social` permission, any photos the member owns, and which posts have used it.
+
+## 3. Formats
+
+| Format | When | Size and how it is made |
+|---|---|---|
+| **Carousel** | The default for teaching: a method, a checklist, mistakes to avoid | 6 to 10 slides (the app takes up to 20 [press: MacRumors, Aug 8, 2024]; scheduling through Meta's API is reportedly capped at 10 [press: MacRumors, Aug 8, 2024; unverified]). 1080x1440 (3:4) by default or 1080x1350 (4:5) [press: 9to5Mac, May 29, 2025]. Rendered by `render_social.mjs`, flat and typographic from the brand kit |
+| **Single card** | One sharp idea, a quote from the member, an announcement | 1080x1440 or 1080x1350 |
+| **Real photo** | The member at work, their space, a moment from the story | The member's own photo; alt text drafted |
+| **Reel** | Once a week: the member on camera, or off camera (below) | 9:16 at 1080x1920 [Meta official: Instagram creators blog, Jan 2025]; the brief here (`reels-brief.md`), filming and editing by the **Video Director** |
+| **Story frames** | Every post day: a teaser, a poll, a link sticker to the opt-in | 1080x1920; keep text out of the top and bottom 250 px (a community convention, not a Meta rule [press: various guides, n.d.]) |
+| **Facebook Page post** | The same idea, adapted (`facebook-and-groups.md`) | 1080x1350 (4:5) or 1080x1080 (1:1) |
+
+**Off camera.** A member who will not appear on camera is never pushed and never offered an avatar. The weekly Reel becomes a **voice-over** Reel (their voice over their own photos or work footage), a **hands-and-screen** Reel (their hands, desk or screen while they explain), or a **text-on-video** Reel with no talking (on-screen text over their own footage). Each is still original and still the member's own voice or work. Or the member chooses no Reels, and the calendar puts a carousel in the Reel slot.
+
+**Slide 2 stands on its own.** Instagram may show a carousel again starting from its second slide [press: Uppbeat write-up of an interview with Instagram's head, Nov 3, 2026], so slide 2 has its own headline and makes sense without slide 1.
+
+**Text stays inside the 3:4 safe area.** The profile grid crops thumbnails to 3:4 at the center [press: Business Today, Jan 20, 2025], so a 4:5 image keeps every word inside the center 3:4 crop.
+
+**Readable on a phone:** large type, high contrast, one idea per slide, at most about 12 words in a headline.
+
+**Alt text for every image and every slide** [Meta official: Instagram Help, alt text, n.d.]: one plain sentence that starts with the words on the image, then says what it shows; no "Slide 2:" label (Instagram says which slide it is) and no colors, typefaces or layout, which the checker marks as a LOOK. Stories have no alt text field, so their key words go in the caption [Meta official: Instagram accessibility announcement, Nov 28, 2018].
+
+**No stock photos, no borrowed images, no AI picture by default.** An AI-made picture only when the member asks and pays (`provider-signup.md`), with the AI label reminder when it looks real (`account-safety.md`).
+
+## 4. Hooks: three options every time
+
+Instagram tells creators to hook the viewer in the first 3 seconds [Meta official: Instagram creators blog, Aug 2022, updated Apr 2023]. For every post, write three hooks at different strengths and let the member choose:
+- **A. The question or curiosity gap:** "Why do good résumés get no replies after 50?"
+- **B. The plain bold claim:** "Your résumé is not the problem. Your first line is."
+- **C. The story start:** "Last spring a client sent 80 applications and heard nothing."
+
+Each hook works as slide 1, as the Reel's on-screen text, and as the caption's first line. One topic per hook, in the buyer's words.
+
+## 5. The caption
+
+- **The first line restates the chosen hook** with the topic's key words; Instagram says keywords belong in the caption [Meta official: Instagram creators blog, Aug 2022, updated Apr 2023].
+- **At most 2,200 characters** (widely reported limit [vendor: Metricool, n.d., a 2026 page]). Most captions are much shorter; a long story caption goes through Halbert.
+- **At most 5 hashtags, specific, at the end** [press: Social Media Today, Dec 18, 2025]. Hashtags tell Instagram what a post is about; they are not a reach trick [press: Social Media Today, Feb 2025 and May 2025].
+- **No "link below", "link in caption" or "click the link".** Caption links are not clickable for most accounts [press: PetaPixel, Mar 16, 2026]. Say "link in bio", "DM me", or use a Story link sticker. On Facebook the link goes in the first comment, and the caption may say "link in the first comment" only when the first comment holds it; any other "link below" wording is out on both platforms.
+- **One call to action, soft,** in most posts: "Save this for your next application", "Send this to a friend who is starting over", "DM me if this is you".
+- Written through **Kern** (`kern-framework.md`): one person to one person, specific, calm. Never: capitals for emphasis, urgency, scarcity, countdowns, or anything that reads like a growth creator.
+- **Draft label:** every draft carries "draft, edit before posting" and lists the facts it used from the story bank.
+
+## 6. The shareability check
+
+Sends per reach is the signal Instagram's head names most for reaching new people [press: Social Media Today quoting Adam Mosseri, Jan 22, 2025; Uppbeat write-up, Nov 3, 2026]. Every post carries one line: **"Who would they send this to, and why?"** A good answer names a person and a reason: "A friend who just got laid off, because slide 4 is the script for the first call." If there is no good answer, the post is not ready. People pass a post on when it makes them look helpful, says what they already think, settles an argument, or names a feeling they could not put into words.
+
+## 7. Originality and the value-to-offer rotation
+
+**Original only.** Instagram and Facebook hold back accounts that mostly repost others' work [press: TechCrunch, Apr 30, 2026; Meta official: Meta newsroom, Mar 13, 2026]. Every post is built from the member's own stories, photos, opinions and permitted client wins. Never reposts, quote cards of other people's words, screenshots of other posts, or "via @someone" content.
+
+**Mostly value.** An offer post (a direct invitation to buy or book) goes out at most about one in ten posts unless the member chooses otherwise; `social_log.py next-kind` keeps the count. The bio and the soft call to action do the selling the rest of the time.
+
+**Winners.** Posts that did well on scorecard day (saves, sends, DMs started) are copied to `social/winners/` with a line on why; the next drafts read them first and borrow the shape, never the words.
+
+## 8. Comment-keyword offers (the policy)
+
+The one rule for the whole Build Room on Instagram and Facebook:
+
+- **Instagram only.** Never on Facebook.
+- **At most one post in four** carries a keyword ask. The window rolls: in any four Instagram posts in a row, planned or logged, at most one asks for a comment keyword. `social_check.py` checks this against `social/log.json`.
+- **Only for a real resource** that exists today, from **Lead Capture** §7 or one the member already has, named in the post ("my 5-day career change guide").
+- **The first DM asks a question or offers a button** ("Want the guide? Tap Yes"). A comment alone does not open the 24-hour messaging window; the person's reply does [Meta official: Instagram Platform, Private Replies, n.d.; GoHighLevel official: Instagram DM action article, n.d.].
+- **The resource goes out after the person replies,** within 24 hours of their reply.
+- **One private reply per comment, within 7 days** [Meta official: Instagram Platform, Private Replies, n.d.]. No sequences to people who never answered.
+- **Tell commenters to check Message Requests:** DMs to people who do not follow the account land there [Meta official: Instagram Platform, Private Replies, n.d.].
+- Bait is refused, always: "comment YES if you agree", "tag 3 friends", "type 1 if". Instagram said genuine lead offers are not bait, but asks made only to game reach are [press: Social Media Today quoting Instagram, Jun 2024].
+
+Members sending by hand follow the same shape: one helpful message, then wait. GoHighLevel members build the workflow from `ghl-setup.md`.
+
+## 9. Facebook
+
+The same idea, adapted for a Page: a plainer caption, no comment-keyword ask, and the link in the first comment when the post needs one [press: TechCrunch, Dec 17, 2025, on Facebook's link-post test]. Groups mode is for useful answers in groups the member's buyers already join, never a link drop. Details in `facebook-and-groups.md`.
+
+## 10. The post gate (before the member sees a draft as ready)
+
+Show the gate filled in under every draft. A draft that fails a line is fixed before the member sees it. `social_check.py` checks the lines it can read for; it is a backstop, not the gate itself. It catches common shapes; new wording can get past it, so these rules come first. Resolve every `promise` LOOK it prints before the post is approved: reword the line, or confirm in one sentence why it is not a promise of a result.
+
+**Truth and permission**
+- [ ] Built on the member's own story, photo or opinion (named in the draft notes); nothing invented
+- [ ] Every number and name traceable to the file or the story bank
+- [ ] A client story only with `social` scope in the Proof Engine; any relationship disclosed; a typical result beside a standout one
+- [ ] No §18 never-say claim, no §1 retired line or paraphrase, no open offer element unless confirmed this session
+- [ ] No promise of followers, reach, income, clients or results
+- [ ] Every `promise` LOOK from the checker resolved: reworded, or one sentence on why it is not a promise
+
+**Craft**
+- [ ] On one pillar; one topic; the buyer's words
+- [ ] Three hooks offered; the chosen one is slide 1 and the caption's first line
+- [ ] Slide 2 stands on its own; text inside the 3:4 safe area; readable at phone size
+- [ ] Alt text for every image and slide
+- [ ] The shareability line filled in
+- [ ] Kern checks pass; draft label and facts list present
+
+**Platform**
+- [ ] At most 5 hashtags; at most 2,200 characters; no "link below"
+- [ ] No bait; a keyword ask only per §8
+- [ ] Offer posts within the rotation
+- [ ] AI label reminder if a realistic AI picture is used
+
+## 11. The calendar
+
+`social/calendar.md`: four weeks ahead, the chosen number of posts a week plus the weekly Reel (or the carousel in its slot when the member chose no Reels), each with the pillar, the format, the story it uses, value or offer, keyword or not, the planned day, and its status (idea, drafted, approved, posted with link). The member posts by hand, or approves the week for GoHighLevel Social Planner, then tells the skill "I posted it".

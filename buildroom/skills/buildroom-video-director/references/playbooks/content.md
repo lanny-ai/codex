@@ -7,7 +7,7 @@
 - **Shorts:** 30–90 s, 9:16. One idea each.
 - **Long-form:** 4–12 min, 16:9, chapters. One promise each.
 - **Structures:** One mistake; Myth vs fact; How I'd do it; Story; Long-form teach (`story-structures.md`).
-- **Script:** Kern for shorts; Halbert's story discipline for long-form openings and stories. The ask is soft: save, follow, comment a keyword for a free resource, or the lead magnet from §7. Never a hard sell in every video.
+- **Script:** Kern for shorts; Halbert's story discipline for long-form openings and stories. The ask is soft: save, follow, or the lead magnet from §7. A comment-keyword ask is Instagram only, at most one in four posts in a row, and only for a real named resource (the lead magnet from §7): the first DM asks a question or offers a button, the resource goes after the person replies, and commenters are told to check Message Requests. Never on Facebook. The Social Engine's `content-system.md` holds the policy. Never a hard sell in every video.
 
 ## The series (do this before the first video)
 

@@ -320,7 +320,7 @@ def main():
     # ---- gaps for the flywheel
     rc, out, _ = run(w, AUDIT, "gaps", af)
     g = json.loads(out)
-    check("gaps: the problems no tool fixes yet, as labels and counts", g["kinds"] == {"gap-social-calendar": 1}, out)
+    check("gaps: the problems no tool fixes yet, as labels and counts", g["kinds"] == {}, out)
     sys.path.insert(0, str(ROOT / "connector"))
     sys.dont_write_bytecode = True
     import usage
@@ -329,6 +329,8 @@ def main():
     check("gaps: nothing about the business is in it", "Rosa" not in out and "Mesa" not in out)
     rc, out, _ = run(w, AUDIT, "catalog")
     check("catalog command: lists every check with its fix", rc == 0 and len(json.loads(out)["checks"]) == 32)
+    sr = [c for c in json.loads(out)["checks"] if c["id"] == "social-rhythm"]
+    check("catalog command: a quiet social profile now points at the Social Engine", sr and sr[0]["fixed_by"] == "buildroom-social-engine" and sr[0]["say"] == "Build my social engine" and sr[0]["no_tool_yet"] is None, sr)
 
     # ---- who prepared it, from the member's own files
     m = w / "member"

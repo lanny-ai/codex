@@ -9,7 +9,7 @@ Exit code 0 when every check passes.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402  (no __pycache__ in the skill folder or here)
-import datetime as dt, json, os, re, shutil, subprocess, tempfile  # noqa: E402
+import datetime as dt, json, os, re, shlex, shutil, subprocess, tempfile  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -574,6 +574,9 @@ def main():
                   and json.loads((work / "renders/banner.report.json").read_text())["result"] == "PASS", out[-300:])
             pdf = (work / "renders/deck.pdf").read_bytes() if (work / "renders/deck.pdf").exists() else b""
             check("renderer: carousel PDF has one page per slide", len(re.findall(rb"/Type\s*/Page[^s]", pdf)) == 5, out[-300:])
+            ok, out = run(["node", S / "render_linkedin.mjs", "banner.json"], work / "specs", ok_codes=(0, 1))
+            check("renderer: without --out the first spec is still rendered (into renders/)", (work / "specs/renders/banner.png").exists()
+                  and "banner (banner)" in out, out[-300:])
             ok, out = run(["node", S / "render_linkedin.mjs", "specs/long.json", "--out", "renders"], work, ok_codes=(1,))
             check("renderer: copy too long for the banner fails the fit check", ok and "text fits" in out, out[-300:])
             nofont = {**brand, "display_font": "Missing Display", "body_font": "Missing Body",
@@ -717,7 +720,7 @@ def main():
         check("check: more than twenty at a time is refused", "at most 20 at a time" in pc([P(url=f"https://www.linkedin.com/in/p{i}") for i in range(21)])[1])
         pc([P()])
         code, out = lp("handoff", pf)
-        check("handoff: prints the pipeline line for each person, and sends nothing", code == 0 and "li_pipeline.py add --name \"Dana Ruiz\"" in out and "--signal sig:posted-problem --fit A --connected" in out and "Nothing is sent" in out)
+        check("handoff: prints the pipeline line for each person, and sends nothing", code == 0 and "li_pipeline.py add --name-file linkedin/inbox/p1-name.txt" in out and "linkedin/inbox/p1-name.txt: Dana Ruiz" in out and "--signal sig:posted-problem --fit A --connected" in out and "Nothing is sent" in out)
         code, out = lp("next", "--stage", "problem")
         check("next: each stage says what the message is for and forbids naming the problem for them", code == 0 and "Do not name the problem for them" in out and "One question." in out and "move to: cost" in out)
         check("next: an invitation before two real exchanges is held back", "WAIT" in lp("next", "--stage", "invite", "--exchanges", "1")[1] and "WAIT" not in lp("next", "--stage", "invite", "--exchanges", "2")[1])
@@ -856,6 +859,87 @@ def main():
     check("prospector: the conversation is one question at a time and promises nothing", "**One question.**" in pref and "Never name the problem for them." in pref and "nothing here promises replies, calls or clients" in pref
           and "\u2014" not in pref and "\u2013" not in pref and "NEPQ" not in pref and "NEPQ" not in lsrc)
     check("skill: the Prospector is a mode with its own phrases", "find me leads on LinkedIn" in lsk.split("---")[1] and "**Prospector**" in lsk and "sig:fit" in lsk)
+
+    # ---- words someone wrote go in a file, never inside a shell command ----
+    fw = work / "files"; fw.mkdir()
+    nasty = 'How much is it? $(touch PWNED) `touch PWNED2` "quoted" it\'s $500 or $1,000?'
+    (fw / "msg.txt").write_text(nasty + "\n", encoding="utf-8")
+    ok, out = run([py, LP, "reply", "--text-file", "msg.txt"], fw)
+    check("prospector: reply --text-file reads the words from a file and runs nothing", ok and "KIND   price" in out
+          and not (fw / "PWNED").exists() and not (fw / "PWNED2").exists(), out[-300:])
+    p = subprocess.run([py, str(LP), "reply", "--text-file", "-"], cwd=fw, input="Not right now, maybe next quarter.", capture_output=True, text=True)
+    check("prospector: --text-file - reads standard input", p.returncode == 0 and "KIND   not_now" in p.stdout, p.stdout[-300:])
+    ok, out = run([py, LP, "reply", "--text", "x", "--text-file", "msg.txt"], fw, ok_codes=(2,))
+    check("prospector: --text and --text-file together are refused", ok and "not both" in out, out[-300:])
+    (fw / "post.txt").write_text("Hiring a second hygienist took us four months this year.", encoding="utf-8")
+    (fw / "c.txt").write_text("Four months for a hygienist matches what I hear. The practices that hire fastest start before they are desperate.", encoding="utf-8")
+    ok1, out1 = run([py, LP, "comment", "--post-file", "post.txt", "--text-file", "c.txt"], fw, ok_codes=(0, 1))
+    ok2, out2 = run([py, LP, "comment", "--post", (fw / "post.txt").read_text(), "--text", (fw / "c.txt").read_text()], fw, ok_codes=(0, 1))
+    check("prospector: comment --post-file/--text-file gives the same result as the inline options", ok1 and out1 == out2, out1[-300:])
+    (fw / "d.txt").write_text("Dana, saw your post on the second hygienist. How long has the search been running?", encoding="utf-8")
+    ok1, out1 = run([py, LP, "say", "--stage", "open", "--text-file", "d.txt"], fw, ok_codes=(0, 1))
+    ok2, out2 = run([py, LP, "say", "--stage", "open", "--text", (fw / "d.txt").read_text()], fw, ok_codes=(0, 1))
+    check("prospector: say --text-file matches say --text", ok1 and out1 == out2, out1[-300:])
+    ok1, out1 = run([py, LP, "opener", "--kind", "DM", "--hook-file", "post.txt", "--text-file", "d.txt"], fw, ok_codes=(0, 1))
+    ok2, out2 = run([py, LP, "opener", "--kind", "DM", "--hook", (fw / "post.txt").read_text(), "--text", (fw / "d.txt").read_text()], fw, ok_codes=(0, 1))
+    check("prospector: opener --hook-file/--text-file match the inline options", ok1 and out1 == out2, out1[-300:])
+    FP = fw / "pipeline.json"
+    run([py, L, "settings", FP, "--date", "2026-10-01"], fw)
+    run([py, L, "add", FP, "--name", "Dana", "--url", "https://www.linkedin.com/in/dana", "--signal", "sig:event", "--connected", "--date", "2026-10-02"], fw)
+    (fw / "note.txt").write_text("Met at the $500 dinner; ask about `scheduling` $(date)", encoding="utf-8")
+    ok, out = run([py, L, "touch", FP, "1", "--template", "D1", "--text-file", "msg.txt", "--note-file", "note.txt", "--date", "2026-10-03"], fw)
+    rec = json.loads(FP.read_text())["people"][0] if FP.exists() else {}
+    check("pipeline: touch --text-file and --note-file store the words byte for byte and run nothing",
+          ok and rec.get("touches", [{}])[-1].get("chars") == len(nasty) and rec.get("notes") == [(fw / "note.txt").read_text()]
+          and not (fw / "PWNED").exists(), out[-300:])
+    ok, out = run([py, L, "move", FP, "1", "qualified", "--note", "a", "--note-file", "note.txt"], fw, ok_codes=(2,))
+    check("pipeline: --note and --note-file together are refused", ok and "not both" in out, out[-300:])
+    long = fw / "long.txt"; long.write_text("x" * 250, encoding="utf-8")
+    run([py, L, "add", FP, "--name", "Lee", "--url", "https://www.linkedin.com/in/lee", "--signal", "sig:event", "--date", "2026-10-02"], fw)
+    ok, out = run([py, L, "touch", FP, "2", "--template", "C2", "--text-file", "long.txt"], fw, ok_codes=(2,))
+    check("pipeline: a --text-file goes through the same length check", ok and "connection note is 250 characters" in out, out[-300:])
+    hp = fw / "prospects.json"
+    hp.write_text(json.dumps({"prospects": [{"name": "Dana Ruiz", "url": "https://www.linkedin.com/in/danaruiz", "role": "Owner", "company": "Ruiz Dental",
+        "fit": "A", "why": ["Owner of a two-location dental practice"], "connected": True,
+        "hook": {"kind": "post", "note": "Posted about a $5,000 `chair` $(whoami)", "link": "https://www.linkedin.com/posts/x"},
+        "opener": {"kind": "DM", "text": "Dana, your post on the $5,000 chair caught my eye. How did the team take it?"}}]}))
+    ok, out = run([py, LP, "handoff", hp], fw, ok_codes=(0, 2))
+    check("prospector: handoff lines pass every word through a file (name, role, company, note), never inline",
+          "--note-file linkedin/inbox/p1-note.txt" in out and "linkedin/inbox/p1-note.txt: Posted about a $5,000 `chair` $(whoami)" in out
+          and "--role-file linkedin/inbox/p1-role.txt" in out and "--company-file linkedin/inbox/p1-company.txt" in out
+          and not re.search(r"--(?:name|role|company|note) ", out), out[-400:])
+    # the printed line, run in bash after writing the files, stores the words exactly and runs nothing
+    (fw / "linkedin/inbox").mkdir(parents=True, exist_ok=True)
+    for ln in out.splitlines():
+        m = re.match(r"\s+(linkedin/inbox/p1-\w+\.txt): (.*)$", ln)
+        if m:
+            (fw / m.group(1)).write_text(m.group(2), encoding="utf-8")
+    cmd = next((ln.strip() for ln in out.splitlines() if ln.strip().startswith("li_pipeline.py add")), "")
+    HP = fw / "handoff-pipeline.json"
+    run([py, L, "settings", HP, "--date", "2026-10-01"], fw)
+    r = subprocess.run(["bash", "-c", f"{shlex.quote(py)} {shlex.quote(str(L))} " + cmd.replace("li_pipeline.py add", f"add {shlex.quote(str(HP))}", 1)
+                        + " --date 2026-10-02"], cwd=fw, capture_output=True, text=True)
+    rec = json.loads(HP.read_text())["people"][0] if HP.exists() and json.loads(HP.read_text())["people"] else {}
+    check("pipeline: add --name-file/--role-file/--company-file/--note-file store the handoff's words exactly",
+          r.returncode == 0 and rec.get("name") == "Dana Ruiz" and rec.get("role") == "Owner" and rec.get("company") == "Ruiz Dental"
+          and rec.get("notes") == ["Posted about a $5,000 `chair` $(whoami)"] and not (fw / "whoami").exists(), r.stdout + r.stderr)
+    # QA R-A D1 and D5: a words file is never .env, a key file, outside the folder, or full of control characters
+    (fw / ".env").write_text("GHL_TOKEN=pit-FAKE-SECRET-123\n", encoding="utf-8")
+    (fw / "my-api-key.txt").write_text("sk-FAKE-KEY\n", encoding="utf-8")
+    (fw / "inbox-link.txt").symlink_to(fw / ".env")
+    outside = work / "outside.txt"; outside.write_text("words from elsewhere", encoding="utf-8")
+    (fw / "nul.txt").write_bytes(b"abc\x00def")
+    for f, what in ((".env", ".env"), ("my-api-key.txt", "a file named like a key"), ("inbox-link.txt", "a symlink to .env"), (str(outside), "a file outside the folder")):
+        ok1, out1 = run([py, L, "reply", FP, "1", "--note-file", f], fw, ok_codes=(2,))
+        ok2, out2 = run([py, LP, "reply", "--text-file", f], fw, ok_codes=(2,))
+        ok3, out3 = run([py, L, "add", FP, "--name-file", f, "--url", "https://www.linkedin.com/in/zed", "--signal", "sig:event"], fw, ok_codes=(2,))
+        check(f"D1: li_pipeline and li_prospect refuse {what} as a words file, with REFUSED and NEXT, and print no key",
+              ok1 and ok2 and ok3 and all("REFUSED" in o and "NEXT" in o and "FAKE" not in o for o in (out1, out2, out3)), (out1 + out2 + out3)[-400:])
+    ok1, out1 = run([py, L, "reply", FP, "1", "--note-file", "nul.txt"], fw, ok_codes=(2,))
+    ok2, out2 = run([py, LP, "reply", "--text-file", "nul.txt"], fw, ok_codes=(2,))
+    check("D5: a NUL byte in a words file is refused", ok1 and ok2 and "control character" in out1 and "control character" in out2, out1 + out2)
+    check("D2: the usage lines show the file forms, never inline words", not re.search(r'--(?:text|hook|post|note|name|role|company) "', LP.read_text() + L.read_text())
+          and "--name-file" in L.read_text() and "PowerShell" in lsk)
 
     caches = [str(x) for x in SK.rglob("__pycache__")]
     check("no __pycache__ written into the skill folder", not caches, caches)

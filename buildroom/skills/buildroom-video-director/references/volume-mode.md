@@ -8,7 +8,7 @@ Volume costs money and attention. As stated in the 2026-05-20 Video Engine sessi
 
 ## The director's batch mode (the default)
 
-1. **The series plan (once a month).** From §2 pains and objections, §4 villain and differentiator, and §14: three or four topic pillars; 8–20 titles, each with its hook, structure (`story-structures.md`, content), and soft ask. The keyword call to action works well here: "Comment GUIDE and I'll send it" (the CRM listens for the keyword, captures the contact and delivers the free thing; GoHighLevel can do this). Approve the list, not each video.
+1. **The series plan (once a month).** From §2 pains and objections, §4 villain and differentiator, and §14: three or four topic pillars; 8–20 titles, each with its hook, structure (`story-structures.md`, content), and soft ask. The keyword call to action ("Comment GUIDE and I'll send it") is Instagram only, at most one in four posts in a row, and only for a real named resource (the lead magnet from §7): the first DM asks a question or offers a button, the resource goes after the person replies (GoHighLevel can run this), and commenters are told to check Message Requests. Never on Facebook. The Social Engine's `content-system.md` holds the policy. Approve the list, not each video.
 2. **Scripts, one at a time** through Kern, approved individually (the house rule holds even in volume).
 3. **One batch shoot.** One 30–45 minute session films the A-roll for the month: same outfit, same light, a teleprompter with every script, three takes of every hook (`shoot-list.md`).
 4. **Batch edit.** One `edit.json` per video from a series template (same brand cue, end card, caption template, music bed); `assemble_video.py` per video.

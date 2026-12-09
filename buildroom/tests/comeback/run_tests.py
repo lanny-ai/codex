@@ -210,7 +210,7 @@ def main():
 
     # ---- wired into Build Room OS
     skill, guide = (SK / "SKILL.md").read_text(), (ROOT / "connector/guide.html").read_text()
-    check("skill: named, and answers to the words on the guide", "name: buildroom-bring-them-back" in skill and '"bring-them-back","Bring Them Back","Bring them back"' in guide and '<span id="n1">47</span>' in guide)
+    check("skill: named, and answers to the words on the guide", "name: buildroom-bring-them-back" in skill and '"bring-them-back","Bring Them Back","Bring them back"' in guide and '<span id="n1">48</span>' in guide)
     check("skill: the three rules are in the session", "Only people who bought and agreed" in skill and "An honest message, at an honest pace" in skill and "You send nothing" in skill)
     check("skill: never sees the list, never says the owner is compliant", "See, import, clean or upload the customer list" in skill and "never tell them they are compliant" in skill)
     check("skill: carries the Business File contract", (SK / "references/business-file-protocol.md").is_file() and (SK / "references/business-file-template.md").is_file())
@@ -219,7 +219,7 @@ def main():
           and all("buildroom-bring-them-back" in (ROOT / p).read_text() for p in ("README.md", "rollout/MEMBER-README.md", "rollout/universal/CLAUDE.md")))
     cat = json.loads((ROOT / "skills/buildroom-local-presence-audit/assets/findings.json").read_text())
     rcu = next(f for f in cat["findings"] if f["id"] == "repeat-customers")
-    check("audit: 'past customers are never invited back' now leads here, and two gaps remain", rcu["tool"] == "buildroom-bring-them-back" and rcu["gap"] is None and sorted(cat["gaps"]) == ["local-pages", "social-calendar"])
+    check("audit: 'past customers are never invited back' now leads here, and two gaps remain", rcu["tool"] == "buildroom-bring-them-back" and rcu["gap"] is None and sorted(cat["gaps"]) == ["local-pages"])
     setup = (SK / "references/setup-and-counting.md").read_text()
     check("setup notes: unconfirmed menu names are said to be unconfirmed", "None of this has been confirmed against a live account" in setup and "Never tell the owner what number to expect" in setup)
     tree = ast.parse(KIT.read_text())

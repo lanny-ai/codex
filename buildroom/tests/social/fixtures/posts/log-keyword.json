@@ -1,0 +1,32 @@
+{
+ "posts": [
+  {
+   "id": "2026-11-24-ig",
+   "date": "2026-11-24",
+   "platform": "instagram",
+   "kind": "value",
+   "keyword": false
+  },
+  {
+   "id": "2026-11-26-ig",
+   "date": "2026-11-26",
+   "platform": "instagram",
+   "kind": "value",
+   "keyword": false
+  },
+  {
+   "id": "2026-11-28-ig",
+   "date": "2026-11-28",
+   "platform": "instagram",
+   "kind": "value",
+   "keyword": false
+  },
+  {
+   "id": "2026-11-30-ig",
+   "date": "2026-11-30",
+   "platform": "instagram",
+   "kind": "value",
+   "keyword": true
+  }
+ ]
+}

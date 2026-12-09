@@ -34,8 +34,7 @@
   "owner": "Only the owner knows; ask them, and record that they said it."
  },
  "gaps": {
-  "local-pages": "Local Pages",
-  "social-calendar": "Social Calendar"
+  "local-pages": "Local Pages"
  },
  "findings": [
   {
@@ -382,9 +381,9 @@
    "how": "look",
    "problem_when": "The newest post is more than a month old on every profile.",
    "why": "A profile that went quiet months ago raises the same doubt as old reviews.",
-   "tool": null,
-   "say": null,
-   "gap": "social-calendar",
+   "tool": "buildroom-social-engine",
+   "say": "Build my social engine",
+   "gap": null,
    "weight": 2,
    "fix_title": "Start posting again"
   },

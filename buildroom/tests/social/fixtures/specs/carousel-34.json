@@ -1,0 +1,9 @@
+{"id": "carousel-34", "layout": "ig-carousel", "ratio": "3:4", "brand": "../tokens.json",
+ "copy": {"author": "Pat Example, career coach"},
+ "slides": [
+  {"kind": "hook", "title": "Your résumé is *not* the problem. Your first line is.", "sub": "Six steps I use with people over 50", "alt": "Slide 1: cream card, large dark serif words: Your résumé is not the problem. Your first line is."},
+  {"kind": "point", "title": "Hiring managers read the top third, then decide", "body": "Put the one result they hire for in your first line.", "alt": "Slide 2: number 1, Hiring managers read the top third, then decide."},
+  {"kind": "point", "title": "Name the job, not your whole history", "body": "Use the title from the posting, word for word.", "alt": "Slide 3: number 2, Name the job, not your whole history."},
+  {"kind": "list", "title": "Cut these three lines", "items": ["Objective statements", "Every year before 2010", "References on request"], "alt": "Slide 4: a list of three lines to cut from a résumé."},
+  {"kind": "quote", "quote": "I rewrote one line and finally got a call back.", "who": "A reader, shared with permission", "alt": "Slide 5: a quote from a reader about rewriting one line."},
+  {"kind": "cta", "title": "Save this for your next application", "sub": "Free first line worksheet in my bio", "alt": "Slide 6: Save this for your next application, worksheet in the bio."}]}

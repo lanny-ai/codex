@@ -1,0 +1,56 @@
+{
+ "id": "2026-12-11-ig",
+ "date": "2026-12-11",
+ "platform": "instagram",
+ "kind": "value",
+ "format": "reel",
+ "pillar": "My own second act",
+ "topic": "What 28 years in a bank taught me",
+ "angle": "Four skills that came along, told on camera",
+ "based_on": "Story bank 1 and 3: leaving the bank at 54; knowing who to ask",
+ "hooks": [
+  "What did 28 years in a bank teach me?",
+  "What 28 years in a bank taught me.",
+  "On my last day at the bank I made a list."
+ ],
+ "hook_chosen": 1,
+ "caption": "What 28 years in a bank taught me.\n\nFour skills came with me into coaching, and none of them were on my résumé. Watch to the end for the one I almost left off.\n\nSend this to a friend who thinks they are starting from zero.\n\n#careerchange #over50 #secondact #newcareer",
+ "first_comment": "",
+ "share_check": "A friend who thinks they are starting from zero, because it shows four skills coming along to a new field.",
+ "slides": [],
+ "stories": [],
+ "images": [
+  {
+   "image": "renders/2026-12-11-cover_01.jpg",
+   "alt": "What 28 years in a bank taught me. Four skills that came with me.",
+   "ai": false
+  }
+ ],
+ "keyword": null,
+ "proof": [],
+ "ai_image": false,
+ "ai_label": false,
+ "reel": {
+  "seconds": 45,
+  "style": "on camera",
+  "hook_3s": "What 28 years in a bank taught me",
+  "beats": [
+   "Me at my desk with the list I wrote on my last day at the bank",
+   "Calm on the bad day: the branch flood in 2009",
+   "Explaining hard things simply: training every new teller",
+   "Knowing who to ask, and finishing what you start",
+   "Which one is yours? Send this to a friend"
+  ],
+  "on_screen": [
+   "What 28 years in a bank taught me",
+   "1. Calm on the bad day",
+   "2. Explaining hard things simply",
+   "3. Knowing who to ask",
+   "4. Finishing what you start",
+   "Which one is yours?"
+  ],
+  "cover": "What 28 years in a bank taught me",
+  "handoff": "Video Director",
+  "avatar": false
+ }
+}

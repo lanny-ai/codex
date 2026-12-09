@@ -1,0 +1,35 @@
+{
+ "id": "2026-12-11-ig",
+ "date": "2026-12-11",
+ "platform": "instagram",
+ "kind": "value",
+ "format": "story",
+ "pillar": "Job hunting after 50",
+ "topic": "Why good résumés get no replies",
+ "angle": "The first line does the sorting",
+ "based_on": "My own story of rewriting my résumé in 2019 after 30 years in one job",
+ "hooks": [],
+ "hook_chosen": null,
+ "caption": "",
+ "first_comment": "",
+ "share_check": "A friend who is job hunting after 50, because it names the fix in one line they can use today.",
+ "slides": [],
+ "stories": [
+  {
+   "image": "renders/2026-12-11-ig_s1.png",
+   "text": "Did you post a résumé this week?",
+   "alt": "Story frame with a question about this week's résumé"
+  },
+  {
+   "image": "renders/2026-12-11-ig_s2.png",
+   "text": "New post: fix your first line",
+   "alt": "Story frame pointing to the new post about first lines"
+  }
+ ],
+ "images": [],
+ "keyword": null,
+ "proof": [],
+ "ai_image": false,
+ "ai_label": false,
+ "reel": null
+}

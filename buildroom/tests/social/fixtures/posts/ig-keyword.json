@@ -1,0 +1,71 @@
+{
+ "id": "2026-12-12-ig",
+ "date": "2026-12-12",
+ "platform": "instagram",
+ "kind": "value",
+ "format": "carousel",
+ "pillar": "Job hunting after 50",
+ "topic": "Why good résumés get no replies",
+ "angle": "The first line does the sorting",
+ "based_on": "My own story of rewriting my résumé in 2019 after 30 years in one job",
+ "hooks": [
+  "Why do good résumés get no replies after 50?",
+  "Your résumé is not the problem. Your first line is.",
+  "Last spring I sent 80 applications and heard nothing."
+ ],
+ "hook_chosen": 1,
+ "caption": "Your résumé is not the problem. Your first line is.\n\nI wrote a 5-day career change guide with the exact first lines I use with clients. Want it? Comment GUIDE and I will send it to you by DM. Check your Message Requests if you do not follow me.\n\n#careerchange #resumetips",
+ "first_comment": "",
+ "share_check": "A friend who is job hunting after 50, because it names the fix in one line they can use today.",
+ "slides": [
+  {
+   "image": "renders/2026-12-08-ig_01.png",
+   "headline": "Step 1 of the fix",
+   "alt": "Step 1 of the fix, in large type"
+  },
+  {
+   "image": "renders/2026-12-08-ig_02.png",
+   "headline": "Step 2 of the fix",
+   "alt": "Step 2 of the fix, in large type"
+  },
+  {
+   "image": "renders/2026-12-08-ig_03.png",
+   "headline": "Step 3 of the fix",
+   "alt": "Step 3 of the fix, in large type"
+  },
+  {
+   "image": "renders/2026-12-08-ig_04.png",
+   "headline": "Step 4 of the fix",
+   "alt": "Step 4 of the fix, in large type"
+  },
+  {
+   "image": "renders/2026-12-08-ig_05.png",
+   "headline": "Step 5 of the fix",
+   "alt": "Step 5 of the fix, in large type"
+  },
+  {
+   "image": "renders/2026-12-08-ig_06.png",
+   "headline": "Step 6 of the fix",
+   "alt": "Step 6 of the fix, in large type"
+  }
+ ],
+ "stories": [],
+ "images": [],
+ "keyword": {
+  "word": "GUIDE",
+  "resource": "my 5-day career change guide",
+  "from": "lead-capture",
+  "first_dm": "Thanks for asking! Want me to send the 5-day career change guide here?",
+  "resource_dm": "Here it is. Day 1 starts with your first line.",
+  "send_after_reply": true,
+  "comment_replies": [
+   "Sent you a DM, check your Message Requests.",
+   "Just messaged you!",
+   "Sent you a quick question by DM."
+  ]
+ },
+ "proof": [],
+ "ai_image": false,
+ "ai_label": false,
+ "reel": null
+}

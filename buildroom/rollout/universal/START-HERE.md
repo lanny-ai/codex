@@ -15,7 +15,7 @@ cd BuildRoom_OS
 claude
 ```
 
-The forty-three skills are picked up automatically from `.claude/skills/`. Say:
+The forty-eight skills are picked up automatically from `.claude/skills/`. Say:
 
 > I'm new to the Build Room — set me up.
 
@@ -63,7 +63,7 @@ The skills read and write `BUILDROOM_BUSINESS_FILE.md` in this folder automatica
 | `tools/Rent_Calculator.html` | Open in a browser: what your undocumented processes cost you. Copies a §9 block into your file. |
 | `tools/Business_File_Viewer.html` | Open in a browser: paste your Business File, see every section's status, your progress, the one session to run next, and your Build Plan. |
 | `tools/Brainstorm_Board.html` | Open in a browser: frame, diverge, cluster, dot-vote, decide, then "Copy for Claude." |
-| `skills/` | The forty-three skills, readable. `.claude/skills/` and `.codex/skills/` are identical copies the tools discover on their own. |
+| `skills/` | The forty-eight skills, readable. `.claude/skills/` and `.codex/skills/` are identical copies the tools discover on their own. |
 | `CLAUDE.md`, `AGENTS.md` | Tell Claude Code and Codex what this folder is. Don't delete them. |
 
 ## Updating to a new release
@@ -103,6 +103,7 @@ Or open Claude Code in this folder and say: "Update Build Room OS from my Downlo
 | "Make me ads" | Three different ad concepts from your file, copy one ad at a time, finished image ads in three sizes, reviewed, with a kit ready to upload |
 | "Make me a video" (ad, content, sales video, or "help me get a client testimonial video") | A directed video around your real face and footage: script, shoot list, edit, captions, review, ready to publish |
 | "Build my LinkedIn engine" (or "write my LinkedIn posts", "who should I message on LinkedIn today", "how is my LinkedIn doing") | A profile that converts, three posts a week in your own words, carousels, a 20-minute daily conversation routine, a pipeline and a weekly scorecard; you post and send everything yourself |
+| "Build my social engine" (or "help me with my Instagram", "what should I post on Facebook?", "what do I say to this DM?", "how is my Instagram doing?") | Instagram and Facebook in about 20 minutes a day: today's post in your own words with its finished images and caption, a bio that works like a landing page, Reel scripts, Facebook groups, what to say when someone replies, and a weekly scorecard (images need Claude Code or Codex; in a plain chat you make the pictures in Canva or on your phone); you approve and publish every post yourself (GoHighLevel scheduling is optional and in beta) |
 | "Plan my launch" (or "help me run a challenge", "I want to do a 3-day bootcamp", "is my launch ready", "how did my launch do") | A live event that sells: the launch math, the format, the one belief, invitation and reminder emails, the calendar file, the run-of-show, the close, a launch gate that catches a broken checkout before your audience does, follow-up by where each person stopped, and a debrief saved to your Obsidian vault |
 | "Build my webinar" (or "rehearse my webinar", "how did my webinar go", "why didn't my webinar sell") | The webinar itself, live and in your own voice: a 60-minute talk minute by minute that says up front there will be an offer, slides you can read from across the room with your notes in them, the sheet for whoever runs the chat, the registration page words, a one-page "what's on offer", a check before you go live, and a scorecard after every rehearsal and every run |
 | "Make my website look like me" (or "design my landing page", "set up my taste vault", "is my page ready to go live") | A look that is yours, not the generic AI look: screenshots you like filed in your Obsidian vault and read back to you in plain words, three very different versions of your landing page side by side, sliders to fine-tune the one you pick, images made with Kie.ai where your own photos run out, a check before it goes live, and your colours, fonts and sizes locked so every page, deck and ad after it matches |
