@@ -1607,6 +1607,66 @@ def registration_tests():
     check("buildroom_whats_new shows the Command Day row first", app.whats_new().startswith("| `BuildRoom_OS_2026-12-10`"))
 
 
+# --- M9: the demo and the worked example -------------------------------------------------------------------------------
+
+DEMO = SK / "assets/demo"
+
+
+def demo_tests():
+    check("planned list is empty (every reference SKILL.md names is written)", not PLANNED, PLANNED)
+    skill = rd(SK / "SKILL.md")
+    demo_line = next((l for l in skill.splitlines() if l.startswith("- **Demo**")), "")
+    check("SKILL.md Demo line: made up first, run nothing, write nothing, say once at the end, then offer Plan my day", all(x in demo_line for x in (
+        "made up", "Run nothing, write nothing", "say once that it was a demo", "\"Plan my day\"")), demo_line)
+    tmp = Path(tempfile.mkdtemp(prefix="commandday-example-"))
+    try:
+        out, demo = tmp / "example", tmp / "demo"
+        r = subprocess.run([sys.executable, "-B", str(HERE / "make_example.py"), "--out", str(out), "--demo", str(demo)],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
+                           env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"), timeout=600)
+        check("make_example.py rebuilds the week with the real scripts and the fake GoHighLevel (exit 0)", r.returncode == 0, r.stdout[-600:])
+        if r.returncode != 0:
+            return
+        tr = rd(out / "transcript.md")
+        steps = re.findall(r"^## \d+\. (.*?)\n\n```\n\$ (.*?)\n(.*?)```", tr, re.M | re.S)
+        checks = [(c, o) for _, c, o in steps if "day_check.py " in c]
+        check("example: every plan, brief and routine passes day_check.py with 0 to fix",
+              len(checks) == 6 and all("0 to fix," in o for _, o in checks)
+              and {"plan", "writes", "brief", "routine"} <= {c.split("day_check.py ")[1].split()[0] for c, _ in checks}, [c for c, o in checks if "0 to fix," not in o])
+        cmds = [c for _, c, _ in steps]
+        prev = [i for i, c in enumerate(cmds) if "ghl_day.py block" in c and "--yes" not in c]
+        yes = [i for i, c in enumerate(cmds) if "ghl_day.py block" in c and "--yes" in c]
+        appr = [i for i, c in enumerate(cmds) if "day_log.py approve" in c]
+        check("example: the GoHighLevel previews say 'Nothing was changed', and every --yes run follows the recorded yes",
+              prev and yes and appr and all("Nothing was changed." in steps[i][2] for i in prev) and max(prev) < appr[0] < min(yes)
+              and "Already done" in steps[yes[-1]][2], (prev, appr, yes))
+        bf = rd(out / "BUILDROOM_BUSINESS_FILE.md")
+        check("example: the Business File and the README say made up", "made up" in bf.lower() and "made up" in rd(out / "README.md").lower())
+        files = sorted(p for p in demo.rglob("*") if p.is_file())
+        same = [str(p.relative_to(demo)) for p in files if not (DEMO / p.relative_to(demo)).is_file()
+                or (DEMO / p.relative_to(demo)).read_bytes() != p.read_bytes()]
+        extra = [str(p.relative_to(DEMO)) for p in DEMO.rglob("*") if p.is_file() and not (demo / p.relative_to(DEMO)).is_file()]
+        first = []
+        for n in same[:2]:
+            got = (demo / n).read_text(encoding="utf-8").splitlines()
+            have = (DEMO / n).read_text(encoding="utf-8").splitlines() if (DEMO / n).is_file() else []
+            first += [(n, x[:100], y[:100]) for x, y in zip(got + [""] * len(have), have + [""] * len(got)) if x != y][:1]
+        check("assets/demo equals the rebuild's text files (rebuild with make_example.py --demo)", files and not same and not extra, (same + extra, first))
+    finally:
+        shutil.rmtree(str(tmp), ignore_errors=True)
+    names = [str(p.relative_to(DEMO)) for p in DEMO.rglob("*") if p.is_file()]
+    check("demo: no Business File, log, GoHighLevel record, key file or image",
+          names and not [n for n in names if re.search(r"BUSINESS_FILE|log\.json|ghl|\.env|\.(?:png|jpe?g|gif|webp|svg|pdf)$", n, re.I)], names)
+    check("demo: under 300 KB", sum(p.stat().st_size for p in DEMO.rglob("*") if p.is_file()) < 300 * 1024)
+    for p in sorted(DEMO.rglob("*")):
+        if p.is_file():
+            t = rd(p)
+            check("demo: {} says the business, people and numbers are made up".format(p.relative_to(DEMO)), "made up" in t.lower(), p.name)
+            mails = set(re.findall(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)", t))
+            hosts = set(re.findall(r"https?://([^/\s\"'<>)]+)", t))
+            check("demo: only example.com addresses in {}".format(p.relative_to(DEMO)), mails <= {"example.com"} and hosts <= {"example.com"}, mails | hosts)
+
+
 def python38_tests():
     for py in sorted(SCRIPTS.glob("*.py")):
         src = py.read_text(encoding="utf-8")
@@ -1651,6 +1711,7 @@ def main():
     handoff_tests()
     delegation_reference_tests()
     registration_tests()
+    demo_tests()
     python38_tests()
     for p in list(SK.rglob("__pycache__")) + list(HERE.rglob("__pycache__")):
         shutil.rmtree(str(p), ignore_errors=True)

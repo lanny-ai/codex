@@ -3,7 +3,7 @@
 _Made up for the Command Day demo: Rosa Delgado, Made-Up Coaching, every person, meeting and number here are invented._
 
 ## The problem, in the member's words
-"I type the same five questions into every enquiry email, and I lose the answers."
+"I type the same five questions into every inquiry email, and I lose the answers."
 
 ## Who uses it
 People who ask about the January group, and me when I read their answers.

@@ -2,7 +2,7 @@
 
 _Made up for the Command Day demo: Rosa Delgado, Made-Up Coaching, every person, meeting and number here are invented._
 
-Every command the assistant ran for Rosa Delgado's week, in order, run from the folder that holds the Business File, with its output. `<skill>` is the skill folder. GoHighLevel is the local fake with its test key.
+Every command the assistant ran for Rosa Delgado's week, in order, run from her own folder, with its output. `<skill>` is the skill folder. GoHighLevel is the local fake with its test key.
 
 ## 1. Monday, set up: the log with Rosa's work hours, peak hours, open window and time zone.
 
@@ -81,8 +81,8 @@ Recorded the plan for 2026-12-15.
 W1. Add "Focus: Call the three people who asked about the group pr..." from 09:00 to 10:30 on your own calendar, no one invited. To undo: Delete the block named 'Focus: Call the three people who asked about the group program' at 09:00 on Tuesday.
 W2. Add "Focus: Write Thursday's library talk outline" from 10:40 to 11:10 on your own calendar, no one invited. To undo: Delete the block named 'Focus: Write Thursday's library talk outline' at 10:40 on Tuesday.
 W3. Add "Focus: Finish the January welcome packet" from 15:00 to 15:45 on your own calendar, no one invited. To undo: Delete the block named 'Focus: Finish the January welcome packet' at 15:00 on Tuesday.
-H1. Hand off "Summarize last week's enquiries on one page" (ai-now).
-H2. Hand off "Draft replies to new group enquiries each morning" (agent-forge).
+H1. Hand off "Summarize last week's inquiries on one page" (ai-now).
+H2. Hand off "Draft replies to new group inquiries each morning" (agent-forge).
 NEXT: Show the member this numbered list and ask for their yes in their own words, in a turn of its own. Save their words to command-day/inbox/yes.txt and run: python3 day_log.py approve --date 2026-12-15 --items <the numbers they said yes to> --words-file command-day/inbox/yes.txt
 ```
 
@@ -173,17 +173,17 @@ NEXT: Give the member the phrase or the brief to copy, and add a §13 row with t
 ## 18. H2, a bigger agent: the Agent Forge brief, checked before Rosa sees it.
 
 ```
-$ python3 <skill>/scripts/day_check.py brief command-day/handoff/agent-forge-enquiry-replies.md --file BUILDROOM_BUSINESS_FILE.md
-Checked the Agent Forge brief command-day/handoff/agent-forge-enquiry-replies.md.
+$ python3 <skill>/scripts/day_check.py brief command-day/handoff/agent-forge-inquiry-replies.md --file BUILDROOM_BUSINESS_FILE.md
+Checked the Agent Forge brief command-day/handoff/agent-forge-inquiry-replies.md.
 
 0 to fix, 0 to look at.
-NEXT: Show the member the brief. To hand it over, they say 'Make me an agent' and give it command-day/handoff/agent-forge-enquiry-replies.md.
+NEXT: Show the member the brief. To hand it over, they say 'Make me an agent' and give it command-day/handoff/agent-forge-inquiry-replies.md.
 ```
 
 ## 19. Record the Agent Forge handoff with its brief.
 
 ```
-$ python3 <skill>/scripts/day_log.py handoff add --date 2026-12-15 --item H2 --file command-day/handoff/agent-forge-enquiry-replies.md
+$ python3 <skill>/scripts/day_log.py handoff add --date 2026-12-15 --item H2 --file command-day/handoff/agent-forge-inquiry-replies.md
 Recorded handoff 2026-12-15-H2 (agent-forge).
 NEXT: Give the member the phrase or the brief to copy, and add a §13 row with the owner and next step.
 ```
@@ -240,7 +240,7 @@ Free time 360 min; planned 30 min (8%); 1 block; 4 in later.
 NEXT: Run: python3 day_check.py plan command-day/days/2026-12-16.json
 ```
 
-## 25. The checker on Wednesday's plan.
+## 25. Wednesday: the checker on the plan.
 
 ```
 $ python3 <skill>/scripts/day_check.py plan command-day/days/2026-12-16.json --file BUILDROOM_BUSINESS_FILE.md --log command-day/log.json
@@ -250,7 +250,7 @@ Checked the plan for 2026-12-16.
 NEXT: Run: python3 day_check.py writes command-day/days/2026-12-16.json
 ```
 
-## 26. Record Wednesday's plan and the list to preview.
+## 26. Wednesday: record the plan and the list to preview.
 
 ```
 $ python3 <skill>/scripts/day_log.py day --date 2026-12-16
@@ -278,7 +278,7 @@ Recorded handoff 2026-12-16-H1 (build-it).
 NEXT: Give the member the phrase or the brief to copy, and add a §13 row with the owner and next step.
 ```
 
-## 29. Wednesday's one-card page.
+## 29. Wednesday: the one-card page.
 
 ```
 $ python3 <skill>/scripts/day_today.py build-day command-day/days/2026-12-16.json command-day/Today-2026-12-16.html --low-energy

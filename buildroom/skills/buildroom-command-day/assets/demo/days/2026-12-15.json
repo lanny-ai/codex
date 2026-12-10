@@ -126,7 +126,7 @@
  "handoffs": [
   {
    "id": "H1",
-   "title": "Summarize last week's enquiries on one page",
+   "title": "Summarize last week's inquiries on one page",
    "minutes": 20,
    "pile": "handoff",
    "route": "ai-now",
@@ -134,7 +134,7 @@
   },
   {
    "id": "H2",
-   "title": "Draft replies to new group enquiries each morning",
+   "title": "Draft replies to new group inquiries each morning",
    "minutes": 20,
    "pile": "handoff",
    "route": "agent-forge",

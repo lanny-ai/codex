@@ -69,7 +69,7 @@ FILE = {
         "Spark zone": "Group sessions and library talks",
         "Drain zone": "Admin, invoices and retyping the same intake questions"}),
     26: ("2026-12-07", "Founder Compass", {
-        "Automations I can hand work to": "New enquiry welcome · sends my welcome email and a link to book a call · GoHighLevel workflow"}),
+        "Automations I can hand work to": "New inquiry welcome · sends my welcome email and a link to book a call · GoHighLevel workflow"}),
 }
 # Template lines whose shape is not "label: value", replaced whole.
 LINES = {
@@ -106,8 +106,8 @@ TUE_TASKS = {
         {"id": "T5", "title": "Tidy the shared drive", "minutes": 30, "pile": "later"},
         {"id": "T6", "title": "Order new business cards", "minutes": 15, "pile": "later"},
         {"id": "T7", "title": "Sort the workshop photos", "minutes": 20, "pile": "later"},
-        {"id": "H1", "title": "Summarize last week's enquiries on one page", "minutes": 20, "pile": "handoff", "route": "ai-now"},
-        {"id": "H2", "title": "Draft replies to new group enquiries each morning", "minutes": 20, "pile": "handoff",
+        {"id": "H1", "title": "Summarize last week's inquiries on one page", "minutes": 20, "pile": "handoff", "route": "ai-now"},
+        {"id": "H2", "title": "Draft replies to new group inquiries each morning", "minutes": 20, "pile": "handoff",
          "route": "agent-forge"},
     ],
     "waiting": ["Priya's signed agreement", "The library's answer about the January room"],
@@ -119,12 +119,12 @@ WED_TOP = {"id": "T3", "pile": "top", "minutes": 30,
            "serves_priority": True}
 WED_HANDOFF = {"id": "H1", "title": "Build a simple intake form for the group", "minutes": 15, "pile": "handoff", "route": "build-it"}
 
-AGENT_FORGE = """# Agent Forge brief: draft replies to new group enquiries
+AGENT_FORGE = """# Agent Forge brief: draft replies to new group inquiries
 
 {note}
 
 ## Outcome
-Every new enquiry about the January group has a draft reply waiting in my drafts folder by 9:00, written in my voice. Done means I can read each draft and send it myself in under a minute.
+Every new inquiry about the January group has a draft reply waiting in my drafts folder by 9:00, written in my voice. Done means I can read each draft and send it myself in under a minute.
 
 ## Inputs it reads
 My inbox (new messages since yesterday), Business File §1 for how I talk and §3 for the group details.
@@ -134,7 +134,7 @@ Never send, pay, delete or change anything without my yes.
 Never quote a price or a date that is not in §3.
 
 ## When it asks the member
-When an enquiry asks about something not in §3, it leaves a note at the top of the draft and asks me.
+When an inquiry asks about something not in §3, it leaves a note at the top of the draft and asks me.
 
 ## Trust stage
 Starts at shadow: it drafts and I do the work. It moves to approve-each only when I say so, and never past approve-each without my say.
@@ -146,7 +146,7 @@ Read the inbox, create a draft. Nothing else.
 I read the drafts each morning during my plan, for the first two weeks.
 
 ## Where it came from
-Command Day, {date}, from the task "Draft replies to new group enquiries each morning".
+Command Day, {date}, from the task "Draft replies to new group inquiries each morning".
 """
 
 BUILD_IT = """# Build It brief: a simple intake form for the group
@@ -154,7 +154,7 @@ BUILD_IT = """# Build It brief: a simple intake form for the group
 {note}
 
 ## The problem, in the member's words
-"I type the same five questions into every enquiry email, and I lose the answers."
+"I type the same five questions into every inquiry email, and I lose the answers."
 
 ## Who uses it
 People who ask about the January group, and me when I read their answers.
@@ -321,11 +321,11 @@ def make(out, demo=None):
             raise SystemExit("The fake GoHighLevel saw a problem: {} ({} writes)".format(fake.problems, len(fake.writes())))
         run("H1, hand to AI now: the assistant writes the one-page summary in the chat. Recorded.",
             ["day_log.py", "handoff", "add", "--date", TUE, "--item", "H1"])
-        write(cd / "handoff" / "agent-forge-enquiry-replies.md", AGENT_FORGE.format(note=NOTE, date=TUE))
+        write(cd / "handoff" / "agent-forge-inquiry-replies.md", AGENT_FORGE.format(note=NOTE, date=TUE))
         run("H2, a bigger agent: the Agent Forge brief, checked before Rosa sees it.",
-            ["day_check.py", "brief", CD + "/handoff/agent-forge-enquiry-replies.md", "--file", "BUILDROOM_BUSINESS_FILE.md"])
+            ["day_check.py", "brief", CD + "/handoff/agent-forge-inquiry-replies.md", "--file", "BUILDROOM_BUSINESS_FILE.md"])
         run("Record the Agent Forge handoff with its brief.",
-            ["day_log.py", "handoff", "add", "--date", TUE, "--item", "H2", "--file", CD + "/handoff/agent-forge-enquiry-replies.md"])
+            ["day_log.py", "handoff", "add", "--date", TUE, "--item", "H2", "--file", CD + "/handoff/agent-forge-inquiry-replies.md"])
         run("Tuesday's Today page.", ["day_today.py", "build-day", day, CD + "/Today-{}.html".format(TUE)])
 
         # Tuesday evening: the close.
@@ -349,14 +349,14 @@ def make(out, demo=None):
             ["day_plan.py", "plan", "--date", WED, "--tasks", CD + "/inbox/tasks-{}.json".format(WED),
              "--calendar", CD + "/calendar/{}.json".format(WED), "--low-energy"])
         wday = CD + "/days/{}.json".format(WED)
-        run("The checker on Wednesday's plan.", ["day_check.py", "plan", wday, "--file", "BUILDROOM_BUSINESS_FILE.md", "--log", CD + "/log.json"])
-        run("Record Wednesday's plan and the list to preview.", ["day_log.py", "day", "--date", WED])
+        run("Wednesday: the checker on the plan.", ["day_check.py", "plan", wday, "--file", "BUILDROOM_BUSINESS_FILE.md", "--log", CD + "/log.json"])
+        run("Wednesday: record the plan and the list to preview.", ["day_log.py", "day", "--date", WED])
         write(cd / "handoff" / "build-it-intake-form.md", BUILD_IT.format(note=NOTE, date=WED))
         run("The Build It brief for the intake form, checked.",
             ["day_check.py", "brief", CD + "/handoff/build-it-intake-form.md", "--file", "BUILDROOM_BUSINESS_FILE.md"])
         run("Record the Build It handoff with its brief.",
             ["day_log.py", "handoff", "add", "--date", WED, "--item", "H1", "--file", CD + "/handoff/build-it-intake-form.md"])
-        run("Wednesday's one-card page.", ["day_today.py", "build-day", wday, CD + "/Today-{}.html".format(WED), "--low-energy"])
+        run("Wednesday: the one-card page.", ["day_today.py", "build-day", wday, CD + "/Today-{}.html".format(WED), "--low-energy"])
 
         # Thursday: "set up my morning plan". The prompt is checked; Rosa creates the scheduled task herself after a second yes.
         write(cd / "handoff" / "routine-morning.md", ROUTINE.format(note=NOTE))
@@ -391,8 +391,8 @@ def evening_md(close):
 
 def transcript(steps):
     rows = ["# Transcript (made-up example)", "", NOTE, "",
-            "Every command the assistant ran for Rosa Delgado's week, in order, run from the folder that holds the Business "
-            "File, with its output. `<skill>` is the skill folder. GoHighLevel is the local fake with its test key.", ""]
+            "Every command the assistant ran for Rosa Delgado's week, in order, run from her own folder, "
+            "with its output. `<skill>` is the skill folder. GoHighLevel is the local fake with its test key.", ""]
     for i, (note, line, out, code) in enumerate(steps, 1):
         rows += ["## {}. {}".format(i, note), "", "```", "$ " + line, out, "```", ""]
     return "\n".join(rows)
@@ -431,7 +431,7 @@ def readme(steps):
 # --- the demo copy --------------------------------------------------------------------------------------------------
 
 DEMO = ["CEO-Day-2026-12.html", "days/2026-12-15.json", "Today-2026-12-15.html", "evening-2026-12-15.md", "days/2026-12-16.json",
-        "Today-2026-12-16.html", "handoff/agent-forge-enquiry-replies.md", "handoff/build-it-intake-form.md",
+        "Today-2026-12-16.html", "handoff/agent-forge-inquiry-replies.md", "handoff/build-it-intake-form.md",
         "handoff/routine-morning.md", "Week-2026-W51.html"]
 BANNER = '<p class="note" id="made-up"><b>Demo.</b> {}</p>'.format(MADE_UP)
 
@@ -453,7 +453,7 @@ Open in this order:
    "Nothing was changed", Rosa's yes in her own words, then the blocks added, and a second try refused as already done.
 4. `evening-2026-12-15.md`: Tuesday's evening close. What got done, what rolls forward with a neutral note, tomorrow's one thing.
 5. `Today-2026-12-16.html`: Wednesday in low-energy mode ("just tell me what to do today"). One card, a yes or no.
-6. `handoff/agent-forge-enquiry-replies.md` and `handoff/build-it-intake-form.md`: two handoff briefs, ready to copy.
+6. `handoff/agent-forge-inquiry-replies.md` and `handoff/build-it-intake-form.md`: two handoff briefs, ready to copy.
 7. `handoff/routine-morning.md`: the optional weekday morning run. It reads and drafts only.
 8. `Week-2026-W51.html`: Friday's weekly review. Three goals, the wins, real numbers from the log.
 9. `CEO-Day-2026-12.html`: the month's CEO Day. The 30-day priority, the boundary, the kill list.

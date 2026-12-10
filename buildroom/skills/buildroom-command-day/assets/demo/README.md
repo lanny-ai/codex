@@ -16,7 +16,7 @@ Open in this order:
    "Nothing was changed", Rosa's yes in her own words, then the blocks added, and a second try refused as already done.
 4. `evening-2026-12-15.md`: Tuesday's evening close. What got done, what rolls forward with a neutral note, tomorrow's one thing.
 5. `Today-2026-12-16.html`: Wednesday in low-energy mode ("just tell me what to do today"). One card, a yes or no.
-6. `handoff/agent-forge-enquiry-replies.md` and `handoff/build-it-intake-form.md`: two handoff briefs, ready to copy.
+6. `handoff/agent-forge-inquiry-replies.md` and `handoff/build-it-intake-form.md`: two handoff briefs, ready to copy.
 7. `handoff/routine-morning.md`: the optional weekday morning run. It reads and drafts only.
 8. `Week-2026-W51.html`: Friday's weekly review. Three goals, the wins, real numbers from the log.
 9. `CEO-Day-2026-12.html`: the month's CEO Day. The 30-day priority, the boundary, the kill list.
