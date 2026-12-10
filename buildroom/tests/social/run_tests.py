@@ -5689,6 +5689,53 @@ def load_scorecard_where():
     return mod.WHERE
 
 
+def awareness_tests():
+    """Schwartz's awareness stages: read from §2, a weekly mix leaning cold, a target stage per post, warmer stages for asks."""
+    sk, cs, tp = rd(SK / "SKILL.md"), rd(REF / "content-system.md"), rd(REF / "todays-post.md")
+    build = sk.split("### Phase 0")[1].split("### Phase 1")[0]
+    check("awareness: Phase 0 reads the §2 awareness stage and §4 belief to move, pointing at content-system.md §12",
+          "§2 *Awareness stage*" in build and "§4 *Belief to move*" in build and "`content-system.md` §12" in build)
+    check("awareness: an empty stage never blocks; one question or the Ideal Client Avatar session",
+          "never block" in build and "Ideal Client Avatar" in build)
+    sec = dict(sections(cs)).get("## 12. The awareness stage: who each post is for")
+    body = "\n".join(sec or [])
+    check("awareness: content-system.md §12 names Schwartz and all five stages",
+          sec is not None and "Eugene Schwartz" in body and all(x in body for x in ("Unaware", "Problem-aware", "Solution-aware", "Product-aware", "Most aware")))
+    check("awareness: §12 asks the one stage question and never blocks",
+          "Where do most of your buyers start: they don't know they have the problem, they know the problem, they're comparing solutions, "
+          "they know you, or they're ready to buy?" in body and "never block" in body)
+    check("awareness: the weekly mix leans on unaware and problem-aware; offer and keyword posts are for warmer stages",
+          "**Most posts** for unaware and problem-aware readers" in body and "**Few posts** for product-aware and most aware" in body
+          and "Neither goes in a post aimed at unaware readers" in body)
+    check("awareness: the calendar and the pillars carry the stage", "the target awareness stage (§12)" in cs and "(§12)." in cs.split("## 2.")[0])
+    check("awareness: SKILL.md plans a target stage per post", "a target stage on every planned post" in sk)
+    check("awareness: todays-post.md picks the stage and documents the optional stage field",
+          "target awareness stage" in tp and "`stage` (optional)" in tp)
+    check("awareness: Schwartz is credited in source-credit.md", "Eugene Schwartz" in rd(REF / "source-credit.md"))
+    labels = {l: kind for l, kind, _, _ in rules_table()}
+    check("awareness: the stage rule is a LOOK, never a FIX", labels.get("stage") == "LOOK")
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        def go(change):
+            q = base("ig-keyword")
+            change(q)
+            f = tmp / "p.json"
+            f.write_text(json.dumps(q), encoding="utf-8")
+            return run_check(["post", f])
+        code0, out0 = run_check(["post", POSTS / "ig-keyword.json"])
+        code, out = go(lambda q: q.update(stage="unaware"))
+        check("awareness: an unaware post with a keyword ask gets a stage LOOK and no new FIX",
+              code == code0 and "LOOK: stage:" in out and out.count("FIX") == out0.count("FIX"), out[-400:])
+        code, out = go(lambda q: q.update(stage="solution-aware"))
+        check("awareness: a solution-aware keyword post gets no stage line", "stage:" not in out, out[-300:])
+        code, out = go(lambda q: q.update(stage="lukewarm"))
+        check("awareness: an unknown stage is a LOOK", "LOOK: stage:" in out and code == code0, out[-300:])
+        code, out = run_check(["post", POSTS / "ig-carousel.json"])
+        check("awareness: a post with no stage gets no stage line", "stage:" not in out, out[-300:])
+    finally:
+        shutil.rmtree(str(tmp), ignore_errors=True)
+
+
 def main():
     if not (REPO / "shared/business-file-protocol.md").exists():
         print("BUILDROOM_REPO does not point at the repo's buildroom/ folder: {}".format(REPO))
@@ -5727,6 +5774,7 @@ def main():
     rd_tests()
     re_tests()
     example_tests()
+    awareness_tests()
     passed = sum(1 for _, ok in RESULTS if ok)
     print("\n{}/{} checks passed".format(passed, len(RESULTS)))
     return 0 if passed == len(RESULTS) else 1

@@ -5,6 +5,7 @@ The page build belongs to **Lead Capture** or **Offer Page Copy**; the confirmat
 ## 1. The promise and the title
 
 - **The promise**: what they will be able to do or decide after the hour, in one sentence a 70-year-old would repeat to a friend. Concrete, not a money promise ("make $10,000") unless a typical buyer achieves it and the proof bank shows it.
+- **Fit both to the awareness stage** (`talk-structures.md` §5): a colder room gets its situation or the problem named in the title; a warmer room gets the mechanism, the proof or the offer itself.
 - **Three title options** through Kern: an outcome title ("How to … without …"), a question title, and a "the [number] [things] that …" title matching the three teaching blocks. The member picks.
 
 ## 2. The page (`webinar/registration-page.md`)

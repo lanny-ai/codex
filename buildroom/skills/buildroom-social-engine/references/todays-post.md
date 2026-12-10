@@ -6,9 +6,9 @@ Platform facts carry their source type and date (`platform-principles.md` explai
 
 ## 1. The run, in order
 
-1. **Pick the topic.** From the calendar (`social/calendar.md`) and the pillar it names, or the member's choice today. One topic per post, said in the buyer's words. Check `social_log.py next-kind` for value or offer, and `keyword-ok` before any keyword post. Read `social_log.py winners` first: start from the pillar, format or kind of hook that worked, with new material from the story bank.
+1. **Pick the topic.** From the calendar (`social/calendar.md`) and the pillar it names, or the member's choice today. One topic per post, said in the buyer's words, for the target awareness stage the calendar names (`content-system.md` §12; no calendar: unaware or problem-aware unless this is an offer post). Check `social_log.py next-kind` for value or offer, and `keyword-ok` before any keyword post. Read `social_log.py winners` first: start from the pillar, format or kind of hook that worked, with new material from the story bank.
 2. **Find what it is built on.** A story, photo, opinion or permitted client win from `story-bank.md`, or a two-minute capture now (one prompt from `content-system.md` §2). Nothing invented. This goes in `based_on`.
-3. **Three hooks** (`content-system.md` §4): a question, a plain bold claim, a story start. The member chooses one.
+3. **Three hooks** (`content-system.md` §4): a question, a plain bold claim, a story start, each leading with what the target stage needs (a cold reader's situation or problem, a warmer reader's proof or next step). The member chooses one.
 4. **The draft through Kern** (`kern-framework.md`): the caption's first line restates the chosen hook; one idea; plain words; one next step (save, send, or DM a question). Caption rules in `content-system.md` §5.
 5. **Slides or the card.** Write the render spec (`social/specs/<id>.json`) from the brand kit and run `render_social.mjs`. Slide 2 has its own headline. Each slide gets alt text in the spec and in the post file. Instagram slides and cards are 3:4 (1080x1440) by default; for a member who schedules through GoHighLevel they are 4:5 (`"ratio": "4:5"`, 1080x1350), because GoHighLevel takes Instagram images only from 1.91:1 to 4:5 and refuses 3:4.
 6. **Story frames** for the same day: a teaser, a question, and a link sticker to the opt-in when the member has one. Rendered at 1080x1920; for a member who schedules through GoHighLevel, as JPEG (`"format": "jpg"` in the story spec), since Social Planner takes Instagram stories as JPEG only and without a caption.
@@ -50,6 +50,7 @@ One file per post: `social/posts/<YYYY-MM-DD>-<ig|fb>.json`. Image paths are rel
 ```
 
 - `platform`: instagram or facebook. `kind`: value or offer. `format`: carousel, card, reel, story or text (text is for Facebook only).
+- `stage` (optional): the target awareness stage, one of `unaware`, `problem-aware`, `solution-aware`, `product-aware`, `most-aware` (`content-system.md` §12). Leave it out when unsure; the checker gives a LOOK only when an `unaware` post is an offer post or asks for a comment keyword.
 - `keyword`: null, or on Instagram only the full setup from `content-system.md` §8: `{"word", "resource", "from": "lead-capture" or "member", "first_dm", "resource_dm", "comment_replies": [...]}`. Never on Facebook.
 - `proof`: only Proof Engine stories with `social` scope.
 - `reel`: null, or the brief in `reels-brief.md`.

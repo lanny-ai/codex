@@ -62,6 +62,8 @@ If they have neither, ask the manual inputs at the bottom of `references/prompt-
 
 Build the extraction report from all sources in this priority: Business File sections → Magic Wand documents → member answers. Ask only for what remains blank.
 
+**Awareness stage.** Read §2 *Awareness stage* and, when they are filled, §4 *Belief to move* and *Market sophistication*. The stage decides the headline, the lead magnet type and the thank-you next step (`references/knowledge-base.md`, Section 3, "Match the awareness stage"); the belief to move is what the opening establishes before the lead magnet is offered. If §2 has no stage, ask once: "Where do most of your buyers start: they don't know they have the problem, they know the problem, they're comparing solutions, they know you, or they're ready to buy?" Or suggest the **Ideal Client Avatar** session. Never block on it: with no answer, build for problem-aware visitors, where most cold traffic starts, and say so.
+
 Then read everything they pasted and produce the **Decision Machine Extraction Report** in this exact format:
 
 ```
@@ -84,6 +86,7 @@ ICA PROFILE:
 - ICA buying trigger:
 - ICA primary objection:
 - ICA language (3-5 verbatim phrases from the documents):
+- ICA awareness stage (§2) and belief to move (§4):
 
 OFFER PROFILE:
 - Offer name:
@@ -127,6 +130,7 @@ Recommend 3 lead magnet options ranked by:
 - Conversion potential for this specific ICA
 - How naturally it connects to the core offer
 - How quickly the ICA can get a win from it
+- Fit with the awareness stage: colder visitors get a quick win or a self-check that names the problem; warmer visitors get a comparison, a case study or a call
 
 For each option provide: format, exact title, what it is, why it works, Value Ladder connection. Then give your clear #1 recommendation with reasoning.
 
@@ -155,7 +159,7 @@ If **form**: continue as written.
 - Option 4: The fast win promise ("Finally: [thing] without [pain]")
 - Option 5: Pull from verbatim ICA language
 
-Mark your recommended headline and explain why.
+Fit every option to the awareness stage: colder visitors (unaware, problem-aware) get their situation or the problem named, with the quick win; warmer visitors (solution-aware and beyond) get the mechanism, the proof or the call. Mark your recommended headline, name the stage it is written for, and explain why.
 
 **Subheadline** — One sentence. Expands the headline. Adds one specific detail.
 
@@ -191,7 +195,7 @@ Apply Kern's voice and persuasion rules throughout:
 **Thank You Page (also Kern voice):**
 - Confirmation headline (creates immediate relief)
 - What happens next (exact, specific steps)
-- The next step offer (one natural progression — soft, not a hard sell)
+- The next step offer (one natural progression, soft, not a hard sell), fitted to the awareness stage: colder leads get a quick next win or a short video; warmer leads get a case study, a comparison or the call
 - One testimonial or result
 
 **Delivery Automation Map** (for GHL):
@@ -249,7 +253,7 @@ Step-by-step instructions for GoHighLevel:
 ### Phase 5 — Message Match Variations (optional, only for members with multiple traffic sources)
 
 For each traffic source the member identified, create:
-- Visitor context (their state when they arrive)
+- Visitor context (their state and awareness stage when they arrive)
 - Headline variation adapted for that source
 - Opening hook variation matching that source
 - CTA variation (if needed)

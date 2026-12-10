@@ -15,7 +15,7 @@ Viewers can see and edit the topics Instagram thinks they like [press: The Next 
 | **Personal and values:** lessons, mistakes, why the member works this way | §17 Compass, §1 story | Trust; makes the member a person |
 | **Behind the scenes** (optional fourth): what working together looks like | §3 delivery, §11 onboarding | Answers "how does it work?" before it is asked |
 
-Name each pillar in the buyer's words, not the member's ("Finding work after 50", not "Career transition coaching"). The member confirms or edits. Write them to `social/pillars.md` with the date 90 days out, and to §14.
+Name each pillar in the buyer's words, not the member's ("Finding work after 50", not "Career transition coaching"). The member confirms or edits. Most of what the pillars post speaks to people who do not know the member yet, so they lean on naming the reader's situation and the problem (§12). Write them to `social/pillars.md` with the date 90 days out, and to §14.
 
 ## 2. Capture before drafting
 
@@ -131,4 +131,32 @@ Show the gate filled in under every draft. A draft that fails a line is fixed be
 
 ## 11. The calendar
 
-`social/calendar.md`: four weeks ahead, the chosen number of posts a week plus the weekly Reel (or the carousel in its slot when the member chose no Reels), each with the pillar, the format, the story it uses, value or offer, keyword or not, the planned day, and its status (idea, drafted, approved, posted with link). The member posts by hand, or approves the week for GoHighLevel Social Planner, then tells the skill "I posted it".
+`social/calendar.md`: four weeks ahead, the chosen number of posts a week plus the weekly Reel (or the carousel in its slot when the member chose no Reels), each with the pillar, the target awareness stage (§12), the format, the story it uses, value or offer, keyword or not, the planned day, and its status (idea, drafted, approved, posted with link). The member posts by hand, or approves the week for GoHighLevel Social Planner, then tells the skill "I posted it".
+
+## 12. The awareness stage: who each post is for
+
+Eugene Schwartz's five awareness stages (*Breakthrough Advertising*), used the way Positioning, the Copy Engine and Ad Studio use them. Phase 0 reads §2 *Awareness stage* (where most of the member's buyers start) and, when §4 holds them, *Belief to move* and *Market sophistication*. The stage never changes a claim; it changes which true thing a post says first.
+
+**Most organic reach is cold.** Most people who see a post do not follow the member yet, and many do not see their situation as a problem. So the pillars and the weekly plan lean on naming the situation and naming the problem. Followers, story viewers and people already in the DMs are the warmer stages.
+
+| Stage | Where the reader is | The post leads with | What they need to come to believe | Fits |
+|---|---|---|---|---|
+| Unaware | Does not see the situation as a problem yet | A moment from their own week they recognize, in their words | That the situation is a problem, and it has a name | Know-how, personal; a soft call to action (save, send) |
+| Problem-aware | Feels the problem, has not found a way out | The problem in their words, and that it can be solved | That it can be solved, and not by trying harder at what they already do | Know-how, personal; the earliest stage for a keyword post |
+| Solution-aware | Knows ways to fix it and is comparing them | Why this way, not the others they tried | That this kind of solution fits them better than the others | Know-how (the method), proof, keyword posts |
+| Product-aware | Knows the member and the offer, not yet sure | Proof, and what working together looks like | That it will work for someone like them, and the risk is covered | Proof, behind the scenes |
+| Most aware | Ready, waiting for a reason or the next step | The offer and the next step | That now is the time, and what to do next | Offer posts |
+
+The fourth column is the belief to move, as the Positioning session words it; when §4 holds the member's own sentence, use it for their main stage.
+
+**The weekly mix, a starting point, not a rule:**
+- **Most posts** for unaware and problem-aware readers: name the situation, then the problem and that it can be solved.
+- **Some posts** for solution-aware readers: the method, and why it differs from what they tried.
+- **Few posts** for product-aware and most aware readers: proof, how working together goes, the offer.
+- In a three-post week that is usually two cold posts (unaware or problem-aware) and one warmer post.
+- **Offer posts** (§7, about one in ten) are for product-aware and most aware readers. **Comment-keyword posts** (§8) are for readers who already feel the problem and want help: problem-aware at the earliest, usually solution-aware. Neither goes in a post aimed at unaware readers.
+- **Story frames** reach mostly followers, so they can be a step warmer than the post: the link sticker to the opt-in is for them.
+
+**Each planned post carries a target stage:** in `calendar.md`, and optionally as `"stage"` in the post file (`todays-post.md` §2). The hook, slide 1 and the caption's first line lead with what that stage needs. The checker never requires the field; a post marked `unaware` that is an offer post or carries a keyword ask gets a `stage` LOOK, and so does a value it does not know.
+
+**§2 has no stage:** never block on it. Plan with the mix above, since organic reach is mostly cold anyway, and once the pillars are on screen ask once: "Where do most of your buyers start: they don't know they have the problem, they know the problem, they're comparing solutions, they know you, or they're ready to buy?" Use the answer for this session, and suggest the **Ideal Client Avatar** session to record it in §2.
