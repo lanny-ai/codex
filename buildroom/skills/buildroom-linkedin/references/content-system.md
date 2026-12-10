@@ -14,7 +14,7 @@ The feed matches posts to readers by topic (`linkedin-principles.md` §1). A mem
 
 Optional fourth: **the invitation** (offer posts), used every two to four weeks.
 
-Name each pillar in the buyer's words, not the member's ("Cash flow for family firms", not "Financial leadership"). Show the three, the member confirms or edits. Write them to §14.
+Name each pillar in the buyer's words, not the member's ("Cash flow for family firms", not "Financial leadership"). Most people a post reaches do not know the member yet, so the pillars lean on naming the reader's situation and the problem (§10). Show the three, the member confirms or edits. Write them to §14.
 
 ## 2. Voice first: capture before drafting
 
@@ -70,6 +70,9 @@ Three pillars × five styles = fifteen cells; each cell yields several posts. Fi
 Never: "comment KEYWORD to get it", "agree?", reaction polls, "repost if", tagging people who were not involved.
 
 ## 5. The weekly mix (three posts)
+
+Each post carries a target awareness stage (§10). Most are for unaware and problem-aware readers; the offer post is for the warmer ones.
+
 
 - **Post 1, early week:** expertise or contrarian (reach within the topic).
 - **Post 2, midweek:** proof or story (trust and conversion). Format: document carousel when the material is a method; image otherwise.
@@ -131,4 +134,26 @@ Show the gate filled in under every draft. A draft that fails a line is fixed be
 
 ## 9. The calendar
 
-`linkedin/calendar.md`: four weeks ahead, three posts a week, each with the pillar, the archetype, the story it uses, the format, the planned day, and its status (idea, drafted, approved, posted with link). The member schedules with LinkedIn's own scheduler or posts by hand, then tells the skill "posted" with the link.
+`linkedin/calendar.md`: four weeks ahead, three posts a week, each with the pillar, the archetype, the target awareness stage (§10), the story it uses, the format, the planned day, and its status (idea, drafted, approved, posted with link). The member schedules with LinkedIn's own scheduler or posts by hand, then tells the skill "posted" with the link.
+
+## 10. The awareness stage: who each post and opener is for
+
+Eugene Schwartz's five awareness stages (*Breakthrough Advertising*), used the way Positioning, the Copy Engine and Ad Studio use them. Phase 0 reads §2 *Awareness stage* (where most of the member's buyers start) and, when §4 holds them, *Belief to move* and *Market sophistication*. The stage never changes a claim; it changes which true thing a post or a message says first.
+
+**Most organic reach is cold.** Most people who see a post are not connected to the member, or know them only by name, and many do not see their situation as a problem yet. Connections who comment, past clients and people already in the DMs are the warmer stages.
+
+| Stage | Where the reader is | Lead with | What they need to come to believe | Fits |
+|---|---|---|---|---|
+| Unaware | Does not see the situation as a problem yet | A moment from their working week they recognize, in their words | That the situation is a problem, and it has a name | Expertise and point of view, personal |
+| Problem-aware | Feels the problem, has not found a way out | The problem in their words, and that it can be solved | That it can be solved, and not by trying harder at what they already do | Expertise, contrarian, personal |
+| Solution-aware | Knows ways to fix it and is comparing them | Why this way, not the others they tried | That this kind of solution fits them better than the others | Expertise (the method), proof, a carousel |
+| Product-aware | Knows the member and the offer, not yet sure | Proof, and what working together looks like | That it will work for someone like them, and the risk is covered | Proof, client stories |
+| Most aware | Ready, waiting for a reason or the next step | The offer and the next step | That now is the time, and what to do next | The invitation (offer post) |
+
+The fourth column is the belief to move, as the Positioning session words it; when §4 holds the member's own sentence, use it for their main stage.
+
+**The weekly mix, a starting point, not a rule:** most posts for unaware and problem-aware readers (name the situation, then the problem and that it can be solved), some for solution-aware readers (the method and why it differs), few for product-aware and most aware readers (proof, the offer). In a three-post week that is usually two cold posts and one warmer one. The offer post (every two to four weeks, §5) is for product-aware and most aware readers, and the Featured diagnostic suits problem-aware and solution-aware readers. Each draft names its target stage beside the pillar, and the opening 140 characters lead with what that stage needs.
+
+**Opening lines and first messages.** Someone found by searching is usually unaware or problem-aware about what the member does, whatever their title. So the opener leads with their situation (the hook the member noticed) and one question about them, never the offer (`prospector.md` §3). A warm signal (they commented on the member's post, viewed the profile after a post on the problem) is usually problem-aware or solution-aware: the first message can name the problem they reacted to. Only someone who asked about working together, or a past client, is product-aware or most aware, and only then does a message name the offer or a call.
+
+**§2 has no stage:** never block on it. Plan with the mix above, since organic reach is mostly cold anyway, and once the pillars are on screen ask once: "Where do most of your buyers start: they don't know they have the problem, they know the problem, they're comparing solutions, they know you, or they're ready to buy?" Use the answer for this session, and suggest the **Ideal Client Avatar** session to record it in §2.

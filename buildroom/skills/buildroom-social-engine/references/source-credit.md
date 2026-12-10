@@ -6,6 +6,7 @@ This skill adapts methods and evidence from the sources below. It does not repro
 - **The LinkedIn Engine** (`buildroom-linkedin`): the skeleton of modes, phases, the engine folder next to the Business File, voice-first capture, pillars held for 90 days, the post gate, the "draft, edit before posting" label, three posts a week by default, the one-page "today" HTML with copy buttons, flat typographic images from the brand kit, the weekly scorecard with "a starting point" targets, and the sharing section. None of its LinkedIn facts are carried over; every platform fact here was checked again for Instagram and Facebook.
 - **The Organic Authority Content Engine** (an earlier handout package this skill replaces): three hook options per post, the shareability mechanic (kept as one line: who would they send this to, and why), the value-to-offer rotation counter, and the winners folder the next posts learn from. Dropped: unattended daily scheduled runs, avatar video, web research as the substance of a post, unsourced platform figures, keyword asks before a deliverable exists, and writing in any named person's voice.
 - **The Copy Engine:** the Kern and Halbert references, copied byte-identical.
+- **Positioning, the Copy Engine and Ad Studio:** Eugene Schwartz's five awareness stages (*Breakthrough Advertising*) and the belief to move at each stage, used in `content-system.md` §12 to give each post a target stage.
 
 **Methods credited through the LinkedIn Engine**
 - **Justin Welsh:** the content matrix of pillars by post styles.

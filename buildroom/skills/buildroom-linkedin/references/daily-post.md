@@ -14,7 +14,7 @@ The member chooses when they set up: three, five or seven posts a week. `li_pipe
 
 Research finds the hook. It never supplies the substance; that is the member's own story, fact or opinion.
 
-1. **Start from the member.** Read the pillars, the story bank and the calendar. Pick today's pillar and an unused story or view. No story used twice within four weeks.
+1. **Start from the member.** Read the pillars, the story bank and the calendar. Pick today's pillar, its target awareness stage from the calendar (`content-system.md` §10; no calendar: unaware or problem-aware unless it is the offer post), and an unused story or view. No story used twice within four weeks. The opening lines lead with what that stage needs: a cold reader's situation or problem, a warmer reader's proof or next step.
 2. **Look for something timely,** where you can reach the web: a new rule or deadline in their field, a study or report published in the last 30 days, a question their clients are asking this week, a seasonal moment in their trade. Prefer the primary source (the regulator, the journal, the body that published it) over a blog about it.
 3. **Keep the link and the date.** Record the source's title and full address. The member is told to check it before posting.
 4. **A figure needs its source or it is the member's own.** No statistic from memory, no "studies show". If the source cannot be found, the figure does not go in.

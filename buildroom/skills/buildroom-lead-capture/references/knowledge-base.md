@@ -302,6 +302,49 @@ The ad's promise must match the page's promise exactly.
 Any gap = bounce. Any extra claim = suspicion.
 The ad qualifies. The page converts. Stay in your lane.
 
+MATCH THE AWARENESS STAGE:
+(Eugene Schwartz, Breakthrough Advertising: the five awareness
+stages, used the way Positioning, the Copy Engine, Ad Studio
+and Offer Page Copy use them)
+
+Where a visitor starts decides what the headline says first,
+what kind of lead magnet they want, and what the thank-you page
+offers next. Read §2 Awareness stage, and §4 Belief to move and
+Market sophistication when they are filled. The stage never
+changes a claim. It changes which true thing the page says first.
+
+UNAWARE (they don't see their situation as a problem yet):
+Headline: a situation they recognize, in their words.
+Lead magnet: a short self-check or scorecard that names the problem.
+Thank-you next step: one useful next win (a short video, an email
+to watch for). No call yet.
+
+PROBLEM-AWARE (they feel the problem, no way out yet):
+Headline: the problem in their words, and that it can be solved.
+Lead magnet: a quick win: a checklist, a template, a short training.
+Thank-you next step: a short video with the first step; a call
+only as a soft option.
+
+SOLUTION-AWARE (they are comparing ways to fix it):
+Headline: why this way, not the others they tried.
+Lead magnet: a comparison, the method explained, a case study.
+Thank-you next step: a case study, or a short call to see if it fits.
+
+PRODUCT-AWARE (they know the member, not yet sure):
+Headline: proof, and what working together looks like.
+Lead magnet: case studies, a sample session, an application.
+Thank-you next step: book the call.
+
+MOST AWARE (ready, waiting for the next step):
+Headline: the offer and the next step.
+Lead magnet: often none: an application or a booking page.
+Thank-you next step: the call, or the checkout.
+
+Cold traffic (paid social, most organic posts) is mostly unaware
+or problem-aware. Warm referrals and the member's own email list
+are usually product-aware. When sources start at different stages,
+each gets its own variation (Phase 5).
+
 ONE PAGE PER SOURCE:
 Top performers have different landing pages for different
 traffic sources. The data is clear: companies with 40+ pages

@@ -941,6 +941,29 @@ def main():
     check("D2: the usage lines show the file forms, never inline words", not re.search(r'--(?:text|hook|post|note|name|role|company) "', LP.read_text() + L.read_text())
           and "--name-file" in L.read_text() and "PowerShell" in lsk)
 
+    # ---- Schwartz's awareness stages: read from §2, posts and openers fitted to the stage ----
+    cs = (SK / "references/content-system.md").read_text(encoding="utf-8")
+    pr = (SK / "references/prospector.md").read_text(encoding="utf-8")
+    dp = (SK / "references/daily-post.md").read_text(encoding="utf-8")
+    ph0 = skill.split("### Phase 0")[1].split("### Phase 1")[0]
+    check("awareness: Phase 0 reads the §2 awareness stage and §4 belief to move, pointing at content-system.md §10",
+          "§2 *Awareness stage*" in ph0 and "§4 *Belief to move*" in ph0 and "`content-system.md` §10" in ph0)
+    check("awareness: an empty stage never blocks; one question or the Ideal Client Avatar session", "never block" in ph0 and "Ideal Client Avatar" in ph0)
+    sec = cs.split("## 10. The awareness stage")[1] if "## 10. The awareness stage" in cs else ""
+    check("awareness: content-system.md §10 names Schwartz and all five stages",
+          "Eugene Schwartz" in sec and all(x in sec for x in ("Unaware", "Problem-aware", "Solution-aware", "Product-aware", "Most aware")))
+    check("awareness: §10 asks the one stage question and never blocks",
+          "Where do most of your buyers start: they don't know they have the problem, they know the problem, they're comparing solutions, "
+          "they know you, or they're ready to buy?" in sec and "never block" in sec)
+    check("awareness: the mix leans on unaware and problem-aware; the offer post is for warmer readers",
+          "most posts for unaware and problem-aware readers" in sec and "The offer post" in sec and "product-aware and most aware readers" in sec)
+    check("awareness: cold openers lead with their situation, never the offer",
+          "never the offer" in sec and "Never lead with the offer to someone found by searching" in pr and "`content-system.md` §10" in pr)
+    check("awareness: the calendar, the weekly mix and today's post carry a target stage",
+          "the target awareness stage (§10)" in cs and "Each post carries a target awareness stage (§10)" in cs and "target awareness stage" in dp
+          and "each with its target awareness stage" in skill)
+    check("awareness: Schwartz is credited in source-credit.md", "Eugene Schwartz" in (SK / "references/source-credit.md").read_text(encoding="utf-8"))
+
     caches = [str(x) for x in SK.rglob("__pycache__")]
     check("no __pycache__ written into the skill folder", not caches, caches)
 

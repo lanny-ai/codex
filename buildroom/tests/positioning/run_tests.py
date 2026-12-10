@@ -43,6 +43,21 @@ def main():
           and "§2's awareness stage" in copy)
     ads = rd("skills/buildroom-ad-studio/SKILL.md") + rd("skills/buildroom-ad-studio/references/concept-matrix.md")
     check("ad studio: sophistication sets the hook", "market sophistication" in ads and "The stage never changes a claim" in ads)
+    lc = rd("skills/buildroom-lead-capture/SKILL.md")
+    kb = rd("skills/buildroom-lead-capture/references/knowledge-base.md")
+    ph0 = lc.split("### Phase 0")[1].split("### Phase 1")[0]
+    check("lead capture: Phase 0 reads the §2 awareness stage and §4 belief to move", "§2 *Awareness stage*" in ph0 and "§4 *Belief to move*" in ph0
+          and "ICA awareness stage (§2)" in ph0)
+    check("lead capture: an empty stage gets one question or the Ideal Client Avatar session, never a block",
+          "Where do most of your buyers start:" in ph0 and "Ideal Client Avatar" in ph0 and "Never block on it" in ph0)
+    check("lead capture: the headline, the lead magnet and the thank-you next step fit the stage",
+          "Fit with the awareness stage" in lc.split("### Phase 1")[1].split("### Phase 2a")[0]
+          and "Fit every option to the awareness stage" in lc.split("### Phase 2 ")[1].split("### Phase 3")[0]
+          and "fitted to the awareness stage" in lc.split("### Phase 3")[1].split("### Phase 4")[0])
+    match = kb.split("MATCH THE AWARENESS STAGE:")[1].split("ONE PAGE PER SOURCE:")[0] if "MATCH THE AWARENESS STAGE:" in kb else ""
+    check("lead capture: the knowledge base credits Schwartz and covers all five stages",
+          "Eugene Schwartz" in match and all(x in match for x in ("UNAWARE", "PROBLEM-AWARE", "SOLUTION-AWARE", "PRODUCT-AWARE", "MOST AWARE"))
+          and all(x in match for x in ("Headline:", "Lead magnet:", "Thank-you next step:")) and not any(c in match for c in "\u2013\u2014"))
     check("spec: the two fields are recorded under version 1.11", "*Market sophistication* and *Belief to move*" in rd("BUSINESS-FILE-SPEC.md"))
     check("viewer: the sample file carries the fields", "**Market sophistication**" in rd("rollout/Business_File_Viewer.html"))
     print(f"\n{sum(RESULTS)}/{len(RESULTS)} checks passed")

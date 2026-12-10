@@ -100,6 +100,9 @@ RULES = [
      "are reported to stop at 10.",
      "press: MacRumors, Aug 8, 2024 (20 in the app); vendor reports (10 through Meta's API)"),
     ("rotation", "LOOK", "About one offer post in ten, unless the member chooses more.", "Build Room practice"),
+    ("stage", "LOOK", "The optional stage field is one of unaware, problem-aware, solution-aware, product-aware or most-aware. "
+     "A post for unaware readers names their situation or problem first, so it is not an offer post and asks for no comment keyword.",
+     "Build Room practice, after Eugene Schwartz's awareness stages (references/content-system.md §12)"),
 ]
 LABELS = [r[0] for r in RULES]
 TAG_CAP = {"instagram": 5, "facebook": 3}  # hashtags per caption (references/facebook-and-groups.md §1)
@@ -143,8 +146,9 @@ SITUATIONS = ("price", "how", "info", "not-now", "praise", "no", "ready", "hosti
 
 PLATFORMS = ("instagram", "facebook")
 KINDS = ("value", "offer")
+STAGES = ("unaware", "problem-aware", "solution-aware", "product-aware", "most-aware")  # Schwartz, content-system.md §12
 FORMATS = ("carousel", "card", "reel", "story", "text")
-NOT_TEXT = {"image", "id", "date", "platform", "kind", "format", "from", "story", "scope", "handoff", "ratio", "file", "path"}
+NOT_TEXT = {"image", "id", "date", "platform", "kind", "stage", "format", "from", "story", "scope", "handoff", "ratio", "file", "path"}
 
 # Letters that look alike, curly quotes and spacing, so a reworded or disguised line reads the same.
 SAME = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', " ": " ",
@@ -1227,6 +1231,15 @@ def check_post(p, name, fix, look):
         F("post", "A card needs its image, with alt text, under images.", "images")
     elif fmt == "story" and not as_list(p.get("stories")):
         F("post", "A story post needs its frames, with alt text, under stories.", "stories")
+
+    # the awareness stage (optional): a post for unaware readers does not lead with a hard offer
+    stage = p.get("stage")
+    if stage is not None and stage not in STAGES:
+        L("stage", "Set stage to unaware, problem-aware, solution-aware, product-aware or most-aware, or leave it out.", "stage")
+    elif stage == "unaware" and (p.get("kind") == "offer" or asked or isinstance(k, dict)):
+        L("stage", "This post is for readers who do not see the problem yet, but it {}. Lead with their situation and a soft "
+          "next step (save, send), or aim it at a warmer stage.".format("is an offer post" if p.get("kind") == "offer"
+                                                                         else "asks for a comment keyword"), "stage")
     return bool(asked) or isinstance(k, dict)
 
 

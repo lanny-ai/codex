@@ -54,3 +54,21 @@ In `webinar.json`, each block carries `loop: {question, answer}`; the check fail
 - Stories with a damaging admission are more believable than credentials. The founder's origin story is deliberately unflattering so his credentials do not sound like bragging.
 - The founder tells the room when he uses a persuasion technique. Where it fits (the stack, the deadline, the guarantee), the notes say so: "I'm going to tell you why I'm doing this."
 - Retired lines and never-say claims are off limits in every block, including the story.
+
+## 5. Fit the talk to the awareness stage
+
+Eugene Schwartz's five awareness stages (*Breakthrough Advertising*), used the way Positioning, the Copy Engine and Ad Studio use them. Phase 0 reads §2 *Awareness stage* and, when §4 holds them, *Belief to move* and *Market sophistication*. Who registers depends on where the invitations go: people from ads or organic posts usually start colder than the member's email list or past clients, so ask which group most registrations will come from and fit the talk to them. The stage never changes a claim, the honesty rules or the hard stop. It changes the title, what the opening says first, and how the teaching time is spent.
+
+| The room starts | Title and promise lead with | The opening (agreement frame and story) | The teaching blocks | The path to the offer |
+|---|---|---|---|---|
+| Unaware | A situation they recognize, in their words | Their situation, until they say "that's me"; the story shows the member in the same spot | Block 1 names the problem and gives it a name; blocks 2 and 3 shift the beliefs that keep them stuck, each with its first step | The full minute map; the offer only after the three beliefs have moved |
+| Problem-aware | The problem, and that it can be solved | The problem in their words, and why trying harder has not fixed it | The beliefs first (it can be solved, and not by trying harder), then the first step | The full minute map |
+| Solution-aware | Why this way, not the others they have tried | What they have already tried, said fairly | Less time on the problem, more on the mechanism and on proof stories that show it working | A short trial close after block 2 is fine; the offer still starts by about minute 40 |
+| Product-aware | What working with the member looks like | A quick recap of the problem, then straight to the method | Mostly proof and the mechanism in action: a live demonstration, the interview format, or a bootcamp's Day 2 | A shorter path: a briefer story, and more of the hour for the offer and the Q&A |
+| Most aware | The offer and the next step | Why now, only when there is a true reason, and without pressure | One block of proof or a live build | The shortest path: a short class or the call close (§3), most of the time on questions |
+
+**The belief to move** (from §4, or the row above) is the job of the opening and the first teaching block: the room has to hold it before the offer is named. In a colder room it is also the first of the three beliefs.
+
+**Most webinar rooms are mixed.** Fit the title and the opening to where most registrations start, and keep one line in the story or the first block for the colder people in the room ("If you are not sure this is even a problem for you, here is how to tell").
+
+**§2 has no stage:** never block. Ask it in Phase 0 with the other questions: "Where do most of your buyers start: they don't know they have the problem, they know the problem, they're comparing solutions, they know you, or they're ready to buy?" Or suggest the **Ideal Client Avatar** session. With no answer, write for a problem-aware room, which the default minute map already suits.
