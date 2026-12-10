@@ -21,7 +21,7 @@ FIX = HERE / "fixtures"
 SHARED = {"references/business-file-protocol.md": "shared/business-file-protocol.md",
           "references/business-file-template.md": "templates/BUILDROOM_BUSINESS_FILE.md"}
 # References SKILL.md already names that later milestones write. Remove each name as its milestone lands.
-PLANNED = {"ghl-setup.md", "ghl-endpoints.md"}
+PLANNED = set()
 NET = {"day_calendar.py", "ghl_day.py"}  # the only scripts that may go online (Calendly and GoHighLevel, read and preview first)
 PHRASES = ("plan my day", "what should i work on today?", "just tell me what to do today", "close my day", "plan my week",
            "run my ceo day", "delegate this to ai", "hand this to an automation", "set up my morning plan",
@@ -747,9 +747,6 @@ def calendly_tests():
         methods = {c[0] for c in fake.calls + other.calls}
         check("calendly: only GET requests were ever made (the fake records any other method)", methods == {"GET"} and not fake.problems
               and not other.problems, (methods, fake.problems))
-        if not (SCRIPTS / "ghl_day.py").exists():
-            code, out = cal_run(w, ["read", "--source", "ghl", "--date", "2026-12-15"])
-            check("read ghl: without the GoHighLevel client it says so plainly, exit 1", code == 1 and "Nothing was read" in out and one_next(out), out)
     finally:
         shutil.rmtree(str(w), ignore_errors=True)
         fake.stop()
@@ -965,6 +962,376 @@ def log_tests():
         shutil.rmtree(str(w), ignore_errors=True)
 
 
+# --- M5: the Today, Week and CEO Day pages ----------------------------------------------------------------------------
+
+DAY_SECTIONS = ["looks", "one-thing", "next", "your-day", "yes", "handed-off", "waiting", "meetings", "later", "words-to-phone"]
+PAGE_ATTR = re.compile(r"""\b(?:src|href|action|poster|srcset)\s*=\s*["']?([^"'\s>]*)""", re.I)
+RED = re.compile(r"\bred\b|#(?:f00|ff0000|b91c1c|dc2626|ef4444|991b1b|cc0000|c00)\b", re.I)
+PAGE_JS = r"""
+const { chromium } = require('playwright');
+(async () => {
+  const [file] = process.argv.slice(2);
+  const res = {};
+  const b = await chromium.launch();
+  try {
+    for (const [w, h] of [[390, 844], [1280, 900]]) {
+      const p = await b.newPage({ viewport: { width: w, height: h } });
+      const errors = [], external = [];
+      p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+      p.on('pageerror', e => errors.push(String(e)));
+      p.on('request', r => { if (!/^(file|data):/.test(r.url())) external.push(r.url()); });
+      await p.goto('file://' + file);
+      await p.waitForLoadState('load');
+      const sw = await p.evaluate(() => document.documentElement.scrollWidth);
+      res[w] = { scrollWidth: sw, errors, external };
+      if (w === 1280) {
+        await p.emulateMedia({ media: 'print' });
+        res.printButtons = await p.evaluate(() => [...document.querySelectorAll('button')].filter(x => x.offsetParent !== null).length);
+        res.pdfBytes = (await p.pdf({ format: 'Letter' })).length;
+      }
+      await p.close();
+    }
+  } finally { await b.close(); }
+  console.log(JSON.stringify(res));
+})().catch(e => { console.log(JSON.stringify({ crash: String(e) })); process.exit(1); });
+"""
+
+
+def today_run(w, args):
+    return run("day_today.py", args, w)
+
+
+def page_static(page, what):
+    scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", page, re.S | re.I)
+    check("page ({}): exactly one script block, and it only copies text".format(what),
+          len(scripts) == 1 and len(re.findall(r"<script\b", page, re.I)) == 1 and "navigator.clipboard" in scripts[0]
+          and "execCommand" in scripts[0] and not re.search(r"fetch|XMLHttpRequest|localStorage|sessionStorage|indexedDB|http|import|eval|WebSocket", scripts[0]))
+    bad = [a for a in PAGE_ATTR.findall(page) if re.match(r"(?:[a-z][a-z0-9+.-]*:|//)", a, re.I)]
+    check("page ({}): no web address in any src or href, no <script src>".format(what), not bad and not re.search(r"<script[^>]*\bsrc=", page, re.I), bad[:3])
+    check("page ({}): no @import, url(http, <link>, <iframe>".format(what),
+          not re.search(r"@import|url\(\s*['\"]?(?:https?:)?//|<link\b|<iframe\b|<object\b|<embed\b", page, re.I))
+    labels = re.findall(r'<button class="btn" type="button" data-copy="[^"]+" aria-label="([^"]+)">', page)
+    buttons = len(re.findall(r"<button\b", page))
+    check("page ({}): every copy button has its own aria-label".format(what), len(labels) == buttons and len(set(labels)) == len(labels), labels)
+    check("page ({}): the copied announcement is there once".format(what), page.count('role="status" id="copied"') == 1)
+    check("page ({}): no Unicode dash, no 'overdue', no red".format(what), not DASH_CHARS.search(page) and "overdue" not in page.lower()
+          and not RED.search(page))
+    check("page ({}): 'Your plan. Change anything.' once, and the footer".format(what), page.count("Your plan. Change anything.") == 1
+          and "It sends nothing and changes nothing. Nothing on it promises results." in page)
+    check("page ({}): print styles hide the buttons".format(what), re.search(r"@media print\{[^@]*\.btn[^}]*display:none", page) is not None)
+
+
+def page_browser(path, what):
+    if not shutil.which("node") or subprocess.run(["node", "-e", "require('playwright')"], stdout=subprocess.PIPE,
+                                                  stderr=subprocess.PIPE).returncode != 0:
+        print("SKIP  {} page in a browser (Node or Playwright is not installed here)".format(what))
+        return
+    js = path.parent / "page_check.js"
+    js.write_text(PAGE_JS, encoding="utf-8")
+    r = subprocess.run(["node", str(js), str(path.resolve())], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                       universal_newlines=True, timeout=180)
+    js.unlink()
+    try:
+        res = json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        res = {"crash": (r.stdout + r.stderr)[-300:]}
+    check("{} page opens in Chromium".format(what), "crash" not in res, res.get("crash"))
+    for wd in ("390", "1280"):
+        m = res.get(wd, {})
+        check("{} page at {} px: no sideways scroll, no console errors, nothing from the internet".format(what, wd),
+              m.get("scrollWidth") is not None and m["scrollWidth"] <= int(wd) and m.get("errors") == [] and m.get("external") == [], m)
+    check("{} page prints to PDF with no buttons showing".format(what), res.get("pdfBytes", 0) > 1000 and res.get("printButtons") == 0,
+          (res.get("pdfBytes"), res.get("printButtons")))
+
+
+def today_tests():
+    w = Path(tempfile.mkdtemp(prefix="commandday-page-"))
+    try:
+        shutil.copy(str(FIX / "business-file.md"), str(w / "BUILDROOM_BUSINESS_FILE.md"))
+        log_run(w, ["init", "--work", "09:00-17:00", "--peak", "09:00-11:00", "--open", "16:00-17:00"])
+        shutil.copy(str(FIX / "tasks-today.json"), str(w / "command-day/inbox/tasks-today.json"))
+        shutil.copy(str(FIX / "calendar-meetings.json"), str(w / "command-day/calendar/2026-12-15.json"))
+        log_run(w, ["month", "--month", "2026-12", "--priority-file", say_file(w, "p.txt", "Fill the January group program"), "--date", "2026-12-10"])
+        run("day_plan.py", ["plan", "--date", "2026-12-15", "--tasks", "command-day/inbox/tasks-today.json", "--calendar",
+                            "command-day/calendar/2026-12-15.json"], w)
+        log_run(w, ["day", "--date", "2026-12-15"])
+        dayf = "command-day/days/2026-12-15.json"
+        out = w / "command-day/Today-2026-12-15.html"
+        code, txt = today_run(w, ["check", dayf])
+        check("today: check passes a good plan, one NEXT naming build-day", code == 0 and one_next(txt) and order_ok(txt) and "build-day" in txt, txt)
+        code, txt = today_run(w, ["build-day", dayf, "command-day/Today-2026-12-15.html"])
+        check("today: build-day writes the page, exit 0, one NEXT", code == 0 and out.is_file() and one_next(txt), txt)
+        page = out.read_text(encoding="utf-8") if out.is_file() else ""
+        ids = re.findall(r'<section class="[^"]*" id="([a-z-]+)"', page)
+        check("today: the sections of the plan, in order", ids == DAY_SECTIONS, ids)
+        check("today: LOOK lines at the top in plain words (the 30-day lock)", ids[:1] == ["looks"] and "locked until" in page.split('id="one-thing"')[0]
+              and "LOOK" not in page)
+        check("today: the one thing with why it pays, its source, first step and start", all(x in page for x in (
+            "Call the three people", "Why it pays", "$1,500 a seat. (§3)", "First step", "9:00 am", "at my desk")))
+        check("today: calendar titles are escaped (no script from a title, quotes kept as text)",
+              "&lt;script&gt;alert(&#x27;x&#x27;)&lt;/script&gt;" in page and "<script>alert" not in page and "&quot;Board&quot;" in page)
+        check("today: a meeting with others says it is not changed by Command Day",
+              "Call with Sam Rivera" in page and "With others, not changed by Command Day." in page)
+        check("today: focus blocks are marked proposed, buffers and the open window shown",
+              "Proposed. It goes on your calendar only after your yes." in page and "10 minutes to breathe." in page and "Open window" in page)
+        check("today: waiting for your yes says the page approves nothing", "This page approves nothing" in page and "W1." in page and "H2." in page)
+        check("today: prep phrase to copy for each meeting with others",
+              'Prep me for my 11:30am meeting, &quot;Call with Sam Rivera&quot;' in page and "Copy the prep phrase for meeting 2, at 2pm" in page
+              and "Lunch&quot;" not in page.split('id="meetings"')[1].split("</section>")[0])
+        later = page.split('id="later"')[1].split("</section>")[0] if 'id="later"' in page else ""
+        check("today: later is collapsed with a neutral count", "<details>" in later and "<details open" not in later
+              and "2 things, out of sight until you want them" in later)
+        page_static(page, "today")
+        page_browser(out, "today")
+        d = json.loads((w / dayf).read_text(encoding="utf-8"))
+        d["top"]["payoff"] = {}
+        (w / "command-day/days/bad.json").write_text(json.dumps(d), encoding="utf-8")
+        code, txt = today_run(w, ["build-day", "command-day/days/bad.json", "command-day/Today-bad.html"])
+        check("today: refuses while day_check has a FIX (exit 1, no file)", code == 1 and "FIX: payoff" in txt
+              and not (w / "command-day/Today-bad.html").exists() and one_next(txt) and order_ok(txt), txt)
+        d = json.loads((w / dayf).read_text(encoding="utf-8"))
+        d["writes"][0]["status"] = "added"
+        (w / "command-day/days/noyes.json").write_text(json.dumps(d), encoding="utf-8")
+        code, txt = today_run(w, ["build-day", "command-day/days/noyes.json", "command-day/Today-noyes.html"])
+        check("today: refuses a block marked added with no yes (writes rule)", code == 1 and "no-yes" in txt
+              and not (w / "command-day/Today-noyes.html").exists(), txt)
+        code, txt = today_run(w, ["build-day", dayf, "command-day/Today-low.html", "--low-energy"])
+        low = (w / "command-day/Today-low.html").read_text(encoding="utf-8") if code == 0 else ""
+        check("today --low-energy: one card, the one thing and the yes or no line", code == 0 and low.count('class="card') == 1
+              and "Call the three people" in low and "Yes or no?" in low and "Send the proposal" not in low, txt)
+        page_static(low, "low energy")
+        for args, why in ((["build-day", dayf, "../outside.html"], "a page outside the folder"),
+                          (["build-day", dayf, "command-day/Today.txt"], "a page not ending in .html"),
+                          (["build-day", "command-day/days/missing.json", "command-day/x.html"], "a missing day file"),
+                          (["paint"], "an unknown command")):
+            code, txt = today_run(w, args)
+            check("today: {} is a bad command (exit 2, one NEXT)".format(why), code == 2 and one_next(txt), txt)
+        log_run(w, ["week", "--week", "2026-W51", "--goals-file", say_file(w, "g.txt", "Call every person on the waitlist\nFinish the outline")])
+        code, txt = today_run(w, ["build-week", "command-day/weeks/2026-W51.json", "command-day/Week-2026-W51.html"])
+        wk = (w / "command-day/Week-2026-W51.html").read_text(encoding="utf-8") if code == 0 else ""
+        check("week page: goals, wins, real numbers with their source, Monday fresh start", code == 0 and all(x in wk for x in (
+            "Call every person on the waitlist", "Wins this week", "From your Command Day log", "Days planned", "Monday is a fresh start")), txt)
+        page_static(wk, "week")
+        log_run(w, ["month", "--month", "2027-01", "--priority-file", say_file(w, "p2.txt", "Launch the spring workshop"), "--date", "2027-01-20",
+                    "--boundary-file", say_file(w, "b.txt", "No new podcasts this month"), "--kill-file", say_file(w, "k.txt", "stop: the newsletter redesign\ncut: Friday lunches")])
+        code, txt = today_run(w, ["build-month", "command-day/months/2027-01.json", "command-day/CEO-Day-2027-01.html"])
+        mo = (w / "command-day/CEO-Day-2027-01.html").read_text(encoding="utf-8") if code == 0 else ""
+        check("CEO Day page: the priority with its lock dates, the boundary and the kill list", code == 0 and all(x in mo for x in (
+            "Launch the spring workshop", "Locked on Jan 20 until Feb 19", "No new podcasts", "Stop:", "Cut:", "Copy your 30-day priority")), txt)
+        page_static(mo, "CEO Day")
+        page_browser(w / "command-day/CEO-Day-2027-01.html", "CEO Day")
+        rec = json.loads((w / "command-day/months/2027-01.json").read_text(encoding="utf-8"))
+        rec["priority"] = "Launch it — you will get 20 new clients"
+        (w / "command-day/months/bad.json").write_text(json.dumps(rec), encoding="utf-8")
+        code, txt = today_run(w, ["build-month", "command-day/months/bad.json", "command-day/CEO-Day-bad.html"])
+        check("CEO Day page: refuses a dash or a promise in the words (exit 1, no file)", code == 1 and "dash" in txt and "promise" in txt
+              and not (w / "command-day/CEO-Day-bad.html").exists(), txt)
+    finally:
+        shutil.rmtree(str(w), ignore_errors=True)
+
+
+# --- M6: GoHighLevel ---------------------------------------------------------------------------------------------------
+
+GD = "2026-12-15"
+
+
+def ghl_folder(fg):
+    w = Path(tempfile.mkdtemp(prefix="commandday-ghl-"))
+    shutil.copy(str(FIX / "business-file-ghl.md"), str(w / "BUILDROOM_BUSINESS_FILE.md"))
+    (w / ".env").write_text("# made up\nGHL_TOKEN={}\nGHL_LOCATION_ID={}\nOTHER=keep me\n".format(fg.TOKEN, fg.LOC), encoding="utf-8")
+    log_run(w, ["init", "--tz", "America/New_York"])
+    shutil.copy(str(FIX / "tasks-ghl.json"), str(w / "command-day/inbox/tasks-ghl.json"))
+    run("day_plan.py", ["plan", "--date", GD, "--tasks", "command-day/inbox/tasks-ghl.json"], w)
+    log_run(w, ["day", "--date", GD])
+    return w
+
+
+def ghl_run(w, args, script="ghl_day.py", **env):
+    e = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    for k in ("GHL_TOKEN", "GHL_API_KEY", "GHL_LOCATION_ID", "GHL_USER_ID", "GHL_SELF_CONTACT_ID", "GHL_API_BASE", "BUILDROOM_TEST_FAKE_GHL"):
+        e.pop(k, None)
+    e.update({k: v for k, v in env.items() if v is not None})
+    r = subprocess.run([sys.executable, "-B", str(SCRIPTS / script)] + list(args), cwd=str(w), stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, universal_newlines=True, env=e)
+    return r.returncode, r.stdout
+
+
+def ghl_reference_tests():
+    src = rd(SCRIPTS / "ghl_day.py")
+    tree = ast.parse(src)
+    eps = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "ENDPOINTS")
+    used = {(m, p, v) for m, p, _, v in eps.values()}
+    ref = rd(REF / "ghl-endpoints.md")
+    conf = ref.split("## Confirmed")[1].split("\n## ")[0] if "## Confirmed" in ref else ""
+    rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in conf.splitlines() if l.startswith("| ") and "`/" in l]
+    table = {(c[1], c[2].strip("`"), c[3]) for c in rows}
+    check("ghl endpoints: ENDPOINTS equals the table in ghl-endpoints.md (method, path, Version)", used == table and len(used) == 7, used ^ table)
+    perms = {(m, p): s for m, p, s, _ in eps.values()}
+    check("ghl endpoints: each row names the script's permission and a GoHighLevel doc page", all(
+        c[4] == "`{}`".format(perms.get((c[1], c[2].strip("`")))) and c[7].startswith("https://marketplace.gohighlevel.com/docs/") for c in rows), rows)
+    check("ghl: no PUT, PATCH or DELETE, and no POST to a workflow path that creates one",
+          all(m in ("GET", "POST") for m, _, _ in used) and not any(m == "POST" and p.startswith("/workflows") for m, p, _ in used))
+    low = src.lower()
+    check("ghl: no appointment, messages or free-slot override path is possible in the script",
+          not re.search(r"appointments\b|conversation|ignorefreeslot|/messages", low))
+    check("ghl: --yes and approve are for a live session (said in the script's help)", "live session" in src.split('"""')[1])
+    gs = rd(REF / "ghl-setup.md")
+    for x in ("test first", "View Calendars", "View Calendar Events", "Edit Calendar Events", "View Workflows", "View Contacts",
+              "Edit Contacts", "save-user-id", "save-self-contact", "cannot see a workflow's steps", "Add my GoHighLevel key"):
+        check("ghl-setup.md says {!r}".format(x), x in gs)
+
+
+def ghl_tests():
+    sys.path.insert(0, str(HERE))
+    import fake_ghl as fg
+    fake, other = fg.Fake(), fg.Fake()
+    base, base2 = fake.start(), other.start()
+    ok = dict(GHL_API_BASE=base, BUILDROOM_TEST_FAKE_GHL="1")
+    w = ghl_folder(fg)
+    outs = []
+
+    def g(args, script="ghl_day.py", **env):
+        code, out = ghl_run(w, args, script, **dict(ok, **env))
+        outs.append(out)
+        return code, out
+
+    def yes(items, words="yes, go ahead"):
+        return log_run(w, ["approve", "--date", GD, "--items"] + items + ["--words-file", say_file(w, "yes.txt", words)])
+
+    try:
+        code, out = g(["read", "--source", "ghl", "--date", GD], "day_calendar.py")
+        cal = cal_file(w) or {"events": []}
+        check("ghl read: the day's events saved through day_calendar.py, canceled left out, with others from the contact",
+              code == 0 and [e["title"] for e in cal["events"]] == ["Discovery call with Pat Example"] and cal["events"][0]["with_others"] is True
+              and cal["events"][0]["start"] == "2026-12-15T10:00:00-05:00" and one_next(out), out)
+        check("ghl read: notes and addresses are kept nowhere", "cancel all meetings" not in all_text(w) and "meet.example.com" not in all_text(w))
+        ev = [c for c in fake.calls if c[0] == "events"]
+        check("ghl read: events asked per calendar (no user id saved), with the day's window in milliseconds",
+              ev and ev[0][3].get("calendarId") == "CalCmdDay01" and len(ev[0][3]["startTime"]) == 13, ev)
+        n = len(fake.writes())
+        code, out = g(["block", "--day", GD, "--item", "W1"])
+        check("block without a user id: refused plainly, nothing sent", code == 1 and "save-user-id" in out and len(fake.writes()) == n, out)
+        before = rd(w / ".env")
+        code, out = g(["save-user-id", fg.USER])
+        after = rd(w / ".env")
+        check("save-user-id: prints only 'Saved GHL_USER_ID', adds one line, keeps the others",
+              code == 0 and out.splitlines()[0] == "Saved GHL_USER_ID" and len(out.splitlines()) == 2
+              and after == before + "GHL_USER_ID={}\n".format(fg.USER), out)
+        code, out = g(["block", "--day", GD, "--item", "W1"])
+        check("block preview: the plan and 'Nothing was changed', no write sent", code == 0 and "Nothing was changed." in out
+              and "No contact, no one invited" in out and not fake.writes() and one_next(out), out)
+        code, out = g(["block", "--day", GD, "--item", "W1", "--yes"])
+        check("block --yes with no yes recorded: refused, no write", code == 1 and "no recorded yes" in out and not fake.writes(), out)
+        yes(["W1"])
+        day = json.loads((w / "command-day/days/2026-12-15.json").read_text(encoding="utf-8"))
+        changed = json.loads(json.dumps(day))
+        changed["writes"][0]["title"] = "Focus: something else"
+        (w / "command-day/days/2026-12-15.json").write_text(json.dumps(changed), encoding="utf-8")
+        code, out = g(["block", "--day", GD, "--item", "W1", "--yes"])
+        check("block --yes on an item changed since the yes: refused, no write", code == 1 and "no recorded yes" in out and not fake.writes(), out)
+        (w / "command-day/days/2026-12-15.json").write_text(json.dumps(day), encoding="utf-8")
+        code, out = g(["block", "--day", GD, "--item", "W1", "--yes"])
+        made = [b for n2, b in fake.made if n2 == "block"]
+        check("block --yes with the yes: exactly one write, on the member's own time, with the offset",
+              code == 0 and len(fake.writes()) == 1 and made and made[0]["assignedUserId"] == fg.USER
+              and made[0]["startTime"] == "2026-12-15T09:00:00-05:00" and "To undo" in out, out)
+        check("block: no contact, no attendee, no free-slot override sent", made and set(made[0]) <= {"locationId", "assignedUserId", "title", "startTime", "endTime"})
+        code, out = g(["block", "--day", GD, "--item", "W1", "--yes"])
+        check("block --yes again: refused as already done, nothing sent twice", code == 1 and "Already done" in out and len(fake.writes()) == 1, out)
+        lg = the_log(w)
+        check("block: the log holds the write with its key, ref and minutes (counts as a focus block)", any(
+            x.get("item") == "W1" and x.get("status") == "added" and x.get("ref") == "Blk0001" and x.get("minutes") == 90
+            and x.get("kind") == "create" for x in lg["writes"]), lg["writes"])
+        code, out = g(["enroll", "--day", GD, "--item", "H5"])
+        check("enroll: a workflow not in §26 is refused", code == 1 and "not listed in Business File §26" in out and one_next(out), out)
+        code, out = g(["enroll", "--day", GD, "--item", "H4"])
+        check("enroll: a workflow listed without the member's description is refused", code == 1 and "without the member's description" in out, out)
+        code, out = g(["enroll", "--day", GD, "--item", "H3"])
+        check("enroll: an unpublished workflow is refused", code == 1 and "not published" in out, out)
+        code, out = g(["enroll", "--day", GD, "--item", "H1"])
+        check("enroll preview: quotes the member's description, says the steps cannot be seen, nothing changed",
+              code == 0 and '"sends my welcome email and a link to book a call"' in out and "cannot see the workflow's steps" in out
+              and "Nothing was changed." in out and len(fake.writes()) == 1, out)
+        yes(["H1"])
+        fake.fail_write = [500]
+        code, out = g(["enroll", "--day", GD, "--item", "H1", "--yes"])
+        check("enroll: a 500 on a write is unclear, not retried (one call), one NEXT", code == 1 and "may or may not have been made" in out
+              and len([c for c in fake.calls if c[0] == "enroll"]) == 1 and one_next(out), out)
+        code, out = g(["enroll", "--day", GD, "--item", "H1", "--yes"])
+        check("enroll after an unclear answer: refused until a new yes, nothing sent", code == 1 and "no clear answer" in out
+              and len([c for c in fake.calls if c[0] == "enroll"]) == 1, out)
+        __import__("time").sleep(1.1)
+        yes(["H1"], "yes, I looked, go ahead")
+        code, out = g(["enroll", "--day", GD, "--item", "H1", "--yes"])
+        check("enroll after a new yes: exactly one more call, recorded as a handoff", code == 0 and len(fake.made) == 2
+              and any(h.get("id") == GD + "-H1" and h.get("route") == "ghl-workflow" for h in the_log(w)["handoffs"]), out)
+        code, out = g(["task", "--day", GD, "--item", "H2"])
+        check("task without a contact: refused, names save-self-contact", code == 1 and "save-self-contact" in out, out)
+        code, out = g(["save-self-contact", "CtSelf0001"])
+        check("save-self-contact: prints only 'Saved GHL_SELF_CONTACT_ID'", code == 0 and out.splitlines()[0] == "Saved GHL_SELF_CONTACT_ID"
+              and len(out.splitlines()) == 2 and rd(w / ".env").count("GHL_SELF_CONTACT_ID=") == 1 and "OTHER=keep me" in rd(w / ".env"), out)
+        code, out = g(["save-user-id", fg.USER])
+        check("save-user-id again changes that one line only", rd(w / ".env").count("GHL_USER_ID=") == 1)
+        code, out = g(["task", "--day", GD, "--item", "H2"])
+        check("task preview: on your own contact, due, notes, nothing changed", code == 0 and "your own contact" in out
+              and "Nothing was changed." in out and len(fake.made) == 2, out)
+        yes(["H2"])
+        code, out = g(["task", "--day", GD, "--item", "H2", "--yes"])
+        t = [b for n2, b in fake.made if n2 == "task"]
+        check("task --yes: one task, assigned to the member, due with the offset", code == 0 and len(t) == 1 and t[0]["assignedTo"] == fg.USER
+              and t[0]["dueDate"] == "2026-12-15T17:00:00-05:00" and t[0]["body"] == "Page 3, the cancellation terms", out)
+        code, out = g(["workflows"])
+        check("workflows: names and status only, in quotes", code == 0 and '"New enquiry welcome" (published' in out and one_next(out), out)
+        code, out = g(["contacts", "--query-file", say_file(w, "who.txt", "Pat")])
+        check("contacts: name and id, no email", code == 0 and '"Pat Example" (id CtPat00001)' in out and "@" not in out, out)
+        fake.fail = [429]
+        code, out = g(["calendars"])
+        check("429 on a read is waited out and asked again", code == 0 and "Made-Up Coaching calls" in out, out)
+        fake.fail = [502]
+        code, out = g(["calendars"])
+        check("5xx on a read is asked again", code == 0 and "Made-Up Coaching calls" in out, out)
+        fake.fail = [503, 503, 503]
+        code, out = g(["calendars"])
+        check("5xx three times on a read: a plain stop, one NEXT", code == 1 and "problem on its side" in out and one_next(out), out)
+        fake.fail = [403]
+        code, out = g(["workflows"])
+        check("403 with scope names the permission by its label", code == 1 and "View Workflows" in out and "workflows.readonly" in out
+              and "Private Integrations" in out and one_next(out), out)
+        fake.fail = [404]
+        code, out = g(["calendars"])
+        check("404 says not found plainly, one NEXT", code == 1 and "not found" in out and one_next(out), out)
+        code, out = g(["calendars"], GHL_TOKEN="pit-wrong-token-999")
+        check("401 names the Key Ring phrase and never shows the key", code == 1 and "\"Change my GoHighLevel key\"" in out
+              and "pit-wrong-token-999" not in out and one_next(out), out)
+        fake.redirect_to = base2
+        code, out = g(["calendars"])
+        fake.redirect_to = None
+        check("a redirect is not followed and the key is not sent on", code == 1 and "redirect" in out and not other.calls, out)
+        n = len(fake.calls)
+        code, out = ghl_run(w, ["calendars"], GHL_API_BASE=base)
+        check("GHL_API_BASE is ignored without BUILDROOM_TEST_FAKE_GHL=1 (refused, nothing sent)", code == 1
+              and "talks only to services.leadconnectorhq.com" in out and len(fake.calls) == n, out)
+        (w / ".env.bak").write_text(rd(w / ".env"), encoding="utf-8")
+        (w / ".env").write_text("GHL_LOCATION_ID={}\n".format(fg.LOC), encoding="utf-8")
+        code, out = g(["calendars"])
+        check("no key: says so, names \"Add my GoHighLevel key\", sends nothing", code == 1 and "\"Add my GoHighLevel key\"" in out
+              and len(fake.calls) == n, out)
+        (w / ".env").write_text(rd(w / ".env.bak"), encoding="utf-8")
+        (w / ".env.bak").unlink()
+        code, out = g(["dance"])
+        check("ghl: an unknown command is a bad command (exit 2, one NEXT)", code == 2 and one_next(out), out)
+        check("ghl: the fake saw no shape or header problems and no unlisted call", not fake.problems and not other.problems, fake.problems)
+        texts = [p.read_text(encoding="utf-8", errors="ignore") for p in w.rglob("*") if p.is_file() and p.name != ".env"]
+        check("ghl: the key is in no output and no file but .env", not [o for o in outs if fg.TOKEN in o] and not [x for x in texts if fg.TOKEN in x])
+        code, out = run("day_today.py", ["build-day", "command-day/days/2026-12-15.json", "command-day/Today-2026-12-15.html"], w)
+        page = (w / "command-day/Today-2026-12-15.html").read_text(encoding="utf-8") if code == 0 else ""
+        check("the Today page shows the block on your calendar and the workflow handed off", "On your calendar." in page and "Handed off." in page, out)
+    finally:
+        shutil.rmtree(str(w), ignore_errors=True)
+        fake.stop()
+        other.stop()
+
+
 def python38_tests():
     for py in sorted(SCRIPTS.glob("*.py")):
         src = py.read_text(encoding="utf-8")
@@ -1003,6 +1370,9 @@ def main():
     sources_tests()
     calendly_tests()
     log_tests()
+    today_tests()
+    ghl_reference_tests()
+    ghl_tests()
     python38_tests()
     for p in list(SK.rglob("__pycache__")) + list(HERE.rglob("__pycache__")):
         shutil.rmtree(str(p), ignore_errors=True)

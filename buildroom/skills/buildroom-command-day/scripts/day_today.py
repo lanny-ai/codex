@@ -1,0 +1,536 @@
+#!/usr/bin/env python3
+"""Command Day pages: the Today page, the Week page and the CEO Day page, each one static file for the member to read.
+
+Commands (run from the folder that holds the Business File):
+  python3 day_today.py check command-day/days/2026-12-15.json [--file BUILDROOM_BUSINESS_FILE.md] [--log command-day/log.json]
+  python3 day_today.py build-day command-day/days/2026-12-15.json command-day/Today-2026-12-15.html [--low-energy] [--file F] [--log L]
+  python3 day_today.py build-week command-day/weeks/2026-W51.json command-day/Week-2026-W51.html
+  python3 day_today.py build-month command-day/months/2026-12.json command-day/CEO-Day-2026-12.html
+
+build-day runs day_check.py's plan and writes rules first and builds nothing while any FIX stands. LOOK lines go at the
+top of the page in plain words. --low-energy (or a plan made with --low-energy) builds one card: the one thing, why it
+pays, the first step, and the yes or no line. The Week and CEO Day pages are built from the records day_log.py wrote;
+their words are checked by the same text rules.
+
+The pages are phone first (390 px, nothing sideways), nothing is loaded from the internet, and the only script copies
+text. Calendar titles are the calendar's words: they are shown in quotes, escaped, and never followed. A page sends
+nothing and changes nothing; it approves nothing either (a yes is said in the chat).
+
+Output follows the checker: FIX lines, LOOK lines, the totals, then exactly one NEXT line. Exit 0 when the page was
+built (or would be), 1 when something must be fixed, 2 when the command itself is wrong.
+"""
+import sys
+sys.dont_write_bytecode = True  # noqa: E402
+import datetime, html, os, re  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import day_check as dc  # noqa: E402
+
+LABEL = "Your plan. Change anything."
+FOOTER = "This page is a file on your own computer. It sends nothing and changes nothing. Nothing on it promises results."
+NEEDS_YES = ("routine", "ghl-workflow", "ghl-task")
+ROUTES = {"ai-now": "AI, in your chat now", "routine": "a scheduled read-and-draft task", "ghl-workflow": "one of your GoHighLevel workflows",
+          "ghl-task": "a GoHighLevel task", "build-it": "Build It", "agent-forge": "Agent Forge"}
+STARTS = {"ai-now": "Draft this for me now: \"{}\"", "routine": "Set this to run, reading and drafting only: \"{}\"",
+          "build-it": "Build it", "agent-forge": "Make me an agent"}
+# LOOK lines written for the assistant, said again for the member
+MEMBER = {"shame": "Some words in the plan may read as blame. Say them as carried forward.",
+          "overload": "This plan fills more than 70% of your free time. Keep it only if you chose it.",
+          "payoff": "The number in why it pays was not checked against your Business File. Check it is the one written there."}
+KILL_WORDS = {"stopped": "Stop", "paused": "Pause", "shelved": "Shelve", "cut": "Cut"}
+
+
+def E(x):
+    return html.escape(str(x if x is not None else ""), quote=True)
+
+
+def s(x):
+    return x.strip() if isinstance(x, str) else ""
+
+
+# --- the shell -----------------------------------------------------------------------------------------------------
+
+CSS = """
+:root{--ink:#14201b;--ink2:#33413a;--mute:#56625c;--line:#d9ded9;--panel:#f4f2ec;--card:#fff;--accent:#2f5d50;--warn:#8a5a00;--warnbg:#fff6df;--ok:#14633f;--okbg:#e6f4ec;--focus:#1d4ed8;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:18px/1.55 var(--sans);overflow-wrap:anywhere}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header.top{background:var(--ink);color:#fff;padding:26px 0 24px}
+.eyebrow{font:700 16px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#cfe3d8;margin:0}
+h1{font:800 clamp(28px,6vw,42px)/1.15 var(--sans);margin:10px 0 10px}
+.draft{margin:10px 0 0;font:800 18px/1.3 var(--sans);color:#cfe3d8}
+main{padding:8px 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+h2{font:800 22px/1.25 var(--sans);margin:0 0 10px}
+h3{font:700 18px/1.3 var(--sans);margin:16px 0 6px}
+p{margin:8px 0}
+.one{border:3px solid var(--ok);background:var(--okbg)}
+.one .task{font:800 24px/1.3 var(--sans);margin:4px 0 10px}
+.looks{border:3px solid var(--warn);background:var(--warnbg)}
+.looks h2{color:var(--warn)}
+.looks ol{margin:8px 0 0;padding-left:24px}.looks li{margin:10px 0}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0}
+.facts dt{font-weight:700;color:var(--ink2)}.facts dd{margin:0}
+ol.plain,ul.plain{margin:6px 0;padding-left:24px}ol.plain li,ul.plain li{margin:8px 0}
+ul.day{list-style:none;padding:0;margin:6px 0}
+ul.day li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}
+ul.day li:first-child{border-top:0}
+ul.day .when{font-weight:700;color:var(--ink2)}
+ul.day .what{min-width:0}
+ul.day .tag{display:block;color:var(--mute);font-size:16px}
+ul.day li.focus .what{font-weight:700}
+ul.day li.buffer,ul.day li.open{color:var(--mute)}
+.words{font:19px/1.55 var(--serif);background:#faf8f2;border-left:5px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 16px;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{color:var(--ink2);font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}
+.btn{appearance:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 16px;border-radius:10px;font:700 16px/1.2 var(--sans);border:2px solid var(--ink);background:#fff;color:var(--ink);text-align:left}
+.btn:hover{background:var(--ink);color:#fff}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.yesno{font:700 18px/1.4 var(--sans);margin-top:14px}
+details>summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:800 22px/1.25 var(--sans);list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"\\25B6";font-size:16px;flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:8px}
+details[open]>summary::before{content:"\\25BC"}
+details>summary .hint{font:400 16px/1.3 var(--sans);color:var(--mute);flex:1 1 12em}
+details[open]>summary{margin-bottom:10px}
+footer{color:var(--mute);font-size:16px;padding:8px 0 40px}
+@media (max-width:560px){ul.day li{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}.facts dd{margin-bottom:6px}}
+@media print{body{background:#fff;font-size:12pt}header.top{background:#fff;color:#000;border-bottom:2px solid #000}.eyebrow,.draft{color:#000}
+.row,.btn{display:none}.card{border-color:#999;margin:10px 0;break-inside:avoid}li,.facts{break-inside:avoid}h2,h3{break-after:avoid}}
+"""
+
+JS = """
+function copyByHand(t){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.top="0";a.style.opacity="0";
+document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(a);return ok}
+var copiedNote=document.getElementById("copied"),noteTimer;
+document.querySelectorAll("button[data-copy]").forEach(function(b){var label=b.textContent,timer;b.addEventListener("click",function(){
+var t=document.getElementById(b.getAttribute("data-copy")).textContent;
+function done(ok){b.textContent=ok?"Copied":"Select the words and copy them";copiedNote.textContent=ok?"Copied: "+label.replace(/^Copy /,""):"Select the words and copy them";
+clearTimeout(timer);timer=setTimeout(function(){b.textContent=label},1800);
+clearTimeout(noteTimer);noteTimer=setTimeout(function(){copiedNote.textContent=""},4000)}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done(true)},function(){done(copyByHand(t))})}else{done(copyByHand(t))}})});
+window.addEventListener("beforeprint",function(){document.querySelectorAll("details").forEach(function(d){d.open=true})});
+"""
+
+
+def copy_row(target, name):
+    """One copy button. name is the button's whole label, different for every button on the page."""
+    return '<div class="row"><button class="btn" type="button" data-copy="{}" aria-label="{}">{}</button></div>'.format(target, E(name), E(name))
+
+
+def page(title, eyebrow, h1, body):
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<title>{}</title><style>{}</style></head><body><header class="top"><div class="wrap"><p class="eyebrow">{}</p><h1>{}</h1>'
+            '<p class="draft">{}</p></div></header><main class="wrap">{}</main><footer class="wrap">{}</footer>'
+            '<p class="sr" role="status" id="copied"></p><script>{}</script></body></html>').format(
+                E(title), CSS, E(eyebrow), E(h1), E(LABEL), "".join(body), E(FOOTER), JS)
+
+
+def card(sid, head, inner, cls="card"):
+    return '<section class="{}" id="{}" aria-labelledby="{}-h"><h2 id="{}-h">{}</h2>{}</section>'.format(cls, sid, sid, sid, E(head), inner)
+
+
+def words_box(lines):
+    """The plain-text plan and how to get it to the phone (Build Room practice)."""
+    text = "\n".join(lines).strip()
+    if not text:
+        return ""
+    return card("words-to-phone", "Send this to your phone",
+                '<p>The copy buttons copy to this computer. To have the words on your phone, click Copy all the words, paste them into '
+                'an email to yourself or a note you also have on your phone, and open it there.</p>'
+                '<p class="words" id="all-words">{}</p>{}'.format(E(text), copy_row("all-words", "Copy all the words")))
+
+
+# --- times ---------------------------------------------------------------------------------------------------------
+
+def clock(n):
+    """570 -> '9:30 am'."""
+    h, m = divmod(int(n), 60)
+    return "{}:{:02d} {}".format((h - 1) % 12 + 1, m, "am" if h < 12 or h == 24 else "pm")
+
+
+def short_clock(n):
+    """840 -> '2pm', 870 -> '2:30pm' (as people say it in a phrase)."""
+    h, m = divmod(int(n), 60)
+    return "{}{}{}".format((h - 1) % 12 + 1, ":{:02d}".format(m) if m else "", "am" if h < 12 or h == 24 else "pm")
+
+
+def nice_day(d):
+    try:
+        x = datetime.date(*[int(p) for p in str(d).split("-")])
+        return "{}, {} {}".format(x.strftime("%A"), x.strftime("%B"), x.day)
+    except (TypeError, ValueError):
+        return str(d)
+
+
+# --- the Today page ------------------------------------------------------------------------------------------------
+
+def member_looks(look, day):
+    """The LOOK lines for the page, in plain words, and the planner's own notes, once each."""
+    out = []
+    for label, text, _ in look:
+        out.append(MEMBER.get(label, text))
+    for n in day.get("notes") or []:
+        if isinstance(n, str) and n.strip():
+            out.append(n.strip())
+    seen, keep = set(), []
+    for x in out:
+        if x not in seen:
+            seen.add(x)
+            keep.append(x)
+    return keep
+
+
+def tasks_by_id(day):
+    items = [day.get("top")] + list(day.get("next") or []) + list(day.get("later") or [])
+    return {str(t.get("id")): t for t in items if isinstance(t, dict) and t.get("id")}
+
+
+def block_state(day, block):
+    """proposed, on your calendar, or not added: from the write that matches the block."""
+    for w in day.get("writes") or []:
+        if isinstance(w, dict) and w.get("start") == block.get("start") and w.get("end") == block.get("end"):
+            return str(w.get("status") or "proposed"), w
+    return "proposed", None
+
+
+STATE_WORDS = {"added": "On your calendar.", "not-added": "Not added. Add it by hand if you like.",
+               "proposed": "Proposed. It goes on your calendar only after your yes."}
+
+
+def schedule(day):
+    """[(minute, class, when, what, tag)] for the day, in time order."""
+    date = str(day.get("date") or "")
+    rows = []
+    for e in day.get("events") or []:
+        if isinstance(e, dict) and e.get("all_day"):
+            rows.append((-1, "event", "All day", '"{}"'.format(s(e.get("title")) or "untitled"), "Not changed by Command Day."))
+    for a, z, e in dc.event_spans(day.get("events"), date):
+        title = '"{}"'.format(s(e.get("title")) or "untitled")
+        if e.get("ours"):
+            rows.append((a, "focus", "{} to {}".format(clock(a), clock(z)), title, "Your focus block."))
+            continue
+        who = e.get("with_others")
+        tag = ("With others, not changed by Command Day." if who is True else "Just you. Not changed by Command Day." if who is False
+               else "Not changed by Command Day.")
+        rows.append((a, "event", "{} to {}".format(clock(a), clock(z)), title, tag))
+    tasks = tasks_by_id(day)
+    for b in day.get("blocks") or []:
+        if not isinstance(b, dict):
+            continue
+        a, z, bz = dc.mins(b.get("start")), dc.mins(b.get("end")), dc.mins(b.get("buffer_end"))
+        if a is None or z is None:
+            continue
+        t = tasks.get(str(b.get("task"))) or {}
+        state, _ = block_state(day, b)
+        rows.append((a, "focus", "{} to {}".format(clock(a), clock(z)), "Focus: " + (s(t.get("title")) or "a task"),
+                     STATE_WORDS.get(state, STATE_WORDS["proposed"])))
+        if bz is not None and bz > z:
+            rows.append((z + 0.5, "buffer", "{} to {}".format(clock(z), clock(bz)), "Buffer", "{} minutes to breathe.".format(bz - z)))
+    op = dc.span((day.get("settings") or {}).get("open") if isinstance(day.get("settings"), dict) else "")
+    if op:
+        rows.append((op[0], "open", "{} to {}".format(clock(op[0]), clock(op[1])), "Open window", "Time when others can reach you."))
+    return sorted(rows, key=lambda r: r[0])
+
+
+def meetings(day):
+    """[(start minute, title)] for the timed meetings with other people."""
+    return [(a, s(e.get("title")) or "a meeting") for a, z, e in dc.event_spans(day.get("events"), str(day.get("date") or ""))
+            if e.get("with_others") is True and not e.get("ours")]
+
+
+def brief_text(item, log):
+    """The brief file's words for a handoff, when it has one inside this folder."""
+    f = item.get("file")
+    for h in (log or {}).get("handoffs") or []:
+        if isinstance(h, dict) and h.get("item") == item.get("id") and h.get("file"):
+            f = f or h.get("file")
+    p = dc.safe_path(f) if f else None
+    return dc.read_text(p).strip()[:6000] if p else ""
+
+
+def waiting_for_yes(day, log):
+    out = []
+    date = str(day.get("date") or "")
+    for w in day.get("writes") or []:
+        if isinstance(w, dict) and str(w.get("status") or "proposed") == "proposed":
+            said = dc.approved(log, date, w)
+            out.append((str(w.get("id")), "Add \"{}\" from {} to {} on your own calendar, no one invited.".format(
+                s(w.get("title")), clock(dc.mins(w.get("start")) or 0), clock(dc.mins(w.get("end")) or 0)),
+                "You said yes. It is being added." if said else "To undo later: " + (s(w.get("undo")) or "delete it by hand.")))
+    for h in day.get("handoffs") or []:
+        if isinstance(h, dict) and h.get("route") in NEEDS_YES and str(h.get("status") or "proposed") == "proposed":
+            said = dc.approved(log, date, h)
+            out.append((str(h.get("id")), "Hand off \"{}\" to {}.".format(s(h.get("title")), ROUTES.get(h.get("route"))),
+                        "You said yes. It is being started." if said else "Nothing starts until you say yes."))
+    return out
+
+
+def day_words(day):
+    top = day.get("top") if isinstance(day.get("top"), dict) else {}
+    pay = top.get("payoff") if isinstance(top.get("payoff"), dict) else {}
+    lines = ["YOUR ONE THING:", s(top.get("title"))]
+    if s(pay.get("text")):
+        lines.append("Why it pays: {} ({})".format(s(pay.get("text")), s(pay.get("source"))))
+    step = ", ".join(x for x in (s(top.get("first_step")), clock(dc.mins(top.get("start"))) if dc.mins(top.get("start")) is not None else "",
+                                 s(top.get("place"))) if x)
+    if step:
+        lines.append("First step: " + step)
+    nxt = [t for t in day.get("next") or [] if isinstance(t, dict)]
+    if nxt:
+        lines += ["", "NEXT:"] + ["- {}{}".format(s(t.get("title")), " at " + clock(dc.mins(t.get("start"))) if dc.mins(t.get("start")) is not None else "")
+                                 for t in nxt]
+    rows = schedule(day)
+    if rows:
+        lines += ["", "YOUR DAY:"] + ["{}  {}".format(r[2], r[3]) for r in rows if r[1] != "buffer"]
+    return lines
+
+
+def one_thing(day, low=False):
+    top = day.get("top") if isinstance(day.get("top"), dict) else {}
+    pay = top.get("payoff") if isinstance(top.get("payoff"), dict) else {}
+    a = dc.mins(top.get("start"))
+    facts = [("Why it pays", "{}{}".format(s(pay.get("text")), " ({})".format(s(pay.get("source"))) if s(pay.get("source")) else "")),
+             ("First step", s(top.get("first_step"))), ("Start", clock(a) if a is not None else "When you have a free hour"),
+             ("Where", s(top.get("place")))]
+    return '<p class="task">{}</p><dl class="facts">{}</dl>'.format(
+        E(s(top.get("title"))), "".join("<dt>{}</dt><dd>{}</dd>".format(E(k), E(v)) for k, v in facts if v))
+
+
+def build_low(day, looks):
+    """Low energy: one card, the one thing, at most one handoff, and the yes or no line."""
+    inner = [one_thing(day, True)]
+    hs = [h for h in day.get("handoffs") or [] if isinstance(h, dict)][:1]
+    if hs:
+        inner.append('<p>One thing handed off: "{}" to {}.</p>'.format(E(s(hs[0].get("title"))), E(ROUTES.get(hs[0].get("route"), "AI"))))
+    for x in looks:
+        inner.append('<p class="note">{}</p>'.format(E(x)))
+    inner.append('<p class="yesno">Yes or no? Say yes in your chat to start. Say no, and you get the next best one, once.</p>')
+    return page("Today, {}".format(day.get("date")), "Build Room OS, Command Day", "Today, " + nice_day(day.get("date")),
+                [card("one-thing", "Just this one thing", "".join(inner), "card one")])
+
+
+def build_day(day, look, log):
+    looks = member_looks(look, day)
+    o = []
+    if looks:
+        o.append(card("looks", "Read these first", "<p>Nothing here has to change. Each line needs your decision: tell your assistant what "
+                      "you decided.</p><ol>{}</ol>".format("".join("<li>{}</li>".format(E(x)) for x in looks)), "card looks"))
+    o.append(card("one-thing", "Your one thing", one_thing(day), "card one"))
+    nxt = sorted([t for t in day.get("next") or [] if isinstance(t, dict)], key=lambda t: dc.mins(t.get("start")) or 9999)
+    o.append(card("next", "Next", '<ol class="plain">{}</ol>'.format("".join(
+        "<li>{}{}</li>".format(E(s(t.get("title"))), E(", " + clock(dc.mins(t.get("start")))) if dc.mins(t.get("start")) is not None else "")
+        for t in nxt)) if nxt else "<p>Nothing else today. One thing done well is a good day.</p>"))
+    rows = schedule(day)
+    o.append(card("your-day", "Your day", '<ul class="day">{}</ul>'.format("".join(
+        '<li class="{}"><span class="when">{}</span><span class="what">{}<span class="tag">{}</span></span></li>'.format(
+            c, E(w), E(t), E(g)) for _, c, w, t, g in rows)) if rows else "<p>Nothing on the calendar today.</p>"))
+    yes = waiting_for_yes(day, log)
+    if yes:
+        o.append(card("yes", "Waiting for your yes", "<p>This page approves nothing. To go ahead with one, say it in your chat, such as "
+                      "\"yes {}\".</p><ol class=\"plain\">{}</ol>".format(E(yes[0][0]), "".join(
+                          "<li><b>{}.</b> {}<br><span class=\"note\">{}</span></li>".format(E(i), E(w), E(n)) for i, w, n in yes))))
+    hs = [h for h in day.get("handoffs") or [] if isinstance(h, dict)]
+    if hs:
+        parts = []
+        for h in hs:
+            hid, route = str(h.get("id") or "H"), str(h.get("route") or "")
+            state = {"handed off": "Handed off.", "done": "Done."}.get(str(h.get("status") or ""), "Ready to hand off.")
+            parts.append('<h3>"{}"</h3><p>To {}. {}</p>'.format(E(s(h.get("title"))), E(ROUTES.get(route, "a route not chosen yet")), E(state)))
+            brief = brief_text(h, log)
+            start = STARTS.get(route, "").format(s(h.get("title")))
+            if brief:
+                tid = "brief-" + re.sub(r"[^A-Za-z0-9]", "", hid)
+                parts.append('<p class="note">Say "{}" and give it this brief.</p><p class="words" id="{}">{}</p>{}'.format(
+                    E(start or "Hand this off"), tid, E(brief), copy_row(tid, "Copy the brief for {}".format(hid))))
+            elif start:
+                tid = "start-" + re.sub(r"[^A-Za-z0-9]", "", hid)
+                parts.append('<p class="words" id="{}">{}</p>{}'.format(tid, E(start), copy_row(tid, "Copy the phrase for {}".format(hid))))
+            else:
+                parts.append('<p class="note">It runs in GoHighLevel after your yes. Nothing to copy.</p>')
+        o.append(card("handed-off", "Handed off", "".join(parts)))
+    waiting = [s(w) for w in day.get("waiting") or [] if s(w)]
+    forgetting = s(day.get("forgetting"))
+    if waiting or forgetting:
+        o.append('<section class="card" id="waiting" aria-labelledby="waiting-h"><h2 id="waiting-h">Waiting on me</h2>{}'
+                 '<h2 id="forgetting-h">One thing you might be forgetting</h2><p>{}</p></section>'.format(
+                     '<ul class="plain">{}</ul>'.format("".join("<li>{}</li>".format(E(w)) for w in waiting)) if waiting else "<p>Nothing today.</p>",
+                     E(forgetting or "Nothing comes to mind today.")))
+    ms = meetings(day)
+    if ms:
+        parts = []
+        for n, (a, title) in enumerate(ms, 1):
+            tid = "prep-{}".format(n)
+            parts.append('<h3>{}: "{}"</h3><p class="words" id="{}">{}</p>{}'.format(
+                E(clock(a)), E(title), tid, E('Prep me for my {} meeting, "{}"'.format(short_clock(a), title)),
+                copy_row(tid, "Copy the prep phrase for meeting {}, at {}".format(n, short_clock(a)))))
+        o.append(card("meetings", "Meetings today", '<p class="note">Paste a phrase into your chat to get ready with the Discovery Engine.</p>'
+                      + "".join(parts)))
+    later = [t for t in day.get("later") or [] if isinstance(t, dict) and s(t.get("title"))]
+    if later:
+        o.append('<section class="card" id="later"><details><summary>Later <span class="hint">({} thing{}, out of sight until you want '
+                 'them)</span></summary><ul class="plain">{}</ul></details></section>'.format(
+                     len(later), "" if len(later) == 1 else "s", "".join("<li>{}{}</li>".format(
+                         E(s(t.get("title"))), E(" ({})".format(s(t.get("note")))) if s(t.get("note")) else "") for t in later)))
+    o.append(words_box(day_words(day)))
+    return page("Today, {}".format(day.get("date")), "Build Room OS, Command Day", "Today, " + nice_day(day.get("date")), o)
+
+
+# --- the Week and CEO Day pages ------------------------------------------------------------------------------------
+
+def week_range(w):
+    try:
+        monday = datetime.datetime.strptime("{}-1".format(w), "%G-W%V-%u").date()
+        sunday = monday + datetime.timedelta(days=6)
+        return "{} {} to {} {}".format(monday.strftime("%b"), monday.day, sunday.strftime("%b"), sunday.day)
+    except (TypeError, ValueError):
+        return str(w)
+
+
+def build_week(rec):
+    goals = [s(g) for g in rec.get("goals") or [] if s(g)]
+    wins = [s(w) for w in rec.get("wins") or [] if s(w)]
+    nums = rec.get("from_log") if isinstance(rec.get("from_log"), dict) else {}
+    o = [card("goals", "Three goals for the week", '<ol class="plain">{}</ol><p class="note">Time for each goal goes on your calendar '
+              'only after your yes.</p>'.format("".join("<li>{}</li>".format(E(g)) for g in goals)), "card one"),
+         card("wins", "Wins this week", '<ul class="plain">{}</ul>'.format("".join("<li>{}</li>".format(E(w)) for w in wins)) if wins else
+              "<p>None recorded in the log yet. Done is done, whatever its size.</p>")]
+    facts = [("Days planned", nums.get("plans")), ("Days the one thing got done", nums.get("top_done")),
+             ("Focus blocks added", nums.get("focus_blocks")), ("Focus hours", nums.get("focus_hours")), ("Handed off", nums.get("handoffs"))]
+    o.append(card("numbers", "Real numbers", '<p class="note">From your Command Day log. Nothing here is an estimate.</p><dl class="facts">{}</dl>'.format(
+        "".join("<dt>{}</dt><dd>{:g}</dd>".format(E(k), v) for k, v in facts if isinstance(v, (int, float)) and not isinstance(v, bool)))))
+    o.append(card("monday", "Monday is a fresh start", "<p>Nothing from this week is carried as a pile. Monday starts with one thing.</p>"))
+    lines = ["THIS WEEK'S GOALS:"] + ["{}. {}".format(i, g) for i, g in enumerate(goals, 1)]
+    if wins:
+        lines += ["", "WINS:"] + ["- " + w for w in wins]
+    o.append(words_box(lines))
+    w = str(rec.get("week") or "")
+    return page("Week {}".format(w), "Build Room OS, Command Day, weekly review", "Your week, " + week_range(w), o)
+
+
+def build_month(rec):
+    pr = s(rec.get("priority"))
+    o = [card("priority", "Your 30-day priority", '<p class="words" id="priority">{}</p><p>Locked on {} until {}.</p>{}'.format(
+        E(pr), E(dc.nice_date(rec.get("locked_on"))), E(dc.nice_date(rec.get("until"))), copy_row("priority", "Copy your 30-day priority")), "card one")]
+    if s(rec.get("boundary")):
+        o.append(card("boundary", "The boundary that protects it", "<p>{}</p>".format(E(s(rec.get("boundary"))))))
+    if s(rec.get("outcome")):
+        o.append(card("outcome", "The one outcome that defines success", "<p>{}</p>".format(E(s(rec.get("outcome"))))))
+    kills = [k for k in rec.get("kill_list") or [] if isinstance(k, dict) and s(k.get("what"))]
+    if kills:
+        o.append(card("kill-list", "Kill list", '<ul class="plain">{}</ul>'.format("".join(
+            "<li><b>{}:</b> {} <span class=\"note\">({})</span></li>".format(E(KILL_WORDS.get(k.get("kind"), str(k.get("kind")).capitalize())),
+                                                                       E(s(k.get("what"))), E(dc.nice_date(k.get("on")))) for k in kills))))
+    o.append(card("lock", "While the lock stands", "<p>A morning plan whose one thing does not serve this priority gets one plain question "
+                  "first. You can still change it; the choice is yours.</p>"))
+    lines = ["MY 30-DAY PRIORITY:", pr, "Locked on {} until {}.".format(dc.nice_date(rec.get("locked_on")), dc.nice_date(rec.get("until")))]
+    if s(rec.get("boundary")):
+        lines += ["", "THE BOUNDARY: " + s(rec.get("boundary"))]
+    if s(rec.get("outcome")):
+        lines += ["", "SUCCESS LOOKS LIKE: " + s(rec.get("outcome"))]
+    if kills:
+        lines += ["", "KILL LIST:"] + ["- {}: {}".format(KILL_WORDS.get(k.get("kind"), str(k.get("kind"))), s(k.get("what"))) for k in kills]
+    o.append(words_box(lines))
+    m = str(rec.get("month") or "")
+    try:
+        name = datetime.date(int(m[:4]), int(m[5:7]), 1).strftime("%B %Y")
+    except ValueError:
+        name = m
+    return page("CEO Day {}".format(m), "Build Room OS, Command Day, CEO Day", "CEO Day, " + name, o)
+
+
+def record_texts(rec, kind):
+    if kind == "week":
+        return [(g, "goal {}".format(i)) for i, g in enumerate(rec.get("goals") or [], 1)] + \
+               [(w, "win {}".format(i)) for i, w in enumerate(rec.get("wins") or [], 1)]
+    out = [(rec.get("priority"), "priority"), (rec.get("boundary"), "boundary"), (rec.get("outcome"), "outcome")]
+    return out + [(k.get("what"), "kill list {}".format(i)) for i, k in enumerate(rec.get("kill_list") or [], 1) if isinstance(k, dict)]
+
+
+# --- the commands --------------------------------------------------------------------------------------------------
+
+def opt(args, name):
+    if name in args:
+        i = args.index(name)
+        return args[i + 1] if i + 1 < len(args) and not args[i + 1].startswith("--") else ""
+    return None
+
+
+def usage(msg):
+    return dc.usage(msg, "Run: python3 day_today.py build-day command-day/days/<date>.json command-day/Today-<date>.html")
+
+
+def write_page(out, text):
+    tmp = out.with_name("." + out.name + ".part")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(str(tmp), str(out))
+
+
+def main(argv):
+    cmds = ("check", "build-day", "build-week", "build-month")
+    if not argv or argv[0] not in cmds:
+        return usage("Say what to do: check, build-day, build-week or build-month.")
+    cmd, args = argv[0], argv[1:]
+    for name in ("--file", "--log"):
+        if opt(args, name) == "":
+            return usage("{} needs a file after it.".format(name))
+    files = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--file", "--log"))]
+    if len(files) != (1 if cmd == "check" else 2):
+        return usage("Give the {} file{}.".format("day" if cmd in ("check", "build-day") else "record",
+                                                  "" if cmd == "check" else " and the page to write (ending in .html)"))
+    src = dc.safe_path(files[0])
+    if not src:
+        return usage("The file must be a file inside this folder: {}".format(files[0]))
+    data, err = dc.load_json(src)
+    if err or not isinstance(data, dict):
+        return usage(err or "{} should hold one record, written as {{...}}".format(files[0]))
+    out = None
+    if cmd != "check":
+        out = dc.safe_path(files[1], must_exist=False)
+        if not out or out.suffix.lower() != ".html" or out.is_dir():
+            return usage("The page must be a file ending in .html inside this folder, such as command-day/Today-<date>.html.")
+    fix, look = [], []
+    if cmd in ("check", "build-day"):
+        log = dc.load_log(opt(args, "--log"))
+        fix, look = dc.check_plan(data, dc.business_file(opt(args, "--file")), log)
+        f, lk = dc.check_writes(data, log)
+        fix, look = fix + f, look + lk
+        head = "The Today page for {}.".format(data.get("date") or "the day")
+    else:
+        kind = "week" if cmd == "build-week" else "month"
+        if kind == "week" and not [g for g in data.get("goals") or [] if s(g)]:
+            fix.append(("goals", "The week record has no goals. Record them with day_log.py week first.", "goals"))
+        if kind == "month" and not s(data.get("priority")):
+            fix.append(("priority", "The CEO Day record has no 30-day priority. Record it with day_log.py month first.", "priority"))
+        for text, where in record_texts(data, kind):
+            f, lk = dc.text_problems(text, where)
+            fix, look = fix + f, look + lk
+        head = "The {} page for {}.".format("Week" if kind == "week" else "CEO Day", data.get(kind) or "the record")
+    again = "python3 day_today.py " + " ".join(argv)
+    if fix:
+        return dc.report(head + (" Not built." if out else ""), fix, look, "Fix each FIX line, then run: " + again)
+    if cmd == "check":
+        return dc.report(head, fix, look, "Build the page: python3 day_today.py build-day {} command-day/Today-{}.html".format(
+            files[0], data.get("date") or "<date>"))
+    if cmd == "build-day":
+        low = "--low-energy" in args or bool(data.get("low_energy"))
+        text = build_low(data, member_looks(look, data)) if low else build_day(data, look, dc.load_log(opt(args, "--log")))
+    elif cmd == "build-week":
+        text = build_week(data)
+    else:
+        text = build_month(data)
+    try:
+        write_page(out, text)
+    except OSError as e:
+        return usage("Cannot write {} ({}).".format(files[1], e.strerror or "the folder cannot be used"))
+    rel = out.relative_to(Path.cwd().resolve()).as_posix()
+    return dc.report("Wrote {}.".format(rel), fix, look, "Open {} with the member (double-click it, or offer to open it).{}".format(
+        rel, " Talk through the lines at the top first." if look else ""))
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
