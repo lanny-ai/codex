@@ -460,6 +460,7 @@ _Built by: Command Day · Requires: §1; best with §3, §12, §17, §25_
 - **Automations I can hand work to** (name · what it does, in the member's words · where it runs: GoHighLevel workflow, scheduled task, agent or app):
 - **Routine** (ON/OFF · schedule · delivers to · connectors; reads and drafts only):
 - **Last 4 weeks** (plans made · top task done · focus hours · handed off; real numbers from the log):
+- **Last 7 days** (chat only, updated at the weekly review: each day's one thing · done or carried · tomorrow's one thing):
 - **Command Day folder:** [command-day/]
 
 ---

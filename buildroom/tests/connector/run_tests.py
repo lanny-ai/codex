@@ -441,60 +441,97 @@ console.log(JSON.stringify(out));await b.close();})();
         check("bad JSON: 400", post(url, None, key, raw=b"{nope")[0] == 400)
         check("batch: 400", post(url, [{"jsonrpc": "2.0", "id": 1, "method": "ping"}], key)[0] == 400)
 
-        # ---- downloads: a session's scripts and references, to a current member's own key only (PROD-2, PROD-15) -----
+        # ---- downloads: a short-lived pass per session, never the member's key (PROD-2, PROD-15, F-B) -----
         def fetch(path, headers=None):
             try:
                 with urllib.request.urlopen(urllib.request.Request(base + path, headers=headers or {}), timeout=10) as r:
                     return r.status, r.read(), dict(r.headers)
             except urllib.error.HTTPError as e:
                 return e.code, e.read(), dict(e.headers)
+        import base64, os, time
         cd = ROOT / "skills/buildroom-command-day"
-        s, body, h = fetch(f"/mcp/{key}/file/buildroom-command-day/scripts/day_check.py")
-        check("download: a current member gets a script, byte for byte, as plain text", s == 200 and body == (cd / "scripts/day_check.py").read_bytes()
+        CDS = "buildroom-command-day"
+        tok = server.mint_pass(server.key_hash(key), CDS)
+        check("pass: it never holds or reveals the key", key not in tok and key.encode() not in base64.urlsafe_b64decode(tok.split(".")[0] + "==="), tok)
+        s, body, h = fetch(f"/dl/{tok}/{CDS}/scripts/day_check.py")
+        check("download: a valid pass gets a script, byte for byte, as plain text", s == 200 and body == (cd / "scripts/day_check.py").read_bytes()
               and h.get("Content-Type") == "text/plain; charset=utf-8" and h.get("X-Content-Type-Options") == "nosniff", (s, h))
-        s, body, _ = fetch(f"/mcp/{key}/file/buildroom-command-day/references/safety.md")
+        s, body, _ = fetch(f"/dl/{tok}/{CDS}/references/safety.md")
         check("download: a reference text file too", s == 200 and body == (cd / "references/safety.md").read_bytes(), s)
-        s, body, _ = fetch(f"/mcp/{grace_key}/file/buildroom-command-day/scripts/day_plan.py")
+        s, body, _ = fetch(f"/dl/{server.mint_pass(server.key_hash(grace_key), CDS)}/{CDS}/scripts/day_plan.py")
         check("download: a member inside the grace days still gets it", s == 200, s)
-        s, body, _ = fetch("/mcp/br_not-a-real-key/file/buildroom-command-day/scripts/day_check.py")
-        check("download: an unknown key is refused (401), nothing served", s == 401 and b"import" not in body, s)
+        s, body, _ = fetch(f"/dl/{server.mint_pass(server.key_hash(key), CDS, now=time.time() - 31 * 60)}/{CDS}/scripts/day_check.py")
+        check("download: a pass older than 30 minutes is refused (403), nothing served", s == 403 and b"import" not in body, s)
+        s, body, _ = fetch(f"/dl/{server.mint_pass(server.key_hash(key), CDS, now=time.time() - 29 * 60)}/{CDS}/scripts/day_check.py")
+        check("download: a pass 29 minutes old still works", s == 200, s)
+        b64, sig = tok.split(".")
+        forged = server._b64(json.dumps({"m": server.key_hash(key), "s": CDS, "e": int(time.time()) + 999999}, separators=(",", ":")).encode())
+        for bad, why in ((b64 + "." + sig[:-2] + ("AA" if not sig.endswith("AA") else "BB"), "a changed signature"),
+                         (forged + "." + sig, "a changed body with the old signature"), (b64, "no signature"),
+                         ("br_not-a-real-key", "a member key in place of a pass"), (key, "the member's own key")):
+            s, body, _ = fetch(f"/dl/{bad}/{CDS}/scripts/day_check.py")
+            check(f"download: refused for {why} (401), nothing served", s == 401 and b"import" not in body, s)
+        other = server.mint_pass(server.key_hash(key), "buildroom-os")
+        s, body, _ = fetch(f"/dl/{other}/{CDS}/scripts/day_check.py")
+        check("download: a pass for another session is refused (403)", s == 403 and b"import" not in body, s)
+        s, body, _ = fetch(f"/dl/{server.mint_pass(server.key_hash('br_not-a-real-key'), CDS)}/{CDS}/scripts/day_check.py")
+        check("download: a signed pass for an unknown member is refused (401)", s == 401 and b"import" not in body, s)
+        lapsed_tok, old_tok = (server.mint_pass(server.key_hash(k), CDS) for k in (lapsed_key, old_key))
         members_cli(mf, "lapse", "gone@example.com")
-        for k, why in ((lapsed_key, "a lapsed member"), (old_key, "an expired member")):
-            s, body, _ = fetch(f"/mcp/{k}/file/buildroom-command-day/scripts/day_check.py")
+        for t_, why in ((lapsed_tok, "a member who lapsed after the pass was made"), (old_tok, "an expired member")):
+            s, body, _ = fetch(f"/dl/{t_}/{CDS}/scripts/day_check.py")
             check(f"download: {why} is refused (403), nothing served", s == 403 and b"import" not in body, s)
         members_cli(mf, "reactivate", "gone@example.com")
-        for path, why in ((f"/mcp/{key}/file/buildroom-command-day/scripts/../SKILL.md", "a .. step"),
-                          (f"/mcp/{key}/file/buildroom-command-day/scripts/%2e%2e/SKILL.md", "an encoded .. step"),
-                          (f"/mcp/{key}/file/buildroom-command-day//etc/passwd", "an absolute path"),
-                          (f"/mcp/{key}/file/buildroom-command-day/SKILL.md", "a file outside scripts/ and references/"),
-                          (f"/mcp/{key}/file/buildroom-command-day/assets/demo/README.md", "an assets/ file"),
-                          (f"/mcp/{key}/file/buildroom-command-day/scripts", "a folder (no listing)"),
-                          (f"/mcp/{key}/file/buildroom-command-day/scripts/", "a folder with a slash (no listing)"),
-                          (f"/mcp/{key}/file/buildroom-command-day/scripts/nope.py", "a file that is not there"),
-                          (f"/mcp/{key}/file/buildroom-nope/scripts/day_check.py", "an unknown session"),
-                          (f"/mcp/{key}/file/..%2fconnector/scripts/server.py", "a session name with an encoded slash")):
+        s, _, _ = fetch(f"/mcp/{key}/file/{CDS}/scripts/day_check.py")
+        check("download: the old key-bearing route is gone (404)", s == 404, s)
+        for path, why in ((f"/dl/{tok}/{CDS}/scripts/../SKILL.md", "a .. step"),
+                          (f"/dl/{tok}/{CDS}/scripts/%2e%2e/SKILL.md", "an encoded .. step"),
+                          (f"/dl/{tok}/{CDS}//etc/passwd", "an absolute path"),
+                          (f"/dl/{tok}/{CDS}/SKILL.md", "a file outside scripts/ and references/"),
+                          (f"/dl/{tok}/{CDS}/assets/demo/README.md", "an assets/ file"),
+                          (f"/dl/{tok}/{CDS}/scripts", "a folder (no listing)"),
+                          (f"/dl/{tok}/{CDS}/scripts/", "a folder with a slash (no listing)"),
+                          (f"/dl/{tok}/{CDS}/scripts/nope.py", "a file that is not there"),
+                          (f"/dl/{server.mint_pass(server.key_hash(key), 'buildroom-nope')}/buildroom-nope/scripts/day_check.py", "an unknown session"),
+                          (f"/dl/{tok}/..%2fconnector/scripts/server.py", "a session name with an encoded slash")):
             s, body, _ = fetch(path)
-            check(f"download: refused for {why}", s in (400, 404) and b"import " not in body, (s, body[:80]))
+            check(f"download: refused for {why}", s in (400, 403, 404) and b"import " not in body, (s, body[:80]))
         bin_skill = ROOT / "skills/buildroom-command-day/scripts/zz-test.png"
         try:
             bin_skill.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00")
-            s, body, _ = fetch(f"/mcp/{key}/file/buildroom-command-day/scripts/zz-test.png")
+            s, body, _ = fetch(f"/dl/{tok}/{CDS}/scripts/zz-test.png")
             check("download: a binary file is never served", s in (404, 415) and not body.startswith(b"\x89PNG"), s)
+            bin_skill.write_bytes(b"\xff\xfe\x00binary")
+            bin_skill2 = bin_skill.with_suffix(".txt")
+            bin_skill.rename(bin_skill2)
+            s, body, _ = fetch(f"/dl/{tok}/{CDS}/scripts/zz-test.txt")
+            check("download: a text-named file that is not text is refused (415)", s == 415, s)
+            bin_skill2.unlink()
         finally:
-            bin_skill.unlink()
+            if bin_skill.exists():
+                bin_skill.unlink()
         big = ROOT / "skills/buildroom-command-day/references/zz-test-big.md"
         try:
             big.write_text("x" * (server.MAX_DOWNLOAD + 1))
-            s, _, _ = fetch(f"/mcp/{key}/file/buildroom-command-day/references/zz-test-big.md")
+            s, _, _ = fetch(f"/dl/{tok}/{CDS}/references/zz-test-big.md")
             check("download: a file over the size cap is refused (413)", s == 413, s)
         finally:
             big.unlink()
 
-        # the set-up command: one line that saves all six scripts, through the route above
-        t_cd, _ = text(call(url, key, "buildroom_start_session", {"skill": "buildroom-command-day"})[1])
+        # the set-up command: one line that saves all six scripts, through the route above, with a pass and no key
+        t_cd, _ = text(call(url, key, "buildroom_start_session", {"skill": CDS})[1])
         m = re.search(r'^(python3 -c ".*")$', t_cd, re.M)
-        check("set up: Command Day's start_session gives one python3 command, with the never-repeat note",
-              m and "Set up on this computer" in t_cd and "never show it, repeat it in a reply or save it in a file" in t_cd and "curl" not in t_cd, t_cd[-900:])
+        check("set up: Command Day's start_session gives one python3 command that uses a pass",
+              m and "Set up on this computer" in t_cd and "/dl/" in m.group(1) and "30 minutes" in t_cd and "curl" not in t_cd, t_cd[-900:])
+        check("set up: no session text holds the member's key or its fingerprint", key not in t_cd and server.key_hash(key) not in t_cd
+              and "/mcp/" not in t_cd, t_cd[-600:])
+        all_text = "".join(text(call(url, key, tool, args)[1])[0] for tool, args in (
+            ("buildroom_status", {}), ("buildroom_list_sessions", {}), ("buildroom_find_tool", {"need": "plan my day"}),
+            ("buildroom_get_file", {"skill": CDS, "path": "references/safety.md"}), ("buildroom_whats_new", {})))
+        all_text += "".join(text(call(url, key, "buildroom_start_session", {"skill": d.name})[1])[0]
+                            for d in sorted((ROOT / "skills").iterdir()) if (d / "SKILL.md").is_file())
+        check("set up: no tool answer, for any session, holds the member's key or its fingerprint", len(all_text) > 100000
+              and key not in all_text and server.key_hash(key) not in all_text, len(all_text))
         if m:
             dest = Path(tempfile.mkdtemp(prefix="br-setup-"))
             try:
@@ -510,8 +547,14 @@ console.log(JSON.stringify(out));await b.close();})();
                 shutil.rmtree(dest, ignore_errors=True)
         t_os, _ = text(call(url, key, "buildroom_start_session", {"skill": "buildroom-os"})[1])
         check("set up: a session that does not ask for it gets no command (and no key)", "python3 -c" not in t_os and key not in t_os)
-        check("set up: the command is built only for a safe address and key", server.setup_command("https://x.test", "a b", "s", ["scripts/a.py"]) == ""
-              and server.setup_command("javascript:x", key, "s", ["scripts/a.py"]) == "" and server.setup_command("https://x.test", key, "s", []) == "")
+        check("set up: the command is built only for a safe address and pass", server.setup_command("https://x.test", "a b", "s", ["scripts/a.py"]) == ""
+              and server.setup_command("javascript:x", tok, "s", ["scripts/a.py"]) == "" and server.setup_command("https://x.test", tok, "s", []) == "")
+        os.environ["BUILDROOM_DOWNLOAD_SECRET"] = "a-host-secret"
+        try:
+            check("pass: a pass made with another secret is refused", server.read_pass(tok) == (None, "bad")
+                  and server.read_pass(server.mint_pass("h", CDS)) == ("h", CDS))
+        finally:
+            os.environ.pop("BUILDROOM_DOWNLOAD_SECRET", None)
         check("set up: the key never reaches the usage log", key not in log.read_text())
 
         # ---- logs and secrets ---------------------------------------------------------------
@@ -800,7 +843,7 @@ console.log(JSON.stringify(out));await b.close();})();
         check("usage: standard library only", all(l.split()[1].split(".")[0] in {"json", "re", "datetime", "pathlib"}
               for l in (CON / "usage.py").read_text().splitlines() if l.startswith(("import ", "from "))))
         check("server: no third-party imports (runs on any Python host)",
-              all(m.strip().split(".")[0] in {"argparse", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "datetime", "http", "pathlib", "join", "usage"}
+              all(m.strip().split(".")[0] in {"argparse", "base64", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
                   for l in src.splitlines() if l.startswith(("import ", "from "))
                   for m in (l.split()[1:2] if l.startswith("from ") else l.split("#")[0][7:].split(","))))
         check("server: the request log is silenced (paths can carry keys)", "def log_message" in src)

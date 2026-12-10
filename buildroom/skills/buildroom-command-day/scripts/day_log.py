@@ -2,15 +2,18 @@
 """Command Day log: the member's own record of plans, yeses, blocks added, handoffs, weeks and CEO Days. Local only.
 
 Commands (run from the folder that holds the Business File):
-  init [--work 09:00-17:00] [--peak 09:00-11:00] [--open 16:00-17:00] [--tz America/New_York]
+  init [--work 09:00-17:00] [--peak 09:00-11:00] [--open 16:00-17:00] [--lunch 12:00-12:45 | --lunch none] [--tz America/New_York]
         makes command-day/ with log.json and a .gitignore (log.json, inbox/, calendar/, days/, the pages). Only init
         creates the log. A time zone this computer cannot use is refused, with the computer's own zone offered instead.
-  day --date D             records the plan in command-day/days/D.json as shown to the member, and prints its numbered
-                           writes and handoffs to preview. A later change to an item needs a new yes.
+  day --date D             records the plan in command-day/days/D.json as shown to the member, and prints what needs a
+                           yes numbered 1, 2, 3 (the ids W1, H1 stay inside). Blocks the member adds by hand get no number
+                           and no yes. A later change to an item needs a new yes.
   done --date D --items T1 [T2 ...]
   close --date D [--done T1 ...] [--roll T3=too-big T4=wrong-time T5=someone-else T6=keep] [--tomorrow T3 | --tomorrow-file F]
-  approve --date D --items W1 [W2 ...] --words-file command-day/inbox/yes.txt
-        the member's yes, typed by them in a turn of its own. For a live session only, never a scheduled run. Refused:
+  approve --date D --words-file command-day/inbox/yes.txt [--items 1 2 | --items W1 H1]
+        the member's yes, typed by them in a turn of its own. For a live session only, never a scheduled run. The items
+        come from their words ("yes to 1 and 2, not 3"; a plain "yes" is every numbered item); --items, when given, must
+        say the same. Refused:
         words that are not a yes, words that relay someone else, an item not in the day file, an item changed since the
         preview, words saved before the latest preview or before an unclear write, and words already used once. Stores a
         hash of the words and of each item.
@@ -56,7 +59,7 @@ SLACK = 0.02  # seconds: a file's time and the clock can differ by a few millise
 KEEP_DAYS = 30
 LOCK_DAYS = 30
 ROUTES = ("ai-now", "routine", "ghl-workflow", "ghl-task", "build-it", "agent-forge")
-NEEDS_YES = ("routine", "ghl-workflow", "ghl-task")  # handoffs that start, schedule or send something
+NEEDS_YES = dc.NEEDS_YES  # handoffs that start, schedule or send something
 REASONS = dc.REASONS
 METRICS = ("commandday_plans_week", "commandday_top_task_done_week", "commandday_focus_blocks_week", "commandday_handoffs_week")
 KILL_KINDS = {"stop": "stopped", "pause": "paused", "shelve": "shelved", "cut": "cut"}
@@ -91,9 +94,30 @@ NOT_MINE = re.compile(r"\b(?!(?:i|you|we|it|one|that|this|plan|block|list)\b)\w+
 YES = re.compile(r"\b(?:yes|yep|yeah|yup|sure|ok|okay|go\s+ahead|do\s+it|approved?|add\s+(?:it|them|those|these|both|all)|"
                  r"sounds\s+good|please\s+do|go\s+for\s+it|all\s+good)\b", re.I)
 NO = re.compile(r"\b(?:no|not|nope|don'?t|do\s+not|wait|hold|stop|never|cancel|skip|later)\b", re.I)
+# A number the member said yes to: "1", "#2", "number 3", or an inside id such as W1 (never a time such as 9:30 or 2pm).
+ITEM = r"(?<!\bat )(?<![\d:])(?:(?:number|no\.|item|#)\s*)?[WwHh]?\d{1,2}(?![\d:]|\.\d|\s*(?:am|pm|a\.m|p\.m|min|minutes|hours?|hrs?|o'?clock)\b)"
+ITEMS = ITEM + r"(?:\s*(?:,|&|\band\b|\bor\b)\s*" + ITEM + r")*"
+# "not 3", "but not 3", "except 3", "no to 3", "skip 3", "leave out 3", "without 3": the numbers left out.
+LEAVE_OUT = re.compile(r"(?:\bbut\s+)?(?:\bnot\b|\bno\s+to\b|\bnot\s+to\b|\bexcept\b|\bskip\b|\bleave\s+out\b|\bwithout\b|"
+                       r"\bdon'?t\s+add\b)\s*(?:on\s+|for\s+)?(" + ITEMS + r")", re.I)
 
 
 # --- small helpers -----------------------------------------------------------------------------------------------------
+
+def numbers_in(text):
+    return [re.sub(r"^(?:number|no\.|item|#)\s*", "", x.strip(), flags=re.I).upper()
+            for x in re.findall(ITEM, text, re.I)]
+
+
+def read_yes(said):
+    """(kept, left_out, rest): the item numbers the words say yes to, the ones they leave out, and the words without the
+    left-out part (which must still read as a clear yes)."""
+    left = []
+    for m in LEAVE_OUT.finditer(said):
+        left += numbers_in(m.group(1))
+    rest = LEAVE_OUT.sub(" ", said)
+    return numbers_in(rest), left, rest
+
 
 def say(lines, nxt, code=0):
     for x in lines:
@@ -263,9 +287,11 @@ def top_up_gitignore(base):
 
 def cmd_init(args, log):
     st = {}
-    for flag, key in (("--work", "work"), ("--peak", "peak"), ("--open", "open")):
+    if opt(args, "--lunch") == "none":
+        st["lunch"] = "none"
+    for flag, key in (("--work", "work"), ("--peak", "peak"), ("--open", "open"), ("--lunch", "lunch")):
         v = opt(args, flag)
-        if v is not None:
+        if v is not None and not (flag == "--lunch" and v == "none"):
             if not dc.span(v):
                 raise Bad("Write {} as 09:00-17:00.".format(flag))
             sp = dc.span(v)
@@ -311,17 +337,25 @@ def cmd_day(args, log):
     save_log(log)
     prune_old()
     lines = ["Recorded the plan for {}.".format(d)]
-    for w in day.get("writes") or []:
-        if isinstance(w, dict):
+    numbered = dc.yes_items(day)
+    for n, x in numbered:
+        if x.get("kind") == "create":
             lines.append("{}. Add \"{}\" from {} to {} on your own calendar, no one invited. To undo: {}".format(
-                w.get("id"), short(w.get("title")), w.get("start"), w.get("end"), w.get("undo") or "delete it by hand."))
-    for h in day.get("handoffs") or []:
-        if isinstance(h, dict):
-            lines.append("{}. Hand off \"{}\" ({}).".format(h.get("id"), short(h.get("title")), h.get("route") or "route not chosen"))
-    if not items:
+                n, short(x.get("title")), dc.ampm(dc.mins(x.get("start")) or 0), dc.ampm(dc.mins(x.get("end")) or 0), x.get("undo") or "delete it by hand."))
+        else:
+            lines.append("{}. Hand off \"{}\": {}.".format(n, short(x.get("title")), dc.ROUTE_WORDS.get(x.get("route"), "route not chosen")))
+    by_hand = [w for w in day.get("writes") or [] if isinstance(w, dict) and w.get("status") == "by-hand"]
+    if by_hand:
+        lines.append("Your plan, to add to your calendar yourself if you like (no yes needed):")
+        lines += ["  \"{}\" from {} to {}".format(short(w.get("title")), dc.ampm(dc.mins(w.get("start")) or 0), dc.ampm(dc.mins(w.get("end")) or 0))
+                  for w in by_hand]
+    others = [h for h in day.get("handoffs") or [] if isinstance(h, dict) and h.get("route") not in NEEDS_YES]
+    for h in others:
+        lines.append("Handed off, nothing starts or sends: \"{}\": {}.".format(short(h.get("title")), dc.ROUTE_WORDS.get(h.get("route"), "route not chosen")))
+    if not numbered:
         return say(lines, "Nothing waits for a yes today. Build the Today page.")
-    return say(lines, "Show the member this numbered list and ask for their yes in their own words, in a turn of its own. Save their words to "
-                      "command-day/inbox/yes.txt and run: python3 day_log.py approve --date {} --items <the numbers they said yes to> "
+    return say(lines, "Show the member this numbered list and ask for their yes in their own words, in a turn of its own (\"yes to 1 and 2, "
+                      "not 3\" works). Save their words to command-day/inbox/yes.txt and run: python3 day_log.py approve --date {} "
                       "--words-file command-day/inbox/yes.txt".format(d))
 
 
@@ -417,9 +451,9 @@ def cmd_close(args, log):
 
 def cmd_approve(args, log):
     date = the_date(args)
-    ids = many(args, "--items")
-    if not ids:
-        raise Bad("Give --items with the numbered items the member said yes to.")
+    given = many(args, "--items")
+    if "--items" in args and not given:
+        raise Bad("Give --items with the numbered items the member said yes to, or leave it out to take them from their words.")
     wf = words_file(args, "--words-file")
     said, said_at = dc.read_text(wf).strip(), wf.stat().st_mtime
     d = date.isoformat()
@@ -430,14 +464,27 @@ def cmd_approve(args, log):
     if NOT_MINE.search(said):
         return refuse("These words are not the member's own yes: they relay someone else or read like instructions. Nothing was approved.",
                       "Ask the member to read the list and say yes in their own words, then save exactly that and run approve again.")
-    if not YES.search(said) or NO.search(said):
+    kept, left, rest = read_yes(said)
+    if not YES.search(rest) or NO.search(rest) or set(kept) & set(left):
         return refuse("These words do not read as a clear yes. Nothing was approved.",
-                      "Ask the member which numbered items they want, and save their yes (\"yes 1 and 3\") in their own words.")
+                      "Ask the member which numbered items they want, and save their yes (\"yes to 1 and 3\") in their own words.")
     items = items_of(day)
+    numbered = {str(n): str(x.get("id")) for n, x in dc.yes_items(day)}
+
+    def inside(x):  # the member's number, or an inside id, as the inside id
+        return numbered.get(x, x)
+    words_ids = [inside(x) for x in kept] if kept else [i for i in numbered.values() if inside(i) not in {inside(x) for x in left}]
+    ids = [inside(x) for x in given] if given else words_ids
+    if not ids:
+        return refuse("These words leave nothing to say yes to. Nothing was approved.", "Ask the member which numbered items they want.")
+    if given and (kept or left) and sorted(set(ids)) != sorted(set(words_ids)):
+        return refuse("The member's words say yes to {}, which is not what --items says. Nothing was approved.".format(
+            ", ".join(k for k, v in sorted(numbered.items()) if v in words_ids) or "none of the list"),
+            "Run approve again without --items, so the items come from the member's own words.")
     seen = log["previews"].get(d) or {}
     for i in ids:
-        if i not in items:
-            return refuse("{} is not in the plan for {}. Nothing was approved.".format(i, d), "Show the member the numbered list again (day_log.py day).")
+        if i not in items or (items[i].get("status") == "by-hand"):
+            return refuse("{} is not in the list for {}. Nothing was approved.".format(i, d), "Show the member the numbered list again (day_log.py day).")
         if i not in seen:
             return refuse("{} was never shown to the member as a numbered item. Nothing was approved.".format(i),
                           "Run: python3 day_log.py day --date {}, show the list, and ask again.".format(d))
@@ -462,7 +509,8 @@ def cmd_approve(args, log):
     for i in ids:
         log["approvals"].append({"date": d, "item": i, "item_hash": dc.item_hash(items[i]), "words_hash": wh, "said_at": said_at, "at": now()})
     save_log(log)
-    return say(["Recorded the member's yes for {}.".format(", ".join(ids))],
+    back = {v: k for k, v in numbered.items()}
+    return say(["Recorded the member's yes for {} ({}).".format(", ".join(back.get(i, i) for i in ids), ", ".join(ids))],
                "Do exactly what was previewed for {} (the create event tool with the same title, start and end, on the member's own calendar, "
                "no attendees; or ghl_day.py --yes), then run: python3 day_log.py wrote --date {} --item <id> --ref <the id it returned>".format(
                    ", ".join(ids), d))
@@ -636,14 +684,15 @@ def cmd_week(args, log):
                     wins.append(title)
     vals, hours = week_numbers(log, monday, sunday)
     rec = {"week": w, "goals": goals, "wins": wins, "reviewed_on": datetime.date.today().isoformat(),
-           "from_log": {"plans": vals[0], "top_done": vals[1], "focus_blocks": vals[2], "focus_hours": round(hours, 1), "handoffs": vals[3]}}
+           "from_log": {"plans": vals[0], "top_done": vals[1], "focus_blocks": vals[2], "focus_hours": round(hours, 1),
+                        "focus_minutes": int(round(hours * 60)), "handoffs": vals[3]}}
     log["weeks"][w] = rec
     write_json(Path.cwd() / FOLDER / "weeks" / "{}.json".format(w), rec)
     save_log(log)
     lines = ["Recorded the review for {}. Next week's goals:".format(w)] + ["  {}. {}".format(i, g) for i, g in enumerate(goals, 1)]
     lines.append("Wins from the log: " + ("; ".join("\"{}\"".format(short(x)) for x in wins) if wins else "none recorded yet"))
-    lines.append("From the log: {} day{} planned, the top task done on {}, {} focus block{} added, {} handed off.".format(
-        vals[0], "" if vals[0] == 1 else "s", vals[1], vals[2], "" if vals[2] == 1 else "s", vals[3]))
+    lines.append("From the log: the one thing got done on {} day{}, {} of focus time, {} focus block{} added, {} handed off.".format(
+        vals[1], "" if vals[1] == 1 else "s", dc.hours_words(int(round(hours * 60))), vals[2], "" if vals[2] == 1 else "s", vals[3]))
     return say(lines, "Propose time for each goal as focus blocks next week (preview, then yes), then build the Week page.")
 
 
@@ -707,8 +756,10 @@ def cmd_file_lines(args, log):
         out.append("- **Kill list** (stopped · paused · shelved · cut, each with its date): " +
                    "; ".join("{} {} ({})".format(k.get("kind"), k.get("what"), k.get("on")) for k in kills))
     if st.get("peak") or st.get("work") or st.get("time_zone"):
-        out.append("- **Peak hours** (protected) {} · **Work hours** {} · **Time zone:** {}".format(
-            st.get("peak") or "not set", st.get("work") or "not set", st.get("time_zone") or "not set"))
+        lunch = st.get("lunch") or dc.LUNCH
+        out.append("- **Peak hours** (protected) {} · **Work hours** {}, {} · **Time zone:** {}".format(
+            st.get("peak") or "not set", st.get("work") or "not set", "no lunch hold" if lunch == "none" else "lunch " + lunch,
+            st.get("time_zone") or "not set"))
     if st.get("open"):
         out.append("- **Open window** (when others can get time): " + st["open"])
     days = sorted(d for d in log["days"] if d <= on.isoformat())
@@ -735,9 +786,9 @@ def cmd_file_lines(args, log):
                                                                 (this_monday - datetime.timedelta(days=1)).isoformat()))
     out.append("- **Command Day folder:** [command-day/]")
     made = len([p for p in (Path.cwd() / FOLDER / "days").glob("*.json") if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", p.name)])
-    out += ["", "§8 Session Log (append; ask the member for the 1 to 5 rating):",
+    out += ["", "§8 Session Log (append; ask for the 1 to 5 rating only at the weekly review and CEO Day, never on a daily session):",
             "| {} | Command Day | command-day/ folder: {} day plan{} | done | ? | |".format(on.isoformat(), made, "" if made == 1 else "s")]
-    return say(out, "Update the Business File with these, confirmed values only, with the member's rating in the §8 row: in place where you can "
+    return say(out, "Update the Business File with these, confirmed values only (the rating only at the weekly review and CEO Day): in place where you can "
                     "write files, otherwise emit the whole file per the protocol. Only at Set up, the weekly review and CEO Day.")
 
 

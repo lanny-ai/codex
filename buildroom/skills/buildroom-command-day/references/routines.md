@@ -21,7 +21,7 @@ Fill the brackets from §26, save it to `command-day/handoff/routine-morning.md`
 
 ```
 Every weekday at [time] in [time zone], read my calendar for today, my Business File and the command-day folder.
-Draft my morning plan: one top task with why it pays and its source, two next, and the day's blocks at about 70% of my free time with buffers, peak hours [peak hours] protected.
+Draft my morning plan: one top task with why it pays and its source, then two more, and the day's blocks at about 70% of my free time with buffers, peak hours [peak hours] protected.
 Write it as one draft file, command-day/drafts/[today's date].md, with your file tool. Run no scripts. This run reads and drafts only.
 Never add, change or delete a calendar event. Never send an email or a message. Never start a workflow, create a task or approve anything.
 Leave every focus block as proposed; I say yes to them in a live session.

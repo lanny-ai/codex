@@ -29,8 +29,10 @@ ul.day .when{font-weight:700;color:var(--ink2)}
 ul.day .what{min-width:0}
 ul.day .tag{display:block;color:var(--mute);font-size:16px}
 ul.day li.focus .what{font-weight:700}
-ul.day li.buffer,ul.day li.open{color:var(--mute)}
-.words{font:19px/1.55 var(--serif);background:#faf8f2;border-left:5px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 16px;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+ul.day li.open,ul.day li.lunch{color:var(--mute)}
+details.brief>summary{font:700 18px/1.3 var(--sans)}
+pre,code{font-family:var(--sans)}
+.words{font:18px/1.55 var(--sans);background:#faf8f2;border-left:5px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 16px;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .note{color:var(--ink2);font-size:16px}
 .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}
 .btn{appearance:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 16px;border-radius:10px;font:700 16px/1.2 var(--sans);border:2px solid var(--ink);background:#fff;color:var(--ink);text-align:left}
@@ -47,51 +49,50 @@ footer{color:var(--mute);font-size:16px;padding:8px 0 40px}
 @media (max-width:560px){ul.day li{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}.facts dd{margin-bottom:6px}}
 @media print{body{background:#fff;font-size:12pt}header.top{background:#fff;color:#000;border-bottom:2px solid #000}.eyebrow,.draft{color:#000}
 .row,.btn{display:none}.card{border-color:#999;margin:10px 0;break-inside:avoid}li,.facts{break-inside:avoid}h2,h3{break-after:avoid}}
-</style></head><body><header class="top"><div class="wrap"><p class="eyebrow">Build Room OS, Command Day</p><h1>Today, Tuesday, December 15</h1><p class="draft">Your plan. Change anything.</p></div></header><main class="wrap"><p class="note" id="made-up"><b>Demo.</b> Made up for the Command Day demo: Rosa Delgado, Made-Up Coaching, every person, meeting and number here are invented.</p><section class="card one" id="one-thing" aria-labelledby="one-thing-h"><h2 id="one-thing-h">Your one thing</h2><p class="task">Call the three people who asked about the group program</p><dl class="facts"><dt>Why it pays</dt><dd>Each seat in the January group is $1,500. (§3)</dd><dt>First step</dt><dd>Open the list of three names and dial the first one</dd><dt>Start</dt><dd>9:00 am</dd><dt>Where</dt><dd>at my desk, phone in hand</dd></dl></section><section class="card" id="next" aria-labelledby="next-h"><h2 id="next-h">Next</h2><ol class="plain"><li>Write Thursday&#x27;s library talk outline, 10:40 am</li><li>Finish the January welcome packet, 3:00 pm</li></ol></section><section class="card" id="your-day" aria-labelledby="your-day-h"><h2 id="your-day-h">Your day</h2><ul class="day"><li class="focus"><span class="when">9:00 am to 10:30 am</span><span class="what">Focus: Call the three people who asked about the group program<span class="tag">On your calendar.</span></span></li><li class="buffer"><span class="when">10:30 am to 10:40 am</span><span class="what">Buffer<span class="tag">10 minutes to breathe.</span></span></li><li class="focus"><span class="when">10:40 am to 11:10 am</span><span class="what">Focus: Write Thursday&#x27;s library talk outline<span class="tag">On your calendar.</span></span></li><li class="buffer"><span class="when">11:10 am to 11:20 am</span><span class="what">Buffer<span class="tag">10 minutes to breathe.</span></span></li><li class="event"><span class="when">11:30 am to 12:00 pm</span><span class="what">&quot;Discovery call with Jordan Lee&quot;<span class="tag">Not changed by Command Day.</span></span></li><li class="event"><span class="when">12:30 pm to 1:15 pm</span><span class="what">&quot;Lunch&quot;<span class="tag">Not changed by Command Day.</span></span></li><li class="event"><span class="when">2:00 pm to 3:00 pm</span><span class="what">&quot;Coaching session with Priya Shah&quot;<span class="tag">Not changed by Command Day.</span></span></li><li class="focus"><span class="when">3:00 pm to 3:45 pm</span><span class="what">Focus: Finish the January welcome packet<span class="tag">On your calendar.</span></span></li><li class="buffer"><span class="when">3:45 pm to 3:55 pm</span><span class="what">Buffer<span class="tag">10 minutes to breathe.</span></span></li><li class="event"><span class="when">4:00 pm to 4:15 pm</span><span class="what">&quot;Call with the library about the January talk&quot;<span class="tag">Not changed by Command Day.</span></span></li><li class="open"><span class="when">4:00 pm to 5:00 pm</span><span class="what">Open window<span class="tag">Time when others can reach you.</span></span></li></ul></section><section class="card" id="handed-off" aria-labelledby="handed-off-h"><h2 id="handed-off-h">Handed off</h2><h3>"Summarize last week&#x27;s inquiries on one page"</h3><p>To AI, in your chat now. Handed off.</p><p class="words" id="start-H1">Draft this for me now: &quot;Summarize last week&#x27;s inquiries on one page&quot;</p><div class="row"><button class="btn" type="button" data-copy="start-H1" aria-label="Copy the phrase for H1">Copy the phrase for H1</button></div><h3>"Draft replies to new group inquiries each morning"</h3><p>To Agent Forge. Handed off.</p><p class="note">Say "Make me an agent" and give it this brief.</p><p class="words" id="brief-H2"># Agent Forge brief: draft replies to new group inquiries
+</style></head><body><header class="top"><div class="wrap"><p class="eyebrow">Build Room OS, Command Day</p><h1>Today, Tuesday, December 15</h1><p class="draft">Your plan. Change anything.</p></div></header><main class="wrap"><p class="note" id="made-up"><b>Demo.</b> Made up for the Command Day demo: Rosa Delgado, Made-Up Coaching, every person, meeting and number here are invented.</p><section class="card one" id="one-thing" aria-labelledby="one-thing-h"><h2 id="one-thing-h">Your one thing</h2><p class="task">Call the three people who asked about the group program</p><dl class="facts"><dt>Why it pays</dt><dd>Each seat in the January group is $1,500 (from your Business File, prices).</dd><dt>First step</dt><dd>Open the list of three names and dial the first one</dd><dt>Start</dt><dd>9:00 am</dd><dt>Where</dt><dd>at my desk, phone in hand</dd></dl></section><section class="card" id="next" aria-labelledby="next-h"><h2 id="next-h">Next</h2><ol class="plain"><li>Finish the January welcome packet, 1:25 pm</li><li>Write Thursday&#x27;s library talk outline, 2:20 pm</li></ol></section><section class="card" id="your-day" aria-labelledby="your-day-h"><h2 id="your-day-h">Your day</h2><p class="note">2 hours 45 minutes of tasks. The 10 minutes to breathe after each block and each meeting count toward the day too.</p><ul class="day"><li class="focus"><span class="when">9:00 am to 10:30 am</span><span class="what">Focus: Call the three people who asked about the group program<span class="tag">On your calendar. Then 10 minutes to breathe.</span></span></li><li class="event"><span class="when">11:30 am to 12:00 pm</span><span class="what">&quot;Discovery call with Jordan Lee&quot;<span class="tag">Not changed by Command Day.</span></span></li><li class="event"><span class="when">12:30 pm to 1:15 pm</span><span class="what">&quot;Lunch&quot;<span class="tag">Not changed by Command Day.</span></span></li><li class="focus"><span class="when">1:25 pm to 2:10 pm</span><span class="what">Focus: Finish the January welcome packet<span class="tag">On your calendar. Then 10 minutes to breathe.</span></span></li><li class="focus"><span class="when">2:20 pm to 2:50 pm</span><span class="what">Focus: Write Thursday&#x27;s library talk outline<span class="tag">On your calendar. Then 10 minutes to breathe.</span></span></li><li class="event"><span class="when">3:00 pm to 4:00 pm</span><span class="what">&quot;Coaching session with Priya Shah&quot;<span class="tag">Not changed by Command Day.</span></span></li><li class="event"><span class="when">4:00 pm to 4:15 pm</span><span class="what">&quot;Call with the library about the January talk&quot;<span class="tag">Not changed by Command Day.</span></span></li></ul></section><section class="card" id="handed-off" aria-labelledby="handed-off-h"><h2 id="handed-off-h">Handed off</h2><h3>"Summarize last week&#x27;s inquiries on one page"</h3><p>I&#x27;ll draft it now, in your chat. Handed off.</p><p class="words" id="start-H1">Draft this for me now: &quot;Summarize last week&#x27;s inquiries on one page&quot;</p><div class="row"><button class="btn" type="button" data-copy="start-H1" aria-label="Copy the words to start the draft">Copy the words to start the draft</button></div><h3>"Prepare a one-page brief before each discovery call"</h3><p>A helper that drafts for you over time (Agent Forge). Handed off.</p><p class="note">Say "Make me an agent" and give it this brief.</p><div class="row"><button class="btn" type="button" data-copy="brief-H2" aria-label="Copy the brief for Agent Forge">Copy the brief for Agent Forge</button></div><details class="brief"><summary>Show the brief</summary><p class="words" id="brief-H2"># Agent Forge brief: a one-page brief before each discovery call
 
 _Made up for the Command Day demo: Rosa Delgado, Made-Up Coaching, every person, meeting and number here are invented._
 
 ## Outcome
-Every new inquiry about the January group has a draft reply waiting in my drafts folder by 9:00, written in my voice. Done means I can read each draft and send it myself in under a minute.
+Before each discovery call on my calendar, a one-page brief waits in my drafts folder: who the person is, what they asked, what they told my intake questions, and two questions worth asking. Done means I can read it in two minutes before the call.
 
 ## Inputs it reads
-My inbox (new messages since yesterday), Business File §1 for how I talk and §3 for the group details.
+My calendar for the next day, my past emails with that person, their intake answers, and my Business File (how I talk, and the group details).
 
 ## What it must never do
 Never send, pay, delete or change anything without my yes.
-Never quote a price or a date that is not in §3.
+Never contact the person or change the meeting.
 
 ## When it asks the member
-When an inquiry asks about something not in §3, it leaves a note at the top of the draft and asks me.
+When it cannot tell who the person is, or finds nothing about them, it leaves a note at the top of the brief and asks me.
 
 ## Trust stage
-Starts at shadow: it drafts and I do the work. It moves to approve-each only when I say so, and never past approve-each without my say.
+Starts as a test run: it drafts and I do the work. It moves to asking me before each step only when I say so, and never further without my say.
 
 ## Tools it may use
-Read the inbox, create a draft. Nothing else.
+Read the calendar, read email, read the intake sheet, create a draft. Nothing else.
 
 ## How the member checks it
-I read the drafts each morning during my plan, for the first two weeks.
+I read each brief before the call, for the first two weeks, and say what was missing.
 
 ## Where it came from
-Command Day, 2026-12-15, from the task &quot;Draft replies to new group inquiries each morning&quot;.</p><div class="row"><button class="btn" type="button" data-copy="brief-H2" aria-label="Copy the brief for H2">Copy the brief for H2</button></div></section><section class="card" id="waiting" aria-labelledby="waiting-h"><h2 id="waiting-h">Waiting on me</h2><ul class="plain"><li>Priya&#x27;s signed agreement</li><li>The library&#x27;s answer about the January room</li></ul><h2 id="forgetting-h">One thing you might be forgetting</h2><p>The invoice for the November workshop</p></section><section class="card" id="later"><details><summary>Later <span class="hint">(4 things, out of sight until you want them)</span></summary><ul class="plain"><li>Update the speaker bio</li><li>Tidy the shared drive</li><li>Order new business cards</li><li>Sort the workshop photos</li></ul></details></section><section class="card" id="words-to-phone" aria-labelledby="words-to-phone-h"><h2 id="words-to-phone-h">Send this to your phone</h2><p>The copy buttons copy to this computer. To have the words on your phone, click Copy all the words, paste them into an email to yourself or a note you also have on your phone, and open it there.</p><p class="words" id="all-words">YOUR ONE THING:
+Command Day, 2026-12-15, from the task &quot;Prepare a one-page brief before each discovery call&quot;.</p></details></section><section class="card" id="waiting" aria-labelledby="waiting-h"><h2 id="waiting-h">Waiting on me</h2><ul class="plain"><li>Priya&#x27;s signed agreement</li><li>The library&#x27;s answer about the January room</li></ul><h2 id="forgetting-h">One thing you might be forgetting</h2><p>The invoice for the November workshop</p></section><section class="card" id="later"><details><summary>Later <span class="hint">(4 things, out of sight until you want them)</span></summary><ul class="plain"><li>Update the speaker bio</li><li>Tidy the shared drive</li><li>Order new business cards</li><li>Sort the workshop photos</li></ul></details></section><section class="card" id="words-to-phone" aria-labelledby="words-to-phone-h"><h2 id="words-to-phone-h">Send this to your phone</h2><p>The copy buttons copy to this computer. To have the words on your phone, click Copy all the words, paste them into an email to yourself or a note you also have on your phone, and open it there.</p><p class="words" id="all-words">YOUR ONE THING:
 Call the three people who asked about the group program
-Why it pays: Each seat in the January group is $1,500. (§3)
+Why it pays: Each seat in the January group is $1,500 (from your Business File, prices).
 First step: Open the list of three names and dial the first one, 9:00 am, at my desk, phone in hand
 
 NEXT:
-- Finish the January welcome packet at 3:00 pm
-- Write Thursday&#x27;s library talk outline at 10:40 am
+- Finish the January welcome packet at 1:25 pm
+- Write Thursday&#x27;s library talk outline at 2:20 pm
 
 YOUR DAY:
 9:00 am to 10:30 am  Focus: Call the three people who asked about the group program
-10:40 am to 11:10 am  Focus: Write Thursday&#x27;s library talk outline
 11:30 am to 12:00 pm  &quot;Discovery call with Jordan Lee&quot;
 12:30 pm to 1:15 pm  &quot;Lunch&quot;
-2:00 pm to 3:00 pm  &quot;Coaching session with Priya Shah&quot;
-3:00 pm to 3:45 pm  Focus: Finish the January welcome packet
-4:00 pm to 4:15 pm  &quot;Call with the library about the January talk&quot;
-4:00 pm to 5:00 pm  Open window</p><div class="row"><button class="btn" type="button" data-copy="all-words" aria-label="Copy all the words">Copy all the words</button></div></section></main><footer class="wrap">This page is a file on your own computer. It sends nothing and changes nothing. Nothing on it promises results.</footer><p class="sr" role="status" id="copied"></p><script>
+1:25 pm to 2:10 pm  Focus: Finish the January welcome packet
+2:20 pm to 2:50 pm  Focus: Write Thursday&#x27;s library talk outline
+3:00 pm to 4:00 pm  &quot;Coaching session with Priya Shah&quot;
+4:00 pm to 4:15 pm  &quot;Call with the library about the January talk&quot;</p><div class="row"><button class="btn" type="button" data-copy="all-words" aria-label="Copy all the words">Copy all the words</button></div></section></main><footer class="wrap">This page is a file on your own computer. It sends nothing and changes nothing. Nothing on it promises results.</footer><p class="sr" role="status" id="copied"></p><script>
 function copyByHand(t){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.top="0";a.style.opacity="0";
 document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(a);return ok}
 var copiedNote=document.getElementById("copied"),noteTimer;

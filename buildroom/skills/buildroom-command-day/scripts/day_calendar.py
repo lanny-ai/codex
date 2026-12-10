@@ -294,8 +294,10 @@ def listing(data):
     lines = []
     for e in data["events"][:SHOW]:
         when = "all day" if e["all_day"] else "{} to {}".format(str(e["start"])[11:16], str(e["end"])[11:16])
-        who = {True: "with others", False: "just you"}.get(e["with_others"], "who is in it not known")
-        lines.append("  {}  \"{}\"  ({}, {})".format(when, e["title"], who, e["source"]))
+        who = {True: "with others", False: "just you"}.get(e["with_others"])
+        src = {"pasted": "you typed it", "calendly": "from Calendly", "ghl": "from GoHighLevel", "ghl-mcp": "from GoHighLevel"}.get(
+            e["source"], "from your calendar")
+        lines.append("  {}  \"{}\"  ({})".format(when, e["title"], ", ".join(x for x in (who, src) if x)))
     if len(data["events"]) > SHOW:
         lines.append("  and {} more in the file.".format(len(data["events"]) - SHOW))
     return lines
@@ -416,8 +418,21 @@ def clock(h, m, mer):
     return h * 60 + m if h <= 23 else None
 
 
-def read_line(line):
-    """(start, end, title, note) in minutes, ("all", None, title, None), or None with the reason."""
+NOON = re.compile(r"(^\s*|(?:\bto|\buntil|\btill|\bthrough|-)\s*)(?:12\s*)?(?:noon|midday)\b", re.I)
+
+
+def one_reading(am, pm, work):
+    """When a time with no am or pm has only one reading inside the work hours, that reading; else None."""
+    if not work:
+        return None
+    inside = [r for r in (am, pm) if r and work[0] <= r[0] and r[1] <= work[1]]
+    return inside[0] if len(inside) == 1 else None
+
+
+def read_line(line, work=None):
+    """(start, end, title, note) in minutes, ("all", None, title, None), or None with the reason. A time such as "1-2" with
+    no am or pm takes the only reading inside the work hours (work = (start, end) in minutes), with a note saying so."""
+    line = NOON.sub(lambda m: m.group(1) + "12:00pm", line)
     m = ALLDAY.match(line)
     if m:
         title = (m.group(1) if m.group(1) is not None else m.group(2) or "").strip(" :,.()")
@@ -426,11 +441,20 @@ def read_line(line):
     if m:
         h1, m1, a1, h2, m2, a2, rest = m.groups()
         if not (a1 or a2) and (1 <= int(h1) <= 6):
-            return None, "is {} in the morning or the afternoon?".format(h1 + (":" + m1 if m1 else ""))
+            s, e = clock(h1, m1, None), clock(h2, m2, None)
+            am = (s, e + (720 if e is not None and e <= s else 0)) if s is not None and e is not None else None
+            pm = (s + 720, e + (720 if e < 720 else 0)) if am and int(h2) <= 12 else None
+            got = one_reading(am, pm if pm and pm[0] < pm[1] else None, work)
+            if not got:
+                return None, "is {} in the morning or the afternoon?".format(h1 + (":" + m1 if m1 else ""))
+            return (got[0], got[1], rest, "read as {} to {}, the only reading inside your work hours".format(
+                dc.ampm(got[0]), dc.ampm(got[1]))), None
         e = clock(h2, m2, a2)
         s = clock(h1, m1, a1 or a2)
         if s is not None and e is not None and a2 and not a1 and s >= e:
             s = clock(h1, m1, "pm" if a2.lower().startswith("a") else "am")
+        if s is not None and e is not None and a1 and not a2 and e <= s and e < 720:
+            e += 720  # "12:00pm to 1", "noon to 1": the end is in the afternoon too
         if s is not None and e is not None and e < s and ((a1 and a2 and a1[0].lower() == "p" and a2[0].lower() == "a") or
                                                           (not (a1 or a2) and int(h1) >= 13)):
             e += 1440  # an evening event that ends after midnight
@@ -444,9 +468,13 @@ def read_line(line):
         h, mm, mer, rest = m.groups()
         if not mer and not mm:
             return None, "no time this script can read with certainty."
-        if not mer and 1 <= int(h) <= 6:
-            return None, "is {}:{} in the morning or the afternoon?".format(h, mm)
         s = clock(h, mm, mer)
+        read = ""
+        if not mer and 1 <= int(h) <= 6:
+            got = one_reading((s, s + 1), (s + 720, s + 721), work) if s is not None else None
+            if not got:
+                return None, "is {}:{} in the morning or the afternoon?".format(h, mm)
+            s, read = got[0], "read as {}, the only reading inside your work hours".format(dc.ampm(got[0]))
         if s is None:
             return None, "the time does not read as a clock time."
         n = LENGTH.search(rest)
@@ -455,8 +483,8 @@ def read_line(line):
             rest = (rest[:n.start()] + rest[n.end():]).strip()
             if not 5 <= q <= 720:
                 return None, "the length in brackets does not read as minutes or hours."
-            return (s, s + int(q), rest, None), None
-        return (s, s + 30, rest, "no end time given, so it holds 30 minutes"), None
+            return (s, s + int(q), rest, read or None), None
+        return (s, s + 30, rest, (read + "; " if read else "") + "no end time given, so it holds 30 minutes"), None
     return None, "no time this script can read."
 
 
@@ -470,6 +498,8 @@ def cmd_paste(args):
                         "Save the member's words to command-day/inbox/day.txt, then run paste again.")
     day = datetime.datetime(*[int(x) for x in date.split("-")])
     looks, events = [], []
+    st = dc.load_log().get("settings") or {}
+    work = dc.span(st.get("work") if isinstance(st, dict) else None) or dc.span("09:00-17:00")
     try:
         lines = p.read_bytes()[:500000].decode("utf-8-sig").splitlines()[:200]
     except (OSError, UnicodeDecodeError):
@@ -479,7 +509,7 @@ def cmd_paste(args):
         line = BULLET.sub("", raw).strip()[:300]
         if not line:
             continue
-        got, why = read_line(line)
+        got, why = read_line(line, work)
         if got is None:
             looks.append(("unread", "line {}, \"{}\": {} Ask the member; nothing was guessed.".format(n, title_of(line)[:60], why)))
             continue
@@ -491,7 +521,9 @@ def cmd_paste(args):
             end = (day + datetime.timedelta(minutes=e)).isoformat(timespec="seconds")
             all_day = False
         ev = event("p{}".format(len(events) + 1), start, end, title, all_day, "unknown", "unknown", "pasted")
-        if note:
+        if note and note.startswith("read as"):
+            looks.append(("read", "line {}, \"{}\": {}. Say so if it is not.".format(n, ev["title"][:60], note)))
+        elif note:
             looks.append(("length", "\"{}\": {}. Change it if it is longer.".format(ev["title"][:60], note)))
         events.append(ev)
     if not events and not looks:

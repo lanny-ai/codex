@@ -43,7 +43,14 @@ REASONS = {"too-big": "too big as it was; next time a smaller first step",
            "someone-else": "someone else could do it; worth handing off",
            "keep": "carried forward"}
 CAP = 0.70        # planned task time, as a share of free time
-BUFFER = 10       # minutes after every block
+BUFFER = 10       # minutes after every block, and after every meeting
+LUNCH = "12:00-12:45"  # the lunch hold when the member has not set one (day_log.py init --lunch)
+NEEDS_YES = ("routine", "ghl-workflow", "ghl-task")  # handoffs that start, schedule or send something
+# What the member reads for each handoff route (references/delegation.md): plain words, never the route's code.
+ROUTE_WORDS = {"ai-now": "I'll draft it now, in your chat", "routine": "This can run by itself each morning and leave drafts",
+               "ghl-workflow": "Your GoHighLevel can do it for you", "ghl-task": "A reminder in your GoHighLevel",
+               "build-it": "We can build a small tool for this later (Build It)",
+               "agent-forge": "A helper that drafts for you over time (Agent Forge)"}
 SHOWN = 7         # lines printed at once: enough to work on, never a wall
 
 # --- the text rules --------------------------------------------------------------------------------------------------
@@ -162,7 +169,9 @@ def mins(hhmm):
 
 
 def clock_of(text):
-    """'13:00', '1pm', '1:30 pm' -> minutes; None when it is not a time."""
+    """'13:00', '1pm', '1:30 pm', 'noon', 'midday' -> minutes; None when it is not a time."""
+    if re.fullmatch(r"\s*(?:noon|midday|12\s*noon)\s*", str(text or ""), re.I):
+        return 720
     m = re.match(r"^\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s*m\.?\s*$", str(text or ""), re.I)
     if not m:
         return mins(text)
@@ -170,6 +179,19 @@ def clock_of(text):
     if not 1 <= h <= 12 or mm > 59:
         return None
     return (h % 12 + (12 if m.group(3).lower() == "p" else 0)) * 60 + mm
+
+
+def ampm(n):
+    """780 -> '1:00 pm'."""
+    h, m = divmod(int(n), 60)
+    return "{}:{:02d} {}".format((h - 1) % 12 + 1, m, "am" if h < 12 or h == 24 else "pm")
+
+
+def hours_words(minutes):
+    """165 -> '2 hours 45 minutes'; 60 -> '1 hour'; 0 -> '0 minutes'."""
+    h, m = divmod(max(int(minutes or 0), 0), 60)
+    parts = (["{} hour{}".format(h, "" if h == 1 else "s")] if h else []) + (["{} minute{}".format(m, "" if m == 1 else "s")] if m or not h else [])
+    return " ".join(parts)
 
 
 def hhmm(n):
@@ -339,6 +361,36 @@ def shown_texts(day):
     return out
 
 
+def source_words(source):
+    """Where a payoff comes from, in the member's words: "§3" -> "from your Business File, prices"."""
+    src = str(source or "").strip()
+    m = SECTION_CITE.search(src)
+    if m:
+        return "from your Business File, " + {"3": "prices", "12": "your numbers", "17": "what you said matters to you",
+                                              "26": "your 30-day priority"}.get(m.group(1), "section " + m.group(1))
+    return src
+
+
+def yes_items(day):
+    """[(number, item)]: what the member says yes to, numbered 1, 2, 3 as they see it. The focus blocks to add (not the
+    ones the member adds by hand), then the handoffs that start, schedule or send something. Ids such as W1 stay inside."""
+    out = [w for w in day.get("writes") or [] if isinstance(w, dict) and w.get("id") and w.get("status") != "by-hand"]
+    out += [h for h in day.get("handoffs") or [] if isinstance(h, dict) and h.get("id") and h.get("route") in NEEDS_YES]
+    return list(enumerate(out, 1))
+
+
+def ghl_user_saved(env_path=".env"):
+    """True when a GoHighLevel user id is saved (GHL_USER_ID in the environment or the .env the Key Ring wrote), so focus
+    blocks can be added in GoHighLevel. Only the name is looked at; the value is never read out or printed."""
+    if os.environ.get("GHL_USER_ID", "").strip():
+        return True
+    try:
+        text = (Path.cwd() / env_path).read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return False
+    return re.search(r"^\s*(?:export\s+)?GHL_USER_ID\s*=\s*['\"]?[A-Za-z0-9]", text, re.M) is not None
+
+
 def payoff_problems(top, bf):
     fix, look = [], []
     pay = top.get("payoff") if isinstance(top.get("payoff"), dict) else {}
@@ -387,9 +439,11 @@ def check_plan(day, bf="", log=None):
         look += l
     nxt = [t for t in day.get("next") or [] if isinstance(t, dict)]
     if (1 if top else 0) + len(nxt) > 3:
-        fix.append(("overload", "Show at most three items first: the top task and two next. Move the rest to later.", "next"))
+        fix.append(("overload", "Show at most three items first: the one thing, then two more. Move the rest to later.", "next"))
     if day.get("low_energy") and (nxt or len(day.get("handoffs") or []) > 1):
         fix.append(("overload", "Low-energy mode shows one task and at most one handoff. Move the rest to later.", "next"))
+    if day.get("low_energy") and any(isinstance(h, dict) and h.get("route") != "ai-now" for h in day.get("handoffs") or []):
+        fix.append(("overload", "On a low-energy day the only handoff is to AI now (I draft it in the chat). Move the others to later.", "handoffs"))
     free = day.get("free_minutes") or 0
     planned = sum(b.get("minutes", 0) for b in day.get("blocks") or [] if isinstance(b, dict))
     if free and planned > free:
@@ -469,7 +523,7 @@ BRIEF_HEADINGS = {
     "build-it": ("The problem, in the member's words", "Who uses it", "What it must do", "What it must never do",
                  "How the member will know it works", "What it connects to", "Where it came from"),
 }
-TRUST_OK = re.compile(r"\bshadow\b|\bapprove[- ]each\b", re.I)
+TRUST_OK = re.compile(r"\bshadow\b|\bapprove[- ]each\b|\btest\s+run\b", re.I)
 TRUST_PAST = re.compile(r"\bautonom\w*|\bfully\s+automatic\w*|\bwithout\s+(?:asking|approval|a\s+yes)\b|\bon\s+its\s+own\b", re.I)
 NEGATED = re.compile(r"\b(?:never|not|nothing|don'?t|do\s+not|nor)\b", re.I)
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b|\+\d[\d ]{8,}\d")
@@ -540,7 +594,8 @@ def check_brief(kind, text, bf=""):
         body = " ".join(next((v for k, v in secs.items() if k.startswith("trust stage")), []))
         past = [m for m in TRUST_PAST.finditer(body) if not NEGATED.search(body[max(0, m.start() - 40):m.start()])]
         if body and (past or not TRUST_OK.search(body)):
-            fix.append(("trust", "Start the agent at shadow. It never goes past approve-each without the member's say.", "Trust stage"))
+            fix.append(("trust", "Start the agent as a test run (shadow: it drafts, the member does the work). It never goes past asking "
+                        "before each step (approve-each) without the member's say.", "Trust stage"))
     else:
         must = next((v for k, v in secs.items() if k.startswith("what it must do")), None)
         if must and not 3 <= len(must) <= 7:

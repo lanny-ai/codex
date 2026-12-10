@@ -40,11 +40,13 @@ if getattr(dc, "VERSION", None) != VERSION:
 
 LABEL = "Your plan. Change anything."
 FOOTER = "This page is a file on your own computer. It sends nothing and changes nothing. Nothing on it promises results."
-NEEDS_YES = ("routine", "ghl-workflow", "ghl-task")
-ROUTES = {"ai-now": "AI, in your chat now", "routine": "a scheduled read-and-draft task", "ghl-workflow": "one of your GoHighLevel workflows",
-          "ghl-task": "a GoHighLevel task", "build-it": "Build It", "agent-forge": "Agent Forge"}
+NEEDS_YES = dc.NEEDS_YES
+ROUTES = dc.ROUTE_WORDS
 STARTS = {"ai-now": "Draft this for me now: \"{}\"", "routine": "Set this to run, reading and drafting only: \"{}\"",
           "build-it": "Build it", "agent-forge": "Make me an agent"}
+# Each copy button says what it copies (no inside ids such as H1).
+COPIES = {"ai-now": "Copy the words to start the draft", "routine": "Copy the words to set it to run",
+          "build-it": "Copy the brief for Build It", "agent-forge": "Copy the brief for Agent Forge"}
 # LOOK lines written for the assistant, said again for the member
 MEMBER = {"shame": "Some words in the plan may read as blame. Say them as carried forward.",
           "overload": "This plan fills more than 70% of your free time. Keep it only if you chose it.",
@@ -93,8 +95,10 @@ ul.day .when{font-weight:700;color:var(--ink2)}
 ul.day .what{min-width:0}
 ul.day .tag{display:block;color:var(--mute);font-size:16px}
 ul.day li.focus .what{font-weight:700}
-ul.day li.buffer,ul.day li.open{color:var(--mute)}
-.words{font:19px/1.55 var(--serif);background:#faf8f2;border-left:5px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 16px;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+ul.day li.open,ul.day li.lunch{color:var(--mute)}
+details.brief>summary{font:700 18px/1.3 var(--sans)}
+pre,code{font-family:var(--sans)}
+.words{font:18px/1.55 var(--sans);background:#faf8f2;border-left:5px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 16px;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .note{color:var(--ink2);font-size:16px}
 .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}
 .btn{appearance:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 16px;border-radius:10px;font:700 16px/1.2 var(--sans);border:2px solid var(--ink);background:#fff;color:var(--ink);text-align:left}
@@ -208,7 +212,8 @@ def block_state(day, block):
     return "proposed", None
 
 
-STATE_WORDS = {"added": "On your calendar.", "not-added": "Not added. Add it by hand if you like.",
+STATE_WORDS = {"added": "On your calendar.", "not-added": "Not added. Add it to your calendar yourself if you like.",
+               "by-hand": "Add it to your calendar yourself if you like.",
                "proposed": "Proposed. It goes on your calendar only after your yes."}
 
 
@@ -237,13 +242,16 @@ def schedule(day):
             continue
         t = tasks.get(str(b.get("task"))) or {}
         state, _ = block_state(day, b)
-        rows.append((a, "focus", "{} to {}".format(clock(a), clock(z)), "Focus: " + (s(t.get("title")) or "a task"),
-                     STATE_WORDS.get(state, STATE_WORDS["proposed"])))
-        if bz is not None and bz > z:
-            rows.append((z + 0.5, "buffer", "{} to {}".format(clock(z), clock(bz)), "Buffer", "{} minutes to breathe.".format(bz - z)))
-    op = dc.span((day.get("settings") or {}).get("open") if isinstance(day.get("settings"), dict) else "")
+        part = {1: ", the start", 2: ", the rest"}.get(b.get("part"), "")
+        rows.append((a, "focus", "{} to {}".format(clock(a), clock(z)), "Focus: " + (s(t.get("title")) or "a task") + part,
+                     STATE_WORDS.get(state, STATE_WORDS["proposed"]) + (" Then {} minutes to breathe.".format(bz - z) if bz is not None and bz > z else "")))
+    st = day.get("settings") if isinstance(day.get("settings"), dict) else {}
+    op = dc.span(st.get("open"))
     if op:
         rows.append((op[0], "open", "{} to {}".format(clock(op[0]), clock(op[1])), "Open window", "Time when others can reach you."))
+    lu = dc.span(st.get("lunch"))
+    if lu:
+        rows.append((lu[0], "lunch", "{} to {}".format(clock(lu[0]), clock(lu[1])), "Lunch", "Time to eat and step away."))
     return sorted(rows, key=lambda r: r[0])
 
 
@@ -264,20 +272,36 @@ def brief_text(item, log):
 
 
 def waiting_for_yes(day, log):
+    """[(the member's number, what, note)], numbered 1, 2, 3 as in the chat's list."""
     out = []
     date = str(day.get("date") or "")
-    for w in day.get("writes") or []:
-        if isinstance(w, dict) and str(w.get("status") or "proposed") == "proposed":
-            said = dc.approved(log, date, w)
-            out.append((str(w.get("id")), "Add \"{}\" from {} to {} on your own calendar, no one invited.".format(
-                s(w.get("title")), clock(dc.mins(w.get("start")) or 0), clock(dc.mins(w.get("end")) or 0)),
-                "You said yes. It is being added." if said else "To undo later: " + (s(w.get("undo")) or "delete it by hand.")))
-    for h in day.get("handoffs") or []:
-        if isinstance(h, dict) and h.get("route") in NEEDS_YES and str(h.get("status") or "proposed") == "proposed":
-            said = dc.approved(log, date, h)
-            out.append((str(h.get("id")), "Hand off \"{}\" to {}.".format(s(h.get("title")), ROUTES.get(h.get("route"))),
+    for n, x in dc.yes_items(day):
+        if str(x.get("status") or "proposed") != "proposed":
+            continue
+        said = dc.approved(log, date, x)
+        if x.get("kind") == "create":
+            out.append((str(n), "Add \"{}\" from {} to {} on your own calendar, no one invited.".format(
+                s(x.get("title")), clock(dc.mins(x.get("start")) or 0), clock(dc.mins(x.get("end")) or 0)),
+                "You said yes. It is being added." if said else "To undo later: " + (s(x.get("undo")) or "delete it by hand.")))
+        else:
+            out.append((str(n), "Hand off \"{}\". {}.".format(s(x.get("title")), ROUTES.get(x.get("route"))),
                         "You said yes. It is being started." if said else "Nothing starts until you say yes."))
     return out
+
+
+def by_hand_blocks(day):
+    return [w for w in day.get("writes") or [] if isinstance(w, dict) and w.get("status") == "by-hand"]
+
+
+def top_when(day):
+    """When the one thing starts, in words: "9:40 am", or "9:40 am for 40 minutes, then 3:40 pm" when it is in two parts."""
+    top = day.get("top") if isinstance(day.get("top"), dict) else {}
+    parts = sorted((dc.mins(b.get("start")), b.get("minutes")) for b in day.get("blocks") or []
+                   if isinstance(b, dict) and b.get("task") == top.get("id") and dc.mins(b.get("start")) is not None)
+    if len(parts) == 2:
+        return "{} for {} minutes, then {}".format(clock(parts[0][0]), parts[0][1], clock(parts[1][0]))
+    a = dc.mins(top.get("start"))
+    return clock(a) if a is not None else ""
 
 
 def day_words(day):
@@ -285,27 +309,30 @@ def day_words(day):
     pay = top.get("payoff") if isinstance(top.get("payoff"), dict) else {}
     lines = ["YOUR ONE THING:", s(top.get("title"))]
     if s(pay.get("text")):
-        lines.append("Why it pays: {} ({})".format(s(pay.get("text")), s(pay.get("source"))))
-    step = ", ".join(x for x in (s(top.get("first_step")), clock(dc.mins(top.get("start"))) if dc.mins(top.get("start")) is not None else "",
-                                 s(top.get("place"))) if x)
+        lines.append("Why it pays: {} ({}).".format(s(pay.get("text")).rstrip("."), dc.source_words(pay.get("source"))))
+    step = ", ".join(x for x in (s(top.get("first_step")), top_when(day), s(top.get("place"))) if x)
     if step:
         lines.append("First step: " + step)
-    nxt = [t for t in day.get("next") or [] if isinstance(t, dict)]
+    nxt = next_sorted(day)
     if nxt:
         lines += ["", "NEXT:"] + ["- {}{}".format(s(t.get("title")), " at " + clock(dc.mins(t.get("start"))) if dc.mins(t.get("start")) is not None else "")
                                  for t in nxt]
     rows = schedule(day)
     if rows:
-        lines += ["", "YOUR DAY:"] + ["{}  {}".format(r[2], r[3]) for r in rows if r[1] != "buffer"]
+        lines += ["", "YOUR DAY:"] + ["{}  {}".format(r[2], r[3]) for r in rows]
     return lines
+
+
+def next_sorted(day):
+    """The next tasks in time order: the same order on the card and in the words for the phone."""
+    return sorted([t for t in day.get("next") or [] if isinstance(t, dict)], key=lambda t: dc.mins(t.get("start")) or 9999)
 
 
 def one_thing(day, low=False):
     top = day.get("top") if isinstance(day.get("top"), dict) else {}
     pay = top.get("payoff") if isinstance(top.get("payoff"), dict) else {}
-    a = dc.mins(top.get("start"))
-    facts = [("Why it pays", "{}{}".format(s(pay.get("text")), " ({})".format(s(pay.get("source"))) if s(pay.get("source")) else "")),
-             ("First step", s(top.get("first_step"))), ("Start", clock(a) if a is not None else "When you have a free hour"),
+    facts = [("Why it pays", "{} ({}).".format(s(pay.get("text")).rstrip("."), dc.source_words(pay.get("source"))) if s(pay.get("source")) else s(pay.get("text"))),
+             ("First step", s(top.get("first_step"))), ("Start", top_when(day) or "When you have a free hour"),
              ("Where", s(top.get("place")))]
     return '<p class="task">{}</p><dl class="facts">{}</dl>'.format(
         E(s(top.get("title"))), "".join("<dt>{}</dt><dd>{}</dd>".format(E(k), E(v)) for k, v in facts if v))
@@ -316,7 +343,7 @@ def build_low(day, looks):
     inner = [one_thing(day, True)]
     hs = [h for h in day.get("handoffs") or [] if isinstance(h, dict)][:1]
     if hs:
-        inner.append('<p>One thing handed off: "{}" to {}.</p>'.format(E(s(hs[0].get("title"))), E(ROUTES.get(hs[0].get("route"), "AI"))))
+        inner.append('<p>One thing handed off: "{}". {}.</p>'.format(E(s(hs[0].get("title"))), E(ROUTES.get(hs[0].get("route"), ROUTES["ai-now"]))))
     for x in looks:
         inner.append('<p class="note">{}</p>'.format(E(x)))
     inner.append('<p class="yesno">Yes or no? Say yes in your chat to start. Say no, and you get the next best one, once.</p>')
@@ -331,35 +358,49 @@ def build_day(day, look, log):
         o.append(card("looks", "Read these first", "<p>Nothing here has to change. Each line needs your decision: tell your assistant what "
                       "you decided.</p><ol>{}</ol>".format("".join("<li>{}</li>".format(E(x)) for x in looks)), "card looks"))
     o.append(card("one-thing", "Your one thing", one_thing(day), "card one"))
-    nxt = sorted([t for t in day.get("next") or [] if isinstance(t, dict)], key=lambda t: dc.mins(t.get("start")) or 9999)
+    nxt = next_sorted(day)
     o.append(card("next", "Next", '<ol class="plain">{}</ol>'.format("".join(
         "<li>{}{}</li>".format(E(s(t.get("title"))), E(", " + clock(dc.mins(t.get("start")))) if dc.mins(t.get("start")) is not None else "")
         for t in nxt)) if nxt else "<p>Nothing else today. One thing done well is a good day.</p>"))
     rows = schedule(day)
-    o.append(card("your-day", "Your day", '<ul class="day">{}</ul>'.format("".join(
+    planned = sum(b.get("minutes") or 0 for b in day.get("blocks") or [] if isinstance(b, dict))
+    intro = ('<p class="note">{} of tasks. The 10 minutes to breathe after each block and each meeting count toward the day too.</p>'.format(
+        E(dc.hours_words(planned))) if planned else "")
+    o.append(card("your-day", "Your day", intro + '<ul class="day">{}</ul>'.format("".join(
         '<li class="{}"><span class="when">{}</span><span class="what">{}<span class="tag">{}</span></span></li>'.format(
             c, E(w), E(t), E(g)) for _, c, w, t, g in rows)) if rows else "<p>Nothing on the calendar today.</p>"))
+    hand = by_hand_blocks(day)
+    if hand:
+        text = "\n".join("{}, {} to {}".format(s(w.get("title")), clock(dc.mins(w.get("start")) or 0), clock(dc.mins(w.get("end")) or 0))
+                         for w in hand)
+        o.append(card("by-hand", "Your plan, to add to your calendar yourself if you like", '<p class="note">Your calendar cannot '
+                      'take these from here, so nothing waits for a yes. Add them only if you like.</p><p class="words" id="blocks">{}</p>{}'.format(
+                          E(text), copy_row("blocks", "Copy your focus blocks"))))
     yes = waiting_for_yes(day, log)
     if yes:
-        o.append(card("yes", "Waiting for your yes", "<p>This page approves nothing. To go ahead with one, say it in your chat, such as "
-                      "\"yes {}\".</p><ol class=\"plain\">{}</ol>".format(E(yes[0][0]), "".join(
+        o.append(card("yes", "Waiting for your yes", "<p>This page approves nothing. To go ahead, say it in your chat, such as "
+                      "\"yes to {}\".</p><ol class=\"plain\">{}</ol>".format(E(" and ".join(i for i, _, _ in yes[:2])), "".join(
                           "<li><b>{}.</b> {}<br><span class=\"note\">{}</span></li>".format(E(i), E(w), E(n)) for i, w, n in yes))))
     hs = [h for h in day.get("handoffs") or [] if isinstance(h, dict)]
     if hs:
-        parts = []
+        parts, labels = [], set()
         for h in hs:
             hid, route = str(h.get("id") or "H"), str(h.get("route") or "")
             state = {"handed off": "Handed off.", "done": "Done."}.get(str(h.get("status") or ""), "Ready to hand off.")
-            parts.append('<h3>"{}"</h3><p>To {}. {}</p>'.format(E(s(h.get("title"))), E(ROUTES.get(route, "a route not chosen yet")), E(state)))
+            parts.append('<h3>"{}"</h3><p>{}. {}</p>'.format(E(s(h.get("title"))), E(ROUTES.get(route, "Not chosen yet")), E(state)))
             brief = brief_text(h, log)
             start = STARTS.get(route, "").format(s(h.get("title")))
+            label = COPIES.get(route, "Copy the words")
+            if label in labels:
+                label += ": " + s(h.get("title"))[:40]
+            labels.add(label)
             if brief:
                 tid = "brief-" + re.sub(r"[^A-Za-z0-9]", "", hid)
-                parts.append('<p class="note">Say "{}" and give it this brief.</p><p class="words" id="{}">{}</p>{}'.format(
-                    E(start or "Hand this off"), tid, E(brief), copy_row(tid, "Copy the brief for {}".format(hid))))
+                parts.append('<p class="note">Say "{}" and give it this brief.</p>{}<details class="brief"><summary>Show the brief</summary>'
+                             '<p class="words" id="{}">{}</p></details>'.format(E(start or "Hand this off"), copy_row(tid, label), tid, E(brief)))
             elif start:
                 tid = "start-" + re.sub(r"[^A-Za-z0-9]", "", hid)
-                parts.append('<p class="words" id="{}">{}</p>{}'.format(tid, E(start), copy_row(tid, "Copy the phrase for {}".format(hid))))
+                parts.append('<p class="words" id="{}">{}</p>{}'.format(tid, E(start), copy_row(tid, label)))
             else:
                 parts.append('<p class="note">It runs in GoHighLevel after your yes. Nothing to copy.</p>')
         o.append(card("handed-off", "Handed off", "".join(parts)))
@@ -401,22 +442,35 @@ def week_range(w):
         return str(w)
 
 
+def num(v):
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
 def build_week(rec):
+    """Wins first, every done item; then next week's three goals; then the real numbers, said as plain sentences."""
     goals = [s(g) for g in rec.get("goals") or [] if s(g)]
     wins = [s(w) for w in rec.get("wins") or [] if s(w)]
     nums = rec.get("from_log") if isinstance(rec.get("from_log"), dict) else {}
-    o = [card("goals", "Three goals for the week", '<ol class="plain">{}</ol><p class="note">Time for each goal goes on your calendar '
-              'only after your yes.</p>'.format("".join("<li>{}</li>".format(E(g)) for g in goals)), "card one"),
-         card("wins", "Wins this week", '<ul class="plain">{}</ul>'.format("".join("<li>{}</li>".format(E(w)) for w in wins)) if wins else
-              "<p>None recorded in the log yet. Done is done, whatever its size.</p>")]
-    facts = [("Days planned", nums.get("plans")), ("Days the one thing got done", nums.get("top_done")),
-             ("Focus blocks added", nums.get("focus_blocks")), ("Focus hours", nums.get("focus_hours")), ("Handed off", nums.get("handoffs"))]
-    o.append(card("numbers", "Real numbers", '<p class="note">From your Command Day log. Nothing here is an estimate.</p><dl class="facts">{}</dl>'.format(
-        "".join("<dt>{}</dt><dd>{:g}</dd>".format(E(k), v) for k, v in facts if isinstance(v, (int, float)) and not isinstance(v, bool)))))
+    o = [card("wins", "Wins this week", '<ul class="plain">{}</ul>'.format("".join("<li>{}</li>".format(E(w)) for w in wins)) if wins else
+              "<p>None recorded in the log yet. Done is done, whatever its size.</p>", "card one"),
+         card("goals", "Next week's three goals", '<ol class="plain">{}</ol><p class="note">Time for each goal goes on your calendar '
+              'only after your yes.</p>'.format("".join("<li>{}</li>".format(E(g)) for g in goals)))]
+    said = []
+    top, mins_, blocks, hand = num(nums.get("top_done")), num(nums.get("focus_minutes")), num(nums.get("focus_blocks")), num(nums.get("handoffs"))
+    if mins_ is None and num(nums.get("focus_hours")) is not None:
+        mins_ = int(round(nums["focus_hours"] * 60))
+    if top:
+        said.append("The one thing got done on {} day{} this week.".format(top, "" if top == 1 else "s"))
+    if mins_:
+        said.append("Focus time on your calendar: {}{}.".format(dc.hours_words(mins_), ", in {} block{}".format(blocks, "" if blocks == 1 else "s")
+                                                               if blocks else ""))
+    if hand:
+        said.append("Handed off: {}.".format(hand))
+    o.append(card("numbers", "From your log", '<p class="note">From your Command Day log. Real numbers; nothing here is an estimate.</p>{}'.format(
+        "".join("<p>{}</p>".format(E(x)) for x in said) or "<p>Nothing to count yet. That is fine.</p>")))
     o.append(card("monday", "Monday is a fresh start", "<p>Nothing from this week is carried as a pile. Monday starts with one thing.</p>"))
-    lines = ["THIS WEEK'S GOALS:"] + ["{}. {}".format(i, g) for i, g in enumerate(goals, 1)]
-    if wins:
-        lines += ["", "WINS:"] + ["- " + w for w in wins]
+    lines = (["WINS THIS WEEK:"] + ["- " + w for w in wins] + [""] if wins else []) + \
+        ["NEXT WEEK'S GOALS:"] + ["{}. {}".format(i, g) for i, g in enumerate(goals, 1)]
     o.append(words_box(lines))
     w = str(rec.get("week") or "")
     return page("Week {}".format(w), "Build Room OS, Command Day, weekly review", "Your week, " + week_range(w), o)

@@ -15,7 +15,8 @@ If it is running long, stop at the top task and its first step. That alone is a 
 ## 2. How much goes in a day
 
 - **About 70% of the free time.** Free time is the work hours minus meetings and existing events. Plan task time up to 70% of it, rounded down to five minutes. People reliably think tasks take less time than they do; the gap is the room that keeps the day calm.
-- **A 10-minute buffer after every block.** Time to stand up, write one line of "where I left off" and switch.
+- **A 10-minute buffer after every block, and 10 minutes after every meeting.** Time to stand up, write one line of "where I left off" and switch. Tell the member in one line that these breaks count toward the day.
+- **A lunch hold.** 45 minutes from noon unless the member says otherwise (asked once, kept in §26); none when the calendar already holds a lunch. "Noon" and "midday" read as 12:00.
 - **Nothing overlaps an event.** Meetings with other people are fixed; the plan fits around them.
 - **What does not fit goes to later,** and the plan says how many minutes were left out, plainly ("40 minutes of tasks did not fit today; they are in later").
 - Over 70% is a LOOK (worth a second look). Over 100% is a FIX: the day cannot hold it.
@@ -23,13 +24,14 @@ If it is running long, stop at the top task and its first step. That alone is a 
 ## 3. Peak hours and the open window
 
 - **Protected peak hours** (the founder's term): the member's sharpest time of day, asked once in Set up. The top task goes there whenever a slot fits. Many people over 50 are sharpest in the morning, but not all; some are best around midday. Never assume; ask.
+- When the whole top task does not fit in the peak hours, its first step goes there ("Start the proposal, 40 minutes, at 9:40") and the rest goes on later. Otherwise the peak hours stay open. They never go to a next task.
 - If meetings fill the peak hours, the top task gets the first free slot after them, and the plan says so in one line.
 - **The open window** (the founder's term): a set time each day when other people can get the member's time. Requests that arrive during peak hours wait for it.
 - Admin and email go in the low-energy parts of the day.
 
 ## 4. At most three shown first
 
-The top task and two next, never more than three items in all. Everything else is in later, collapsed, with a neutral count. A short list gets finished; a long one gets avoided.
+One thing, then two more, never more than three items in all. Everything else is in later, collapsed, with a neutral count. A short list gets finished; a long one gets avoided.
 
 ## 5. Rolling work forward
 
@@ -41,7 +43,7 @@ After three or more days with no plan, do not show a pile. Offer a fresh start: 
 
 ## 7. Low-energy mode ("just tell me")
 
-The founder's low-energy mode: the member does not need to plan, sort, research, draft or remember anything today. Ask no questions. Give one recommendation with enough context for a yes or no, and at most one handoff. The Today page shows one card. If the answer is no, offer the next best one, once.
+The founder's low-energy mode: the member does not need to plan, sort, research, draft or remember anything today. Ask no questions. Give one recommendation with enough context for a yes or no, and at most one handoff, only to AI now ("I'll draft it now"): never a build or an agent on a tired day. The Today page shows one card. If the answer is no, offer the next best one, once.
 
 ## Evidence
 

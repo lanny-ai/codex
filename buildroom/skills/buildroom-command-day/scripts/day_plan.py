@@ -3,12 +3,13 @@
 
 The assistant sorts the tasks (references/priorities.md); this script does the time math (references/day-shape.md):
 free time inside the work hours, about 70% of it for tasks (rounded down to 5 minutes), a 10-minute buffer after every
-block, nothing over an event, the top task in peak hours when a slot fits, and what does not fit in later.
+block and every meeting, a lunch hold, nothing over an event, the top task in peak hours when a slot fits (or its first
+step there when it does not), never a next task in peak hours, and what does not fit in later.
 
 Commands (run from the folder that holds the Business File):
   python3 day_plan.py plan --date 2026-12-15 --tasks command-day/inbox/tasks-2026-12-15.json
         [--calendar command-day/calendar/2026-12-15.json | --calendar none] [--work 09:00-17:00] [--peak 09:00-11:00]
-        [--open 16:00-17:00] [--low-energy] [--out command-day/days/2026-12-15.json]
+        [--open 16:00-17:00] [--lunch 12:00-12:45 | --lunch none] [--low-energy] [--out command-day/days/2026-12-15.json]
         Without --calendar it uses command-day/calendar/<date>.json, and refuses when no calendar was read for the day
         (--calendar none says the day is truly empty). It then runs day_check.py's plan and writes rules on the result.
   python3 day_plan.py roll --date 2026-12-15          yesterday's open items into today's tasks file, each with its own
@@ -21,8 +22,10 @@ The tasks file (written by the assistant with its file tool):
               "route": "ai-now|routine|ghl-workflow|ghl-task|build-it|agent-forge" (handoffs only), "note": "..."}],
    "waiting": ["..."], "forgetting": "..."}
 The calendar file (written by day_calendar.py): {"date", "source": {"kind", "can_write"}, "events": [...]}.
-Work, peak and open hours come from the flags, else from the log's settings (command-day/log.json), else 09:00-17:00,
-09:00-11:00 and none. The open window is kept for other people, so no task is planned in it.
+Work, peak, open and lunch hours come from the flags, else from the log's settings (command-day/log.json), else 09:00-17:00,
+09:00-11:00, none and 12:00-12:45. The open window is kept for other people and the lunch hold for lunch, so no task is
+planned in either (no lunch hold when the calendar already has a lunch). When this calendar cannot take a block and no
+GoHighLevel user id is saved, the blocks are marked "by-hand": the member adds them if they like, and no yes is asked.
 
 Output: FIX lines, LOOK lines, totals, one NEXT line. Exit 0 done (the day file was written; fix any FIX line in it),
 1 refused (nothing written), 2 bad command.
@@ -128,7 +131,9 @@ def settings_from(args):
     peak = dc.span(opt(args, "--peak") or st.get("peak") or "09:00-11:00")
     raw_open = opt(args, "--open") or st.get("open") or ""
     opened = dc.span(raw_open) if raw_open else None
-    return work, peak, opened, raw_open, defaults
+    raw_lunch = opt(args, "--lunch") or st.get("lunch") or dc.LUNCH
+    lunch = None if raw_lunch == "none" else dc.span(raw_lunch)
+    return work, peak, opened, raw_open, defaults, lunch
 
 
 def longest(free, lo, hi):
@@ -148,7 +153,7 @@ def plan(args):
     data, err = dc.load_json(tp)
     if err or not isinstance(data, dict) or not isinstance(data.get("tasks"), list):
         return dc.usage("The tasks file should be {\"tasks\": [...]}: " + (err or "no task list"), "Fix the tasks file, then run plan again.")
-    work, peak, opened, raw_open, defaults = settings_from(args)
+    work, peak, opened, raw_open, defaults, lunch = settings_from(args)
     if not work or (opt(args, "--peak") and not peak) or (raw_open and not opened):
         return dc.usage("Write hours as 09:00-17:00.", "Run plan again with --work, --peak and --open written as 09:00-17:00.")
     raw_cal = opt(args, "--calendar")
@@ -190,53 +195,95 @@ def plan(args):
     nxt = [dict(t) for t in tasks if t.get("pile") == "next"]
     later = [dict(t) for t in tasks if t.get("pile") not in ("top", "next", "handoff")]
     handoffs = [dict(t, status="proposed") for t in tasks if t.get("pile") == "handoff"]
-    if low:
-        later = nxt + later + handoffs[1:]
-        nxt, handoffs = [], handoffs[:1]
+    if low:  # one thing, and at most one handoff: to AI now, never a build or an agent on a tired day
+        easy = [h for h in handoffs if h.get("route") == "ai-now"][:1]
+        later = nxt + later + [h for h in handoffs if h not in easy]
+        nxt, handoffs = [], easy
     elif len(nxt) > 2:
         later = nxt[2:] + later
         nxt = nxt[:2]
-        looks.append(("short", "Only two next tasks are shown with the top one; the others wait in later."))
+        looks.append(("short", "One thing, then two more: the other next tasks wait in later."))
 
-    # free time: the work hours, less events and the open window
+    # free time: the work hours, less events with 10 minutes after each, the open window and the lunch hold
     free = [work]
     for s, e, _ in dc.event_spans(events, date):
-        free = subtract(free, s, e)
+        free = subtract(free, s, e + dc.BUFFER)
     if opened:
         free = subtract(free, opened[0], opened[1])
+    if lunch and any("lunch" in str(e.get("title") or "").lower() for e in events):
+        lunch = None  # the calendar already holds a lunch
+    if lunch:
+        free = subtract(free, lunch[0], lunch[1])
     free_minutes = sum(e - s for s, e in free)
     cap = int(free_minutes * dc.CAP) // 5 * 5
+
+    def block(task, a, n, part=None):
+        b = {"id": "B{}".format(len(blocks) + 1), "task": task.get("id"), "start": dc.hhmm(a), "end": dc.hhmm(a + n),
+             "buffer_end": dc.hhmm(a + n + dc.BUFFER), "minutes": n}
+        if part:
+            b["part"] = part
+        blocks.append(b)
+        return subtract(free, a, a + n + dc.BUFFER)
 
     blocks, used, left_out = [], 0, 0
     m = minutes_of(top)
     start = fit(free, m, peak[0], peak[1]) if peak else None
-    if start is None:
+    first = None  # the top task's first step, in peak hours, when the whole task does not fit there
+    if start is None and peak:
+        room = longest(free, peak[0], peak[1])
+        start = fit(free, m, peak[0])  # starts in peak hours and runs on past them, in one piece
+        if start is not None and start >= peak[1]:
+            start = None
+        elif start is not None:
+            looks.append(("peak", "Your one thing needs {} minutes and the longest free stretch in your peak hours is {} minutes, so it "
+                          "starts at {} and runs past your peak hours.".format(m, room, dc.hhmm(start))))
+    if start is None and peak:
+        part, at = 0, None
+        for a, z in free:
+            b = up5(max(a, peak[0]))
+            n = (min(peak[1], z - dc.BUFFER) - b) // 5 * 5
+            if n > part:
+                part, at = n, b
+        part = min(part, m - 5)
+        if part >= 30:
+            rest_at = fit(subtract(free, at, at + part + dc.BUFFER), m - part, at + part)
+            if rest_at is not None:
+                first = (at, part, rest_at)
+        if first:
+            looks.append(("peak", "Your one thing needs {} minutes and the longest free stretch in your peak hours is {} minutes, so its first step "
+                          "starts at {} for {} minutes and the rest goes on at {}.".format(m, room, dc.hhmm(at), part, dc.hhmm(rest_at))))
+        else:
+            start = fit(free, m)
+            if start is not None:
+                looks.append(("peak", "Your one thing needs {} minutes and {}, so it starts at {}{}.{}".format(
+                    m, "the longest free stretch in your peak hours is {} minutes".format(room) if room else "your peak hours are taken today",
+                    dc.hhmm(start), " and runs past your peak hours" if start < peak[1] else "",
+                    " Your peak hours stay open; no other task goes there." if room and not start < peak[1] else "")))
+    elif start is None:
         start = fit(free, m)
-        if start is not None and peak:
-            room = longest(free, peak[0], peak[1])
-            looks.append(("peak", "Your one thing needs {} minutes and {}, so it starts at {}{}.".format(
-                m, "the longest free stretch in your peak hours is {} minutes".format(room) if room else "your peak hours are taken today",
-                dc.hhmm(start), " and runs past your peak hours" if start < peak[1] else "")))
-    if start is None:
+    if first:
+        at, part, rest_at = first
+        top.update(start=dc.hhmm(at), end=dc.hhmm(rest_at + m - part))
+        free = block(top, at, part, 1)
+        free = block(top, rest_at, m - part, 2)
+        used = m
+    elif start is None:
         looks.append(("room", "There is no free time long enough for your one thing today. Drop or move something, or make its first step smaller."))
     else:
         top.update(start=dc.hhmm(start), end=dc.hhmm(start + m))
-        blocks.append({"id": "B1", "task": top.get("id"), "start": dc.hhmm(start), "end": dc.hhmm(start + m),
-                       "buffer_end": dc.hhmm(start + m + dc.BUFFER), "minutes": m})
-        free = subtract(free, start, start + m + dc.BUFFER)
+        free = block(top, start, m)
         used = m
     kept = []
     for t in nxt:
         m = minutes_of(t)
-        s = fit(free, m) if used + m <= cap else None
+        outside = subtract(free, peak[0], peak[1]) if peak else free  # peak hours belong to the one thing, never to a next task
+        s = fit(outside, m) if used + m <= cap else None
         if s is None:
             left_out += m
             later.insert(0, dict(t, note=t.get("note") or "did not fit today"))
             continue
         t.update(start=dc.hhmm(s), end=dc.hhmm(s + m))
-        blocks.append({"id": "B{}".format(len(blocks) + 1), "task": t.get("id"), "start": dc.hhmm(s), "end": dc.hhmm(s + m),
-                       "buffer_end": dc.hhmm(s + m + dc.BUFFER), "minutes": m})
-        free = subtract(free, s, s + m + dc.BUFFER)
+        free = block(t, s, m)
         used += m
         kept.append(t)
     if left_out:
@@ -245,18 +292,22 @@ def plan(args):
 
     titles = {t.get("id"): t.get("title") for t in [top] + kept}
     weekday = d.strftime("%A")
+    src = cal.get("source") if isinstance(cal.get("source"), dict) else {"kind": "none", "can_write": False}
+    by_hand = not (src.get("can_write") or dc.ghl_user_saved())  # no yes can add these, so none is asked for
     writes = []
     for b in blocks:
-        title = "Focus: " + str(titles.get(b["task"]) or "")[:60]
+        title = "Focus: " + str(titles.get(b["task"]) or "")[:60] + (" (start)" if b.get("part") == 1 else " (continued)" if b.get("part") == 2 else "")
         writes.append({"id": "W{}".format(len(writes) + 1), "kind": "create", "calendar": "own", "title": title, "date": date,
-                       "start": b["start"], "end": b["end"], "attendees": [], "status": "proposed",
+                       "start": b["start"], "end": b["end"], "attendees": [], "status": "by-hand" if by_hand else "proposed",
                        "undo": "Delete the block named '{}' at {} on {}.".format(title, b["start"], weekday)})
     day = {
         "date": date, "version": 1, "low_energy": low,
         "settings": {"work": dc.hhmm(work[0]) + "-" + dc.hhmm(work[1]), "peak": dc.hhmm(peak[0]) + "-" + dc.hhmm(peak[1]) if peak else "",
-                     "open": dc.hhmm(opened[0]) + "-" + dc.hhmm(opened[1]) if opened else ""},
-        "source": cal.get("source") if isinstance(cal.get("source"), dict) else {"kind": "none", "can_write": False},
+                     "open": dc.hhmm(opened[0]) + "-" + dc.hhmm(opened[1]) if opened else "",
+                     "lunch": dc.hhmm(lunch[0]) + "-" + dc.hhmm(lunch[1]) if lunch else ""},
+        "source": src, "by_hand": by_hand,
         "events": events, "free_minutes": free_minutes, "cap_minutes": cap, "planned_minutes": used, "left_out_minutes": left_out,
+        "breaks_minutes": dc.BUFFER * len(blocks),
         "top": top, "next": kept, "later": later, "handoffs": handoffs, "blocks": blocks, "writes": writes,
         "waiting": [w for w in data.get("waiting") or [] if isinstance(w, str)][:3],
         "forgetting": data.get("forgetting") if isinstance(data.get("forgetting"), str) else "",
@@ -268,8 +319,9 @@ def plan(args):
     op.parent.mkdir(parents=True, exist_ok=True)
     op.write_text(json.dumps(day, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     rel = op.relative_to(Path.cwd().resolve()).as_posix()
-    totals = "Free time {} min; planned {} min ({}%); {} block{}; {} in later.".format(
-        free_minutes, used, round(100 * used / free_minutes) if free_minutes else 0, len(blocks), "" if len(blocks) == 1 else "s", len(later))
+    totals = "Free time {} min; planned {} min ({}%) plus {} min to breathe after the blocks; {} block{}; {} in later.".format(
+        free_minutes, used, round(100 * used / free_minutes) if free_minutes else 0, dc.BUFFER * len(blocks), len(blocks),
+        "" if len(blocks) == 1 else "s", len(later))
     # The checker's plan and writes rules, run here so the morning needs two fewer commands.
     log = dc.load_log()
     fix, look = dc.check_plan(day, dc.business_file(), log)
@@ -279,6 +331,8 @@ def plan(args):
     if fixes:
         return out(looks, totals, "Fix each FIX line in {}, then run: python3 day_check.py plan {} and python3 day_check.py writes {}".format(
             rel, rel, rel), fixes=fixes)
+    if by_hand:
+        totals += " This calendar cannot take a block here, so the blocks are the member's to add by hand if they like; no yes is asked."
     return out(looks, totals + " Checked: 0 to fix.", "Show the member the plan, then preview the yes items: python3 day_log.py day --date {}".format(date))
 
 

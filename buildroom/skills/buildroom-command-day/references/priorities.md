@@ -24,7 +24,7 @@ Urgent work feels more important than it is, and it crowds out the work that bui
 
 The top task always says why it pays, with its source:
 
-- **§3 price** ("The group program is $1,500 a seat. Source: your Business File, section 3.")
+- **§3 price** ("The group program is $1,500 a seat," shown to the member as "from your Business File, prices"; never "§3".)
 - **§12 metric** ("Calls booked is your number this quarter. Source: section 12.")
 - **The member's own words**, tagged "you said" ("You said this proposal is the one that matters this month.")
 
@@ -42,7 +42,7 @@ A plan with a when, a where and a first step is much more likely to happen than 
 
 ## 5. Next and later
 
-- **Next:** two tasks at most, each with a rough time. Together with the top task, never more than three items are shown first.
+- **Next:** one thing, then two more, each with a rough time. Never more than three items are shown first.
 - **Later:** everything else, out of sight, with a neutral count ("Six things, out of sight until you want them"). No red, no overdue word.
 
 ## 6. When a 30-day priority is locked
