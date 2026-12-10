@@ -1,17 +1,20 @@
 diff --git a/.dockerignore b/.dockerignore
-index dc06fb0..0d33c4e 100644
+index dc06fb0..e0efc9a 100644
 --- a/.dockerignore
 +++ b/.dockerignore
-@@ -4,6 +4,7 @@
+@@ -4,8 +4,10 @@
  !buildroom/connector/members.py
  !buildroom/connector/join.py
  !buildroom/connector/usage.py
 +!buildroom/connector/billing.py
  !buildroom/connector/dashboard.html
  !buildroom/connector/guide.html
++!buildroom/connector/plans.html
  !buildroom/connector/start.html
+ !buildroom/connector/example-*.html
+ !buildroom/skills/**
 diff --git a/buildroom/connector/Dockerfile b/buildroom/connector/Dockerfile
-index adf51eb..a9aabb1 100644
+index adf51eb..8be41dd 100644
 --- a/buildroom/connector/Dockerfile
 +++ b/buildroom/connector/Dockerfile
 @@ -3,7 +3,7 @@
@@ -19,12 +22,12 @@ index adf51eb..a9aabb1 100644
  ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 BUILDROOM_USAGE_LOG=stdout
  WORKDIR /app
 -COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
-+COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
++COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/plans.html buildroom/connector/start.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
  COPY buildroom/skills /app/buildroom/skills
  COPY buildroom/rollout/releases/README.md /app/buildroom/rollout/releases/README.md
  RUN useradd --create-home --uid 10001 connector && chown -R connector /app
 diff --git a/buildroom/connector/join.py b/buildroom/connector/join.py
-index 4410597..b44b4b2 100644
+index 31c4eaa..e64e38a 100644
 --- a/buildroom/connector/join.py
 +++ b/buildroom/connector/join.py
 @@ -229,6 +229,31 @@ $('f').addEventListener('submit',e=>{e.preventDefault();go(false);});
@@ -88,7 +91,7 @@ index 4410597..b44b4b2 100644
  const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
  $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
 diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
-index 3b1a185..f525338 100644
+index 88785b6..9c65fe6 100644
 --- a/buildroom/connector/server.py
 +++ b/buildroom/connector/server.py
 @@ -21,6 +21,7 @@ from pathlib import Path
@@ -162,7 +165,7 @@ index 3b1a185..f525338 100644
      if kind in ("gohighlevel", "mightynetworks"):
          return NotBuiltYet(kind)
      raise SystemExit(f"Unknown BUILDROOM_MEMBER_SOURCE: {kind}")
-@@ -350,9 +367,16 @@ REFUSALS = {
+@@ -360,9 +377,38 @@ REFUSALS = {
      "unknown": "This Build Room access key is not recognised. Check the connector link or key you were given, or ask the Build Room team for a new one.",
      "not-current": "Your Build Room membership is not current, so new sessions are paused. Your Business File and everything you made stay on your computer. Contact the Build Room team to reactivate.",
      "expired": "Your Build Room access has expired, so new sessions are paused. Your Business File and everything you made stay on your computer. Contact the Build Room team to renew.",
@@ -170,6 +173,28 @@ index 3b1a185..f525338 100644
  }
  
  
++def plans_page(tools):
++    """The public plans page, or None when it is not set up.
++
++    BUILDROOM_PLAN_MONTH_URL and BUILDROOM_PLAN_YEAR_URL are the two checkout links (Stripe payment links). Both
++    must be https links, or the page is not shown at all: a plans page with a dead button is worse than none.
++    BUILDROOM_BILLING_URL, when set, is the link the page gives for canceling or changing a card."""
++    link = lambda name: os.environ.get(name, "").strip()
++    month, year, manage = link("BUILDROOM_PLAN_MONTH_URL"), link("BUILDROOM_PLAN_YEAR_URL"), link("BUILDROOM_BILLING_URL")
++    safe = lambda u: u.startswith("https://") and not re.search(r"[\s\"'<>]", u)
++    if not (safe(month) and safe(year)):
++        return None
++    try:
++        page = (HERE / "plans.html").read_text(encoding="utf-8")
++    except OSError:
++        return None
++    drop = "nomanage" if safe(manage) else "manage"
++    page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S)
++    for mark, value in (("{{MONTH_URL}}", month), ("{{YEAR_URL}}", year), ("{{MANAGE_URL}}", manage), ("{{TOOLS}}", str(tools))):
++        page = page.replace(mark, value.replace("&", "&amp;"))
++    return page
++
++
 +def refusal(reason):
 +    text = REFUSALS[reason]
 +    link = os.environ.get("BUILDROOM_BILLING_URL", "").strip()
@@ -179,7 +204,7 @@ index 3b1a185..f525338 100644
  def text_result(text, is_error=False):
      return {"content": [{"type": "text", "text": text}], "isError": is_error}
  
-@@ -501,7 +525,7 @@ class App:
+@@ -512,7 +558,7 @@ class App:
              allowed, member, reason = self.source.check(key)
              if not allowed:
                  self.log(member, name, reason)
@@ -188,7 +213,7 @@ index 3b1a185..f525338 100644
              with self.lock:
                  self._pending = None
                  result = self.call_tool(member, name, params.get("arguments"))
-@@ -613,6 +637,8 @@ def make_handler(app):
+@@ -624,6 +670,8 @@ def make_handler(app):
                      return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                  except OSError:
                      return self._send(404, {"error": "not found"})
@@ -197,7 +222,21 @@ index 3b1a185..f525338 100644
              if route == "/start":
                  # Step-by-step setup for a new member. The video block shows only once a video has been uploaded.
                  try:
-@@ -636,6 +662,11 @@ def make_handler(app):
+@@ -636,6 +684,13 @@ def make_handler(app):
+                 return self._page(html)
+             if route.startswith("/media/"):
+                 return self._media(route[len("/media/"):])
++            if route in ("", "/plans"):
++                # The public plans page. It shows only when both checkout links are set; until then the root is the guide.
++                page = plans_page(len(app.content.skills()))
++                if page:
++                    return self._page(page)
++                if route:
++                    return self._send(404, {"error": "not found"})
+             if route in ("", "/guide"):
+                 # The public Quick Start Guide: one file, so it is current the moment a release merges.
+                 try:
+@@ -647,6 +702,11 @@ def make_handler(app):
              if route == "/admin/api":
                  status, obj = app.join.admin("GET", route, self._admin_key(), {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -209,7 +248,7 @@ index 3b1a185..f525338 100644
              if route == "/admin/dashboard":
                  try:
                      return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
-@@ -737,6 +768,41 @@ def make_handler(app):
+@@ -748,6 +808,41 @@ def make_handler(app):
              tmp.replace(f)
              return self._send(200, {"ok": True, "name": name, "bytes": n})
  
@@ -251,7 +290,7 @@ index 3b1a185..f525338 100644
          def do_DELETE(self):
              self._send(405, extra={"Allow": "POST"})
  
-@@ -750,6 +816,21 @@ def make_handler(app):
+@@ -761,6 +856,21 @@ def make_handler(app):
                  body = self._json_body()
                  status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -273,7 +312,7 @@ index 3b1a185..f525338 100644
              if not self._is_mcp_path():
                  return self._send(404, {"error": "not found"})
              key = self._key()
-@@ -778,9 +859,14 @@ def make_handler(app):
+@@ -789,9 +899,14 @@ def make_handler(app):
  
  def build_app(members, skills, releases, log):
      store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
@@ -290,10 +329,10 @@ index 3b1a185..f525338 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index 2c92b9d..4b9487c 100644
+index 81e40e5..7238a11 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
-@@ -382,6 +382,11 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
+@@ -472,6 +472,11 @@ console.log(JSON.stringify(out));await b.close();})();
                df.count("COPY ") == 3 and "join.py" in df and "guide.html" in df and "start.html" in df and "usage.py" in df and "dashboard.html" in df and all(f"example-{n}.html" in df for n in ("review", "build", "onepage", "offer-page", "sales-script", "referrals")) and "USER connector" in df and "members.json" not in df)
          di = (ROOT.parent / ".dockerignore").read_text()
          check(".dockerignore: everything excluded except what the image needs", di.splitlines()[1] == "*" and "!buildroom/skills/**" in di and "!buildroom/connector/guide.html" in di)
@@ -305,7 +344,7 @@ index 2c92b9d..4b9487c 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -631,15 +636,329 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
+@@ -722,15 +727,370 @@ console.log(JSON.stringify(out));await b.close();})();
                  else:
                      os.environ[k] = v
  
@@ -588,6 +627,45 @@ index 2c92b9d..4b9487c 100644
 +            check("payments: billing.json holds no access key", not any(k in stored for k in keys.values()) and "br_" not in stored)
 +            ah = urllib.request.urlopen(bp + "/admin").read().decode()
 +            check("payments: the approvals page has a Payments section", 'id="pay"' in ah and "/admin/billing" in ah)
++            # ---- the public plans page (plans.html) ------------------------------------------
++            def page(path):
++                try:
++                    return urllib.request.urlopen(bp + path, timeout=10).read().decode()
++                except urllib.error.HTTPError as e:
++                    return "HTTP %d" % e.code
++            is_guide = lambda h: "Quick Start Guide" in h and "const TOOLS = [" in h
++            for k in ("BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
++                os.environ.pop(k, None)
++            check("plans page: not set up, the root is still the guide and /plans is not found", is_guide(page("/")) and page("/plans") == "HTTP 404")
++            os.environ["BUILDROOM_PLAN_MONTH_URL"] = "https://buy.example.test/month"
++            check("plans page: one checkout link alone does not show it", is_guide(page("/")) and page("/plans") == "HTTP 404")
++            os.environ["BUILDROOM_PLAN_YEAR_URL"] = "http://buy.example.test/year"
++            check("plans page: a checkout link that is not https does not show it", is_guide(page("/")) and page("/plans") == "HTTP 404")
++            os.environ["BUILDROOM_PLAN_YEAR_URL"] = "https://buy.example.test/year?a=1&b=2"
++            pl = page("/")
++            n_tools = len(papp.content.skills())
++            check("plans page: set up, the root and /plans show it with both checkout links",
++                  pl == page("/plans") and not is_guide(pl) and pl.count('href="https://buy.example.test/month"') == 2
++                  and pl.count('href="https://buy.example.test/year?a=1&amp;b=2"') == 2 and "{{" not in pl)
++            check("plans page: the guide keeps its own address", is_guide(page("/guide")))
++            check("plans page: both prices, no trial, and it says plainly that both plans renew",
++                  "$47 <small>a month</small>" in pl and "$497 <small>a year</small>" in pl and "There is no free trial." in pl
++                  and "every month after that until you cancel" in pl and "every year after that until you cancel" in pl)
++            check("plans page: the tool count is the live one", ("adds %d guided tools" % n_tools) in pl and ("All %d tools" % n_tools) in pl, n_tools)
++            guide_names = set(re.findall(r'\n \["\w+","[\w-]+","([^"]+)"', page("/guide")))
++            named = re.findall(r'<b class="t">([^<]+)</b>', pl)
++            check("plans page: every tool it names is a real tool in the guide", len(named) >= 12 and not [n for n in named if n.replace("&amp;", "&") not in guide_names],
++                  [n for n in named if n.replace("&amp;", "&") not in guide_names])
++            check("plans page: no dashes, no promised results",
++                  not re.search("[\u2013\u2014]", pl) and not re.search(r"guarantee[ds]? (you|results|leads)|you will (get|earn|make) ", pl, re.I))
++            check("plans page: the cancel answer links to the billing page when one is set",
++                  'href="https://pay.example.test/card"' in pl and "Contact the" not in pl and "<!--manage-->" in pl)
++            was_url = os.environ.pop("BUILDROOM_BILLING_URL", None)
++            pl2 = page("/plans")
++            if was_url:
++                os.environ["BUILDROOM_BILLING_URL"] = was_url
++            check("plans page: with no billing page it says who to contact instead", "pay.example.test" not in pl2 and "{{MANAGE_URL}}" not in pl2 and "Contact the" in pl2)
++
 +            hp.shutdown()
 +
 +            # the one-off sync against Stripe, with Stripe's answers faked
@@ -615,6 +693,8 @@ index 2c92b9d..4b9487c 100644
 +            check("sync: --apply writes billing.json", rc == 0 and "sub@example.com" in (sdir / "billing.json").read_text())
 +            billing.stripe_get = real_get
 +        finally:
++            for k in ("BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
++                os.environ.pop(k, None)
 +            for k, v in pkeep.items():
 +                if v is None:
 +                    os.environ.pop(k, None)

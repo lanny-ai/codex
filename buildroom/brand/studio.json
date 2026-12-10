@@ -61,7 +61,7 @@
       "why": "The names of the email templates inside the shared GoHighLevel snapshot (BR 01 Delivery and so on)."
     },
     {
-      "pattern": "\\bBUILDROOM_(DATA_DIR|JOIN_CODE|JOIN_UNTIL|PREAPPROVED|ADMIN_KEY_SHA256|MEMBERS_JSON|MEMBER_SOURCE|USAGE_LOG|SKILLS|MEMBERS|BILLING_MODE|BILLING_PROVISION|BILLING_URL|STRIPE_PRODUCTS|CHARGE_MATCH|ANNUAL_MIN_CENTS|CHECKOUT_SKUS|WELCOME_HOOK_URL|WELCOME_FROM|PUBLIC_URL)\\b",
+      "pattern": "\\bBUILDROOM_(DATA_DIR|JOIN_CODE|JOIN_UNTIL|PREAPPROVED|ADMIN_KEY_SHA256|MEMBERS_JSON|MEMBER_SOURCE|USAGE_LOG|SKILLS|MEMBERS|BILLING_MODE|BILLING_PROVISION|BILLING_URL|STRIPE_PRODUCTS|CHARGE_MATCH|ANNUAL_MIN_CENTS|CHECKOUT_SKUS|WELCOME_HOOK_URL|WELCOME_FROM|PUBLIC_URL|PLAN_MONTH_URL|PLAN_YEAR_URL)\\b",
       "why": "Settings on the server that only the owner ever sees. Studio runs as its own service with its own settings, so the names cannot clash, and keeping them means one set of operator instructions for both products."
     },
     {
@@ -586,6 +586,20 @@
       "find": "    shutil.copy(ROOT / \"rollout\" / \"BuildRoom_OS_Say_These_Words.pdf\", r)\n",
       "to": "",
       "why": "Studio has no printed guide yet (the Build Room one has the Build Room logo and wording inside the PDF). The test stages a release the way the zip builder does."
+    },
+    {
+      "file": "buildroom/tests/social/run_tests.py",
+      "find": "len(sk.encode(\"utf-8\")) < 25000, len(sk.encode(\"utf-8\")))",
+      "to": "len(sk.encode(\"utf-8\")) < 25600, len(sk.encode(\"utf-8\")))",
+      "count": 1,
+      "why": "The Studio name is longer than the Build Room name, so the same instructions are a few dozen bytes bigger. The limit is there to keep the file short, and the Studio copy gets the same limit plus room for the name."
+    },
+    {
+      "file": "buildroom/tests/social/run_tests.py",
+      "find": "names and not any(\"buildroom-social-engine\" in n for n in names), len(names))",
+      "to": "bool(names), len(names))",
+      "count": 1,
+      "why": "Build Room pins an older release zip and checks the Social Engine is not in it yet. Studio has no pinned zip: its test builds one fresh from the current tools, so the tool is in it."
     },
     {
       "file": "buildroom/tests/update/run_tests.py",
@@ -1443,7 +1457,11 @@
         "studio/connector/*",
         "studio/rollout/*",
         "studio/skills/*"
-      ]
+      ],
+      "except": [
+        "studio/skills/studio-social-engine/scripts/social_check.py"
+      ],
+      "except_why": "The social checker quotes 'want to hop on a quick call?' as an example of a reply that asks for a booking, so it can catch one. It is not the live program's quick call."
     },
     {
       "pattern": "(studio|momentum labs) community|community member jenn|office hours|members' drive|hot seat|weekly-session program|monthly-theme|guided weekly builds|live (ai momentum )?studio (session|build)|wednesday's|tuesday's session|session tuesday|theme drops|rest of the year|in the build lab|platinum implementation|\\bhost lanny",
@@ -1454,7 +1472,11 @@
         "studio/skills/*",
         "studio/shared/*",
         "studio/templates/*"
-      ]
+      ],
+      "except": [
+        "studio/skills/studio-social-engine/assets/demo/*"
+      ],
+      "except_why": "The social demo is a made-up business's own posting week ('Wednesday's Instagram card'), not the live program's Wednesday."
     },
     {
       "pattern": "\\bweeks? [1-4]\\b|\\b(apr|sep|automation) week \\d|\\b(operations|obsidian|june|funnels) month\\b|month complete|this month you|month's payoff|next month builds",
@@ -1475,9 +1497,10 @@
         "studio/skills/studio-search-answer-engine/*",
         "studio/skills/studio-training-docs/references/knowledge-base.md",
         "studio/skills/studio-source-watcher/references/watchers-guide.md",
-        "studio/skills/studio-idea-lab/*"
+        "studio/skills/studio-idea-lab/*",
+        "studio/skills/studio-social-engine/scripts/social_log.py"
       ],
-      "except_why": "In these files a numbered week is the customer's own plan (a four-week lead gen system, a client's first weeks, a new hire's first month, a launch calendar), or a dated quote in a method note (see 'method_notes'), not the live program."
+      "except_why": "In these files a numbered week is the customer's own plan (a four-week lead gen system, a client's first weeks, a new hire's first month, a launch calendar), a count of posts per week, or a dated quote in a method note (see 'method_notes'), not the live program."
     },
     {
       "pattern": "\\bmembership\\b",
