@@ -1,0 +1,7 @@
+{"tasks": [
+  {"id": "T1", "title": "Write the group program sales page", "minutes": 120, "pile": "top",
+   "payoff": {"text": "You said this page is the one that matters this month.", "source": "you said"},
+   "first_step": "Open last year's page and copy the headline", "place": "at my desk"},
+  {"id": "T2", "title": "Record the welcome video", "minutes": 120, "pile": "next"},
+  {"id": "T3", "title": "Answer the podcast questions", "minutes": 60, "pile": "next"}
+ ]}

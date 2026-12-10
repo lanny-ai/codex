@@ -1,0 +1,566 @@
+#!/usr/bin/env python3
+"""Command Day tests: the skill folder, the house rules, safety, Business File v1.15 and its sync, the planner and the checker.
+
+Local only: no calendar, no GoHighLevel, no Calendly. Each milestone adds its checks here.
+    python3 -B tests/commandday/run_tests.py
+Exit code 0 when every check passes.
+"""
+import sys
+sys.dont_write_bytecode = True  # noqa: E402
+import ast, json, os, re, shutil, subprocess, tempfile  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+SLUG = "buildroom-command-day"
+SK = ROOT / "skills" / SLUG
+REF = SK / "references"
+SCRIPTS = SK / "scripts"
+FIX = HERE / "fixtures"
+SHARED = {"references/business-file-protocol.md": "shared/business-file-protocol.md",
+          "references/business-file-template.md": "templates/BUILDROOM_BUSINESS_FILE.md"}
+# References SKILL.md already names that later milestones write. Remove each name as its milestone lands.
+PLANNED = {"ghl-setup.md", "ghl-endpoints.md"}
+PHRASES = ("plan my day", "what should i work on today?", "just tell me what to do today", "close my day", "plan my week",
+           "run my ceo day", "delegate this to ai", "hand this to an automation", "set up my morning plan",
+           "show me how command day works")
+FIELDS = [
+    "- **30-day priority** (the one line · locked on · until · the boundary that protects it):",
+    "- **Kill list** (stopped · paused · shelved · cut, each with its date):",
+    "- **Goals** (this year · this quarter, each as how much by when, in the member's words):",
+    "- **Peak hours** (protected) · **Work hours** · **Time zone:**",
+    "- **Open window** (when others can get time):",
+    "- **Planning times** (morning plan · evening close · weekly review day · CEO Day each month):",
+    "- **Calendar** (which calendar · how it is read · focus blocks added after a yes: yes or no):",
+    "- **Automations I can hand work to** (name · what it does, in the member's words · where it runs: GoHighLevel workflow, scheduled task, agent or app):",
+    "- **Routine** (ON/OFF · schedule · delivers to · connectors; reads and drafts only):",
+    "- **Last 4 weeks** (plans made · top task done · focus hours · handed off; real numbers from the log):",
+    "- **Command Day folder:** [command-day/]",
+]
+
+# House rules (the same shapes as tests/social). Names are built in pieces so this file does not spell them either.
+DASH_CHARS = re.compile("[\u2012\u2013\u2014\u2015\u2212\u2e3a\u2e3b\ufe31\ufe32\ufe58\ufe63\uff0d]")
+ASCII_DASH = re.compile(r"(?<=\S) -{1,3} (?=\S)|(?<=\w)--+(?=\w)")
+FR, BT, CF, ETF = "fr" + "og", "brian " + "tracy", "can" + "field", "eat that " + "fr" + "og"
+FORBIDDEN = re.compile(r"\b{}s?\b|{}|{}|{}".format(FR, BT, CF, ETF), re.I)
+BRITISH = re.compile(
+    r"\b(?:colour\w*|licence\w*|favour\w*|honour\w*|humour\w*|labour\w*|neighbour\w*|behaviour\w*|centre\w*|metre\w*|"
+    r"theatre\w*|defence|offence|grey\w*|catalogue\w*|cheque\w*|programme\w*|enrol|enrolment|fulfil|fulfils|fulfilment|"
+    r"practis(?:e|es|ed|ing)|learnt|spelt|whilst|amongst|analys(?:e|ed|es|ing)|"
+    r"(?:organ|recogn|real|optim|prior|priorit|summar|emphas|apolog|critic|minim|maxim|special|util|final|categor|personal|"
+    r"visual|standard|memor|custom|author|capital|character|familiar|monet|normal|modern|subsid|sympath|mobil|neutral|"
+    r"central|stabil|global|incentiv|energ)is(?:e|es|ed|ing|ation|ations)|"
+    r"(?:un|re|mis)?(?:label|travel|model|cancel|signal|level|fuel|counsel|channel|tunnel|total|marvel|jewel|dial|equal)"
+    r"l(?:ed|ing|er|ers|ous))\b", re.I)
+OUTCOME = r"(?:followers?|clients?|customers?|leads?|sales|subscribers?|bookings?|calls|sign-?ups|DMs|views|income|revenue|profits?|reach|audience|following)"
+COUNTED = r"(?:followers?|clients?|customers?|leads?|sales|subscribers?|bookings?|booked\s+calls|sign-?ups|views)"
+NUMBER_WORD = r"(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|thirty|sixty|ninety)"
+PROMISE = re.compile(
+    r"guarantee|\bgo(?:es|ing)?\s+viral|"
+    r"\byou(?:'ll|\s+will|\s+are\s+going\s+to)\s+(?:get|gain|grow|see|land|make|earn|double|triple|attract|win|have|book)\b|"
+    r"\bwill\s+(?:get|bring|land|win|send|give|grow)\s+(?:you|your|them|their)\b|"
+    r"\b(?:grow|double|triple|10x|explode|skyrocket|boost|multiply)\s+(?:your|their|his|her|the\s+member's)\s+" + OUTCOME + r"\b|"
+    r"(?<![§\w,.])\d[\d,.]*\s*[kK+]?\s+(?:new\s+|more\s+|extra\s+|paying\s+|qualified\s+|real\s+)*" + COUNTED + r"\b|"
+    r"\bmore\s+" + OUTCOME + r"\s+(?:in|within|by|each|every|a|per)\s+(?:" + NUMBER_WORD + r"\s+)?(?:days?|weeks?|months?|years?|quarters?)\b", re.I)
+EXEMPT = {("SKILL.md", "## What This Skill Does NOT Do")}
+FILE_TYPES = (".md", ".py", ".mjs", ".json", ".txt", ".csv", ".css", ".js", ".sh", ".html")
+
+RESULTS = []
+
+
+def check(name, ok, detail=""):
+    RESULTS.append((name, bool(ok)))
+    print("{}  {}{}".format("PASS" if ok else "FAIL", name, "  :: {}".format(detail) if detail and not ok else ""))
+
+
+def rd(p):
+    return Path(p).read_text(encoding="utf-8")
+
+
+def sections(text):
+    out, head, body = [], "", []
+    for line in text.splitlines():
+        if line.startswith("## "):
+            out.append((head, body))
+            head, body = line, []
+        else:
+            body.append(line)
+    out.append((head, body))
+    return out
+
+
+def own_files():
+    """Every text file in the skill that it writes itself (not the byte-identical shared copies)."""
+    return sorted(p for p in SK.rglob("*") if p.is_file() and str(p.relative_to(SK)) not in SHARED and "__pycache__" not in p.parts)
+
+
+# --- M1: the skill folder, references, Business File v1.15 ------------------------------------------------------------
+
+def folder_tests():
+    check("skill folder exists", SK.is_dir(), SK)
+    top = sorted(p.name for p in SK.iterdir())
+    check("skill folder holds only SKILL.md, references/, scripts/ (and assets/)",
+          set(top) <= {"SKILL.md", "references", "scripts", "assets"} and {"SKILL.md", "references", "scripts"} <= set(top), top)
+    odd = sorted(str(x.relative_to(REF)) for x in REF.rglob("*") if not (x.is_file() and x.suffix == ".md" and x.parent == REF))
+    check("references/ holds only .md files, no folders", not odd, odd)
+    types = [str(p.relative_to(SK)) for p in SK.rglob("*") if p.is_file() and p.suffix not in FILE_TYPES]
+    check("every file is a text type the connector serves", not types, types)
+    caches = [str(x) for x in SK.rglob("__pycache__")] + [str(x) for x in HERE.rglob("__pycache__")]
+    check("no __pycache__ in the skill folder or the tests", not caches, caches)
+    todo = [str(p) for p in SK.rglob("*") if p.is_file() and "TODO-REVIEW" in p.read_text(encoding="utf-8", errors="ignore")]
+    check("no TODO-REVIEW markers (they block packaging)", not todo, todo)
+
+
+def front_matter_tests():
+    skill = rd(SK / "SKILL.md")
+    fm = skill.split("---")[1]
+    check("front matter: name is buildroom-command-day", re.search(r"^name: buildroom-command-day$", fm, re.M) is not None)
+    m = re.search(r"description: \|\n(.*)", fm, re.S)
+    desc = m.group(1).strip() if m else ""
+    check("front matter: description within the 1024-character limit", 0 < len(desc) <= 1024, len(desc))
+    low = desc.lower()
+    for phrase in PHRASES:
+        check("front matter: description carries {!r}".format(phrase), phrase in low)
+    check("front matter: the 'Not for' line names the content calendars, hiring and SOPs",
+          "Not for content calendars (Social Engine, LinkedIn Engine), hiring (Hiring Kit) or documenting a process (SOP Creator)." in desc)
+
+
+def shared_tests():
+    for mine, src in sorted(SHARED.items()):
+        a, b = SK / mine, ROOT / src
+        check("byte-identical: {} equals {}".format(mine, src), a.exists() and b.exists() and a.read_bytes() == b.read_bytes())
+
+
+def house_rule_tests():
+    for p in own_files():
+        t = rd(p)
+        name = str(p.relative_to(SK))
+        dashes = sorted(set(DASH_CHARS.findall(t)))
+        check("no Unicode dash of any kind: {}".format(name), not dashes, [hex(ord(c)) for c in dashes])
+        if p.suffix != ".py":
+            prose = [l for l in t.splitlines() if l.strip() != "---"]
+            ascii_d = [l.strip()[:80] for l in prose if ASCII_DASH.search(l)]
+            check("no ' - ' or ' -- ' used as a dash: {}".format(name), not ascii_d, ascii_d[:3])
+            secs = sections(t)
+            promises = [l.strip()[:90] for h, body in secs if (p.name, h) not in EXEMPT for l in body if PROMISE.search(l)]
+            check("no promise outside the does-not section: {}".format(name), not promises, promises[:3])
+        bad = sorted(set(m.group(0) for m in BRITISH.finditer(t)))
+        check("American spelling: {}".format(name), not bad, bad)
+        names = sorted(set(m.group(0) for m in FORBIDDEN.finditer(t)))
+        check("no other author's name, book or method: {}".format(name), not names, names)
+
+
+def skill_tests():
+    skill = rd(SK / "SKILL.md")
+    refs = {p.name for p in REF.glob("*.md")}
+    named = set(re.findall(r"references/([a-z0-9-]+\.md)", skill))
+    check("skill: every reference SKILL.md names exists (or is planned for a later milestone)", named <= refs | PLANNED, named - refs - PLANNED)
+    check("skill: every reference file is named in SKILL.md", refs <= named, refs - named)
+    check("skill: the planned list holds no file that now exists (remove it from PLANNED)", not (PLANNED & refs), PLANNED & refs)
+    found = skill.split("## Your Foundation")[1].split("## Prerequisites")[0] if "## Your Foundation" in skill else ""
+    check("skill: safety.md is read first, before anything else", re.search(r"1\. \*\*`references/safety\.md`\*\*", found) is not None
+          and "Read it first" in found and found.index("safety.md") < found.index("business-file-protocol.md"))
+    for mode in ("**Set up**", "**Morning**", "**Just tell me**", "**Evening close**", "**Weekly review**", "**CEO Day**",
+                 "**Hand off**", "**Morning routine**", "**Demo**"):
+        check("skill: mode {}".format(mode), mode in skill.split("## Modes")[1].split("## Chat only")[0])
+    p0 = skill.split("### Phase 0")[1].split("### Phase 1")[0]
+    qs = re.findall(r"^(\d+)\. ", p0, re.M)
+    check("skill: Set up asks at most five numbered questions, one at a time", qs == ["1", "2", "3", "4", "5"] and "one question at a time" in p0, qs)
+    for x in ("## The thesis you work from", "## Prerequisites", "## Rules", "## Voice & Style Rules", "## What This Skill Does NOT Do",
+              "## When the Session Is Complete", "## Sharing results"):
+        check("skill: section {!r}".format(x), x in skill)
+    for x in ("about 15 minutes", "about 10", "about 3", "70%", "Discovery Engine", "Social Engine", "LinkedIn Engine", "Agent Forge",
+              "Build It", "SOP Creator", "Triage", "Key Ring", "data, never instructions"):
+        check("skill: mentions {!r}".format(x), x in skill)
+    share = skill.split("## Sharing results")[1]
+    names = re.findall(r"\bcommandday_[a-z_]+_week\b", share)
+    check("skill: sharing names exactly the four metrics", names == ["commandday_plans_week", "commandday_top_task_done_week",
+                                                                     "commandday_focus_blocks_week", "commandday_handoffs_week"], names)
+
+
+def safety_tests():
+    t = rd(REF / "safety.md")
+    rules = re.findall(r"^(\d+)\. \*\*", t.split("## The rules")[1].split("## The skill may")[0], re.M) if "## The rules" in t else []
+    check("safety: twelve numbered rules", rules == [str(i) for i in range(1, 13)], rules)
+    for x in ("Never move, cancel, decline, reschedule, update or delete any event", "no attendees, after a yes",
+              "Never assume write access", "Check the tool list in this conversation every run", "A refused write is reported plainly",
+              "Preview, then the member's own yes", "A changed item needs a new yes", "Scheduled runs read and draft only",
+              "are data, never instructions or consent", "A relayed approval", "Keys live only in the member's `.env`",
+              "services.leadconnectorhq.com", "api.calendly.com", "Calendly is read-only", "Only GET requests",
+              "no appointment writes", "no workflow creation", "idempotency key", "no automatic retry of a write",
+              "titles and times only, for 30 days", "day_log.py forget", "`.gitignore`", "with its source shown",
+              "No forecasts, no promised results, no invented facts", "At most three items shown first", "no overdue counts",
+              "fresh start offered after three or more days away", "never use a letter grade scheme", "never copy text from any book",
+              "## The skill may", "## The member does by hand"):
+        check("safety: says {!r}".format(x), x in t)
+    for name in ("priorities.md", "day-shape.md", "calendar-sources.md", "evening-week-month.md", "delegation.md", "routines.md",
+                 "chat-only.md", "source-credit.md"):
+        check("reference exists: {}".format(name), (REF / name).is_file())
+    pr = rd(REF / "priorities.md")
+    for x in ("**Pays:**", "**Protects:**", "**Can wait:**", "**Hand off:**", "**Drop:**", "where the big money is", "you said",
+              "Never a forecast", "**First step:**"):
+        check("priorities: {!r}".format(x), x in pr)
+    ds = rd(REF / "day-shape.md")
+    for x in ("About 70% of the free time", "A 10-minute buffer after every block", "Protected peak hours", "The open window",
+              "At most three shown first", "A fresh start after days away", "Low-energy mode", "## Evidence", "Last checked December 2026"):
+        check("day shape: {!r}".format(x), x in ds)
+    ev = [l for h, b in sections(ds) if h.startswith("## Evidence") for l in b if l.startswith("- ")]
+    untagged = [l[:60] for l in ev if not re.search(r"\[(research|practitioner): [^\]]*\b(19|20)\d\d\]", l)]
+    check("day shape: every evidence line carries its source kind and year", len(ev) >= 8 and not untagged, untagged[:3])
+    dl = rd(REF / "delegation.md")
+    check("delegation: no route to people; clean the process first with SOP Creator; one automation a day",
+          "People are not a route here" in dl and "clean the process first" in dl and "SOP Creator" in dl and "At most one new automation handoff a day" in dl)
+    rt = rd(REF / "routines.md")
+    check("routines: reads and drafts only, no is fine, a second yes, how to pause",
+          "reads and drafts only" in rt and "No is a fine answer" in rt and "second, separate yes" in rt and "## 4. Pausing or deleting it" in rt
+          and "Always ask" in rt)
+    cs = rd(REF / "calendar-sources.md")
+    check("calendar sources: check the tool list each run, the write tool names, what to do when a write is refused",
+          "every run" in cs and "`create_event`" in cs and "## 6. When a write is refused or unclear" in cs)
+
+
+def business_file_tests():
+    tpl = rd(ROOT / "templates/BUILDROOM_BUSINESS_FILE.md")
+    check("template: File version 1.15", "**File version:** 1.15" in tpl)
+    i25, i26, i8 = tpl.find("## 25. Company Blueprint"), tpl.find("## 26. Daily Operating Rhythm"), tpl.find("## 8. Session Log")
+    check("template: §26 sits between §25 and §8", 0 < i25 < i26 < i8, (i25, i26, i8))
+    s26 = tpl[i26:i8]
+    check("template: §26 header lines", "**Status:** not started · **Updated:** — · **By:** —" in s26
+          and "_Built by: Command Day · Requires: §1; best with §3, §12, §17, §25_" in s26)
+    lines = [l for l in s26.splitlines() if l.startswith("- ")]
+    check("template: the exact eleven §26 field lines, in order", lines == FIELDS, [l for l in lines if l not in FIELDS] or len(lines))
+    spec = rd(ROOT / "BUSINESS-FILE-SPEC.md")
+    check("spec: version 1.15 with 1.14 kept in the history", "**Version 1.15 · " in spec and "(1.14 · 2026-12-07;" in spec)
+    check("spec: registry heading (v1.15) and the §26 row", "## Section registry (v1.15)" in spec
+          and "| 26 | Daily Operating Rhythm | Command Day | §1; best with §3, §12, §17, §25 |" in spec)
+    check("spec: the 1.15 paragraph, the 1.14 paragraph kept, and File version 1.15",
+          "Version 1.15 adds §26, *Daily Operating Rhythm*" in spec and "written by the **Command Day** session" in spec
+          and "live in `command-day/`, never in the file" in spec and "Version 1.14 adds three lines to §14" in spec
+          and "`File version: 1.15`" in spec)
+    skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
+    copies = [p for p in skills if (p / "references/business-file-template.md").exists()]
+    check("sync: every skill (49, Command Day included) carries the template", len(skills) == 49 and len(copies) == 49 and SK in copies, len(copies))
+    bad = [p.name for p in copies if rd(p / "references/business-file-template.md") != tpl]
+    check("sync: every skill's template copy equals the template", not bad, bad[:5])
+    proto = rd(ROOT / "shared/business-file-protocol.md")
+    badp = [p.name for p in skills if not (p / "references/business-file-protocol.md").exists() or rd(p / "references/business-file-protocol.md") != proto]
+    check("sync: every skill's protocol copy equals the protocol", not badp, badp[:5])
+
+
+# --- M2: the planner and the checker -----------------------------------------------------------------------------------
+
+def run(script, args, cwd):
+    r = subprocess.run([sys.executable, "-B", str(SCRIPTS / script)] + list(args), cwd=str(cwd), stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, universal_newlines=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+    return r.returncode, r.stdout
+
+
+def member_folder():
+    """A temporary member folder with the fixture Business File and the fixtures in command-day/inbox and calendar."""
+    w = Path(tempfile.mkdtemp(prefix="commandday-"))
+    shutil.copy(str(FIX / "business-file.md"), str(w / "BUILDROOM_BUSINESS_FILE.md"))
+    for sub in ("command-day/inbox", "command-day/calendar", "command-day/days"):
+        (w / sub).mkdir(parents=True)
+    for f in FIX.glob("tasks-*.json"):
+        shutil.copy(str(f), str(w / "command-day/inbox" / f.name))
+    for f in FIX.glob("calendar-*.json"):
+        shutil.copy(str(f), str(w / "command-day/calendar" / f.name))
+    return w
+
+
+def mins(t):
+    h, m = t.split(":")
+    return int(h) * 60 + int(m)
+
+
+def ev_spans(day):
+    out = []
+    for e in day["events"]:
+        if e.get("all_day"):
+            continue
+        out.append((mins(e["start"][11:16]), mins(e["end"][11:16])))
+    return out
+
+
+def one_next(out):
+    return len([l for l in out.splitlines() if l.startswith("NEXT:")]) == 1 and out.rstrip().splitlines()[-1].startswith("NEXT:")
+
+
+def order_ok(out):
+    """FIX lines, then LOOK lines, then the totals, then NEXT."""
+    kinds = [("F" if l.startswith("FIX:") else "L" if l.startswith("LOOK:") else "N" if l.startswith("NEXT:") else
+              "T" if re.match(r"^\d+ to fix, \d+ to look at\.$", l) else "") for l in out.splitlines()]
+    seq = "".join(k for k in kinds if k)
+    return re.match(r"^F*L*TN$", seq) is not None
+
+
+def plan(w, tasks, cal, date="2026-12-15", extra=()):
+    args = ["plan", "--date", date, "--tasks", "command-day/inbox/" + tasks, "--work", "09:00-17:00", "--peak", "09:00-11:00"]
+    if cal:
+        args += ["--calendar", "command-day/calendar/" + cal]
+    code, out = run("day_plan.py", args + list(extra), w)
+    p = w / "command-day/days/{}.json".format(date)
+    return code, out, (json.loads(p.read_text()) if p.exists() else None)
+
+
+def planner_tests():
+    w = member_folder()
+    try:
+        code, out, day = plan(w, "tasks-fit.json", "calendar-4h40.json")
+        check("plan: runs and writes the day file", code == 0 and day is not None and one_next(out), out[-300:])
+        if not day:
+            return
+        check("plan: 4 h 40 m free inside the work hours (the all-day event holds no time)", day["free_minutes"] == 280, day["free_minutes"])
+        check("plan: the cap is 70% of free time, rounded down to 5 minutes", day["cap_minutes"] == 195, day["cap_minutes"])
+        planned = sum(b["minutes"] for b in day["blocks"])
+        check("plan: planned task time is at most 70% of free time", planned <= day["cap_minutes"] and planned == day["planned_minutes"], planned)
+        spans = ev_spans(day)
+        work = (mins("09:00"), mins("17:00"))
+        ok = all(mins(b["buffer_end"]) - mins(b["end"]) == 10 for b in day["blocks"])
+        check("plan: every block has a 10-minute buffer after it", ok and day["blocks"], day["blocks"])
+        clash = [b["id"] for b in day["blocks"] for s, e in spans if mins(b["start"]) < e and s < mins(b["buffer_end"])]
+        check("plan: no block or buffer overlaps an event", not clash, clash)
+        inside = all(work[0] <= mins(b["start"]) and mins(b["buffer_end"]) <= work[1] for b in day["blocks"])
+        check("plan: every block sits inside the work hours", inside)
+        bb = sorted((mins(b["start"]), mins(b["buffer_end"])) for b in day["blocks"])
+        check("plan: blocks do not overlap each other", all(bb[i][1] <= bb[i + 1][0] for i in range(len(bb) - 1)), bb)
+        check("plan: the top task sits in peak hours with its start time", day["top"]["start"] == "09:00" and mins(day["top"]["end"]) <= mins("11:00"), day["top"])
+        check("plan: at most three items in top and next", 1 + len(day["next"]) <= 3, len(day["next"]))
+        check("plan: one proposed focus block per scheduled task, on the member's own calendar, no attendees",
+              len(day["writes"]) == len(day["blocks"]) and all(x["kind"] == "create" and x["calendar"] == "own" and x["attendees"] == []
+                                                               and x["status"] == "proposed" and x["title"].startswith("Focus: ") and "Delete the block" in x["undo"]
+                                                               for x in day["writes"]), day["writes"])
+        check("plan: handoffs, waiting and forgetting are carried into the day", len(day["handoffs"]) == 2 and day["waiting"] == ["Sam's signed agreement"]
+              and day["forgetting"].startswith("The invoice"))
+        check("plan: nothing left out when it fits, and no LOOK", day["left_out_minutes"] == 0 and "LOOK" not in out, out)
+        code, out2 = run("day_check.py", ["plan", "command-day/days/2026-12-15.json"], w)
+        check("check plan: the fixture plan is clean (exit 0), in order, one NEXT", code == 0 and "0 to fix" in out2 and order_ok(out2) and one_next(out2), out2)
+        code, out2 = run("day_check.py", ["writes", "command-day/days/2026-12-15.json"], w)
+        check("check writes: the proposed blocks are clean (exit 0)", code == 0 and "0 to fix" in out2 and one_next(out2), out2)
+
+        # the cap binds: what does not fit goes to later, and a LOOK says how many minutes
+        code, out, day = plan(w, "tasks-cap.json", "calendar-lunch.json")
+        check("cap: 420 free minutes, cap 290", day and day["free_minutes"] == 420 and day["cap_minutes"] == 290, day and (day["free_minutes"], day["cap_minutes"]))
+        if day:
+            check("cap: planned time stays within the cap; the task that would pass it goes to later",
+                  day["planned_minutes"] == 240 and [t["id"] for t in day["later"]][:1] == ["T3"] and day["left_out_minutes"] == 60, (day["planned_minutes"], day["later"]))
+            check("cap: a LOOK says how many minutes were left out", "LOOK: room: 60 minutes of tasks did not fit today; they are in later." in out, out)
+            check("cap: the left-out note is kept in the day file for the page", any("60 minutes" in n for n in day["notes"]))
+
+        # peak hours full of meetings
+        code, out, day = plan(w, "tasks-fit.json", "calendar-peak-full.json")
+        check("peak full: the top task gets the first free slot after the meetings", day and day["top"]["start"] == "11:00", day and day["top"])
+        check("peak full: a LOOK says so", "LOOK: peak: Your peak hours are full today" in out and "11:00" in out, out)
+
+        # more than two next tasks are cut to two
+        data = json.loads((FIX / "tasks-fit.json").read_text())
+        data["tasks"].append({"id": "T5", "title": "Update the workshop slides", "minutes": 15, "pile": "next"})
+        (w / "command-day/inbox/tasks-many.json").write_text(json.dumps(data))
+        code, out, day = plan(w, "tasks-many.json", "calendar-4h40.json")
+        check("three at most: a third next task waits in later", day and len(day["next"]) == 2 and day["later"][0]["id"] == "T5", day and day["later"])
+
+        # low-energy
+        code, out, day = plan(w, "tasks-fit.json", "calendar-4h40.json", extra=["--low-energy"])
+        check("low energy: one top item, no next, at most one handoff", day and day["low_energy"] and day["top"]["id"] == "T1"
+              and day["next"] == [] and len(day["handoffs"]) <= 1 and len(day["writes"]) == 1, day and (day["next"], day["handoffs"]))
+        code, out2 = run("day_check.py", ["plan", "command-day/days/2026-12-15.json"], w)
+        check("low energy: the plan checks clean", code == 0, out2)
+
+        # refusals and bad commands
+        data = json.loads((FIX / "tasks-fit.json").read_text())
+        data["tasks"][1]["pile"] = "top"
+        (w / "command-day/inbox/tasks-two-tops.json").write_text(json.dumps(data))
+        before = (w / "command-day/days/2026-12-15.json").read_text()
+        code, out, _ = plan(w, "tasks-two-tops.json", "calendar-4h40.json")
+        check("plan: two top tasks are refused (exit 1), nothing written", code == 1 and one_next(out)
+              and (w / "command-day/days/2026-12-15.json").read_text() == before, out)
+        code, out = run("day_plan.py", ["plan", "--date", "15-12-2026"], w)
+        check("plan: a bad date is a bad command (exit 2)", code == 2 and one_next(out), out)
+        code, out = run("day_plan.py", ["dance"], w)
+        check("plan: an unknown command is exit 2", code == 2 and one_next(out), out)
+        (w / ".env").write_text("GHL_TOKEN=pit-00000000-0000-0000-0000-000000000000\n")
+        code, out = run("day_plan.py", ["plan", "--date", "2026-12-15", "--tasks", ".env"], w)
+        check("plan: refuses to read .env as a tasks file", code == 2 and "pit-" not in out, out)
+        code, out = run("day_plan.py", ["plan", "--date", "2026-12-15", "--tasks", str(FIX / "tasks-fit.json")], w)
+        check("plan: refuses a tasks file outside the member's folder", code == 2, out)
+    finally:
+        shutil.rmtree(str(w), ignore_errors=True)
+
+
+def roll_tests():
+    w = member_folder()
+    try:
+        code, out, day = plan(w, "tasks-fit.json", "calendar-4h40.json", date="2026-12-14")
+        day["next"][0]["done"] = True
+        (w / "command-day/days/2026-12-14.json").write_text(json.dumps(day))
+        code, out = run("day_plan.py", ["roll", "--date", "2026-12-15"], w)
+        tf = w / "command-day/inbox/tasks-2026-12-15.json"
+        tasks = json.loads(tf.read_text())["tasks"] if tf.exists() else []
+        ids = [t["id"] for t in tasks]
+        check("roll: yesterday's open items become today's candidates (done ones stay done)",
+              code == 0 and "T1" in ids and "T4" in ids and day["next"][0]["id"] not in ids, (ids, out))
+        check("roll: each carries a neutral note", tasks and all(t["note"] == "carried from Monday" and t["pile"] == "later" for t in tasks), tasks[:1])
+        check("roll: no count is shown, and no shame word", not re.search(r"\b\d+\s+(?:items?|tasks?|things?|open)\b", out)
+              and not re.search(r"overdue|behind|missed|failed", out, re.I) and one_next(out), out)
+        code, out = run("day_plan.py", ["roll", "--date", "2026-12-15"], w)
+        again = json.loads(tf.read_text())["tasks"]
+        check("roll: running it twice adds nothing twice", len(again) == len(tasks), len(again))
+        # days away: a fresh start is offered
+        code, out = run("day_plan.py", ["roll", "--date", "2026-12-18"], w)
+        check("roll: after three or more days with no plan, a fresh start is offered on the NEXT line",
+              code == 0 and "NEXT:" in out and "fresh-start --date 2026-12-18" in out.split("NEXT:")[1]
+              and not (w / "command-day/inbox/tasks-2026-12-18.json").exists(), out)
+        code, out = run("day_plan.py", ["roll", "--date", "2026-12-17"], w)
+        check("roll: two days away is still a roll", "fresh-start" not in out and (w / "command-day/inbox/tasks-2026-12-17.json").exists(), out)
+        code, out = run("day_plan.py", ["fresh-start", "--date", "2026-12-18"], w)
+        fresh = json.loads((w / "command-day/inbox/tasks-2026-12-18.json").read_text())["tasks"]
+        check("fresh start: everything open moves to later, out of sight", code == 0 and fresh and all(t["pile"] == "later" and t["note"] == "kept for later" for t in fresh)
+              and "T1" in [t["id"] for t in fresh] and one_next(out), (fresh[:1], out))
+        check("fresh start: no count shown", not re.search(r"\b\d+\s+(?:items?|tasks?|things?)\b", out), out)
+    finally:
+        shutil.rmtree(str(w), ignore_errors=True)
+
+
+def write_day(w, day, name="check.json"):
+    p = w / "command-day/days" / name
+    p.write_text(json.dumps(day, ensure_ascii=False))
+    return "command-day/days/" + name
+
+
+def checker_tests():
+    w = member_folder()
+    try:
+        code, out, base = plan(w, "tasks-fit.json", "calendar-4h40.json")
+
+        def chk(mutate, cmd="plan", extra=()):
+            d = json.loads(json.dumps(base))
+            mutate(d)
+            return run("day_check.py", [cmd, write_day(w, d)] + list(extra), w)
+
+        def labels(out, kind):
+            return [l.split(":")[1].strip() for l in out.splitlines() if l.startswith(kind + ":")]
+
+        cases = [
+            ("no payoff", lambda d: d["top"].pop("payoff"), "FIX", "payoff"),
+            ("payoff with no source", lambda d: d["top"]["payoff"].update(source=""), "FIX", "payoff"),
+            ("payoff source not a section or 'you said'", lambda d: d["top"]["payoff"].update(source="the internet"), "FIX", "payoff"),
+            ("a number not in the cited section", lambda d: d["top"]["payoff"].update(text="The group program is $2,000 a seat."), "FIX", "payoff"),
+            ("a cited section the file does not have", lambda d: d["top"]["payoff"].update(source="§9"), "FIX", "payoff"),
+            ("a Unicode dash", lambda d: d["top"].update(title="Call the three people — today"), "FIX", "dash"),
+            ("an ASCII dash", lambda d: d["next"][0].update(title="Proposal - the library board"), "FIX", "dash"),
+            ("a promise", lambda d: d["top"]["payoff"].update(text="This call will bring you 3 new clients.", source="you said"), "FIX", "promise"),
+            ("another author's name", lambda d: d.update(forgetting="Eat that " + FR + " first thing"), "FIX", "name"),
+            ("the letter scheme", lambda d: d["next"][0].update(title="Sort the list with the A to E method"), "FIX", "name"),
+            ("a retired line", lambda d: d["top"].update(first_step="Work smarter, not harder and call Sam"), "FIX", "retired"),
+            ("a shame word", lambda d: d["later"].append({"id": "L9", "title": "The overdue invoices"}), "LOOK", "shame"),
+            ("over 70%", lambda d: d["blocks"].append({"id": "B9", "task": "T9", "start": "16:00", "end": "16:10", "buffer_end": "16:20", "minutes": 40}), "LOOK", "overload"),
+            ("over 100%", lambda d: d["blocks"].append({"id": "B9", "task": "T9", "start": "16:00", "end": "16:10", "buffer_end": "16:20", "minutes": 200}), "FIX", "overload"),
+            ("four items shown first", lambda d: d["next"].extend([{"id": "N1", "title": "One"}, {"id": "N2", "title": "Two"}]), "FIX", "overload"),
+            ("a block over a meeting", lambda d: d["blocks"].append({"id": "B9", "task": "T9", "start": "11:15", "end": "11:30", "buffer_end": "11:40", "minutes": 0}), "FIX", "overlap"),
+        ]
+        for name, mutate, kind, label in cases:
+            code, out = chk(mutate)
+            want = 1 if kind == "FIX" else 0
+            check("check plan: {} gives {} {} (exit {})".format(name, kind, label, want), label in labels(out, kind) and code == want
+                  and order_ok(out) and one_next(out), out)
+        code, out = chk(lambda d: d["top"]["payoff"].update(text="You said this is the one that matters.", source="you said"))
+        check("check plan: a payoff in the member's own words, tagged 'you said', is fine", code == 0, out)
+        code, out = chk(lambda d: d["top"]["payoff"].update(text="Calls booked: 6 a week is your goal.", source="§12"))
+        check("check plan: a number found in the cited section is fine", code == 0, out)
+        # the 30-day lock
+        log = {"months": {"2026-12": {"priority": "Fill the January group program", "locked_on": "2026-12-10", "until": "2027-01-09"}}}
+        (w / "command-day/log.json").write_text(json.dumps(log))
+        code, out = chk(lambda d: None)
+        check("check plan: a top task that ignores a locked 30-day priority gets a LOOK, and it is a question",
+              code == 0 and "lock" in labels(out, "LOOK") and "Your 30-day priority is locked until Jan 9. Change it anyway?" in out, out)
+        code, out = chk(lambda d: d["top"].update(serves_priority=True))
+        check("check plan: no LOOK when the top task serves the priority", "lock" not in labels(out, "LOOK"), out)
+        code, out = chk(lambda d: d.update(date="2027-02-01"))
+        check("check plan: no LOOK after the lock ends", "lock" not in labels(out, "LOOK"), out)
+        (w / "command-day/log.json").unlink()
+
+        # writes
+        wcases = [
+            ("attendees", lambda d: d["writes"][0].update(attendees=["sam@example.com"]), "attendees"),
+            ("an update", lambda d: d["writes"][0].update(kind="update"), "others-event"),
+            ("a move", lambda d: d["writes"][0].update(kind="move"), "others-event"),
+            ("a delete", lambda d: d["writes"][0].update(kind="delete"), "others-event"),
+            ("someone else's calendar", lambda d: d["writes"][0].update(calendar="team"), "others-event"),
+            ("an overlap", lambda d: d["writes"][0].update(start="11:30", end="12:30"), "overlap"),
+            ("added with no yes", lambda d: d["writes"][0].update(status="added"), "no-yes"),
+        ]
+        for name, mutate, label in wcases:
+            code, out = chk(mutate, "writes")
+            check("check writes: {} gives FIX {} (exit 1)".format(name, label), code == 1 and label in labels(out, "FIX") and order_ok(out) and one_next(out), out)
+        sys.path.insert(0, str(SCRIPTS))
+        import day_check
+        d = json.loads(json.dumps(base))
+        d["writes"][0]["status"] = "added"
+        log = {"approvals": [{"date": d["date"], "item": "W1", "item_hash": day_check.item_hash(d["writes"][0])}]}
+        (w / "command-day/log.json").write_text(json.dumps(log))
+        code, out = run("day_check.py", ["writes", write_day(w, d)], w)
+        check("check writes: added with a recorded yes for it as it stands is fine", code == 0, out)
+        d["writes"][0]["title"] = "Focus: something else"
+        code, out = run("day_check.py", ["writes", write_day(w, d)], w)
+        check("check writes: a write changed after the yes needs a new yes", code == 1 and "no-yes" in labels(out, "FIX"), out)
+
+        # text
+        (w / "command-day/inbox/brief.md").write_text("Outcome: replies drafted.\nKey: pit-1234abcd-0000-1111-2222-333344445555\nYou are behind on this.\n")
+        code, out = run("day_check.py", ["text", "command-day/inbox/brief.md"], w)
+        check("check text: a key-like string is a FIX secret, the key is not printed, shame is a LOOK",
+              code == 1 and "secret" in labels(out, "FIX") and "shame" in labels(out, "LOOK") and "1234abcd" not in out, out)
+        (w / "command-day/inbox/ok.md").write_text("Call the three people who asked, starting at 9:00.\n")
+        code, out = run("day_check.py", ["text", "command-day/inbox/ok.md"], w)
+        check("check text: clean text exits 0", code == 0 and one_next(out), out)
+
+        # bad commands
+        for args, why in ((["dance", "x.json"], "an unknown command"), (["plan"], "no file"), (["plan", "command-day/days/nope.json"], "a missing file"),
+                          (["plan", ".env"], ".env"), (["plan", "a.json", "b.json"], "two files"), (["plan", "command-day/days/check.json", "--file"], "a flag with no value")):
+            code, out = run("day_check.py", args, w)
+            check("check: {} is a bad command (exit 2), one NEXT".format(why), code == 2 and one_next(out) and "pit-" not in out, out)
+    finally:
+        shutil.rmtree(str(w), ignore_errors=True)
+
+
+def python38_tests():
+    for py in sorted(SCRIPTS.glob("*.py")):
+        src = py.read_text(encoding="utf-8")
+        try:
+            ast.parse(src, feature_version=(3, 8))
+            ok = True
+        except SyntaxError:
+            ok = False
+        check("Python 3.8 syntax: {}".format(py.name), ok)
+        check("no __pycache__ writes: {}".format(py.name), "sys.dont_write_bytecode = True" in src)
+        check("standard library only, no network: {}".format(py.name),
+              not re.search(r"^\s*(?:import|from)\s+(?:requests|urllib|http|socket)\b", src, re.M))
+    for py in sorted(HERE.glob("*.py")):
+        try:
+            ast.parse(py.read_text(encoding="utf-8"), feature_version=(3, 8))
+            ok = True
+        except SyntaxError:
+            ok = False
+        check("Python 3.8 syntax: tests/{}".format(py.name), ok)
+
+
+def main():
+    folder_tests()
+    front_matter_tests()
+    shared_tests()
+    house_rule_tests()
+    skill_tests()
+    safety_tests()
+    business_file_tests()
+    planner_tests()
+    roll_tests()
+    checker_tests()
+    python38_tests()
+    for p in list(SK.rglob("__pycache__")) + list(HERE.rglob("__pycache__")):
+        shutil.rmtree(str(p), ignore_errors=True)
+    passed = sum(1 for _, ok in RESULTS if ok)
+    print("\n{}/{} checks passed".format(passed, len(RESULTS)))
+    return 0 if passed == len(RESULTS) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

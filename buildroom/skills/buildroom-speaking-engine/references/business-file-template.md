@@ -4,7 +4,7 @@ _One file. Every Build Room session reads it before asking you anything, and upd
 
 **Owner:** [your name]
 **Business:** [business name]
-**File version:** 1.14
+**File version:** 1.15
 **Last updated:** [YYYY-MM-DD] by [session name]
 
 > **How to use this file:** Leave it in your Build Room folder. Each session reads it, skips every question it already answers, saves its changes here and tells you what changed. You can edit anything by hand at any time — your edits win.
@@ -442,6 +442,25 @@ _Built by: Company Blueprint · Requires: §1, §3; best with §9, §10, §11, �
 - **Hand-off list** (first to hand off · its first step):
 - **Step** (1 to 5 · next step) · **Review rhythm:**
 - **Blueprint folder:** [blueprint/]
+
+---
+
+## 26. Daily Operating Rhythm
+
+**Status:** not started · **Updated:** — · **By:** —
+_Built by: Command Day · Requires: §1; best with §3, §12, §17, §25_
+
+- **30-day priority** (the one line · locked on · until · the boundary that protects it):
+- **Kill list** (stopped · paused · shelved · cut, each with its date):
+- **Goals** (this year · this quarter, each as how much by when, in the member's words):
+- **Peak hours** (protected) · **Work hours** · **Time zone:**
+- **Open window** (when others can get time):
+- **Planning times** (morning plan · evening close · weekly review day · CEO Day each month):
+- **Calendar** (which calendar · how it is read · focus blocks added after a yes: yes or no):
+- **Automations I can hand work to** (name · what it does, in the member's words · where it runs: GoHighLevel workflow, scheduled task, agent or app):
+- **Routine** (ON/OFF · schedule · delivers to · connectors; reads and drafts only):
+- **Last 4 weeks** (plans made · top task done · focus hours · handed off; real numbers from the log):
+- **Command Day folder:** [command-day/]
 
 ---
 

@@ -1,0 +1,431 @@
+#!/usr/bin/env python3
+"""Command Day checker: reads a day plan, its list of calendar writes, or any member-facing text for the hard rules.
+
+This is a backstop behind the session's own rules (references/safety.md). It reads for patterns and does the arithmetic;
+it does not judge whether a plan is wise. A clean run does not make a plan good.
+
+Commands (run from the folder that holds the Business File):
+  python3 day_check.py plan command-day/days/2026-12-15.json [--file BUILDROOM_BUSINESS_FILE.md] [--log command-day/log.json]
+  python3 day_check.py writes command-day/days/2026-12-15.json [--log command-day/log.json]
+  python3 day_check.py text command-day/handoff/some-file.md
+
+Output: FIX lines (must change), then LOOK lines (read again), then the totals, then exactly one NEXT line. Each line reads
+"label: what to do [where]". Exit 0 when nothing is left to fix (LOOK lines may remain), 1 when something must be fixed,
+2 when the command itself is wrong.
+
+The other Command Day scripts import this file for the shared rules (time math, hashes, safe paths), so keep it beside them.
+"""
+import sys
+sys.dont_write_bytecode = True  # noqa: E402
+import datetime, hashlib, json, re  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+BF_NAME = "BUILDROOM_BUSINESS_FILE.md"
+LOG = "command-day/log.json"
+CAP = 0.70        # planned task time, as a share of free time
+BUFFER = 10       # minutes after every block
+SHOWN = 7         # lines printed at once: enough to work on, never a wall
+
+# --- the text rules --------------------------------------------------------------------------------------------------
+
+DASH_CHARS = re.compile("[\u2012\u2013\u2014\u2015\u2212\u2e3a\u2e3b\ufe31\ufe32\ufe58\ufe63\uff0d]")
+ASCII_DASH = re.compile(r"(?<=\S) -{1,3} (?=\S)|(?<=\w)--+(?=\w)")
+OUTCOME = (r"(?:followers?|clients?|customers?|leads?|sales|subscribers?|bookings?|calls|sign-?ups|views|income|revenue|"
+           r"profits?|reach|audience|money)")
+COUNTED = r"(?:followers?|clients?|customers?|leads?|sales|subscribers?|bookings?|booked\s+calls|sign-?ups|views)"
+NUMBER_WORD = r"(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|thirty|sixty|ninety)"
+PROMISE = re.compile(
+    r"guarantee|\bgo(?:es|ing)?\s+viral|"
+    r"\byou(?:'ll|\s+will|\s+are\s+going\s+to)\s+(?:get|gain|grow|see|land|make|earn|double|triple|attract|win|have|book|close)\b|"
+    r"\bwill\s+(?:get|bring|land|win|send|give|grow|earn)\s+(?:you|your|them|their)\b|"
+    r"\b(?:grow|double|triple|10x|explode|skyrocket|boost|multiply)\s+(?:your|their|his|her)\s+" + OUTCOME + r"\b|"
+    r"(?<![§\w,.$])\d[\d,.]*\s*[kK+]?\s+(?:new\s+|more\s+|extra\s+|paying\s+|qualified\s+)+" + COUNTED + r"\b|"
+    r"\bmore\s+" + OUTCOME + r"\s+(?:in|within|by|each|every|per)\s+(?:" + NUMBER_WORD + r"\s+)?(?:days?|weeks?|months?|years?)\b|"
+    r"\b(?:will|is\s+going\s+to)\s+(?:bring\s+in|earn|make)\s+\$?\d", re.I)
+# Other authors' names, book titles and the letter scheme for tasks. Written with classes so this file never spells them.
+NAMES = re.compile(r"\bfr[o]gs?\b|\bbr[i]an\s+tr[a]cy\b|\bj[a]ck\s+canf[i]eld\b|\bcanf[i]eld\b|"
+                   r"\bA\s*(?:to|through|thru)\s*E\s+(?:method|scheme|system|list|letters?|priorit\w*)\b|\bA\s*B\s*C\s*D\s*E\b", re.I)
+SHAME = re.compile(r"\boverdue\b|\bbehind\b|\bfail(?:ed|ure|ing)?\b|\byou\s+missed\b|\bshould\s+have\b|\bslacking\b|\blazy\b", re.I)
+SECRET = re.compile(r"\bpit-[0-9a-f-]{8,}|\bsk-[A-Za-z0-9_-]{8,}|\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}\b")
+RETIRED = re.compile(r"^\s*-\s*\*\*Retired lines\*\*[^:\n]*:(.*)$", re.M)
+SECTION_CITE = re.compile(r"(?:§|\bsection\s+)(\d{1,2})\b", re.I)
+NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def phrase_key(s):
+    return " ".join(re.findall(r"[a-z0-9]+", str(s).lower().replace("'", "")))
+
+
+def text_problems(text, where, retired=()):
+    """(fixes, looks) for one piece of member-facing text: dash, promise, name, retired as FIX; shame as LOOK."""
+    fix, look = [], []
+    t = str(text or "")
+    if not t.strip():
+        return fix, look
+    if DASH_CHARS.search(t) or ASCII_DASH.search(t):
+        fix.append(("dash", "Take out the dash; use a comma, a period or 'and'.", where))
+    if PROMISE.search(t):
+        fix.append(("promise", "Take out the promise of a result; say what the task is and why it matters, never what it will bring.", where))
+    if NAMES.search(t):
+        fix.append(("name", "Take out the name of another author's book, method or person, or the letter scheme; use our own words.", where))
+    k = " " + phrase_key(t) + " "
+    if any(" " + r + " " in k for r in retired):
+        fix.append(("retired", "This is one of the member's retired lines (Business File §1). Leave it out, in any wording.", where))
+    if SHAME.search(t):
+        look.append(("shame", "Say it without blame: carried forward, not overdue or behind.", where))
+    return fix, look
+
+
+# --- the Business File and the log ---------------------------------------------------------------------------------
+
+def read_text(path):
+    try:
+        return Path(path).read_text(encoding="utf-8-sig")[:500000]
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def business_file(path=None):
+    """The Business File's text: the given path, or BUILDROOM_BUSINESS_FILE.md in this folder ("" when there is none)."""
+    return read_text(path) if path else read_text(Path.cwd() / BF_NAME)
+
+
+def section(bf, n):
+    """The body of section n of the Business File ("" when it is not there)."""
+    m = re.search(r"^## {}\.[^\n]*\n(.*?)(?=^## |\Z)".format(int(n)), bf, re.M | re.S)
+    return m.group(1) if m else ""
+
+
+def retired_lines(bf):
+    m = RETIRED.search(bf)
+    quoted = re.findall(r"[\"“]([^\"”\n]{3,300})[\"”]", m.group(1)) if m else []
+    return [k for k in (phrase_key(q) for q in quoted) if len(k) >= 4]
+
+
+def load_json(path):
+    """(data, None) or (None, the problem in plain words)."""
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8-sig")), None
+    except FileNotFoundError:
+        return None, "there is no file at {}".format(path)
+    except (ValueError, UnicodeDecodeError) as e:
+        return None, "{} is not readable JSON ({})".format(path, str(e).split(":")[0])
+    except (OSError, RecursionError):
+        return None, "{} cannot be read".format(path)
+
+
+def load_log(path=None):
+    p = Path(path) if path else Path.cwd() / LOG
+    if not p.exists():
+        return {}
+    data, _ = load_json(p)
+    return data if isinstance(data, dict) else {}
+
+
+def lock_for(log, date):
+    """The 30-day priority locked on this date, or None. Log: {"months": {"2026-12": {"priority", "locked_on", "until"}}}."""
+    months = log.get("months") if isinstance(log, dict) else None
+    for m in (months.values() if isinstance(months, dict) else months if isinstance(months, list) else []):
+        if isinstance(m, dict) and m.get("priority") and str(m.get("locked_on", "")) <= date <= str(m.get("until", "")):
+            return m
+    return None
+
+
+# --- shared helpers: time, hashes, safe paths ------------------------------------------------------------------------
+
+def mins(hhmm):
+    """'09:30' -> 570; None when it is not a time."""
+    m = re.match(r"^\s*(\d{1,2}):(\d{2})\s*$", str(hhmm or ""))
+    if not m or int(m.group(1)) > 24 or int(m.group(2)) > 59:
+        return None
+    return int(m.group(1)) * 60 + int(m.group(2))
+
+
+def hhmm(n):
+    return "{:02d}:{:02d}".format(n // 60, n % 60)
+
+
+def span(text):
+    """'09:00-11:00' or '9:00 to 11:00' -> (540, 660); None when it is not a span."""
+    parts = re.split(r"\s*(?:-|to)\s*", str(text or "").strip())
+    if len(parts) != 2:
+        return None
+    a, b = mins(parts[0]), mins(parts[1])
+    return (a, b) if a is not None and b is not None and a < b else None
+
+
+def iso_clock(value, date):
+    """Minutes into `date` for an ISO time such as 2026-12-15T09:30:00-05:00 (the clock time as written: the calendar
+    reader gives times in the member's own time zone). Before the day: 0; after it: 1440; not a time: None."""
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2}))?", str(value or ""))
+    if not m:
+        return None
+    d = m.group(1)
+    if d < date:
+        return 0
+    if d > date:
+        return 1440
+    return int(m.group(2)) * 60 + int(m.group(3)) if m.group(2) else 0
+
+
+def event_spans(events, date):
+    """[(start, end, event)] in minutes for the timed events of the day (all-day events hold no time)."""
+    out = []
+    for e in events or []:
+        if not isinstance(e, dict) or e.get("all_day"):
+            continue
+        a, b = iso_clock(e.get("start"), date), iso_clock(e.get("end"), date)
+        if a is None or b is None or b <= a:
+            continue
+        out.append((a, b, e))
+    return out
+
+
+def item_hash(item):
+    """A short fingerprint of what the member said yes to: every field but the status, the result and the notes."""
+    keep = {k: v for k, v in item.items() if k not in ("status", "ref", "result", "note", "undo_done")}
+    return hashlib.sha256(json.dumps(keep, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+KEYLIKE = re.compile(r"(^\.env)|key|secret|token|password|credential", re.I)
+
+
+def safe_path(path, must_exist=True):
+    """The resolved path when it is inside this folder and is not .env or a file named like a key; else None."""
+    try:
+        p = Path(path).resolve()
+        p.relative_to(Path.cwd().resolve())
+    except (ValueError, OSError):
+        return None
+    if KEYLIKE.search(p.name) or (must_exist and not p.is_file()):
+        return None
+    return p
+
+
+# --- output --------------------------------------------------------------------------------------------------------
+
+def report(head, fix, look, nxt):
+    print(head)
+    for label, text, where in fix[:SHOWN]:
+        print("FIX: {}: {} [{}]".format(label, text, where))
+    if len(fix) > SHOWN:
+        print("      and {} more to fix, shown once these are done.".format(len(fix) - SHOWN))
+    room = max(0, SHOWN - len(fix))
+    for label, text, where in look[:room]:
+        print("LOOK: {}: {} [{}]".format(label, text, where))
+    if len(look) > room:
+        print("      and {} more to look at.".format(len(look) - room))
+    print("\n{} to fix, {} to look at.".format(len(fix), len(look)))
+    print("NEXT: " + nxt)
+    return 1 if fix else 0
+
+
+def usage(msg, nxt=None):
+    print(msg)
+    print("NEXT: " + (nxt or "Run: python3 day_check.py plan command-day/days/<date>.json (or: writes DAYFILE, or: text FILE)"))
+    return 2
+
+
+# --- plan ----------------------------------------------------------------------------------------------------------
+
+def shown_texts(day):
+    """(text, where) for every line of the plan the member reads that Command Day wrote (calendar titles are data, not ours)."""
+    out = []
+    top = day.get("top") if isinstance(day.get("top"), dict) else {}
+    for k in ("title", "first_step", "place"):
+        out.append((top.get(k), "top " + k))
+    pay = top.get("payoff") if isinstance(top.get("payoff"), dict) else {}
+    out.append((pay.get("text"), "top payoff"))
+    for key in ("next", "later", "handoffs"):
+        for i, t in enumerate(day.get(key) or []):
+            if isinstance(t, dict):
+                out.append((t.get("title"), "{} {}".format(key, t.get("id") or i + 1)))
+                out.append((t.get("note"), "{} {} note".format(key, t.get("id") or i + 1)))
+    for i, w in enumerate(day.get("waiting") or []):
+        out.append((w, "waiting {}".format(i + 1)))
+    out.append((day.get("forgetting"), "forgetting"))
+    for i, n in enumerate(day.get("notes") or []):
+        out.append((n, "note {}".format(i + 1)))
+    return out
+
+
+def payoff_problems(top, bf):
+    fix, look = [], []
+    pay = top.get("payoff") if isinstance(top.get("payoff"), dict) else {}
+    text, source = str(pay.get("text") or "").strip(), str(pay.get("source") or "").strip()
+    if not text or not source:
+        fix.append(("payoff", "Give the top task why it pays and where that comes from (a Business File section, or 'you said').", "top payoff"))
+        return fix, look
+    cite = SECTION_CITE.search(source)
+    if not cite and "you said" not in source.lower():
+        fix.append(("payoff", "Name the source as a Business File section (such as §3) or 'you said'.", "top payoff"))
+        return fix, look
+    numbers = [n.replace(",", "").rstrip(".") for n in NUMBER.findall(text)]
+    if cite and numbers:
+        if not bf:
+            look.append(("payoff", "No Business File was found, so the number in the payoff was not checked against §{}.".format(cite.group(1)), "top payoff"))
+        else:
+            body = section(bf, cite.group(1)).replace(",", "")
+            missing = [n for n in numbers if not re.search(r"(?<![\d.]){}(?![\d])".format(re.escape(n)), body)]
+            if not body.strip():
+                fix.append(("payoff", "The Business File has no §{}; cite where the number really is, or use the member's own words.".format(cite.group(1)), "top payoff"))
+            elif missing:
+                fix.append(("payoff", "{} is not in §{} of the Business File. Use the number written there, or the member's own words.".format(", ".join(missing), cite.group(1)), "top payoff"))
+    return fix, look
+
+
+def check_plan(day, bf="", log=None):
+    """(fixes, looks) for one day plan."""
+    fix, look = [], []
+    date = str(day.get("date") or "")
+    top = day.get("top") if isinstance(day.get("top"), dict) else None
+    if not top or not str(top.get("title") or "").strip():
+        fix.append(("payoff", "Name one top task with why it pays.", "top"))
+        top = {}
+    else:
+        f, l = payoff_problems(top, bf)
+        fix += f
+        look += l
+    retired = retired_lines(bf)
+    for text, where in shown_texts(day):
+        f, l = text_problems(text, where, retired)
+        fix += f
+        look += l
+    nxt = [t for t in day.get("next") or [] if isinstance(t, dict)]
+    if (1 if top else 0) + len(nxt) > 3:
+        fix.append(("overload", "Show at most three items first: the top task and two next. Move the rest to later.", "next"))
+    if day.get("low_energy") and (nxt or len(day.get("handoffs") or []) > 1):
+        fix.append(("overload", "Low-energy mode shows one task and at most one handoff. Move the rest to later.", "next"))
+    free = day.get("free_minutes") or 0
+    planned = sum(b.get("minutes", 0) for b in day.get("blocks") or [] if isinstance(b, dict))
+    if free and planned > free:
+        fix.append(("overload", "{} minutes of tasks in {} free minutes: the day cannot hold it. Move something to later.".format(planned, free), "blocks"))
+    elif free and planned > free * CAP:
+        look.append(("overload", "{} minutes of tasks is more than 70% of the {} free minutes. Keep it only if the member chose it.".format(planned, free), "blocks"))
+    elif planned and not free:
+        fix.append(("overload", "There is no free time in the work hours for these blocks. Move them to later.", "blocks"))
+    spans = event_spans(day.get("events"), date)
+    for b in day.get("blocks") or []:
+        a, z = mins(b.get("start")), mins(b.get("end"))
+        if a is None or z is None:
+            continue
+        if any(a < e and s < z for s, e, ev in spans if not ev.get("ours")):
+            fix.append(("overlap", "Block {} overlaps an event on the calendar. Move it to free time.".format(b.get("id")), "blocks"))
+    lock = lock_for(log or {}, date)
+    if lock and top and not top.get("serves_priority"):
+        look.append(("lock", "Your 30-day priority is locked until {}. Change it anyway? (\"{}\")".format(
+            nice_date(lock.get("until")), str(lock.get("priority"))[:80]), "top"))
+    return fix, look
+
+
+def nice_date(d):
+    try:
+        x = datetime.date(*[int(p) for p in str(d).split("-")])
+        return "{} {}".format(x.strftime("%b"), x.day)
+    except (ValueError, TypeError):
+        return str(d)
+
+
+# --- writes --------------------------------------------------------------------------------------------------------
+
+DONE = ("added", "done", "on-calendar", "written")
+
+
+def approved(log, date, item):
+    for a in (log or {}).get("approvals") or []:
+        if isinstance(a, dict) and a.get("date") == date and a.get("item") == item.get("id") and a.get("item_hash") == item_hash(item):
+            return True
+    return False
+
+
+def check_writes(day, log=None):
+    fix, look = [], []
+    date = str(day.get("date") or "")
+    spans = [(s, e) for s, e, ev in event_spans(day.get("events"), date) if not ev.get("ours")]
+    for w in day.get("writes") or []:
+        if not isinstance(w, dict):
+            continue
+        wid = str(w.get("id") or "?")
+        if str(w.get("kind") or "") != "create":
+            fix.append(("others-event", "{}: Command Day only adds new focus blocks. It never moves, updates, cancels, declines or deletes an event.".format(wid), wid))
+        if w.get("attendees") or w.get("invitees") or w.get("guests"):
+            fix.append(("attendees", "{}: a focus block has no attendees and sends no invitations. Take them out.".format(wid), wid))
+        if str(w.get("calendar") or "") != "own":
+            fix.append(("others-event", "{}: a focus block goes only on the member's own calendar (\"calendar\": \"own\").".format(wid), wid))
+        a, z = mins(w.get("start")), mins(w.get("end"))
+        if a is None or z is None or z <= a:
+            fix.append(("overlap", "{}: give the block a start and an end time.".format(wid), wid))
+        elif any(a < e and s < z for s, e in spans):
+            fix.append(("overlap", "{}: this block overlaps an event on the calendar. Move it to free time.".format(wid), wid))
+        if str(w.get("status") or "") in DONE and not approved(log, date, w):
+            fix.append(("no-yes", "{}: marked as added with no recorded yes for it as it stands. Record the member's yes first (day_log.py approve).".format(wid), wid))
+    return fix, look
+
+
+# --- commands ------------------------------------------------------------------------------------------------------
+
+def opt(args, name):
+    if name in args:
+        i = args.index(name)
+        if i + 1 < len(args):
+            return args[i + 1]
+        return ""
+    return None
+
+
+def load_day(path):
+    p = safe_path(path)
+    if not p:
+        return None, "The day file must be a file inside this folder: {}".format(path)
+    data, err = load_json(p)
+    if err:
+        return None, err
+    if not isinstance(data, dict):
+        return None, "{} should hold one day plan, written as {{...}}".format(path)
+    return data, None
+
+
+def main(argv):
+    if not argv or argv[0] not in ("plan", "writes", "text"):
+        return usage("Say what to check: plan, writes or text.")
+    cmd, args = argv[0], argv[1:]
+    files = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--file", "--log"))]
+    if len(files) != 1:
+        return usage("Give exactly one file to check.")
+    for name in ("--file", "--log"):
+        if opt(args, name) == "":
+            return usage("{} needs a file after it.".format(name))
+    if cmd == "text":
+        p = safe_path(files[0])
+        if not p:
+            return usage("The file must be a file inside this folder: {}".format(files[0]))
+        fix, look = [], []
+        bf = business_file(opt(args, "--file"))
+        for n, ln in enumerate(read_text(p).splitlines(), 1):
+            f, l = text_problems(ln, "line {}".format(n), retired_lines(bf))
+            fix += f
+            look += l
+            if SECRET.search(ln):
+                fix.append(("secret", "This looks like a key or token. Take it out; keys live only in .env through the Key Ring.", "line {}".format(n)))
+        return report("Checked {}.".format(files[0]), fix, look,
+                      "Fix each FIX line, then check again." if fix else "The text is clear. Show it to the member.")
+    day, err = load_day(files[0])
+    if err:
+        return usage(err)
+    log = load_log(opt(args, "--log"))
+    if cmd == "plan":
+        bf = business_file(opt(args, "--file"))
+        fix, look = check_plan(day, bf, log)
+        nxt = ("Fix each FIX line in the day file, then run: python3 day_check.py plan {}".format(files[0]) if fix else
+               "Run: python3 day_check.py writes {}".format(files[0]))
+        return report("Checked the plan for {}.".format(day.get("date") or "the day"), fix, look, nxt)
+    fix, look = check_writes(day, log)
+    n = len([w for w in day.get("writes") or [] if isinstance(w, dict)])
+    nxt = ("Fix each FIX line, then run: python3 day_check.py writes {}".format(files[0]) if fix else
+           "Show the member the {} proposed block{} as a numbered list and ask for their yes.".format(n, "" if n == 1 else "s") if n else
+           "No calendar writes in this plan. Build the Today page.")
+    return report("Checked {} calendar write{}.".format(n, "" if n == 1 else "s"), fix, look, nxt)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

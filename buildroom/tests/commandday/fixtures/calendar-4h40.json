@@ -1,0 +1,8 @@
+{"date": "2026-12-15", "source": {"kind": "pasted", "can_write": false},
+ "events": [
+  {"id": "e1", "start": "2026-12-15T11:00:00-05:00", "end": "2026-12-15T12:00:00-05:00", "title": "Client call with Sam (made up)", "all_day": false, "with_others": true, "member_organizes": false, "source": "pasted", "ours": false},
+  {"id": "e2", "start": "2026-12-15T12:00:00-05:00", "end": "2026-12-15T13:00:00-05:00", "title": "Lunch", "all_day": false, "with_others": false, "member_organizes": true, "source": "pasted", "ours": false},
+  {"id": "e3", "start": "2026-12-15T14:00:00-05:00", "end": "2026-12-15T14:40:00-05:00", "title": "Dentist", "all_day": false, "with_others": "unknown", "member_organizes": "unknown", "source": "pasted", "ours": false},
+  {"id": "e4", "start": "2026-12-15T15:20:00-05:00", "end": "2026-12-15T16:00:00-05:00", "title": "Podcast interview (made up)", "all_day": false, "with_others": true, "member_organizes": false, "source": "pasted", "ours": false},
+  {"id": "e5", "start": "2026-12-15", "end": "2026-12-16", "title": "Office closed for visitors", "all_day": true, "with_others": false, "member_organizes": true, "source": "pasted", "ours": false}
+ ]}

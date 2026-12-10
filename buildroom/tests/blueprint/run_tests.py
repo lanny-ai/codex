@@ -492,7 +492,7 @@ def wiring_tests():
     check("Quick Start: the phrase is there", "Build my company blueprint" in rd("rollout/BuildRoom_OS_Quick_Start.html"))
     check("protocol: forty-eight sessions", "48 standalone sessions" in rd("shared/business-file-protocol.md"))
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("there are forty-eight skills", len(skills) == 48, len(skills))
+    check("there are forty-nine skills on disk", len(skills) == 49, len(skills))
     check("no __pycache__ written into the skill folder", not list(SK.rglob("__pycache__")))
 
 

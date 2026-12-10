@@ -1,0 +1,37 @@
+# Evening close, weekly review and CEO Day
+
+Three short rituals that close the loop. Each one ends on purpose and records only real numbers.
+
+## 1. Evening close ("close my day"), about 3 minutes
+
+1. **What got done.** Read the day file and ask: "Which of these got done?" Say what got done plainly, and celebrate it in one line. Done is done; size does not matter.
+2. **Each open item rolls forward** with one neutral question: too big, wrong time, or should someone else do it? Too big gets a smaller first step; wrong time gets tomorrow or later; someone else goes to `delegation.md`. Never a count of what was missed.
+3. **Tomorrow's top task**, with why it pays, a first step and a time (`priorities.md`).
+4. `day_log.py close` records done, rolled (with the reason chosen) and tomorrow's top task. Offer to build tomorrow's Today page now.
+5. **End the day:** "You're done for the day." Switching off in the evening is part of the plan.
+
+## 2. Weekly review ("plan my week"), about 15 minutes
+
+1. **Wins first:** the list of what got done this week, from the log.
+2. **Real numbers, each with its source:** from the log (days planned, top task done, focus blocks, handoffs), §12 metrics, or numbers the member types, labeled "typed". No estimates.
+3. **Three big goals for next week,** each tied to a §26 goal or the 30-day priority.
+4. **Time reserved for each goal** as proposed focus blocks across the week. Preview them as a numbered list, then the member's yes, then add only what was approved.
+5. **One thing to hand off** next week (`delegation.md`).
+6. **Monday is a fresh start.** Nothing from this week is carried as a pile.
+7. `day_log.py week` records it; `day_today.py build-week` makes the Week page.
+
+## 3. CEO Day ("run my CEO Day"), once a month, about an hour
+
+The founder's monthly format, asked one question at a time:
+
+1. **What worked** this month?
+2. **What did not?**
+3. **The kill list:** a project to stop, a task to pause, an idea to shelve, a commitment to cut. Each gets its date.
+4. **The bottleneck:** the one thing that, if it moved, would move the most.
+5. **The decision lock:** "For the next 30 days, my CEO priority is ___." Locked today, until 30 days from today.
+6. **The boundary that protects it:** the one thing the member will say no to so the priority gets time.
+7. **The one outcome that defines success** at the end of the 30 days, in the member's own words.
+
+`day_log.py month` records it with the lock date and the until date. `day_today.py build-month` makes the CEO Day page. §26 gets the 30-day priority line and the kill list line.
+
+**While the lock stands:** a morning plan whose top task does not serve the priority gets one plain question ("Your 30-day priority is locked until [date]. Change it anyway?"). Accept either answer. A second CEO Day inside the lock asks before it replaces the priority.

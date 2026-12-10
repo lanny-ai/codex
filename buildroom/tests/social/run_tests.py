@@ -4639,7 +4639,7 @@ def finder():
 
 def registration_tests():
     on_disk = [p for p in (REPO / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("registration: the skill is in the repo and there are 48 skills", (REPO / "skills" / SLUG / "SKILL.md").is_file() and len(on_disk) == 48, len(on_disk))
+    check("registration: the skill is in the repo and there are 49 skills", (REPO / "skills" / SLUG / "SKILL.md").is_file() and len(on_disk) == 49, len(on_disk))
     guide = rd(REPO / "connector/guide.html")
     row = re.search(r'^ \["clients","social-engine",.*?\]\],$', guide, re.S | re.M)
     entry = json.loads(row.group(0).strip().rstrip(",")) if row else []
@@ -4695,14 +4695,15 @@ def registration_tests():
     lines = ["- **Social engine** (platforms · pillars · cadence and formats · profile rebuilt date · bio link):",
              "- **Social routine** (daily minutes · story bank · calendar · log file · scorecard day · GoHighLevel connected):",
              "- **Social last 4 weeks** (posts · saves and shares · profile visits · DMs started · sign-ups · calls · best pillar and format):"]
-    check("template: version 1.14 and the three Social lines right after the LinkedIn lines in §14",
-          "**File version:** 1.14" in tpl and "Social Engine (the social lines)" in s14
+    check("template: version 1.14 or later and the three Social lines right after the LinkedIn lines in §14",
+          re.search(r"\*\*File version:\*\* 1\.1[4-9]\b", tpl) is not None and "Social Engine (the social lines)" in s14
           and "- **LinkedIn last 4 weeks**" in s14 and s14.split("- **LinkedIn last 4 weeks**")[1].split("\n", 1)[1].startswith("\n".join(lines)))
     check("template: the lines match what social_log.py writes", all(l in rd(SK / "scripts/social_log.py") for l in lines))
     check("template: every skill's copy matches", all(rd(p / "references/business-file-template.md") == tpl for p in on_disk))
     spec = rd(REPO / "BUSINESS-FILE-SPEC.md")
-    check("spec: version 1.14 names the Social lines and keeps 1.13", "**Version 1.14 · " in spec and "Version 1.14 adds three lines to §14" in spec
-          and "Social Engine (the three Social lines)" in spec and "`File version: 1.14`" in spec and "Version 1.13 adds one field to §22" in spec)
+    check("spec: version 1.14 or later, names the Social lines and keeps 1.13", re.search(r"\*\*Version 1\.1[4-9] · ", spec) is not None
+          and "Version 1.14 adds three lines to §14" in spec and "Social Engine (the three Social lines)" in spec
+          and re.search(r"`File version: 1\.1[4-9]`", spec) is not None and "Version 1.13 adds one field to §22" in spec)
     proto = rd(REPO / "shared/business-file-protocol.md")
     check("protocol: 48 standalone sessions, and every copy matches", "48 standalone sessions" in proto
           and all(rd(p / "references/business-file-protocol.md") == proto for p in on_disk))
