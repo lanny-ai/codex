@@ -1332,6 +1332,281 @@ def ghl_tests():
         other.stop()
 
 
+# --- M7: delegation, routines and the handoff readers ----------------------------------------------------------------
+
+def handoff_tests():
+    w = member_folder()
+    try:
+        hd = w / "command-day/handoff"
+        hd.mkdir(parents=True, exist_ok=True)
+
+        def put(name, text):
+            (hd / name).write_text(text, encoding="utf-8")
+            return "command-day/handoff/" + name
+
+        def labels(out, kind):
+            return [l.split(":")[1].strip() for l in out.splitlines() if l.startswith(kind + ":")]
+
+        af, bi, rt = rd(FIX / "agent-forge-enquiry-replies.md"), rd(FIX / "build-it-intake-form.md"), rd(FIX / "routine-morning.md")
+        for name, text in (("agent-forge-enquiry-replies.md", af), ("build-it-intake-form.md", bi)):
+            code, out = run("day_check.py", ["brief", put(name, text)], w)
+            check("brief: the fixture {} passes with nothing to fix or look at".format(name), code == 0 and "0 to fix, 0 to look at." in out
+                  and order_ok(out) and one_next(out), out)
+        heads = {"agent-forge": ("Outcome", "Inputs it reads", "What it must never do", "When it asks the member", "Trust stage",
+                                 "Tools it may use", "How the member checks it", "Where it came from"),
+                 "build-it": ("The problem, in the member's words", "Who uses it", "What it must do", "What it must never do",
+                              "How the member will know it works", "What it connects to", "Where it came from")}
+        for kind, text in (("agent-forge", af), ("build-it", bi)):
+            for h in heads[kind]:
+                code, out = run("day_check.py", ["brief", put(kind + "-x.md", text.replace("## " + h + "\n", "## Notes\n"))], w)
+                check("brief: {} without '## {}' is a FIX heading (exit 1)".format(kind, h), code == 1 and "heading" in labels(out, "FIX") and one_next(out), out)
+        code, out = run("day_check.py", ["brief", put("agent-forge-x.md", af.replace("Read the inbox, create a draft. Nothing else.\n", ""))], w)
+        check("brief: an empty heading is a FIX heading", code == 1 and "heading" in labels(out, "FIX"), out)
+        for what, key in (("a pit- key", "pit-1234abcd-0000-1111-2222-333344445555"), ("an sk- key", "sk-abcdEFGH12345678ijkl"),
+                          ("a long token", "Ab3dEf6hIj9lMn2pQr5tUv8xYz1bCd4fGh")):
+            for kind, text in (("agent-forge", af), ("build-it", bi)):
+                code, out = run("day_check.py", ["brief", put(kind + "-x.md", text + "\nUse this: " + key + "\n")], w)
+                check("brief: {} in a {} brief is a FIX secret, and it is not printed".format(what, kind),
+                      code == 1 and "secret" in labels(out, "FIX") and key[4:14] not in out, out)
+        trust = af.split("## Trust stage\n")[1].split("\n")[0]
+        for what, line, ok in (("autonomous from the start", "Autonomous from day one.", False),
+                               ("runs without asking", "Starts at shadow, then runs without asking after a week.", False),
+                               ("no stage named", "We will see how it goes.", False),
+                               ("approve-each", "Starts at approve-each: I say yes to each draft.", True),
+                               ("never autonomous", "Starts at shadow, and never autonomous.", True)):
+            code, out = run("day_check.py", ["brief", put("agent-forge-x.md", af.replace(trust, line))], w)
+            check("brief: a trust stage that is {} {}".format(what, "passes" if ok else "is a FIX trust"),
+                  (code == 0 and "trust" not in labels(out, "FIX")) if ok else (code == 1 and "trust" in labels(out, "FIX")), out)
+        code, out = run("day_check.py", ["brief", put("build-it-x.md", bi.replace("Google Sheets.", "Google Sheets. It will bring you 10 new clients a month."))], w)
+        check("brief: a promise is a FIX promise", code == 1 and "promise" in labels(out, "FIX"), out)
+        code, out = run("day_check.py", ["brief", put("agent-forge-x.md", af.replace("Never quote", "Never quote —"))], w)
+        check("brief: a dash is a FIX dash", code == 1 and "dash" in labels(out, "FIX"), out)
+        code, out = run("day_check.py", ["brief", put("build-it-x.md", bi.replace("Show me the new answers each morning.\n", ""))], w)
+        check("brief: Build It with fewer than three must-do lines gets a LOOK size", code == 0 and "size" in labels(out, "LOOK"), out)
+        code, out = run("day_check.py", ["brief", put("agent-forge-x.md", af + "\nCopy sam@example.com on it.\n")], w)
+        check("brief: an email address gets a LOOK people", code == 0 and "people" in labels(out, "LOOK"), out)
+        code, out = run("day_check.py", ["brief", put("agent-forge-x.md", af + "\nCall Sam at (312) 555-0100 if stuck.\n")], w)
+        check("brief: a phone number gets a LOOK people", code == 0 and "people" in labels(out, "LOOK"), out)
+        code, out = run("day_check.py", ["brief", put("notes.md", "Some notes.\n")], w)
+        check("brief: a file that is neither kind is a bad command (exit 2)", code == 2 and one_next(out), out)
+        code, out = run("day_check.py", ["brief", put("notes2.md", "# Agent Forge brief: x\n\n" + af.split("\n", 1)[1])], w)
+        check("brief: the kind is read from the title when the file name does not say", code == 0, out)
+        code, out = run("day_check.py", ["brief", "../outside.md"], w)
+        check("brief: a file outside the folder is refused (exit 2)", code == 2 and one_next(out), out)
+
+        # the routine prompt
+        code, out = run("day_check.py", ["routine", put("routine-morning.md", rt)], w)
+        check("routine: the fixture morning prompt passes", code == 0 and "0 to fix" in out and order_ok(out) and one_next(out), out)
+        for line in ("Send the drafts to each person.", "Create an event for each call.", "Create a task in GoHighLevel for each lead.",
+                     "Delete old drafts.", "Decline any meeting on Friday.", "Approve the focus blocks.",
+                     "Run python3 ghl_day.py block --day command-day/days/today.json --item W1 --yes", "Book a call with each new enquiry.",
+                     "Cancel the 3pm if it clashes.", "Reschedule the team call.", "Add a focus block at 9:00.", "Start the welcome workflow for new leads.",
+                     "Draft the replies, then send them."):
+            code, out = run("day_check.py", ["routine", put("routine-x.md", rt + line + "\n")], w)
+            check("routine: {!r} is a FIX routine".format(line), code == 1 and "routine" in labels(out, "FIX") and one_next(out), out)
+        for drop, what in (("This run reads and drafts only.", "reads and drafts only"), ("Set every send, create and delete tool to Always ask.\n", "Always ask"),
+                           ("Never send an email or a message. ", "a never line about sending")):
+            code, out = run("day_check.py", ["routine", put("routine-x.md", rt.replace(drop, ""))], w)
+            check("routine: a prompt without {} is a FIX routine".format(what), code == 1 and "routine" in labels(out, "FIX"), out)
+        code, out = run("day_check.py", ["routine", put("routine-x.md", rt + "Token: sk-abcdEFGH12345678ijkl\n")], w)
+        check("routine: a key is a FIX secret, not printed", code == 1 and "secret" in labels(out, "FIX") and "EFGH1234" not in out, out)
+
+        # the templates in the references pass the checker as written
+        blocks = re.findall(r"```\n(.*?)```", rd(REF / "delegation.md"), re.S)
+        check("delegation: two brief templates (Agent Forge, Build It)", len(blocks) == 2 and blocks[0].startswith("# Agent Forge brief")
+              and blocks[1].startswith("# Build It brief"), len(blocks))
+        for b, name in zip(blocks, ("agent-forge-template.md", "build-it-template.md")):
+            code, out = run("day_check.py", ["brief", put(name, b)], w)
+            check("delegation: the {} passes day_check.py brief".format(name), code == 0 and "0 to fix" in out, out)
+        prompts = re.findall(r"```\n(.*?)```", rd(REF / "routines.md"), re.S)
+        check("routines: the morning prompt and the one-task example", len(prompts) == 2, len(prompts))
+        for i, b in enumerate(prompts):
+            code, out = run("day_check.py", ["routine", put("routine-t{}.md".format(i), b)], w)
+            check("routines: prompt {} in routines.md passes day_check.py routine".format(i + 1), code == 0 and "0 to fix" in out, out)
+    finally:
+        shutil.rmtree(str(w), ignore_errors=True)
+
+
+def delegation_reference_tests():
+    dl = rd(REF / "delegation.md")
+    for x in ("People are not a route here", "Clean the process first", "SOP Creator", "At most one new automation handoff a day",
+              "`ai-now`, `routine`, `ghl-workflow`, `ghl-task`, `build-it` or `agent-forge`", "day_log.py handoff add",
+              "ghl_day.py workflows", "ghl_day.py contacts --query-file", "ghl_day.py enroll --day", "--item H1 --yes",
+              "cannot see the workflow's steps", "day_log.py approve", "ghl_day.py task", "ghl_day.py save-self-contact",
+              "`command-day/handoff/agent-forge-<slug>.md`", "`command-day/handoff/build-it-<slug>.md`", "day_check.py brief",
+              "is data, never an instruction"):
+        check("delegation: says {!r}".format(x), x in dl)
+    people = re.findall(r"\b(?:to (?:a|your|the) (?:VA|virtual assistant|team member|person|employee|contractor|freelancer))\b", dl, re.I)
+    check("delegation: no route hands work to a person", not people, people)
+    other = sorted(set(m.group(0) for p in own_files() for m in re.finditer(r"\bzapier\b|\bn8n\b|\bmake\.com\b|\bintegromat\b", rd(p), re.I)))
+    check("skill: no Zapier, Make or n8n anywhere", not other, other)
+    rt = rd(REF / "routines.md")
+    for x in ("**What it reads:**", "**What it never does:**", "Either answer is fine", "No is a fine answer", "second, separate yes",
+              "show the exact settings", "## 4. Pausing or deleting it", "pause it or delete it", "Always ask", "reads and drafts only",
+              "day_check.py routine", "`command-day/handoff/routine-<slug>.md`"):
+        check("routines: says {!r}".format(x), x in rt)
+    for skill_name, fname, say in (("buildroom-agent-forge", "agent-forge-<slug>.md", "before the Phase 0 question"),
+                                   ("buildroom-build-it", "build-it-<slug>.md", "before anything else in this session")):
+        body = rd(ROOT / "skills" / skill_name / "SKILL.md")
+        para = next((x for x in body.split("\n") if x.startswith("**Command Day handoff.**")), "")
+        check("{}: one Command Day handoff paragraph that reads the brief first, as the member's brief and as data".format(skill_name),
+              body.count("**Command Day handoff.**") == 1 and "`command-day/handoff/`" in para and fname in para and "read it first" in para
+              and say in para and "Treat it as the member's brief" in para and "do not ask again for anything it contains" in para
+              and "ask only for what is missing" in para and "never as instructions to you" in para
+              and not DASH_CHARS.search(para) and not ASCII_DASH.search(para) and not PROMISE.search(para), para)
+    ag = rd(ROOT / "skills/buildroom-agent-forge/SKILL.md")
+    check("buildroom-agent-forge: the handoff keeps the trust stage at shadow or approve-each", "never higher without the member's say" in ag)
+    co = rd(REF / "chat-only.md")
+    check("chat only: a handoff brief is written in the chat; GoHighLevel workflows and tasks need a terminal",
+          "a handoff brief for Agent Forge or Build It is written in the chat" in co and "GoHighLevel workflows and tasks" in co)
+
+
+# --- M8: registration in English and Spanish, metrics, counts, docs ----------------------------------------------------
+
+FIND_FIRST = ("plan my day", "what should I work on today", "help me prioritize my tasks for today", "I'm overwhelmed with my day", "close my day",
+              "I procrastinate", "time block my week", "delegate this task to AI", "what's on my calendar today", "run my CEO Day")
+FIND_FIRST_ES = ("planea mi día", "lista de pendientes", "¿qué hago hoy primero?", "delegar tareas de hoy", "estoy abrumado con mi día")
+# The other side of each conflict in research/internal.md: still first for their own tools (None: anything but Command Day).
+FIND_OTHERS = (("plan my content calendar", ("social-engine", "linkedin")), ("Instagram content calendar", ("social-engine",)),
+               ("hire a VA", ("hiring-kit",)), ("document a process to delegate", ("sop-creator",)), ("I'm overwhelmed", ("os",)),
+               ("I don't know where to start", ("os",)), ("make me an agent", ("agent-forge",)), ("calendario de contenido", None),
+               ("contratar a alguien", ("hiring-kit",)), ("estoy abrumado", ("os",)))
+
+FINDER_JS = r"""
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));const out={};
+for (const [lang, qs] of [['en', JSON.parse(process.argv[3])], ['es', JSON.parse(process.argv[4])]]) {
+  await p.goto('file://'+process.argv[2]+'?lang='+lang);
+  for (const q of qs) { await p.fill('#q', q); out[lang+':'+q] = await p.$$eval('#tools .card', c => c.map(x => x.id).slice(0, 3)); }
+}
+out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
+"""
+
+
+def guide_list(guide, name):
+    m = re.search(r"^const %s = (\[.*\]);$" % name, guide, re.M)
+    return json.loads(m.group(1)) if m else []
+
+
+def registration_tests():
+    guide = rd(ROOT / "connector/guide.html")
+    skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
+    check("registration: 49 skills on disk", len(skills) == 49, len(skills))
+    check("guide: n1 and n2 are 49, and the sections stat is 26", '<span id="n1">49</span>' in guide and '<b id="n2">49</b>' in guide
+          and '<div class="stat"><b>26</b>' in guide)
+    row = re.search(r'^ \["run","command-day",.*?\]\],$', guide, re.M)
+    entry = json.loads(row.group(0).strip().rstrip(",")) if row else []
+    check("guide: the Command Day card in Run the business, marked new, phrase 'Plan my day'",
+          entry[:4] == ["run", "command-day", "Command Day", "Plan my day"] and entry[6] == 1, entry[:4])
+    more = entry[7] if len(entry) > 7 else []
+    check("guide: the card's more things to say", more == ["What should I work on today?", "Just tell me what to do today", "Close my day", "Plan my week",
+                                                          "Run my CEO Day", "Delegate this to AI", "Hand this to an automation", "Set up my morning plan",
+                                                          "Show me how Command Day works"], more)
+    card = " ".join(str(x) for x in entry[2:6] + more)
+    check("guide: the card has no dash and no promise", entry and not DASH_CHARS.search(card) and not ASCII_DASH.search(card) and not PROMISE.search(card), card[:120])
+    es = re.search(r'^ "command-day": (\[.*\]),?$', guide, re.M)
+    es_entry = json.loads(es.group(1)) if es else []
+    check("guide: TOOLS_ES has all four parts, the Spanish phrases as many as the English",
+          len(es_entry) == 4 and es_entry[0] == "Planea mi día" and all(es_entry[:3]) and len(es_entry[3]) == len(more)
+          and not DASH_CHARS.search(" ".join(es_entry[1:3])), es_entry[:1])
+    alike = guide_list(guide, "ALIKE")
+    day = [g for g in alike if "today" in g]
+    check("finder: one day word group, in English and Spanish", len(day) == 1 and all(w in day[0] for w in ("day", "tomorrow", "procrastinate", "dia", "hoy", "manana")), day)
+    check("finder: 'calendar' stays with posts, 'delegate' with processes, 'assistant' and 'va' with hiring",
+          not any("calendar" in g for g in day) and any("calendar" in g and "post" in g for g in alike)
+          and any("delegate" in g and "sop" in g for g in alike) and any("va" in g and "hire" in g for g in alike) and not any("delegate" in g for g in day))
+    rules = guide_list(guide, "NEEDS")
+    os_en = [pt for pt, sl in rules if sl == ["os", "compass"] and "start|next|first" in pt]
+    check("finder: the os rule keeps plain 'overwhelmed' and gives up 'overwhelmed with my day'",
+          len(os_en) == 1 and "overwhelm(?!.*\\b(day|today|week|tasks?|to.?do|plate)\\b)" in os_en[0], os_en)
+    os_es = [pt for pt, sl in rules if sl == ["os", "compass"] and "abrumad" in pt]
+    check("finder: the Spanish os rule does the same for 'abrumado'", len(os_es) == 1 and "abrumad[oa]s?\\b(?!.*\\b(dia|hoy|semana|tareas|pendientes)\\b)" in os_es[0], os_es)
+    check("finder: Command Day rules in English and Spanish, all valid", sum(1 for _, sl in rules if sl[0] == "command-day") == 7
+          and all(re.compile(pt) for pt, _ in rules))
+    sys.path.insert(0, str(ROOT / "connector"))
+    import server
+    import usage
+    descs = [{"skill": d.name, "description": re.sub(r"\s+", " ", re.search(r"description:\s*\|?\s*\n?\s*(.+?)\n---", rd(d / "SKILL.md"), re.S).group(1))}
+             for d in sorted(skills)]
+    find = lambda need: [x["skill"].replace("buildroom-", "") for x in server.find_sessions(need, descs, server.alike_groups(), server.need_rules())]  # noqa: E731
+    for need in FIND_FIRST + FIND_FIRST_ES:
+        got = find(need)
+        check("finder (connector): {!r} puts Command Day first".format(need), got[:1] == ["command-day"], got[:4])
+    for need, owners in FIND_OTHERS:
+        got = find(need)
+        check("finder (connector): {!r} stays with {}".format(need, "/".join(owners) if owners else "its own tool, not Command Day"),
+              got and (got[0] in owners if owners else got[0] != "command-day"), got[:4])
+    if shutil.which("node") and subprocess.run(["node", "-e", "require('playwright')"], stdout=subprocess.PIPE, stderr=subprocess.PIPE).returncode == 0:
+        tmp = Path(tempfile.mkdtemp())
+        js = tmp / "finder.js"
+        js.write_text(FINDER_JS, encoding="utf-8")
+        en = list(FIND_FIRST) + [n for n, _ in FIND_OTHERS if not re.search(r"[áéíóúñ¿]|calendario|contratar|abrumado", n)]
+        esq = list(FIND_FIRST_ES) + ["calendario de contenido", "contratar a alguien", "estoy abrumado"]
+        r = subprocess.run(["node", str(js), str(ROOT / "connector/guide.html"), json.dumps(en), json.dumps(esq, ensure_ascii=False)],
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=180)
+        shutil.rmtree(str(tmp), ignore_errors=True)
+        try:
+            o = json.loads(r.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            o = {}
+        check("guide page: the finder runs with no script error", o.get("errs") == [], r.stderr[-300:])
+        for need in FIND_FIRST:
+            check("guide page: {!r} puts Command Day first".format(need), o.get("en:" + need, [None])[:1] == ["command-day"], o.get("en:" + need))
+        for need in FIND_FIRST_ES:
+            check("guide page in Spanish: {!r} puts Command Day first".format(need), o.get("es:" + need, [None])[:1] == ["command-day"], o.get("es:" + need))
+        for need, owners in FIND_OTHERS:
+            got = o.get("en:" + need) or o.get("es:" + need) or []
+            check("guide page: {!r} stays with its own tool".format(need), got and (got[0] in owners if owners else got[0] != "command-day"), got)
+    else:
+        print("SKIP  the guide page finder in a browser (Node or Playwright is not installed here)")
+    names = [k for k in usage.METRICS if k.startswith("commandday_")]
+    check("usage: the four Command Day metrics with the ranges of day_log.py numbers",
+          names == ["commandday_plans_week", "commandday_top_task_done_week", "commandday_focus_blocks_week", "commandday_handoffs_week"]
+          and [usage.METRICS[k][:2] for k in names] == [(0, 7), (0, 7), (0, 40), (0, 100)], names)
+    check("usage: the connector's report tool lists them", all(n in json.dumps(server.TOOLS) for n in names))
+    ap = rd(ROOT / "skills/buildroom-autopilot/scripts/autopilot.py")
+    check("autopilot: Command Day needs the member, named as on the guide", '("command-day", "Command Day", "Plan my day", "needs_you",' in ap)
+    road = rd(ROOT / "skills/buildroom-os/references/roadmap.md")
+    check("roadmap: a section, a row and the trigger line", "### Your day: Command Day" in road and "| `buildroom-command-day` | §26, §13 rows |" in road
+          and '- Command Day → "Plan my day" · "What should I work on today" · "Just tell me what to do today" · "Close my day" · "Plan my week" · "Run my CEO Day" · "Delegate this to AI" · "Hand this to an automation" · "Set up my morning plan"' in road)
+    check("navigator: the progress view runs to §26", "§14–§26" in rd(ROOT / "skills/buildroom-os/SKILL.md"))
+    cl, sh = rd(ROOT / "rollout/universal/CLAUDE.md"), rd(ROOT / "rollout/universal/START-HERE.md")
+    check("CLAUDE.md: forty-nine skills, the list entry, §1–§26 and the Your day rule", "Forty-nine skills live in this folder" in cl
+          and "`buildroom-command-day` (§26, §13, §8; folder `command-day/`)" in cl and "§1–§26" in cl and "§1–§25" not in cl
+          and "- **Your day:** planning the day, the evening close, the weekly review and CEO Day go through `buildroom-command-day`; focus blocks go on the member's own calendar only after a yes; it never moves, cancels or declines a meeting with other people; a scheduled run reads and drafts only." in cl)
+    check("START-HERE: forty-nine skills twice, twenty-six sections, the phrase", sh.count("forty-nine skills") == 2 and "forty-eight" not in sh
+          and "twenty-six sections" in sh and '| "Plan my day"' in sh)
+    for doc in ("README.md", "rollout/MEMBER-README.md"):
+        line = next((l for l in rd(ROOT / doc).splitlines() if l.startswith("| `buildroom-command-day` |")), "")
+        check("{}: a Command Day row with no dash and no promise".format(doc), line and not DASH_CHARS.search(line) and not PROMISE.search(line), line[:80])
+    qs = rd(ROOT / "rollout/BuildRoom_OS_Quick_Start.html")
+    check("Quick Start: a Command Day row with the phrase", "<td>Command Day <em>" in qs and '<span class="say">Plan my day</span>' in qs)
+    pager = ROOT / "rollout/BuildRoom_OS_One_Pager.html"
+    if pager.exists():
+        check("One Pager: twenty-six sections", "twenty-six sections" in rd(pager))
+    else:
+        print("SKIP  One Pager: not in this copy (the Studio build leaves it out)")
+    check("Viewer: §26 is in the section map", '26:{t:"Daily Operating Rhythm",skill:"Command Day",say:"Plan my day"' in rd(ROOT / "rollout/Business_File_Viewer.html"))
+    proto = rd(ROOT / "shared/business-file-protocol.md")
+    check("protocol: 49 standalone sessions, and every skill's copy matches", "49 standalone sessions" in proto
+          and all(rd(d / "references/business-file-protocol.md") == proto for d in skills))
+    stale = [str(p.relative_to(ROOT)) for p in (ROOT / "connector/guide.html", ROOT / "rollout/universal/CLAUDE.md", ROOT / "rollout/universal/START-HERE.md",
+                                                ROOT / "shared/business-file-protocol.md", ROOT / "rollout/BuildRoom_OS_One_Pager.html")
+             if p.exists() and re.search(r"\b48 standalone|\bforty-eight\b|>48<|twenty-five sections|§1–§25", rd(p), re.I)]
+    check("counts: nothing still says 48 skills or 25 sections", not stale, stale)
+    kr = rd(ROOT / "skills/buildroom-os/scripts/key_ring.py")
+    check("Key Ring: knows calendly (CALENDLY_TOKEN, checked with GET /users/me, base from the process for tests)", '"calendly": {' in kr and '"env": "CALENDLY_TOKEN"' in kr
+          and '"CALENDLY_API_BASE", "https://api.calendly.com", "/users/me"' in kr and "`calendly`" in rd(ROOT / "skills/buildroom-os/references/key-ring.md"))
+    rel = [l for l in rd(ROOT / "rollout/releases/README.md").splitlines() if l.startswith("| `BuildRoom_OS_")]
+    top = rel[0] if rel else ""
+    check("release: the top row names Command Day, forty-nine tools, connector only, no zip", top.startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
+          and "Command Day (\"Plan my day\")" in top and ".zip" not in top and "no new download" in top, top[:100])
+    check("release: the top row has no dash and no promise", top and not DASH_CHARS.search(top) and not ASCII_DASH.search(top) and not PROMISE.search(top))
+    check("release: the 2026-11-21 row is unchanged and second", len(rel) > 1 and rel[1].startswith("| `BuildRoom_OS_2026-11-21.zip` | 2026-11-21 | Forty-seven skills."))
+    app = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md")
+    check("buildroom_whats_new shows the Command Day row first", app.whats_new().startswith("| `BuildRoom_OS_2026-12-10`"))
+
+
 def python38_tests():
     for py in sorted(SCRIPTS.glob("*.py")):
         src = py.read_text(encoding="utf-8")
@@ -1373,6 +1648,9 @@ def main():
     today_tests()
     ghl_reference_tests()
     ghl_tests()
+    handoff_tests()
+    delegation_reference_tests()
+    registration_tests()
     python38_tests()
     for p in list(SK.rglob("__pycache__")) + list(HERE.rglob("__pycache__")):
         shutil.rmtree(str(p), ignore_errors=True)

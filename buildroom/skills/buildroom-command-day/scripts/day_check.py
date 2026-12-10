@@ -8,6 +8,8 @@ Commands (run from the folder that holds the Business File):
   python3 day_check.py plan command-day/days/2026-12-15.json [--file BUILDROOM_BUSINESS_FILE.md] [--log command-day/log.json]
   python3 day_check.py writes command-day/days/2026-12-15.json [--log command-day/log.json]
   python3 day_check.py text command-day/handoff/some-file.md
+  python3 day_check.py brief command-day/handoff/agent-forge-<slug>.md   (or build-it-<slug>.md)
+  python3 day_check.py routine command-day/handoff/routine-<slug>.md
 
 Output: FIX lines (must change), then LOOK lines (read again), then the totals, then exactly one NEXT line. Each line reads
 "label: what to do [where]". Exit 0 when nothing is left to fix (LOOK lines may remain), 1 when something must be fixed,
@@ -222,7 +224,7 @@ def report(head, fix, look, nxt):
 
 def usage(msg, nxt=None):
     print(msg)
-    print("NEXT: " + (nxt or "Run: python3 day_check.py plan command-day/days/<date>.json (or: writes DAYFILE, or: text FILE)"))
+    print("NEXT: " + (nxt or "Run: python3 day_check.py plan command-day/days/<date>.json (or: writes DAYFILE, text FILE, brief FILE, routine FILE)"))
     return 2
 
 
@@ -362,6 +364,107 @@ def check_writes(day, log=None):
     return fix, look
 
 
+# --- handoff briefs and routine prompts ----------------------------------------------------------------------------
+
+# The headings each brief must carry, in the member's file as "## <heading>" (references/delegation.md has the templates).
+BRIEF_HEADINGS = {
+    "agent-forge": ("Outcome", "Inputs it reads", "What it must never do", "When it asks the member", "Trust stage",
+                    "Tools it may use", "How the member checks it", "Where it came from"),
+    "build-it": ("The problem, in the member's words", "Who uses it", "What it must do", "What it must never do",
+                 "How the member will know it works", "What it connects to", "Where it came from"),
+}
+TRUST_OK = re.compile(r"\bshadow\b|\bapprove[- ]each\b", re.I)
+TRUST_PAST = re.compile(r"\bautonom\w*|\bfully\s+automatic\w*|\bwithout\s+(?:asking|approval|a\s+yes)\b|\bon\s+its\s+own\b", re.I)
+NEGATED = re.compile(r"\b(?:never|not|nothing|don'?t|do\s+not|nor)\b", re.I)
+CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b|\+\d[\d ]{8,}\d")
+# Words a scheduled run must never act on. A clause that says never, not or nothing (or sets tools to Always ask) is the
+# rule itself, so it is not read as an action.
+ACTS = re.compile(r"\bsend\w*\b|\bcreate\s+(?:an?\s+|the\s+|my\s+)?(?:calendar\s+)?(?:event|events|task|tasks|appointment\w*|block\w*)\b|"
+                  r"\bdelet\w*|\bdeclin\w*|\bapprov\w*|--yes\b|\bbook(?:ed|s)?\b|\bcancel\w*|\breschedul\w*|"
+                  r"\bmove\s+(?:the\s+|a\s+|my\s+|any\s+)?(?:meeting|event|call|appointment)s?\b|\benroll\w*|"
+                  r"\bstart\w*\s+(?:[\w']+\s+){0,4}?workflows?\b|\badd\s+(?:a\s+|an\s+|the\s+)?(?:focus\s+)?(?:calendar\s+)?(?:event|block)s?\b", re.I)
+
+
+def brief_kind(path, text):
+    name = Path(path).name.lower()
+    for kind in BRIEF_HEADINGS:
+        if name.startswith(kind + "-"):
+            return kind
+    first = next((l for l in text.splitlines() if l.startswith("# ")), "").lower()
+    return "agent-forge" if "agent forge" in first else "build-it" if "build it" in first else None
+
+
+def brief_sections(text):
+    """{phrase_key(heading): [non-empty body lines]} for every '## ' heading."""
+    out, key = {}, None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            key = phrase_key(line[3:])
+            out[key] = []
+        elif key is not None and line.strip():
+            out[key].append(line.strip())
+    return out
+
+
+def lines_problems(text, bf=""):
+    """Text rules and the key check on every line of a file."""
+    fix, look = [], []
+    retired = retired_lines(bf)
+    for n, ln in enumerate(text.splitlines(), 1):
+        f, l = text_problems(ln, "line {}".format(n), retired)
+        fix += f
+        look += l
+        if SECRET.search(ln):
+            fix.append(("secret", "This looks like a key or token. Take it out; keys live only in .env through the Key Ring.", "line {}".format(n)))
+    return fix, look
+
+
+def check_brief(kind, text, bf=""):
+    """(fixes, looks) for an Agent Forge or Build It handoff brief."""
+    fix, look = lines_problems(text, bf)
+    secs = brief_sections(text)
+    for head in BRIEF_HEADINGS[kind]:
+        want = phrase_key(head)
+        got = next((k for k in secs if k.startswith(want)), None)
+        if got is None:
+            fix.append(("heading", "Add the heading '## {}'.".format(head), head))
+        elif not secs[got]:
+            fix.append(("heading", "Fill in '{}'; it is empty.".format(head), head))
+    if kind == "agent-forge":
+        body = " ".join(next((v for k, v in secs.items() if k.startswith("trust stage")), []))
+        past = [m for m in TRUST_PAST.finditer(body) if not NEGATED.search(body[max(0, m.start() - 40):m.start()])]
+        if body and (past or not TRUST_OK.search(body)):
+            fix.append(("trust", "Start the agent at shadow. It never goes past approve-each without the member's say.", "Trust stage"))
+    else:
+        must = next((v for k, v in secs.items() if k.startswith("what it must do")), None)
+        if must and not 3 <= len(must) <= 7:
+            look.append(("size", "Keep 'What it must do' to three to seven lines.", "What it must do"))
+    for n, ln in enumerate(text.splitlines(), 1):
+        if CONTACT.search(ln):
+            look.append(("people", "An email address or phone number is in the brief. Keep it only if the member gave it for this.", "line {}".format(n)))
+    return fix, look
+
+
+def check_routine(text, bf=""):
+    """(fixes, looks) for a scheduled read-and-draft prompt."""
+    fix, look = lines_problems(text, bf)
+    for n, ln in enumerate(text.splitlines(), 1):
+        for clause in re.split(r"[.;:!?]\s|[.;:!?]$|,\s+and\s+|\s+and\s+then\s+", ln):
+            if "always ask" in clause.lower() or NEGATED.search(clause):
+                continue
+            m = ACTS.search(clause)
+            if m:
+                fix.append(("routine", "A scheduled run reads and drafts only. Take out {!r}, or say it as a never line.".format(m.group(0)), "line {}".format(n)))
+    low = text.lower()
+    if "reads and drafts only" not in low:
+        fix.append(("routine", "Add the line 'This run reads and drafts only.'", "prompt"))
+    if "always ask" not in low:
+        fix.append(("routine", "Add the line 'Set every send, create and delete tool to Always ask.'", "prompt"))
+    if not re.search(r"\bnever\s+send\b|\bsend\s+nothing\b", low):
+        fix.append(("routine", "Add a never line: 'Never send an email or a message.'", "prompt"))
+    return fix, look
+
+
 # --- commands ------------------------------------------------------------------------------------------------------
 
 def opt(args, name):
@@ -386,8 +489,8 @@ def load_day(path):
 
 
 def main(argv):
-    if not argv or argv[0] not in ("plan", "writes", "text"):
-        return usage("Say what to check: plan, writes or text.")
+    if not argv or argv[0] not in ("plan", "writes", "text", "brief", "routine"):
+        return usage("Say what to check: plan, writes, text, brief or routine.")
     cmd, args = argv[0], argv[1:]
     files = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--file", "--log"))]
     if len(files) != 1:
@@ -399,16 +502,27 @@ def main(argv):
         p = safe_path(files[0])
         if not p:
             return usage("The file must be a file inside this folder: {}".format(files[0]))
-        fix, look = [], []
-        bf = business_file(opt(args, "--file"))
-        for n, ln in enumerate(read_text(p).splitlines(), 1):
-            f, l = text_problems(ln, "line {}".format(n), retired_lines(bf))
-            fix += f
-            look += l
-            if SECRET.search(ln):
-                fix.append(("secret", "This looks like a key or token. Take it out; keys live only in .env through the Key Ring.", "line {}".format(n)))
+        fix, look = lines_problems(read_text(p), business_file(opt(args, "--file")))
         return report("Checked {}.".format(files[0]), fix, look,
                       "Fix each FIX line, then check again." if fix else "The text is clear. Show it to the member.")
+    if cmd in ("brief", "routine"):
+        p = safe_path(files[0])
+        if not p:
+            return usage("The file must be a file inside this folder: {}".format(files[0]))
+        text, bf = read_text(p), business_file(opt(args, "--file"))
+        if cmd == "routine":
+            fix, look = check_routine(text, bf)
+            return report("Checked the routine prompt {}.".format(files[0]), fix, look,
+                          "Fix each FIX line, then check again." if fix else
+                          "Show the member what it reads and what it never does, and ask whether they want it. Create it only after a second yes.")
+        kind = brief_kind(p, text)
+        if not kind:
+            return usage("Name the brief agent-forge-<slug>.md or build-it-<slug>.md, or start it with '# Agent Forge brief' or '# Build It brief'.")
+        fix, look = check_brief(kind, text, bf)
+        say_phrase = "Make me an agent" if kind == "agent-forge" else "Build it"
+        return report("Checked the {} brief {}.".format("Agent Forge" if kind == "agent-forge" else "Build It", files[0]), fix, look,
+                      "Fix each FIX line, then check again." if fix else
+                      "Show the member the brief. To hand it over, they say '{}' and give it {}.".format(say_phrase, files[0]))
     day, err = load_day(files[0])
     if err:
         return usage(err)

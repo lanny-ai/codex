@@ -458,7 +458,7 @@ def body(rd, work):
           and "Never add glows, gradients, pills, badges" in uni)
     check("member docs: the tool is listed", "`buildroom-brand-kit`" in rd("rollout/MEMBER-README.md") and "`buildroom-brand-kit`" in rd("README.md"))
     guide = rd("connector/guide.html")
-    check("guide page: Brand Kit is a tool, and the count is forty-eight", '"brand-kit","Brand Kit","Set up my brand kit"' in guide and '<span id="n1">48</span>' in guide)
+    check("guide page: Brand Kit is a tool, and the count is forty-nine", '"brand-kit","Brand Kit","Set up my brand kit"' in guide and '<span id="n1">49</span>' in guide)
     check("there are forty-nine skills on disk", len([p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]) == 49)
     dl = rd("skills/buildroom-website-design-studio/scripts/design_lock.py")
     wds = rd("skills/buildroom-website-design-studio/SKILL.md")

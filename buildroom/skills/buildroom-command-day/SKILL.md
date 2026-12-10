@@ -111,7 +111,7 @@ What got done, said plainly and celebrated. Each open item rolls forward with on
 
 ### Phase 5: Hand off
 
-`references/delegation.md`: per task, do it, hand to AI now, set it to run, hand to an automation (a GoHighLevel workflow or task, or a custom app through **Build It**), a bigger agent (**Agent Forge**), or drop. Clean the process first (**SOP Creator** when the steps are not written down). At most one new automation handoff a day. Every handoff that starts, schedules or sends anything is previewed and needs a yes.
+`references/delegation.md`: per task, do it, hand to AI now, set it to run, hand to an automation (a GoHighLevel workflow or task, or a custom app through **Build It**), a bigger agent (**Agent Forge**), or drop. Clean the process first (**SOP Creator** when the steps are not written down). At most one new automation handoff a day. Every handoff that starts, schedules or sends anything is previewed and needs a yes. Check each brief with `day_check.py brief` and each routine prompt with `day_check.py routine` before the member sees it.
 
 ### Phase 6: Business File update
 

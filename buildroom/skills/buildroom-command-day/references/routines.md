@@ -11,7 +11,7 @@ Show, in plain words:
 - **What it never does:** add or change a calendar event, send an email or a message, start a workflow, create a task, approve anything, or run any script with `--yes`.
 - **When:** a weekday time the member picks, about 30 minutes before their morning plan time.
 
-Then ask: "Would you like this to run on weekday mornings?" No is a fine answer; say so and move on. If yes, show the exact settings, and create the scheduled task only after a second, separate yes.
+Then ask plainly, without selling it: "Would you like this to run on weekday mornings, or would you rather plan with me live for now?" Either answer is fine. No is a fine answer; say so and move on, and note "Revisit the morning run" in §26 *Routine* four weeks out. If yes, write the prompt (section 2), check it, and show the exact settings: the prompt, the schedule, the connectors it may read, where the draft goes. Create the scheduled task only after a second, separate yes to those settings. Without a tool that creates scheduled tasks here, give the member the setup steps (section 3) instead.
 
 ## 2. The prompt (self-contained)
 
@@ -40,4 +40,13 @@ Say how, in the member's tool: open the scheduled tasks list, pause it or delete
 
 ## 5. Other read-and-draft runs
 
-The same shape works for one task the member hands off ("every weekday at 7:30, read my inbox for new enquiries and draft replies into my drafts folder; send nothing"). Each one gets its own prompt file in `command-day/handoff/`, passes `day_check.py routine`, and is offered with the same two yeses.
+The same shape works for one task the member hands off with the route "set it to run". Each one gets its own prompt file, `command-day/handoff/routine-<slug>.md`, passes `day_check.py routine`, and is offered with the same two yeses. For example, new enquiries:
+
+```
+Every weekday at 7:30 in [time zone], read my inbox for new enquiries since yesterday.
+Draft a reply to each one into my drafts folder, in the voice from my Business File. This run reads and drafts only.
+Never send an email or a message. Never add, change or delete a calendar event. Never start a workflow, create a task or approve anything.
+Set every send, create and delete tool to Always ask.
+```
+
+`day_check.py routine` reads every line: any line that would send, book, add an event, create a task, delete, decline, cancel, approve, start a workflow or run a script with `--yes` must be a never line, or it is a FIX. The prompt must say "reads and drafts only", carry a never line about sending, and set tools to "Always ask".

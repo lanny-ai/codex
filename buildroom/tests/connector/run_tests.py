@@ -306,7 +306,8 @@ console.log(JSON.stringify(out));await b.close();})();
         for bad in ("../skills", "buildroom-os/../x", "nope", "", None):
             check(f"start_session refuses skill {bad!r}", text(call(url, key, "buildroom_start_session", {"skill": bad})[1])[1])
         t, _ = text(call(url, key, "buildroom_whats_new")[1])
-        check("whats_new: the newest release first", t.startswith("| `BuildRoom_OS_2026-11-21.zip`") and "Autopilot" in t and "Interview me about my business" in t and "BuildRoom_OS_2026-11-19.zip" in t, t[:60])
+        check("whats_new: the newest release first (Command Day, connector only), then the 2026-11-21 download", t.startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download)")
+              and "Command Day" in t and "Plan my day" in t and "BuildRoom_OS_2026-11-21.zip" in t and "Forty-nine tools" in t, t[:60])
         check("unknown tool: JSON-RPC -32602", call(url, key, "buildroom_delete_everything")[1]["error"]["code"] == -32602)
 
         # ---- the flywheel: how sessions end, what the checks catch, and results a member chose to share ----
