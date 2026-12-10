@@ -17,7 +17,7 @@ Record what you found in the day file as `source.kind` and `source.can_write` (t
 
 1. Read today's events (and tomorrow's in the evening close) with the read tool.
 2. Save what it returned to `command-day/inbox/connector-<date>.json` with your file tool.
-3. Run `day_calendar.py normalize --from-file command-day/inbox/connector-<date>.json --source google|microsoft|ghl-mcp --date <date>`. It keeps only the id, start, end, the first 80 characters of the title, all day, whether others are invited, whether the member organizes it, and the source. Descriptions, attendee emails and links are dropped.
+3. Run `day_calendar.py normalize --from-file command-day/inbox/connector-<date>.json --source google|microsoft|ghl-mcp --date <date> --can-write yes|no` (yes only when the create event tool is in your tool list now). It writes `command-day/calendar/<date>.json` in the member's time zone (from §26) and keeps only the id, start, end, the first 80 characters of the title, all day, whether others are invited, whether the member organizes it, and the source. Descriptions, attendee emails and links are dropped.
 
 ## 3. The fallbacks, in this order
 
