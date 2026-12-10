@@ -1,0 +1,217 @@
+{
+ "made_up": "Made up for the Command Day demo: Rosa Delgado, Made-Up Coaching, every person, meeting and number here are invented.",
+ "date": "2026-12-15",
+ "version": 1,
+ "low_energy": false,
+ "settings": {
+  "work": "09:00-17:00",
+  "peak": "09:00-11:00",
+  "open": "16:00-17:00"
+ },
+ "source": {
+  "kind": "pasted",
+  "can_write": false
+ },
+ "events": [
+  {
+   "id": "p1",
+   "start": "2026-12-15T11:30:00",
+   "end": "2026-12-15T12:00:00",
+   "title": "Discovery call with Jordan Lee",
+   "all_day": false,
+   "with_others": "unknown",
+   "member_organizes": "unknown",
+   "source": "pasted",
+   "ours": false
+  },
+  {
+   "id": "p2",
+   "start": "2026-12-15T12:30:00",
+   "end": "2026-12-15T13:15:00",
+   "title": "Lunch",
+   "all_day": false,
+   "with_others": "unknown",
+   "member_organizes": "unknown",
+   "source": "pasted",
+   "ours": false
+  },
+  {
+   "id": "p3",
+   "start": "2026-12-15T14:00:00",
+   "end": "2026-12-15T15:00:00",
+   "title": "Coaching session with Priya Shah",
+   "all_day": false,
+   "with_others": "unknown",
+   "member_organizes": "unknown",
+   "source": "pasted",
+   "ours": false
+  },
+  {
+   "id": "p4",
+   "start": "2026-12-15T16:00:00",
+   "end": "2026-12-15T16:15:00",
+   "title": "Call with the library about the January talk",
+   "all_day": false,
+   "with_others": "unknown",
+   "member_organizes": "unknown",
+   "source": "pasted",
+   "ours": false
+  }
+ ],
+ "free_minutes": 285,
+ "cap_minutes": 195,
+ "planned_minutes": 165,
+ "left_out_minutes": 0,
+ "top": {
+  "id": "T1",
+  "title": "Call the three people who asked about the group program",
+  "minutes": 90,
+  "pile": "top",
+  "payoff": {
+   "text": "Each seat in the January group is $1,500.",
+   "source": "§3"
+  },
+  "first_step": "Open the list of three names and dial the first one",
+  "place": "at my desk, phone in hand",
+  "serves_priority": true,
+  "start": "09:00",
+  "end": "10:30",
+  "done": true
+ },
+ "next": [
+  {
+   "id": "T2",
+   "title": "Finish the January welcome packet",
+   "minutes": 45,
+   "pile": "next",
+   "start": "15:00",
+   "end": "15:45",
+   "done": true
+  },
+  {
+   "id": "T3",
+   "title": "Write Thursday's library talk outline",
+   "minutes": 30,
+   "pile": "next",
+   "start": "10:40",
+   "end": "11:10"
+  }
+ ],
+ "later": [
+  {
+   "id": "T4",
+   "title": "Update the speaker bio",
+   "minutes": 20,
+   "pile": "later"
+  },
+  {
+   "id": "T5",
+   "title": "Tidy the shared drive",
+   "minutes": 30,
+   "pile": "later"
+  },
+  {
+   "id": "T6",
+   "title": "Order new business cards",
+   "minutes": 15,
+   "pile": "later"
+  },
+  {
+   "id": "T7",
+   "title": "Sort the workshop photos",
+   "minutes": 20,
+   "pile": "later"
+  }
+ ],
+ "handoffs": [
+  {
+   "id": "H1",
+   "title": "Summarize last week's enquiries on one page",
+   "minutes": 20,
+   "pile": "handoff",
+   "route": "ai-now",
+   "status": "handed off"
+  },
+  {
+   "id": "H2",
+   "title": "Draft replies to new group enquiries each morning",
+   "minutes": 20,
+   "pile": "handoff",
+   "route": "agent-forge",
+   "status": "handed off"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "B1",
+   "task": "T1",
+   "start": "09:00",
+   "end": "10:30",
+   "buffer_end": "10:40",
+   "minutes": 90
+  },
+  {
+   "id": "B3",
+   "task": "T3",
+   "start": "10:40",
+   "end": "11:10",
+   "buffer_end": "11:20",
+   "minutes": 30
+  },
+  {
+   "id": "B2",
+   "task": "T2",
+   "start": "15:00",
+   "end": "15:45",
+   "buffer_end": "15:55",
+   "minutes": 45
+  }
+ ],
+ "writes": [
+  {
+   "id": "W1",
+   "kind": "create",
+   "calendar": "own",
+   "title": "Focus: Call the three people who asked about the group program",
+   "date": "2026-12-15",
+   "start": "09:00",
+   "end": "10:30",
+   "attendees": [],
+   "status": "added",
+   "undo": "Delete the block named 'Focus: Call the three people who asked about the group program' at 09:00 on Tuesday.",
+   "ref": "Blk0001"
+  },
+  {
+   "id": "W2",
+   "kind": "create",
+   "calendar": "own",
+   "title": "Focus: Write Thursday's library talk outline",
+   "date": "2026-12-15",
+   "start": "10:40",
+   "end": "11:10",
+   "attendees": [],
+   "status": "added",
+   "undo": "Delete the block named 'Focus: Write Thursday's library talk outline' at 10:40 on Tuesday.",
+   "ref": "Blk0002"
+  },
+  {
+   "id": "W3",
+   "kind": "create",
+   "calendar": "own",
+   "title": "Focus: Finish the January welcome packet",
+   "date": "2026-12-15",
+   "start": "15:00",
+   "end": "15:45",
+   "attendees": [],
+   "status": "added",
+   "undo": "Delete the block named 'Focus: Finish the January welcome packet' at 15:00 on Tuesday.",
+   "ref": "Blk0003"
+  }
+ ],
+ "waiting": [
+  "Priya's signed agreement",
+  "The library's answer about the January room"
+ ],
+ "forgetting": "The invoice for the November workshop",
+ "notes": []
+}

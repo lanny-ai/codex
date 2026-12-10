@@ -1,0 +1,115 @@
+{
+ "made_up": "Made up for the Command Day demo: Rosa Delgado, Made-Up Coaching, every person, meeting and number here are invented.",
+ "date": "2026-12-16",
+ "version": 1,
+ "low_energy": true,
+ "settings": {
+  "work": "09:00-17:00",
+  "peak": "09:00-11:00",
+  "open": "16:00-17:00"
+ },
+ "source": {
+  "kind": "pasted",
+  "can_write": false
+ },
+ "events": [
+  {
+   "id": "p1",
+   "start": "2026-12-16T13:00:00",
+   "end": "2026-12-16T14:00:00",
+   "title": "Coaching session with Sam Ortiz",
+   "all_day": false,
+   "with_others": "unknown",
+   "member_organizes": "unknown",
+   "source": "pasted",
+   "ours": false
+  }
+ ],
+ "free_minutes": 360,
+ "cap_minutes": 250,
+ "planned_minutes": 30,
+ "left_out_minutes": 0,
+ "top": {
+  "id": "T3",
+  "title": "Write Thursday's library talk outline",
+  "minutes": 30,
+  "pile": "top",
+  "payoff": {
+   "text": "Most of my clients first meet me at a library talk.",
+   "source": "you said"
+  },
+  "first_step": "Write the three questions people asked last time",
+  "place": "at the kitchen table",
+  "serves_priority": true,
+  "start": "09:00",
+  "end": "09:30"
+ },
+ "next": [],
+ "later": [
+  {
+   "id": "T4",
+   "title": "Update the speaker bio",
+   "minutes": 20,
+   "pile": "later",
+   "note": "carried from Tuesday"
+  },
+  {
+   "id": "T5",
+   "title": "Tidy the shared drive",
+   "minutes": 30,
+   "pile": "later",
+   "note": "carried from Tuesday"
+  },
+  {
+   "id": "T6",
+   "title": "Order new business cards",
+   "minutes": 15,
+   "pile": "later",
+   "note": "carried from Tuesday"
+  },
+  {
+   "id": "T7",
+   "title": "Sort the workshop photos",
+   "minutes": 20,
+   "pile": "later",
+   "note": "carried from Tuesday"
+  }
+ ],
+ "handoffs": [
+  {
+   "id": "H1",
+   "title": "Build a simple intake form for the group",
+   "minutes": 15,
+   "pile": "handoff",
+   "route": "build-it",
+   "status": "handed off"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "B1",
+   "task": "T3",
+   "start": "09:00",
+   "end": "09:30",
+   "buffer_end": "09:40",
+   "minutes": 30
+  }
+ ],
+ "writes": [
+  {
+   "id": "W1",
+   "kind": "create",
+   "calendar": "own",
+   "title": "Focus: Write Thursday's library talk outline",
+   "date": "2026-12-16",
+   "start": "09:00",
+   "end": "09:30",
+   "attendees": [],
+   "status": "proposed",
+   "undo": "Delete the block named 'Focus: Write Thursday's library talk outline' at 09:00 on Wednesday."
+  }
+ ],
+ "waiting": [],
+ "forgetting": "",
+ "notes": []
+}
