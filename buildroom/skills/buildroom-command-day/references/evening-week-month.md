@@ -7,17 +7,17 @@ Three short rituals that close the loop. Each one ends on purpose and records on
 1. **What got done.** Read the day file and ask: "Which of these got done?" Say what got done plainly, and celebrate it in one line. Done is done; size does not matter.
 2. **Each open item rolls forward** with one neutral question: too big, wrong time, or should someone else do it? Too big gets a smaller first step; wrong time gets tomorrow or later; someone else goes to `delegation.md`. Never a count of what was missed.
 3. **Tomorrow's top task**, with why it pays, a first step and a time (`priorities.md`).
-4. `day_log.py close` records done, rolled (with the reason chosen) and tomorrow's top task. Offer to build tomorrow's Today page now.
+4. `day_log.py close` records done, rolled (with the reason chosen) and tomorrow's top task. Tomorrow's `day_plan.py roll` proposes that one thing as the top task and carries each reason as a note. Offer to build tomorrow's Today page now.
 5. **End the day:** "You're done for the day." Switching off in the evening is part of the plan.
 
 ## 2. Weekly review ("plan my week"), about 15 minutes
 
-1. **Wins first:** the list of what got done this week, from the log.
+1. **Wins first:** every item marked done this week, from the day plans.
 2. **Real numbers, each with its source:** from the log (days planned, top task done, focus blocks, handoffs), §12 metrics, or numbers the member types, labeled "typed". No estimates.
 3. **Three big goals for next week,** each tied to a §26 goal or the 30-day priority.
 4. **Time reserved for each goal** as proposed focus blocks across the week. Preview them as a numbered list, then the member's yes, then add only what was approved.
 5. **One thing to hand off** next week (`delegation.md`).
-6. **Monday is a fresh start.** Nothing from this week is carried as a pile.
+6. **Monday is a fresh start.** Nothing from this week is carried as a pile: after a recorded review, Monday's `day_plan.py roll` puts last week's open items in later, out of sight.
 7. `day_log.py week` records it; `day_today.py build-week` makes the Week page.
 
 ## 3. CEO Day ("run my CEO Day"), once a month, about an hour

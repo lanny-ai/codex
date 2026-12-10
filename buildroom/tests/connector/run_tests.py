@@ -441,6 +441,79 @@ console.log(JSON.stringify(out));await b.close();})();
         check("bad JSON: 400", post(url, None, key, raw=b"{nope")[0] == 400)
         check("batch: 400", post(url, [{"jsonrpc": "2.0", "id": 1, "method": "ping"}], key)[0] == 400)
 
+        # ---- downloads: a session's scripts and references, to a current member's own key only (PROD-2, PROD-15) -----
+        def fetch(path, headers=None):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(base + path, headers=headers or {}), timeout=10) as r:
+                    return r.status, r.read(), dict(r.headers)
+            except urllib.error.HTTPError as e:
+                return e.code, e.read(), dict(e.headers)
+        cd = ROOT / "skills/buildroom-command-day"
+        s, body, h = fetch(f"/mcp/{key}/file/buildroom-command-day/scripts/day_check.py")
+        check("download: a current member gets a script, byte for byte, as plain text", s == 200 and body == (cd / "scripts/day_check.py").read_bytes()
+              and h.get("Content-Type") == "text/plain; charset=utf-8" and h.get("X-Content-Type-Options") == "nosniff", (s, h))
+        s, body, _ = fetch(f"/mcp/{key}/file/buildroom-command-day/references/safety.md")
+        check("download: a reference text file too", s == 200 and body == (cd / "references/safety.md").read_bytes(), s)
+        s, body, _ = fetch(f"/mcp/{grace_key}/file/buildroom-command-day/scripts/day_plan.py")
+        check("download: a member inside the grace days still gets it", s == 200, s)
+        s, body, _ = fetch("/mcp/br_not-a-real-key/file/buildroom-command-day/scripts/day_check.py")
+        check("download: an unknown key is refused (401), nothing served", s == 401 and b"import" not in body, s)
+        members_cli(mf, "lapse", "gone@example.com")
+        for k, why in ((lapsed_key, "a lapsed member"), (old_key, "an expired member")):
+            s, body, _ = fetch(f"/mcp/{k}/file/buildroom-command-day/scripts/day_check.py")
+            check(f"download: {why} is refused (403), nothing served", s == 403 and b"import" not in body, s)
+        members_cli(mf, "reactivate", "gone@example.com")
+        for path, why in ((f"/mcp/{key}/file/buildroom-command-day/scripts/../SKILL.md", "a .. step"),
+                          (f"/mcp/{key}/file/buildroom-command-day/scripts/%2e%2e/SKILL.md", "an encoded .. step"),
+                          (f"/mcp/{key}/file/buildroom-command-day//etc/passwd", "an absolute path"),
+                          (f"/mcp/{key}/file/buildroom-command-day/SKILL.md", "a file outside scripts/ and references/"),
+                          (f"/mcp/{key}/file/buildroom-command-day/assets/demo/README.md", "an assets/ file"),
+                          (f"/mcp/{key}/file/buildroom-command-day/scripts", "a folder (no listing)"),
+                          (f"/mcp/{key}/file/buildroom-command-day/scripts/", "a folder with a slash (no listing)"),
+                          (f"/mcp/{key}/file/buildroom-command-day/scripts/nope.py", "a file that is not there"),
+                          (f"/mcp/{key}/file/buildroom-nope/scripts/day_check.py", "an unknown session"),
+                          (f"/mcp/{key}/file/..%2fconnector/scripts/server.py", "a session name with an encoded slash")):
+            s, body, _ = fetch(path)
+            check(f"download: refused for {why}", s in (400, 404) and b"import " not in body, (s, body[:80]))
+        bin_skill = ROOT / "skills/buildroom-command-day/scripts/zz-test.png"
+        try:
+            bin_skill.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00")
+            s, body, _ = fetch(f"/mcp/{key}/file/buildroom-command-day/scripts/zz-test.png")
+            check("download: a binary file is never served", s in (404, 415) and not body.startswith(b"\x89PNG"), s)
+        finally:
+            bin_skill.unlink()
+        big = ROOT / "skills/buildroom-command-day/references/zz-test-big.md"
+        try:
+            big.write_text("x" * (server.MAX_DOWNLOAD + 1))
+            s, _, _ = fetch(f"/mcp/{key}/file/buildroom-command-day/references/zz-test-big.md")
+            check("download: a file over the size cap is refused (413)", s == 413, s)
+        finally:
+            big.unlink()
+
+        # the set-up command: one line that saves all six scripts, through the route above
+        t_cd, _ = text(call(url, key, "buildroom_start_session", {"skill": "buildroom-command-day"})[1])
+        m = re.search(r'^(python3 -c ".*")$', t_cd, re.M)
+        check("set up: Command Day's start_session gives one python3 command, with the never-repeat note",
+              m and "Set up on this computer" in t_cd and "never show it, repeat it in a reply or save it in a file" in t_cd and "curl" not in t_cd, t_cd[-900:])
+        if m:
+            dest = Path(tempfile.mkdtemp(prefix="br-setup-"))
+            try:
+                r = subprocess.run([sys.executable, "-I", "-c", m.group(1)[len('python3 -c "'):-1]], cwd=str(dest), capture_output=True, text=True, timeout=60)
+                got = sorted(p.name for p in (dest / "buildroom-command-day/scripts").glob("*.py"))
+                want = sorted(p.name for p in (cd / "scripts").glob("*.py"))
+                check("set up: the command saves all six scripts, byte for byte, and says so", r.returncode == 0 and got == want and len(got) == 6
+                      and all((dest / "buildroom-command-day/scripts" / n).read_bytes() == (cd / "scripts" / n).read_bytes() for n in got)
+                      and "Saved 6 scripts" in r.stdout, (r.stdout, r.stderr, got))
+                vr = subprocess.run([sys.executable, "-B", str(dest / "buildroom-command-day/scripts/day_check.py"), "version"], cwd=str(dest), capture_output=True, text=True)
+                check("set up: the saved scripts run and report their version", vr.returncode == 0 and "Command Day scripts" in vr.stdout, vr.stdout)
+            finally:
+                shutil.rmtree(dest, ignore_errors=True)
+        t_os, _ = text(call(url, key, "buildroom_start_session", {"skill": "buildroom-os"})[1])
+        check("set up: a session that does not ask for it gets no command (and no key)", "python3 -c" not in t_os and key not in t_os)
+        check("set up: the command is built only for a safe address and key", server.setup_command("https://x.test", "a b", "s", ["scripts/a.py"]) == ""
+              and server.setup_command("javascript:x", key, "s", ["scripts/a.py"]) == "" and server.setup_command("https://x.test", key, "s", []) == "")
+        check("set up: the key never reaches the usage log", key not in log.read_text())
+
         # ---- logs and secrets ---------------------------------------------------------------
         lines = log.read_text().splitlines()
         check("usage log: one line per tool call, with member, tool, skill, outcome",

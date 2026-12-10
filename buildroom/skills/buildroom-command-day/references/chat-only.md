@@ -4,9 +4,9 @@ When no script can run (the Claude app, or claude.ai through the connector), Com
 
 ## 1. The plan in the chat
 
-- Read the calendar through the member's connector if this conversation has one; otherwise the member pastes or types the day.
+- Read the calendar through the member's connector if this conversation has one (Google, Microsoft 365, or GoHighLevel's own connector); otherwise the member pastes or types the day. After a GoHighLevel or Calendly read, ask what else is on the day: those show their own bookings only.
 - Do the time math by hand with the same rules as `day-shape.md`: free time inside work hours, about 70% of it for tasks, a 10-minute buffer after every block, nothing over a meeting, the top task in peak hours when it fits.
-- Write the plan as short lines that read well on a phone: the one top task with why it pays and its source, the first step and the start time, two or three next, the day's schedule, what's waiting on me, and one thing they might be forgetting.
+- Write the plan as short lines that read well on a phone: the one top task with why it pays and its source, the first step and the start time, two next, the day's schedule, what's waiting on me, and one thing they might be forgetting.
 - Check it yourself against `safety.md` and `priorities.md`, and say which you checked.
 
 ## 2. Writes still need a yes
@@ -32,4 +32,4 @@ Each session, ask them to paste the last block before planning. With no log, pla
 
 ## 4. What needs a terminal
 
-The GoHighLevel and Calendly readers, the Today page file, the local log, the checker, and GoHighLevel workflows and tasks. In chat, a handoff brief for Agent Forge or Build It is written in the chat for the member to copy.
+The GoHighLevel key reader (`day_calendar.py read --source ghl`) and the Calendly reader, the Today page file, the local log, the checker, and GoHighLevel workflows and tasks. In chat, a handoff brief for Agent Forge or Build It is written in the chat for the member to copy.

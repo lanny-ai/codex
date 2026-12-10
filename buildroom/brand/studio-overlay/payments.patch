@@ -187,7 +187,7 @@ index 3b1a185..f525338 100644
 +                return ok(text_result(refusal(reason), True))
              with self.lock:
                  self._pending = None
-                 result = self.call_tool(member, name, params.get("arguments"))
+                 result = self.call_tool(member, name, params.get("arguments"), key, base)
 @@ -613,6 +637,8 @@ def make_handler(app):
                      return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                  except OSError:

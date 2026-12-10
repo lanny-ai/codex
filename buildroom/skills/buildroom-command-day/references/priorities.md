@@ -42,7 +42,7 @@ A plan with a when, a where and a first step is much more likely to happen than 
 
 ## 5. Next and later
 
-- **Next:** two or three tasks at most, each with a rough time. Together with the top task, never more than three items are shown first.
+- **Next:** two tasks at most, each with a rough time. Together with the top task, never more than three items are shown first.
 - **Later:** everything else, out of sight, with a neutral count ("Six things, out of sight until you want them"). No red, no overdue word.
 
 ## 6. When a 30-day priority is locked

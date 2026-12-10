@@ -21,17 +21,17 @@ Read first: start with the calendar read. Add the write permissions only when th
 
 ## 3. The member's user id (for focus blocks, and to assign tasks to them)
 
-A focus block goes on the member's own time, which GoHighLevel knows by their user id. In GoHighLevel: Settings, then My Staff (or Team), open the member's own name, and copy the user id shown there. Then run `python3 ghl_day.py save-user-id <id>`. It changes one line in `.env` and prints only "Saved GHL_USER_ID". Test first: the place of the id on the screen can differ by account.
+A focus block goes on the member's own time, which GoHighLevel knows by their user id. In GoHighLevel: Settings, then My Staff (or Team), open the member's own name, and copy the user id shown there. Then run `python3 <skill>/scripts/ghl_day.py save-user-id <id>` from the folder that holds the Business File and `.env`. It changes one line in `.env` and prints only "Saved GHL_USER_ID". Test first: the place of the id on the screen can differ by account.
 
 ## 4. The member's own contact (for their own tasks)
 
-A GoHighLevel task sits on a contact. For the member's own work, use a contact for the member themselves: find it with `python3 ghl_day.py contacts --query-file command-day/inbox/contact.txt` (the member's name on the first line), then run `python3 ghl_day.py save-self-contact <id>`. It prints only "Saved GHL_SELF_CONTACT_ID".
+A GoHighLevel task sits on a contact. For the member's own work, use a contact for the member themselves: find it with `python3 <skill>/scripts/ghl_day.py contacts --query-file command-day/inbox/contact.txt` (the member's name on the first line), then run `python3 <skill>/scripts/ghl_day.py save-self-contact <id>`. It prints only "Saved GHL_SELF_CONTACT_ID".
 
 ## 5. Workflows the member can hand work to
 
 Command Day never builds a workflow, and it cannot see a workflow's steps. A workflow can be started only when:
 
-1. The member lists it in Business File §26 *Automations I can hand work to*, with what it does in their own words, such as `New enquiry welcome · sends my welcome email and a link to book a call · GoHighLevel workflow`.
+1. The member lists it in Business File §26 *Automations I can hand work to*, with what it does in their own words, such as `New inquiry welcome · sends my welcome email and a link to book a call · GoHighLevel workflow`.
 2. It is published in GoHighLevel (`ghl_day.py workflows` shows the status).
 3. The member picks one contact by name.
 

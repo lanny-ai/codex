@@ -17,13 +17,13 @@ Commands (run from the folder that holds the Business File):
         a GoHighLevel task on a contact (the member's own contact for their own work), assigned to them when saved.
   python3 ghl_day.py save-user-id ID                 saves GHL_USER_ID in .env and prints only "Saved GHL_USER_ID"
   python3 ghl_day.py save-self-contact ID            saves GHL_SELF_CONTACT_ID in .env and prints only "Saved GHL_SELF_CONTACT_ID"
-  Each takes [--env .env].
+  Each takes [--env .env]; save-user-id and save-self-contact change only a file named .env inside this folder.
 
 Without --yes a write command reads and prints the plan, and says "Nothing was changed". --yes is for a live session
 with the member, never a scheduled run: it also needs the member's yes recorded with day_log.py approve for this item as
 it stands now (a changed item needs a new yes), and each write gets an idempotency key, so a second run is refused as
 already done. A write is never sent twice: after an unclear answer, the member checks GoHighLevel and gives a new yes
-before it is tried again.
+before it is tried again. A lock file (command-day/.sending.lock) lets only one --yes run check and send at a time.
 
 Never: an appointment write, a change to or removal of any event, messages, a new workflow, or the setting that skips
 free-slot checks. Every endpoint is listed, with its doc page and permission, in references/ghl-endpoints.md.
@@ -38,14 +38,27 @@ Output: lines, one NEXT line. Exit 0 done, 1 stopped or refused, 2 bad command.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
+for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which cannot print an emoji in a calendar title
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
 import datetime, http.client, json, os, re, tempfile, time  # noqa: E402
 import urllib.error  # noqa: E402
 import urllib.parse  # noqa: E402
 import urllib.request  # noqa: E402
 from pathlib import Path  # noqa: E402
 
+VERSION = "1.1"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import day_check as dc  # noqa: E402
+try:
+    import day_check as dc  # noqa: E402
+except ImportError:
+    dc = None
+if getattr(dc, "VERSION", None) != VERSION:
+    print("day_check.py is missing beside this script, or it is from another version of Command Day. Nothing was changed.")
+    print("NEXT: Set up Command Day on this computer again (SKILL.md, Set up on this computer), then run this again.")
+    sys.exit(2)
+LOCK = "command-day/.sending.lock"
+STALE = 600  # seconds after which a lock left by a stopped run is cleared
 
 API = "https://services.leadconnectorhq.com"
 API_HOST = "services.leadconnectorhq.com"
@@ -101,8 +114,17 @@ def hide(text):
 def finish(lines, nxt, code=0):
     for x in lines:
         print(hide(x))
-    print("NEXT: " + hide(nxt))
+    print("NEXT: " + dc.tell(hide(nxt)))
     return code
+
+
+def helper(name):
+    """Another Command Day script this one needs, imported; a plain stop when it is not saved beside this one."""
+    try:
+        return __import__(name)
+    except ImportError:
+        raise Stop("This needs {}.py saved beside ghl_day.py, and it is not there. Nothing was changed.".format(name),
+                   "Set up Command Day on this computer again (it saves all six scripts), then run this again.")
 
 
 def opt(args, name, default=None):
@@ -267,7 +289,7 @@ class GHL:
             return Stop("GoHighLevel answered with a redirect ({}) to another address. The key is never sent on to another address, "
                         "so nothing more was sent.".format(code), "Make sure GHL_API_BASE is not set, then run the same command again.")
         if code in (401, 403) and "scope" in msg.lower():
-            return Stop("GoHighLevel accepted the key, but the integration is missing the permission {} ({}), which {} needs. {}".format(
+            return Stop("GoHighLevel accepted the key, but the integration is missing the permission {} ({}), needed for {}. {}".format(
                 label, scope, WHAT[name], nothing), perm)
         if code == 401:
             return Stop("GoHighLevel did not accept the key (401). It may have been changed or deleted. " + nothing,
@@ -398,12 +420,11 @@ def automations(bf):
 
 def member_tz():
     """(tzinfo, its name) from the log, §26 or this computer."""
-    import day_calendar
-    tz, name, _ = day_calendar.member_zone([])
+    tz, name, where = helper("day_calendar").member_zone([])
     if tz is None:
-        tz = datetime.datetime.now().astimezone().tzinfo
-        name = "this computer's time zone"
-    return tz, name
+        raise Stop("This computer cannot use the time zone \"{}\", so the times sent to GoHighLevel would be wrong. Nothing was changed.".format(name),
+                   "On Windows run: py -m pip install tzdata, then run this again; or run day_log.py init --tz with the member's offset, such as -06:00.")
+    return tz, ("this computer's time zone, UTC" + name if where == "this computer" else name)
 
 
 def at(date, hhmm, tz):
@@ -415,8 +436,8 @@ def at(date, hhmm, tz):
     return datetime.datetime(y, m, d, n // 60, n % 60, tzinfo=tz).isoformat()
 
 
-def plan_block(g, date, item):
-    day = {"date": date, "events": [], "writes": [dict(item, status="proposed")]}
+def plan_block(g, date, item, source):
+    day = {"date": date, "events": [], "writes": [dict(item, status="proposed")], "source": source}
     fix, _ = dc.check_writes(day)
     if fix:
         raise Stop("This block cannot be added as it stands: {} Nothing was changed.".format(fix[0][1]), "Fix the day plan, preview it again and ask for a new yes.")
@@ -493,8 +514,41 @@ def unclear_since(log, key):
                 and w.get("status") == "unclear"] or [""])
 
 
+def take_lock():
+    """True when this run holds the sending lock; False when another run holds it now."""
+    p = Path.cwd() / LOCK
+    try:
+        if p.exists() and time.time() - p.stat().st_mtime > STALE:
+            p.unlink()
+        fd = os.open(str(p), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        os.write(fd, str(os.getpid()).encode("ascii"))
+        os.close(fd)
+        return True
+    except FileExistsError:
+        return False
+    except OSError:
+        return False
+
+
 def cmd_write(cmd, args):
-    import day_log as dl
+    if "--yes" not in args:
+        return write_once(cmd, args)
+    if not (Path.cwd() / "command-day").is_dir():
+        raise Stop("There is no Command Day log here, so there is no recorded yes. Nothing was changed.", "Run: python3 day_log.py init")
+    if not take_lock():
+        raise Stop("Another Command Day run is sending to GoHighLevel right now. Nothing was sent, so nothing is sent twice.",
+                   "Wait a minute, then run the same command again; it will say if it is already done.")
+    try:
+        return write_once(cmd, args)
+    finally:
+        try:
+            (Path.cwd() / LOCK).unlink()
+        except OSError:
+            pass
+
+
+def write_once(cmd, args):
+    dl = helper("day_log")
     raw = opt(args, "--day") or opt(args, "--date")
     if not raw or not opt(args, "--item"):
         raise Bad("Give --day <date> (or the day file) and --item <id>.")
@@ -526,9 +580,12 @@ def cmd_write(cmd, args):
             raise Stop("The last try for {} had no clear answer, so it may already be in GoHighLevel. Nothing was sent.".format(iid), GHL.doubt_next())
     g = GHL(opt(args, "--env") or ".env")
     if cmd == "block":
-        lines, name, body, ids = plan_block(g, d, item)
+        lines, name, body, ids = plan_block(g, d, item, day.get("source") if isinstance(day.get("source"), dict) else {})
     elif cmd == "enroll":
-        lines, name, body, ids = plan_enroll(g, item, dc.business_file(opt(args, "--file")))
+        bfp = opt(args, "--file")
+        if bfp is not None and not dc.safe_path(bfp):
+            raise Bad("--file must be the Business File, inside this folder.")
+        lines, name, body, ids = plan_enroll(g, item, dc.business_file(dc.safe_path(bfp) if bfp else None))
     else:
         lines, name, body, ids = plan_task(g, d, item)
     if not yes:
@@ -539,7 +596,7 @@ def cmd_write(cmd, args):
     try:
         got = g.call(name, body, ids=ids)
     except Doubt:
-        log["writes"].append({"date": d, "item": iid, "key": key, "status": "unclear", "at": dl.now()})
+        log["writes"].append({"date": d, "item": iid, "key": key, "status": "unclear", "at": dl.now(), "t": time.time()})
         dl.save_log(log)
         raise
     task = got.get("task") if isinstance(got.get("task"), dict) else {}
@@ -574,8 +631,13 @@ def cmd_save(name, args):
     if not re.fullmatch(pattern, value):
         raise Stop("That does not look like a GoHighLevel id. Nothing was saved.", "Copy the id again (references/ghl-setup.md), then run this again.")
     path = Path(opt(args, "--env") or ".env")
-    if path.is_symlink():
-        path = path.resolve()
+    try:
+        inside = path.name == ".env" and path.resolve().parent == Path.cwd().resolve()
+    except OSError:
+        inside = False
+    if not inside or path.is_symlink():
+        raise Stop("This changes only the .env file in this folder, never another file or a link to one. Nothing was saved.",
+                   "Run it from the folder that holds the Business File and the .env file, with no --env (or --env .env).")
     if not path.is_file():
         raise Stop("No .env file at {}. Nothing was saved.".format(path), "Save the GoHighLevel key first with the Key Ring (\"Add my GoHighLevel key\").")
     old = path.read_bytes()

@@ -30,10 +30,11 @@
  "planned_minutes": 30,
  "left_out_minutes": 0,
  "top": {
-  "id": "T3",
+  "id": "C1",
   "title": "Write Thursday's library talk outline",
   "minutes": 30,
   "pile": "top",
+  "note": "chosen last night as today's one thing",
   "payoff": {
    "text": "Most of my clients first meet me at a library talk.",
    "source": "you said"
@@ -47,28 +48,28 @@
  "next": [],
  "later": [
   {
-   "id": "T4",
+   "id": "C2",
    "title": "Update the speaker bio",
    "minutes": 20,
    "pile": "later",
    "note": "carried from Tuesday"
   },
   {
-   "id": "T5",
+   "id": "C3",
    "title": "Tidy the shared drive",
    "minutes": 30,
    "pile": "later",
    "note": "carried from Tuesday"
   },
   {
-   "id": "T6",
+   "id": "C4",
    "title": "Order new business cards",
    "minutes": 15,
    "pile": "later",
    "note": "carried from Tuesday"
   },
   {
-   "id": "T7",
+   "id": "C5",
    "title": "Sort the workshop photos",
    "minutes": 20,
    "pile": "later",
@@ -88,7 +89,7 @@
  "blocks": [
   {
    "id": "B1",
-   "task": "T3",
+   "task": "C1",
    "start": "09:00",
    "end": "09:30",
    "buffer_end": "09:40",

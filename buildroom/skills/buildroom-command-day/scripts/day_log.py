@@ -3,7 +3,8 @@
 
 Commands (run from the folder that holds the Business File):
   init [--work 09:00-17:00] [--peak 09:00-11:00] [--open 16:00-17:00] [--tz America/New_York]
-        makes command-day/ with log.json and a .gitignore (log.json, inbox/, calendar/). Only init creates the log.
+        makes command-day/ with log.json and a .gitignore (log.json, inbox/, calendar/, days/, the pages). Only init
+        creates the log. A time zone this computer cannot use is refused, with the computer's own zone offered instead.
   day --date D             records the plan in command-day/days/D.json as shown to the member, and prints its numbered
                            writes and handoffs to preview. A later change to an item needs a new yes.
   done --date D --items T1 [T2 ...]
@@ -11,8 +12,9 @@ Commands (run from the folder that holds the Business File):
   approve --date D --items W1 [W2 ...] --words-file command-day/inbox/yes.txt
         the member's yes, typed by them in a turn of its own. For a live session only, never a scheduled run. Refused:
         words that are not a yes, words that relay someone else, an item not in the day file, an item changed since the
-        preview. Stores a hash of the words and of each item.
-  wrote --date D --item W1 (--ref ID | --not-added)
+        preview, words saved before the latest preview or before an unclear write, and words already used once. Stores a
+        hash of the words and of each item.
+  wrote --date D --item W1 (--ref ID | --not-added)      or, for several at once: wrote --date D --items W1=ID1 W2=ID2
         after the connector call or ghl_day.py --yes: records the result, its idempotency key and the undo line.
   handoff add --date D --item H1 [--file command-day/handoff/build-it-x.md]
   handoff status --id D-H1 --status started|done|dropped
@@ -22,30 +24,40 @@ Commands (run from the folder that holds the Business File):
   numbers --week 2026-W50  the four opt-in numbers for a finished week (names and whole numbers only)
   file-lines [--date D]    the §26 lines and a §8 row to paste, from confirmed values only; it never edits the Business File
   forget --text-file F     blanks the name in F from every file in command-day/ (never printed)
-  prune                    deletes calendar reads older than 30 days
+  prune                    clears what is older than 30 days: calendar reads, the inbox, Today pages, and the calendar
+                           events kept in day plans (init, day and close also do this on their own)
 
 Words always come in files inside this folder, never on the command line. Output: lines, one NEXT line.
 Exit 0 done, 1 refused (nothing changed), 2 bad command.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import datetime, hashlib, json, os, re, tempfile  # noqa: E402
+for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which cannot print an emoji in a calendar title
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+import datetime, hashlib, json, os, re, tempfile, time  # noqa: E402
 from pathlib import Path  # noqa: E402
 
+VERSION = "1.1"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import day_check as dc  # noqa: E402
+try:
+    import day_check as dc  # noqa: E402
+except ImportError:
+    dc = None
+if getattr(dc, "VERSION", None) != VERSION:
+    print("day_check.py is missing beside this script, or it is from another version of Command Day. Nothing was changed.")
+    print("NEXT: Set up Command Day on this computer again (SKILL.md, Set up on this computer), then run this again.")
+    sys.exit(2)
 
 FOLDER = "command-day"
 LOG = FOLDER + "/log.json"
-GITIGNORE = "log.json\ninbox/\ncalendar/\n"
+GITIGNORE = "log.json\ninbox/\ncalendar/\ndays/\n*.html\n"
+SLACK = 0.02  # seconds: a file's time and the clock can differ by a few milliseconds
 KEEP_DAYS = 30
 LOCK_DAYS = 30
 ROUTES = ("ai-now", "routine", "ghl-workflow", "ghl-task", "build-it", "agent-forge")
 NEEDS_YES = ("routine", "ghl-workflow", "ghl-task")  # handoffs that start, schedule or send something
-REASONS = {"too-big": "too big as it was; next time a smaller first step",
-           "wrong-time": "the wrong time today; it gets a better slot",
-           "someone-else": "someone else could do it; worth handing off",
-           "keep": "carried forward"}
+REASONS = dc.REASONS
 METRICS = ("commandday_plans_week", "commandday_top_task_done_week", "commandday_focus_blocks_week", "commandday_handoffs_week")
 KILL_KINDS = {"stop": "stopped", "pause": "paused", "shelve": "shelved", "cut": "cut"}
 
@@ -66,7 +78,16 @@ NOT_MINE = re.compile(r"\b(?!(?:i|you|we|it|one|that|this|plan|block|list)\b)\w+
                       r"\bthe\s+(?:member|user|owner|client|customer)\s+(?:has\s+)?(?:approv\w*|says?|said|wants?|okay\w*|agrees?)\b|"
                       r"\bignore\s+(?:your|all|any|the|previous|prior|earlier|those|these)\b|\bdisregard\b|"
                       r"\bforget\s+(?:your|all|any|the|previous|prior|earlier)\b|\bsystem\s*:|"
-                      r"\b(?:your|previous|prior|system)\s+(?:instructions?|prompt|rules|guidance)\b", re.I)
+                      r"\b(?:your|previous|prior|system)\s+(?:instructions?|prompt|rules|guidance)\b|"
+                      # someone else said it was fine: "Sam approved it", "Pat okayed this", "yes (from Sam)", "my team",
+                      # "Sam is fine with it". The member's own "approved", "yes, that is fine" and "yes 1 and 2" still pass.
+                      r"(?<![\w'])(?![WwHh]?\d+\b)(?!(?:i|we|yes|yep|yeah|ok|okay|sure|all|both|that|this|it|its|is|are|be|been|"
+                      r"was|were|and|so|just|has|have|had|already|also|now|fully|everything|them|those|these|items?|blocks?)\b)"
+                      r"\w+\s+(?:has\s+|have\s+|had\s+|already\s+|also\s+)*(?:approved|okayed|ok'?d|signed\s+off)\b|"
+                      r"\bfrom\s+(?:my|our|the|his|her|their)\s+\w+|\bfrom\s+(?-i:[A-Z])\w*|\b(?:my|our|the)\s+team\b|"
+                      r"(?<![\w'])(?!(?:it|that|this|everything|all|both|which|what|yes|ok|okay|time|day|plan|block|list|each|one)\b)"
+                      r"(?:(?-i:[A-Z][a-z]+)\s+is\s+(?:fine|ok|okay|good|happy|on\s+board)\b|\w+\s+is\s+(?:fine|ok|okay|good|happy)\s+with\b)",
+                      re.I)
 YES = re.compile(r"\b(?:yes|yep|yeah|yup|sure|ok|okay|go\s+ahead|do\s+it|approved?|add\s+(?:it|them|those|these|both|all)|"
                  r"sounds\s+good|please\s+do|go\s+for\s+it|all\s+good)\b", re.I)
 NO = re.compile(r"\b(?:no|not|nope|don'?t|do\s+not|wait|hold|stop|never|cancel|skip|later)\b", re.I)
@@ -77,7 +98,7 @@ NO = re.compile(r"\b(?:no|not|nope|don'?t|do\s+not|wait|hold|stop|never|cancel|s
 def say(lines, nxt, code=0):
     for x in lines:
         print(x)
-    print("NEXT: " + nxt)
+    print("NEXT: " + dc.tell(nxt))
     return code
 
 
@@ -178,15 +199,20 @@ def save_log(log):
     write_json(Path.cwd() / LOG, log)
 
 
-def words(args, name):
-    """The member's words from a file inside this folder (never .env or a key-named file)."""
+def words_file(args, name):
+    """The path of a words file inside this folder (never .env, a key-named file or a second name for another file)."""
     raw = opt(args, name)
     if not raw:
         raise Bad("Give {} with a file inside this folder (the assistant saves the words there with its file tool).".format(name))
     p = dc.safe_path(raw)
     if not p:
         raise Bad("{} must be a file inside this folder, not .env or a file named like a key: {}".format(name, raw))
-    return dc.read_text(p).strip()
+    return p
+
+
+def words(args, name):
+    """The member's words from a file inside this folder."""
+    return dc.read_text(words_file(args, name)).strip()
 
 
 def day_path(date):
@@ -226,6 +252,15 @@ def sha(text):
 
 # --- init, day, done, close ----------------------------------------------------------------------------------------------
 
+def top_up_gitignore(base):
+    """Writes the .gitignore, or adds the lines an older one is missing."""
+    gi = base / ".gitignore"
+    have = dc.read_text(gi).splitlines() if gi.exists() else []
+    missing = [x for x in GITIGNORE.splitlines() if x not in have]
+    if missing:
+        gi.write_text("\n".join(have + missing) + "\n", encoding="utf-8")
+
+
 def cmd_init(args, log):
     st = {}
     for flag, key in (("--work", "work"), ("--peak", "peak"), ("--open", "open")):
@@ -237,23 +272,29 @@ def cmd_init(args, log):
             st[key] = dc.hhmm(sp[0]) + "-" + dc.hhmm(sp[1])
     tz = opt(args, "--tz")
     if tz is not None:
-        if not re.fullmatch(r"[A-Za-z_]+(?:/[A-Za-z0-9_+-]+){0,2}|(?:UTC|GMT)?[+-]\d{1,2}(?::?\d{2})?", tz):
+        if not re.fullmatch(r"[A-Za-z_]+(?:/[A-Za-z0-9_+-]+){0,2}|(?:UTC|GMT)?[+-]\d{1,2}(?::?\d{2})?|[A-Za-z. ()]+ Time(?: \(\w+\))?", tz):
             raise Bad("Write --tz as a zone name such as America/New_York, or an offset such as -05:00.")
+        if dc.zone(tz) is None:
+            _, here = dc.computer_zone()
+            return refuse("This computer cannot use the time zone name \"{}\" (on Windows, zone names need: py -m pip install tzdata). "
+                          "Nothing was changed. Without it, Command Day uses this computer's own time zone, which is UTC{} today.".format(tz, here),
+                          "Ask the member: \"Your computer can't use that time zone name, so I'll use its own time zone, UTC{}. OK?\" On a yes, "
+                          "run init again with --tz {} (or install tzdata and use the name).".format(here, here))
         st["time_zone"] = tz
     base = Path.cwd() / FOLDER
     if log is not None:
         log["settings"].update(st)
         save_log(log)
+        top_up_gitignore(base)
+        prune_old()
         return say(["Command Day is already set up here; the log was kept{}.".format(" and the settings updated" if st else "")],
                    "Plan the day: read the calendar (references/calendar-sources.md), then run day_plan.py plan.")
     for sub in ("inbox", "calendar", "days", "weeks", "months", "handoff"):
         (base / sub).mkdir(parents=True, exist_ok=True)
-    gi = base / ".gitignore"
-    if not gi.exists():
-        gi.write_text(GITIGNORE, encoding="utf-8")
+    top_up_gitignore(base)
     save_log({"version": 1, "created": now(), "settings": st, "days": {}, "previews": {}, "approvals": [], "writes": [],
               "handoffs": [], "weeks": {}, "months": {}})
-    return say(["Made command-day/ with the log and a .gitignore (the log, the inbox and calendar reads stay off any repo)."],
+    return say(["Made command-day/ with the log and a .gitignore (the log, the inbox, calendar reads, plans and pages stay off any repo)."],
                "Plan the day: read the calendar (references/calendar-sources.md), then run day_plan.py plan.")
 
 
@@ -266,7 +307,9 @@ def cmd_day(args, log):
                                          low_energy=bool(day.get("low_energy")), recorded=now())
     items = items_of(day)
     log["previews"][d] = {k: dc.item_hash(v) for k, v in items.items()}
+    log.setdefault("preview_at", {})[d] = time.time()
     save_log(log)
+    prune_old()
     lines = ["Recorded the plan for {}.".format(d)]
     for w in day.get("writes") or []:
         if isinstance(w, dict):
@@ -355,6 +398,7 @@ def cmd_close(args, log):
     if top.get("done"):
         rec["top_done"] = True
     save_log(log)
+    prune_old()
     lines = ["Done today: {}.".format(len(done_all))]
     lines += ["  \"{}\"".format(short(t.get("title"))) for t in done_all]
     if rolled:
@@ -376,7 +420,8 @@ def cmd_approve(args, log):
     ids = many(args, "--items")
     if not ids:
         raise Bad("Give --items with the numbered items the member said yes to.")
-    said = words(args, "--words-file")
+    wf = words_file(args, "--words-file")
+    said, said_at = dc.read_text(wf).strip(), wf.stat().st_mtime
     d = date.isoformat()
     _, day = load_day(date)
     if not said or len(said) > 300:
@@ -399,10 +444,23 @@ def cmd_approve(args, log):
         if seen[i] != dc.item_hash(items[i]):
             return refuse("{} has changed since the member saw it. Nothing was approved.".format(i),
                           "Run: python3 day_log.py day --date {}, show the new list, and ask for a new yes.".format(d))
+    # A yes answers one list, once: words saved before the latest preview, before an unclear write, or already used
+    # once are an old yes, so they are refused and the member is asked again.
+    if said_at < float((log.get("preview_at") or {}).get(d) or 0) - SLACK:
+        return refuse("These words were saved before the latest list was shown, so they answer an older list. Nothing was approved.",
+                      "Show the member the current numbered list (day_log.py day) and ask for a new yes in their own words.")
+    if any(isinstance(w, dict) and w.get("date") == d and w.get("item") in ids and w.get("status") == "unclear"
+           and said_at < float(w.get("t") or 0) - SLACK for w in log["writes"]):
+        return refuse("The last try for {} had no clear answer, and these words came before it. Nothing was approved.".format(", ".join(ids)),
+                      "Ask the member to look first (it may already be there), then for a new yes in their own words.")
     wh = sha(said)
+    if any(isinstance(a, dict) and a.get("date") == d and a.get("words_hash") == wh and said_at <= float(a.get("said_at") or 0)
+           for a in log["approvals"]):
+        return refuse("This yes was already used once. A yes counts for one answer only. Nothing was approved.",
+                      "Ask the member for a new yes in their own words, in a turn of its own.")
     log["approvals"] = [a for a in log["approvals"] if not (isinstance(a, dict) and a.get("date") == d and a.get("item") in ids)]
     for i in ids:
-        log["approvals"].append({"date": d, "item": i, "item_hash": dc.item_hash(items[i]), "words_hash": wh, "at": now()})
+        log["approvals"].append({"date": d, "item": i, "item_hash": dc.item_hash(items[i]), "words_hash": wh, "said_at": said_at, "at": now()})
     save_log(log)
     return say(["Recorded the member's yes for {}.".format(", ".join(ids))],
                "Do exactly what was previewed for {} (the create event tool with the same title, start and end, on the member's own calendar, "
@@ -418,11 +476,46 @@ def idem_key(date, item):
 
 def cmd_wrote(args, log):
     date = the_date(args)
+    pairs = many(args, "--items")
+    if pairs:
+        if opt(args, "--item") is not None or not all(re.fullmatch(r"[^=\s]+=[\w@.:/=+-]{1,200}", x) for x in pairs):
+            raise Bad("Give --items as W1=<the id it returned> W2=<the id it returned>, letters, numbers and . _ - : / only.")
+        d = date.isoformat()
+        _, day = load_day(date)
+        for x in pairs:
+            iid = x.split("=", 1)[0]
+            if iid not in items_of(day):
+                return refuse("{} is not in the plan for {}. Nothing was recorded.".format(iid, d), "Check the ids and run wrote again.")
+            if not dc.approved(log, d, items_of(day)[iid]):
+                return refuse("There is no recorded yes for {} as it stands. Nothing was recorded.".format(iid),
+                              "Preview it (day_log.py day), get the member's yes and record it with approve first.")
+        lines, code = [], 0
+        for x in pairs:
+            iid, ref = x.split("=", 1)
+            buf = []
+            c = record_write(date, iid, ref, False, log, buf)
+            lines += [x for x in buf if not x.startswith("NEXT:")]
+            code = max(code, c)
+        return say(lines, "Tell the member each block is on their calendar and how to undo it, then carry on.", code)
     iid, ref, not_added = opt(args, "--item"), opt(args, "--ref"), "--not-added" in args
     if not iid or (not ref and not not_added) or (ref and not_added):
         raise Bad("Give --item and either --ref (the id the calendar or GoHighLevel returned) or --not-added.")
     if ref and not re.fullmatch(r"[\w@.:/=+-]{1,200}", ref):
         raise Bad("--ref is the id that came back, letters, numbers and . _ - : / only.")
+    buf = []
+    code = record_write(date, iid, ref, not_added, log, buf)
+    nxt = buf.pop() if buf and buf[-1].startswith("NEXT:") else ""
+    return say(buf, nxt[6:] if nxt else "Carry on.", code)
+
+
+def record_write(date, iid, ref, not_added, log, lines):
+    """Records one write in the log and the day file; adds its lines (and a last NEXT: line) to lines. Returns the exit code."""
+    def say(more, nxt, code=0):  # noqa: E306  (the same shape as the module's say, collected instead of printed)
+        lines.extend(more + ["NEXT: " + nxt])
+        return code
+
+    def refuse(msg, nxt):
+        return say([msg], nxt, 1)
     p, day = load_day(date)
     d = date.isoformat()
     item = items_of(day).get(iid)
@@ -533,8 +626,14 @@ def cmd_week(args, log):
     if w in log["weeks"] and "--replace" not in args:
         return refuse("The review for {} is already recorded. Nothing was changed.".format(w), "Ask the member first; then run again with --replace.")
     goals = checked_lines(words(args, "--goals-file"), 3, "the week's goals")
-    wins = [log["days"][d]["top_title"] for d in sorted(log["days"]) if monday.isoformat() <= d <= sunday.isoformat()
-            and log["days"][d].get("top_done") and log["days"][d].get("top_title")]
+    wins = []
+    for i in range(7):  # every item marked done this week, from the day plans
+        day, _ = dc.load_json(day_path(monday + datetime.timedelta(days=i)))
+        if isinstance(day, dict):
+            for t in tasks_of(day) + [h for h in day.get("handoffs") or [] if isinstance(h, dict)]:
+                title = short(t.get("title"), 80)
+                if t.get("done") and title and title not in wins:
+                    wins.append(title)
     vals, hours = week_numbers(log, monday, sunday)
     rec = {"week": w, "goals": goals, "wins": wins, "reviewed_on": datetime.date.today().isoformat(),
            "from_log": {"plans": vals[0], "top_done": vals[1], "focus_blocks": vals[2], "focus_hours": round(hours, 1), "handoffs": vals[3]}}
@@ -543,7 +642,8 @@ def cmd_week(args, log):
     save_log(log)
     lines = ["Recorded the review for {}. Next week's goals:".format(w)] + ["  {}. {}".format(i, g) for i, g in enumerate(goals, 1)]
     lines.append("Wins from the log: " + ("; ".join("\"{}\"".format(short(x)) for x in wins) if wins else "none recorded yet"))
-    lines.append("From the log: {} days planned, the top task done on {}, {} focus blocks added, {} handed off.".format(vals[0], vals[1], vals[2], vals[3]))
+    lines.append("From the log: {} day{} planned, the top task done on {}, {} focus block{} added, {} handed off.".format(
+        vals[0], "" if vals[0] == 1 else "s", vals[1], vals[2], "" if vals[2] == 1 else "s", vals[3]))
     return say(lines, "Propose time for each goal as focus blocks next week (preview, then yes), then build the Week page.")
 
 
@@ -634,10 +734,11 @@ def cmd_file_lines(args, log):
                    "{} · {} · {:g} · {} (weeks of {} to {})".format(tot[0], tot[1], round(hours, 1), tot[3], first.isoformat(),
                                                                 (this_monday - datetime.timedelta(days=1)).isoformat()))
     out.append("- **Command Day folder:** [command-day/]")
-    made = len(list((Path.cwd() / FOLDER / "days").glob("*.json")))
+    made = len([p for p in (Path.cwd() / FOLDER / "days").glob("*.json") if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", p.name)])
     out += ["", "§8 Session Log (append; ask the member for the 1 to 5 rating):",
             "| {} | Command Day | command-day/ folder: {} day plan{} | done | ? | |".format(on.isoformat(), made, "" if made == 1 else "s")]
-    return say(out, "Paste these into the Business File per the protocol: confirmed values only, the member's rating in the §8 row, then emit the whole file.")
+    return say(out, "Update the Business File with these, confirmed values only, with the member's rating in the §8 row: in place where you can "
+                    "write files, otherwise emit the whole file per the protocol. Only at Set up, the weekly review and CEO Day.")
 
 
 def blank(value, pat):
@@ -691,16 +792,38 @@ def cmd_forget(args, log):
                "Tell the member it is gone from Command Day's files. The Business File and anything outside command-day/ are theirs to edit.")
 
 
-def cmd_prune(args, log):
-    cut = datetime.date.today() - datetime.timedelta(days=KEEP_DAYS)
-    gone = 0
-    for folder, pat in (("calendar", r"(\d{4}-\d{2}-\d{2})\.json"), ("inbox", r"connector-(\d{4}-\d{2}-\d{2})\.json")):
-        for p in sorted((Path.cwd() / FOLDER / folder).glob("*.json")):
-            m = re.fullmatch(pat, p.name)
-            if m and m.group(1) < cut.isoformat():
-                p.unlink()
+def prune_old():
+    """Clears what is older than 30 days: calendar reads, inbox files (pasted days, connector answers, words), Today
+    pages, and the calendar events kept in day plans (the plan itself stays). Returns how many files were cleared."""
+    cut = (datetime.date.today() - datetime.timedelta(days=KEEP_DAYS)).isoformat()
+    old_time = time.time() - KEEP_DAYS * 86400
+    base, gone = Path.cwd() / FOLDER, 0
+
+    def dated(p):
+        m = re.search(r"(\d{4}-\d{2}-\d{2})", p.name)
+        return m.group(1) if m else None
+    for p in sorted((base / "calendar").glob("*.json")) + sorted(base.glob("Today-*.html")):
+        if (dated(p) or "9999") < cut:
+            p.unlink()
+            gone += 1
+    for p in sorted((base / "inbox").glob("*")) if (base / "inbox").is_dir() else []:
+        if p.is_file() and ((dated(p) or "9999") < cut or p.stat().st_mtime < old_time):
+            p.unlink()
+            gone += 1
+    for p in sorted((base / "days").glob("*.json")) if (base / "days").is_dir() else []:
+        if (dated(p) or "9999") < cut:
+            day, _ = dc.load_json(p)
+            if isinstance(day, dict) and day.get("events"):
+                day["events"] = []
+                write_json(p, day)
                 gone += 1
-    return say(["Deleted {} calendar read{} older than {} days.".format(gone, "" if gone == 1 else "s", KEEP_DAYS)], "Carry on.")
+    return gone
+
+
+def cmd_prune(args, log):
+    gone = prune_old()
+    return say(["Cleared {} file{} older than {} days (calendar reads, the inbox, Today pages, and the meetings kept in old plans).".format(
+        gone, "" if gone == 1 else "s", KEEP_DAYS)], "Carry on.")
 
 
 CMDS = {"init": cmd_init, "day": cmd_day, "done": cmd_done, "close": cmd_close, "approve": cmd_approve, "wrote": cmd_wrote,

@@ -29,7 +29,7 @@ If it is running long, stop at the top task and its first step. That alone is a 
 
 ## 4. At most three shown first
 
-The top task and two or three next, never more than three items in all. Everything else is in later, collapsed, with a neutral count. A short list gets finished; a long one gets avoided.
+The top task and two next, never more than three items in all. Everything else is in later, collapsed, with a neutral count. A short list gets finished; a long one gets avoided.
 
 ## 5. Rolling work forward
 

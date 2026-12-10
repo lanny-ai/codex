@@ -21,11 +21,22 @@ built (or would be), 1 when something must be fixed, 2 when the command itself i
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
+for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which cannot print an emoji in a calendar title
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
 import datetime, html, os, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
+VERSION = "1.1"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import day_check as dc  # noqa: E402
+try:
+    import day_check as dc  # noqa: E402
+except ImportError:
+    dc = None
+if getattr(dc, "VERSION", None) != VERSION:
+    print("day_check.py is missing beside this script, or it is from another version of Command Day. Nothing was changed.")
+    print("NEXT: Set up Command Day on this computer again (SKILL.md, Set up on this computer), then run this again.")
+    sys.exit(2)
 
 LABEL = "Your plan. Change anything."
 FOOTER = "This page is a file on your own computer. It sends nothing and changes nothing. Nothing on it promises results."

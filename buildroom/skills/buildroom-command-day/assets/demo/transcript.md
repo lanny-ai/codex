@@ -8,7 +8,7 @@ Every command the assistant ran for Rosa Delgado's week, in order, run from her 
 
 ```
 $ python3 <skill>/scripts/day_log.py init --work 09:00-17:00 --peak 09:00-11:00 --open 16:00-17:00 --tz America/Chicago
-Made command-day/ with the log and a .gitignore (the log, the inbox and calendar reads stay off any repo).
+Made command-day/ with the log and a .gitignore (the log, the inbox, calendar reads, plans and pages stay off any repo).
 NEXT: Plan the day: read the calendar (references/calendar-sources.md), then run day_plan.py plan.
 ```
 
@@ -49,8 +49,8 @@ NEXT: Gather today's tasks, then run: python3 day_plan.py plan --date 2026-12-15
 ```
 $ python3 <skill>/scripts/day_plan.py plan --date 2026-12-15 --tasks command-day/inbox/tasks-2026-12-15.json --calendar command-day/calendar/2026-12-15.json
 
-Free time 285 min; planned 165 min (58%); 3 blocks; 4 in later.
-NEXT: Run: python3 day_check.py plan command-day/days/2026-12-15.json
+Free time 285 min; planned 165 min (58%); 3 blocks; 4 in later. Checked: 0 to fix.
+NEXT: Show the member the plan, then preview the yes items: python3 day_log.py day --date 2026-12-15
 ```
 
 ## 6. The checker on the plan: the payoff is in §3, nothing overlaps, no dash or promise.
@@ -207,7 +207,7 @@ Done today: 2.
   "Finish the January welcome packet"
 Carried to tomorrow, each with a note:
   "Write Thursday's library talk outline" (the wrong time today; it gets a better slot)
-Tomorrow's one thing: "Write Thursday's library talk outline, 9:00 at the kitchen table".
+Tomorrow's one thing: "Write Thursday's library talk outline".
 You're done for the day.
 NEXT: Say the summary in plain words. Tomorrow morning, run: python3 day_plan.py roll --date 2026-12-16
 ```
@@ -217,8 +217,8 @@ NEXT: Say the summary in plain words. Tomorrow morning, run: python3 day_plan.py
 ```
 $ python3 <skill>/scripts/day_plan.py roll --date 2026-12-16
 
-Yesterday's open items are in command-day/inbox/tasks-2026-12-16.json, each with a note and in later until you choose.
-NEXT: Sort today's tasks (references/priorities.md), mark one top task, then run plan.
+Yesterday's open items are in command-day/inbox/tasks-2026-12-16.json, each with a note and its own new id, in later until you choose. Last night's one thing is proposed as today's top task.
+NEXT: Start from last night's one thing if there is one; sort today's tasks (references/priorities.md), keep one top task, then run plan.
 ```
 
 ## 23. Wednesday: Rosa pasted her day.
@@ -236,8 +236,8 @@ NEXT: Gather today's tasks, then run: python3 day_plan.py plan --date 2026-12-16
 ```
 $ python3 <skill>/scripts/day_plan.py plan --date 2026-12-16 --tasks command-day/inbox/tasks-2026-12-16.json --calendar command-day/calendar/2026-12-16.json --low-energy
 
-Free time 360 min; planned 30 min (8%); 1 block; 4 in later.
-NEXT: Run: python3 day_check.py plan command-day/days/2026-12-16.json
+Free time 360 min; planned 30 min (8%); 1 block; 4 in later. Checked: 0 to fix.
+NEXT: Show the member the plan, then preview the yes items: python3 day_log.py day --date 2026-12-16
 ```
 
 ## 25. Wednesday: the checker on the plan.
@@ -306,7 +306,7 @@ Recorded the review for 2026-W51. Next week's goals:
   1. Call everyone on the January group waitlist
   2. Finish the January welcome packet
   3. Book two library talks for February
-Wins from the log: "Call the three people who asked about the group program"
+Wins from the log: "Call the three people who asked about the group program"; "Finish the January welcome packet"
 From the log: 2 days planned, the top task done on 1, 3 focus blocks added, 3 handed off.
 NEXT: Propose time for each goal as focus blocks next week (preview, then yes), then build the Week page.
 ```
@@ -335,5 +335,5 @@ $ python3 <skill>/scripts/day_log.py file-lines --date 2026-12-18
 
 §8 Session Log (append; ask the member for the 1 to 5 rating):
 | 2026-12-18 | Command Day | command-day/ folder: 2 day plans | done | ? | |
-NEXT: Paste these into the Business File per the protocol: confirmed values only, the member's rating in the §8 row, then emit the whole file.
+NEXT: Update the Business File with these, confirmed values only, with the member's rating in the §8 row: in place where you can write files, otherwise emit the whole file per the protocol. Only at Set up, the weekly review and CEO Day.
 ```

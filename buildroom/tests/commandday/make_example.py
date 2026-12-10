@@ -88,7 +88,7 @@ TUE_DAY = """11:30 to 12:00 Discovery call with Jordan Lee
 4:00 to 4:15 pm Call with the library about the January talk
 """
 TUE_YES = "Yes to 1, 2 and 3. Put them in GoHighLevel."
-TOMORROW = "Write Thursday's library talk outline, 9:00 at the kitchen table"
+TOMORROW = "Write Thursday's library talk outline"
 WED_DAY = """1:00 to 2:00 pm Coaching session with Sam Ortiz
 """
 WEEK_GOALS = ("Call everyone on the January group waitlist\nFinish the January welcome packet\n"
@@ -113,7 +113,7 @@ TUE_TASKS = {
     "waiting": ["Priya's signed agreement", "The library's answer about the January room"],
     "forgetting": "The invoice for the November workshop",
 }
-WED_TOP = {"id": "T3", "pile": "top", "minutes": 30,
+WED_TOP = {"pile": "top", "minutes": 30,
            "payoff": {"text": "Most of my clients first meet me at a library talk.", "source": "you said"},
            "first_step": "Write the three questions people asked last time", "place": "at the kitchen table",
            "serves_priority": True}
@@ -180,11 +180,10 @@ Command Day, {date}, from the task "Build a simple intake form for the group".
 ROUTINE = """{note}
 
 Every weekday at 7:30 in America/Chicago, read my calendar for today, my Business File and the command-day folder.
-Draft my morning plan: one top task with why it pays and its source, two or three next, and the day's blocks at about 70% of my free time with buffers, peak hours 9:00 to 11:00 protected.
-Save the draft plan and a draft Today page in command-day. This run reads and drafts only.
+Draft my morning plan: one top task with why it pays and its source, two next, and the day's blocks at about 70% of my free time with buffers, peak hours 9:00 to 11:00 protected.
+Write it as one draft file, command-day/drafts/[today's date].md, with your file tool. Run no scripts. This run reads and drafts only.
 Never add, change or delete a calendar event. Never send an email or a message. Never start a workflow, create a task or approve anything.
 Leave every focus block as proposed; I say yes to them in a live session.
-Set every send, create and delete tool to Always ask.
 """
 
 # --- running the tools --------------------------------------------------------------------------------------------
@@ -339,9 +338,8 @@ def make(out, demo=None):
         tf = cd / "inbox" / "tasks-{}.json".format(WED)
         tasks = json.loads(tf.read_text(encoding="utf-8"))
         for t in tasks["tasks"]:
-            if t.get("id") == WED_TOP["id"]:
+            if t.get("pile") == "top":  # last night's one thing, which roll proposed as today's top task
                 t.update(WED_TOP)
-                t.pop("note", None)
         tasks["tasks"].append(WED_HANDOFF)
         write_json(tf, tasks)
         run("Wednesday: Rosa pasted her day.", ["day_calendar.py", "paste", "--text-file", inbox("day-" + WED + ".txt", WED_DAY), "--date", WED])

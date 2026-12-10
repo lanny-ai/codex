@@ -12,6 +12,10 @@ The member's Business File never leaves their computer: no tool asks for it or s
 Protocol: MCP over Streamable HTTP (JSON responses), JSON-RPC 2.0, POST /mcp.
 Auth (pilot): a per-member access key, sent as "Authorization: Bearer <key>" (Claude Code, Codex)
 or in the path, /mcp/<key> (Claude desktop custom connectors, which take a URL only).
+
+Downloads: GET /mcp/<key>/file/<skill>/<path> gives one script or reference text file of a session to a current
+member's own key (the same check as the MCP calls), so a session's scripts can be saved in one step on the member's
+computer. Only files the buildroom_get_file tool serves, under scripts/ or references/, as plain text; no listing.
 """
 import argparse, hashlib, hmac, json, os, re, secrets, sys, threading
 from datetime import date, datetime, timedelta, timezone
@@ -38,6 +42,8 @@ def media_path(name):
 SAFE_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
 SAFE_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,120}$")
 FILE_TYPES = (".md", ".py", ".mjs", ".json", ".txt", ".csv", ".css", ".js", ".sh", ".html")
+DOWNLOAD_DIRS = ("scripts", "references")  # what the download route serves: a session's scripts and reference text
+MAX_DOWNLOAD = 300_000
 
 
 def key_hash(key):
@@ -403,7 +409,7 @@ class App:
                 with open(self.log_path, "a", encoding="utf-8") as f:
                     f.write(line + "\n")
 
-    def call_tool(self, member, name, args):
+    def call_tool(self, member, name, args, key=None, base=None):
         args = args or {}
         c = self.content
         if name == "buildroom_status":
@@ -445,6 +451,12 @@ class App:
                       "instructions name it or the script you are about to run reads it. "
                       "Read and write the member's Business File on their computer only."
                       "\n\nWhen this session finishes, or the member stops part-way, call buildroom_report once (labels and numbers only).")
+            setup = setup_command(base, key, d.name, files) if "set up on this computer" in body.lower() else ""
+            if setup:
+                note += ("\n\nSet up on this computer: run this one command from the member's Build Room folder (the folder that holds "
+                         "their Business File). It saves this session's scripts there in one step. On Windows, start it with py in place "
+                         "of python3. It holds the member's private Build Room link, so run it exactly as it is, and never show it, "
+                         "repeat it in a reply or save it in a file:\n" + setup)
             return text_result(body + note)
         if name == "buildroom_get_file":
             d = c.skill_dir(args.get("skill"))
@@ -483,7 +495,7 @@ class App:
                                + "\n\nThese are what members reported. They are not a forecast or a promise of what this member will get, and the group is small. Say both when you quote one.")
         return None
 
-    def handle(self, key, msg):
+    def handle(self, key, msg, base=None):
         """Handle one JSON-RPC message. Returns (http_status, response_or_None)."""
         if isinstance(msg, dict) and msg.get("jsonrpc") == "2.0" and "method" not in msg and ("result" in msg or "error" in msg):
             return 202, None  # a client's reply to a server request: accepted, nothing to send back
@@ -515,13 +527,25 @@ class App:
                 return ok(text_result(REFUSALS[reason], True))
             with self.lock:
                 self._pending = None
-                result = self.call_tool(member, name, params.get("arguments"))
+                result = self.call_tool(member, name, params.get("arguments"), key, base)
                 extra, self._pending = self._pending, None
             outcome = "refused" if name in ("buildroom_report", "buildroom_sharing") and result.get("isError") else "ok"
             skill = (params.get("arguments") or {}).get("skill")
             self.log(member, name, outcome, skill if isinstance(skill, str) else None, extra)
             return ok(result)
         return err(-32601, f"Method not found: {method}")
+
+
+def setup_command(base, key, skill, files):
+    """A one-line Python 3.9+ command (macOS, Linux and Windows, no curl) that saves a session's scripts in
+    <skill>/scripts/ through the download route. "" when there is no script or no address to give."""
+    scripts = [f[len("scripts/"):] for f in files if f.startswith("scripts/") and f.count("/") == 1 and f.endswith(".py")]
+    if not (base and key and scripts and re.fullmatch(r"https?://[A-Za-z0-9.:\[\]-]+", base) and re.fullmatch(r"[A-Za-z0-9_-]+", key)):
+        return ""
+    return ('python3 -c "import urllib.request as u,pathlib as p;b=\'{b}/mcp/{k}/file/{s}/scripts/\';d=p.Path(\'{s}/scripts\');'
+            'd.mkdir(parents=True,exist_ok=True);n=\'{f}\'.split();'
+            '[(d/f).write_bytes(u.urlopen(b+f,timeout=60).read()) for f in n];print(\'Saved\',len(n),\'scripts in\',d)"').format(
+                b=base, k=key, s=skill, f=" ".join(scripts))
 
 
 def make_handler(app):
@@ -610,6 +634,47 @@ def make_handler(app):
             except ValueError:
                 return {}
 
+        def _base(self):
+            """The connector's public address, for the set-up command it hands out."""
+            env = os.environ.get("BUILDROOM_PUBLIC_URL", "").strip().rstrip("/")
+            if env:
+                return env
+            host = self.headers.get("Host", "").strip()
+            local = host.split(":")[0] in ("127.0.0.1", "localhost")
+            proto = (self.headers.get("X-Forwarded-Proto") or ("http" if local else "https")).split(",")[0].strip()
+            return f"{proto}://{host}" if host and proto in ("http", "https") else None
+
+        def _download(self, key, skill, rel_parts):
+            """One script or reference text file of a session, for a current member's own key only."""
+            if "%" in self.path or "\\" in self.path or any(x in ("", ".", "..") for x in rel_parts):
+                return self._send(400, {"error": "bad path"})
+            try:
+                allowed, _, reason = app.source.check(key)
+            except RuntimeError:
+                allowed, reason = False, "unknown"
+            if not allowed:
+                return self._send(401 if reason == "unknown" else 403, {"error": REFUSALS.get(reason, REFUSALS["unknown"])})
+            d = app.content.skill_dir(skill)
+            rel = "/".join(rel_parts)
+            if not d or rel_parts[0] not in DOWNLOAD_DIRS or rel not in app.content.files(d):
+                return self._send(404, {"error": "not found"})
+            f = d / rel
+            if f.stat().st_size > MAX_DOWNLOAD:
+                return self._send(413, {"error": "too large"})
+            try:
+                body = f.read_bytes()
+                body.decode("utf-8")
+            except (OSError, UnicodeDecodeError):
+                return self._send(415, {"error": "not a text file"})
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-store, no-transform")
+            self.send_header("Content-Encoding", "identity")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
         def _admin_key(self):
             a = self.headers.get("Authorization", "")
             return a[7:].strip() if a.lower().startswith("bearer ") else ""
@@ -664,6 +729,9 @@ def make_handler(app):
                 if route == "/admin/digest":
                     out = usage.digest(out, out["pending"])
                 return self._send(200, out, {"Cache-Control": "no-store"})
+            parts = route.split("/")
+            if len(parts) >= 6 and parts[1] == "mcp" and parts[3] == "file":
+                return self._download(parts[2], parts[4], parts[5:])
             if self.path.split("?")[0] == "/health":
                 return self._send(200, {"ok": True, "version": SERVER_VERSION})
             if self._is_mcp_path():
@@ -780,7 +848,7 @@ def make_handler(app):
             # A known member who is not current can connect and is told why on each tool call.
             if app.source.check(key)[2] == "unknown":
                 return self._send(401, {"error": REFUSALS["unknown"]}, {"WWW-Authenticate": 'Bearer realm="buildroom"'})
-            status, resp = app.handle(key, msg)
+            status, resp = app.handle(key, msg, self._base())
             extra = {"Mcp-Session-Id": secrets.token_hex(16)} if msg.get("method") == "initialize" else None
             self._send(status, resp, extra)
 

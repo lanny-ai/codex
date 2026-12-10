@@ -47,7 +47,7 @@ FR, BT, CF, ETF = "fr" + "og", "brian " + "tracy", "can" + "field", "eat that " 
 FORBIDDEN = re.compile(r"\b{}s?\b|{}|{}|{}".format(FR, BT, CF, ETF), re.I)
 BRITISH = re.compile(
     r"\b(?:colour\w*|licence\w*|favour\w*|honour\w*|humour\w*|labour\w*|neighbour\w*|behaviour\w*|centre\w*|metre\w*|"
-    r"theatre\w*|defence|offence|grey\w*|catalogue\w*|cheque\w*|programme\w*|enrol|enrolment|fulfil|fulfils|fulfilment|"
+    r"theatre\w*|defence|offence|grey\w*|catalogue\w*|cheque\w*|programme\w*|enrol|enrolment|fulfil|fulfils|fulfilment|enquir\w*|"
     r"practis(?:e|es|ed|ing)|learnt|spelt|whilst|amongst|analys(?:e|ed|es|ing)|"
     r"(?:organ|recogn|real|optim|prior|priorit|summar|emphas|apolog|critic|minim|maxim|special|util|final|categor|personal|"
     r"visual|standard|memor|custom|author|capital|character|familiar|monet|normal|modern|subsid|sympath|mobil|neutral|"
@@ -215,7 +215,7 @@ def safety_tests():
     rt = rd(REF / "routines.md")
     check("routines: reads and drafts only, no is fine, a second yes, how to pause",
           "reads and drafts only" in rt and "No is a fine answer" in rt and "second, separate yes" in rt and "## 4. Pausing or deleting it" in rt
-          and "Always ask" in rt)
+          and "Always ask" in rt and "command-day/drafts/" in rt and "Run no scripts" in rt)
     cs = rd(REF / "calendar-sources.md")
     check("calendar sources: check the tool list each run, the write tool names, what to do when a write is refused",
           "every run" in cs and "`create_event`" in cs and "## 6. When a write is refused or unclear" in cs)
@@ -298,8 +298,7 @@ def order_ok(out):
 
 def plan(w, tasks, cal, date="2026-12-15", extra=()):
     args = ["plan", "--date", date, "--tasks", "command-day/inbox/" + tasks, "--work", "09:00-17:00", "--peak", "09:00-11:00"]
-    if cal:
-        args += ["--calendar", "command-day/calendar/" + cal]
+    args += ["--calendar", "command-day/calendar/" + cal if cal else "none"]
     code, out = run("day_plan.py", args + list(extra), w)
     p = w / "command-day/days/{}.json".format(date)
     return code, out, (json.loads(p.read_text()) if p.exists() else None)
@@ -352,7 +351,7 @@ def planner_tests():
         # peak hours full of meetings
         code, out, day = plan(w, "tasks-fit.json", "calendar-peak-full.json")
         check("peak full: the top task gets the first free slot after the meetings", day and day["top"]["start"] == "11:00", day and day["top"])
-        check("peak full: a LOOK says so", "LOOK: peak: Your peak hours are full today" in out and "11:00" in out, out)
+        check("peak full: a LOOK gives the real reason (PROD-17)", "LOOK: peak: Your one thing needs 90 minutes and your peak hours are taken today, so it starts at 11:00." in out, out)
 
         # more than two next tasks are cut to two
         data = json.loads((FIX / "tasks-fit.json").read_text())
@@ -399,8 +398,11 @@ def roll_tests():
         tf = w / "command-day/inbox/tasks-2026-12-15.json"
         tasks = json.loads(tf.read_text())["tasks"] if tf.exists() else []
         ids = [t["id"] for t in tasks]
+        titles = [t["title"] for t in tasks]
+        old = {t["id"]: t["title"] for t in [day["top"]] + day["next"] + day["later"]}
         check("roll: yesterday's open items become today's candidates (done ones stay done)",
-              code == 0 and "T1" in ids and "T4" in ids and day["next"][0]["id"] not in ids, (ids, out))
+              code == 0 and old["T1"] in titles and old["T4"] in titles and day["next"][0]["title"] not in titles, (titles, out))
+        check("roll: each carried item gets a new id of its own (H1)", ids == ["C{}".format(i) for i in range(1, len(ids) + 1)], ids)
         check("roll: each carries a neutral note", tasks and all(t["note"] == "carried from Monday" and t["pile"] == "later" for t in tasks), tasks[:1])
         check("roll: no count is shown, and no shame word", not re.search(r"\b\d+\s+(?:items?|tasks?|things?|open)\b", out)
               and not re.search(r"overdue|behind|missed|failed", out, re.I) and one_next(out), out)
@@ -417,7 +419,7 @@ def roll_tests():
         code, out = run("day_plan.py", ["fresh-start", "--date", "2026-12-18"], w)
         fresh = json.loads((w / "command-day/inbox/tasks-2026-12-18.json").read_text())["tasks"]
         check("fresh start: everything open moves to later, out of sight", code == 0 and fresh and all(t["pile"] == "later" and t["note"] == "kept for later" for t in fresh)
-              and "T1" in [t["id"] for t in fresh] and one_next(out), (fresh[:1], out))
+              and day["top"]["title"] in [t["title"] for t in fresh] and one_next(out), (fresh[:1], out))
         check("fresh start: no count shown", not re.search(r"\b\d+\s+(?:items?|tasks?|things?)\b", out), out)
     finally:
         shutil.rmtree(str(w), ignore_errors=True)
@@ -780,7 +782,7 @@ def log_folder():
     shutil.copy(str(FIX / "business-file.md"), str(w / "BUILDROOM_BUSINESS_FILE.md"))
     log_run(w, ["init", "--work", "09:00-17:00", "--peak", "09:00-11:00", "--tz", "America/New_York"])
     shutil.copy(str(FIX / "tasks-fit.json"), str(w / "command-day/inbox/tasks-fit.json"))
-    run("day_plan.py", ["plan", "--date", D, "--tasks", "command-day/inbox/tasks-fit.json"], w)
+    run("day_plan.py", ["plan", "--date", D, "--tasks", "command-day/inbox/tasks-fit.json", "--calendar", "none"], w)
     return w
 
 
@@ -799,8 +801,8 @@ def log_tests():
                   code == 1 and "no Command Day log" in out and one_next(out) and not (w / "command-day/log.json").exists()
                   and not (w / "command-day/.gitignore").exists(), out)
         code, out = log_run(w, ["init", "--tz", "America/New_York"])
-        check("init: makes the log and command-day/.gitignore (log.json, inbox/, calendar/)", code == 0 and the_log(w) is not None
-              and (w / "command-day/.gitignore").read_text() == "log.json\ninbox/\ncalendar/\n" and one_next(out), out)
+        check("init: makes the log and command-day/.gitignore (log.json, inbox/, calendar/, days/, the pages)", code == 0 and the_log(w) is not None
+              and (w / "command-day/.gitignore").read_text() == "log.json\ninbox/\ncalendar/\ndays/\n*.html\n" and one_next(out), out)
         lg = the_log(w)
         lg["days"]["2026-11-01"] = {"planned": True}
         (w / "command-day/log.json").write_text(json.dumps(lg), encoding="utf-8")
@@ -890,7 +892,15 @@ def log_tests():
         check("close: a reason that is not one of the neutral four is a bad command", code == 2, out)
         code, out = run("day_plan.py", ["roll", "--date", "2026-11-18"], w)
         rolled = json.loads((w / "command-day/inbox/tasks-2026-11-18.json").read_text())["tasks"] if code == 0 else []
-        check("close then roll: tomorrow gets the open items, not the done one", code == 0 and {t["id"] for t in rolled} == {"T2", "T3", "T4"}, out)
+        plan_d = json.loads((w / "command-day/days/{}.json".format(D)).read_text())
+        title = {x["id"]: x["title"] for x in [plan_d["top"]] + plan_d["next"] + plan_d["later"]}
+        by = {x["title"]: x for x in rolled}
+        check("close then roll: tomorrow gets the open items, not the done one", code == 0 and set(by) == {title["T2"], title["T3"], title["T4"]}, out)
+        check("close then roll: last night's one thing is proposed as today's top task (PROD-7)",
+              by.get(title["T3"], {}).get("pile") == "top" and "chosen last night" in by.get(title["T3"], {}).get("note", "")
+              and [x for x in rolled if x.get("pile") == "top"] == [by.get(title["T3"])] and "Last night's one thing" in out, rolled)
+        check("close then roll: the reason chosen at the close travels as the note (PROD-7)",
+              "too big as it was" in by.get(title["T2"], {}).get("note", "") and by.get(title["T4"], {}).get("note") == "carried from Tuesday", rolled)
 
         code, out = log_run(w, ["week", "--week", "2026-W47", "--goals-file", say_file(w, "goals.txt", "- One\n- Two\n- Three\n- Four\n")])
         check("week: more than three goals is a bad command", code == 2 and "2026-W47" not in the_log(w)["weeks"], out)
@@ -1141,7 +1151,7 @@ def ghl_folder(fg):
     (w / ".env").write_text("# made up\nGHL_TOKEN={}\nGHL_LOCATION_ID={}\nOTHER=keep me\n".format(fg.TOKEN, fg.LOC), encoding="utf-8")
     log_run(w, ["init", "--tz", "America/New_York"])
     shutil.copy(str(FIX / "tasks-ghl.json"), str(w / "command-day/inbox/tasks-ghl.json"))
-    run("day_plan.py", ["plan", "--date", GD, "--tasks", "command-day/inbox/tasks-ghl.json"], w)
+    run("day_plan.py", ["plan", "--date", GD, "--tasks", "command-day/inbox/tasks-ghl.json", "--calendar", "none"], w)
     log_run(w, ["day", "--date", GD])
     return w
 
@@ -1401,13 +1411,21 @@ def handoff_tests():
                      "Delete old drafts.", "Decline any meeting on Friday.", "Approve the focus blocks.",
                      "Run python3 ghl_day.py block --day command-day/days/today.json --item W1 --yes", "Book a call with each new enquiry.",
                      "Cancel the 3pm if it clashes.", "Reschedule the team call.", "Add a focus block at 9:00.", "Start the welcome workflow for new leads.",
-                     "Draft the replies, then send them."):
+                     "Draft the replies, then send them.",
+                     # M5: other ways a run could send or change something
+                     "Forward each enquiry to my VA.", "Reply to every enquiry for me.", "Email each lead a welcome note.",
+                     "Post the draft to LinkedIn.", "Archive read emails.", "Mark the invoice paid.", "Publish the newsletter.",
+                     "Pay the invoice from Sam.", "Share the plan with my team.", "Remove the old contacts.", "Accept the meeting invite."):
             code, out = run("day_check.py", ["routine", put("routine-x.md", rt + line + "\n")], w)
             check("routine: {!r} is a FIX routine".format(line), code == 1 and "routine" in labels(out, "FIX") and one_next(out), out)
-        for drop, what in (("This run reads and drafts only.", "reads and drafts only"), ("Set every send, create and delete tool to Always ask.\n", "Always ask"),
-                           ("Never send an email or a message. ", "a never line about sending")):
+        check("routine: the prompt itself needs no Always ask line; that is a setup step (PROD-13)", "Always ask" not in rt)
+        for drop, what in (("This run reads and drafts only.", "reads and drafts only"), ("Never send an email or a message. ", "a never line about sending")):
             code, out = run("day_check.py", ["routine", put("routine-x.md", rt.replace(drop, ""))], w)
             check("routine: a prompt without {} is a FIX routine".format(what), code == 1 and "routine" in labels(out, "FIX"), out)
+        for line in ("Draft a reply to each new inquiry into my drafts folder.", "Draft replies to new inquiries.",
+                     "Read my email inbox and the posts I saved."):
+            code, out = run("day_check.py", ["routine", put("routine-x.md", rt + line + "\n")], w)
+            check("routine: a drafting line passes ({!r})".format(line), code == 0, out)
         code, out = run("day_check.py", ["routine", put("routine-x.md", rt + "Token: sk-abcdEFGH12345678ijkl\n")], w)
         check("routine: a key is a FIX secret, not printed", code == 1 and "secret" in labels(out, "FIX") and "EFGH1234" not in out, out)
 
@@ -1470,7 +1488,10 @@ FIND_FIRST_ES = ("planea mi día", "lista de pendientes", "¿qué hago hoy prime
 FIND_OTHERS = (("plan my content calendar", ("social-engine", "linkedin")), ("Instagram content calendar", ("social-engine",)),
                ("hire a VA", ("hiring-kit",)), ("document a process to delegate", ("sop-creator",)), ("I'm overwhelmed", ("os",)),
                ("I don't know where to start", ("os",)), ("make me an agent", ("agent-forge",)), ("calendario de contenido", None),
-               ("contratar a alguien", ("hiring-kit",)), ("estoy abrumado", ("os",)))
+               ("contratar a alguien", ("hiring-kit",)), ("estoy abrumado", ("os",)),
+               # M6: handing today's work to a person is hiring and handoff, not Command Day (delegation to people is not in v1)
+               ("give my VA today's tasks", ("hiring-kit",)), ("hand my assistant today's to-do list", ("hiring-kit",)),
+               ("dale a mi asistente las tareas de hoy", ("hiring-kit",)))
 
 FINDER_JS = r"""
 const {chromium}=require('playwright');
@@ -1667,6 +1688,429 @@ def demo_tests():
             check("demo: only example.com addresses in {}".format(p.relative_to(DEMO)), mails <= {"example.com"} and hosts <= {"example.com"}, mails | hosts)
 
 
+# --- Fix batch F-A: QA H1, M1 to M6, L1 to L7, and review PROD-1 to PROD-17 --------------------------------------------
+
+def fa_labels(out, kind):
+    return {l.split(":")[1].strip() for l in out.splitlines() if l.startswith(kind + ":")}
+
+
+def fa_plan_tests():
+    w = member_folder()
+    try:
+        # H1: carried items get ids of their own, so each block carries its own task's title
+        code, out, day = plan(w, "tasks-fit.json", "calendar-4h40.json")
+        (w / "command-day/inbox/tasks-2026-12-17.json").write_text(json.dumps({"tasks": [
+            {"id": "T1", "title": "Record the podcast intro", "minutes": 30, "pile": "top",
+             "payoff": {"text": "The intro opens every episode.", "source": "you said"}, "first_step": "Open the script", "place": "at my desk"},
+            {"id": "T2", "title": "Email the venue", "minutes": 20, "pile": "later"}]}))
+        code, out = run("day_plan.py", ["roll", "--date", "2026-12-17"], w)
+        tf = w / "command-day/inbox/tasks-2026-12-17.json"
+        tasks = json.loads(tf.read_text())["tasks"]
+        ids = [t["id"] for t in tasks]
+        check("H1: roll into a tasks file that has T1 and T2 already: every task keeps an id of its own",
+              code == 0 and len(ids) == len(set(ids)) and ids[:2] == ["T1", "T2"] and all(i.startswith("C") for i in ids[2:]), ids)
+        for t in tasks:
+            if t["title"] in ("Email the venue", day["next"][0]["title"]):
+                t["pile"] = "next"
+        tf.write_text(json.dumps({"tasks": tasks}))
+        code, out = run("day_plan.py", ["plan", "--date", "2026-12-17", "--tasks", "command-day/inbox/tasks-2026-12-17.json", "--calendar", "none"], w)
+        d17 = json.loads((w / "command-day/days/2026-12-17.json").read_text()) if code == 0 else {"blocks": [], "writes": []}
+        title = {t["id"]: t["title"] for t in [d17.get("top") or {}] + d17.get("next", []) + d17.get("later", [])}
+        pairs = [(wr["title"], "Focus: " + title.get(b["task"], "?")[:60]) for wr, b in zip(d17["writes"], d17["blocks"])]
+        check("H1: each focus block is titled with its own task (the 20-minute block is 'Email the venue')",
+              len(pairs) == 3 and all(a == b for a, b in pairs) and any(b["minutes"] == 20 and title[b["task"]] == "Email the venue" for b in d17["blocks"]), (pairs, out))
+        dup = {"tasks": [{"id": "T1", "title": "One", "pile": "top"}, {"id": "T1", "title": "Two", "pile": "next"}]}
+        (w / "command-day/inbox/tasks-dup.json").write_text(json.dumps(dup))
+        code, out = run("day_plan.py", ["plan", "--date", "2026-12-19", "--tasks", "command-day/inbox/tasks-dup.json", "--calendar", "none"], w)
+        check("H1: plan refuses two tasks with the same id, nothing written", code == 1 and "share the id T1" in out
+              and not (w / "command-day/days/2026-12-19.json").exists() and one_next(out), out)
+        bad = dict(day, later=day["later"] + [dict(day["next"][0])])
+        code, out = run("day_check.py", ["plan", write_day(w, bad, "dup.json")], w)
+        check("H1: day_check plan FIXes two items with the same id", code == 1 and "ids" in fa_labels(out, "FIX"), out)
+
+        # PROD-16b: Monday after a recorded weekly review is a fresh start, not a pile
+        code, out, fri = plan(w, "tasks-fit.json", "calendar-4h40.json", date="2026-12-11")
+        (w / "command-day/log.json").write_text(json.dumps({"weeks": {"2026-W50": {"week": "2026-W50"}}}))
+        code, out = run("day_plan.py", ["roll", "--date", "2026-12-14"], w)
+        mon = json.loads((w / "command-day/inbox/tasks-2026-12-14.json").read_text())["tasks"] if code == 0 else []
+        check("PROD-16b: Monday after a recorded review rolls as a fresh start (all in later, kept for later)",
+              "Monday is a fresh start after your weekly review" in out and mon and all(x["pile"] == "later" and x["note"] == "kept for later" for x in mon), (out, mon[:1]))
+        (w / "command-day/log.json").unlink()
+
+        # PROD-5: no calendar read, no plan
+        code, out = run("day_plan.py", ["plan", "--date", "2026-12-20", "--tasks", "command-day/inbox/tasks-fit.json", "--work", "09:00-17:00", "--peak", "09:00-11:00"], w)
+        check("PROD-5: plan with no calendar read for the day is refused with a FIX, nothing written", code == 1 and "FIX: calendar:" in out
+              and "--calendar none" in out and not (w / "command-day/days/2026-12-20.json").exists() and one_next(out), out)
+        shutil.copy(str(FIX / "calendar-4h40.json"), str(w / "command-day/calendar/2026-12-15.json"))
+        code, out = run("day_plan.py", ["plan", "--date", "2026-12-15", "--tasks", "command-day/inbox/tasks-fit.json", "--work", "09:00-17:00", "--peak", "09:00-11:00"], w)
+        d15 = json.loads((w / "command-day/days/2026-12-15.json").read_text())
+        check("PROD-5: without --calendar, the day's saved calendar read is used", code == 0 and d15["events"] and d15["source"] == day["source"], d15["source"])
+        code, out21 = run("day_plan.py", ["plan", "--date", "2026-12-21", "--tasks", "command-day/inbox/tasks-fit.json", "--calendar", "none"], w)
+        d21 = json.loads((w / "command-day/days/2026-12-21.json").read_text()) if code == 0 else {}
+        check("PROD-5: --calendar none records a day the member said is empty", d21.get("source") == {"kind": "empty", "can_write": False}, out21)
+        code, out = run("day_check.py", ["writes", write_day(w, dict(d21, source={"kind": "none", "can_write": False}), "none.json")], w)
+        check("PROD-5: day_check writes FIXes blocks proposed with no calendar read", code == 1 and "calendar" in fa_labels(out, "FIX"), out)
+
+        # PROD-6: defaults said out loud; PROD-12: the checks run inside plan
+        check("PROD-6: plan says when it uses the default work and peak hours", "LOOK: hours: Using the default work hours and peak hours" in out21, out21)
+        code, out = run("day_plan.py", ["plan", "--date", "2026-12-15", "--tasks", "command-day/inbox/tasks-fit.json", "--calendar",
+                                        "command-day/calendar/2026-12-15.json", "--work", "09:00-17:00", "--peak", "09:00-11:00"], w)
+        check("PROD-12: a clean plan is checked inside plan and points straight to the preview", code == 0 and "Checked: 0 to fix." in out
+              and "day_log.py day --date 2026-12-15" in out.split("NEXT:")[1] and "LOOK: hours" not in out, out)
+        nopay = json.loads((FIX / "tasks-fit.json").read_text())
+        del nopay["tasks"][0]["payoff"]
+        (w / "command-day/inbox/tasks-nopay.json").write_text(json.dumps(nopay))
+        code, out = run("day_plan.py", ["plan", "--date", "2026-12-21", "--tasks", "command-day/inbox/tasks-nopay.json", "--calendar", "none"], w)
+        check("PROD-12: plan prints the checker's FIX lines first, then LOOK, totals and one NEXT", code == 0 and "FIX: payoff:" in out
+              and re.match(r"^F+L*TN$", "".join("F" if l.startswith("FIX:") else "L" if l.startswith("LOOK:") else "N" if l.startswith("NEXT:")
+                                                  else "T" if l.startswith("Free time") else "" for l in out.splitlines())) is not None, out)
+
+        # PROD-17: the peak message gives the real reason
+        long_top = {"tasks": [{"id": "T1", "title": "Write the course outline", "minutes": 180, "pile": "top",
+                               "payoff": {"text": "The course is my next offer.", "source": "you said"}}]}
+        (w / "command-day/inbox/tasks-long.json").write_text(json.dumps(long_top))
+        code, out = run("day_plan.py", ["plan", "--date", "2026-12-22", "--tasks", "command-day/inbox/tasks-long.json", "--calendar", "none",
+                                        "--work", "09:00-17:00", "--peak", "09:00-11:00"], w)
+        check("PROD-17: an empty day with a long one thing: the real reason, not 'peak hours are full'",
+              "Your one thing needs 180 minutes and the longest free stretch in your peak hours is 120 minutes, so it starts at 09:00 and runs past your peak hours." in out
+              and "full" not in out, out)
+
+        # L3 and L6: hours past 24:00, a title that is not words
+        code, out = run("day_plan.py", ["plan", "--date", "2026-12-22", "--tasks", "command-day/inbox/tasks-long.json", "--calendar", "none", "--work", "09:00-24:59"], w)
+        check("L3: --work 09:00-24:59 is a bad command (exit 2)", code == 2 and one_next(out), out)
+        (w / "command-day/inbox/tasks-list.json").write_text(json.dumps({"tasks": [{"id": "T1", "title": ["x"], "pile": "top"}]}))
+        code, out = run("day_plan.py", ["plan", "--date", "2026-12-22", "--tasks", "command-day/inbox/tasks-list.json", "--calendar", "none"], w)
+        check("L6: a task title that is a list is a bad command, not the title \"['x']\"", code == 2 and "plain words" in out, out)
+    finally:
+        shutil.rmtree(str(w), ignore_errors=True)
+
+
+def fa_log_tests():
+    w = log_folder()
+    try:
+        log_run(w, ["day", "--date", D])
+
+        def approve(words, items=("W1",)):
+            return log_run(w, ["approve", "--date", D, "--items"] + list(items) + ["--words-file", say_file(w, "yes.txt", words)])
+        # M1: someone else's approval is not the member's yes; the member's own plain yes still passes
+        for words in ("Sam approved it. Yes.", "Pat okayed this so yes", "yes (from Sam)", "Yes from my team", "Yes 1. Sam is fine with it.",
+                      "My assistant says yes", "Per my coach: yes"):
+            code, out = approve(words)
+            check("M1: refused as someone else's yes: {!r}".format(words), code == 1 and "not the member's own yes" in out, out)
+        for words in ("yes", "Yes, add them", "yes 1 and 2", "Go ahead", "OK, approved", "Approved.", "yes, that is fine", "Yes from me",
+                      "Sounds good, add both", "Yes. W1 and W2 approved."):
+            code, out = approve(words, ("W1", "W2"))
+            check("M1: the member's own yes passes: {!r}".format(words), code == 0 and "Recorded the member's yes" in out, out)
+
+        # M2: a yes answers one list, once
+        code, out = approve("yes to the first one")
+        yes_file = w / "command-day/inbox/yes.txt"
+        code, out = log_run(w, ["approve", "--date", D, "--items", "W1", "--words-file", "command-day/inbox/yes.txt"])
+        check("M2: the same saved yes used again is refused", code == 1 and "already used once" in out and one_next(out), out)
+        dp = w / "command-day/days/{}.json".format(D)
+        day = json.loads(dp.read_text())
+        day["writes"][0]["end"] = "11:45"
+        dp.write_text(json.dumps(day))
+        t0 = yes_file.stat().st_mtime - 5
+        os.utime(str(yes_file), (t0, t0))
+        log_run(w, ["day", "--date", D])
+        code, out = log_run(w, ["approve", "--date", D, "--items", "W1", "--words-file", "command-day/inbox/yes.txt"])
+        check("M2: a yes saved before the item changed and was shown again is refused", code == 1 and "older list" in out, out)
+        code, out = approve("yes, the new time is fine")
+        check("M2: a fresh yes for the new list passes", code == 0, out)
+        lg = the_log(w)
+        check("M2: the words hash and the time the words were saved are stored, never the words",
+              all({"words_hash", "said_at"} <= set(a) for a in lg["approvals"]) and "new time is fine" not in json.dumps(lg), lg["approvals"][-1:])
+
+        # PROD-12: several writes recorded at once
+        approve("yes to both", ("W1", "W2"))
+        code, out = log_run(w, ["wrote", "--date", D, "--items", "W1=evtA", "W2=evtB"])
+        recs = [x for x in the_log(w)["writes"] if x.get("status") == "added"]
+        check("PROD-12: wrote --items W1=<id> W2=<id> records both, each with its ref", code == 0 and {(x["item"], x["ref"]) for x in recs} == {("W1", "evtA"), ("W2", "evtB")}
+              and one_next(out), out)
+        code, out = log_run(w, ["wrote", "--date", D, "--items", "W1=evtA"])
+        check("PROD-12: wrote --items refuses a write already recorded", code == 1 and "Already done" in out, out)
+
+        # PROD-16a and L6: every done item is a win; the plural is right
+        log_run(w, ["done", "--date", D, "--items", "T1", "T2"])
+        code, out = log_run(w, ["week", "--week", "2026-W47", "--goals-file", say_file(w, "goals.txt", "Finish the outline")])
+        wk = the_log(w)["weeks"].get("2026-W47", {})
+        check("PROD-16a: the week's wins list every item done, not only the top task", len(wk.get("wins", [])) == 2, wk.get("wins"))
+        check("L6: one focus block reads in the singular", "2 focus blocks added" in out and "1 day planned" in out, out)
+        (w / "command-day/days/notes.json").write_text("{}")
+        code, out = log_run(w, ["file-lines", "--date", D])
+        check("L6: file-lines counts only dated day plans", "1 day plan |" in out, out)
+        check("PROD-8: file-lines says in place where files can be written, and only at set up, the week and CEO Day",
+              "in place" in out.split("NEXT:")[1] and "weekly review and CEO Day" in out, out)
+
+        # L5 and PROD-9: what is older than 30 days is cleared on its own
+        old = (__import__("datetime").date.today() - __import__("datetime").timedelta(days=40)).isoformat()
+        (w / "command-day/days/{}.json".format(old)).write_text(json.dumps({"date": old, "events": [{"title": "Lunch with Sam"}], "top": {"title": "x"}}))
+        (w / "command-day/Today-{}.html".format(old)).write_text("<p>Lunch with Sam</p>")
+        (w / "command-day/calendar").mkdir(exist_ok=True)
+        (w / "command-day/calendar/{}.json".format(old)).write_text("{}")
+        pasted = w / "command-day/inbox/day.txt"
+        pasted.write_text("9:00 Lunch with Sam\n")
+        t0 = __import__("time").time() - 40 * 86400
+        os.utime(str(pasted), (t0, t0))
+        log_run(w, ["day", "--date", D])
+        kept = json.loads((w / "command-day/days/{}.json".format(old)).read_text())
+        check("L5: day clears old meetings from old plans (the plan stays), old Today pages, calendar reads and inbox files",
+              kept["events"] == [] and kept["top"] == {"title": "x"} and not (w / "command-day/Today-{}.html".format(old)).exists()
+              and not (w / "command-day/calendar/{}.json".format(old)).exists() and not pasted.exists(), kept)
+        gi = w / "command-day/.gitignore"
+        gi.write_text("log.json\ninbox/\ncalendar/\n")
+        log_run(w, ["init"])
+        check("L5: init adds days/ and the pages to an older .gitignore", gi.read_text().splitlines() == ["log.json", "inbox/", "calendar/", "days/", "*.html"], gi.read_text())
+
+        # PROD-4 and PROD-6: init and time zones, hours as people say them
+        code, out = log_run(w, ["init", "--tz", "America/Nowhere"])
+        check("PROD-4: init refuses a time zone this computer cannot use and offers the computer's own", code == 1 and "cannot use the time zone name" in out
+              and "UTC" in out and the_log(w)["settings"].get("time_zone") == "America/New_York", out)
+        code, out = log_run(w, ["init", "--tz", "Central Standard Time", "--peak", "1pm-3pm", "--work", "8am to 4:30pm"])
+        st = the_log(w)["settings"]
+        check("PROD-4 and PROD-6: init takes an Outlook zone name and hours such as 1pm-3pm", code == 0 and st.get("time_zone") == "Central Standard Time"
+              and st.get("peak") == "13:00-15:00" and st.get("work") == "08:00-16:30", (out, st))
+        code, out = log_run(w, ["init", "--work", "09:00-24:59"])
+        check("L3: init refuses 24:59 as a time (exit 2)", code == 2, out)
+    finally:
+        shutil.rmtree(str(w), ignore_errors=True)
+
+
+def fa_calendar_tests():
+    w = cal_folder()
+    try:
+        # M4: a very long title is cut before any pattern runs
+        long_title = "Call " + "x@" * 300000 + " https://example.com/" + "y" * 300000
+        raw = [{"id": "big", "summary": long_title, "start": {"dateTime": "2026-12-15T10:00:00-05:00"}, "end": {"dateTime": "2026-12-15T11:00:00-05:00"}},
+               {"id": "cut", "summary": "Planning with " + "a" * 60 + " sam.ortiz@example.com", "start": {"dateTime": "2026-12-15T12:00:00-05:00"},
+                "end": {"dateTime": "2026-12-15T12:30:00-05:00"}}]
+        (w / "command-day/inbox/connector-big.json").write_text(json.dumps({"items": raw}))
+        t = __import__("time").time()
+        code, out = cal_run(w, ["normalize", "--from-file", "command-day/inbox/connector-big.json", "--source", "google", "--date", "2026-12-15", "--tz", "-05:00"])
+        took = __import__("time").time() - t
+        ev = {e["id"]: e for e in (cal_file(w) or {"events": []})["events"]}
+        check("M4: a 600,000-character title is read in moments and cut to 80 characters", code == 0 and took < 5 and len(ev.get("big", {}).get("title", "x" * 99)) <= 80, (took, out[:200]))
+        check("M4: an address the cut went through is still taken out", "@" not in ev.get("cut", {}).get("title", "@") and "sam.ortiz" not in json.dumps(ev), ev.get("cut"))
+        check("PROD-9: the connector's raw answer is deleted from the inbox once read", not (w / "command-day/inbox/connector-big.json").exists())
+
+        # PROD-4: time zones
+        ms = [{"id": "m1", "subject": "West coast call", "start": {"dateTime": "2026-12-15T09:00:00.0000000", "timeZone": "Pacific Standard Time"},
+               "end": {"dateTime": "2026-12-15T10:00:00.0000000", "timeZone": "Pacific Standard Time"}},
+              {"id": "m2", "subject": "Odd zone", "start": {"dateTime": "2026-12-15T13:00:00", "timeZone": "Mars Standard Time"},
+               "end": {"dateTime": "2026-12-15T13:30:00", "timeZone": "Mars Standard Time"}}]
+        (w / "command-day/inbox/connector-ms.json").write_text(json.dumps({"value": ms}))
+        code, out = cal_run(w, ["normalize", "--from-file", "command-day/inbox/connector-ms.json", "--source", "microsoft", "--date", "2026-12-15", "--tz", "America/Chicago"])
+        ev = {e["id"]: e for e in (cal_file(w) or {"events": []})["events"]}
+        check("PROD-4: an Outlook zone name is understood (9:00 Pacific is 11:00 for a Chicago member)",
+              ev.get("m1", {}).get("start") == "2026-12-15T11:00:00-06:00", ev.get("m1"))
+        check("PROD-4: a zone name this script does not know gets a LOOK", "LOOK: zone: Some events name a time zone" in out and "Mars Standard Time" in out, out)
+        g = [{"id": "z1", "summary": "Coaching", "start": {"dateTime": "2026-12-15T15:00:00Z"}, "end": {"dateTime": "2026-12-15T16:00:00Z"}}]
+        (w / "command-day/inbox/connector-z.json").write_text(json.dumps({"items": g}))
+        before = (w / "command-day/calendar/2026-12-15.json").read_text()
+        code, out = cal_run(w, ["normalize", "--from-file", "command-day/inbox/connector-z.json", "--source", "google", "--date", "2026-12-15", "--tz", "Mars/Base"])
+        check("PROD-4: an unusable zone with UTC times is a FIX and nothing is saved", code == 1 and "FIX: zone:" in out and "tzdata" in out
+              and (w / "command-day/calendar/2026-12-15.json").read_text() == before and one_next(out), out)
+        bf = (w / "BUILDROOM_BUSINESS_FILE.md").read_text()
+        blank26 = ("## 26. Daily Operating Rhythm\n\n- **Peak hours** (protected) · **Work hours** · **Time zone:**\n"
+                   "- **Open window** (when others can get time): 16:00-17:00\n\n")
+        bf = re.sub(r"^## 26\.[^\n]*\n.*?(?=^## |\Z)", lambda m: blank26, bf, flags=re.M | re.S) if "## 26." in bf else bf + "\n" + blank26
+        (w / "BUILDROOM_BUSINESS_FILE.md").write_text(bf)
+        (w / "command-day/inbox/connector-z.json").write_text(json.dumps({"items": g}))
+        code, out = cal_run(w, ["normalize", "--from-file", "command-day/inbox/connector-z.json", "--source", "google", "--date", "2026-12-15"])
+        check("PROD-4: a blank §26 zone is not read from the next line, and with no zone the computer's own is used with a LOOK",
+              code == 0 and "Open window" not in out and "this computer's own zone" in out, out)
+
+        # PROD-10: a connector that answered in text
+        (w / "command-day/inbox/connector-text.json").write_text("Found 2 events: 1. Team sync, Dec 11 2026 10:00 AM")
+        code, out = cal_run(w, ["normalize", "--from-file", "command-day/inbox/connector-text.json", "--source", "google", "--date", "2026-12-15"])
+        check("PROD-10: a text answer points to paste, not back to normalize", code == 2 and "paste --text-file" in out.split("NEXT:")[1], out)
+
+        # L2: the pasted day
+        (w / "command-day/inbox/day2.txt").write_text("9:00-9:00 zero\n11pm to 1am Late call\n23:00-00:30 Night shift\n")
+        code, out = cal_run(w, ["paste", "--text-file", "command-day/inbox/day2.txt", "--date", "2026-12-16"])
+        ev = {e["title"]: e for e in (cal_file(w, "2026-12-16") or {"events": []})["events"]}
+        check("L2: '9:00-9:00' is asked about, never saved as 12 hours", "zero" not in ev and "LOOK: unread: line 1" in out, (sorted(ev), out))
+        check("L2: an evening event that ends after midnight can be pasted", ev.get("Late call", {}).get("start") == "2026-12-16T23:00:00"
+              and ev.get("Late call", {}).get("end") == "2026-12-17T01:00:00" and ev.get("Night shift", {}).get("end") == "2026-12-17T00:30:00", ev)
+        # L4: a key in pasted text, a hard link to .env, a harmless name
+        (w / ".env").write_text("GHL_TOKEN=pit-cmdday-test-token-0001\n")
+        (w / "command-day/inbox/day3.txt").write_text("10:00 Call about pit-cmdday-test-token-0001 setup\nGHL_TOKEN=pit-cmdday-test-token-0001\n")
+        code, out = cal_run(w, ["paste", "--text-file", "command-day/inbox/day3.txt", "--date", "2026-12-17"])
+        check("L4: a key typed into a pasted day is masked in the output and the calendar file", code == 0 and "pit-cmdday" not in out
+              and "pit-cmdday" not in json.dumps(cal_file(w, "2026-12-17")), out)
+        hl = w / "command-day/inbox/hl.txt"
+        try:
+            os.link(str(w / ".env"), str(hl))
+            linked = True
+        except (OSError, AttributeError):
+            linked = False
+        if linked:
+            code, out = cal_run(w, ["paste", "--text-file", "command-day/inbox/hl.txt", "--date", "2026-12-17"])
+            check("L4: a hard link to .env is refused and nothing of it is printed", code == 2 and "pit-" not in out, out)
+        (w / "command-day/inbox/monkey-notes.txt").write_text("10:00-10:30 Walk\n")
+        code, out = cal_run(w, ["paste", "--text-file", "command-day/inbox/monkey-notes.txt", "--date", "2026-12-18"])
+        check("L4: a harmless name such as monkey-notes.txt is read", code == 0, out)
+        (w / "command-day/inbox/bytes.txt").write_bytes(b"\xff\xfe\x00\x9c 10:00 call\n")
+        code, out = cal_run(w, ["paste", "--text-file", "command-day/inbox/bytes.txt", "--date", "2026-12-18"])
+        check("L6: undecodable bytes are named plainly, not 'empty'", code == 2 and "not plain text" in out and "empty" not in out, out)
+        # PROD-3: Windows pipes
+        (w / "command-day/inbox/emoji.txt").write_text("9:00-10:00 Team call \U0001f389\n2:30 pm Zoom → client\n", encoding="utf-8")
+        code, out = cal_run(w, ["paste", "--text-file", "command-day/inbox/emoji.txt", "--date", "2026-12-19"], PYTHONIOENCODING="cp1252")
+        check("PROD-3: an emoji or an arrow in a title prints on a cp1252 pipe (no crash)", code == 0 and "Traceback" not in out, out)
+    finally:
+        shutil.rmtree(str(w), ignore_errors=True)
+
+
+def fa_scripts_tests():
+    # PROD-1 and PROD-15: helpers and versions
+    w = Path(tempfile.mkdtemp(prefix="commandday-alone-"))
+    try:
+        sk = w / "scripts"
+        sk.mkdir()
+        src_version = re.search(r'^VERSION = "([^"]+)"', rd(SCRIPTS / "day_check.py"), re.M).group(1)
+        for py in sorted(SCRIPTS.glob("*.py")):
+            check("PROD-15: {} carries the same VERSION as day_check.py".format(py.name), re.search(r'^VERSION = "{}"$'.format(re.escape(src_version)), rd(py), re.M))
+        check("PROD-15: SKILL.md names the scripts version", "Scripts version: **{}**".format(src_version) in rd(SK / "SKILL.md")
+              and "Command Day scripts {}".format(src_version) in rd(SK / "SKILL.md"))
+        code, out = run("day_check.py", ["version"], w)
+        check("PROD-15: day_check.py version prints it", code == 0 and "Command Day scripts {}".format(src_version) in out and one_next(out), out)
+        for py in ("day_plan.py", "day_log.py", "day_calendar.py", "day_today.py", "ghl_day.py"):
+            shutil.copy(str(SCRIPTS / py), str(sk / py))
+            r = subprocess.run([sys.executable, "-B", str(sk / py)], cwd=str(w), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+            check("PROD-1: {} alone says plainly that day_check.py is missing (no traceback)".format(py), r.returncode == 2
+                  and "day_check.py is missing" in r.stdout and "Traceback" not in r.stdout and one_next(r.stdout), r.stdout)
+            shutil.copy(str(SCRIPTS / "day_check.py"), str(sk / "day_check.py"))
+            r = subprocess.run([sys.executable, "-B", str(sk / py)], cwd=str(w), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+            check("PROD-1: {} beside day_check.py alone runs (usage, exit 2, no traceback)".format(py), r.returncode == 2 and "Traceback" not in r.stdout
+                  and one_next(r.stdout), r.stdout)
+            (sk / "day_check.py").unlink()
+            (sk / py).unlink()
+        for py in sorted(SCRIPTS.glob("*.py")):
+            shutil.copy(str(py), str(sk / py.name))
+        (sk / "day_plan.py").write_text(rd(sk / "day_plan.py").replace('VERSION = "{}"'.format(src_version), 'VERSION = "0.9"'))
+        r = subprocess.run([sys.executable, "-B", str(sk / "day_plan.py"), "plan"], cwd=str(w), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+        check("PROD-15: a script from another version stops and says to set up again", r.returncode == 2 and "another version" in r.stdout
+              and "Set up Command Day on this computer again" in r.stdout, r.stdout)
+        shutil.copy(str(SCRIPTS / "day_plan.py"), str(sk / "day_plan.py"))
+        (sk / "ghl_day.py").unlink()
+        (w / "command-day").mkdir()
+        r = subprocess.run([sys.executable, "-B", str(sk / "day_calendar.py"), "read", "--source", "ghl", "--date", "2026-12-15"], cwd=str(w),
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+        check("PROD-1: the GoHighLevel read without ghl_day.py names the file to save", r.returncode == 1 and "needs ghl_day.py" in r.stdout, r.stdout)
+        shutil.copy(str(SCRIPTS / "ghl_day.py"), str(sk / "ghl_day.py"))
+        (sk / "day_log.py").unlink()
+        r = subprocess.run([sys.executable, "-B", str(sk / "ghl_day.py"), "block", "--day", "2026-12-15", "--item", "W1"], cwd=str(w),
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+        check("PROD-1: ghl_day.py without day_log.py names the file to save", r.returncode == 1 and "needs day_log.py" in r.stdout and "Traceback" not in r.stdout, r.stdout)
+    finally:
+        shutil.rmtree(str(w), ignore_errors=True)
+    # PROD-11: on Windows the NEXT lines say py
+    sys.path.insert(0, str(SCRIPTS))
+    import day_check as dcm
+    was = dcm.PY
+    try:
+        dcm.PY = "py"
+        check("PROD-11: on Windows a NEXT line says py, not python3", dcm.tell("Run: python3 day_plan.py plan") == "Run: py day_plan.py plan")
+    finally:
+        dcm.PY = was
+    check("L4: a key-named file is still refused, a harmless name is not", dcm.KEYLIKE.search("api_key.txt") and dcm.KEYLIKE.search("my-keys.txt")
+          and not dcm.KEYLIKE.search("monkey-notes.txt"))
+    check("L3: 24:00 is the end of the day, 24:30 is not a time", dcm.mins("24:00") == 1440 and dcm.mins("24:30") is None)
+
+
+def fa_doc_tests():
+    skill = rd(SK / "SKILL.md")
+    for x in ("Python 3.9 or later", "use `py` (or `python`) where these instructions say `python3`", "py -m pip install tzdata",
+              "## Set up on this computer", "never one alone", "`ghl_day.py` also needs `day_calendar.py` and `day_log.py`",
+              "Bash(python3 buildroom-command-day/scripts/:*)", "day_log.py init --work", "command-day/drafts/<date>.md",
+              "change nothing in the Business File and ask for no rating", "update the file in place", "--calendar none",
+              "the evening close also `references/priorities.md`", "proposes last night's one thing"):
+        check("SKILL.md says {!r}".format(x), x in skill)
+    check("PROD-16e and f: no 'two or three' and no 'Python 3.8' in the skill", not [p.name for p in own_files() if "two or three" in rd(p)]
+          and "3.8+" not in skill)
+    cs, co = rd(REF / "calendar-sources.md"), rd(REF / "chat-only.md")
+    check("PROD-14: calendar-sources has the 'Which path am I on?' table (Outlook.com and iCloud paste)", "## Which path am I on?" in cs and "iCloud" in cs)
+    check("PROD-14: chat-only allows GoHighLevel's own connector read and asks what else is on the day", "GoHighLevel's own connector" in co and "what else" in co)
+    check("PROD-10: calendar-sources says what to do with a text answer", "answered in text" in cs)
+    check("PROD-9: safety.md says the raw answer is deleted and what prune clears", "raw answer is deleted" in rd(REF / "safety.md"))
+    check("PROD-16d: ghl-setup gives the full script path", "python3 ghl_day.py" not in rd(REF / "ghl-setup.md") and "<skill>/scripts/ghl_day.py save-user-id" in rd(REF / "ghl-setup.md"))
+    rt = rd(REF / "routines.md")
+    check("PROD-13: the morning run writes one Markdown draft, runs no scripts, and is offered only where it can reach the folder",
+          "command-day/drafts/<date>.md" in rt and "Run no scripts" in rt and "claude.ai scheduled task cannot read a folder" in rt
+          and "A run cannot change its own tool settings" in rt)
+
+
+def fa_ghl_tests():
+    sys.path.insert(0, str(HERE))
+    import fake_ghl as fg
+    fake = fg.Fake()
+    base = fake.start()
+    ok = dict(GHL_API_BASE=base, BUILDROOM_TEST_FAKE_GHL="1")
+    w = ghl_folder(fg)
+
+    def g(args, script="ghl_day.py", **env):
+        return ghl_run(w, args, script, **dict(ok, **env))
+    try:
+        code, out = g(["read", "--source", "ghl", "--date", GD], "day_calendar.py")
+        check("PROD-14: after a GoHighLevel read, ask what else is on the day", code == 0 and "ask the member what else is on their day" in out, out)
+        g(["save-user-id", fg.USER])
+        log_run(w, ["day", "--date", GD])
+        log_run(w, ["approve", "--date", GD, "--items", "W1", "--words-file", say_file(w, "yes.txt", "yes to the first block")])
+        # M3: two --yes runs at once make exactly one block
+        fake.delay = 0.6
+        e = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", **ok)
+        cmd = [sys.executable, "-B", str(SCRIPTS / "ghl_day.py"), "block", "--day", GD, "--item", "W1", "--yes"]
+        procs = [subprocess.Popen(cmd, cwd=str(w), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, env=e) for _ in range(2)]
+        outs = [p.communicate()[0] for p in procs]
+        fake.delay = 0
+        codes = sorted(p.returncode for p in procs)
+        check("M3: two --yes runs at the same moment send exactly one block", len([c for c in fake.writes() if c[0] == "block"]) == 1
+              and codes == [0, 1] and any("right now" in o or "Already done" in o for o in outs), (codes, outs))
+        check("M3: the sending lock is gone afterward", not (w / "command-day/.sending.lock").exists())
+        (w / "command-day/.sending.lock").write_text("123")
+        log_run(w, ["approve", "--date", GD, "--items", "H1", "--words-file", say_file(w, "yes.txt", "yes, start the welcome for Pat")])
+        enrolls = lambda: len([c for c in fake.calls if c[0] == "enroll"])  # noqa: E731
+        code, out = g(["enroll", "--day", GD, "--item", "H1", "--yes"])
+        check("M3: while another run holds the lock, nothing is sent", code == 1 and "right now" in out and enrolls() == 0, out)
+        t0 = __import__("time").time() - 3600
+        os.utime(str(w / "command-day/.sending.lock"), (t0, t0))
+        # M2 case 2: after an unclear write, the old yes is not enough
+        fake.fail_write = [500]
+        code, out = g(["enroll", "--day", GD, "--item", "H1", "--yes"])
+        check("M3: a lock left by a stopped run is cleared after ten minutes (the run goes on to send)", "right now" not in out and enrolls() == 1, out)
+        check("M2: a 500 on the write is unclear", code == 1 and "may or may not have been made" in out, out)
+        code, out = log_run(w, ["approve", "--date", GD, "--items", "H1", "--words-file", "command-day/inbox/yes.txt"])
+        check("M2: the old yes file is refused after an unclear write", code == 1 and "came before it" in out, out)
+        code, out = g(["enroll", "--day", GD, "--item", "H1", "--yes"])
+        check("M2: and nothing is sent again on the old yes", code == 1 and enrolls() == 1, out)
+        code, out = log_run(w, ["approve", "--date", GD, "--items", "H1", "--words-file", say_file(w, "yes2.txt", "I looked in GoHighLevel. Yes, go ahead.")])
+        check("M2: a fresh yes after looking is recorded", code == 0, out)
+
+        # L6: the permission message reads plainly
+        fake.fail = [403]
+        code, out = g(["workflows"])
+        check("L6: a missing permission reads 'needed for', never 'which the workflows needs'", "which the workflows needs" not in out, out)
+        fake.fail = []
+
+        # L7: save-user-id changes only .env in this folder; enroll --file stays inside the folder
+        (w / "other.txt").write_text("keep\n")
+        code, out = g(["save-user-id", fg.USER, "--env", "other.txt"])
+        check("L7: save-user-id refuses a file that is not this folder's .env", code == 1 and rd(w / "other.txt") == "keep\n", out)
+        (w / "sub").mkdir()
+        try:
+            os.symlink(str(w / "other.txt"), str(w / "sub" / ".env"))
+            code, out = g(["save-user-id", fg.USER, "--env", "sub/.env"])
+            check("L7: save-user-id refuses a link named .env", code == 1 and rd(w / "other.txt") == "keep\n", out)
+        except OSError:
+            pass
+        code, out = g(["enroll", "--day", GD, "--item", "H1", "--file", "/etc/hosts"])
+        check("L7: enroll --file outside the folder is a bad command", code == 2, out)
+    finally:
+        fake.stop()
+        shutil.rmtree(str(w), ignore_errors=True)
+
+
 def python38_tests():
     for py in sorted(SCRIPTS.glob("*.py")):
         src = py.read_text(encoding="utf-8")
@@ -1712,6 +2156,12 @@ def main():
     delegation_reference_tests()
     registration_tests()
     demo_tests()
+    fa_plan_tests()
+    fa_log_tests()
+    fa_calendar_tests()
+    fa_scripts_tests()
+    fa_ghl_tests()
+    fa_doc_tests()
     python38_tests()
     for p in list(SK.rglob("__pycache__")) + list(HERE.rglob("__pycache__")):
         shutil.rmtree(str(p), ignore_errors=True)

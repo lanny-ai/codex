@@ -4,11 +4,12 @@
 It answers only the seven endpoints in references/ghl-endpoints.md, checks the headers and shapes recorded there
 (Authorization: Bearer <token>, the Version each page documents, the location id, the fields used) and records every
 call. Anything else is answered 404 "Cannot <METHOD> <path>" and recorded in `problems`. `fail` makes the next calls
-answer with those statuses (`fail_write` the next writes only); `redirect_to` makes the next answer a redirect there.
+answer with those statuses (`fail_write` the next writes only); `redirect_to` makes the next answer a redirect there;
+`delay` holds each write's answer that many seconds (for the two-runs-at-once test).
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import http.server, json, re, threading, urllib.parse  # noqa: E402
+import http.server, json, re, threading, time, urllib.parse  # noqa: E402
 
 TOKEN = "pit-cmdday-test-token-0001"
 LOC = "LocCmdDay000000001"
@@ -24,6 +25,7 @@ class Fake:
         self.fail = []
         self.fail_write = []   # the same, for the next write calls only
         self.redirect_to = None
+        self.delay = 0
         self.calendars = [{"id": "CalCmdDay01", "name": "Made-Up Coaching calls", "isActive": True}]
         self.events = [
             {"id": "ev1", "title": "Discovery call with Pat Example", "calendarId": "CalCmdDay01", "contactId": "CtPat00001",
@@ -64,6 +66,8 @@ class Fake:
                 raw = self.rfile.read(n) if n else b""
                 u = urllib.parse.urlparse(self.path)
                 code, obj, hdr = fake.answer(method, u.path, dict(urllib.parse.parse_qsl(u.query)), raw, self.headers)
+                if fake.delay and method != "GET":
+                    time.sleep(fake.delay)
                 self.send(code, obj, hdr)
 
             def do_GET(self):

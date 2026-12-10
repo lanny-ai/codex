@@ -2,6 +2,16 @@
 
 Read the calendar fresh every run. Never decide from memory or from a past session which tools you have.
 
+## Which path am I on?
+
+| The member's calendar | How it is read | Focus blocks added after a yes |
+|---|---|---|
+| Google Calendar | the Google connector (section 2) | when `create_event` is in the tool list now |
+| Microsoft 365 (a work or school account) | the Microsoft 365 connector (section 2) | often read only; when a create event tool is in the tool list now |
+| Outlook.com or Apple iCloud | the member pastes the day (section 3) | no; the member adds them by hand if they like |
+| GoHighLevel | GoHighLevel's own connector (section 2), or the key reader (section 3); then ask what else is on the day | with `ghl_day.py block` and the member's user id |
+| Calendly | the key reader, read only (section 3); then ask what else is on the day | no |
+
 ## 1. Check your tools, every run
 
 Look at the tool list you have in this conversation now:
@@ -16,12 +26,12 @@ Record what you found in the day file as `source.kind` and `source.can_write` (t
 ## 2. The member's own calendar connector
 
 1. Read today's events (and tomorrow's in the evening close) with the read tool.
-2. Save what it returned to `command-day/inbox/connector-<date>.json` with your file tool.
-3. Run `day_calendar.py normalize --from-file command-day/inbox/connector-<date>.json --source google|microsoft|ghl-mcp --date <date> --can-write yes|no` (yes only when the create event tool is in your tool list now). It writes `command-day/calendar/<date>.json` in the member's time zone (from §26) and keeps only the id, start, end, the first 80 characters of the title, all day, whether others are invited, whether the member organizes it, and the source. Descriptions, attendee emails and links are dropped.
+2. Save what it returned to `command-day/inbox/connector-<date>.json` with your file tool. If the connector answered in text, not JSON, write the events as lines (`9:00-10:00 Title`) to `command-day/inbox/day.txt` and use `paste` (section 3) instead.
+3. Run `day_calendar.py normalize --from-file command-day/inbox/connector-<date>.json --source google|microsoft|ghl-mcp --date <date> --can-write yes|no` (yes only when the create event tool is in your tool list now). It writes `command-day/calendar/<date>.json` in the member's time zone (from §26) and keeps only the id, start, end, the first 80 characters of the title, all day, whether others are invited, whether the member organizes it, and the source. Descriptions, attendee emails and links are dropped, and the saved connector answer is deleted from the inbox once it is read. Times are written in the member's time zone; with none set, the computer's own zone is used and a LOOK says so. When a zone name cannot be used on this computer and the times would be hours off, normalize stops with a FIX and saves nothing (on Windows: `py -m pip install tzdata`).
 
 ## 3. The fallbacks, in this order
 
-1. **The GoHighLevel calendar**, for members whose working calendar is in GoHighLevel, with the key the Key Ring saved: `day_calendar.py read --source ghl --date <date>`.
+1. **The GoHighLevel calendar**, for members whose working calendar is in GoHighLevel, with the key the Key Ring saved: `day_calendar.py read --source ghl --date <date>`. GoHighLevel shows its own appointments only, so ask the member what else is on their day and paste it.
 2. **Calendly, read-only**, with the Calendly key the Key Ring saved: `day_calendar.py read --source calendly --date <date>`. Calendly shows booked calls only, so ask the member to paste anything else on their day.
 3. **A pasted day:** the member pastes or types the day; save it to `command-day/inbox/day.txt` with your file tool, then `day_calendar.py paste --text-file command-day/inbox/day.txt --date <date>`. Lines it cannot read come back as LOOK lines to confirm with the member, never guessed.
 

@@ -10,6 +10,7 @@ Commands (run from the folder that holds the Business File):
   python3 day_check.py text command-day/handoff/some-file.md
   python3 day_check.py brief command-day/handoff/agent-forge-<slug>.md   (or build-it-<slug>.md)
   python3 day_check.py routine command-day/handoff/routine-<slug>.md
+  python3 day_check.py version          prints the version of these scripts (all six must match)
 
 Output: FIX lines (must change), then LOOK lines (read again), then the totals, then exactly one NEXT line. Each line reads
 "label: what to do [where]". Exit 0 when nothing is left to fix (LOOK lines may remain), 1 when something must be fixed,
@@ -19,11 +20,28 @@ The other Command Day scripts import this file for the shared rules (time math, 
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import datetime, hashlib, json, re  # noqa: E402
+for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which cannot print an emoji in a calendar title
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+import datetime, hashlib, json, os, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
+try:
+    import zoneinfo  # Python 3.9 and later; on Windows zone names also need: py -m pip install tzdata
+except ImportError:
+    zoneinfo = None
+
+# Every Command Day script carries this same version and stops when day_check.py beside it has another one.
+VERSION = "1.1"
+# The command that starts Python on this computer, for the NEXT lines (on Windows python3 is often not there).
+PY = "py" if os.name == "nt" else "python3"
 BF_NAME = "BUILDROOM_BUSINESS_FILE.md"
 LOG = "command-day/log.json"
+# Why an item rolled forward at the evening close, said without blame (day_log.py close records it; roll carries it).
+REASONS = {"too-big": "too big as it was; next time a smaller first step",
+           "wrong-time": "the wrong time today; it gets a better slot",
+           "someone-else": "someone else could do it; worth handing off",
+           "keep": "carried forward"}
 CAP = 0.70        # planned task time, as a share of free time
 BUFFER = 10       # minutes after every block
 SHOWN = 7         # lines printed at once: enough to work on, never a wall
@@ -48,7 +66,7 @@ PROMISE = re.compile(
 NAMES = re.compile(r"\bfr[o]gs?\b|\bbr[i]an\s+tr[a]cy\b|\bj[a]ck\s+canf[i]eld\b|\bcanf[i]eld\b|"
                    r"\bA\s*(?:to|through|thru)\s*E\s+(?:method|scheme|system|list|letters?|priorit\w*)\b|\bA\s*B\s*C\s*D\s*E\b", re.I)
 SHAME = re.compile(r"\boverdue\b|\bbehind\b|\bfail(?:ed|ure|ing)?\b|\byou\s+missed\b|\bshould\s+have\b|\bslacking\b|\blazy\b", re.I)
-SECRET = re.compile(r"\bpit-[0-9a-f-]{8,}|\bsk-[A-Za-z0-9_-]{8,}|\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}\b")
+SECRET = re.compile(r"\bpit-[A-Za-z0-9-]{8,}|\bsk-[A-Za-z0-9_-]{8,}|\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}\b")
 RETIRED = re.compile(r"^\s*-\s*\*\*Retired lines\*\*[^:\n]*:(.*)$", re.M)
 SECTION_CITE = re.compile(r"(?:§|\bsection\s+)(\d{1,2})\b", re.I)
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -136,11 +154,22 @@ def lock_for(log, date):
 # --- shared helpers: time, hashes, safe paths ------------------------------------------------------------------------
 
 def mins(hhmm):
-    """'09:30' -> 570; None when it is not a time."""
+    """'09:30' -> 570; None when it is not a time (24:00 is the end of the day; 24:30 is not a time)."""
     m = re.match(r"^\s*(\d{1,2}):(\d{2})\s*$", str(hhmm or ""))
-    if not m or int(m.group(1)) > 24 or int(m.group(2)) > 59:
+    if not m or int(m.group(1)) > 24 or int(m.group(2)) > 59 or (int(m.group(1)) == 24 and int(m.group(2))):
         return None
     return int(m.group(1)) * 60 + int(m.group(2))
+
+
+def clock_of(text):
+    """'13:00', '1pm', '1:30 pm' -> minutes; None when it is not a time."""
+    m = re.match(r"^\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s*m\.?\s*$", str(text or ""), re.I)
+    if not m:
+        return mins(text)
+    h, mm = int(m.group(1)), int(m.group(2) or 0)
+    if not 1 <= h <= 12 or mm > 59:
+        return None
+    return (h % 12 + (12 if m.group(3).lower() == "p" else 0)) * 60 + mm
 
 
 def hhmm(n):
@@ -148,11 +177,11 @@ def hhmm(n):
 
 
 def span(text):
-    """'09:00-11:00' or '9:00 to 11:00' -> (540, 660); None when it is not a span."""
-    parts = re.split(r"\s*(?:-|to)\s*", str(text or "").strip())
+    """'09:00-11:00', '9:00 to 11:00' or '1pm-3pm' -> (540, 660); None when it is not a span."""
+    parts = re.split(r"\s*(?:-|\bto\b)\s*", str(text or "").strip())
     if len(parts) != 2:
         return None
-    a, b = mins(parts[0]), mins(parts[1])
+    a, b = clock_of(parts[0]), clock_of(parts[1])
     return (a, b) if a is not None and b is not None and a < b else None
 
 
@@ -189,22 +218,81 @@ def item_hash(item):
     return hashlib.sha256(json.dumps(keep, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
 
 
-KEYLIKE = re.compile(r"(^\.env)|key|secret|token|password|credential", re.I)
+KEYLIKE = re.compile(r"(^\.env)|(?<![a-z])(?:api)?keys?(?![a-z])|secret|token|password|credential", re.I)
 
 
 def safe_path(path, must_exist=True):
-    """The resolved path when it is inside this folder and is not .env or a file named like a key; else None."""
+    """The resolved path when it is inside this folder, is not .env or a file named like a key, and is not a second name
+    (a hard link) for another file, such as .env; else None."""
     try:
         p = Path(path).resolve()
         p.relative_to(Path.cwd().resolve())
+        linked = p.is_file() and p.stat().st_nlink > 1
     except (ValueError, OSError):
         return None
-    if KEYLIKE.search(p.name) or (must_exist and not p.is_file()):
+    if KEYLIKE.search(p.name) or linked or (must_exist and not p.is_file()):
         return None
     return p
 
 
+# --- time zones ------------------------------------------------------------------------------------------------------
+
+OFFSET = re.compile(r"^(?:UTC|GMT)?\s*([+-])(\d{1,2}):?(\d{2})?$", re.I)
+# The zone names Outlook and Windows write, for the zones members most often use.
+WINDOWS_ZONES = {
+    "pacific standard time": "America/Los_Angeles", "mountain standard time": "America/Denver",
+    "us mountain standard time": "America/Phoenix", "central standard time": "America/Chicago",
+    "eastern standard time": "America/New_York", "us eastern standard time": "America/Indiana/Indianapolis",
+    "alaskan standard time": "America/Anchorage", "hawaiian standard time": "Pacific/Honolulu",
+    "atlantic standard time": "America/Halifax", "newfoundland standard time": "America/St_Johns",
+    "central standard time (mexico)": "America/Mexico_City", "central america standard time": "America/Guatemala",
+    "sa pacific standard time": "America/Bogota", "argentina standard time": "America/Argentina/Buenos_Aires",
+    "e. south america standard time": "America/Sao_Paulo", "gmt standard time": "Europe/London",
+    "greenwich standard time": "Atlantic/Reykjavik", "w. europe standard time": "Europe/Berlin",
+    "romance standard time": "Europe/Paris", "central europe standard time": "Europe/Budapest",
+    "central european standard time": "Europe/Warsaw", "gtb standard time": "Europe/Bucharest",
+    "south africa standard time": "Africa/Johannesburg", "israel standard time": "Asia/Jerusalem",
+    "arabian standard time": "Asia/Dubai", "india standard time": "Asia/Kolkata", "china standard time": "Asia/Shanghai",
+    "singapore standard time": "Asia/Singapore", "tokyo standard time": "Asia/Tokyo",
+    "aus eastern standard time": "Australia/Sydney", "e. australia standard time": "Australia/Brisbane",
+    "w. australia standard time": "Australia/Perth", "new zealand standard time": "Pacific/Auckland",
+}
+
+
+def zone(name):
+    """A tzinfo for an offset such as -05:00, UTC, a zone name such as America/Chicago, or a Windows name such as
+    Central Standard Time; None when this computer cannot use it."""
+    n = str(name or "").strip()
+    if not n:
+        return None
+    if n.upper() in ("UTC", "GMT", "Z", "ETC/UTC", "COORDINATED UNIVERSAL TIME"):
+        return datetime.timezone.utc
+    m = OFFSET.match(n)
+    if m:
+        delta = datetime.timedelta(hours=int(m.group(2)), minutes=int(m.group(3) or 0))
+        return datetime.timezone(-delta if m.group(1) == "-" else delta) if delta < datetime.timedelta(hours=15) else None
+    n = WINDOWS_ZONES.get(n.lower(), n)
+    if zoneinfo and re.fullmatch(r"[A-Za-z_]+(?:/[A-Za-z0-9_+-]+){0,2}", n):
+        try:
+            return zoneinfo.ZoneInfo(n)
+        except (KeyError, ValueError, OSError):
+            return None
+    return None
+
+
+def computer_zone():
+    """(tzinfo, name) for this computer's own time zone today, written as an offset such as -06:00."""
+    off = datetime.datetime.now().astimezone().utcoffset() or datetime.timedelta(0)
+    m = int(off.total_seconds() // 60)
+    return datetime.timezone(off), "{}{:02d}:{:02d}".format("-" if m < 0 else "+", abs(m) // 60, abs(m) % 60)
+
+
 # --- output --------------------------------------------------------------------------------------------------------
+
+def tell(text):
+    """The text with each python3 command written the way this computer starts Python."""
+    return str(text).replace("python3 ", PY + " ") if PY != "python3" else str(text)
+
 
 def report(head, fix, look, nxt):
     print(head)
@@ -218,13 +306,13 @@ def report(head, fix, look, nxt):
     if len(look) > room:
         print("      and {} more to look at.".format(len(look) - room))
     print("\n{} to fix, {} to look at.".format(len(fix), len(look)))
-    print("NEXT: " + nxt)
+    print("NEXT: " + tell(nxt))
     return 1 if fix else 0
 
 
 def usage(msg, nxt=None):
     print(msg)
-    print("NEXT: " + (nxt or "Run: python3 day_check.py plan command-day/days/<date>.json (or: writes DAYFILE, text FILE, brief FILE, routine FILE)"))
+    print("NEXT: " + tell(nxt or "Run: python3 day_check.py plan command-day/days/<date>.json (or: writes DAYFILE, text FILE, brief FILE, routine FILE)"))
     return 2
 
 
@@ -288,6 +376,10 @@ def check_plan(day, bf="", log=None):
         f, l = payoff_problems(top, bf)
         fix += f
         look += l
+    ids = [str(t.get("id")) for t in [top] + [x for k in ("next", "later", "handoffs") for x in day.get(k) or []]
+           if isinstance(t, dict) and t.get("id")]
+    for i in sorted({i for i in ids if ids.count(i) > 1}):
+        fix.append(("ids", "Two items share the id {}. Give each item its own id, so each block and each yes is for one task.".format(i), i))
     retired = retired_lines(bf)
     for text, where in shown_texts(day):
         f, l = text_problems(text, where, retired)
@@ -361,6 +453,10 @@ def check_writes(day, log=None):
             fix.append(("overlap", "{}: this block overlaps an event on the calendar. Move it to free time.".format(wid), wid))
         if str(w.get("status") or "") in DONE and not approved(log, date, w):
             fix.append(("no-yes", "{}: marked as added with no recorded yes for it as it stands. Record the member's yes first (day_log.py approve).".format(wid), wid))
+    src = day.get("source") if isinstance(day.get("source"), dict) else {}
+    if day.get("writes") and str(src.get("kind") or "none") == "none":
+        fix.append(("calendar", "No calendar was read for this day, so a block could sit on top of a meeting. Read or paste the day, "
+                    "then plan again; if the day is truly empty, plan with --calendar none.", "source"))
     return fix, look
 
 
@@ -382,7 +478,17 @@ CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4
 ACTS = re.compile(r"\bsend\w*\b|\bcreate\s+(?:an?\s+|the\s+|my\s+)?(?:calendar\s+)?(?:event|events|task|tasks|appointment\w*|block\w*)\b|"
                   r"\bdelet\w*|\bdeclin\w*|\bapprov\w*|--yes\b|\bbook(?:ed|s)?\b|\bcancel\w*|\breschedul\w*|"
                   r"\bmove\s+(?:the\s+|a\s+|my\s+|any\s+)?(?:meeting|event|call|appointment)s?\b|\benroll\w*|"
-                  r"\bstart\w*\s+(?:[\w']+\s+){0,4}?workflows?\b|\badd\s+(?:a\s+|an\s+|the\s+)?(?:focus\s+)?(?:calendar\s+)?(?:event|block)s?\b", re.I)
+                  r"\bstart\w*\s+(?:[\w']+\s+){0,4}?workflows?\b|\badd\s+(?:a\s+|an\s+|the\s+)?(?:focus\s+)?(?:calendar\s+)?(?:event|block)s?\b|"
+                  # forward, reply, email, post, publish, archive, mark as paid or read, pay, share, and the like
+                  r"\bforward(?:s|ed|ing)?\b|(?<!\ba )(?<!\bthe )(?<!\bdraft )\brepl(?:y|ies)\s+(?:to|all)\b|\brepl(?:ied|ying)\b|"
+                  r"(?:^\W*|\b(?:will|to|then|please|and)\s+)(?:e-?mail|post|text|message|dm)(?:s|ed|ing)?\b"
+                  r"(?!\s+(?:inbox|folder|address|thread|threads|drafts?|list)\b)|\bpost\s+(?:it|them|this|that|the|each|every)\b|"
+                  r"\bpublish\w*|\barchiv\w*|\bmark\w*\s+(?:[\w']+\s+){0,3}?(?:as\s+)?(?:paid|read|unread|done|complete\w*|spam|sent)\b|"
+                  r"\bpay\s+(?:the|an?|my|each|every|all|it|them)\b|\bshare\s+(?:it|them|this|that|the|each|with)\b|\bsubmit\w*|"
+                  r"\bunsubscrib\w*|\baccept\w*\s+(?:the\s+|an?\s+|each\s+|every\s+|all\s+)?(?:invit\w*|meeting|request)|"
+                  r"\bremov(?:e|es|ing)\s+(?:the|an?|each|every|all|them|it|any)\b|\blabel(?:s|ed|ing)?\s+(?:each|every|all|the|them|it)\b|"
+                  r"\bschedul(?:e|es|ing)\s+(?:a|an|the|each|every|my)\s+(?:post|email|message|meeting|call|appointment)s?\b|"
+                  r"\bcharg(?:e|es|ing)\s+(?:the|an?|each|every|my)\b|\brefund\w*", re.I)
 
 
 def brief_kind(path, text):
@@ -458,8 +564,6 @@ def check_routine(text, bf=""):
     low = text.lower()
     if "reads and drafts only" not in low:
         fix.append(("routine", "Add the line 'This run reads and drafts only.'", "prompt"))
-    if "always ask" not in low:
-        fix.append(("routine", "Add the line 'Set every send, create and delete tool to Always ask.'", "prompt"))
     if not re.search(r"\bnever\s+send\b|\bsend\s+nothing\b", low):
         fix.append(("routine", "Add a never line: 'Never send an email or a message.'", "prompt"))
     return fix, look
@@ -489,8 +593,12 @@ def load_day(path):
 
 
 def main(argv):
+    if argv and argv[0] == "version":
+        print("Command Day scripts {}".format(VERSION))
+        print("NEXT: Compare this with the version in SKILL.md; when they differ, set up Command Day on this computer again.")
+        return 0
     if not argv or argv[0] not in ("plan", "writes", "text", "brief", "routine"):
-        return usage("Say what to check: plan, writes, text, brief or routine.")
+        return usage("Say what to check: plan, writes, text, brief, routine or version.")
     cmd, args = argv[0], argv[1:]
     files = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--file", "--log"))]
     if len(files) != 1:
