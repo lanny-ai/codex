@@ -306,7 +306,8 @@ console.log(JSON.stringify(out));await b.close();})();
         for bad in ("../skills", "buildroom-os/../x", "nope", "", None):
             check(f"start_session refuses skill {bad!r}", text(call(url, key, "buildroom_start_session", {"skill": bad})[1])[1])
         t, _ = text(call(url, key, "buildroom_whats_new")[1])
-        check("whats_new: the newest release first", t.startswith("| `BuildRoom_OS_2026-11-21.zip`") and "Autopilot" in t and "Interview me about my business" in t and "BuildRoom_OS_2026-11-19.zip" in t, t[:60])
+        check("whats_new: the newest release first (Command Day, connector only), then the 2026-11-21 download", t.startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download)")
+              and "Command Day" in t and "Plan my day" in t and "BuildRoom_OS_2026-11-21.zip" in t and "Forty-nine tools" in t, t[:60])
         check("unknown tool: JSON-RPC -32602", call(url, key, "buildroom_delete_everything")[1]["error"]["code"] == -32602)
 
         # ---- the flywheel: how sessions end, what the checks catch, and results a member chose to share ----
@@ -439,6 +440,196 @@ console.log(JSON.stringify(out));await b.close();})();
         check("an MCP client asking for a stream still gets 405", got == 405, got)
         check("bad JSON: 400", post(url, None, key, raw=b"{nope")[0] == 400)
         check("batch: 400", post(url, [{"jsonrpc": "2.0", "id": 1, "method": "ping"}], key)[0] == 400)
+
+        # ---- downloads: a short-lived pass per session, never the member's key (PROD-2, PROD-15, F-B) -----
+        def fetch(path, headers=None):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(base + path, headers=headers or {}), timeout=10) as r:
+                    return r.status, r.read(), dict(r.headers)
+            except urllib.error.HTTPError as e:
+                return e.code, e.read(), dict(e.headers)
+        import base64, os, time
+        cd = ROOT / "skills/buildroom-command-day"
+        CDS = "buildroom-command-day"
+        tok = server.mint_pass(server.key_hash(key), CDS)
+        check("pass: it never holds or reveals the key", key not in tok and key.encode() not in base64.urlsafe_b64decode(tok.split(".")[0] + "==="), tok)
+        s, body, h = fetch(f"/dl/{tok}/{CDS}/scripts/day_check.py")
+        check("download: a valid pass gets a script, byte for byte, as plain text", s == 200 and body == (cd / "scripts/day_check.py").read_bytes()
+              and h.get("Content-Type") == "text/plain; charset=utf-8" and h.get("X-Content-Type-Options") == "nosniff", (s, h))
+        s, body, _ = fetch(f"/dl/{tok}/{CDS}/references/safety.md")
+        check("download: a reference text file too", s == 200 and body == (cd / "references/safety.md").read_bytes(), s)
+        s, body, _ = fetch(f"/dl/{server.mint_pass(server.key_hash(grace_key), CDS)}/{CDS}/scripts/day_plan.py")
+        check("download: a member inside the grace days still gets it", s == 200, s)
+        s, body, _ = fetch(f"/dl/{server.mint_pass(server.key_hash(key), CDS, now=time.time() - 31 * 60)}/{CDS}/scripts/day_check.py")
+        check("download: a pass older than 30 minutes is refused (403), nothing served", s == 403 and b"import" not in body, s)
+        s, body, _ = fetch(f"/dl/{server.mint_pass(server.key_hash(key), CDS, now=time.time() - 29 * 60)}/{CDS}/scripts/day_check.py")
+        check("download: a pass 29 minutes old still works", s == 200, s)
+        b64, sig = tok.split(".")
+        forged = server._b64(json.dumps({"m": server.key_hash(key), "s": CDS, "e": int(time.time()) + 999999}, separators=(",", ":")).encode())
+        for bad, why in ((b64 + "." + sig[:-2] + ("AA" if not sig.endswith("AA") else "BB"), "a changed signature"),
+                         (forged + "." + sig, "a changed body with the old signature"), (b64, "no signature"),
+                         ("br_not-a-real-key", "a member key in place of a pass"), (key, "the member's own key")):
+            s, body, _ = fetch(f"/dl/{bad}/{CDS}/scripts/day_check.py")
+            check(f"download: refused for {why} (401), nothing served", s == 401 and b"import" not in body, s)
+        other = server.mint_pass(server.key_hash(key), "buildroom-os")
+        s, body, _ = fetch(f"/dl/{other}/{CDS}/scripts/day_check.py")
+        check("download: a pass for another session is refused (403)", s == 403 and b"import" not in body, s)
+        s, body, _ = fetch(f"/dl/{server.mint_pass(server.key_hash('br_not-a-real-key'), CDS)}/{CDS}/scripts/day_check.py")
+        check("download: a signed pass for an unknown member is refused (401)", s == 401 and b"import" not in body, s)
+        lapsed_tok, old_tok = (server.mint_pass(server.key_hash(k), CDS) for k in (lapsed_key, old_key))
+        members_cli(mf, "lapse", "gone@example.com")
+        for t_, why in ((lapsed_tok, "a member who lapsed after the pass was made"), (old_tok, "an expired member")):
+            s, body, _ = fetch(f"/dl/{t_}/{CDS}/scripts/day_check.py")
+            check(f"download: {why} is refused (403), nothing served", s == 403 and b"import" not in body, s)
+        members_cli(mf, "reactivate", "gone@example.com")
+        s, _, _ = fetch(f"/mcp/{key}/file/{CDS}/scripts/day_check.py")
+        check("download: the old key-bearing route is gone (404)", s == 404, s)
+        for path, why in ((f"/dl/{tok}/{CDS}/scripts/../SKILL.md", "a .. step"),
+                          (f"/dl/{tok}/{CDS}/scripts/%2e%2e/SKILL.md", "an encoded .. step"),
+                          (f"/dl/{tok}/{CDS}//etc/passwd", "an absolute path"),
+                          (f"/dl/{tok}/{CDS}/SKILL.md", "a file outside scripts/ and references/"),
+                          (f"/dl/{tok}/{CDS}/assets/demo/README.md", "an assets/ file"),
+                          (f"/dl/{tok}/{CDS}/scripts", "a folder (no listing)"),
+                          (f"/dl/{tok}/{CDS}/scripts/", "a folder with a slash (no listing)"),
+                          (f"/dl/{tok}/{CDS}/scripts/nope.py", "a file that is not there"),
+                          (f"/dl/{server.mint_pass(server.key_hash(key), 'buildroom-nope')}/buildroom-nope/scripts/day_check.py", "an unknown session"),
+                          (f"/dl/{tok}/..%2fconnector/scripts/server.py", "a session name with an encoded slash")):
+            s, body, _ = fetch(path)
+            check(f"download: refused for {why}", s in (400, 403, 404) and b"import " not in body, (s, body[:80]))
+        bin_skill = ROOT / "skills/buildroom-command-day/scripts/zz-test.png"
+        try:
+            bin_skill.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00")
+            s, body, _ = fetch(f"/dl/{tok}/{CDS}/scripts/zz-test.png")
+            check("download: a binary file is never served", s in (404, 415) and not body.startswith(b"\x89PNG"), s)
+            bin_skill.write_bytes(b"\xff\xfe\x00binary")
+            bin_skill2 = bin_skill.with_suffix(".txt")
+            bin_skill.rename(bin_skill2)
+            s, body, _ = fetch(f"/dl/{tok}/{CDS}/scripts/zz-test.txt")
+            check("download: a text-named file that is not text is refused (415)", s == 415, s)
+            bin_skill2.unlink()
+        finally:
+            if bin_skill.exists():
+                bin_skill.unlink()
+        big = ROOT / "skills/buildroom-command-day/references/zz-test-big.md"
+        try:
+            big.write_text("x" * (server.MAX_DOWNLOAD + 1))
+            s, _, _ = fetch(f"/dl/{tok}/{CDS}/references/zz-test-big.md")
+            check("download: a file over the size cap is refused (413)", s == 413, s)
+        finally:
+            big.unlink()
+
+        # the set-up command: one line that saves all six scripts, through the route above, with a pass and no key
+        t_cd, _ = text(call(url, key, "buildroom_start_session", {"skill": CDS})[1])
+        m = re.search(r'^(python3 -c ".*")$', t_cd, re.M)
+        check("set up: Command Day's start_session gives one python3 command that uses a pass",
+              m and "Set up on this computer" in t_cd and "/dl/" in m.group(1) and "30 minutes" in t_cd and "curl" not in t_cd, t_cd[-900:])
+        check("set up: no session text holds the member's key or its fingerprint", key not in t_cd and server.key_hash(key) not in t_cd
+              and "/mcp/" not in t_cd, t_cd[-600:])
+        all_text = "".join(text(call(url, key, tool, args)[1])[0] for tool, args in (
+            ("buildroom_status", {}), ("buildroom_list_sessions", {}), ("buildroom_find_tool", {"need": "plan my day"}),
+            ("buildroom_get_file", {"skill": CDS, "path": "references/safety.md"}), ("buildroom_whats_new", {})))
+        all_text += "".join(text(call(url, key, "buildroom_start_session", {"skill": d.name})[1])[0]
+                            for d in sorted((ROOT / "skills").iterdir()) if (d / "SKILL.md").is_file())
+        check("set up: no tool answer, for any session, holds the member's key or its fingerprint", len(all_text) > 100000
+              and key not in all_text and server.key_hash(key) not in all_text, len(all_text))
+        if m:
+            dest = Path(tempfile.mkdtemp(prefix="br-setup-"))
+            try:
+                r = subprocess.run([sys.executable, "-I", "-c", m.group(1)[len('python3 -c "'):-1]], cwd=str(dest), capture_output=True, text=True, timeout=60)
+                got = sorted(p.name for p in (dest / "buildroom-command-day/scripts").glob("*.py"))
+                want = sorted(p.name for p in (cd / "scripts").glob("*.py"))
+                check("set up: the command saves all six scripts, byte for byte, and says so", r.returncode == 0 and got == want and len(got) == 6
+                      and all((dest / "buildroom-command-day/scripts" / n).read_bytes() == (cd / "scripts" / n).read_bytes() for n in got)
+                      and "Saved 6 scripts" in r.stdout, (r.stdout, r.stderr, got))
+                vr = subprocess.run([sys.executable, "-B", str(dest / "buildroom-command-day/scripts/day_check.py"), "version"], cwd=str(dest), capture_output=True, text=True)
+                check("set up: the saved scripts run and report their version", vr.returncode == 0 and "Command Day scripts" in vr.stdout, vr.stdout)
+            finally:
+                shutil.rmtree(dest, ignore_errors=True)
+        t_os, _ = text(call(url, key, "buildroom_start_session", {"skill": "buildroom-os"})[1])
+        check("set up: a session that does not ask for it gets no command (and no key)", "python3 -c" not in t_os and key not in t_os)
+        check("set up: the command is built only for a safe address and pass", server.setup_command("https://x.test", "a b", "s", ["scripts/a.py"]) == ""
+              and server.setup_command("javascript:x", tok, "s", ["scripts/a.py"]) == "" and server.setup_command("https://x.test", tok, "s", []) == "")
+        os.environ["BUILDROOM_DOWNLOAD_SECRET"] = "a-host-secret-of-forty-characters-0123456"
+        try:
+            check("pass: a pass made with another secret is refused", server.read_pass(tok) == (None, "bad")
+                  and server.read_pass(server.mint_pass("h", CDS)) == (server.member_ref("h"), CDS))
+        finally:
+            os.environ.pop("BUILDROOM_DOWNLOAD_SECRET", None)
+
+        # ---- F-C: N4 an opaque member reference, N5 plain set-up errors, N7 linked files, N8 malformed passes ----------
+        body4 = json.loads(base64.urlsafe_b64decode(tok.split(".")[0] + "==="))
+        check("N4: the pass carries an opaque member reference, never the key's sha256", body4.get("m") != server.key_hash(key)
+              and server.key_hash(key) not in json.dumps(body4) and body4.get("m") == server.member_ref(server.key_hash(key)), body4)
+        if m:
+            cmd_tok = re.search(r"/dl/([A-Za-z0-9_.-]+)/", m.group(1)).group(1)
+            decoded = base64.urlsafe_b64decode(cmd_tok.split(".")[0] + "===").decode()
+            check("N4: the set-up command in the tool answer holds no key hash", server.key_hash(key) not in decoded and key not in decoded, decoded)
+        for bad, why in (("\u00e9t\u00e9.abc", "a non-ASCII pass"), ("abc", "no dot"), ("a.b.c", "two dots"), (None, "no pass"), ("", "an empty pass")):
+            check(f"N8: read_pass refuses {why} as bad, never an error", server.read_pass(bad) == (None, "bad"))
+        listed = server._b64(json.dumps({"m": ["x"], "s": CDS, "e": int(time.time()) + 600}, separators=(",", ":")).encode())
+        listed += "." + server._b64(server.hmac.new(server._pass_secret(), listed.encode(), server.hashlib.sha256).digest())
+        check("N8: a validly signed pass with a list for the member is bad, never an error", server.read_pass(listed) == (None, "bad"))
+        import socket
+        hp = base.split("//")[1]
+        with socket.create_connection((hp.split(":")[0], int(hp.split(":")[1])), timeout=10) as sk:
+            sk.sendall(b"GET /dl/\xc3\xa9abc.def/" + CDS.encode() + b"/scripts/day_check.py HTTP/1.0\r\nHost: x\r\n\r\n")
+            raw = b""
+            while True:
+                chunk = sk.recv(65536)
+                if not chunk:
+                    break
+                raw += chunk
+        check("N8: a non-ASCII pass on the wire gets 401, the connection is answered", raw.startswith(b"HTTP/1.0 401") or raw.startswith(b"HTTP/1.1 401"), raw[:60])
+        os.environ["BUILDROOM_DOWNLOAD_SECRET"] = "x" * 10
+        try:
+            import io, contextlib
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                short = server._pass_secret()
+                server._pass_secret()
+            check("N8: a BUILDROOM_DOWNLOAD_SECRET shorter than 32 characters is not used, with one warning",
+                  short == server._PASS_SECRET and (err.getvalue().count("shorter than 32") == 1 or server._WARNED), err.getvalue())
+        finally:
+            os.environ.pop("BUILDROOM_DOWNLOAD_SECRET", None)
+        if (CON / "README.md").is_file():  # a branded build ships the connector without its README
+            check("N8: the connector README documents BUILDROOM_DOWNLOAD_SECRET (32 characters or more)",
+                  "BUILDROOM_DOWNLOAD_SECRET" in (CON / "README.md").read_text() and "32" in (CON / "README.md").read_text())
+        # N5: any error in the set-up command prints one plain line, never a traceback
+        bad_cmd = server.setup_command(base, server.mint_pass(server.key_hash(key), CDS, now=time.time() - 3600), CDS, ["scripts/day_check.py"])
+        dest = Path(tempfile.mkdtemp(prefix="br-setup-bad-"))
+        try:
+            r = subprocess.run([sys.executable, "-I", "-c", bad_cmd[len('python3 -c "'):-1]], cwd=str(dest), capture_output=True, text=True, timeout=60)
+            check("N5: a pass that has run out prints one plain line (start the session again), no traceback", r.returncode != 0
+                  and r.stdout.startswith("Set up stopped: the set-up pass has run out") and "Traceback" not in r.stdout + r.stderr, (r.stdout, r.stderr))
+            r = subprocess.run([sys.executable, "-I", "-c", server.setup_command("http://127.0.0.1:9", tok, CDS, ["scripts/day_check.py"])[len('python3 -c "'):-1]],
+                               cwd=str(dest), capture_output=True, text=True, timeout=60)
+            check("N5: any other stop prints one plain line naming the copy-out way, no traceback", r.returncode != 0
+                  and r.stdout.startswith("Set up stopped: the scripts could not be saved") and "copy-out" in r.stdout
+                  and "Traceback" not in r.stdout + r.stderr, (r.stdout, r.stderr))
+        finally:
+            shutil.rmtree(dest, ignore_errors=True)
+        check("N5: a certificate problem names Install Certificates on a Mac and the copy-out way", "Install Certificates" in bad_cmd
+              and "'CERTIFICATE' in str(v)" in bad_cmd and not re.search(r"[$`%&|<>^!]", bad_cmd) and bad_cmd.count('"') == 2)
+        # N7: a linked scripts/ folder or a hard link is never served
+        sk_root = Path(tempfile.mkdtemp(prefix="br-n7-"))
+        try:
+            outside = sk_root / "outside"
+            outside.mkdir()
+            (outside / "secret.py").write_text("print('outside')\n")
+            s1 = sk_root / "skills" / "buildroom-linked"
+            s1.mkdir(parents=True)
+            (s1 / "SKILL.md").write_text("---\nname: x\ndescription: x\n---\n")
+            (s1 / "references").mkdir()
+            (s1 / "references" / "ok.md").write_text("fine\n")
+            os.symlink(str(outside), str(s1 / "scripts"))
+            (s1 / "assets").mkdir()
+            os.link(str(outside / "secret.py"), str(s1 / "assets" / "hard.py"))
+            fl = server.Content(sk_root / "skills", ROOT / "rollout/releases/README.md").files(s1)
+            check("N7: a scripts/ folder that is a link to an outside folder serves nothing", not [f for f in fl if f.startswith("scripts/")], fl)
+            check("N7: a file with a second name (a hard link) is never on the list", "assets/hard.py" not in fl and "references/ok.md" in fl, fl)
+        finally:
+            shutil.rmtree(sk_root, ignore_errors=True)
+        check("set up: the key never reaches the usage log", key not in log.read_text())
 
         # ---- logs and secrets ---------------------------------------------------------------
         lines = log.read_text().splitlines()
@@ -726,7 +917,7 @@ console.log(JSON.stringify(out));await b.close();})();
         check("usage: standard library only", all(l.split()[1].split(".")[0] in {"json", "re", "datetime", "pathlib"}
               for l in (CON / "usage.py").read_text().splitlines() if l.startswith(("import ", "from "))))
         check("server: no third-party imports (runs on any Python host)",
-              all(m.strip().split(".")[0] in {"argparse", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "datetime", "http", "pathlib", "join", "usage"}
+              all(m.strip().split(".")[0] in {"argparse", "base64", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
                   for l in src.splitlines() if l.startswith(("import ", "from "))
                   for m in (l.split()[1:2] if l.startswith("from ") else l.split("#")[0][7:].split(","))))
         check("server: the request log is silenced (paths can carry keys)", "def log_message" in src)

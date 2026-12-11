@@ -147,6 +147,20 @@ PROVIDERS = {
                    {"env": "CLOUDFLARE_ACCOUNT_ID", "label": "Account ID", "secret": False, "hint": "32 letters and digits.", "extract": r"\b([0-9a-f]{32})\b"}],
         "check": simple_check("Cloudflare", "CLOUDFLARE_API_BASE", "https://api.cloudflare.com", "/client/v4/user/tokens/verify", lambda v: {"Authorization": "Bearer " + v["CLOUDFLARE_API_TOKEN"]}),
     },
+    "calendly": {
+        "name": "Calendly",
+        "used_for": "Let Command Day read the calls booked on your Calendly for the day. Read only: it never books, moves or cancels anything.",
+        "cost": "A personal access token comes with your Calendly account. Check Calendly's site if your plan does not show the option.",
+        "steps": [
+            "Sign in to Calendly.",
+            "Open Integrations, then API and webhooks.",
+            "Under Personal access tokens, create a new token. Name it Build Room.",
+            "Copy the token. Calendly shows it once.",
+        ],
+        "signup": {"plain": "https://calendly.com"},
+        "fields": [{"env": "CALENDLY_TOKEN", "label": "Personal access token", "secret": True, "hint": ""}],
+        "check": simple_check("Calendly", "CALENDLY_API_BASE", "https://api.calendly.com", "/users/me", lambda v: {"Authorization": "Bearer " + v["CALENDLY_TOKEN"]}),
+    },
     "kie": {
         "name": "Kie.ai",
         "used_for": "Make images and short video clips for your ads, videos and website.",

@@ -62,6 +62,7 @@ Project **buildroom-connector**, service **connector**, in the lanny-ai workspac
 - It redeploys by itself when anything under `buildroom/connector/` or `buildroom/skills/` changes on `main`, so members get updated sessions within minutes of a merge. A merge that changes neither is skipped, which is expected.
 - **The member list is the `BUILDROOM_MEMBERS_JSON` variable.** To change it: copy the variable's value from Railway into a local `members.json`, run `members.py` (add, lapse, reactivate, new-key, remove), then `python3 members.py export` and paste the line back as the variable's value. Railway redeploys in about a minute. Keep that local `members.json` somewhere private; it holds only key fingerprints.
 - Usage lines (`usage {...}`) appear in the service's Deploy Logs.
+- **Set `BUILDROOM_DOWNLOAD_SECRET`** to a random value of 32 characters or more (for example `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`). It signs the short-lived set-up passes that sessions such as Command Day hand out (`/dl/...`, good for 30 minutes). Without it, or with a value shorter than 32 characters (the server warns once in its logs and ignores it), each process makes its own random secret: every redeploy, and a second replica, then makes the set-up commands already handed out stop working (members see "Set up stopped" and start the session again). A pass carries an HMAC of the member's key fingerprint, never the key or the fingerprint itself.
 
 ## Sign-up for a live session: /join and /admin
 

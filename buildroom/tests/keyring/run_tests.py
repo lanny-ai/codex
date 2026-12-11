@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "skills/buildroom-os/scripts/key_ring.py"
 RESULTS = []
+CAL_GOOD = "cal-good-0123456789abcdef"
 GOOD, NOSCOPE, ROTATED = "pit-good-0000-1111-2222-aaaabbbbcccc", "pit-noscope-0000-1111-2222-ddddeeee", "pit-rotated-0000-1111-2222-ffff9999"
 KIE_GOOD, LOC = "kie-live-1234567890abcdef", "LocGood123"
 SECRETS = (GOOD, NOSCOPE, ROTATED, KIE_GOOD, "hf-key-123456789012", "hf-secret-123456789012", "pit-bad-0000-0000-0000-000000000000")
@@ -41,6 +42,8 @@ class Provider(http.server.BaseHTTPRequestHandler):
                 code, body = 403, {"message": "The token does not have access to this location."}
             else:
                 code, body = 200, {"location": {"id": loc, "name": "Stand-in Co"}}
+        elif self.path == "/users/me":
+            code, body = (200, {"resource": {"uri": "https://api.calendly.com/users/STANDIN"}}) if tok == CAL_GOOD else (401, {"title": "Unauthenticated"})
         elif self.path == "/api/v1/chat/credit":
             code, body = (200, {"data": 5}) if tok == KIE_GOOD else (401, {"msg": "no"})
         raw = json.dumps(body).encode()
@@ -52,7 +55,7 @@ class Provider(http.server.BaseHTTPRequestHandler):
 
 
 def run(ring, cwd, *args, base=None):
-    env = dict(os.environ, BUILDROOM_KEYRING_DIR=str(ring), GHL_API_BASE=base or "", KIE_API_BASE=base or "")
+    env = dict(os.environ, BUILDROOM_KEYRING_DIR=str(ring), GHL_API_BASE=base or "", KIE_API_BASE=base or "", CALENDLY_API_BASE=base or "")
     p = subprocess.run([sys.executable, str(SCRIPT), *map(str, args)], capture_output=True, text=True, env=env, cwd=str(cwd), timeout=60)
     SEEN.append(p.stdout + p.stderr)
     return p.returncode, p.stdout, p.stderr
@@ -112,10 +115,13 @@ def main():
     rc, out, _ = run(ring, a, "catalog")
     cat = json.loads(out)
     slugs = [p["provider"] for p in cat["providers"]]
-    check("catalog lists the six providers", rc == 0 and slugs == ["cloudflare", "gohighlevel", "heygen", "higgsfield", "kie", "submagic"], str(slugs))
+    check("catalog lists the seven providers", rc == 0 and slugs == ["calendly", "cloudflare", "gohighlevel", "heygen", "higgsfield", "kie", "submagic"], str(slugs))
     check("catalog carries the disclosure sentence word for word", cat["disclosure"] == "This is my affiliate link. If you sign up through it, I earn a commission, at no extra cost to you.")
     check("every affiliate link has a plain route beside it", all("plain" in p["signup"] for p in cat["providers"] if p.get("signup")))
-    check("GoHighLevel fills both names the tools read", cat["providers"][1]["env_names"] == ["GHL_TOKEN", "GHL_API_KEY", "GHL_LOCATION_ID"])
+    check("GoHighLevel fills both names the tools read", next(p for p in cat["providers"] if p["provider"] == "gohighlevel")["env_names"] == ["GHL_TOKEN", "GHL_API_KEY", "GHL_LOCATION_ID"])
+    cal = next((p for p in cat["providers"] if p["provider"] == "calendly"), {})
+    check("Calendly: one token, read only, checked on save", cal.get("env_names") == ["CALENDLY_TOKEN"] and "Read only" in cal.get("used_for", "")
+          and cal.get("checked_on_save") is True, str(cal))
     rc, _, err = run(ring, a, "add", "stripe")
     check("an unknown provider is refused, with the list", rc != 0 and "gohighlevel" in err)
     rc, out, _ = run(ring, a, "list")
@@ -178,7 +184,7 @@ def main():
     rc, out, _ = run(ring, b, "list")
     li = json.loads(out)
     check("list shows the ending, never the key", li["saved"][0]["keys"] == {"GHL_TOKEN": "ends in " + GOOD[-4:], "GHL_LOCATION_ID": LOC} and li["saved"][0]["in_this_folder"] is False, out)
-    check("list names what is not added yet", li["not_added_yet"] == ["cloudflare", "heygen", "higgsfield", "kie", "submagic"])
+    check("list names what is not added yet", li["not_added_yet"] == ["calendly", "cloudflare", "heygen", "higgsfield", "kie", "submagic"])
     rc, out, _ = run(ring, b, "link", "gohighlevel", "kie")
     lk = json.loads(out)
     check("link fills what is on the ring and names what is missing", [x["event"] for x in lk] == ["linked", "missing"] and f"GHL_LOCATION_ID={LOC}" in (b / ".env").read_text())
@@ -224,6 +230,14 @@ def main():
     check("a good Kie.ai key is saved", r.get("saved") and r["works"] is True)
     gone(ring)
     check("the second key joins the same .env", f"KIE_API_KEY={KIE_GOOD}" in (b / ".env").read_text() and f"GHL_LOCATION_ID={LOC}" in (b / ".env").read_text())
+    open_page(ring, b, base, "calendly")
+    port, token = page(ring)
+    _, r = post(port, token, {"CALENDLY_TOKEN": "cal-wrong-1234567890"})
+    check("Calendly: a refused key is not saved (checked with GET /users/me)", not r["saved"] and r["can_force"], str(r))
+    _, r = post(port, token, {"CALENDLY_TOKEN": CAL_GOOD})
+    check("Calendly: a good key is saved and works", r.get("saved") and r["works"] is True, str(r))
+    gone(ring)
+    check("Calendly: the key joins the same .env as CALENDLY_TOKEN", f"CALENDLY_TOKEN={CAL_GOOD}" in (b / ".env").read_text())
     open_page(ring, b, base, "higgsfield")
     port, token = page(ring)
     _, r = post(port, token, {"HIGGSFIELD_API_KEY": "hf-key-123456789012", "HIGGSFIELD_API_SECRET": ""})

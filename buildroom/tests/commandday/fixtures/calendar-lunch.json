@@ -1,0 +1,4 @@
+{"date": "2026-12-15", "source": {"kind": "google", "can_write": true},
+ "events": [
+  {"id": "l1", "start": "2026-12-15T12:00:00Z", "end": "2026-12-15T13:00:00Z", "title": "Lunch", "all_day": false, "with_others": false, "member_organizes": true, "source": "google", "ours": false}
+ ]}

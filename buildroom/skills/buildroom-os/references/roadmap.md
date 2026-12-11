@@ -95,6 +95,13 @@ Run once there is an offer to organise around (§3). It reads the procedures, ro
 |---|---|---|---|---|
 | 1 | Company Blueprint (three aim questions drafted from the file → the functions and who covers each → an accountability chart → a position contract per seat, written as checkable results with authority → one to five measures per position with exact definitions, the member's own baselines and no benchmarks → which hat to hand off first → a review that looks for the cause before the person) | `buildroom-company-blueprint` | §25, §13 rows | §1 §3 (best with §9 §10 §11 §12 §17) |
 
+### Your day: Command Day
+Run anytime, every working day. It reads §1, §3, §12, §17 and §25 to name the one task that pays most today, and keeps its records in `command-day/`. Focus blocks go on the member's own calendar only after a yes; it never moves, cancels or declines a meeting with other people; a scheduled run reads and drafts only.
+
+| Session | Skill | Builds (file §) | Requires |
+|---|---|---|---|
+| Command Day (the morning plan: one top task with its payoff and source, two or three next, blocks at about 70% of free time with buffers and peak hours protected; just tell me; the evening close; the weekly review; a monthly CEO Day with a kill list and a 30-day decision lock; handoffs to AI, a read-and-draft scheduled task, GoHighLevel workflows and tasks, Agent Forge or Build It) | `buildroom-command-day` | §26, §13 rows | §1 (best with §3 §12 §17 §25) |
+
 ### Launch sequence — Event Launcher
 Run once there is a decided offer (§3) and a list or audience to invite; repeat each quarter or each cohort. The debrief from each launch feeds the next.
 
@@ -189,6 +196,7 @@ When routing, give the member the exact words to start the session:
 - Speaking Engine → "Get me speaking gigs" · "Find me places to speak" · "Help me pick a talk topic" · "Make my speaker one-sheet" · "Write my speaker pitch" · "Who should I pitch today" · "Is this speaking offer legit" · "How did my talk go" · "How is my speaking going"
 - Autopilot (after onboarding and, ideally, Deep Discovery) → "Run autopilot" · "Run the whole build" · "Build everything for me"
 - Company Blueprint → "Build my company blueprint" · "Map my business" · "Make my org chart" · "Write a position contract" · "What should I measure" · "Set my KPIs" · "What should I hand off first" · "How dependent is my business on me" · "Review my numbers"
+- Command Day → "Plan my day" · "What should I work on today" · "Just tell me what to do today" · "Close my day" · "Plan my week" · "Run my CEO Day" · "Delegate this to AI" · "Hand this to an automation" · "Set up my morning plan"
 - Brand Kit → "Set up my brand kit" · "Here is my brand kit" · "Here is my logo" · "Use my brand colours" · "I don't have a brand" · "Make me a brand kit" · "Make me a logo" · "My posts look like AI made them" · "Show me my brand sheet"
 - Website Design Studio → "Make my website look like me" · "Design my landing page" · "My pages look like AI made them" · "Set up my taste vault" · "Tweak my page" · "Is my page ready to go live" · "Change my brand colours"
 - Webinar Builder → "Build my webinar" · "Write my webinar title and registration page" · "Make my webinar slides" · "Is my webinar ready" · "Rehearse my webinar" · "How did my webinar go" · "Why didn't my webinar sell" · "Make my webinar evergreen"

@@ -209,7 +209,8 @@ def main():
                 p = subprocess.run(["bash", script], cwd=S, capture_output=True, text=True, env=env)
                 check(f"studio: {script} runs on the Studio output", p.returncode == 0, p.stdout[-300:] + p.stderr[-300:])
             rows = [l for l in (S / "rollout/releases/README.md").read_text(encoding="utf-8").splitlines() if l.startswith("| `AI_Momentum_Studio_")]
-            newest = re.match(r"\| `(AI_Momentum_Studio_[\d-]+\.zip)`", rows[0]).group(1) if rows else "AI_Momentum_Studio_0000-00-00.zip"
+            zips = [m.group(1) for m in (re.match(r"\| `(AI_Momentum_Studio_[\d-]+\.zip)`", r) for r in rows) if m]  # a connector-only row names no zip
+            newest = zips[0] if zips else "AI_Momentum_Studio_0000-00-00.zip"
             z = S / "dist" / "AI_Momentum_Studio.zip"
             if z.is_file():
                 shutil.copyfile(z, S / "rollout" / "releases" / newest)

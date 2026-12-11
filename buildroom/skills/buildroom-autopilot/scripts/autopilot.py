@@ -59,6 +59,7 @@ TOOLS = [
     ("book-builder", "AI Momentum Labs Book Builder", "Write my book", "needs_you", "it is written from your own stories"),
     ("speaking-engine", "Speaking Engine", "Get me speaking gigs", "needs_you", "it needs your talk and where you are willing to speak"),
     ("boardroom", "C-Suite Boardroom", "Convene the board", "needs_you", "it needs a decision you bring"),
+    ("command-day", "Command Day", "Plan my day", "needs_you", "it starts from your own calendar and what you want to get done today"),
     ("os", "Build Room OS Navigator", "What should I work on next?", "on_request", ""),
     ("discovery-engine", "Discovery Engine", "Research my business first", "on_request", ""),
     ("autopilot", "Autopilot", "Run autopilot", "on_request", ""),

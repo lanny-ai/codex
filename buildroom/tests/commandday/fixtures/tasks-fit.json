@@ -1,0 +1,11 @@
+{"tasks": [
+  {"id": "T1", "title": "Call the three people who asked about the group program", "minutes": 90, "pile": "top",
+   "payoff": {"text": "The group program is $1,500 a seat.", "source": "§3"},
+   "first_step": "Open the list of three names and dial the first one", "place": "at my desk, phone in hand"},
+  {"id": "T2", "title": "Send the proposal to the library board", "minutes": 45, "pile": "next"},
+  {"id": "T3", "title": "Draft Thursday's workshop outline", "minutes": 30, "pile": "next"},
+  {"id": "T4", "title": "Tidy the shared drive", "minutes": 30, "pile": "later"},
+  {"id": "H1", "title": "Summarize last week's inquiries", "minutes": 20, "pile": "handoff", "route": "ai-now"},
+  {"id": "H2", "title": "Draft replies to new inquiries every weekday", "minutes": 20, "pile": "handoff", "route": "routine"}
+ ],
+ "waiting": ["Sam's signed agreement"], "forgetting": "The invoice for the November workshop"}

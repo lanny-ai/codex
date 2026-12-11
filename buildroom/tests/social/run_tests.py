@@ -4639,13 +4639,13 @@ def finder():
 
 def registration_tests():
     on_disk = [p for p in (REPO / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("registration: the skill is in the repo and there are 48 skills", (REPO / "skills" / SLUG / "SKILL.md").is_file() and len(on_disk) == 48, len(on_disk))
+    check("registration: the skill is in the repo and there are 49 skills", (REPO / "skills" / SLUG / "SKILL.md").is_file() and len(on_disk) == 49, len(on_disk))
     guide = rd(REPO / "connector/guide.html")
     row = re.search(r'^ \["clients","social-engine",.*?\]\],$', guide, re.S | re.M)
     entry = json.loads(row.group(0).strip().rstrip(",")) if row else []
-    check("guide: the Social Engine card in Get Clients, marked new, with its phrase and the count 48",
-          entry[:4] == ["clients", "social-engine", "Social Engine", PHRASE] and entry[6] == 1 and '<span id="n1">48</span>' in guide
-          and '<b id="n2">48</b>' in guide, entry[:4])
+    check("guide: the Social Engine card in Get Clients, marked new, with its phrase and the count 49",
+          entry[:4] == ["clients", "social-engine", "Social Engine", PHRASE] and entry[6] == 1 and '<span id="n1">49</span>' in guide
+          and '<b id="n2">49</b>' in guide, entry[:4])
     more = entry[7] if len(entry) > 7 else []
     check("guide: the card's more things to say", all(x in more for x in ("Help me with my Instagram", "What should I post on Facebook?", "Write today's Instagram post",
                                                                           "Fix my Instagram bio", "What do I say to this DM?", "Help me in Facebook groups")), more)
@@ -4680,13 +4680,13 @@ def registration_tests():
     for doc in ("README.md", "rollout/MEMBER-README.md", "rollout/universal/CLAUDE.md"):
         check("{}: lists the skill".format(doc), "`{}`".format(SLUG) in rd(REPO / doc))
     cl = rd(REPO / "rollout/universal/CLAUDE.md")
-    check("universal CLAUDE.md: forty-eight skills and the Instagram and Facebook rule", "Forty-eight skills live in this folder" in cl
+    check("universal CLAUDE.md: forty-nine skills and the Instagram and Facebook rule", "Forty-nine skills live in this folder" in cl
           and "- **Instagram and Facebook:**" in cl and "ads go to `buildroom-ad-studio`" in cl)
     sh = rd(REPO / "rollout/universal/START-HERE.md")
-    check("START-HERE: forty-eight skills and the phrase", sh.count("forty-eight skills") == 2 and "forty-three" not in sh and '"{}"'.format(PHRASE) in sh)
+    check("START-HERE: forty-nine skills and the phrase", sh.count("forty-nine skills") == 2 and "forty-three" not in sh and '"{}"'.format(PHRASE) in sh)
     check("Quick Start: the phrase", '<span class="say">{}</span>'.format(PHRASE) in rd(REPO / "rollout/BuildRoom_OS_Quick_Start.html"))
     check("Brand Kit kit file: a Social Engine row", "| **Social Engine** |" in rd(REPO / "skills/buildroom-brand-kit/references/kit-file.md"))
-    rel = next((x for x in rd(REPO / "rollout/releases/README.md").splitlines() if x.startswith("| `BuildRoom_OS_")), "")
+    rel = next((x for x in rd(REPO / "rollout/releases/README.md").splitlines() if x.startswith("| `BuildRoom_OS_2026-11-21.zip`")), "")
     check("releases: the 2026-11-21 row keeps forty-seven skills (the zip is origin/main's) and names the Social Engine as connector only",
           rel.startswith("| `BuildRoom_OS_2026-11-21.zip` | 2026-11-21 | Forty-seven skills. **New, through the Build Room OS connector only (not in this download):** Social Engine (\"{}\")".format(PHRASE))
           and "**New:** Idea Lab" in rel and not DASH_CHARS.search(rel.split("**New:** Idea Lab")[0]), rel[:120])
@@ -4695,16 +4695,17 @@ def registration_tests():
     lines = ["- **Social engine** (platforms · pillars · cadence and formats · profile rebuilt date · bio link):",
              "- **Social routine** (daily minutes · story bank · calendar · log file · scorecard day · GoHighLevel connected):",
              "- **Social last 4 weeks** (posts · saves and shares · profile visits · DMs started · sign-ups · calls · best pillar and format):"]
-    check("template: version 1.14 and the three Social lines right after the LinkedIn lines in §14",
-          "**File version:** 1.14" in tpl and "Social Engine (the social lines)" in s14
+    check("template: version 1.14 or later and the three Social lines right after the LinkedIn lines in §14",
+          re.search(r"\*\*File version:\*\* 1\.1[4-9]\b", tpl) is not None and "Social Engine (the social lines)" in s14
           and "- **LinkedIn last 4 weeks**" in s14 and s14.split("- **LinkedIn last 4 weeks**")[1].split("\n", 1)[1].startswith("\n".join(lines)))
     check("template: the lines match what social_log.py writes", all(l in rd(SK / "scripts/social_log.py") for l in lines))
     check("template: every skill's copy matches", all(rd(p / "references/business-file-template.md") == tpl for p in on_disk))
     spec = rd(REPO / "BUSINESS-FILE-SPEC.md")
-    check("spec: version 1.14 names the Social lines and keeps 1.13", "**Version 1.14 · " in spec and "Version 1.14 adds three lines to §14" in spec
-          and "Social Engine (the three Social lines)" in spec and "`File version: 1.14`" in spec and "Version 1.13 adds one field to §22" in spec)
+    check("spec: version 1.14 or later, names the Social lines and keeps 1.13", re.search(r"\*\*Version 1\.1[4-9] · ", spec) is not None
+          and "Version 1.14 adds three lines to §14" in spec and "Social Engine (the three Social lines)" in spec
+          and re.search(r"`File version: 1\.1[4-9]`", spec) is not None and "Version 1.13 adds one field to §22" in spec)
     proto = rd(REPO / "shared/business-file-protocol.md")
-    check("protocol: 48 standalone sessions, and every copy matches", "48 standalone sessions" in proto
+    check("protocol: 49 standalone sessions, and every copy matches", "49 standalone sessions" in proto
           and all(rd(p / "references/business-file-protocol.md") == proto for p in on_disk))
     media = re.search(r'^MEDIA_SKILLS="([^"]*)"', rd(REPO / "build-skills.sh"), re.M)
     check("build-skills.sh: the skill carries the shared media files", media and SLUG in media.group(1).split())
@@ -5215,7 +5216,7 @@ def rc_tests():
     entry = json.loads(row.group(0).strip().rstrip(",")) if row else []
     check("R-C PROD-4 and UX-22: the guide card says beta, images need Claude Code or Codex, and carries the demo phrase",
           entry and "beta" in entry[4] and "Claude Code or Codex" in entry[4] and entry[7][0] == "Show me how the social engine works")
-    rel = next((x for x in rd(REPO / "rollout/releases/README.md").splitlines() if x.startswith("| `BuildRoom_OS_")), "")
+    rel = next((x for x in rd(REPO / "rollout/releases/README.md").splitlines() if x.startswith("| `BuildRoom_OS_2026-11-21.zip`")), "")
     se = rel.split("Social Engine (")[1].split("**New:** Idea Lab")[0] if "Social Engine (" in rel else ""
     check("R-C PROD-6: the release row is short and accurate: posts, reach and shares; drafts or approved times; beta; no zip",
           se and len(se) < 1300 and "posts, reach and shares" in se and "as drafts or at the times you approved" in se and "beta" in se

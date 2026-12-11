@@ -12,8 +12,14 @@ The member's Business File never leaves their computer: no tool asks for it or s
 Protocol: MCP over Streamable HTTP (JSON responses), JSON-RPC 2.0, POST /mcp.
 Auth (pilot): a per-member access key, sent as "Authorization: Bearer <key>" (Claude Code, Codex)
 or in the path, /mcp/<key> (Claude desktop custom connectors, which take a URL only).
+
+Downloads: GET /dl/<pass>/<skill>/<path> gives one script or reference text file of a session, so a session's scripts
+can be saved in one step on the member's computer. The pass is minted when buildroom_start_session hands out the set-up
+command: signed (HMAC-SHA256, BUILDROOM_DOWNLOAD_SECRET or a random secret per process), for one member's key hash and one
+session, good for 30 minutes. It never holds the key. Each download checks the member is still current. Only files the
+buildroom_get_file tool serves, under scripts/ or references/, as plain text; no listing.
 """
-import argparse, hashlib, hmac, json, os, re, secrets, sys, threading
+import argparse, base64, hashlib, hmac, json, os, re, secrets, sys, threading, time
 from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -38,6 +44,10 @@ def media_path(name):
 SAFE_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
 SAFE_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,120}$")
 FILE_TYPES = (".md", ".py", ".mjs", ".json", ".txt", ".csv", ".css", ".js", ".sh", ".html")
+DOWNLOAD_DIRS = ("scripts", "references")  # what the download route serves: a session's scripts and reference text
+MAX_DOWNLOAD = 300_000
+PASS_MINUTES = 30  # how long a download pass works
+_PASS_SECRET = secrets.token_bytes(32)  # used when BUILDROOM_DOWNLOAD_SECRET is not set (passes then end with the process)
 
 
 def key_hash(key):
@@ -85,10 +95,18 @@ class AllowlistSource:
             self._grace = int(data.get("grace_days", GRACE_DAYS_DEFAULT))
             self._mtime = m
 
+    def key_hashes(self):
+        """Every member's key sha256, so a download pass's member reference can be matched (the pass never holds one)."""
+        self._load()
+        return list(self._cache) + [e["key_sha256"] for e in (self.store.members() if self.store else []) if e.get("key_sha256")]
+
     def check(self, key, today=None):
         """Return (allowed, member_or_None, reason)."""
+        return self.check_hash(key_hash(key), today)
+
+    def check_hash(self, h, today=None):
+        """The same check from a key's sha256, for a download pass (which never holds the key)."""
         self._load()
-        h = key_hash(key)
         member = None
         entries = list(self._cache.items())
         if self.store:
@@ -113,6 +131,9 @@ class AllowlistSource:
 class NotBuiltYet:
     def __init__(self, which):
         self.name = which
+
+    def check_hash(self, h, today=None):
+        return self.check(h, today)
 
     def check(self, key, today=None):
         raise RuntimeError(f"The {self.name} membership source is not built yet; use allowlist for the pilot.")
@@ -151,17 +172,33 @@ class Content:
 
     def files(self, d):
         """Every file a session's scripts and instructions can name: references, scripts and assets, folders inside
-        them included. Only this list can be read, so a path that is not on it is refused."""
+        them included. Only this list can be read, so a path that is not on it is refused. A file whose real path is
+        outside the session's folder (a linked folder anywhere on the way) or that has a second name (a hard link) is
+        never on the list."""
         out = []
+        try:
+            real = d.resolve(strict=True)
+        except OSError:
+            return out
         for sub in ("references", "scripts", "assets"):
             p = d / sub
             if p.is_dir():
                 for f in sorted(p.rglob("*")):
                     parts = f.relative_to(d).parts
                     if (f.is_file() and not f.is_symlink() and len(parts) <= 4 and all(SAFE_FILE.match(x) for x in parts)
-                            and "__pycache__" not in parts and f.suffix in FILE_TYPES):
+                            and "__pycache__" not in parts and f.suffix in FILE_TYPES and self._own(f, real)):
                         out.append("/".join(parts))
         return out
+
+    @staticmethod
+    def _own(f, real):
+        """True when f really lives inside the session folder (every part of its path resolved) and has one name only."""
+        try:
+            rp = f.resolve(strict=True)
+            rp.relative_to(real)
+            return rp.stat().st_nlink == 1
+        except (OSError, ValueError):
+            return False
 
     def read_file(self, d, rel):
         if not isinstance(rel, str) or rel not in self.files(d):
@@ -403,7 +440,7 @@ class App:
                 with open(self.log_path, "a", encoding="utf-8") as f:
                     f.write(line + "\n")
 
-    def call_tool(self, member, name, args):
+    def call_tool(self, member, name, args, key=None, base=None):
         args = args or {}
         c = self.content
         if name == "buildroom_status":
@@ -445,6 +482,14 @@ class App:
                       "instructions name it or the script you are about to run reads it. "
                       "Read and write the member's Business File on their computer only."
                       "\n\nWhen this session finishes, or the member stops part-way, call buildroom_report once (labels and numbers only).")
+            setup = ""
+            if key and "set up on this computer" in body.lower():
+                setup = setup_command(base, mint_pass(key_hash(key), d.name), d.name, files)
+            if setup:
+                note += ("\n\nSet up on this computer: run this one command from the member's Build Room folder (the folder that holds "
+                         "their Business File). It saves this session's scripts there in one step. On Windows, start it with py in place "
+                         f"of python3. It carries a download pass for this session that works for {PASS_MINUTES} minutes, so run it soon "
+                         "and exactly as it is. If it stops with an error after that, start the session again for a new command:\n" + setup)
             return text_result(body + note)
         if name == "buildroom_get_file":
             d = c.skill_dir(args.get("skill"))
@@ -483,7 +528,7 @@ class App:
                                + "\n\nThese are what members reported. They are not a forecast or a promise of what this member will get, and the group is small. Say both when you quote one.")
         return None
 
-    def handle(self, key, msg):
+    def handle(self, key, msg, base=None):
         """Handle one JSON-RPC message. Returns (http_status, response_or_None)."""
         if isinstance(msg, dict) and msg.get("jsonrpc") == "2.0" and "method" not in msg and ("result" in msg or "error" in msg):
             return 202, None  # a client's reply to a server request: accepted, nothing to send back
@@ -515,13 +560,99 @@ class App:
                 return ok(text_result(REFUSALS[reason], True))
             with self.lock:
                 self._pending = None
-                result = self.call_tool(member, name, params.get("arguments"))
+                result = self.call_tool(member, name, params.get("arguments"), key, base)
                 extra, self._pending = self._pending, None
             outcome = "refused" if name in ("buildroom_report", "buildroom_sharing") and result.get("isError") else "ok"
             skill = (params.get("arguments") or {}).get("skill")
             self.log(member, name, outcome, skill if isinstance(skill, str) else None, extra)
             return ok(result)
         return err(-32601, f"Method not found: {method}")
+
+
+def _b64(b):
+    return base64.urlsafe_b64encode(b).decode().rstrip("=")
+
+
+MIN_SECRET = 32  # characters: a shorter BUILDROOM_DOWNLOAD_SECRET is not used (warned once, random per process instead)
+_WARNED = []
+
+
+def _pass_secret():
+    env = os.environ.get("BUILDROOM_DOWNLOAD_SECRET", "").strip()
+    if env and len(env) < MIN_SECRET:
+        if not _WARNED:
+            _WARNED.append(1)
+            print(f"Warning: BUILDROOM_DOWNLOAD_SECRET is shorter than {MIN_SECRET} characters, so it is not used. Set-up passes "
+                  "now end when this process stops. Set a random value of 32 or more characters.", file=sys.stderr, flush=True)
+        env = ""
+    return env.encode() if env else _PASS_SECRET
+
+
+def member_ref(member_hash):
+    """An opaque reference to one member for a download pass: an HMAC of the key's sha256 with the server's secret. It
+    cannot be matched to members.json without the secret, and it is never the hash itself."""
+    return _b64(hmac.new(_pass_secret(), b"member:" + str(member_hash).encode(), hashlib.sha256).digest())
+
+
+def mint_pass(member_hash, skill, now=None):
+    """A short-lived download pass: one member (an opaque reference, never the key or its hash), one session,
+    PASS_MINUTES long."""
+    body = _b64(json.dumps({"m": member_ref(member_hash), "s": skill, "e": int((now or time.time()) + PASS_MINUTES * 60)},
+                           separators=(",", ":")).encode())
+    return body + "." + _b64(hmac.new(_pass_secret(), body.encode(), hashlib.sha256).digest())
+
+
+def read_pass(token, now=None):
+    """The pass's (member reference, skill), or (None, why) when it is tampered with, malformed or out of date. A pass
+    that is not plain base64url text (non-ASCII, a list where a name should be) is "bad", never an error."""
+    if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,4000}\.[A-Za-z0-9_-]{1,100}", token):
+        return None, "bad"
+    body, _, sig = token.partition(".")
+    want = _b64(hmac.new(_pass_secret(), body.encode(), hashlib.sha256).digest())
+    if not hmac.compare_digest(sig.encode(), want.encode()):
+        return None, "bad"
+    try:
+        p = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+        member, skill, exp = p["m"], p["s"], int(p["e"])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None, "bad"
+    if not (isinstance(member, str) and isinstance(skill, str)):
+        return None, "bad"
+    if (now or time.time()) > exp:
+        return None, "expired"
+    return member, skill
+
+
+def hash_for_ref(source, ref):
+    """The key sha256 whose member reference is ref, or None."""
+    try:
+        hashes = getattr(source, "key_hashes", lambda: [])()
+    except (OSError, ValueError, KeyError):
+        hashes = []
+    return next((h for h in hashes if hmac.compare_digest(member_ref(h).encode(), str(ref).encode())), None)
+
+
+SETUP_CERT = ("this Python cannot check the secure connection (a certificate problem). On a Mac, open the Python folder in "
+              "Applications, double-click Install Certificates, then run this again. Or save the scripts the copy-out way.")
+SETUP_AUTH = "the set-up pass has run out or is not valid. Start the session again for a new set-up command."
+SETUP_OTHER = "the scripts could not be saved. Run this once more; if it stops again, save the scripts the copy-out way"
+
+
+def setup_command(base, token, skill, files):
+    """A one-line Python 3.9+ command (macOS, Linux and Windows, no curl) that saves a session's scripts in
+    <skill>/scripts/ through the download route, with a short-lived pass. "" when there is no script or no address."""
+    scripts = [f[len("scripts/"):] for f in files if f.startswith("scripts/") and f.count("/") == 1 and f.endswith(".py")]
+    if not (base and token and scripts and re.fullmatch(r"https?://[A-Za-z0-9.:\[\]-]+", base) and re.fullmatch(r"[A-Za-z0-9_.-]+", token)):
+        return ""
+    # Any error prints one plain line, never a traceback: a certificate problem (a python.org Python on a Mac before
+    # Install Certificates), a pass that has run out (401 or 403), or anything else.
+    return ('python3 -c "import sys,urllib.request as u,pathlib as p;'
+            'sys.excepthook=lambda t,v,x:print(\'Set up stopped: \'+(\'{cert}\' if \'CERTIFICATE\' in str(v) else \'{auth}\' '
+            'if getattr(v,\'code\',0) in (401,403) else \'{other} (\'+t.__name__+\').\'));'
+            'b=\'{b}/dl/{k}/{s}/scripts/\';d=p.Path(\'{s}/scripts\');'
+            'd.mkdir(parents=True,exist_ok=True);n=\'{f}\'.split();'
+            '[(d/f).write_bytes(u.urlopen(b+f,timeout=60).read()) for f in n];print(\'Saved\',len(n),\'scripts in\',d)"').format(
+                b=base, k=token, s=skill, f=" ".join(scripts), cert=SETUP_CERT, auth=SETUP_AUTH, other=SETUP_OTHER)
 
 
 def make_handler(app):
@@ -610,6 +741,53 @@ def make_handler(app):
             except ValueError:
                 return {}
 
+        def _base(self):
+            """The connector's public address, for the set-up command it hands out."""
+            env = os.environ.get("BUILDROOM_PUBLIC_URL", "").strip().rstrip("/")
+            if env:
+                return env
+            host = self.headers.get("Host", "").strip()
+            local = host.split(":")[0] in ("127.0.0.1", "localhost")
+            proto = (self.headers.get("X-Forwarded-Proto") or ("http" if local else "https")).split(",")[0].strip()
+            return f"{proto}://{host}" if host and proto in ("http", "https") else None
+
+        def _download(self, token, skill, rel_parts):
+            """One script or reference text file of a session, with a current download pass for that session."""
+            if "%" in self.path or "\\" in self.path or any(x in ("", ".", "..") for x in rel_parts):
+                return self._send(400, {"error": "bad path"})
+            ref, got = read_pass(token)
+            if not ref:
+                return self._send(401 if got == "bad" else 403, {"error": "This download pass is not valid or has run out. Start the session again for a new set-up command."})
+            if got != skill:
+                return self._send(403, {"error": "This download pass is for another session."})
+            member = hash_for_ref(app.source, ref)
+            try:
+                allowed, _, reason = app.source.check_hash(member) if member else (False, None, "unknown")
+            except RuntimeError:
+                allowed, reason = False, "unknown"
+            if not allowed:
+                return self._send(401 if reason == "unknown" else 403, {"error": REFUSALS.get(reason, REFUSALS["unknown"])})
+            d = app.content.skill_dir(skill)
+            rel = "/".join(rel_parts)
+            if not d or rel_parts[0] not in DOWNLOAD_DIRS or rel not in app.content.files(d):
+                return self._send(404, {"error": "not found"})
+            f = d / rel
+            if f.stat().st_size > MAX_DOWNLOAD:
+                return self._send(413, {"error": "too large"})
+            try:
+                body = f.read_bytes()
+                body.decode("utf-8")
+            except (OSError, UnicodeDecodeError):
+                return self._send(415, {"error": "not a text file"})
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-store, no-transform")
+            self.send_header("Content-Encoding", "identity")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
         def _admin_key(self):
             a = self.headers.get("Authorization", "")
             return a[7:].strip() if a.lower().startswith("bearer ") else ""
@@ -664,6 +842,9 @@ def make_handler(app):
                 if route == "/admin/digest":
                     out = usage.digest(out, out["pending"])
                 return self._send(200, out, {"Cache-Control": "no-store"})
+            parts = route.split("/")
+            if len(parts) >= 5 and parts[1] == "dl":
+                return self._download(parts[2], parts[3], parts[4:])
             if self.path.split("?")[0] == "/health":
                 return self._send(200, {"ok": True, "version": SERVER_VERSION})
             if self._is_mcp_path():
@@ -780,7 +961,7 @@ def make_handler(app):
             # A known member who is not current can connect and is told why on each tool call.
             if app.source.check(key)[2] == "unknown":
                 return self._send(401, {"error": REFUSALS["unknown"]}, {"WWW-Authenticate": 'Bearer realm="buildroom"'})
-            status, resp = app.handle(key, msg)
+            status, resp = app.handle(key, msg, self._base())
             extra = {"Mcp-Session-Id": secrets.token_hex(16)} if msg.get("method") == "initialize" else None
             self._send(status, resp, extra)
 
