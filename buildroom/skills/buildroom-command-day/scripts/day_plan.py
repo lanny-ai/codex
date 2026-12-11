@@ -3,7 +3,7 @@
 
 The assistant sorts the tasks (references/priorities.md); this script does the time math (references/day-shape.md):
 free time inside the work hours, about 70% of it for tasks (rounded down to 5 minutes), a 10-minute buffer after every
-block and every meeting, a lunch hold, nothing over an event, the top task in peak hours when a slot fits (or its first
+block and every meeting (none after the last block of the work day), a lunch hold (moved off a meeting), nothing over an event, the top task in peak hours when a slot fits (or its first
 step there when it does not), never a next task in peak hours, and what does not fit in later.
 
 Commands (run from the folder that holds the Business File):
@@ -15,6 +15,10 @@ Commands (run from the folder that holds the Business File):
   python3 day_plan.py roll --date 2026-12-15          yesterday's open items into today's tasks file, each with its own
                                                      new id and a neutral note; last night's one thing proposed as top
   python3 day_plan.py fresh-start --date 2026-12-15   after days away: everything open goes to later, today starts clean
+                                                     (each item from its newest plan only; done items never come back)
+  python3 day_plan.py week --week 2026-W52 --blocks-file command-day/inbox/week-blocks-2026-W52.json [--calendar none]
+        the weekly review's goal blocks for next week, {"blocks": [{"goal", "date", "start", "minutes"}]}, checked against
+        each day's calendar read, into command-day/days/2026-W52.json; preview and yes with day_log.py day --week.
 
 The tasks file (written by the assistant with its file tool):
   {"tasks": [{"id": "T1", "title": "...", "minutes": 60, "pile": "top|next|later|handoff",
@@ -35,10 +39,10 @@ sys.dont_write_bytecode = True  # noqa: E402
 for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which cannot print an emoji in a calendar title
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
-import datetime, json  # noqa: E402
+import datetime, json, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-VERSION = "1.1"
+VERSION = "1.2"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     import day_check as dc  # noqa: E402
@@ -105,11 +109,12 @@ def up5(n):
     return n + (-n) % 5
 
 
-def fit(free, minutes, lo=0, hi=1440):
-    """The earliest start where the block and its buffer fit in one free interval, with the block inside [lo, hi]."""
+def fit(free, minutes, lo=0, hi=1440, day_end=None):
+    """The earliest start where the block and its buffer fit in one free interval, with the block inside [lo, hi]. A block
+    that ends the work day needs no buffer after it."""
     for s, e in free:
         start = up5(max(s, lo))
-        if start + minutes <= hi and start + minutes + dc.BUFFER <= e:
+        if start + minutes <= hi and (start + minutes + dc.BUFFER <= e or (e == day_end and start + minutes <= e)):
             return start
     return None
 
@@ -134,6 +139,11 @@ def settings_from(args):
     raw_lunch = opt(args, "--lunch") or st.get("lunch") or dc.LUNCH
     lunch = None if raw_lunch == "none" else dc.span(raw_lunch)
     return work, peak, opened, raw_open, defaults, lunch
+
+
+def words_span(sp):
+    """(540, 660) -> '9:00 to 11:00'."""
+    return "{}:{:02d} to {}:{:02d}".format(sp[0] // 60, sp[0] % 60, sp[1] // 60, sp[1] % 60)
 
 
 def longest(free, lo, hi):
@@ -189,8 +199,11 @@ def plan(args):
                       "Choose one top task with why it pays (references/priorities.md), mark it \"top\" in the tasks file, and run plan again.")
     looks = []
     if defaults:
-        looks.append(("hours", "Using the default {} (9:00 to 17:00 work, 9:00 to 11:00 peak). Confirm them with the member and save "
-                      "them with day_log.py init.".format(" and ".join("peak hours" if d == "peak" else "work hours" for d in defaults))))
+        looks.append(("hours", "Using the default {} ({} work, {} peak). Confirm them with the member and save them with day_log.py init.".format(
+            " and ".join("peak hours" if d == "peak" else "work hours" for d in defaults), words_span(work), words_span(peak))))
+    if peak and not (work[0] <= peak[0] and peak[1] <= work[1]):
+        looks.append(("hours", "Your peak hours ({}) are not all inside your work hours ({}); only the part inside them is used. "
+                      "Check both with the member.".format(words_span(peak), words_span(work))))
     top = dict(tops[0])
     nxt = [dict(t) for t in tasks if t.get("pile") == "next"]
     later = [dict(t) for t in tasks if t.get("pile") not in ("top", "next", "handoff")]
@@ -212,26 +225,41 @@ def plan(args):
         free = subtract(free, opened[0], opened[1])
     if lunch and any("lunch" in str(e.get("title") or "").lower() for e in events):
         lunch = None  # the calendar already holds a lunch
+    if lunch and any(a < lunch[1] and lunch[0] < z for a, z, _ in dc.event_spans(events, date)):
+        # never over a meeting: the first free stretch as long as lunch, from an hour before to two and a half hours after
+        n, moved = lunch[1] - lunch[0], None
+        for a, z in free:
+            st = up5(max(a, lunch[0] - 60))
+            if st + n <= z and st <= lunch[0] + 150:
+                moved = (st, st + n)
+                break
+        looks.append(("lunch", "Lunch moved to {}, clear of the calendar.".format(dc.ampm(moved[0])) if moved else
+                      "There is no free {} minutes for lunch near midday today. Eat when you can.".format(n)))
+        lunch = moved
     if lunch:
         free = subtract(free, lunch[0], lunch[1])
     free_minutes = sum(e - s for s, e in free)
     cap = int(free_minutes * dc.CAP) // 5 * 5
 
     def block(task, a, n, part=None):
+        rest = min(a + n + dc.BUFFER, max(work[1], a + n))  # no buffer after the end of the work day
         b = {"id": "B{}".format(len(blocks) + 1), "task": task.get("id"), "start": dc.hhmm(a), "end": dc.hhmm(a + n),
-             "buffer_end": dc.hhmm(a + n + dc.BUFFER), "minutes": n}
+             "buffer_end": dc.hhmm(rest), "minutes": n}
         if part:
             b["part"] = part
         blocks.append(b)
-        return subtract(free, a, a + n + dc.BUFFER)
+        return subtract(free, a, rest)
+
+    def fits(fr, n, lo=0, hi=1440):
+        return fit(fr, n, lo, hi, work[1])
 
     blocks, used, left_out = [], 0, 0
     m = minutes_of(top)
-    start = fit(free, m, peak[0], peak[1]) if peak else None
+    start = fits(free, m, peak[0], peak[1]) if peak else None
     first = None  # the top task's first step, in peak hours, when the whole task does not fit there
     if start is None and peak:
         room = longest(free, peak[0], peak[1])
-        start = fit(free, m, peak[0])  # starts in peak hours and runs on past them, in one piece
+        start = fits(free, m, peak[0])  # starts in peak hours and runs on past them, in one piece
         if start is not None and start >= peak[1]:
             start = None
         elif start is not None:
@@ -241,26 +269,26 @@ def plan(args):
         part, at = 0, None
         for a, z in free:
             b = up5(max(a, peak[0]))
-            n = (min(peak[1], z - dc.BUFFER) - b) // 5 * 5
+            n = (min(peak[1], z - (0 if z >= work[1] else dc.BUFFER)) - b) // 5 * 5
             if n > part:
                 part, at = n, b
         part = min(part, m - 5)
         if part >= 30:
-            rest_at = fit(subtract(free, at, at + part + dc.BUFFER), m - part, at + part)
+            rest_at = fits(subtract(free, at, at + part + dc.BUFFER), m - part, at + part)
             if rest_at is not None:
                 first = (at, part, rest_at)
         if first:
-            looks.append(("peak", "Your one thing needs {} minutes and the longest free stretch in your peak hours is {} minutes, so its first step "
-                          "starts at {} for {} minutes and the rest goes on at {}.".format(m, room, dc.hhmm(at), part, dc.hhmm(rest_at))))
+            looks.append(("peak", "Your one thing needs {} minutes, more than your peak hours have free today, so its first step "
+                          "starts at {} for {} minutes and the rest goes on at {}.".format(m, dc.hhmm(at), part, dc.hhmm(rest_at))))
         else:
-            start = fit(free, m)
+            start = fits(free, m)
             if start is not None:
                 looks.append(("peak", "Your one thing needs {} minutes and {}, so it starts at {}{}.{}".format(
                     m, "the longest free stretch in your peak hours is {} minutes".format(room) if room else "your peak hours are taken today",
                     dc.hhmm(start), " and runs past your peak hours" if start < peak[1] else "",
                     " Your peak hours stay open; no other task goes there." if room and not start < peak[1] else "")))
     elif start is None:
-        start = fit(free, m)
+        start = fits(free, m)
     if first:
         at, part, rest_at = first
         top.update(start=dc.hhmm(at), end=dc.hhmm(rest_at + m - part))
@@ -277,7 +305,7 @@ def plan(args):
     for t in nxt:
         m = minutes_of(t)
         outside = subtract(free, peak[0], peak[1]) if peak else free  # peak hours belong to the one thing, never to a next task
-        s = fit(outside, m) if used + m <= cap else None
+        s = fits(outside, m) if used + m <= cap else None
         if s is None:
             left_out += m
             later.insert(0, dict(t, note=t.get("note") or "did not fit today"))
@@ -291,7 +319,6 @@ def plan(args):
     blocks.sort(key=lambda b: b["start"])
 
     titles = {t.get("id"): t.get("title") for t in [top] + kept}
-    weekday = d.strftime("%A")
     src = cal.get("source") if isinstance(cal.get("source"), dict) else {"kind": "none", "can_write": False}
     by_hand = not (src.get("can_write") or dc.ghl_user_saved())  # no yes can add these, so none is asked for
     writes = []
@@ -299,7 +326,8 @@ def plan(args):
         title = "Focus: " + str(titles.get(b["task"]) or "")[:60] + (" (start)" if b.get("part") == 1 else " (continued)" if b.get("part") == 2 else "")
         writes.append({"id": "W{}".format(len(writes) + 1), "kind": "create", "calendar": "own", "title": title, "date": date,
                        "start": b["start"], "end": b["end"], "attendees": [], "status": "by-hand" if by_hand else "proposed",
-                       "undo": "Delete the block named '{}' at {} on {}.".format(title, b["start"], weekday)})
+                       "undo": ""})
+        writes[-1]["undo"] = dc.undo_line(writes[-1], date)
     day = {
         "date": date, "version": 1, "low_energy": low,
         "settings": {"work": dc.hhmm(work[0]) + "-" + dc.hhmm(work[1]), "peak": dc.hhmm(peak[0]) + "-" + dc.hhmm(peak[1]) if peak else "",
@@ -307,7 +335,7 @@ def plan(args):
                      "lunch": dc.hhmm(lunch[0]) + "-" + dc.hhmm(lunch[1]) if lunch else ""},
         "source": src, "by_hand": by_hand,
         "events": events, "free_minutes": free_minutes, "cap_minutes": cap, "planned_minutes": used, "left_out_minutes": left_out,
-        "breaks_minutes": dc.BUFFER * len(blocks),
+        "breaks_minutes": sum(dc.mins(b["buffer_end"]) - dc.mins(b["end"]) for b in blocks),
         "top": top, "next": kept, "later": later, "handoffs": handoffs, "blocks": blocks, "writes": writes,
         "waiting": [w for w in data.get("waiting") or [] if isinstance(w, str)][:3],
         "forgetting": data.get("forgetting") if isinstance(data.get("forgetting"), str) else "",
@@ -320,7 +348,7 @@ def plan(args):
     op.write_text(json.dumps(day, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     rel = op.relative_to(Path.cwd().resolve()).as_posix()
     totals = "Free time {} min; planned {} min ({}%) plus {} min to breathe after the blocks; {} block{}; {} in later.".format(
-        free_minutes, used, round(100 * used / free_minutes) if free_minutes else 0, dc.BUFFER * len(blocks), len(blocks),
+        free_minutes, used, round(100 * used / free_minutes) if free_minutes else 0, day["breaks_minutes"], len(blocks),
         "" if len(blocks) == 1 else "s", len(later))
     # The checker's plan and writes rules, run here so the morning needs two fewer commands.
     log = dc.load_log()
@@ -384,7 +412,9 @@ def merge(date, items, tomorrow=""):
             continue
         t = dict(t, id=new_id())
         if pick and str(t.get("title") or "").startswith(pick):
-            t["note"] = "chosen last night as today's one thing"
+            # keep the close's hint when it was too big: the smaller first step still matters
+            t["note"] = "chosen last night as today's one thing" + (
+                "; start with a smaller first step" if "smaller first step" in str(t.get("note") or "") else "")
             if not has_top:
                 t["pile"], has_top = "top", True
         data["tasks"].append(t)
@@ -413,9 +443,10 @@ def roll(args):
                    "Offer a fresh start; on a yes run: python3 day_plan.py fresh-start --date {}".format(d.isoformat()))
     log = dc.load_log()
     y, w, _ = (d - datetime.timedelta(days=1)).isocalendar()
-    if d.weekday() == 0 and "{}-W{:02d}".format(y, w) in (log.get("weeks") or {}):
-        return fresh_start(args, "Monday is a fresh start after your weekly review: last week's open items are in later, out of sight, in {}.")
     rec = (log.get("days") or {}).get(last.isoformat()) or {}
+    if d.weekday() == 0 and "{}-W{:02d}".format(y, w) in (log.get("weeks") or {}):
+        return fresh_start(args, "Monday is a fresh start after your weekly review: last week's open items are in later, out of sight, in {}.",
+                           str(rec.get("tomorrow_top") or ""))
     why = {str(r.get("id")): r.get("reason") for r in rec.get("rolled") or [] if isinstance(r, dict)}
     note = "carried from {}".format(last.strftime("%A"))
     items = []
@@ -431,19 +462,111 @@ def roll(args):
         "Start from last night's one thing if there is one; sort today's tasks (references/priorities.md), keep one top task, then run plan.")
 
 
-def fresh_start(args, said="Fresh start: everything from before today is in later, out of sight, in {}."):
+def latest_open(before):
+    """Every open item from the earlier plans, each from its newest copy only: an item that was carried and then done,
+    or carried again, comes back once or not at all."""
+    seen, keep = set(), []
+    for _, p in reversed(day_files(before)):
+        day, _ = dc.load_json(p)
+        if not isinstance(day, dict):
+            continue
+        for t in [day.get("top")] + list(day.get("next") or []) + list(day.get("later") or []):
+            title = str(t.get("title") or "").strip() if isinstance(t, dict) else ""
+            if not title or title in seen:
+                continue
+            seen.add(title)
+            if not t.get("done"):
+                keep.append(t)
+    return keep
+
+
+def fresh_start(args, said="Fresh start: everything from before today is in later, out of sight, in {}.", tomorrow=""):
     d = parse_date(opt(args, "--date"))
     if not d:
         return dc.usage("Give the day as --date YYYY-MM-DD.", "Run: python3 day_plan.py fresh-start --date 2026-12-15")
-    items = [clean(t, "kept for later") for _, p in day_files(d) for t in open_items(p)]
-    p = merge(d.isoformat(), items)
+    items = [clean(t, "kept for later") for t in latest_open(d)]
+    p = merge(d.isoformat(), items, tomorrow)
+    if tomorrow:
+        return out([], said.format(p.as_posix()) + " The one thing chosen at your last close is proposed as today's top task.",
+                   "Start from that one thing; sort today's tasks (references/priorities.md), keep one top task, then run plan.")
     return out([], said.format(p.as_posix()), "Ask the member for today's one thing, mark it top in the tasks file, then run plan.")
 
 
+# --- the week's goal blocks (weekly review) ---------------------------------------------------------------------------
+
+def week(args):
+    """Next week's goal blocks, from the weekly review, into command-day/days/<week>.json: previewed, said yes to and
+    recorded like a day's blocks (day_log.py day|approve|wrote --week)."""
+    w = opt(args, "--week") or ""
+    try:
+        monday = datetime.datetime.strptime(w + "-1", "%G-W%V-%u").date() if re.fullmatch(r"\d{4}-W\d{2}", w) else None
+    except ValueError:
+        monday = None
+    if not monday or "{}-W{:02d}".format(*monday.isocalendar()[:2]) != w:
+        return dc.usage("Give --week as a week that exists, like 2026-W52.", "Run: python3 day_plan.py week --week 2026-W52 --blocks-file FILE")
+    bp = dc.safe_path(opt(args, "--blocks-file") or "")
+    data, err = dc.load_json(bp) if bp else (None, "no file")
+    if err or not isinstance(data, dict) or not isinstance(data.get("blocks"), list) or not data["blocks"]:
+        return dc.usage("The blocks file should be a file inside this folder holding {\"blocks\": [{\"goal\", \"date\", \"start\", \"minutes\"}]}.",
+                        "Write command-day/inbox/week-blocks-{}.json, then run week again.".format(w))
+    work, _, opened, _, _, lunch = settings_from(args)
+    days = {(monday + datetime.timedelta(days=i)).isoformat() for i in range(7)}
+    none_cal = opt(args, "--calendar") == "none"
+    events, kinds, can_write, fixes, looks, writes = [], [], True, [], [], []
+    for b in data["blocks"]:
+        b = b if isinstance(b, dict) else {}
+        date, goal, a = str(b.get("date") or ""), str(b.get("goal") or "").strip(), dc.mins(b.get("start"))
+        n = minutes_of(b) if b.get("minutes") else (dc.mins(b.get("end")) or 0) - (a or 0)
+        if date not in days or not goal or a is None or not 5 <= n <= 600:
+            return dc.usage("Each block needs a goal, a date in {} ({} to {}), a start such as 09:00 and its minutes.".format(
+                w, monday.isoformat(), (monday + datetime.timedelta(days=6)).isoformat()), "Fix the blocks file, then run week again.")
+        if a < work[0] or a + n > work[1]:
+            fixes.append(("hours", "The block for \"{}\" on {} is outside the work hours. Move it inside them.".format(goal[:40], date)))
+        for sp, what in ((opened, "the open window kept for other people"), (lunch, "the lunch hold")):
+            if sp and a < sp[1] and sp[0] < a + n:
+                looks.append(("hours", "The block for \"{}\" on {} is over {}. Keep it only if the member chose it.".format(goal[:40], date, what)))
+        writes.append({"id": "W{}".format(len(writes) + 1), "kind": "create", "calendar": "own", "title": "Focus: " + goal[:60],
+                       "date": date, "start": dc.hhmm(a), "end": dc.hhmm(a + n), "attendees": [], "status": "proposed", "undo": ""})
+        writes[-1]["undo"] = dc.undo_line(writes[-1])
+        fixes += [(x[0], "{} [{}]".format(x[1], date)) for x in dc.text_problems(goal, date)[0]]
+    for date in sorted({x["date"] for x in writes}):
+        cp = Path.cwd() / "command-day/calendar/{}.json".format(date)
+        if none_cal:
+            continue
+        if not cp.is_file():
+            return refuse("FIX: calendar: No calendar was read for {}, so a goal block could sit on top of a meeting. Nothing was written.".format(date),
+                          "Read that day's calendar (references/calendar-sources.md; normalize takes --week for a whole week), then run week "
+                          "again; for a day that is truly empty, run week with --calendar none.")
+        cal, _ = dc.load_json(cp)
+        cal = cal if isinstance(cal, dict) else {}
+        src = cal.get("source") if isinstance(cal.get("source"), dict) else {}
+        events += [e for e in cal.get("events") or [] if isinstance(e, dict)]
+        kinds += [k for k in str(src.get("kind") or "").split("+") if k and k not in kinds]
+        can_write = can_write and bool(src.get("can_write"))
+    can_write = can_write and not none_cal
+    by_hand = not (can_write or dc.ghl_user_saved())
+    for x in writes:
+        x["status"] = "by-hand" if by_hand else "proposed"
+    plan_ = {"date": w, "week": True, "source": {"kind": "+".join(kinds) or ("empty" if none_cal else "none"), "can_write": can_write},
+             "by_hand": by_hand, "events": events, "top": {}, "next": [], "later": [], "handoffs": [], "writes": writes,
+             "blocks": [], "notes": [t for _, t in looks]}
+    fixes += [(a, "{} [{}]".format(b, c)) for a, b, c in dc.check_writes(plan_)[0]]
+    op = dc.safe_path("{}/{}.json".format(DAYS, w), must_exist=False)
+    op.parent.mkdir(parents=True, exist_ok=True)
+    op.write_text(json.dumps(plan_, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    total = sum(dc.mins(x["end"]) - dc.mins(x["start"]) for x in writes)
+    totals = "{} goal block{} next week, {} in all.{}".format(len(writes), "" if len(writes) == 1 else "s", dc.hours_words(total),
+                                                           " This calendar cannot take a block here, so they are the member's to add by hand "
+                                                           "if they like; no yes is asked." if by_hand else "")
+    if fixes:
+        return out(looks, totals, "Fix each FIX line in the blocks file, then run week again.", fixes=fixes)
+    return out(looks, totals + " Checked: 0 to fix.", "Show the member the blocks, then preview the yes items: python3 day_log.py day --week {}".format(w))
+
+
 def main(argv):
-    cmds = {"plan": plan, "roll": roll, "fresh-start": fresh_start}
+    cmds = {"plan": plan, "roll": roll, "fresh-start": fresh_start, "week": week}
     if not argv or argv[0] not in cmds:
-        return dc.usage("Say what to do: plan, roll or fresh-start.", "Run: python3 day_plan.py plan --date YYYY-MM-DD --tasks FILE")
+        return dc.usage("Say what to do: plan, roll, fresh-start or week.", "Run: python3 day_plan.py plan --date YYYY-MM-DD --tasks FILE")
     return cmds[argv[0]](argv[1:])
 
 

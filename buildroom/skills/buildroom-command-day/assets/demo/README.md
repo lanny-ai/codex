@@ -1,8 +1,7 @@
 # Command Day demo week (made up)
 
 Made up for the Command Day demo: Rosa Delgado, Made-Up Coaching, every person, meeting and number here are invented. This is the week Demo mode shows a member before they start ("Show me how Command Day works"). It was made by
-running Command Day's own scripts end to end (tests/commandday/make_example.py); nothing here is a real calendar, client,
-meeting or number.
+running Command Day's own scripts end to end; nothing here is a real calendar, client, meeting or number.
 
 Rosa is a made-up career coach, 58. Show the four steps below in order, one at a time, in plain words. Tell the member
 what they would see; never show commands or file names. A normal morning takes about 10 minutes once it is familiar.

@@ -15,8 +15,8 @@ If it is running long, stop at the top task and its first step. That alone is a 
 ## 2. How much goes in a day
 
 - **About 70% of the free time.** Free time is the work hours minus meetings and existing events. Plan task time up to 70% of it, rounded down to five minutes. People reliably think tasks take less time than they do; the gap is the room that keeps the day calm.
-- **A 10-minute buffer after every block, and 10 minutes after every meeting.** Time to stand up, write one line of "where I left off" and switch. Tell the member in one line that these breaks count toward the day.
-- **A lunch hold.** 45 minutes from noon unless the member says otherwise (asked once, kept in §26); none when the calendar already holds a lunch. "Noon" and "midday" read as 12:00.
+- **A 10-minute buffer after every block, and 10 minutes after every meeting.** Time to stand up, write one line of "where I left off" and switch. Tell the member in one line that these breaks count toward the day. The last block of the work day needs none: the day ends there.
+- **A lunch hold.** 45 minutes from noon unless the member says otherwise (asked once, kept in §26); none when the calendar already holds a lunch. Never over a meeting: when one sits at lunchtime, the hold moves to the first free 45 minutes near midday, or the plan says there is no room for lunch today. "Noon" and "midday" read as 12:00.
 - **Nothing overlaps an event.** Meetings with other people are fixed; the plan fits around them.
 - **What does not fit goes to later,** and the plan says how many minutes were left out, plainly ("40 minutes of tasks did not fit today; they are in later").
 - Over 70% is a LOOK (worth a second look). Over 100% is a FIX: the day cannot hold it.

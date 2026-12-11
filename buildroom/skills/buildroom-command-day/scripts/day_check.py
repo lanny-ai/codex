@@ -32,7 +32,7 @@ except ImportError:
     zoneinfo = None
 
 # Every Command Day script carries this same version and stops when day_check.py beside it has another one.
-VERSION = "1.1"
+VERSION = "1.2"
 # The command that starts Python on this computer, for the NEXT lines (on Windows python3 is often not there).
 PY = "py" if os.name == "nt" else "python3"
 BF_NAME = "BUILDROOM_BUSINESS_FILE.md"
@@ -73,7 +73,10 @@ PROMISE = re.compile(
 NAMES = re.compile(r"\bfr[o]gs?\b|\bbr[i]an\s+tr[a]cy\b|\bj[a]ck\s+canf[i]eld\b|\bcanf[i]eld\b|"
                    r"\bA\s*(?:to|through|thru)\s*E\s+(?:method|scheme|system|list|letters?|priorit\w*)\b|\bA\s*B\s*C\s*D\s*E\b", re.I)
 SHAME = re.compile(r"\boverdue\b|\bbehind\b|\bfail(?:ed|ure|ing)?\b|\byou\s+missed\b|\bshould\s+have\b|\bslacking\b|\blazy\b", re.I)
-SECRET = re.compile(r"\bpit-[A-Za-z0-9-]{8,}|\bsk-[A-Za-z0-9_-]{8,}|\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}\b")
+SECRET = re.compile(r"\bpit-[A-Za-z0-9-]{8,}|\bsk-[A-Za-z0-9_-]{8,}|\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}\b|"
+                    r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|"  # an AWS access key id
+                    # a password written out: "password: hunter2", "pwd=abc123", "password hunter2" (a word with a digit or sign)
+                    r"\b(?:password|passwd|pwd|passcode)\b\s*(?:is\s+|[:=]\s*)?(?=\S*[\d!#$%^&*@?])\S{4,}", re.I)
 RETIRED = re.compile(r"^\s*-\s*\*\*Retired lines\*\*[^:\n]*:(.*)$", re.M)
 SECTION_CITE = re.compile(r"(?:§|\bsection\s+)(\d{1,2})\b", re.I)
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -309,6 +312,31 @@ def computer_zone():
     return datetime.timezone(off), "{}{:02d}:{:02d}".format("-" if m < 0 else "+", abs(m) // 60, abs(m) % 60)
 
 
+def no_zone_list():
+    """True when this computer has no list of time zone names (Windows without the tzdata package)."""
+    if zoneinfo is None:
+        return True
+    try:
+        zoneinfo.ZoneInfo("America/New_York")
+        return False
+    except Exception:  # noqa: BLE001  (any failure here means the list is missing)
+        return True
+
+
+def usable_zone(name):
+    """(tzinfo or None, a LOOK line or ""). A zone name this computer cannot read only because it has no list of zone
+    names (Windows without tzdata) falls back to this computer's own offset today, with a LOOK, so nothing needs installing."""
+    tz = zone(name)
+    n = str(name or "").strip()
+    if tz is not None or not n or not no_zone_list():
+        return tz, ""
+    if not (re.fullmatch(r"[A-Za-z_]+(?:/[A-Za-z0-9_+-]+){1,2}", n) or n.lower() in WINDOWS_ZONES):
+        return None, ""
+    here, off = computer_zone()
+    return here, ("This computer has no list of time zone names, so \"{}\" is read as this computer's own offset today, UTC{}. "
+                  "That is right while the computer is in the member's zone.".format(n[:40], off))
+
+
 # --- output --------------------------------------------------------------------------------------------------------
 
 def tell(text):
@@ -460,10 +488,17 @@ def check_plan(day, bf="", log=None):
         if any(a < e and s < z for s, e, ev in spans if not ev.get("ours")):
             fix.append(("overlap", "Block {} overlaps an event on the calendar. Move it to free time.".format(b.get("id")), "blocks"))
     lock = lock_for(log or {}, date)
-    if lock and top and not top.get("serves_priority"):
-        look.append(("lock", "Your 30-day priority is locked until {}. Change it anyway? (\"{}\")".format(
-            nice_date(lock.get("until")), str(lock.get("priority"))[:80]), "top"))
+    if lock and top and not lock_answered(log, date):
+        look.append(("lock", "Your 30-day priority is locked until {} (\"{}\"). Ask the member once today whether this one thing serves it; "
+                     "record the answer with day_log.py lock-answer --date {} --answer serves or --answer anyway.".format(
+                         nice_date(lock.get("until")), str(lock.get("priority"))[:80], date), "top"))
     return fix, look
+
+
+def lock_answered(log, date):
+    """True when the member answered the 30-day lock question for this day (day_log.py lock-answer)."""
+    rec = ((log or {}).get("days") or {}).get(date)
+    return isinstance(rec, dict) and rec.get("lock_answer") in ("serves", "anyway")
 
 
 def nice_date(d):
@@ -486,14 +521,30 @@ def approved(log, date, item):
     return False
 
 
+def undo_line(w, date=""):
+    """How to undo a focus block, built from its title, start and day as they stand now."""
+    d = str(w.get("date") or date)
+    try:
+        weekday = datetime.date(*[int(x) for x in d.split("-")]).strftime("%A")
+    except (ValueError, TypeError):
+        weekday = d
+    a = mins(w.get("start"))
+    return "Delete the block named '{}' at {} on {}.".format(w.get("title") or "", ampm(a) if a is not None else w.get("start"), weekday)
+
+
 def check_writes(day, log=None):
     fix, look = [], []
     date = str(day.get("date") or "")
-    spans = [(s, e) for s, e, ev in event_spans(day.get("events"), date) if not ev.get("ours")]
     for w in day.get("writes") or []:
         if not isinstance(w, dict):
             continue
+        # a week's goal blocks each carry their own date; a day's blocks are all on the day
+        spans = [(s, e) for s, e, ev in event_spans(day.get("events"), str(w.get("date") or date)) if not ev.get("ours")]
         wid = str(w.get("id") or "?")
+        if str(w.get("kind") or "") == "create" and w.get("undo") and w.get("undo") != undo_line(w, date):
+            fix.append(("undo", "{}: the undo line no longer matches the block. Run day_log.py day to show the list again; it rebuilds the undo line.".format(wid), wid))
+        f, _ = text_problems(w.get("title"), wid)
+        fix += [x for x in f if x[0] == "dash"]
         if str(w.get("kind") or "") != "create":
             fix.append(("others-event", "{}: Command Day only adds new focus blocks. It never moves, updates, cancels, declines or deletes an event.".format(wid), wid))
         if w.get("attendees") or w.get("invitees") or w.get("guests"):
@@ -542,7 +593,14 @@ ACTS = re.compile(r"\bsend\w*\b|\bcreate\s+(?:an?\s+|the\s+|my\s+)?(?:calendar\s
                   r"\bunsubscrib\w*|\baccept\w*\s+(?:the\s+|an?\s+|each\s+|every\s+|all\s+)?(?:invit\w*|meeting|request)|"
                   r"\bremov(?:e|es|ing)\s+(?:the|an?|each|every|all|them|it|any)\b|\blabel(?:s|ed|ing)?\s+(?:each|every|all|the|them|it)\b|"
                   r"\bschedul(?:e|es|ing)\s+(?:a|an|the|each|every|my)\s+(?:post|email|message|meeting|call|appointment)s?\b|"
-                  r"\bcharg(?:e|es|ing)\s+(?:the|an?|each|every|my)\b|\brefund\w*", re.I)
+                  r"\bcharg(?:e|es|ing)\s+(?:the|an?|each|every|my)\b|\brefund\w*|"
+                  # calendar invites and changes in a CRM: invite, move a lead or a card, tag, update, a task in GoHighLevel
+                  r"(?<!\ban )(?<!\bthe )(?<!\bdraft )(?<!\bdraft an )\binvit(?:e|es|ed|ing)\b|"
+                  r"\bmov(?:e|es|ed|ing)\s+(?:each|every|all|them|it|the\s+(?:new\s+)?(?:lead|contact|deal|card|opportunit|client))\w*|"
+                  r"\b(?:add|remov\w*|apply|put)\s+(?:a\s+|an\s+|the\s+)?tags?\b|\btag(?:s|ged|ging)?\s+(?:each|every|all|the|them|it|new)\b|"
+                  r"\bupdat(?:e|es|ed|ing)\s+(?:the|each|every|all|my|their|its|his|her|a|an|crm)\b|"
+                  r"\bcreate\s+(?:an?\s+|the\s+|my\s+)?(?:\w+\s+){0,2}?(?:tasks?|contacts?|deals?|opportunit\w*|records?|invoices?)\b|"
+                  r"\btweet\w*|\btrash\w*|\btransfer\w*|\bwire\s+(?:the|money|funds|it)\b", re.I)
 
 
 def brief_kind(path, text):
@@ -622,6 +680,19 @@ def check_routine(text, bf=""):
     if not re.search(r"\bnever\s+send\b|\bsend\s+nothing\b", low):
         fix.append(("routine", "Add a never line: 'Never send an email or a message.'", "prompt"))
     return fix, look
+
+
+def handoff_file_problems(path, route=None, bf=""):
+    """The FIX lines for a handoff's file, by the same rules as 'routine' and 'brief' below: a routine prompt that fails
+    its check is never recorded or offered."""
+    p = safe_path(path) if path else None
+    if not p:
+        return [("file", "The handoff's file must be a file inside this folder.", str(path))]
+    text = read_text(p)
+    if route == "routine" or p.name.lower().startswith("routine-"):
+        return check_routine(text, bf)[0]
+    kind = brief_kind(p, text)
+    return (check_brief(kind, text, bf) if kind else lines_problems(text, bf))[0]
 
 
 # --- commands ------------------------------------------------------------------------------------------------------

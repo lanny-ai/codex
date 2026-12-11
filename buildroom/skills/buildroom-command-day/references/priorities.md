@@ -47,7 +47,7 @@ A plan with a when, a where and a first step is much more likely to happen than 
 
 ## 6. When a 30-day priority is locked
 
-If §26 holds a 30-day priority still inside its lock, the top task should serve it. If the member picks one that does not, ask once, plainly: "Your 30-day priority is locked until [date]. Change it anyway?" Accept either answer.
+If §26 holds a 30-day priority still inside its lock, the top task should serve it. Ask once a day, at planning, plainly: "Your 30-day priority is [priority], locked until [date]. Does today's one thing serve it, or do you want to go ahead anyway?" Accept either answer, and record it with `day_log.py lock-answer --date <date> --answer serves` (it serves) or `--answer anyway`. Then the question is not asked again that day, and it never appears on a page.
 
 ## 7. When the day is overloaded by too many projects
 

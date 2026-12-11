@@ -47,7 +47,7 @@ import urllib.parse  # noqa: E402
 import urllib.request  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-VERSION = "1.1"
+VERSION = "1.2"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     import day_check as dc  # noqa: E402
@@ -420,10 +420,13 @@ def automations(bf):
 
 def member_tz():
     """(tzinfo, its name) from the log, §26 or this computer."""
-    tz, name, where = helper("day_calendar").member_zone([])
+    cal = helper("day_calendar")
+    tz, name, where = cal.member_zone([])
     if tz is None:
         raise Stop("This computer cannot use the time zone \"{}\", so the times sent to GoHighLevel would be wrong. Nothing was changed.".format(name),
-                   "On Windows run: py -m pip install tzdata, then run this again; or run day_log.py init --tz with the member's offset, such as -06:00.")
+                   "Check the zone's name with the member, or run day_log.py init --tz with the member's offset, such as -06:00.")
+    if cal.ZONE_LOOKS:  # no list of zone names here: the computer's own offset today
+        return tz, "this computer's offset today, UTC" + dc.computer_zone()[1]
     return tz, ("this computer's time zone, UTC" + name if where == "this computer" else name)
 
 
@@ -437,6 +440,7 @@ def at(date, hhmm, tz):
 
 
 def plan_block(g, date, item, source):
+    date = str(item.get("date") or date)  # a week's goal block carries its own date
     day = {"date": date, "events": [], "writes": [dict(item, status="proposed")], "source": source}
     fix, _ = dc.check_writes(day)
     if fix:

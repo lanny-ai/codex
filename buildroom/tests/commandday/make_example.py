@@ -311,8 +311,9 @@ def make(out, demo=None):
             run("The GoHighLevel preview for {} (reads only).".format(w), ["ghl_day.py", "block", "--day", TUE, "--item", w], env=ghl)
         if fake.writes():
             raise SystemExit("A preview sent a write to the fake GoHighLevel: {}".format(fake.writes()))
-        run("Rosa's yes, typed by her in a turn of its own (saved to a file exactly as typed); the numbers come from her words.",
-            ["day_log.py", "approve", "--date", TUE, "--words-file", inbox("yes-" + TUE + ".txt", TUE_YES)])
+        run("Rosa's yes, typed by her in a turn of its own (saved to a file exactly as typed); the assistant reads 1, 2 and 3 from her "
+            "words, passes them with --items, and says them back.",
+            ["day_log.py", "approve", "--date", TUE, "--words-file", inbox("yes-" + TUE + ".txt", TUE_YES), "--items", "1", "2", "3"])
         for w in ("W1", "W2", "W3"):
             run("After the recorded yes: add {} to Rosa's own time in GoHighLevel.".format(w),
                 ["ghl_day.py", "block", "--day", TUE, "--item", w, "--yes"], env=ghl)
@@ -468,8 +469,7 @@ BANNER = '<p class="note" id="made-up"><b>Demo.</b> {}</p>'.format(MADE_UP)
 DEMO_README = """# Command Day demo week (made up)
 
 {made_up} This is the week Demo mode shows a member before they start ("Show me how Command Day works"). It was made by
-running Command Day's own scripts end to end (tests/commandday/make_example.py); nothing here is a real calendar, client,
-meeting or number.
+running Command Day's own scripts end to end; nothing here is a real calendar, client, meeting or number.
 
 Rosa is a made-up career coach, 58. Show the four steps below in order, one at a time, in plain words. Tell the member
 what they would see; never show commands or file names. A normal morning takes about 10 minutes once it is familiar.

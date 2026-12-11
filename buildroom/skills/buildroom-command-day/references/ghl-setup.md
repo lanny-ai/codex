@@ -35,8 +35,8 @@ Command Day never builds a workflow, and it cannot see a workflow's steps. A wor
 2. It is published in GoHighLevel (`ghl_day.py workflows` shows the status).
 3. The member picks one contact by name.
 
-The preview quotes the member's description and says plainly that the script cannot see the steps. Undo is by hand: remove the contact from the workflow in GoHighLevel.
+The preview quotes the member's description and says plainly that the script cannot see the steps. Undo is by hand: remove the contact from the workflow in GoHighLevel. When the member wants a workflow to start on its own for every new lead, that is a trigger set once inside GoHighLevel, not something Command Day runs: `delegation.md` section 4 has the words to say.
 
 ## 6. Every write: preview, then yes
 
-`block`, `enroll` and `task` without `--yes` read GoHighLevel and print the plan: "Nothing was changed". The member says yes in their own words, the yes is recorded with `day_log.py approve`, and only then the same command with `--yes`. A changed item needs a new yes. A second run is refused as already done. After an unclear answer, the member looks in GoHighLevel before anything is tried again. `--yes` is for a live session, never a scheduled run.
+`block`, `enroll` and `task` without `--yes` read GoHighLevel and print the plan: "Nothing was changed". The member says yes in their own words, the yes is recorded with `day_log.py approve`, and only then the same command with `--yes`. A changed item needs a new yes. A second run is refused as already done. After an unclear answer, the member looks in GoHighLevel, the list is shown again (`day_log.py day`) and a new yes is recorded before anything is tried again. `--yes` is for a live session, never a scheduled run.

@@ -549,12 +549,85 @@ console.log(JSON.stringify(out));await b.close();})();
         check("set up: a session that does not ask for it gets no command (and no key)", "python3 -c" not in t_os and key not in t_os)
         check("set up: the command is built only for a safe address and pass", server.setup_command("https://x.test", "a b", "s", ["scripts/a.py"]) == ""
               and server.setup_command("javascript:x", tok, "s", ["scripts/a.py"]) == "" and server.setup_command("https://x.test", tok, "s", []) == "")
-        os.environ["BUILDROOM_DOWNLOAD_SECRET"] = "a-host-secret"
+        os.environ["BUILDROOM_DOWNLOAD_SECRET"] = "a-host-secret-of-forty-characters-0123456"
         try:
             check("pass: a pass made with another secret is refused", server.read_pass(tok) == (None, "bad")
-                  and server.read_pass(server.mint_pass("h", CDS)) == ("h", CDS))
+                  and server.read_pass(server.mint_pass("h", CDS)) == (server.member_ref("h"), CDS))
         finally:
             os.environ.pop("BUILDROOM_DOWNLOAD_SECRET", None)
+
+        # ---- F-C: N4 an opaque member reference, N5 plain set-up errors, N7 linked files, N8 malformed passes ----------
+        body4 = json.loads(base64.urlsafe_b64decode(tok.split(".")[0] + "==="))
+        check("N4: the pass carries an opaque member reference, never the key's sha256", body4.get("m") != server.key_hash(key)
+              and server.key_hash(key) not in json.dumps(body4) and body4.get("m") == server.member_ref(server.key_hash(key)), body4)
+        if m:
+            cmd_tok = re.search(r"/dl/([A-Za-z0-9_.-]+)/", m.group(1)).group(1)
+            decoded = base64.urlsafe_b64decode(cmd_tok.split(".")[0] + "===").decode()
+            check("N4: the set-up command in the tool answer holds no key hash", server.key_hash(key) not in decoded and key not in decoded, decoded)
+        for bad, why in (("\u00e9t\u00e9.abc", "a non-ASCII pass"), ("abc", "no dot"), ("a.b.c", "two dots"), (None, "no pass"), ("", "an empty pass")):
+            check(f"N8: read_pass refuses {why} as bad, never an error", server.read_pass(bad) == (None, "bad"))
+        listed = server._b64(json.dumps({"m": ["x"], "s": CDS, "e": int(time.time()) + 600}, separators=(",", ":")).encode())
+        listed += "." + server._b64(server.hmac.new(server._pass_secret(), listed.encode(), server.hashlib.sha256).digest())
+        check("N8: a validly signed pass with a list for the member is bad, never an error", server.read_pass(listed) == (None, "bad"))
+        import socket
+        hp = base.split("//")[1]
+        with socket.create_connection((hp.split(":")[0], int(hp.split(":")[1])), timeout=10) as sk:
+            sk.sendall(b"GET /dl/\xc3\xa9abc.def/" + CDS.encode() + b"/scripts/day_check.py HTTP/1.0\r\nHost: x\r\n\r\n")
+            raw = b""
+            while True:
+                chunk = sk.recv(65536)
+                if not chunk:
+                    break
+                raw += chunk
+        check("N8: a non-ASCII pass on the wire gets 401, the connection is answered", raw.startswith(b"HTTP/1.0 401") or raw.startswith(b"HTTP/1.1 401"), raw[:60])
+        os.environ["BUILDROOM_DOWNLOAD_SECRET"] = "x" * 10
+        try:
+            import io, contextlib
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                short = server._pass_secret()
+                server._pass_secret()
+            check("N8: a BUILDROOM_DOWNLOAD_SECRET shorter than 32 characters is not used, with one warning",
+                  short == server._PASS_SECRET and (err.getvalue().count("shorter than 32") == 1 or server._WARNED), err.getvalue())
+        finally:
+            os.environ.pop("BUILDROOM_DOWNLOAD_SECRET", None)
+        check("N8: the connector README documents BUILDROOM_DOWNLOAD_SECRET (32 characters or more)",
+              "BUILDROOM_DOWNLOAD_SECRET" in (CON / "README.md").read_text() and "32" in (CON / "README.md").read_text())
+        # N5: any error in the set-up command prints one plain line, never a traceback
+        bad_cmd = server.setup_command(base, server.mint_pass(server.key_hash(key), CDS, now=time.time() - 3600), CDS, ["scripts/day_check.py"])
+        dest = Path(tempfile.mkdtemp(prefix="br-setup-bad-"))
+        try:
+            r = subprocess.run([sys.executable, "-I", "-c", bad_cmd[len('python3 -c "'):-1]], cwd=str(dest), capture_output=True, text=True, timeout=60)
+            check("N5: a pass that has run out prints one plain line (start the session again), no traceback", r.returncode != 0
+                  and r.stdout.startswith("Set up stopped: the set-up pass has run out") and "Traceback" not in r.stdout + r.stderr, (r.stdout, r.stderr))
+            r = subprocess.run([sys.executable, "-I", "-c", server.setup_command("http://127.0.0.1:9", tok, CDS, ["scripts/day_check.py"])[len('python3 -c "'):-1]],
+                               cwd=str(dest), capture_output=True, text=True, timeout=60)
+            check("N5: any other stop prints one plain line naming the copy-out way, no traceback", r.returncode != 0
+                  and r.stdout.startswith("Set up stopped: the scripts could not be saved") and "copy-out" in r.stdout
+                  and "Traceback" not in r.stdout + r.stderr, (r.stdout, r.stderr))
+        finally:
+            shutil.rmtree(dest, ignore_errors=True)
+        check("N5: a certificate problem names Install Certificates on a Mac and the copy-out way", "Install Certificates" in bad_cmd
+              and "'CERTIFICATE' in str(v)" in bad_cmd and not re.search(r"[$`%&|<>^!]", bad_cmd) and bad_cmd.count('"') == 2)
+        # N7: a linked scripts/ folder or a hard link is never served
+        sk_root = Path(tempfile.mkdtemp(prefix="br-n7-"))
+        try:
+            outside = sk_root / "outside"
+            outside.mkdir()
+            (outside / "secret.py").write_text("print('outside')\n")
+            s1 = sk_root / "skills" / "buildroom-linked"
+            s1.mkdir(parents=True)
+            (s1 / "SKILL.md").write_text("---\nname: x\ndescription: x\n---\n")
+            (s1 / "references").mkdir()
+            (s1 / "references" / "ok.md").write_text("fine\n")
+            os.symlink(str(outside), str(s1 / "scripts"))
+            (s1 / "assets").mkdir()
+            os.link(str(outside / "secret.py"), str(s1 / "assets" / "hard.py"))
+            fl = server.Content(sk_root / "skills", ROOT / "rollout/releases/README.md").files(s1)
+            check("N7: a scripts/ folder that is a link to an outside folder serves nothing", not [f for f in fl if f.startswith("scripts/")], fl)
+            check("N7: a file with a second name (a hard link) is never on the list", "assets/hard.py" not in fl and "references/ok.md" in fl, fl)
+        finally:
+            shutil.rmtree(sk_root, ignore_errors=True)
         check("set up: the key never reaches the usage log", key not in log.read_text())
 
         # ---- logs and secrets ---------------------------------------------------------------

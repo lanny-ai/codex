@@ -95,6 +95,11 @@ class AllowlistSource:
             self._grace = int(data.get("grace_days", GRACE_DAYS_DEFAULT))
             self._mtime = m
 
+    def key_hashes(self):
+        """Every member's key sha256, so a download pass's member reference can be matched (the pass never holds one)."""
+        self._load()
+        return list(self._cache) + [e["key_sha256"] for e in (self.store.members() if self.store else []) if e.get("key_sha256")]
+
     def check(self, key, today=None):
         """Return (allowed, member_or_None, reason)."""
         return self.check_hash(key_hash(key), today)
@@ -167,17 +172,33 @@ class Content:
 
     def files(self, d):
         """Every file a session's scripts and instructions can name: references, scripts and assets, folders inside
-        them included. Only this list can be read, so a path that is not on it is refused."""
+        them included. Only this list can be read, so a path that is not on it is refused. A file whose real path is
+        outside the session's folder (a linked folder anywhere on the way) or that has a second name (a hard link) is
+        never on the list."""
         out = []
+        try:
+            real = d.resolve(strict=True)
+        except OSError:
+            return out
         for sub in ("references", "scripts", "assets"):
             p = d / sub
             if p.is_dir():
                 for f in sorted(p.rglob("*")):
                     parts = f.relative_to(d).parts
                     if (f.is_file() and not f.is_symlink() and len(parts) <= 4 and all(SAFE_FILE.match(x) for x in parts)
-                            and "__pycache__" not in parts and f.suffix in FILE_TYPES):
+                            and "__pycache__" not in parts and f.suffix in FILE_TYPES and self._own(f, real)):
                         out.append("/".join(parts))
         return out
+
+    @staticmethod
+    def _own(f, real):
+        """True when f really lives inside the session folder (every part of its path resolved) and has one name only."""
+        try:
+            rp = f.resolve(strict=True)
+            rp.relative_to(real)
+            return rp.stat().st_nlink == 1
+        except (OSError, ValueError):
+            return False
 
     def read_file(self, d, rel):
         if not isinstance(rel, str) or rel not in self.files(d):
@@ -552,32 +573,69 @@ def _b64(b):
     return base64.urlsafe_b64encode(b).decode().rstrip("=")
 
 
+MIN_SECRET = 32  # characters: a shorter BUILDROOM_DOWNLOAD_SECRET is not used (warned once, random per process instead)
+_WARNED = []
+
+
 def _pass_secret():
     env = os.environ.get("BUILDROOM_DOWNLOAD_SECRET", "").strip()
+    if env and len(env) < MIN_SECRET:
+        if not _WARNED:
+            _WARNED.append(1)
+            print(f"Warning: BUILDROOM_DOWNLOAD_SECRET is shorter than {MIN_SECRET} characters, so it is not used. Set-up passes "
+                  "now end when this process stops. Set a random value of 32 or more characters.", file=sys.stderr, flush=True)
+        env = ""
     return env.encode() if env else _PASS_SECRET
 
 
+def member_ref(member_hash):
+    """An opaque reference to one member for a download pass: an HMAC of the key's sha256 with the server's secret. It
+    cannot be matched to members.json without the secret, and it is never the hash itself."""
+    return _b64(hmac.new(_pass_secret(), b"member:" + str(member_hash).encode(), hashlib.sha256).digest())
+
+
 def mint_pass(member_hash, skill, now=None):
-    """A short-lived download pass: one member (by key hash, never the key), one session, PASS_MINUTES long."""
-    body = _b64(json.dumps({"m": member_hash, "s": skill, "e": int((now or time.time()) + PASS_MINUTES * 60)},
+    """A short-lived download pass: one member (an opaque reference, never the key or its hash), one session,
+    PASS_MINUTES long."""
+    body = _b64(json.dumps({"m": member_ref(member_hash), "s": skill, "e": int((now or time.time()) + PASS_MINUTES * 60)},
                            separators=(",", ":")).encode())
     return body + "." + _b64(hmac.new(_pass_secret(), body.encode(), hashlib.sha256).digest())
 
 
 def read_pass(token, now=None):
-    """The pass's (member_hash, skill), or (None, why) when it is tampered with, malformed or out of date."""
-    body, _, sig = (token or "").partition(".")
+    """The pass's (member reference, skill), or (None, why) when it is tampered with, malformed or out of date. A pass
+    that is not plain base64url text (non-ASCII, a list where a name should be) is "bad", never an error."""
+    if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,4000}\.[A-Za-z0-9_-]{1,100}", token):
+        return None, "bad"
+    body, _, sig = token.partition(".")
     want = _b64(hmac.new(_pass_secret(), body.encode(), hashlib.sha256).digest())
-    if not (body and sig and hmac.compare_digest(sig, want)):
+    if not hmac.compare_digest(sig.encode(), want.encode()):
         return None, "bad"
     try:
         p = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
         member, skill, exp = p["m"], p["s"], int(p["e"])
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None, "bad"
+    if not (isinstance(member, str) and isinstance(skill, str)):
         return None, "bad"
     if (now or time.time()) > exp:
         return None, "expired"
     return member, skill
+
+
+def hash_for_ref(source, ref):
+    """The key sha256 whose member reference is ref, or None."""
+    try:
+        hashes = getattr(source, "key_hashes", lambda: [])()
+    except (OSError, ValueError, KeyError):
+        hashes = []
+    return next((h for h in hashes if hmac.compare_digest(member_ref(h).encode(), str(ref).encode())), None)
+
+
+SETUP_CERT = ("this Python cannot check the secure connection (a certificate problem). On a Mac, open the Python folder in "
+              "Applications, double-click Install Certificates, then run this again. Or save the scripts the copy-out way.")
+SETUP_AUTH = "the set-up pass has run out or is not valid. Start the session again for a new set-up command."
+SETUP_OTHER = "the scripts could not be saved. Run this once more; if it stops again, save the scripts the copy-out way"
 
 
 def setup_command(base, token, skill, files):
@@ -586,10 +644,15 @@ def setup_command(base, token, skill, files):
     scripts = [f[len("scripts/"):] for f in files if f.startswith("scripts/") and f.count("/") == 1 and f.endswith(".py")]
     if not (base and token and scripts and re.fullmatch(r"https?://[A-Za-z0-9.:\[\]-]+", base) and re.fullmatch(r"[A-Za-z0-9_.-]+", token)):
         return ""
-    return ('python3 -c "import urllib.request as u,pathlib as p;b=\'{b}/dl/{k}/{s}/scripts/\';d=p.Path(\'{s}/scripts\');'
+    # Any error prints one plain line, never a traceback: a certificate problem (a python.org Python on a Mac before
+    # Install Certificates), a pass that has run out (401 or 403), or anything else.
+    return ('python3 -c "import sys,urllib.request as u,pathlib as p;'
+            'sys.excepthook=lambda t,v,x:print(\'Set up stopped: \'+(\'{cert}\' if \'CERTIFICATE\' in str(v) else \'{auth}\' '
+            'if getattr(v,\'code\',0) in (401,403) else \'{other} (\'+t.__name__+\').\'));'
+            'b=\'{b}/dl/{k}/{s}/scripts/\';d=p.Path(\'{s}/scripts\');'
             'd.mkdir(parents=True,exist_ok=True);n=\'{f}\'.split();'
             '[(d/f).write_bytes(u.urlopen(b+f,timeout=60).read()) for f in n];print(\'Saved\',len(n),\'scripts in\',d)"').format(
-                b=base, k=token, s=skill, f=" ".join(scripts))
+                b=base, k=token, s=skill, f=" ".join(scripts), cert=SETUP_CERT, auth=SETUP_AUTH, other=SETUP_OTHER)
 
 
 def make_handler(app):
@@ -692,13 +755,14 @@ def make_handler(app):
             """One script or reference text file of a session, with a current download pass for that session."""
             if "%" in self.path or "\\" in self.path or any(x in ("", ".", "..") for x in rel_parts):
                 return self._send(400, {"error": "bad path"})
-            member, got = read_pass(token)
-            if not member:
+            ref, got = read_pass(token)
+            if not ref:
                 return self._send(401 if got == "bad" else 403, {"error": "This download pass is not valid or has run out. Start the session again for a new set-up command."})
             if got != skill:
                 return self._send(403, {"error": "This download pass is for another session."})
+            member = hash_for_ref(app.source, ref)
             try:
-                allowed, _, reason = app.source.check_hash(member)
+                allowed, _, reason = app.source.check_hash(member) if member else (False, None, "unknown")
             except RuntimeError:
                 allowed, reason = False, "unknown"
             if not allowed:
