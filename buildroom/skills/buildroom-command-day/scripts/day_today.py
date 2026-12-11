@@ -30,7 +30,7 @@ for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which canno
 import datetime, html, os, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-VERSION = "1.2"
+VERSION = "1.3"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     import day_check as dc  # noqa: E402
@@ -54,6 +54,9 @@ COPIES = {"ai-now": "Copy the words to start the draft", "routine": "Copy the wo
 MEMBER = {"shame": "Some words in the plan may read as blame. Say them as carried forward.",
           "overload": "This plan fills more than 70% of your free time. Keep it only if you chose it.",
           "payoff": "The number in why it pays was not checked against your Business File. Check it is the one written there."}
+# One line after the meetings: where the follow-up goes (references/delegation.md, section 5).
+FOLLOW_UP = ('<p class="note" id="follow-up">After your meetings, to follow up: say "Build my follow-up system" (Decision Machine), '
+             'or "Never miss a lead" for the replies that go out when you cannot answer.</p>')
 KILL_WORDS = {"stopped": "Stop", "paused": "Pause", "shelved": "Shelve", "cut": "Cut"}
 
 
@@ -314,12 +317,22 @@ def top_when(day):
     return clock(a) if a is not None else ""
 
 
+def pays_words(pay):
+    """Why it pays, with where it comes from, said once: never "You said ... (you said)"."""
+    text, src = s(pay.get("text")).rstrip("."), dc.source_words(pay.get("source"))
+    if not text:
+        return ""
+    if not src or (src.lower() == "you said" and "you said" in text.lower()):
+        return text + "."
+    return "{} ({}).".format(text, src)
+
+
 def day_words(day):
     top = day.get("top") if isinstance(day.get("top"), dict) else {}
     pay = top.get("payoff") if isinstance(top.get("payoff"), dict) else {}
     lines = ["YOUR ONE THING:", s(top.get("title"))]
     if s(pay.get("text")):
-        lines.append("Why it pays: {} ({}).".format(s(pay.get("text")).rstrip("."), dc.source_words(pay.get("source"))))
+        lines.append("Why it pays: " + pays_words(pay))
     step = ", ".join(x for x in (s(top.get("first_step")), top_when(day), s(top.get("place"))) if x)
     if step:
         lines.append("First step: " + step)
@@ -341,7 +354,7 @@ def next_sorted(day):
 def one_thing(day, low=False):
     top = day.get("top") if isinstance(day.get("top"), dict) else {}
     pay = top.get("payoff") if isinstance(top.get("payoff"), dict) else {}
-    facts = [("Why it pays", "{} ({}).".format(s(pay.get("text")).rstrip("."), dc.source_words(pay.get("source"))) if s(pay.get("source")) else s(pay.get("text"))),
+    facts = [("Why it pays", pays_words(pay) if s(pay.get("source")) else s(pay.get("text"))),
              ("First step", s(top.get("first_step"))), ("Start", top_when(day) or "When you have a free hour"),
              ("Where", s(top.get("place")))]
     return '<p class="task">{}</p><dl class="facts">{}</dl>'.format(
@@ -445,7 +458,7 @@ def build_day(day, look, log, ics_name=""):
             parts.append('<li class="prep"><span>{}, "{}"</span><span hidden id="{}">{}</span><button class="btn" type="button" data-copy="{}" '
                          'aria-label="{}">{}</button></li>'.format(E(clock(a)), E(title), tid, E(prep_phrase(a, title)), tid, E(label), E("Copy the prep words")))
         o.append(card("meetings", "Meetings today", '<p class="note">To get ready with the Discovery Engine, copy a meeting\'s prep words '
-                      'and paste them into your chat.</p><ul class="plain preps">{}</ul>'.format("".join(parts))))
+                      'and paste them into your chat.</p><ul class="plain preps">{}</ul>{}'.format("".join(parts), FOLLOW_UP)))
     later = [t for t in day.get("later") or [] if isinstance(t, dict) and s(t.get("title"))]
     if later:
         o.append('<section class="card" id="later"><details><summary>Later <span class="hint">({} thing{}, out of sight until you want '
@@ -517,15 +530,36 @@ def num(v):
     return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
+def goal_blocks(rec):
+    """Next week's goal blocks (command-day/days/<next week>.json, from day_plan.py week): (blocks, by hand)."""
+    try:
+        monday = datetime.datetime.strptime("{}-1".format(rec.get("week")), "%G-W%V-%u").date() + datetime.timedelta(days=7)
+    except (TypeError, ValueError):
+        return [], False
+    y, w, _ = monday.isocalendar()
+    data, _ = dc.load_json(Path.cwd() / "command-day/days/{}-W{:02d}.json".format(y, w))
+    if not isinstance(data, dict):
+        return [], False
+    return [x for x in data.get("writes") or [] if isinstance(x, dict)], bool(data.get("by_hand"))
+
+
 def build_week(rec):
     """Wins first, every done item; then next week's three goals; then the real numbers, said as plain sentences."""
     goals = [s(g) for g in rec.get("goals") or [] if s(g)]
     wins = [s(w) for w in rec.get("wins") or [] if s(w)]
     nums = rec.get("from_log") if isinstance(rec.get("from_log"), dict) else {}
+    blocks, by_hand = goal_blocks(rec)
+    if by_hand:
+        when = '<p class="note">Your calendar cannot take these from here, so add these yourself if you like; nothing waits for a yes.</p>'
+        if blocks:
+            when += '<ul class="plain">{}</ul>'.format("".join("<li>{}, {}, {} to {}</li>".format(
+                E(s(x.get("title"))), E(nice_day(x.get("date"))), E(clock(dc.mins(x.get("start")) or 0)), E(clock(dc.mins(x.get("end")) or 0)))
+                for x in blocks))
+    else:
+        when = '<p class="note">Time for each goal goes on your calendar only after your yes.</p>'
     o = [card("wins", "Wins this week", '<ul class="plain">{}</ul>'.format("".join("<li>{}</li>".format(E(w)) for w in wins)) if wins else
               "<p>None recorded in the log yet. Done is done, whatever its size.</p>", "card one"),
-         card("goals", "Next week's three goals", '<ol class="plain">{}</ol><p class="note">Time for each goal goes on your calendar '
-              'only after your yes.</p>'.format("".join("<li>{}</li>".format(E(g)) for g in goals)))]
+         card("goals", "Next week's three goals", '<ol class="plain">{}</ol>{}'.format("".join("<li>{}</li>".format(E(g)) for g in goals), when))]
     said = []
     top, mins_, blocks, hand = num(nums.get("top_done")), num(nums.get("focus_minutes")), num(nums.get("focus_blocks")), num(nums.get("handoffs"))
     if mins_ is None and num(nums.get("focus_hours")) is not None:
@@ -549,8 +583,8 @@ def build_week(rec):
 
 def build_month(rec):
     pr = s(rec.get("priority"))
-    o = [card("priority", "Your 30-day priority", '<p class="words" id="priority">{}</p><p>Locked on {} until {}.</p>{}'.format(
-        E(pr), E(dc.nice_date(rec.get("locked_on"))), E(dc.nice_date(rec.get("until"))), copy_row("priority", "Copy your 30-day priority")), "card one")]
+    o = [card("priority", "Your 30-day priority", '<p class="words" id="priority-words">{}</p><p>Locked on {} until {}.</p>{}'.format(
+        E(pr), E(dc.nice_date(rec.get("locked_on"))), E(dc.nice_date(rec.get("until"))), copy_row("priority-words", "Copy your 30-day priority")), "card one")]
     if s(rec.get("boundary")):
         o.append(card("boundary", "The boundary that protects it", "<p>{}</p>".format(E(s(rec.get("boundary"))))))
     if s(rec.get("outcome")):

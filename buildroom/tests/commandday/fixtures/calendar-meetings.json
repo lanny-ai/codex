@@ -1,7 +1,7 @@
 {"date": "2026-12-15", "source": {"kind": "google", "can_write": true}, "time_zone": "America/New_York",
  "events": [
   {"id": "a1", "start": "2026-12-15", "end": "2026-12-16", "title": "Library book fair week", "all_day": true, "with_others": "unknown", "member_organizes": "unknown", "source": "google", "ours": false},
-  {"id": "m1", "start": "2026-12-15T11:30:00-05:00", "end": "2026-12-15T12:00:00-05:00", "title": "Call with Sam Rivera", "all_day": false, "with_others": true, "member_organizes": false, "source": "google", "ours": false},
+  {"id": "m1", "start": "2026-12-15T11:30:00-05:00", "end": "2026-12-15T12:00:00-05:00", "title": "Call with Sam Sample", "all_day": false, "with_others": true, "member_organizes": false, "source": "google", "ours": false},
   {"id": "l1", "start": "2026-12-15T12:00:00-05:00", "end": "2026-12-15T13:00:00-05:00", "title": "Lunch", "all_day": false, "with_others": false, "member_organizes": true, "source": "google", "ours": false},
   {"id": "m2", "start": "2026-12-15T14:00:00-05:00", "end": "2026-12-15T14:45:00-05:00", "title": "<script>alert('x')</script> \"Board\" & 'partners' review", "all_day": false, "with_others": true, "member_organizes": true, "source": "google", "ours": false}
  ]}

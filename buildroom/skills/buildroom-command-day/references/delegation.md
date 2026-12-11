@@ -21,7 +21,7 @@ For each task in **Hand off** (`priorities.md`), pick one route:
 |---|---|
 | `ai-now` | "I'll draft it now, in your chat." |
 | `routine` | "This can run by itself each morning and leave drafts." |
-| `ghl-workflow` | "Your GoHighLevel can do it for you," such as "Your GoHighLevel can send your welcome email to Jordan." |
+| `ghl-workflow` | "Your GoHighLevel can do it for you," such as "Your GoHighLevel can send your welcome email to Sam Sample." |
 | `ghl-task` | "A reminder in your GoHighLevel." |
 | `build-it` | "We can build a small tool for this later." |
 | `agent-forge` | "A helper that drafts for you over time." |

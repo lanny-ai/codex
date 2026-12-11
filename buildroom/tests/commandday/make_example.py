@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The Command Day worked example: a made-up coach's week, made by running the real scripts end to end.
 
-Rosa Delgado and Made-Up Coaching are made up, and so is everyone else named here, every meeting and every number. Every
+Pat Example and Made-Up Coaching are made up, and so is everyone else named here, every meeting and every number. Every
 web address is on example.com, and GoHighLevel is the local fake (fake_ghl.py, 127.0.0.1) with its test key: no real
 account, calendar, key or host is used.
 
@@ -33,13 +33,13 @@ TEMPLATE = SK / "references/business-file-template.md"
 MARK = ".commandday-example"
 CD = "command-day"
 TUE, WED, FRI = "2026-12-15", "2026-12-16", "2026-12-18"
-MADE_UP = ("Made up for the Command Day demo: Rosa Delgado, Made-Up Coaching, every person, meeting and number here are "
+MADE_UP = ("Made up for the Command Day demo: Pat Example, Made-Up Coaching, every person, meeting and number here are "
            "invented.")
 
 # --- the made-up member's Business File (filled from the template) ------------------------------------------------
 
 NOTE = "_" + MADE_UP + "_"
-HEAD = {"**Owner:**": "Rosa Delgado (made up)", "**Business:**": "Made-Up Coaching (made up)",
+HEAD = {"**Owner:**": "Pat Example (made up)", "**Business:**": "Made-Up Coaching (made up)",
         "**Last updated:**": "2026-12-07 by Founder Compass"}
 FILE = {
     1: ("2026-11-02", "Business Snapshot", {
@@ -62,7 +62,7 @@ FILE = {
         "Guarantee (full wording)": "None offered",
         "Urgency (why now, real)": "The January group starts January 12"}),
     12: ("2026-11-20", "Weekly Ops Dashboard", {
-        "Weekly ops meeting (day · time · attendees)": "None; Rosa works alone",
+        "Weekly ops meeting (day · time · attendees)": "None; Pat works alone",
         "Current constraint (one line · since)": "People ask about the group and wait days for a reply · since 2026-11"}),
     17: ("2026-12-07", "Founder Compass", {
         "Zone of genius": "Helping someone name what they are already good at",
@@ -73,23 +73,23 @@ FILE = {
 }
 # Template lines whose shape is not "label: value", replaced whole.
 LINES = {
-    "  - —": "  - Discovery calls booked · Rosa · 5 a week · GoHighLevel calendar",
+    "  - —": "  - Discovery calls booked · Pat · 5 a week · GoHighLevel calendar",
 }
 
-# --- what Rosa typed, pasted or said (each saved to a file first, as the rules say) --------------------------------
+# --- what Pat typed, pasted or said (each saved to a file first, as the rules say) --------------------------------
 
 PRIORITY = "Fill the January group by January 12"
 BOUNDARY = "No new projects or podcast spots until January 13"
 OUTCOME = "Everyone who asked about the group has had a call with me"
 KILLS = "stop: the second newsletter\npause: the podcast idea\nshelve: the online course\ncut: the Friday networking breakfast"
-TUE_DAY = """11:30 to 12:00 Discovery call with Jordan Lee
+TUE_DAY = """11:30 to 12:00 Discovery call with Sam Sample
 12:30 to 1:15 Lunch
-3:00 pm Coaching session with Priya Shah (1 hour)
+3:00 pm Coaching session with Robin Placeholder (1 hour)
 4:00 to 4:15 pm Call with the library about the January talk
 """
 TUE_YES = "Yes to 1, 2 and 3. Put them in GoHighLevel."
 TOMORROW = "Write Thursday's library talk outline"
-WED_DAY = """1:00 to 2:00 pm Coaching session with Sam Ortiz
+WED_DAY = """1:00 to 2:00 pm Coaching session with Casey Demo
 """
 WEEK_GOALS = ("Call everyone on the January group waitlist\nBook two library talks for February\n"
               "Write the plan for the first group session")
@@ -110,14 +110,14 @@ TUE_TASKS = {
         {"id": "H2", "title": "Prepare a one-page brief before each discovery call", "minutes": 20, "pile": "handoff",
          "route": "agent-forge"},
     ],
-    "waiting": ["Priya's signed agreement", "The library's answer about the January room"],
+    "waiting": ["Robin's signed agreement", "The library's answer about the January room"],
     "forgetting": "The invoice for the November workshop",
 }
 WED_TOP = {"pile": "top", "minutes": 30,
            "payoff": {"text": "Most of my clients first meet me at a library talk.", "source": "you said"},
            "first_step": "Write the three questions people asked last time", "place": "at the kitchen table",
            "serves_priority": True}
-WED_HANDOFF = {"id": "H1", "title": "Draft a reply to Dana's question about the group", "minutes": 15, "pile": "handoff", "route": "ai-now"}
+WED_HANDOFF = {"id": "H1", "title": "Draft a reply to Dana Demo's question about the group", "minutes": 15, "pile": "handoff", "route": "ai-now"}
 
 AGENT_FORGE = """# Agent Forge brief: a one-page brief before each discovery call
 
@@ -274,28 +274,28 @@ def make(out, demo=None):
     fake = fake_ghl.Fake()
     base = fake.start()
     run = Run(out, base)
-    # The Key Ring saved the key and the location id earlier; Rosa gave her user id in set up. All of it is the fake's.
+    # The Key Ring saved the key and the location id earlier; Pat gave her user id in set up. All of it is the fake's.
     ghl = {"GHL_TOKEN": fake_ghl.TOKEN, "GHL_LOCATION_ID": fake_ghl.LOC, "GHL_USER_ID": fake_ghl.USER,
            "GHL_API_BASE": base, "BUILDROOM_TEST_FAKE_GHL": "1"}
 
     def inbox(name, text):
-        """Words Rosa typed or pasted: written to a file with the file tool, never put in a shell command."""
+        """Words Pat typed or pasted: written to a file with the file tool, never put in a shell command."""
         write(cd / "inbox" / name, text if text.endswith("\n") else text + "\n")
         return CD + "/inbox/" + name
 
     try:
         # Monday: set up. Two questions before the first plan (what is on her plate, when she is sharpest); the rest are
         # shown as defaults ("I've assumed 9 to 5, Central time, lunch at noon; say if not") and asked during the week.
-        run("Monday, set up: Rosa is sharpest 9 to 11; work hours, lunch and time zone are the defaults she was shown.",
+        run("Monday, set up: Pat is sharpest 9 to 11; work hours, lunch and time zone are the defaults she was shown.",
             ["day_log.py", "init", "--work", "09:00-17:00", "--peak", "09:00-11:00", "--tz", "America/Chicago"])
-        run("Monday, CEO Day: the 30-day priority, the boundary, the one outcome and the kill list, in Rosa's words.",
+        run("Monday, CEO Day: the 30-day priority, the boundary, the one outcome and the kill list, in Pat's words.",
             ["day_log.py", "month", "--month", "2026-12", "--priority-file", inbox("priority.txt", PRIORITY),
              "--boundary-file", inbox("boundary.txt", BOUNDARY), "--outcome-file", inbox("outcome.txt", OUTCOME),
              "--kill-file", inbox("kill.txt", KILLS), "--date", "2026-12-14"])
         run("The CEO Day page.", ["day_today.py", "build-month", CD + "/months/2026-12.json", CD + "/CEO-Day-2026-12.html"])
 
-        # Tuesday morning: no calendar connector in this chat, so Rosa pastes her day.
-        run("Tuesday: Rosa pasted her day (saved to a file first).",
+        # Tuesday morning: no calendar connector in this chat, so Pat pastes her day.
+        run("Tuesday: Pat pasted her day (saved to a file first).",
             ["day_calendar.py", "paste", "--text-file", inbox("day-" + TUE + ".txt", TUE_DAY), "--date", TUE])
         write_json(cd / "inbox" / "tasks-{}.json".format(TUE), TUE_TASKS)
         run("Tuesday: fit the sorted tasks into about 70% of the free time, the one thing in peak hours.",
@@ -311,11 +311,11 @@ def make(out, demo=None):
             run("The GoHighLevel preview for {} (reads only).".format(w), ["ghl_day.py", "block", "--day", TUE, "--item", w], env=ghl)
         if fake.writes():
             raise SystemExit("A preview sent a write to the fake GoHighLevel: {}".format(fake.writes()))
-        run("Rosa's yes, typed by her in a turn of its own (saved to a file exactly as typed); the assistant reads 1, 2 and 3 from her "
+        run("Pat's yes, typed by her in a turn of its own (saved to a file exactly as typed); the assistant reads 1, 2 and 3 from her "
             "words, passes them with --items, and says them back.",
             ["day_log.py", "approve", "--date", TUE, "--words-file", inbox("yes-" + TUE + ".txt", TUE_YES), "--items", "1", "2", "3"])
         for w in ("W1", "W2", "W3"):
-            run("After the recorded yes: add {} to Rosa's own time in GoHighLevel.".format(w),
+            run("After the recorded yes: add {} to Pat's own time in GoHighLevel.".format(w),
                 ["ghl_day.py", "block", "--day", TUE, "--item", w, "--yes"], env=ghl)
         run("Run again: nothing is added twice.", ["ghl_day.py", "block", "--day", TUE, "--item", "W1", "--yes"], expect=1, env=ghl)
         if fake.problems or len(fake.writes()) != 3:
@@ -323,7 +323,7 @@ def make(out, demo=None):
         run("H1, hand to AI now: the assistant writes the one-page summary in the chat. Recorded.",
             ["day_log.py", "handoff", "add", "--date", TUE, "--item", "H1"])
         write(cd / "handoff" / "agent-forge-call-briefs.md", AGENT_FORGE.format(note=NOTE, date=TUE))
-        run("H2, judgment across several tools: the Agent Forge brief, checked before Rosa sees it.",
+        run("H2, judgment across several tools: the Agent Forge brief, checked before Pat sees it.",
             ["day_check.py", "brief", CD + "/handoff/agent-forge-call-briefs.md", "--file", "BUILDROOM_BUSINESS_FILE.md"])
         run("Record the Agent Forge handoff with its brief.",
             ["day_log.py", "handoff", "add", "--date", TUE, "--item", "H2", "--file", CD + "/handoff/agent-forge-call-briefs.md"])
@@ -345,30 +345,30 @@ def make(out, demo=None):
                 t.update(WED_TOP)
         tasks["tasks"].append(WED_HANDOFF)
         write_json(tf, tasks)
-        run("Wednesday: Rosa pasted her day.", ["day_calendar.py", "paste", "--text-file", inbox("day-" + WED + ".txt", WED_DAY), "--date", WED])
+        run("Wednesday: Pat pasted her day.", ["day_calendar.py", "paste", "--text-file", inbox("day-" + WED + ".txt", WED_DAY), "--date", WED])
         run("Wednesday, low-energy mode: one thing, and the one handoff is to AI now, everything else out of sight.",
             ["day_plan.py", "plan", "--date", WED, "--tasks", CD + "/inbox/tasks-{}.json".format(WED),
              "--calendar", CD + "/calendar/{}.json".format(WED), "--low-energy"], env=ghl)
         wday = CD + "/days/{}.json".format(WED)
         run("Wednesday: the checker on the plan.", ["day_check.py", "plan", wday, "--file", "BUILDROOM_BUSINESS_FILE.md", "--log", CD + "/log.json"])
         run("Wednesday: record the plan and the list to preview.", ["day_log.py", "day", "--date", WED])
-        run("H1, a waiting inquiry: the assistant drafts the reply to Dana in the chat. Recorded.",
+        run("H1, a waiting inquiry: the assistant drafts the reply to Dana Demo in the chat. Recorded.",
             ["day_log.py", "handoff", "add", "--date", WED, "--item", "H1"])
         run("Wednesday: the one-card page.", ["day_today.py", "build-day", wday, CD + "/Today-{}.html".format(WED), "--low-energy"])
 
         # Thursday: a new screen or form is a Build It job, written up for next week. Then "set up my morning plan": the
-        # prompt is checked; Rosa creates the scheduled task herself after a second yes.
+        # prompt is checked; Pat creates the scheduled task herself after a second yes.
         write(cd / "handoff" / "build-it-intake-form.md", BUILD_IT.format(note=NOTE, date="2026-12-17"))
-        run("Thursday: the Build It brief for an intake form, checked, for Rosa to hand over next week.",
+        run("Thursday: the Build It brief for an intake form, checked, for Pat to hand over next week.",
             ["day_check.py", "brief", CD + "/handoff/build-it-intake-form.md", "--file", "BUILDROOM_BUSINESS_FILE.md"])
         write(cd / "handoff" / "routine-morning.md", ROUTINE.format(note=NOTE))
         run("Thursday: the morning routine prompt (reads and drafts only), checked.",
             ["day_check.py", "routine", CD + "/handoff/routine-morning.md"])
 
         # Friday: a set-up question kept for the first week, then the weekly review and the Business File lines.
-        run("Friday: one of the questions kept for the first week, saved: when other people can get Rosa's time.",
+        run("Friday: one of the questions kept for the first week, saved: when other people can get Pat's time.",
             ["day_log.py", "init", "--open", "16:00-17:00"])
-        run("Friday: the weekly review, three goals for next week in Rosa's words.",
+        run("Friday: the weekly review, three goals for next week in Pat's words.",
             ["day_log.py", "week", "--week", "2026-W51", "--goals-file", inbox("goals.txt", WEEK_GOALS)])
         run("The Week page.", ["day_today.py", "build-week", CD + "/weeks/2026-W51.json", CD + "/Week-2026-W51.html"])
         run("The Business File lines to paste (the script never edits the file).", ["day_log.py", "file-lines", "--date", FRI])
@@ -394,16 +394,16 @@ def ampm(hhmm):
 
 
 def morning_md(day):
-    """Tuesday morning as Rosa saw it in the chat, from the real plan: about twelve lines."""
+    """Tuesday morning as Pat saw it in the chat, from the real plan: about twelve lines."""
     top = day["top"]
     nxt = sorted(day["next"], key=lambda t: t["start"])
     meets = [e for e in day["events"] if not e.get("all_day")]
-    names = {"Discovery call with Jordan Lee": "Jordan at 11:30", "Lunch": "lunch", "Coaching session with Priya Shah": "Priya at 3:00",
+    names = {"Discovery call with Sam Sample": "Sam at 11:30", "Lunch": "lunch", "Coaching session with Robin Placeholder": "Robin at 3:00",
              "Call with the library about the January talk": "the library at 4:00"}
     blocks = [w for w in day["writes"]]
     lines = ["# Tuesday morning, in the chat", "", NOTE, "",
-             "**Rosa:** Plan my day.", "",
-             "**Assistant:** Good morning, Rosa. Your one thing today: {}.".format(top["title"][0].lower() + top["title"][1:]), "",
+             "**Pat:** Plan my day.", "",
+             "**Assistant:** Good morning, Pat. Your one thing today: {}.".format(top["title"][0].lower() + top["title"][1:]), "",
              "Why it pays: {} (from your Business File, prices).".format(top["payoff"]["text"].rstrip(".")), "",
              "First step, at {}, {}: {}.".format(ampm(top["start"]), top["place"], top["first_step"][0].lower() + top["first_step"][1:]), "",
              "Then two more: {}.".format(" and ".join("{} at {}".format(t["title"][0].lower() + t["title"][1:], ampm(t["start"])) for t in nxt)), "",
@@ -411,19 +411,19 @@ def morning_md(day):
              "I can add these focus blocks to your own time in GoHighLevel, no one invited:", ""]
     lines += ["{}. {}, {} to {}".format(i, w["title"], ampm(w["start"]), ampm(w["end"])) for i, w in enumerate(blocks, 1)]
     lines += ["", "Say yes to the ones you want, such as \"yes to 1 and 2, not 3\".", "",
-              "**Rosa:** {}".format(TUE_YES), "",
+              "**Pat:** {}".format(TUE_YES), "",
               "**Assistant:** Done: all {} are on your calendar. Your Today page is ready, and I'll draft the inquiry summary now.".format(len(blocks)), ""]
     return "\n".join(lines)
 
 
 def evening_md(close):
     body = [l for l in close.splitlines() if not l.startswith("NEXT:")]
-    return "\n".join(["# Evening close, Tuesday, Dec 15", "", NOTE, "", "What Rosa saw in the chat:", "", "```"] + body + ["```", ""])
+    return "\n".join(["# Evening close, Tuesday, Dec 15", "", NOTE, "", "What Pat saw in the chat:", "", "```"] + body + ["```", ""])
 
 
 def transcript(steps):
     rows = ["# Transcript (made-up example)", "", NOTE, "",
-            "Every command the assistant ran for Rosa Delgado's week, in order, run from her own folder, "
+            "Every command the assistant ran for Pat Example's week, in order, run from her own folder, "
             "with its output. `<skill>` is the skill folder. GoHighLevel is the local fake with its test key.", ""]
     for i, (note, line, out, code) in enumerate(steps, 1):
         rows += ["## {}. {}".format(i, note), "", "```", "$ " + line, out, "```", ""]
@@ -432,7 +432,7 @@ def transcript(steps):
 
 def readme(steps):
     rows = ["# Worked example: a made-up coach's week with Command Day", "", NOTE, "",
-            "Rosa Delgado and Made-Up Coaching are made up, and so is everyone named here (Jordan, Priya, Sam), every meeting "
+            "Pat Example and Made-Up Coaching are made up, and so is everyone named here (Sam, Robin, Casey, Dana), every meeting "
             "and every number. Web addresses are on example.com. GoHighLevel is the local fake from the tests (127.0.0.1, test "
             "key); no real account, calendar, key or host was used.", "",
             "Rebuild it:", "",
@@ -442,9 +442,9 @@ def readme(steps):
             "- `BUILDROOM_BUSINESS_FILE.md`: from the repo template, with §1, §3, §12, §17 and §26 filled (made up).",
             "- `command-day/CEO-Day-2026-12.html`: Monday's CEO Day, the 30-day priority locked until January 13 and the kill list.",
             "- `command-day/morning-2026-12-15.md`, `days/2026-12-15.json` and `Today-2026-12-15.html`: Tuesday's plan from a pasted "
-            "day, as Rosa saw it in the chat and on the page. The one thing (call the three people who asked about the group program, "
+            "day, as Pat saw it in the chat and on the page. The one thing (call the three people who asked about the group program, "
             "$1,500 a seat from §3) starts at 9:00 in peak hours; then two more, after the peak; four later, out of sight.",
-            "- Tuesday's three focus blocks: previewed (\"Nothing was changed\"), then Rosa's yes (\"Yes to 1, 2 and 3\"), then added "
+            "- Tuesday's three focus blocks: previewed (\"Nothing was changed\"), then Pat's yes (\"Yes to 1, 2 and 3\"), then added "
             "to her own time in the fake GoHighLevel, and a second try refused as already done.",
             "- `command-day/evening-2026-12-15.md`: Tuesday's evening close.",
             "- `command-day/days/2026-12-16.json` and `Today-2026-12-16.html`: Wednesday, \"just tell me\", one card, and one "
@@ -456,7 +456,7 @@ def readme(steps):
             "## The commands, in order", "",
             "Run from this folder. `<skill>` is `skills/buildroom-command-day`. The GoHighLevel commands ran with GHL_TOKEN, "
             "GHL_LOCATION_ID, GHL_USER_ID and GHL_API_BASE pointing at the fake, with BUILDROOM_TEST_FAKE_GHL=1 (the only way the "
-            "script accepts an address other than GoHighLevel's). Words Rosa typed went to files in command-day/inbox/ first.", "", "```"]
+            "script accepts an address other than GoHighLevel's). Words Pat typed went to files in command-day/inbox/ first.", "", "```"]
     rows += [s[1] for s in steps] + ["```", ""]
     return "\n".join(rows)
 
@@ -471,10 +471,10 @@ DEMO_README = """# Command Day demo week (made up)
 {made_up} This is the week Demo mode shows a member before they start ("Show me how Command Day works"). It was made by
 running Command Day's own scripts end to end; nothing here is a real calendar, client, meeting or number.
 
-Rosa is a made-up career coach, 58. Show the four steps below in order, one at a time, in plain words. Tell the member
+Pat is a made-up career coach, 58. Show the four steps below in order, one at a time, in plain words. Tell the member
 what they would see; never show commands or file names. A normal morning takes about 10 minutes once it is familiar.
 
-1. `morning-2026-12-15.md`: Tuesday morning in the chat. Rosa says "Plan my day" and gets her one thing, why it pays,
+1. `morning-2026-12-15.md`: Tuesday morning in the chat. Pat says "Plan my day" and gets her one thing, why it pays,
    its first step at 9:00, two more after her sharpest hours, and three focus blocks to say yes to. She answers "Yes to
    1, 2 and 3".
 2. `Today-2026-12-15.html`: the Today page she keeps open. Show it as a page where you can. In a chat that shows only

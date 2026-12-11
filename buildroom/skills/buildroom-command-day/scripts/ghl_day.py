@@ -47,7 +47,7 @@ import urllib.parse  # noqa: E402
 import urllib.request  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-VERSION = "1.2"
+VERSION = "1.3"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     import day_check as dc  # noqa: E402
@@ -439,6 +439,20 @@ def at(date, hhmm, tz):
     return datetime.datetime(y, m, d, n // 60, n % 60, tzinfo=tz).isoformat()
 
 
+def plain_day(date):
+    """'2026-12-15' -> 'Tuesday, Dec 15'."""
+    try:
+        return "{}, {}".format(datetime.date(*[int(x) for x in str(date).split("-")]).strftime("%A"), dc.nice_date(date))
+    except (TypeError, ValueError):
+        return str(date)
+
+
+def plain_due(iso):
+    """'2026-12-15T17:00:00-05:00' -> 'Tuesday, Dec 15 at 5:00 pm' (the clock time as written, in the member's zone)."""
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})", str(iso or ""))
+    return "{} at {}".format(plain_day(m.group(1)), dc.ampm(dc.mins(m.group(2)) or 0)) if m else str(iso)
+
+
 def plan_block(g, date, item, source):
     date = str(item.get("date") or date)  # a week's goal block carries its own date
     day = {"date": date, "events": [], "writes": [dict(item, status="proposed")], "source": source}
@@ -453,7 +467,7 @@ def plan_block(g, date, item, source):
     body = {"locationId": g.loc, "assignedUserId": g.user, "title": title,
             "startTime": at(date, item.get("start"), tz), "endTime": at(date, item.get("end"), tz)}
     lines = ["{}. Add the block {} on {} from {} to {} ({}) to your own time in GoHighLevel. No contact, no one invited.".format(
-        item.get("id"), quoted(title), date, item.get("start"), item.get("end"), tzname),
+        item.get("id"), quoted(title), plain_day(date), dc.ampm(dc.mins(item.get("start")) or 0), dc.ampm(dc.mins(item.get("end")) or 0), tzname),
         "   To undo: " + str(item.get("undo") or "delete the block in GoHighLevel by hand.")]
     return lines, "block", body, None
 
@@ -507,7 +521,7 @@ def plan_task(g, date, item):
         body["assignedTo"] = g.user
     lines = ["{}. Create the GoHighLevel task {} on {}, due {}{}.".format(
         item.get("id"), quoted(title), "your own contact" if contact == g.self_contact and not item.get("contact") else "contact " + contact,
-        due, ", assigned to you" if g.user else ""), "   Notes: " + (quoted(body["body"], 200) if body["body"] else "none"),
+        plain_due(due), ", assigned to you" if g.user else ""), "   Notes: " + (quoted(body["body"], 200) if body["body"] else "none"),
         "   To undo: " + UNDO["ghl-task"]]
     return lines, "task", body, {"contactId": contact}
 
@@ -592,11 +606,15 @@ def write_once(cmd, args):
         lines, name, body, ids = plan_enroll(g, item, dc.business_file(dc.safe_path(bfp) if bfp else None))
     else:
         lines, name, body, ids = plan_task(g, d, item)
+    # the member's number from the list they see (1, 2, 3), never the inside id such as W1 or H1
+    number = next((str(n) for n, x in dc.yes_items(day) if x.get("id") == iid), "")
+    if number and lines and lines[0].startswith(str(iid) + ". "):
+        lines[0] = number + ". " + lines[0][len(str(iid)) + 2:]
     if not yes:
         return finish(["The plan for GoHighLevel:"] + lines + ["Nothing was changed."],
-                      "Show the member this in plain words (record the preview first with python3 day_log.py day --date {d}), ask for their "
-                      "yes in a turn of its own, record it with day_log.py approve --date {d} --items {i} --words-file command-day/inbox/yes.txt, "
-                      "then run this again with --yes.".format(d=d, i=iid))
+                      "Show the member this in plain words (record the preview first with python3 day_log.py day {f} {d}), ask for their "
+                      "yes in a turn of its own, record it with day_log.py approve {f} {d} --items {i} --words-file command-day/inbox/yes.txt, "
+                      "then run this again with --yes.".format(f="--week" if "-W" in d else "--date", d=d, i=number or iid))
     try:
         got = g.call(name, body, ids=ids)
     except Doubt:

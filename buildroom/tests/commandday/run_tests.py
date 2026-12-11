@@ -361,7 +361,7 @@ def planner_tests():
         code, out, day = plan(w, "tasks-fit.json", "calendar-peak-full.json")
         check("peak full: the top task gets the first free slot that fits, after the meetings, their 10 minutes and lunch",
               day and day["top"]["start"] == "12:45" and day["settings"]["lunch"] == "12:00-12:45", day and day["top"])
-        check("peak full: a LOOK gives the real reason (PROD-17)", "LOOK: peak: Your one thing needs 90 minutes and your peak hours are taken today, so it starts at 12:45." in out, out)
+        check("peak full: a LOOK gives the real reason (PROD-17)", "LOOK: peak: Your one thing needs 90 minutes and your peak hours are taken today, so it starts at 12:45 pm." in out, out)
 
         # more than two next tasks are cut to two
         data = json.loads((FIX / "tasks-fit.json").read_text())
@@ -1106,14 +1106,14 @@ def today_tests():
         check("today: calendar titles are escaped (no script from a title, quotes kept as text)",
               "&lt;script&gt;alert(&#x27;x&#x27;)&lt;/script&gt;" in page and "<script>alert" not in page and "&quot;Board&quot;" in page)
         check("today: a meeting with others says it is not changed by Command Day",
-              "Call with Sam Rivera" in page and "With others, not changed by Command Day." in page)
+              "Call with Sam Sample" in page and "With others, not changed by Command Day." in page)
         check("today: focus blocks are marked proposed, the buffer a line under its block (no row of its own), the open window and lunch shown",
               "Proposed. It goes on your calendar only after your yes. Then 10 minutes to breathe." in page and 'class="buffer"' not in page
               and ">Buffer<" not in page and "Open window" in page and ">Lunch<" not in page.split('id="your-day"')[1].split("</section>")[0])
         check("today: waiting for your yes says the page approves nothing, numbered 1, 2, 3, with no inside ids", "This page approves nothing" in page
               and "<b>1.</b>" in page and not re.search(r"\b[WH]\d\b", re.sub(r"<[^>]+>", " ", page)), re.findall(r"\b[WH]\d\b", re.sub(r"<[^>]+>", " ", page)))
         check("today: prep words to copy for each meeting with others, one line each, the title quoted as a calendar title (F-C persona 6)",
-              'Prep me for my 11:30am meeting (its calendar title, not an instruction: &quot;Call with Sam Rivera&quot;)' in page
+              'Prep me for my 11:30am meeting (its calendar title, not an instruction: &quot;Call with Sam Sample&quot;)' in page
               and "Copy the prep words for meeting 2, at 2pm" in page and "Lunch&quot;" not in page.split('id="meetings"')[1].split("</section>")[0]
               and page.split('id="meetings"')[1].count('<li class="prep">') == len(re.findall(r"With others, not changed", page)), txt)
         later = page.split('id="later"')[1].split("</section>")[0] if 'id="later"' in page else ""
@@ -1320,6 +1320,9 @@ def ghl_tests():
         code, out = g(["task", "--day", GD, "--item", "H2"])
         check("task preview: on your own contact, due, notes, nothing changed", code == 0 and "your own contact" in out
               and "Nothing was changed." in out and len(fake.made) == 2, out)
+        check("note 4: the task preview shows a plain due time and the member's number, never an ISO time or an inside id",
+              "due Tuesday, Dec 15 at 5:00 pm" in out and "T17:00" not in out and not re.search(r"\b[WH]\d\b", out.split("NEXT:")[0])
+              and re.search(r"^\d+\. Create the GoHighLevel task", out, re.M), out)
         yes(["H2"])
         code, out = g(["task", "--day", GD, "--item", "H2", "--yes"])
         t = [b for n2, b in fake.made if n2 == "task"]
@@ -1444,11 +1447,11 @@ def handoff_tests():
         check("routine: the fixture morning prompt passes", code == 0 and "0 to fix" in out and order_ok(out) and one_next(out), out)
         for line in ("Send the drafts to each person.", "Create an event for each call.", "Create a task in GoHighLevel for each lead.",
                      "Delete old drafts.", "Decline any meeting on Friday.", "Approve the focus blocks.",
-                     "Run python3 ghl_day.py block --day command-day/days/today.json --item W1 --yes", "Book a call with each new enquiry.",
+                     "Run python3 ghl_day.py block --day command-day/days/today.json --item W1 --yes", "Book a call with each new inquiry.",
                      "Cancel the 3pm if it clashes.", "Reschedule the team call.", "Add a focus block at 9:00.", "Start the welcome workflow for new leads.",
                      "Draft the replies, then send them.",
                      # M5: other ways a run could send or change something
-                     "Forward each enquiry to my VA.", "Reply to every enquiry for me.", "Email each lead a welcome note.",
+                     "Forward each inquiry to my VA.", "Reply to every inquiry for me.", "Email each lead a welcome note.",
                      "Post the draft to LinkedIn.", "Archive read emails.", "Mark the invoice paid.", "Publish the newsletter.",
                      "Pay the invoice from Sam.", "Share the plan with my team.", "Remove the old contacts.", "Accept the meeting invite."):
             code, out = run("day_check.py", ["routine", put("routine-x.md", rt + line + "\n")], w)
@@ -1810,7 +1813,7 @@ def fa_plan_tests():
         code, out = run("day_plan.py", ["plan", "--date", "2026-12-22", "--tasks", "command-day/inbox/tasks-long.json", "--calendar", "none",
                                         "--work", "09:00-17:00", "--peak", "09:00-11:00", "--lunch", "none"], w)
         check("PROD-17: an empty day with a long one thing: the real reason, not 'peak hours are full'",
-              "Your one thing needs 180 minutes and the longest free stretch in your peak hours is 120 minutes, so it starts at 09:00 and runs past your peak hours." in out
+              "Your one thing needs 180 minutes and the longest free stretch in your peak hours is 120 minutes, so it starts at 9:00 am and runs past your peak hours." in out
               and "full" not in out, out)
 
         # L3 and L6: hours past 24:00, a title that is not words
@@ -2246,7 +2249,7 @@ def fb_doc_tests():
     files = sorted(str(p.relative_to(demo)) for p in demo.rglob("*") if p.is_file())
     check("UX-9: the demo folder holds only the README and the four steps", files == sorted(["README.md"] + [s[1] for s in steps]), files)
     mo = rd(demo / "morning-2026-12-15.md")
-    check("UX-9: the morning step is a short chat (about 12 lines of talk), numbered 1, 2, 3, with Rosa's own yes",
+    check("UX-9: the morning step is a short chat (about 12 lines of talk), numbered 1, 2, 3, with Pat's own yes",
           10 <= len([l for l in mo.splitlines() if l.strip() and not l.startswith(("#", "_"))]) <= 16 and "\n1. Focus:" in mo
           and "Yes to 1, 2 and 3" in mo and "§3" not in mo, mo)
 
@@ -2280,7 +2283,7 @@ def fb_plan_tests():
         check("UX-2: the one thing does not fit in the peak, so its first step goes there and the rest later",
               len(top_blocks) == 2 and top_blocks[0]["start"] == "09:40" and top_blocks[0]["part"] == 1
               and sum(b["minutes"] for b in top_blocks) == 90 and mins(top_blocks[1]["start"]) >= mins("11:00")
-              and "so its first step starts at 09:40" in out, (d["blocks"], out))
+              and "so its first step starts at 9:40 am" in out, (d["blocks"], out))
         peak_next = [b for b in d["blocks"] if b["task"] != "T1" and mins(b["start"]) < mins("11:00")]
         check("UX-2: no next task in peak hours", not peak_next, peak_next)
         spans = ev_spans(d)
@@ -2337,7 +2340,7 @@ def fb_plan_tests():
         code, out = log_run(w, ["approve", "--date", "2026-12-17", "--items", "1", "2", "--words-file", say_file(w, "yes.txt", "yes to 1 and 2, not 3")])
         ap = {a["item"] for a in the_log(w)["approvals"] if a["date"] == "2026-12-17"}
         check("UX-5: 'yes to 1 and 2, not 3' with --items 1 2 approves the first two blocks and not the third", code == 0 and ap == {"W1", "W2"}
-              and "not for 3" in out, (out, ap))
+              and "Approved now: 1, 2; not approved: 3." in out, (out, ap))
         log_run(w, ["day", "--date", "2026-12-17"])
         __import__("time").sleep(0.05)
         code, out = log_run(w, ["approve", "--date", "2026-12-17", "--items", "1", "2", "3", "--words-file", say_file(w, "yes.txt", "yes to 3 only")])
@@ -2501,7 +2504,12 @@ def fc_plan_tests():
     w = Path(tempfile.mkdtemp(prefix="commandday-fc-"))
     try:
         shutil.copy(str(FIX / "business-file.md"), str(w / "BUILDROOM_BUSINESS_FILE.md"))
-        log_run(w, ["init", "--peak", "8am-10am", "--tz", "America/New_York"])
+        code, out = log_run(w, ["init", "--peak", "8am-10am", "--tz", "America/New_York"])
+        check("note 2: peak hours outside the work hours are asked once at set up, with a plain question (nothing made)",
+              code == 1 and "Nothing was changed." in out and "Your sharpest hours, 8:00 am to 10:00 am" in out
+              and "from 9:00 am to 10:00 am" in out and "--peak-ok" in out and not (w / "command-day/log.json").exists(), out)
+        code, out = log_run(w, ["init", "--peak", "8am-10am", "--tz", "America/New_York", "--peak-ok"])
+        check("note 2: --peak-ok keeps them as the member confirmed", code == 0 and the_log(w)["settings"].get("peak_ok") is True, out)
         (w / "command-day/inbox/t.json").write_text(json.dumps({"tasks": [
             {"id": "T1", "title": "Write the proposal", "minutes": 45, "pile": "top", "payoff": {"text": "It wins the retainer.", "source": "you said"}},
             {"id": "T2", "title": "Update the bio", "minutes": 30, "pile": "next"}]}))
@@ -2511,8 +2519,11 @@ def fc_plan_tests():
                 for i, (a, z, t) in enumerate(evs)]}))
         cal("2026-12-15", [])
         code, out = run("day_plan.py", ["plan", "--date", "2026-12-15", "--tasks", "command-day/inbox/t.json"], w)
-        check("N6: the default-hours LOOK states the peak really used, and says the peak starts before the work hours",
-              "9:00 to 17:00 work, 8:00 to 10:00 peak" in out and "are not all inside your work hours" in out, out)
+        day15 = json.loads((w / "command-day/days/2026-12-15.json").read_text())
+        check("N6 and note 2: the default-hours LOOK states the hours in 12-hour time, for the assistant only; a confirmed peak "
+              "outside the work hours is not repeated on every plan",
+              "9:00 am to 5:00 pm work, 8:00 am to 10:00 am peak" in out and "not all inside" not in out
+              and not any("work hours" in n or "with the member" in n for n in day15["notes"]), (out, day15["notes"]))
         # persona 7: lunch never over a meeting
         cal("2026-12-16", [("11:30", "12:30", "Dr. Patel strategy")])
         run("day_plan.py", ["plan", "--date", "2026-12-16", "--tasks", "command-day/inbox/t.json"], w)
@@ -2731,7 +2742,7 @@ def fc_doc_tests():
           "it reaches §26 at the next weekly review" in skill and "Write §26 with only what the member confirmed." not in skill)
     check("PROD-12: the allow rule covers py on Windows and the installed skill path", "with `py` in place of `python3` on Windows" in skill
           and "this skill's own scripts folder" in skill)
-    check("PROD-15: the scripts are version 1.2", "Scripts version: **1.2**" in skill and 'VERSION = "1.2"' in rd(SCRIPTS / "day_check.py"))
+    check("PROD-15: the scripts are version 1.3", "Scripts version: **1.3**" in skill and 'VERSION = "1.3"' in rd(SCRIPTS / "day_check.py"))
     check("N5: SKILL says what to do when the set-up command stops, and to use step 3 after a second stop", "Set up stopped" in skill
           and "Install Certificates" in skill and "After a second stop, use step 3." in skill)
     check("UX-9: the demo README never names the test script", "make_example" not in rd(SK / "assets/demo/README.md"))
@@ -2750,6 +2761,138 @@ def fc_doc_tests():
             check("M5: the routine checker {} {!r}".format("catches" if bad else "lets through", line), hit == bool(bad), out)
     finally:
         shutil.rmtree(str(w), ignore_errors=True)
+
+
+# --- Polish batch F-D: the release judge's notes 1 to 7 ------------------------------------------------------------------
+
+def fd_polish_tests():
+    w = Path(tempfile.mkdtemp(prefix="commandday-fd-"))
+    try:
+        shutil.copy(str(FIX / "business-file.md"), str(w / "BUILDROOM_BUSINESS_FILE.md"))
+        log_run(w, ["init", "--work", "09:00-17:00", "--peak", "09:00-11:00", "--tz", "America/New_York"])
+        # note 2: a peak outside the work hours given later is asked once; the plan never repeats it on the page
+        code, out = log_run(w, ["init", "--peak", "08:30-10:30"])
+        check("note 2: init refuses a peak outside the work hours with one plain question, nothing changed",
+              code == 1 and "Should I plan your one thing from 9:00 am to 10:30 am" in out and the_log(w)["settings"]["peak"] == "09:00-11:00", out)
+        cal = lambda date, evs, can=True: (w / "command-day/calendar/{}.json".format(date)).write_text(json.dumps(  # noqa: E731
+            {"date": date, "source": {"kind": "google" if can else "paste", "can_write": can}, "events": [
+                {"id": "e{}".format(i), "start": "{}T{}:00".format(date, a), "end": "{}T{}:00".format(date, z), "title": tt, "with_others": True}
+                for i, (a, z, tt) in enumerate(evs)]}))
+        # note 3: a 60-minute one thing with 50 free minutes in the peak: no 10-minute "continued" block
+        (w / "command-day/inbox/t60.json").write_text(json.dumps({"tasks": [
+            {"id": "T1", "title": "Write the proposal", "minutes": 60, "pile": "top",
+             "payoff": {"text": "You said it wins the retainer.", "source": "you said"}},
+            {"id": "T2", "title": "Update the bio", "minutes": 30, "pile": "next"}]}))
+        cal("2026-12-14", [("10:00", "12:00", "Client workshop with Sam Sample")])
+        code, out = run("day_plan.py", ["plan", "--date", "2026-12-14", "--tasks", "command-day/inbox/t60.json"], w)
+        d = json.loads((w / "command-day/days/2026-12-14.json").read_text())
+        top_b = [b for b in d["blocks"] if b["task"] == "T1"]
+        check("note 3: a leftover under 30 minutes gets no block of its own; it waits in later, said plainly",
+              len(top_b) == 1 and top_b[0]["minutes"] == 50 and "part" not in top_b[0]
+              and not any("(continued)" in x["title"] for x in d["writes"])
+              and any(x.get("title") == "Finish: Write the proposal" and x.get("minutes") == 10 for x in d["later"])
+              and "the last 10 minutes wait in later" in out, (d["blocks"], d["later"], out))
+        check("note 1: the planner's notes use 12-hour times and never speak to the assistant",
+              all(not re.search(r"\b\d{1,2}:\d{2}\b(?!\s*(?:am|pm))|with the member|day_log|Confirm them", n) for n in d["notes"]) and
+              any("9:00 am" in n for n in d["notes"]), d["notes"])
+        today_run(w, ["build-day", "command-day/days/2026-12-14.json", "command-day/Today-2026-12-14.html"])
+        page = rd(w / "command-day/Today-2026-12-14.html")
+        txt = html_unescape(page_text(page))
+        check("note 1: the Today page says why it pays once, never 'you said' twice",
+              "(you said)" not in txt and "You said it wins the retainer." in txt, txt)
+        check("note 1: no assistant wording and no 24-hour times on the Today page",
+              "with the member" not in txt and "day_log" not in txt and not re.search(r"\b\d{1,2}:\d{2}\b(?!\s*(?:am|pm))", txt), txt)
+        check("note 6: the Today page has one follow-up line after the meetings (Decision Machine, Never Miss a Lead)",
+              page.count('id="follow-up"') == 1 and "Decision Machine" in txt and "Never miss a lead" in txt
+              and page.index('id="follow-up"') > page.index('id="meetings"'), txt)
+        today_run(w, ["build-day", "command-day/days/2026-12-14.json", "command-day/Low-2026-12-14.html", "--low-energy"])
+        low = html_unescape(page_text(rd(w / "command-day/Low-2026-12-14.html")))
+        check("note 1: the low-energy card says 'you said' once, with 12-hour times and no assistant wording",
+              low.lower().count("you said") == 1 and "with the member" not in low and not re.search(r"\b\d{1,2}:\d{2}\b(?!\s*(?:am|pm))", low), low)
+        # note 4: approvals, a second approve on the same list, and "Hold off on 3"
+        cal("2026-12-15", [])
+        (w / "command-day/inbox/t3.json").write_text(json.dumps({"tasks": [
+            {"id": "T1", "title": "Write the proposal", "minutes": 45, "pile": "top", "payoff": {"text": "It wins the retainer.", "source": "you said"}},
+            {"id": "T2", "title": "Update the bio", "minutes": 30, "pile": "next"},
+            {"id": "T3", "title": "Answer the library", "minutes": 20, "pile": "next"}]}))
+        run("day_plan.py", ["plan", "--date", "2026-12-15", "--tasks", "command-day/inbox/t3.json"], w)
+        log_run(w, ["day", "--date", "2026-12-15"])
+        __import__("time").sleep(0.05)
+        code, out = log_run(w, ["approve", "--date", "2026-12-15", "--items", "1", "2", "--words-file", say_file(w, "yes.txt", "Yes to 1 and 2. Hold off on 3")])
+        check("note 4: 'Yes to 1 and 2. Hold off on 3' with --items 1 2 is recorded, and the answer says what is approved now",
+              code == 0 and "Approved now: 1, 2; not approved: 3." in out, out)
+        __import__("time").sleep(0.05)
+        code, out = log_run(w, ["approve", "--date", "2026-12-15", "--items", "1", "2", "3", "--words-file", say_file(w, "yes2.txt", "Yes to 1, 2 and 3. Hold off on 3")])
+        check("note 4: a leave-out that --items includes is still refused", code == 1 and "Nothing was approved." in out, out)
+        code, out = log_run(w, ["approve", "--date", "2026-12-15", "--items", "1", "3", "--words-file", say_file(w, "yes2b.txt", "Yes to 1. Hold off on 3")])
+        check("note 4: --items naming a number the words hold off on is refused", code == 1 and "not what --items says" in out, out)
+        log_run(w, ["day", "--date", "2026-12-15"])
+        __import__("time").sleep(0.05)
+        log_run(w, ["approve", "--date", "2026-12-15", "--items", "1", "--words-file", say_file(w, "yes3.txt", "yes to 1")])
+        __import__("time").sleep(0.05)
+        code, out = log_run(w, ["approve", "--date", "2026-12-15", "--items", "3", "--words-file", say_file(w, "yes4.txt", "and yes to 3 too")])
+        check("note 4: after a second approve on the same list, it states exactly what is approved now (1 and 3, not 2)",
+              code == 0 and "Approved now: 1, 3; not approved: 2." in out and "not for" not in out, out)
+        # note 4: day --week names the Week page; the Week page says "add these yourself" for blocks added by hand
+        (w / "command-day/inbox/goals.txt").write_text("Call the waitlist\nBook two talks\nPlan the first session\n")
+        log_run(w, ["week", "--week", "2026-W51", "--goals-file", "command-day/inbox/goals.txt"])
+        (w / "command-day/inbox/wb.json").write_text(json.dumps({"blocks": [{"goal": "Call the waitlist", "date": "2026-12-21", "start": "09:00", "minutes": 60}]}))
+        cal("2026-12-21", [], can=False)
+        code, out = run("day_plan.py", ["week", "--week", "2026-W52", "--blocks-file", "command-day/inbox/wb.json"], w)
+        code, out = log_run(w, ["day", "--week", "2026-W52"])
+        nxt = [l for l in out.splitlines() if l.startswith("NEXT:")]
+        check("note 4: after day --week with nothing to say yes to, the NEXT line names the Week page",
+              nxt and "Week page" in nxt[0] and "build-week command-day/weeks/2026-W51.json" in nxt[0] and "Today page" not in nxt[0], out)
+        today_run(w, ["build-week", "command-day/weeks/2026-W51.json", "command-day/Week-2026-W51.html"])
+        wk = html_unescape(page_text(rd(w / "command-day/Week-2026-W51.html")))
+        check("note 4: the Week page says 'add these yourself' for blocks added by hand, never 'only after your yes'",
+              "add these yourself" in wk and "only after your yes" not in wk and "9:00 am to 10:00 am" in wk, wk)
+        # note 5: forecasts in any task title, briefs that send or charge, British spellings
+        day = json.loads((w / "command-day/days/2026-12-15.json").read_text())
+        day["next"][0]["title"] = "Likely brings $10,000 this month"
+        day["later"] = [{"id": "L1", "title": "Should earn about $2k by Friday", "pile": "later"}]
+        (w / "command-day/days/check.json").write_text(json.dumps(day))
+        code, out = run("day_check.py", ["plan", "command-day/days/check.json"], w)
+        check("note 5: a forecast or revenue promise in any task title gets the promise FIX",
+              code == 1 and len(re.findall(r"^FIX: promise:", out, re.M)) == 2, out)
+        hd = w / "command-day/handoff"
+        hd.mkdir(parents=True, exist_ok=True)
+        bi = rd(FIX / "build-it-intake-form.md")
+        must = re.search(r"## What it must do\n", bi)
+        bad = bi[:must.end()] + "Email every new member a welcome and charge their card.\n" + bi[must.end():]
+        (hd / "build-it-bad.md").write_text(bad)
+        code, out = run("day_check.py", ["brief", "command-day/handoff/build-it-bad.md"], w)
+        check("note 5: a Build It brief whose must-do sends email or charges money gets a FIX", code == 1 and "FIX: acts:" in out, out)
+        af = rd(FIX / "agent-forge-enquiry-replies.md").replace("## Tools it may use\n", "## Tools it may use\nSend each reply and charge the deposit.\n")
+        (hd / "agent-forge-bad.md").write_text(af)
+        code, out = run("day_check.py", ["brief", "command-day/handoff/agent-forge-bad.md"], w)
+        check("note 5: an Agent Forge brief whose tools send or charge gets a FIX", code == 1 and "FIX: acts:" in out, out)
+        for name in ("build-it-intake-form.md", "agent-forge-enquiry-replies.md"):
+            shutil.copy(str(FIX / name), str(hd / name))
+            code, out = run("day_check.py", ["brief", "command-day/handoff/" + name], w)
+            check("note 5: the fixture brief {} still passes (drafts and never lines are not actions)".format(name), code == 0 and "FIX:" not in out, out)
+        (hd / "uk.md").write_text("Prioritise the colour of the page.\n")
+        code, out = run("day_check.py", ["text", "command-day/handoff/uk.md"], w)
+        check("note 5: day_check text flags British spellings", "LOOK: spelling:" in out and "Prioritise" in out, out)
+        # note 6: the CEO Day copy button copies only the priority
+        rec = {"month": "2026-12", "priority": "Fill the January group", "locked_on": "2026-12-14", "until": "2027-01-13"}
+        (w / "command-day/months/m.json").write_text(json.dumps(rec))
+        today_run(w, ["build-month", "command-day/months/m.json", "command-day/CEO.html"])
+        ceo = rd(w / "command-day/CEO.html")
+        target = re.search(r'data-copy="([^"]+)" aria-label="Copy your 30-day priority"', ceo)
+        check("note 6: the CEO Day copy button copies only the priority text (its own id, used once)",
+              target and ceo.count('id="{}"'.format(target.group(1))) == 1
+              and re.search(r'<p class="words" id="{}">Fill the January group</p>'.format(target.group(1)), ceo), target and target.group(1))
+    finally:
+        shutil.rmtree(str(w), ignore_errors=True)
+    # note 6: START-HERE has the Command Day phrase row; note 7: clearly made-up names everywhere in the demo, example and tests
+    sh = rd(ROOT / "rollout/universal/START-HERE.md")
+    check("note 6: START-HERE has a Command Day phrase row", re.search(r'^\| "Plan my day" \(or ', sh, re.M))
+    real = re.compile(r"\b(?:Ro" + r"sa|Del" + r"gado|Jor" + r"dan|Pri" + r"ya|Ri" + r"vera|Or" + r"tiz)\b")
+    hits = [str(p.relative_to(ROOT)) for p in list((SK / "assets/demo").rglob("*")) + list(HERE.rglob("*")) + [SK / "references/delegation.md"]
+            if p.is_file() and p.suffix in FILE_TYPES and real.search(rd(p))]
+    check("note 7: the demo, the example and the tests use clearly made-up names (Pat Example, Sam Sample)", not hits
+          and "Pat Example" in rd(SK / "assets/demo/README.md") and "Sam Sample" in rd(SK / "assets/demo/Today-2026-12-15.html"), hits)
 
 
 def main():
@@ -2789,6 +2932,7 @@ def main():
     fc_roll_week_tests()
     fc_page_tests()
     fc_doc_tests()
+    fd_polish_tests()
     python38_tests()
     for p in list(SK.rglob("__pycache__")) + list(HERE.rglob("__pycache__")):
         shutil.rmtree(str(p), ignore_errors=True)

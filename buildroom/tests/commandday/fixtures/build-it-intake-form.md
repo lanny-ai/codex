@@ -1,7 +1,7 @@
 # Build It brief: a simple intake form for the group program
 
 ## The problem, in the member's words
-"I type the same five questions into every enquiry email, and I lose the answers."
+"I type the same five questions into every inquiry email, and I lose the answers."
 
 ## Who uses it
 People who ask about the group program, and me when I read their answers.

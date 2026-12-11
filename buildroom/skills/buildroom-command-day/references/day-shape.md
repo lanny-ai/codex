@@ -24,7 +24,7 @@ If it is running long, stop at the top task and its first step. That alone is a 
 ## 3. Peak hours and the open window
 
 - **Protected peak hours** (the founder's term): the member's sharpest time of day, asked once in Set up. The top task goes there whenever a slot fits. Many people over 50 are sharpest in the morning, but not all; some are best around midday. Never assume; ask.
-- When the whole top task does not fit in the peak hours, its first step goes there ("Start the proposal, 40 minutes, at 9:40") and the rest goes on later. Otherwise the peak hours stay open. They never go to a next task.
+- When the whole top task does not fit in the peak hours, its first step goes there ("Start the proposal, 40 minutes, at 9:40") and the rest goes on later. A rest shorter than 30 minutes gets no block of its own: it waits in later ("Finish: ..."), never a 10-minute block. Otherwise the peak hours stay open. They never go to a next task.
 - If meetings fill the peak hours, the top task gets the first free slot after them, and the plan says so in one line.
 - **The open window** (the founder's term): a set time each day when other people can get the member's time. Requests that arrive during peak hours wait for it.
 - Admin and email go in the low-energy parts of the day.

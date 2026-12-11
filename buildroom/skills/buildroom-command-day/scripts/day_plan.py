@@ -42,7 +42,7 @@ for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which canno
 import datetime, json, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-VERSION = "1.2"
+VERSION = "1.3"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     import day_check as dc  # noqa: E402
@@ -56,6 +56,7 @@ if getattr(dc, "VERSION", None) != VERSION:
 DAYS = "command-day/days"
 INBOX = "command-day/inbox"
 AWAY = 3  # days with no plan before a fresh start is offered
+SMALL_REST = 30  # a split's leftover shorter than this gets no block of its own (it waits in later)
 
 
 def out(looks, totals, nxt, code=0, fixes=()):
@@ -128,7 +129,7 @@ def minutes_of(t):
 
 
 def settings_from(args):
-    """(work, peak, open, the open as written, the defaults used): the flags, else the log's settings, else the defaults."""
+    """(work, peak, open, the open as written, the defaults used, lunch): the flags, else the log's settings, else the defaults."""
     log = dc.load_log()
     st = log.get("settings") if isinstance(log.get("settings"), dict) else {}
     defaults = [name for name, flag in (("work", "--work"), ("peak", "--peak")) if not (opt(args, flag) or st.get(name))]
@@ -142,8 +143,8 @@ def settings_from(args):
 
 
 def words_span(sp):
-    """(540, 660) -> '9:00 to 11:00'."""
-    return "{}:{:02d} to {}:{:02d}".format(sp[0] // 60, sp[0] % 60, sp[1] // 60, sp[1] % 60)
+    """(540, 660) -> '9:00 am to 11:00 am' (member words use 12-hour times)."""
+    return "{} to {}".format(dc.ampm(sp[0]), dc.ampm(sp[1]))
 
 
 def longest(free, lo, hi):
@@ -198,12 +199,14 @@ def plan(args):
         return refuse("A plan needs exactly one top task (\"pile\": \"top\"); this file has {}. Nothing was written.".format(len(tops)),
                       "Choose one top task with why it pays (references/priorities.md), mark it \"top\" in the tasks file, and run plan again.")
     looks = []
+    quiet = []  # LOOK lines for the assistant only: printed here, never written into the day's notes or onto a page
     if defaults:
-        looks.append(("hours", "Using the default {} ({} work, {} peak). Confirm them with the member and save them with day_log.py init.".format(
+        quiet.append(("hours", "Using the default {} ({} work, {} peak). Confirm them with the member and save them with day_log.py init.".format(
             " and ".join("peak hours" if d == "peak" else "work hours" for d in defaults), words_span(work), words_span(peak))))
-    if peak and not (work[0] <= peak[0] and peak[1] <= work[1]):
-        looks.append(("hours", "Your peak hours ({}) are not all inside your work hours ({}); only the part inside them is used. "
-                      "Check both with the member.".format(words_span(peak), words_span(work))))
+    st_ = dc.load_log().get("settings") or {}
+    if peak and not (work[0] <= peak[0] and peak[1] <= work[1]) and not (isinstance(st_, dict) and st_.get("peak_ok")):
+        quiet.append(("hours", "The peak hours ({}) are not all inside the work hours ({}); only the part inside them is used. Ask the "
+                      "member once and save the answer with day_log.py init (it asks the question).".format(words_span(peak), words_span(work))))
     top = dict(tops[0])
     nxt = [dict(t) for t in tasks if t.get("pile") == "next"]
     later = [dict(t) for t in tasks if t.get("pile") not in ("top", "next", "handoff")]
@@ -264,7 +267,7 @@ def plan(args):
             start = None
         elif start is not None:
             looks.append(("peak", "Your one thing needs {} minutes and the longest free stretch in your peak hours is {} minutes, so it "
-                          "starts at {} and runs past your peak hours.".format(m, room, dc.hhmm(start))))
+                          "starts at {} and runs past your peak hours.".format(m, room, dc.ampm(start))))
     if start is None and peak:
         part, at = 0, None
         for a, z in free:
@@ -273,23 +276,36 @@ def plan(args):
             if n > part:
                 part, at = n, b
         part = min(part, m - 5)
-        if part >= 30:
+        if part >= 30 and m - part < SMALL_REST:
+            # a leftover this small is not worth a block of its own: the first step is the block, and the rest waits in later
+            first = (at, part, None)
+        elif part >= 30:
             rest_at = fits(subtract(free, at, at + part + dc.BUFFER), m - part, at + part)
             if rest_at is not None:
                 first = (at, part, rest_at)
-        if first:
+        if first and first[2] is None:
             looks.append(("peak", "Your one thing needs {} minutes, more than your peak hours have free today, so its first step "
-                          "starts at {} for {} minutes and the rest goes on at {}.".format(m, dc.hhmm(at), part, dc.hhmm(rest_at))))
+                          "starts at {} for {} minutes and the last {} minutes wait in later.".format(m, dc.ampm(at), part, m - part)))
+        elif first:
+            looks.append(("peak", "Your one thing needs {} minutes, more than your peak hours have free today, so its first step "
+                          "starts at {} for {} minutes and the rest goes on at {}.".format(m, dc.ampm(at), part, dc.ampm(rest_at))))
         else:
             start = fits(free, m)
             if start is not None:
                 looks.append(("peak", "Your one thing needs {} minutes and {}, so it starts at {}{}.{}".format(
                     m, "the longest free stretch in your peak hours is {} minutes".format(room) if room else "your peak hours are taken today",
-                    dc.hhmm(start), " and runs past your peak hours" if start < peak[1] else "",
+                    dc.ampm(start), " and runs past your peak hours" if start < peak[1] else "",
                     " Your peak hours stay open; no other task goes there." if room and not start < peak[1] else "")))
     elif start is None:
         start = fits(free, m)
-    if first:
+    if first and first[2] is None:
+        at, part, _ = first
+        top.update(start=dc.hhmm(at), end=dc.hhmm(at + part))
+        free = block(top, at, part)
+        used = part
+        later.insert(0, {"title": "Finish: " + str(top.get("title") or "")[:80], "minutes": m - part, "pile": "later",
+                         "note": "the last {} minutes of today's one thing".format(m - part)})
+    elif first:
         at, part, rest_at = first
         top.update(start=dc.hhmm(at), end=dc.hhmm(rest_at + m - part))
         free = block(top, at, part, 1)
@@ -356,6 +372,7 @@ def plan(args):
     f2, l2 = dc.check_writes(day, log)
     fixes = [(a, "{} [{}]".format(b, c)) for a, b, c in fix + f2]
     looks += [(a, "{} [{}]".format(b, c)) for a, b, c in look + l2]
+    looks = quiet + looks
     if fixes:
         return out(looks, totals, "Fix each FIX line in {}, then run: python3 day_check.py plan {} and python3 day_check.py writes {}".format(
             rel, rel, rel), fixes=fixes)

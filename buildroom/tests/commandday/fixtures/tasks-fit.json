@@ -5,7 +5,7 @@
   {"id": "T2", "title": "Send the proposal to the library board", "minutes": 45, "pile": "next"},
   {"id": "T3", "title": "Draft Thursday's workshop outline", "minutes": 30, "pile": "next"},
   {"id": "T4", "title": "Tidy the shared drive", "minutes": 30, "pile": "later"},
-  {"id": "H1", "title": "Summarize last week's enquiries", "minutes": 20, "pile": "handoff", "route": "ai-now"},
-  {"id": "H2", "title": "Draft replies to new enquiries every weekday", "minutes": 20, "pile": "handoff", "route": "routine"}
+  {"id": "H1", "title": "Summarize last week's inquiries", "minutes": 20, "pile": "handoff", "route": "ai-now"},
+  {"id": "H2", "title": "Draft replies to new inquiries every weekday", "minutes": 20, "pile": "handoff", "route": "routine"}
  ],
  "waiting": ["Sam's signed agreement"], "forgetting": "The invoice for the November workshop"}

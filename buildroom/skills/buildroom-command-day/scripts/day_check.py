@@ -32,7 +32,7 @@ except ImportError:
     zoneinfo = None
 
 # Every Command Day script carries this same version and stops when day_check.py beside it has another one.
-VERSION = "1.2"
+VERSION = "1.3"
 # The command that starts Python on this computer, for the NEXT lines (on Windows python3 is often not there).
 PY = "py" if os.name == "nt" else "python3"
 BF_NAME = "BUILDROOM_BUSINESS_FILE.md"
@@ -68,7 +68,15 @@ PROMISE = re.compile(
     r"\b(?:grow|double|triple|10x|explode|skyrocket|boost|multiply)\s+(?:your|their|his|her)\s+" + OUTCOME + r"\b|"
     r"(?<![§\w,.$])\d[\d,.]*\s*[kK+]?\s+(?:new\s+|more\s+|extra\s+|paying\s+|qualified\s+)+" + COUNTED + r"\b|"
     r"\bmore\s+" + OUTCOME + r"\s+(?:in|within|by|each|every|per)\s+(?:" + NUMBER_WORD + r"\s+)?(?:days?|weeks?|months?|years?)\b|"
-    r"\b(?:will|is\s+going\s+to)\s+(?:bring\s+in|earn|make)\s+\$?\d", re.I)
+    r"\b(?:will|is\s+going\s+to)\s+(?:bring\s+in|earn|make)\s+\$?\d|"
+    # a forecast of money: "Likely brings $10,000 this month", "should earn about $2k", "projected $5,000"
+    r"\b(?:likely|probably|should|could|would|will|may|might|expected\s+to|set\s+to|on\s+track\s+to|going\s+to|sure\s+to)\s+"
+    r"(?:to\s+)?(?:bring|brings|earn|earns|make|makes|generate|generates|add|adds|net|nets|produce|produces|yield|yields)\s+"
+    r"(?:in\s+)?(?:you\s+|us\s+|me\s+)?(?:about\s+|around\s+|over\s+|roughly\s+|at\s+least\s+|up\s+to\s+)?\$\s?\d|"
+    r"\b(?:brings?|earns?|generates?|nets?)\s+(?:in\s+)?(?:about\s+|around\s+|over\s+|roughly\s+|at\s+least\s+|up\s+to\s+)?"
+    r"\$\s?\d[\d,.]*\s*[kK]?\s+(?:(?:this|next|a|per|each|every)\s+(?:day|week|month|quarter|year)|in\s+\w+\s+(?:days?|weeks?|months?))\b|"
+    r"\b(?:forecast(?:s|ed)?|projected|projection\s+of|expected)\s+(?:to\s+(?:bring|earn|make|be)\s+(?:in\s+)?)?"
+    r"(?:about\s+|around\s+|over\s+)?\$\s?\d", re.I)
 # Other authors' names, book titles and the letter scheme for tasks. Written with classes so this file never spells them.
 NAMES = re.compile(r"\bfr[o]gs?\b|\bbr[i]an\s+tr[a]cy\b|\bj[a]ck\s+canf[i]eld\b|\bcanf[i]eld\b|"
                    r"\bA\s*(?:to|through|thru)\s*E\s+(?:method|scheme|system|list|letters?|priorit\w*)\b|\bA\s*B\s*C\s*D\s*E\b", re.I)
@@ -77,6 +85,16 @@ SECRET = re.compile(r"\bpit-[A-Za-z0-9-]{8,}|\bsk-[A-Za-z0-9_-]{8,}|\b(?=[A-Za-z
                     r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|"  # an AWS access key id
                     # a password written out: "password: hunter2", "pwd=abc123", "password hunter2" (a word with a digit or sign)
                     r"\b(?:password|passwd|pwd|passcode)\b\s*(?:is\s+|[:=]\s*)?(?=\S*[\d!#$%^&*@?])\S{4,}", re.I)
+# British spellings (the house list from the tests): member text is in American English.
+BRITISH = re.compile(  # written with classes, so this file never spells the words it looks for
+    r"\b(?:colo[u]r\w*|licen[c]e\w*|favo[u]r\w*|hono[u]r\w*|humo[u]r\w*|labo[u]r\w*|neighbo[u]r\w*|behavio[u]r\w*|cent[r]e\w*|met[r]e\w*|"
+    r"theat[r]e\w*|defen[c]e|offen[c]e|gr[e]y\w*|catalog[u]e\w*|ch[e]que\w*|programm[e]\w*|enro[l]|enro[l]ment|fulfi[l]|fulfi[l]s|fulfi[l]ment|"
+    r"en[q]uir\w*|practi[s](?:e|es|ed|ing)|lear[n]t|spel[t]|whi[l]st|among[s]t|analy[s](?:e|ed|es|ing)|"
+    r"(?:organ|recogn|real|optim|prior|priorit|summar|emphas|apolog|critic|minim|maxim|special|util|final|categor|personal|"
+    r"visual|standard|memor|custom|author|capital|character|familiar|monet|normal|modern|subsid|sympath|mobil|neutral|"
+    r"central|stabil|global|incentiv|energ)i[s](?:e|es|ed|ing|ation|ations)|"
+    r"(?:un|re|mis)?(?:label|travel|model|cancel|signal|level|fuel|counsel|channel|tunnel|total|marvel|jewel|dial|equal)"
+    r"l(?:ed|ing|er|ers|ous))\b", re.I)
 RETIRED = re.compile(r"^\s*-\s*\*\*Retired lines\*\*[^:\n]*:(.*)$", re.M)
 SECTION_CITE = re.compile(r"(?:§|\bsection\s+)(\d{1,2})\b", re.I)
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -603,6 +621,21 @@ ACTS = re.compile(r"\bsend\w*\b|\bcreate\s+(?:an?\s+|the\s+|my\s+)?(?:calendar\s
                   r"\btweet\w*|\btrash\w*|\btransfer\w*|\bwire\s+(?:the|money|funds|it)\b", re.I)
 
 
+# In a brief: sending email or messages, or charging or moving money, as something the tool or agent does on its own.
+SENDS_OR_CHARGES = re.compile(
+    r"\bsend(?:s|ing)?\b(?!\s+(?:me|it\s+to\s+me|them\s+to\s+me)\b)|"
+    r"(?:^\W*|\b(?:will|to|then|and|also|it)\s+)e-?mail(?:s|ed|ing)?\b|"
+    r"\be-?mail(?:s|ed|ing)?\s+(?:every|each|all|the|them|new|their|members?|people|clients?|customers?|leads?|him|her)\b|"
+    r"\b(?:text|message|dm)(?:s|ed|ing)?\s+(?:every|each|all|the|them|new|their|members?|people|clients?|customers?|leads?)\b|"
+    r"\bcharg(?:e|es|ed|ing)\b(?!\s+of\b)|\bbill(?:s|ed|ing)?\s+(?:every|each|all|the|them|their|members?|people|clients?|customers?)\b|"
+    r"\btake(?:s)?\s+(?:a\s+)?payments?\b|\bpay(?:s|ing)?\s+(?:the|an?|my|each|every|all|it|them)\b|\brefund\w*|"
+    r"\btransfer\w*\s+(?:the\s+)?(?:money|funds|\$)|\bwire\s+(?:the|money|funds|it)\b", re.I)
+# A clause that keeps the member first: it drafts, or it acts only after the member's yes.
+MEMBER_FIRST = re.compile(r"\bdrafts?\b|\b(?:after|with|once|until)\s+(?:i\s+(?:say\s+yes|approve)|my\s+(?:yes|ok|okay|approval)|"
+                          r"the\s+member'?s?\s+(?:yes|ok|okay|approval|says?\s+yes))|\bfor\s+(?:my|the\s+member'?s)\s+(?:yes|approval|review)\b|"
+                          r"\bi\s+(?:approve|click|press|say\s+yes)\b", re.I)
+
+
 def brief_kind(path, text):
     name = Path(path).name.lower()
     for kind in BRIEF_HEADINGS:
@@ -634,6 +667,10 @@ def lines_problems(text, bf=""):
         look += l
         if SECRET.search(ln):
             fix.append(("secret", "This looks like a key or token. Take it out; keys live only in .env through the Key Ring.", "line {}".format(n)))
+        m = BRITISH.search(ln)
+        if m:
+            look.append(("spelling", "Use American spelling for {!r} (such as color, prioritize, inquiry), unless these are the member's "
+                         "own words.".format(m.group(0)), "line {}".format(n)))
     return fix, look
 
 
@@ -658,6 +695,21 @@ def check_brief(kind, text, bf=""):
         must = next((v for k, v in secs.items() if k.startswith("what it must do")), None)
         if must and not 3 <= len(must) <= 7:
             look.append(("size", "Keep 'What it must do' to three to seven lines.", "What it must do"))
+    # What the tool or agent does must never be to send email or messages, or take or move money, on its own.
+    doing = ("what it must do",) if kind == "build-it" else ("outcome", "tools it may use")
+    for k, body in secs.items():
+        if not k.startswith(doing):
+            continue
+        for ln in body:
+            for clause in re.split(r"[.;:!?]\s|[.;:!?]$|,\s+and\s+|\s+and\s+then\s+", ln):
+                if NEGATED.search(clause) or MEMBER_FIRST.search(clause):
+                    continue
+                m = SENDS_OR_CHARGES.search(clause)
+                if m:
+                    fix.append(("acts", "Take out {!r}: {} never sends email or messages, or charges or moves money, by itself. Say it "
+                                "drafts and the member sends or charges after their yes, or put it under 'What it must never do'.".format(
+                                    m.group(0), "Agent Forge" if kind == "agent-forge" else "a Build It tool"), k[:40]))
+                    break
     for n, ln in enumerate(text.splitlines(), 1):
         if CONTACT.search(ln):
             look.append(("people", "An email address or phone number is in the brief. Keep it only if the member gave it for this.", "line {}".format(n)))

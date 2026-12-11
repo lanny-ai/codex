@@ -3,8 +3,11 @@
 
 Commands (run from the folder that holds the Business File):
   init [--work 09:00-17:00] [--peak 09:00-11:00] [--open 16:00-17:00] [--lunch 12:00-12:45 | --lunch none] [--tz America/New_York]
+       [--peak-ok]
         makes command-day/ with log.json and a .gitignore (everything in it but the folder itself). Only init
         creates the log. A time zone this computer cannot use is refused, with the computer's own zone offered instead.
+        Peak hours not all inside the work hours are refused with one plain question for the member; --peak-ok keeps
+        them as the member confirmed (asked once here, never on a plan or a page).
   day --date D | --week 2026-W52
                            records the plan in command-day/days/D.json as shown to the member (or the week's goal blocks in
                            days/2026-W52.json), rebuilds each block's undo line, gives the list a new preview id, and prints
@@ -16,7 +19,8 @@ Commands (run from the folder that holds the Business File):
         the member's yes, typed by them in a turn of its own. For a live session only, never a scheduled run. The
         assistant reads which numbers the member said yes to and passes them with --items; only a plain yes to
         everything ("yes", "yes to all", "all of them", "si a todo") may leave --items out. Words that name other numbers
-        than --items are refused. Also refused: words that are not a yes, words that relay someone else, an item not in
+        than --items are refused (a clear leave-out, such as "not 3" or "Hold off on 3", for a number not in --items is
+        fine). It then says exactly which numbers are approved now, with any yes already given to the same list. Also refused: words that are not a yes, words that relay someone else, an item not in
         the day file, an item changed since the preview, words saved before the latest preview, an item already answered
         for this preview, a yes after an unclear write until the list is shown again, and words already used once. The
         latest answer wins: a yes from an earlier list for an item not yet added no longer stands. Stores a hash of the
@@ -48,7 +52,7 @@ for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which canno
 import datetime, hashlib, json, os, re, tempfile, time  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-VERSION = "1.2"
+VERSION = "1.3"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     import day_check as dc  # noqa: E402
@@ -120,7 +124,8 @@ ITEM = r"(?<!\bat )(?<![\d:])(?:(?:number|no\.|item|#)\s*)?[WwHh]?\d{1,2}(?![\d:
 ITEMS = ITEM + r"(?:\s*(?:,|&|\band\b|\bor\b)\s*" + ITEM + r")*"
 # "not 3", "but not 3", "except 3", "no to 3", "skip 3", "leave out 3", "without 3": the numbers left out.
 LEAVE_OUT = re.compile(r"(?:\bbut\s+)?(?:\bnot\b|\bno\b(?:\s+(?:to|al|a|el|la))?|\bnot\s+to\b|\bexcept\b|\bskip\b|\bleave(?:\s+out)?\b|"
-                       r"\bwithout\b|\bdon'?t\s+add\b|\bbut\b|\bexcepto\b|\bmenos\b|\bsin\b)\s*(?:on\s+|for\s+)?(" + ITEMS + r")|"
+                       r"\bwithout\b|\bdon'?t\s+add\b|\bbut\b|\bexcepto\b|\bmenos\b|\bsin\b|\bhold\s+off\b|\bhold\b|\bwait\b|\bnot\s+yet\b|"
+                       r"\bleave\s+off\b)\s*(?:on\s+|for\s+|with\s+)?(" + ITEMS + r")|"
                        # "2 and 3 no": the numbers come first, and the no ends the phrase
                        r"(" + ITEMS + r")\s*,?\s*(?:no|nope)\b(?=\s*(?:[.,;!?]|$))", re.I)
 # "1-3", "2 through 4", "1 to 3": a run of item numbers (never a time such as 9-10am or 9:30)
@@ -362,6 +367,22 @@ def cmd_init(args, log):
                 raise Bad("Write {} as 09:00-17:00.".format(flag))
             sp = dc.span(v)
             st[key] = dc.hhmm(sp[0]) + "-" + dc.hhmm(sp[1])
+    # peak hours that are not all inside the work hours: one plain question at set up, never a line on every plan and page
+    work_ = dc.span(st.get("work") or ((log or {}).get("settings") or {}).get("work") or "09:00-17:00")
+    peak_ = dc.span(st.get("peak") or ((log or {}).get("settings") or {}).get("peak") or "")
+    if (st.get("peak") or st.get("work")) and peak_ and work_ and not (work_[0] <= peak_[0] and peak_[1] <= work_[1]):
+        if "--peak-ok" not in args:
+            inside = (max(peak_[0], work_[0]), min(peak_[1], work_[1]))
+            return refuse("The peak hours ({} to {}) are not all inside the work hours ({} to {}). Nothing was changed.".format(
+                dc.ampm(peak_[0]), dc.ampm(peak_[1]), dc.ampm(work_[0]), dc.ampm(work_[1])),
+                "Ask the member once, in plain words: \"Your sharpest hours, {} to {}, are partly outside your work day, {} to {}. "
+                "Should I plan your one thing {}, or change your work hours?\" Then run init again with the hours they choose, or "
+                "add --peak-ok to keep both as they are.".format(
+                    dc.ampm(peak_[0]), dc.ampm(peak_[1]), dc.ampm(work_[0]), dc.ampm(work_[1]),
+                    "from {} to {}".format(dc.ampm(inside[0]), dc.ampm(inside[1])) if inside[0] < inside[1] else "inside your work day"))
+        st["peak_ok"] = True
+    elif peak_ and work_ and (st.get("peak") or st.get("work")):
+        st["peak_ok"] = False
     tz = opt(args, "--tz")
     if tz is not None:
         if not re.fullmatch(r"[A-Za-z_]+(?:/[A-Za-z0-9_+-]+){0,2}|(?:UTC|GMT)?[+-]\d{1,2}(?::?\d{2})?|[A-Za-z. ()]+ Time(?: \(\w+\))?", tz):
@@ -407,6 +428,15 @@ def on_day_words(x, d):
     return " on {}, {}".format(when.strftime("%A"), dc.nice_date(xd))
 
 
+def review_week(goal_week):
+    """The weekly review's week (2026-W51) for next week's goal blocks (2026-W52)."""
+    try:
+        monday = datetime.datetime.strptime(str(goal_week) + "-1", "%G-W%V-%u").date()
+    except ValueError:
+        return str(goal_week)
+    return iso_week(monday - datetime.timedelta(days=7))
+
+
 def cmd_day(args, log):
     date = the_date(args)
     p, day = load_day(date)
@@ -449,6 +479,10 @@ def cmd_day(args, log):
     for h in others:
         lines.append("Handed off, nothing starts or sends: \"{}\": {}.".format(short(h.get("title")), dc.ROUTE_WORDS.get(h.get("route"), "route not chosen")))
     if not numbered:
+        if isinstance(date, WeekKey):
+            rw = review_week(d)
+            return say(lines, "Nothing waits for a yes. Build the Week page: python3 day_today.py build-week command-day/weeks/{w}.json "
+                              "command-day/Week-{w}.html".format(w=rw))
         return say(lines, "Nothing waits for a yes today. Build the Today page.")
     flag = "--week" if isinstance(date, WeekKey) else "--date"
     return say(lines, "Show the member this numbered list and ask for their yes in their own words, in a turn of its own. Save their words "
@@ -639,9 +673,15 @@ def cmd_approve(args, log):
                                  "said_at": said_at, "at": now()})
     save_log(log)
     back = {v: k for k, v in numbered.items()}
-    left_out = [k for k, v in sorted(numbered.items(), key=lambda kv: int(kv[0])) if v not in ids]
-    return say(["Recorded the member's yes for {} ({}){}.".format(", ".join(back.get(i, i) for i in ids), ", ".join(ids),
-                                                                   "; not for " + ", ".join(left_out) if left_out else "")],
+    # what stands now: this answer and any earlier answer to the same list (or already acted on)
+    now_ok = {str(a.get("item")) for a in log["approvals"] if isinstance(a, dict) and a.get("date") == d
+              and (items.get(str(a.get("item"))) or {}) and dc.approved(log, d, items[str(a.get("item"))])}
+    order = sorted(numbered.items(), key=lambda kv: int(kv[0]))
+    yes_now = [k for k, v in order if v in now_ok]
+    not_now = [k for k, v in order if v not in now_ok]
+    return say(["Recorded the member's yes for {} ({}).".format(", ".join(back.get(i, i) for i in ids), ", ".join(ids)),
+                "Approved now: {}{}.".format(", ".join(yes_now) or "nothing",
+                                             "; not approved: " + ", ".join(not_now) if not_now else "; that is every item on the list")],
                "Say back to the member exactly which numbers you recorded. Then do exactly what was previewed for {} (the create event tool "
                "with the same title, start and end, on the member's own calendar, no attendees; or ghl_day.py --yes), then run: python3 "
                "day_log.py wrote {} {} --item <id> --ref <the id it returned>".format(", ".join(ids), flag, d))
