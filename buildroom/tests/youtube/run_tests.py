@@ -2076,7 +2076,7 @@ def sibling_paragraph_tests():
         check("Social Engine: the paragraph says {!r}".format(want), want in para)
     check("Social Engine: the paragraph names the eight reel fields and has no dash character", all("`{}`".format(f) in para for f in yc.REEL_FIELDS) and not DASH_CHARS.search(para) and " - " not in para)
     sk = (ROOT / "skills/buildroom-social-engine/SKILL.md").read_bytes()
-    check("Social Engine: SKILL.md is not touched by this tool (no mention, and still under its limit)", b"YouTube Engine" not in sk and len(sk) < 25000, len(sk))
+    check("Social Engine: SKILL.md is not touched by this tool (it does not mention it; its size is the Social suite's own check)", b"YouTube Engine" not in sk)
     try:
         r = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "skills/buildroom-social-engine/SKILL.md"], cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         inside = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE).returncode == 0
