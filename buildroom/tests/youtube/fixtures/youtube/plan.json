@@ -1,0 +1,80 @@
+{
+ "pillars": [
+  {
+   "id": "P1",
+   "name": "What it costs",
+   "why_offer": "A clear budget is the first step to hiring us",
+   "held_until": "2027-03-20"
+  },
+  {
+   "id": "P2",
+   "name": "What goes wrong",
+   "why_offer": "Knowing the risks is why people want a planner",
+   "held_until": "2027-03-20"
+  },
+  {
+   "id": "P3",
+   "name": "How to choose",
+   "why_offer": "Choosing well starts with the right questions",
+   "held_until": "2027-03-20"
+  },
+  {
+   "id": "P4",
+   "name": "What to do first",
+   "why_offer": "The first step is the budget checklist",
+   "held_until": "2027-03-20"
+  }
+ ],
+ "topics": [
+  {
+   "id": "T1",
+   "question": "What does a kitchen remodel cost?",
+   "source": "search question map",
+   "pillar": "P1",
+   "stage": "problem-aware",
+   "format": "long",
+   "status": "planned"
+  },
+  {
+   "id": "T2",
+   "question": "Why do kitchen remodels go over budget?",
+   "source": "Business File, ideal client",
+   "pillar": "P2",
+   "stage": "problem-aware",
+   "format": "long",
+   "status": "planned"
+  },
+  {
+   "id": "T3",
+   "question": "Quartz or granite: which counter fits a family kitchen?",
+   "source": "the member",
+   "pillar": "P3",
+   "stage": "solution-aware",
+   "format": "long",
+   "status": "planned"
+  },
+  {
+   "id": "T4",
+   "question": "What should I do before I call a contractor?",
+   "source": "a talk",
+   "pillar": "P4",
+   "stage": "problem-aware",
+   "format": "long",
+   "status": "planned"
+  }
+ ],
+ "rhythm": {
+  "cadence": "weekly",
+  "film_day": "first Saturday",
+  "publish_day": "Tuesday",
+  "publish_time": "09:00",
+  "batch": 4,
+  "shorts_per_long": 2,
+  "shorts_go_to": [
+   "youtube"
+  ],
+  "style": "on camera",
+  "started": "2026-12-20",
+  "judge_after": "6 to 12 months and 30 to 50 videos"
+ }
+}

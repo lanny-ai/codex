@@ -485,14 +485,14 @@ def wiring_tests():
     check("navigator: the progress view runs to §26", "§14–§26" in rd("skills/buildroom-os/SKILL.md"))
     cl, sh = rd("rollout/universal/CLAUDE.md"), rd("rollout/universal/START-HERE.md")
     check("CLAUDE.md: the skill, the range and the rule", "`buildroom-company-blueprint` (§25" in cl and "§1–§26" in cl
-          and "- **Company blueprint:**" in cl and "Forty-nine skills" in cl)
-    check("START-HERE: forty-nine skills, twenty-six sections", "forty-nine skills" in sh and "twenty-six sections" in sh)
+          and "- **Company blueprint:**" in cl and "Fifty skills" in cl)
+    check("START-HERE: fifty skills, twenty-six sections", "fifty skills" in sh and "twenty-six sections" in sh)
     for doc in ("README.md", "rollout/MEMBER-README.md"):
         check(f"{doc}: lists the skill", "`buildroom-company-blueprint`" in rd(doc))
     check("Quick Start: the phrase is there", "Build my company blueprint" in rd("rollout/BuildRoom_OS_Quick_Start.html"))
-    check("protocol: forty-nine sessions", "49 standalone sessions" in rd("shared/business-file-protocol.md"))
+    check("protocol: fifty sessions", "50 standalone sessions" in rd("shared/business-file-protocol.md"))
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("there are forty-nine skills on disk", len(skills) == 49, len(skills))
+    check("there are fifty skills on disk", len(skills) == 50, len(skills))
     check("no __pycache__ written into the skill folder", not list(SK.rglob("__pycache__")))
 
 

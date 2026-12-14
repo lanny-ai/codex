@@ -1,0 +1,1112 @@
+#!/usr/bin/env python3
+"""YouTube Engine checker: reads a video pack, a Short, the channel file, the calendar or any member-facing text for the hard rules.
+
+This is a backstop behind the session's own rules (references/safety.md). It reads for patterns and does the arithmetic;
+it does not judge whether a video is good, true or the member's own. The text rules are written by shape (who is promised
+what, how surely, by when), not as lists of exact phrases, so many reworded lines are still caught, but not every one.
+The text rules read English only. A clean run does not make a pack good.
+
+Commands (run from the folder that holds the Business File):
+  python3 yt_check.py pack youtube/packs/<id>.json [--channel youtube/channel.json] [--plan youtube/plan.json] [--log youtube/log.json]
+  python3 yt_check.py short youtube/shorts/<id>.json [--channel ...] [--plan ...] [--log ...]
+  python3 yt_check.py channel youtube/channel.json
+  python3 yt_check.py calendar youtube/calendar.json [--plan youtube/plan.json]
+  python3 yt_check.py text FILE            every line of a text file, read as a title
+  python3 yt_check.py rules                every rule, with FIX or LOOK and where it comes from
+  python3 yt_check.py version              the version of these scripts (all five must match)
+Every command also takes --file BUILDROOM_BUSINESS_FILE.md (default: the one in this folder), which supplies the member's
+retired lines and never-claim lines. A pack check also checks each Short the pack lists, when its file exists.
+
+Output: FIX lines (must change), then LOOK lines (read again), at most 7 lines in all, then the true totals, then exactly
+one NEXT line. Each line reads "label: what to do [where]". Exit 0 when nothing is left to fix (LOOK lines may remain),
+1 when something must be fixed, 2 when the command itself is wrong.
+
+What this checker cannot see (known misses; each of these lines passes, and the session's own rules still apply):
+  a promise in new wording, with no future tense, number or order:   Subscribers show up once you post like this.
+  the same, said as a cause:                                          This one change is why channels take off.
+  text in a language other than English:                              Te garantizo mil suscriptores en un mes.
+  whether a claim is true:                                            Granite counters never stain.
+  whether the video delivers what the title says:                     The video that changes everything about remodeling.
+  what a thumbnail picture shows (it reads the brief, not the image): A well-known TV chef holding our brochure.
+  two Shorts that make the same point in different words (it compares words, not meaning).
+
+The other YouTube Engine scripts import this file for the shared rules (text rules, limits, safe paths), so keep it beside them.
+"""
+import sys
+sys.dont_write_bytecode = True  # noqa: E402
+for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which cannot print every character in a title
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+import datetime, json, os, re, struct  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+# Every YouTube Engine script carries this same version and stops when yt_check.py beside it has another one.
+VERSION = "1.0"
+# The command that starts Python on this computer, for the NEXT lines (on Windows python3 is often not there).
+PY = "py" if os.name == "nt" else "python3"
+BF_NAME = "BUILDROOM_BUSINESS_FILE.md"
+SHOWN = 7  # lines printed at once: enough to work on, never a wall
+BACKSTOP = ("This is a backstop behind the session's own rules. It reads for patterns; it does not judge whether a video "
+            "delivers what its title says or whether a claim is true. New wording can get past it, and the session's own rules come first.")
+ENGLISH = "The text rules (promise, health, clickbait, bait, link-claim) read English only."
+CANNOT_SEE = ("whether the video delivers what the title says", "whether a claim is true", "a promise in new wording",
+              "what a thumbnail picture shows (it reads the brief, not the image)",
+              "two Shorts that make the same point in different words", "text in a language other than English")
+
+STAGES = ("unaware", "problem-aware", "solution-aware", "product-aware", "most-aware")  # Schwartz, topic-system.md section 5
+STRUCTURES = ("One mistake", "Myth vs fact", "How I'd do it", "Story", "Long-form teach")  # the Video Director's content structures
+STYLES = ("on camera", "voice-over", "hands-and-screen", "text-on-video", "screen recording")
+ACCESS = ("standard", "intermediate", "advanced", "unknown")
+LINK_KINDS = ("opt-in", "booking", "site", "other")
+CADENCES = ("weekly", "every-two-weeks")
+MUSIC = ("none", "youtube-audio-library", "licensed", "other")
+RELEASE = ("no-clients", "on-file", "not-yet")
+ROUTES = ("related-video", "channel-link")
+SLOT_STATUS = ("planned", "filmed", "ready", "published", "moved")
+
+# Limits [YouTube official, read Dec 2026]; see references/platform-facts.md.
+TITLE_MAX, DESCRIPTION_MAX, TAGS_MAX = 100, 5000, 500
+THUMB_MAX_BYTES, BANNER_MAX_BYTES = 50 * 1024 * 1024, 6 * 1024 * 1024
+SHORT_MAX_SECONDS, LINKS_MAX = 180, 14
+
+T_YT = "YouTube official: Help, read Dec 2026"
+T_BR = "Build Room practice"
+# label, what is a FIX ("" when none), what is a LOOK ("" when none), where the rule comes from
+RULES = [
+    ("pack", "The pack file has every required field, with the right type and a known value.", "", "Build Room pack file (video-pack.md)"),
+    ("short", "The Short file has every required field, with the right type and a known value.", "", "Build Room Short file (shorts.md)"),
+    ("channel", "The channel file has every required field, with the right type and a known value.", "", "Build Room channel file (channel-playbook.md)"),
+    ("calendar", "The calendar and the plan have every required field; the plan holds 3 or 4 pillars.", "", "Build Room calendar file (topic-system.md)"),
+    ("title-length", "Each title option is at most 100 characters and has no angle bracket.", "", "Google official: YouTube Data API, videos resource, read Dec 2026"),
+    ("title-count", "2 or 3 title options; one option is not enough to choose from.", "More than 3 options: test and compare takes up to 3.", "YouTube official: Help, Test and compare, read Dec 2026"),
+    ("description-length", "The description as pasted (top, body, chapters) is at most 5,000 characters and has no angle bracket.", "", "Google official: YouTube Data API, videos resource, read Dec 2026"),
+    ("tags-length", "Tags are at most 500 characters in total.", "", "Google official: YouTube Data API, videos resource, read Dec 2026"),
+    ("chapters", "At least 3 chapters, the first at 00:00, ascending, each at least 10 seconds, written as a time, a space and a label.",
+     "A pack marked ready whose chapter times are still the planned ones.", "YouTube official: Help, Video chapters, read Dec 2026"),
+    ("thumbnail", "A thumbnail file is JPG or PNG, at most 50 MB; 16:9 and at least 640 wide for a long video, 9:16 and at least 640 tall for a Short.",
+     "Smaller than 1280 x 720, more than four words, or no file yet on a pack marked ready.", "YouTube official: Help, Add video thumbnails, read Dec 2026"),
+    ("banner", "A banner file is at least 2048 x 1152 and at most 6 MB.", "A banner under the recommended 2560 x 1440.", "YouTube official: Help, Channel branding, read Dec 2026"),
+    ("handle", "A handle is 3 to 30 characters: letters, numbers, underscore, hyphen or period, none of those three at the start or end.", "",
+     "YouTube official: Help, Handles, read Dec 2026"),
+    ("links-count", "At most 14 channel links.", "", "YouTube official: Help, Manage channel links, read Dec 2026"),
+    ("short-length", "A Short is at most 180 seconds, and 9:16 or 1:1.", "A Short outside 30 to 60 seconds.", "YouTube official: Help, Three-minute Shorts, read Dec 2026; " + T_BR + " (30 to 60)"),
+    ("promise", "No result said as certain: a guarantee, a future gain said to the viewer, a count of subscribers, views, clients, leads, sign-ups or money held out, "
+     "going viral, ranking number one, monetization.", "A time frame or a figure on what the viewer or the member's clients get: reword it, or say in one sentence why it is not a promise.",
+     "Build Room house rule; FTC official: Endorsement Guides, read Dec 2026"),
+    ("health", "No cure, no guarantee beside a health word, no pain-free by a time, nothing in place of a doctor or a medicine.",
+     "A line that says something heals, reverses, ends or fixes a health problem.", "YouTube official: Help, Medical misinformation policy, read Dec 2026; Build Room house rule"),
+    ("clickbait", "No trick title (you won't believe, gone wrong, they don't want you to know, shocking truth, exposed, before it's deleted), and no thumbnail brief "
+     "that asks for a fake play button, a fake alert, or a person or logo that is not in the video.",
+     "A superlative, a word in all capitals, or a number in the title that differs from the count of chapters.", "YouTube official: Help, Spam, deceptive practices and scams, read Dec 2026"),
+    ("delivers", "Each title option and the thumbnail say where the video pays them off, and that place is in the chapters.",
+     "Thumbnail words that share no word with the title, the question or the opening.", "YouTube official: Help, Spam, deceptive practices and scams, read Dec 2026"),
+    ("first-30", "The opening says the question and the direct answer, and does not start with a greeting, an announcement or an intro.",
+     "An opening past about 85 words, or an answer longer than two sentences.", "YouTube official: YouTube blog, Related videos guide, Jul 14, 2026; " + T_BR + " (30 seconds)"),
+    ("one-question", "No two planned videos ask the same question.", "A title with two questions, or a question that is not in the title, the opening or the description.", T_BR),
+    ("disclosure", "All six disclosure answers are there and agree with the pack (AI or altered content, testimonials and results, music, client release, paid promotion, made for kids).",
+     "Made for kids answered yes, music from another source, a voice-over with no reason for the AI answer, an affiliate link with no plain words beside it.",
+     "YouTube official: Help, Disclosing altered or synthetic content, read Dec 2026; FTC official: Endorsement Guides, read Dec 2026"),
+    ("music", "A Short longer than 60 seconds uses no music, YouTube Audio Library music, or music with its license named.", "Licensed music with no license named.",
+     "YouTube official: Help, Three-minute Shorts, read Dec 2026"),
+    ("link", "The description carries the link the ask points at, and it is https.", "", T_BR),
+    ("link-tag", "The pack's link carries utm_source=youtube and utm_content=<this pack's id>.", "", T_BR),
+    ("link-top", "", "The link is not in the first two lines of the description.", T_BR),
+    ("one-ask", "", "More than one link in the first two lines, or more than one ask in the close.", T_BR),
+    ("link-claim", "A Short never says the link is in the description, below or in the comments; a TikTok caption never says link below; an end screen plans a website link only in the Partner Program; "
+     "a Short's ask goes to the related video or the channel link.", "A bare web address in a Short's description or a TikTok caption, or 'tap the card'.",
+     "YouTube official: Help, External links, read Dec 2026"),
+    ("link-access", "", "A description or pinned comment link while the channel is not at advanced feature access: it shows as plain text.", "YouTube official: Help, Feature access, read Dec 2026"),
+    ("related", "A Short names its related long video, and that pack exists.", "A Short dated before its long video.", "YouTube official: Help, Related video on Shorts, read Dec 2026"),
+    ("cta-end", "A Short's ask is both said and shown.", "The ask sits more than 10 seconds from the end.", "YouTube official: YouTube blog, Related videos guide, Jul 14, 2026"),
+    ("stand-alone", "", "A Short that leans on another video (part 2, as I said, in the last video).", "YouTube official: YouTube blog, Related videos guide, Jul 14, 2026"),
+    ("duplicate", "No two Shorts with nearly the same hook or the same words, or cut from the same range.", "Shorts that are close, or three in a row that open with the same four words.",
+     "YouTube official: Help, Spam, deceptive practices and scams, read Dec 2026"),
+    ("master", "The master file is not one downloaded from another app.", "A master file named after another app.", "Meta official: Instagram original content guidelines, n.d.; TikTok official: Community Guidelines, n.d."),
+    ("reels", "A Short file carries no Instagram caption or cover: the Social Engine writes those.", "Instagram is in the plan and the hand-off file is not written yet.", "Build Room owner decision, December 2026"),
+    ("bait", "No subscribe for subscribe, no reward or prize for subscribing, liking or commenting, no 'smash that' command. A plain ask to subscribe is fine.", "",
+     "YouTube official: Help, Spam, deceptive practices and scams, read Dec 2026"),
+    ("first-link", "An opt-in or booking link, when the channel has one, is the first link.", "No opt-in or booking link at all.", "YouTube official: Help, Manage channel links, read Dec 2026"),
+    ("access", "", "The channel is not at advanced feature access.", "YouTube official: Help, Feature access, read Dec 2026"),
+    ("stage", "", "A video with no target stage, an unknown one, or an offer aimed at unaware viewers.", "Build Room practice (Schwartz's awareness stages)"),
+    ("rhythm", "", "More than 14 days between long videos, or more long videos in 7 days than the cadence plans.", T_BR),
+    ("shorts-count", "", "A long video with fewer than 2 or more than 3 Shorts planned.", T_BR),
+    ("dashes", "No dash used as punctuation in anything the member pastes or says.", "", "Build Room house rule"),
+    ("names", "No well-known YouTube educator, creator, named system or growth tool in member text.", "", "Build Room house rule"),
+    ("retired", "None of the member's retired lines, in any wording the phrase key catches.", "A phrase from the member's never-claim list.", "Business File, snapshot"),
+    ("secret", "Nothing shaped like a key or a token.", "", "Build Room house rule"),
+]
+LABELS = [r[0] for r in RULES]
+
+# --- text shapes ------------------------------------------------------------------------------------------------------
+
+SAME = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u00a0": " "})
+DASH_CHARS = re.compile("[\u2012\u2013\u2014\u2015\u2212\u2e3a\u2e3b\ufe31\ufe32\ufe58\ufe63\uff0d]")
+ASCII_DASH = re.compile(r"(?<=\S) -{1,3} (?=\S)|(?<=\w)--+(?=\w)")
+URL = re.compile(r"https?://[^\s<>\"')\]]+", re.I)
+BARE_URL = re.compile(r"https?://|\bwww\.|(?<![\w@-])[\w-]+\.(?:com|net|org|co|io|me|ly|link|page|site|online|us)\b", re.I)
+SECRET = re.compile(r"\bpit-[A-Za-z0-9-]{8,}|\bsk-[A-Za-z0-9_-]{8,}|\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}\b|"
+                    r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bAIza[0-9A-Za-z_-]{20,}", re.I)
+# Well-known YouTube educators, a large creator, growth tools and a named answer-first book. In pieces, so this file never spells them.
+NAMES = re.compile("|".join(a + b for a, b in ((r"think\s+me", "dia"), (r"sunny\s+lenar", "duzzi"), ("lenar", "duzzi"), (r"mr\.?\s?be", "ast"),
+                                               ("vid", "iq"), (r"tube\s?bud", "dy"), (r"they\s+ask,?\s+you\s+ans", "wer"))), re.I)
+NEGW = re.compile(r"\b(?:no|not|never|nobody|no\s+one|nothing|cannot|without|neither|nor)\b|n't\b", re.I)
+READER = re.compile(r"\b(?:you|you'll|you're|you've|your|yours)\b", re.I)
+ME = re.compile(r"\b(?:i|i've|i'm|i'd|we|we've|we're|my|our|me|us)\b", re.I)
+PAST = re.compile(r"\b(?:\w{3,}ed|got|made|had|did|took|went|grew|won|hit|saw|sold|built|brought|kept|ran|began|became|spent|paid|"
+                  r"found|felt|knew|told|wrote|left|lost|sent|came|was|were)\b", re.I)
+OUT = (r"(?:subscribers?|views|followers?|clients?|customers?|leads?|sign-?ups?|bookings?|booked\s+calls?|sales|patients?|students|"
+       r"buyers?|income|revenue|profits?|money|cash)")
+COUNTED = r"(?:subscribers?|views|followers?|clients?|customers?|leads?|sign-?ups?|bookings?|booked\s+calls?|sales|patients?|buyers?)"
+MONEY = r"(?:\$\s?\d[\d,.]*\s?[kKmM]?\b|\b\d[\d,.]*\s?(?:k\b|dollars\b)|\b(?:six|seven|[5-9])[- ]figures?\b)"
+GAIN = r"(?:get|gain|grow|earn|land|book|win|attract|double|triple|bring\s+in|sign)"
+GUARANTEE = re.compile(r"\bguarantee[sd]?\b|\bmoney[- ]back\b|\bor\s+your\s+money\s+back\b|\bfool-?proof\b|\bsure-?fire\b|\b100\s?%\s+(?:results|success)\b", re.I)
+VIRAL = re.compile(r"\bgo(?:es|ing)?\s+viral\b|\bblow\s+up\s+(?:your|the|my)\s+(?:channel|views|account)\b|"
+                   r"\b(?:beat|hack|crack|game)\s+the\s+algorithm\b|\bmillions?\s+of\s+(?:views|subscribers)\b", re.I)
+RANK = re.compile(r"\brank(?:s|ed|ing)?\s+(?:\w+\s+){0,3}?(?:number\s+one|#\s?1|no\.?\s?1\b|first\s+(?:on|in)\b)|"
+                  r"(?:\bnumber\s+one|#\s?1)\s+(?:on|in)\s+(?:youtube|google|search)\b|\btop\s+of\s+(?:youtube|google)\b", re.I)
+MONETIZE = re.compile(r"\bget(?:s|ting)?\s+monetized\b|\bmonetiz(?:e|ed|ation)\s+(?:\w+\s+){0,2}?(?:in|within|by|fast|quickly)\b|"
+                      r"\b(?:earn|make)\s+(?:money|an?\s+income|a\s+living)\s+(?:from|on|with)\s+(?:youtube|your\s+(?:channel|videos))\b", re.I)
+YOU_WILL = re.compile(r"\byou(?:'ll|\s+will|\s+are\s+going\s+to|'re\s+going\s+to)\s+(?:\w+\s+){0,2}?" + GAIN + r"\s+(?:[\w$,.%+]+\s+){0,3}?" + OUT + r"\b", re.I)
+WILL_YOU = re.compile(r"(?:\bwill|'ll|\bgoing\s+to)\s+(?:get|bring|land|win|send|give|earn|make)\s+(?:you|your)\b[^.!?\n]{0,40}?\b" + OUT + r"\b", re.I)
+COUNT_OUT = re.compile(r"(?:(?<![\w$.])\d[\d,.]*\s?[kKmM]?\+?|\b(?:a\s+)?(?:hundred|thousand|million))\s+(?:(?:new|more|extra|paying|qualified|real|monthly|weekly)\s+){0,2}"
+                       + COUNTED + r"\b", re.I)
+ORDER_GAIN = re.compile(r"^\W*(?:how\s+to\s+)?(?:get|gain|grow|earn|make|land|book|win|attract|add|double|triple|hit|reach)\b", re.I)
+EARN_MONEY = re.compile(r"\b(?:make|earn|bring\s+in|generate|net|clear|pocket)\s+(?:\w+\s+){0,3}?" + MONEY, re.I)
+TIME = (r"\b(?:in|within|inside|under)\s+(?:just\s+|only\s+|the\s+next\s+|less\s+than\s+)?(?:\d[\d,]*|a|an|one|two|three|four|five|six|seven|eight|nine|ten|"
+        r"twelve|fourteen|twenty|thirty|sixty|ninety)\s+(?:seconds?|minutes?|hours?|days?|weekends?|weeks?|months?|years?|sessions?)\b"
+        r"|\b(?:in|within)\s+(?:the|your)\s+(?:first|next)\s+(?:\d+\s+)?(?:days?|weeks?|months?|years?)\b"
+        r"|\bby\s+(?:(?:your|the|next|this)\s+)?(?:next\s+)?(?:spring|summer|fall|autumn|winter|christmas|thanksgiving|new\s+year|year[- ]end|"
+        r"end\s+of\s+(?:the\s+)?(?:year|month|quarter)|january|february|march|april|june|july|august|september|october|november|december)\b"
+        r"|\b(?:overnight|in\s+no\s+time)\b|\bthis\s+(?:spring|summer|fall|autumn|winter|year)\b")
+NET_TIME = re.compile(TIME, re.I)
+RATE = re.compile(r"\b(?:a|per|each|every)\s+(?:day|week|month|year)\b", re.I)
+STRONG_YOUR = re.compile(r"\b(?:double|triple|quadruple|\d+x|multiply|skyrocket|explode)\s+(?:your|ur)\s+(?:\w+\s+)?(?:" + OUT +
+                         r"|channel|audience|reach|watch\s+time|business)\b", re.I)
+SOFT_YOUR = re.compile(r"\b(?:grow|boost|increase|scale)\s+(?:your|ur)\s+(?:\w+\s+)?(?:" + OUT + r"|channel|audience|reach|watch\s+time|business)\b", re.I)
+OUT_FUT = re.compile(r"\b(?:clients?|customers?|leads?|buyers?|subscribers?|views|sales|bookings|calls)\s+(?:will|'ll|are\s+going\s+to)\s+(?:\w+\s+)?"
+                     r"(?:come|pour|flood|roll|line\s+up|find\s+you|call|start|double|triple|grow|explode|skyrocket)\b|"
+                     r"\b(?:calendar|inbox|phone|pipeline|schedule)\s+(?:will|'ll)\s+(?:\w+\s+){0,2}?(?:fill|ring|overflow|explode|be\s+(?:full|packed|booked))\b|"
+                     r"\b(?:clients|leads|sales|income|subscribers|views)\s+on\s+autopilot\b", re.I)
+SAVE_MONEY = re.compile(r"\bsave[sd]?\s+(?:\w+\s+){0,2}?" + MONEY, re.I)
+NET_FIGURE = re.compile(r"\b\d[\d,.]*\s?%|\b\d+(?:\.\d+)?x\b|(?<![-\w])(?:double|doubles|triple|triples|quadruple)\b(?!-)|\bin\s+half\b|\bhalve[sd]?\b", re.I)
+NET_WHO = re.compile(r"\b(?:clients?|members?|students?|customers?|patients?)\b", re.I)
+NET_PRICE = re.compile(r"\b(?:price[sd]?|pricing|costs?|fees?|tuition|deposit|discount|per\s+(?:session|person|class|hour))\b|%\s+off\b", re.I)
+NET_MADE = re.compile(r"\b(?:recordings?|replays?|checklists?|guides?|templates?|lessons?|videos?|emails?|newsletters?|answers?|repl(?:y|ies)|"
+                      r"quotes?|estimates?|worksheets?|scripts?)\b", re.I)
+ORDER = re.compile(r"^\W*(?:how\s+to\s+)?(?:get|land|lose|drop|gain|add|double|triple|grow|earn|make|hit|reach|win|book|close|sign|attract|cut|boost|"
+                   r"increase|lower|reverse|heal|beat|pay\s+off|clear|have|see|find|fill|turn|be|become|feel|sleep|quit|stop|start|learn|fix|"
+                   r"finish|build|sell|save|master|plan|launch|remodel|write|publish|halve)\b", re.I)
+
+BODY = (r"(?:pain|aches?|sore(?:ness)?|arthritis|diabet\w+|blood\s+(?:pressure|sugar)|anxiety|depress\w+|insomnia|migraines?|inflammation|"
+        r"injur\w+|cancer|disease|illness|symptoms?|cholesterol|thyroid|eczema|acne|allerg\w+|asthma|dementia|fatigue|sciatica|tumou?rs?)")
+HEALTH_WORD = re.compile(r"\b" + BODY + r"\b", re.I)
+CURE = re.compile(r"\b(?:cure[sd]?|curing)\b", re.I)
+PAIN_FREE_BY = re.compile(r"\bpain[- ]?free\s+(?:in|within|by|after|inside)\b", re.I)
+NO_DOCTOR = re.compile(r"\binstead\s+of\s+(?:your\s+|a\s+|seeing\s+(?:a|your)\s+|going\s+to\s+(?:the|a|your)\s+)?(?:doctor|physician|medications?|meds|surgery|therapist)\b|"
+                       r"\bstop\s+taking\s+(?:your\s+)?(?:\w+\s+)?(?:meds|medications?|medicine|pills|insulin|antidepressants|prescriptions?|statins)\b|"
+                       r"\bthrow\s+(?:away|out)\s+your\s+(?:meds|medications?|pills)\b", re.I)
+HEALTH_MAYBE = re.compile(r"\b(?:heals?|healed|revers(?:e|es|ed|ing)|ends?|ended|fix(?:es|ed)?|eliminat\w+|gets?\s+rid\s+of|beats?|stops?)\b[^.!?\n]{0,40}?\b" + BODY + r"\b", re.I)
+
+CLICKBAIT = re.compile(r"\byou\s+won'?t\s+believe\b|\bgone\s+wrong\b|\b(?:don'?t|do\s+not|doesn'?t)\s+want\s+you\s+to\s+know\b|\bshocking\s+truth\b|"
+                       r"\bexposed\b(?=\s*(?:[!:|]|$))|\bbefore\s+(?:it'?s|it\s+is|this\s+(?:is|gets)|they)\s+(?:deleted|taken\s+down|removed|banned|gone)\b", re.I)
+FAKE_THUMB = re.compile(r"\bplay\s+button\b|\bnotification\b|\b(?:system|fake)\s+(?:alert|warning)\b|\bred\s+(?:badge|dot)\b|\berror\s+(?:message|pop-?up)\b|"
+                        r"\bunread\s+(?:count|badge)\b|\bcelebrit\w+\b|\b(?:is|are)(?:\s+not|n't)\s+in\s+the\s+video\b|\bnot\s+(?:shown\s+)?in\s+the\s+video\b|"
+                        r"\b(?:competitor's|another\s+company's|someone\s+else's)\s+logo\b", re.I)
+SUPERLATIVE = re.compile(r"\b(?:best|worst|number\s+one|secrets?|ultimate)\b|#\s?1\b|\bthe\s+only\b", re.I)
+CAPS = re.compile(r"\b[A-Z]{4,}\b")
+ACRONYMS = {"HVAC", "HTML", "HTTP", "HTTPS", "JSON", "NASA", "IKEA", "FAQS", "ASAP", "YMCA", "ADHD", "PTSD", "LEED", "OSHA", "IRMAA", "SIMPLE", "COVID"}
+BAIT = re.compile(r"\bsub(?:scribe)?\s*(?:for|4)\s*sub(?:scribe)?\b|\bsub4sub\b|"
+                  r"\b(?:subscribe|like|comment|share|follow)\b[^.!?\n]{0,40}?\bto\s+(?:win|enter)\b|"
+                  r"\b(?:giveaway|prize|reward|gift\s+card|chance\s+to\s+win)\b[^.!?\n]{0,60}?\b(?:subscrib\w+|lik(?:e|es|ing)|comment\w*)\b|"
+                  r"\b(?:subscrib\w+|lik(?:e|es|ing)|comment\w*)\b[^.!?\n]{0,60}?\b(?:giveaway|prize|reward|gift\s+card|chance\s+to\s+win)\b|"
+                  r"\bfree\s+\w+\s+(?:if|when|for)\s+(?:you\s+)?(?:subscrib\w+|lik(?:e|ing)|comment\w*)\b|"
+                  r"\b(?:smash|destroy|crush|hammer)\s+(?:that|the)\s+(?:like|subscribe|bell)\b", re.I)
+ASK_VERBS = re.compile(r"\b(?:subscribe|download|book|sign\s+up|join|follow|comment|like|share|visit|grab|get\s+(?:the|my|your)|watch)\b", re.I)
+LINK_CLAIM = re.compile(r"\blinks?\b[^.!?\n]{0,30}?\b(?:in\s+(?:the|my)\s+(?:description|comments?|pinned\s+comment|first\s+comment|caption)|below)\b|"
+                        r"\b(?:description|comments?)\b[^.!?\n]{0,20}?\bfor\s+the\s+link\b|\b(?:click|tap)\s+(?:the|my)\s+link\b", re.I)
+TAP_CARD = re.compile(r"\b(?:tap|click)\s+the\s+card\b", re.I)
+LEANS = re.compile(r"\bpart\s+(?:2|two|3|three)\b|\bas\s+i\s+said\b|\bin\s+(?:the|my)\s+last\s+video\b|\blike\s+i\s+mentioned\b|\bto\s+be\s+continued\b", re.I)
+GREETING = re.compile(r"^\W*(?:hey|hi|hello|what'?s\s+up|welcome(?:\s+back)?|good\s+(?:morning|afternoon|evening))\b|"
+                      r"^\W*(?:in\s+(?:this|today'?s)\s+video,?\s+(?:i|we)(?:'ll|\s+will|\s+am\s+going\s+to|'m\s+going\s+to|\s+are\s+going\s+to)|"
+                      r"today,?\s+(?:i|we)(?:'m|\s+am|'re|\s+are)\s+going\s+to)\b|\[intro\]|\(intro\)|\blogo\s+sting\b|\bintro\s+music\b", re.I)
+FAKE_PEOPLE = re.compile(r"\bavatar\b|\b(?:cloned?|synthetic)\s+voice\b|\bvoice\s+clone\b|\bdeepfake\b|\bdigital\s+twin\b|"
+                         r"\b(?:ai|generated)[- ](?:generated\s+)?(?:people|person|client|customer|footage|scene|testimonial)\b", re.I)
+OTHER_APP = re.compile(r"tiktok|instagram|insta|reels?|snapchat|facebook|capcut", re.I)
+OFFER_ASK = re.compile(r"\bbook\s+(?:a|your)\s+(?:\w+\s+)?(?:call|consult\w*|appointment|visit)\b|\bwork\s+with\s+(?:me|us)\b|\benroll\b|\bbuy\b|\bhire\s+(?:me|us)\b", re.I)
+STOP = {"the", "and", "for", "that", "this", "with", "your", "you", "what", "from", "have", "they", "them", "when", "will", "just", "more", "about",
+        "are", "was", "but", "not", "can", "how", "why", "does", "into", "than", "then", "its", "it's", "our", "out", "who", "all", "one", "get", "here"}
+HANDLE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9_.-]{1,28})[A-Za-z0-9]$")
+STAMP = re.compile(r"^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$")
+ID = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
+RETIRED = re.compile(r"^\s*-\s*\*\*Retired lines\*\*[^:\n]*:(.*)$", re.M)
+NEVER_CLAIM = re.compile(r"^\s*-\s*\*\*Never claim or promise:?\*\*:?(.*)$", re.M)
+
+
+def norm(s):
+    return str(s or "").translate(SAME)
+
+
+def phrase_key(s):
+    return " ".join(re.findall(r"[a-z0-9]+", norm(s).lower().replace("'", "")))
+
+
+def sentences(text):
+    return [x for x in re.split(r"(?<=[.!?;])\s+|\n+", norm(text)) if x.strip()]
+
+
+def negated(s, at):
+    return NEGW.search(s[max(0, at - 45):at]) is not None
+
+
+def hit(rx, s):
+    """The first match of rx in s that is not said as a denial, or None."""
+    for m in rx.finditer(s):
+        if not negated(s, m.start()):
+            return m
+    return None
+
+
+def words(s):
+    return {w for w in re.findall(r"[a-z0-9']+", norm(s).lower()) if len(w) >= 3 and w not in STOP}
+
+
+def similarity(a, b):
+    """How alike two texts are by their words (0 to 1)."""
+    wa, wb = words(a), words(b)
+    return len(wa & wb) / float(len(wa | wb)) if wa and wb else 0.0
+
+
+def promise_in(s):
+    """'FIX', 'LOOK' or None for one sentence."""
+    if hit(GUARANTEE, s) or hit(VIRAL, s) or hit(RANK, s) or hit(MONETIZE, s) or hit(YOU_WILL, s) or hit(WILL_YOU, s) or hit(STRONG_YOUR, s) or hit(OUT_FUT, s):
+        return "FIX"
+    reader, order = READER.search(s) is not None, ORDER_GAIN.search(s) is not None
+    own_past = ME.search(s) is not None and PAST.search(s) is not None and not reader
+    if hit(COUNT_OUT, s) and not own_past and (reader or order or NET_TIME.search(s) or RATE.search(s)):
+        return "FIX"
+    if hit(EARN_MONEY, s) and not own_past and (reader or order):
+        return "FIX"
+    if NEGW.search(s):
+        return None
+    who = reader or ORDER.search(s) is not None or NET_WHO.search(s) is not None
+    if hit(SOFT_YOUR, s) or (SAVE_MONEY.search(s) and who):
+        return "LOOK"
+    figure = NET_FIGURE.search(s) is not None
+    if who and figure and not NET_PRICE.search(s):
+        return "LOOK"
+    if who and NET_TIME.search(s) and not NET_MADE.search(s) and not NET_PRICE.search(s):
+        return "LOOK"
+    return None
+
+
+def health_in(s):
+    if hit(CURE, s) or hit(PAIN_FREE_BY, s) or hit(NO_DOCTOR, s) or (hit(GUARANTEE, s) and HEALTH_WORD.search(s)):
+        return "FIX"
+    return "LOOK" if hit(HEALTH_MAYBE, s) else None
+
+
+def text_problems(text, where, kind="body", retired=(), never=(), skip=()):
+    """(fixes, looks) for one piece of text the member will paste or say. kind: 'title' (a title or a hook), 'thumb'
+    (thumbnail words) or 'body'. skip: strings to ignore, such as the pack's own id inside a link."""
+    fix, look = [], []
+    t = norm(text)
+    if not t.strip():
+        return fix, look
+    plain = URL.sub(" ", t)
+    for s in skip:
+        plain = plain.replace(s, " ")
+    if DASH_CHARS.search(plain) or ASCII_DASH.search(plain):
+        fix.append(("dashes", "Take out the dash; use a comma, a period or 'and'.", where))
+    if NAMES.search(plain):
+        fix.append(("names", "Take out the name of the YouTube educator, creator, system or growth tool; say it in your own words.", where))
+    if SECRET.search(plain):
+        fix.append(("secret", "This looks like a key or a token. Take it out; keys live only in the .env file on your computer.", where))
+    key = " " + phrase_key(plain) + " "
+    if any(" " + r + " " in key for r in retired):
+        fix.append(("retired", "This is one of your retired lines (Business File, snapshot). Leave it out, in any wording.", where))
+    elif any(" " + n + " " in key for n in never):
+        look.append(("retired", "This is close to a line on your never claim or promise list (Business File, snapshot). Read it again.", where))
+    said = sentences(plain)
+    got = [promise_in(s) for s in said]
+    if "FIX" in got:
+        fix.append(("promise", "Take out the promise of a result. Say what the video covers or what you do, never what the viewer will get.", where))
+    elif "LOOK" in got:
+        look.append(("promise", "This puts a time frame or a figure on what the viewer or your clients get. Reword it, or say in one sentence why it is not a promise.", where))
+    got = [health_in(s) for s in said]
+    if "FIX" in got:
+        fix.append(("health", "Take out the health promise (a cure, a guarantee, pain-free by a time, or anything in place of a doctor or a medicine).", where))
+    elif "LOOK" in got:
+        look.append(("health", "Read this as a promise: does it say something heals, reverses, ends or fixes a health problem? Say what you do instead.", where))
+    if any(hit(CLICKBAIT, s) for s in said):
+        fix.append(("clickbait", "Take out the trick wording; say plainly what the video answers.", where))
+    elif kind in ("title", "thumb") and (SUPERLATIVE.search(plain) or (kind == "title" and any(w not in ACRONYMS for w in CAPS.findall(plain)))):
+        look.append(("clickbait", "A superlative or a word in all capitals: does the video earn it? If not, say it plainly.", where))
+    if any(hit(BAIT, s) for s in said):
+        fix.append(("bait", "Take out the trade or reward for subscribing, liking or commenting. A plain ask to subscribe is fine.", where))
+    return fix, look
+
+
+# --- files ------------------------------------------------------------------------------------------------------------
+
+KEYLIKE = re.compile(r"(^\.env)|(?<![a-z])(?:api)?keys?(?![a-z])|secret|token|password|credential", re.I)
+
+
+def safe_path(path, must_exist=True):
+    """The resolved path when it is inside this folder, is not .env or a file named like a key, does not pass through a
+    hidden folder, and is not a second name (a hard link) for another file; else None."""
+    try:
+        here = Path.cwd().resolve()
+        p = Path(path).resolve()
+        rel = p.relative_to(here)
+        linked = p.is_file() and p.stat().st_nlink > 1
+    except (ValueError, OSError):
+        return None
+    if KEYLIKE.search(p.name) or linked or any(part.startswith(".") for part in rel.parts) or (must_exist and not p.is_file()):
+        return None
+    return p
+
+
+def read_text(path):
+    try:
+        return Path(path).read_text(encoding="utf-8-sig")[:500000]
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def load_json(path):
+    """(data, None) or (None, why) for a JSON file inside this folder."""
+    p = safe_path(path)
+    if not p:
+        return None, "The file must be a file inside this folder, and not one named like a key: {}".format(path)
+    try:
+        return json.loads(p.read_text(encoding="utf-8-sig")), None
+    except (OSError, UnicodeDecodeError, ValueError):
+        return None, "{} is not a file this script can read as JSON.".format(path)
+
+
+def optional_json(path, default):
+    """The JSON object in an optional file (the given one, or the default when it exists), else {}."""
+    use = path or (default if Path(default).is_file() else None)
+    if not use:
+        return {}
+    data, _ = load_json(use)
+    return data if isinstance(data, dict) else {}
+
+
+def business_file(path=None):
+    p = safe_path(path or BF_NAME)
+    return read_text(p) if p else ""
+
+
+def retired_lines(bf):
+    m = RETIRED.search(bf or "")
+    quoted = re.findall(r"\"([^\"\n]{3,300})\"", norm(m.group(1))) if m else []
+    return [k for k in (phrase_key(q) for q in quoted) if len(k) >= 4]
+
+
+def never_lines(bf):
+    m = NEVER_CLAIM.search(bf or "")
+    parts = re.split(r"[;\n]|\"\s*,\s*\"", norm(m.group(1))) if m else []
+    return [k for k in (phrase_key(q) for q in parts) if len(k.split()) >= 2]
+
+
+def image_info(path):
+    """(kind, width, height, bytes) read from a PNG or JPEG header, or None when it is neither."""
+    try:
+        size = os.path.getsize(str(path))
+        with open(str(path), "rb") as f:
+            head = f.read(262144)
+    except OSError:
+        return None
+    if head[:8] == b"\x89PNG\r\n\x1a\n" and len(head) >= 24:
+        w, h = struct.unpack(">II", head[16:24])
+        return "png", w, h, size
+    if head[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(head):
+            if head[i] != 0xFF:
+                i += 1
+                continue
+            marker = head[i + 1]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                h, w = struct.unpack(">HH", head[i + 5:i + 9])
+                return "jpeg", w, h, size
+            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+                i += 2
+                continue
+            i += 2 + struct.unpack(">H", head[i + 2:i + 4])[0]
+        return "jpeg", 0, 0, size
+    return None
+
+
+# --- small helpers ------------------------------------------------------------------------------------------------------
+
+def secs(stamp):
+    m = STAMP.match(str(stamp or "").strip())
+    return None if not m else int(m.group(1) or 0) * 3600 + int(m.group(2)) * 60 + int(m.group(3))
+
+
+def real_date(d):
+    try:
+        return datetime.date(*[int(x) for x in str(d).split("-")]) if re.match(r"^\d{4}-\d{2}-\d{2}$", str(d)) else None
+    except ValueError:
+        return None
+
+
+def has(d, key, typ=str):
+    """True when d[key] is there with the right type and is not empty."""
+    v = d.get(key) if isinstance(d, dict) else None
+    if typ is bool:
+        return isinstance(v, bool)
+    if typ is int:
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+    return isinstance(v, typ) and bool(v if not isinstance(v, str) else v.strip())
+
+
+def missing(d, spec, label, what, fix):
+    """One FIX for each field in spec ({name: type}) that d lacks."""
+    for name, typ in spec.items():
+        if not has(d, name, typ):
+            fix.append((label, "Add {} to {}.".format(name, what), name))
+
+
+def tagged_link(pack):
+    """The pack's link with its tags, or '' when it has no link."""
+    link = ((pack.get("description") or {}).get("link") or {}) if isinstance(pack.get("description"), dict) else {}
+    url = str(link.get("url") or "").strip()
+    if not url:
+        return ""
+    tags = [(k, str(link.get(k) or "").strip()) for k in ("utm_source", "utm_medium", "utm_campaign", "utm_content")]
+    query = "&".join("{}={}".format(k, v) for k, v in tags if v)
+    return url + (("&" if "?" in url else "?") + query if query else "")
+
+
+def chapter_lines(pack):
+    return ["{} {}".format(str(c.get("at", "")).strip(), str(c.get("label", "")).strip()) for c in pack.get("chapters") or [] if isinstance(c, dict)]
+
+
+def pasted_description(pack):
+    """The description exactly as the member pastes it: the top, the body, then one chapter per line."""
+    d = pack.get("description") if isinstance(pack.get("description"), dict) else {}
+    parts = [str(d.get("top") or "").strip(), str(d.get("body") or "").strip(), "\n".join(chapter_lines(pack))]
+    return "\n\n".join(p for p in parts if p).replace("{link}", tagged_link(pack))
+
+
+def pinned_comment(pack):
+    return str(pack.get("pinned_comment") or "").replace("{link}", tagged_link(pack))
+
+
+def chosen_title(pack):
+    titles = [t for t in pack.get("titles") or [] if isinstance(t, dict)]
+    pick = pack.get("title_pick")
+    i = pick - 1 if isinstance(pick, int) and not isinstance(pick, bool) and 1 <= pick <= len(titles) else 0
+    return str(titles[i].get("text") or "") if titles else ""
+
+
+# --- the disclosure sheet -----------------------------------------------------------------------------------------------
+
+def check_disclosure(item, fix, look, where="disclosure"):
+    d = item.get("disclosure")
+    if not isinstance(d, dict):
+        fix.append(("disclosure", "Answer the six disclosure questions for this video; none is filled in for you.", where))
+        return
+    if not real_date(d.get("answered_on")):
+        fix.append(("disclosure", "Add the date the disclosure sheet was answered (answered_on).", where))
+    known = {"ai_altered": ("answer", ("yes", "no")), "testimonials_results": ("answer", ("yes", "no")), "music": ("source", MUSIC),
+             "client_release": ("answer", RELEASE), "paid_promotion": ("answer", ("yes", "no")), "made_for_kids": ("answer", ("no", "yes"))}
+    ans = {}
+    for name, (field, allowed) in known.items():
+        v = d.get(name).get(field) if isinstance(d.get(name), dict) else None
+        if v not in allowed:
+            fix.append(("disclosure", "Answer {} ({}); it has no default.".format(name, " or ".join(allowed)), where))
+        ans[name] = v
+    get = lambda name, field: str((d.get(name) or {}).get(field) or "").strip() if isinstance(d.get(name), dict) else ""  # noqa: E731
+    people = [p for p in item.get("people") or [] if isinstance(p, dict)]
+    brief = " ".join(str(x) for x in (item.get("style"), (item.get("thumbnail") or {}).get("picture") if isinstance(item.get("thumbnail"), dict) else "",
+                                      " ".join(str(b) for b in item.get("beats") or []), item.get("notes")) if x)
+    if ans["ai_altered"] == "yes" and not get("ai_altered", "what"):
+        fix.append(("disclosure", "AI or altered content is answered yes: say what was made or altered.", where))
+    if ans["ai_altered"] == "no" and FAKE_PEOPLE.search(brief):
+        fix.append(("disclosure", "The pack names an avatar, a cloned voice or generated people, and the AI answer is no. One of them is wrong.", where))
+    if ans["ai_altered"] == "no" and not get("ai_altered", "why_no") and str(item.get("style")) == "voice-over":
+        look.append(("disclosure", "A voice-over with the AI answer no: add one line on why (your own voice, real footage).", where))
+    if ans["testimonials_results"] == "yes":
+        if not get("testimonials_results", "proof"):
+            fix.append(("disclosure", "Testimonials or results are in this video: name the proof (Business File, proof vault).", where))
+        if any("video" not in (p.get("scope") or []) for p in people):
+            fix.append(("disclosure", "A person in this video has no 'video' in their permission. Ask first, or leave them out.", where))
+    if ans["client_release"] == "not-yet" and any("client" in str(p.get("who", "")).lower() for p in people):
+        fix.append(("disclosure", "A client appears and the release is not on file yet. Get the release before filming or publishing.", where))
+    if ans["paid_promotion"] == "yes" and (d.get("paid_promotion") or {}).get("said_in_video") is not True:
+        fix.append(("disclosure", "Paid promotion is answered yes: it must also be said in the video itself.", where))
+    if ans["made_for_kids"] == "yes":
+        look.append(("disclosure", "Made for kids is answered yes. End screens and cards are off then, and it is almost never right for this channel.", where))
+    if ans["music"] == "other":
+        look.append(("disclosure", "Music from another source: check you may use it, and name the license.", where))
+    if ans["music"] == "licensed" and not get("music", "license"):
+        look.append(("music", "Licensed music: name the license in the pack, and keep the receipt.", where))
+    desc = item.get("description") if isinstance(item.get("description"), dict) else {}
+    if desc.get("affiliate") is True and not re.search(r"\bcommission\b|\bi\s+(?:earn|get\s+paid)\b", pasted_description(item), re.I):
+        look.append(("disclosure", "An affiliate link needs plain words beside it, such as 'I earn a commission if you buy through this link'.", where))
+
+
+# --- a Short ------------------------------------------------------------------------------------------------------------
+
+def short_fields(s):
+    """(text, where, kind) for every line of a Short the member will paste or say."""
+    out = [(s.get("point"), "point", "body")]
+    hook, cta, yt, tt = (s.get(k) if isinstance(s.get(k), dict) else {} for k in ("hook", "cta", "youtube", "tiktok"))
+    out += [(hook.get("said"), "hook, said", "title"), (hook.get("on_screen"), "hook, on screen", "title")]
+    out += [(b, "beat {}".format(i + 1), "body") for i, b in enumerate(s.get("beats") or []) if isinstance(b, str)]
+    out += [(b, "on-screen line {}".format(i + 1), "body") for i, b in enumerate(s.get("on_screen") or []) if isinstance(b, str)]
+    out += [(cta.get("said"), "the ask, said", "body"), (cta.get("shown"), "the ask, shown", "body"),
+            (yt.get("title"), "YouTube title", "title"), (yt.get("description"), "YouTube description", "body"), (tt.get("caption"), "TikTok caption", "body")]
+    return [(t, w, k) for t, w, k in out if isinstance(t, str) and t.strip()]
+
+
+def short_words(s):
+    hook = s.get("hook") if isinstance(s.get("hook"), dict) else {}
+    return " ".join(str(x) for x in [hook.get("said"), hook.get("on_screen")] + list(s.get("beats") or []) + list(s.get("on_screen") or []) if x)
+
+
+def cut_overlap(a, b):
+    """The share of the shorter cut that both Shorts cover, when both are cut from the same long video (0 to 1)."""
+    ca, cb = (x.get("cut") if isinstance(x.get("cut"), dict) else {} for x in (a, b))
+    a0, a1, b0, b1 = secs(ca.get("from_at")), secs(ca.get("to_at")), secs(cb.get("from_at")), secs(cb.get("to_at"))
+    if None in (a0, a1, b0, b1) or a.get("from") != b.get("from") or a1 <= a0 or b1 <= b0:
+        return 0.0
+    return max(0, min(a1, b1) - max(a0, b0)) / float(min(a1 - a0, b1 - b0))
+
+
+def check_duplicates(shorts, fix, look):
+    """shorts: [(id, data)] in order. Compares every pair once."""
+    for i, (ia, a) in enumerate(shorts):
+        for ib, b in shorts[i + 1:]:
+            hook = similarity((a.get("hook") or {}).get("said") if isinstance(a.get("hook"), dict) else "", (b.get("hook") or {}).get("said") if isinstance(b.get("hook"), dict) else "")
+            alike = max(hook, similarity(short_words(a), short_words(b)))
+            where = "{} and {}".format(ia, ib)
+            if alike >= 0.8 or cut_overlap(a, b) > 0.8:
+                fix.append(("duplicate", "These two Shorts are nearly the same (the hook, the words or the cut). Give each its own point, or drop one.", where))
+            elif alike >= 0.5:
+                look.append(("duplicate", "These two Shorts are close. Check each makes its own point.", where))
+    opens = [" ".join(re.findall(r"[a-z0-9']+", norm((s.get("hook") or {}).get("said") if isinstance(s.get("hook"), dict) else "").lower())[:4]) for _, s in shorts]
+    for i in range(len(opens) - 2):
+        if opens[i] and len(opens[i].split()) == 4 and opens[i] == opens[i + 1] == opens[i + 2]:
+            look.append(("duplicate", "Three Shorts in a row open with the same four words. Vary the opening.", shorts[i + 2][0]))
+            break
+
+
+def check_short(s, fix, look, ctx, path=None, alone=True):
+    """One Short. ctx: {'retired', 'never', 'channel', 'plan', 'log'}. path: its file, to find the long video and its siblings."""
+    missing(s, {"id": str, "kind": str, "from": str, "seconds": int, "ratio": str, "point": str, "hook": dict, "beats": list, "cta": dict,
+                "related_video": str, "youtube": dict, "disclosure": dict}, "short", "the Short file", fix)
+    sid = str(s.get("id") or "this Short")
+    if has(s, "kind") and s.get("kind") != "short":
+        fix.append(("short", "kind is 'short' in a Short file.", "kind"))
+    hook, cta, yt = (s.get(k) if isinstance(s.get(k), dict) else {} for k in ("hook", "cta", "youtube"))
+    if isinstance(s.get("hook"), dict):
+        missing(hook, {"said": str, "on_screen": str}, "short", "the hook", fix)
+    if isinstance(s.get("youtube"), dict):
+        missing(yt, {"title": str, "description": str}, "short", "the YouTube text", fix)
+    seconds = s.get("seconds") if has(s, "seconds", int) else None
+    if seconds is not None and seconds > SHORT_MAX_SECONDS:
+        fix.append(("short-length", "A Short is at most 180 seconds; this one is {}. Cut it to one idea.".format(int(seconds)), "seconds"))
+    elif seconds is not None and not 30 <= seconds <= 60:
+        look.append(("short-length", "{} seconds: one idea usually fits in 30 to 60.".format(int(seconds)), "seconds"))
+    if has(s, "ratio") and s.get("ratio") not in ("9:16", "1:1"):
+        fix.append(("short-length", "A Short is vertical (9:16) or square (1:1), not {}.".format(s.get("ratio")), "ratio"))
+    if len(str(yt.get("title") or "")) > TITLE_MAX or re.search(r"[<>]", str(yt.get("title") or "")):
+        fix.append(("title-length", "The title is at most 100 characters and has no angle bracket.", "YouTube title"))
+    if len(str(yt.get("description") or "")) > DESCRIPTION_MAX or re.search(r"[<>]", str(yt.get("description") or "")):
+        fix.append(("description-length", "The description is at most 5,000 characters and has no angle bracket.", "YouTube description"))
+    skip = [x for x in (str(s.get("id") or ""), str(s.get("from") or "")) if x]
+    claims = False
+    for text, where, kind in short_fields(s):
+        f, l = text_problems(text, where, kind, ctx.get("retired", ()), ctx.get("never", ()), skip)
+        fix += f
+        look += l
+        if not claims and hit(LINK_CLAIM, norm(text)):
+            claims = True
+            fix.append(("link-claim", "A link in a Short's description or comments is not clickable. Point at the related video or the first link on your channel page.", where))
+        if TAP_CARD.search(norm(text)):
+            look.append(("link-claim", "'Tap the card': Shorts have no cards. Say where to go another way.", where))
+        if where in ("YouTube description", "TikTok caption") and BARE_URL.search(norm(text)):
+            look.append(("link-claim", "A web address here shows as plain text, not a link.", where))
+        if LEANS.search(norm(text)):
+            look.append(("stand-alone", "This leans on another video. A Short should make sense alone.", where))
+    if isinstance(s.get("cta"), dict):
+        if not has(cta, "said") or not has(cta, "shown"):
+            fix.append(("cta-end", "The ask is both said and shown, in the last seconds.", "the ask"))
+        if cta.get("route") not in ROUTES:
+            fix.append(("link-claim", "The ask goes to the related video or the first link on your channel page (route: related-video or channel-link).", "the ask"))
+        if has(cta, "seconds_from_end", int) and cta["seconds_from_end"] > 10:
+            look.append(("cta-end", "The ask starts {} seconds from the end; YouTube's own guide says the last 5.".format(int(cta["seconds_from_end"])), "the ask"))
+    long_pack = None
+    if has(s, "related_video") and path is not None:
+        lp = Path(path).resolve().parent.parent / "packs" / "{}.json".format(s["related_video"])
+        if not lp.is_file():
+            fix.append(("related", "The related video names a pack that is not there: {}.".format(s["related_video"]), "related_video"))
+        else:
+            long_pack, _ = load_json(lp)
+            long_pack = long_pack if isinstance(long_pack, dict) else None
+    if long_pack and real_date(s.get("publish_date")) and real_date(long_pack.get("publish_date")) and real_date(s["publish_date"]) < real_date(long_pack["publish_date"]):
+        look.append(("related", "This Short is dated before its long video, so the related link has nothing to point at yet.", "publish_date"))
+    check_disclosure(s, fix, look)
+    d = s.get("disclosure") if isinstance(s.get("disclosure"), dict) else {}
+    music = d.get("music") if isinstance(d.get("music"), dict) else {}
+    if seconds is not None and seconds > 60 and music.get("source") in ("licensed", "other") and not str(music.get("license") or "").strip():
+        fix.append(("music", "A Short over one minute with a music claim is blocked everywhere. Use no music, YouTube Audio Library music, or name the license.", "disclosure"))
+    master = s.get("master") if isinstance(s.get("master"), dict) else {}
+    if master.get("from_app") is True:
+        fix.append(("master", "This file was downloaded from another app and may carry its mark. Use the clean file the Video Director exported.", "master"))
+    elif OTHER_APP.search(str(master.get("file") or "")):
+        look.append(("master", "The master file is named after another app. Check it is the clean export with no app's mark.", "master"))
+    reels = s.get("reels") if isinstance(s.get("reels"), dict) else {}
+    if set(reels) - {"handoff"} or "instagram" in s:
+        fix.append(("reels", "Take the Instagram caption or cover out of the Short file. The Social Engine writes those from the hand-off file.", "reels"))
+    goes = ((ctx.get("plan") or {}).get("rhythm") or {}).get("shorts_go_to") or []
+    if "instagram" in goes and path is not None and not (Path(path).resolve().parent.parent / "handoff" / "social-engine-{}.md".format(sid)).is_file():
+        look.append(("reels", "Instagram is in the plan and the hand-off file for the Social Engine is not written yet.", "reels"))
+    if alone and path is not None:
+        others, folder = [], Path(path).resolve().parent
+        ids = [x for x in (long_pack or {}).get("shorts") or [] if isinstance(x, str) and x != sid]
+        ids += [e.get("id") for e in ((ctx.get("log") or {}).get("published") or []) if isinstance(e, dict) and e.get("kind") == "short"][-12:]
+        for other in dict.fromkeys(i for i in ids if isinstance(i, str) and i != sid and ID.match(i)):
+            data, _ = load_json(folder / "{}.json".format(other))
+            if isinstance(data, dict):
+                others.append((other, data))
+        f2, l2 = [], []
+        check_duplicates([(sid, s)] + others, f2, l2)
+        fix += [x for x in f2 if sid in x[2]]
+        look += [x for x in l2 if sid in x[2]]
+
+
+# --- a pack -------------------------------------------------------------------------------------------------------------
+
+def pack_fields(p):
+    """(text, where, kind) for every line of a pack the member will paste or say."""
+    out = [(t.get("text"), "title {}".format(i + 1), "title") for i, t in enumerate(p.get("titles") or []) if isinstance(t, dict)]
+    thumb, first, desc, ask, end = (p.get(k) if isinstance(p.get(k), dict) else {} for k in ("thumbnail", "first_30", "description", "ask", "end_screen"))
+    out += [(thumb.get("words"), "thumbnail words", "thumb"), (first.get("question_said"), "first 30 seconds, the question", "body"),
+            (first.get("answer"), "first 30 seconds, the answer", "body"), (first.get("words"), "first 30 seconds", "body"),
+            (desc.get("top"), "description, first lines", "body"), (desc.get("body"), "description", "body"),
+            (p.get("pinned_comment"), "pinned comment", "body"), (ask.get("said"), "the ask, said", "body"), (ask.get("shown"), "the ask, shown", "body"),
+            (end.get("next_video"), "end screen", "body"), (p.get("playlist"), "playlist", "body")]
+    out += [(c.get("label"), "chapter {}".format(i + 1), "body") for i, c in enumerate(p.get("chapters") or []) if isinstance(c, dict)]
+    out += [(t, "tag {}".format(i + 1), "body") for i, t in enumerate(p.get("tags") or []) if isinstance(t, str)]
+    return [(t, w, k) for t, w, k in out if isinstance(t, str) and t.strip()]
+
+
+def check_chapters(p, fix, look):
+    ch = [c for c in p.get("chapters") or [] if isinstance(c, dict)]
+    times = [secs(c.get("at")) for c in ch]
+    if len(ch) < 3:
+        fix.append(("chapters", "At least 3 chapters; this pack has {}.".format(len(ch)), "chapters"))
+    if None in times or any(not str(c.get("label") or "").strip() or re.match(r"^\s*[-\u2012-\u2015|:]", str(c.get("label"))) for c in ch):
+        fix.append(("chapters", "Write each chapter as a time, a space and a label (00:00 Label), with no dash between them.", "chapters"))
+        return
+    if times and times[0] != 0:
+        fix.append(("chapters", "The first chapter starts at 00:00.", "chapter 1"))
+    for i in range(1, len(times)):
+        if times[i] <= times[i - 1]:
+            fix.append(("chapters", "Chapter times go up; chapter {} does not.".format(i + 1), "chapter {}".format(i + 1)))
+            break
+        if times[i] - times[i - 1] < 10:
+            fix.append(("chapters", "Each chapter is at least 10 seconds; chapter {} is shorter.".format(i), "chapter {}".format(i)))
+            break
+    if p.get("status") == "ready" and p.get("chapters_final") is not True:
+        look.append(("chapters", "These are planned times; set them from the final cut.", "chapters"))
+
+
+def check_image(spec, kind, fix, look):
+    """kind: 'long', 'short' or 'banner'. spec: the thumbnail or banner object."""
+    label = "banner" if kind == "banner" else "thumbnail"
+    name = spec.get("file")
+    if not name:
+        return False
+    p = safe_path(str(name))
+    info = image_info(p) if p else None
+    if not info:
+        fix.append((label, "The {} file must be a JPG or PNG inside this folder: {}.".format(label, name), label))
+        return True
+    _, w, h, size = info
+    if kind == "banner":
+        if size > BANNER_MAX_BYTES or w < 2048 or h < 1152:
+            fix.append((label, "A banner is at least 2048 x 1152 and at most 6 MB; this one is {} x {}.".format(w, h), label))
+        elif w < 2560 or h < 1440:
+            look.append((label, "The banner is under the recommended 2560 x 1440.", label))
+        return True
+    if size > THUMB_MAX_BYTES:
+        fix.append((label, "A thumbnail file is at most 50 MB.", label))
+    wide = kind == "long"
+    ratio_ok = abs(w * 9 - h * 16) <= 16 * 2 if wide else abs(w * 16 - h * 9) <= 16 * 2
+    if not ratio_ok or (w if wide else h) < 640:
+        fix.append((label, "A {} thumbnail is {}, at least 640 {}; this one is {} x {}.".format(
+            "long video" if wide else "Short", "16:9" if wide else "9:16", "wide" if wide else "tall", w, h), label))
+    elif (w < 1280 or h < 720) if wide else (w < 720 or h < 1280):
+        look.append((label, "The thumbnail is smaller than 1280 x 720. A larger one stays sharp on a TV.", label))
+    return True
+
+
+def check_pack(p, fix, look, ctx, path=None):
+    missing(p, {"id": str, "kind": str, "status": str, "publish_date": str, "pillar": str, "question": str, "structure": str, "style": str,
+                "titles": list, "thumbnail": dict, "first_30": dict, "chapters": list, "description": dict, "pinned_comment": str,
+                "end_screen": dict, "ask": dict, "disclosure": dict}, "pack", "the pack", fix)
+    pid = str(p.get("id") or "")
+    for name, allowed in (("kind", ("long",)), ("status", ("draft", "ready", "published")), ("structure", STRUCTURES), ("style", STYLES)):
+        if has(p, name) and p.get(name) not in allowed:
+            fix.append(("pack", "{} is one of: {}.".format(name, ", ".join(allowed)), name))
+    if pid and not ID.match(pid):
+        fix.append(("pack", "The id is the publish date and a short slug, such as 2027-01-05-kitchen-remodel-cost.", "id"))
+    if has(p, "publish_date") and not real_date(p["publish_date"]):
+        fix.append(("pack", "publish_date is a real date written 2027-01-05.", "publish_date"))
+    thumb, first, desc, ask, end = (p.get(k) if isinstance(p.get(k), dict) else {} for k in ("thumbnail", "first_30", "description", "ask", "end_screen"))
+    titles = [t for t in p.get("titles") or [] if isinstance(t, dict)]
+    channel = ctx.get("channel") or {}
+
+    # limits
+    for i, t in enumerate(titles):
+        text = str(t.get("text") or "")
+        if len(text) > TITLE_MAX or re.search(r"[<>]", text):
+            fix.append(("title-length", "A title is at most 100 characters and has no angle bracket; this one is {}.".format(len(text)), "title {}".format(i + 1)))
+    if len(titles) == 1:
+        fix.append(("title-count", "Write 2 or 3 title options, so there is a choice and something to test.", "titles"))
+    elif len(titles) > 3:
+        look.append(("title-count", "{} title options; test and compare takes up to 3.".format(len(titles)), "titles"))
+    pick = p.get("title_pick")
+    if pick is not None and not (isinstance(pick, int) and not isinstance(pick, bool) and 1 <= pick <= max(1, len(titles))):
+        fix.append(("pack", "title_pick is the number of the chosen option, counted from 1.", "title_pick"))
+    pasted = pasted_description(p)
+    if len(pasted) > DESCRIPTION_MAX or re.search(r"[<>]", pasted):
+        fix.append(("description-length", "The description as pasted is at most 5,000 characters and has no angle bracket; this one is {}.".format(len(pasted)), "description"))
+    tags = [t for t in p.get("tags") or [] if isinstance(t, str)]
+    if len(",".join(tags)) > TAGS_MAX:
+        fix.append(("tags-length", "Tags are at most 500 characters in total; these are {}.".format(len(",".join(tags))), "tags"))
+    check_chapters(p, fix, look)
+    if not check_image(thumb, "long", fix, look) and p.get("status") == "ready":
+        look.append(("thumbnail", "The pack is marked ready and has no thumbnail file yet.", "thumbnail"))
+    if len(re.findall(r"\S+", str(thumb.get("words") or ""))) > 4:
+        look.append(("thumbnail", "More than four words on a thumbnail are hard to read on a phone.", "thumbnail words"))
+
+    # the text rules, on every line the member pastes or says
+    skip = [pid] if pid else []
+    for text, where, kind in pack_fields(p):
+        f, l = text_problems(text, where, kind, ctx.get("retired", ()), ctx.get("never", ()), skip)
+        fix += f
+        look += l
+    for where, text in (("thumbnail picture", thumb.get("picture")), ("thumbnail layout", thumb.get("layout")), ("thumbnail words", thumb.get("words"))):
+        if isinstance(text, str) and hit(FAKE_THUMB, norm(text)):
+            fix.append(("clickbait", "The thumbnail brief asks for a fake play button, a fake alert, or a person or logo that is not in the video.", where))
+            break
+
+    # the package is paid off
+    labels = [phrase_key(c.get("label")) for c in p.get("chapters") or [] if isinstance(c, dict) and c.get("label")]
+    stamps = [str(c.get("at")).strip() for c in p.get("chapters") or [] if isinstance(c, dict)]
+
+    def in_video(text):
+        k = phrase_key(text)
+        return bool(k) and (any(l and l in k for l in labels) or any(s and s in str(text) for s in stamps) or "first 30 seconds" in k or "opening" in k)
+    for i, t in enumerate(titles):
+        if not has(t, "pays_at"):
+            fix.append(("delivers", "Say where the video pays off this title (a chapter label or its time).", "title {}".format(i + 1)))
+        elif not in_video(t["pays_at"]):
+            fix.append(("delivers", "This title is paid off at a chapter that is not in the pack: {}.".format(str(t["pays_at"])[:60]), "title {}".format(i + 1)))
+    if isinstance(p.get("thumbnail"), dict):
+        missing(thumb, {"words": str, "picture": str, "layout": str}, "pack", "the thumbnail brief", fix)
+        if not has(thumb, "delivers"):
+            fix.append(("delivers", "Say where the video delivers what the thumbnail says.", "thumbnail"))
+        elif has(thumb, "words") and not words(thumb["words"]) & (words(chosen_title(p)) | words(p.get("question")) | words(first.get("words")) | words(first.get("answer"))):
+            look.append(("delivers", "The thumbnail words share no word with the title, the question or the opening. Do they belong to this video?", "thumbnail words"))
+
+    # the first 30 seconds
+    if isinstance(p.get("first_30"), dict):
+        if not has(first, "question_said") or not has(first, "answer"):
+            fix.append(("first-30", "The opening says the question aloud and gives the direct answer in two sentences.", "first 30 seconds"))
+        if has(first, "words") and GREETING.search(norm(first["words"])):
+            fix.append(("first-30", "Open on the question, not a greeting, an announcement or an intro.", "first 30 seconds"))
+        if len(re.findall(r"\S+", str(first.get("words") or ""))) > 85:
+            look.append(("first-30", "The opening runs past about 85 words, which is more than 30 seconds for most speakers.", "first 30 seconds"))
+        if len([x for x in re.split(r"(?<=[.!?])\s+", str(first.get("answer") or "").strip()) if x]) > 2:
+            look.append(("first-30", "The direct answer is longer than two sentences.", "first 30 seconds, the answer"))
+
+    # one question
+    title = chosen_title(p)
+    if title.count("?") >= 2:
+        look.append(("one-question", "The title asks two questions. One video answers one.", "title"))
+    q = words(p.get("question"))
+    if q and all(len(q & words(x)) < max(1, (len(q) + 1) // 2) for x in (title, first.get("question_said"), first.get("words"), desc.get("top"))):
+        look.append(("one-question", "The question is not in the title, the opening or the first lines of the description.", "question"))
+    if path is not None and has(p, "question"):
+        mine = phrase_key(p["question"])
+        for other in sorted(Path(path).resolve().parent.glob("*.json")):
+            if other.resolve() == Path(path).resolve():
+                continue
+            data, _ = load_json(other)
+            if isinstance(data, dict) and phrase_key(data.get("question")) == mine and data.get("id") != p.get("id"):
+                fix.append(("one-question", "Another pack asks the same question: {}. One question, one video.".format(data.get("id") or other.name), "question"))
+                break
+    m = re.match(r"^\W*(\d{1,2})\s+[A-Za-z]", title)
+    n_ch = len(labels)
+    if m and n_ch >= 3 and int(m.group(1)) not in (n_ch, n_ch - 1, n_ch - 2):
+        look.append(("clickbait", "The title says {} and the pack has {} chapters. Does the video deliver that many?".format(m.group(1), n_ch), "title"))
+
+    # the link
+    link = desc.get("link") if isinstance(desc.get("link"), dict) else {}
+    url = str(link.get("url") or "").strip()
+    points = re.search(r"\blink\b|\bdescription\b", str(ask.get("where") or "") + " " + str(ask.get("said") or ""), re.I)
+    if isinstance(p.get("description"), dict):
+        missing(desc, {"top": str, "body": str}, "pack", "the description", fix)
+        if points and not url:
+            fix.append(("link", "The ask points at a link and the description has none. Add the one link.", "description"))
+        elif url and not url.lower().startswith("https://"):
+            fix.append(("link", "The link starts with https://.", "description link"))
+        if url:
+            bare = [u for u in URL.findall(pasted + " " + pinned_comment(p)) if u.split("?")[0].rstrip("/") == url.split("?")[0].rstrip("/") and "utm_content=" + pid not in u]
+            if link.get("utm_source") != "youtube" or link.get("utm_content") != pid or bare:
+                fix.append(("link-tag", "Tag the link with utm_source=youtube and utm_content={}, and write it as {{link}} so the tags are always there.".format(pid or "<the pack id>"), "description link"))
+            top2 = "\n".join([l for l in pasted.splitlines() if l.strip()][:2])
+            if tagged_link(p) not in top2:
+                look.append(("link-top", "The link is not in the first two lines of the description, where a viewer sees it without opening it.", "description"))
+            if len(URL.findall(top2)) > 1:
+                look.append(("one-ask", "More than one link in the first two lines. One video, one next step.", "description"))
+            if channel and channel.get("feature_access") != "advanced":
+                look.append(("link-access", "Your channel is not at advanced feature access yet, so this link shows as plain text. Check Feature eligibility in YouTube Studio.", "description link"))
+    if isinstance(p.get("ask"), dict):
+        missing(ask, {"said": str, "shown": str, "where": str}, "pack", "the ask", fix)
+        if len(set(m.group(0).lower().split()[0] for m in ASK_VERBS.finditer(str(ask.get("said") or "")))) > 1:
+            look.append(("one-ask", "The close asks for more than one thing. Pick the one next step.", "the ask, said"))
+    if end.get("website_link") is True and channel.get("partner_program") is not True:
+        fix.append(("link-claim", "An end screen can link to a website only in the YouTube Partner Program. Point it at the next video or a playlist.", "end screen"))
+
+    # disclosure, stage, Shorts
+    check_disclosure(p, fix, look)
+    stage = p.get("stage")
+    if stage not in STAGES:
+        look.append(("stage", "This video has no target stage, or one this checker does not know. Pick one of: {}.".format(", ".join(STAGES)), "stage"))
+    elif stage == "unaware" and OFFER_ASK.search(str(ask.get("said") or "") + " " + str(ask.get("shown") or "")):
+        look.append(("stage", "The ask is the offer and the video is aimed at unaware viewers. An offer is for viewers who already know you.", "stage"))
+    listed = [x for x in p.get("shorts") or [] if isinstance(x, str)]
+    if not 2 <= len(listed) <= 3:
+        look.append(("shorts-count", "{} Shorts planned from this video; 2 or 3 is the usual number.".format(len(listed)), "shorts"))
+    if path is not None:
+        folder, found = Path(path).resolve().parent.parent / "shorts", []
+        for sid in listed:
+            f = folder / "{}.json".format(sid)
+            data, _ = load_json(f) if ID.match(sid) and f.is_file() else (None, None)
+            if isinstance(data, dict):
+                found.append((sid, data, f))
+        for sid, data, f in found:
+            f2, l2 = [], []
+            check_short(data, f2, l2, ctx, f, alone=False)
+            fix += [(a, b, "{}, {}".format(sid, c)) for a, b, c in f2]
+            look += [(a, b, "{}, {}".format(sid, c)) for a, b, c in l2]
+        check_duplicates([(sid, data) for sid, data, _ in found], fix, look)
+
+
+# --- the channel and the calendar ------------------------------------------------------------------------------------------
+
+def check_channel(c, fix, look, ctx):
+    missing(c, {"handle": str, "name": str, "who_for": str, "feature_access": str, "description": str, "links": list, "one_link": dict},
+            "channel", "the channel file", fix)
+    if has(c, "feature_access") and c["feature_access"] not in ACCESS:
+        fix.append(("channel", "feature_access is one of: {}.".format(", ".join(ACCESS)), "feature_access"))
+    elif has(c, "feature_access") and c["feature_access"] != "advanced":
+        look.append(("access", "The channel is not at advanced feature access: description links show as plain text, and pinning a comment and chapters need it.", "feature_access"))
+    handle = str(c.get("handle") or "").lstrip("@")
+    if has(c, "handle") and not HANDLE.match(handle):
+        fix.append(("handle", "A handle is 3 to 30 characters: letters, numbers, underscore, hyphen or period, none of those three at the start or end.", "handle"))
+    links = [l for l in c.get("links") or [] if isinstance(l, dict)]
+    if len(links) > LINKS_MAX:
+        fix.append(("links-count", "A channel shows at most 14 links; this file has {}.".format(len(links)), "links"))
+    for i, l in enumerate(links):
+        if not has(l, "label") or not has(l, "url") or l.get("kind") not in LINK_KINDS or not str(l.get("url")).lower().startswith("https://"):
+            fix.append(("channel", "Each link has a label, an https address and a kind ({}).".format(", ".join(LINK_KINDS)), "link {}".format(i + 1)))
+    lead = [i for i, l in enumerate(links) if l.get("kind") in ("opt-in", "booking")]
+    if lead and lead[0] != 0:
+        fix.append(("first-link", "Put the opt-in or booking link first: it is the one that shows beside the Subscribe button.", "links"))
+    elif links and not lead:
+        look.append(("first-link", "No opt-in or booking link yet. 'Build my opt-in page' (Lead Capture) makes one.", "links"))
+    if isinstance(c.get("one_link"), dict) and not str(c["one_link"].get("url") or "").lower().startswith("https://"):
+        fix.append(("channel", "one_link holds the one https link every video points at, and where it came from.", "one_link"))
+    banner = c.get("banner") if isinstance(c.get("banner"), dict) else {}
+    check_image(banner, "banner", fix, look)
+    trailer = c.get("trailer") if isinstance(c.get("trailer"), dict) else {}
+    texts = [(c.get("name"), "name", "title"), (c.get("description"), "description", "body"), (banner.get("words"), "banner words", "thumb"),
+             (trailer.get("opening"), "trailer opening", "body"), (trailer.get("ask"), "trailer ask", "body")]
+    texts += [(l.get("label"), "link {} label".format(i + 1), "body") for i, l in enumerate(links)]
+    texts += [(pl.get("name"), "playlist {}".format(i + 1), "body") for i, pl in enumerate(c.get("playlists") or []) if isinstance(pl, dict)]
+    for text, where, kind in texts:
+        if isinstance(text, str):
+            f, l = text_problems(text, where, kind, ctx.get("retired", ()), ctx.get("never", ()))
+            fix += f
+            look += l
+    if has(trailer, "opening") and GREETING.search(norm(trailer["opening"])):
+        fix.append(("first-30", "Open the trailer on the buyer's question, not a greeting or an intro.", "trailer opening"))
+
+
+def check_calendar(cal, fix, look, plan=None):
+    slots = cal.get("slots")
+    if not isinstance(slots, list) or not slots:
+        fix.append(("calendar", "The calendar holds a list of slots.", "slots"))
+        return
+    plan = plan if isinstance(plan, dict) else {}
+    topics = {t.get("id"): t for t in plan.get("topics") or [] if isinstance(t, dict)}
+    pillars = [x.get("id") for x in plan.get("pillars") or [] if isinstance(x, dict)]
+    if plan:
+        if not 3 <= len(pillars) <= 4:
+            fix.append(("calendar", "The plan holds 3 or 4 pillars; it has {}.".format(len(pillars)), "plan, pillars"))
+        rhythm = plan.get("rhythm") if isinstance(plan.get("rhythm"), dict) else {}
+        if rhythm.get("cadence") not in CADENCES:
+            fix.append(("calendar", "The cadence is a word: {}.".format(" or ".join(CADENCES)), "plan, rhythm"))
+        for tid, t in topics.items():
+            if not has(t, "question") or t.get("pillar") not in pillars:
+                fix.append(("calendar", "Each topic has a question and names one of the plan's pillars.", "plan, topic {}".format(tid)))
+                break
+    longs, seen, no_stage = [], {}, []
+    for i, s in enumerate(slots):
+        where = "slot {}".format(i + 1)
+        if not isinstance(s, dict) or not real_date(s.get("date")) or s.get("kind") not in ("long", "short") or s.get("status") not in SLOT_STATUS:
+            fix.append(("calendar", "Each slot has a real date, a kind (long or short) and a status ({}).".format(", ".join(SLOT_STATUS)), where))
+            continue
+        if s["status"] == "moved" or s["kind"] != "long":
+            continue
+        longs.append(real_date(s["date"]))
+        topic = topics.get(s.get("topic")) or {}
+        key = phrase_key(topic.get("question")) or (str(s.get("topic")) if s.get("topic") else "")
+        if key and key in seen:
+            fix.append(("one-question", "Two planned videos ask the same question ({} and {}). One question, one video.".format(seen[key], s["date"]), where))
+        elif key:
+            seen[key] = s["date"]
+        if plan and s.get("topic") and s.get("topic") not in topics:
+            fix.append(("calendar", "This slot names a topic that is not in the plan: {}.".format(s.get("topic")), where))
+        if s.get("stage") not in STAGES:
+            no_stage.append(s["date"])
+    if no_stage:
+        look.append(("stage", "{} planned video{} with no target stage, or one this checker does not know.".format(len(no_stage), "" if len(no_stage) == 1 else "s"), ", ".join(no_stage[:3])))
+    longs.sort()
+    gaps = [(b - a).days for a, b in zip(longs, longs[1:])]
+    if any(g > 14 for g in gaps):
+        look.append(("rhythm", "There are more than 14 days between two long videos. Every two weeks is a fine rhythm; keep going.", "slots"))
+    if any((longs[i + 1] - longs[i]).days < 7 for i in range(len(longs) - 1)):
+        look.append(("rhythm", "Two long videos sit inside 7 days, which is more than the cadence plans. One good video beats two rushed ones.", "slots"))
+
+
+# --- output -----------------------------------------------------------------------------------------------------------------
+
+def tell(text):
+    """The text with each python3 command written the way this computer starts Python."""
+    return str(text).replace("python3 ", PY + " ") if PY != "python3" else str(text)
+
+
+def script(name):
+    """How to run a sibling script from the folder the member works in."""
+    here = str(Path(__file__).resolve().parent)
+    try:
+        rel = os.path.relpath(here, str(Path.cwd()))
+    except ValueError:
+        rel = here
+    if rel.startswith(".."):
+        rel = here
+    return "python3 {}/{}".format(rel.replace(os.sep, "/"), name)
+
+
+def report(head, fix, look, nxt):
+    print(head)
+    for label, text, where in fix[:SHOWN]:
+        print("FIX: {}: {} [{}]".format(label, text, where))
+    if len(fix) > SHOWN:
+        print("      and {} more to fix, shown once these are done.".format(len(fix) - SHOWN))
+    room = max(0, SHOWN - len(fix))
+    for label, text, where in look[:room]:
+        print("LOOK: {}: {} [{}]".format(label, text, where))
+    if len(look) > room:
+        print("      and {} more to look at.".format(len(look) - room))
+    print("\n{} to fix, {} to look at.".format(len(fix), len(look)))
+    print("NEXT: " + tell(nxt))
+    return 1 if fix else 0
+
+
+def usage(msg, nxt=None):
+    print(msg)
+    print("NEXT: " + tell(nxt or "Run: {} pack youtube/packs/<id>.json (or: short FILE, channel FILE, calendar FILE, text FILE, rules, version)".format(script("yt_check.py"))))
+    return 2
+
+
+def opt(args, name):
+    if name in args:
+        i = args.index(name)
+        return args[i + 1] if i + 1 < len(args) else ""
+    return None
+
+
+OPTIONS = ("--file", "--channel", "--plan", "--log")
+
+
+def main(argv):
+    if argv and argv[0] == "version":
+        print("YouTube Engine scripts {}".format(VERSION))
+        print("NEXT: Compare this with the version in SKILL.md; when they differ, set up the YouTube Engine on this computer again.")
+        return 0
+    if argv and argv[0] == "rules":
+        print(BACKSTOP)
+        print(ENGLISH)
+        for label, f, l, src in RULES:
+            print("{} [{}]: {} ({})".format(label, "; ".join(k for k, v in (("FIX", f), ("LOOK", l)) if v),
+                                              " ".join("{}: {}".format(k, v) for k, v in (("FIX", f), ("LOOK", l)) if v), src))
+        print("It cannot see: {}.".format("; ".join(CANNOT_SEE)))
+        print("NEXT: Read every line against references/safety.md first; this check comes after.")
+        return 0
+    if not argv or argv[0] not in ("pack", "short", "channel", "calendar", "text"):
+        return usage("Say what to check: pack, short, channel, calendar, text, rules or version.")
+    cmd, args = argv[0], argv[1:]
+    files = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in OPTIONS)]
+    if len(files) != 1 or any(a.startswith("--") and a not in OPTIONS for a in args):
+        return usage("Give exactly one file to check.")
+    for name in OPTIONS:
+        v = opt(args, name)
+        if v == "" or (v and not safe_path(v)):
+            return usage("{} needs a file inside this folder after it.".format(name))
+    bf = business_file(opt(args, "--file"))
+    ctx = {"retired": retired_lines(bf), "never": never_lines(bf)}
+    fix, look = [], []
+    name = files[0]
+    again = "Fix each FIX line, then run: {} {} {}".format(script("yt_check.py"), cmd, name)
+    if cmd == "text":
+        p = safe_path(name)
+        if not p:
+            return usage("The file must be a file inside this folder, and not one named like a key: {}".format(name))
+        for i, line in enumerate(read_text(p).splitlines()):
+            f, l = text_problems(line, "line {}".format(i + 1), "title", ctx["retired"], ctx["never"])
+            fix += f
+            look += l
+        return report("Checked {}.".format(name), fix, look, again if fix else "The text is clear. Show it to the member.")
+    data, err = load_json(name)
+    if err:
+        return usage(err)
+    if not isinstance(data, dict):
+        return usage("{} should hold one {} written as {{...}}.".format(name, cmd))
+    if cmd == "channel":
+        check_channel(data, fix, look, ctx)
+        return report("Checked the channel file.", fix, look, again if fix else
+                      "Show the member the channel text one element at a time; they change it in YouTube Studio with their own hands.")
+    plan = optional_json(opt(args, "--plan"), "youtube/plan.json")
+    if cmd == "calendar":
+        check_calendar(data, fix, look, plan)
+        return report("Checked the calendar.", fix, look, again if fix else "Build the calendar page: {} calendar".format(script("yt_page.py")))
+    ctx.update(channel=optional_json(opt(args, "--channel"), "youtube/channel.json"), plan=plan, log=optional_json(opt(args, "--log"), "youtube/log.json"))
+    ident = str(data.get("id") or "") if ID.match(str(data.get("id") or "")) else "<id>"
+    if cmd == "short":
+        check_short(data, fix, look, ctx, safe_path(name))
+        goes = (plan.get("rhythm") or {}).get("shorts_go_to") or [] if isinstance(plan.get("rhythm"), dict) else []
+        page = "{} build {} youtube/Publish-{}.html".format(script("yt_page.py"), name, ident)
+        nxt = again if fix else ("Write the hand-off for the Social Engine: {} reel {}. Then the member says 'Write my Reel' in the Social Engine and gives it that file."
+                                 .format(script("yt_page.py"), name) if "instagram" in goes else "Build the page: " + page)
+        return report("Checked the Short {}.".format(ident), fix, look, nxt)
+    check_pack(data, fix, look, ctx, safe_path(name))
+    page = "{} build {} youtube/Publish-{}.html".format(script("yt_page.py"), name, ident)
+    nxt = again if fix else ("Read each LOOK line with the member. Then build the page: " + page if look else "Build the page: " + page)
+    return report("Checked the pack {}.".format(ident), fix, look, nxt)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
