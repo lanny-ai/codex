@@ -22,8 +22,14 @@ does not know is listed as not read and never guessed. It reads commas, semicolo
 order mark, UTF-16, any line ending, and leaves a Total row out. A row is tied to a video by its title, its YouTube id (from
 the link kept with yt_log.py published) or its pack id; a row that matches nothing is counted and left out.
 
+Numbers are right or absent. "4,2", "4.2%" and "4,2 %" all read as 4.2, whatever separates the columns. A number that can
+be read two ways (1,234 seconds: one thousand, or one and a bit), or a row with more cells than the header (a decimal
+comma written without quotes), is left out and named in inspect and in the card; it is never guessed. When a file holds
+several rows for one video (one row per day), the counts are added up and the rates, durations and viewer counts, which
+cannot be added up honestly, are left out and named.
+
 Rules it keeps: every number is labeled typed, export or log. What nobody recorded reads "not recorded", never zero. A video
-is compared only with the member's own earlier videos, by their median, once three earlier ones exist. Subscriber count is
+is compared only with the member's own earlier videos, by the middle value of them, once three earlier ones exist. Subscriber count is
 never a goal here and is never read. Raw views are labeled "counts every start". At most one thing to change.
 
 Output: lines, then exactly one NEXT line. Exit 0 done, 1 refused (nothing written), 2 bad command.
@@ -33,10 +39,10 @@ sys.dont_write_bytecode = True  # noqa: E402
 for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which cannot print every character in a title
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
-import csv, datetime, io, json, os, re, statistics, tempfile  # noqa: E402
+import csv, datetime, io, json, math, os, re, statistics  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-VERSION = "1.0"
+VERSION = "1.1"
 PY = "py" if os.name == "nt" else "python3"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
@@ -119,33 +125,25 @@ def a_date(s, name):
 
 def in_folder(name, what, ends=None):
     p = yc.safe_path(name)
-    if not p or (ends and p.suffix.lower() not in ends):
-        raise Bad("{} must be a {}file inside this folder, not .env or a file named like a key: {}".format(what, "{} ".format(" or ".join(ends)) if ends else "", name))
+    if not p:
+        raise Bad(yc.why_not(name))
+    if ends and p.suffix.lower() not in ends:
+        raise Bad("{} must be a {} file: {}".format(what, " or ".join(ends), name))
     return p
 
 
 def read_obj(name):
-    if not Path(name).is_file():
-        return None
-    data, _ = yc.load_json(name)
-    return data if isinstance(data, dict) else None
+    """The JSON object in a file; None when there is no such file. A file that is there and does not load stops the run
+    (yc.Damaged): a damaged log is never read as "no videos"."""
+    return yc.json_file(name)
 
 
 def write_text(name, text):
-    """Through a temporary file, so a stop halfway never leaves half a file."""
+    """Whole or not at all (a temporary file, then swapped in). A card's .json keeps one previous copy as .bak."""
     path = yc.safe_path(name, must_exist=False)
     if not path:
-        raise Bad("{} must be inside this folder, with no link that leaves it.".format(name))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + ".", suffix=".part")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
-            f.write(text)
-        os.replace(tmp, str(path))
-    except BaseException:
-        if os.path.exists(tmp):
-            os.remove(tmp)
-        raise
+        raise Bad(yc.why_not(name))
+    yc.write_file(path, text, backup=str(name).endswith(".json"))
 
 
 # --- numbers ----------------------------------------------------------------------------------------------------------------
@@ -154,34 +152,64 @@ def clean(cell):
     return re.sub(r"[\s\u00a0\u202f]+", " ", str(cell if cell is not None else "")).strip()
 
 
-def plain_number(cell, comma_decimal=False):
-    """A number from a cell ("1,234", "4.2%", "1 234"), or None when the cell is empty or not a number. Never a guess."""
+TWO_WAYS = object()  # a cell that reads as two different numbers: left out and named, never guessed
+SUMMED = ("views", "engaged_views", "impressions")  # counts that can be added up over several rows for one video
+
+
+def plain_number(cell, kind="count"):
+    """A number from a cell: "1,234", "1.234,5", "4.2%", "4,2 %", "1 234". None when the cell is empty or not a number;
+    TWO_WAYS when it can be read as two different numbers. The reading never depends on what separates the columns."""
     if isinstance(cell, bool):
         return None
     if isinstance(cell, (int, float)):
         return float(cell)
-    t = clean(cell).rstrip("%").replace(" ", "")
-    t = t.replace(".", "").replace(",", ".") if comma_decimal else t.replace(",", "")
-    return float(t) if re.fullmatch(r"\d+(?:\.\d+)?", t) else None
+    t = clean(cell).rstrip("%").replace(" ", "").replace("'", "")
+    if re.fullmatch(r"\d+", t):
+        return float(t)
+    m = re.fullmatch(r"(\d+)([.,])(\d+)", t)
+    if m:  # one mark
+        whole, _, frac = m.groups()
+        if len(frac) != 3 or whole.startswith("0") or len(whole) > 3:
+            return float(whole + "." + frac)          # 4,2 and 4.25: a decimal mark
+        if kind == "count":
+            return float(whole + frac)                # a count is whole, so 1,234 and 1.234 are one thousand two hundred thirty-four
+        if kind == "percent":
+            return float(whole + "." + frac)          # a percentage cannot be in the thousands
+        return TWO_WAYS                               # seconds: one thousand, or one and a bit
+    if "," in t and "." in t:  # both marks: the last one is the decimal mark, the other groups thousands
+        last = max(t.rfind(","), t.rfind("."))
+        group = "." if t[last] == "," else ","
+        head, frac = t[:last], t[last + 1:]
+        if not frac.isdigit() or not re.fullmatch(r"\d{1,3}(?:" + re.escape(group) + r"\d{3})+", head):
+            return None
+        return float(head.replace(group, "") + "." + frac)
+    if re.fullmatch(r"\d{1,3}(?:,\d{3})+|\d{1,3}(?:\.\d{3})+", t):
+        return float(re.sub(r"[.,]", "", t))
+    return None
 
 
-def seconds(cell, comma_decimal=False):
+def seconds(cell):
     """Seconds from "3:10", "0:03:10" or a number of seconds; None when it is neither."""
     m = yc.STAMP.match(clean(cell)) if isinstance(cell, str) else None
     if m and int(m.group(2)) < 60 * (1 if m.group(1) else 100) and int(m.group(3)) < 60:
         return float(int(m.group(1) or 0) * 3600 + int(m.group(2)) * 60 + int(m.group(3)))
-    return plain_number(cell, comma_decimal)
+    return plain_number(cell, "time")
 
 
-def value_of(key, cell, where, comma_decimal=False):
-    """The value for a metric, or None when the cell holds none. A value outside what is sane is refused, never trimmed."""
+def value_of(key, cell, where):
+    """The value for a metric; None when the cell holds none; TWO_WAYS when it can be read two ways. A value that is not a
+    number at all, below zero or outside what is sane is refused, never trimmed."""
     kind = KIND[key]
-    v = seconds(cell, comma_decimal) if kind == "time" else plain_number(cell, comma_decimal)
-    if v is None:
-        return None
+    v = seconds(cell) if kind == "time" else plain_number(cell, kind)
+    if v is None or v is TWO_WAYS:
+        return v
+    if not math.isfinite(v):
+        raise Refused("{} for {} is not a number ({}). Nothing was written.".format(LABEL[key], where, str(cell)[:20]))
+    if v < 0:
+        raise Refused("{} for {} is below zero ({}). That reads as a typing mistake. Nothing was written.".format(LABEL[key], where, show_number(v)))
     if kind == "count":
         if v != int(v):
-            return None
+            return TWO_WAYS if isinstance(cell, str) else None
         if v > BIG:
             raise Refused("{} for {} is {:,}, more than this scorecard takes for one video ({:,}). That reads as a typing or export mistake. Nothing was written.".format(
                 LABEL[key], where, int(v), BIG))
@@ -225,15 +253,22 @@ def header_key(h):
     return re.sub(r"[^a-z0-9]+", "", re.sub(r"\([^)]*\)", "", clean(h).lower()))
 
 
+MAX_EXPORT = 5000000  # bytes
+
+
 def read_table(path):
-    """(header cells, rows, the separator's name, True when a comma is the decimal mark) for an export file."""
-    text = decode(Path(path).read_bytes()[:5000000]).replace("\r\n", "\n").replace("\r", "\n").lstrip("\ufeff")
+    """(header cells, rows, the separator's name) for an export file."""
+    if Path(path).stat().st_size > MAX_EXPORT:
+        raise Refused("{} is larger than this script reads (5 MB), so nothing was read from it. Export a shorter date range, or type the numbers.".format(yc.shown(path)))
+    text = decode(Path(path).read_bytes()).replace("\r\n", "\n").replace("\r", "\n").lstrip("\ufeff")
+    if "\x00" in text or sum(1 for ch in text[:4000] if ord(ch) < 32 and ch not in "\n\t") > 8:
+        raise Refused("{} does not read as a text table (it looks like another kind of file). Nothing was read from it.".format(yc.shown(path)))
     lines = [l for l in text.split("\n") if l.strip()]
     if not lines:
         raise Refused("{} is empty. Nothing was read from it.".format(path))
     sep = max((",", ";", "\t"), key=lambda s: lines[0].count(s))
     rows = [[clean(c) for c in r] for r in csv.reader(io.StringIO("\n".join(lines)), delimiter=sep)]
-    return rows[0], [r for r in rows[1:] if any(r)], {",": "commas", ";": "semicolons", "\t": "tabs"}[sep], sep == ";"
+    return rows[0], [r for r in rows[1:] if any(r)], {",": "commas", ";": "semicolons", "\t": "tabs"}[sep]
 
 
 def columns(header):
@@ -260,7 +295,7 @@ def said_of(what):
 
 def videos_known():
     """{id: {kind, title, published, keys}} for every pack and Short here. keys are what an export row may call the video."""
-    log = read_obj(FOLDER + "/log.json") or {}
+    log = yc.log_file(FOLDER + "/log.json") or {}
     out = {}
     for sub, kind in (("packs", "long"), ("shorts", "short")):
         for f in sorted((Path(FOLDER) / sub).glob("*.json")):
@@ -271,7 +306,7 @@ def videos_known():
             out[d["id"]] = {"kind": kind, "title": title if isinstance(title, str) else None, "published": None, "keys": {d["id"].casefold()}}
             if isinstance(title, str) and title.strip():
                 out[d["id"]]["keys"].add(clean(title).casefold())
-    for e in log.get("published") or []:
+    for e in yc.lst(log.get("published")):
         if isinstance(e, dict) and e.get("id") in out and yc.real_date(e.get("date")):
             out[e["id"]]["published"] = e["date"]
             m = YT_ID.search(str(e.get("url") or ""))
@@ -297,13 +332,17 @@ def is_total(cells):
 
 def read_export(path, known):
     """What one export file holds: {"kind", "rows": {id: {key: value}}, "terms": [...], "search": n, "for": id, ...}."""
-    header, rows, sep, comma_decimal = read_table(path)
+    header, rows, sep = read_table(path)
     found, unused, unread = columns(header)
     info = {"file": str(path), "header": header, "found": found, "unused": unused, "unread": unread, "sep": sep, "count": len(rows),
-            "rows": {}, "terms": [], "search": None, "for": named_in(path, known), "unmatched": 0, "total": 0, "kind": None}
+            "rows": {}, "terms": [], "search": None, "for": named_in(path, known), "unmatched": 0, "total": 0, "kind": None,
+            "matched": 0, "repeats": {}, "two_ways": [], "wide": 0, "left_out": {}}
     if "video" in found:
         info["kind"] = "videos"
+        per = {}
         for r in rows:
+            while r and not r[-1]:
+                r = r[:-1]
             cells = [r[i] for i in found["video"] if i < len(r)]
             if is_total(cells):
                 info["total"] += 1
@@ -312,11 +351,29 @@ def read_export(path, known):
             if not vid:
                 info["unmatched"] += 1
                 continue
+            info["matched"] += 1
+            rec = per.setdefault(vid, [])
+            if len(r) > len(header):  # a decimal comma written without quotes shifts every cell after it: nothing in this row can be trusted
+                info["wide"] += 1
+                continue
+            got = {}
             for key, i in found.items():
                 if key in KIND and i < len(r):
-                    v = value_of(key, r[i], "{} in {}".format(vid, Path(path).name), comma_decimal)
-                    if v is not None:
-                        info["rows"].setdefault(vid, {})[key] = v
+                    v = value_of(key, r[i], "{} in {}".format(vid, Path(path).name))
+                    if v is TWO_WAYS:
+                        info["two_ways"].append((vid, key, r[i]))
+                    elif v is not None:
+                        got[key] = v
+            rec.append(got)
+        for vid, recs in per.items():
+            if len(recs) <= 1:
+                info["rows"][vid] = dict(recs[0]) if recs else {}
+                continue
+            # Several rows for one video (one row per day): counts are added up; what cannot be added up honestly is left out.
+            info["repeats"][vid] = len(recs)
+            doubtful = {k for v, k, _ in info["two_ways"] if v == vid}
+            info["rows"][vid] = {k: sum(x[k] for x in recs if k in x) for k in SUMMED if any(k in x for x in recs) and k not in doubtful}
+            info["left_out"][vid] = [k for k, _, _ in METRICS if k not in SUMMED and any(k in x for x in recs)]
     elif "search_term" in found or "traffic_source" in found:
         info["kind"] = "terms" if "search_term" in found else "traffic"
         col = found.get("search_term", found.get("traffic_source"))
@@ -326,13 +383,34 @@ def read_export(path, known):
             if not name or is_total([name]):
                 info["total"] += 1 if name else 0
                 continue
-            v = value_of("views", r[found["views"]], Path(path).name, comma_decimal) if "views" in found and found["views"] < len(r) else None
+            v = value_of("views", r[found["views"]], Path(path).name) if "views" in found and found["views"] < len(r) and len(r) <= len(header) else None
+            if v is TWO_WAYS:
+                info["two_ways"].append((None, "views", r[found["views"]]))
+                v = None
             ranked.append((-(v or 0), n, name, v))
         if info["kind"] == "terms":
             info["terms"] = [yc.norm(name)[:TERM_MAX] for _, _, name, _ in sorted(ranked)[:MOST_TERMS]]
         else:
             info["search"] = next((v for _, _, name, v in ranked if header_key(name) == "youtubesearch" and v is not None), None)
     return info
+
+
+def honest_notes(info, known, name):
+    """What an export left out, and why, in plain words: for inspect and for the card."""
+    out = []
+    called = lambda vid: "\"{}\"".format(known[vid]["title"]) if vid in known and known[vid].get("title") else "one video"  # noqa: E731
+    for vid, n in sorted(info["repeats"].items()):
+        left = [LABEL[k].lower() for k in info["left_out"].get(vid, [])]
+        out.append("{}: {} rows for {}, so this file has more than one row per video (one row per day, it seems). The counts were added up{}. "
+                   "Use the table with one row per video, or type those numbers.".format(
+                       name, n, called(vid), "; {} cannot be added up honestly and {} left out".format(", ".join(left), "was" if len(left) == 1 else "were") if left else ""))
+    for vid, key, cell in info["two_ways"]:
+        out.append("{}: {} for {} is written \"{}\", which can be read two ways, so it was left out. Type that number instead.".format(
+            name, LABEL[key].lower(), called(vid) if vid else "a row", str(cell)[:20]))
+    if info["wide"]:
+        out.append("{}: {} more cells than the header (a decimal comma written without quotes does that), so {} numbers were left out. Type them instead.".format(
+            name, "1 row has" if info["wide"] == 1 else "{} rows have".format(info["wide"]), "its" if info["wide"] == 1 else "their"))
+    return out
 
 
 def cmd_inspect(args):
@@ -353,8 +431,9 @@ def cmd_inspect(args):
         lines.append("Columns it has no rule for (not read; nothing is guessed):")
         lines += ["  {}".format(h) for h in info["unread"]]
     if info["kind"] == "videos":
-        lines.append("Rows: {} tied to a video of yours, {} tied to none (left out){}.".format(
-            len(info["rows"]), info["unmatched"], ", and the Total row is left out" if info["total"] else ""))
+        lines.append("Rows: {} tied to {} of yours, {} tied to none (left out){}.".format(
+            info["matched"], "1 video" if len(info["rows"]) == 1 else "{} videos".format(len(info["rows"])), info["unmatched"],
+            ", and the Total row is left out" if info["total"] else ""))
         if info["unmatched"] and not info["rows"]:
             lines.append("A row is tied to a video by its title, its YouTube id (kept when the published link is logged) or its pack id.")
     elif info["kind"] == "terms":
@@ -366,6 +445,7 @@ def cmd_inspect(args):
     else:
         lines.append("No column here names a video, a search term or a traffic source, so this script would read nothing from the file.")
         return say(lines, "Type the numbers instead (the typed file at the top of yt_scorecard.py); typed numbers always work.", 0)
+    lines += ["Left out: " + n.split(": ", 1)[1] for n in honest_notes(info, known, Path(args[0]).name)]
     return say(lines, "If a column you need is listed as not read, type that number instead. Then: {}".format(
         me("period --from <date> --to <date> --export {}".format(args[0]))))
 
@@ -391,16 +471,20 @@ def read_typed(name, known, notes):
     if data is None:
         raise Refused("{} is not a file this script can read as typed numbers (one {{...}} with \"videos\"). Nothing was written.".format(name))
     nums, terms, leaves, chan, chan_terms = {}, {}, {}, {}, []
-    vids = data.get("videos") if isinstance(data.get("videos"), dict) else {}
+    if "videos" in data and not isinstance(data["videos"], dict):
+        raise Refused("In the typed file, \"videos\" must be written as {...}, with one entry for each video id. Nothing was written.")
+    vids = data.get("videos") or {}
     for odd in sorted(set(data) - {"videos", "channel"}):
         notes.append("Typed file: \"{}\" is not read{}.".format(odd, " ({})".format(NEVER_A_GOAL) if "subscriber" in odd.lower() else ""))
     for vid, rec in vids.items():
         if vid not in known:
             raise Refused("The typed file names {}, and there is no pack or Short here with that id. Nothing was written.".format(vid))
-        for k, v in (rec if isinstance(rec, dict) else {}).items():
+        if not isinstance(rec, dict):
+            raise Refused("The typed numbers for {} must be written as {{...}}, such as {{\"views\": 520}}. Nothing was written.".format(vid))
+        for k, v in rec.items():
             if k in KIND:
                 got = value_of(k, v, vid)
-                if got is None:
+                if got is None or got is TWO_WAYS:
                     raise Refused("The typed {} for {} is not a number this script can read ({}). Nothing was written.".format(LABEL[k].lower(), vid, str(v)[:30]))
                 nums.setdefault(vid, {})[k] = got
             elif k == "search_terms":
@@ -415,7 +499,7 @@ def read_typed(name, known, notes):
     for k, v in (data.get("channel") if isinstance(data.get("channel"), dict) else {}).items():
         if k in CHANNEL_KEYS:
             got = value_of(k, v, "the channel")
-            if got is None:
+            if got is None or got is TWO_WAYS:
                 raise Refused("The typed {} for the channel is not a number this script can read. Nothing was written.".format(LABEL[k].lower()))
             chan[k] = got
         elif k == "search_terms":
@@ -483,15 +567,32 @@ def one_change(videos):
         return ("On the next video, make the first 30 seconds pay off the title sooner. This one earned the click and viewers left early, and a high click-through with a "
                 "low view duration is how YouTube itself describes clickbait.")
     if verdict("click_through") == "below":
-        return "On the next video, rewrite the title options and the thumbnail brief: click-through was below your own median."
+        return "On the next video, rewrite the title options and the thumbnail brief: click-through was below your usual."
     if verdict("average_view_duration") == "below":
-        return "On the next video, tighten the first 30 seconds: the question, then the direct answer. View duration was below your own median."
+        return "On the next video, tighten the first 30 seconds: the question, then the direct answer. View duration was below your usual."
     if verdict("views_from_search") == "below":
-        return "On the next video, put the buyer's question in the title in their own words: views from search were below your own median."
+        return "On the next video, put the buyer's question in the title in their own words: views from search were below your usual."
     return None
 
 
 # --- period -----------------------------------------------------------------------------------------------------------------
+
+def partly_inside(log, start, end, key):
+    """The weeks with this number in the log that overlap the period without lying wholly inside it, as "2027-W05"."""
+    out = []
+    for w, rec in sorted((log.get("numbers") or {}).items()) if isinstance(log.get("numbers"), dict) else []:
+        m = re.fullmatch(r"(\d{4})-W(\d{2})", str(w))
+        if not m or not isinstance(rec, dict) or isinstance(rec.get(key), bool) or not isinstance(rec.get(key), int):
+            continue
+        try:
+            monday = datetime.datetime.strptime("{}-1".format(w), "%G-W%V-%u").date()
+        except ValueError:
+            continue
+        sunday = monday + datetime.timedelta(days=6)
+        if monday <= end and sunday >= start and not (start <= monday and sunday <= end):
+            out.append(w)
+    return out
+
 
 def weeks_inside(start, end):
     d = start + datetime.timedelta(days=(7 - start.weekday()) % 7)
@@ -530,7 +631,7 @@ def line_for(key, v):
     text = "- {}: {} ({}{})".format(LABEL[key], show(key, n["value"]), n["source"], "; " + EVERY_START if key == "views" else "")
     c = v["compare"].get(key)
     if c and "median" in c:
-        text += ": {} your own median of {} ({} earlier {})".format(c["verdict"], show(key, c["median"]), c["of"], "long videos" if v["kind"] == "long" else "Shorts")
+        text += ": {} your usual, {} (the middle of your {} earlier {})".format(c["verdict"], show(key, c["median"]), c["of"], "long videos" if v["kind"] == "long" else "Shorts")
     elif c:
         text += ": " + NOT_ENOUGH
     return text
@@ -548,7 +649,12 @@ def cmd_period(args):
     known, log = videos_known()
     if not Path(FOLDER).is_dir():
         raise Refused("There is no youtube/ folder here yet. Nothing was written.")
+    today = yc.today()
+    if start > today:
+        raise Refused("That period has not started yet (it begins {}). A scorecard reads what has happened. Nothing was written.".format(yc.nice_date(start)))
     notes = []
+    if end >= today:
+        notes.append("This period is not over yet (it runs to {}), so these are part-way numbers. Run it again after that day.".format(yc.nice_date(end)))
     nums, terms, leaves, chan, chan_terms = read_typed(typed_name, known, notes) if typed_name else ({}, {}, {}, {}, [])
     numbers = {vid: {k: {"value": v, "source": "typed"} for k, v in rec.items()} for vid, rec in nums.items()}
     term_src = {vid: {"value": t, "source": "typed"} for vid, t in terms.items() if t}
@@ -566,9 +672,11 @@ def cmd_period(args):
             notes.append("{}: {} tied to no video of yours and left out.".format(Path(name).name, "1 row was" if info["unmatched"] == 1 else "{} rows were".format(info["unmatched"])))
         if info["total"]:
             notes.append("{}: the Total row was left out.".format(Path(name).name))
+        notes += honest_notes(info, known, Path(name).name)
         for vid, rec in info["rows"].items():
+            src = "export, added up from {} rows".format(info["repeats"][vid]) if vid in info["repeats"] else "export"
             for k, v in rec.items():
-                numbers.setdefault(vid, {}).setdefault(k, {"value": v, "source": "export"})
+                numbers.setdefault(vid, {}).setdefault(k, {"value": v, "source": src})
         if info["kind"] == "terms" and info["terms"]:
             if info["for"]:
                 term_src.setdefault(info["for"], {"value": info["terms"], "source": "export"})
@@ -602,6 +710,11 @@ def cmd_period(args):
             totals[key] = {"value": sum(typed_vals), "source": "typed"}
         elif weeks:
             totals[key] = {"value": sum(weeks), "source": "log"}
+        part = partly_inside(log, start, end, key)
+        if part and not typed_vals:
+            notes.append("{} recorded for {} {} only partly inside this period, so {} not counted here. Use a period of whole weeks (Monday to Sunday), "
+                         "or type the number.".format("Sign-ups" if key == "signups" else "Calls", "the week" if len(part) == 1 else "the weeks", " and ".join(part) +
+                                                      (" is" if len(part) == 1 else " are"), "it is" if len(part) == 1 else "they are"))
     for key in CHANNEL_KEYS:
         if key in channel:
             totals[key] = channel[key]
@@ -616,6 +729,9 @@ def cmd_period(args):
         if key in KIND:
             tot["text"] = show(key, tot["value"])  # as a person reads it; yt_log.py file-lines prints this
     change = one_change(videos)
+    if any(str(n.get("source", "")).startswith("export") for v in videos.values() for n in v["numbers"].values()):
+        notes.append("Numbers marked export were read from your file by its column names, which are not confirmed against a real YouTube Studio export. "
+                     "If one looks wrong, type it instead: a typed number always wins.")
     name = "{}-to-{}".format(start.isoformat(), end.isoformat())
     card = {"period": {"from": start.isoformat(), "to": end.isoformat()}, "videos": videos, "totals": totals, "channel_search_terms": channel_terms,
             "change": change, "notes": notes}
@@ -624,7 +740,7 @@ def cmd_period(args):
         t = totals.get(key)
         if not t:
             return "- {}: {}".format(label, NOT_RECORDED)
-        how = ", the {} of {}".format(t["how"], "1 long video" if t["of"] == 1 else "{} long videos".format(t["of"])) if t.get("how") else ""
+        how = ", the {} of {} long videos".format("middle" if t["how"] == "median" else "sum", t["of"]) if t.get("how") and t["of"] > 1 else ""
         return "- {}: {} ({}{})".format(label, show(key, t["value"]) if key in KIND else t["value"], t["source"], how)
 
     md = ["# YouTube scorecard: {} to {}".format(yc.nice_date(start), yc.nice_date(end)), "",
@@ -641,8 +757,8 @@ def cmd_period(args):
     if not videos:
         md += ["No video went out in this period and no number was given for one.", ""]
     for vid, v in sorted(videos.items(), key=lambda x: (x[1]["published"] or "9999", x[0])):
-        md.append("### {} ({}, {}{})".format(v["title"] or vid, vid, "long video" if v["kind"] == "long" else "Short",
-                                           ", out {}".format(yc.nice_date(v["published"])) if v["published"] else ", not logged as published"))
+        md.append("### {} ({}{})".format(v["title"] or vid, "long video" if v["kind"] == "long" else "Short",
+                                        ", out {}".format(yc.nice_date(v["published"])) if v["published"] else ", not logged as published"))
         md.append("")
         st = v["search_terms"]
         md.append("- Search terms: {}".format("{} ({})".format(", ".join("\"{}\"".format(x) for x in st["value"]), st["source"]) if st else NOT_RECORDED))
@@ -671,7 +787,7 @@ def cmd_period(args):
     return say(lines, "Read the card with the member, one video at a time. Then print the Business File lines: {} file-lines".format(yc.script("yt_log.py")))
 
 
-def main(argv):
+def card_main(argv):
     try:
         if argv and argv[0] == "inspect":
             return cmd_inspect(argv[1:])
@@ -684,10 +800,15 @@ def main(argv):
         return 2
     except Refused as e:
         return say([str(e)], "Check the number or the file, or type the numbers instead, then run this again. Typed numbers always work.", 1)
+    except BrokenPipeError:
+        raise
     except OSError as e:
         return say(["A file could not be read or written ({}). Nothing was written.".format(e.strerror or "the folder cannot be used")],
                    "Check the youtube/ folder can be written to, then run this again.", 1)
 
 
+main = yc.safely(card_main)
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    yc.finish(main)

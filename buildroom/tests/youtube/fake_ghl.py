@@ -56,8 +56,11 @@ class Fake:
                 for k, v in (headers or {}).items():
                     self.send_header(k, v)
                 self.send_header("Content-Length", str(len(data)))
-                self.end_headers()
-                self.wfile.write(data)
+                try:
+                    self.end_headers()
+                    self.wfile.write(data)
+                except (BrokenPipeError, ConnectionResetError):  # the client was stopped while its answer was on the way (a test does that on purpose)
+                    pass
 
             def go(self, method):
                 n = int(self.headers.get("Content-Length") or 0)

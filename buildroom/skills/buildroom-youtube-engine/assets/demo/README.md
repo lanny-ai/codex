@@ -18,7 +18,7 @@ is familiar; filming and editing are the Video Director's time. GoHighLevel is o
    TikTok left off because Dana's buyers are not there.
 5. `scorecard-2027-01-04-to-2027-01-31.md`: the review after four weeks. Every number says where it came from; what nobody recorded
    says so and is never a zero. Each video is compared only with Dana's own earlier ones. The newest video kept viewers
-   for less time than her own median, so the card names one thing to change. The export it read is made up, and the
+   for less time than her usual, so the card names one thing to change. The export it read is made up, and the
    header names of a real YouTube Studio export are not confirmed.
 
 Say plainly that these numbers are invented and are not what anyone should expect. Plan on 6 to 12 months and 30 to 50

@@ -8,7 +8,7 @@ Platform facts carry their source type and date (`platform-facts.md` explains th
 
 `python3 <skill>/scripts/yt_page.py build youtube/packs/<id>.json` writes `youtube/Publish-<id>.html`; the same command takes a Short file. It runs the checker first and writes nothing while a FIX line is left. Every LOOK line still open is shown at the top of the page in plain words, with no rule label.
 
-The page is labeled "Draft, edit before publishing." It holds a copy button for each title option, the description (with the chapters and the tagged link), the tags, the pinned comment and each caption; the thumbnail brief with its size; the six disclosure answers, each beside the screen where the member gives it; the steps below; and a last line: then tell your assistant "I published it on YouTube". It is one column with large buttons, so it reads on a phone, and it prints with no buttons. It is a file on the member's computer and it calls nothing. When the video already has a draft in GoHighLevel Social Planner (`ghl-setup.md`, beta), the page says so in one note: the draft is only a draft, and the altered content answer, the audience setting and paid promotion are still set in YouTube Studio by hand.
+The page is labeled "Draft, edit before publishing." It holds a copy button for each title option, the description (with the chapters and the tagged link), the tags, the pinned comment and each caption, and the same button again inside each "Paste the ..." step, so the member does not scroll back up for the words; the thumbnail brief with its one size (16:9, at least 640 pixels wide); the six disclosure answers, each beside the screen where the member gives it; the steps below; and a last line: then tell your assistant "I published it on YouTube". It is one column with large buttons, so it reads on a phone, and it prints with no buttons. It is a file on the member's computer and it calls nothing. When the video already has a draft in GoHighLevel Social Planner (`ghl-setup.md`, beta), the page says so in one note: the draft is only a draft, and the altered content answer, the audience setting and paid promotion are still set in YouTube Studio by hand.
 
 Every step line on the page comes from the `STEPS` table in `yt_page.py`, and every entry there carries a source tag from the evidence section below. Never add a step from memory.
 
@@ -35,7 +35,8 @@ The same screens, with these differences:
 
 Run `yt_log.py published --id <id>` when the member says "I published it on YouTube", then walk these, each the member's own click:
 
-- **The pinned comment.** The member pastes it as a comment on their own video, then pins it. Where the pin control sits: confirm on your screen. Pinning needs advanced feature access.
+- **The pinned comment.** The member pastes it as a comment on their own video, then pins it. Where the pin control sits: confirm on your screen. Pinning needs advanced feature access, a level YouTube gives a channel once it has verified the owner or seen enough history (the member's level is under Settings, Channel, Feature eligibility). Until then the comment is posted without pinning, and a link in it shows as plain text.
+- **A channel below advanced access.** The page adds two caveats to the upload steps: the description link shows as plain text, so the video also names the first link on the channel page; and the chapter lines may show only as a plain list of times (confirm on your screen).
 - **The playlist.** Check the video sits in it.
 - **The end screen.** Play the last 20 seconds once and check it shows what was chosen.
 - **A Short's related video.** In YouTube Studio the member opens Content, opens the Short, and sets Related video to the long video it was cut from, once that long video is public. This needs advanced feature access.
@@ -57,7 +58,7 @@ Each of these is worded "confirm on your screen" on the page, with no click path
 
 ## 7. The calendar page
 
-`yt_page.py calendar` writes `youtube/Calendar.html` and one calendar file, `youtube/YouTube-<yyyy-mm>.ics`, which the member opens once. The file holds the publish days and the film days still to come, with no attendee, no organizer and no alarm, and times with no zone, so each calendar reads them as local time. It writes to no calendar.
+`yt_page.py calendar` writes `youtube/Calendar.html` and one calendar file, `youtube/YouTube-<yyyy-mm>.ics`, which the member opens. The file holds the publish days and the film days still to come, with no attendee, no organizer and no alarm, and times with no zone, so each calendar reads them as local time (with no publish time in the plan, a publish day is an all-day entry). Each entry keeps its id when a day moves. Whether a calendar app adds the file on opening or needs an import, and whether a newer file updates the days or adds them again: confirm on your screen. It writes to no calendar. The page is built only when the calendar check has nothing to fix, and that check reads the plan's questions and its publish time too.
 
 ## Evidence: the upload screens
 
@@ -66,7 +67,8 @@ Each of these is worded "confirm on your screen" on the page, with no click path
 - Video elements holds subtitles, the end screen and cards; Checks runs a copyright check; Visibility offers Private, Unlisted, Public and Schedule, and a scheduled video stays private until its time [YouTube official: Help, Upload videos, read Dec 2026].
 - Chapters come from timestamps in the description: the first at 00:00, at least three, each at least 10 seconds [YouTube official: Help, Video chapters, read Dec 2026].
 - A long video's thumbnail is 16:9, at least 640 pixels wide, JPG or PNG, at most 50 MB [YouTube official: Help, Add video thumbnails, read Dec 2026].
-- Custom thumbnails need intermediate access (phone verification); pinning a comment and the related video on a Short need advanced access [YouTube official: Help, Feature access, read Dec 2026].
+- Custom thumbnails need intermediate access (phone verification); pinning a comment, the related video on a Short and chapters need advanced access, which comes with channel history or with ID or video verification [YouTube official: Help, Feature access, read Dec 2026].
+- A long video's description link is clickable only once the channel has advanced feature access, and so are links in comments on a long video [YouTube official: Help, External links, read Dec 2026].
 - The altered content answer is given in the upload flow [YouTube official: Help, Disclosing altered or synthetic content, read Dec 2026].
 - The paid promotion box is for a video a third party paid for or gave something toward [YouTube official: Help, Paid product placements and endorsements, read Dec 2026].
 - Every upload is marked made for kids or not [YouTube official: Help, Made for kids, read Dec 2026].

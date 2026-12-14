@@ -76,6 +76,7 @@ The fourth column is the belief to move, as the Positioning session words it; wh
 
 ## 7. Rhythm and the honest timeline
 
+- **A first-timer starts with one.** A member who has never filmed records one video first, as practice, before the first batch of four. The weekly default stays.
 - **The default:** one long video a week, filmed as a batch of four on one film day a month, with 2 or 3 Shorts cut from each. YouTube's own advice puts a pace that lasts ahead of frequency, and a break carries no penalty (`platform-facts.md`, how YouTube recommends).
 - **When the rhythm slips:** drop to one long video every two weeks rather than stopping. `yt_log.py cadence every-two-weeks` respaces what is planned and keeps what is published.
 - **A video that does not go out moves.** It gets a new date and one plain reason: too big, the wrong time, or keep. Nothing is called late.
@@ -98,14 +99,18 @@ The choice is the member's, made in Phase 0 and recorded as `style`. An avatar o
 ## 9. The calendar (`youtube/calendar.json`)
 
 ```json
-{"slots": [{"date": "2027-01-05", "kind": "long", "video": null, "topic": "T1", "pillar": "P1",
+{"slots": [{"date": "2027-01-05", "kind": "long", "key": "v1", "video": null, "topic": "T1", "pillar": "P1",
+            "stage": "problem-aware", "status": "planned", "moved_from": null, "reason": null},
+           {"date": "2027-01-07", "kind": "short", "parent": "v1", "video": null, "topic": "T1", "pillar": "P1",
             "stage": "problem-aware", "status": "planned", "moved_from": null, "reason": null}],
  "film_days": ["2027-01-02"]}
 ```
 
 - `yt_log.py calendar` writes it from `plan.json`: one long slot per cadence step on the publish day, 2 or 3 Short slots after each, and a film day before each batch of four. The member changes it by telling the session, never by hand.
 - `status` is `planned`, `filmed`, `ready`, `published` or `moved`. No slot is deleted; a moved slot keeps where it moved from and why. `yt_log.py moved` leaves the old slot in place with the status `moved` and the reason, and writes the video on its new day with `moved_from`; `yt_log.py cadence` changes the days of the videos still to come and keeps each first day in `moved_from`.
-- A calendar that exists is never written over: `yt_log.py calendar --add` adds videos after the last one.
+- A calendar that exists is never written over: `yt_log.py calendar --count 4 --add` adds videos after the last one. A calendar file that is there and does not load is never treated as missing: every command stops, names the file, and the one next step is to fix the line or put back `youtube/calendar.json.bak`, the one previous copy the scripts keep.
+- Every long video has a `key` of its own and every Short carries its long video's key as `parent`, so a Short never changes owner when days move. `yt_log.py moved` refuses a day that has gone by and a day that already holds a long video; with `--push`, which the member chooses, the video on that day and each later one move on by one step of the rhythm, each with its own Shorts. `yt_log.py cadence` keeps the next video on its day and puts the later ones on the plan's publish weekday.
+- The checker reads the plan's questions and its publish time before they reach the calendar page and the calendar file. Two long videos on one day is a `rhythm` FIX; a Short that sits before its long video, or more than two weeks after it, is a `rhythm` LOOK.
 - A Short is planned for a date on or after its long video, so the related video link has something to point at.
 - `yt_check.py calendar youtube/calendar.json --plan youtube/plan.json` checks the shape, the 3 or 4 pillars, one question per video, the stage on every slot and the rhythm.
 - Dates are stored as `2027-01-05` and read to the member as "Tue Jan 5"; times are read as "9:00 am". A week is named by its ISO week, such as `2027-W01`.

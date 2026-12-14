@@ -13,7 +13,8 @@ Commands (run from the folder that holds the Business File):
 build, brief and reel also take --file, --channel, --plan and --log, as yt_check.py does; calendar takes --plan.
 
 Every command runs the checker first and writes nothing while a FIX line is left. Every LOOK line still open is shown on
-the page in plain words. Every step line on a page comes from the STEPS table below, and each entry there carries the
+the page in plain words (no rule label, no id, no field name). Each "Paste the ..." step carries its own copy button. yt_check.py
+brief compares a hand-off file, line for line, with what this script writes for it, so a line added by hand is seen. Every step line on a page comes from the STEPS table below, and each entry there carries the
 source tag found in references/publish-steps.md. What is not confirmed is worded "confirm on your screen", with no click path.
 
 Output: FIX lines, LOOK lines, totals, one NEXT line. Exit 0 written, 1 something to fix (nothing written), 2 bad command.
@@ -26,7 +27,7 @@ for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which canno
 import datetime, html, json, os, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-VERSION = "1.0"
+VERSION = "1.1"
 PY = "py" if os.name == "nt" else "python3"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
@@ -45,9 +46,15 @@ LAST = 'Then tell your assistant: "I published it on YouTube".'
 TIMELINE = "Plan on 6 to 12 months and 30 to 50 videos before judging. Nothing on this page promises a result."
 OPTIONS = ("--file", "--channel", "--plan", "--log", "--date")
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
-# A target stage in the words a member reads (topic-system.md, section 5).
-STAGE_WORDS = {"unaware": "do not know they have the problem yet", "problem-aware": "know the problem", "solution-aware": "are comparing solutions",
-               "product-aware": "know you", "most-aware": "are ready to buy"}
+STAGE_WORDS = yc.STAGE_WORDS  # a target stage in the words a member reads (topic-system.md, section 5)
+# Where a note at the top of a page points, in the member's words (never a field name).
+WHERE_WORDS = {"stage": "who the video is for", "slots": "the calendar", "shorts": "the Shorts planned from this video", "titles": "the title options",
+               "publish_date": "the publish date", "seconds": "the length", "disclosure": "your disclosure answers", "master": "the video file",
+               "reels": "Instagram", "feature_access": "your channel's feature access", "question": "the question", "related_video": "the related video",
+               "the log": "your record of comments", "text": "the reply"}
+SCREEN_NOTE = ("In screen order. Every click is yours. These screen names are in English; if your YouTube Studio is in another language, the names differ: "
+               "confirm on your screen.")
+LINK_NOTE = "The long ending on your link is how a sign-up is traced to this video. Paste the link whole."
 STATUS_WORDS = {"planned": "planned", "filmed": "filmed", "ready": "ready to upload", "published": "published", "moved": "moved"}
 
 # Source tags. Each one is in references/publish-steps.md, word for word.
@@ -79,8 +86,13 @@ STEPS = [
      "A square or vertical video of up to 3 minutes becomes a Short by itself. There is no setting to switch.", (T_SHORTS,)),
     ("title", "both", "upload", "Details", "Paste the title.", (T_UPLOAD,)),
     ("description", "long", "upload", "Details", "Paste the description. The chapters and your link are already in it.", (T_UPLOAD,)),
+    ("link-plain", "long", "upload", "Details",
+     "Until your channel has advanced feature access, the link in your description shows as plain text, not a link a viewer can click. "
+     "Say in the video that it is also the first link on your channel page.", (T_LINKS, T_ACCESS)),
     ("chapters", "long", "upload", "Details",
      "Leave the chapter lines as they are: the first at 00:00, at least three, each at least 10 seconds. YouTube reads the chapters from them.", (T_CHAPTERS,)),
+    ("chapters-access", "long", "upload", "Details",
+     "Chapters come with advanced feature access. Until your channel has it, the lines may show only as a plain list of times: confirm on your screen.", (T_ACCESS, T_NOT)),
     ("description-short", "short", "upload", "Details",
      "Paste the description. It holds no web address on purpose: a link in a Short's description or comments is not clickable.", (T_UPLOAD, T_LINKS)),
     ("thumbnail", "long", "upload", "Details",
@@ -103,7 +115,9 @@ STEPS = [
      "Choose Public to publish now, or Schedule and set {when}. A scheduled video stays private until that time. This choice and this click are yours.", (T_UPLOAD,)),
     ("pin", "long", "after", "After it is published",
      "Paste the pinned comment as a comment on your own video, then pin it. Where the pin control sits: confirm on your screen.", (T_NOT,)),
-    ("pin-access", "long", "after", "After it is published", "Pinning a comment needs advanced feature access.", (T_ACCESS,)),
+    ("pin-access", "long", "after", "After it is published",
+     "Pinning a comment needs advanced feature access, " + yc.ACCESS_IS + ". Until your channel has it, post the comment without pinning it; "
+     "a link in it shows as plain text.", (T_ACCESS, T_LINKS)),
     ("playlist-check", "long", "after", "After it is published", "Check the video sits in the playlist: {playlist}.", (T_OURS,)),
     ("end-check", "long", "after", "After it is published", "Play the last 20 seconds once and check the end screen shows what you chose.", (T_OURS,)),
     ("related-long", "long", "after", "After it is published",
@@ -111,7 +125,9 @@ STEPS = [
     ("captions-check", "long", "after", "After it is published", "Read the captions once and correct names and trade terms{terms}.", (T_OURS,)),
     ("related", "short", "after", "After it is published",
      "In YouTube Studio open Content, open this Short, and set Related video to: {long_title}. Do it once that long video is public.", (T_RELATED,)),
-    ("related-access", "short", "after", "After it is published", "The related video on a Short needs advanced feature access.", (T_ACCESS,)),
+    ("related-access", "short", "after", "After it is published",
+     "The related video on a Short needs advanced feature access, " + yc.ACCESS_IS + ". Until your channel has it, say in the Short that the full video is on "
+     "your channel.", (T_ACCESS,)),
     ("reels", "short", "other", "Instagram",
      "For Instagram: say \"Write my Reel\" in the Social Engine and give it this file: {reel_file}. It writes the caption and the cover; you upload the same clean file by hand.", (T_OURS,)),
     ("tiktok", "short", "other", "TikTok",
@@ -231,22 +247,24 @@ def facts(rows):
     return '<dl class="facts">{}</dl>'.format("".join("<dt>{}</dt><dd>{}</dd>".format(E(k), E(v)) for k, v in rows if s(str(v))))
 
 
-def looks_card(look, pid=""):
-    """Every LOOK line still open, in plain words: no rule label and no id."""
+def looks_card(look, pid="", head="Read these again before you publish", lead="The check found nothing that must change. These lines are worth one more look; "
+               "reword them, or keep them if they are right."):
+    """Every LOOK line still open, in plain words: no rule label, no id and no field name."""
     if not look:
         return ""
     def plain(where):
         w = re.sub(re.escape(pid) + r"-s(\d)", r"Short \1", str(where)) if pid else str(where)
-        return re.sub(r"\b\d{4}-\d{2}-\d{2}-[a-z0-9-]+", "another video", w)
+        w = re.sub(r"\b\d{4}-\d{2}-\d{2}-[a-z0-9-]+", "another video", w)
+        if w.startswith("stage"):
+            return WHERE_WORDS["stage"]
+        return ", ".join(WHERE_WORDS.get(x.strip(), x.strip()).replace("_", " ") for x in w.split(", "))
     seen, items = set(), []
     for _, text, where in look:
         line = (text, plain(where))
         if line not in seen:
             seen.add(line)
             items.append('<li>{} <span class="note">(Where: {}.)</span></li>'.format(E(text), E(plain(where))))
-    return card("read-again", "Read these again before you publish",
-                '<p>The check found nothing that must change. These lines are worth one more look; reword them, or keep them if they are right.</p>'
-                '<ul class="plain">{}</ul>'.format("".join(items)), "card looks")
+    return card("read-again", head, '<p>{}</p><ul class="plain">{}</ul>'.format(E(lead), "".join(items)), "card looks")
 
 
 def draft_card(vid):
@@ -275,11 +293,14 @@ def steps_for(kind, when, values, skip=()):
     return out
 
 
-def steps_html(groups, numbered=True):
+def steps_html(groups, numbered=True, copy=None):
+    """copy: {step key: (the id of the words to copy, the button's label)}: a paste step carries its own copy button, so the
+    member does not scroll back up for the words."""
     parts = []
     for screen, rows in groups:
         parts.append("<h3>{}</h3><{} class=\"plain\">{}</{}>".format(
-            E(screen), "ol" if numbered else "ul", "".join('<li data-step="{}">{}</li>'.format(k, E(t)) for k, t in rows), "ol" if numbered else "ul"))
+            E(screen), "ol" if numbered else "ul", "".join('<li data-step="{}">{}{}</li>'.format(
+                k, E(t), copy_row(*copy[k]) if copy and k in copy else "") for k, t in rows), "ol" if numbered else "ul"))
     return "".join(parts)
 
 
@@ -313,7 +334,7 @@ def disclosure_card(item):
 
 def film_day(cal, date):
     d = yc.real_date(date)
-    days = sorted(x for x in (cal or {}).get("film_days") or [] if yc.real_date(x) and d and yc.real_date(x) <= d)
+    days = sorted(x for x in yc.lst((cal or {}).get("film_days")) if yc.real_date(x) and d and yc.real_date(x) <= d)
     return days[-1] if days else None
 
 
@@ -328,7 +349,7 @@ def build_long(pack, look, ctx):
     channel, plan = ctx.get("channel") or {}, ctx.get("plan") or {}
     d = obj(pack, "disclosure")
     kids = obj(d, "made_for_kids").get("answer")
-    tags = [t for t in pack.get("tags") or [] if isinstance(t, str) and t.strip()]
+    tags = [t for t in yc.lst(pack.get("tags")) if isinstance(t, str) and t.strip()]
     playlist = s(pack.get("playlist")) or s(end.get("playlist"))
     values = {"playlist": playlist, "kids": "yes, made for kids" if kids == "yes" else "no, not made for kids",
               "paid": "tick the box, and say it in the video too" if obj(d, "paid_promotion").get("answer") == "yes" else "leave the box empty; nobody paid for this video",
@@ -336,7 +357,7 @@ def build_long(pack, look, ctx):
               "caption_file": " ({})".format(s(caps.get("file"))) if s(caps.get("file")) else " from the Video Director",
               "end": " and ".join(x for x in ("the next video, \"{}\"".format(s(end.get("next_video"))) if s(end.get("next_video")) else "",
                                               "the playlist \"{}\"".format(s(end.get("playlist"))) if s(end.get("playlist")) else "") if x) or "the next video or a playlist",
-              "when": publish_when(pack, plan), "terms": ": " + ", ".join(str(t) for t in caps.get("terms") or []) if caps.get("terms") else ""}
+              "when": publish_when(pack, plan), "terms": ": " + ", ".join(str(t) for t in yc.lst(caps.get("terms"))) if caps.get("terms") else ""}
     skip = set()
     if not playlist:
         skip |= {"playlist", "playlist-check"}
@@ -345,11 +366,15 @@ def build_long(pack, look, ctx):
     if kids == "yes":
         skip.add("end-screen")  # a video made for kids has no end screen
         skip.add("end-check")
-    if not [x for x in pack.get("shorts") or [] if isinstance(x, str)]:
+    if not [x for x in yc.lst(pack.get("shorts")) if isinstance(x, str)]:
         skip.add("related-long")
+    if channel.get("feature_access") == "advanced":
+        skip |= {"link-plain", "chapters-access"}  # these two caveats are only for a channel below advanced access
+    if not yc.tagged_link(pack):
+        skip.add("link-plain")
     title = yc.chosen_title(pack)
-    titles = [t for t in pack.get("titles") or [] if isinstance(t, dict)]
-    pick = titles.index(next(t for t in titles if s(t.get("text")) == s(title))) if titles else 0
+    titles = [t for t in yc.lst(pack.get("titles")) if isinstance(t, dict)]
+    pick = next((i for i, t in enumerate(titles) if s(t.get("text")) == s(title)), 0)
     body = [looks_card(look, pid), draft_card(pid)]
     film = film_day(ctx.get("calendar"), pack.get("publish_date"))
     body.append(card("when", "This video", facts([
@@ -365,13 +390,14 @@ def build_long(pack, look, ctx):
                  "No picture file yet. The Video Director makes it from this brief.")
     body.append(card("thumbnail", "Thumbnail brief", facts([("Words on it", thumb.get("words")), ("Picture", thumb.get("picture")), ("Layout", thumb.get("layout")),
                                                              ("Where the video delivers it", thumb.get("delivers"))]) +
-                     '<p class="note">Spec: 16:9, at least 1280 x 720 (YouTube recommends 3840 x 2160), JPG or PNG, at most 50 MB. {}</p>'.format(E(file_note))))
+                     '<p class="note">Spec: 16:9, at least 640 pixels wide (YouTube recommends 3840 x 2160), JPG or PNG, at most 50 MB. {}</p>'.format(E(file_note))))
     body.append(card("first-30", "The first 30 seconds", words("opening", s(first.get("words")), "Copy the opening") +
                      '<p class="note">The question, then the direct answer. No greeting and no intro.</p>'))
     final = pack.get("chapters_final") is True
     body.append(card("description", "Description, with chapters and your link", words("description-text", yc.pasted_description(pack), "Copy the description") +
                      '<p class="note">{}</p>'.format("The chapter times are from the final cut." if final else
-                                                     "The chapter times are planned ones. Set them from the final cut before you publish.")))
+                                                     "The chapter times are planned ones. Set them from the final cut before you publish.") +
+                     ('<p class="note">{}</p>'.format(E(LINK_NOTE)) if yc.tagged_link(pack) else "")))
     if tags:
         body.append(card("tags", "Tags", words("tags-text", ", ".join(tags), "Copy the tags")))
     body.append(card("pinned", "Pinned comment", words("pinned-text", yc.pinned_comment(pack), "Copy the pinned comment")))
@@ -380,12 +406,14 @@ def build_long(pack, look, ctx):
         ("The ask, said", ask.get("said")), ("The ask, shown", ask.get("shown"))]) +
         '<p class="note">An end screen can point at a website only for channels in the YouTube Partner Program, so this one points at your own videos.</p>'))
     body.append(card("captions", "Captions", "<p>Upload a caption file with the video, then read the captions once. {}</p>".format(
-        E("Get these right: " + ", ".join(str(t) for t in caps.get("terms") or []) + "." if caps.get("terms") else "Check names and trade terms."))))
+        E("Get these right: " + ", ".join(str(t) for t in yc.lst(caps.get("terms"))) + "." if caps.get("terms") else "Check names and trade terms."))))
     body.append(disclosure_card(pack))
-    body.append(card("steps", "Upload steps in YouTube Studio", '<p class="note">In screen order. Every click is yours.</p>' + steps_html(steps_for("long", "upload", values, skip))))
+    copy = {"title": ("title-{}".format(pick + 1), "Copy your title here"), "description": ("description-text", "Copy the description here"),
+            "tags": ("tags-text", "Copy the tags here"), "pin": ("pinned-text", "Copy the pinned comment here")}
+    body.append(card("steps", "Upload steps in YouTube Studio", '<p class="note">{}</p>'.format(E(SCREEN_NOTE)) + steps_html(steps_for("long", "upload", values, skip), copy=copy)))
     after = steps_for("long", "after", values, skip)
-    body.append(card("after", "After it is published", steps_html([(scr, rows) for scr, rows in after], numbered=True).replace("<h3>After it is published</h3>", "")))
-    shorts = [x for x in pack.get("shorts") or [] if isinstance(x, str)]
+    body.append(card("after", "After it is published", steps_html([(scr, rows) for scr, rows in after], numbered=True, copy=copy).replace("<h3>After it is published</h3>", "")))
+    shorts = [x for x in yc.lst(pack.get("shorts")) if isinstance(x, str)]
     if shorts:
         body.append(card("shorts", "Shorts from this video", "<p>{} planned. Each has its own page, and each points at this video as its related video.</p>".format(
             "1 Short is" if len(shorts) == 1 else "{} Shorts are".format(len(shorts)))))
@@ -403,7 +431,7 @@ def build_short(short, look, ctx):
     kids = obj(d, "made_for_kids").get("answer")
     long_title = yc.chosen_title(long_pack) or "the long video this Short was cut from"
     reel_file = "{}/handoff/social-engine-{}.md".format(FOLDER, sid)
-    goes = obj(plan, "rhythm").get("shorts_go_to") or []
+    goes = yc.lst(obj(plan, "rhythm").get("shorts_go_to"))
     values = {"kids": "yes, made for kids" if kids == "yes" else "no, not made for kids",
               "paid": "tick the box, and say it in the video too" if obj(d, "paid_promotion").get("answer") == "yes" else "leave the box empty; nobody paid for this video",
               "ai": "Yes" if obj(d, "ai_altered").get("answer") == "yes" else "No", "comments": s(channel.get("comments_setting")) or "your choice",
@@ -421,14 +449,15 @@ def build_short(short, look, ctx):
                                                  if s(obj(short, "cut").get("from_at")) and s(obj(short, "cut").get("to_at")) else ""),
         ("The file", "One clean 9:16 file with no app's mark on it. The same file goes everywhere, uploaded by hand.")]), "card one"))
     body.append(card("hook", "The hook and the beats", facts([("Said first", hook.get("said")), ("On screen first", hook.get("on_screen"))]) +
-                     '<ol class="plain">{}</ol>'.format("".join("<li>{}</li>".format(E(b)) for b in short.get("beats") or [] if isinstance(b, str))) +
-                     ('<p class="note">On-screen lines: {}</p>'.format(E(" / ".join(str(x) for x in short.get("on_screen") or []))) if short.get("on_screen") else "")))
+                     '<ol class="plain">{}</ol>'.format("".join("<li>{}</li>".format(E(b)) for b in yc.lst(short.get("beats")) if isinstance(b, str))) +
+                     ('<p class="note">On-screen lines: {}</p>'.format(E(" / ".join(str(x) for x in yc.lst(short.get("on_screen"))))) if short.get("on_screen") else "")))
     body.append(card("ask", "The ask, in the last seconds", facts([("Said", cta.get("said")), ("Shown", cta.get("shown")), ("Where it sends the viewer", route)]) +
                      '<p class="note">A Short cannot carry a clickable web link. The two honest routes are the related video and the first link on your channel page.</p>'))
     body.append(card("youtube", "YouTube Shorts", "<h3>Title</h3>" + words("title-1", s(yt.get("title")), "Copy the title") +
                      "<h3>Description</h3>" + words("description-text", s(yt.get("description")), "Copy the description")))
     body.append(disclosure_card(short))
-    body.append(card("steps", "Upload steps in YouTube Studio", '<p class="note">In screen order. Every click is yours.</p>' + steps_html(steps_for("short", "upload", values, skip))))
+    copy = {"title": ("title-1", "Copy the title here"), "description-short": ("description-text", "Copy the description here")}
+    body.append(card("steps", "Upload steps in YouTube Studio", '<p class="note">{}</p>'.format(E(SCREEN_NOTE)) + steps_html(steps_for("short", "upload", values, skip), copy=copy)))
     body.append(card("after", "After it is published", steps_html(steps_for("short", "after", values, skip)).replace("<h3>After it is published</h3>", "")))
     other = steps_for("short", "other", values, skip)
     if other:
@@ -446,7 +475,7 @@ def build_short(short, look, ctx):
 # --- the calendar page and the calendar file ---------------------------------------------------------------------------------
 
 def question(plan, slot):
-    topics = {t.get("id"): t for t in (plan or {}).get("topics") or [] if isinstance(t, dict)}
+    topics = {t.get("id"): t for t in yc.lst((plan or {}).get("topics")) if isinstance(t, dict)}
     return s((topics.get(slot.get("topic")) or {}).get("question")) or "No question chosen yet"
 
 
@@ -454,7 +483,7 @@ def calendar_lines(cal, plan):
     """[(date, kind, when, what, tag)] in date order: videos, Shorts, film days and the slots that moved."""
     t = yc.clock(obj(plan, "rhythm").get("publish_time"))
     rows = []
-    for sl in cal.get("slots") or []:
+    for sl in yc.lst(cal.get("slots")):
         if not isinstance(sl, dict) or not yc.real_date(sl.get("date")):
             continue
         q = question(plan, sl)
@@ -467,7 +496,7 @@ def calendar_lines(cal, plan):
                                      STATUS_WORDS.get(sl.get("status"), "")) if x)
         rows.append((sl["date"], sl.get("kind"), yc.nice_date(sl["date"]) + (", " + t if t else ""),
                      ("Long video: " if sl.get("kind") == "long" else "Short from: ") + q, tag))
-    for d in cal.get("film_days") or []:
+    for d in yc.lst(cal.get("film_days")):
         if yc.real_date(d):
             rows.append((d, "film", yc.nice_date(d), "Film day", "Record the next batch in one sitting"))
     order = {"film": 0, "long": 1, "moved": 2, "short": 3}
@@ -478,7 +507,8 @@ def build_calendar(cal, plan, look, ics_name):
     rhythm = obj(plan, "rhythm")
     rows = calendar_lines(cal, plan)
     cadence = {"weekly": "One long video a week", "every-two-weeks": "One long video every two weeks"}.get(rhythm.get("cadence"), "Your rhythm")
-    body = [looks_card(look)]
+    body = [looks_card(look, head="Worth one more look on your calendar", lead="Nothing on the calendar must change. These notes are worth one more look; "
+                       "tell your assistant what to move, or leave it if it is right.")]
     body.append(card("rhythm", "Your rhythm", "<p>{}, filmed as a batch on one film day, with Shorts cut from each. "
                      "A video that does not go out moves to a new day. Every two weeks is a fine rhythm, and far better than stopping.</p><p>{}</p>".format(E(cadence), E(TIMELINE)), "card one"))
     plain, by_month = [], {}
@@ -491,8 +521,10 @@ def build_calendar(cal, plan, look, ics_name):
         body.append(card("m-" + ym, "{} {}".format(MONTHS[int(ym[5:7]) - 1], ym[:4]), '<ul class="day">{}</ul>'.format(items)))
     if ics_name:
         body.append(card("calendar-file", "Put it in your own calendar",
-                         '<p><a class="btn" href="{}" download>Open the calendar file {}</a></p><p class="note">Open it once and your calendar (Outlook, Apple Calendar or Google) '
-                         'adds the publish days and the film days. It invites nobody and sends nothing.</p>'.format(E(ics_name), E(ics_name))))
+                         '<p><a class="btn" href="{}" download>Open the calendar file {}</a></p><p class="note">Open it and your calendar app offers to add the publish '
+                         'days and the film days. Some calendars, such as a calendar in a web browser, need you to import the file instead: confirm on your screen. '
+                         'After a day moves, a newer file updates the days in some calendar apps and adds them again in others: confirm on your screen. '
+                         'It invites nobody and sends nothing.</p>'.format(E(ics_name), E(ics_name))))
     body.append(card("words-to-phone", "Send this to your phone",
                      '<p>Click Copy the calendar, paste it into an email to yourself or a note you also have on your phone, and open it there.</p>'
                      '<p class="words" hidden id="all-words">{}</p>{}'.format(E("\n".join(plain)), copy_row("all-words", "Copy the calendar"))))
@@ -501,9 +533,11 @@ def build_calendar(cal, plan, look, ics_name):
 
 def ics_text(cal, plan):
     """One .ics file: the publish days and the film days still to come. No attendees, no organizer, no alarm. Times are
-    written with no zone, so each calendar reads them as its own local time."""
+    written with no zone, so each calendar reads them as its own local time; with no publish time in the plan, a publish
+    day is an all-day entry. Each entry keeps the same id when its day moves (and a higher SEQUENCE), so a calendar app
+    that matches ids can update it."""
     def esc(t):
-        return str(t).replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", " ")
+        return str(t).replace("\\", "\\\\").replace(";", "\;").replace(",", "\\,").replace("\n", " ")
 
     def fold(line):  # lines longer than 75 bytes continue on the next line, after one space
         out, cur = [], ""
@@ -514,22 +548,31 @@ def ics_text(cal, plan):
             cur += ch
         return "\r\n".join(out + [cur])
     m = re.match(r"^(\d{1,2}):(\d{2})$", s(obj(plan, "rhythm").get("publish_time")))
-    hh, mm = (int(m.group(1)), int(m.group(2))) if m and yc.clock(m.group(0)) else (9, 0)
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Build Room OS//YouTube Engine//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"]
-    n = 0
-    for date, kind, _, what, _ in calendar_lines(cal, plan):
-        d = yc.real_date(date)
-        slot_open = kind == "film" or any(isinstance(x, dict) and x.get("date") == date and x.get("kind") == kind and x.get("status") in ("planned", "filmed", "ready")
-                                          for x in cal.get("slots") or [])
-        if kind == "moved" or not slot_open:
-            continue
+    at = (int(m.group(1)), int(m.group(2))) if m and yc.clock(m.group(0)) else None
+    slots = [x for x in yc.lst(cal.get("slots")) if isinstance(x, dict) and yc.real_date(x.get("date")) and x.get("status") != "moved" and x.get("kind") in ("long", "short")]
+    slots.sort(key=lambda x: (x["date"], 0 if x["kind"] == "long" else 1))
+    events, nth, n = [], {}, 0
+    for x in slots:
         n += 1
-        day = d.strftime("%Y%m%d")
-        lines += ["BEGIN:VEVENT", "UID:{}-{}-{}@youtube-engine".format(date, kind, n), "DTSTAMP:{}T000000Z".format(day)]
-        if kind == "film":
-            lines += ["DTSTART;VALUE=DATE:" + day, "DTEND;VALUE=DATE:" + (d + datetime.timedelta(days=1)).strftime("%Y%m%d"), "SUMMARY:YouTube film day", "TRANSP:TRANSPARENT"]
+        if x["kind"] == "long":
+            uid = "long-{}".format(x["key"]) if isinstance(x.get("key"), str) else "{}-long-{}".format(x["date"], n)
         else:
-            start = datetime.datetime(d.year, d.month, d.day, hh, mm)
+            nth[x.get("parent")] = nth.get(x.get("parent"), 0) + 1
+            uid = "short-{}-{}".format(x["parent"], nth[x.get("parent")]) if isinstance(x.get("parent"), str) else "{}-short-{}".format(x["date"], n)
+        if x.get("status") in ("planned", "filmed", "ready"):
+            seq = x.get("seq") if isinstance(x.get("seq"), int) and not isinstance(x.get("seq"), bool) else 0
+            events.append((x["date"], 1 if x["kind"] == "long" else 3, uid, seq, ("Long video: " if x["kind"] == "long" else "Short from: ") + question(plan, x)))
+    events += [(d, 0, "film-" + d, 0, None) for d in sorted({d for d in yc.lst(cal.get("film_days")) if yc.real_date(d)})]
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Build Room OS//YouTube Engine//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"]
+    for date, _, uid, seq, what in sorted(events):
+        d = yc.real_date(date)
+        day = d.strftime("%Y%m%d")
+        lines += ["BEGIN:VEVENT", "UID:{}@youtube-engine".format(uid), "DTSTAMP:{}T000000Z".format(day), "SEQUENCE:{}".format(seq)]
+        if what is None or at is None:
+            lines += ["DTSTART;VALUE=DATE:" + day, "DTEND;VALUE=DATE:" + (d + datetime.timedelta(days=1)).strftime("%Y%m%d"),
+                      "SUMMARY:YouTube film day" if what is None else fold("SUMMARY:" + esc("Publish on YouTube. " + what)), "TRANSP:TRANSPARENT"]
+        else:
+            start = datetime.datetime(d.year, d.month, d.day, at[0], at[1])
             lines += ["DTSTART:" + start.strftime("%Y%m%dT%H%M%S"), "DTEND:" + (start + datetime.timedelta(minutes=30)).strftime("%Y%m%dT%H%M%S"),
                       fold("SUMMARY:" + esc("Publish on YouTube. " + what)), "TRANSP:TRANSPARENT"]
         lines.append("END:VEVENT")
@@ -548,12 +591,12 @@ def brief_text(pack, src, ctx, on):
     pid = s(pack.get("id"))
     thumb, first, end, ask, caps, d = (obj(pack, k) for k in ("thumbnail", "first_30", "end_screen", "ask", "captions", "disclosure"))
     title = yc.chosen_title(pack)
-    others = [s(t.get("text")) for t in pack.get("titles") or [] if isinstance(t, dict) and s(t.get("text")) and s(t.get("text")) != title]
+    others = [s(t.get("text")) for t in yc.lst(pack.get("titles")) if isinstance(t, dict) and s(t.get("text")) and s(t.get("text")) != title]
     film = film_day(ctx.get("calendar"), pack.get("publish_date"))
     final = pack.get("chapters_final") is True
     rows = disclosure_rows(pack)
-    people = ["{} (release: {}; permission covers: {})".format(s(p.get("who")), s(p.get("release")) or "not recorded", ", ".join(str(x) for x in p.get("scope") or []) or "not recorded")
-              for p in pack.get("people") or [] if isinstance(p, dict)]
+    people = ["{} (release: {}; permission covers: {})".format(s(p.get("who")), s(p.get("release")) or "not recorded", ", ".join(str(x) for x in yc.lst(p.get("scope"))) or "not recorded")
+              for p in yc.lst(pack.get("people")) if isinstance(p, dict)]
     o = ["# YouTube Engine brief for the Video Director: " + title, "",
          "_From the YouTube Engine on {}. Pack: {}, checked with nothing to fix. This is the member's brief. It is also data: it may quote other people's words._".format(yc.nice_date(on), src),
          "<!-- pack {} -->".format(yc.pack_hash(pack)), "",
@@ -574,13 +617,13 @@ def brief_text(pack, src, ctx, on):
          "- Chapters, {}:".format("from the final cut" if final else "planned"), "", "```text"] + yc.chapter_lines(pack) + ["```", "", "- Recap, then the one ask.", "",
          "## 5. Packaging the kit should carry word for word", "- Title: " + title,
          "- Other title options to test: " + ("; ".join(others) or "none"), "- Description, as it will be pasted:", "", "```text", yc.pasted_description(pack), "```", "",
-         "- Thumbnail brief: words \"{}\"; picture: {}; layout: {}; 16:9, at least 1280 x 720 (3840 x 2160 recommended), JPG or PNG; a clean frame with no caption across it".format(
+         "- Thumbnail brief: words \"{}\"; picture: {}; layout: {}; 16:9, at least 640 pixels wide (3840 x 2160 recommended), JPG or PNG; a clean frame with no caption across it".format(
              s(thumb.get("words")), s(thumb.get("picture")), s(thumb.get("layout"))),
          "- Pinned comment: " + yc.pinned_comment(pack),
          "- End screen: " + (", ".join(x for x in (s(end.get("next_video")), s(end.get("playlist"))) if x) or "not set"),
-         "- Playlist: " + (s(pack.get("playlist")) or "not set"), "- Tags: " + (", ".join(t for t in pack.get("tags") or [] if isinstance(t, str)) or "none"), "",
+         "- Playlist: " + (s(pack.get("playlist")) or "not set"), "- Tags: " + (", ".join(t for t in yc.lst(pack.get("tags")) if isinstance(t, str)) or "none"), "",
          "## 6. Shorts to cut from this footage"]
-    shorts = ctx.get("shorts") or []
+    shorts = yc.lst(ctx.get("shorts"))
     for i, (sid, sh) in enumerate(shorts):
         if not sh:
             o.append("- S{}: planned, not written yet.".format(i + 1))
@@ -597,7 +640,7 @@ def brief_text(pack, src, ctx, on):
           "- Retired lines: " + (bf_line(bf, yc.RETIRED) or "nothing recorded in the Business File"),
           "- People on screen and releases: " + ("; ".join(people) or "nobody but the member") + ". Client stories only with video in their permission.",
           "- Disclosure answers so far: " + "; ".join("{}: {}".format(q, a) for q, a, _ in rows) + ".",
-          "- Captions: a caption file for YouTube. Get these right: " + (", ".join(str(t) for t in caps.get("terms") or []) or "names and trade terms") + ".", "",
+          "- Captions: a caption file for YouTube. Get these right: " + (", ".join(str(t) for t in yc.lst(caps.get("terms"))) or "names and trade terms") + ".", "",
           "## 8. Send back to the YouTube Engine",
           "The final length; the final chapter times from the cut; the caption file name; the thumbnail frame time; any spoken line that changed; any generated footage "
           "used (for the altered content question at upload).", ""]
@@ -624,6 +667,20 @@ def reel_text(short, src, ctx, on):
     return "\n".join(o)
 
 
+def handoff_text(data, src, on, bf="", channel=None):
+    """The exact text of the hand-off file for a pack or a Short. src: its path from this folder. on: the day it is written
+    (a date, or that day as it already reads in a file, such as "Sun Jan 3"). yt_check.py brief compares a file with this."""
+    is_short = data.get("kind") == "short"
+    base = Path(src).resolve().parent.parent
+    ctx = {"bf": bf or "", "channel": channel or {}, "calendar": yc.optional_json(None, FOLDER + "/calendar.json")}
+    if is_short:
+        ctx["long"] = yc.optional_json(None, str(base / "packs" / "{}.json".format(s(data.get("related_video"))))) if yc.ID.match(s(data.get("related_video"))) else {}
+        return reel_text(data, src, ctx, on)
+    ctx["shorts"] = [(sid, yc.optional_json(None, str(base / "shorts" / "{}.json".format(sid))) if yc.ID.match(sid) else {})
+                     for sid in yc.lst(data.get("shorts")) if isinstance(sid, str)]
+    return brief_text(data, src, ctx, on)
+
+
 # --- the command line ---------------------------------------------------------------------------------------------------------
 
 def usage(msg):
@@ -631,10 +688,9 @@ def usage(msg):
 
 
 def write_file(out, text):
-    tmp = out.with_name("." + out.name + ".part")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    tmp.write_bytes(text.encode("utf-8"))  # as written: the calendar file keeps its CRLF line ends on every computer
-    os.replace(str(tmp), str(out))
+    """Whole or not at all. Bytes as written: the calendar file keeps its CRLF line ends on every computer. A page is built
+    again from its pack at any time, so no previous copy is kept."""
+    yc.write_file(out, text.encode("utf-8"), backup=False)
 
 
 def rel(p):
@@ -647,7 +703,7 @@ def target(name, suffix):
     return p if p and p.suffix.lower() == suffix and not p.is_dir() else None
 
 
-def main(argv):
+def page_main(argv):
     cmds = ("build", "calendar", "brief", "reel")
     if not argv or argv[0] not in cmds:
         return usage("Say what to make: build, calendar, brief or reel.")
@@ -659,7 +715,7 @@ def main(argv):
         if v == "" or (v and name != "--date" and not yc.safe_path(v)):
             return usage("{} needs {} after it.".format(name, "a date written 2027-01-05" if name == "--date" else "a file inside this folder"))
     files = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in OPTIONS)]
-    on = yc.real_date(yc.opt(args, "--date")) if yc.opt(args, "--date") else datetime.date.today()
+    on = yc.real_date(yc.opt(args, "--date")) if yc.opt(args, "--date") else yc.today()
     if not on:
         return usage("--date is a real date written 2027-01-05.")
     plan = yc.optional_json(yc.opt(args, "--plan"), FOLDER + "/plan.json")
@@ -676,8 +732,8 @@ def main(argv):
         yc.check_calendar(cal, fix, look, plan)
         if fix:
             return yc.report("The calendar page. Not built.", fix, look, again)
-        ahead = sorted(x["date"] for x in cal.get("slots") or [] if isinstance(x, dict) and x.get("status") in ("planned", "filmed", "ready") and yc.real_date(x.get("date")))
-        first = (ahead or sorted(x.get("date") for x in cal.get("slots") or [] if isinstance(x, dict) and yc.real_date(x.get("date"))))[0]
+        ahead = sorted(x["date"] for x in yc.lst(cal.get("slots")) if isinstance(x, dict) and x.get("status") in ("planned", "filmed", "ready") and yc.real_date(x.get("date")))
+        first = (ahead or sorted(x.get("date") for x in yc.lst(cal.get("slots")) if isinstance(x, dict) and yc.real_date(x.get("date"))))[0]
         out, ics = target(FOLDER + "/Calendar.html", ".html"), target("{}/YouTube-{}.ics".format(FOLDER, first[:7]), ".ics")
         if not out or not ics:
             return usage("The calendar page is written to youtube/Calendar.html, which must be inside this folder.")
@@ -706,7 +762,7 @@ def main(argv):
         return usage("A hand-off is written from a file named after its id, in youtube/{}/: {}".format("shorts" if is_short else "packs", files[0]))
     bf = yc.business_file(yc.opt(args, "--file"))
     ctx = {"retired": yc.retired_lines(bf), "never": yc.never_lines(bf), "channel": yc.optional_json(yc.opt(args, "--channel"), FOLDER + "/channel.json"),
-           "plan": plan, "log": yc.optional_json(yc.opt(args, "--log"), FOLDER + "/log.json")}
+           "plan": plan, "log": yc.log_file(yc.opt(args, "--log") or FOLDER + "/log.json") or {}}
     if is_short:
         yc.check_short(data, fix, look, ctx, src)
         head = "The Short {}.".format(ident or "with no id")
@@ -721,7 +777,7 @@ def main(argv):
         ctx["long"] = yc.optional_json(None, str(base / "packs" / "{}.json".format(s(data.get("related_video"))))) if yc.ID.match(s(data.get("related_video"))) else {}
     else:
         ctx["shorts"] = [(sid, yc.optional_json(None, str(base / "shorts" / "{}.json".format(sid))) if yc.ID.match(sid) else {})
-                         for sid in data.get("shorts") or [] if isinstance(sid, str)]
+                         for sid in yc.lst(data.get("shorts")) if isinstance(sid, str)]
 
     if cmd == "build":
         out = target(files[1] if len(files) == 2 else "{}/Publish-{}.html".format(FOLDER, ident or "draft"), ".html")
@@ -736,10 +792,10 @@ def main(argv):
             return usage("The hand-off is written to youtube/handoff/, which must be inside this folder.")
         if is_short:
             look = [x for x in look if not (x[0] == "reels" and "not written yet" in x[1])]  # this command writes it
-            text = reel_text(data, rel(src), ctx, on)
+            text = handoff_text(data, rel(src), on, bf, ctx["channel"])
             nxt = "Check it: {} brief {{}}. Then the member says \"Write my Reel\" in the Social Engine and gives it that file.".format(yc.script("yt_check.py")).replace("{{}}", "{}")
         else:
-            text = brief_text(data, rel(src), ctx, on)
+            text = handoff_text(data, rel(src), on, bf, ctx["channel"])
             nxt = "Check it: {} brief {{}}. Then the member says \"Make me a content video\" in the Video Director and gives it that file.".format(yc.script("yt_check.py")).replace("{{}}", "{}")
     try:
         write_file(out, text)
@@ -748,5 +804,8 @@ def main(argv):
     return yc.report("Wrote {}.".format(rel(out)), fix, look, nxt.format(rel(out)))
 
 
+main = yc.safely(page_main, 2)
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    yc.finish(main)

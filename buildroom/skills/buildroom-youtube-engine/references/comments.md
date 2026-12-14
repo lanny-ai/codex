@@ -37,9 +37,11 @@ Their own words win over the label: "please stop replying to me" is read as a fi
 ## 4. A final no
 
 - `yt_log.py comment no C3` records it. From then on the only thing that may go to that person is one closing line, once. The three lines come from `yt_log.py comment close-lines`; their first name may follow the first words.
-- The no is kept under a one-way key (a salted fingerprint of the name), so it holds after their name and words are removed, and whatever spelling of the name comes back.
+- The no is kept under a one-way key (a salted fingerprint of the name), so it holds after their name and words are removed, and whatever spelling of the name comes back: accents, capitals, punctuation, spaces and emoji are folded away, and the words of the name may come in either order ("José Núñez", "jose nunez", "@josenunez" and "Nunez, Jose" are one person). A first name alone ("Jose") is logged with a note that someone with that first name said a final no.
 - Any other reply to them is an `after-no` FIX, and the log refuses to record one.
-- **If they write first again,** record it in the same thread with `comment said C3 --situation <one> --said-file <file>`. The thread opens only to answer what they asked, and nothing they did not ask for is offered.
+- **If they write first again,** record it in the same thread with `comment said C3 --situation <one> --said-file <file>`. The thread opens for one answer to what they asked, and nothing they did not ask for is offered. After that one answer it closes again: any further reply needs a new comment from them, and both the log and `yt_check.py reply` refuse a second reply with nothing new from them.
+- When their own words read as a final no and no situation says so, the log points at `comment no` and records only a closing line as a reply, the same reading the checker makes.
+- `comment forget` and `comment prune` also clean the one previous copy the scripts keep of a file (`.bak`), so no removed word stays there.
 - `yt_log.py comment forget C3` removes a person on request: every thread with them, their name, and their words in `youtube/replies/` and `youtube/inbox/`. The one-way key of a final no stays.
 
 ## 5. The steps

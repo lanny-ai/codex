@@ -2,13 +2,18 @@
 
 A buyer who watches one video often opens the channel page next. In a few seconds it has to say who is helped, with what, and where to go. Platform facts carry their source type and date (`platform-facts.md` explains the tags). Last checked December 2026. Everything untagged is Build Room practice.
 
-Work through the elements in this order, one per message, reading the Business File first and asking only for what it does not hold. Everything lands in `youtube/channel.json`, and `yt_check.py channel youtube/channel.json` reads it. The member makes every change in YouTube Studio with their own hands; where this file gives no click path, say "confirm on your screen".
+Work through the elements one per message, reading the Business File first and asking only for what it does not hold. Start with sections 4 and 5 (the description and the links: the first words the member can paste), then section 1 and the rest in order. Everything lands in `youtube/channel.json`, and `yt_check.py channel youtube/channel.json` reads it. The member makes every change in YouTube Studio with their own hands; where this file gives no click path, say "confirm on your screen".
 
-## 1. Feature access first
+## 1. Feature access
 
-Before any text: ask the member to open Settings, then Channel, then Feature eligibility in YouTube Studio and read out their level (`platform-facts.md`, feature access).
+**No channel yet.** The member makes the channel first, signed in to YouTube with the Google account the business will use. This skill gives no click path for making a channel: confirm on your screen. They come back when it exists. Meanwhile nothing waits: settle the name and the handle (section 2), write the description and the links, and go on to the topic plan and the first video pack. When the channel exists, record its link and its feature access; a new channel starts at `standard`.
+
+**An older channel.** YouTube says each video is judged on fresh data for that video, so one weak video does not sink a channel (`platform-facts.md`, how YouTube recommends). Old videos can stay. The ones that answered a real question under a weak title go in the topic bank as "the back catalog" and can be planned again (`topic-system.md`).
+
+**Advanced feature access** is a level YouTube gives a channel once it has verified the owner or seen enough channel history. Ask the member to open Settings, then Channel, then Feature eligibility in YouTube Studio and read out their level (`platform-facts.md`, feature access).
 
 - **Advanced** is the aim. Without it a description link shows as plain text, and pinning a comment and chapters are not available.
+- **Until the channel is at advanced,** every video's ask points at the first link on the channel page, which is clickable at every level (`platform-facts.md`, where links work). The description link, the pinned comment and the chapters are still written, and the publish page says which of them wait for advanced access.
 - **Intermediate** (phone verification) is needed for custom thumbnails.
 - Record `standard`, `intermediate`, `advanced` or `unknown` as `feature_access`. Anything but `advanced` is an `access` LOOK, and every pack then carries a `link-access` LOOK until it changes.
 - The steps to raise the level are on that same screen. This skill does not guess them.

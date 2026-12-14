@@ -64,7 +64,7 @@ Dana Sample of Made-Up Kitchens walks through where the money goes in a kitchen 
 07:15 What to do first
 ```
 
-- Thumbnail brief: words "Remodel cost, explained"; picture: Dana beside an open cabinet, holding a tape measure; layout: Dana on the left, the words on the right, large; 16:9, at least 1280 x 720 (3840 x 2160 recommended), JPG or PNG; a clean frame with no caption across it
+- Thumbnail brief: words "Remodel cost, explained"; picture: Dana beside an open cabinet, holding a tape measure; layout: Dana on the left, the words on the right, large; 16:9, at least 640 pixels wide (3840 x 2160 recommended), JPG or PNG; a clean frame with no caption across it
 - Pinned comment: The free remodel budget checklist from the video: https://example.com/checklist?utm_source=youtube&utm_medium=video&utm_campaign=P1&utm_content=2027-01-05-kitchen-remodel-cost
 - End screen: Why kitchen remodels go over budget, Kitchen remodel costs
 - Playlist: Kitchen remodel costs

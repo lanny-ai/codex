@@ -93,7 +93,7 @@ Say which kind of claim it is when you tell the member. Never present a vendor f
 - No reputable, independent benchmark exists for how many views become leads on YouTube [Build Room research, Dec 2026: no source found].
 - One long video a week, recorded as a batch of four once a month, with two or three Shorts cut from each, and every two weeks rather than stopping, is our own default for one busy owner [Build Room research, Dec 2026: practice, consistent with YouTube's advice on a pace that lasts].
 
-**So:** plan on 6 to 12 months and 30 to 50 videos before judging. Nothing here promises a result. The member's own earlier videos are the only benchmark the scorecard uses.
+**So:** plan on 6 to 12 months and 30 to 50 videos before judging [Build Room research, Dec 2026: our planning rule, not a finding]. Nothing here promises a result. The member's own earlier videos are the only benchmark the scorecard uses.
 
 ## Evidence: podcasts (a light mention)
 

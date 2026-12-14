@@ -157,16 +157,19 @@ class Run:
     def __init__(self, out, base, env):
         assert base.startswith("http://127.0.0.1:"), base
         self.out, self.base, self.env, self.steps = out, base, env, []
+        self.day = "2026-12-20"  # the day of the story: the scripts take it as today, so the example reads the same whenever it is rebuilt
 
     def clean(self, text):
         text = text.replace(str(self.out) + os.sep, "").replace(str(self.out), ".").replace(str(SK), "<skill>")
         text = text.replace(sys.executable + " ", "python3 ")
         return text.replace(self.base, "<the stand-in for GoHighLevel>")
 
-    def __call__(self, note, cmd, expect=0):
+    def __call__(self, note, cmd, expect=0, today=None):
         argv = [sys.executable, "-B", str(SCRIPTS / cmd[0])] + [str(a) for a in cmd[1:]]
+        if today or "--date" in cmd:
+            self.day = today or str(cmd[cmd.index("--date") + 1])
         # Every run carries the stand-in's address and the test switch, so no run here can reach a real host.
-        e = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", **self.env)
+        e = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", BUILDROOM_TEST_TODAY=self.day, **self.env)
         assert e["GHL_API_BASE"] == self.base and e["BUILDROOM_TEST_FAKE_GHL"] == "1"
         r = subprocess.run(argv, cwd=str(self.out), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, env=e, timeout=300)
         out = self.clean(r.stdout.rstrip())
@@ -375,7 +378,7 @@ def make(out, demo=None):
             title = read_json(yt / "packs" / (vid + ".json"))["titles"][0]["text"]
             rows.append([vid, title] + list(EXPORT_ROWS[vid]))
         write(yt / "exports" / "january.csv", "\n".join(",".join('"{}"'.format(c) if "," in c else c for c in r) for r in rows) + "\n")
-        run("February 1, Review: what the export holds, before anything is read from it.", ["yt_scorecard.py", "inspect", YT + "/exports/january.csv"])
+        run("February 1, Review: what the export holds, before anything is read from it.", ["yt_scorecard.py", "inspect", YT + "/exports/january.csv"], today="2027-02-01")
         typed = "{}/scorecards/typed-{}.json".format(YT, PERIOD)
         write_json(out / typed, TYPED)
         run("The scorecard for the four weeks: the export, plus what Dana typed. Sign-ups come from her email tool, by the tag on each link.",
@@ -503,7 +506,7 @@ def readme(steps):
             "- A pasted comment, a checked reply, a final no kept, a second reply refused, one closing line.",
             "- One GoHighLevel draft (beta): the numbered list, the preview (\"Nothing was changed\"), Dana's yes (\"Yes to 1.\"), the draft, and a second run that sends nothing.",
             "- A Tuesday with no video: the third video moved to Thursday with its reason. Then the rhythm dropped to every two weeks rather than stopping.",
-            "- `youtube/scorecards/`: the four weeks, from a made-up export and typed numbers. The newest video is below Dana's own median for view duration; one thing to change.",
+            "- `youtube/scorecards/`: the four weeks, from a made-up export and typed numbers. The newest video is below Dana's usual for view duration; one thing to change.",
             "- `youtube/log.json`: the log (not in the demo).",
             "- `transcript.md`: every command with its output.", "",
             "## The commands, in order", "",
@@ -541,7 +544,7 @@ is familiar; filming and editing are the Video Director's time. GoHighLevel is o
    TikTok left off because Dana's buyers are not there.
 5. `scorecard-{period}.md`: the review after four weeks. Every number says where it came from; what nobody recorded
    says so and is never a zero. Each video is compared only with Dana's own earlier ones. The newest video kept viewers
-   for less time than her own median, so the card names one thing to change. The export it read is made up, and the
+   for less time than her usual, so the card names one thing to change. The export it read is made up, and the
    header names of a real YouTube Studio export are not confirmed.
 
 Say plainly that these numbers are invented and are not what anyone should expect. Plan on 6 to 12 months and 30 to 50

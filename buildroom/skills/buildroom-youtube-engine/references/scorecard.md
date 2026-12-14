@@ -13,8 +13,9 @@ The review answers one question: are buyers' questions finding these videos, and
 | Engaged views | The honest count of people who watched | Typed, or the export |
 | Views | Shown, labeled "counts every start" | Typed, or the export |
 | New and returning viewers | Is an audience coming back | Typed, or the export |
-| Sign-ups and calls from the tagged link | The result that counts | Typed. They are not in YouTube: read them in the email or booking tool, by `utm_content`, which is the pack id |
+| Sign-ups and calls from the tagged link | The result that counts | Typed. They are not in YouTube: the member counts them in their email or booking tool, by `utm_content`, which is the pack id, when that tool shows it |
 
+- **Counting sign-ups and calls.** Whether the member's email or booking tool shows the tag on a link is not something this skill knows: confirm on your screen. Where it does not, the fallback is to ask: the member adds one question to the booking form or asks on the call, "Where did you find us?", and types the count. Never say the tag will show up there.
 - Every number on the card is labeled `typed`, `export` or `log`. The log supplies what was published and when.
 - What nobody recorded reads "not recorded". It is never shown as zero.
 - **Subscriber count is never a goal here.** A subscribers column or key is listed as "not used; subscriber count is never a goal here" and is never read into the card.
@@ -34,7 +35,7 @@ The member reads the numbers off the screen and says them; write them to `youtub
  "channel": {"views_from_search": 300, "click_through": 4.0, "average_view_duration": "2:50"}}
 ```
 
-`click_through` is a percentage (4.2 means 4.2%). `average_view_duration` is minutes and seconds, or seconds. `channel` holds the whole-channel figures for the period, for the Business File line. A typed number wins over an export. A number above any sane ceiling is refused as a typing or export mistake, and nothing is written.
+`click_through` is a percentage (4.2 means 4.2%). `average_view_duration` is minutes and seconds, or seconds. `channel` holds the whole-channel figures for the period, for the Business File line. A typed number wins over an export. A value that is not a number, is below zero or is above any sane ceiling is refused calmly as a typing or export mistake, and nothing is written.
 
 ## 3. The export
 
@@ -46,7 +47,10 @@ The member can download a table from YouTube Studio and drop it in `youtube/expo
 - A row is tied to a video by its title, its YouTube id (kept when the link is logged with `yt_log.py published --url-file`), or its pack id. A row that matches nothing is counted and left out. A Total row is left out.
 - A search terms table or a traffic source table belongs to one video when the file name holds that video's id (`youtube/exports/2027-01-05-kitchen-remodel-cost-search.csv`); otherwise it is read for the whole channel.
 - It reads commas, semicolons or tabs, any line ending, and the encodings spreadsheets save.
+- **A number is right or it is absent.** "4,2", "4.2%" and "4,2 %" all read as 4.2, whatever separates the columns. A number that can be read two ways (a duration written 1,234), and a row with more cells than the header (a decimal comma written without quotes), are left out and named in `inspect` and in the card. Nothing is guessed: type that number instead.
+- **One row per video.** When a file holds several rows for one video (one row per day), `inspect` says so. The counts (views, engaged views, impressions) are added up; click-through, view duration and viewer counts cannot be added up honestly, so they are left out and named. Use the table with one row per video, or type those numbers.
 - The export's own date range is not read. Export the same dates as the period.
+- A period that is not over is written with a note that says so; one that has not started is refused. Weekly sign-ups in the log count only for weeks that lie wholly inside the period; a week that is only partly inside is named in the card.
 
 ## 4. Running it
 
@@ -54,7 +58,7 @@ The member can download a table from YouTube Studio and drop it in `youtube/expo
 
 ## 5. Compared only with the member's own videos
 
-- Each video is set beside the median of the member's own earlier videos of the same kind, long with long and Shorts with Shorts.
+- Each video is set beside the middle value of the member's own earlier videos of the same kind, long with long and Shorts with Shorts. The card calls it "your usual"; it never uses a statistics word.
 - A comparison is made only once three earlier videos have that number. Until then the card says "not enough of your own videos yet".
 - No outside benchmark is used. No reputable one exists for retention, description clicks or views that become leads (`platform-facts.md`, the honest timeline).
 - The one outside figure on the card is the click-through range, worded as what YouTube reports and never as a target.
@@ -64,7 +68,7 @@ The member can download a table from YouTube Studio and drop it in `youtube/expo
 
 The card names one change or none, read from the newest long video that has a comparison:
 
-- Click-through above the member's own median and view duration below it: make the first 30 seconds pay off the title sooner.
+- Click-through above the member's usual and view duration below it: make the first 30 seconds pay off the title sooner.
 - Click-through below it: rewrite the title options and the thumbnail brief on the next video.
 - View duration below it: tighten the first 30 seconds.
 - Views from search below it: put the buyer's question in the title in their own words.

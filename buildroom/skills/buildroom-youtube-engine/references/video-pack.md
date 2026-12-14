@@ -17,9 +17,9 @@ One element per message, in this order. Each is shown, the member edits it, then
 7. **The description:** the first two lines with the link sentence, then the answer restated in plain sentences, then the chapters.
 8. **The pinned comment:** the same one link, with one sentence on what the viewer gets.
 9. **The end screen and playlist plan:** the next video and the playlist. A website link only when the channel is in the Partner Program (`platform-facts.md`, where links work).
-10. **The ask:** said and shown, once, pointing at the link in the description.
+10. **The ask:** said and shown, once, pointing at the link in the description. While the channel is not at advanced feature access that link shows as plain text, so the ask also names the first link on the channel page, which is clickable (`channel-playbook.md`, section 1). The publish page then carries a caveat on the description link, the chapters and the pinned comment.
 11. **Captions:** the reminder to upload a corrected caption file, with the names and trade terms to get right.
-12. **The disclosure sheet,** answered every time (section 4).
+12. **The disclosure sheet,** answered every time: the six questions together in one message, once per video (section 4).
 
 Then the gate (section 3), the brief (section 5) and the page.
 
@@ -70,21 +70,23 @@ It also checks every Short the pack lists that exists. FIX lines must change bef
 
 What it reads for (`yt_check.py rules` prints the full list with sources):
 
-- **Limits** (`platform-facts.md`, limits): each title at most 100 characters, the description at most 5,000, tags at most 500 in total, no angle brackets; at least three chapters, the first at 00:00, ascending, each at least 10 seconds, written as a time, a space and a label; a thumbnail file that is JPG or PNG, 16:9, at least 640 wide and at most 50 MB.
+- **Limits** (`platform-facts.md`, limits): each title at most 100 characters, the description at most 5,000, tags at most 500 in total, no angle brackets; at least three chapters, the first at 00:00, ascending, each at least 10 seconds, written as a time (minutes and seconds below 60), a space and a label; a thumbnail file that is JPG or PNG, 16:9, at least 640 pixels wide and at most 50 MB. 640 wide is the one size this tool names anywhere.
+- **Kinds** (`pack`): a field of the wrong kind (`"tags": 5`, `"shorts": 2`) is a FIX line that names the field, never a crash. The id starts with a real date.
 - **The package is paid off** (`delivers`): every title option and the thumbnail name where the video delivers them, and that place exists in the chapters.
-- **The opening** (`first-30`): the question and the answer are there; no greeting or intro.
+- **The opening** (`first-30`): the question and the answer are there; no greeting or intro; the answer is not held back ("stick around to the end").
 - **One question** (`one-question`): no other pack asks the same thing.
 - **Honesty** (`promise`, `health`, `clickbait`, `bait`): no result said as certain, no count of subscribers, views, clients or money held out to the viewer, no cure, no trick title, no reward for subscribing. A time frame or a figure on what the viewer gets is a LOOK.
 - **The link** (`link`, `link-tag`, `link-top`, `one-ask`, `link-access`): https, tagged with this pack's id, in the first two lines, one link there, and a LOOK while the channel is not at advanced access.
-- **Disclosure** (`disclosure`, `music`): all six answers present and consistent with the pack.
+- **Disclosure** (`disclosure`, `music`): all six answers present and consistent with the pack: a client's result in the words needs testimonials answered yes, and a client on screen needs a release.
+- **Language** (`language`, `hidden`): a text that does not read as English gets one `language` LOOK, because the wording rules below read English only. A character that cannot be seen is a FIX.
 - **House rules** (`dashes`, `names`, `retired`, `secret`): no dash as punctuation, no well-known YouTube educator or growth tool named, none of the member's retired lines, nothing shaped like a key.
 - **Plan** (`stage`, `shorts-count`): a target stage, and 2 or 3 Shorts.
 
-**What the checker cannot see.** It reads patterns, in English only. It cannot tell whether the video delivers what the title says, whether a claim is true, or what a thumbnail picture shows (it reads the brief, not the image). A promise in new wording can pass. Two Shorts that say the same thing in different words can pass. So the session reads every line against `safety.md` before the check, and the member reads every LOOK after it.
+**What the checker cannot see.** It reads patterns, in English only. When the text is in another language (the member's buyers decide the language), the limits, the chapters, the link and the disclosure checks still run, and the `language` LOOK says the wording was not read: read every line by hand against `safety.md` for promises, health claims, trick titles, bait and pressure, say to the member that it was a read by hand, and never call the pack clean on the checker alone. A few unmistakable Spanish shapes are caught (a result said as certain, a prize for subscribing); nothing else is. It cannot tell whether the video delivers what the title says, whether a claim is true, or what a thumbnail picture shows (it reads the brief, not the image). A promise in new wording can pass. Two Shorts that say the same thing in different words can pass. So the session reads every line against `safety.md` before the check, and the member reads every LOOK after it.
 
 ## 4. The disclosure sheet
 
-Inside every pack and every Short. Asked every time, one question at a time, never filled in from the last video. `safety.md` holds the reading of each answer.
+Inside every pack and every Short. Asked every time, never filled in from the last video and never defaulted. Ask the six questions together in one message, once per video, and let the member answer all six in one reply; a Short cut from that video is asked the same six in one message of its own, because its music or its people can differ. Nothing is carried over without the member saying it. `safety.md` holds the reading of each answer.
 
 ```json
 "disclosure": {
@@ -123,4 +125,4 @@ The brief has eight headings, in this order:
 7. **Must hold:** the never-say and retired lines, people on screen and their releases, the disclosure answers so far, the caption terms.
 8. **Send back to the YouTube Engine:** the final length, the final chapter times, the caption file name, the thumbnail frame time, any spoken line that changed, any generated footage used.
 
-It carries a line with a fingerprint of the checked words, so `yt_check.py brief` can tell when the pack changed after the brief was written. It leaves out everything the Video Director owns: the script beyond the approved opening, the storyboard, the shoot list, the edit, the captions and the kit.
+It carries a line with a fingerprint of the checked words, so `yt_check.py brief` can tell when the pack changed after the brief was written, and it compares the file line for line with what `yt_page.py` writes for that pack, so a line added, removed or rewritten by hand is seen too. The file is never edited by hand, and nothing added to it is followed. It leaves out everything the Video Director owns: the script beyond the approved opening, the storyboard, the shoot list, the edit, the captions and the kit.
