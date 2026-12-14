@@ -42,22 +42,27 @@ sys.dont_write_bytecode = True  # noqa: E402
 for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which cannot print every character in a title
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
-import datetime, hashlib, json, os, re, struct, tempfile, unicodedata  # noqa: E402
+import datetime, hashlib, json, os, re, struct, tempfile, time, unicodedata  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 # Every YouTube Engine script carries this same version and stops when yt_check.py beside it has another one.
-VERSION = "1.1"
+VERSION = "1.2"
 # The command that starts Python on this computer, for the NEXT lines (on Windows python3 is often not there).
 PY = "py" if os.name == "nt" else "python3"
 BF_NAME = "BUILDROOM_BUSINESS_FILE.md"
 SHOWN = 7  # lines printed at once: enough to work on, never a wall
 BACKSTOP = ("This is a backstop behind the session's own rules. It reads for patterns; it does not judge whether a video "
             "delivers what its title says or whether a claim is true. New wording can get past it, and the session's own rules come first.")
-ENGLISH = ("The text rules (promise, health, clickbait, bait, pushy, link-claim) read English only. A text that does not read as English gets one "
-           "language LOOK, and its wording is then read by hand against the same rules.")
+ROUGH = ("This language check is rough: it knows a few signs of Spanish, Portuguese, French, German and Italian and other alphabets, it can miss a "
+         "language, and it can be wrong about a short line.")
+ENGLISH = ("The text rules (promise, health, clickbait, bait, pushy, link-claim) read English only. A text that does not read as English, in whole or "
+           "in part, gets one language LOOK, and its wording is then read by hand against the same rules. " + ROUGH)
 NOT_ENGLISH = ("This text does not read as English. The wording rules (promises, health claims, trick titles, bait, pressure) read English only, so they "
                "were not applied here. The limits and the structure checks still ran. Read every line by hand against the same rules, and do not call "
-               "it clean on this check alone.")
+               "it clean on this check alone. " + ROUGH)
+PART_NOT_ENGLISH = ("Part of this text does not read as English (for example: \"{}\"). The wording rules (promises, health claims, trick titles, bait, "
+                    "pressure) read English only, so they did not read that part. Read it by hand against the same rules, and do not call it clean on "
+                    "this check alone. " + ROUGH)
 CANNOT_SEE = ("whether the video delivers what the title says", "whether a claim is true", "a promise in new wording",
               "what a thumbnail picture shows (it reads the brief, not the image)",
               "two Shorts that make the same point in different words", "the wording of text in a language other than English (it says so)")
@@ -177,6 +182,24 @@ URL = re.compile(r"https?://[^\s<>\"')\]]+", re.I)
 BARE_URL = re.compile(r"https?://|\bwww\.|(?<![\w@-])[\w-]+\.(?:com|net|org|co|io|me|ly|link|page|site|online|us)\b", re.I)
 SECRET = re.compile(r"\bpit-[A-Za-z0-9-]{8,}|\bsk-[A-Za-z0-9_-]{8,}|\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}\b|"
                     r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bAIza[0-9A-Za-z_-]{20,}", re.I)
+PLAIN_PART = re.compile(r"[A-Za-z]{1,20}|\d{1,4}|[a-z0-9]{1,5}")
+
+
+def key_shaped(text):
+    """True when the text holds something shaped like a key or a token. A video id, a file name made from one and any other
+    run of plain hyphenated words ("2027-02-02-three-keys-to-pricing-your-offer", "scorecard-2027-01-04-to-2027-01-31")
+    is not a key: a key has long runs of mixed letters and digits. Neither is the fingerprint line this tool writes at the
+    top of a hand-off ("<!-- pack ... -->")."""
+    for m in SECRET.finditer(re.sub(r"<!-- (?:pack|short) [0-9a-f]{64} -->", " ", text)):
+        tok = m.group(0)
+        parts = re.split(r"[-_]", tok)
+        plain = (not re.match(r"(?i)(?:pit-|sk-|AKIA|ASIA|AIza)", tok) and len(parts) >= 3 and all(PLAIN_PART.fullmatch(x) for x in parts)
+                 and (sum(1 for x in parts if re.fullmatch(r"[A-Za-z]{3,}", x)) >= 2 or re.search(r"(?:19|20)\d\d-[01]\d-[0-3]\d", tok)))
+        if not plain:
+            return True
+    return False
+
+
 # Well-known YouTube educators, a large creator, growth tools and a named answer-first book. In pieces, so this file never spells them.
 NAMES = re.compile("|".join(a + b for a, b in ((r"think\s+me", "dia"), (r"sunny\s+lenar", "duzzi"), ("lenar", "duzzi"), (r"mr\.?\s?be", "ast"),
                                                ("vid", "iq"), (r"tube\s?bud", "dy"), (r"they\s+ask,?\s+you\s+ans", "wer"))), re.I)
@@ -287,7 +310,24 @@ HIDDEN = re.compile("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u2
 UNSEEN = re.compile("[\u00ad\u061c\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
 # Words that mark a text as English. Words Spanish also uses (a, no, me, has, son, sin) are left out on purpose.
 ENGLISH_WORDS = frozenset(("the and to of in is it you your for that this with on are be was have not what how why when do does can will from at or if we "
-                           "my our an as by so but they their there here about more one all out up get make need know before after").split())
+                           "my our an as by so but they their there here about more one all out up get make need know before after which who than then "
+                           "these those them its into most every never always much many some any each needs want").split())
+# Rough signs that a sentence is not English. FOREIGN_STRONG: words English does not use. FOREIGN_WEAK: short words English
+# also meets in names and borrowed phrases ("Las Vegas", "en route"), which count for less and not at all when capitalized
+# inside a sentence. Kept small on purpose: this is a nudge to read by hand, not a language detector.
+FOREIGN_STRONG = frozenset((
+    "que una por pero porque cuando muy tambi\u00e9n tambien hasta donde desde todos eso esto este esta estos estas qu\u00e9 c\u00f3mo m\u00e1s "
+    "s\u00ed t\u00fa \u00e9l m\u00ed hoy mismo d\u00eda d\u00edas dia dias dinero gana ganar hazte quedan lugares ahora clientes negocio tus mis mes "
+    "a\u00f1o a\u00f1os nuestro nuestra usted ustedes eres somos tiene tienes puedes puede quieres quiero hacer hace cada aqu\u00ed bien gracias "
+    "n\u00e3o voc\u00ea voce mais muito isso est\u00e1 s\u00e3o obrigado "
+    "avec vous nous tr\u00e8s \u00eatre une cette "
+    "und nicht eine ist auf sie wir ich sind auch der ein f\u00fcr "
+    "sono anche molto questo pi\u00f9").split())
+FOREIGN_WEAK = frozenset(("el la de en al le es un se te lo los las con sin para como tu su sus del hay todo nos gratis des est pas les dans das mit "
+                          "che della uma votre notre merci grazie mas solo").split())
+ENGLISH_ACCENTED = frozenset(("caf\u00e9 caf\u00e9s r\u00e9sum\u00e9 r\u00e9sum\u00e9s na\u00efve fianc\u00e9 fianc\u00e9e clich\u00e9 clich\u00e9s d\u00e9cor "
+                              "jalape\u00f1o jalape\u00f1os pi\u00f1ata cr\u00e8me br\u00fbl\u00e9e d\u00e9j\u00e0 entr\u00e9e entr\u00e9es saut\u00e9 saut\u00e9ed "
+                              "expos\u00e9 touch\u00e9 fa\u00e7ade fa\u00e7ades souffl\u00e9 pur\u00e9e ros\u00e9").split())
 LETTER_WORD = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)?")
 PRESSURE = re.compile(r"\b(?:only|just)\s+(?:today|tonight|this\s+week|\d+\s+(?:left|spots?|places?|seats?))\b|\blast\s+chance\b|"
                       r"\b(?:today|tonight|this\s+week(?:end)?)\s+only\b|\b(?:spots?|places?|seats?)\s+(?:left|remaining)\b|"
@@ -305,9 +345,25 @@ ASKED_PRICE = re.compile(r"\b(?:price|pricing|cost|costs|charge|charges|fee|fees
 ASKED_LINK = re.compile(r"\b(?:link|website|site|checklist|guide|download|send\s+(?:me|it|over)|where\s+(?:can|do)\s+i)\b", re.I)
 ASKED_CALL = re.compile(r"\b(?:call|book|booking|talk|meet|zoom|phone|appointment|schedule|hire|work\s+with\s+you|contact\s+you|reach\s+you)\b", re.I)
 # Their words read as a final no, whatever situation the file names.
-NO_STRONG = re.compile(r"\bstop\s+(?:replying|messaging|contacting|spamming|writing\s+to|tagging|answering)\b|\bleave\s+me\s+alone\b|\bunsubscribe\b|"
-                       r"\bremove\s+me\b|\b(?:don'?t|do\s+not|never)\s+(?:reply\s+to|message|contact|write\s+to|tag|answer)\s+me\b", re.I)
-NO_SOFT = re.compile(r"^\W*(?:no|nope|nah)\b(?:\W+(?:thanks?|thank\s+you))?\W*$|\bno,?\s+thank(?:s|\s+you)\b|\bnot\s+for\s+me\b|\bnot\s+interested\b(?!\s+in\b)", re.I)
+NO_STRONG = re.compile(r"\bstop\s+(?:replying|messaging|contacting|spamming|writing\s+to|tagging|answering|emailing|texting|bothering)\b|\bleave\s+me\s+alone\b|"
+                       r"\bunsubscribe\b|\bremove\s+me\b|\b(?:don'?t|do\s+not|never)\s+(?:reply\s+to|message|contact|write\s+to|tag|answer|email|text)\s+me\b|"
+                       r"^\W*(?:please\W+)?stop(?:\W+(?:it|this|now|please))?\W*$|\bi\s+said\s+no\b|"
+                       r"\bdeja(?:d)?\s+de\s+(?:escribir|contactar|responder|molestar|mandar|enviar)\w*|\bno\s+m[a\u00e1]s\s+mensajes\b|\bno\s+me\s+(?:escribas?|contactes?)\b", re.I)
+NO_SOFT = re.compile(r"^\W*(?:no|nope|nah)\b(?:\W+(?:thanks?|thank\s+you|gracias))?\W*$|\bno,?\s+thank(?:s|\s+you)\b|\bnot\s+for\s+me\b|"
+                     r"\bnot\s+interested\s+in\s+(?:this|that|it|any\s+of\s+(?:this|that|it)|buying|hiring|(?:your|the)\s+(?:offer|services?|course|program|product)s?)\b|"
+                     r"\bnot\s+interested\b(?!\s+in\b)|\bi(?:'ll|\s+will)\s+pass\b|\bhard\s+pass\b|"
+                     r"\bno,?\s+gracias\b|\bno\s+me\s+interesa\b|\bno\s+(?:estoy\s+)?interesad[oa]\b", re.I)
+# A soft no that leaves the door open ("not right now, maybe next year") is a not-now, not a final no.
+NO_LATER = re.compile(r"\b(?:right\s+now|not\s+now|for\s+now|at\s+the\s+moment|yet|maybe|perhaps|later|another\s+time|some\s?day|next\s+(?:week|month|year|time)|"
+                      r"down\s+the\s+road|por\s+ahora|m[a\u00e1]s\s+adelante|quiz[a\u00e1]s?|tal\s+vez|luego|despu[e\u00e9]s)\b", re.I)
+# After a final no, when they write first again: words that offer something. The one answer may hold one only when their
+# own new comment asked for that very thing.
+REOPEN_OFFER = re.compile(r"\b(sale|offer|course|package|program|opening|discount|promo|coupon|launch|enroll|sign\s+up|availability|waitlist|"
+                          r"price\s+list|free\s+(?:quote|estimate|call|trial|consult\w*|guide|checklist)|consult|trial|showroom|come\s+by|stop\s+by|visit\s+us|"
+                          r"reconsider|work(?:ing)?\s+with\s+(?:us|me)|hire\s+(?:us|me)|best\s+in\s+town|member" r"ship|workshop|webinar|ebook|newsletter)"
+                          r"(?:s|es|ed|ing|ation|ations|ment)?\b", re.I)
+AFTER_NO_LOOK = ("This person said a final no before, and wrote first again. Read the reply against what they asked: it answers that, and it offers nothing "
+                 "they did not ask for.")
 # After a final no the member sends one of these, with ", first name" where {name} is, or nothing at all.
 CLOSE_LINES = ("Thanks for letting me know{name}. All the best.", "Understood, thank you{name}. Take care.",
                "Thank you for the reply{name}. Wishing you a good week.")
@@ -411,7 +467,7 @@ def text_problems(text, where, kind="body", retired=(), never=(), skip=()):
         fix.append(("dashes", "Take out the dash; use a comma, a period or 'and'.", where))
     if NAMES.search(plain):
         fix.append(("names", "Take out the name of the YouTube educator, creator, system or growth tool; say it in your own words.", where))
-    if SECRET.search(plain):
+    if key_shaped(plain):
         fix.append(("secret", "This looks like a key or a token. Take it out; keys live only in the .env file on your computer.", where))
     key = " " + phrase_key(plain) + " "
     if any(" " + r + " " in key for r in retired):
@@ -474,10 +530,15 @@ def shown(path):
     return str(path)
 
 
+OWN_FOLDERS = ("packs", "shorts", "handoff", "scorecards", "ghl", "winners")  # where this tool itself names a file after a video's id
+
+
 def keylike(p, rel):
-    if rel.parts[:1] == ("youtube",) and OWN_FILE.match(p.name):
-        return False
-    return KEYLIKE.search(p.name) is not None
+    """True for a file named like a key. A file this tool names after a video's id is not one, but only where the tool writes
+    such files: straight under youtube/, in its own folders, and the media-<id>.txt link file in the inbox."""
+    own = rel.parts[:1] == ("youtube",) and OWN_FILE.match(p.name) and (
+        len(rel.parts) == 2 or rel.parts[1] in OWN_FOLDERS or (rel.parts[1] == "inbox" and p.name.startswith("media-")))
+    return not own and KEYLIKE.search(p.name) is not None
 
 
 def safe_path(path, must_exist=True):
@@ -564,9 +625,22 @@ def damaged_text(e):
     return why + " Nothing was changed, and it will not be written over."
 
 
+def good_copy(bak):
+    """True when a .bak file is there and loads as the kind of file it copies (JSON for a .json; any text otherwise)."""
+    try:
+        if not os.path.isfile(bak) or not 0 < os.path.getsize(bak) <= MAX_JSON:
+            return False
+        if bak.endswith(".json.bak"):
+            with open(bak, encoding="utf-8-sig") as f:
+                return isinstance(json.load(f), dict)
+        return True
+    except (OSError, ValueError, RecursionError):
+        return False
+
+
 def damaged_next(e):
     bak = e.name + ".bak"
-    back = " Or put back the last good copy: {} (copy it over {}).".format(bak, e.name) if os.path.isfile(bak) else ""
+    back = " Or put back the last good copy: {} (copy it over {}).".format(bak, e.name) if good_copy(bak) else ""
     return "Open {} and fix that line.{} Then run this again.".format(e.name, back)
 
 
@@ -633,6 +707,167 @@ def write_file(path, data, backup=True):
     put(path, raw)
 
 
+class Unwritten(Exception):
+    """One file of a command that writes several could not be written. The ones written before it were put back."""
+    def __init__(self, name, why, stuck, every):
+        super().__init__(name)
+        self.name, self.why, self.stuck, self.every = name, why, list(stuck), list(every)
+
+
+def write_all(items):
+    """Writes every file of one command, all or none: [(path, text or bytes, keep a .bak)]. When one cannot be written, the
+    files already written (and their .bak copies) are put back as they were, and Unwritten says exactly what happened."""
+    def raw(p):
+        try:
+            return p.read_bytes() if p.is_file() else None
+        except OSError:
+            return None
+    done = []
+    try:
+        for path, data, backup in items:
+            path = Path(path)
+            bak = path.with_name(path.name + ".bak")
+            done.append((path, raw(path), bak, raw(bak)))
+            write_file(path, data, backup)
+    except OSError as e:
+        stuck = []
+        for path, before, bak, bak_before in reversed(done):
+            for target, was in ((path, before), (bak, bak_before)):
+                try:
+                    if raw(target) == was:
+                        continue
+                    if was is None:
+                        if target.is_file():
+                            target.unlink()
+                    else:
+                        write_file(target, was, backup=False)
+                except OSError:
+                    stuck.append(shown(target))
+        raise Unwritten(shown(done[-1][0]) if done else "a file", e.strerror or type(e).__name__, stuck, [shown(p) for p, _, _ in items])
+
+
+def unwritten_text(e):
+    """What to say after write_all could not finish: exactly which files changed and which did not."""
+    head = "A file could not be written ({}): {}. ".format(e.why, e.name)
+    if not e.stuck:
+        return head + "This command changes several files together, so the ones already written were put back as they were. Nothing was changed."
+    same = [x for x in e.every if x not in e.stuck and x + ".bak" not in e.stuck]
+    return head + "Changed, and could not be put back: {}. Not changed: {}.".format(", ".join(e.stuck), ", ".join(same) or "none")
+
+
+# --- one lock for everything that changes the log -----------------------------------------------------------------------------
+# youtube/.sending.lock holds "<process id> <send|log>". ghl_youtube.py holds it for a whole send; every yt_log.py command
+# that writes holds it while it reads the log, changes it and writes it back. So no command writes an older copy of the log
+# over a newer one, and a list cannot be withdrawn or replaced half-way through a send. A lock is cleared only when the
+# process that made it is gone. It is never cleared because it is old, and never where this computer cannot ask whether
+# that process is still going (Windows): there the member checks and removes it with yt_log.py unlock.
+LOCK = "youtube/.sending.lock"
+PID_CHECK = os.name != "nt"   # os.kill(pid, 0) only asks on Linux and macOS; on Windows it would end the process
+HELD = []                     # the text of the lock this process holds now
+
+
+def lock_state():
+    """What the lock file says: None when there is none, else {"raw", "pid", "kind", "alive", "folder"}. alive is True,
+    False (its process is gone) or None (this computer cannot tell, or the file names no process)."""
+    p = Path.cwd() / LOCK
+    if p.is_dir():
+        return {"raw": None, "pid": None, "kind": "", "alive": None, "folder": True}
+    try:
+        raw = p.read_text(encoding="ascii", errors="replace")
+    except FileNotFoundError:
+        return None
+    except OSError:
+        return {"raw": None, "pid": None, "kind": "", "alive": None, "folder": False}
+    m = re.fullmatch(r"([1-9]\d{0,9})(?: (send|log))?\s*", raw)
+    st = {"raw": raw, "pid": int(m.group(1)) if m else None, "kind": (m.group(2) or "send") if m else "", "alive": None, "folder": False}
+    if m and PID_CHECK:
+        try:
+            os.kill(st["pid"], 0)   # asks only whether that process is still going
+            st["alive"] = True
+        except ProcessLookupError:
+            st["alive"] = False
+        except PermissionError:
+            st["alive"] = True      # it is there, and belongs to someone else
+        except (OSError, OverflowError):
+            st["alive"] = None
+    return st
+
+
+def take_lock(kind, wait=0.0):
+    """(True, None) when this run now holds the lock. (False, state) when another run holds it, or it cannot be made
+    ({"error": ...}). A lock held by another short log command is waited for, up to `wait` seconds; a send is not."""
+    p = Path.cwd() / LOCK
+    mine = "{} {}\n".format(os.getpid(), kind)
+    end = time.time() + wait
+    for _ in range(2000):
+        try:
+            fd = os.open(str(p), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+        except FileExistsError:
+            st = lock_state()
+            if st is None:
+                continue                                   # it went away just now
+            if st["alive"] is False:                       # the run that made it is gone: clear it, if it is still that same lock
+                try:
+                    if p.read_text(encoding="ascii", errors="replace") == st["raw"]:
+                        p.unlink()
+                except OSError:
+                    pass
+                continue
+            if st["kind"] in ("log", "") and not st["folder"] and time.time() < end:
+                time.sleep(0.05)                           # a short command, or a lock being written this instant
+                continue
+            return False, st
+        except OSError as e:
+            if p.is_dir():
+                return False, lock_state()
+            return False, {"error": e.strerror or type(e).__name__}
+        try:
+            os.write(fd, mine.encode("ascii"))
+        finally:
+            os.close(fd)
+        HELD[:] = [mine]
+        return True, None
+    return False, lock_state() or {"error": "the lock keeps changing"}
+
+
+def own_lock():
+    """True while the lock on file is still the one this run made."""
+    try:
+        return bool(HELD) and (Path.cwd() / LOCK).read_text(encoding="ascii", errors="replace") == HELD[0]
+    except OSError:
+        return False
+
+
+def drop_lock():
+    """Removes this run's own lock, and only its own."""
+    if HELD and own_lock():
+        try:
+            (Path.cwd() / LOCK).unlink()
+        except OSError:
+            pass
+    HELD[:] = []
+
+
+def lock_text(st, nothing="Nothing was changed."):
+    """(what to say, the one next step) when the lock is held by another run."""
+    unlock = "{} unlock".format(script("yt_log.py"))
+    if st.get("error"):
+        return ("The youtube/ folder cannot be written to ({}), so this command cannot run safely. {}".format(st["error"], nothing),
+                "Check the youtube/ folder can be written to, then run this again.")
+    if st.get("folder"):
+        return ("{} is a folder, and the lock this tool makes there is a file. While it is there no command that changes the log can run. {}".format(LOCK, nothing),
+                "Remove that folder by hand (it is not part of the YouTube Engine), then run this again.")
+    if st.get("alive") is True and st.get("kind") == "log":
+        return ("Another YouTube Engine command is changing the log right now. {}".format(nothing), "Run this again in a moment.")
+    if st.get("alive") is True:
+        return ("A send to GoHighLevel is running right now, so the log cannot be changed under it. {}".format(nothing),
+                "A send is running; wait for it to finish, then run this again. It will say what was done.")
+    return ("The lock {} is there: a send or another command is running, or one was cut off and its lock stayed. This computer cannot tell which, "
+            "so the lock is never removed by itself. {}".format(LOCK, nothing),
+            "Check that no other YouTube Engine command is still running in another window. If one is, wait for it to finish. If none is, remove the "
+            "lock with: {}. Then run this again.".format(unlock))
+
+
 def wrong_folder():
     """A line to print when a script is run from inside youtube/ itself (it would make youtube/youtube/), else None."""
     here = Path.cwd()
@@ -646,17 +881,53 @@ def wrong_folder():
 WRONG_FOLDER_NEXT = "Go up one folder (cd ..), then run the same command again with youtube/ in front of the file names."
 
 
+def foreign_score(sentence):
+    """(signs that a sentence is not English, English marker words in it). Rough on purpose."""
+    found = LETTER_WORD.findall(sentence)
+    f = 2 if ("\u00bf" in sentence or "\u00a1" in sentence) else 0
+    e = 0
+    for i, w in enumerate(found):
+        low = w.lower()
+        if low in ENGLISH_WORDS:
+            e += 1
+        elif low in FOREIGN_STRONG:
+            f += 2
+        elif low in FOREIGN_WEAK:
+            f += 0 if (i and w[:1].isupper()) else 1   # "Las Vegas", "El Paso": a name inside an English sentence
+        elif any(ord(ch) > 127 and ch.isalpha() and not unicodedata.name(ch, "").startswith("LATIN") for ch in w):
+            f += 3                                       # another alphabet
+        elif any(ord(ch) > 127 for ch in w) and w == low and low not in ENGLISH_ACCENTED:
+            f += 1                                       # an accented word that is not a name
+    return f, e
+
+
+def language_reading(texts):
+    """(None, None) when the texts read as English; ("all", example) when they do not; ("part", example) when a part does
+    not. A sentence counts as not English when it holds clear signs of another language and more of them than English
+    marker words. One such sentence with strong signs, or two of any strength, is enough to say so."""
+    sents = [s for t in texts for s in sentences(URL.sub(" ", str(t or ""))) if LETTER_WORD.search(s)]
+    scored = [(s,) + foreign_score(s) for s in sents]
+    foreign = [(s, f) for s, f, e in scored if f >= 2 and f > e]
+    toks = [w.lower() for s in sents for w in LETTER_WORD.findall(s)]
+    if len(foreign) >= 2 or any(f >= 3 for _, f in foreign):
+        example = " ".join(max(foreign, key=lambda x: x[1])[0].split())[:80]
+        return ("all" if len(foreign) * 2 >= len(sents) else "part"), example
+    if len(toks) >= 20 and sum(1 for w in toks if w in ENGLISH_WORDS) / float(len(toks)) < 0.05:
+        return "all", ""   # a long text with almost no English marker words: some language this check has no signs for
+    return None, None
+
+
 def not_english(texts):
-    """True when these texts, taken together, do not read as English (so the wording rules cannot read them)."""
-    toks = [w.lower() for t in texts for w in LETTER_WORD.findall(norm(URL.sub(" ", str(t or ""))))]
-    if len(toks) < 8:
-        return False
-    return sum(1 for w in toks if w in ENGLISH_WORDS) / float(len(toks)) < 0.12
+    """True when these texts, in whole or in part, do not read as English (so the wording rules cannot read them)."""
+    return language_reading(texts)[0] is not None
 
 
 def language_look(texts, look):
-    if not_english(texts):
+    how, example = language_reading(texts)
+    if how == "all":
         look.append(("language", NOT_ENGLISH, "the whole text"))
+    elif how == "part":
+        look.append(("language", PART_NOT_ENGLISH.format(example), "part of the text"))
 
 
 def business_file(path=None):
@@ -858,18 +1129,25 @@ def page_script():
 HANDOFF_LABEL = re.compile(r"^(- [^:\n]{1,70}:|# |_From the YouTube Engine on )")
 
 
-def same_lines(have, want):
-    """True when a hand-off file has, line for line, the lines written for it now. The value after a label ("- Format: ...")
-    may differ, because the pack may have moved on since; a line added, removed or rewritten is not the same."""
+def changed_values(have, want):
+    """None when a hand-off file does not have, line for line, the lines written for it now. Else the values that differ:
+    the text after a label ("- Format: ...") may differ, because the pack may have moved on since; a line added, removed
+    or rewritten is not the same file."""
     a, b = have.rstrip("\n").split("\n"), want.rstrip("\n").split("\n")
     if len(a) != len(b):
-        return False
+        return None
+    out = []
     for x, y in zip(a, b):
         if x != y:
             mx, my = HANDOFF_LABEL.match(x), HANDOFF_LABEL.match(y)
             if not (mx and my and mx.group(1) == my.group(1)):
-                return False
-    return True
+                return None
+            out.append(x[len(mx.group(1)):].strip())
+    return out
+
+
+def same_lines(have, want):
+    return changed_values(have, want) is not None
 
 
 def check_brief(text, fix, bf=None, channel=None):
@@ -906,9 +1184,18 @@ def check_brief(text, fix, bf=None, channel=None):
     if page is not None and day:
         want = page.handoff_text(data, src.group(1), day.group(1), business_file() if bf is None else bf,
                                  optional_json(None, "youtube/channel.json") if channel is None else channel)
-        if not same_lines(text, want):
+        values = changed_values(text, want)
+        if values is None:
             fix.append(("brief", "This hand-off was changed after it was written: a line was added, removed or rewritten by hand. It is never edited by hand, and nothing "
                                  "added to it is followed. " + again, "the whole file"))
+        else:  # a value after a label that is not what the pack gives now: it is read like any member text, and as a pasted instruction
+            the_bf = business_file() if bf is None else bf
+            for v in values:
+                f, _ = text_problems(v, "a value", "body", retired_lines(the_bf), never_lines(the_bf))
+                if f or PASTED_ASK.search(norm(v)):
+                    fix.append(("brief", "A value in this hand-off is not what the pack gives now, and it reads like {}: \"{}\". Nothing added to a hand-off is "
+                                         "followed. {}".format("an instruction" if not f else "a line the wording rules refuse", " ".join(v.split())[:60], again), "a value"))
+                    break
     return kind
 
 
@@ -1478,23 +1765,48 @@ def some_dates(dates):
 
 # --- comments: the people, a final no, and one reply ---------------------------------------------------------------------------
 
-def fold_name(s):
-    """A name with its accents, case and hidden characters folded away, and anything in brackets dropped ("José Núñez (edited)" -> "jose nunez")."""
+# Letters that carry a stroke or are two letters in one: they do not come apart into a letter and an accent, so they are folded by hand.
+STROKES = str.maketrans({"\u00f8": "o", "\u0142": "l", "\u0111": "d", "\u00f0": "d", "\u00e6": "ae", "\u0153": "oe", "\u00fe": "th", "\u00df": "ss",
+                         "\u0131": "i", "\u0127": "h", "\u0167": "t", "\u014b": "n", "\u0138": "k", "\u0180": "b", "\u0249": "j", "\u024d": "r"})
+TITLE = re.compile(r"^\s*(?:dr|mr|mrs|ms|miss|mx|prof|sir|rev|sr|sra|srta|don|do\u00f1a|dona)\b\.?\s+(?=\S)", re.I)
+
+
+def fold_11(s):
+    """How version 1.1 folded a name (accents and case; no stroke letters, no title)."""
     t = unicodedata.normalize("NFKD", HIDDEN.sub("", re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", str(s or ""))))
     return "".join(ch for ch in t if not unicodedata.combining(ch)).casefold()
 
 
+def fold_name(s):
+    """A name with its accents, case, stroke letters and hidden characters folded away, a leading title and anything in
+    brackets dropped ("Dr. José Núñez (edited)" -> "jose nunez", "Søren" -> "soren", "Łukasz" -> "lukasz")."""
+    t = fold_11(TITLE.sub("", HIDDEN.sub("", str(s or "")).strip())).translate(STROKES)
+    t = unicodedata.normalize("NFKD", t)
+    return "".join(ch for ch in t if not unicodedata.combining(ch))
+
+
 def who_key(s):
-    """One person across spellings: accents and case folded; spaces, punctuation, emoji and hidden characters removed
-    ("José Núñez", "jose nunez", "@jose.nunez" and "JOSE  NUNEZ" are one person)."""
+    """One person across spellings: accents, stroke letters and case folded; spaces, punctuation, emoji and hidden
+    characters removed ("José Núñez", "jose nunez", "@jose.nunez" and "JOSE  NUNEZ" are one person)."""
     return re.sub(r"[\W_]+", "", fold_name(s))
+
+
+def sorted_key(s):
+    """The words of a folded name in sorted order, run together: "Lee, Pat" and "Pat Lee" are one person."""
+    return "".join(sorted(x for x in re.split(r"[\W_]+", fold_name(s)) if x))
+
+
+def name_words(s):
+    """The words of a folded name, with digits at either end taken off ("pat_lee_77" -> pat, lee)."""
+    return [w for w in (x.strip("0123456789") for x in re.split(r"[\W_]+", fold_name(s))) if w]
 
 
 def who_keys(s):
     """Every key a name may have been kept under: the folded name, its words in sorted order ("Lee, Pat" is "Pat Lee"), and
-    the key version 1.0 of these scripts used (accents kept), so a final no recorded then still holds."""
+    the keys versions 1.1 and 1.0 of these scripts used, so a final no recorded then still holds."""
     old = re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", HIDDEN.sub("", str(s or ""))).casefold())
-    return [k for k in dict.fromkeys((who_key(s), "".join(sorted(x for x in re.split(r"[\W_]+", fold_name(s)) if x)), old)) if k]
+    return [k for k in dict.fromkeys((who_key(s), sorted_key(s),
+                                      re.sub(r"[\W_]+", "", fold_11(s)), "".join(sorted(x for x in re.split(r"[\W_]+", fold_11(s)) if x)), old)) if k]
 
 
 def name_hash(salt, key):
@@ -1513,9 +1825,30 @@ def comment_store(log):
 
 
 def held_no(c, who):
-    """The final-no entry that holds for this name, or None. Only a one-way key is kept, so it holds after the name is gone."""
+    """The final-no entry that holds for this name, or None. Only a one-way key is kept, so it holds after the name is gone.
+    It also holds when the name carries every word of a name with a final no (two words or more) plus something else, the
+    way a pasted name line can look ("José Núñez ✓ 2 weeks ago")."""
     marks = {name_hash(c.get("salt"), k) for k in who_keys(who)}
-    return next((x for x in lst(c.get("nos")) if isinstance(x, dict) and (x.get("hash") in marks or x.get("alt") in marks)), None) if marks else None
+    if not marks:
+        return None
+    words_ = {name_hash(c.get("salt"), w) for w in name_words(who)}
+    for x in lst(c.get("nos")):
+        if isinstance(x, dict) and (x.get("hash") in marks or x.get("alt") in marks):
+            return x
+        if isinstance(x, dict) and isinstance(x.get("words"), list) and len(x["words"]) >= 2 and set(x["words"]) <= words_:
+            return x
+    return None
+
+
+def near_no(c, who):
+    """True when a word of this name is a word of a name that holds a final no (a first name, a family name, a handle made
+    of the name): not the same person for sure, so it is pointed out and nothing is refused."""
+    salt = c.get("salt")
+    words_ = {name_hash(salt, w) for w in name_words(who) if len(w) >= 2} | {name_hash(salt, re.sub(r"\d+", "", who_key(who)))}
+    for x in lst(c.get("nos")):
+        if isinstance(x, dict) and (x.get("first") in words_ or x.get("hash") in words_ or (set(lst(x.get("words"))) & words_)):
+            return True
+    return False
 
 
 def no_state(c, thread):
@@ -1541,10 +1874,13 @@ def close_line(text):
     return False
 
 
-def reads_as_no(their, sit):
-    """True when their own words are a final no, whatever the situation says. A question is never one."""
-    t = norm(HIDDEN.sub("", str(their or "")))
-    return "?" not in t and bool(NO_STRONG.search(t) or (sit != "not-now" and NO_SOFT.search(t)))
+def reads_as_no(their, sit=None):
+    """True when their own words are a final no, whatever the situation says. A question is never one, and neither is a
+    soft no that leaves the door open ("not right now, maybe later")."""
+    t = norm(HIDDEN.sub("", str(their or ""))).strip()
+    if "?" in t or "\u00bf" in t:
+        return False
+    return bool(NO_STRONG.search(t) or (NO_SOFT.search(t) and not NO_LATER.search(t)))
 
 
 def member_replies(thread):
@@ -1590,19 +1926,31 @@ def check_reply(r, fix, look, ctx, state=None):
     fix += f
     look += l
     first = ex == 0 or state == "open"
+    after_no = state == "open"   # they hold a final no and wrote first: the situation label never loosens what may go to them
+    if after_no:
+        look.append(("after-no", AFTER_NO_LOOK, "text"))
+        stem = lambda w: re.sub(r"(?:s|es|ed|ing|ation|ations|ment)$", "", re.sub(r"\s+", " ", w.lower()))  # noqa: E731
+        asked_for = {stem(m.group(0)) for m in REOPEN_OFFER.finditer(theirs)}
+        offered = list(dict.fromkeys(re.sub(r"\s+", " ", m.group(0).lower()) for m in REOPEN_OFFER.finditer(t) if stem(m.group(0)) not in asked_for))
+        if offered:
+            fix.append(("after-no", "This person said a final no before. The one answer holds only what they asked for now: take out the offer "
+                                    "({}). Nothing they did not ask for is offered.".format(", ".join("\"{}\"".format(x) for x in offered[:3])), "text"))
     asks = len(re.findall(r"\?+", t))
     if asks > 1:
         fix.append(("pushy", "Ask one question at most; this reply asks {}.".format(asks), "text"))
     if PRESSURE.search(t):
         fix.append(("pushy", "Take out the hurry (only today, last chance, spots left). Give them room to decide.", "text"))
     links = len(URL.findall(t)) or (1 if BARE_URL.search(t) else 0)
-    early = [what for what, there, asked in (("the link", links, sit == "ready" or ASKED_LINK.search(theirs)),
-                                             ("the price", REPLY_PRICE.search(t), sit in ("price", "ready") or ASKED_PRICE.search(theirs)),
-                                             ("the invitation to book or message you", REPLY_BOOK.search(t), sit == "ready" or ASKED_CALL.search(theirs)))
+    early = [what for what, there, asked in (("the link", links, (sit == "ready" and not after_no) or ASKED_LINK.search(theirs)),
+                                             ("the price", REPLY_PRICE.search(t), (sit in ("price", "ready") and not after_no) or ASKED_PRICE.search(theirs)),
+                                             ("the invitation to book or message you", REPLY_BOOK.search(t), (sit == "ready" and not after_no) or ASKED_CALL.search(theirs)))
              if there and (sit in ("not-now", "hostile") or (first and not asked))]
     if early and sit in ("not-now", "hostile"):
         fix.append(("pushy", "{} Take out {}: thank them and leave it there.".format(
             "They said not right now." if sit == "not-now" else "This is a hostile comment.", " and ".join(early)), "text"))
+    elif early and after_no:
+        fix.append(("after-no", "This person said a final no before. Take out {}: their new comment did not ask for it, and the one answer holds "
+                                "only what they asked.".format(" and ".join(early)), "text"))
     elif early:
         fix.append(("pushy", "Take out {}: they did not ask for it. Answer what they wrote first.".format(" and ".join(early)), "text"))
     if sit == "hostile":

@@ -15,11 +15,20 @@ that list, for each video as it stands now (a changed title, description, privac
 a new yes). The checker runs again just before a draft is sent, and a FIX stops the send. The latest list wins: a list
 replaced by a newer one for the same video is never sent, and neither is a yes that was withdrawn.
 
+Sending is one guarded step for each item. The run holds the one lock (youtube/.sending.lock, shared with yt_log.py) from
+start to end, so a yes cannot be withdrawn and a list cannot be replaced half-way: those commands say "a send is running"
+and wait. Immediately before each create request the log and youtube/ghl/<id>.json are read again from disk, and a
+withdrawal, a newer list, a changed item, a damaged file or a lock that is no longer this run's stops that item. The lock
+is never treated as left over because it is old: only when its process is gone, and on Windows, where that cannot be
+asked, only when the member removes it (yt_log.py unlock).
+
 A draft is never sent twice. Before the create request goes out, an "about to send" mark is written to the log and to
-youtube/ghl/<id>.json. Any end between that mark and a recorded result (a stop by hand, a crash, a timeout, an error on
-GoHighLevel's side, an answer in an unknown form) counts as an unclear answer: the video is not listed, approved or sent
-again until the member has looked in Social Planner and yt_log.py wrote records what is there (--ref or --not-added).
-A lock file (youtube/.sending.lock) and a look at the posts already in Social Planner are two more guards, not the only one.
+youtube/ghl/<id>.json. That mark is the guard, also when the lock file was deleted: any end between the mark and a
+recorded result (a stop by hand, a crash, a timeout, an error on GoHighLevel's side) counts as an unclear answer, and so
+does any answer that does not clearly carry the new draft (no id at results.post._id, "success": false, an empty answer,
+"queued"). The video is then not listed, approved or sent again until the member has looked in Social Planner and
+yt_log.py wrote records what is there (--ref or --not-added). wrote can also correct a record later, in either
+direction. A look at the posts already in Social Planner is one more guard, not the only one.
 With more than one YouTube account connected, the list itself must name the account (yt_log.py drafts --account), so the
 member's yes covers which channel the draft goes to.
 
@@ -49,7 +58,7 @@ import urllib.parse  # noqa: E402
 import urllib.request  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-VERSION = "1.1"
+VERSION = "1.2"
 PY = "py" if os.name == "nt" else "python3"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
@@ -61,8 +70,7 @@ if getattr(yc, "VERSION", None) != VERSION:
     print("NEXT: Set up the YouTube Engine on this computer again (SKILL.md, Set up on this computer), then run this again.")
     sys.exit(2)
 
-LOCK = "youtube/.sending.lock"
-STALE = 600  # seconds after which a lock left by a stopped run is cleared
+POST_ID = re.compile(r"[A-Za-z0-9_-]{6,64}")  # the id of a new post, as references/ghl-endpoints.md records it (results.post._id)
 API = "https://services.leadconnectorhq.com"
 API_HOST = "services.leadconnectorhq.com"
 # name: (method, path, the key permission it needs, the Version header its page documents). Every one is in
@@ -404,31 +412,6 @@ def said_plain(n, item):
 
 # --- the draft -------------------------------------------------------------------------------------------------------
 
-def take_lock():
-    """True when this run holds the sending lock; False when another run holds it now. A lock left by a run that has
-    ended (its process is gone, or it is older than ten minutes) is cleared."""
-    p = Path.cwd() / LOCK
-    try:
-        if p.exists():
-            gone = time.time() - p.stat().st_mtime > STALE
-            try:
-                pid = int(p.read_text(encoding="ascii").strip() or "0")
-                if pid > 0 and os.name != "nt":
-                    os.kill(pid, 0)  # asks only whether that run is still going
-            except ProcessLookupError:
-                gone = True
-            except (OSError, ValueError):
-                pass
-            if gone:
-                p.unlink()
-        fd = os.open(str(p), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        os.write(fd, str(os.getpid()).encode("ascii"))
-        os.close(fd)
-        return True
-    except OSError:
-        return False
-
-
 def cmd_draft(args):
     known = ("--list", "--items", "--account", "--yes")
     if any(a.startswith("--") and a not in known for a in args):
@@ -437,17 +420,81 @@ def cmd_draft(args):
         return draft_once(args)
     if not (Path.cwd() / "youtube").is_dir():
         raise Stop("There is no YouTube Engine log here, so there is no recorded yes. Nothing was changed.", "Run: {} init".format(yc.script("yt_log.py")))
-    if not take_lock():
-        raise Stop("Another run is sending to GoHighLevel right now. Nothing was sent, so nothing is sent twice.",
-                   "Wait for that run to end, then run the same command again; it will say what is already done. A lock left by a run that was cut off "
-                   "clears by itself within ten minutes.")
+    got, st = yc.take_lock("send", wait=5.0)   # a short log command is waited for; another send is not
+    if not got:
+        if st.get("alive") is True and st.get("kind") == "send":
+            raise Stop("Another run is sending to GoHighLevel right now. Nothing was sent, so nothing is sent twice.",
+                       "A send is running; wait for it to finish, then run the same command again. It will say what is already done.")
+        msg, nxt = yc.lock_text(st, "Nothing was sent.")
+        raise Stop(msg, nxt)
     try:
         return draft_once(args)
     finally:
-        try:
-            (Path.cwd() / LOCK).unlink()
-        except OSError:
-            pass
+        yc.drop_lock()
+
+
+def fresh_list(yl, lid):
+    """(log, list) read from disk now. A log that is there and does not load raises yc.Damaged: the run stops."""
+    log = yl.load_log()
+    if log is None:
+        raise Stop("There is no YouTube Engine log here (youtube/log.json). Nothing was changed.", "Run: {} init".format(yc.script("yt_log.py")))
+    shown = log["drafts"].get(lid)
+    if not isinstance(shown, dict) or not isinstance(shown.get("items"), dict):
+        raise Stop("There is no draft list {} in the log. Nothing was changed.".format(lid), "Make the list first: {} drafts --items <id>".format(yc.script("yt_log.py")))
+    shown.setdefault("writes", [])
+    return log, shown
+
+
+def check_item(yl, log, shown, lid, n, yes, again, nothing="Nothing was changed."):
+    """One item of a list as the files stand now: ("done", line) when its draft is already recorded, else ("todo", item,
+    entry). With yes, everything a send needs is checked, and anything missing raises Stop. Called once when the run
+    starts and again, on a log read from disk that moment, immediately before the item's create request."""
+    entry = shown["items"].get(str(n))
+    if not isinstance(entry, dict):
+        raise Stop("{} is not on list {}. {}".format(n, lid, nothing), "Check the number against the list.")
+    item, why = yc.draft_item(entry.get("video"))
+    if item and entry.get("account"):
+        item["account"] = entry["account"]  # the list named the YouTube account, so the yes is for that account
+    if why or yc.item_hash(item) != entry.get("hash"):
+        raise Stop("Item {} has changed since the member saw it. {}".format(n, nothing), "Show a new list and ask for a new yes: " + again)
+    rec = yl.draft_record(item["video"])   # a record that is there and does not load raises yc.Damaged
+    if rec or yl.made(shown, n):
+        return ("done", "Already done: item {} is a draft in Social Planner (ref {}). Nothing was sent twice.".format(
+            n, (rec or {}).get("ref") or yl.last_writes(shown).get(n, {}).get("ref") or "made"), None)
+    if yes:
+        hit = yl.unclear_for(log, item["video"])
+        if hit:
+            raise Stop("The last try to make a draft for {} had no clear answer, so it may already be in Social Planner. Nothing was sent.".format(item["video"]),
+                       doubt_next(hit[0], hit[1], again))
+        if entry.get("replaced_by") or yl.newer_list(log, shown, item["video"]):
+            raise Stop("A newer list was shown for item {} ({}), so this list no longer stands for it. Nothing was sent.".format(n, item["video"]),
+                       "Ask for the member's yes to the newest list, or show a new one: " + again)
+        if n in yc.lst(shown.get("withdrawn")) and not yc.approved(log, lid, n, item):
+            raise Stop("The member's yes for item {} on list {} was withdrawn. Nothing was sent for it.".format(n, lid),
+                       "To draft it after all, show a new list and ask for a new yes: " + again)
+        if not yc.approved(log, lid, n, item):
+            raise Stop("There is no recorded yes for item {} on list {} as it stands now. {}".format(n, lid, nothing),
+                       "Show the member the list, ask for their yes, record it with {} approve --list {} --words-file youtube/inbox/yes.txt --items {}, "
+                       "then run this again.".format(yc.script("yt_log.py"), lid, n))
+        if yl.last_writes(shown).get(n, {}).get("status") in yl.OPEN_TRY + ("not-added",):
+            raise Stop("The last try for item {} had no clear answer, or was recorded as not there. Nothing was sent.".format(n), doubt_next(lid, n, again))
+        # A yes covers the item as it stood: the checker runs again now, and a FIX stops the send.
+        kind = "short" if item["kind"] == "short" else "pack"
+        if yl.fix_lines(item["video"], "short" if item["kind"] == "short" else "long"):
+            raise Stop("Item {} ({}) has something to fix now, so no draft was sent for it. {}".format(n, item["video"], nothing),
+                       "Check it and fix each FIX line: {} {} {}. Then run this again; if the title, the description, the privacy level or the video link "
+                       "changed, show a new list and ask for a new yes.".format(yc.script("yt_check.py"), kind, item["file"]))
+    return ("todo", item, entry)
+
+
+def new_post_id(got):
+    """The id of the draft a create answer carries, or None. Only an answer that clearly carries the new post counts as
+    made: a 2xx whose body has results.post._id (references/ghl-endpoints.md) and does not say success: false."""
+    if not isinstance(got, dict) or got.get("success") is False:
+        return None
+    post = dct(dct(got.get("results")).get("post"))
+    ref = post.get("_id")
+    return ref if isinstance(ref, str) and POST_ID.fullmatch(ref) else None
 
 
 def draft_once(args):
@@ -459,13 +506,7 @@ def draft_once(args):
     if "--items" in args and (not raw or not all(re.fullmatch(r"\d{1,2}", x) for x in raw) or len(set(raw)) != len(raw)):
         raise Bad("Give --items with the numbers on the list, each once, such as --items 1 2.")
     yes = "--yes" in args
-    log = yl.load_log()
-    if log is None:
-        raise Stop("There is no YouTube Engine log here (youtube/log.json). Nothing was changed.", "Run: {} init".format(yc.script("yt_log.py")))
-    shown = log["drafts"].get(lid)
-    if not isinstance(shown, dict) or not isinstance(shown.get("items"), dict):
-        raise Stop("There is no draft list {} in the log. Nothing was changed.".format(lid), "Make the list first: {} drafts --items <id>".format(yc.script("yt_log.py")))
-    shown.setdefault("writes", [])
+    log, shown = fresh_list(yl, lid)
     again = "{} drafts --items {}".format(yc.script("yt_log.py"), " ".join(str(e.get("video")) for e in shown["items"].values()))
     numbers = [int(x) for x in raw] if raw else sorted(int(k) for k in shown["items"])
     if yes and not raw:  # with no numbers given, only the ones the member said yes to
@@ -476,40 +517,11 @@ def draft_once(args):
                            yc.script("yt_log.py"), lid))
     todo, done = [], []
     for n in numbers:
-        entry = shown["items"].get(str(n))
-        if not isinstance(entry, dict):
-            raise Stop("{} is not on list {}. Nothing was changed.".format(n, lid), "Check the number against the list.")
-        item, why = yc.draft_item(entry.get("video"))
-        if item and entry.get("account"):
-            item["account"] = entry["account"]  # the list named the YouTube account, so the yes is for that account
-        if why or yc.item_hash(item) != entry.get("hash"):
-            raise Stop("Item {} has changed since the member saw it. Nothing was changed.".format(n), "Show a new list and ask for a new yes: " + again)
-        rec = yl.draft_record(item["video"])
-        if rec or yl.made(shown, n):
-            done.append("Already done: item {} is a draft in Social Planner (ref {}). Nothing was sent twice.".format(
-                n, (rec or {}).get("ref") or next((w.get("ref") for w in shown["writes"] if isinstance(w, dict) and w.get("n") == n and w.get("ref")), "made")))
-            continue
-        if yes:
-            hit = yl.unclear_for(log, item["video"])
-            if hit:
-                raise Stop("The last try to make a draft for {} had no clear answer, so it may already be in Social Planner. Nothing was sent.".format(item["video"]),
-                           doubt_next(hit[0], hit[1], again))
-            if entry.get("replaced_by") or yl.newer_list(log, shown, item["video"]):
-                raise Stop("A newer list was shown for item {} ({}), so this list no longer stands for it. Nothing was sent.".format(n, item["video"]),
-                           "Ask for the member's yes to the newest list, or show a new one: " + again)
-            if not yc.approved(log, lid, n, item):
-                raise Stop("There is no recorded yes for item {} on list {} as it stands now. Nothing was changed.".format(n, lid),
-                           "Show the member the list, ask for their yes, record it with {} approve --list {} --words-file youtube/inbox/yes.txt --items {}, "
-                           "then run this again.".format(yc.script("yt_log.py"), lid, n))
-            if yl.last_writes(shown).get(n, {}).get("status") in yl.OPEN_TRY + ("not-added",):
-                raise Stop("The last try for item {} had no clear answer, or was recorded as not there. Nothing was sent.".format(n), doubt_next(lid, n, again))
-            # A yes covers the item as it stood: the checker runs again now, and a FIX stops the send.
-            kind = "short" if item["kind"] == "short" else "pack"
-            if yl.fix_lines(item["video"], "short" if item["kind"] == "short" else "long"):
-                raise Stop("Item {} ({}) has something to fix now, so no draft was sent for it. Nothing was changed.".format(n, item["video"]),
-                           "Check it and fix each FIX line: {} {} {}. Then run this again; if the title, the description, the privacy level or the video link "
-                           "changed, show a new list and ask for a new yes.".format(yc.script("yt_check.py"), kind, item["file"]))
-        todo.append((n, item, entry))
+        what, a, b = check_item(yl, log, shown, lid, n, yes, again)
+        if what == "done":
+            done.append(a)
+        else:
+            todo.append((n, a, b))
     if not todo:
         return finish(done or ["Nothing to do."], "Nothing to send. The member finishes each draft in Social Planner with their own hands.")
     g = GHL()
@@ -528,44 +540,71 @@ def draft_once(args):
         return finish(lines, "Show the member the numbered list, ask for their yes in a turn of its own, record it with {} approve --list {} --words-file "
                              "youtube/inbox/yes.txt, then run this again with --yes.".format(yc.script("yt_log.py"), lid))
     lines = list(done)
+
+    def stop_here(e, nxt=None):
+        """Says what was done so far, then stops at this item."""
+        for x in lines:
+            print(hide(x))
+        raise type(e)(e.msg, e.nxt if nxt is None else nxt)
+
     for n, item, entry in todo:
-        found = already_there(g, account, item)
-        if found:
-            yl.record_draft(log, lid, n, entry, found, "found in Social Planner")
-            lines.append("Already in Social Planner: item {} (\"{}\", ref {}). Nothing was sent twice.".format(n, item["title"][:80], found))
-            continue
-        # The "about to send" mark is on file before the request goes out. If it cannot be written, nothing is sent.
-        yl.mark_try(log, lid, n, entry, "sending")
+        try:
+            found = already_there(g, account, item)
+            # Immediately before the create: this run must still hold the lock, and the log and the draft record are read
+            # again from disk. What another command changed in the meantime (a withdrawal, a newer list, a draft made, an
+            # open try) decides, not the copy this run started with. Nothing read before this point is written back.
+            if not yc.own_lock():
+                raise Stop("The lock this run held (youtube/.sending.lock) was removed or replaced while it was running, so it stops here. "
+                           "Nothing was sent for item {} or any item after it.".format(n),
+                           "Make sure no other YouTube Engine command is running, then run the same command again. It will say what is already done.")
+            log, shown = fresh_list(yl, lid)
+            what, a, b = check_item(yl, log, shown, lid, n, True, again, "Nothing was sent for it.")
+            if what == "done":
+                lines.append(a)
+                continue
+            item, entry = a, b
+            if found:
+                yl.record_draft(log, lid, n, entry, found, "found in Social Planner")
+                lines.append("Already in Social Planner: item {} (\"{}\", ref {}). Nothing was sent twice.".format(n, item["title"][:80], found))
+                continue
+            # The "about to send" mark is on file before the request goes out. If it cannot be written, nothing is sent.
+            yl.mark_try(log, lid, n, entry, "sending")
+        except Stop as e:
+            stop_here(e)
+        except (yc.Damaged, yc.Unwritten):   # a file that does not load, or a mark that cannot be written: nothing goes out for this item
+            for x in lines:
+                print(hide(x))
+            raise
         IN_FLIGHT[:] = [(lid, n, again)]
         try:
             got = g.call("post_create", body_for(item, account))
+            ref = new_post_id(got)
+            if ref is None:   # a 2xx that does not clearly carry the new draft is not a draft made
+                raise Doubt("GoHighLevel answered, but the answer does not carry the new draft (no id where its documentation puts one), so it may or may "
+                            "not have been made. Nothing more was sent.", "")
         except Doubt as e:
+            log, shown = fresh_list(yl, lid)
             yl.mark_try(log, lid, n, entry, "unclear")
             IN_FLIGHT[:] = []
-            for x in lines:
-                print(hide(x))
-            raise Doubt(e.msg, doubt_next(lid, n, again))
+            stop_here(Doubt(e.msg, doubt_next(lid, n, again)))
         except Refusal as e:
+            log, shown = fresh_list(yl, lid)
             yl.mark_try(log, lid, n, entry, "refused")  # a clear no: nothing was made, so nothing is in doubt
             IN_FLIGHT[:] = []
-            for x in lines:
-                print(hide(x))
-            raise Stop("{} Nothing was made for item {}. This part is beta: it is not confirmed that Social Planner takes a YouTube "
-                       "draft{}.".format(e.msg, n, " with no video file" if not item["media"] else " in this form"),
-                       "Publish this one by hand: {} build {}, then the member follows the page in YouTube Studio.{}".format(
-                           yc.script("yt_page.py"), item["file"],
-                           "" if item["media"] else " Or save a hosted https link to the video file in youtube/inbox/media-{}.txt, show a new list and "
-                                                   "ask for a new yes.".format(item["video"])))
+            stop_here(Stop("{} Nothing was made for item {}. This part is beta: it is not confirmed that Social Planner takes a YouTube "
+                           "draft{}.".format(e.msg, n, " with no video file" if not item["media"] else " in this form"),
+                           "Publish this one by hand: {} build {}, then the member follows the page in YouTube Studio.{}".format(
+                               yc.script("yt_page.py"), item["file"],
+                               "" if item["media"] else " Or save a hosted https link to the video file in youtube/inbox/media-{}.txt, show a new list and "
+                                                       "ask for a new yes.".format(item["video"]))))
         except Stop as e:  # a clear answer that is not a draft (the key, a permission, too many requests): nothing was made
+            log, shown = fresh_list(yl, lid)
             yl.mark_try(log, lid, n, entry, "refused")
             IN_FLIGHT[:] = []
-            for x in lines:
-                print(hide(x))
-            nxt = e.nxt if "same command again" not in e.nxt else ("GoHighLevel took nothing, so nothing was made and the member's yes still stands. Wait a few minutes, "
-                                                                 "then send it: {} draft --list {} --items {} --yes".format(yc.script("ghl_youtube.py"), lid, n))
-            raise Stop(e.msg, nxt)
-        post = dct(dct(got.get("results")).get("post"))
-        ref = str(post.get("_id") or post.get("id") or got.get("id") or "made")
+            stop_here(Stop(e.msg, e.nxt if "same command again" not in e.nxt else (
+                "GoHighLevel took nothing, so nothing was made and the member's yes still stands. Wait a few minutes, "
+                "then send it: {} draft --list {} --items {} --yes".format(yc.script("ghl_youtube.py"), lid, n))))
+        log, shown = fresh_list(yl, lid)   # the result goes onto the log as it is on disk now, never onto an older copy
         yl.record_draft(log, lid, n, entry, ref, "created")
         IN_FLIGHT[:] = []
         lines.append("Draft made in Social Planner: item {} (\"{}\", ref {}), on \"{}\".".format(n, item["title"][:80], ref, account.get("name") or account["id"]))
@@ -598,7 +637,12 @@ def main(argv):
     except yc.Damaged as e:
         if IN_FLIGHT:
             return in_doubt("a file could not be read")
-        return finish(["STOPPED: " + yc.damaged_text(e)], yc.damaged_next(e), 1)
+        return finish(["STOPPED: " + yc.damaged_text(e).replace("Nothing was changed, and it", "Nothing more was sent, and that file")], yc.damaged_next(e), 1)
+    except yc.Unwritten as e:
+        if IN_FLIGHT:
+            return in_doubt("its result could not be written down")
+        return finish(["STOPPED: " + yc.unwritten_text(e) + " No create request had gone out for this item, so nothing was sent for it."],
+                      "Check the youtube/ folder can be written to, then run the same command again.", 1)
     except KeyboardInterrupt:
         if IN_FLIGHT:
             return in_doubt("it was stopped by hand")

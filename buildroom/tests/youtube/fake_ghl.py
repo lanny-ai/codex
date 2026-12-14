@@ -10,6 +10,9 @@ names a schedule date, or is not for one connected YouTube account is a problem 
 answer a redirect there; `delay` holds each create's answer that many seconds (for the two-runs-at-once test);
 `need_media` makes it refuse a draft with no video, the way the real service might (that is not confirmed either way);
 `lose_answer` makes the next create succeed on the server and answer 502, so the client cannot know it was made.
+`answers` holds (status, body) pairs: each is given as the answer to the next create, and nothing is made on the server
+(an answer in a form the client does not know). `hide_details` makes the posts list leave `youtubePostDetails` out, the
+way the real list might (its shape is not confirmed), so a look-up by title finds nothing.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
@@ -33,6 +36,8 @@ class Fake:
         self.delay = 0
         self.need_media = False
         self.lose_answer = False
+        self.answers = []
+        self.hide_details = False
         self.accounts = [{"id": YT, "name": "Made-Up Kitchens", "platform": "youtube", "type": "profile", "isExpired": False, "active": True},
                          {"id": IG, "name": "Made-Up Kitchens IG", "platform": "instagram", "type": "page", "isExpired": False, "active": True}]
         self.posts = []
@@ -139,6 +144,8 @@ class Fake:
             skip, limit = int(body.get("skip") or "0"), int(body.get("limit") or "10")
             wanted = str(body.get("accounts") or "").split(",")
             mine = [p for p in self.posts if p.get("accountId") in wanted]
+            if self.hide_details:
+                mine = [{k: v for k, v in p.items() if k != "youtubePostDetails"} for p in mine]
             return 201, {"success": True, "statusCode": 201, "message": "ok", "results": {"posts": mine[skip:skip + limit], "count": len(mine)}}, {}, False
         return self.create(body)
 
@@ -166,6 +173,9 @@ class Fake:
         if media is not None and not (isinstance(media, list) and len(media) == 1 and isinstance(media[0], dict) and set(media[0]) == {"url", "type"}
                                       and str(media[0]["url"]).startswith("https://") and str(media[0]["type"]).startswith("video/")):
             return self.bad("media must be one item with an https url and a video type")
+        if self.answers:  # an answer in some other form; nothing is made
+            code, obj = self.answers.pop(0)
+            return code, obj, {}, True
         if self.need_media and not media:  # the real service's own rule, if it has one: not a client mistake
             return 422, {"statusCode": 422, "message": ["media is required for a YouTube post"], "error": "Unprocessable Entity"}, {}, False
         self.n += 1
