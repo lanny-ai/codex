@@ -104,7 +104,8 @@ The choice is the member's, made in Phase 0 and recorded as `style`. An avatar o
 ```
 
 - `yt_log.py calendar` writes it from `plan.json`: one long slot per cadence step on the publish day, 2 or 3 Short slots after each, and a film day before each batch of four. The member changes it by telling the session, never by hand.
-- `status` is `planned`, `filmed`, `ready`, `published` or `moved`. No slot is deleted; a moved slot keeps where it moved from and why.
+- `status` is `planned`, `filmed`, `ready`, `published` or `moved`. No slot is deleted; a moved slot keeps where it moved from and why. `yt_log.py moved` leaves the old slot in place with the status `moved` and the reason, and writes the video on its new day with `moved_from`; `yt_log.py cadence` changes the days of the videos still to come and keeps each first day in `moved_from`.
+- A calendar that exists is never written over: `yt_log.py calendar --add` adds videos after the last one.
 - A Short is planned for a date on or after its long video, so the related video link has something to point at.
 - `yt_check.py calendar youtube/calendar.json --plan youtube/plan.json` checks the shape, the 3 or 4 pillars, one question per video, the stage on every slot and the rhythm.
 - Dates are stored as `2027-01-05` and read to the member as "Tue Jan 5"; times are read as "9:00 am". A week is named by its ISO week, such as `2027-W01`.

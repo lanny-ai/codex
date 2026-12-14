@@ -11,6 +11,7 @@ Commands (run from the folder that holds the Business File):
   python3 yt_check.py short youtube/shorts/<id>.json [--channel ...] [--plan ...] [--log ...]
   python3 yt_check.py channel youtube/channel.json
   python3 yt_check.py calendar youtube/calendar.json [--plan youtube/plan.json]
+  python3 yt_check.py brief youtube/handoff/<file>.md   a hand-off file against the pack or the Short it names
   python3 yt_check.py text FILE            every line of a text file, read as a title
   python3 yt_check.py rules                every rule, with FIX or LOOK and where it comes from
   python3 yt_check.py version              the version of these scripts (all five must match)
@@ -37,7 +38,7 @@ sys.dont_write_bytecode = True  # noqa: E402
 for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which cannot print every character in a title
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
-import datetime, json, os, re, struct  # noqa: E402
+import datetime, hashlib, json, os, re, struct  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 # Every YouTube Engine script carries this same version and stops when yt_check.py beside it has another one.
@@ -63,6 +64,8 @@ MUSIC = ("none", "youtube-audio-library", "licensed", "other")
 RELEASE = ("no-clients", "on-file", "not-yet")
 ROUTES = ("related-video", "channel-link")
 SLOT_STATUS = ("planned", "filmed", "ready", "published", "moved")
+# Why a video moved to a new day, in the words a member reads (yt_log.py moved --reason).
+REASONS = {"too-big": "too big for now", "wrong-time": "the wrong time", "keep": "kept, on a day that works"}
 
 # Limits [YouTube official, read Dec 2026]; see references/platform-facts.md.
 TITLE_MAX, DESCRIPTION_MAX, TAGS_MAX = 100, 5000, 500
@@ -134,6 +137,8 @@ RULES = [
     ("names", "No well-known YouTube educator, creator, named system or growth tool in member text.", "", "Build Room house rule"),
     ("retired", "None of the member's retired lines, in any wording the phrase key catches.", "A phrase from the member's never-claim list.", "Business File, snapshot"),
     ("secret", "Nothing shaped like a key or a token.", "", "Build Room house rule"),
+    ("brief", "A hand-off file has every heading and carries the same title, description, link and opening as the pack it names (or, for a Reel, the same "
+     "words as the Short).", "", "Build Room hand-off files (video-pack.md, shorts.md)"),
 ]
 LABELS = [r[0] for r in RULES]
 
@@ -453,6 +458,25 @@ def real_date(d):
         return None
 
 
+DAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+MONTH_NAMES = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def nice_date(d):
+    """'2027-01-05' (or a date) -> 'Tue Jan 5', the way a member reads a date. Anything else comes back as it is."""
+    x = d if isinstance(d, datetime.date) else real_date(d)
+    return "{} {} {}".format(DAY_NAMES[x.weekday()], MONTH_NAMES[x.month - 1], x.day) if x else str(d or "")
+
+
+def clock(t):
+    """'09:00' -> '9:00 am', '13:30' -> '1:30 pm': every time a member reads is 12-hour. '' when it is not a time."""
+    m = re.match(r"^\s*(\d{1,2}):(\d{2})\s*$", str(t or ""))
+    if not m or int(m.group(1)) > 23 or int(m.group(2)) > 59:
+        return ""
+    h = int(m.group(1))
+    return "{}:{} {}".format(h % 12 or 12, m.group(2), "am" if h < 12 else "pm")
+
+
 def has(d, key, typ=str):
     """True when d[key] is there with the right type and is not empty."""
     v = d.get(key) if isinstance(d, dict) else None
@@ -501,6 +525,74 @@ def chosen_title(pack):
     pick = pack.get("title_pick")
     i = pick - 1 if isinstance(pick, int) and not isinstance(pick, bool) and 1 <= pick <= len(titles) else 0
     return str(titles[i].get("text") or "") if titles else ""
+
+
+# --- the hand-off files -------------------------------------------------------------------------------------------------
+
+BRIEF_HEADS = ("## 1. The video", "## 2. Who it is for and the one question", "## 3. The one action and the one measure", "## 4. Structure and the opening",
+               "## 5. Packaging the kit should carry word for word", "## 6. Shorts to cut from this footage", "## 7. Must hold",
+               "## 8. Send back to the YouTube Engine")
+REEL_HEADS = ("## 1. The Reel", "## 2. The reel brief", "## 3. What the Social Engine writes")
+REEL_FIELDS = ("seconds", "style", "hook_3s", "beats", "on_screen", "cover", "handoff", "avatar")  # the Social Engine's reel object
+BRIEF_MARK = re.compile(r"^<!-- (pack|short) ([0-9a-f]{64}) -->$", re.M)
+BRIEF_FROM = re.compile(r"\b(?:Pack|Short): (youtube/(?:packs|shorts)/[a-z0-9-]+\.json)\b")
+
+
+def fingerprint(parts):
+    return hashlib.sha256(json.dumps(parts, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def pack_hash(pack):
+    """A fingerprint of the words a brief must carry unchanged: the chosen title, the description as pasted, the tagged
+    link and the opening."""
+    first = pack.get("first_30") if isinstance(pack.get("first_30"), dict) else {}
+    return fingerprint([chosen_title(pack), pasted_description(pack), tagged_link(pack), str(first.get("words") or "")])
+
+
+def reel_brief(short):
+    """The Social Engine's reel object for a Short, field for field. It holds no caption: the Social Engine writes that."""
+    hook = short.get("hook") if isinstance(short.get("hook"), dict) else {}
+    on_screen = [str(x) for x in short.get("on_screen") or [] if isinstance(x, str)]
+    hook3 = str(hook.get("on_screen") or (on_screen[0] if on_screen else "")).strip()
+    style = str(short.get("style") or "on camera")
+    told = " ".join(str(x) for x in [style, short.get("notes")] + list(short.get("beats") or []) if x)
+    return {"seconds": short.get("seconds"), "style": "hands-and-screen" if style == "screen recording" else style, "hook_3s": hook3,
+            "beats": [str(b) for b in short.get("beats") or [] if isinstance(b, str)], "on_screen": on_screen,
+            "cover": " ".join(hook3.rstrip(".!?").split()[:5]), "handoff": "Video Director", "avatar": bool(re.search(r"\bavatar\b", told, re.I))}
+
+
+def short_hash(short):
+    return fingerprint([str(short.get("point") or ""), reel_brief(short)])
+
+
+def check_brief(text, fix):
+    """A hand-off file against the pack or the Short it names. Returns 'pack', 'short' or None."""
+    mark, src = BRIEF_MARK.search(text), BRIEF_FROM.search(text)
+    if not mark or not src or (mark.group(1) == "pack") != ("/packs/" in src.group(1)):
+        fix.append(("brief", "This is not a hand-off file this checker knows: it has no fingerprint line, or does not name its pack or Short. Write it again with yt_page.py.", "the top lines"))
+        return None
+    kind = mark.group(1)
+    for head in (BRIEF_HEADS if kind == "pack" else REEL_HEADS):
+        if not re.search(r"^" + re.escape(head) + r"\s*$", text, re.M):
+            fix.append(("brief", "The heading '{}' is not there. Write the hand-off again with yt_page.py; it is not edited by hand.".format(head[3:]), "headings"))
+    data, err = load_json(src.group(1))
+    if err or not isinstance(data, dict):
+        fix.append(("brief", "The {} this hand-off names is not there: {}.".format("pack" if kind == "pack" else "Short", src.group(1)), "the top lines"))
+        return kind
+    again = "Write it again: yt_page.py {} {}".format("brief" if kind == "pack" else "reel", src.group(1))
+    if mark.group(2) != (pack_hash(data) if kind == "pack" else short_hash(data)):
+        fix.append(("brief", ("The pack changed after this brief was written (the title, the description, the link or the opening). " if kind == "pack" else
+                              "The Short changed after this hand-off was written. ") + again, "fingerprint"))
+        return kind
+    first = data.get("first_30") if isinstance(data.get("first_30"), dict) else {}
+    block = "```text\n{}\n```"
+    carried = ([("title", "- Title: " + chosen_title(data)), ("link", "- The link, tagged: " + tagged_link(data)),
+                ("opening", block.format(str(first.get("words") or "").strip())), ("description", block.format(pasted_description(data)))] if kind == "pack" else
+               [("point", "which stands alone: " + str(data.get("point") or "").strip()), ("reel brief", "```json\n{}\n```".format(json.dumps(reel_brief(data), indent=1, ensure_ascii=False)))])
+    lost = [name for name, words_ in carried if words_ + "\n" not in text.replace("\r\n", "\n") + "\n"]
+    if lost:
+        fix.append(("brief", "The hand-off no longer carries the {} word for word; it was edited by hand. {}".format(" and the ".join(dict.fromkeys(lost)), again), lost[0]))
+    return kind
 
 
 # --- the disclosure sheet -----------------------------------------------------------------------------------------------
@@ -1028,7 +1120,7 @@ def report(head, fix, look, nxt):
 
 def usage(msg, nxt=None):
     print(msg)
-    print("NEXT: " + tell(nxt or "Run: {} pack youtube/packs/<id>.json (or: short FILE, channel FILE, calendar FILE, text FILE, rules, version)".format(script("yt_check.py"))))
+    print("NEXT: " + tell(nxt or "Run: {} pack youtube/packs/<id>.json (or: short FILE, channel FILE, calendar FILE, brief FILE, text FILE, rules, version)".format(script("yt_check.py"))))
     return 2
 
 
@@ -1056,8 +1148,8 @@ def main(argv):
         print("It cannot see: {}.".format("; ".join(CANNOT_SEE)))
         print("NEXT: Read every line against references/safety.md first; this check comes after.")
         return 0
-    if not argv or argv[0] not in ("pack", "short", "channel", "calendar", "text"):
-        return usage("Say what to check: pack, short, channel, calendar, text, rules or version.")
+    if not argv or argv[0] not in ("pack", "short", "channel", "calendar", "brief", "text"):
+        return usage("Say what to check: pack, short, channel, calendar, brief, text, rules or version.")
     cmd, args = argv[0], argv[1:]
     files = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in OPTIONS)]
     if len(files) != 1 or any(a.startswith("--") and a not in OPTIONS for a in args):
@@ -1080,6 +1172,21 @@ def main(argv):
             fix += f
             look += l
         return report("Checked {}.".format(name), fix, look, again if fix else "The text is clear. Show it to the member.")
+    if cmd == "brief":
+        p = safe_path(name)
+        if not p or p.suffix.lower() != ".md":
+            return usage("The hand-off must be a .md file inside this folder, such as youtube/handoff/video-director-<id>.md: {}".format(name))
+        text = read_text(p)
+        kind = check_brief(text, fix)
+        src = BRIEF_FROM.search(text)
+        if fix:
+            nxt = "Write the hand-off again: {} {} {}. Then run: {} brief {}".format(
+                script("yt_page.py"), "reel" if kind == "short" else "brief", src.group(1) if src else "<the pack or the Short>", script("yt_check.py"), name)
+        elif kind == "pack":
+            nxt = "The member says \"Make me a content video\" in the Video Director and gives it this file."
+        else:
+            nxt = "The member says \"Write my Reel\" in the Social Engine and gives it this file."
+        return report("Checked the hand-off {}.".format(p.name), fix, look, nxt)
     data, err = load_json(name)
     if err:
         return usage(err)
