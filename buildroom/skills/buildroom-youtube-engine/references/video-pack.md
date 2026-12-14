@@ -66,7 +66,7 @@ Run from the folder that holds the Business File:
 
 `python3 <skill>/scripts/yt_check.py pack youtube/packs/<id>.json`
 
-It also checks every Short the pack lists that exists. FIX lines must change before the page or the brief is built. LOOK lines are for the member to read again: resolve each by rewording, or by one sentence saying why it is fine. A clean run does not make a pack good; the rules in `safety.md` come first.
+It also checks every Short the pack lists that exists. FIX lines must change before the page or the brief is built. LOOK lines are for the member to read again: reword each one, or keep it when the member says in one sentence why it is fine. The checker keeps no record of that sentence, so a kept LOOK prints again on the next run and stays as a note at the top of the publish page. That is expected; it never blocks. A clean run does not make a pack good; the rules in `safety.md` come first.
 
 What it reads for (`yt_check.py rules` prints the full list with sources):
 

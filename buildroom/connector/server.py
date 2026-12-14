@@ -210,7 +210,9 @@ class Content:
             rows = [l for l in self.releases_readme.read_text(encoding="utf-8").splitlines() if l.startswith("| `BuildRoom_OS_")]
         except FileNotFoundError:
             rows = []
-        return "\n".join(rows[:2]) or "No release notes found."
+        # The newest rows, down to the newest one that is a download (a connector-only release has none): two to four rows.
+        last = next((i for i, l in enumerate(rows) if ".zip`" in l), 1)
+        return "\n".join(rows[:min(max(last + 1, 2), 4)]) or "No release notes found."
 
 
 # ---------------------------------------------------------------------------- finder

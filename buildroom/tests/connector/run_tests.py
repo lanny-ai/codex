@@ -306,8 +306,20 @@ console.log(JSON.stringify(out));await b.close();})();
         for bad in ("../skills", "buildroom-os/../x", "nope", "", None):
             check(f"start_session refuses skill {bad!r}", text(call(url, key, "buildroom_start_session", {"skill": bad})[1])[1])
         t, _ = text(call(url, key, "buildroom_whats_new")[1])
-        check("whats_new: the newest release first (Command Day, connector only), then the 2026-11-21 download", t.startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download)")
-              and "Command Day" in t and "Plan my day" in t and "BuildRoom_OS_2026-11-21.zip" in t and "Forty-nine tools" in t, t[:60])
+        check("whats_new: the newest release first (YouTube Engine, connector only), then Command Day, then the 2026-11-21 download", t.startswith("| `BuildRoom_OS_2026-12-14` (connector only, no download)")
+              and "YouTube Engine" in t and "Fifty tools" in t and "Command Day" in t and "Plan my day" in t and "BuildRoom_OS_2026-11-21.zip" in t and "Forty-nine tools" in t
+              and len(t.splitlines()) == 3 and t.splitlines()[1].startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download)"), t[:60])
+        rel_tmp = tmp / "releases.md"
+        row = lambda name: "| `BuildRoom_OS_{}` | x | notes |".format(name)  # noqa: E731
+        for rows, want, why in (([row("5"), row("4.zip"), row("3.zip")], 2, "a download in the second row: two rows, as before"),
+                                ([row("5.zip"), row("4.zip"), row("3.zip")], 2, "a download in the first row: still two rows"),
+                                ([row("5"), row("4"), row("3.zip"), row("2.zip")], 3, "two connector-only releases: down to the newest download"),
+                                ([row("6"), row("5"), row("4"), row("3"), row("2.zip")], 4, "never more than four rows"),
+                                ([row("5"), row("4"), row("3")], 2, "no download at all: two rows"), ([row("5")], 1, "one row only")):
+            rel_tmp.write_text("# Releases\n\n| File | Built | What changed |\n|---|---|---|\n" + "\n".join(rows) + "\n", encoding="utf-8")
+            got = server.Content(ROOT / "skills", rel_tmp).whats_new().splitlines()
+            check("whats_new: " + why, got == rows[:want], got)
+        check("whats_new: no release notes file is said plainly", server.Content(ROOT / "skills", tmp / "none.md").whats_new() == "No release notes found.")
         check("unknown tool: JSON-RPC -32602", call(url, key, "buildroom_delete_everything")[1]["error"]["code"] == -32602)
 
         # ---- the flywheel: how sessions end, what the checks catch, and results a member chose to share ----

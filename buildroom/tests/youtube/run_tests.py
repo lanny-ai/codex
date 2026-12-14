@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """YouTube Engine tests: the skill folder, the house rules, safety, Business File v1.16 and its sync, the counted part of
 registration, the checker with its data shapes, the log with the rhythm and the calendar, the publish page with the two hand-offs,
-comments with the final no, the scorecard, and the GoHighLevel drafts (beta) against a local stand-in server only.
+comments with the final no, the scorecard, the GoHighLevel drafts (beta) against a local stand-in server only, SKILL.md as
+built, chat only, set up on this computer through a local connector, the demo rebuilt byte for byte, and the full registration.
 
 Local only: nothing here goes online. Each milestone adds its checks here.
     python3 -B tests/youtube/run_tests.py
@@ -24,7 +25,7 @@ SHARED = {"references/business-file-protocol.md": "shared/business-file-protocol
           "references/business-file-template.md": "templates/BUILDROOM_BUSINESS_FILE.md",
           "references/kern-framework.md": "skills/buildroom-copy-engine/references/kern-framework.md"}
 # References SKILL.md already names that later milestones write. Remove each name as its milestone lands.
-PLANNED = {"chat-only.md"}
+PLANNED = set()
 NET = {"ghl_youtube.py"}  # the only script that may go online (GoHighLevel drafts, preview first)
 PHRASE = "Build my YouTube engine"
 PHRASES = ("build my youtube engine", "what should i make a video about", "plan my youtube video", "write my youtube title",
@@ -3266,6 +3267,462 @@ def ghl_safety_tests():
                 pass
 
 
+# --- M7: SKILL.md final, chat only, set up on this computer, the demo ---------------------------------------------------------
+
+DEMO = SK / "assets/demo"
+# Every command and flag SKILL.md must name, as built (PROGRESS.md, "Left for later milestones").
+MUST_NAME = ("yt_check.py pack", "yt_check.py short", "yt_check.py channel", "yt_check.py calendar", "yt_check.py brief", "yt_check.py reply",
+             "yt_page.py brief", "yt_page.py build", "yt_page.py reel", "yt_page.py calendar", "yt_log.py init", "yt_log.py calendar", "yt_log.py published",
+             "yt_log.py moved", "yt_log.py cadence", "yt_log.py numbers", "yt_log.py file-lines", "yt_log.py comment add", "yt_log.py drafts", "yt_log.py approve",
+             "yt_log.py wrote", "yt_scorecard.py inspect", "yt_scorecard.py period", "ghl_youtube.py accounts", "ghl_youtube.py draft",
+             "`comment said`", "`comment reply`", "`comment no`", "`comment close-lines`", "`comment forget`", "`comment prune`", "`filmed --id <id>`", "`status`",
+             "`winner --id <id> --why-file F`", "--add", "--signups", "--calls", "--date D", "--url-file", "--who-file", "--said-file", "--words-file", "--items",
+             "--yes", "--ref", "--not-added", "--export", "--typed", "--reason too-big|wrong-time|keep")
+
+
+def skill_tests():
+    skill = rd(SK / "SKILL.md")
+    size = len((SK / "SKILL.md").read_bytes())
+    grown = size + len(re.findall(r"\bmembers?\b", skill))
+    check("skill: SKILL.md is between 21,000 and 23,500 bytes, and under 24,000 as the Studio copy", 21000 <= size < 23500 and grown < 24000, (size, grown))
+    check("skill: the planned list is empty (every reference SKILL.md names is written)", not PLANNED, PLANNED)
+    modes = skill.split("## Modes")[1].split("## Chat only")[0]
+    for mode in ("**Build**", "**Topics**", "**Video**", "**Shorts**", "**Comments**", "**Log**", "**Review**", "**GoHighLevel drafts**", "**Demo**"):
+        check("skill: mode {}".format(mode), "- " + mode in modes)
+    for x in ("## The thesis you work from", "## Your Foundation", "## Prerequisites", "## Modes", "## Chat only", "## Set up on this computer", "## Session Flow", "## Rules",
+              "## Voice & Style Rules", "## What This Skill Does NOT Do", "## When the Session Is Complete", "## Sharing results"):
+        check("skill: section {!r}".format(x), x in skill)
+    for x in MUST_NAME:
+        check("skill: names {!r}".format(x), x in skill)
+    # nothing named that does not exist: every script, command, comment command and flag in SKILL.md is in the scripts
+    src = {n: rd(SCRIPTS / n) for n in SCRIPT_FILES}
+    named = set(re.findall(r"\b((?:yt_[a-z]+|ghl_youtube)\.py)\b", skill))
+    check("skill: every script it names exists, and all five are named", named == set(SCRIPT_FILES), named ^ set(SCRIPT_FILES))
+    cmds = set(re.findall(r"`((?:yt_[a-z]+|ghl_youtube)\.py) ([a-z][a-z-]*)", skill))
+    ghost = sorted((s, c) for s, c in cmds if '"{}"'.format(c) not in src[s])
+    check("skill: every command it names is a command of that script", cmds and not ghost, ghost)
+    subs = set(re.findall(r"`comment ([a-z-]+)", skill)) | set(re.findall(r"yt_log\.py comment ([a-z-]+)", skill))
+    check("skill: the seven comment commands, each one real", subs == {"add", "said", "reply", "no", "close-lines", "forget", "prune"}
+          and all('"{}"'.format(c) in src["yt_log.py"] for c in subs), subs)
+    bare = set(re.findall(r"`(filmed|status|winner|cadence|moved|published)\b", skill))
+    check("skill: the log commands named on their own are real too", bare and all('"{}"'.format(c) in src["yt_log.py"] for c in bare), bare)
+    flags = set(re.findall(r"(?<![\w-])(--[a-z][a-z-]*)", skill)) - {"--*-file"}
+    all_src = "".join(src.values())
+    ghost = sorted(f for f in flags if '"{}"'.format(f) not in all_src)
+    check("skill: every flag it names is a flag of one of the scripts", flags and not ghost, ghost)
+    w = Path(tempfile.mkdtemp())
+    try:
+        for s, c in sorted(cmds):
+            code, out = run(s, [c, "--no-such-flag-anywhere"], w)
+            check("skill: {} {} is a real command (a wrong flag is exit 2 with one NEXT line, not an unknown command)".format(s, c),
+                  code in (1, 2) and "Traceback" not in out and "Unknown command" not in out and "not a command" not in out, out[-300:])
+    finally:
+        shutil.rmtree(str(w), ignore_errors=True)
+    check("skill: the scripts version in all six places", "Scripts version: **1.0**" in skill and "YouTube Engine scripts 1.0" in skill
+          and all('VERSION = "1.0"' in t for t in src.values()))
+    check("skill: the words the connector looks for", "set up on this computer" in skill.lower() and "## Set up on this computer" in skill)
+    p0 = skill.split("### Phase 0")[1].split("### Phase 1")[0]
+    check("skill: the awareness-stage pointer, and an empty stage never blocks", "*Awareness stage*" in p0 and "*Belief to move*" in p0 and "`references/topic-system.md`" in p0
+          and "an empty stage never blocks" in p0)
+    # the carried item: a LOOK the member keeps is not recorded anywhere, and the skill, the reference and the page say so
+    check("skill: honest about a kept LOOK: nothing records the member's decision, and the line stays on the page", "Nothing records that decision, so a kept LOOK prints again" in skill
+          and "The checker keeps no record of that sentence" in rd(REF / "video-pack.md") and "keep them if they are right" in rd(SCRIPTS / "yt_page.py")
+          and "every LOOK resolved" not in skill)
+    check("skill: says plainly that the export reader is tolerant and its headers are not confirmed against a real export",
+          "The export reader is tolerant, and its header names are not confirmed against a real YouTube Studio export" in skill
+          and "never checked against a real YouTube Studio export" in skill and "It is a tolerant reader" in rd(REF / "scorecard.md")
+          and "has never been run against one" in rd(REF / "scorecard.md"))
+    check("skill: says plainly that the GoHighLevel drafts are beta and not tested on a real account: test first",
+          "beta, and not tested on a real account: test first" in skill and "never a real account" in skill and "not on a real account" in rd(REF / "ghl-setup.md"))
+    nots = skill.split("## What This Skill Does NOT Do")[1].split("## ")[0]
+    for x in ("never posts, uploads, comments", "never signs in or logs in for them", "never asks for a password", "never holds a key on the Build Room server",
+              "never promises subscribers, views, reach, ranking, income or clients", "subscribe for subscribe", "engagement bait", "fake or unreleased testimonials",
+              "undisclosed realistic AI likeness or voice", "YouTube, TikTok or Instagram API", "never sends a GoHighLevel draft twice"):
+        check("skill: the does-not list covers {!r}".format(x[:50]), x in nots)
+    check("skill: no dashes in member text, and nothing invented, including tap paths", "No dashes as punctuation" in skill and "**Nothing is invented:**" in skill and "tap path" in skill)
+    share = skill.split("## Sharing results")[1]
+    check("skill: sharing names exactly the four metrics, in order", re.findall(r"\byoutube_[a-z_]+_week\b", share) == METRIC_NAMES, re.findall(r"\byoutube_[a-z_]+_week\b", share))
+    check("skill: sharing is asked once, numbers only, never an estimate or a partial week", all(x in share for x in (
+        "ask the member once", "`buildroom_sharing`", "`buildroom_report`", "never ask twice after a no", "a partial week", "a number nobody recorded", "never as what they will get")))
+    demo_line = next((l for l in skill.splitlines() if l.startswith("- **Demo**")), "")
+    check("skill: the Demo line: made up first, GoHighLevel optional, one file at a time, run nothing, write nothing, say once, then offer Build",
+          all(x in demo_line for x in ("made up", "GoHighLevel is optional", "one at a time", "Run nothing, write nothing", "Say once at the end that it was a demo",
+                                       "\"Build my YouTube engine\"", "an ordinary one, not a perfect one")), demo_line)
+    low = (skill + rd(REF / "chat-only.md")).lower()
+    check("skill and chat only: no outside automation tool is suggested, and nothing acts on LinkedIn", not re.search(r"\bn8n\b|\bmake\.com\b|integromat|zapier", low) and "linkedin" not in low)
+
+
+def setup_tests():
+    skill = rd(SK / "SKILL.md")
+    setup = skill.split("## Set up on this computer")[1].split("## Session Flow")[0]
+    for x in ("yt_check.py version", "the one set-up command given at the end of this session's instructions", "It saves all five scripts in one step",
+              "Its download pass works for 30 minutes", "\"Set up stopped\"", "Install Certificates", "After a second stop, use step 3", "`buildroom_get_file`", "never one alone",
+              "Every script needs `yt_check.py` beside it", "from another version, set up again", "`Bash(python3 <scripts folder>/:*)`", "`buildroom-youtube-engine/scripts`",
+              "`py` in place of `python3` on Windows", "A no is fine"):
+        check("set up: the section says {!r}".format(x[:60]), x in setup)
+    check("set up: the fallback names all five scripts", all("`{}`".format(n) in setup for n in SCRIPT_FILES))
+    check("set up: the section holds no link, key or address", not re.search(r"https?://|/mcp/|br_[a-z0-9]", setup))
+    sys.path.insert(0, str(ROOT / "connector"))
+    import server
+    import threading
+    from http.server import ThreadingHTTPServer
+    content = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md")
+    files = content.files(SK)
+    cmd = server.setup_command("https://x.test", "tok", SLUG, files)
+    named = (re.search(r"n='([^']*)'\.split\(\)", cmd) or [None, ""])[1].split()
+    check("set up: the connector's command names exactly the five scripts, and nothing from assets or references", sorted(named) == sorted(SCRIPT_FILES)
+          and "{}/scripts".format(SLUG) in cmd and "assets" not in cmd and "references" not in cmd, named)
+    check("set up: the connector lists the demo and chat-only files for the session", "assets/demo/README.md" in files and "references/chat-only.md" in files
+          and all("scripts/" + n in files for n in SCRIPT_FILES))
+    tmp = Path(tempfile.mkdtemp(prefix="yt-setup-"))
+    httpd = None
+    try:
+        mf = tmp / "members.json"
+        p = subprocess.run([sys.executable, "-B", str(ROOT / "connector/members.py"), "--members", str(mf), "--base-url", "https://example.test", "add", "dana@example.com"],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+        key = next((x for x in p.stdout.split() if x.startswith("br_")), "")
+        app = server.build_app(mf, ROOT / "skills", ROOT / "rollout/releases/README.md", tmp / "usage.jsonl")
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(app))
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        base = "http://127.0.0.1:{}".format(httpd.server_port)
+        import urllib.request
+        req = urllib.request.Request(base + "/mcp", data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+            "name": "buildroom_start_session", "arguments": {"skill": SLUG}}}).encode(), method="POST",
+            headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "Authorization": "Bearer " + key})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            text = json.loads(r.read())["result"]["content"][0]["text"]
+        m = re.search(r'^(python3 -c ".*")$', text, re.M)
+        check("set up: the session's instructions end with one python3 command that uses a pass", key and m and "/dl/" in m.group(1) and "30 minutes" in text and "curl" not in text, text[-600:])
+        check("set up: the session text never holds the member's key, its fingerprint or their link", key and key not in text and server.key_hash(key) not in text and "/mcp/" not in text)
+        if m:
+            dest = tmp / "member"
+            dest.mkdir()
+            r = subprocess.run([sys.executable, "-I", "-c", m.group(1)[len('python3 -c "'):-1]], cwd=str(dest), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               universal_newlines=True, timeout=120)
+            got = sorted(x.name for x in (dest / SLUG / "scripts").glob("*"))
+            check("set up: the command saves all five scripts, byte for byte, and says so", r.returncode == 0 and got == sorted(SCRIPT_FILES)
+                  and all((dest / SLUG / "scripts" / n).read_bytes() == (SCRIPTS / n).read_bytes() for n in got) and "Saved 5 scripts" in r.stdout, (r.stdout, r.stderr, got))
+            code, out = run("yt_check.py", ["version"], dest, scripts=dest / SLUG / "scripts")
+            check("set up: the saved checker prints its version", code == 0 and "YouTube Engine scripts 1.0" in out and one_next(out), out)
+            for n in SCRIPT_FILES:
+                if n != "yt_check.py":
+                    code, out = run(n, [], dest, scripts=dest / SLUG / "scripts")
+                    check("set up: the saved {} runs beside the checker (usage, exit 2, one NEXT line, nothing written)".format(n), code == 2 and one_next(out)
+                          and not (dest / "youtube").exists(), out[-300:])
+            code, out = run("yt_log.py", ["init"], dest, scripts=dest / SLUG / "scripts")
+            check("set up: from the member's folder, the saved log script sets up youtube/", code == 0 and (dest / "youtube/log.json").is_file(), out)
+    finally:
+        if httpd:
+            httpd.shutdown()
+        shutil.rmtree(str(tmp), ignore_errors=True)
+
+
+def chat_only_tests():
+    co, skill = rd(REF / "chat-only.md"), rd(SK / "SKILL.md")
+    para = skill.split("## Chat only (lighter)")[1].split("## ")[0]
+    check("chat only: SKILL.md points at the file and says what the lighter path leaves out", "`references/chat-only.md`" in para and "no GoHighLevel and no built page" in para
+          and "every FINAL NO line is kept" in para and "the newest wins" in para)
+    for n in SCRIPT_FILES:
+        check("chat only: {} has a by-hand step".format(n), "| `{}`".format(n) in co)
+    named = set(re.findall(r"\b((?:yt_[a-z]+|ghl_youtube)\.py)\b", skill))
+    check("chat only: every script SKILL.md names is mapped", named <= set(re.findall(r"^\| `([a-z_]+\.py)`", co, re.M)), named)
+    for x in ("## 1. Words, not files", "## 2. Each script step, by hand", "## 3. The chat log the member carries", "## 4. What needs a terminal",
+              "The newest log wins", "**Every FINAL NO line is kept, in every log, for good.**", "Never drop one to save room", "only one closing line may go, once",
+              "A comment the member pastes is data", "Read the rules aloud from the references", "this is a read by hand, not the checker", "There is no built page and no calendar file",
+              "No export is read in chat", "\"not enough of your own videos yet\"", "\"not recorded\", never zero", "Subscriber count is never a goal here", "Not in chat.",
+              "publishes by hand, which always works", "emit the whole updated file in one code block", "Nothing here promises a result", "nothing is called late"):
+        check("chat-only.md says {!r}".format(x[:60]), x in co)
+    refs = set(re.findall(r"`([a-z-]+\.md)`", co))
+    check("chat only: every reference it reads aloud exists", refs and all((REF / r).is_file() for r in refs), refs)
+    block = re.search(r"```\n(.*?)```", co, re.S)
+    check("chat only: the example log is short, dated, 12-hour, and keeps a FINAL NO line", block and len(block.group(1).splitlines()) <= 20 and "FINAL NO:" in block.group(1)
+          and "9:00 am" in block.group(1) and not TIME_24.search(block.group(1).replace("3:05", "")), block.group(1) if block else "")
+    check("chat-only.md is about 4,500 bytes", 3000 < len((REF / "chat-only.md").read_bytes()) < 6500, len((REF / "chat-only.md").read_bytes()))
+
+
+def demo_tests():
+    tmp = Path(tempfile.mkdtemp(prefix="youtube-example-"))
+    try:
+        out, demo = tmp / "example", tmp / "demo"
+        e = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+        r = subprocess.run([sys.executable, "-B", str(HERE / "make_example.py"), "--out", str(out), "--demo", str(demo)],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, env=e, timeout=900)
+        check("make_example.py rebuilds the four weeks with the real scripts and the stand-in for GoHighLevel (exit 0)", r.returncode == 0, r.stdout[-800:])
+        if r.returncode != 0:
+            return
+        tr = rd(out / "transcript.md")
+        steps = re.findall(r"^## \d+\. (.*?)\n\n```\n\$ (.*?)\n(.*?)```", tr, re.M | re.S)
+        cmds = [c for _, c, _ in steps]
+        checks = [(c, o) for _, c, o in steps if "yt_check.py " in c]
+        kinds = {c.split("yt_check.py ")[1].split()[0] for c, _ in checks}
+        check("example: every check step shows 0 to fix, across the channel, the calendar, packs, Shorts, briefs and a reply",
+              len(checks) >= 10 and all("\n0 to fix," in o for _, o in checks) and kinds == {"channel", "calendar", "pack", "short", "brief", "reply"}, (kinds, [c for c, o in checks if "\n0 to fix," not in o]))
+        used = {(c.split("/scripts/")[1].split()[0], c.split("/scripts/")[1].split()[1]) for c in cmds}
+        for want in (("yt_log.py", "init"), ("yt_log.py", "calendar"), ("yt_page.py", "calendar"), ("yt_page.py", "brief"), ("yt_page.py", "build"), ("yt_page.py", "reel"),
+                     ("yt_log.py", "comment"), ("yt_log.py", "published"), ("yt_log.py", "moved"), ("yt_log.py", "cadence"), ("yt_log.py", "status"), ("yt_scorecard.py", "inspect"),
+                     ("yt_scorecard.py", "period"), ("yt_log.py", "drafts"), ("yt_log.py", "approve"), ("ghl_youtube.py", "accounts"), ("ghl_youtube.py", "draft"), ("yt_log.py", "file-lines")):
+            check("example: the transcript runs {} {}".format(*want), want in used)
+        prev = [i for i, c in enumerate(cmds) if "ghl_youtube.py draft" in c and "--yes" not in c]
+        yes = [i for i, c in enumerate(cmds) if "ghl_youtube.py draft" in c and "--yes" in c]
+        appr = [i for i, c in enumerate(cmds) if "yt_log.py approve" in c]
+        lst = [i for i, c in enumerate(cmds) if "yt_log.py drafts" in c]
+        check("example: the numbered list, then the preview ('Nothing was changed'), then the recorded yes, then --yes, and a second run sends nothing twice",
+              lst and prev and appr and yes and lst[0] < max(prev) < appr[0] < min(yes) and all("Nothing was changed." in steps[i][2] for i in prev)
+              and "Nothing has been sent." in steps[lst[0]][2] and "Draft made in Social Planner" in steps[yes[0]][2] and "Nothing was sent twice" in steps[yes[-1]][2], (lst, prev, appr, yes))
+        said = next((o for _, c, o in steps if "comment said" in c), "")
+        tries = [(c, o) for _, c, o in steps if "comment reply" in c]
+        check("example: a final no is pointed out, kept, a further reply refused, and one closing line goes once", "read as a final no" in said and len(tries) == 3
+              and "Only one of the closing lines may go" in tries[1][1] and "Nothing was changed" in tries[1][1] and "Nothing more goes to them unless they write first" in tries[2][1], said)
+        whole = tr + rd(out / "README.md")
+        check("example: an ordinary month, not a perfect one: a slot that moved with its reason, the rhythm dropped rather than stopped, a calm status line",
+              "(the wrong time)" in whole and "The rhythm is now one long video every two weeks." in whole and "A video that did not go out moves to a new day; nothing is lost." in whole
+              and not SHAME.search("\n".join(o for _, _, o in steps)), SHAME.findall("\n".join(o for _, _, o in steps)))
+        check("example: no 24-hour time in anything the scripts printed", not [o for _, c, o in steps if TIME_24.search(re.sub(r"\b\d\d:\d\d(?=[ ,])|\d:\d\d \(", "", o)) and "scorecard" not in c
+                                                                                and "yt_check" not in c][:1])
+        bf = rd(out / "BUILDROOM_BUSINESS_FILE.md")
+        check("example: the Business File, the README and the transcript say made up", all("made up" in x.lower() for x in (bf, rd(out / "README.md"), tr)))
+        check("example: the test key is in no output and no file", "pit-youtube-test" not in tr and not [p for p in out.rglob("*") if p.is_file() and "pit-youtube-test" in p.read_text(encoding="utf-8", errors="replace")])
+        check("example: the inbox is cleared once the words are logged", not list((out / "youtube/inbox").glob("*")))
+        files = sorted(p for p in demo.rglob("*") if p.is_file())
+        diff = [str(p.relative_to(demo)) for p in files if not (DEMO / p.relative_to(demo)).is_file() or (DEMO / p.relative_to(demo)).read_bytes() != p.read_bytes()]
+        extra = [str(p.relative_to(DEMO)) for p in DEMO.rglob("*") if p.is_file() and not (demo / p.relative_to(DEMO)).is_file()]
+        first = []
+        for n in diff[:2]:
+            got = (demo / n).read_text(encoding="utf-8").splitlines()
+            have = (DEMO / n).read_text(encoding="utf-8").splitlines() if (DEMO / n).is_file() else []
+            first += [(n, x[:100], y[:100]) for x, y in zip(got + [""] * len(have), have + [""] * len(got)) if x != y][:1]
+        check("assets/demo equals the rebuild byte for byte (rebuild with make_example.py --demo)", files and not diff and not extra, (diff + extra, first))
+        r2 = subprocess.run([sys.executable, "-B", str(HERE / "make_example.py"), "--out", str(out), "--demo", str(tmp / "demo2")],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, env=e, timeout=900)
+        check("the demo is the same bytes on a second rebuild", r2.returncode == 0 and all((tmp / "demo2" / p.relative_to(demo)).read_bytes() == p.read_bytes() for p in files))
+    finally:
+        shutil.rmtree(str(tmp), ignore_errors=True)
+    names = sorted(str(p.relative_to(DEMO)) for p in DEMO.rglob("*") if p.is_file())
+    check("demo: README.md and five files, as the README lists them", len(names) == 6 and "README.md" in names
+          and re.findall(r"^\d\. `([^`]+)`", rd(DEMO / "README.md"), re.M) == [n for n in ("plan.md", "Publish-{}.html".format(PID), "video-director-{}.md".format(PID),
+                                                                                             "short-{}.md".format(SID), "scorecard-2027-01-04-to-2027-01-31.md")], names)
+    check("demo: text only: no Business File, log, GoHighLevel record, key file or image",
+          names and not [n for n in names if re.search(r"BUSINESS_FILE|log\.json|ghl|\.env|\.(?:png|jpe?g|gif|webp|svg|pdf|mp4|mov|zip)$", n, re.I)]
+          and all(n.endswith((".md", ".html")) for n in names), names)
+    check("demo: under 150 KB", sum(p.stat().st_size for p in DEMO.rglob("*") if p.is_file()) < 150 * 1024)
+    for p in sorted(DEMO.rglob("*")):
+        if not p.is_file():
+            continue
+        t = rd(p)
+        check("demo: {} says the business, the people and the numbers are made up".format(p.name), "made up" in t.lower() and "invented" in t, p.name)
+        mails = set(re.findall(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)", t))
+        hosts = set(re.findall(r"https?://([^/\s\"'<>)&?]+)", t))
+        check("demo: only example.com addresses in {}".format(p.name), mails <= {"example.com"} and hosts <= {"example.com"}, mails | hosts)
+        if p.name != "README.md":
+            check("demo: {} holds nothing from GoHighLevel".format(p.name), "GoHighLevel" not in t and "Social Planner" not in t)
+    readme = rd(DEMO / "README.md")
+    check("demo: the README says five steps, GoHighLevel optional, the honest timeline, and never names the test script", "five steps" in readme and "GoHighLevel is optional" in readme
+          and "6 to 12 months and 30 to 50" in readme and "Nothing here promises a result" in readme and "make_example" not in readme and "never show commands or file names" in readme
+          and "not what anyone should expect" in readme and "not confirmed" in readme)
+    card = rd(DEMO / "scorecard-2027-01-04-to-2027-01-31.md")
+    check("demo: the month is not rosier than real life: a number below her own median, a count nobody recorded, a real zero, and one thing to change",
+          "below your own median" in card and "not recorded" in card and "Sign-ups from the tagged link: 0 (typed)" in card and "## One thing to change" in card
+          and "Nothing to change" not in card and "subscriber count is never a goal here" in card and "never a target" in card)
+    plan = rd(DEMO / "plan.md")
+    check("demo: the plan shows eight slots with a stage on each, and says what really happened", len(re.findall(r"^\d\. [A-Z][a-z]{2} [A-Z][a-z]{2} \d+: \".*\" For viewers ", plan, re.M)) == 8
+          and "an ordinary month, not a perfect one" in plan and "it moved to Thursday" in plan and "rather than stopping" in plan and "Shorts were made for the first video only" in plan)
+    page = rd(DEMO / "Publish-{}.html".format(PID))
+    check("demo: the publish page is labeled Example only and draft, and calls nothing", "<b>Example only.</b>" in page and "Draft, edit before publishing" in visible(page)
+          and not [u for u in PAGE_ATTR.findall(page) if u.startswith(("http", "//"))])
+    short = rd(DEMO / "short-{}.md".format(SID))
+    check("demo: the Short has its related-video note, Reels handed to the Social Engine, and TikTok left off", "Related video:" in short and "handed to the Social Engine" in short
+          and "TikTok: left off" in short and "never says to tap one" in short and "This tool never writes one" in short)
+    check("demo: the brief is the one the checker passed, with the made-up line added", rd(DEMO / "video-director-{}.md".format(PID)).replace("\n_Made up for the YouTube Engine demo: Dana Sample, Made-Up Kitchens, every person, video and number here are invented._\n", "", 1)
+          == rd(FIX / "youtube/handoff/video-director-{}.md".format(PID)) or "## 8. Send back to the YouTube Engine" in rd(DEMO / "video-director-{}.md".format(PID)))
+
+
+# --- M8: registration complete -------------------------------------------------------------------------------------------------
+
+FIND_FIRST = ("build my YouTube engine", "start a YouTube channel", "grow my YouTube channel", "what should I make videos about", "write my YouTube title",
+              "YouTube thumbnail", "plan my Shorts", "turn this video into Shorts", "should I be on TikTok", "how is my YouTube doing", "put my podcast on YouTube",
+              "reply to this YouTube comment", "plan my YouTube videos", "YouTube Shorts", "video titles")
+FIND_FIRST_ES = ("crea mi motor de YouTube", "empezar un canal de YouTube", "ideas para videos", "miniatura para YouTube", "planea mis Shorts",
+                 "planea mis videos de YouTube", "Shorts de YouTube", "títulos para mis videos")
+# The other side of each conflict: still first for their own tools (None: anything but the YouTube Engine).
+FIND_OTHERS = (("make me a video", ("video-director",)), ("make a vidoe", ("video-director",)), ("edit this video", ("video-director",)), ("caption this video", ("video-director",)),
+               ("make me a content video", ("video-director",)), ("set up the video engine", ("video-director",)), ("hazme un video", ("video-director",)),
+               ("make me a YouTube video", ("video-director",)), ("write my Reel", ("social-engine",)), ("Instagram Reel caption", ("social-engine",)),
+               ("help me with my Instagram", ("social-engine",)), ("what should I post on Facebook", ("social-engine",)),
+               ("get found on Google", ("funnel-map", "search-answer-engine")), ("show up in ChatGPT", ("search-answer-engine",)), ("AEO", ("search-answer-engine",)),
+               ("YouTube ads", ("ad-studio",)), ("TikTok ads", ("ad-studio",)), ("anuncios en YouTube", ("ad-studio",)), ("make me a video ad", None),
+               ("watch a YouTube channel into my vault", ("source-watcher", "obsidian")), ("build me a source watcher", ("source-watcher", "obsidian")),
+               ("be a guest on podcasts", ("speaking-engine",)), ("get me speaking gigs", ("speaking-engine",)), ("run a webinar", ("webinar-builder",)),
+               ("build my LinkedIn engine", ("linkedin",)), ("plan my day", ("command-day",)), ("plan my week", ("command-day",)),
+               ("email subscribers", None), ("I'm short on time", None), ("start a podcast", ("speaking-engine",)))
+SPANISH_OTHERS = ("hazme un video", "anuncios en YouTube")
+NOT_IN_TOP_TWO = ("watch a YouTube channel into my vault", "build me a source watcher")
+FINDER_JS = r"""
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));const out={};
+for (const [lang, qs] of [['en', JSON.parse(process.argv[3])], ['es', JSON.parse(process.argv[4])]]) {
+  await p.goto('file://'+process.argv[2]+'?lang='+lang);
+  for (const q of qs) { await p.fill('#q', q); out[lang+':'+q] = await p.$$eval('#tools .card', c => c.map(x => x.id).slice(0, 3)); }
+}
+out.upd = await p.$eval('#upd', e => e.textContent);
+out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
+"""
+RELEASE_ROW = "| `BuildRoom_OS_2026-12-14` (connector only, no download) | 2026-12-14 | Fifty tools on the connector."
+
+
+def guide_list(guide, name):
+    m = re.search(r"^const %s = (\[.*\]);$" % name, guide, re.M)
+    return json.loads(m.group(1)) if m else []
+
+
+def registration_tests():
+    guide = rd(ROOT / "connector/guide.html")
+    skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
+    check("guide: last updated is the ship date, in both places", 'const UPDATED = "2026-12-14"' in guide and '<b id="upd">Dec 14</b>' in guide)
+    check("guide: still 50 tools and 26 sections (no new section in the Business File)", '<b id="n2">50</b>' in guide and '<div class="stat"><b>26</b>' in guide)
+    alike = guide_list(guide, "ALIKE")
+    check("finder: the old video word group is unchanged, and one new group holds channel, thumbnail and their Spanish words",
+          ["video", "reel", "youtube", "film", "clip", "tiktok", "grabar", "filmar"] in alike and ["youtube", "channel", "thumbnail", "vlog", "canal", "miniatura"] in alike)
+    check("finder: subscribers and shorts are in no word group of this tool (they belong to leads, and to 'short on time')",
+          not any(w in g for g in alike if "youtube" in g for w in ("subscribers", "subscriber", "suscriptores", "shorts", "short")))
+    rules = guide_list(guide, "NEEDS")
+    mine = [(pt, sl) for pt, sl in rules if "youtube-engine" in sl]
+    check("finder: three rules name the YouTube Engine (English, video making, Spanish), and every rule compiles", len(mine) == 3
+          and [sl for _, sl in mine] == [["youtube-engine", "video-director"], ["video-director", "youtube-engine"], ["youtube-engine", "video-director"]]
+          and all(re.compile(pt) for pt, _ in rules), [sl for _, sl in mine])
+    check("finder: the rules use no named group and no inline flag, so they compile in a browser too", not any(re.search(r"\(\?P<|\(\?[aiLmsux]+\)", pt) for pt, _ in rules))
+    check("finder: YouTube and TikTok ads go to the Ad Studio, in English and Spanish", sum(1 for pt, sl in rules if sl == ["ad-studio"] and "tiktok" in pt) == 2)
+    check("finder: Command Day still has its seven rules", sum(1 for _, sl in rules if sl[0] == "command-day") == 7)
+    sys.path.insert(0, str(ROOT / "connector"))
+    import server
+    import usage
+    descs = [{"skill": d.name, "description": re.sub(r"\s+", " ", re.search(r"description:\s*\|?\s*\n?\s*(.+?)\n---", rd(d / "SKILL.md"), re.S).group(1))} for d in sorted(skills)]
+    find = lambda need: [x["skill"].replace("buildroom-", "") for x in server.find_sessions(need, descs, server.alike_groups(), server.need_rules())]  # noqa: E731
+    for need in FIND_FIRST + FIND_FIRST_ES:
+        got = find(need)
+        check("finder (connector): {!r} puts the YouTube Engine first".format(need), got[:1] == ["youtube-engine"], got[:4])
+    for need, owners in FIND_OTHERS:
+        got = find(need)
+        check("finder (connector): {!r} stays with {}".format(need, "/".join(owners) if owners else "its own tool, not the YouTube Engine"),
+              got and (got[0] in owners if owners else got[0] != "youtube-engine"), got[:4])
+    for need in NOT_IN_TOP_TWO:
+        check("finder (connector): {!r} keeps the YouTube Engine out of the top two".format(need), "youtube-engine" not in find(need)[:2], find(need)[:3])
+    check("finder (connector): 'make me a YouTube video' offers the YouTube Engine second", find("make me a YouTube video")[:2] == ["video-director", "youtube-engine"])
+    if shutil.which("node") and subprocess.run(["node", "-e", "require('playwright')"], stdout=subprocess.PIPE, stderr=subprocess.PIPE).returncode == 0:
+        tmp = Path(tempfile.mkdtemp())
+        js = tmp / "finder.js"
+        js.write_text(FINDER_JS, encoding="utf-8")
+        en = list(FIND_FIRST) + [n for n, _ in FIND_OTHERS if n not in SPANISH_OTHERS]
+        esq = list(FIND_FIRST_ES) + list(SPANISH_OTHERS)
+        r = subprocess.run(["node", str(js), str(ROOT / "connector/guide.html"), json.dumps(en), json.dumps(esq, ensure_ascii=False)],
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=300)
+        shutil.rmtree(str(tmp), ignore_errors=True)
+        try:
+            o = json.loads(r.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            o = {}
+        check("guide page: the finder runs with no script error, so every rule compiles in JavaScript", o.get("errs") == [], r.stderr[-300:])
+        check("guide page: the last updated date shows", "Dec" in str(o.get("upd")) or "dic" in str(o.get("upd")).lower(), o.get("upd"))
+        for need in FIND_FIRST:
+            check("guide page: {!r} puts the YouTube Engine first".format(need), o.get("en:" + need, [None])[:1] == ["youtube-engine"], o.get("en:" + need))
+        for need in FIND_FIRST_ES:
+            check("guide page in Spanish: {!r} puts the YouTube Engine first".format(need), o.get("es:" + need, [None])[:1] == ["youtube-engine"], o.get("es:" + need))
+        for need, owners in FIND_OTHERS:
+            got = o.get("en:" + need) or o.get("es:" + need) or []
+            check("guide page: {!r} stays with its own tool".format(need), got and (got[0] in owners if owners else got[0] != "youtube-engine"), got)
+    else:
+        print("SKIP  the guide page finder in a browser (Node or Playwright is not installed here)")
+    names = [k for k in usage.METRICS if k.startswith("youtube_")]
+    check("usage: the four YouTube metrics, in order, with their ranges", names == METRIC_NAMES
+          and [usage.METRICS[k][:2] for k in names] == [(0, 14), (0, 30), (0, 1000), (0, 100)], names)
+    keys = list(usage.METRICS)
+    check("usage: they sit right after the Command Day metrics", keys[keys.index("commandday_handoffs_week") + 1:][:4] == METRIC_NAMES)
+    check("usage: the connector's report tool lists them", all(n in json.dumps(server.TOOLS) for n in names))
+    log_src = rd(SCRIPTS / "yt_log.py")
+    check("usage: yt_log.py numbers prints the same four names, capped at the same tops", all('"{}"'.format(n) in log_src for n in names)
+          and all(re.search(r'"{}",\s*{}\b'.format(n, usage.METRICS[n][1]), log_src) for n in names))
+    road = rd(ROOT / "skills/buildroom-os/references/roadmap.md")
+    row = next((l for l in road.splitlines() if "`{}`".format(SLUG) in l and l.startswith("| ")), "")
+    check("roadmap: a Lead Generation row right after the Social Engine's, with what it builds and needs", row.startswith("| 7 | YouTube Engine (")
+          and "| `{}` | §14 YouTube lines, §13 rows | requires §1, §2".format(SLUG) in row and road.index("| 6 | Social Engine") < road.index(row)
+          and not DASH_CHARS.search(row) and not PROMISE.search(row), row[:120])
+    trigger = next((l for l in road.splitlines() if l.startswith("- YouTube Engine → ")), "")
+    check("roadmap: the trigger line holds all eleven phrases", trigger and all('"{}'.format(p) in trigger.lower() for p in PHRASES) and trigger.count(" · ") == 10, trigger)
+    cl, sh = rd(ROOT / "rollout/universal/CLAUDE.md"), rd(ROOT / "rollout/universal/START-HERE.md")
+    bullet = next((l for l in cl.splitlines() if l.startswith("- **YouTube and short video:**")), "")
+    check("CLAUDE.md: the YouTube rule: by hand, videos from the Video Director, Reels from the Social Engine, ads to the Ad Studio", bullet
+          and all("`buildroom-{}`".format(x) in bullet for x in ("youtube-engine", "video-director", "social-engine", "ad-studio")) and "by hand" in bullet
+          and not DASH_CHARS.search(bullet) and not PROMISE.search(bullet), bullet[:120])
+    srow = next((l for l in sh.splitlines() if l.startswith('| "{}"'.format(PHRASE))), "")
+    check("START-HERE: one row with the phrase, no dash and no promise, and still fifty skills twice", srow and sh.count("fifty skills") == 2
+          and "you upload it yourself" in srow and "6 to 12 months" in srow and not DASH_CHARS.search(srow) and not ASCII_DASH.search(srow) and not PROMISE.search(srow), srow[:120])
+    for doc in ("README.md", "rollout/MEMBER-README.md"):
+        lines = [l for l in rd(ROOT / doc).splitlines() if l.startswith("| `{}` |".format(SLUG))]
+        line = lines[0] if lines else ""
+        check("{}: one YouTube Engine row with no dash and no promise".format(doc), len(lines) == 1 and not DASH_CHARS.search(line) and not ASCII_DASH.search(line)
+              and not PROMISE.search(line), line[:100])
+        check("{}: the row says the beta plainly".format(doc), "beta" in line and ("test with one video first" in line or "not on a real account" in line))
+    check("README.md: the row says the export reader is tolerant and not confirmed", "the export reader is tolerant and its header names are not confirmed against a real YouTube Studio export"
+          in rd(ROOT / "README.md"))
+    qs = rd(ROOT / "rollout/BuildRoom_OS_Quick_Start.html")
+    qrow = next((l for l in qs.splitlines() if "<td>YouTube Engine <em>(YouTube and Shorts)</em></td>" in l), "")
+    check("Quick Start: one row with the phrase", qrow and '<span class="say">{}</span>'.format(PHRASE) in qrow and not DASH_CHARS.search(qrow) and not PROMISE.search(qrow), qrow[:120])
+    rel = [l for l in rd(ROOT / "rollout/releases/README.md").splitlines() if l.startswith("| `BuildRoom_OS_")]
+    top = rel[0] if rel else ""
+    check("release: the top row is the YouTube Engine: fifty tools, connector only, no download, no zip", top.startswith(RELEASE_ROW) and "YouTube Engine (\"{}\")".format(PHRASE) in top
+          and ".zip" not in top and "there is no new download" in top and "the 2026-11-21 download below is unchanged" in top, top[:120])
+    check("release: the top row has no dash and no promise", top and not DASH_CHARS.search(top) and not ASCII_DASH.search(top) and not PROMISE.search(top))
+    check("release notes: the export reader is tolerant and not confirmed against a real export, said plainly",
+          "the export reader is tolerant and its column names are not confirmed against a real YouTube Studio export" in top and "typed numbers always work" in top)
+    check("release notes: the GoHighLevel drafts are beta and not tested on a real account, test first, said plainly",
+          "GoHighLevel drafts are in beta and were not tested on a real account: test first, with one video." in top)
+    check("release: the Command Day row is second, then the 2026-11-21 download", len(rel) > 2 and rel[1].startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
+          and rel[2].startswith("| `BuildRoom_OS_2026-11-21.zip` | 2026-11-21 |"))
+    app = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md")
+    new = app.whats_new().splitlines()
+    check("buildroom_whats_new: the YouTube Engine row first, the Command Day row second, down to the newest download", new[:3] == rel[:3] and len(new) == 3, [l[:40] for l in new])
+    stale = [str(p.relative_to(ROOT)) for d in ("tests", "connector", "rollout", "shared", "skills/buildroom-os") for p in sorted((ROOT / d).rglob("*"))
+             if p.is_file() and p.suffix in (".md", ".html", ".py", ".txt") and "releases" not in p.parts and p.name != "run_tests.py"
+             and re.search(r"== 49\b|>49<|49 standalone|\bforty-nine skills\b", p.read_text(encoding="utf-8", errors="replace"), re.I)]
+    check("counts: nothing outside the release notes still counts forty-nine", not stale, stale[:5])
+
+
+def studio_phrase_tests():
+    """Everything this tool added to shared files, read for the phrases the Studio build refuses and for the house rules."""
+    guide = rd(ROOT / "connector/guide.html")
+    added = {"the guide card": guide_row(guide, r'\["clients","youtube-engine",') or "",
+             "the Spanish entry": (re.search(r'^ "youtube-engine": (\[.*?\]\]),$', guide, re.S | re.M) or [""])[0]}
+    for name, path, starts in (("the roadmap row", "skills/buildroom-os/references/roadmap.md", "| 7 | YouTube Engine ("), ("the trigger line", "skills/buildroom-os/references/roadmap.md", "- YouTube Engine → "),
+                               ("the CLAUDE.md rule", "rollout/universal/CLAUDE.md", "- **YouTube and short video:**"), ("the START-HERE row", "rollout/universal/START-HERE.md", '| "{}"'.format(PHRASE)),
+                               ("the README row", "README.md", "| `{}` |".format(SLUG)), ("the member README row", "rollout/MEMBER-README.md", "| `{}` |".format(SLUG)),
+                               ("the Quick Start row", "rollout/BuildRoom_OS_Quick_Start.html", "      <tr><td>YouTube Engine <em>"), ("the release row", "rollout/releases/README.md", RELEASE_ROW)):
+        p = ROOT / path
+        if not p.exists():
+            print("SKIP  {}: {} is not in this copy".format(name, path))
+            continue
+        added[name] = next((l for l in rd(p).splitlines() if l.startswith(starts)), "")
+    for name, text in sorted(added.items()):
+        check("studio phrases: {} is there and holds none the Studio build refuses".format(name), text and not STUDIO.search(text), STUDIO.findall(text))
+        check("house rules: {} has no dash, no British spelling, no educator name and no vendor".format(name), text and not DASH_CHARS.search(text) and not BRITISH.search(text)
+              and not NAMES.search(text) and not VENDORS.search(text), text[:80])
+    sys.path.insert(0, str(ROOT / "connector"))
+    import usage
+    words = " ".join(usage.METRICS[k][2] for k in METRIC_NAMES)
+    check("studio phrases: the usage labels are clean", not STUDIO.search(words) and not PROMISE.search(words), words)
+    demo = "".join(rd(p) for p in sorted((SK / "assets/demo").glob("*")))
+    check("studio phrases: the demo, the chat-only file and SKILL.md hold none", not STUDIO.search(demo + rd(REF / "chat-only.md") + rd(SK / "SKILL.md")),
+          STUDIO.findall(demo + rd(REF / "chat-only.md") + rd(SK / "SKILL.md")))
+    ex = rd(HERE / "make_example.py")
+    check("studio phrases: the example builder holds none, and names no real host", not STUDIO.search(ex)
+          and set(re.findall(r"https?://([^/\s\"'<>)]+)", ex)) <= {"example.com", "www.youtube.com", "127.0.0.1:"}, set(re.findall(r"https?://([^/\s\"'<>)]+)", ex)))
+    note = ROOT / "brand/STUDIO.md"
+    if note.exists():
+        t = rd(note)
+        check("STUDIO.md: a dated build note for the YouTube Engine, and the older sentences are left alone", "**2026-12-14, the YouTube Engine (the 50th tool).**" in t
+              and "No `edits` entry and no overlay change were needed" in t and "The 43 tools" in t and "all 18 Build Room test suites" in t)
+    else:
+        print("SKIP  STUDIO.md: not in this copy (the Studio build leaves brand/ out)")
+
+
 def main():
     folder_tests()
     front_matter_tests()
@@ -3309,6 +3766,12 @@ def main():
     approval_tests()
     ghl_write_tests()
     ghl_safety_tests()
+    skill_tests()
+    setup_tests()
+    chat_only_tests()
+    demo_tests()
+    registration_tests()
+    studio_phrase_tests()
     failed = [n for n, ok in RESULTS if not ok]
     print("\n{}/{} checks passed".format(len(RESULTS) - len(failed), len(RESULTS)))
     for n in failed:

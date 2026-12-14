@@ -38,7 +38,7 @@ The member reads the numbers off the screen and says them; write them to `youtub
 
 ## 3. The export
 
-The member can download a table from YouTube Studio and drop it in `youtube/exports/`. The exact header names of that file are **not confirmed**: no real export was available when this was written. So the reader is driven by the header row and guesses nothing.
+The member can download a table from YouTube Studio and drop it in `youtube/exports/`. The exact header names of that file are **not confirmed**: no real export was available when this was written, so the reader has never been run against one. It is a tolerant reader: it is driven by the header row and guesses nothing. Say this to the member before the first export, and remind them that typed numbers always work.
 
 - Run `python3 <skill>/scripts/yt_scorecard.py inspect youtube/exports/<file>.csv` first. It lists the columns it reads, the columns it does not use, the columns it has no rule for, and how many rows it can tie to a video. It changes nothing.
 - A column is read only when its header is one the script knows. The names it knows are likely ones, listed in `COLUMNS` at the top of `yt_scorecard.py`: a column naming the video (Content, Video, Video title, Title), Impressions, Impressions click-through rate, Average view duration, Engaged views, Views, New viewers, Returning viewers, Search term, Traffic source.
