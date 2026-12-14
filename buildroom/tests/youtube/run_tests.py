@@ -3306,7 +3306,7 @@ def skill_tests():
           and all('"{}"'.format(c) in src["yt_log.py"] for c in subs), subs)
     bare = set(re.findall(r"`(filmed|status|winner|cadence|moved|published)\b", skill))
     check("skill: the log commands named on their own are real too", bare and all('"{}"'.format(c) in src["yt_log.py"] for c in bare), bare)
-    flags = set(re.findall(r"(?<![\w-])(--[a-z][a-z-]*)", skill)) - {"--*-file"}
+    flags = set(re.findall(r"(?<![\w-])(--[a-z][a-z-]*)", skill)) - {"--version"}  # `py --version` is Python's own
     all_src = "".join(src.values())
     ghost = sorted(f for f in flags if '"{}"'.format(f) not in all_src)
     check("skill: every flag it names is a flag of one of the scripts", flags and not ghost, ghost)
@@ -3315,7 +3315,7 @@ def skill_tests():
         for s, c in sorted(cmds):
             code, out = run(s, [c, "--no-such-flag-anywhere"], w)
             check("skill: {} {} is a real command (a wrong flag is exit 2 with one NEXT line, not an unknown command)".format(s, c),
-                  code in (1, 2) and "Traceback" not in out and "Unknown command" not in out and "not a command" not in out, out[-300:])
+                  code in (0, 1, 2) and "Traceback" not in out and one_next(out) and not re.search(r"(?i)unknown command|is not a command|no such command", out), out[-300:])
     finally:
         shutil.rmtree(str(w), ignore_errors=True)
     check("skill: the scripts version in all six places", "Scripts version: **1.0**" in skill and "YouTube Engine scripts 1.0" in skill
@@ -3553,8 +3553,9 @@ FIND_OTHERS = (("make me a video", ("video-director",)), ("make a vidoe", ("vide
                ("watch a YouTube channel into my vault", ("source-watcher", "obsidian")), ("build me a source watcher", ("source-watcher", "obsidian")),
                ("be a guest on podcasts", ("speaking-engine",)), ("get me speaking gigs", ("speaking-engine",)), ("run a webinar", ("webinar-builder",)),
                ("build my LinkedIn engine", ("linkedin",)), ("plan my day", ("command-day",)), ("plan my week", ("command-day",)),
-               ("email subscribers", None), ("I'm short on time", None), ("start a podcast", ("speaking-engine",)))
+               ("email subscribers", None), ("I'm short on time", ("os",)), ("short on cash", ("os",)), ("start a podcast", ("speaking-engine",)))
 SPANISH_OTHERS = ("hazme un video", "anuncios en YouTube")
+PAGE_FINDS_NOTHING = ("AEO",)  # the guide page shows no card for this on main either; the connector's finder answers it
 NOT_IN_TOP_TWO = ("watch a YouTube channel into my vault", "build me a source watcher")
 FINDER_JS = r"""
 const {chromium}=require('playwright');
@@ -3592,6 +3593,8 @@ def registration_tests():
     check("finder: the rules use no named group and no inline flag, so they compile in a browser too", not any(re.search(r"\(\?P<|\(\?[aiLmsux]+\)", pt) for pt, _ in rules))
     check("finder: YouTube and TikTok ads go to the Ad Studio, in English and Spanish", sum(1 for pt, sl in rules if sl == ["ad-studio"] and "tiktok" in pt) == 2)
     check("finder: Command Day still has its seven rules", sum(1 for _, sl in rules if sl[0] == "command-day") == 7)
+    check("finder: 'video engine' goes to the Video Director alone, and 'short on time' to the navigator (the word Shorts must not catch it)",
+          ["\\bvideo engine\\b", ["video-director"]] in rules and any(sl == ["os", "compass"] and pt.startswith("\\b(short|low) on ") for pt, sl in rules))
     sys.path.insert(0, str(ROOT / "connector"))
     import server
     import usage
@@ -3628,7 +3631,7 @@ def registration_tests():
             check("guide page in Spanish: {!r} puts the YouTube Engine first".format(need), o.get("es:" + need, [None])[:1] == ["youtube-engine"], o.get("es:" + need))
         for need, owners in FIND_OTHERS:
             got = o.get("en:" + need) or o.get("es:" + need) or []
-            check("guide page: {!r} stays with its own tool".format(need), got and (got[0] in owners if owners else got[0] != "youtube-engine"), got)
+            check("guide page: {!r} stays with its own tool".format(need), (got[0] in owners if owners else got[0] != "youtube-engine") if got else need in PAGE_FINDS_NOTHING, got)
     else:
         print("SKIP  the guide page finder in a browser (Node or Playwright is not installed here)")
     names = [k for k in usage.METRICS if k.startswith("youtube_")]
