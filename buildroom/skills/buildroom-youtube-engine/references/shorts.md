@@ -66,7 +66,7 @@ Each platform gets its own words, because the link rules differ:
 
 ## 5. The hand-off to the Social Engine for Reels
 
-`yt_page.py reel youtube/shorts/<id>.json` writes `youtube/handoff/social-engine-<id>.md`: the point, the seconds, the style, the hook for the first 3 seconds as on-screen text, the beats, the on-screen lines, a cover suggestion in a few words, and the note that the video is the same clean master file. The member says "Write my Reel" in the Social Engine and gives it that file. Until the file exists, a Short whose plan lists Instagram carries a `reels` LOOK.
+`yt_page.py reel youtube/shorts/<id>.json` writes `youtube/handoff/social-engine-<id>.md`: the point, the seconds, the style, the hook for the first 3 seconds as on-screen text, the beats, the on-screen lines, a cover suggestion in a few words, and the note that the video is the same clean master file. The member says "Write my Reel" in the Social Engine and gives it that file. `yt_check.py brief` on that file tells when the Short changed after it was written; then write it again. Until the file exists, a Short whose plan lists Instagram carries a `reels` LOOK.
 
 ## 6. How the session plans them
 
