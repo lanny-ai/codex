@@ -249,6 +249,20 @@ def looks_card(look, pid=""):
                 '<ul class="plain">{}</ul>'.format("".join(items)), "card looks")
 
 
+def draft_card(vid):
+    """A note for a video that has a draft in GoHighLevel Social Planner (the record ghl_youtube.py keeps); else nothing."""
+    name = "{}/ghl/{}.json".format(FOLDER, vid)
+    rec = yc.optional_json(None, name) if yc.ID.match(str(vid or "")) else {}
+    if rec.get("status") != "added":
+        return ""
+    return card("ghl-draft", "A draft is waiting in GoHighLevel Social Planner (beta)",
+                "<p>It is a draft only. Nothing is scheduled or published. In Social Planner you attach the video file if it is not there yet, set the time and "
+                "publish, with your own hands.</p>"
+                "<p>You still set these in YouTube Studio, from the steps on this page: the altered content answer, the audience setting and paid promotion. "
+                "It is not confirmed that GoHighLevel sets them. The thumbnail, the playlist, the end screen and the pinned comment are yours to do there too.</p>",
+                "card")
+
+
 def steps_for(kind, when, values, skip=()):
     """The STEPS rows for this kind of video, filled in, grouped by screen in table order: [(screen, [(key, words)])]."""
     out = []
@@ -336,7 +350,7 @@ def build_long(pack, look, ctx):
     title = yc.chosen_title(pack)
     titles = [t for t in pack.get("titles") or [] if isinstance(t, dict)]
     pick = titles.index(next(t for t in titles if s(t.get("text")) == s(title))) if titles else 0
-    body = [looks_card(look, pid)]
+    body = [looks_card(look, pid), draft_card(pid)]
     film = film_day(ctx.get("calendar"), pack.get("publish_date"))
     body.append(card("when", "This video", facts([
         ("The question", pack.get("question")), ("For viewers who", STAGE_WORDS.get(pack.get("stage"), "")), ("Publish", publish_when(pack, plan)),
@@ -400,7 +414,7 @@ def build_short(short, look, ctx):
     if not s(tt.get("caption")):
         skip |= {"tiktok", "tiktok-label"}
     route = ("the related video, which is the long video \"{}\"".format(long_title) if cta.get("route") == "related-video" else "the first link on your channel page")
-    body = [looks_card(look, s(short.get("from")))]
+    body = [looks_card(look, s(short.get("from"))), draft_card(s(short.get("id")))]
     body.append(card("when", "This Short", facts([
         ("The one idea", short.get("point")), ("Publish", publish_when(short, plan)), ("Length", "{} seconds, {}".format(short.get("seconds"), short.get("ratio"))),
         ("How you appear", short.get("style")), ("Cut from", "{} to {} of the long video".format(obj(short, "cut").get("from_at"), obj(short, "cut").get("to_at"))

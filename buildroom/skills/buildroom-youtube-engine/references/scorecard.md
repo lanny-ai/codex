@@ -1,0 +1,87 @@
+# The scorecard: the member's own numbers, every four weeks
+
+The review answers one question: are buyers' questions finding these videos, and are viewers taking the one step? It reads the member's own numbers for a period, says where each came from, and compares each video only with the member's own earlier videos. Platform facts carry their source type and date (`platform-facts.md` explains the tags). Last checked December 2026. Everything untagged is Build Room practice.
+
+## 1. What it reads, per video
+
+| Number | Why it is here | Where it comes from |
+|---|---|---|
+| Search terms | Are buyers' questions finding the video | Typed, or a search terms export |
+| Views from search | The same, as a count | Typed, or a traffic source export |
+| Impressions and impressions click-through | Is the title and thumbnail earning the click | Typed, or the export |
+| Average view duration, and where viewers leave | Did the video deliver, and did viewers reach the ask | Typed, or the export; the place they leave is a typed note read off the retention graph |
+| Engaged views | The honest count of people who watched | Typed, or the export |
+| Views | Shown, labeled "counts every start" | Typed, or the export |
+| New and returning viewers | Is an audience coming back | Typed, or the export |
+| Sign-ups and calls from the tagged link | The result that counts | Typed. They are not in YouTube: read them in the email or booking tool, by `utm_content`, which is the pack id |
+
+- Every number on the card is labeled `typed`, `export` or `log`. The log supplies what was published and when.
+- What nobody recorded reads "not recorded". It is never shown as zero.
+- **Subscriber count is never a goal here.** A subscribers column or key is listed as "not used; subscriber count is never a goal here" and is never read into the card.
+- Where each number sits in YouTube Studio: the page is called Insights or Analytics, and a video has its own page under Content. The tab names change, so confirm on your screen [Build Room research, Dec 2026: tab names not pinned; the member trusts the screen].
+
+## 2. Typed numbers always work
+
+The member reads the numbers off the screen and says them; write them to `youtube/scorecards/typed-<from>-to-<to>.json`. Every key is optional.
+
+```json
+{"videos": {"2027-01-05-kitchen-remodel-cost": {
+   "search_terms": ["kitchen remodel cost", "how much is a new kitchen"],
+   "views_from_search": 120, "impressions": 1200, "click_through": 4.2,
+   "average_view_duration": "3:10", "leaves_at": "02:10, right after the price table",
+   "engaged_views": 300, "views": 520, "new_viewers": 200, "returning_viewers": 40,
+   "signups": 3, "calls": 1}},
+ "channel": {"views_from_search": 300, "click_through": 4.0, "average_view_duration": "2:50"}}
+```
+
+`click_through` is a percentage (4.2 means 4.2%). `average_view_duration` is minutes and seconds, or seconds. `channel` holds the whole-channel figures for the period, for the Business File line. A typed number wins over an export. A number above any sane ceiling is refused as a typing or export mistake, and nothing is written.
+
+## 3. The export
+
+The member can download a table from YouTube Studio and drop it in `youtube/exports/`. The exact header names of that file are **not confirmed**: no real export was available when this was written. So the reader is driven by the header row and guesses nothing.
+
+- Run `python3 <skill>/scripts/yt_scorecard.py inspect youtube/exports/<file>.csv` first. It lists the columns it reads, the columns it does not use, the columns it has no rule for, and how many rows it can tie to a video. It changes nothing.
+- A column is read only when its header is one the script knows. The names it knows are likely ones, listed in `COLUMNS` at the top of `yt_scorecard.py`: a column naming the video (Content, Video, Video title, Title), Impressions, Impressions click-through rate, Average view duration, Engaged views, Views, New viewers, Returning viewers, Search term, Traffic source.
+- A column it does not know is reported as not read. Type that number instead.
+- A row is tied to a video by its title, its YouTube id (kept when the link is logged with `yt_log.py published --url-file`), or its pack id. A row that matches nothing is counted and left out. A Total row is left out.
+- A search terms table or a traffic source table belongs to one video when the file name holds that video's id (`youtube/exports/2027-01-05-kitchen-remodel-cost-search.csv`); otherwise it is read for the whole channel.
+- It reads commas, semicolons or tabs, any line ending, and the encodings spreadsheets save.
+- The export's own date range is not read. Export the same dates as the period.
+
+## 4. Running it
+
+`python3 <skill>/scripts/yt_scorecard.py period --from 2027-01-04 --to 2027-01-31 --typed youtube/scorecards/typed-2027-01-04-to-2027-01-31.json` (add `--export FILE` for each export). It writes `youtube/scorecards/2027-01-04-to-2027-01-31.md` and `.json`. Read the card with the member one video at a time.
+
+## 5. Compared only with the member's own videos
+
+- Each video is set beside the median of the member's own earlier videos of the same kind, long with long and Shorts with Shorts.
+- A comparison is made only once three earlier videos have that number. Until then the card says "not enough of your own videos yet".
+- No outside benchmark is used. No reputable one exists for retention, description clicks or views that become leads (`platform-facts.md`, the honest timeline).
+- The one outside figure on the card is the click-through range, worded as what YouTube reports and never as a target.
+- Plan on 6 to 12 months and 30 to 50 videos before judging. Nothing here promises a result.
+
+## 6. At most one thing to change
+
+The card names one change or none, read from the newest long video that has a comparison:
+
+- Click-through above the member's own median and view duration below it: make the first 30 seconds pay off the title sooner.
+- Click-through below it: rewrite the title options and the thumbnail brief on the next video.
+- View duration below it: tighten the first 30 seconds.
+- Views from search below it: put the buyer's question in the title in their own words.
+
+Otherwise the card says there is nothing to change and to keep the rhythm. Leave alone what is working. A video the member is glad of is kept with `yt_log.py winner --id <id> --why-file youtube/inbox/why.txt`.
+
+## 7. The Business File line
+
+`yt_log.py file-lines` reads the newest scorecard for the *YouTube last 4 weeks* line: views from search, click-through and average view duration. When the scorecard's dates are not the same four weeks, the value is printed with the scorecard's own dates. A value nobody recorded prints "not recorded", never zero. The script never edits the Business File.
+
+## Evidence: the numbers
+
+- Since August 24, 2026 a view counts from the first frame on every format, and the older, stricter number is called engaged views [YouTube official: YouTube blog, Engaged views explained, Aug 19, 2026].
+- Half of all channels and videos have an impressions click-through rate between 2% and 10%; small and new channels swing more widely [YouTube official: Help, Impressions and click-through rate, read Dec 2026].
+- High click-through with a low average view duration is how YouTube itself describes clickbait [YouTube official: Help, Impressions and click-through rate, read Dec 2026].
+- Subscriber count is not the active audience [YouTube official: Help, Recommendations myths, read Dec 2026].
+- The desktop Analytics page in YouTube Studio was renamed Insights on November 13, 2026 [YouTube official: Help, YouTube Studio Insights, read Dec 2026].
+- The header names of a YouTube Studio export were not checked against a real file [Build Room research, Dec 2026: not confirmed; run inspect and confirm on your screen].
+
+**So:** engaged views over views, the click-through range only as what YouTube reports, never as a target, and the member's own earlier videos as the only comparison.
