@@ -458,7 +458,7 @@ def build(d):
                  f'<label><input type="radio" name="{part}" value="Looks right"> Looks right</label>'
                  f'<label><input type="radio" name="{part}" value="Change this"> Change this</label>'
                  f'<textarea aria-label="What to change in {E(title)}" placeholder="What should change? Your own words are best."></textarea></fieldset>')
-    o.append('<fieldset class="go" data-go="1"><legend>Go ahead?</legend><label><input type="checkbox" id="go"> Yes. Apply my changes and build the rest.</label>'
+    o.append('<fieldset class="go" data-go="1"><legend>Go ahead?</legend><label><input type="checkbox" id="go"> Yes. Apply my changes and save this to my Business File.</label>'
              '<p style="margin:8px 0 0;font-size:15.5px;color:var(--mute)">Leave this unticked if you want to see the page again after your changes.</p></fieldset>')
     o.append('</div><p style="margin:18px 0 0"><button class="btn" id="copy" type="button">Copy my review</button> '
              '<button class="btn alt noprint" id="print" type="button">Print or save as PDF</button></p><div id="out" aria-live="polite"></div></div></section>')

@@ -1,8 +1,21 @@
 # Autopilot: the method
 
-_Added 2026-11-19. Revised 2026-11-21 after two rounds of trial runs._
+_Added 2026-11-19. Revised 2026-11-21 after two rounds of trial runs. Revised 2026-12-15: the foundation is its own run, and the rest waits for it._
 
-Autopilot runs Build Room sessions back to back without interviewing the member. It is only as good as what is already known, so the order matters: Deep Discovery first, then Autopilot. On a thin file a run mostly hands the member's own few sentences back in different shapes. Say that before the run, not after.
+Autopilot runs Build Room sessions back to back without interviewing the member. It is only as good as what is already known, so the order matters and is enforced: research, then the foundation, then the member's review, and only then the rest. On a thin file a run mostly hands the member's own few sentences back in different shapes. Say that before the run, not after.
+
+## The foundation comes first
+
+There are two ways in, and one `run.json` holds both.
+
+- **"Build my foundation"** is the foundation run: `autopilot.py plan --foundation-only`. It starts with research (the Discovery Engine session, run as the first step when there is no usable ledger), asks the gap questions, drafts the foundation, shows the review, and after the member's go-ahead writes §2, §3 and §4 into the Business File. Then it stops. `next` says the foundation run is finished.
+- **"Run autopilot"** is the rest: `autopilot.py plan --rest`. It is planned only when `autopilot.py gate` passes: a foundation run in `run.json` has the member's go-ahead (the rest is added to that same run), or §2, §3 and §4 of the Business File are all built by the member's own sessions (`--business-file`; `complete`, or `provisional` from a session that builds them). Sections the Discovery Engine only seeded from research do not count: they are a running start, not a foundation the member has reviewed.
+
+When the gate refuses (exit code 6), tell the member why in plain words: the offer page, the funnel and everything after are written from the ideal client, the offer and the positioning, so later drafts are only as good as the Business File. Offer to start "Build my foundation" now. On a yes, run it, and after the go-ahead on the review ask once whether to carry on with the rest. There is no override. `--thin-ok` is a different choice: it is about how much is known going into the foundation, and it never opens the gate.
+
+The research is the Discovery Engine's work, not Autopilot's. Start that session, follow its own instructions to the end, and come back. Do not restate its method, shorten it, or ask its questions from memory. A member with no Business File at all gets its first session, as the navigator gives a new member.
+
+A `run.json` written before 2026-12-15 has no `scope` and holds the foundation and the rest together. It carries on as it was: its own review gate still stands between the two.
 
 ## What a run covers
 
@@ -10,8 +23,8 @@ Autopilot runs Build Room sessions back to back without interviewing the member.
 
 | Group | What happens | Tools |
 |---|---|---|
-| **Foundation** | drafted first, then reviewed by the member | Audience Insight (with web access), Ideal Client Avatar, Signature Offer, Positioning & Messaging |
-| **Run** | drafted straight through after the review | Offer Page Copy, Funnel Map, Lead Capture, Sales Conversations, Decision Machine, Lead Gen Machine |
+| **Foundation** | drafted first by "Build my foundation", then reviewed by the member | Audience Insight (with web access), Ideal Client Avatar, Signature Offer, Positioning & Messaging |
+| **Run** | drafted straight through by "Run autopilot", only on an approved foundation | Offer Page Copy, Funnel Map, Lead Capture, Sales Conversations, Decision Machine, Lead Gen Machine |
 | **Needs you** | not run; listed with the reason and the sentence that starts it | Offer Deep Dive, LinkedIn Engine, Social Engine, Search & Answer Engine, Local Presence Audit, Never Miss a Lead, Bring Them Back, Idea Lab, Compass, Proof Engine, Funnel Scorecard, Weekly Ops Dashboard, Ad Studio, Video Director, Brand Kit, Website Design Studio, Company Blueprint, SOP Creator, Hiring Ad + Interview Kit, Team Training Doc Builder, Webinar Builder, Event Launcher, AI Momentum Labs Book Builder, Speaking Engine, C-Suite Boardroom, Command Day, YouTube Engine |
 | **On request** | tools a member reaches for when needed | Build Room OS Navigator, Discovery Engine, Copy Engine, Brainstorm Session, Brainstorm Capture, Triage, Finish It, Build It, Agent Forge, Second Brain, Source Watcher, Continuity System |
 
@@ -100,14 +113,14 @@ When two of the three are partial, `autopilot.py next` says so at the review. Te
 
 After the foundation and before anything else, the member sees the Foundation Reveal and decides. `references/foundation-reveal.md` covers the page. The rules:
 
-- Nothing in Phase 4 starts until `autopilot.py approve` has recorded the member's own words.
+- Nothing in Phase 4 starts until `autopilot.py approve` has recorded the member's own words. A foundation run ends at that go-ahead: the Business File is written and the run stops. The rest is a separate ask.
 - "Go ahead: yes" on the review, or "looks fine, keep going", is a go-ahead. Silence, or your own judgement that it is good, is not. "Looks right" on all three parts with no go-ahead means show them the page again.
 - A line they change becomes theirs: apply it in their words and tag it confirmed, on the page and in the draft document it came from, and record that step again with `--redo`. If the change they ask for is already there, say so and change nothing.
 - A part they say nothing about stays drafted. Their go-ahead covers it; do not ask again. In a part they marked "Change this", the lines they did not mention stay drafted too.
 - A part they mark "Looks right" changes its drafted lines to **reviewed**: a draft they approved as it stands. It is not their own words, so it never becomes confirmed, and later sessions still treat it as a draft that may be reworded.
 - A change that says what **not** to say is recorded with `autopilot.py decide --key never_claim` (or `retired`), so every later session carries it.
 - If they change who the client is to a different group, what the offer is, or the price, rerun the foundation sessions that depend on it, record each again with `autopilot.py done SLUG --redo`, rebuild the page and show it again before recording a go-ahead. Added detail about the same client (an age range, a town) is not a change of client: apply it and keep their go-ahead.
-- **One last question, straight after the go-ahead.** `autopilot.py approve` lists any step whose main input the member does not have (an opt-in page with no free resource, follow-up with no tools named, lead generation with no preferred source). Ask once whether to run those anyway or leave them out, and record each one left out with `autopilot.py leave-out`. After that, no more questions.
+- **One last question, before the straight run.** `autopilot.py plan --rest` (or `approve`, in a run from before 2026-12-15; or `autopilot.py leans`, after a foundation built by hand and its Phase 1 questions) lists any step whose main input the member does not have (an opt-in page with no free resource, follow-up with no tools named, lead generation with no preferred source). Ask once whether to run those anyway or leave them out, and record each one left out with `autopilot.py leave-out`. After that, no more questions.
 
 ## What a run writes into the Business File
 
@@ -118,7 +131,7 @@ The protocol says only member-confirmed content goes into the file. An Autopilot
 - **In Phase 4:** nothing is written into the sections those sessions own, and their status lines are left as they are. A section that holds only a file name reads as built to the next session, and it is not. The drafts are listed by name in the §8 row.
 - **Status:** §2, §3 and §4 are `provisional`, by `Autopilot`. A run never marks a section `complete`. The owning session does, or the member does.
 - **§1:** "None" is never written into Retired lines; when there are none, leave that line as it is.
-- **§8:** one row for the whole run, with the readiness number, the name of every draft under `autopilot/drafts/`, which were only partly drafted, and "not rated: autopilot".
+- **§8:** one row for the foundation run when it closes, with the readiness number and "not rated: autopilot". For the rest, one row for the whole run, with the name of every draft under `autopilot/drafts/`, which were only partly drafted, and "not rated: autopilot".
 - Content that was already in the file is kept. Fill gaps; do not rewrite a section the member built, unless they asked for it to be redone.
 - Retired lines in §1 are never used, in any draft.
 - Where you can write files, update the file in place and tell the member what changed. Do not print the whole file into the chat.
@@ -133,7 +146,7 @@ The protocol says only member-confirmed content goes into the file. An Autopilot
 
 ## If the run stops
 
-`autopilot/run.json` is written after every step. "Run autopilot" in a new session reads it and carries on from the next step. Never start a second run over an unfinished one. If the member wants a fresh run, they move the `autopilot` folder aside first, and you say what that discards.
+`autopilot/run.json` is written after every step. "Build my foundation" or "Run autopilot" in a new session reads it and carries on from the next step. A foundation run that is already approved is finished; "Run autopilot" then adds the rest to it. Never start a second run over an unfinished one. If the member wants a fresh run, they move the `autopilot` folder aside first, and you say what that discards.
 
 ## The handover
 

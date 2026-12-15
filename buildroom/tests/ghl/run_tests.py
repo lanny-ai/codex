@@ -67,7 +67,7 @@ def main():
         tpl = (D.parent.parent / "templates/BUILDROOM_BUSINESS_FILE.md").read_text()
         (t / "BUILDROOM_BUSINESS_FILE.md").write_text(tpl.replace("- **Current price / price range:**", "- **Current price / price range:** $4,800")
             .replace("separated by semicolons):", "separated by semicolons): “Featured in Ceramics Monthly”"))
-        run(AP, "plan", "--dir", A, "--readiness", "80", "--no-web")
+        run(AP, "plan", "--dir", A, "--foundation-only", "--readiness", "80", "--no-web")
         run(AP, "decide", "--dir", A, "--key", "guarantee", "--value", "none")
         vf = t / "values.json"
         c, d_, f_ = (lambda v: {"v": v, "basis": "confirmed"}), (lambda v: {"v": v, "basis": "drafted"}), (lambda v: {"v": v, "basis": "files"})
