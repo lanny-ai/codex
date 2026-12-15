@@ -72,9 +72,9 @@ When no script can run (a chat with no terminal, such as the Claude app through 
 
 ## Set up on this computer (once, and again when the scripts change)
 
-Scripts version: **1.2**. The five scripts work together and live in one folder: `buildroom-youtube-engine/scripts/` in the member's Build Room folder (the folder that holds the Business File), or this skill's own `scripts/` folder when it is installed locally.
+Scripts version: **1.3**. The five scripts work together and live in one folder: `buildroom-youtube-engine/scripts/` in the member's Build Room folder (the folder that holds the Business File), or this skill's own `scripts/` folder when it is installed locally.
 
-1. Check first: `python3 <skill>/scripts/yt_check.py version`. If it prints `YouTube Engine scripts 1.2`, go on.
+1. Check first: `python3 <skill>/scripts/yt_check.py version`. If it prints `YouTube Engine scripts 1.3`, go on.
 2. Otherwise, through the Build Room connector: say "This sets up the YouTube Engine on your computer, once; it takes about a minute", then run the one set-up command given at the end of this session's instructions, from the member's Build Room folder. It saves all five scripts in one step. Its download pass works for 30 minutes. If it prints "Set up stopped", do what that line says (a certificate problem on a Mac: open the Python folder in Applications and double-click Install Certificates, then run it again; a pass that has run out: start the session again for a new command). After a second stop, use step 3.
 3. Where no set-up command is given, or it cannot run, save all five scripts with `buildroom_get_file` into the same folder, never one alone: `yt_check.py`, `yt_page.py`, `yt_log.py`, `yt_scorecard.py`, `ghl_youtube.py`. Every script needs `yt_check.py` beside it.
 4. When a script says the scripts are from another version, set up again.

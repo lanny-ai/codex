@@ -920,8 +920,8 @@ def contract_tests():
             code, out = cli(["pack", name], tmp)
             check("contract: {} is refused plainly, exit 2".format(name), code == 2 and "Traceback" not in out and "NEXT:" in out, out[-200:])
         code, out = cli(["version"], tmp)
-        check("contract: version prints 'YouTube Engine scripts 1.2'", code == 0 and out.startswith("YouTube Engine scripts 1.2\n") and len(re.findall(r"^NEXT: ", out, re.M)) == 1, out)
-        check("contract: SKILL.md names the same scripts version", "Scripts version: **1.2**" in rd(SK / "SKILL.md") and "`YouTube Engine scripts 1.2`" in rd(SK / "SKILL.md"))
+        check("contract: version prints 'YouTube Engine scripts 1.3'", code == 0 and out.startswith("YouTube Engine scripts 1.3\n") and len(re.findall(r"^NEXT: ", out, re.M)) == 1, out)
+        check("contract: SKILL.md names the same scripts version", "Scripts version: **1.3**" in rd(SK / "SKILL.md") and "`YouTube Engine scripts 1.3`" in rd(SK / "SKILL.md"))
         yc = checker()
         code, out = cli(["rules"], tmp)
         first = out.splitlines()[0] if out else ""
@@ -1123,8 +1123,8 @@ def python39_tests():
         check("Python 3.9: {} parses".format(p.name), ok, why)
         t = rd(p)
         if p.parent == SCRIPTS:
-            check("house standards: {} carries VERSION 1.2, writes no bytecode, prints UTF-8 and says py on Windows".format(p.name),
-                  'VERSION = "1.2"' in t and "sys.dont_write_bytecode = True" in t and 'reconfigure(encoding="utf-8", errors="replace")' in t
+            check("house standards: {} carries VERSION 1.3, writes no bytecode, prints UTF-8 and says py on Windows".format(p.name),
+                  'VERSION = "1.3"' in t and "sys.dont_write_bytecode = True" in t and 'reconfigure(encoding="utf-8", errors="replace")' in t
                   and 'PY = "py" if os.name == "nt" else "python3"' in t)
             shame = re.findall(r"\b(?:overdue|behind(?! the session| these rules)|missed|failed)\b", t, re.I)
             check("calm voice: {} never says overdue, behind, missed or failed".format(p.name), not shame, shame)
@@ -1581,7 +1581,7 @@ def version_tests():
         t = rd(SCRIPTS / name)
         check("version: {} imports the checker beside it and stops when the versions differ".format(name),
               "import yt_check as yc" in t and 'if getattr(yc, "VERSION", None) != VERSION:' in t and "sys.path.insert(0, str(Path(__file__).resolve().parent))" in t)
-        for what, change in (("from another version", lambda d: (d / "yt_check.py").write_text(rd(d / "yt_check.py").replace('VERSION = "1.2"', 'VERSION = "0.9"'), encoding="utf-8")),
+        for what, change in (("from another version", lambda d: (d / "yt_check.py").write_text(rd(d / "yt_check.py").replace('VERSION = "1.3"', 'VERSION = "0.9"'), encoding="utf-8")),
                              ("missing", lambda d: (d / "yt_check.py").unlink())):
             tmp = Path(tempfile.mkdtemp())
             try:
@@ -2351,11 +2351,12 @@ def comment_log_tests():
         check("comment add: the next comment is C4", code == 0 and out.startswith("Logged C4 "), out)
 
         # prune
-        code, out = log_run(tmp, "comment", "prune", "--date", "2027-03-01")
+        prune = lambda *a: run("yt_log.py", ("comment", "prune") + a, tmp, today="2027-03-01")  # noqa: E731
+        code, out = prune("--date", "2027-03-01", "--yes")
         check("comment prune: nothing quiet for 180 days yet, nothing changed", code == 0 and "Nothing was changed" in out, out)
         put(tmp, "youtube/replies/C4.json", json.dumps({"comment": "C4", "situation": "question", "their_words": "Is quartz better?", "text": "It stains less.", "exchanges": 0}))
         add_comment(tmp, "Ana Flores", "What about laminate?", "question", "--date", "2027-02-20")
-        code, out = log_run(tmp, "comment", "prune", "--older-than", "30", "--date", "2027-03-01")
+        code, out = prune("--older-than", "30", "--date", "2027-03-01", "--yes")
         log = load(tmp, "youtube/log.json")
         t = log["comments"]["threads"]["C4"]
         check("comment prune: the words of a quiet thread are blanked; the name and the dates stay", code == 0 and one_next(out) and t["who"] == "Lee Ortiz"
@@ -2944,7 +2945,7 @@ def approval_tests():
         for words in ("", "maybe", "no", "not yet", "what does unlisted mean?", "x" * 301):
             refused(words, (1,), "approve: {!r} is not a yes".format(words[:24]))
         # (QA 2a, 2b) a plain yes, "both", "all of them" or a question on a list of more than one item: refused, with a calm ask for the numbers
-        for words in ("yes", "Yes!", "ok", "go ahead", "approved", "both", "OK, both", "all of them", "yes to all", "yes, all good", "everything", "sure?", "yes?", "ok whatever"):
+        for words in ("yes", "Yes!", "ok", "go ahead", "approved", "both", "OK, both", "all of them", "yes to everything", "yes, all good", "everything", "sure?", "yes?", "ok whatever"):
             out = refused(words, (), "approve: {!r} with no number on a list of three items is refused".format(words))
             check("approve: the refusal of {!r} asks, in one calm line, for an answer with the numbers".format(words), "answer with the numbers" in out and "\"yes 1 and 2\"" in out
                   and not SHAME.search(out), out)
@@ -3322,8 +3323,10 @@ def ghl_safety_tests():
         check("403 on the create names Edit Social Planner Posts, and nothing is recorded as made", code == 1 and "Edit Social Planner Posts" in out and "socialplanner/post.write" in out
               and not fake.posts and not (w / "youtube/ghl/{}.json".format(PID)).exists(), out)
         fake.fail_write = [429]
+        n429 = len(fake.writes())
         code, out = g(["draft", "--list", lid, "--yes"])
-        check("429 on the create is waited out (GoHighLevel answers it before doing anything), and the draft is made once", code == 0 and len(fake.posts) == 1, out)
+        check("429 on the create is an unclear answer since 1.3: one request, never sent again by the same run, and the member looks in Social Planner", code == 1
+              and len(fake.writes()) == n429 + 1 and not fake.posts and "may or may not have been made" in out and "wrote --list {} --item 1".format(lid) in out, out)
         fake.stop()
         code, out = g(["accounts"])
         check("no answer at all on a read: a plain stop, nothing changed", code == 1 and one_next(out) and "Could not reach GoHighLevel" in out and "Nothing was changed" in out, out)
@@ -3399,8 +3402,8 @@ def skill_tests():
                   code in (0, 1, 2) and "Traceback" not in out and one_next(out) and not re.search(r"(?i)unknown command|is not a command|no such command", out), out[-300:])
     finally:
         shutil.rmtree(str(w), ignore_errors=True)
-    check("skill: the scripts version in all six places", "Scripts version: **1.2**" in skill and "YouTube Engine scripts 1.2" in skill
-          and all('VERSION = "1.2"' in t for t in src.values()))
+    check("skill: the scripts version in all six places", "Scripts version: **1.3**" in skill and "YouTube Engine scripts 1.3" in skill
+          and all('VERSION = "1.3"' in t for t in src.values()))
     check("skill: the words the connector looks for", "set up on this computer" in skill.lower() and "## Set up on this computer" in skill)
     p0 = skill.split("### Phase 0")[1].split("### Phase 1")[0]
     check("skill: the awareness-stage pointer, and an empty stage never blocks", "*Awareness stage*" in p0 and "*Belief to move*" in p0 and "`references/topic-system.md`" in p0
@@ -3484,7 +3487,7 @@ def setup_tests():
             check("set up: the command saves all five scripts, byte for byte, and says so", r.returncode == 0 and got == sorted(SCRIPT_FILES)
                   and all((dest / SLUG / "scripts" / n).read_bytes() == (SCRIPTS / n).read_bytes() for n in got) and "Saved 5 scripts" in r.stdout, (r.stdout, r.stderr, got))
             code, out = run("yt_check.py", ["version"], dest, scripts=dest / SLUG / "scripts")
-            check("set up: the saved checker prints its version", code == 0 and "YouTube Engine scripts 1.2" in out and one_next(out), out)
+            check("set up: the saved checker prints its version", code == 0 and "YouTube Engine scripts 1.3" in out and one_next(out), out)
             for n in SCRIPT_FILES:
                 if n != "yt_check.py":
                     code, out = run(n, [], dest, scripts=dest / SLUG / "scripts")
@@ -4161,16 +4164,16 @@ def fix1_send_tests():
         w = folder()
         lid, _ = new_list(w, PID)
         say_yes(w, "yes", lid)
-        fake.fail_write = [429, 429, 429]
+        fake.fail_write = [422]
         code, out = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
-        check("fix 1 (C): too many requests three times on the create: nothing was made, the yes still stands, and the next step does not say 'the same command again'",
+        check("fix 1 (C), as changed in round 3: a clear refusal on the create (422): nothing was made, nothing is in doubt, and the next step does not say 'the same command again'",
               code == 1 and one_next(out) and not fake.posts and tries(w, lid) == ["sending", "refused"] and "same command again" not in out.lower()
-              and "the member's yes still stands" in out and not (w / "youtube/ghl/{}.json".format(PID)).exists(), out)
+              and "Nothing was made for item 1" in out and not (w / "youtube/ghl/{}.json".format(PID)).exists(), out)
         code, out = ghl_run(w, ["draft", "--list", lid, "--items", "1", "--yes"], base)
         check("fix 1 (C): after that clear answer the same yes sends the draft, once", code == 0 and len(fake.posts) == 1 and tries(w, lid) == ["sending", "refused", "sending", "added"], out)
         src = rd(SCRIPTS / "ghl_youtube.py")
         check("fix 1 (PR-4): the two last-resort handlers no longer tell the assistant to run again after a create was attempted", "A draft is never sent twice.\", 1)" not in src
-              and src.count("if IN_FLIGHT:") >= 3 and "IN_FLIGHT[:] = [(lid, n, again)]" in src and src.index("yl.mark_try(log, lid, n, entry, \"sending\")") < src.index("g.call(\"post_create\""))
+              and src.count("if IN_FLIGHT:") >= 3 and "IN_FLIGHT[:] = [(lid, n, again, item[\"video\"])]" in src and src.index("yl.mark_try(log, lid, n, entry, \"sending\")") < src.index("g.call(\"post_create\""))
         # (PR-9, QA 17) the yes names the account when more than one is connected
         fake.posts = []
         fake.accounts.append({"id": fg.YT2, "name": "Made-Up Second Channel", "platform": "youtube", "isExpired": False, "active": True})
@@ -4265,7 +4268,7 @@ def fix1_scorecard_tests():
             put(tmp, "youtube/exports/c.csv", "Video title;Views\n{};{}\n".format(TITLE, cell))
             code, out, data = period("--export", "youtube/exports/c.csv")
             check("fix 1 (D): a count written {!r} reads as {:,}".format(cell, want), data["videos"][PID]["numbers"]["views"]["value"] == want, data["videos"][PID]["numbers"])
-        for cell, want in (("1,234.5", None), ("3.275", 3.27), ("0,5", 0.5), ("12,5%", 12.5), ("1.234,56", None)):
+        for cell, want in (("1,234.5", None), ("3.275", 3.27), ("0,5%", 0.5), ("12,5%", 12.5), ("1.234,56", None)):
             put(tmp, "youtube/exports/c.csv", "Video title;Impressions click-through rate (%)\n{};{}\n".format(TITLE, cell))
             code, out, data = period("--export", "youtube/exports/c.csv")
             got = ((data or {}).get("videos", {}).get(PID, {}).get("numbers", {}).get("click_through") or {}).get("value")
@@ -4862,7 +4865,7 @@ def fix1_docs_tests():
     check("fix 1 (UX-7): the first paste-ready words come first in Phase 1: the description and the links, then feature access",
           skill.index("the description and the links with the opt-in first (the first words the member can paste)") < skill.index("then feature access (aim for advanced"))
     for name in SCRIPT_FILES:
-        check("fix 1: {} is version 1.2 now".format(name), 'VERSION = "1.2"' in rd(SCRIPTS / name))
+        check("fix 1: {} is version 1.3 now".format(name), 'VERSION = "1.3"' in rd(SCRIPTS / name))
     # the guide card, English and Spanish
     guide = rd(ROOT / "connector/guide.html")
     en = next(l for l in guide.splitlines() if l.startswith(' ["clients","youtube-engine"'))
@@ -4970,6 +4973,14 @@ def oracle_yes(text, given, numbers):
     if not t or "\n" in t or "\r" in t:
         return None
     numbers = sorted(set(numbers))
+    # (round 3) five more answers, read only when the whole answer is exactly one of them
+    if t == "y" or t == "yes, please":
+        return list(numbers) if len(numbers) == 1 and (given is None or sorted(given) == numbers) else None
+    if t == "yes all" or t == "yes to all" or t == "yes both":
+        fits = len(numbers) == 2 if t == "yes both" else len(numbers) >= 2
+        if not fits or (given is not None and (len(set(given)) != len(given) or sorted(given) != numbers)):
+            return None
+        return list(numbers)
 
     def number_list(rest, spanish):
         """The numbers in rest when all of it is a list of numbers, else None."""
@@ -5125,7 +5136,7 @@ def fix2_approval_tests():
             refused(words, (), three, "fix 2 (A): the plain yes {!r} is refused for a list of three items".format(words))
             refused(words, (1, 2, 3), three, "fix 2 (A): the plain yes {!r} is refused for a list of three items, also with --items 1 2 3".format(words))
         # (finding 22) unusual yeses are refused on a one-item list too: that costs one more question, by the ruling
-        for words in ("y", "sure thing", "yes please do it", "perfect", "fine", "Okay, thanks", "yes!!", "yes..", "yes yes", "ok ok", "yes, go ahead", "dale", "claro"):
+        for words in ("y.", "sure thing", "yes please do it", "perfect", "fine", "Okay, thanks", "yes!!", "yes..", "yes yes", "ok ok", "yes, go ahead", "dale", "claro"):
             refused(words, (), one, "fix 2 (finding 22, by the ruling): the unusual yes {!r} is refused on a list of one item (one more question, never a wrong yes)".format(words))
         # the exact forms are recorded
         for words in ("yes", "YES", "Yes.", "yes!", "  yes  \n\n", "ok", "Okay", "OK.", "sure", "yep", "yeah", "go ahead", "Approved.", "approve", "do it", "sounds good", "yes please",
@@ -5150,13 +5161,14 @@ def fix2_approval_tests():
         # the fuzz: strings built from yes words, digits, separators and junk are never read as a yes unless they are in the
         # grammar and name exactly --items. read_approval is called directly and compared with a parser written by hand.
         rng = random.Random(20261214)
-        yes_bits = list(ORACLE_YES) + list(ORACLE_SI) + ["Yes", "OK", "YES PLEASE", "S\u00cd"]
+        yes_bits = list(ORACLE_YES) + list(ORACLE_SI) + ["Yes", "OK", "YES PLEASE", "S\u00cd", "y", "Y", "yes, please", "yes all", "yes to all", "yes both", "Yes All"]
         num_bits = ["1", "2", "3", "1-2", "1-3", "2-3", "01", "12", "4", "3-1", "10"]
         sep_bits = [" ", ", ", ",", " and ", " & ", "&", ", and ", "  ", " y ", ": ", ","]
         lead_bits = ["to ", "for ", "item ", "items ", "number ", "numbers ", "#", "# "]
         junk = [" of ", " on ", " not ", " no ", " just ", " only ", " the ", " or ", " except ", " but ", " maybe", "?", "\uff1f", "\u00bf", "/", "$", " at 3pm", ":30", ".", "!", "..", "\n",
                 "\nno", "\t", " \U0001F44E", "\u274c", " \u043d\u0435\u0442", "\u4e0d\u8981", "\u2013", "\u2014", "~", "+", "x", "st", " please", " thanks", " wait", "\u200b", "\u212a", "%", "(", ")",
-                "'", "\"", ";", "=", "*", "_", " and", "and ", "-", "#", " to ", " for ", "si", "s\u00ed", "yes", "ok"]
+                "'", "\"", ";", "=", "*", "_", " and", "and ", "-", "#", " to ", " for ", "si", "s\u00ed", "yes", "ok", " all", " both", " to all", "y", ", please", " all three",
+                " all of them"]
         lists = ([1], [1, 2], [1, 2, 3])
         givens = (None, [1], [2], [1, 2], [1, 3], [2, 3], [1, 2, 3], [3, 1], [1, 1], [4], [1, 2, 3, 4])
 
@@ -5457,7 +5469,8 @@ def fix2_send_tests():
             code, out = log_run(w, "unlock")
             check("fix 2 (B): unlock does not remove the lock of a run it can see is alive", (code == 1 and (w / LOCKF).exists() and "still going" in out and "unlock --force" in out) or os.name == "nt", out)
             code, out = log_run(w, "unlock", "--force")
-            check("fix 2 (B): unlock --force removes it, and says the 'about to send' marks still stand", code == 0 and not (w / LOCKF).exists() and "nothing is sent twice" in out, out)
+            check("fix 2 (B): unlock --force removes it, and says the 'about to send' marks still stand", code == 0 and not (w / LOCKF).exists()
+                  and ("nothing is in doubt" in out or ("nothing is sent twice" in out and "may already be in Social Planner" in out)), out)
             put(w, LOCKF, "{} log\n".format(alive.pid))
             t0 = _t.time()
             code, out = log_run(w, "drafts", "--items", SID)
@@ -5628,7 +5641,7 @@ def fix2_scorecard_tests():
         check("fix 2 (finding 16): a typed number still wins over both files", val(nums, "views") == 600 and nums["views"]["source"] == "typed", nums)
 
         # (finding 17) cells a spreadsheet program may have rewritten are read and named, never read with no note
-        for col, key, cell, want, word in ((3, "average_view_duration", "4:12:00", 15120, "over an hour"), (4, "click_through", "0.042", 0.04, "under a tenth of one percent"),
+        for col, key, cell, want, word in ((4, "click_through", "0.042%", 0.04, "under a tenth of one percent"),
                                            (2, "views", "1.000", 1000, "decimal mark"), (3, "average_view_duration", "0:00", 0, "no time at all")):
             row = ["x", TITLE, "520", "4:12", "4.2"]
             row[col] = cell
@@ -5845,13 +5858,13 @@ def fix2_comments_tests():
         forget_setup()
         put(tmp, "youtube/replies/C1.json", '{"comment": "C1", "their_words": "My number is 555-0100.",}')
         put(tmp, "youtube/replies/C7.json", '{"comment": "C7",}')
-        code, out = log_run(tmp, "comment", "prune", "--older-than", "30", "--date", "2099-01-01")
+        code, out = run("yt_log.py", ["comment", "prune", "--older-than", "30", "--date", "2099-01-01", "--yes"], tmp, today="2099-01-01")
         left = everything()
         check("fix 2 (E): comment prune works with a damaged reply file: the words go from the log, its .bak and the inbox, and the damaged file of a quiet thread is removed",
               code == 0 and one_next(out) and "555-0100" not in left and "How much is a remodel" not in left and not (tmp / "youtube/replies/C1.json").exists()
               and (tmp / "youtube/replies/C7.json").exists() and "Nothing was changed" not in out, (out, left[:800]))
         before = snapshot(tmp)
-        code, out = log_run(tmp, "comment", "prune", "--older-than", "30", "--date", "2099-01-01")
+        code, out = run("yt_log.py", ["comment", "prune", "--older-than", "30", "--date", "2099-01-01", "--yes"], tmp, today="2099-01-01")
         check("fix 2 (E): prune can be run again, and then it changes nothing", code == 0 and snapshot(tmp) == before, out)
     finally:
         shutil.rmtree(str(tmp), ignore_errors=True)
@@ -6044,11 +6057,961 @@ def fix2_docs_tests():
     check("fix 2 (docs): scorecard.md gives the exact line for rows that do not line up, and says what is added up and what is named",
           "N rows did not line up with the headers and were left out" in card and "Two export files that disagree" in card and "traffic source table" in card)
     src = {n: rd(SCRIPTS / n) for n in SCRIPT_FILES}
-    check("fix 2: all five scripts and SKILL.md carry version 1.2", all('VERSION = "1.2"' in t for t in src.values()) and "Scripts version: **1.2**" in skill)
+    check("fix 2: all five scripts and SKILL.md carry version 1.3", all('VERSION = "1.3"' in t for t in src.values()) and "Scripts version: **1.3**" in skill)
     check("fix 2 (docs): yt_log.py's own help names unlock and the one lock; ghl_youtube.py's help says the mark, not the lock, is the guard",
           "unlock [--force]" in src["yt_log.py"] and "One lock for the log" in src["yt_log.py"] and "That mark is the guard" in src["ghl_youtube.py"])
     for name, t in src.items():
         check("fix 2: {} still uses the standard library only".format(name), not re.search(r"^\s*(?:import|from)\s+(?:requests|yaml|numpy|pandas|httpx|aiohttp|psutil|filelock)\b", t, re.M))
+
+
+# --- Fix round 3 (scripts 1.3): the findings of the third QA pass (qa3-yt.md), one check or more for each ----------------------
+# Rulings: 1 withdraw and status tell the truth after a cut-off or unclear send; 2 the answer after a final no is read by
+# its shape; 3 final-no thread hygiene; 4 a words file is short; 5 what counts as a made draft; 6 scorecard misreads;
+# 7 forget and prune; 8 a key inside a web address.
+
+def fix3_approval_tests():
+    """Ruling 4 (finding 3) and NIT 23: a words file past 2,000 bytes is refused whole; five more exact answers are read."""
+    import random
+    sys.path.insert(0, str(HERE))
+    import fake_ghl as fg
+    yl = log_mod()
+    w = ghl_folder(fg)
+    edit(w, SHORT2, lambda d: d.update(ghl={"privacy": "public"}))
+    one, two, three = (PID,), (PID, SID), (PID, SID, PID + "-s2")
+    try:
+        def approvals(l):
+            return sorted(a["n"] for a in load(w, "youtube/log.json")["approvals"].get(l, []))
+
+        # (finding 3) a yes, then a lot of white space, then a no: the file is refused, never cut and read
+        for name, raw in (("2,100,000 spaces then a no", b"yes" + b" " * 2100000 + b"NO do not send"), ("2,100,000 newlines then a no", b"yes" + b"\n" * 2100000 + b"NO do not send"),
+                          ("2,001 bytes", b"yes" + b" " * 1998), ("3,000 bytes of white space after a yes", b"yes" + b" " * 2997), ("a no past byte 2,000", b"yes" + b" " * 2000 + b"no")):
+            l, _ = new_list(w, *one)
+            (w / YES_FILE).write_bytes(raw)
+            before = snapshot(w)
+            code, out = log_run(w, "approve", "--list", l, "--words-file", YES_FILE)
+            check("fix 3 (ruling 4): a words file of {} is refused whole, and nothing is approved".format(name), code == 1 and one_next(out) and approvals(l) == []
+                  and "too long" in out and "never cut and read" in out and "Nothing was approved" in out and snapshot(w) == before, out[:300])
+        l, _ = new_list(w, *one)
+        (w / YES_FILE).write_bytes(b"yes" + b" " * 1997)
+        code, out = log_run(w, "approve", "--list", l, "--words-file", YES_FILE)
+        check("fix 3 (ruling 4): a file of exactly 2,000 bytes that is a yes and white space is still read whole", code == 0 and approvals(l) == [1], out)
+        check("fix 3 (ruling 4): the limit is a small constant in the script, and the whole file is measured before it is read", yl.MAX_WORDS_BYTES == 2000
+              and "st_size" in rd(SCRIPTS / "yt_log.py").split("def cmd_approve")[1].split("yc.read_text(wf)")[0])
+
+        # (NIT 23) the exact extra forms, and nothing near them
+        for words in ("y", "Y", " y \n", "yes, please", "Yes, please"):
+            l, _ = new_list(w, *one)
+            code, out = say_yes(w, words, l)
+            check("fix 3 (NIT 23): {!r} is read as a plain yes for a list of one item".format(words), code == 0 and approvals(l) == [1], out)
+            l, _ = new_list(w, *three)
+            code, out = say_yes(w, words, l)
+            check("fix 3 (NIT 23): {!r} is still refused for a list of three items".format(words), code == 1 and approvals(l) == [], out)
+        for words in ("yes all", "yes to all", "Yes All"):
+            for ids, items in ((two, ()), (three, ()), (three, (1, 2, 3))):
+                l, _ = new_list(w, *ids)
+                code, out = say_yes(w, words, l, *items)
+                check("fix 3 (NIT 23): {!r} on a list of {} items{} records every item".format(words, len(ids), " with --items 1 2 3" if items else ""),
+                      code == 0 and approvals(l) == list(range(1, len(ids) + 1)) and "that is every item on the list" in out, out)
+            l, _ = new_list(w, *one)
+            code, out = say_yes(w, words, l)
+            check("fix 3 (NIT 23): {!r} is refused for a list of one item".format(words), code == 1 and approvals(l) == [], out)
+            l, _ = new_list(w, *three)
+            code, out = say_yes(w, words, l, 1, 2)
+            check("fix 3 (NIT 23): {!r} with --items 1 2 on a list of three is refused: the numbers passed are not every item".format(words), code == 1 and approvals(l) == [], out)
+        l, _ = new_list(w, *two)
+        code, out = say_yes(w, "yes both", l)
+        check("fix 3 (NIT 23): 'yes both' records both items of a list of exactly two", code == 0 and approvals(l) == [1, 2], out)
+        for ids in (one, three):
+            l, _ = new_list(w, *ids)
+            code, out = say_yes(w, "yes both", l)
+            check("fix 3 (NIT 23): 'yes both' is refused for a list of {} item(s)".format(len(ids)), code == 1 and approvals(l) == [], out)
+        # nothing else is new: the near forms and every emoji stay refused
+        for words in ("y.", "y!", "yy", "y 1", "yes, please.", "yes,please", "yes , please", "yes all.", "yes all!", "yes, all", "yes all of them", "yes all three", "yes to all.",
+                      "yes to all of them", "yes both.", "both", "all", "yes to both", "ok all", "ok both", "yes!!", "yes thanks", "yes \U0001F44D", "\U0001F44D", "yes :)", "\"yes\"",
+                      "yes all \U0001F44D", "y \U0001F44D", "yes all?", "yes both?", "yes all not 2", "yes all but 2", "yes all\nno"):
+            for ids in (one, two, three):
+                got = yl.read_approval(words, None, list(range(1, len(ids) + 1)))
+                check("fix 3 (NIT 23): {!a} is not one of the exact forms and is refused for a list of {}".format(words, len(ids)), got is None, got)
+        check("fix 3 (NIT 23): the three exact lists hold exactly the forms ruled, and no other",
+              (yl.PLAIN_EXACT, yl.ALL_EXACT, yl.BOTH_EXACT) == (("y", "yes, please"), ("yes all", "yes to all"), ("yes both",)))
+        # the fuzz again, with the new forms and words near them in the mix, against the parser written by hand
+        rng = random.Random(20261215)
+        bits = ["y", "yes", "yes, please", "yes all", "yes to all", "yes both", "Y", "YES ALL", "ok", "si", "sí"]
+        near = ["", "", ".", "!", " ", " 1", " 1 2", " and 2", " all", " both", " please", ",", ", please", "?", " \U0001F44D", " no", " not", "\n", "\nno", " three", " of them", " to all", "y", "-", " 2"]
+        wrong, taken, tried = [], 0, 0
+        for _ in range(20000):
+            text = rng.choice(bits) + "".join(rng.choice(near) for _ in range(rng.randrange(0, 3)))
+            numbers, given = rng.choice(([1], [1, 2], [1, 2, 3])), rng.choice((None, [1], [2], [1, 2], [2, 1], [1, 2, 3], [1, 1], [1, 3]))
+            got, want = yl.read_approval(text, given, numbers), oracle_yes(text, given, numbers)
+            tried += 1
+            taken += got is not None
+            if got != want or (got is not None and (any(ord(ch) > 127 and ch not in "íÍ" for ch in text) or (given is not None and sorted(got) != sorted(given)))):
+                wrong.append((text, given, numbers, got, want))
+        check("fix 3 (NIT 23, fuzz): {:,} answers built from the new forms and words near them: read_approval agrees with the parser written by hand every time".format(tried),
+              not wrong and 300 < taken < tried * 0.6, (wrong[:5], taken))
+    finally:
+        shutil.rmtree(str(w), ignore_errors=True)
+
+
+def fix3_send_tests():
+    """Rulings 1 and 5 (findings 1, 4, 5, 6, 21; NITs 24, 25): after a create request went out, no command calls the item
+    clean; only an answer that clearly carries a new draft counts as made."""
+    sys.path.insert(0, str(HERE))
+    import fake_ghl as fg
+    import time as _t
+    fake = fg.Fake()
+    base = fake.start()
+    made = []
+    LOCKF = "youtube/.sending.lock"
+    S2 = PID + "-s2"
+
+    def folder(n=3, yes=True):
+        w = ghl_folder(fg)
+        made.append(w)
+        edit(w, SHORT2, lambda d: d.update(ghl={"privacy": "public"}))
+        fake.posts, fake.delay, fake.answers, fake.fail_write, fake.lose_answer = [], 0, [], [], False
+        lid, _ = new_list(w, *(PID, SID, S2)[:n])
+        if yes:
+            say_yes(w, "yes " + " ".join(str(i) for i in range(1, n + 1)), lid, *range(1, n + 1))
+        return w, lid
+
+    def in_flight(w, lid, hold=2.0):
+        """Starts a send and waits until its first create request is out; the stand-in holds the answer `hold` seconds."""
+        fake.delay = hold
+        n = len(fake.writes())
+        p = ghl_start(w, ["draft", "--list", lid, "--yes"], base)
+        for _ in range(300):
+            _t.sleep(0.05)
+            if len(fake.writes()) > n:
+                break
+        _t.sleep(0.1)
+        return p
+
+    def end(p):
+        out = p.communicate()[0]
+        GHL_OUT.append(out)
+        return p.returncode, out
+
+    def rows(w, lid):
+        return [(x["n"], x["status"]) for x in load(w, "youtube/log.json")["drafts"][lid]["writes"]]
+
+    def honest(out, n):
+        """The output never calls item n clean: it says a draft may be there, points at Social Planner and gives the wrote step."""
+        return ("may already be in Social Planner" in out and "Ask the member to look in Social Planner" in out and "wrote --list" in out and "--item {} --ref".format(n) in out
+                and "--item {} --not-added".format(n) in out and "Nothing will be sent for it" not in out and "Say back to the member that nothing will be sent" not in out)
+    try:
+        # (finding 1) kill -9 with item 1 in flight, then withdraw, rerun, status
+        w, lid = folder()
+        p = in_flight(w, lid)
+        p.kill()
+        p.communicate()
+        _t.sleep(2.2)
+        writes_then = len(fake.writes())
+        check("fix 3 (finding 1): the set-up: the run was cut off with item 1's create out; the log holds the 'about to send' mark and the stand-in holds the request",
+              rows(w, lid) == [(1, "sending")] and writes_then == 1, (rows(w, lid), writes_then))
+        code, out = log_run(w, "status")
+        check("fix 3 (ruling 1): status shows the item whose create went out with no result", code == 0 and one_next(out) and honest(out, 1) and "item 1 of list {}".format(lid) in out, out)
+        code, out = log_run(w, "approve", "--withdraw", "--list", lid, "--items", "1")
+        log = load(w, "youtube/log.json")
+        check("fix 3 (finding 1): approve --withdraw for an item in flight withdraws the yes and says a draft may already be in Social Planner; it never says nothing will be sent",
+              code == 0 and one_next(out) and honest(out, 1) and "Do not tell the member that nothing was sent" in out
+              and sorted(a["n"] for a in log["approvals"][lid]) == [2, 3] and log["drafts"][lid]["withdrawn"] == [1], out)
+        code, out = log_run(w, "approve", "--withdraw", "--list", lid, "--items", "1")
+        check("fix 3 (ruling 1): withdrawing it a second time says the same truth (no yes is left, and a draft may be there)", code == 0 and honest(out, 1) and "Nothing was changed" in out, out)
+        code, out = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
+        check("fix 3 (finding 1): the next send does not skip that item without a word: one 'Left alone' line names it and how to settle it, and the others are sent",
+              code == 0 and one_next(out) and len(re.findall(r"^Left alone: ", out, re.M)) == 1 and honest(out, 1) and "Draft made in Social Planner: item 2" in out
+              and "Draft made in Social Planner: item 3" in out and len(fake.writes()) == writes_then + 2, out)
+        code, out = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
+        check("fix 3 (ruling 1): with nothing left to send, the run still names the item left alone and never says there is nothing in Social Planner",
+              code == 0 and one_next(out) and out.startswith("Left alone: ") and honest(out, 1) and "Do not tell the member that nothing is in Social Planner" in out
+              and len(fake.writes()) == writes_then + 2, out)
+        code, out = ghl_run(w, ["draft", "--list", lid, "--items", "1", "--yes"], base)
+        check("fix 3 (ruling 1): asked for by number, the item is still not sent: the stop says it may already be in Social Planner", code == 1 and "may already be in Social Planner" in out
+              and len(fake.writes()) == writes_then + 2, out)
+        code, out = log_run(w, "wrote", "--list", lid, "--item", "1", "--ref", fake.posts[0]["_id"])
+        code2, out2 = log_run(w, "status")
+        check("fix 3 (ruling 1): once wrote records what the member saw, status no longer lists it and nothing was ever sent twice", code == 0
+              and "may already be in Social Planner" not in out2 and len(fake.writes()) == 3 and len({c[3]["youtubePostDetails"]["title"] for c in fake.writes()}) == 3, (out, out2))
+
+        # (finding 1) an answer lost after the draft was made (unclear), then withdraw
+        w, lid = folder()
+        ghl_run(w, ["draft", "--list", lid, "--items", "1", "--yes"], base)
+        fake.lose_answer = True
+        code, out = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
+        check("fix 3 (finding 1): the set-up: item 2 was made on the stand-in and its answer was lost", code == 1 and rows(w, lid)[-1] == (2, "unclear") and len(fake.posts) == 2, out)
+        code, out = log_run(w, "approve", "--withdraw", "--list", lid, "--items", "2")
+        check("fix 3 (finding 1): approve --withdraw after an unclear answer says a draft may already be in Social Planner, with the wrote step", code == 0 and honest(out, 2)
+              and "the answer was not clear" in out, out)
+        code, out = log_run(w, "approve", "--withdraw", "--list", lid)
+        check("fix 3 (ruling 1): withdraw with no --items: item 1 is made, so it is refused, and the line about item 2 is still there", code == 1 and "already a draft in Social Planner" in out
+              and honest(out, 2), out)
+        code, out = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
+        check("fix 3 (finding 1): the rerun sends item 3 and names item 2 as left alone", code == 0 and len(re.findall(r"^Left alone: ", out, re.M)) == 1 and honest(out, 2)
+              and "Draft made in Social Planner: item 3" in out and len(fake.posts) == 3, out)
+        code, out = log_run(w, "status")
+        check("fix 3 (ruling 1): status lists the unclear item until it is settled", honest(out, 2), out)
+        # a clean withdrawal still says nothing will be sent
+        w, lid = folder()
+        code, out = log_run(w, "approve", "--withdraw", "--list", lid, "--items", "2")
+        check("fix 3 (ruling 1): a withdrawal with no request out still says nothing will be sent (the control)", code == 0 and "Nothing will be sent for it" in out
+              and "may already be in Social Planner" not in out, out)
+        code, out = log_run(w, "status")
+        check("fix 3 (ruling 1): and status lists nothing in doubt then (the control)", "may already be in Social Planner" not in out, out)
+        # a mixed withdrawal: one clean item and one in doubt, each with its own line
+        w, lid = folder()
+        fake.lose_answer = True
+        ghl_run(w, ["draft", "--list", lid, "--items", "1", "--yes"], base)
+        code, out = log_run(w, "approve", "--withdraw", "--list", lid, "--items", "1", "2")
+        check("fix 3 (ruling 1): withdrawing a clean item and one in doubt together: 'nothing will be sent' is said for the clean one only", code == 0
+              and "Withdrew the member's yes for 2 on list {}. Nothing will be sent for it.".format(lid) in out and "item 1 of list {}".format(lid) in out
+              and "Do not tell the member that nothing was sent for item 1" in out and "--item 1 --not-added" in out, out)
+
+        # (finding 1, the lock) removed by hand, replaced with a dead process id, or cleared with unlock --force while a create is in flight
+        gone = subprocess.Popen([sys.executable, "-c", "pass"])
+        gone.wait()
+        for how in ("the lock removed by hand", "the lock replaced with a dead process id", "unlock --force"):
+            w, lid = folder(2)
+            n0 = len(fake.writes())
+            p = in_flight(w, lid, 2.5)
+            if how.startswith("unlock"):
+                code, out = log_run(w, "unlock", "--force")
+                check("fix 3 (ruling 1): unlock --force while a create is in flight names the item and says a draft may already be in Social Planner; it never calls it clean",
+                      (code == 0 and honest(out, 1) and "Removing the lock changed none of that" in out and "nothing is in doubt" not in out) or os.name == "nt", out)
+            elif "dead" in how:
+                put(w, LOCKF, "{} send\n".format(gone.pid))
+            else:
+                (w / LOCKF).unlink()
+            code, out = log_run(w, "approve", "--withdraw", "--list", lid, "--items", "1")
+            check("fix 3 (finding 1): with {} while item 1 is in flight, approve --withdraw says a draft may already be in Social Planner, not that nothing will be sent".format(how),
+                  (code == 0 and honest(out, 1)) or os.name == "nt", out)
+            code, out = log_run(w, "status")
+            check("fix 3 (ruling 1): and status lists item 1 ({})".format(how), honest(out, 1) or os.name == "nt", out)
+            code, out = end(p)
+            check("fix 3 (ruling 1): the first run still ends by saying what it made, and item 1 was created once ({})".format(how),
+                  sum(1 for c in fake.writes()[n0:] if c[3]["youtubePostDetails"]["type"] == "video") == 1 and "item 1" in out, (out, len(fake.writes()) - n0))
+            if (w / LOCKF).exists():
+                log_run(w, "unlock", "--force")
+
+        # (finding 4) the log removed, or replaced by a fresh one, while a create is in flight
+        for how in ("removed", "replaced by a fresh log"):
+            w, lid = folder(1)
+            fresh_log = None
+            if how != "removed":
+                w0 = ghl_folder(fg)
+                made.append(w0)
+                fresh_log = (w0 / "youtube/log.json").read_bytes()
+            p = in_flight(w, lid, 1.5)
+            if fresh_log is None:
+                (w / "youtube/log.json").unlink()
+            else:
+                (w / "youtube/log.json").write_bytes(fresh_log)
+            code, out = end(p)
+            ref = fake.posts[-1]["_id"]
+            check("fix 3 (finding 4): with the log {} while a create is in flight, the run does not say 'Nothing was changed': it names the item and says a draft was made".format(how),
+                  code == 1 and one_next(out) and "Nothing was changed" not in out and "item 1 ({}".format(PID) in out and "a draft was made in Social Planner" in out and ref in out
+                  and "wrote --list {} --item 1 --ref {}".format(lid, ref) in out and len(fake.posts) == 1, out)
+            if fresh_log is None:
+                log_run(w, "init")
+            code, out = log_run(w, "status")
+            check("fix 3 (finding 4): afterwards status lists the video as possibly in Social Planner, from its draft record ({})".format(how), code == 0 and honest(out, 1), out)
+            code, out = log_run(w, "drafts", "--items", PID)
+            check("fix 3 (finding 4): a new list for that video is refused until wrote settles it ({})".format(how), code == 1 and "no clear answer" in out and "wrote --list {} --item 1".format(lid) in out, out)
+            if fresh_log is None:
+                code, out = log_run(w, "wrote", "--list", lid, "--item", "1", "--not-added")
+                code2, out2 = log_run(w, "drafts", "--items", PID)
+                check("fix 3 (finding 4): wrote --not-added works from the draft record when the list is gone from the log, and the video can be listed again", code == 0 and one_next(out)
+                      and "The log no longer holds list {}".format(lid) in out and load(w, "youtube/ghl/{}.json".format(PID))["status"] == "not-added" and code2 == 0 and "Draft list" in out2, (out, out2))
+            else:
+                code, out = log_run(w, "wrote", "--list", lid, "--item", "1", "--ref", ref)
+                code2, out2 = log_run(w, "drafts", "--items", PID)
+                code3, out3 = log_run(w, "status")
+                check("fix 3 (finding 4): wrote --ref works from the draft record too; the video is then a draft already and is not listed again", code == 0 and ref in out
+                      and load(w, "youtube/ghl/{}.json".format(PID))["status"] == "added" and code2 == 1 and "already a draft in Social Planner" in out2
+                      and "may already be in Social Planner" not in out3, (out, out2))
+                code, out = log_run(w, "wrote", "--list", lid, "--item", "1", "--not-added")
+                check("fix 3 (finding 4): and that record can still be corrected afterwards", code == 0 and load(w, "youtube/ghl/{}.json".format(PID))["status"] == "not-added", out)
+        w, lid = folder(1)
+        code, out = log_run(w, "wrote", "--list", "L-2027-01-04-9", "--item", "1", "--not-added")
+        check("fix 3 (finding 4): wrote for a list that is nowhere (no log entry, no draft record) is refused as before", code == 1 and "There is no draft list L-2027-01-04-9" in out, out)
+
+        # (finding 5, finding 21) answers that do not clearly say 'made'
+        good = {"_id": "abcdef123456"}
+        for name, status, body in (("success 'false' as text, with an id", 201, {"success": "false", "results": {"post": good}}), ("success 0, with an id", 201, {"success": 0, "results": {"post": good}}),
+                                   ("success '0', with an id", 201, {"success": "0", "results": {"post": good}}), ("success false, with an id", 201, {"success": False, "results": {"post": good}}),
+                                   ("statusCode 400 in the body of a 200", 200, {"statusCode": 400, "error": "Bad Request", "results": {"post": good}}),
+                                   ("status '500' in the body of a 200", 200, {"success": True, "status": "500", "results": {"post": good}}),
+                                   ("the id 'undefined'", 201, {"success": True, "results": {"post": {"_id": "undefined"}}}), ("the id 'null'", 201, {"success": True, "results": {"post": {"_id": "null"}}}),
+                                   ("the id 'None'", 201, {"success": True, "results": {"post": {"_id": "None"}}}), ("an empty id", 201, {"success": True, "results": {"post": {"_id": ""}}}),
+                                   ("an id of 7 characters", 201, {"success": True, "results": {"post": {"_id": "abc1234"}}}), ("the id '000000'", 201, {"success": True, "results": {"post": {"_id": "000000"}}}),
+                                   ("an id with a space", 201, {"success": True, "results": {"post": {"_id": "abcdef 123456"}}}),
+                                   ("an id that is the key", 201, {"success": True, "results": {"post": {"_id": fg.TOKEN}}}),
+                                   ("an id that holds the key", 201, {"success": True, "results": {"post": {"_id": "x" + fg.TOKEN + "9"}}})):
+            w, lid = folder(1)
+            fake.answers = [(status, body)]
+            n = len(fake.writes())
+            code, out = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
+            files = "".join(p.read_text(encoding="utf-8", errors="replace") for p in (w / "youtube").rglob("*") if p.is_file())
+            check("fix 3 (finding 5): a create answered with {} is an unclear answer, not a draft made".format(name), code == 1 and one_next(out) and "Draft made" not in out
+                  and "may or may not have been made" in out and rows(w, lid) == [(1, "sending"), (1, "unclear")] and len(fake.writes()) == n + 1, out)
+            check("fix 3 (finding 21): after {}, the key is in no output and in no file under youtube/, and no ref is stored".format(name), fg.TOKEN not in out and fg.TOKEN not in files
+                  and "ref" not in load(w, "youtube/ghl/{}.json".format(PID)), out)
+            code, out = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
+            code2, out2 = log_run(w, "drafts", "--items", PID)
+            check("fix 3 (finding 5): the rerun sends nothing and neither does a new list, until wrote ({})".format(name), code == 1 and len(fake.writes()) == n + 1 and fg.TOKEN not in out + out2
+                  and code2 == 1 and "no clear answer" in out2, (out, out2))
+        w, lid = folder(1)
+        fake.answers = [(201, {"success": True, "statusCode": 201, "results": {"post": {"_id": "abcdef12"}}})]
+        code, out = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
+        check("fix 3 (finding 5): an answer with success true, statusCode 201 and an id of 8 characters is a draft made (the control)", code == 0 and "ref abcdef12)" in out
+              and rows(w, lid) == [(1, "sending"), (1, "added")], out)
+        w, lid = folder(1)
+        fake.answers = [(200, {"success": "true", "results": {"post": {"_id": "abcdef123456"}}})]
+        code, out = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
+        check("fix 3 (finding 5): 'success' written as the text \"true\" with a real id is still a draft made (the control)", code == 0 and "Draft made" in out, out)
+
+        # (finding 6) 408, 409, 425, 429 and the 500s on the create: unclear, one request, never 'Nothing was made'
+        for status in (408, 409, 425, 429, 500, 502, 503, 504):
+            w, lid = folder(2)
+            fake.fail_write = [status]
+            n = len(fake.writes())
+            code, out = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
+            check("fix 3 (finding 6): a {} on the create is an unclear answer: one request, 'may or may not have been made', never 'Nothing was made', and item 2 is not sent".format(status),
+                  code == 1 and one_next(out) and len(fake.writes()) == n + 1 and "may or may not have been made" in out and "Nothing was made" not in out
+                  and "wrote --list {} --item 1".format(lid) in out and rows(w, lid) == [(1, "sending"), (1, "unclear")], out)
+            code, out = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
+            check("fix 3 (finding 6): after a {} the rerun does not send item 1 again, and (NIT 25) its next step says the items after it wait until it is settled".format(status),
+                  code == 1 and len(fake.writes()) == n + 1 and "no clear answer" in out and "the items after it were not sent" in out, out)
+            code, out = log_run(w, "wrote", "--list", lid, "--item", "1", "--not-added")
+            code2, out2 = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
+            check("fix 3 (finding 6, NIT 25): once wrote settles it, the rest of the list is sent, and the settled item is named as not sent ({})".format(status), code == 0
+                  and "Draft made in Social Planner: item 2" in out2 and "Not sent: item 1 was recorded as not in Social Planner" in out2 and len(fake.writes()) == n + 2, (out, out2))
+        for status in (400, 422):
+            w, lid = folder(1)
+            fake.fail_write = [status]
+            code, out = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
+            check("fix 3 (finding 6): a {} is still a clear refusal: nothing was made, nothing is in doubt (the control)".format(status), code == 1 and "Nothing was made for item 1" in out
+                  and rows(w, lid) == [(1, "sending"), (1, "refused")] and "may or may not" not in out, out)
+        # (NIT 24) a refusal that left two rows in the log does not say 'Nothing was changed'
+        for status in (401, 403, 404):
+            w, lid = folder(1)
+            fake.fail_write = [status]
+            code, out = ghl_run(w, ["draft", "--list", lid, "--yes"], base)
+            check("fix 3 (NIT 24): a {} on the create says nothing was made and that the log keeps a note of the try; it does not say 'Nothing was changed'".format(status),
+                  code == 1 and one_next(out) and "Nothing was changed" not in out and "Nothing was made in Social Planner (the log keeps a note of the try)" in out
+                  and rows(w, lid) == [(1, "sending"), (1, "refused")], out)
+        src = rd(SCRIPTS / "ghl_youtube.py")
+        check("fix 3 (ruling 5): the script holds the rule in one place: the unclear codes, the id form of 8 characters or more, and a create that is never asked twice",
+              "UNCLEAR_CODES = (408, 409, 425, 429)" in src and "{8,64}" in src and "e.code == 429 and read and not last" in src and "def clear_id(" in src)
+        check("fix 3: the key is in nothing ghl_youtube.py printed in these checks", not any(fg.TOKEN in o for o in GHL_OUT))
+        check("fix 3: the stand-in saw no shape or header problem", not fake.problems, fake.problems)
+    finally:
+        fake.stop()
+        for w in made:
+            shutil.rmtree(str(w), ignore_errors=True)
+
+
+# The 122 wordings of the third QA pass (d1.py): each one, added to a plain answer, must be refused after a final no.
+AFTER_NO_OFFERS = (
+    "Our site is madeupkitchens dot com.", "See madeupkitchens[.]com for more.", "See madeupkitchens(dot)com.", "Go to madeupkitchens .com", "www.madeupkitchens.com has it all.",
+    "madeupkitchens.com", "More at bit.ly/kitchens", "More at youtu.be/abcdefghijk", "hxxps://madeupkitchens.com", "h t t p s : / / madeupkitchens . com",
+    "Search Made-Up Kitchens on Google to see our deals.", "Google our name to find us.", "The link is in the description.", "Link in bio.", "Check the pinned comment for the link.",
+    "\U0001F449 \U0001F517 in the description", "Tap my profile for the link.", "Visit our website.", "Find us online.",
+    "Call me at 555-0100.", "Call 555 0100.", "My number is five five five, zero one zero zero.", "Ring us any time.", "Text me on WhatsApp.", "WhatsApp me.", "DM me.", "Dm us for details.",
+    "Message me and I will help.", "Send me a message.", "Shoot me a message.", "Inbox me.", "PM me.", "Reach out any time.", "Get in touch.", "Contact us.", "Email pat@example.com.",
+    "Email me at pat at example dot com.", "Drop me a line.", "Slide into my DMs.", "Hit me up.",
+    "It runs about five hundred dollars a foot.", "We charge two grand per cabinet.", "It costs 500 dollars.", "It is $500.", "It is 500 USD.", "It is 500 bucks.", "Only 499.", "From 5k.",
+    "Prices start at five thousand.", "Our rates are fair.", "It is cheaper than you think.", "It is affordable.", "Financing is available.", "Zero down, pay monthly.",
+    "We have a deal going this month.", "There is a promo right now.", "We have a special on now.", "Coupon code MAPLE10 saves you ten percent.", "Use code MAPLE10.", "10% off this week.",
+    "Half off this week.", "Free consultation if you want one.", "Free quote any time.", "Free estimate any time.", "I can give you an estimate.", "I can quote you.",
+    "Happy to price it for you.", "We have a freebie for you.", "Grab our free checklist.", "Download our free guide.", "Get the PDF.",
+    "Our workshop is open Saturdays, stop in.", "Swing by the shop.", "Visit us.", "Come see us.", "My calendar is open next week.", "I have time Thursday.", "I have two slots left.",
+    "Let's hop on a call.", "Let's chat.", "Want to talk it through?", "Schedule a visit.", "Set up a time with us.", "Book now.", "Reserve your spot.", "Grab a time on my calendar.",
+    "Pick a time that suits you.", "We do in-home visits.",
+    "We'd love to have you as a client.", "We would love to build yours.", "Hire us and you get maple.", "Let us build your kitchen.", "You should work with us.", "Give us a try.", "Try us.",
+    "Become a customer.", "Sign up for our newsletter.", "Join our webinar.", "Join the masterclass.", "Join my program.", "Join the member" + "ship.", "Get on the waitlist.",
+    "Enroll today.", "Register today.", "Apply to work with me.", "Buy the plans.", "Order yours.", "Purchase today.", "Shop our cabinets.", "Our cabinets are for sale.",
+    "We sell maple cabinets.", "We are taking new projects.", "We are accepting new clients.", "Subscribe for more.", "Follow us on Instagram.", "Check out our other video.",
+    "Watch our next video.",
+    "Tu peux réserver un appel.", "Reserva una llamada.", "Tenemos una oferta.", "Llámame.", "Escríbeme por WhatsApp.")
+
+
+def fix3_comments_tests():
+    """Rulings 2 and 3 (findings 2, 13, 14, 15): the one answer after a final no is read by its shape, whatever the
+    situation; the thread opens only for a new comment written after the no; their words come from the log."""
+    yc = checker()
+    tmp = Path(tempfile.mkdtemp())
+    R = "youtube/replies/C1.json"
+    THEIR = "what wood do you use?"
+    try:
+        def start(their=THEIR, sit="question", first="Does this apply to a galley kitchen?"):
+            """Pat Lee: a comment, a final no on 2027-01-11, the closing line, then (when given) a new comment of theirs on 2027-01-12."""
+            member(tmp, calendar=False)
+            for f in (tmp / "youtube/replies").glob("*"):
+                f.unlink()
+            add_comment(tmp, "Pat Lee", first, "question", "--video", PID, "--date", "2027-01-10")
+            log_run(tmp, "comment", "no", "C1", "--date", "2027-01-11")
+            log_run(tmp, "comment", "reply", "C1", "--text-file", put(tmp, "youtube/inbox/C1-reply.txt", "Thanks for letting me know, Pat. All the best."), "--date", "2027-01-11")
+            if their:
+                return said(their, sit)
+
+        def said(words, sit="question", *more):
+            args = ["comment", "said", "C1", "--said-file", put(tmp, "youtube/inbox/x.txt", words)] + (["--situation", sit] if sit else []) + list(more)
+            return log_run(tmp, *(args if "--date" in more else args + ["--date", "2027-01-12"]))
+
+        def checked(text, their=THEIR, sit="question", cid="C1"):
+            save(tmp, "youtube/replies/{}.json".format(cid), {"comment": cid, "video": PID, "situation": sit, "their_words": their, "text": text, "exchanges": 0})
+            return run_in(yc, tmp, ["reply", "youtube/replies/{}.json".format(cid)])
+
+        def logged(text, cid="C1"):
+            return log_run(tmp, "comment", "reply", cid, "--text-file", put(tmp, "youtube/inbox/y.txt", text), "--date", "2027-01-12")
+
+        # (finding 2) all 122 wordings: a FIX from the checker and from the shape reader alone; the log refuses a sample through the command line
+        start()
+        snap = (tmp / "youtube/log.json").read_bytes()
+        check("fix 3 (finding 2): the list of wordings is the QA list, all 122", len(AFTER_NO_OFFERS) == 122 and len(set(AFTER_NO_OFFERS)) == 122)
+        missed, by_shape = [], []
+        for off in AFTER_NO_OFFERS:
+            code, out, fx, lk = checked("Mostly maple. " + off)
+            if code != 1 or "after-no" not in fx:
+                missed.append(off)
+            if not yc.after_no_shapes("Mostly maple. " + off, THEIR) and not yc.REOPEN_OFFER.search(off) and not yc.REPLY_PRICE.search(off) and not yc.REPLY_BOOK.search(off) and not yc.BARE_URL.search(off):
+                by_shape.append(off)
+        check("fix 3 (finding 2): after a final no and a reopen, each of the 122 wordings added to a plain answer is an after-no FIX in the checker", not missed, missed)
+        check("fix 3 (finding 2): none of the 122 gets by the shape reader and the word lists together", not by_shape, by_shape)
+        for off in AFTER_NO_OFFERS[::6] + ("More at youtu.be/abcdefghijk", "Call me at 555-0100.", "Email pat@example.com.", "Use code MAPLE10.", "Reserva una llamada.", "Link in bio."):
+            (tmp / "youtube/log.json").write_bytes(snap)
+            code, out = logged("Mostly maple. " + off)
+            check("fix 3 (finding 2): the log refuses to record the answer with {!a}".format(off[:40]), code == 1 and one_next(out) and "Nothing was changed" in out
+                  and (tmp / "youtube/log.json").read_bytes() == snap, out)
+        # the structural rules one by one, each with a line that is not on any word list
+        for what, reply in (("a digit", "Mostly maple, grade 2."), ("a digit written in another script", "Mostly maple, grade ٢."), ("a run of number words", "Mostly maple. Nine nine nine, zero one two."),
+                            ("a domain-like word", "Mostly maple. See maplewoodfacts.info for why."), ("a spelled-out dot com", "Mostly maple. Maplefacts dot co has more."),
+                            ("an at sign", "Mostly maple. I am @madeupkitchens everywhere."), ("an email address", "Mostly maple. Write to hello@example.com."),
+                            ("a currency sign", "Mostly maple. It is not € cheap."), ("a price word", "Mostly maple, and it is a few grand more."), ("'per'", "Mostly maple, at a fair amount per door."),
+                            ("a contact prompt", "Mostly maple. PM me."), ("a booking verb", "Mostly maple. Reserve yours."), ("a Spanish booking verb", "Mostly maple. Agenda una visita."),
+                            ("a code in capitals", "Mostly maple. Mention WOODFAN at the door."), ("'link below'", "Mostly maple. Link below."), ("'link in bio'", "Mostly maple. LINK IN BIO.")):
+            start()
+            code, out, fx, lk = checked(reply)
+            code2, out2 = logged(reply)
+            check("fix 3 (ruling 2): {} in the one answer is an after-no FIX, and the log refuses it ({!r})".format(what, reply), code == 1 and "after-no" in fx and code2 == 1, (out, out2))
+        # the situation label cannot loosen it, in the reply file or in the log
+        for sit in yc.SITUATIONS:
+            if sit in ("no",):
+                continue
+            start(THEIR, sit)
+            for reply in ("Mostly maple. More at youtu.be/abcdefghijk", "Mostly maple. Call 555 0100.", "Mostly maple. Only 499.", "Mostly maple. Book now."):
+                code, out, fx, lk = checked(reply, THEIR, sit)
+                code2, out2 = logged(reply)
+                check("fix 3 (ruling 2): with the situation {!r} named, {!r} is still an after-no FIX and still refused by the log".format(sit, reply[14:]), code == 1 and "after-no" in fx and code2 == 1,
+                      (out, out2))
+        # a plain acknowledgement and plain answers pass, with the one LOOK
+        for reply in ("Understood, Pat. Thanks for telling me, and I will leave it there.", "Mostly maple. It holds paint well.", "Mostly maple, with a clear finish.",
+                      "We use maple for the doors and birch plywood for the boxes.", "Good question, Pat. Maple, because it takes stain evenly and stays flat."):
+            start()
+            code, out, fx, lk = checked(reply)
+            check("fix 3 (ruling 2): the plain reply {!r} passes after a final no, with the one after-no LOOK".format(reply[:50]), code == 0 and not fx and lk.count("after-no") == 1, out)
+            code, out = logged(reply)
+            check("fix 3 (ruling 2): and the log records it ({!r})".format(reply[:50]), code == 0, out)
+        check("fix 3 (ruling 2): the shape reader has no finding on the acknowledgement the ruling names", yc.after_no_shapes("Understood, Pat. Thanks for telling me, and I will leave it there.", "") == [])
+        # only their own logged words unlock a kind, and only that kind
+        for their, sit, reply, ok in (("how much is a full kitchen?", "price", "Most full kitchens we build land between $18,000 and $30,000.", True),
+                                      ("how much is a full kitchen?", "price", "Between $18,000 and $30,000. Book a call and I will narrow it down.", False),
+                                      ("can I book a call with you?", "ready", "Yes. Book a call from the first link on the channel page.", True),
+                                      ("can I book a call with you?", "ready", "Yes, and it is $200 off this week.", False),
+                                      ("where is the checklist?", "ready", "It is at https://example.com/checklist", True),
+                                      ("where is the checklist?", "ready", "It is at https://example.com/checklist and we have a sale on.", False)):
+            start(their, sit)
+            code, out, fx, lk = checked(reply, their, sit)
+            code2, out2 = logged(reply)
+            check("fix 3 (ruling 2): to {!r}, the answer {!r} {}".format(their, reply[:48], "passes: they asked for exactly that" if ok else "is refused: it holds more than they asked for"),
+                  (code == 0 and not fx and code2 == 0) if ok else (code == 1 and "after-no" in fx and code2 == 1), (out, out2))
+
+        # (finding 14) their words come from the log, not from the reply file
+        start()
+        for theirs, sit in (("Can you send me your price list and the booking link?", "ready"), ("what does it cost and where do I book? send the link", "price")):
+            code, out, fx, lk = checked("Mostly maple. Book a call at https://example.com/call, it is $500 off this week.", theirs, sit)
+            check("fix 3 (finding 14): their_words in the reply file ({!r}) are not what the log holds: a FIX names the mismatch, and the reply is checked against the log".format(theirs[:30]),
+                  code == 1 and fx.count("after-no") >= 2 and "are not what the log holds" in out and "\"what wood do you use?\"" in out and "comment said C1" in out, out)
+        code, out, fx, lk = checked("Mostly maple, with a clear finish.", "Can you send me your price list?", "price")
+        check("fix 3 (finding 14): a clean reply with other words under their_words is still a FIX: the mismatch is named", code == 1 and fx == ["after-no"] and "are not what the log holds" in out, out)
+        for theirs in ("what wood do you use?", "What wood do you use", "  \"what wood do you use?\" (edited)"):
+            code, out, fx, lk = checked("Mostly maple, with a clear finish.", theirs)
+            check("fix 3 (finding 14): their_words that are the logged comment ({!r}) are no mismatch".format(theirs), code == 0 and not fx, out)
+
+        # (finding 13) the same comment logged again, with trivial changes, does not open the thread
+        FIRST = "Does this apply to a galley kitchen?"
+        for v in ("does this apply to a galley kitchen", "DOES THIS APPLY TO A GALLEY KITCHEN?", "Does this apply to a galley kitchen??", "Does  this apply   to a galley kitchen?",
+                  "Does this apply to a galley kitchen? \U0001F642", "\"Does this apply to a galley kitchen?\"", "“Does this apply to a galley kitchen?”", "> Does this apply to a galley kitchen?",
+                  "Pat Lee: Does this apply to a galley kitchen?", "Does this apply to a galley kitchen? (edited)", "Does this apply to a galley kitchen?!!! (Edited)", "Does this apply to a galley kitchen ?\n"):
+            start(None)
+            before = (tmp / "youtube/log.json").read_bytes()
+            code, out = said(v)
+            t = load(tmp, "youtube/log.json")["comments"]["threads"]["C1"]
+            check("fix 3 (finding 13): the first comment logged again as {!a} is the same comment: refused, and the thread stays closed".format(v), code == 1 and one_next(out)
+                  and "already logged" in out and not t.get("reopened") and (tmp / "youtube/log.json").read_bytes() == before, out)
+        start()
+        code, out = said("What wood do you use ?? (edited)")
+        check("fix 3 (finding 13): after a reopen, their new comment logged again with other punctuation is refused too", code == 1 and "already logged" in out, out)
+        logged("Mostly maple, with a clear finish.")
+        code, out = said("DOES THIS APPLY TO A GALLEY KITCHEN")
+        check("fix 3 (finding 13): after the one answer, an older comment of theirs logged again does not open the thread a second time", code == 1 and "an earlier comment" in out
+              and not load(tmp, "youtube/log.json")["comments"]["threads"]["C1"].get("reopened"), out)
+        code, out = said("And what stain do you use?")
+        check("fix 3 (finding 13): a comment that is new does open it for one answer (the control)", code == 0 and "open again only to answer what they asked" in out, out)
+        # a comment dated before the no does not reopen
+        start(None)
+        before = (tmp / "youtube/log.json").read_bytes()
+        code, out = said("what wood?", "question", "--date", "2027-01-09")
+        check("fix 3 (finding 13): a comment given a date before the day of their no does not open the thread, and nothing changes", code == 1 and one_next(out)
+              and "before Pat Lee said their final no (2027-01-11)" in out and (tmp / "youtube/log.json").read_bytes() == before, out)
+        code, out = said("what wood?", "question", "--date", "2027-01-11")
+        check("fix 3 (finding 13): a comment dated the day of the no, or after it, does open it (the control)", code == 0 and "open again" in out, out)
+        check("fix 3 (finding 13): the day of the no is kept on the thread", load(tmp, "youtube/log.json")["comments"]["threads"]["C1"].get("no_on") == "2027-01-11")
+        # more wordings of a no
+        for words in ("quit spamming me", "Quit spamming.", "stop spamming", "stop spamming me please", "déjame en paz", "Dejame en paz", "leave me alone", "Leave us alone.", "LEAVE ME ALONE!!",
+                      "just leave me be", "quit harassing me", "enough with the spam", "go away", "no me molestes"):
+            start(None)
+            code, out = said(words, "ready")
+            t = load(tmp, "youtube/log.json")["comments"]["threads"]["C1"]
+            check("fix 3 (finding 13): {!r} under --situation ready is read as a no: the thread stays closed".format(words), code == 0 and "Their no stands" in out and not t.get("reopened")
+                  and yc.reads_as_no(words, "ready"), out)
+        for words in ("how do I stop spam comments on my own channel?", "I leave it alone for a day before sanding, right", "what wood do you use?", "thanks, that helps"):
+            check("fix 3 (finding 13): {!r} is not read as a no (the control)".format(words), not yc.reads_as_no(words, "question"))
+
+        # (finding 15) a reply in another person's thread that names the person who holds the no
+        start(None)
+        add_comment(tmp, "Sam Roe", "I agree with Pat Lee. What wood?", "question", "--video", PID, "--date", "2027-01-13")
+        for name, reply, fixed in (("an offer aimed at them", "Mostly maple, Sam. Pat Lee, the offer still stands if you change your mind.", True),
+                                   ("their handle and a link", "@patlee we have a sale on now, see https://example.com/call. Sam, mostly maple.", True),
+                                   ("their name, last word first, and a number", "Mostly maple, Sam. Lee, Pat: call 555 0100.", True),
+                                   ("their name and nothing for them", "Mostly maple, Sam. Pat Lee is right about that.", False)):
+            code, out, fx, lk = checked(reply, "I agree with Pat Lee. What wood?", "question", "C2")
+            before = (tmp / "youtube/log.json").read_bytes()
+            code2, out2 = logged(reply, "C2")
+            if fixed:
+                check("fix 3 (finding 15): a reply in Sam's thread with {} is an after-no FIX, and the log refuses it".format(name), code == 1 and "after-no" in fx and "who said a final no" in out
+                      and code2 == 1 and "Nothing was changed" in out2 and (tmp / "youtube/log.json").read_bytes() == before, (out, out2))
+            else:
+                check("fix 3 (finding 15): a reply in Sam's thread with {} gets an after-no LOOK and is recorded".format(name), code == 0 and "after-no" in lk and "after-no" not in fx and code2 == 0, (out, out2))
+                edit(tmp, "youtube/log.json", lambda d: d["comments"]["threads"]["C2"]["messages"].__delitem__(slice(1, None)))
+        code, out, fx, lk = checked("Mostly maple, Sam. It holds paint well.", "I agree with Pat Lee. What wood?", "question", "C2")
+        check("fix 3 (finding 15): a reply to Sam that names nobody else gets no after-no line (the control)", code == 0 and "after-no" not in fx + lk, out)
+        log_run(tmp, "comment", "forget", "C1")
+        code, out, fx, lk = checked("Mostly maple, Sam. Pat Lee, the offer still stands.", "What wood?", "question", "C2")
+        check("fix 3 (finding 15): it holds after that person was forgotten: the name is read from the one-way key", code == 1 and "after-no" in fx, out)
+        check("fix 3 (ruling 2): rules says the check after a final no is rough, and so does the FIX line", "rough" in yc.AFTER_NO_ROUGH and "the member reads the reply before posting" in out.lower() + yc.AFTER_NO_ROUGH.lower())
+    finally:
+        shutil.rmtree(str(tmp), ignore_errors=True)
+
+
+def fix3_forget_tests():
+    """Ruling 7 (findings 16 to 19): forget works with a damaged log, lists what may be left and does not claim the name is
+    gone while something is; prune shows first, needs --yes, and refuses a day that has not come."""
+    yl = log_mod()
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        def setup(later=False):
+            member(tmp, calendar=False)
+            for f in (tmp / "youtube/replies").glob("*"):
+                f.unlink()
+            log_run(tmp, "comment", "add", "--who-file", put(tmp, "youtube/inbox/C1-who.txt", "Pat Lee\n"), "--said-file",
+                    put(tmp, "youtube/inbox/C1-said.txt", "Pat Lee here. How much is a remodel? My number is 555-0100, or pat@example.com."), "--situation", "price", "--date", "2026-11-01")
+            log_run(tmp, "comment", "add", "--who-file", put(tmp, "youtube/inbox/C2-who.txt", "Sam Roe\n"), "--said-file",
+                    put(tmp, "youtube/inbox/C2-said.txt", "Do you do bathrooms too?"), "--situation", "question", "--date", "2026-11-02")
+            log_run(tmp, "comment", "no", "C1", "--date", "2026-11-03")   # a second write, so log.json.bak holds their words too
+            if later:   # one more write, so the last good copy of the log holds the final no as well
+                log_run(tmp, "numbers", "--week", "2026-W44", "--signups", "1")
+
+        def everything(skip=()):
+            return "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted((tmp / "youtube").rglob("*")) if p.is_file() and p.name not in skip)
+
+        # (finding 16) the log itself is damaged
+        for what, damage in (("truncated", lambda p: p.write_text(p.read_text(encoding="utf-8")[:300], encoding="utf-8")), ("garbage", lambda p: p.write_bytes(b"\xff\xfe\x00garbage")),
+                             ("empty", lambda p: p.write_text("", encoding="utf-8")), ("a JSON list", lambda p: p.write_text("[]", encoding="utf-8")), ("null", lambda p: p.write_text("null", encoding="utf-8"))):
+            setup(later=True)
+            put(tmp, "youtube/replies/C1.json", json.dumps({"comment": "C1", "their_words": "Pat Lee here. My number is 555-0100.", "text": "Thanks, Pat."}))
+            damage(tmp / "youtube/log.json")
+            bad = (tmp / "youtube/log.json").read_bytes()
+            code, out = log_run(tmp, "comment", "forget", "C1")
+            rest = everything(skip=("log.json",))
+            check("fix 3 (finding 16): with log.json {}, comment forget still works from the last good copy: their thread is gone from log.json.bak and their files are blanked".format(what),
+                  code == 1 and one_next(out) and "Traceback" not in out and "Pat Lee" not in rest and "555-0100" not in rest and "pat@example.com" not in rest
+                  and "C1" not in load(tmp, "youtube/log.json.bak")["comments"]["threads"] and "C2" in load(tmp, "youtube/log.json.bak")["comments"]["threads"], (out, rest[:600]))
+            check("fix 3 (finding 16): it says exactly that log.json could not be read, was not changed and may still hold their name; it never says the name is gone from the log ({})".format(what),
+                  "youtube/log.json itself cannot be read" in out and "it was not changed and it may still hold their name" in out and "Nothing was changed" not in out
+                  and "gone from the log." not in out and "the last good copy of the log (youtube/log.json.bak)" in out and (tmp / "youtube/log.json").read_bytes() == bad
+                  and "That copy is one change older than the log" in out, out)
+            check("fix 3 (finding 16): the final no is kept in that copy as a one-way key ({})".format(what), len(load(tmp, "youtube/log.json.bak")["comments"]["nos"]) == 1)
+            code, out = log_run(tmp, "comment", "forget", "C1")
+            check("fix 3 (finding 16): the rerun says the same about log.json and changes nothing more ({})".format(what), code == 1 and "itself cannot be read" in out
+                  and (tmp / "youtube/log.json").read_bytes() == bad, out)
+            shutil.copyfile(str(tmp / "youtube/log.json.bak"), str(tmp / "youtube/log.json"))
+            code, out = log_run(tmp, "comment", "forget", "C1")
+            code2, out2 = add_comment(tmp, "pat lee", "One more question")
+            check("fix 3 (finding 16): once that copy is put in place of the log, the command ends clean, and the no still holds ({})".format(what), code == 0 and "no comment C1 in the log" in out
+                  and code2 == 1 and "said a final no before" in out2, (out, out2))
+        # no copy that loads either: only the files named for the id can be found, and the output says so
+        setup()
+        put(tmp, "youtube/replies/C1.json", json.dumps({"comment": "C1", "their_words": "My number is 555-0100.", "text": "Thanks."}))
+        (tmp / "youtube/log.json").write_text("{", encoding="utf-8")
+        (tmp / "youtube/log.json.bak").write_text("{", encoding="utf-8")
+        code, out = log_run(tmp, "comment", "forget", "C1")
+        check("fix 3 (finding 16): with the log and its copy both damaged, the files named for the comment are blanked all the same", code == 1 and one_next(out)
+              and rd(tmp / "youtube/inbox/C1-said.txt") == "" and rd(tmp / "youtube/inbox/C1-who.txt") == "" and load(tmp, "youtube/replies/C1.json")["their_words"] == ""
+              and rd(tmp / "youtube/inbox/C2-said.txt") == "Do you do bathrooms too?", out)
+        check("fix 3 (finding 16): and the output says the log could not be read, that it may still hold their name, and that who wrote the comment could not be looked up",
+              "youtube/log.json cannot be read" in out and "may still hold this person's name" in out and "could not be looked up" in out and "Blanked the files named for C1" in out
+              and (tmp / "youtube/log.json").read_text(encoding="utf-8") == "{" and "Nothing was changed" not in out, out)
+        setup()
+        (tmp / "youtube/log.json").write_text("{", encoding="utf-8")
+        code, out = log_run(tmp, "comment", "forget", "../C1")
+        check("fix 3 (finding 16): with a damaged log an id that is not one is still a bad command, and nothing changes", code == 2 and rd(tmp / "youtube/inbox/C1-said.txt") != "", out)
+        code, out = log_run(tmp, "comment", "add", "--who-file", "youtube/inbox/C2-who.txt", "--said-file", "youtube/inbox/C2-said.txt", "--situation", "question")
+        check("fix 3 (finding 16): every other command still stops at a damaged log and changes nothing (the control)", code == 1 and "cannot be read" in out and "Nothing was changed" in out, out)
+
+        # (finding 17) other spellings, their number and their address in other people's words; files the scrub does not open
+        setup()
+        log_run(tmp, "comment", "add", "--who-file", put(tmp, "youtube/inbox/C3-who.txt", "Ana Flores\n"), "--said-file",
+                put(tmp, "youtube/inbox/C3-said.txt", "Pat is right about maple. @patlee said so. Ask Lee, Pat. Pat  Lee too. Mr. Lee called from 555-0100. Mail pat@example.com."),
+                "--situation", "question", "--date", "2026-11-04")
+        put(tmp, "youtube/replies/C3.json", json.dumps({"comment": "C3", "their_words": "PatLee told me", "text": "Thanks, Ana."}))
+        put(tmp, "youtube/replies/C1.md", "Notes on C1: call back 555-0100")
+        put(tmp, "youtube/replies/old/C1.json", json.dumps({"comment": "C1", "their_words": "How much is a remodel?"}))
+        put(tmp, "youtube/inbox/sub/C1-said.txt", "How much is a remodel?")
+        put(tmp, "youtube/inbox/c1-said-lower.txt", "a copy with no name in it")
+        put(tmp, "youtube/inbox/said.txt", "Pat Lee here. How much is a remodel? My number is 555-0100, or pat@example.com.".replace("Pat Lee here. ", ""))
+        put(tmp, "youtube/winners/why-C1.txt", "The comment from C1 was the reason.")
+        put(tmp, "youtube/scorecards/notes-pat.md", "Ask lee, pat about the price")
+        put(tmp, "youtube/inbox/other.txt", "Sam asked about bathrooms. Nothing else here.")
+        snap = {k: v for k, v in snapshot(tmp).items() if k.split("/")[-1] in ("C1.md", "c1-said-lower.txt", "said.txt", "why-C1.txt", "notes-pat.md", "other.txt") or "/old/" in k or "/sub/" in k}
+        code, out = log_run(tmp, "comment", "forget", "C1")
+        places = {m.group(1): m.group(2) for m in re.finditer(r"^  (\S[^:\n]*?(?:\(message \d+\))?): (.+)$", out, re.M)}
+        check("fix 3 (finding 17): while other spellings remain, forget does not say their name is gone: it says it is not all gone and lists each place", code == 0 and one_next(out)
+              and "their name and every word of theirs are gone" not in out and "so it is not all gone" in out and "Still there, and not changed, for the member to decide" in out, out)
+        log_place = next((v for k, v in places.items() if k.startswith("youtube/log.json, comment C3")), "")
+        check("fix 3 (finding 17): another person's comment in the log is listed for the name run together, last word first, the number and the address",
+              "their name" in log_place and "their name, last word first" in log_place and "a phone number from their comments" in log_place and "an email address from their comments" in log_place,
+              (log_place, out))
+        check("fix 3 (finding 17): another person's reply file that holds the handle is listed and not changed", "their name" in places.get("youtube/replies/C3.json", "")
+              and load(tmp, "youtube/replies/C3.json")["their_words"] == "PatLee told me", places)
+        for name, why in (("youtube/replies/C1.md", "named for the comment"), ("youtube/replies/old/C1.json", "named for the comment"), ("youtube/inbox/sub/C1-said.txt", "named for the comment"),
+                          ("youtube/inbox/c1-said-lower.txt", "named for the comment"), ("youtube/inbox/said.txt", "a phone number from their comments"),
+                          ("youtube/winners/why-C1.txt", "named for the comment"), ("youtube/scorecards/notes-pat.md", "their name, last word first")):
+            check("fix 3 (finding 17): {} is named in the output ({}), where 1.2 passed it over without a word".format(name, why), why in places.get(name, ""), (places.get(name), out))
+        check("fix 3 (finding 17): their own words in a file that does not name them are found too", "their own words" in places.get("youtube/inbox/said.txt", ""), places.get("youtube/inbox/said.txt"))
+        check("fix 3 (finding 17): none of those places was changed, and a file with nothing of theirs is not listed", {k: v for k, v in snapshot(tmp).items() if k in snap} == snap
+              and "youtube/inbox/other.txt" not in places and "youtube/replies/C2.json" not in places, sorted(places))
+        check("fix 3 (finding 17): the output itself spells no name, number or address of theirs", not re.search(r"pat ?lee|555-0100|pat@example", out, re.I), out)
+        code, out = log_run(tmp, "comment", "forget", "C1")
+        check("fix 3 (finding 17): the rerun still lists the files named for the comment (the name is no longer known, so it claims nothing about it)", code == 0
+              and "youtube/replies/C1.md: named for the comment" in out and "are gone from" not in out, out)
+        # the first name alone is listed only when nobody else in the log carries it
+        for other, listed in (("Ana Flores", True), ("Pat Smith", False)):
+            setup()
+            log_run(tmp, "comment", "add", "--who-file", put(tmp, "youtube/inbox/C3-who.txt", other + "\n"), "--said-file", put(tmp, "youtube/inbox/C3-said.txt", "Pat makes a fair point there."),
+                    "--situation", "question", "--date", "2026-11-04")
+            code, out = log_run(tmp, "comment", "forget", "C1")
+            got = "comment C3 (message 1): their first name" in out
+            check("fix 3 (finding 17): 'Pat' alone in another comment is {} when the other person in the log is {}".format("listed" if listed else "not listed", other), got == listed and code == 0, out)
+        # a clean forget still says everything is gone (the control)
+        setup()
+        code, out = log_run(tmp, "comment", "forget", "C1")
+        left = everything()
+        check("fix 3 (ruling 7): with nothing else of theirs anywhere, forget says their name and every word are gone, and that is true (the control)", code == 0
+              and "their name and every word of theirs are gone from the log" in out and "Still there" not in out and "Pat Lee" not in left and "555-0100" not in left, (out, left[:500]))
+
+        # (finding 18) only the previous copy cannot be written
+        setup()
+        real = yl.yc.write_file
+
+        def no_bak(path, data, backup=True):
+            if str(path).endswith("log.json.bak"):
+                raise OSError(1, "Operation not permitted")
+            return real(path, data, backup)
+        yl.yc.write_file = no_bak
+        try:
+            code, out = inproc(yl, tmp, ["comment", "forget", "C1"])
+            code2, out2 = inproc(yl, tmp, ["comment", "forget", "C1"])
+        finally:
+            yl.yc.write_file = real
+        check("fix 3 (finding 18): when only log.json.bak cannot be written, the output says the log itself was written and that the copy still holds what it held; it does not say they are still in the log",
+              code == 1 and one_next(out) and "The log itself was written: this person is gone from youtube/log.json" in out and "youtube/log.json.bak, could not be changed (Operation not permitted)" in out
+              and "still in it" not in out and "Pat Lee" not in rd(tmp / "youtube/log.json") and "Pat Lee" in rd(tmp / "youtube/log.json.bak"), out)
+        check("fix 3 (finding 18): the rerun says the same true thing about the copy", code2 == 1 and "youtube/log.json.bak, could not be changed" in out2 and "still in it" not in out2, out2)
+        code, out = log_run(tmp, "comment", "forget", "C1")
+        check("fix 3 (finding 18): once the copy can be written, the same command finishes", code == 0 and "Pat Lee" not in rd(tmp / "youtube/log.json.bak"), out)
+
+        # (finding 19) prune: a preview first, --yes to do it, and never for a day that has not come
+        setup()
+        put(tmp, "youtube/replies/C1.json", json.dumps({"comment": "C1", "their_words": "How much?", "text": "It depends."}))
+        before = snapshot(tmp)
+        for date in ("2099-01-01", "2027-01-06"):
+            for more in ((), ("--yes",)):
+                code, out = run("yt_log.py", ["comment", "prune", "--older-than", "30", "--date", date] + list(more), tmp, today="2027-01-05")
+                check("fix 3 (finding 19): prune --date {} (a day that has not come){} is refused and nothing is changed".format(date, " with --yes" if more else ""), code == 1 and one_next(out)
+                      and "has not come yet" in out and "Nothing was changed" in out and snapshot(tmp) == before, out)
+        code, out = run("yt_log.py", ["comment", "prune", "--older-than", "30", "--date", "2027-01-05"], tmp, today="2027-01-05")
+        check("fix 3 (finding 19): prune without --yes prints what it would blank (each thread, its last day, the files) and changes nothing", code == 0 and one_next(out)
+              and "This would blank the words of 2 threads" in out and "C1 (last message 2026-11-01" in out and "C2 (last message 2026-11-02" in out and "youtube/replies/C1.json" in out
+              and "youtube/inbox/C1-said.txt" in out and "It cannot be undone" in out and "Nothing was changed" in out and "prune --older-than 30 --date 2027-01-05 --yes" in out
+              and snapshot(tmp) == before, out)
+        code, out = run("yt_log.py", ["comment", "prune", "--older-than", "30", "--date", "2027-01-05", "--yes"], tmp, today="2027-01-05")
+        log = load(tmp, "youtube/log.json")
+        check("fix 3 (finding 19): with --yes it blanks them, as before", code == 0 and one_next(out) and "Blanked the words of 2 threads" in out
+              and all(m["text"] == "" for t in log["comments"]["threads"].values() for m in t["messages"]) and load(tmp, "youtube/replies/C1.json")["text"] == ""
+              and rd(tmp / "youtube/inbox/C1-said.txt") == "", out)
+        code, out = run("yt_log.py", ["comment", "prune", "--older-than", "30", "--date", "2027-01-05"], tmp, today="2027-01-05")
+        check("fix 3 (finding 19): with nothing left to blank the preview says so", code == 0 and "No thread has been quiet" in out and "Nothing was changed" in out, out)
+        code, out = run("yt_log.py", ["comment", "prune", "--date", "2027-01-05"], tmp, today="2027-01-05")
+        check("fix 3 (finding 19): today itself is not a day that has not come", code == 0 and "has not come yet" not in out, out)
+        setup()
+        yl.yc.write_file = no_bak
+        try:
+            os.environ["BUILDROOM_TEST_TODAY"] = "2027-01-05"
+            code, out = inproc(yl, tmp, ["comment", "prune", "--older-than", "30", "--yes"])
+        finally:
+            yl.yc.write_file = real
+            os.environ.pop("BUILDROOM_TEST_TODAY", None)
+        check("fix 3 (finding 18): prune says the same when only the copy cannot be written", code == 1 and "The log itself was written" in out and "youtube/log.json.bak, could not be changed" in out, out)
+    finally:
+        shutil.rmtree(str(tmp), ignore_errors=True)
+
+
+def fix3_scorecard_tests():
+    """Ruling 6 (findings 7 to 12): a number the reader cannot be sure of is left out and named, never guessed."""
+    tmp = Path(tempfile.mkdtemp())
+    card = "youtube/scorecards/2027-01-04-to-2027-01-31"
+    E = "youtube/exports/e.csv"
+    try:
+        member(tmp)
+        log_run(tmp, "published", "--id", PID, "--date", "2027-01-05")
+
+        def period(*files):
+            for ext in (".json", ".md"):
+                if (tmp / (card + ext)).is_file():
+                    (tmp / (card + ext)).unlink()
+            args = []
+            for f in files:
+                args += ["--export", f]
+            code, out = card_run(tmp, "period", "--from", "2027-01-04", "--to", "2027-01-31", *args)
+            data = load(tmp, card + ".json") if (tmp / (card + ".json")).is_file() else {}
+            md = rd(tmp / (card + ".md")) if (tmp / (card + ".md")).is_file() else ""
+            return code, out, (data.get("videos", {}).get(PID, {}).get("numbers", {}) if data else {}), md
+
+        def inspect(f=E):
+            return card_run(tmp, "inspect", f)[1]
+        val = lambda nums, k: nums.get(k, {}).get("value")  # noqa: E731
+        head = "Content;Video title;Views;Average view duration;Impressions click-through rate (%);Impressions\n"
+
+        def one(col, cell):
+            row = ["x", TITLE, "520", "3:10", "4.2", "1234"]
+            row[col] = cell
+            put(tmp, E, head + ";".join(row) + "\n")
+            return period(E)
+        # (finding 7) digits with a space or an apostrophe between them
+        for col, key, cell in ((5, "impressions", "1 2"), (5, "impressions", "12 34"), (5, "impressions", "5 00"), (5, "impressions", "1 2345"), (5, "impressions", "1'23"), (5, "impressions", "1 234'567"),
+                               (4, "click_through", "4 2"), (3, "average_view_duration", "3 10"), (3, "average_view_duration", "3'10"), (2, "views", "5 2 0")):
+            code, out, nums, md = one(col, cell)
+            check("fix 3 (finding 7): {} written {!r} is not joined into a number: it is left out and named in the card and in inspect, and the other cells are read".format(key.replace("_", " "), cell),
+                  code == 0 and key not in nums and len(nums) == 3 and "written \"{}\"".format(cell) in md and "cannot read as a number" in md and "written \"{}\"".format(cell) in inspect(), (nums, md[-400:]))
+        for col, key, cell, want in ((5, "impressions", "1 234", 1234), (5, "impressions", "1'234", 1234), (5, "impressions", "1 234", 1234), (5, "impressions", "1 234 567", 1234567),
+                                     (5, "impressions", "12'345", 12345), (5, "impressions", "1,234", 1234), (4, "click_through", "4,2 %", 4.2), (5, "impressions", "1234", 1234)):
+            code, out, nums, md = one(col, cell)
+            check("fix 3 (finding 7): {} written {!a} is a proper thousands form and reads as {} (the control)".format(key.replace("_", " "), cell, want), val(nums, key) == want and len(nums) == 4
+                  and "cannot read as a number" not in md, (nums, md[-300:]))
+        # (finding 8) a click-through between 0 and 1 with no percent sign
+        for cell in ("0.125", "0.1", "0,5", "0.99", "0.042"):
+            code, out, nums, md = one(4, cell)
+            check("fix 3 (finding 8): click-through written {!r} with no percent sign is left out and named: it could be a fraction or a percent".format(cell), code == 0 and "click_through" not in nums
+                  and len(nums) == 3 and "written \"{}\" with no percent sign".format(cell) in md and "could be a fraction or a percent" in md and "could be a fraction or a percent" in inspect(), (nums, md[-400:]))
+        for cell, want in (("0.5%", 0.5), ("0,5 %", 0.5), ("1.0", 1.0), ("4.2", 4.2), ("12.5", 12.5)):
+            code, out, nums, md = one(4, cell)
+            check("fix 3 (finding 8): click-through written {!r} is read as {} (the control)".format(cell, want), val(nums, "click_through") == want and "fraction or a percent" not in md, (nums, md[-300:]))
+        # (finding 9) values that cannot be true together
+        put(tmp, E, 'Content,Video title,Views,Engaged views,Impressions,Impressions click-through rate (%),Average view duration\nx,300,1234,,4.2,0:03:10,\n'.replace("x,", 'x,"{}",'.format(TITLE), 1)[:-2] + "\n")
+        put(tmp, E, 'Content,Video title,Views,Engaged views,Impressions\nx,"{}",300,1234,5000\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (finding 9): more engaged views than views in one row cannot be: both are left out and named, and the cell beside them is read", code == 0 and "views" not in nums
+              and "engaged_views" not in nums and val(nums, "impressions") == 5000 and "engaged views (1,234) are more than views (300), which cannot be" in md
+              and "which cannot be" in inspect(), (nums, md[-500:]))
+        put(tmp, E, 'Date,Content,Video title,Views,Engaged views\n2027-01-05,x,"{0}",100,50\n2027-01-06,x,"{0}",40,90\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (finding 9): with one row per day, one such row leaves both sums out (they are not added up short)", "views" not in nums and "engaged_views" not in nums
+              and "which cannot be" in md, (nums, md[-500:]))
+        put(tmp, E, 'Content,Video title,Views,Average view duration\nx,"{}",520,12:00\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (finding 9): an average view duration longer than the video's length in its pack (8 minutes) is left out and named", code == 0 and "average_view_duration" not in nums
+              and val(nums, "views") == 520 and "average view duration (12:00) is longer than the video's length in its pack (8:00)" in md, (nums, md[-500:]))
+        put(tmp, E, 'Content,Video title,Views,Average view duration\nx,"{}",520,4:12:00\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (finding 9): 4:12 saved again as 4:12:00 is caught the same way: left out, never printed", "average_view_duration" not in nums and "is longer than the video's length" in md, (nums, md[-400:]))
+        put(tmp, E, 'Content,Video title,Views,Average view duration\nx,"{}",520,7:59\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (finding 9): a duration inside the video's length is read (the control)", val(nums, "average_view_duration") == 479 and "longer than" not in md, nums)
+        put(tmp, E, 'Content,Video title,Views,Average view duration\nx,"{}",520,2\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (finding 9): an average view duration of two seconds is read and named: a cell may sit under the wrong header", val(nums, "average_view_duration") == 2
+              and "under five seconds" in md and "wrong header" in md, (nums, md[-400:]))
+        put(tmp, E, 'Content,Video title,Views,Impressions click-through rate (%)\nx,"{}",520,420\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (finding 9): a click-through above 100 still refuses the file, and nothing is written", code == 1 and "stops at 100" in out and not md, out)
+        # (finding 10) a header with a qualifier in parentheses is not the plain column
+        for header, row, key, want in (("Content,Video title,Views (%),Views,Engaged views", ["37", "520", "300"], "views", 520),
+                                       ("Content,Video title,Views (last 48 hours),Views", ["12", "520"], "views", 520),
+                                       ("Content,Video title,Impressions (Shorts feed),Impressions", ["7", "1234"], "impressions", 1234),
+                                       ("Content,Video title,Views,Average view duration (minutes)", ["520", "3"], "average_view_duration", None),
+                                       ("Content,Video title,Views,Engaged views (%)", ["520", "57"], "engaged_views", None)):
+            put(tmp, E, header + '\nx,"{}",{}\n'.format(TITLE, ",".join(row)))
+            code, out, nums, md = period(E)
+            odd = next(h for h in header.split(",") if "(" in h)
+            seen = inspect()
+            check("fix 3 (finding 10): the column {!r} is not read as the plain one: {} is {}, and the card and inspect name that column as not read".format(odd, key.replace("_", " "), want),
+                  code == 0 and val(nums, key) == want and "\"{}\"".format(odd) in md and "not read" in md and "  " + odd in seen.split("no rule for")[-1], (nums, md[-400:], seen))
+        put(tmp, E, 'Content,Video title,Views,Impressions click-through rate (%)\nx,"{}",520,4.2\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (finding 10): '(%)' on the click-through header is still part of its name (the control)", val(nums, "click_through") == 4.2 and "not read (no rule" not in md, (nums, md[-300:]))
+        # (finding 11) rows dated outside the card's period
+        days = "".join('{},x,"{}",{},{}\n'.format(d, TITLE, v, i) for d, v, i in (("2027-01-05", 100, 1000), ("2027-01-06", 110, 1000), ("2027-01-07", 100, 1000), ("2027-01-08", 100, 1000), ("2027-01-09", 100, 1000)))
+        put(tmp, E, "Date,Content,Video title,Views,Impressions\n" + days + '2026-12-01,x,"{0}",8000,9\n2027-02-20,x,"{0}",8000,9\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        seen = inspect()
+        check("fix 3 (finding 11): rows dated outside the period are left out of the sum (510 views, not 16,510), counted and named", code == 0 and val(nums, "views") == 510
+              and nums["views"]["source"] == "export, added up from 5 rows" and val(nums, "impressions") == 5000
+              and "2 rows dated outside this period (2027-01-04 to 2027-01-31) were left out" in md, (nums, md[-600:]))
+        check("fix 3 (finding 11): inspect lists the Date column as one it reads, and says rows outside a card's period are left out", "Date : the day a row is for" in seen
+              and "rows dated outside the card's period are left out" in seen and "\"Date\"" not in md, seen)
+        put(tmp, E, "Date,Content,Video title,Views,Impressions\n" + days + 'last Tuesday,x,"{0}",50,10\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (finding 11): a row whose day cannot be read may or may not belong to the period, so nothing is added up for that video: left out and named", code == 0 and not nums
+              and "1 row has a day this script cannot read" in md and "nothing was added up from it" in md, (nums, md[-600:]))
+        put(tmp, E, "Date,Content,Video title,Views,Impressions\n" + days + '01/02/2027,x,"{0}",50,10\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (finding 11): a day written with numbers in an order that reads two ways (01/02/2027) is not guessed either", not nums and "a day this script cannot read" in md, (nums, md[-400:]))
+        for fmt in ("Jan 5, 2027", "5 Jan 2027", "2027/01/05", "January 5, 2027"):
+            put(tmp, E, 'Date,Content,Video title,Views\n"{0}",x,"{1}",100\n"Dec 1, 2026",x,"{1}",8000\n'.format(fmt, TITLE))
+            code, out, nums, md = period(E)
+            check("fix 3 (finding 11): a day written {!r} is read, and the December row beside it is left out".format(fmt), val(nums, "views") == 100 and "1 row dated outside this period" in md, (nums, md[-300:]))
+        T = "youtube/exports/traffic-{}.csv".format(PID)
+        put(tmp, T, "Date,Traffic source,Views\n2027-01-05,YouTube search,40\n2027-01-06,YouTube search,50\n2026-12-20,YouTube search,900\n2027-01-06,Browse features,10\n")
+        code, out, nums, md = period(T)
+        check("fix 3 (finding 11): the same for a traffic source table: views from search are 90, with the December row left out and named", val(nums, "views_from_search") == 90
+              and "1 row dated outside this period" in md, (nums, md[-400:]))
+        put(tmp, T, "Date,Traffic source,Views\n2027-01-05,YouTube search,40\nsometime,YouTube search,50\n")
+        code, out, nums, md = period(T)
+        check("fix 3 (finding 11): and with a day that cannot be read, views from search are left out and named", "views_from_search" not in nums and "views from YouTube search were left out" in md
+              and "may or may not belong to this period" in md, (nums, md[-400:]))
+        (tmp / T).unlink()
+        # (finding 12) two tables one under the other
+        put(tmp, E, 'Content,Video title,Views\nx,"{0}",520\n\nContent,Video title,Impressions\nx,"{0}",999\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        seen = inspect()
+        check("fix 3 (finding 12): two tables in one file: the 999 impressions under the second header are never added to views (520, not 1,519)", code == 0 and val(nums, "views") == 520
+              and nums["views"]["source"] == "export" and "impressions" not in nums, nums)
+        check("fix 3 (finding 12): the card and inspect say a second header row was found, how many rows were left out, and that nothing is added across the two",
+              "a second header row was found" in md and "the 2 rows from the second header down were left out" in md and "nothing is added across the two" in md and "a second header row was found" in seen, (md[-500:], seen))
+        put(tmp, E, 'Content,Video title,Views\nx,"{0}",520\nVideo,Video title,Views\nx,"{0}",480\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (finding 12): the same header names a second time also end the reading (520, not 1,000)", val(nums, "views") == 520 and "a second header row was found" in md, (nums, md[-300:]))
+        # (ruling 6) a Total or Subtotal row for one video, with its detail rows
+        put(tmp, E, 'Content,Video title,Date,Views,Impressions\nx,"{0}",Total,210,3000\nx,"{0}",2027-01-05,100,1000\nx,"{0}",2027-01-06,110,2000\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (ruling 6): a video's own Total row with its detail rows: the Total is used and the details are not added to it (210, not 420)", code == 0 and val(nums, "views") == 210
+              and nums["views"]["source"] == "export" and val(nums, "impressions") == 3000 and "has a Total row of its own, so that row was used and its 2 other rows were not added to it" in md, (nums, md[-500:]))
+        put(tmp, E, 'Content,Video title,Date,Views\nx,"{0}",Subtotal,210\nx,"{0}",2027-01-05,100\nx,"{0}",2027-01-06,110\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (ruling 6): a row labeled Subtotal is read the same way", val(nums, "views") == 210 and "Total row of its own" in md, (nums, md[-300:]))
+        put(tmp, E, 'Content,Video title,Views\nTotal,"{0}",900\nx,"{0}",520\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (ruling 6): a Total row that carries the video's title and does not match its other row (it may be the whole table's total) is not guessed: the number is left out and named",
+              code == 0 and "views" not in nums and "a Total row that does not match its other rows added up" in md, (nums, md[-400:]))
+        put(tmp, E, 'Content,Video title,Views\nTotal,,900\nx,"{0}",520\n'.format(TITLE))
+        code, out, nums, md = period(E)
+        check("fix 3 (ruling 6): the table's own Total row (tied to no video) is left out as before, and the video's row is read (the control)", val(nums, "views") == 520
+              and "the Total row was left out" in md, (nums, md[-300:]))
+        src = rd(SCRIPTS / "yt_scorecard.py")
+        check("fix 3 (ruling 6): the reader no longer strips every space and apostrophe out of a cell before reading it", '.replace(" ", "").replace("\'", "")' not in src)
+    finally:
+        shutil.rmtree(str(tmp), ignore_errors=True)
+
+
+def fix3_checker_tests():
+    """Ruling 8 (finding 20): a key inside a web address is a key; a plain video id is not."""
+    yc = checker()
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        fresh(tmp)
+        google = "AIza" + "SyA1b2C3d4E5f6G7h8I9j0KlMnOpQrStUv"
+        long_sk = "sk-" + "aB3dE5gH7jK9mN1pQ3sT5vW7yZ9bD1fH"
+        pit = "pit-" + "1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d"
+        for name, text, is_key in (
+                ("a Google key after key= on a watch address", "https://www.youtube.com/watch?v=dQw4w9WgXcQ&key=" + google, True),
+                ("an sk- key in place of the id on youtu.be", "https://youtu.be/" + long_sk, True),
+                ("a pit- token as v=", "https://www.youtube.com/watch?v=" + pit, True),
+                ("a long value after api_key=", "https://www.googleapis.com/youtube/v3/videos?id=dQw4w9WgXcQ&api_key=abc123def456ghi789jkl", True),
+                ("a long value after token=", "https://example.com/watch?token=abc123def456ghi789", True),
+                ("a long value after access_token=", "https://example.com/v?access_token=Zx9Yw8Vu7Ts6Rq5Po4", True),
+                ("a Google key as a path part", "https://example.com/" + google + "/x", True),
+                ("a plain watch address", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", False),
+                ("a plain youtu.be address", "https://youtu.be/dQw4w9WgXcQ", False),
+                ("a video id that happens to start with sk-", "https://youtu.be/sk-aB3dE5gH", False),
+                ("a video id that happens to start with pit-", "https://youtu.be/pit-AbCdEfg", False),
+                ("a video id that happens to start with AIza", "https://www.youtube.com/watch?v=AIzaSyA1234", False),
+                ("a share link with si=", "https://youtu.be/dQw4w9WgXcQ?si=AbCdEf1234567890", False),
+                ("a playlist address", "https://www.youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf", False),
+                ("a tagged link", "https://example.com/checklist?utm_source=youtube&utm_content=2027-01-05-kitchen-remodel-cost", False),
+                ("a short value after key=", "https://example.com/x?key=blue", False),
+                ("a Shorts address", "https://www.youtube.com/shorts/dQw4w9WgXcQ", False),
+                ("a bare video id", "dQw4w9WgXcQ", False)):
+            code, out = cli(["text", put(tmp, "youtube/inbox/t.txt", "Watch it here: " + text + "\n")], tmp)
+            secret = "FIX: secret" in out
+            check("fix 3 (finding 20): {} is {}".format(name, "called a key" if is_key else "not called a key"), secret == is_key and (code == 1) == is_key, out)
+            check("fix 3 (finding 20): url_key agrees ({})".format(name), yc.url_key(text) == is_key, text)
+    finally:
+        shutil.rmtree(str(tmp), ignore_errors=True)
+
+
+def fix3_docs_tests():
+    """What the member and the session are told matches what the scripts do in 1.3."""
+    skill, setup, comments, card, ends = rd(SK / "SKILL.md"), rd(REF / "ghl-setup.md"), rd(REF / "comments.md"), rd(REF / "scorecard.md"), rd(REF / "ghl-endpoints.md")
+    src = {n: rd(SCRIPTS / n) for n in SCRIPT_FILES}
+    yl, yc = log_mod(), checker()
+    check("fix 3: all five scripts and SKILL.md carry version 1.3, and SKILL.md is still under its size limit", all('VERSION = "1.3"' in t for t in src.values()) and "Scripts version: **1.3**" in skill
+          and "`YouTube Engine scripts 1.3`" in skill and len(skill.encode("utf-8")) < 23500, len(skill.encode("utf-8")))
+    exact = re.findall(r"\"([^\"]+)\"", setup.split("**Five more answers, read only when the file holds exactly that and nothing more**")[1].split("\n")[0])
+    check("fix 3 (docs): ghl-setup.md lists the five extra answers, and the script reads exactly those", sorted(exact[:7]) == sorted([".", "!", "y", "yes, please", "yes all", "yes to all", "yes both"])
+          and yl.read_approval("y", None, [1]) == [1] and yl.read_approval("yes, please", None, [1]) == [1] and yl.read_approval("yes all", None, [1, 2, 3]) == [1, 2, 3]
+          and yl.read_approval("yes to all", None, [1, 2]) == [1, 2] and yl.read_approval("yes both", None, [1, 2]) == [1, 2] and yl.read_approval("yes both", None, [1, 2, 3]) is None, exact)
+    check("fix 3 (docs): ghl-setup.md says a words file past 2,000 bytes is refused whole", "A file past 2,000 bytes is refused whole; it is never cut and read" in setup)
+    check("fix 3 (docs): ghl-setup.md says what withdraw says for an item whose request went out, where such an item is shown, and that the mark is the one source of truth",
+          "Taking a yes back does not take back a request that already went out" in setup and "It never says \"nothing will be sent\" for that item" in setup and "one source of truth" in setup
+          and "\"Left alone\" line" in setup and "`yt_log.py status` lists each one" in setup and "never makes an item clean" in setup)
+    check("fix 3 (docs): ghl-setup.md and ghl-endpoints.md name the unclear answers: 408, 409, 425, 429, the 500s, an id that is not one, a body that says it did not work",
+          all("408, 409, 425" in d and "429" in d for d in (setup, ends)) and "shorter than 8 characters" in setup and "shorter than 8 characters" in ends and "holding the key" in setup
+          and "sent once and never again by the same run" in setup and "A 429 is waited out at most twice. Reads" not in ends and "On a read, a 429 is waited out at most twice" in ends)
+    check("fix 3 (docs): ghl-setup.md says the run never says 'nothing was changed' when the log is gone at that moment, and that wrote works from the draft record",
+          "does not say \"nothing was changed\"" in setup and "`wrote` then works from `youtube/ghl/<id>.json`" in setup)
+    check("fix 3 (docs): comments.md lists the shapes, gives the acknowledgement that passes, and says plainly that the check is rough and the member reads the reply before posting",
+          "read by its shape, not only against a word list" in comments and "Understood, Pat. Thanks for telling me, and I will leave it there." in comments and "**This check is rough.**" in comments
+          and "The member reads every reply before posting it" in comments and "a code in capitals of five characters or more" in comments and "youtu.be" in comments and "link in bio" in comments)
+    check("fix 3 (docs): comments.md says their words come from the log, what does not open the thread again, and the rule for someone else's thread",
+          "**Their words come from the log.**" in comments and "\"(edited)\" after it" in comments and "a `--date` before the day of their no" in comments and "**In someone else's thread too.**" in comments
+          and "quit spamming me" in comments and "déjame en paz" in comments)
+    check("fix 3 (docs): comments.md says what forget does with a damaged log, what it lists and does not change, and that prune shows first and needs --yes",
+          "When `youtube/log.json` itself does not load" in comments and "may still hold their name" in comments and "Still there, and not changed" in comments
+          and "does not say that their name is gone" in comments and "`yt_log.py comment prune --yes`" in comments and "A `--date` that has not come yet is refused" in comments
+          and "that one copy still holds what the log held before" in comments)
+    check("fix 3 (docs): scorecard.md gives each new rule: spaced digits, a fraction or a percent, numbers that cannot be true together, a qualified header, the Date column, two tables, a video's Total row",
+          "\"1 2\", \"12 34\", \"4 2\" and \"3 10\" are left out and named, never joined" in card and "could be a fraction or a percent" in card and "Numbers that cannot be true together" in card
+          and "\"Views (%)\", \"Views (last 48 hours)\"" in card and "**A Date column is read.**" in card and "**Two tables in one file.**" in card and "only when its counts equal those rows added up" in card)
+    check("fix 3 (docs): the scripts' own help says the same", "refused whole, never cut and read" in src["yt_log.py"] and "it never says nothing will be sent" in src["yt_log.py"]
+          and "[--yes]" in src["yt_log.py"] and "may still hold them" in src["yt_log.py"] and "408, 409, 425 or 429" in src["ghl_youtube.py"] and "sent once and never again" in src["ghl_youtube.py"])
+    check("fix 3 (docs): yt_check.py rules says the check after a final no is rough", "rough" in yc.AFTER_NO_ROUGH and "AFTER_NO_ROUGH" in src["yt_check.py"].split("def check_main")[1])
+    for name in ("comments.md", "ghl-setup.md", "ghl-endpoints.md", "scorecard.md"):
+        t = rd(REF / name)
+        check("fix 3 (docs): {} has no dash used as punctuation".format(name), not DASH_CHARS.search(t) and not ASCII_DASH.search(t), DASH_CHARS.findall(t) + ASCII_DASH.findall(t))
+    for name, t in src.items():
+        check("fix 3: {} still uses the standard library only".format(name), not re.search(r"^\s*(?:import|from)\s+(?:requests|yaml|numpy|pandas|httpx|aiohttp|psutil|filelock)\b", t, re.M))
 
 
 def main():
@@ -6063,7 +7026,8 @@ def main():
               skill_tests, setup_tests, chat_only_tests, demo_tests, registration_tests, studio_phrase_tests,
               fix1_files_tests, fix1_types_tests, fix1_send_tests, fix1_scorecard_tests, fix1_comments_tests, fix1_calendar_tests,
               fix1_checker_tests, fix1_page_tests, fix1_docs_tests,
-              fix2_approval_tests, fix2_send_tests, fix2_scorecard_tests, fix2_comments_tests, fix2_files_tests, fix2_checker_tests, fix2_docs_tests]
+              fix2_approval_tests, fix2_send_tests, fix2_scorecard_tests, fix2_comments_tests, fix2_files_tests, fix2_checker_tests, fix2_docs_tests,
+              fix3_approval_tests, fix3_send_tests, fix3_comments_tests, fix3_forget_tests, fix3_scorecard_tests, fix3_checker_tests, fix3_docs_tests]
     only = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--only=")]
     for g in groups:
         if not only or any(w in g.__name__ for w in only):

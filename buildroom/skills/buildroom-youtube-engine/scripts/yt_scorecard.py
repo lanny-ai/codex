@@ -28,8 +28,15 @@ written without quotes does that); a number that can be read two ways (1,234 sec
 a cell that is there and is not a number ("1.2K", "4m 12s", a duration with a decimal mark). When a file holds several
 rows for one video, one search term or one traffic source (one row per day), the counts are added up where every row
 has one, and the rates, durations and viewer counts, which cannot be added up honestly, are left out and named. A cell
-a spreadsheet program may have rewritten (a duration over an hour, a click-through under 0.1) is read and named. Two
-export files that give different numbers for the same video: neither is kept, and the card says so.
+a spreadsheet program may have rewritten (a duration over an hour or under five seconds, a click-through under 0.1%
+written with its percent sign) is read and named. Two export files that give different numbers for the same video:
+neither is kept, and the card says so. Also left out and named, never guessed: digits with a space or an apostrophe
+between them that are not groups of three ("1 2", "3 10"; "1 234" and "1'234" are read); a click-through between 0 and 1
+with no percent sign (a fraction or a percent); numbers that cannot be true together (more engaged views than views, a
+view duration longer than the length in a long video's pack); a column whose header carries a qualifier in parentheses
+("Views (%)" is not Views); rows dated outside the period, when the file has a Date column (a row whose day cannot be
+read is never added up); everything under a second header row (two tables in one file are never added together). A
+Total or Subtotal row that belongs to one video is used in place of its detail rows, only when it equals them added up.
 
 Rules it keeps: every number is labeled typed, export or log. What nobody recorded reads "not recorded", never zero. A video
 is compared only with the member's own earlier videos, by the middle value of them, once three earlier ones exist. Subscriber count is
@@ -47,7 +54,7 @@ for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which canno
 import csv, datetime, io, json, math, os, re, statistics  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-VERSION = "1.2"
+VERSION = "1.3"
 PY = "py" if os.name == "nt" else "python3"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
@@ -98,7 +105,7 @@ COLUMNS = {
     "casual_viewers": ("casualviewers",),
     "regular_viewers": ("regularviewers",),
 }
-SAYS = {"video": "the video", "search_term": "a search term", "traffic_source": "a traffic source"}
+SAYS = {"video": "the video", "search_term": "a search term", "traffic_source": "a traffic source", "date": "the day a row is for"}
 YT_ID = re.compile(r"(?:[?&]v=|youtu\.be/|/shorts/|/live/)([\w-]{6,})")
 
 
@@ -160,7 +167,16 @@ def plain_number(cell, kind="count"):
         return None
     if isinstance(cell, (int, float)):
         return float(cell)
-    t = clean(cell).rstrip("%").replace(" ", "").replace("'", "")
+    t = clean(cell).rstrip("%").strip().replace("\u2019", "'")
+    if " " in t or "'" in t:
+        # A space or an apostrophe is a thousands mark only in front of a group of three digits, the same mark all the way:
+        # "1 234", "1'234 567", "1 234,5". Anything else ("1 2", "12 34", "3 10", "3'10") is not a number this reads.
+        m = re.fullmatch(r"(\d{1,3})((?: \d{3})+|(?:'\d{3})+)([.,]\d+)?", t)
+        if not m:
+            return None
+        t = m.group(1) + re.sub(r"[ ']", "", m.group(2)) + (m.group(3) or "")
+        if m.group(3):
+            return float(t.replace(",", "."))
     if re.fullmatch(r"\d+", t):
         return float(t)
     m = re.fullmatch(r"(\d+)([.,])(\d+)", t)
@@ -205,6 +221,8 @@ def doubt_of(key, cell, v):
         return "That is over an hour. A spreadsheet program can turn 4:12 into 4:12:00."
     if kind == "time" and v < 1:
         return "That is no time at all."
+    if kind == "time" and v < 5:
+        return "That is under five seconds, which is rare for a whole video. A cell may sit under the wrong header in that row."
     if kind == "percent" and v < 0.1 and re.search(r"[1-9]", t):
         return "That is under a tenth of one percent. A spreadsheet program can turn 4.2% into 0.042."
     if kind == "count" and re.fullmatch(r"\d{1,3}\.\d{3}", t):
@@ -269,6 +287,34 @@ def header_key(h):
     return re.sub(r"[^a-z0-9]+", "", re.sub(r"\([^)]*\)", "", clean(h).lower()))
 
 
+def qualifier(h):
+    """What a header says in parentheses, when that changes what the column holds: "Views (%)", "Views (last 48 hours)",
+    "Average view duration (minutes)". The "(%)" on a click-through header says nothing new and is not one."""
+    notes = [x.strip().lower() for x in re.findall(r"\(([^)]*)\)", clean(h))]
+    return [x for x in notes if x]
+
+
+DATE_HEADERS = ("date", "day")
+ALL_HEADERS = None   # every header name this script knows, filled in below
+MONTHS = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
+
+
+def row_date(cell):
+    """The day a row is for, from "2027-01-05", "2027/01/05", "Jan 5, 2027" or "5 Jan 2027"; None when the cell does not
+    read as one day (a date written with numbers only in another order can be read two ways, so it is not read)."""
+    t = clean(cell)
+    m = re.fullmatch(r"(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ]\S*)?", t)
+    if m:
+        return yc.real_date("{}-{:02d}-{:02d}".format(m.group(1), int(m.group(2)), int(m.group(3))))
+    m = re.fullmatch(r"([A-Za-z]{3,9})\.? (\d{1,2}),? (\d{4})", t) or None
+    if m and m.group(1)[:3].lower() in MONTHS:
+        return yc.real_date("{}-{:02d}-{:02d}".format(m.group(3), MONTHS[m.group(1)[:3].lower()], int(m.group(2))))
+    m = re.fullmatch(r"(\d{1,2}) ([A-Za-z]{3,9})\.?,? (\d{4})", t)
+    if m and m.group(2)[:3].lower() in MONTHS:
+        return yc.real_date("{}-{:02d}-{:02d}".format(m.group(3), MONTHS[m.group(2)[:3].lower()], int(m.group(1))))
+    return None
+
+
 MAX_EXPORT = 5000000  # bytes
 
 
@@ -296,6 +342,12 @@ def columns(header):
             unused.append((h, NEVER_A_GOAL))
             continue
         what = next((w for w, names in COLUMNS.items() if k in names), None)
+        if what in KIND and [q for q in qualifier(h) if not (q == "%" and KIND[what] == "percent")]:
+            unread.append(h)   # "Views (%)" is not views: a qualified column is never read as the plain one
+            continue
+        if what is None and k in DATE_HEADERS and "date" not in found:
+            found["date"] = i
+            continue
         if what == "video":
             found.setdefault("video", []).append(i)
         elif what and what not in found:
@@ -303,6 +355,16 @@ def columns(header):
         elif h:
             unread.append(h)
     return found, unused, unread
+
+
+ALL_HEADERS = {n for names in COLUMNS.values() for n in names} | set(DATE_HEADERS)
+
+
+def second_header(row, header):
+    """True when a row below the first one is a header row again: two tables stacked in one file."""
+    keys = [header_key(c) for c in row if c]
+    known = [k for k in keys if k in ALL_HEADERS]
+    return len(known) >= 2 and not any(re.search(r"\d", c) for c in row) and (len(known) == len(keys) or keys[:2] == [header_key(c) for c in header[:2]])
 
 
 def said_of(what):
@@ -319,7 +381,9 @@ def videos_known():
             if not d or not yc.ID.match(str(d.get("id") or "")):
                 continue
             title = (d.get("youtube") or {}).get("title") if kind == "short" and isinstance(d.get("youtube"), dict) else yc.chosen_title(d) if kind == "long" else None
-            out[d["id"]] = {"kind": kind, "title": title if isinstance(title, str) else None, "published": None, "keys": {d["id"].casefold()}}
+            mins = d.get("length_minutes") if kind == "long" else None
+            out[d["id"]] = {"kind": kind, "title": title if isinstance(title, str) else None, "published": None, "keys": {d["id"].casefold()},
+                            "length": int(mins * 60) if isinstance(mins, (int, float)) and not isinstance(mins, bool) and 0 < mins <= 720 else None}
             if isinstance(title, str) and title.strip():
                 out[d["id"]]["keys"].add(clean(title).casefold())
     for e in yc.lst(log.get("published")):
@@ -342,23 +406,36 @@ def named_in(path, known):
     return hits[-1] if hits else None
 
 
+TOTAL_WORDS = ("total", "totals", "subtotal", "subtotals", "grandtotal", "sum")
+
+
 def is_total(cells):
-    return any(header_key(c) in ("total", "totals") for c in cells)
+    return any(header_key(c) in TOTAL_WORDS for c in cells)
 
 
-def read_export(path, known):
+def read_export(path, known, period=None):
     """What one export file holds: {"kind", "rows": {id: {key: value}}, "terms": [...], "search": n, "for": id, ...}.
     A number is right or it is absent: a row whose cell count differs from the header's is not read; a cell that is there
     and is not a number is left out; several rows for one video, one search term or one traffic source are added up only
-    where every row has a readable count. Everything left out is counted and named (honest_notes)."""
+    where every row has a readable count. A second header row ends the reading (two tables in one file are never added
+    together). With a Date column and a period (first day, last day), rows for other days are left out, and a row whose
+    day cannot be read is never added up. A video's own Total row is used in place of its detail rows. Values that cannot
+    be true together are left out. Everything left out is counted and named (honest_notes)."""
     header, rows, sep = read_table(path)
     found, unused, unread = columns(header)
     width = len(header)
     info = {"file": str(path), "header": header, "found": found, "unused": unused, "unread": unread, "sep": sep, "count": len(rows),
             "rows": {}, "terms": [], "search": None, "for": named_in(path, known), "unmatched": 0, "total": 0, "kind": None,
             "matched": 0, "repeats": {}, "two_ways": [], "misaligned": 0, "loose": 0, "broken": {}, "left_out": {}, "no_number": {},
-            "unread_cells": [], "doubts": [], "search_rows": 0, "search_left": None}
+            "unread_cells": [], "doubts": [], "search_rows": 0, "search_left": None,
+            "second_table": 0, "outside": 0, "undated": 0, "undated_for": set(), "fractions": [], "impossible": [], "own_total": {}, "dated": "date" in found,
+            "period": period}
     where = Path(path).name
+    for at, r in enumerate(rows):
+        if second_header(r, header):
+            info["second_table"] = len(rows) - at   # that row and every row under it: another table, not read with these headers
+            rows = rows[:at]
+            break
 
     def read_cell(vid, key, cell, got):
         """Reads one cell into got; a cell that cannot be read is noted and its key returned."""
@@ -370,21 +447,34 @@ def read_export(path, known):
             if cell != "":
                 info["unread_cells"].append((vid, key, cell))
             return key
+        if KIND[key] == "percent" and 0 < v < 1 and "%" not in str(cell):
+            info["fractions"].append((vid, key, cell))   # 0.125 with no percent sign: 12.5% as a fraction, or 0.125%. Never guessed.
+            return key
         got[key] = v
         why = doubt_of(key, cell, v)
         if why:
             info["doubts"].append((vid, key, cell, show(key, v), why))
         return None
 
+    def day_of(r):
+        """"in", "out" or "unread" for a row, by its Date cell and the period; "in" when there is no Date column or no period."""
+        if "date" not in found or period is None:
+            return "in"
+        d = row_date(r[found["date"]]) if found["date"] < len(r) else None
+        if d is None:
+            return "unread"
+        return "in" if period[0] <= d <= period[1] else "out"
+
     if "video" in found:
         info["kind"] = "videos"
-        per, bad = {}, {}
+        per, bad, totals = {}, {}, {}
         for r in rows:
             cells = [r[i] for i in found["video"] if i < len(r)]
-            if is_total(cells) or is_total(r[:1]):
+            vid = match(cells, known)
+            total_row = is_total(r)
+            if total_row and (not vid or len(r) != width):   # the table's own Total row (or one that cannot be tied to a video): left out
                 info["total"] += 1
                 continue
-            vid = match(cells, known)
             if len(r) != width:  # an unquoted comma, a cell too many or too few: every cell after it may sit under the wrong header
                 info["misaligned"] += 1
                 if vid:
@@ -395,16 +485,51 @@ def read_export(path, known):
             if not vid:
                 info["unmatched"] += 1
                 continue
+            if not total_row:
+                day = day_of(r)
+                if day == "out":
+                    info["outside"] += 1
+                    continue
+                if day == "unread":
+                    info["undated"] += 1
+                    info["undated_for"].add(vid)
+                    continue
             info["matched"] += 1
             got = {}
             for key, i in found.items():
                 if key in KIND and read_cell(vid, key, r[i], got):
                     bad.setdefault(vid, set()).add(key)
-            per.setdefault(vid, []).append(got)
+            wrong = impossible(got, known.get(vid) or {})
+            if wrong:
+                info["impossible"].append((vid, wrong[1]))
+                for key in wrong[0]:
+                    got.pop(key, None)
+                    bad.setdefault(vid, set()).add(key)
+            if total_row:
+                totals.setdefault(vid, []).append(got)
+            else:
+                per.setdefault(vid, []).append(got)
         for vid in info["broken"]:
             info["rows"][vid] = {}   # a row of this video did not line up, so its other rows cannot stand for the video
-        for vid, recs in per.items():
-            if vid in info["broken"]:
+        for vid in info["undated_for"]:
+            info["rows"][vid] = {}   # a row of this video has a day that cannot be read: it may or may not belong to the period
+        for vid in set(per) | set(totals):
+            if vid in info["broken"] or vid in info["undated_for"]:
+                continue
+            recs = per.get(vid, [])
+            if vid in totals:
+                # The video's own Total row is used as it stands and its detail rows are never added to it. It is used only
+                # when it can be that: one Total row, and counts that equal the detail rows added up. A Total row that does
+                # not match (it may be the whole table's total) leaves the video's numbers out.
+                tot = totals[vid][0]
+                sums = {k: sum(x[k] for x in recs) for k in SUMMED if recs and all(k in x for x in recs)}
+                shared = [k for k in sums if k in tot]
+                if len(totals[vid]) > 1:
+                    info["own_total"][vid], info["rows"][vid] = -1, {}
+                elif recs and (not shared or any(tot[k] != sums[k] for k in shared)):
+                    info["own_total"][vid], info["rows"][vid] = -2, {}
+                else:
+                    info["own_total"][vid], info["rows"][vid] = len(recs), dict(tot)
                 continue
             if len(recs) == 1:
                 info["rows"][vid] = dict(recs[0])
@@ -430,10 +555,19 @@ def read_export(path, known):
                 continue
             if not name:
                 continue
+            day = day_of(r)
+            if day == "out":
+                info["outside"] += 1
+                continue
             g = groups.get(name.casefold())
             if g is None:
                 g = groups[name.casefold()] = {"name": name, "n": 0, "sum": 0, "bad": False}
                 order.append(g)
+            if day == "unread":
+                info["undated"] += 1
+                g["bad"] = True   # a row of this term or source may or may not belong to the period: its sum is not known
+                g["n"] += 1
+                continue
             g["n"] += 1
             if "views" in found:
                 got = {}
@@ -442,6 +576,8 @@ def read_export(path, known):
                 else:
                     g["sum"] += got["views"]
         if info["kind"] == "terms":
+            if info["undated"]:
+                order = [g for g in order if not g["bad"]]   # a term with a row of an unknown day is not ranked
             ranked = sorted(range(len(order)), key=lambda i: (-order[i]["sum"], i))
             info["terms"] = [yc.norm(order[i]["name"])[:TERM_MAX] for i in ranked[:MOST_TERMS]]
         else:
@@ -450,11 +586,27 @@ def read_export(path, known):
                 info["search_rows"] = g["n"]
                 if info["misaligned"]:
                     info["search_left"] = "a row that did not line up with the headers could be one of its rows"
+                elif info["undated"] and g["bad"]:
+                    info["search_left"] = "the day of one of its rows cannot be read, so it may or may not belong to this period"
                 elif g["bad"]:
                     info["search_left"] = "one of its rows has no number this script can read"
                 else:
                     info["search"] = g["sum"]
     return info
+
+
+def impossible(got, video):
+    """([keys to leave out], why) when the numbers of one row cannot be true together, else None: more engaged views than
+    views, or (for a long video whose pack gives its length) viewers staying longer on average than the video runs. A row
+    like that usually has its cells under the wrong headers."""
+    if "engaged_views" in got and "views" in got and got["engaged_views"] > got["views"]:
+        return (["engaged_views", "views"], "engaged views ({}) are more than views ({}), which cannot be, so both were left out".format(
+            show_number(got["engaged_views"]), show_number(got["views"])))
+    length = video.get("length")
+    if "average_view_duration" in got and length and got["average_view_duration"] > length:
+        return (["average_view_duration"], "average view duration ({}) is longer than the video's length in its pack ({}), so it was left out".format(
+            show("average_view_duration", got["average_view_duration"]), show("average_view_duration", length)))
+    return None
 
 
 def search_source(info):
@@ -467,6 +619,31 @@ def honest_notes(info, known, name):
     called = lambda vid: "\"{}\"".format(known[vid]["title"]) if vid in known and known[vid].get("title") else "one video"  # noqa: E731
     labels = lambda keys: ", ".join(LABEL[k].lower() for k in keys)  # noqa: E731
     was = lambda keys: "was" if len(keys) == 1 else "were"  # noqa: E731
+    rows_ = lambda n: "1 row" if n == 1 else "{} rows".format(n)  # noqa: E731
+    if info["second_table"]:
+        out.append("{}: a second header row was found, so this file holds two tables one under the other. Only the first was read; the {} from the second "
+                   "header down {} left out, and nothing is added across the two. Save the second table as a file of its own.".format(
+                       name, rows_(info["second_table"]), "was" if info["second_table"] == 1 else "were"))
+    if info["outside"]:
+        out.append("{}: {} dated outside this period ({} to {}) {} left out.".format(
+            name, rows_(info["outside"]), info["period"][0].isoformat(), info["period"][1].isoformat(), "was" if info["outside"] == 1 else "were"))
+    if info["undated"]:
+        out.append("{}: {} {} a day this script cannot read, so {} could not be checked against the period and nothing was added up from {}. "
+                   "Write the day as 2027-01-05, or type the numbers.".format(name, rows_(info["undated"]), "has" if info["undated"] == 1 else "have",
+                                                                              "it" if info["undated"] == 1 else "they", "it" if info["undated"] == 1 else "them"))
+    elif info["dated"] and info["period"] is None and info["count"] > 1:
+        out.append("{}: it has a Date column. When a card is made, rows dated outside the card's period are left out.".format(name))
+    for vid, n in sorted(info["own_total"].items()):
+        out.append("{}: {} has {}.".format(
+            name, called(vid), "a Total row of its own, so that row was used and its {} not added to it".format("1 other row was" if n == 1 else "{} other rows were".format(n)) if n >= 0
+            else "more than one Total row, so none of its numbers were read. Type them instead" if n == -1
+            else "a Total row that does not match its other rows added up (it may be the total of the whole table), so none of its numbers were read. Type them instead"))
+    for vid, why in info["impossible"]:
+        out.append("{}: for {}, {}. Cells may sit under the wrong headers in that row. Type those numbers instead.".format(name, called(vid), why))
+    for vid, key, cell in info["fractions"]:
+        out.append("{}: {} for {} is written \"{}\" with no percent sign. It could be a fraction or a percent ({}% or {}%), so it was left out. "
+                   "Type that number instead.".format(name, LABEL[key].lower(), called(vid) if vid else "a row", str(cell)[:20],
+                                                      show_number(round(float(plain_number(cell, "percent")) * 100, 2)), show_number(plain_number(cell, "percent"))))
     if info["misaligned"]:
         n = info["misaligned"]
         out.append("{}: {} did not line up with the headers and {} left out (a comma inside a number or a title, written without quotes, does that). "
@@ -769,7 +946,7 @@ def cmd_period(args):
         store.setdefault(key, {"value": value, "source": src})
 
     for p, name in zip(exports, got["--export"]):
-        info = read_export(p, known)
+        info = read_export(p, known, (start, end))
         if not info["kind"]:
             raise Refused("No column in {} names a video, a search term or a traffic source, so nothing in it can be read. Nothing was written.".format(name))
         for h, why in info["unused"]:

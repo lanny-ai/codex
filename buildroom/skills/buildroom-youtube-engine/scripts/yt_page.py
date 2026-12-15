@@ -27,7 +27,7 @@ for _s in (sys.stdout, sys.stderr):  # a Windows pipe writes cp1252, which canno
 import datetime, html, json, os, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-VERSION = "1.2"
+VERSION = "1.3"
 PY = "py" if os.name == "nt" else "python3"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:

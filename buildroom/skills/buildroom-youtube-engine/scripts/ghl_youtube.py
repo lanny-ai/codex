@@ -24,11 +24,15 @@ asked, only when the member removes it (yt_log.py unlock).
 
 A draft is never sent twice. Before the create request goes out, an "about to send" mark is written to the log and to
 youtube/ghl/<id>.json. That mark is the guard, also when the lock file was deleted: any end between the mark and a
-recorded result (a stop by hand, a crash, a timeout, an error on GoHighLevel's side) counts as an unclear answer, and so
-does any answer that does not clearly carry the new draft (no id at results.post._id, "success": false, an empty answer,
-"queued"). The video is then not listed, approved or sent again until the member has looked in Social Planner and
+recorded result (a stop by hand, a crash, a timeout, a reset, an error on GoHighLevel's side, a 408, 409, 425 or 429)
+counts as an unclear answer, and so does any answer that does not clearly carry the new draft: no id at results.post._id,
+an id that is not one ("undefined", "null", shorter than 8 characters, with a space, or holding the key), "success" that is
+not true, a statusCode of 400 or more in the body, an empty answer, "queued". A create is sent once and never again by the
+same run. The video is then not listed, approved or sent again until the member has looked in Social Planner and
 yt_log.py wrote records what is there (--ref or --not-added). wrote can also correct a record later, in either
-direction. A look at the posts already in Social Planner is one more guard, not the only one.
+direction, and works from youtube/ghl/<id>.json when the list is no longer in the log. An item left alone for that reason
+is named on a line of its own in every later run, in yt_log.py status, and by approve --withdraw and unlock: none of them
+says "nothing will be sent" for it. A look at the posts already in Social Planner is one more guard, not the only one.
 With more than one YouTube account connected, the list itself must name the account (yt_log.py drafts --account), so the
 member's yes covers which channel the draft goes to.
 
@@ -58,7 +62,7 @@ import urllib.parse  # noqa: E402
 import urllib.request  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-VERSION = "1.2"
+VERSION = "1.3"
 PY = "py" if os.name == "nt" else "python3"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
@@ -70,7 +74,11 @@ if getattr(yc, "VERSION", None) != VERSION:
     print("NEXT: Set up the YouTube Engine on this computer again (SKILL.md, Set up on this computer), then run this again.")
     sys.exit(2)
 
-POST_ID = re.compile(r"[A-Za-z0-9_-]{6,64}")  # the id of a new post, as references/ghl-endpoints.md records it (results.post._id)
+POST_ID = re.compile(r"[A-Za-z0-9_-]{8,64}")  # the id of a new post, as references/ghl-endpoints.md records it (results.post._id)
+NOT_AN_ID = ("undefined", "null", "none", "nil", "nan", "false", "true")  # what a broken answer puts where an id belongs
+# A create answered with one of these may still have been taken (a timeout, a conflict that says it already exists, "too
+# early", "too many requests" after the request went in): the answer is unclear, never "nothing was made".
+UNCLEAR_CODES = (408, 409, 425, 429)
 API = "https://services.leadconnectorhq.com"
 API_HOST = "services.leadconnectorhq.com"
 # name: (method, path, the key permission it needs, the Version header its page documents). Every one is in
@@ -230,8 +238,8 @@ class GHL:
         self.base = base
 
     def call(self, name, body=None):
-        """One call. Reads are asked again after an error on GoHighLevel's side; a write is never sent twice (only a 429,
-        which GoHighLevel answers before doing anything, is waited out)."""
+        """One call. Reads are asked again after an error on GoHighLevel's side or a "too many requests"; a write is sent
+        once and never again, whatever the answer."""
         method, path, scope, version = ENDPOINTS[name]
         url = self.base + path.replace("{locationId}", urllib.parse.quote(self.loc, safe=""))
         headers = {"Authorization": "Bearer " + self.token, "Version": version, "Accept": "application/json",
@@ -267,7 +275,7 @@ class GHL:
                     wait = min(float(wait) / 1000.0, 10.0)
                 except (TypeError, ValueError):
                     wait = 2.0 * (attempt + 1)
-                if e.code == 429 and not last:
+                if e.code == 429 and read and not last:   # a create is never sent a second time, whatever the answer
                     time.sleep(wait * self.pause)
                     continue
                 if e.code >= 500 and read and not last:
@@ -303,7 +311,10 @@ class GHL:
         label = LABELS.get(scope, scope)
         perm = ("In GoHighLevel, open Settings, then Private Integrations, and edit the Build Room integration (the one the Key Ring "
                 "saved). Turn on {} ({}), then save. The key stays the same. Then run this again.".format(label, scope))
-        nothing = "Nothing was changed."
+        nothing = "Nothing was changed." if name in READS else "Nothing was made in Social Planner (the log keeps a note of the try)."
+        if name not in READS and (code in UNCLEAR_CODES or code >= 500):
+            return Doubt("GoHighLevel answered {} for {}{}. That does not say whether the draft was made, so it may or may not have been made. "
+                         "Nothing more was sent.".format(code, WHAT[name], ": " + msg if msg else ""), "")
         if 300 <= code < 400:
             return Stop("GoHighLevel answered with a redirect ({}) to another address. The key is never sent on to another address, "
                         "so nothing more was sent.".format(code), "Make sure GHL_API_BASE is not set, then run the same command again.")
@@ -388,7 +399,7 @@ def already_there(g, account, item):
             det = dct(x.get("youtubePostDetails")) if isinstance(x, dict) else {}
             if isinstance(x, dict) and (x.get("accountId") == account["id"] or account["id"] in lst(x.get("accountIds"))) \
                     and str(det.get("title") or "").strip() == item["title"] and str(x.get("summary") or "").strip() == item["summary"]:
-                return str(x.get("_id") or x.get("id") or "there")
+                return clear_id(x.get("_id"), g.token) or clear_id(x.get("id"), g.token) or "there"
         if len(got) < 100:
             return None
         skip += 100
@@ -487,14 +498,41 @@ def check_item(yl, log, shown, lid, n, yes, again, nothing="Nothing was changed.
     return ("todo", item, entry)
 
 
-def new_post_id(got):
+def clear_id(ref, key=""):
+    """ref when it reads as the id of a post, else None: a text of 8 to 64 letters, digits, "_" or "-", with no white space,
+    that is not a word a broken answer puts there ("undefined", "null") and does not hold the key. An id that holds the
+    key is never printed and never stored."""
+    if not isinstance(ref, str) or not POST_ID.fullmatch(ref) or ref.lower() in NOT_AN_ID:
+        return None
+    if any(k and k.lower() in ref.lower() for k in [key] + SECRETS):
+        return None
+    return ref
+
+
+def said_no(got):
+    """True when the body of a 2xx answer itself says the call did not work: "success" that is false, "false", 0 or "0"
+    (anything but a plain true), or a statusCode or status of 400 or more."""
+    if "success" in got and not (got["success"] is True or str(got["success"]).strip().lower() in ("true", "1", "yes", "ok")):
+        return True
+    for k in ("statusCode", "status", "status_code", "code"):
+        v = got.get(k)
+        if isinstance(v, bool):
+            continue
+        if isinstance(v, (int, float)) and v >= 400:
+            return True
+        if isinstance(v, str) and re.fullmatch(r"\s*[4-9]\d\d\s*", v):
+            return True
+    return "error" in got and bool(got["error"]) and got.get("success") is not True
+
+
+def new_post_id(got, key=""):
     """The id of the draft a create answer carries, or None. Only an answer that clearly carries the new post counts as
-    made: a 2xx whose body has results.post._id (references/ghl-endpoints.md) and does not say success: false."""
-    if not isinstance(got, dict) or got.get("success") is False:
+    made: a 2xx whose body has results.post._id (references/ghl-endpoints.md) in the form of an id (clear_id) and does
+    not itself say the call went wrong (said_no)."""
+    if not isinstance(got, dict) or said_no(got):
         return None
     post = dct(dct(got.get("results")).get("post"))
-    ref = post.get("_id")
-    return ref if isinstance(ref, str) and POST_ID.fullmatch(ref) else None
+    return clear_id(post.get("_id"), key)
 
 
 def draft_once(args):
@@ -516,13 +554,40 @@ def draft_once(args):
                        "Show the member the list, ask for their yes in a turn of its own, and record it: {} approve --list {} --words-file youtube/inbox/yes.txt".format(
                            yc.script("yt_log.py"), lid))
     todo, done = [], []
-    for n in numbers:
-        what, a, b = check_item(yl, log, shown, lid, n, yes, again)
-        if what == "done":
-            done.append(a)
-        else:
-            todo.append((n, a, b))
+    # An item this run was not asked to send (its yes was withdrawn, or it was left out) whose create request went out
+    # before with no recorded result is never skipped without a word: a draft for it may already be in Social Planner.
+    alone = []
+    for k in sorted(int(x) for x in shown["items"] if str(x).isdigit()) if yes else []:
+        if k in numbers and not raw and yl.last_writes(shown).get(k, {}).get("status") == "not-added":
+            # settled by the member (wrote --not-added): it is not in doubt and it does not hold up the rest of the list
+            numbers = [x for x in numbers if x != k]
+            alone.append((None, "Not sent: item {} was recorded as not in Social Planner. To try it again, show a new list and ask for a new yes: {}".format(k, again)))
+            continue
+        st = yl.open_try(log, shown, k) if k not in numbers else None
+        if st:
+            alone.append((k, "Left alone: " + yl.may_exist(lid, k, dct(shown["items"].get(str(k))).get("video"), st) + " Nothing was sent for it now. To settle it: " +
+                          yl.look_and_record(lid, k)))
+    try:
+        for n in numbers:
+            what, a, b = check_item(yl, log, shown, lid, n, yes, again)
+            if what == "done":
+                done.append(a)
+            else:
+                todo.append((n, a, b))
+    except Stop as e:
+        for _, x in alone:
+            print(hide(x))
+        if yes and len(numbers) > 1 and "no clear answer" in e.msg:
+            e.nxt += " This run stopped at that item, so the items after it were not sent: once it is settled with wrote, run the same command again and it sends the rest."
+        raise
+    nothing_made = not done   # no item of this run is a draft already
+    done = [x for _, x in alone] + done
     if not todo:
+        if any(k is not None for k, _ in alone):
+            return finish(done, "Nothing was sent. Do not tell the member that nothing is in Social Planner: " + " ".join(
+                "For item {}: {}".format(k, yl.look_and_record(lid, k)) for k, _ in alone if k is not None), 1 if nothing_made else 0)
+        if alone and nothing_made:
+            return finish(done + ["Nothing was sent."], "To draft it after all, show a new list and ask for a new yes: " + again, 1)
         return finish(done or ["Nothing to do."], "Nothing to send. The member finishes each draft in Social Planner with their own hands.")
     g = GHL()
     listed = sorted({str(e.get("account")) for _, _, e in todo if e.get("account")})
@@ -575,36 +640,41 @@ def draft_once(args):
             for x in lines:
                 print(hide(x))
             raise
-        IN_FLIGHT[:] = [(lid, n, again)]
+        IN_FLIGHT[:] = [(lid, n, again, item["video"])]
+        ref, err = None, None
         try:
             got = g.call("post_create", body_for(item, account))
-            ref = new_post_id(got)
+            ref = new_post_id(got, g.token)
             if ref is None:   # a 2xx that does not clearly carry the new draft is not a draft made
-                raise Doubt("GoHighLevel answered, but the answer does not carry the new draft (no id where its documentation puts one), so it may or may "
-                            "not have been made. Nothing more was sent.", "")
-        except Doubt as e:
+                raise Doubt("GoHighLevel answered, but the answer does not clearly carry the new draft (no id in the form of one where its documentation puts it, "
+                            "or the answer itself says the call did not work), so it may or may not have been made. Nothing more was sent.", "")
+        except Stop as e:
+            err = e
+        # The result goes onto the log as it is on disk now, never onto an older copy. When the log (or the list in it) is
+        # gone or does not load at this moment, the run never says "nothing was changed": the request went out.
+        try:
             log, shown = fresh_list(yl, lid)
+        except Stop as lost:
+            return lost_log(lines, lid, n, item, again, ref, err, lost.msg.split(" Nothing was changed.")[0])
+        if isinstance(err, Doubt):
             yl.mark_try(log, lid, n, entry, "unclear")
             IN_FLIGHT[:] = []
-            stop_here(Doubt(e.msg, doubt_next(lid, n, again)))
-        except Refusal as e:
-            log, shown = fresh_list(yl, lid)
+            stop_here(Doubt(err.msg, doubt_next(lid, n, again)))
+        if isinstance(err, Refusal):
             yl.mark_try(log, lid, n, entry, "refused")  # a clear no: nothing was made, so nothing is in doubt
             IN_FLIGHT[:] = []
             stop_here(Stop("{} Nothing was made for item {}. This part is beta: it is not confirmed that Social Planner takes a YouTube "
-                           "draft{}.".format(e.msg, n, " with no video file" if not item["media"] else " in this form"),
+                           "draft{}.".format(err.msg, n, " with no video file" if not item["media"] else " in this form"),
                            "Publish this one by hand: {} build {}, then the member follows the page in YouTube Studio.{}".format(
                                yc.script("yt_page.py"), item["file"],
                                "" if item["media"] else " Or save a hosted https link to the video file in youtube/inbox/media-{}.txt, show a new list and "
                                                        "ask for a new yes.".format(item["video"]))))
-        except Stop as e:  # a clear answer that is not a draft (the key, a permission, too many requests): nothing was made
-            log, shown = fresh_list(yl, lid)
+        if err is not None:  # a clear answer that is not a draft (the key, a permission): nothing was made
             yl.mark_try(log, lid, n, entry, "refused")
             IN_FLIGHT[:] = []
-            stop_here(Stop(e.msg, e.nxt if "same command again" not in e.nxt else (
+            stop_here(Stop(err.msg, err.nxt if "same command again" not in err.nxt else (
                 "GoHighLevel took nothing, so nothing was made and the member's yes still stands. Wait a few minutes, "
                 "then send it: {} draft --list {} --items {} --yes".format(yc.script("ghl_youtube.py"), lid, n))))
-        log, shown = fresh_list(yl, lid)   # the result goes onto the log as it is on disk now, never onto an older copy
         yl.record_draft(log, lid, n, entry, ref, "created")
         IN_FLIGHT[:] = []
         lines.append("Draft made in Social Planner: item {} (\"{}\", ref {}), on \"{}\".".format(n, item["title"][:80], ref, account.get("name") or account["id"]))
@@ -613,6 +683,32 @@ def draft_once(args):
     lines.append(AFTER)
     return finish(lines, "Tell the member each draft is in Social Planner and what is left for them to do there and in YouTube Studio. "
                          "After it is public: {} published --id <id>".format(yc.script("yt_log.py")))
+
+
+def lost_log(lines, lid, n, item, again, ref, err, why):
+    """The create request for an item went out, and the log could not be read afterwards (it is gone, or it no longer holds
+    the list). Says what is known and never "nothing was changed". The "about to send" mark is still in
+    youtube/ghl/<id>.json, so the video is not listed or sent again until yt_log.py wrote records what the member saw;
+    wrote works from that record when the list is no longer in the log."""
+    vid = item["video"]
+    why = ("youtube/log.json is gone" if "no YouTube Engine log" in why else "youtube/log.json no longer holds list {}".format(lid) if "no draft list" in why
+           else why.rstrip("."))
+    IN_FLIGHT[:] = []
+    for x in lines:
+        print(hide(x))
+    log_tool = yc.script("yt_log.py")
+    back = "If the log is gone, make it again first ({} init). Then ".format(log_tool)
+    if ref is not None:
+        return finish(["STOPPED: a draft was made in Social Planner for item {} ({}, ref {}), but the log could not be read afterwards ({}), so it is not written "
+                       "down there. Nothing more was sent.".format(n, vid, ref, why)],
+                      back + "record it: {} wrote --list {} --item {} --ref {}".format(log_tool, lid, n, ref), 1)
+    if isinstance(err, Doubt) or err is None:
+        return finish(["STOPPED: a create request went out for item {} ({}), and the log could not be read afterwards ({}). A draft may or may not be in Social "
+                       "Planner. Nothing more was sent.".format(n, vid, why)],
+                      back + doubt_next(lid, n, again)[0].lower() + doubt_next(lid, n, again)[1:], 1)
+    return finish(["STOPPED: {} Nothing was made for item {} ({}). The log could not be read afterwards ({}), so the \"about to send\" mark for it is still on file "
+                   "in youtube/ghl/{}.json.".format(err.msg, n, vid, why, vid)],
+                  back + "clear the mark: {} wrote --list {} --item {} --not-added".format(log_tool, lid, n), 1)
 
 
 def doubt_next(lid, n, again):
@@ -633,6 +729,8 @@ def main(argv):
     except Bad as e:
         return finish([str(e)], "Run: {} {} with the right options (see the top of ghl_youtube.py).".format(yc.script("ghl_youtube.py"), argv[0]), 2)
     except Stop as e:
+        if IN_FLIGHT:   # a stop between a create request and its recorded result is never "nothing was changed"
+            return in_doubt("the run stopped before its result was written down: " + e.msg.split(" Nothing was")[0])
         return finish(["STOPPED: " + e.msg], e.nxt, 1)
     except yc.Damaged as e:
         if IN_FLIGHT:
@@ -656,8 +754,8 @@ def main(argv):
 
 def in_doubt(why):
     """A stop after a create request went out and before its result was recorded: the draft may or may not exist."""
-    lid, n, again = IN_FLIGHT[0]
-    return finish(["STOPPED: the run ended while a draft was being made for item {} ({}), so it may or may not be in Social Planner. Nothing more was sent.".format(n, why)],
+    lid, n, again, vid = IN_FLIGHT[0]
+    return finish(["STOPPED: the run ended while a draft was being made for item {} ({}; {}), so it may or may not be in Social Planner. Nothing more was sent.".format(n, vid, why)],
                   doubt_next(lid, n, again), 1)
 
 
