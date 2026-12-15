@@ -1,7 +1,7 @@
 ---
 name: buildroom-autopilot
 description: |
-  Two ways in. "Build my foundation" fills the Business File in one go: research first, a few gap questions, then the ideal client, offer and positioning for one review, and it stops. "Run autopilot" drafts the rest (offer page, funnel, opt-in page, sales script, follow-up, lead gen) only after that foundation is approved. Use for "build my foundation," "build my business file," "construye mi base," "run autopilot," "run the whole build," or "build everything for me."
+  Two ways in. "Build my foundation" fills the Business File in one go: research first, a few gap questions, then the ideal client, positioning and offer for one review, and it stops. "Run autopilot" drafts the rest (offer page, funnel, opt-in page, sales script, follow-up, lead gen) only after that foundation is approved. Use for "build my foundation," "build my business file," "construye mi base," "run autopilot," "run the whole build," or "build everything for me."
 ---
 
 # Build Room: Autopilot
@@ -14,12 +14,12 @@ The member trades hours of interviews for one review. That trade only works when
 
 The foundation comes first. It is what fills the Business File that every other tool reads, so nothing after it is drafted until the member has reviewed and approved it.
 
-- **"Build my foundation"** (also "build my business file", "run the foundation", "set up my foundation", "Construye mi base"): the foundation run. Research first, then the few questions nobody but the member can answer, then the ideal client, the offer and the positioning, then one review. After the member's go-ahead, §2, §3 and §4 go into the Business File, and the run **stops there**. Phases 0 to 3.
+- **"Build my foundation"** (also "build my business file", "run the foundation", "set up my foundation", "Construye mi base"): the foundation run. Research first, then the few questions nobody but the member can answer, then the ideal client, the positioning and the offer, then one review. After the member's go-ahead, §2, §3 and §4 go into the Business File, and the run **stops there**. Phases 0 to 3.
 - **"Run autopilot"** (also "run the whole build", "build everything for me"): the rest. It drafts the offer page, funnel, opt-in page, sales script, follow-up and a lead gen module, and only on a foundation that is already approved. Phases 4 and 5.
 
 **The gate.** Before anything in Phase 4, run `autopilot.py gate --dir autopilot --business-file BUILDROOM_BUSINESS_FILE.md`. It passes in two cases only: a foundation run in `autopilot/run.json` has the member's go-ahead, or §2, §3 and §4 of the Business File are all built (`complete`, or `provisional` from the sessions that build them; what the Discovery Engine seeds from research does not count). When it refuses, say so plainly, in words like these:
 
-> "Autopilot writes your offer page, funnel and the rest from your ideal client, your offer and your positioning, and those are not in your Business File yet. Every later draft is only as good as that file, so the foundation comes first. Want me to build it now? It is research first, a few questions, then one page for you to review."
+> "Autopilot writes your offer page, funnel and the rest from your ideal client, your positioning and your offer, and those are not in your Business File yet. Every later draft is only as good as that file, so the foundation comes first. Want me to build it now? It is research first, a few questions, then one page for you to review."
 
 On a yes, run the foundation flow below. After the go-ahead on the review, ask once: "Your foundation is approved. Do you want me to carry on and draft the rest now, or stop here?" On a yes, `autopilot.py plan --dir autopilot --rest` and go on to Phase 4. On anything else, close as a foundation run does. Never draft Phase 4 on a missing foundation. There is no phrase and no flag that gets around this. The thin-file choice in Phase 0 is only about how much is known going into the foundation.
 
@@ -86,7 +86,7 @@ Record each answer as they give it: `autopilot.py decide --dir autopilot --key <
 
 ### Phase 2: The foundation
 
-Run, in the order `autopilot.py next` gives: Audience Insight (when there is web access), Ideal Client Avatar, Signature Offer, Positioning & Messaging. Each time, `next` prints the session's scope and the standing rules. Run each as `autopilot-method.md` describes under "Running a session without the member". Record each with `autopilot.py done`.
+Run, in the order `autopilot.py next` gives: Audience Insight (when there is web access), Ideal Client Avatar, Positioning & Messaging, Signature Offer. Positioning comes before the offer: it is drafted from the avatar and what is already known about the offer (§1, the research, the Phase 1 answers), and the offer is then documented to agree with it. A run planned before this order carries on in the order it was planned; `next` never reorders a run. Each time, `next` prints the session's scope and the standing rules. Run each as `autopilot-method.md` describes under "Running a session without the member". Record each with `autopilot.py done`.
 
 If one of the three core sessions cannot be drafted honestly, stop and tell the member what is missing. Do not go around it.
 
@@ -101,7 +101,7 @@ This is the one stop, and it is the moment the member decides whether to trust t
 5. When they say go, record it: `autopilot.py approve --words "<what they said>"`. Never record a go-ahead they did not give. If it lists steps that lean on something the member does not have, ask once whether to run them or leave them out (`autopilot.py leave-out`). That is the last question of the run.
 6. Now write §2, §3 and §4 of the Business File, as the method's Business File section says.
 7. **A foundation run stops here.** `autopilot.py next` says the foundation run is finished. Add one §8 row for the foundation run, then close in three short lines, in the member's terms, and nothing more:
-   - Their foundation is in their Business File: their ideal client, their offer and their positioning, each line marked with where it came from.
+   - Their foundation is in their Business File: their ideal client, their positioning and their offer, each line marked with where it came from.
    - Two baseline pieces are worth doing by hand next, because only they can answer them: **"Build my compass"** and **"Set up my brand kit"**.
    - **"Run autopilot"** will now draft the rest (offer page, funnel, opt-in page, sales script, follow-up and a lead gen plan) whenever they want.
    The one exception is a member who came in through "Run autopilot" and was sent through the foundation by the gate: ask them once whether to carry on now, as the gate section says.

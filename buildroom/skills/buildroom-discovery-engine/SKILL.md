@@ -91,7 +91,7 @@ Only once the answer sheet is complete (or, for a prospect, the assumptions are 
    - **Client:** the client's own Business File §1–§4 seeded from the sheet, in the client's folder. The member's file gets §8 and, on request, one §13 row.
    - **Prospect:** one line in §14's pipeline tracker if §14 exists; §8. Nothing else.
 3. Emit the entire updated file in one code block with the "what changed" summary.
-4. Close by naming the next session. Own business: the one the navigator would name. Where the member has a folder and §2 to §4 are not built yet, that is **"Build my foundation"**; otherwise usually **Ideal Client Avatar** to harden §2 or **Signature Offer** if §3 is thin. If a foundation run started this session, name nothing and hand back to it. Client: the two or three friction points, each routed to the Build Room session that would fix it, as the level-one build to propose. Prospect: "book the call; bring the transcript back here."
+4. Close by naming the next session. Own business: the one the navigator would name. Where the member has a folder and §2 to §4 are not built yet, that is **"Build my foundation"**; otherwise the first foundation session still to do, in the foundation order: **Ideal Client Avatar** to harden §2, then **Positioning & Messaging** (§4), then **Signature Offer** (§3). Name **Signature Offer** ahead of its turn only when `discover.py ready` does, because what is known about the offer is thin. If a foundation run started this session, name nothing and hand back to it. Client: the two or three friction points, each routed to the Build Room session that would fix it, as the level-one build to propose. Prospect: "book the call; bring the transcript back here."
 
 ## Voice & Style Rules
 

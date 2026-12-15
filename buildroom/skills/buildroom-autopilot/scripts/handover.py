@@ -31,8 +31,8 @@ NEXT_UP = keeper.NEXT_UP
 FOR = {
     "audience-insight": "The words your clients use in public, with where each was found.",
     "ideal-client-avatar": "Who you serve, in enough detail to write to one person.",
-    "signature-offer": "What you sell: the promise, the journey, the price and the pitch.",
     "positioning-messaging": "Where you stand, and why someone picks you.",
+    "signature-offer": "What you sell: the promise, the journey, the price and the pitch.",
     "offer-deep-dive": "Your offer pressure-tested: value, guarantee and the numbers behind it.",
     "offer-page-copy": "The page that does the selling when you are not in the room.",
     "funnel-map": "The path from stranger to client, and the emails where there is something to send.",
@@ -191,7 +191,7 @@ def build(run, folder, page_dir, business):
         link = f' <a href="{E(os.path.relpath(reveal.resolve(), page_dir.resolve()).replace(os.sep, "/"), quote=True)}">Open your foundation page</a>.' if reveal.is_file() else ""
         when = ("It was already in your Business File, from your own sessions, so this run started from it." if approved and approved.get("source") == keeper.BY_HAND
                 else f"You approved it on {E(str(approved.get('date', '')))}: “{E(str(approved.get('words', '')))}”" if approved else "It has not been approved yet, so nothing after it has run.")
-        o.append(f'<section><div class="card hero"><h3>Your foundation: who you serve, what you sell, where you stand</h3><p>{when}{link}</p></div></section>')
+        o.append(f'<section><div class="card hero"><h3>Your foundation: who you serve, where you stand, what you sell</h3><p>{when}{link}</p></div></section>')
 
     if made:
         o.append('<section><div class="num">Drafted for you</div><h2>Your drafts</h2><p class="sub">In the order they were built. Each one reads what came before it.</p><div class="grid">')

@@ -5,16 +5,16 @@ The Build Room (AI Momentum Labs) is a monthly-theme, weekly-session program for
 ## Sequences and sessions
 
 ### Foundation sequence — Offer Clarity & Positioning
-Run in order. Everything else in the program stands on these.
+Run in order: Ideal Client Avatar, then Positioning & Messaging, then Signature Offer. Positioning comes before the offer, so the offer is built to match the position. The Business File section numbers do not follow that order and do not change: §3 is still Signature Offer and §4 is still Positioning & Messaging. Everything else in the program stands on these.
 
 | # | Session | Skill | Builds (file §) | Requires |
 |---|---|---|---|---|
 | 1 | Ideal Client Avatar | `buildroom-ideal-client-avatar` | §2 | — |
-| 2 | Signature Offer | `buildroom-signature-offer` | §3 | §2 |
-| 3 | Positioning & Messaging | `buildroom-positioning-messaging` | §4 | §2 §3 |
+| 2 | Positioning & Messaging | `buildroom-positioning-messaging` | §4 | §2 (uses §3 when it is already built; otherwise works from §1) |
+| 3 | Signature Offer | `buildroom-signature-offer` | §3 | §2 (best with §4, which it is built to agree with) |
 | 4 | Offer Page Copy | `buildroom-offer-page-copy` | §5 | §2 §3 §4 |
 
-**One command for the foundation.** "Build my foundation" (the foundation run of `buildroom-autopilot`) does sessions 1 to 3 in one go: research first (it starts the Discovery Engine session itself), the few questions nobody but the member can answer, then the ideal client, the offer and the positioning, shown on one review page. After the member's go-ahead it writes §2, §3 and §4 and stops. It needs a folder (Cowork, Claude Code or Codex). In a plain chat, the same three sessions are run by hand, in order. The baseline extras worth doing by hand straight after are Compass ("Build my compass") and Brand Kit ("Set up my brand kit").
+**One command for the foundation.** "Build my foundation" (the foundation run of `buildroom-autopilot`) does sessions 1 to 3 in one go: research first (it starts the Discovery Engine session itself), the few questions nobody but the member can answer, then the ideal client, the positioning and the offer, shown on one review page. After the member's go-ahead it writes §2, §3 and §4 and stops. It needs a folder (Cowork, Claude Code or Codex). In a plain chat, the same three sessions are run by hand, in that order: avatar, positioning, offer. A member who built §3 before §4 under the earlier order has nothing to redo: their next session is simply the one still missing. The baseline extras worth doing by hand straight after are Compass ("Build my compass") and Brand Kit ("Set up my brand kit").
 
 ### Funnel sequence — Automation & Funnels
 Run after the foundation (needs at least §2 and §3 to produce strong output).
@@ -164,7 +164,7 @@ Capture turns a raw brainstorm (board export, transcript, notes) into outcome re
 | Finish It | `buildroom-finish-it` | The finishing crew for an existing project: snapshot, audit (STATE.md), the owner's questions, scope cut to the smallest shippable version (GOAL.md, LATER.md), then Build It's crew and a ship checklist. |
 | Build It | `buildroom-build-it` | The finishing crew for a new idea: brainstorm, Pursue Goal (GOAL.md), then planner, builder, QA, four reviewers, a five-persona panel seeded from §2, docs and a release judge. |
 | Continuity System | `buildroom-continuity` | From community member Jenn: PROJECT, STATE and DECISIONS in `projects/<name>/continuity/` keep any long project resumable across threads and between Claude and Codex. Reads the Business File, never writes it. |
-| Autopilot | `buildroom-autopilot` | Two ways in. "Build my foundation" is the foundation run: research first (it starts the Discovery Engine session itself when there is no ledger), the gap questions, then the ideal client, offer and positioning drafted without interviewing the member, one stop for them to review the Foundation Reveal page, §2 to §4 written on their go-ahead, and it stops. "Run autopilot" drafts the rest (offer page, funnel, lead capture, sales script, follow-up and one lead gen module) straight through, ending with a Your Build page, and only on an approved foundation: an approved foundation run, or §2, §3 and §4 built by hand. Without one it says so and offers to build the foundation first. Needs a folder (Cowork, Claude Code or Codex). It refuses to start on a thin file without the member's own choice. Every section it writes is `provisional`. It never publishes, sends or spends, and it lists the sessions that need the member with the phrase that starts each. |
+| Autopilot | `buildroom-autopilot` | Two ways in. "Build my foundation" is the foundation run: research first (it starts the Discovery Engine session itself when there is no ledger), the gap questions, then the ideal client, positioning and offer drafted without interviewing the member, one stop for them to review the Foundation Reveal page, §2 to §4 written on their go-ahead, and it stops. "Run autopilot" drafts the rest (offer page, funnel, lead capture, sales script, follow-up and one lead gen module) straight through, ending with a Your Build page, and only on an approved foundation: an approved foundation run, or §2, §3 and §4 built by hand. Without one it says so and offers to build the foundation first. Needs a folder (Cowork, Claude Code or Codex). It refuses to start on a thin file without the member's own choice. Every section it writes is `provisional`. It never publishes, sends or spends, and it lists the sessions that need the member with the phrase that starts each. |
 | Discovery Engine | `buildroom-discovery-engine` | The founder's Magic Business Genie (36 questions + ten prompts) rebuilt per the 2026-10-07 co-design: research first, score and confirm, scripted gaps, then the prompts. Three subjects: own business, client (separate file), prospect (brief). For the member's own business it runs Deep Discovery: agree what may be read, research their files, public footprint and market, keep a sourced ledger, show "What I found," ask at most ten questions, and give a readiness guide. For a member with little written down it runs a short interview instead ("Interview me about my business") and hands back their business on one page, in their own words. |
 
 ### Sessions kept as notes, not skills
@@ -179,8 +179,8 @@ When routing, give the member the exact words to start the session:
 
 - Build Room OS (this navigator, and the five-minute onboarding other sessions send a member back to) → "Where do I start?"
 - Ideal Client Avatar → "Help me build my ideal client avatar" · "Help me describe my best customer"
-- Signature Offer → "Help me build my signature offer"
 - Positioning & Messaging → "Help me position my business"
+- Signature Offer → "Help me build my signature offer"
 - Offer Page Copy → "Write my offer page"
 - Funnel Map → "Help me map my funnel"
 - Lead Capture → "Help me build my opt-in page"
@@ -239,7 +239,7 @@ When a member asks for something no current skill covers (e.g. client delivery s
 
 1. **The file is the map.** Section statuses tell you exactly where the member is. Never make them re-explain their progress.
 2. **One recommendation.** Members come confused; give them the single next session and why — not a menu.
-3. **Goal-first routing.** "I want X" → find X's section, walk its `Requires` chain back to the first gap, and show the path: "Sales page needs avatar → offer → positioning. You have the avatar. Next: Signature Offer, then two sessions later you're writing the page."
+3. **Goal-first routing.** "I want X" → find X's section, walk its `Requires` chain back to the first gap, and show the path: "Sales page needs avatar → positioning → offer. You have the avatar. Next: Positioning & Messaging, then two sessions later you're writing the page."
 4. **Hypothesis language is debt too.** If §2's sourced bank is empty and the member is heading for §5 or §7, route to Audience Insight first: a landing page built on guessed customer words ships guesses to real prospects.
 4b. **Provisional debt counts as a gap.** A `provisional` section works, but flag it: the session that hardens it is usually worth running before building higher.
 5. **Ship-state beats build-state.** If §5 or §7 says `draft` for weeks, the highest-value "next session" may be: publish what's built. Say so.

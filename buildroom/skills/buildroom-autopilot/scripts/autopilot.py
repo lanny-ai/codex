@@ -36,8 +36,8 @@ from pathlib import Path
 TOOLS = [
     ("audience-insight", "Audience Insight", "Find the words my clients actually use", "foundation", "public research; skipped when there is no web access"),
     ("ideal-client-avatar", "Ideal Client Avatar", "Help me build my ideal client avatar", "foundation", ""),
-    ("signature-offer", "Signature Offer", "Help me build my signature offer", "foundation", ""),
     ("positioning-messaging", "Positioning & Messaging", "Help me position my business", "foundation", ""),
+    ("signature-offer", "Signature Offer", "Help me build my signature offer", "foundation", ""),
     ("offer-page-copy", "Offer Page Copy", "Write my offer page", "auto", ""),
     ("funnel-map", "Funnel Map", "Help me map my funnel", "auto", ""),
     ("lead-capture", "Lead Capture", "Help me build my opt-in page", "auto", ""),
@@ -91,8 +91,8 @@ TOOL = {t[0]: t for t in TOOLS}
 SCOPE = {
     "audience-insight": "Public research only: the words buyers use, each with its source. No interviews.",
     "ideal-client-avatar": "The avatar from what is known. Leave out anything that asks you to imagine clients: no invented complaints, no 'as if you interviewed 50', no testimonial fragments, no revenue or years figures, no imagined scenes (a typical Tuesday, thoughts at 11pm). Guessed phrases go under hypothesis language, never in quotation marks.",
-    "signature-offer": "Document the offer as it stands: name, promise, how it runs, phases, deliverables, price, guarantee. Do not set dollar values per deliverable, price tiers, price anchors, cost-of-problem math or new guarantee options. Those are the member's, in Offer Deep Dive.",
-    "positioning-messaging": "Positioning from the avatar and the offer. No claims about competitors you have not seen. Taglines and statements are drafts.",
+    "positioning-messaging": "Positioning from the avatar and what is already known about the offer: the Business Snapshot (§1), the research and what the member said at the start, or §3 where the offer is already drafted. Do not send the member to build the offer first, and do not invent offer details: what is not known is a marked gap. No claims about competitors you have not seen. Taglines and statements are drafts.",
+    "signature-offer": "Document the offer as it stands: name, promise, how it runs, phases, deliverables, price, guarantee. Where the positioning is already drafted, the offer agrees with it: the same buyer, the same promise, the same words. Do not set dollar values per deliverable, price tiers, price anchors, cost-of-problem math or new guarantee options. Those are the member's, in Offer Deep Dive.",
     "offer-page-copy": "The full page as copy. No cost math, no value stack figures, no composite or 'typical' results. Proof only where permission is recorded as yes. Missing proof is a marked gap, not a made-up story.",
     "funnel-map": "The funnel map and the welcome email sequence. Do not write the opt-in page (Lead Capture does) and do not run any CRM build. If the member has no free resource, there is no opt-in and nobody to welcome: map how people reach them today and how a first call gets booked, write no email sequence, and record the step as partial. Follow-up after a call belongs to Decision Machine.",
     "lead-capture": "The opt-in page copy, the thank-you page and the delivery email. If the free resource does not exist, say so and outline what it would cover; do not write as if it exists. No CRM build, no web application.",
@@ -105,7 +105,7 @@ NEXT_UP = ("brand-kit", "proof-engine", "offer-deep-dive", "compass", "linkedin"
 STATUSES = ("drafted", "partial", "blocked", "skipped")
 DONE_OK = ("drafted", "partial")
 # The three a run cannot go on without. Audience Insight is helpful, not required.
-MUST = ("ideal-client-avatar", "signature-offer", "positioning-messaging")
+MUST = ("ideal-client-avatar", "positioning-messaging", "signature-offer")
 SNAPSHOT = ("What I do", "Who I serve", "Core result I deliver")
 READY_AT = 70
 # The sections of the Business File that are the foundation, and the statuses that count as built.
@@ -114,7 +114,7 @@ BUILT = ("provisional", "complete")
 BY_HAND = "business-file"
 GATE_EXIT = 6
 WHY_FIRST = ("The offer page, the funnel, the opt-in page, the sales script, the follow-up and the lead gen plan are all written from "
-             "the ideal client, the offer and the positioning. Every later draft is only as good as the Business File it reads.")
+             "the ideal client, the positioning and the offer. Every later draft is only as good as the Business File it reads.")
 DRAFTS = "autopilot/drafts/"
 # key: (what it is, whether every later session must be told)
 # What a step leans on. When the member has said there is none, or was never asked, the step would come back
@@ -311,7 +311,7 @@ def plan_rest(a):
     bad = [s for s in a.skip if s not in TOOL or TOOL[s][3] != "auto"]
     if bad:
         die("Cannot skip (not part of the rest of the build): " + ", ".join(bad)
-            + ". The ideal client, the offer and the positioning cannot be skipped. Everything after is built on them.")
+            + ". The ideal client, the positioning and the offer cannot be skipped. Everything after is built on them.")
     state, detail = foundation_state(a.dir, a.business_file)
     if state == "running":
         die(f"A run already exists in {a.dir}. Use 'next' to carry on, or move that folder aside to start a new one.")
@@ -346,7 +346,7 @@ def cmd_plan(a):
     if run_path(a.dir).is_file():
         die(f"A run already exists in {a.dir}. Use 'next' to carry on, or move that folder aside to start a new one.")
     if set(a.skip) & set(MUST):
-        die("The ideal client, the offer and the positioning cannot be skipped. Everything after is built on them.")
+        die("The ideal client, the positioning and the offer cannot be skipped. Everything after is built on them.")
     bad = [s for s in a.skip if s not in TOOL or TOOL[s][3] != "foundation"]
     if bad:
         die("Cannot skip (not part of a foundation run): " + ", ".join(bad))
@@ -518,7 +518,7 @@ def cmd_done(a):
     if a.status in ("partial", "blocked", "skipped") and not (a.note or "").strip():
         die(f"A {a.status} step must say why (--note)." + (" For partial: what was drafted and what was not." if a.status == "partial" else ""))
     if a.status == "skipped" and a.slug in MUST:
-        die("The ideal client, the offer and the positioning cannot be skipped.")
+        die("The ideal client, the positioning and the offer cannot be skipped.")
     s = todo[0]
     s.update(status=a.status, outputs=outs, gaps=a.gaps or [], note=(a.note or "").strip(), finished=date.today().isoformat())
     save(a.dir, run)
@@ -556,7 +556,7 @@ def cmd_leave_out(a):
     if a.slug not in TOOL:
         die(f"Unknown step “{a.slug}”. The steps still waiting are: " + ", ".join(x["slug"] for x in pending(run, "auto")) + ".")
     if not s:
-        die(f"{a.slug} is not a step still waiting in the straight run. The ideal client, the offer and the positioning cannot be left out.")
+        die(f"{a.slug} is not a step still waiting in the straight run. The ideal client, the positioning and the offer cannot be left out.")
     words = (a.words or "").strip()
     if len(words) < 2:
         die("Record what the member actually said (--words). Leaving a step out is their choice.")

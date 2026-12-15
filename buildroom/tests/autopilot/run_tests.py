@@ -47,6 +47,10 @@ def legacy_run(folder, readiness="80", no_web=True):
     """A run.json as the run keeper wrote it before 2026-12-15: the foundation and the rest in one plan, and no "scope"."""
     am = mod(AP, "autopilot_legacy")
     steps = [{"slug": t[0], "stage": t[3], "status": "pending"} for t in am.TOOLS if t[3] in ("foundation", "auto")]
+    # Before 2026-12-15 the offer was drafted before the positioning. An old run keeps the order it was planned in.
+    i, j = [n for n, st in enumerate(steps) if st["slug"] in ("positioning-messaging", "signature-offer")]
+    if steps[i]["slug"] == "positioning-messaging":
+        steps[i], steps[j] = steps[j], steps[i]
     if no_web:
         steps[0].update(status="skipped", note="no web access in this session")
     Path(folder).mkdir(parents=True, exist_ok=True)
@@ -58,6 +62,7 @@ def main():
     am, rm = mod(AP, "autopilot"), mod(RV, "reveal")
 
     # ---- every tool is classified ------------------------------------------------------------
+    sc0 = am.SCOPE
     on_disk = {p.name[len("buildroom-"):] for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()}
     listed = [t[0] for t in am.TOOLS]
     check("plan: every Build Room tool is classified, once, and nothing else", set(listed) == on_disk and len(listed) == len(set(listed)),
@@ -68,8 +73,14 @@ def main():
           all(modes[s] == "needs_you" for s in ("ad-studio", "video-director", "website-design-studio", "proof-engine", "funnel-scorecard", "ops-dashboard", "compass", "hiring-kit")))
     check("plan: the sessions that came back half blank in the trials are the member's to start",
           all(modes[s] == "needs_you" for s in ("offer-deep-dive", "linkedin", "search-answer-engine")))
-    check("plan: the foundation is the avatar, the offer and the positioning, in that order",
-          [t[0] for t in am.TOOLS if t[3] == "foundation"][1:] == ["ideal-client-avatar", "signature-offer", "positioning-messaging"] == list(am.MUST))
+    check("plan: the foundation is the avatar, the positioning and the offer, in that order",
+          [t[0] for t in am.TOOLS if t[3] == "foundation"][1:] == ["ideal-client-avatar", "positioning-messaging", "signature-offer"] == list(am.MUST))
+    check("plan: the section numbers did not move with the order: §2 avatar, §3 offer, §4 positioning",
+          am.FOUNDATION_SECTIONS == ((2, "Ideal Client Avatar"), (3, "Signature Offer"), (4, "Positioning & Messaging")))
+    check("plan: positioning is drafted from the avatar and what is known about the offer, and the offer then agrees with it",
+          "what is already known about the offer" in sc0["positioning-messaging"] and "§1" in sc0["positioning-messaging"] and "Do not send the member to build the offer first" in sc0["positioning-messaging"]
+          and "from the avatar and the offer." not in sc0["positioning-messaging"] and "the offer agrees with it" in sc0["signature-offer"])
+    check("plan: every message names the foundation in the new order", "the ideal client, the positioning and the offer" in AP.read_text() and "the offer and the positioning" not in AP.read_text())
     check("plan: every session a run drafts has a stated scope", all(t[0] in am.SCOPE and len(am.SCOPE[t[0]]) > 40 for t in am.TOOLS if t[3] in ("foundation", "auto"))
           and set(am.SCOPE) == {t[0] for t in am.TOOLS if t[3] in ("foundation", "auto")})
     sc = am.SCOPE
@@ -160,7 +171,13 @@ def main():
     check("done: partial must say what was and was not drafted", done("ideal-client-avatar", "--status", "partial", "--outputs", D + "01.md")[0] != 0)
     check("done: a partly drafted core session is recorded as partial", done("ideal-client-avatar", "--status", "partial", "--outputs", D + "01_ICA.md", "--gaps", "A booking link",
           "--note", "Profile and pains drafted; triggers and objections unknown")[0] == 0)
-    for i, s in enumerate(("signature-offer", "positioning-messaging"), 2):
+    code, out = nxt()
+    check("next: after the avatar comes the positioning, not the offer", code == 0 and out.startswith("NEXT  Positioning & Messaging") and "what is already known about the offer" in out, out)
+    code, out = done("signature-offer", "--status", "drafted", "--outputs", D + "x.md")
+    check("done: the offer cannot be recorded ahead of the positioning", code != 0 and "The step to finish now is positioning-messaging" in out, out)
+    for i, s in enumerate(("positioning-messaging", "signature-offer"), 2):
+        if i == 3:
+            check("next: the offer comes third, and is told to agree with the positioning", nxt()[1].startswith("NEXT  Signature Offer") and "the offer agrees with it" in nxt()[1])
         check(f"done: {s} recorded", done(s, "--status", "drafted", "--outputs", f"{D}0{i}_{s}.md", "--gaps", "A booking link", "a typical client result")[0] == 0)
     code, out = nxt()
     check("next: stops for the review before anything else runs", code == 3 and out.startswith("REVIEW") and "Nothing else runs until then" in out)
@@ -191,7 +208,7 @@ def main():
     check("status: resumable, shows what is done and what is pending", "[drafted] Offer Page Copy" in out and "[partial] Ideal Client Avatar" in out and "[pending] Lead Capture" in out and "approved" in out)
     code, out = run(AP, "report", "--dir", Dr)
     check("report: opens with what to do first, built from the gaps that repeat", out.index("## What to do first") < out.index("## Drafted for you")
-          and "1. A booking link (needed by Ideal Client Avatar, Signature Offer, Positioning & Messaging, Offer Page Copy)" in out, out[:900])
+          and "1. A booking link (needed by Ideal Client Avatar, Positioning & Messaging, Signature Offer, Offer Page Copy)" in out, out[:900])
     check("report: the same gap worded twice is counted once", out.count("A booking link (needed by") == 1)
     check("report: says how ready the file was and what the member said at the start and at the review", "Readiness when it started: 81 out of 100." in out
           and "## What you told me" in out and "**Never claim or promise:** any medical outcome, and doubling anything" in out and "“Looks right, go”" in out)
@@ -208,8 +225,8 @@ def main():
     D2 = tmp / "ap2"
     run(AP, "plan", "--dir", D2, FO, "--readiness", "75", "--no-web")
     run(AP, "done", "--dir", D2, "ideal-client-avatar", "--status", "drafted", "--outputs", D + "a.md")
-    run(AP, "done", "--dir", D2, "signature-offer", "--status", "blocked", "--note", "no confirmed core result to restate")
     run(AP, "done", "--dir", D2, "positioning-messaging", "--status", "drafted", "--outputs", D + "p.md")
+    run(AP, "done", "--dir", D2, "signature-offer", "--status", "blocked", "--note", "no confirmed core result to restate")
     code, out = run(AP, "next", "--dir", D2)
     check("next: a blocked core session stops the run and says to ask the member", code == 4 and "Signature Offer" in out and "Do not go on without it" in out)
     check("approve: cannot approve a foundation with a hole in it", run(AP, "approve", "--dir", D2, "--words", "go")[0] != 0)
@@ -241,6 +258,12 @@ def main():
     check("reveal: every line carries its tag", html.count('class="b drafted"') >= 4 and html.count('class="b files"') >= 4)
     check("reveal: client quotes show where they were found, once", html.count("Call transcript, 2026-09-14") == 1 and "<blockquote>" in html)
     check("reveal: everything is escaped", "Harbor &lt;Coaching&gt;" in html and "&lt;guessing&gt;" in html and "<guessing>" not in html and "<Coaching>" not in html)
+    check("reveal: the page shows the ideal client, then the positioning, then the offer", html.index('id="avatar"') < html.index('id="positioning"') < html.index('id="offer"')
+          and html.index("Part two</div><h2>Where you stand") < html.index("Part three</div><h2>Your offer")
+          and html.index('<fieldset data-part="Your ideal client">') < html.index('<fieldset data-part="Where you stand">') < html.index('<fieldset data-part="Your offer">')
+          and "who you serve, where you stand, what you sell" in html and [p[0] for p in rm.PARTS] == ["avatar", "positioning", "offer"])
+    tx = run(RV, "text", fj)[1]
+    check("reveal: the chat version runs in the same order", tx.index("## Your ideal client") < tx.index("## Where you stand") < tx.index("## Your offer"), tx[:300])
     check("reveal: the three parts, the review form and an explicit go-ahead are there", all(x in html for x in ('id="avatar"', 'id="offer"', 'id="positioning"', "Copy my review",
           'value="Looks right"', 'value="Change this"', 'id="go"', "Go ahead: ")))
     check("reveal: says nothing goes further without the member, and promises no results", "Nothing goes further until you say so." in html and "It does not promise results." in html)
@@ -354,7 +377,7 @@ def main():
     check("next: 'none' for lines never to use is not printed as a rule", "Lines never to use" not in out and "RULE  Never claim or promise: Doubling" in out)
     check("next: everything else the member said is printed as known", "KNOWN  How someone books or buys: Text me on 555 0100" in out)
     D2 = "autopilot/drafts/"
-    for i, sl in enumerate(("ideal-client-avatar", "signature-offer", "positioning-messaging"), 1):
+    for i, sl in enumerate(("ideal-client-avatar", "positioning-messaging", "signature-offer"), 1):
         ap2("done", sl, "--status", "drafted" if sl == "signature-offer" else "partial", "--outputs", f"{D2}0{i}.md", "--note", "mostly blanks", "--gaps", "Your promise in one sentence" if i > 1 else "What your best client struggles with")
     code, out = ap2("next")
     check("next: a foundation that is mostly partial is said plainly at the review", code == 3 and "NOTE  2 of the 3 foundation sessions are only partly drafted" in out and "stop here" in out)
@@ -394,8 +417,8 @@ def main():
     hd = lambda slug, *a: run(AP, "done", "--dir", HA, slug, *a)  # noqa: E731
     run(AP, "plan", "--dir", HA, FO, "--readiness", "74", "--no-web")
     hd("ideal-client-avatar", "--status", "drafted", "--outputs", D + "01_ICA.md", "--gaps", "Two real client <quotes>", "A booking link")
-    hd("signature-offer", "--status", "partial", "--outputs", D + "02_Offer.md", "--gaps", "A booking link", "--note", "Name, promise and price only")
     hd("positioning-messaging", "--status", "drafted", "--outputs", D + "03_Pos.md")
+    hd("signature-offer", "--status", "partial", "--outputs", D + "02_Offer.md", "--gaps", "A booking link", "--note", "Name, promise and price only")
     hp = HA / "Your_Build.html"
     code, out = run(HV, "build", "--dir", HA, hp)
     h0 = hp.read_text()
@@ -554,8 +577,24 @@ def main():
     legacy_run(OLD)
     code, out = run(AP, "gate", "--dir", OLD)
     check("old run: a run.json from before the foundation rule is carried on, not refused", code == 0 and out.startswith("RUNNING") and "ideal-client-avatar" in run(AP, "next", "--dir", OLD)[1])
-    for i, sl in enumerate(am.MUST, 1):
-        run(AP, "done", "--dir", OLD, sl, "--status", "drafted", "--outputs", f"{D}0{i}.md")
+    OLD_ORDER = ("ideal-client-avatar", "signature-offer", "positioning-messaging")
+    old_steps = lambda: [(x["slug"], x["status"]) for x in json.loads((OLD / "run.json").read_text())["steps"]]  # noqa: E731
+    check("old run: it was planned with the offer before the positioning", [x[0] for x in old_steps()][1:4] == list(OLD_ORDER), old_steps()[:4])
+    run(AP, "done", "--dir", OLD, "ideal-client-avatar", "--status", "drafted", "--outputs", D + "01.md")
+    code, out = run(AP, "next", "--dir", OLD)
+    check("old run: with only the avatar done it carries on in the order it was planned, offer next", code == 0 and out.startswith("NEXT  Signature Offer"), out)
+    code, out = run(AP, "done", "--dir", OLD, "positioning-messaging", "--status", "drafted", "--outputs", D + "03.md")
+    check("old run: the new order is not forced onto it", code != 0 and "The step to finish now is signature-offer" in out, out)
+    run(AP, "done", "--dir", OLD, "signature-offer", "--status", "drafted", "--outputs", D + "02.md")
+    before = old_steps()
+    code, out = run(AP, "next", "--dir", OLD)
+    check("old run: with the offer done and the positioning waiting, the positioning is simply next", code == 0 and out.startswith("NEXT  Positioning & Messaging") and "§3 where the offer is already drafted" in out, out)
+    check("old run: asking for the next step reorders nothing and reruns nothing", old_steps() == before and [x[1] for x in before][1:4] == ["drafted", "drafted", "pending"]
+          and run(AP, "status", "--dir", OLD)[1].index("Signature Offer") < run(AP, "status", "--dir", OLD)[1].index("Positioning & Messaging"))
+    check("old run: a finished offer is not asked for again", run(AP, "done", "--dir", OLD, "signature-offer", "--status", "drafted", "--outputs", D + "02.md")[0] != 0 and old_steps() == before)
+    code, out = run(AP, "done", "--dir", OLD, "positioning-messaging", "--status", "drafted", "--outputs", D + "03.md")
+    check("old run: the positioning is recorded and the steps keep their planned order", code == 0 and [x[0] for x in old_steps()][1:4] == list(OLD_ORDER)
+          and all(x[1] == "drafted" for x in old_steps()[1:4]), out)
     check("old run: its own review still stands between the foundation and the rest", run(AP, "next", "--dir", OLD)[0] == 3
           and run(AP, "done", "--dir", OLD, "offer-page-copy", "--status", "drafted", "--outputs", D + "04.md")[0] != 0)
     code, out = run(AP, "approve", "--dir", OLD, "--words", "go")
@@ -571,6 +610,14 @@ def main():
     check("skill: both ways in are in the description, with the foundation's other wordings and the Spanish one",
           all(x in head for x in ('"build my foundation,"', '"build my business file,"', '"construye mi base,"', "only after that foundation is approved")))
     os_sk, road = (ROOT / "skills/buildroom-os/SKILL.md").read_text(), (ROOT / "skills/buildroom-os/references/roadmap.md").read_text()
+    fr = (SK / "references/foundation-reveal.md").read_text()
+    check("skill: the foundation is run as avatar, positioning, offer, and an older run keeps the order it was planned in",
+          "Ideal Client Avatar, Positioning & Messaging, Signature Offer. Positioning comes before the offer" in sk and "A run planned before this order carries on in the order it was planned" in sk
+          and "Ideal Client Avatar, Signature Offer, Positioning & Messaging" not in sk + me and "| Audience Insight (with web access), Ideal Client Avatar, Positioning & Messaging, Signature Offer |" in me
+          and me.index("- **Positioning & Messaging** comes second") < me.index("- **Signature Offer** comes third"))
+    check("skill: no instruction still names the foundation as offer then positioning", not re.search(r"offer and (the |their |your )?positioning", sk + me + fr + os_sk + road)
+          and "It is three parts: who you serve, where you stand, and what you sell." in fr and fr.index("**`positioning`**: `statement`") < fr.index("**`offer`**: `name`")
+          and "sessions 1 to 3" in road and "then the ideal client, the positioning and the offer, shown on one review page" in road)
     dd = (ROOT / "skills/buildroom-discovery-engine/references/deep-discovery.md").read_text()
     check("skill: a foundation run researches first by starting the Discovery Engine session itself, and does not copy its method",
           "**Research first.** A foundation run does its own research. It does not send the member away to do it." in sk
