@@ -221,6 +221,56 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
             for q, want in qs.items():
                 check(f"guide page: {q!r} puts {want} first", o.get(q, [None])[:1] == [want], o.get(q))
             check("guide page: no match offers the phrase to say, with the member's words in it", o.get("empty") == "block" and o.get("say") == "Find me a tool for zzzqqq" and o.get("back") == len(slugs))
+            # ---- navigation: two doors, a list that opens, views, links to one tool, and the setup put away
+            nav_js = Path(tempfile.mkdtemp()) / "nav.cjs"
+            nav_js.write_text(r"""
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const G='file://'+process.argv[2];const out={errs:[]};
+for(const w of [1280,390]){const c=await b.newContext({viewport:{width:w,height:844}});const p=await c.newPage();p.on('pageerror',e=>out.errs.push(String(e)));
+ await p.goto(G);const o=out[w]={};const vis=s=>p.$eval(s,e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0);
+ o.doors=await p.$$eval('.door',d=>d.map(x=>x.getAttribute('href')));o.jump=await p.$$eval('.jump a',d=>d.map(x=>x.getAttribute('href')));
+ o.list=await p.$eval('#tools',e=>e.classList.contains('list'));o.whyHidden=!(await vis('#os .row.why'));
+ await p.click('#os .toggle');o.opened=await vis('#os .row.why')&&await p.$eval('#os .toggle',e=>e.getAttribute('aria-expanded'))==='true';
+ await p.fill('#q','reviews');await p.fill('#q','');o.staysOpen=await p.$eval('#os',e=>e.classList.contains('open'));
+ o.counts=await p.$$eval('.chip',c=>c.map(x=>x.dataset.n).join(','));
+ await p.click('#view [data-view=az]');o.az=await p.$$eval('#tools .card h3',h=>h.map(x=>x.firstChild.textContent));
+ await p.click('#view [data-view=cards]');o.cards=!(await p.$eval('#tools',e=>e.classList.contains('list')))&&await vis('#os .row.why');
+ await p.reload();o.viewKept=await p.$eval('#view [data-view=cards]',e=>e.getAttribute('aria-pressed'));
+ await p.click('#view [data-view=list]');
+ await p.evaluate(()=>scrollTo(0,0));await p.keyboard.press('/');o.slash=await p.evaluate(()=>document.activeElement.id);
+ await p.keyboard.type('zz');await p.keyboard.press('Escape');o.esc=await p.$eval('#q',e=>e.value);
+ await p.click('.door[href="#find"]');o.doorFocus=await p.evaluate(()=>document.activeElement.id);
+ await p.click('#hide-setup');o.hidden=!(await vis('#setup'))&&!(await vis('#example'))&&!(await vis('.doors'))&&await vis('#setup-slim');o.startCat=await vis('#start');
+ await p.reload();o.hiddenKept=!(await vis('#setup'));
+ await p.click('.jump a[href="#example"]');o.shownByLink=await vis('#example');
+ await p.click('#hide-setup');await p.click('#show-setup');o.shown=await vis('#setup');
+ await p.goto(G+'#youtube-engine');await p.waitForTimeout(900);
+ o.deep=await p.$eval('#youtube-engine',e=>{const r=e.getBoundingClientRect(),bar=document.querySelector('.bar').getBoundingClientRect();return e.classList.contains('open')&&r.top>=bar.bottom-1&&r.top<innerHeight;});
+ await p.goto(G+'?q=facebook%20ads');o.q=await p.$$eval('#tools .card',c=>c[0]&&c[0].id);
+ o.scroll=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+ await p.emulateMedia({media:'print'});o.print=await p.evaluate(()=>['.jump','.doors','#totop','#view'].every(s=>{const e=document.querySelector(s);return !e.offsetParent&&getComputedStyle(e).position!=='fixed'||getComputedStyle(e).display==='none'||!e.getClientRects().length;}));
+ await c.close();}
+console.log(JSON.stringify(out));await b.close();})();
+""")
+            r = subprocess.run(["node", str(nav_js), str(ROOT / "connector/guide.html")], capture_output=True, text=True, timeout=180)
+            o = json.loads(r.stdout) if r.returncode == 0 else {}
+            check("navigation: no script error", o.get("errs") == [], (o.get("errs"), r.stderr[-300:]))
+            for w in ("1280", "390"):
+                n = o.get(w, {})
+                check(f"navigation at {w}: two doors (new here, already set up) and jump links to setup, example, finder and tools",
+                      n.get("doors") == ["#setup", "#find"] and n.get("jump") == ["#setup", "#example", "#find", "#tools"], n)
+                check(f"navigation at {w}: the list shows one line per tool, a row opens for the rest and stays open after a search",
+                      n.get("list") and n.get("whyHidden") and n.get("opened") and n.get("staysOpen"), n)
+                az = n.get("az") or []
+                check(f"navigation at {w}: area buttons carry counts, A to Z sorts every tool by name, full cards show everything, and the view is remembered",
+                      n.get("counts", "").split(",")[0] == str(len(slugs)) and sum(int(x) for x in n.get("counts", "0").split(",")[2:]) == len(slugs)
+                      and len(az) == len(slugs) and az == sorted(az, key=str.casefold) and n.get("cards") and n.get("viewKept") == "true", n)
+                check(f"navigation at {w}: / puts the cursor in the search box, Escape clears it, and the second door does the same",
+                      n.get("slash") == "q" and n.get("esc") == "" and n.get("doorFocus") == "q", n)
+                check(f"navigation at {w}: someone set up can put the steps and example away, it is remembered, and a link or the button brings them back",
+                      n.get("hidden") and n.get("startCat") and n.get("hiddenKept") and n.get("shownByLink") and n.get("shown"), n)
+                check(f"navigation at {w}: a link to one tool opens it below the search bar, ?q= fills the search, nothing scrolls sideways, and the print sheet has none of it",
+                      n.get("deep") and n.get("q") == "ad-studio" and n.get("scroll") is False and n.get("print"), n)
             # ---- English and Spanish: a switch at the top of the guide and the Start Here page, remembered between them
             drive.write_text(r"""
 const {chromium}=require('playwright');
