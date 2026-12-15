@@ -331,7 +331,7 @@ footer a{color:var(--gold2)}
   <p class="sub" data-i18n="exp">A finished example, start to end, for a made-up bookkeeping business. Every page below is what Build Room OS produced from her files and her answers. Nothing was tidied up afterwards, so you will see the blanks it left where it did not know something.</p>
   <div class="steps ex">
     <a class="step" href="/example/onepage"><span class="n">1</span><h3 data-i18n="ex1h">Her business on one page</h3><p data-i18n="ex1p">What she gets in her first fifteen minutes: her own words, and three ways to say what she does.</p><span class="more" data-i18n="open">Open the page</span></a>
-    <a class="step" href="/example/review"><span class="n">2</span><h3 data-i18n="ex2h">The review page</h3><p data-i18n="ex2p">Her ideal client, offer and positioning. Every line is tagged as hers, from her files, or drafted for her. Nothing goes further until she says go.</p><span class="more" data-i18n="open">Open the page</span></a>
+    <a class="step" href="/example/review"><span class="n">2</span><h3 data-i18n="ex2h">The review page</h3><p data-i18n="ex2p">Her ideal client, positioning and offer. Every line is tagged as hers, from her files, or drafted for her. Nothing goes further until she says go.</p><span class="more" data-i18n="open">Open the page</span></a>
     <a class="step" href="/example/build"><span class="n">3</span><h3 data-i18n="ex3h">Her build</h3><p data-i18n="ex3p">What Autopilot drafted, what was only partly drafted, and the few answers that would improve the most.</p><span class="more" data-i18n="open">Open the page</span></a>
   </div>
   <p class="sub exlinks"><span data-i18n="exl0">Three of the drafts:</span> <a href="/example/offer-page" data-i18n="exl1">the offer page</a>, <a href="/example/sales-script" data-i18n="exl2">the sales call script</a> <span data-i18n="and">and</span> <a href="/example/referrals" data-i18n="exl3">the referral plan</a><span data-i18n="exl4">. Each is a draft for the owner to check. An example shows the work, not a result: what you get depends on what you bring.</span></p>
@@ -383,8 +383,8 @@ const UPDATED = "2026-12-15", RELEASE = "November 15, 2026";
 // [key, name, blurb, optional one command that runs the whole area: [phrase, what it does], optional order of its tools]
 const CATS = [
   ["foundation", "Build your foundation", "These fill your Business File, which every other tool reads. Do them first, in this order.",
-    ["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, offer and positioning for you to review."],
-    ["discovery-engine", "ideal-client-avatar", "signature-offer", "positioning-messaging", "compass", "brand-kit"]],
+    ["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review."],
+    ["discovery-engine", "ideal-client-avatar", "positioning-messaging", "signature-offer", "compass", "brand-kit"]],
   ["start", "Start building", "Once your foundation is in place."],
   ["clients", "Get clients", "Ways to be found by the right people."],
   ["convert", "Convert and keep clients", "From first conversation to proof you can show."],
@@ -468,7 +468,7 @@ const TOOLS = [
 
 // ---- Spanish: the same page for Spanish speakers. English above stays the source; these follow it line for line.
 const CATS_ES = {foundation:["Construye tu base","Estas llenan tu Business File, que todas las demás herramientas leen. Hazlas primero, en este orden.",
-   ["Construye mi base","Hace todo esto de una sola vez: primero investiga, luego unas pocas preguntas para llenar los vacíos, y después tu cliente ideal, tu oferta y tu posicionamiento para que los revises."]],
+   ["Construye mi base","Hace todo esto de una sola vez: primero investiga, luego unas pocas preguntas para llenar los vacíos, y después tu cliente ideal, tu posicionamiento y tu oferta para que los revises."]],
  start:["Empieza a construir","Cuando tu base ya está lista."], clients:["Consigue clientes","Formas de que te encuentren las personas indicadas."],
  convert:["Convierte y conserva clientes","De la primera conversación a pruebas que puedes mostrar."], run:["Dirige el negocio","Sácalo de tu cabeza para que otros puedan ayudar."],
  think:["Piensa, termina y construye","Decide, termina lo que empezaste y construye cosas nuevas."]};
@@ -564,7 +564,7 @@ const ES = {
  note: "<b>Dos cosas que evitan problemas.</b> Tu enlace va en Claude, no en tu navegador, y es solo tuyo. Y si ya tienes un Business File lleno, adjúntalo al chat o abre Claude en su carpeta, para que las herramientas partan de lo que ya construiste.",
  exh: "Mira lo que obtienes", exp: "Un ejemplo terminado, de principio a fin, para un negocio de contabilidad inventado. Cada página de abajo es lo que Build Room OS produjo a partir de sus archivos y sus respuestas. No se arregló nada después, así que verás los espacios en blanco que dejó donde no sabía algo.",
  ex1h: "Su negocio en una página", ex1p: "Lo que obtiene en sus primeros quince minutos: sus propias palabras y tres formas de decir a qué se dedica.",
- ex2h: "La página de revisión", ex2p: "Su cliente ideal, su oferta y su posicionamiento. Cada línea está marcada como suya, tomada de sus archivos o redactada para ella. Nada avanza hasta que ella da el visto bueno.",
+ ex2h: "La página de revisión", ex2p: "Su cliente ideal, su posicionamiento y su oferta. Cada línea está marcada como suya, tomada de sus archivos o redactada para ella. Nada avanza hasta que ella da el visto bueno.",
  ex3h: "Lo que se construyó", ex3p: "Lo que Autopilot redactó, lo que solo quedó redactado en parte y las pocas respuestas que más lo mejorarían.", open: "Abrir la página",
  exl0: "Tres de los borradores:", exl1: "la página de oferta", exl2: "el guion de la llamada de ventas", and: "y", exl3: "el plan de referencias",
  exl4: ". Cada uno es un borrador para que la dueña lo revise. Un ejemplo muestra el trabajo, no un resultado: lo que obtienes depende de lo que aportas. Las páginas del ejemplo están en inglés.",

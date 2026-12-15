@@ -11,7 +11,7 @@ There are two ways in, and one `run.json` holds both.
 - **"Build my foundation"** is the foundation run: `autopilot.py plan --foundation-only`. It starts with research (the Discovery Engine session, run as the first step when there is no usable ledger), asks the gap questions, drafts the foundation, shows the review, and after the member's go-ahead writes §2, §3 and §4 into the Business File. Then it stops. `next` says the foundation run is finished.
 - **"Run autopilot"** is the rest: `autopilot.py plan --rest`. It is planned only when `autopilot.py gate` passes: a foundation run in `run.json` has the member's go-ahead (the rest is added to that same run), or §2, §3 and §4 of the Business File are all built by the member's own sessions (`--business-file`; `complete`, or `provisional` from a session that builds them). Sections the Discovery Engine only seeded from research do not count: they are a running start, not a foundation the member has reviewed.
 
-When the gate refuses (exit code 6), tell the member why in plain words: the offer page, the funnel and everything after are written from the ideal client, the offer and the positioning, so later drafts are only as good as the Business File. Offer to start "Build my foundation" now. On a yes, run it, and after the go-ahead on the review ask once whether to carry on with the rest. There is no override. `--thin-ok` is a different choice: it is about how much is known going into the foundation, and it never opens the gate.
+When the gate refuses (exit code 6), tell the member why in plain words: the offer page, the funnel and everything after are written from the ideal client, the positioning and the offer, so later drafts are only as good as the Business File. Offer to start "Build my foundation" now. On a yes, run it, and after the go-ahead on the review ask once whether to carry on with the rest. There is no override. `--thin-ok` is a different choice: it is about how much is known going into the foundation, and it never opens the gate.
 
 The research is the Discovery Engine's work, not Autopilot's. Start that session, follow its own instructions to the end, and come back. Do not restate its method, shorten it, or ask its questions from memory. A member with no Business File at all gets its first session, as the navigator gives a new member.
 
@@ -23,7 +23,7 @@ A `run.json` written before 2026-12-15 has no `scope` and holds the foundation a
 
 | Group | What happens | Tools |
 |---|---|---|
-| **Foundation** | drafted first by "Build my foundation", then reviewed by the member | Audience Insight (with web access), Ideal Client Avatar, Signature Offer, Positioning & Messaging |
+| **Foundation** | drafted first by "Build my foundation", then reviewed by the member | Audience Insight (with web access), Ideal Client Avatar, Positioning & Messaging, Signature Offer |
 | **Run** | drafted straight through by "Run autopilot", only on an approved foundation | Offer Page Copy, Funnel Map, Lead Capture, Sales Conversations, Decision Machine, Lead Gen Machine |
 | **Needs you** | not run; listed with the reason and the sentence that starts it | Offer Deep Dive, LinkedIn Engine, Social Engine, Search & Answer Engine, Local Presence Audit, Never Miss a Lead, Bring Them Back, Idea Lab, Compass, Proof Engine, Funnel Scorecard, Weekly Ops Dashboard, Ad Studio, Video Director, Brand Kit, Website Design Studio, Company Blueprint, SOP Creator, Hiring Ad + Interview Kit, Team Training Doc Builder, Webinar Builder, Event Launcher, AI Momentum Labs Book Builder, Speaking Engine, C-Suite Boardroom, Command Day, YouTube Engine |
 | **On request** | tools a member reaches for when needed | Build Room OS Navigator, Discovery Engine, Copy Engine, Brainstorm Session, Brainstorm Capture, Triage, Finish It, Build It, Agent Forge, Second Brain, Source Watcher, Continuity System |
@@ -103,8 +103,8 @@ In this order:
 For the three foundation sessions, the test is what the sources hold, not how the draft reads:
 
 - **Ideal Client Avatar** is `drafted` only when who they serve is the member's word **and** at least two of these come from the member or their current files: pains, dream state, objections, buying trigger, a client's own words. Otherwise it is `partial`.
-- **Signature Offer** is `drafted` only when the core result is the member's word **and** what a client receives or how the work runs is known. Otherwise `partial`.
-- **Positioning & Messaging** is `drafted` only when the alternative or what makes them different comes from the member or their files. Otherwise it is `partial`, and the page says the positioning is their own snapshot restated.
+- **Positioning & Messaging** comes second, before the offer. It works from the avatar and what is already known about the offer: the Business Snapshot (§1), the research and the Phase 1 answers. It is `drafted` only when the alternative or what makes them different comes from the member or their files. Otherwise it is `partial`, and the page says the positioning is their own snapshot restated.
+- **Signature Offer** comes third and agrees with the positioning just drafted: the same buyer, the same promise, the same words. It is `drafted` only when the core result is the member's word **and** what a client receives or how the work runs is known. Otherwise `partial`.
 - If who they serve or the core result is not the member's word at all, the step is `blocked`: stop and tell the member what is missing. Do not go around it.
 
 When two of the three are partial, `autopilot.py next` says so at the review. Tell the member plainly, and offer to stop there and run the Ideal Client Avatar session by hand. Going on is their choice.

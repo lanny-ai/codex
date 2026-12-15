@@ -202,9 +202,22 @@ def main():
         check("guide: the foundation is the first area, named for what it does, with why it comes first", cats[:2] == [
               ("foundation", "Build your foundation", "These fill your Business File, which every other tool reads. Do them first, in this order."),
               ("start", "Start building", "Once your foundation is in place.")] and [c[0] for c in cats] == ["foundation", "start", "clients", "convert", "run", "think"], cats[:2])
-        f_order = ["discovery-engine", "ideal-client-avatar", "signature-offer", "positioning-messaging", "compass", "brand-kit"]
+        f_order = ["discovery-engine", "ideal-client-avatar", "positioning-messaging", "signature-offer", "compass", "brand-kit"]
         check("guide: the foundation area holds research, the three foundation tools, Compass and Brand Kit, and states that order", sorted(r[1] for r in rows if r[0] == "foundation") == sorted(f_order)
               and "    " + json.dumps(f_order) + "]," in guide_html, [r[1] for r in rows if r[0] == "foundation"])
+        check("guide: positioning comes before the offer in the stated order, and the tool rows themselves were not moved (the finder's tie-breaks depend on them)",
+              f_order.index("positioning-messaging") < f_order.index("signature-offer")
+              and [r[1] for r in rows if r[0] == "foundation" and r[1] in ("signature-offer", "positioning-messaging")] == ["signature-offer", "positioning-messaging"], [r[1] for r in rows if r[0] == "foundation"])
+        check("guide: no line still names the foundation as offer then positioning, in either language",
+              not re.search(r"offer and positioning|offer and (your |the )positioning|oferta y (tu |su )?posicionamiento", guide_html)
+              and "Her ideal client, positioning and offer." in guide_html and "Su cliente ideal, su posicionamiento y su oferta." in guide_html)
+        start_html = (ROOT / "connector/start.html").read_text()
+        check("start page: the foundation is named as ideal client, positioning and offer, in English and Spanish",
+              not re.search(r"offer and positioning|offer and (your |the )positioning|oferta y (tu |su )?posicionamiento", start_html)
+              and "Your foundation is your ideal client, your positioning and your offer." in start_html and "Your ideal client, positioning and offer, with every line" in start_html
+              and "If you already built your ideal client, positioning and offer in their own sessions" in start_html
+              and "Tu base es tu cliente ideal, tu posicionamiento y tu oferta." in start_html and "Tu cliente ideal, tu posicionamiento y tu oferta, con cada línea" in start_html
+              and "Si ya creaste tu cliente ideal, tu posicionamiento y tu oferta en sus propias sesiones" in start_html)
         check("guide: Autopilot is not in the foundation area; it starts the next one, with the navigator, the offer page, the funnel and lead capture",
               [r[1] for r in rows if r[0] == "start"] == ["os", "autopilot", "offer-page-copy", "funnel-map", "lead-capture"], [r[1] for r in rows if r[0] == "start"])
         auto_row = next(r for r in rows if r[1] == "autopilot")
@@ -212,7 +225,7 @@ def main():
         check("guide: Autopilot's card says it runs after the foundation, and the foundation command has one home, the area's heading", auto_row[3] == "Run autopilot"
               and auto_row[4].startswith("After your foundation is approved, drafts your offer page") and "offers to build it first" in auto_row[4]
               and "Build my foundation" not in auto_line and guide_html.count('"Build my foundation"') == 1 and guide_html.count('"Construye mi base"') == 1, auto_row[4][:90])
-        check("guide: the one command and its line are written for both languages", '["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, offer and positioning for you to review."]' in guide_html
+        check("guide: the one command and its line are written for both languages", '["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review."]' in guide_html
               and 'foundation:["Construye tu base","Estas llenan tu Business File, que todas las demás herramientas leen. Hazlas primero, en este orden.",' in guide_html
               and '["Construye mi base","Hace todo esto de una sola vez: primero investiga,' in guide_html and 'start:["Empieza a construir","Cuando tu base ya está lista."]' in guide_html
               and 'const UPDATED = "2026-12-15"' in guide_html)
@@ -284,6 +297,7 @@ for(const w of [1280,390]){const c=await b.newContext({viewport:{width:w,height:
  o.scroll=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
  await p.emulateMedia({media:'print'});o.onePrint=await p.evaluate(()=>{const e=document.querySelector('#ptable .onego-print'),h=document.querySelector('#ptable h2');
    return [h.textContent,h.nextElementSibling===e,e.textContent,getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0,document.querySelectorAll('#ptable .onego-print').length];});
+ o.printRows=await p.$$eval('#ptable table',t=>[...t[0].querySelectorAll('tbody tr td:first-child')].map(x=>x.firstChild.textContent));
  o.print=await p.evaluate(()=>['.jump','.doors','#totop','#view'].every(s=>{const e=document.querySelector(s);return !e.offsetParent&&getComputedStyle(e).position!=='fixed'||getComputedStyle(e).display==='none'||!e.getClientRects().length;}));
  await c.close();}
 console.log(JSON.stringify(out));await b.close();})();
@@ -302,15 +316,17 @@ console.log(JSON.stringify(out));await b.close();})();
                       n.get("counts", "").split(",")[0] == str(len(slugs)) and sum(int(x) for x in n.get("counts", "0").split(",")[2:]) == len(slugs)
                       and len(az) == len(slugs) and az == sorted(az, key=str.casefold) and n.get("cards") and n.get("viewKept") == "true", n)
                 check(f"navigation at {w}: the foundation is the first area, with its six tools in order and its own area button",
-                      n.get("cats", [])[:2] == ["foundation", "start"] and n.get("fIds") == ["discovery-engine", "ideal-client-avatar", "signature-offer", "positioning-messaging", "compass", "brand-kit"]
+                      n.get("cats", [])[:2] == ["foundation", "start"] and n.get("fIds") == ["discovery-engine", "ideal-client-avatar", "positioning-messaging", "signature-offer", "compass", "brand-kit"]
                       and n.get("chipCats", [])[:4] == [f"all:{len(slugs)}", n.get("chipCats", ["", ""])[1], "foundation:6", "start:5"], n)
                 check(f"navigation at {w}: one command sits under the foundation heading, above its tools, as a button that copies the words",
-                      n.get("one") == [["foundation", "Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, offer and positioning for you to review.", "BUTTON"]]
+                      n.get("one") == [["foundation", "Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review.", "BUTTON"]]
                       and n.get("oneFirst") and n.get("copied") == "Build my foundation" and n.get("copiedMark") == "true:Copied", {k: n.get(k) for k in ("one", "oneFirst", "copied", "copiedMark")})
                 check(f"navigation at {w}: the command shows in the list, in full cards and when its own area is picked; not in A to Z or under New",
                       n.get("oneCards") is True and n.get("oneOnly") == "1:6" and n.get("oneAz") == 0 and n.get("oneNew") == 0, {k: n.get(k) for k in ("oneCards", "oneOnly", "oneAz", "oneNew")})
                 check(f"navigation at {w}: the print sheet has the command on one line under the foundation heading",
-                      n.get("onePrint") == ["Build your foundation", True, "One command for all of it: “Build my foundation”. Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, offer and positioning for you to review.", True, 1], n.get("onePrint"))
+                      n.get("onePrint") == ["Build your foundation", True, "One command for all of it: “Build my foundation”. Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review.", True, 1], n.get("onePrint"))
+                check(f"navigation at {w}: the print sheet lists the foundation in the same order, positioning before the offer",
+                      n.get("printRows") == ["Discovery Engine", "Ideal Client Avatar", "Positioning & Messaging", "Signature Offer", "Compass", "Brand Kit"], n.get("printRows"))
                 check(f"navigation at {w}: / puts the cursor in the search box, Escape clears it, and the second door does the same",
                       n.get("slash") == "q" and n.get("esc") == "" and n.get("doorFocus") == "q", n)
                 check(f"navigation at {w}: someone set up can put the steps and example away, it is remembered, and a link or the button brings them back",
@@ -383,12 +399,14 @@ console.log(JSON.stringify(out));await b.close();})();
                   and eb.get("h2") == ["Empieza en tres pasos", "Mira lo que obtienes"] and eb.get("chips", [])[:4] == ["Todas", "Nuevas", "Construye tu base", "Empieza a construir"] and eb.get("groups", [])[:3] == ["Construye tu base", "Empieza a construir", "Consigue clientes"]
                   and eb.get("hint") == "Encuéntrame una herramienta para" and eb.get("foot") == "Lo que Build Room OS hace y lo que no hace" and eb.get("count") == f"{len(slugs)} herramientas"
                   and eb.get("print") == "Construye tu base" and eb.get("missing") == [] and "Export as PDF" not in es.get("text", "") and "What it does" not in es.get("text", ""), eb)
-            es_line = "Hace todo esto de una sola vez: primero investiga, luego unas pocas preguntas para llenar los vacíos, y después tu cliente ideal, tu oferta y tu posicionamiento para que los revises."
+            es_line = "Hace todo esto de una sola vez: primero investiga, luego unas pocas preguntas para llenar los vacíos, y después tu cliente ideal, tu posicionamiento y tu oferta para que los revises."
             check("language: the foundation command reads in Spanish under its heading, copies the Spanish words, shows above a Spanish search for it, and is on the print sheet",
                   eb.get("one") == [["foundation", "Construye mi base", es_line, "Un solo comando para todo", "Copiar"]] and o.get("esCopied") == "Construye mi base" and o.get("esAsk") == ["Construye mi base"]
                   and eb.get("onePrint") == ["Un solo comando para todo: “Construye mi base”. " + es_line], (eb.get("one"), o.get("esCopied"), o.get("esAsk"), eb.get("onePrint")))
             check("language: Autopilot's card says in Spanish that it runs after the foundation is approved", eb.get("auto", "").startswith("Ejecuta Autopilot|Después de que apruebas tu base, redacta tu página de oferta")
                   and "te ofrece construirla primero" in eb.get("auto", ""), eb.get("auto"))
+            check("language: in Spanish the foundation keeps the same order, positioning before the offer",
+                  [c[0] for c in o.get("esCards", [])][:6] == ["discovery-engine", "ideal-client-avatar", "positioning-messaging", "signature-offer", "compass", "brand-kit"], [c[0] for c in o.get("esCards", [])][:6])
             enc, esc_ = {c[0]: c[1:] for c in o.get("enCards", [])}, {c[0]: c[1:] for c in o.get("esCards", [])}
             same = [k for k in enc if k not in esc_ or esc_[k][0] == enc[k][0] or esc_[k][1] == enc[k][1] or (enc[k][2] and esc_[k][2] == enc[k][2])]
             check("language: every tool card has its phrase, description and extra phrases in Spanish", len(enc) == len(slugs) and len(esc_) == len(slugs) and not same, same[:6])
@@ -832,6 +850,14 @@ console.log(JSON.stringify(out));await b.close();})();
                   and all(l.startswith("/example/") or l == "/guide#example" for h in ex.values() for l in _re.findall(r'href="([^"#][^"]*)"', h)), [l for h in ex.values() for l in _re.findall(r'href="([^"#][^"]*)"', h)][:8])
             check("example: the build page links to the review page and the three drafts", all(f'href="/example/{n}"' in ex["build"] for n in ("review", "offer-page", "sales-script", "referrals")))
             check("example: the review page tags its lines and the drafts show their blanks", "Drafted, approved by you" in ex["review"] and "From your files" in ex["review"] and "Needs you:" in ex["offer-page"])
+            rvx, bdx = ex["review"], ex["build"]
+            check("example: the review page shows the ideal client, then the positioning, then the offer, in its parts, its open list and its review form",
+                  rvx.index('id="avatar"') < rvx.index('id="positioning"') < rvx.index('id="offer"') and "Part two</div><h2>Where you stand" in rvx and "Part three</div><h2>Your offer" in rvx
+                  and rvx.index('<fieldset data-part="Where you stand">') < rvx.index('<fieldset data-part="Your offer">') and rvx.index("Where you stand: Your unfair advantage") < rvx.index("Your offer: Value of everything included")
+                  and "who you serve, where you stand, what you sell" in rvx and "what you sell, where you stand" not in rvx + bdx)
+            check("example: the build page lists the positioning before the offer, as a run now drafts them",
+                  bdx.index("<h3>Ideal Client Avatar") < bdx.index("<h3>Positioning &amp; Messaging") < bdx.index("<h3>Signature Offer") < bdx.index("<h3>Offer Page Copy")
+                  and "02_Positioning_Messaging.md" in bdx and "03_Signature_Offer.md" in bdx and "then your ideal client, your positioning and your offer on one page" in ex["onepage"])
             check("example: the one page shows her words and three drafted ways to say it", "in your own words." in ex["onepage"] and ex["onepage"].count("Drafted for you") == 3)
             check("example: no key, room code or real address, and no promise of results", not any(_re.search(r"BUILD-\d|br_[A-Za-z0-9]{8}|/mcp/|@gmail|@aimomentum", h) for h in ex.values())
                   and not any(_re.search(r"guaranteed results|you will (get|make|earn)", h, _re.I) for h in ex.values()))

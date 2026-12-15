@@ -315,8 +315,8 @@ Immediate actions:
 → Share your Core Transformation Promise in the Build Room community
 → Bring your Deliverables Stack to Wednesday's session — we refine live
 
-Week 3 uses this offer as the raw material for positioning.
-Week 4 uses both to write your complete offer page.
+Your offer now sits on top of your positioning: check the two agree.
+Your offer page is written from both, with your ICA document.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 BUILD ROOM · AI MOMENTUM LABS · APR WEEK 2 · STEP 2 OF 2
