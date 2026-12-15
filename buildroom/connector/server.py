@@ -210,7 +210,9 @@ class Content:
             rows = [l for l in self.releases_readme.read_text(encoding="utf-8").splitlines() if l.startswith("| `BuildRoom_OS_")]
         except FileNotFoundError:
             rows = []
-        return "\n".join(rows[:2]) or "No release notes found."
+        # The newest rows, down to the newest one that is a download (a connector-only release has none): two to four rows.
+        last = next((i for i, l in enumerate(rows) if re.match(r"\| `BuildRoom_OS_[^`]*\.zip`", l)), 1)  # the first cell only: a file name in a row's notes is not a download
+        return "\n".join(rows[:min(max(last + 1, 2), 4)]) or "No release notes found."
 
 
 # ---------------------------------------------------------------------------- finder
@@ -277,7 +279,16 @@ def need_rules():
     return _guide_list("NEEDS")
 
 
-def find_sessions(need, skills, groups, rules=(), limit=6):
+def skip_rules():
+    """Words that mean something else for a tool ("sales channel" is not a YouTube channel): the tool is left out of the
+    answer. Kept on the guide page too. An older guide page with no such list gives none."""
+    try:
+        return _guide_list("NOT_FOR")
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def find_sessions(need, skills, groups, rules=(), limit=6, skips=()):
     """Rank sessions against a need said in the member's own words: same word, start of a word, a word that means the
     same, or a slip of the keyboard. Nothing leaves the server and nothing is stored."""
     group = {}
@@ -302,7 +313,16 @@ def find_sessions(need, skills, groups, rules=(), limit=6):
     if not qs:
         return []
     out = []
+    left_out = set()
+    for pattern, slugs in skips:
+        try:
+            if re.search(pattern, _fold(need)):
+                left_out |= {"buildroom-" + x for x in slugs}
+        except re.error:
+            pass
     for sk in skills:
+        if sk["skill"] in left_out:
+            continue
         fields = ((6, {x for w in _split(sk["skill"].replace("buildroom-", "").replace("-", " ")) for x in (w, _stem(w))}),
                   (2, {x for w in _split(sk["description"]) for x in (w, _stem(w))}))
         total = hit = 0
@@ -458,7 +478,7 @@ class App:
             need = args.get("need")
             if not isinstance(need, str) or not need.strip():
                 return text_result("Say what the member needs in a few words, as they said it.", True)
-            found = find_sessions(need[:400], c.skills(), alike_groups(), need_rules())
+            found = find_sessions(need[:400], c.skills(), alike_groups(), need_rules(), skips=skip_rules())
             if not found:
                 return text_result("No session matched those words. That does not mean none fits: call buildroom_list_sessions, read the "
                                    "descriptions and choose by meaning. Only tell the member nothing fits after reading the full list.")

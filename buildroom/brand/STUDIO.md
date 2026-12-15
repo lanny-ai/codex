@@ -108,6 +108,10 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 - The welcome email the owner page writes says "Your AI Momentum Studio link". With Stripe it should come from the purchase.
 - A way for builders to get the four tool pages (Brainstorm Board, Business File Viewer, Rent Calculator, Quick Start) and the Pages zip the offer-page tools mention. In Build Room these came in the download.
 
+## Build notes
+
+**2026-12-14, the YouTube Engine (the 50th tool).** It ships in Studio with no change to the brand file: `include` takes all of `skills/` and `tests/`, so the tool and its suite `youtube` are picked up by the build. No `edits` entry and no overlay change were needed, and `payments.patch` still applies. The connector's release notes tool now returns the newest rows down to the newest download (three rows today), which the overlay does not touch. The three failures the Studio test run shows on main are unchanged, and none come from this tool: the leak check on four Social Engine lines, its paired check, and the Social suite on the Studio output. Two things in the tool are said plainly to builders as not confirmed: the scorecard's export reader is tolerant and its header names were never checked against a real YouTube Studio export, and the GoHighLevel drafts are beta and ran only against a stand-in, never a real account.
+
 ## Adding to it later
 
 - **A new Build Room tool** needs nothing. It is picked up by the next build.

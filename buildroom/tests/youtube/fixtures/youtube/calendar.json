@@ -1,0 +1,73 @@
+{
+ "slots": [
+  {
+   "date": "2027-01-05",
+   "kind": "long",
+   "video": "2027-01-05-kitchen-remodel-cost",
+   "topic": "T1",
+   "pillar": "P1",
+   "stage": "problem-aware",
+   "status": "planned",
+   "moved_from": null,
+   "reason": null
+  },
+  {
+   "date": "2027-01-07",
+   "kind": "short",
+   "video": "2027-01-05-kitchen-remodel-cost-s1",
+   "topic": "T1",
+   "pillar": "P1",
+   "stage": "unaware",
+   "status": "planned",
+   "moved_from": null,
+   "reason": null
+  },
+  {
+   "date": "2027-01-09",
+   "kind": "short",
+   "video": "2027-01-05-kitchen-remodel-cost-s2",
+   "topic": "T1",
+   "pillar": "P1",
+   "stage": "problem-aware",
+   "status": "planned",
+   "moved_from": null,
+   "reason": null
+  },
+  {
+   "date": "2027-01-12",
+   "kind": "long",
+   "video": null,
+   "topic": "T2",
+   "pillar": "P2",
+   "stage": "problem-aware",
+   "status": "planned",
+   "moved_from": null,
+   "reason": null
+  },
+  {
+   "date": "2027-01-19",
+   "kind": "long",
+   "video": null,
+   "topic": "T3",
+   "pillar": "P3",
+   "stage": "solution-aware",
+   "status": "planned",
+   "moved_from": null,
+   "reason": null
+  },
+  {
+   "date": "2027-01-26",
+   "kind": "long",
+   "video": null,
+   "topic": "T4",
+   "pillar": "P4",
+   "stage": "problem-aware",
+   "status": "planned",
+   "moved_from": null,
+   "reason": null
+  }
+ ],
+ "film_days": [
+  "2027-01-02"
+ ]
+}
