@@ -1,7 +1,7 @@
 ---
 name: buildroom-autopilot
 description: |
-  Two ways in. "Build my foundation" fills the Business File in one go: research first, a few gap questions, then the ideal client, offer and positioning for one review, and it stops. "Run autopilot" drafts the rest (offer page, funnel, opt-in page, sales script, follow-up, lead gen) only after that foundation is approved. Use for "build my foundation," "build my business file," "set up my foundation," "construye mi base," "run autopilot," "run the whole build," or "build everything for me."
+  Two ways in. "Build my foundation" fills the Business File in one go: research first, a few gap questions, then the ideal client, offer and positioning for one review, and it stops. "Run autopilot" drafts the rest (offer page, funnel, opt-in page, sales script, follow-up, lead gen) only after that foundation is approved. Use for "build my foundation," "build my business file," "construye mi base," "run autopilot," "run the whole build," or "build everything for me."
 ---
 
 # Build Room: Autopilot

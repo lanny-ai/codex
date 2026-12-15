@@ -202,8 +202,9 @@ def main():
         check("guide: the foundation is the first area, named for what it does, with why it comes first", cats[:2] == [
               ("foundation", "Build your foundation", "These fill your Business File, which every other tool reads. Do them first, in this order."),
               ("start", "Start building", "Once your foundation is in place.")] and [c[0] for c in cats] == ["foundation", "start", "clients", "convert", "run", "think"], cats[:2])
-        check("guide: the foundation area holds research, the three foundation tools, Compass and Brand Kit, in that order", [r[1] for r in rows if r[0] == "foundation"]
-              == ["discovery-engine", "ideal-client-avatar", "signature-offer", "positioning-messaging", "compass", "brand-kit"], [r[1] for r in rows if r[0] == "foundation"])
+        f_order = ["discovery-engine", "ideal-client-avatar", "signature-offer", "positioning-messaging", "compass", "brand-kit"]
+        check("guide: the foundation area holds research, the three foundation tools, Compass and Brand Kit, and states that order", sorted(r[1] for r in rows if r[0] == "foundation") == sorted(f_order)
+              and "    " + json.dumps(f_order) + "]," in guide_html, [r[1] for r in rows if r[0] == "foundation"])
         check("guide: Autopilot is not in the foundation area; it starts the next one, with the navigator, the offer page, the funnel and lead capture",
               [r[1] for r in rows if r[0] == "start"] == ["os", "autopilot", "offer-page-copy", "funnel-map", "lead-capture"], [r[1] for r in rows if r[0] == "start"])
         auto_row = next(r for r in rows if r[1] == "autopilot")

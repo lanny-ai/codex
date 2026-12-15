@@ -380,10 +380,11 @@ footer a{color:var(--gold2)}
 
 <script>
 const UPDATED = "2026-12-15", RELEASE = "November 15, 2026";
-// [key, name, blurb, optional one command that runs the whole area: [phrase, what it does]]
+// [key, name, blurb, optional one command that runs the whole area: [phrase, what it does], optional order of its tools]
 const CATS = [
   ["foundation", "Build your foundation", "These fill your Business File, which every other tool reads. Do them first, in this order.",
-    ["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, offer and positioning for you to review."]],
+    ["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, offer and positioning for you to review."],
+    ["discovery-engine", "ideal-client-avatar", "signature-offer", "positioning-messaging", "compass", "brand-kit"]],
   ["start", "Start building", "Once your foundation is in place."],
   ["clients", "Get clients", "Ways to be found by the right people."],
   ["convert", "Convert and keep clients", "From first conversation to proof you can show."],
@@ -392,19 +393,13 @@ const CATS = [
 ];
 // [category, slug, name, command, what it does, why it matters, new?, more commands]
 const TOOLS = [
- ["foundation","discovery-engine","Discovery Engine","Research my business first","Reads the files you choose, your website and your market, shows you what it found with a source for each fact, then asks only what is missing. Nothing written down? Say \"Interview me about my business\" for a short interview instead.","Every later session starts from your real facts instead of a blank page. It also works on a client or a prospect.",0,
-   ["Read my files and tell me what you found","Run discovery on this business","Research this client before I talk to them","Prep me for this call"]],
- ["foundation","ideal-client-avatar","Ideal Client Avatar","Help me build my ideal client avatar","Builds a full picture of your best client, in their own words.","Every page, ad and call gets easier when you know exactly who it is for."],
- ["foundation","signature-offer","Signature Offer","Help me build my signature offer","Shapes your offer: what they get, the price, the guarantee and the pitch.","A clear offer is what people can say yes to."],
- ["foundation","positioning-messaging","Positioning & Messaging","Help me position my business","Writes your Messaging Bible: who you are for, how you are different, your value in a sentence.","You stop sounding like everyone else."],
- ["foundation","compass","Compass","Build my compass","A guided interview that ends in a statement of what you want and how you sound.","Every other tool reads it, so your work stays true to you."],
- ["foundation","brand-kit","Brand Kit","Set up my brand kit","Takes in the logo, colors and fonts you already have, or builds a brand with you if you have none, and locks it so everything matches.","Your posts, pages and slides look like your business, not like something a machine made.",1,
-   ["Here is my brand kit","Here is my logo","I don't have a brand","Make me a logo","Show me my brand sheet"]],
-
  ["start","os","Build Room OS Navigator","What should I work on next?","Reads your Business File, shows your progress and names the one session to run next.","You never have to wonder where to start or what comes after.",0,
    ["Find me a tool for","Which tool helps me with","Add my GoHighLevel key","Show my keys","Are my keys still working?","What keys can I add?","Connect GoHighLevel to Claude","Connect GoHighLevel to Codex"]],
  ["start","autopilot","Autopilot","Run autopilot","After your foundation is approved, drafts your offer page, funnel, opt-in page, sales script, follow-up and a lead gen plan from your Business File. If your foundation is not in place yet, it says so and offers to build it first.","Your first build is drafted from the foundation you approved. Everything is a draft tagged with where it came from, and nothing is published.",1,
    ["Run the whole build","Build everything for me"]],
+ ["foundation","ideal-client-avatar","Ideal Client Avatar","Help me build my ideal client avatar","Builds a full picture of your best client, in their own words.","Every page, ad and call gets easier when you know exactly who it is for."],
+ ["foundation","signature-offer","Signature Offer","Help me build my signature offer","Shapes your offer: what they get, the price, the guarantee and the pitch.","A clear offer is what people can say yes to."],
+ ["foundation","positioning-messaging","Positioning & Messaging","Help me position my business","Writes your Messaging Bible: who you are for, how you are different, your value in a sentence.","You stop sounding like everyone else."],
  ["start","offer-page-copy","Offer Page Copy","Write my offer page","Turns your offer and message into a complete page, ready to publish.","The page that does the selling when you are not in the room."],
  ["start","funnel-map","Funnel Map","Help me map my funnel","Plans your traffic, maps the steps from stranger to client, and writes the emails.","You can see the whole path, so nothing falls through."],
  ["start","lead-capture","Lead Capture","Help me build my opt-in page","Builds a landing page, a free resource worth asking for, and its delivery.","Turns visitors into people you can follow up with."],
@@ -441,6 +436,8 @@ const TOOLS = [
  ["convert","offer-deep-dive","Offer Deep Dive","Make my offer a no-brainer","Strengthens the value stack, guarantee, urgency and the numbers behind your offer.","Removes the reasons people say “let me think about it.”"],
  ["convert","audience-insight","Audience Insight","Find the words my clients actually use","Finds real customer language, with sources, and writes it into your file.","Copy that sounds like your client talking, not like marketing."],
  ["convert","funnel-scorecard","Funnel Scorecard","Where is my funnel leaking?","Measures every step and names the top three leaks, with fixes you approve.","You fix the step that is costing you the most, first."],
+ ["foundation","brand-kit","Brand Kit","Set up my brand kit","Takes in the logo, colors and fonts you already have, or builds a brand with you if you have none, and locks it so everything matches.","Your posts, pages and slides look like your business, not like something a machine made.",1,
+   ["Here is my brand kit","Here is my logo","I don't have a brand","Make me a logo","Show me my brand sheet"]],
  ["convert","website-design-studio","Website Design Studio","Make my website look like me","Learns your taste from screenshots you like, then shows three very different versions of your page side by side.","A look that is yours, instead of the look every AI page has.",1,
    ["Design my landing page","My pages look like AI made them","Set up my taste vault","Tweak my page","Is my page ready to go live?","Change my brand colors"]],
 
@@ -453,6 +450,9 @@ const TOOLS = [
  ["run","boardroom","C-Suite Boardroom","Convene the board","Four executives argue your decision from your file, and a chairperson forces the call.","A hard decision made in one sitting, with what would change it written down."],
  ["run","command-day","Command Day","Plan my day","Reads your calendar where your Claude can, names the one task that pays most today with why, plans a realistic day with room to breathe, hands work to AI or your GoHighLevel automations, and closes the day. Focus blocks go on your own calendar only after you say yes; it never moves a meeting with other people.","A calmer day where the work that pays gets done first, in about ten minutes each morning.",1,["What should I work on today?","Just tell me what to do today","Close my day","Plan my week","Run my CEO Day","Delegate this to AI","Hand this to an automation","Set up my morning plan","Show me how Command Day works"]],
 
+ ["foundation","compass","Compass","Build my compass","A guided interview that ends in a statement of what you want and how you sound.","Every other tool reads it, so your work stays true to you."],
+ ["foundation","discovery-engine","Discovery Engine","Research my business first","Reads the files you choose, your website and your market, shows you what it found with a source for each fact, then asks only what is missing. Nothing written down? Say \"Interview me about my business\" for a short interview instead.","Every later session starts from your real facts instead of a blank page. It also works on a client or a prospect.",0,
+   ["Read my files and tell me what you found","Run discovery on this business","Research this client before I talk to them","Prep me for this call"]],
  ["think","idea-lab","Idea Lab","Find me a business idea","Starts from what you have done and who you can reach, or from the customers you already have. Where your assistant can search the web, it looks up who already sells something similar and shows its sources. It puts three to five ideas side by side on the same ten questions, then prepares each of six small tests for you: the questions to ask, a one-page promise, the words for naming a price. Paste your interview notes and it writes the record. Short on time? Say \"Idea Lab quick pass\" for a first look in about 15 to 20 minutes.","You find out whether an idea is worth building before you build, not after, and the next tool starts from what the tests showed. It compares ideas and records tests; it does not predict sales.",1,
    ["Open the Idea Lab","What business should I start?","Help me pick an idea","Is my idea worth building?","Test my idea before I build it","Continue my Idea Lab","Check in on my Idea Lab","Idea Lab quick pass","I have 15 minutes, find me an idea","New product for my existing customers","Find a new product for my business","Prepare my interview questions","Here are my interview notes","Park this idea","Hand my idea to Build It","Make my Idea Lab a full run"]],
  ["think","brainstorm","Brainstorm Session","Let’s brainstorm","Frames the question, gathers ideas and votes them on a board.","Good ideas get heard and the best one gets chosen."],
@@ -659,6 +659,8 @@ const card = t => { const [name, cmd, what, why, more] = say(t), l = L();
       </article>`; };
 const OPEN = new Set(), VKEY = "buildroom-view", SKEY = "buildroom-setup";
 let VIEW = "list";
+// an area's tools, in the order the area states, else in the order they are listed
+const inArea = c => { const ts = TOOLS.filter(t => t[0] === c[0]), o = c[4]; return o ? ts.sort((a, b) => o.indexOf(a[1]) - o.indexOf(b[1])) : ts; };
 const catName = c => LANG === "es" ? CATS_ES[c[0]] : [c[1], c[2], c[3]];
 // an area's one command, shown under its heading: the phrase to copy and a line on what it runs
 const oneGo = c => { const one = catName(c)[2]; return one ? `<div class="onego"><span class="tag">${esc(L().onego)}</span>${sayBtn(one[0])}<p>${esc(one[1])}</p></div>` : ""; };
@@ -682,7 +684,7 @@ function render(){
   } else for (const c of CATS){
     const key = c[0], [title, blurb] = catName(c);
     if (cat !== "all" && cat !== "new" && cat !== key) continue;
-    const items = TOOLS.filter(t => t[0] === key && inCat(t));
+    const items = inArea(c).filter(inCat);
     if (!items.length) continue;
     shown += items.length;
     html += `<section class="cat" id="${key}"><header><h2>${esc(title)}</h2><p>${esc(blurb)}</p>${cat === "new" ? "" : oneGo(c)}</header><div class="grid">${items.map(card).join("")}</div></section>`;
@@ -697,7 +699,7 @@ function render(){
 function printable(){
   const l = L();
   $("ptable").innerHTML = CATS.map(c => `<h2>${esc(catName(c)[0])}</h2>${catName(c)[2] ? `<p class="onego-print"><b>${esc(l.onegop)} “${esc(catName(c)[2][0])}”.</b> ${esc(catName(c)[2][1])}</p>` : ""}<table><thead><tr><th>${l.tool}</th><th>${l.sayth}</th><th>${l.does}</th><th>${l.why}</th></tr></thead><tbody>` +
-    TOOLS.filter(t => t[0] === c[0]).map(t => { const [name, cmd, what, why, more] = say(t);
+    inArea(c).map(t => { const [name, cmd, what, why, more] = say(t);
       return `<tr><td>${esc(name)}${t[6] ? `<span class="new">${l.badge}</span>` : ""}</td>
       <td>“${esc(cmd)}”${more ? `<span class="alt">${l.also}${more.map(c => "“" + esc(c) + "”").join(", ")}</span>` : ""}</td>
       <td>${esc(what)}</td><td>${esc(why)}</td></tr>`; }).join("") + `</tbody></table>`).join("") +

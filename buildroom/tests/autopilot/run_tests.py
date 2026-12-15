@@ -569,7 +569,7 @@ def main():
     head = sk.split("---")[1]
     check("skill: name, start phrases and a description that fits the listing", "name: buildroom-autopilot" in head and "run autopilot" in head and len(head) < 700)
     check("skill: both ways in are in the description, with the foundation's other wordings and the Spanish one",
-          all(x in head for x in ('"build my foundation,"', '"build my business file,"', '"set up my foundation,"', '"construye mi base,"', "only after that foundation is approved")))
+          all(x in head for x in ('"build my foundation,"', '"build my business file,"', '"construye mi base,"', "only after that foundation is approved")))
     os_sk, road = (ROOT / "skills/buildroom-os/SKILL.md").read_text(), (ROOT / "skills/buildroom-os/references/roadmap.md").read_text()
     dd = (ROOT / "skills/buildroom-discovery-engine/references/deep-discovery.md").read_text()
     check("skill: a foundation run researches first by starting the Discovery Engine session itself, and does not copy its method",
