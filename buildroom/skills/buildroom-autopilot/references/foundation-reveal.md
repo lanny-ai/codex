@@ -68,7 +68,7 @@ Say very little. Something like:
 >
 > It is three parts: who you serve, what you sell, and where you stand. Every line is tagged: yours, from your files, or drafted for you. Check the drafted ones hardest.
 >
-> At the bottom, mark each part "Looks right" or "Change this", tick **Go ahead** when you are ready for me to build the rest, press **Copy my review**, and paste it here. I will not go further until you say go.
+> At the bottom, mark each part "Looks right" or "Change this", tick **Go ahead** when you are ready for me to save it to your Business File, press **Copy my review**, and paste it here. I will not go further until you say go.
 
 Do not summarise the page in the chat, do not tell them it is good, and do not ask a question. Let them read it.
 

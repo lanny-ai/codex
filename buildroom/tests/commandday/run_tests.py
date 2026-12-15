@@ -1661,13 +1661,13 @@ def registration_tests():
     check("Key Ring: knows calendly (CALENDLY_TOKEN, checked with GET /users/me, base from the process for tests)", '"calendly": {' in kr and '"env": "CALENDLY_TOKEN"' in kr
           and '"CALENDLY_API_BASE", "https://api.calendly.com", "/users/me"' in kr and "`calendly`" in rd(ROOT / "skills/buildroom-os/references/key-ring.md"))
     rel = [l for l in rd(ROOT / "rollout/releases/README.md").splitlines() if l.startswith("| `BuildRoom_OS_")]
-    top = rel[1] if len(rel) > 1 else ""  # second since the YouTube Engine's release (2026-12-14); its suite owns the top row
-    check("release: the Command Day row, now second and unchanged: forty-nine tools, connector only, no zip", top.startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
+    top = rel[2] if len(rel) > 2 else ""  # third since the foundation release (2026-12-15); the YouTube Engine's row (2026-12-14) is second
+    check("release: the Command Day row, now third and unchanged: forty-nine tools, connector only, no zip", top.startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
           and "Command Day (\"Plan my day\")" in top and ".zip" not in top and "no new download" in top, top[:100])
     check("release: the Command Day row has no dash and no promise", top and not DASH_CHARS.search(top) and not ASCII_DASH.search(top) and not PROMISE.search(top))
-    check("release: the 2026-11-21 row is unchanged and third", len(rel) > 2 and rel[2].startswith("| `BuildRoom_OS_2026-11-21.zip` | 2026-11-21 | Forty-seven skills."))
+    check("release: the 2026-11-21 row is unchanged and fourth", len(rel) > 3 and rel[3].startswith("| `BuildRoom_OS_2026-11-21.zip` | 2026-11-21 | Forty-seven skills."))
     app = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md")
-    check("buildroom_whats_new still shows the Command Day row, second", app.whats_new().splitlines()[1:2] == [top])
+    check("buildroom_whats_new still shows the Command Day row, third", app.whats_new().splitlines()[2:3] == [top])
 
 
 # --- M9: the demo and the worked example -------------------------------------------------------------------------------

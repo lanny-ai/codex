@@ -172,14 +172,17 @@ def main():
                            ("here are my notes from interviewing a candidate", "hiring-kit"), ("help me interview potential customers about their problem", "idea-lab"), ("a new service for clients I already have", "idea-lab"),
                            ("here is a transcript of my call with a customer", "idea-lab"), ("what else could I sell to my current customers", "idea-lab"), ("my customers keep asking for something I do not sell", "idea-lab"),
                            ("I interviewed three salon owners yesterday, what next", "idea-lab"),
-                           ("questions for interviewing a nanny", "hiring-kit"), ("interview scorecard for a sales rep", "hiring-kit")):
+                           ("questions for interviewing a nanny", "hiring-kit"), ("interview scorecard for a sales rep", "hiring-kit"),
+                           ("build my foundation", "autopilot"), ("fill in my business file", "autopilot"), ("set up my foundation", "autopilot"), ("run the foundation", "autopilot"),
+                           ("build my business file", "autopilot"), ("where do I start", "os")):
             got, _, err = found(need)
             check(f"find_tool: {need!r} leads to {want}", not err and got[:1] == [want], got[:4])
         for need, want in (("hirng someone", "hiring-kit"), ("make a vidoe", "video-director"), ("webnar", "webinar-builder"), ("posisioning", "positioning-messaging")):
             got, _, _ = found(need)
             check(f"find_tool: a typo still finds it ({need!r})", want in got[:2], got[:4])
         for need, want in (("quiero conseguir más clientes", "leadgen"), ("escribir mi libro", "book-builder"), ("guion de ventas", "sales-script"),
-                           ("página de ventas", "offer-page-copy"), ("¿cuánto debo cobrar?", "signature-offer"), ("contratar a alguien", "hiring-kit")):
+                           ("página de ventas", "offer-page-copy"), ("¿cuánto debo cobrar?", "signature-offer"), ("contratar a alguien", "hiring-kit"),
+                           ("construye mi base", "autopilot"), ("quiero llenar mi business file", "autopilot"), ("¿dónde empiezo?", "os")):
             got, _, err = found(need)
             check(f"find_tool in Spanish: {need!r} leads to {want}", not err and got[:1] == [want], got[:4])
         got, t, err = found("zzzqqq")
@@ -194,6 +197,25 @@ def main():
         check("finder: the guide and the connector read the same word groups and situation rules", len(server.alike_groups()) >= 20 and len(rules) >= 10)
         check("finder: every situation rule names real tools, and each pattern is valid", all(set(sl) <= slugs and (ROOT / "skills" / f"buildroom-{sl[0]}").is_dir() and re.compile(pt) for pt, sl in rules),
               [sl for _, sl in rules if not set(sl) <= slugs])
+        rows = re.findall(r'^ \["([a-z]+)","([a-z0-9-]+)","([^"]+)","([^"]+)","([^"]+)"', guide_html, re.M)
+        cats = re.findall(r'^  \["([a-z]+)", "([^"]+)", "([^"]+)"', guide_html, re.M)
+        check("guide: the foundation is the first area, named for what it does, with why it comes first", cats[:2] == [
+              ("foundation", "Build your foundation", "These fill your Business File, which every other tool reads. Do them first, in this order."),
+              ("start", "Start building", "Once your foundation is in place.")] and [c[0] for c in cats] == ["foundation", "start", "clients", "convert", "run", "think"], cats[:2])
+        f_order = ["discovery-engine", "ideal-client-avatar", "signature-offer", "positioning-messaging", "compass", "brand-kit"]
+        check("guide: the foundation area holds research, the three foundation tools, Compass and Brand Kit, and states that order", sorted(r[1] for r in rows if r[0] == "foundation") == sorted(f_order)
+              and "    " + json.dumps(f_order) + "]," in guide_html, [r[1] for r in rows if r[0] == "foundation"])
+        check("guide: Autopilot is not in the foundation area; it starts the next one, with the navigator, the offer page, the funnel and lead capture",
+              [r[1] for r in rows if r[0] == "start"] == ["os", "autopilot", "offer-page-copy", "funnel-map", "lead-capture"], [r[1] for r in rows if r[0] == "start"])
+        auto_row = next(r for r in rows if r[1] == "autopilot")
+        auto_line = next(l for l in guide_html.splitlines() if l.startswith(' ["start","autopilot"')) + guide_html.split(' ["start","autopilot"')[1].split("\n")[1]
+        check("guide: Autopilot's card says it runs after the foundation, and the foundation command has one home, the area's heading", auto_row[3] == "Run autopilot"
+              and auto_row[4].startswith("After your foundation is approved, drafts your offer page") and "offers to build it first" in auto_row[4]
+              and "Build my foundation" not in auto_line and guide_html.count('"Build my foundation"') == 1 and guide_html.count('"Construye mi base"') == 1, auto_row[4][:90])
+        check("guide: the one command and its line are written for both languages", '["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, offer and positioning for you to review."]' in guide_html
+              and 'foundation:["Construye tu base","Estas llenan tu Business File, que todas las demás herramientas leen. Hazlas primero, en este orden.",' in guide_html
+              and '["Construye mi base","Hace todo esto de una sola vez: primero investiga,' in guide_html and 'start:["Empieza a construir","Cuando tu base ya está lista."]' in guide_html
+              and 'const UPDATED = "2026-12-15"' in guide_html)
         check("guide: the search asks for the member's own words and offers the finder phrase", "Describe what you need" in guide_html and '"Find me a tool for"' in guide_html and "It reads what you mean, not the exact words" in guide_html)
         nav = (ROOT / "skills/buildroom-os/SKILL.md").read_text()
         check("navigator: has the tool finder, matches by meaning and never asks the member to rephrase", "Tool finder" in nav and "Match by meaning, not by words" in nav and "never ask them to rephrase" in nav
@@ -208,19 +230,93 @@ const errs=[];p.on('pageerror',e=>errs.push(String(e)));
 await p.goto('file://'+process.argv[2]);const out={};
 out.all=await p.$$eval('#tools h3',h=>h.length);out.hint=await p.$eval('#hint',e=>getComputedStyle(e).display);
 for(const q of JSON.parse(process.argv[3])){await p.fill('#q',q);out[q]=await p.$$eval('#tools .card',c=>c.map(x=>x.id).slice(0,3));}
+await p.fill('#q','build my foundation');out.ask=await p.$$eval('#matches .onego .say',e=>e.map(x=>x.dataset.say));
+await p.fill('#q','get more customers');out.noask=await p.$$eval('#matches .onego',e=>e.length);
 await p.fill('#q','zzzqqq');out.empty=await p.$eval('#empty',e=>getComputedStyle(e).display);out.say=await p.$eval('#emptysay .say',e=>e.dataset.say);
 await p.fill('#q','');out.back=await p.$$eval('#tools h3',h=>h.length);
 out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
 """)
             qs = {"get more customers": "leadgen", "nobody calls back": "never-miss-a-lead", "hirng someone": "hiring-kit", "old customers stopped coming": "bring-them-back",
                   "what should I charge": "signature-offer", "facebook ads": "ad-studio", "i dont know what to do next": "os", "make a vidoe": "video-director", "leads": "leadgen",
-                  "here are my interview notes": "idea-lab", "prepare my interview questions": "idea-lab", "new product for my existing customers": "idea-lab", "interview questions for a new hire": "hiring-kit"}
+                  "here are my interview notes": "idea-lab", "prepare my interview questions": "idea-lab", "new product for my existing customers": "idea-lab", "interview questions for a new hire": "hiring-kit",
+                  "build my foundation": "autopilot", "fill in my business file": "autopilot", "set up my foundation": "autopilot", "where do I start": "os"}
             r = subprocess.run(["node", str(drive), str(ROOT / "connector/guide.html"), json.dumps(list(qs))], capture_output=True, text=True, timeout=120)
             o = json.loads(r.stdout) if r.returncode == 0 else {}
             check("guide page: runs without a script error and lists every tool before a search", o.get("errs") == [] and o.get("all") == len(slugs) and o.get("hint") == "block", r.stderr[-300:])
             for q, want in qs.items():
                 check(f"guide page: {q!r} puts {want} first", o.get(q, [None])[:1] == [want], o.get(q))
+            check("guide page: searching for the foundation command shows it above the matches, and an ordinary search does not", o.get("ask") == ["Build my foundation"] and o.get("noask") == 0, (o.get("ask"), o.get("noask")))
             check("guide page: no match offers the phrase to say, with the member's words in it", o.get("empty") == "block" and o.get("say") == "Find me a tool for zzzqqq" and o.get("back") == len(slugs))
+            # ---- navigation: two doors, a list that opens, views, links to one tool, and the setup put away
+            nav_js = Path(tempfile.mkdtemp()) / "nav.cjs"
+            nav_js.write_text(r"""
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const G='file://'+process.argv[2];const out={errs:[]};
+for(const w of [1280,390]){const c=await b.newContext({viewport:{width:w,height:844}});const p=await c.newPage();p.on('pageerror',e=>out.errs.push(String(e)));
+ await p.goto(G);const o=out[w]={};const vis=s=>p.$eval(s,e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0);
+ o.doors=await p.$$eval('.door',d=>d.map(x=>x.getAttribute('href')));o.jump=await p.$$eval('.jump a',d=>d.map(x=>x.getAttribute('href')));
+ o.list=await p.$eval('#tools',e=>e.classList.contains('list'));o.whyHidden=!(await vis('#os .row.why'));
+ await p.click('#os .toggle');o.opened=await vis('#os .row.why')&&await p.$eval('#os .toggle',e=>e.getAttribute('aria-expanded'))==='true';
+ await p.fill('#q','reviews');await p.fill('#q','');o.staysOpen=await p.$eval('#os',e=>e.classList.contains('open'));
+ o.counts=await p.$$eval('.chip',c=>c.map(x=>x.dataset.n).join(','));
+ o.chipCats=await p.$$eval('.chip',c=>c.map(x=>x.dataset.cat+':'+x.dataset.n));o.cats=await p.$$eval('#tools .cat',c=>c.map(x=>x.id));
+ o.fIds=await p.$$eval('#foundation .card',c=>c.map(x=>x.id));
+ o.one=await p.$$eval('#tools .onego',e=>e.map(x=>[x.closest('.cat').id,x.querySelector('.say').dataset.say,x.querySelector('p').textContent,x.querySelector('.say').tagName]));
+ o.oneFirst=await p.evaluate(()=>{const b=document.querySelector('#foundation .onego').getBoundingClientRect(),c=document.querySelector('#foundation .card').getBoundingClientRect();return b.height>0&&b.bottom<=c.top&&b.right<=innerWidth;});
+ await c.grantPermissions(['clipboard-read','clipboard-write']);await p.click('#foundation .onego .say');await p.waitForTimeout(200);
+ o.copied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));o.copiedMark=await p.$eval('#foundation .onego .say',e=>e.classList.contains('done')+':'+e.querySelector('small').textContent);
+ await p.click('.chip[data-cat=new]');o.oneNew=await p.$$eval('#tools .onego',e=>e.length);
+ await p.click('.chip[data-cat=foundation]');o.oneOnly=(await p.$$eval('#tools .onego',e=>e.length))+':'+(await p.$$eval('#tools .card',e=>e.length));await p.click('.chip[data-cat=all]');
+ await p.click('#view [data-view=az]');o.az=await p.$$eval('#tools .card h3',h=>h.map(x=>x.firstChild.textContent));o.oneAz=await p.$$eval('#tools .onego',e=>e.length);
+ await p.click('#view [data-view=cards]');o.cards=!(await p.$eval('#tools',e=>e.classList.contains('list')))&&await vis('#os .row.why');o.oneCards=await vis('#foundation .onego .say');
+ await p.reload();o.viewKept=await p.$eval('#view [data-view=cards]',e=>e.getAttribute('aria-pressed'));
+ await p.click('#view [data-view=list]');
+ await p.evaluate(()=>scrollTo(0,0));await p.keyboard.press('/');o.slash=await p.evaluate(()=>document.activeElement.id);
+ await p.keyboard.type('zz');await p.keyboard.press('Escape');o.esc=await p.$eval('#q',e=>e.value);
+ await p.click('.door[href="#find"]');o.doorFocus=await p.evaluate(()=>document.activeElement.id);
+ await p.click('#hide-setup');o.hidden=!(await vis('#setup'))&&!(await vis('#example'))&&!(await vis('.doors'))&&await vis('#setup-slim');o.startCat=await vis('#start');
+ await p.reload();o.hiddenKept=!(await vis('#setup'));
+ await p.click('.jump a[href="#example"]');o.shownByLink=await vis('#example');
+ await p.click('#hide-setup');await p.click('#show-setup');o.shown=await vis('#setup');
+ await p.goto(G+'#youtube-engine');await p.waitForTimeout(900);
+ o.deep=await p.$eval('#youtube-engine',e=>{const r=e.getBoundingClientRect(),bar=document.querySelector('.bar').getBoundingClientRect();return e.classList.contains('open')&&r.top>=bar.bottom-1&&r.top<innerHeight;});
+ await p.goto(G+'?q=facebook%20ads');o.q=await p.$$eval('#tools .card',c=>c[0]&&c[0].id);
+ o.scroll=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+ await p.emulateMedia({media:'print'});o.onePrint=await p.evaluate(()=>{const e=document.querySelector('#ptable .onego-print'),h=document.querySelector('#ptable h2');
+   return [h.textContent,h.nextElementSibling===e,e.textContent,getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0,document.querySelectorAll('#ptable .onego-print').length];});
+ o.print=await p.evaluate(()=>['.jump','.doors','#totop','#view'].every(s=>{const e=document.querySelector(s);return !e.offsetParent&&getComputedStyle(e).position!=='fixed'||getComputedStyle(e).display==='none'||!e.getClientRects().length;}));
+ await c.close();}
+console.log(JSON.stringify(out));await b.close();})();
+""")
+            r = subprocess.run(["node", str(nav_js), str(ROOT / "connector/guide.html")], capture_output=True, text=True, timeout=180)
+            o = json.loads(r.stdout) if r.returncode == 0 else {}
+            check("navigation: no script error", o.get("errs") == [], (o.get("errs"), r.stderr[-300:]))
+            for w in ("1280", "390"):
+                n = o.get(w, {})
+                check(f"navigation at {w}: two doors (new here, already set up) and jump links to setup, example, finder and tools",
+                      n.get("doors") == ["#setup", "#find"] and n.get("jump") == ["#setup", "#example", "#find", "#tools"], n)
+                check(f"navigation at {w}: the list shows one line per tool, a row opens for the rest and stays open after a search",
+                      n.get("list") and n.get("whyHidden") and n.get("opened") and n.get("staysOpen"), n)
+                az = n.get("az") or []
+                check(f"navigation at {w}: area buttons carry counts, A to Z sorts every tool by name, full cards show everything, and the view is remembered",
+                      n.get("counts", "").split(",")[0] == str(len(slugs)) and sum(int(x) for x in n.get("counts", "0").split(",")[2:]) == len(slugs)
+                      and len(az) == len(slugs) and az == sorted(az, key=str.casefold) and n.get("cards") and n.get("viewKept") == "true", n)
+                check(f"navigation at {w}: the foundation is the first area, with its six tools in order and its own area button",
+                      n.get("cats", [])[:2] == ["foundation", "start"] and n.get("fIds") == ["discovery-engine", "ideal-client-avatar", "signature-offer", "positioning-messaging", "compass", "brand-kit"]
+                      and n.get("chipCats", [])[:4] == [f"all:{len(slugs)}", n.get("chipCats", ["", ""])[1], "foundation:6", "start:5"], n)
+                check(f"navigation at {w}: one command sits under the foundation heading, above its tools, as a button that copies the words",
+                      n.get("one") == [["foundation", "Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, offer and positioning for you to review.", "BUTTON"]]
+                      and n.get("oneFirst") and n.get("copied") == "Build my foundation" and n.get("copiedMark") == "true:Copied", {k: n.get(k) for k in ("one", "oneFirst", "copied", "copiedMark")})
+                check(f"navigation at {w}: the command shows in the list, in full cards and when its own area is picked; not in A to Z or under New",
+                      n.get("oneCards") is True and n.get("oneOnly") == "1:6" and n.get("oneAz") == 0 and n.get("oneNew") == 0, {k: n.get(k) for k in ("oneCards", "oneOnly", "oneAz", "oneNew")})
+                check(f"navigation at {w}: the print sheet has the command on one line under the foundation heading",
+                      n.get("onePrint") == ["Build your foundation", True, "One command for all of it: “Build my foundation”. Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, offer and positioning for you to review.", True, 1], n.get("onePrint"))
+                check(f"navigation at {w}: / puts the cursor in the search box, Escape clears it, and the second door does the same",
+                      n.get("slash") == "q" and n.get("esc") == "" and n.get("doorFocus") == "q", n)
+                check(f"navigation at {w}: someone set up can put the steps and example away, it is remembered, and a link or the button brings them back",
+                      n.get("hidden") and n.get("startCat") and n.get("hiddenKept") and n.get("shownByLink") and n.get("shown"), n)
+                check(f"navigation at {w}: a link to one tool opens it below the search bar, ?q= fills the search, nothing scrolls sideways, and the print sheet has none of it",
+                      n.get("deep") and n.get("q") == "ad-studio" and n.get("scroll") is False and n.get("print"), n)
             # ---- English and Spanish: a switch at the top of the guide and the Start Here page, remembered between them
             drive.write_text(r"""
 const {chromium}=require('playwright');
@@ -239,7 +335,11 @@ out.es=await snap();out.esCards=await cards();
 out.esBits=await p.evaluate(()=>({pdf:document.querySelector('#pdf').innerText.trim(),h1:document.querySelector('h1').innerText,h2:[...document.querySelectorAll('.h2')].map(h=>h.textContent),
   chips:[...document.querySelectorAll('.chip')].map(c=>c.textContent),groups:[...document.querySelectorAll('#tools .cat h2')].map(h=>h.textContent),hint:document.querySelector('#hintsay .say').dataset.say,
   foot:document.querySelector('footer h4').textContent,start:document.querySelector('a.btn.gold').getAttribute('href'),count:document.querySelector('#count').textContent,
-  print:document.querySelector('#ptable h2').textContent,missing:I18N.filter(x=>!ES[x.key]).map(x=>x.key)}));
+  print:document.querySelector('#ptable h2').textContent,missing:I18N.filter(x=>!ES[x.key]).map(x=>x.key),
+  one:[...document.querySelectorAll('#tools .onego')].map(x=>[x.closest('.cat').id,x.querySelector('.say').dataset.say,x.querySelector('p').textContent,x.querySelector('.tag').textContent,x.querySelector('.say small').textContent]),
+  onePrint:[...document.querySelectorAll('#ptable .onego-print')].map(x=>x.textContent),auto:document.querySelector('#autopilot .say').dataset.say+'|'+document.querySelector('#autopilot dd').textContent}));
+await ctx.grantPermissions(['clipboard-read','clipboard-write']);await p.click('#foundation .onego .say');await p.waitForTimeout(200);out.esCopied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));
+await p.fill('#q','construye mi base');out.esAsk=await p.$$eval('#matches .onego .say',e=>e.map(x=>x.dataset.say));await p.fill('#q','');
 for(const q of JSON.parse(process.argv[4])){await p.fill('#q',q);out.q[q]=await p.$$eval('#tools .card',c=>c.map(x=>x.id).slice(0,3));}
 await p.fill('#q','zzzqqq');out.esEmpty=await p.$eval('#emptysay .say',e=>e.dataset.say);await p.fill('#q','');
 await p.reload();out.remembered=(await snap()).lang;
@@ -268,7 +368,8 @@ console.log(JSON.stringify(out));await b.close();})();
                     "conferencias": "speaking-engine", "anuncios en Facebook": "ad-studio", "publicar en Instagram": "social-engine", "contratar a alguien": "hiring-kit",
                     "no sé por dónde empezar": "os", "mis clientes antiguos ya no vienen": "bring-them-back", "llamadas perdidas": "never-miss-a-lead", "clientes": "leadgen",
                     "conseguir clientes": "leadgen", "libro": "book-builder", "anuncios": "ad-studio", "reseñas en Google": "search-answer-engine",
-                    "tengo demasiados proyectos sin terminar": "triage", "mi sitio web se ve mal": "website-design-studio"}
+                    "tengo demasiados proyectos sin terminar": "triage", "mi sitio web se ve mal": "website-design-studio",
+                    "construye mi base": "autopilot", "llenar mi business file": "autopilot", "¿dónde empiezo?": "os"}
             r = subprocess.run(["node", str(drive), str(ROOT / "connector/guide.html"), str(ROOT / "connector/start.html"), json.dumps(list(es_q), ensure_ascii=False)],
                                capture_output=True, text=True, timeout=180)
             o = json.loads(r.stdout) if r.returncode == 0 else {}
@@ -279,9 +380,15 @@ console.log(JSON.stringify(out));await b.close();})();
             check("language: Spanish by keyboard sets lang, title, description and the search box", es.get("lang") == "es" and es.get("pressed") == "en:false es:true"
                   and es.get("title", "").startswith("Guía de inicio rápido") and es.get("desc", "").startswith("Todas las herramientas") and es.get("ph", "").startswith("Describe lo que necesitas"), {k: es.get(k) for k in ("lang", "title", "ph")})
             check("language: the header, hero, sections, buttons, groups, footer and print sheet read in Spanish", eb.get("pdf") == "Exportar como PDF" and "Una sola conexión" in eb.get("h1", "")
-                  and eb.get("h2") == ["Empieza en tres pasos", "Mira lo que obtienes"] and eb.get("chips", [])[:3] == ["Todas", "Nuevas", "Empieza aquí"] and eb.get("groups", [])[:2] == ["Empieza aquí", "Consigue clientes"]
+                  and eb.get("h2") == ["Empieza en tres pasos", "Mira lo que obtienes"] and eb.get("chips", [])[:4] == ["Todas", "Nuevas", "Construye tu base", "Empieza a construir"] and eb.get("groups", [])[:3] == ["Construye tu base", "Empieza a construir", "Consigue clientes"]
                   and eb.get("hint") == "Encuéntrame una herramienta para" and eb.get("foot") == "Lo que Build Room OS hace y lo que no hace" and eb.get("count") == f"{len(slugs)} herramientas"
-                  and eb.get("print") == "Empieza aquí" and eb.get("missing") == [] and "Export as PDF" not in es.get("text", "") and "What it does" not in es.get("text", ""), eb)
+                  and eb.get("print") == "Construye tu base" and eb.get("missing") == [] and "Export as PDF" not in es.get("text", "") and "What it does" not in es.get("text", ""), eb)
+            es_line = "Hace todo esto de una sola vez: primero investiga, luego unas pocas preguntas para llenar los vacíos, y después tu cliente ideal, tu oferta y tu posicionamiento para que los revises."
+            check("language: the foundation command reads in Spanish under its heading, copies the Spanish words, shows above a Spanish search for it, and is on the print sheet",
+                  eb.get("one") == [["foundation", "Construye mi base", es_line, "Un solo comando para todo", "Copiar"]] and o.get("esCopied") == "Construye mi base" and o.get("esAsk") == ["Construye mi base"]
+                  and eb.get("onePrint") == ["Un solo comando para todo: “Construye mi base”. " + es_line], (eb.get("one"), o.get("esCopied"), o.get("esAsk"), eb.get("onePrint")))
+            check("language: Autopilot's card says in Spanish that it runs after the foundation is approved", eb.get("auto", "").startswith("Ejecuta Autopilot|Después de que apruebas tu base, redacta tu página de oferta")
+                  and "te ofrece construirla primero" in eb.get("auto", ""), eb.get("auto"))
             enc, esc_ = {c[0]: c[1:] for c in o.get("enCards", [])}, {c[0]: c[1:] for c in o.get("esCards", [])}
             same = [k for k in enc if k not in esc_ or esc_[k][0] == enc[k][0] or esc_[k][1] == enc[k][1] or (enc[k][2] and esc_[k][2] == enc[k][2])]
             check("language: every tool card has its phrase, description and extra phrases in Spanish", len(enc) == len(slugs) and len(esc_) == len(slugs) and not same, same[:6])
@@ -294,7 +401,8 @@ console.log(JSON.stringify(out));await b.close();})();
             se, sb = o.get("sEs", {}), o.get("sBits", {})
             check("start page: the same switch, and Spanish sets lang, title and the phrases to copy", sb.get("toggle") and o.get("sEn", {}).get("lang") == "en" and se.get("lang") == "es"
                   and se.get("title", "").startswith("Empieza aquí") and sb.get("first") == "Soy nuevo aquí. Ayúdame a empezar." and sb.get("test") == "¿Qué sesiones de Build Room tengo?"
-                  and sb.get("copy") == "Copiar" and sb.get("missing") == [] and "Ejecuta Autopilot" in se.get("text", "") and "Si algo sale mal" in se.get("text", ""), sb)
+                  and sb.get("copy") == "Copiar" and sb.get("missing") == [] and "Ejecuta Autopilot" in se.get("text", "") and "Construye mi base" in se.get("text", "")
+                  and se.get("text", "").index("Construye mi base") < se.get("text", "").index("Ejecuta Autopilot") and "Si algo sale mal" in se.get("text", ""), sb)
             check("start page in Spanish: commands and the connector address are unchanged, and the warnings are kept", sb.get("code") == 'codex mcp add buildroom --url "YOUR-PERSONAL-LINK"'
                   and "https://guide.aimomentumlabs.com/mcp/" in se.get("text", "") and "No sign in" in se.get("text", "") and "Copy link address" in se.get("text", "") and "dirección de Google" in se.get("text", ""))
             check("start page: the choice is shared with the guide, links keep it, and switching back restores English exactly", o.get("shared") == "es" and sb.get("guide") == "/guide?lang=es"
@@ -306,9 +414,12 @@ console.log(JSON.stringify(out));await b.close();})();
         for bad in ("../skills", "buildroom-os/../x", "nope", "", None):
             check(f"start_session refuses skill {bad!r}", text(call(url, key, "buildroom_start_session", {"skill": bad})[1])[1])
         t, _ = text(call(url, key, "buildroom_whats_new")[1])
-        check("whats_new: the newest release first (YouTube Engine, connector only), then Command Day, then the 2026-11-21 download", t.startswith("| `BuildRoom_OS_2026-12-14` (connector only, no download)")
+        check("whats_new: the newest release first (Build my foundation, connector only, still fifty tools), then YouTube Engine, then Command Day, then the 2026-11-21 download",
+              t.startswith("| `BuildRoom_OS_2026-12-15` (connector only, no download)") and "Still fifty tools" in t.splitlines()[0] and '"Build my foundation"' in t.splitlines()[0]
+              and "only after your foundation is approved" in t.splitlines()[0] and "no new tool" in t.splitlines()[0]
               and "YouTube Engine" in t and "Fifty tools" in t and "Command Day" in t and "Plan my day" in t and "BuildRoom_OS_2026-11-21.zip" in t and "Forty-nine tools" in t
-              and len(t.splitlines()) == 3 and t.splitlines()[1].startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download)"), t[:60])
+              and len(t.splitlines()) == 4 and t.splitlines()[1].startswith("| `BuildRoom_OS_2026-12-14` (connector only, no download)")
+              and t.splitlines()[2].startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download)"), t[:60])
         rel_tmp = tmp / "releases.md"
         row = lambda name: "| `BuildRoom_OS_{}` | x | notes |".format(name)  # noqa: E731
         for rows, want, why in (([row("5"), row("4.zip"), row("3.zip")], 2, "a download in the second row: two rows, as before"),
@@ -741,9 +852,14 @@ console.log(JSON.stringify(out));await b.close();})();
                   and "claude mcp add --transport http buildroom" in sp and 'codex mcp add buildroom --url' in sp and "Streamable HTTP" in sp)
             check("start: explains the Business File and links back to the guide and the join page",
                   "BUILDROOM_BUSINESS_FILE.md" in sp and 'href="/guide"' in sp and 'href="/join"' in sp)
-            check("start: tells existing members to run Autopilot, with research as an optional first step",
-                  'id="autopilot"' in sp and ">Run autopilot<" in sp and ">Research my business first<" in sp and "Optional, about 15 minutes." in sp
+            check("start: the foundation comes first with its one sentence, then Autopilot for the rest, and research still works by itself",
+                  'id="autopilot"' in sp and ">Build my foundation<" in sp and ">Run autopilot<" in sp and sp.index(">Build my foundation<") < sp.index(">Run autopilot<")
+                  and ">Research my business first<" in sp and ">Interview me about my business<" in sp and "<b>Research first.</b>" in sp and "Optional, about 15 minutes." not in sp
+                  and "it stops there.</b>" in sp and "When your foundation is approved and you want the rest drafted, say this:" in sp
+                  and "Without a foundation, Autopilot tells you so and offers to build it first." in sp
                   and "Nothing is published, sent or paid for." in sp and "does not run in a regular chat" in sp and 'href="#autopilot"' in sp)
+            check("start: the first sentence ends with Build my foundation where there is a folder, and the avatar session in a regular chat",
+                  'it is "Build my foundation", which fills in the rest of your Business File in one go. In a regular chat it is the Ideal Client Avatar session.' in sp)
             check("start: no video block until a video is uploaded", "<video" not in sp)
             check("start: self-contained, no room code or key, no long dashes",
                   not _re.search(r'(src|href)="(https?:)?//', sp) and not _re.search(r"BUILD-\d|ROOM-\d|br_[A-Za-z0-9]", sp)
