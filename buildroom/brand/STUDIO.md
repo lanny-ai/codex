@@ -101,6 +101,24 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 - None of this is in Build Room. The payments module and its changes to the connector, the sign-up pages, the image and the connector tests live in `brand/studio-overlay/`, and only the Studio build applies them. Build Room access is still given by hand.
 - If Build Room's connector changes where the overlay touches it, the Studio build stops and says where. Redo that change against the new file and save `payments.patch` again.
 
+**The plans page (built 2026-12-10, Studio only, in `brand/studio-overlay/`)**
+- `plans.html` is the public sales page: what Studio is, a sample of the tools, the finished example, what it will and will not do, the two plans, and questions. Prices on it are the owner's: $47 a month and $497 a year, both renewing until canceled, no trial.
+- It shows at the site root and at `/plans` only when both checkout links are set on the Studio service: `BUILDROOM_PLAN_MONTH_URL` and `BUILDROOM_PLAN_YEAR_URL` (Stripe payment links, https). Until then the root is still the guide, so there is never a page with a dead button. The guide is always at `/guide`.
+- Each payment link needs `offer_sku` in its metadata (`studio_month` or `studio_year`) and must send the buyer to `/welcome?session_id={CHECKOUT_SESSION_ID}` after paying. The product behind the two prices must be listed in `BUILDROOM_STRIPE_PRODUCTS`, or renewals and cancellations are ignored.
+- `BUILDROOM_BILLING_URL`, when set, is the link the page gives for canceling or changing a card (Stripe's customer portal). Without it the page says to contact the team.
+- The tool count on the page is the live one. Every tool the page names is checked against the guide by a test, so a renamed tool stops the release instead of leaving a wrong name on the page.
+- To change a price, change it in Stripe and in `plans.html` together. Nothing reads the price from Stripe.
+- The page has three pictures (`plans-hero.jpg`, `plans-file.jpg`, `plans-desk.jpg` in the overlay), served at `/plans/art/`. They are AI-generated illustrations with no people, no words and no product screenshots; the prompts are in `brand/studio-art/README.md`. A picture in the overlay is copied as it is, because no rule can reword a picture: look at any new one before adding it.
+
+**One business per subscription (built 2026-12-16, Studio only, in `brand/studio-overlay/`)**
+- This is the difference between the two products. Build Room works on any number of Business Files. A Studio subscription works on one Studio File, for one business.
+- How: the Studio service makes a random File ID the first time a builder starts (the `studio_file_id` tool), Claude writes it into the heading of the Studio File, and every build start must carry it. A start with no ID, or with another file's ID, is refused with a plain message. Nothing from inside the file is sent, only the ID. After seven days only a fingerprint of the ID is kept on the service.
+- Every build's instructions also end with a note that the subscription covers the builder's own business, so tools that can work on a client or a prospect (Discovery Engine, Local Presence Audit and others) stay on the builder's own.
+- Starting a different business, or a lost file, goes through support: the builder writes in, and the owner page (Payments) has **Allow a new file** for that builder. The old file then stops working with Studio and a new ID is made on their next start.
+- Settings on the Studio service: `BUILDROOM_ONE_FILE=on` switches it on (off by default, and Build Room has none of this code). `BUILDROOM_SUPPORT_EMAIL` is the address the refusals and the plans page give; without it they say "contact the AI Momentum Studio team".
+- What it is not: a lock. The Studio File is the builder's own text file, so someone determined can copy the ID line into a second file. It stops ordinary use on several businesses, and the subscription terms cover the rest.
+- The guide still lists phrases such as "research this client before I talk to them". In Studio those builds now stay on the builder's own business; the guide wording has not been changed yet.
+
 **Studio's own guide and onboarding email**
 - The Quick Start Guide and Start Here pages build for Studio today, but they are Build Room's pages with the names changed. They still list a join page with an access code.
 - A setup video. The page shows a video only when one is uploaded to the Studio service.
@@ -116,5 +134,6 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 
 - **A new Build Room tool** needs nothing. It is picked up by the next build.
 - **New Build Room wording about the live program** is caught by the leak check if it uses a known phrase. Add an edit or a rule to the brand file, never to the output.
+- **A real phrase the leak check mistakes for the live program** (a made-up business's own "Wednesday", a count of posts per week) gets an `except` on that pattern, with the reason. A leak stops the automatic release, so Studio stays on its last version until it is fixed: this happened on 2026-12-10 when the Social Engine was added.
 - **A new name that must not change** goes in `keep`, with the reason.
 - **Another brand** is another file beside `studio.json`.

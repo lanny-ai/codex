@@ -137,6 +137,9 @@ def apply_patch(path, text, hunks):
     return "\n".join(lines)
 
 
+OVERLAY_PICTURES = {".jpg", ".jpeg", ".png", ".webp"}
+
+
 def apply_overlay(brand, files, texts):
     """Add the brand's own files and apply its own changes. Returns (files added, changes applied)."""
     folder = brand.overlay.get("folder")
@@ -153,7 +156,14 @@ def apply_overlay(brand, files, texts):
                 continue
             if rel in texts or rel in files:
                 fail(f"the overlay file {rel} already exists in Build Room. Change it with a patch, not a second copy.")
-            texts[rel] = src.read_text(encoding="utf-8")
+            try:
+                texts[rel] = src.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                # A picture made for this brand. It is copied as it is: no rule can reword a picture, so whoever adds
+                # one looks at it first. Build Room's own non-text files are still refused in build().
+                if src.suffix.lower() not in OVERLAY_PICTURES:
+                    fail(f"the overlay file {rel} is not text and not a picture ({', '.join(sorted(OVERLAY_PICTURES))}).")
+                brand.overlay_pictures[rel] = src
             files.append(rel)
             brand.overlay_modes[rel] = src
             added += 1
@@ -198,7 +208,7 @@ def build(brand, out):
             texts[f] = raw.decode("utf-8")
         except UnicodeDecodeError:
             binaries.append(f)
-    brand.overlay_modes = {}
+    brand.overlay_modes, brand.overlay_pictures = {}, {}
     added, changed = apply_overlay(brand, files, texts)
     edits = apply_edits(brand, files, texts)
     if out.exists():
@@ -213,6 +223,8 @@ def build(brand, out):
         dest.parent.mkdir(parents=True, exist_ok=True)
         if f in texts:
             dest.write_bytes(brand.reword(texts[f], f).encode("utf-8"))
+        elif f in brand.overlay_pictures:
+            shutil.copyfile(brand.overlay_pictures[f], dest)
         else:
             fail(f"{f} is not a text file, so its wording cannot be checked. Leave it out in the brand file (omit), with the reason.")
         shutil.copymode(brand.overlay_modes.get(f, REPO / f), dest)

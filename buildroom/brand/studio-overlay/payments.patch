@@ -1,17 +1,19 @@
 diff --git a/.dockerignore b/.dockerignore
-index dc06fb0..0d33c4e 100644
 --- a/.dockerignore
 +++ b/.dockerignore
-@@ -4,6 +4,7 @@
+@@ -4,8 +4,11 @@
  !buildroom/connector/members.py
  !buildroom/connector/join.py
  !buildroom/connector/usage.py
 +!buildroom/connector/billing.py
  !buildroom/connector/dashboard.html
  !buildroom/connector/guide.html
++!buildroom/connector/plans.html
++!buildroom/connector/plans-*.jpg
  !buildroom/connector/start.html
+ !buildroom/connector/skydive.html
+ !buildroom/connector/example-*.html
 diff --git a/buildroom/connector/Dockerfile b/buildroom/connector/Dockerfile
-index adf51eb..a9aabb1 100644
 --- a/buildroom/connector/Dockerfile
 +++ b/buildroom/connector/Dockerfile
 @@ -3,7 +3,7 @@
@@ -19,15 +21,14 @@ index adf51eb..a9aabb1 100644
  ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 BUILDROOM_USAGE_LOG=stdout
  WORKDIR /app
 -COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
-+COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
++COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/plans.html buildroom/connector/plans-hero.jpg buildroom/connector/plans-file.jpg buildroom/connector/plans-desk.jpg buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
  COPY buildroom/skills /app/buildroom/skills
  COPY buildroom/rollout/releases/README.md /app/buildroom/rollout/releases/README.md
  RUN useradd --create-home --uid 10001 connector && chown -R connector /app
 diff --git a/buildroom/connector/join.py b/buildroom/connector/join.py
-index 4410597..b44b4b2 100644
 --- a/buildroom/connector/join.py
 +++ b/buildroom/connector/join.py
-@@ -229,6 +229,31 @@ $('f').addEventListener('submit',e=>{e.preventDefault();go(false);});
+@@ -229,6 +229,31 @@
  $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').textContent);$('copy').textContent='Copied';}catch(e){}});
  </script></main></body></html>"""
  
@@ -59,7 +60,7 @@ index 4410597..b44b4b2 100644
  LINK_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Build Room OS: this link goes into Claude</title>""" + STYLE + """</head><body><main>
  <h1>This link goes into Claude, not your browser</h1>
-@@ -255,6 +280,7 @@ ADMIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta
+@@ -255,6 +280,7 @@
  <div class="card" id="sent" hidden><h2 style="margin-top:0">Link to send to <span id="sendwho"></span></h2><div class="link" id="sendlink"></div><button class="ghost" id="sendcopy" type="button">Copy link</button> <a class="ghost" id="sendmail" href="#" style="display:inline-block;text-decoration:none">Email it to them</a><p class="small">This link is shown once. If you leave or refresh this page before copying it, make a new one.</p></div>
  <div class="card" id="reqs" hidden><h2 style="margin-top:0">Waiting for approval</h2><div id="pending"></div><h2>Decided</h2><div id="done"></div></div>
  <div class="card" id="mems" hidden><h2 style="margin-top:0">Signed up</h2><div id="members"></div></div>
@@ -67,7 +68,7 @@ index 4410597..b44b4b2 100644
  <script>
  const $=id=>document.getElementById(id);let KEY='';try{KEY=sessionStorage.getItem('brk')||''}catch(e){}
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-@@ -269,7 +295,19 @@ $('state').textContent='Sign-up is '+(j.open?'open':'closed')+(j.until?' (until
+@@ -269,7 +295,20 @@
  const p=j.requests.filter(r=>r.status==='pending'),d=j.requests.filter(r=>r.status!=='pending');
  $('pending').innerHTML=p.length?'<table>'+p.map(r=>row(r,b(r.email,'approve','Approve')+b(r.email,'link','Approve and get link',r.name)+b(r.email,'decline','Decline'))).join('')+'</table>':'<p class="small">No one waiting.</p>';
  $('done').innerHTML=d.length?'<table>'+d.map(r=>row(r,r.status==='declined'?b(r.email,'approve','Approve instead'):r.status==='approved'?b(r.email,'link','New link (stops the old one)',r.name):'')).join('')+'</table>':'<p class="small">None yet.</p>';
@@ -77,10 +78,11 @@ index 4410597..b44b4b2 100644
 +function pb(o,label){return '<button class="ghost" data-pay=\''+esc(JSON.stringify(o))+'\'>'+label+'</button>';}
 +async function loadPay(){const r=await fetch('/admin/billing',{headers:{'Authorization':'Bearer '+KEY}});if(r.status!==200)return;const j=await r.json();$('pay').hidden=false;
 +$('paymode').textContent=MODES[j.mode]||j.mode;
-+$('paymembers').innerHTML=j.members.length?'<table>'+j.members.map(m=>'<tr><td><b>'+esc(m.email)+'</b><br><span class="small">'+(m.manual?'Manual: payments ignored':'Payments say: '+esc(m.payments_say))+(m.delivery==='waiting'?'<br><b>New buyer: link not sent yet. Use Email a new link.</b>':m.delivery==='sent'?'<br>New buyer: link emailed':m.delivery==='shown'?'<br>New buyer: link shown after payment':'')+'</span></td><td class="small">paid through '+esc(m.paid_through||'-')+(m.reason?'<br>'+esc(m.reason):'')+(m.failed_at?'<br>last failed '+esc(m.failed_at.slice(0,10)):'')+'</td><td>'+pb({action:'manual',email:m.email,on:!m.manual},m.manual?'Follow payments':'Mark Manual')+pb({action:'resend',email:m.email},'Email a new link')+'</td></tr>').join('')+'</table>':'<p class="small">No payments recorded yet.</p>';
++$('paymembers').innerHTML=j.members.length?'<table>'+j.members.map(m=>'<tr><td><b>'+esc(m.email)+'</b><br><span class="small">'+(m.manual?'Manual: payments ignored':'Payments say: '+esc(m.payments_say))+(m.delivery==='waiting'?'<br><b>New buyer: link not sent yet. Use Email a new link.</b>':m.delivery==='sent'?'<br>New buyer: link emailed':m.delivery==='shown'?'<br>New buyer: link shown after payment':'')+'</span></td><td class="small">paid through '+esc(m.paid_through||'-')+(m.reason?'<br>'+esc(m.reason):'')+(m.file?'<br>Business File set up '+esc(m.file.slice(0,10)):'')+(m.failed_at?'<br>last failed '+esc(m.failed_at.slice(0,10)):'')+'</td><td>'+pb({action:'manual',email:m.email,on:!m.manual},m.manual?'Follow payments':'Mark Manual')+pb({action:'resend',email:m.email},'Email a new link')+(m.file?pb({action:'new_file',email:m.email},'Allow a new file'):'')+'</td></tr>').join('')+'</table>':'<p class="small">No payments recorded yet.</p>';
 +$('payreview').innerHTML=j.review.length?'<table>'+j.review.map(r=>'<tr><td><b>'+esc(r.email||'no email')+'</b><br><span class="small">'+esc(r.note)+'</span></td><td class="small">'+esc((r.at||'').slice(0,16).replace('T',' '))+'<br>'+esc(r.type)+'</td><td>'+(r.customer?pb({action:'link',customer:r.customer},'Link to member'):'')+pb({action:'dismiss',event:r.event},'Dismiss')+'</td></tr>').join('')+'</table>':'<p class="small">Nothing to look at.</p>';}
 +document.addEventListener('click',async e=>{const t=e.target;if(!t.dataset||!t.dataset.pay)return;const o=JSON.parse(t.dataset.pay);
 +if(o.action==='link'){const em=prompt('Member email for this Stripe customer:');if(!em)return;o.email=em;}
++if(o.action==='new_file'&&!confirm('Allow '+o.email+' to start a new Business File? Their current file will stop working with Build Room. Do this only when they have asked, for a different business or a lost file.'))return;
 +if(o.action==='resend'&&!confirm('Email a new link to '+o.email+'? Their old link will stop working.'))return;
 +const r=await fetch('/admin/billing',{method:'POST',headers:{'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(o)});
 +if(o.action==='resend'){const j=await r.json();alert(j.message||j.error||'That did not work. Try again.');}loadPay();});
@@ -88,10 +90,9 @@ index 4410597..b44b4b2 100644
  const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
  $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
 diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
-index 3b1a185..f525338 100644
 --- a/buildroom/connector/server.py
 +++ b/buildroom/connector/server.py
-@@ -21,6 +21,7 @@ from pathlib import Path
+@@ -27,6 +27,7 @@
  HERE = Path(__file__).resolve().parent
  sys.path.insert(0, str(HERE))
  import join  # noqa: E402  (sign-up and approvals, same folder)
@@ -99,7 +100,7 @@ index 3b1a185..f525338 100644
  import usage  # noqa: E402  (the host dashboard's numbers, same folder)
  SERVER_NAME = "buildroom"
  SERVER_VERSION = "0.1.0-pilot"
-@@ -55,9 +56,10 @@ class AllowlistSource:
+@@ -65,9 +66,10 @@
  
      name = "allowlist"
  
@@ -111,7 +112,7 @@ index 3b1a185..f525338 100644
          self._cache, self._mtime = {}, None
  
      def listed_emails(self):
-@@ -65,6 +67,18 @@ class AllowlistSource:
+@@ -75,6 +77,18 @@
          self._load()
          return {e.get("email", "") for e in self._cache.values()}
  
@@ -130,7 +131,7 @@ index 3b1a185..f525338 100644
      def _load(self):
          env = os.environ.get("BUILDROOM_MEMBERS_JSON")
          if env:  # hosted pilot: the list lives in a host setting (hashes only), pasted from `members.py export`
-@@ -99,14 +113,17 @@ class AllowlistSource:
+@@ -117,14 +131,17 @@
                  break
          if not member:
              return False, None, "unknown"
@@ -150,7 +151,7 @@ index 3b1a185..f525338 100644
          return True, member, "ok"
  
  
-@@ -118,9 +135,9 @@ class NotBuiltYet:
+@@ -139,9 +156,9 @@
          raise RuntimeError(f"The {self.name} membership source is not built yet; use allowlist for the pilot.")
  
  
@@ -162,7 +163,42 @@ index 3b1a185..f525338 100644
      if kind in ("gohighlevel", "mightynetworks"):
          return NotBuiltYet(kind)
      raise SystemExit(f"Unknown BUILDROOM_MEMBER_SOURCE: {kind}")
-@@ -350,9 +367,16 @@ REFUSALS = {
+@@ -413,13 +430,79 @@
+                 "shared only if the member has said yes: ask once, at a natural moment after they have a real number, "
+                 "tell them exactly what is shared, and record their answer with buildroom_sharing.")
+ 
++ONE_FILE_INSTRUCTIONS = (" This subscription covers one business, held in one Business File. Every buildroom_start_session call needs "
++                         "file_id: the File ID line in the heading of the member's Business File. If the file has none, or the member "
++                         "is new and has no file, call buildroom_file_id once and write the ID it gives into the file. Never copy a "
++                         "File ID from one Business File into another, and never run a session for a business other than the one in "
++                         "the member's Business File.")
++ONE_FILE_NOTE = ("\n\nOne business. This subscription covers the one business in the member's Business File. Run this session for that "
++                 "business only. If these instructions offer to work on a client's business, a prospect's or any other business, do "
++                 "not: tell the member this subscription covers their own business, and carry on with theirs. Keep the File ID line in "
++                 "the file's heading exactly as it is.")
++FILE_TOOL = {"name": "buildroom_file_id",
++             "description": "The File ID for this member's Business File. A subscription covers one business, held in one Business File, and "
++                            "the ID ties that file to the subscription. Call it once, when the member's file has no File ID line or they have "
++                            "no file yet, and write the ID into the file's heading. It sends nothing from the file.",
++             "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}}
++
++
++def tools_list():
++    """The tools a client is shown. With one business per subscription on, starting a session also takes the File ID."""
++    if not billing.one_file_on():
++        return TOOLS
++    out = []
++    for t in TOOLS:
++        if t["name"] == "buildroom_start_session":
++            t = json.loads(json.dumps(t))
++            t["inputSchema"]["properties"]["file_id"] = {"type": "string", "description": "The File ID line from the heading of the member's Business File (sf_ and 24 characters). From buildroom_file_id if the file has none."}
++            t["inputSchema"]["required"] = ["skill", "file_id"]
++            t["description"] += " Needs file_id, the File ID from that file's heading."
++        out.append(t)
++    return out + [FILE_TOOL]
++
++
+ REFUSALS = {
      "unknown": "This Build Room access key is not recognised. Check the connector link or key you were given, or ask the Build Room team for a new one.",
      "not-current": "Your Build Room membership is not current, so new sessions are paused. Your Business File and everything you made stay on your computer. Contact the Build Room team to reactivate.",
      "expired": "Your Build Room access has expired, so new sessions are paused. Your Business File and everything you made stay on your computer. Contact the Build Room team to renew.",
@@ -170,6 +206,34 @@ index 3b1a185..f525338 100644
  }
  
  
++PLAN_ART = ("hero.jpg", "file.jpg", "desk.jpg")
++
++
++def plans_page(tools):
++    """The public plans page, or None when it is not set up.
++
++    BUILDROOM_PLAN_MONTH_URL and BUILDROOM_PLAN_YEAR_URL are the two checkout links (Stripe payment links). Both
++    must be https links, or the page is not shown at all: a plans page with a dead button is worse than none.
++    BUILDROOM_BILLING_URL, when set, is the link the page gives for canceling or changing a card."""
++    link = lambda name: os.environ.get(name, "").strip()
++    month, year, manage = link("BUILDROOM_PLAN_MONTH_URL"), link("BUILDROOM_PLAN_YEAR_URL"), link("BUILDROOM_BILLING_URL")
++    safe = lambda u: u.startswith("https://") and not re.search(r"[\s\"'<>]", u)
++    if not (safe(month) and safe(year)):
++        return None
++    try:
++        page = (HERE / "plans.html").read_text(encoding="utf-8")
++    except OSError:
++        return None
++    drop = "nomanage" if safe(manage) else "manage"
++    page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S)
++    addr = billing.support_line()
++    drop = "nosupport" if addr.startswith("email ") else "support"
++    page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S).replace("{{SUPPORT}}", addr[6:] if addr.startswith("email ") else "")
++    for mark, value in (("{{MONTH_URL}}", month), ("{{YEAR_URL}}", year), ("{{MANAGE_URL}}", manage), ("{{TOOLS}}", str(tools))):
++        page = page.replace(mark, value.replace("&", "&amp;"))
++    return page
++
++
 +def refusal(reason):
 +    text = REFUSALS[reason]
 +    link = os.environ.get("BUILDROOM_BILLING_URL", "").strip()
@@ -179,7 +243,72 @@ index 3b1a185..f525338 100644
  def text_result(text, is_error=False):
      return {"content": [{"type": "text", "text": text}], "isError": is_error}
  
-@@ -501,7 +525,7 @@ class App:
+@@ -486,10 +569,39 @@
+                                + "\n\nThis ranking only compares words, so judge by meaning. Tell the member, in a line each, the one that fits best "
+                                  "and up to two others worth knowing about, then start the one they choose with buildroom_start_session. "
+                                  "If one clearly fits, name it and offer to start it now. If none of these fits, call buildroom_list_sessions before saying so.")
++        if name == "buildroom_file_id":
++            if not billing.one_file_on():
++                return text_result("This connector does not use File IDs. Start the session without one.", True)
++            fid = self.billing.file_issue(member.get("email", ""))
++            if not fid:
++                return text_result("This subscription already has a Business File, and its File ID is in that file's heading. Ask the member "
++                                   "for that file and read the File ID from it. Do not make a new file for them. If the file is lost, or "
++                                   f"they are starting a different business, they need to {billing.support_line()} to be allowed a new file.", True)
++            return text_result(f"File ID: {fid}\n\nWrite this line into the heading of the member's Business File now, under the File "
++                               f"version line, exactly as: **File ID:** {fid}\nIf there is no file yet, create it from the template first and "
++                               "save it before anything else. Where you cannot write files, give the member this line and ask them to keep "
++                               f"it with their file. Never change it afterwards. It can be read here again for {billing.FILE_ID_DAYS} days; "
++                               "after that it exists only in their file. Then pass it as file_id to buildroom_start_session.")
+         if name == "buildroom_start_session":
+             d = c.skill_dir(args.get("skill"))
+             if not d:
+                 return text_result("No Build Room session by that name. Call buildroom_list_sessions for the names.", True)
++            if billing.one_file_on():
++                got = self.billing.file_check(member.get("email", ""), args.get("file_id"))
++                if got == "none":
++                    return text_result("This session was not started. A Build Room subscription covers one business, held in one Business "
++                                       "File, and this subscription has no File ID yet. Call buildroom_file_id, write the ID it gives into the "
++                                       "member's Business File, then start the session again with file_id.", True)
++                if got == "bad":
++                    return text_result("This session was not started: it needs the File ID from the member's Business File. Read the "
++                                       "**File ID:** line in the file's heading and pass it as file_id. If their file has no such line, "
++                                       "call buildroom_file_id.", True)
++                if got == "other":
++                    return text_result("This session was not started. A Build Room subscription covers one business, and this Business File "
++                                       "is not the one this subscription was set up with. Tell the member plainly, and ask them to open the "
++                                       "file they started with. Do not copy a File ID from one file into another. If they are starting a "
++                                       f"different business, or the first file is lost, they need to {billing.support_line()} to be allowed "
++                                       "a new file.", True)
+             files = c.files(d)
+             body = (d / "SKILL.md").read_text(encoding="utf-8")
+             note = ("\n\n---\nFiles for this session (load with buildroom_get_file when the instructions say to):\n"
+@@ -510,6 +622,8 @@
+                          "their Business File). It saves this session's scripts there in one step. On Windows, start it with py in place "
+                          f"of python3. It carries a download pass for this session that works for {PASS_MINUTES} minutes, so run it soon "
+                          "and exactly as it is. If it stops with an error after that, start the session again for a new command:\n" + setup)
++            if billing.one_file_on():
++                note += ONE_FILE_NOTE
+             return text_result(body + note)
+         if name == "buildroom_get_file":
+             d = c.skill_dir(args.get("skill"))
+@@ -564,20 +678,20 @@
+             ver = want if want in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
+             return ok({"protocolVersion": ver, "capabilities": {"tools": {"listChanged": False}},
+                        "serverInfo": {"name": SERVER_NAME, "title": "Build Room OS", "version": SERVER_VERSION},
+-                       "instructions": INSTRUCTIONS})
++                       "instructions": INSTRUCTIONS + (ONE_FILE_INSTRUCTIONS if billing.one_file_on() else "")})
+         if method == "ping":
+             return ok({})
+         if method == "tools/list":
+-            return ok({"tools": TOOLS})
++            return ok({"tools": tools_list()})
+         if method == "tools/call":
+             params = msg.get("params") or {}
+             name = params.get("name")
+-            if name not in {t["name"] for t in TOOLS}:
++            if name not in {t["name"] for t in tools_list()}:
+                 return err(-32602, f"Unknown tool: {name}")
              allowed, member, reason = self.source.check(key)
              if not allowed:
                  self.log(member, name, reason)
@@ -188,7 +317,7 @@ index 3b1a185..f525338 100644
              with self.lock:
                  self._pending = None
                  result = self.call_tool(member, name, params.get("arguments"), key, base)
-@@ -613,6 +637,8 @@ def make_handler(app):
+@@ -822,6 +936,8 @@
                      return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                  except OSError:
                      return self._send(404, {"error": "not found"})
@@ -197,7 +326,34 @@ index 3b1a185..f525338 100644
              if route == "/start":
                  # Step-by-step setup for a new member. The video block shows only once a video has been uploaded.
                  try:
-@@ -636,6 +662,11 @@ def make_handler(app):
+@@ -840,6 +956,26 @@
+                     return self._send(404, {"error": "not found"})
+             if route.startswith("/media/"):
+                 return self._media(route[len("/media/"):])
++            if route.startswith("/plans/art/") and route[11:] in PLAN_ART and plans_page(0):
++                # The plans page's own pictures. Fixed names only, so nothing else in the folder can be asked for.
++                try:
++                    body = (HERE / ("plans-" + route[11:])).read_bytes()
++                except OSError:
++                    return self._send(404, {"error": "not found"})
++                self.send_response(200)
++                self.send_header("Content-Type", "image/jpeg")
++                self.send_header("Cache-Control", "public, max-age=86400")
++                self.send_header("X-Content-Type-Options", "nosniff")
++                self.send_header("Content-Length", str(len(body)))
++                self.end_headers()
++                return self.wfile.write(body)
++            if route in ("", "/plans"):
++                # The public plans page. It shows only when both checkout links are set; until then the root is the guide.
++                page = plans_page(len(app.content.skills()))
++                if page:
++                    return self._page(page)
++                if route:
++                    return self._send(404, {"error": "not found"})
+             if route in ("", "/guide"):
+                 # The public Quick Start Guide: one file, so it is current the moment a release merges.
+                 try:
+@@ -851,6 +987,11 @@
              if route == "/admin/api":
                  status, obj = app.join.admin("GET", route, self._admin_key(), {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -209,7 +365,7 @@ index 3b1a185..f525338 100644
              if route == "/admin/dashboard":
                  try:
                      return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
-@@ -737,6 +768,41 @@ def make_handler(app):
+@@ -955,6 +1096,41 @@
              tmp.replace(f)
              return self._send(200, {"ok": True, "name": name, "bytes": n})
  
@@ -251,7 +407,7 @@ index 3b1a185..f525338 100644
          def do_DELETE(self):
              self._send(405, extra={"Allow": "POST"})
  
-@@ -750,6 +816,21 @@ def make_handler(app):
+@@ -968,6 +1144,21 @@
                  body = self._json_body()
                  status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -273,7 +429,7 @@ index 3b1a185..f525338 100644
              if not self._is_mcp_path():
                  return self._send(404, {"error": "not found"})
              key = self._key()
-@@ -778,9 +859,14 @@ def make_handler(app):
+@@ -996,9 +1187,14 @@
  
  def build_app(members, skills, releases, log):
      store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
@@ -290,10 +446,9 @@ index 3b1a185..f525338 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index 2c92b9d..4b9487c 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
-@@ -382,6 +382,11 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
+@@ -996,6 +996,11 @@
                df.count("COPY ") == 3 and "join.py" in df and "guide.html" in df and "start.html" in df and "skydive.html" in df and "usage.py" in df and "dashboard.html" in df and all(f"example-{n}.html" in df for n in ("review", "build", "onepage", "offer-page", "sales-script", "referrals")) and "USER connector" in df and "members.json" not in df)
          di = (ROOT.parent / ".dockerignore").read_text()
          check(".dockerignore: everything excluded except what the image needs", di.splitlines()[1] == "*" and "!buildroom/skills/**" in di and "!buildroom/connector/guide.html" in di)
@@ -305,7 +460,7 @@ index 2c92b9d..4b9487c 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -631,15 +636,329 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
+@@ -1269,18 +1274,469 @@
                  else:
                      os.environ[k] = v
  
@@ -315,7 +470,7 @@ index 2c92b9d..4b9487c 100644
 +        pkeep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_ADMIN_KEY_SHA256", "STRIPE_WEBHOOK_SECRET", "BUILDROOM_BILLING_MODE",
 +                                                 "BUILDROOM_STRIPE_PRODUCTS", "BUILDROOM_CHARGE_MATCH", "BUILDROOM_BILLING_URL", "STRIPE_API_KEY", "BUILDROOM_MEMBERS_JSON",
 +                                                 "BUILDROOM_BILLING_PROVISION", "BUILDROOM_CHECKOUT_SKUS", "BUILDROOM_WELCOME_HOOK_URL", "BUILDROOM_PUBLIC_URL",
-+                                                 "GHL_TOKEN", "GHL_LOCATION_ID", "BUILDROOM_WELCOME_FROM")}
++                                                 "GHL_TOKEN", "GHL_LOCATION_ID", "BUILDROOM_WELCOME_FROM", "BUILDROOM_ONE_FILE", "BUILDROOM_SUPPORT_EMAIL")}
 +        try:
 +            for k in pkeep:
 +                os.environ.pop(k, None)
@@ -588,6 +743,141 @@ index 2c92b9d..4b9487c 100644
 +            check("payments: billing.json holds no access key", not any(k in stored for k in keys.values()) and "br_" not in stored)
 +            ah = urllib.request.urlopen(bp + "/admin").read().decode()
 +            check("payments: the approvals page has a Payments section", 'id="pay"' in ah and "/admin/billing" in ah)
++            # ---- one business per subscription (BUILDROOM_ONE_FILE) ---------------------------
++            okeep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_BILLING_MODE", "BUILDROOM_ONE_FILE", "BUILDROOM_SUPPORT_EMAIL")}
++            ho = None
++            try:
++                omf, odata, okeys = tmp / "one-members.json", tmp / "onedata", {}
++                for who in ("one@example.com", "two@example.com"):
++                    okeys[who] = next(w for w in members_cli(omf, "add", who).stdout.split() if w.startswith("br_"))
++                os.environ.update({"BUILDROOM_DATA_DIR": str(odata), "BUILDROOM_BILLING_MODE": "off"})
++                os.environ.pop("BUILDROOM_ONE_FILE", None)
++                os.environ.pop("BUILDROOM_SUPPORT_EMAIL", None)
++                oapp = server.build_app(omf, ROOT / "skills", ROOT / "rollout/releases/README.md", tmp / "one-usage.jsonl")
++                ho = ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(oapp))
++                threading.Thread(target=ho.serve_forever, daemon=True).start()
++                bo = f"http://127.0.0.1:{ho.server_port}/mcp"
++                k1, k2 = okeys["one@example.com"], okeys["two@example.com"]
++                tool = lambda key, name, args=None: (lambda r: (True, "") if "result" not in r else (bool(r["result"].get("isError")), r["result"]["content"][0]["text"]))(call(bo, key, name, args)[1])
++                names = lambda: {x["name"]: x for x in post(bo, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, k1)[1]["result"]["tools"]}
++                start = lambda key, fid=None: tool(key, "buildroom_start_session", {"skill": "buildroom-os", **({"file_id": fid} if fid is not None else {})})
++                check("one business, switched off: no File ID tool, and a session starts as it always has",
++                      "buildroom_file_id" not in names() and not start(k1)[0] and "One business." not in start(k1)[1] and tool(k1, "buildroom_file_id")[0])
++                os.environ["BUILDROOM_ONE_FILE"] = "on"
++                ns = names()
++                init = post(bo, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}}, k1)[1]
++                check("one business: the client is told about the File ID, and starting a session asks for it",
++                      "buildroom_file_id" in ns and ns["buildroom_start_session"]["inputSchema"]["required"] == ["skill", "file_id"]
++                      and "file_id" in ns["buildroom_start_session"]["inputSchema"]["properties"] and "covers one business" in init["result"]["instructions"])
++                e, m = start(k1)
++                check("one business: a session will not start before the subscription has a File ID", e and "no File ID yet" in m and "buildroom_file_id" in m, m[:200])
++                check("one business: the other tools still work without one", not tool(k1, "buildroom_status")[0] and not tool(k1, "buildroom_list_sessions")[0])
++                e, m = tool(k1, "buildroom_file_id")
++                fid1 = (re.search(r"sf_[0-9a-f]{24}", m) or [""])[0]
++                check("one business: the first ask makes a File ID and says where to write it", not e and fid1 and "**File ID:** " + fid1 in m, m[:200])
++                check("one business: asked again in the first days, it gives the same ID, not a second one", fid1 in tool(k1, "buildroom_file_id")[1])
++                e, m = start(k1, fid1)
++                check("one business: with the File ID the session starts, and says it is for the one business", not e and "One business." in m and "client's business" in m)
++                check("one business: a made-up ID or another file's ID is refused, and so is something that is not an ID",
++                      start(k1, "sf_" + "0" * 24)[0] and "not the one this subscription was set up with" in start(k1, "sf_" + "0" * 24)[1]
++                      and start(k1, "my file")[0] and "needs the File ID" in start(k1, "my file")[1] and start(k1)[0])
++                fid2 = (re.search(r"sf_[0-9a-f]{24}", tool(k2, "buildroom_file_id")[1]) or [""])[0]
++                check("one business: each subscription has its own File ID, and one member's file does not work on another's subscription",
++                      fid2 and fid2 != fid1 and start(k2, fid1)[0] and not start(k2, fid2)[0] and start(k1, fid2)[0])
++                check("one business: the refusal says to contact the team when no support address is set", "contact the Build Room team" in start(k1, fid2)[1])
++                os.environ["BUILDROOM_SUPPORT_EMAIL"] = "help@example.test"
++                check("one business: with a support address set, the refusal gives it", "email help@example.test to be allowed a new file" in start(k1, fid2)[1])
++                os.environ["BUILDROOM_SUPPORT_EMAIL"] = "not an address <x>"
++                check("one business: a support setting that is not an address is not shown", "not an address" not in start(k1, fid2)[1] and "contact the Build Room team" in start(k1, fid2)[1])
++                os.environ["BUILDROOM_SUPPORT_EMAIL"] = "help@example.test"
++                bj = json.loads((odata / "billing.json").read_text())
++                bj["files"]["one@example.com"]["issued"] = (datetime.now(timezone.utc) - timedelta(days=8)).isoformat(timespec="seconds")
++                (odata / "billing.json").write_text(json.dumps(bj))
++                e, m = tool(k1, "buildroom_file_id")
++                check("one business: after the first days the ID is no longer given out, only read from the member's file",
++                      e and "sf_" not in m and "already has a Business File" in m and "help@example.test" in m, m[:200])
++                check("one business: from then on only a fingerprint of the ID is kept, and the file still works",
++                      fid1 not in (odata / "billing.json").read_text() and not start(k1, fid1)[0])
++                os.environ["BUILDROOM_ADMIN_KEY_SHA256"] = server.key_hash(akey)
++                ob = bo[:-4]
++                bv = json.loads(urllib.request.urlopen(urllib.request.Request(ob + "/admin/billing", headers={"Authorization": "Bearer " + akey})).read())
++                row = next((r for r in bv["members"] if r["email"] == "one@example.com"), {})
++                check("one business: the owner page lists a member's file, even one with no payment on record", bv.get("one_file") is True and bool(row.get("file")))
++                check("one business: only the owner can allow a new file", post(ob + "/admin/billing", {"action": "new_file", "email": "one@example.com"}, "wrong-key")[0] == 401
++                      and not start(k1, fid1)[0])
++                st = post(ob + "/admin/billing", {"action": "new_file", "email": "one@example.com"}, akey)[0]
++                e, m = start(k1, fid1)
++                fid3 = (re.search(r"sf_[0-9a-f]{24}", tool(k1, "buildroom_file_id")[1]) or [""])[0]
++                check("one business: when the owner allows a new file, the old file stops and a new ID is made",
++                      st == 200 and e and "no File ID yet" in m and fid3 and fid3 != fid1 and not start(k1, fid3)[0] and start(k1, fid1)[0])
++                check("one business: allowing a new file for someone who has none changes nothing", post(ob + "/admin/billing", {"action": "new_file", "email": "nobody@example.com"}, akey)[0] == 400)
++                check("one business: the owner page has the button", "Allow a new file" in urllib.request.urlopen(ob + "/admin").read().decode())
++            finally:
++                if ho:
++                    ho.shutdown()
++                for k, v in okeep.items():
++                    if v is None:
++                        os.environ.pop(k, None)
++                    else:
++                        os.environ[k] = v
++
++            # ---- the public plans page (plans.html) ------------------------------------------
++            def page(path):
++                try:
++                    return urllib.request.urlopen(bp + path, timeout=10).read().decode()
++                except urllib.error.HTTPError as e:
++                    return "HTTP %d" % e.code
++            is_guide = lambda h: "Quick Start Guide" in h and "const TOOLS = [" in h
++            for k in ("BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
++                os.environ.pop(k, None)
++            check("plans page: not set up, the root is still the guide and /plans is not found", is_guide(page("/")) and page("/plans") == "HTTP 404")
++            def art(name):
++                try:
++                    r = urllib.request.urlopen(bp + "/plans/art/" + name, timeout=10)
++                    return r.headers.get("Content-Type"), r.read()
++                except urllib.error.HTTPError as e:
++                    return "HTTP %d" % e.code, b""
++            check("plans page: not set up, its pictures are not served either", art("hero.jpg")[0] == "HTTP 404")
++            os.environ["BUILDROOM_PLAN_MONTH_URL"] = "https://buy.example.test/month"
++            check("plans page: one checkout link alone does not show it", is_guide(page("/")) and page("/plans") == "HTTP 404")
++            os.environ["BUILDROOM_PLAN_YEAR_URL"] = "http://buy.example.test/year"
++            check("plans page: a checkout link that is not https does not show it", is_guide(page("/")) and page("/plans") == "HTTP 404")
++            os.environ["BUILDROOM_PLAN_YEAR_URL"] = "https://buy.example.test/year?a=1&b=2"
++            pl = page("/")
++            n_tools = len(papp.content.skills())
++            check("plans page: set up, the root and /plans show it with both checkout links",
++                  pl == page("/plans") and not is_guide(pl) and pl.count('href="https://buy.example.test/month"') == 2
++                  and pl.count('href="https://buy.example.test/year?a=1&amp;b=2"') == 2 and "{{" not in pl)
++            check("plans page: the guide keeps its own address", is_guide(page("/guide")))
++            check("plans page: it says a subscription covers one business, and who to contact to change it",
++                  "A subscription covers one business." in pl and "for one business</li>" in pl and "contact the AI Momentum Studio team<!--/nosupport--> and we will set you up" in pl and "{{SUPPORT}}" not in pl)
++            os.environ["BUILDROOM_SUPPORT_EMAIL"] = "help@example.test"
++            check("plans page: with a support address set, it gives the address", "email help@example.test<!--/support--> and we will set you up" in page("/plans"))
++            os.environ.pop("BUILDROOM_SUPPORT_EMAIL", None)
++            used = sorted(set(re.findall(r'src="/plans/art/([^"]+)"', pl)))
++            check("plans page: it shows three pictures, each served as a JPEG, each with words for a screen reader or marked as decoration",
++                  used == ["desk.jpg", "file.jpg", "hero.jpg"] and all(art(n)[0] == "image/jpeg" and art(n)[1][:3] == b"\xff\xd8\xff" for n in used)
++                  and len(re.findall(r'<img [^>]*alt="', pl)) == 3, used)
++            check("plans page: no other file can be asked for through the picture address",
++                  art("../server.py")[0] == "HTTP 404" and art("plans.html")[0] == "HTTP 404" and art("nothing.jpg")[0] == "HTTP 404")
++            check("plans page: both prices, no trial, and it says plainly that both plans renew",
++                  "$47 <small>a month</small>" in pl and "$497 <small>a year</small>" in pl and "There is no free trial." in pl
++                  and "every month after that until you cancel" in pl and "every year after that until you cancel" in pl)
++            check("plans page: the tool count is the live one", ("adds %d guided tools" % n_tools) in pl and ("All %d tools" % n_tools) in pl, n_tools)
++            guide_names = set(re.findall(r'\n \["\w+","[\w-]+","([^"]+)"', page("/guide")))
++            named = re.findall(r'<b class="t">([^<]+)</b>', pl)
++            check("plans page: every tool it names is a real tool in the guide", len(named) >= 12 and not [n for n in named if n.replace("&amp;", "&") not in guide_names],
++                  [n for n in named if n.replace("&amp;", "&") not in guide_names])
++            check("plans page: no dashes, no promised results",
++                  not re.search("[\u2013\u2014]", pl) and not re.search(r"guarantee[ds]? (you|results|leads)|you will (get|earn|make) ", pl, re.I))
++            check("plans page: the cancel answer links to the billing page when one is set",
++                  'href="https://pay.example.test/card"' in pl and "Contact the" not in pl and "<!--manage-->" in pl)
++            was_url = os.environ.pop("BUILDROOM_BILLING_URL", None)
++            pl2 = page("/plans")
++            if was_url:
++                os.environ["BUILDROOM_BILLING_URL"] = was_url
++            check("plans page: with no billing page it says who to contact instead", "pay.example.test" not in pl2 and "{{MANAGE_URL}}" not in pl2 and "Contact the" in pl2)
++
 +            hp.shutdown()
 +
 +            # the one-off sync against Stripe, with Stripe's answers faked
@@ -615,6 +905,8 @@ index 2c92b9d..4b9487c 100644
 +            check("sync: --apply writes billing.json", rc == 0 and "sub@example.com" in (sdir / "billing.json").read_text())
 +            billing.stripe_get = real_get
 +        finally:
++            for k in ("BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
++                os.environ.pop(k, None)
 +            for k, v in pkeep.items():
 +                if v is None:
 +                    os.environ.pop(k, None)
@@ -635,4 +927,8 @@ index 2c92b9d..4b9487c 100644
 +        check("Dockerfile ships every Python file the server imports", all(f"buildroom/connector/{m}.py" in df for m in ("server", "join", "usage", "billing", "members")))
          gi = (CON / ".gitignore").read_text()
          check(".gitignore keeps members.json and usage.jsonl out of git", "members.json" in gi and "usage.jsonl" in gi)
-         check("no em dashes in the connector", not any("—" in p.read_text() for p in CON.glob("*") if p.is_file()))
+-        check("no em dashes in the connector", not any("—" in p.read_text() for p in CON.glob("*") if p.is_file()))
++        check("no em dashes in the connector", not any("—" in p.read_text() for p in CON.glob("*") if p.is_file() and p.suffix != ".jpg"))
+     finally:
+         shutil.rmtree(tmp, ignore_errors=True)
+ 

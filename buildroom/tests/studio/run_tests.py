@@ -119,7 +119,9 @@ def main():
         server = (S / "connector" / "server.py").read_text(encoding="utf-8")
         tools = re.findall(r'\{"name": "([a-z_]+)"', server)
         check("names: every connector tool is studio_*, and a tool run is a build",
-              len(tools) == 9 and all(t.startswith("studio_") for t in tools) and {"studio_start_build", "studio_list_builds", "studio_find_tool"} <= set(tools), tools)
+              len(tools) == 10 and all(t.startswith("studio_") for t in tools) and {"studio_start_build", "studio_list_builds", "studio_find_tool", "studio_file_id"} <= set(tools), tools)
+        check("one business: Build Room's own connector has no File ID and no one-business limit",
+              not any(w in (REPO / "buildroom" / "connector" / "server.py").read_text(encoding="utf-8") for w in ("file_id", "ONE_FILE", "File ID")))
         check("names: the connector introduces itself as AI Momentum Studio", '"title": "AI Momentum Studio"' in server and 'SERVER_NAME = "studio"' in server)
         check("wording: the connector tells Claude to say build to the customer", "the word session for one run of a tool" in server and "call it a build" in server)
         join = (S / "connector" / "join.py").read_text(encoding="utf-8")
