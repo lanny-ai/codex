@@ -504,7 +504,7 @@ index 719dddc..8927327 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index b934f90..b458b52 100644
+index b934f90..d6e5862 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -804,6 +804,11 @@ console.log(JSON.stringify(out));await b.close();})();
@@ -970,8 +970,8 @@ index b934f90..b458b52 100644
 +                  "$1 <small>for 30 days</small>" in tp and "After 30 days it becomes $47 a month, until you cancel." in tp
 +                  and "After 30 days, $47 is charged and then every month after that until you cancel." in tp
 +                  and "you are not charged the $47" in tp and "There is no free trial." not in tp and "$497" not in tp)
-+            check("plans page: it promises no timing for getting the link, and says who to contact without it",
-+                  "right after" not in tp and "right after" not in pl and "we will help you get it." in tp)
++            check("plans page: it makes no promise about how or when the link arrives (delivery is not yet proven end to end)",
++                  not [w for w in ("right after", "After checkout you get", "your personal link is shown", "help you get it") for h in (tp, pl) if w in h])
 +            check("plans page: with the trial, no dashes and no promised results",
 +                  not re.search("[\u2013\u2014]", tp) and not re.search(r"guarantee[ds]? (you|results|leads)|you will (get|earn|make) ", tp, re.I))
 +            named_t = re.findall(r'<b class="t">([^<]+)</b>', tp)
