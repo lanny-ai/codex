@@ -18,8 +18,8 @@ index adf51eb..a9aabb1 100644
  FROM python:3.12-slim
  ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 BUILDROOM_USAGE_LOG=stdout
  WORKDIR /app
--COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
-+COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
+-COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
++COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
  COPY buildroom/skills /app/buildroom/skills
  COPY buildroom/rollout/releases/README.md /app/buildroom/rollout/releases/README.md
  RUN useradd --create-home --uid 10001 connector && chown -R connector /app
@@ -294,7 +294,7 @@ index 2c92b9d..4b9487c 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -382,6 +382,11 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
-               df.count("COPY ") == 3 and "join.py" in df and "guide.html" in df and "start.html" in df and "usage.py" in df and "dashboard.html" in df and all(f"example-{n}.html" in df for n in ("review", "build", "onepage", "offer-page", "sales-script", "referrals")) and "USER connector" in df and "members.json" not in df)
+               df.count("COPY ") == 3 and "join.py" in df and "guide.html" in df and "start.html" in df and "skydive.html" in df and "usage.py" in df and "dashboard.html" in df and all(f"example-{n}.html" in df for n in ("review", "build", "onepage", "offer-page", "sales-script", "referrals")) and "USER connector" in df and "members.json" not in df)
          di = (ROOT.parent / ".dockerignore").read_text()
          check(".dockerignore: everything excluded except what the image needs", di.splitlines()[1] == "*" and "!buildroom/skills/**" in di and "!buildroom/connector/guide.html" in di)
 +        import fnmatch

@@ -1274,6 +1274,13 @@
       "why": "The name beside the mark at the top of the page."
     },
     {
+      "file": "buildroom/connector/skydive.html",
+      "find": "<b>BUILD ROOM <i>OS</i></b>",
+      "to": "<b>AI MOMENTUM <i>STUDIO</i></b>",
+      "count": 1,
+      "why": "The name beside the mark at the top of the page."
+    },
+    {
       "file": "buildroom/connector/start.html",
       "find": "<p data-i18n=\"w3\" class=\"small\">Recorded in a live Build Room session. Pasting the personal link is not shown, because every link is private.</p>",
       "to": "<p data-i18n=\"w3\" class=\"small\">Pasting the personal link is not shown, because every link is private.</p>",

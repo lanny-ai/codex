@@ -73,6 +73,10 @@ Check `references/roadmap.md`. If it's a roadmap theme without a shipped skill, 
 
 Follow `references/key-ring.md`. This is the one thing this skill does itself instead of routing: it is a two-minute errand, not a build session. Never ask for a key in the chat, never print one, and when the key is saved, return the member to whatever they were doing.
 
+### Case 6: The member mentions Skydive
+
+Skydive is a feature of the ChatGPT desktop app on a Mac (ChatGPT Pro or a Business Premium seat; not on Windows yet). It watches the screen and does the clicking and typing while the member talks. If the member mentions it, or sounds worn down by the hands-on steps and says they have it, tell them in two or three sentences: there is a page for it at `guide.aimomentumlabs.com/skydive`, with the sentence to say and the instructions Skydive follows; it can do the setup and the hands-on chores around a session (saving and opening files, pasting an approved page into their page builder, building a GoHighLevel workflow from a build sheet, printing a page), each after their yes. Its instructions tell it not to answer a session's questions for them, never to type a password or a key, and not to act on LinkedIn, Instagram, Facebook, YouTube or TikTok. Nothing in any session changes: every session's own rules hold whoever is at the keyboard. A member without Skydive needs none of this; never suggest they buy it.
+
 ### Always, before ending
 
 Follow the protocol's session-end rules in scaled-down form:
