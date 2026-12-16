@@ -1,0 +1,28 @@
+{
+ "id": "2026-12-09-fb",
+ "date": "2026-12-09",
+ "platform": "facebook",
+ "kind": "value",
+ "format": "text",
+ "pillar": "Job hunting after 50",
+ "topic": "Why good résumés get no replies",
+ "angle": "The first line does the sorting",
+ "based_on": "My own story of rewriting my résumé in 2019 after 30 years in one job",
+ "hooks": [
+  "Why do good résumés get no replies after 50?",
+  "Your résumé is not the problem. Your first line is.",
+  "Last spring I sent 80 applications and heard nothing."
+ ],
+ "hook_chosen": 1,
+ "caption": "Your résumé is not the problem. Your first line is.\n\nA hiring manager reads the top third of the page and decides. I wrote down the six steps I use. The link is in the first comment.",
+ "first_comment": "The six steps: https://example.com/first-line",
+ "share_check": "A friend who is job hunting after 50, because it names the fix in one line they can use today.",
+ "slides": [],
+ "stories": [],
+ "images": [],
+ "keyword": null,
+ "proof": [],
+ "ai_image": false,
+ "ai_label": false,
+ "reel": null
+}

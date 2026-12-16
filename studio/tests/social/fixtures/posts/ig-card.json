@@ -1,0 +1,34 @@
+{
+ "id": "2026-12-09-ig",
+ "date": "2026-12-09",
+ "platform": "instagram",
+ "kind": "value",
+ "format": "card",
+ "pillar": "Job hunting after 50",
+ "topic": "Why good résumés get no replies",
+ "angle": "The first line does the sorting",
+ "based_on": "My own story of rewriting my résumé in 2019 after 30 years in one job",
+ "hooks": [
+  "Why do good résumés get no replies after 50?",
+  "Your résumé is not the problem. Your first line is.",
+  "Last spring I sent 80 applications and heard nothing."
+ ],
+ "hook_chosen": 1,
+ "caption": "Your résumé is not the problem. Your first line is.\n\nA hiring manager reads the top third of the page and decides. Here is how I rewrite that first line with people over 50, in six steps.\n\nSave this for your next application.\n\n#careerchange #jobsearchover50 #resumetips",
+ "first_comment": "",
+ "share_check": "A friend who is job hunting after 50, because it names the fix in one line they can use today.",
+ "slides": [],
+ "stories": [],
+ "images": [
+  {
+   "image": "renders/2026-12-09-ig.png",
+   "alt": "Your first line does the sorting, in large words on a plain card",
+   "ai": false
+  }
+ ],
+ "keyword": null,
+ "proof": [],
+ "ai_image": false,
+ "ai_label": false,
+ "reel": null
+}

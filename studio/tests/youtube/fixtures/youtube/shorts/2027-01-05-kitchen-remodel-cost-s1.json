@@ -1,0 +1,75 @@
+{
+ "id": "2027-01-05-kitchen-remodel-cost-s1",
+ "kind": "short",
+ "from": "2027-01-05-kitchen-remodel-cost",
+ "publish_date": "2027-01-07",
+ "seconds": 45,
+ "ratio": "9:16",
+ "style": "on camera",
+ "point": "Cabinets are the biggest single part of a kitchen budget",
+ "hook": {
+  "said": "The biggest line on a kitchen quote is not the counters.",
+  "on_screen": "It is not the counters"
+ },
+ "beats": [
+  "Most people guess counters",
+  "Cabinets are often a third of the budget",
+  "Why: boxes, doors, hardware and fitting"
+ ],
+ "on_screen": [
+  "It is not the counters",
+  "Cabinets: often a third of the budget"
+ ],
+ "cut": {
+  "from_at": "00:45",
+  "to_at": "01:30"
+ },
+ "cta": {
+  "said": "The full cost breakdown is in the video linked right here.",
+  "shown": "Full breakdown: tap the related video",
+  "seconds_from_end": 5,
+  "route": "related-video"
+ },
+ "related_video": "2027-01-05-kitchen-remodel-cost",
+ "youtube": {
+  "title": "The Biggest Line on a Kitchen Quote",
+  "description": "Cabinets, not counters, are often the biggest part of a kitchen remodel budget. The full breakdown is in the related video."
+ },
+ "reels": {
+  "handoff": "Social Engine"
+ },
+ "tiktok": null,
+ "master": {
+  "file": null,
+  "from_app": false
+ },
+ "disclosure": {
+  "answered_on": "2027-01-03",
+  "ai_altered": {
+   "answer": "no",
+   "what": "",
+   "why_no": "a real talking head; AI helped with the outline only"
+  },
+  "testimonials_results": {
+   "answer": "no",
+   "proof": "",
+   "typical": ""
+  },
+  "music": {
+   "source": "none",
+   "license": ""
+  },
+  "client_release": {
+   "answer": "no-clients",
+   "where": ""
+  },
+  "paid_promotion": {
+   "answer": "no",
+   "said_in_video": null,
+   "affiliate_words": ""
+  },
+  "made_for_kids": {
+   "answer": "no"
+  }
+ }
+}

@@ -144,6 +144,10 @@ def main():
                         missing.append(f"{sk.name}/{f.relative_to(sk).as_posix()}")
             odd += [f"{sk.name}/{x.name}" for x in sk.iterdir() if x.is_dir() and x.name not in ("references", "scripts", "assets")]
         check("every file of every build is on its list, so none is out of a builder's reach", not missing, missing[:8])
+        binary = [f"{sk.name}/{f.relative_to(sk).as_posix()}" for sk in (ROOT / "skills").iterdir() if (sk / "SKILL.md").exists()
+                  for sub in ("references", "scripts", "assets") for f in ((sk / sub).rglob("*") if (sk / sub).is_dir() else [])
+                  if f.is_file() and "__pycache__" not in f.parts and f.suffix not in server.FILE_TYPES]
+        check("every build file is a text file the connector serves (no pictures or other binary files)", not binary, binary[:8])
         check("no build keeps files in a folder the connector does not serve", not odd, odd[:8])
         import tempfile as _tf, subprocess as _sp
         got = Path(_tf.mkdtemp()) / "studio-local-presence-audit"
@@ -168,12 +172,19 @@ def main():
                            ("here are my notes from interviewing a candidate", "hiring-kit"), ("help me interview potential customers about their problem", "idea-lab"), ("a new service for clients I already have", "idea-lab"),
                            ("here is a transcript of my call with a customer", "idea-lab"), ("what else could I sell to my current customers", "idea-lab"), ("my customers keep asking for something I do not sell", "idea-lab"),
                            ("I interviewed three salon owners yesterday, what next", "idea-lab"),
-                           ("questions for interviewing a nanny", "hiring-kit"), ("interview scorecard for a sales rep", "hiring-kit")):
+                           ("questions for interviewing a nanny", "hiring-kit"), ("interview scorecard for a sales rep", "hiring-kit"),
+                           ("build my foundation", "autopilot"), ("fill in my studio file", "autopilot"), ("set up my foundation", "autopilot"), ("run the foundation", "autopilot"),
+                           ("build my studio file", "autopilot"), ("where do I start", "os")):
             got, _, err = found(need)
             check(f"find_tool: {need!r} leads to {want}", not err and got[:1] == [want], got[:4])
         for need, want in (("hirng someone", "hiring-kit"), ("make a vidoe", "video-director"), ("webnar", "webinar-builder"), ("posisioning", "positioning-messaging")):
             got, _, _ = found(need)
             check(f"find_tool: a typo still finds it ({need!r})", want in got[:2], got[:4])
+        for need, want in (("quiero conseguir más clientes", "leadgen"), ("escribir mi libro", "book-builder"), ("guion de ventas", "sales-script"),
+                           ("página de ventas", "offer-page-copy"), ("¿cuánto debo cobrar?", "signature-offer"), ("contratar a alguien", "hiring-kit"),
+                           ("construye mi base", "autopilot"), ("quiero llenar mi studio file", "autopilot"), ("¿dónde empiezo?", "os")):
+            got, _, err = found(need)
+            check(f"find_tool in Spanish: {need!r} leads to {want}", not err and got[:1] == [want], got[:4])
         got, t, err = found("zzzqqq")
         check("find_tool: no match says to read the full list before saying nothing fits", not err and not got and "studio_list_builds" in t and "does not mean none fits" in t)
         got, t, _ = found("I need to get more customers")
@@ -186,6 +197,38 @@ def main():
         check("finder: the guide and the connector read the same word groups and situation rules", len(server.alike_groups()) >= 20 and len(rules) >= 10)
         check("finder: every situation rule names real tools, and each pattern is valid", all(set(sl) <= slugs and (ROOT / "skills" / f"studio-{sl[0]}").is_dir() and re.compile(pt) for pt, sl in rules),
               [sl for _, sl in rules if not set(sl) <= slugs])
+        rows = re.findall(r'^ \["([a-z]+)","([a-z0-9-]+)","([^"]+)","([^"]+)","([^"]+)"', guide_html, re.M)
+        cats = re.findall(r'^  \["([a-z]+)", "([^"]+)", "([^"]+)"', guide_html, re.M)
+        check("guide: the foundation is the first area, named for what it does, with why it comes first", cats[:2] == [
+              ("foundation", "Build your foundation", "These fill your Studio File, which every other tool reads. Do them first, in this order."),
+              ("start", "Start building", "Once your foundation is in place.")] and [c[0] for c in cats] == ["foundation", "start", "clients", "convert", "run", "think"], cats[:2])
+        f_order = ["discovery-engine", "ideal-client-avatar", "positioning-messaging", "signature-offer", "compass", "brand-kit"]
+        check("guide: the foundation area holds research, the three foundation tools, Compass and Brand Kit, and states that order", sorted(r[1] for r in rows if r[0] == "foundation") == sorted(f_order)
+              and "    " + json.dumps(f_order) + "]," in guide_html, [r[1] for r in rows if r[0] == "foundation"])
+        check("guide: positioning comes before the offer in the stated order, and the tool rows themselves were not moved (the finder's tie-breaks depend on them)",
+              f_order.index("positioning-messaging") < f_order.index("signature-offer")
+              and [r[1] for r in rows if r[0] == "foundation" and r[1] in ("signature-offer", "positioning-messaging")] == ["signature-offer", "positioning-messaging"], [r[1] for r in rows if r[0] == "foundation"])
+        check("guide: no line still names the foundation as offer then positioning, in either language",
+              not re.search(r"offer and positioning|offer and (your |the )positioning|oferta y (tu |su )?posicionamiento", guide_html)
+              and "Her ideal client, positioning and offer." in guide_html and "Su cliente ideal, su posicionamiento y su oferta." in guide_html)
+        start_html = (ROOT / "connector/start.html").read_text()
+        check("start page: the foundation is named as ideal client, positioning and offer, in English and Spanish",
+              not re.search(r"offer and positioning|offer and (your |the )positioning|oferta y (tu |su )?posicionamiento", start_html)
+              and "Your foundation is your ideal client, your positioning and your offer." in start_html and "Your ideal client, positioning and offer, with every line" in start_html
+              and "If you already built your ideal client, positioning and offer in their own builds" in start_html
+              and "Tu base es tu cliente ideal, tu posicionamiento y tu oferta." in start_html and "Tu cliente ideal, tu posicionamiento y tu oferta, con cada línea" in start_html
+              and "Si ya creaste tu cliente ideal, tu posicionamiento y tu oferta en sus propias sesiones" in start_html)
+        check("guide: Autopilot is not in the foundation area; it starts the next one, with the navigator, the offer page, the funnel and lead capture",
+              [r[1] for r in rows if r[0] == "start"] == ["os", "autopilot", "offer-page-copy", "funnel-map", "lead-capture"], [r[1] for r in rows if r[0] == "start"])
+        auto_row = next(r for r in rows if r[1] == "autopilot")
+        auto_line = next(l for l in guide_html.splitlines() if l.startswith(' ["start","autopilot"')) + guide_html.split(' ["start","autopilot"')[1].split("\n")[1]
+        check("guide: Autopilot's card says it runs after the foundation, and the foundation command has one home, the area's heading", auto_row[3] == "Run autopilot"
+              and auto_row[4].startswith("After your foundation is approved, drafts your offer page") and "offers to build it first" in auto_row[4]
+              and "Build my foundation" not in auto_line and guide_html.count('"Build my foundation"') == 1 and guide_html.count('"Construye mi base"') == 1, auto_row[4][:90])
+        check("guide: the one command and its line are written for both languages", '["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review."]' in guide_html
+              and 'foundation:["Construye tu base","Estas llenan tu Studio File, que todas las demás herramientas leen. Hazlas primero, en este orden.",' in guide_html
+              and '["Construye mi base","Hace todo esto de una sola vez: primero investiga,' in guide_html and 'start:["Empieza a construir","Cuando tu base ya está lista."]' in guide_html
+              and 'const UPDATED = "2026-12-15"' in guide_html)
         check("guide: the search asks for the builder's own words and offers the finder phrase", "Describe what you need" in guide_html and '"Find me a tool for"' in guide_html and "It reads what you mean, not the exact words" in guide_html)
         nav = (ROOT / "skills/studio-os/SKILL.md").read_text()
         check("navigator: has the tool finder, matches by meaning and never asks the builder to rephrase", "Tool finder" in nav and "Match by meaning, not by words" in nav and "never ask them to rephrase" in nav
@@ -200,23 +243,212 @@ const errs=[];p.on('pageerror',e=>errs.push(String(e)));
 await p.goto('file://'+process.argv[2]);const out={};
 out.all=await p.$$eval('#tools h3',h=>h.length);out.hint=await p.$eval('#hint',e=>getComputedStyle(e).display);
 for(const q of JSON.parse(process.argv[3])){await p.fill('#q',q);out[q]=await p.$$eval('#tools .card',c=>c.map(x=>x.id).slice(0,3));}
+await p.fill('#q','build my foundation');out.ask=await p.$$eval('#matches .onego .say',e=>e.map(x=>x.dataset.say));
+await p.fill('#q','get more customers');out.noask=await p.$$eval('#matches .onego',e=>e.length);
 await p.fill('#q','zzzqqq');out.empty=await p.$eval('#empty',e=>getComputedStyle(e).display);out.say=await p.$eval('#emptysay .say',e=>e.dataset.say);
 await p.fill('#q','');out.back=await p.$$eval('#tools h3',h=>h.length);
 out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
 """)
             qs = {"get more customers": "leadgen", "nobody calls back": "never-miss-a-lead", "hirng someone": "hiring-kit", "old customers stopped coming": "bring-them-back",
                   "what should I charge": "signature-offer", "facebook ads": "ad-studio", "i dont know what to do next": "os", "make a vidoe": "video-director", "leads": "leadgen",
-                  "here are my interview notes": "idea-lab", "prepare my interview questions": "idea-lab", "new product for my existing customers": "idea-lab", "interview questions for a new hire": "hiring-kit"}
+                  "here are my interview notes": "idea-lab", "prepare my interview questions": "idea-lab", "new product for my existing customers": "idea-lab", "interview questions for a new hire": "hiring-kit",
+                  "build my foundation": "autopilot", "fill in my studio file": "autopilot", "set up my foundation": "autopilot", "where do I start": "os"}
             r = subprocess.run(["node", str(drive), str(ROOT / "connector/guide.html"), json.dumps(list(qs))], capture_output=True, text=True, timeout=120)
             o = json.loads(r.stdout) if r.returncode == 0 else {}
             check("guide page: runs without a script error and lists every tool before a search", o.get("errs") == [] and o.get("all") == len(slugs) and o.get("hint") == "block", r.stderr[-300:])
             for q, want in qs.items():
                 check(f"guide page: {q!r} puts {want} first", o.get(q, [None])[:1] == [want], o.get(q))
+            check("guide page: searching for the foundation command shows it above the matches, and an ordinary search does not", o.get("ask") == ["Build my foundation"] and o.get("noask") == 0, (o.get("ask"), o.get("noask")))
             check("guide page: no match offers the phrase to say, with the builder's words in it", o.get("empty") == "block" and o.get("say") == "Find me a tool for zzzqqq" and o.get("back") == len(slugs))
+            # ---- navigation: two doors, a list that opens, views, links to one tool, and the setup put away
+            nav_js = Path(tempfile.mkdtemp()) / "nav.cjs"
+            nav_js.write_text(r"""
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const G='file://'+process.argv[2];const out={errs:[]};
+for(const w of [1280,390]){const c=await b.newContext({viewport:{width:w,height:844}});const p=await c.newPage();p.on('pageerror',e=>out.errs.push(String(e)));
+ await p.goto(G);const o=out[w]={};const vis=s=>p.$eval(s,e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0);
+ o.doors=await p.$$eval('.door',d=>d.map(x=>x.getAttribute('href')));o.jump=await p.$$eval('.jump a',d=>d.map(x=>x.getAttribute('href')));
+ o.list=await p.$eval('#tools',e=>e.classList.contains('list'));o.whyHidden=!(await vis('#os .row.why'));
+ await p.click('#os .toggle');o.opened=await vis('#os .row.why')&&await p.$eval('#os .toggle',e=>e.getAttribute('aria-expanded'))==='true';
+ await p.fill('#q','reviews');await p.fill('#q','');o.staysOpen=await p.$eval('#os',e=>e.classList.contains('open'));
+ o.counts=await p.$$eval('.chip',c=>c.map(x=>x.dataset.n).join(','));
+ o.chipCats=await p.$$eval('.chip',c=>c.map(x=>x.dataset.cat+':'+x.dataset.n));o.cats=await p.$$eval('#tools .cat',c=>c.map(x=>x.id));
+ o.fIds=await p.$$eval('#foundation .card',c=>c.map(x=>x.id));
+ o.one=await p.$$eval('#tools .onego',e=>e.map(x=>[x.closest('.cat').id,x.querySelector('.say').dataset.say,x.querySelector('p').textContent,x.querySelector('.say').tagName]));
+ o.oneFirst=await p.evaluate(()=>{const b=document.querySelector('#foundation .onego').getBoundingClientRect(),c=document.querySelector('#foundation .card').getBoundingClientRect();return b.height>0&&b.bottom<=c.top&&b.right<=innerWidth;});
+ await c.grantPermissions(['clipboard-read','clipboard-write']);await p.click('#foundation .onego .say');await p.waitForTimeout(200);
+ o.copied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));o.copiedMark=await p.$eval('#foundation .onego .say',e=>e.classList.contains('done')+':'+e.querySelector('small').textContent);
+ await p.click('.chip[data-cat=new]');o.oneNew=await p.$$eval('#tools .onego',e=>e.length);
+ await p.click('.chip[data-cat=foundation]');o.oneOnly=(await p.$$eval('#tools .onego',e=>e.length))+':'+(await p.$$eval('#tools .card',e=>e.length));await p.click('.chip[data-cat=all]');
+ await p.click('#view [data-view=az]');o.az=await p.$$eval('#tools .card h3',h=>h.map(x=>x.firstChild.textContent));o.oneAz=await p.$$eval('#tools .onego',e=>e.length);
+ await p.click('#view [data-view=cards]');o.cards=!(await p.$eval('#tools',e=>e.classList.contains('list')))&&await vis('#os .row.why');o.oneCards=await vis('#foundation .onego .say');
+ await p.reload();o.viewKept=await p.$eval('#view [data-view=cards]',e=>e.getAttribute('aria-pressed'));
+ await p.click('#view [data-view=list]');
+ await p.evaluate(()=>scrollTo(0,0));await p.keyboard.press('/');o.slash=await p.evaluate(()=>document.activeElement.id);
+ await p.keyboard.type('zz');await p.keyboard.press('Escape');o.esc=await p.$eval('#q',e=>e.value);
+ await p.click('.door[href="#find"]');o.doorFocus=await p.evaluate(()=>document.activeElement.id);
+ await p.click('#hide-setup');o.hidden=!(await vis('#setup'))&&!(await vis('#example'))&&!(await vis('.doors'))&&await vis('#setup-slim');o.startCat=await vis('#start');
+ await p.reload();o.hiddenKept=!(await vis('#setup'));
+ await p.click('.jump a[href="#example"]');o.shownByLink=await vis('#example');
+ await p.click('#hide-setup');await p.click('#show-setup');o.shown=await vis('#setup');
+ await p.goto(G+'#youtube-engine');await p.waitForTimeout(900);
+ o.deep=await p.$eval('#youtube-engine',e=>{const r=e.getBoundingClientRect(),bar=document.querySelector('.bar').getBoundingClientRect();return e.classList.contains('open')&&r.top>=bar.bottom-1&&r.top<innerHeight;});
+ await p.goto(G+'?q=facebook%20ads');o.q=await p.$$eval('#tools .card',c=>c[0]&&c[0].id);
+ o.scroll=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+ await p.emulateMedia({media:'print'});o.onePrint=await p.evaluate(()=>{const e=document.querySelector('#ptable .onego-print'),h=document.querySelector('#ptable h2');
+   return [h.textContent,h.nextElementSibling===e,e.textContent,getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0,document.querySelectorAll('#ptable .onego-print').length];});
+ o.printRows=await p.$$eval('#ptable table',t=>[...t[0].querySelectorAll('tbody tr td:first-child')].map(x=>x.firstChild.textContent));
+ o.print=await p.evaluate(()=>['.jump','.doors','#totop','#view'].every(s=>{const e=document.querySelector(s);return !e.offsetParent&&getComputedStyle(e).position!=='fixed'||getComputedStyle(e).display==='none'||!e.getClientRects().length;}));
+ await c.close();}
+console.log(JSON.stringify(out));await b.close();})();
+""")
+            r = subprocess.run(["node", str(nav_js), str(ROOT / "connector/guide.html")], capture_output=True, text=True, timeout=180)
+            o = json.loads(r.stdout) if r.returncode == 0 else {}
+            check("navigation: no script error", o.get("errs") == [], (o.get("errs"), r.stderr[-300:]))
+            for w in ("1280", "390"):
+                n = o.get(w, {})
+                check(f"navigation at {w}: two doors (new here, already set up) and jump links to setup, example, finder and tools",
+                      n.get("doors") == ["#setup", "#find"] and n.get("jump") == ["#setup", "#example", "#find", "#tools"], n)
+                check(f"navigation at {w}: the list shows one line per tool, a row opens for the rest and stays open after a search",
+                      n.get("list") and n.get("whyHidden") and n.get("opened") and n.get("staysOpen"), n)
+                az = n.get("az") or []
+                check(f"navigation at {w}: area buttons carry counts, A to Z sorts every tool by name, full cards show everything, and the view is remembered",
+                      n.get("counts", "").split(",")[0] == str(len(slugs)) and sum(int(x) for x in n.get("counts", "0").split(",")[2:]) == len(slugs)
+                      and len(az) == len(slugs) and az == sorted(az, key=str.casefold) and n.get("cards") and n.get("viewKept") == "true", n)
+                check(f"navigation at {w}: the foundation is the first area, with its six tools in order and its own area button",
+                      n.get("cats", [])[:2] == ["foundation", "start"] and n.get("fIds") == ["discovery-engine", "ideal-client-avatar", "positioning-messaging", "signature-offer", "compass", "brand-kit"]
+                      and n.get("chipCats", [])[:4] == [f"all:{len(slugs)}", n.get("chipCats", ["", ""])[1], "foundation:6", "start:5"], n)
+                check(f"navigation at {w}: one command sits under the foundation heading, above its tools, as a button that copies the words",
+                      n.get("one") == [["foundation", "Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review.", "BUTTON"]]
+                      and n.get("oneFirst") and n.get("copied") == "Build my foundation" and n.get("copiedMark") == "true:Copied", {k: n.get(k) for k in ("one", "oneFirst", "copied", "copiedMark")})
+                check(f"navigation at {w}: the command shows in the list, in full cards and when its own area is picked; not in A to Z or under New",
+                      n.get("oneCards") is True and n.get("oneOnly") == "1:6" and n.get("oneAz") == 0 and n.get("oneNew") == 0, {k: n.get(k) for k in ("oneCards", "oneOnly", "oneAz", "oneNew")})
+                check(f"navigation at {w}: the print sheet has the command on one line under the foundation heading",
+                      n.get("onePrint") == ["Build your foundation", True, "One command for all of it: “Build my foundation”. Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review.", True, 1], n.get("onePrint"))
+                check(f"navigation at {w}: the print sheet lists the foundation in the same order, positioning before the offer",
+                      n.get("printRows") == ["Discovery Engine", "Ideal Client Avatar", "Positioning & Messaging", "Signature Offer", "Compass", "Brand Kit"], n.get("printRows"))
+                check(f"navigation at {w}: / puts the cursor in the search box, Escape clears it, and the second door does the same",
+                      n.get("slash") == "q" and n.get("esc") == "" and n.get("doorFocus") == "q", n)
+                check(f"navigation at {w}: someone set up can put the steps and example away, it is remembered, and a link or the button brings them back",
+                      n.get("hidden") and n.get("startCat") and n.get("hiddenKept") and n.get("shownByLink") and n.get("shown"), n)
+                check(f"navigation at {w}: a link to one tool opens it below the search bar, ?q= fills the search, nothing scrolls sideways, and the print sheet has none of it",
+                      n.get("deep") and n.get("q") == "ad-studio" and n.get("scroll") is False and n.get("print"), n)
+            # ---- English and Spanish: a switch at the top of the guide and the Start Here page, remembered between them
+            drive.write_text(r"""
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const out={errs:[],q:{}};
+const G='file://'+process.argv[2],S='file://'+process.argv[3];
+const ctx=await b.newContext({viewport:{width:1280,height:900},locale:'en-US'});const p=await ctx.newPage();p.on('pageerror',e=>out.errs.push(String(e)));
+const snap=()=>p.evaluate(()=>({lang:document.documentElement.lang,title:document.title,text:document.body.innerText,html:document.body.innerHTML,
+  desc:document.querySelector('meta[name=description]').content,ph:(document.querySelector('#q')||{}).placeholder||'',
+  pressed:[...document.querySelectorAll('#lang button')].map(x=>x.dataset.lang+':'+x.getAttribute('aria-pressed')).join(' ')}));
+const cards=()=>p.$$eval('#tools .card',c=>c.map(x=>[x.id,x.querySelector('.say').dataset.say,[...x.querySelectorAll('dd')].map(d=>d.textContent).join('|'),[...x.querySelectorAll('.more .say')].map(s=>s.dataset.say).join('|')]));
+await p.goto(G);out.en=await snap();
+out.toggle=await p.evaluate(()=>{const g=document.querySelector('header #lang');return g?{label:g.getAttribute('aria-label'),role:g.getAttribute('role'),btns:[...g.querySelectorAll('button')].map(x=>x.textContent.trim())}:null;});
+out.enCards=await cards();
+await p.focus('#lang button[data-lang=es]');await p.keyboard.press('Enter');
+out.es=await snap();out.esCards=await cards();
+out.esBits=await p.evaluate(()=>({pdf:document.querySelector('#pdf').innerText.trim(),h1:document.querySelector('h1').innerText,h2:[...document.querySelectorAll('.h2')].map(h=>h.textContent),
+  chips:[...document.querySelectorAll('.chip')].map(c=>c.textContent),groups:[...document.querySelectorAll('#tools .cat h2')].map(h=>h.textContent),hint:document.querySelector('#hintsay .say').dataset.say,
+  foot:document.querySelector('footer h4').textContent,start:document.querySelector('a.btn.gold').getAttribute('href'),count:document.querySelector('#count').textContent,
+  print:document.querySelector('#ptable h2').textContent,missing:I18N.filter(x=>!ES[x.key]).map(x=>x.key),
+  one:[...document.querySelectorAll('#tools .onego')].map(x=>[x.closest('.cat').id,x.querySelector('.say').dataset.say,x.querySelector('p').textContent,x.querySelector('.tag').textContent,x.querySelector('.say small').textContent]),
+  onePrint:[...document.querySelectorAll('#ptable .onego-print')].map(x=>x.textContent),auto:document.querySelector('#autopilot .say').dataset.say+'|'+document.querySelector('#autopilot dd').textContent}));
+await ctx.grantPermissions(['clipboard-read','clipboard-write']);await p.click('#foundation .onego .say');await p.waitForTimeout(200);out.esCopied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));
+await p.fill('#q','construye mi base');out.esAsk=await p.$$eval('#matches .onego .say',e=>e.map(x=>x.dataset.say));await p.fill('#q','');
+for(const q of JSON.parse(process.argv[4])){await p.fill('#q',q);out.q[q]=await p.$$eval('#tools .card',c=>c.map(x=>x.id).slice(0,3));}
+await p.fill('#q','zzzqqq');out.esEmpty=await p.$eval('#emptysay .say',e=>e.dataset.say);await p.fill('#q','');
+await p.reload();out.remembered=(await snap()).lang;
+await p.click('#lang button[data-lang=en]');out.back=await snap();
+await p.goto(G+'?lang=es');out.urlEs=(await snap()).lang;
+await p.goto(S);out.sEn=await snap();
+await p.click('#lang button[data-lang=es]');out.sEs=await snap();
+out.sBits=await p.evaluate(()=>({first:document.querySelector('#q-new').textContent,test:document.querySelector('#q-test').textContent,copy:document.querySelector('[data-copy]').textContent,
+  guide:document.querySelector('a.btn.ghost').getAttribute('href'),code:document.querySelector('#c-codex').textContent,missing:I18N.filter(x=>!ES[x.key]).map(x=>x.key),toggle:!!document.querySelector('header #lang')}));
+await p.goto(G);out.shared=(await snap()).lang;
+await p.goto(S);await p.click('#lang button[data-lang=en]');out.sBack=await snap();
+await p.goto(S+'?lang=es');out.sUrlEs=(await snap()).lang;await p.goto(G+'?lang=en');out.urlEn=(await snap()).lang;
+const c2=await b.newContext({locale:'es-MX'});const p2=await c2.newPage();await p2.goto(G);out.browserEs=await p2.evaluate(()=>document.documentElement.lang);
+out.layout={};
+for(const w of [390,1280])for(const [n,u] of [['guide',G],['start',S]])for(const l of ['en','es']){
+  const c=await b.newContext({viewport:{width:w,height:844}});const pg=await c.newPage();await pg.goto(u+'?lang='+l);
+  out.layout[n+' '+l+' '+w]=await pg.evaluate(()=>{const r=e=>e.getBoundingClientRect(),t=r(document.querySelector('#lang'));
+    const hit=[...document.querySelectorAll('.top>*:not(#lang)')].some(e=>{const o=r(e);return o.left<t.right&&t.left<o.right&&o.top<t.bottom&&t.top<o.bottom;});
+    const right=[...document.querySelectorAll('.top>*')].every(e=>r(e).right<=t.right+1)&&t.top<=r(document.querySelector('.brand')).bottom;
+    return {visible:t.width>0&&t.left>=0&&t.right<=innerWidth,overlap:hit,topRight:right,scroll:document.documentElement.scrollWidth>innerWidth};});
+  await pg.emulateMedia({media:'print'});out.layout[n+' '+l+' '+w].print=await pg.$eval('#lang',e=>getComputedStyle(e).display);await c.close();}
+console.log(JSON.stringify(out));await b.close();})();
+""")
+            es_q = {"quiero conseguir más clientes": "leadgen", "publicaciones para Instagram": "social-engine", "escribir mi libro": "book-builder", "guion de ventas": "sales-script",
+                    "correo de seguimiento": "decision-machine", "página de ventas": "offer-page-copy", "¿cuánto debo cobrar?": "signature-offer", "precio": "signature-offer",
+                    "conferencias": "speaking-engine", "anuncios en Facebook": "ad-studio", "publicar en Instagram": "social-engine", "contratar a alguien": "hiring-kit",
+                    "no sé por dónde empezar": "os", "mis clientes antiguos ya no vienen": "bring-them-back", "llamadas perdidas": "never-miss-a-lead", "clientes": "leadgen",
+                    "conseguir clientes": "leadgen", "libro": "book-builder", "anuncios": "ad-studio", "reseñas en Google": "search-answer-engine",
+                    "tengo demasiados proyectos sin terminar": "triage", "mi sitio web se ve mal": "website-design-studio",
+                    "construye mi base": "autopilot", "llenar mi studio file": "autopilot", "¿dónde empiezo?": "os"}
+            r = subprocess.run(["node", str(drive), str(ROOT / "connector/guide.html"), str(ROOT / "connector/start.html"), json.dumps(list(es_q), ensure_ascii=False)],
+                               capture_output=True, text=True, timeout=180)
+            o = json.loads(r.stdout) if r.returncode == 0 else {}
+            en, es, eb = o.get("en", {}), o.get("es", {}), o.get("esBits", {})
+            check("language: no script error on either page while switching", o.get("errs") == [], (o.get("errs"), r.stderr[-300:]))
+            check("language: an EN | ES switch in the header, labelled Language / Idioma, English by default", o.get("toggle") == {"label": "Language / Idioma", "role": "group", "btns": ["EN", "ES"]}
+                  and en.get("lang") == "en" and en.get("pressed") == "en:true es:false" and en.get("title", "").startswith("AI Momentum Studio Quick Start Guide"))
+            check("language: Spanish by keyboard sets lang, title, description and the search box", es.get("lang") == "es" and es.get("pressed") == "en:false es:true"
+                  and es.get("title", "").startswith("Guía de inicio rápido") and es.get("desc", "").startswith("Todas las herramientas") and es.get("ph", "").startswith("Describe lo que necesitas"), {k: es.get(k) for k in ("lang", "title", "ph")})
+            check("language: the header, hero, sections, buttons, groups, footer and print sheet read in Spanish", eb.get("pdf") == "Exportar como PDF" and "Una sola conexión" in eb.get("h1", "")
+                  and eb.get("h2") == ["Empieza en tres pasos", "Mira lo que obtienes"] and eb.get("chips", [])[:4] == ["Todas", "Nuevas", "Construye tu base", "Empieza a construir"] and eb.get("groups", [])[:3] == ["Construye tu base", "Empieza a construir", "Consigue clientes"]
+                  and eb.get("hint") == "Encuéntrame una herramienta para" and eb.get("foot") == "Lo que AI Momentum Studio hace y lo que no hace" and eb.get("count") == f"{len(slugs)} herramientas"
+                  and eb.get("print") == "Construye tu base" and eb.get("missing") == [] and "Export as PDF" not in es.get("text", "") and "What it does" not in es.get("text", ""), eb)
+            es_line = "Hace todo esto de una sola vez: primero investiga, luego unas pocas preguntas para llenar los vacíos, y después tu cliente ideal, tu posicionamiento y tu oferta para que los revises."
+            check("language: the foundation command reads in Spanish under its heading, copies the Spanish words, shows above a Spanish search for it, and is on the print sheet",
+                  eb.get("one") == [["foundation", "Construye mi base", es_line, "Un solo comando para todo", "Copiar"]] and o.get("esCopied") == "Construye mi base" and o.get("esAsk") == ["Construye mi base"]
+                  and eb.get("onePrint") == ["Un solo comando para todo: “Construye mi base”. " + es_line], (eb.get("one"), o.get("esCopied"), o.get("esAsk"), eb.get("onePrint")))
+            check("language: Autopilot's card says in Spanish that it runs after the foundation is approved", eb.get("auto", "").startswith("Ejecuta Autopilot|Después de que apruebas tu base, redacta tu página de oferta")
+                  and "te ofrece construirla primero" in eb.get("auto", ""), eb.get("auto"))
+            check("language: in Spanish the foundation keeps the same order, positioning before the offer",
+                  [c[0] for c in o.get("esCards", [])][:6] == ["discovery-engine", "ideal-client-avatar", "positioning-messaging", "signature-offer", "compass", "brand-kit"], [c[0] for c in o.get("esCards", [])][:6])
+            enc, esc_ = {c[0]: c[1:] for c in o.get("enCards", [])}, {c[0]: c[1:] for c in o.get("esCards", [])}
+            same = [k for k in enc if k not in esc_ or esc_[k][0] == enc[k][0] or esc_[k][1] == enc[k][1] or (enc[k][2] and esc_[k][2] == enc[k][2])]
+            check("language: every tool card has its phrase, description and extra phrases in Spanish", len(enc) == len(slugs) and len(esc_) == len(slugs) and not same, same[:6])
+            for q, want in es_q.items():
+                check(f"guide page in Spanish: {q!r} puts {want} first", o.get("q", {}).get(q, [None])[:1] == [want], o.get("q", {}).get(q))
+            check("guide page in Spanish: no match offers the phrase to say in Spanish", o.get("esEmpty") == "Encuéntrame una herramienta para zzzqqq", o.get("esEmpty"))
+            check("language: the choice is remembered, and switching back restores the English page exactly", o.get("remembered") == "es" and all(o.get("back", {}).get(k) == en.get(k) for k in ("lang", "title", "text", "html", "desc", "ph"))
+                  and en.get("html") and eb.get("start") == "/start?lang=es")
+            check("language: ?lang=es and ?lang=en win over what was remembered, and a Spanish browser gets Spanish", o.get("urlEs") == "es" and o.get("urlEn") == "en" and o.get("browserEs") == "es")
+            se, sb = o.get("sEs", {}), o.get("sBits", {})
+            check("start page: the same switch, and Spanish sets lang, title and the phrases to copy", sb.get("toggle") and o.get("sEn", {}).get("lang") == "en" and se.get("lang") == "es"
+                  and se.get("title", "").startswith("Empieza aquí") and sb.get("first") == "Soy nuevo aquí. Ayúdame a empezar." and sb.get("test") == "¿Qué sesiones de AI Momentum Studio tengo?"
+                  and sb.get("copy") == "Copiar" and sb.get("missing") == [] and "Ejecuta Autopilot" in se.get("text", "") and "Construye mi base" in se.get("text", "")
+                  and se.get("text", "").index("Construye mi base") < se.get("text", "").index("Ejecuta Autopilot") and "Si algo sale mal" in se.get("text", ""), sb)
+            check("start page in Spanish: commands and the connector address are unchanged, and the warnings are kept", sb.get("code") == 'codex mcp add studio --url "YOUR-PERSONAL-LINK"'
+                  and "https://studio.aimomentumlabs.com/mcp/" in se.get("text", "") and "No sign in" in se.get("text", "") and "Copy link address" in se.get("text", "") and "dirección de Google" in se.get("text", ""))
+            check("start page: the choice is shared with the guide, links keep it, and switching back restores English exactly", o.get("shared") == "es" and sb.get("guide") == "/guide?lang=es"
+                  and all(o.get("sBack", {}).get(k) == o.get("sEn", {}).get(k) for k in ("lang", "title", "text", "html", "desc")) and o.get("sUrlEs") == "es")
+            lay = o.get("layout", {})
+            check("language: the switch sits top right, visible, with no overlap and no sideways scroll, at 390 and 1280 px on both pages in both languages",
+                  len(lay) == 8 and all(v["visible"] and not v["overlap"] and v["topRight"] and not v["scroll"] for v in lay.values()), lay)
+            check("language: the switch is hidden in print", lay and all(v.get("print") == "none" for v in lay.values()))
         for bad in ("../skills", "studio-os/../x", "nope", "", None):
             check(f"start_session refuses skill {bad!r}", text(call(url, key, "studio_start_build", {"skill": bad})[1])[1])
         t, _ = text(call(url, key, "studio_whats_new")[1])
-        check("whats_new: the newest release first", t.startswith("| `AI_Momentum_Studio_2026-11-21.zip`") and "Autopilot" in t and "Interview me about my business" in t and "AI_Momentum_Studio_2026-11-19.zip" in t, t[:60])
+        check("whats_new: the newest release first (Build my foundation, connector only, still fifty tools), then YouTube Engine, then Command Day, then the 2026-11-21 download",
+              t.startswith("| `AI_Momentum_Studio_2026-12-15` (connector only, no download)") and "Still fifty tools" in t.splitlines()[0] and '"Build my foundation"' in t.splitlines()[0]
+              and "only after your foundation is approved" in t.splitlines()[0] and "no new tool" in t.splitlines()[0]
+              and "YouTube Engine" in t and "Fifty tools" in t and "Command Day" in t and "Plan my day" in t and "AI_Momentum_Studio_2026-11-21.zip" in t and "Forty-nine tools" in t
+              and len(t.splitlines()) == 4 and t.splitlines()[1].startswith("| `AI_Momentum_Studio_2026-12-14` (connector only, no download)")
+              and t.splitlines()[2].startswith("| `AI_Momentum_Studio_2026-12-10` (connector only, no download)"), t[:60])
+        rel_tmp = tmp / "releases.md"
+        row = lambda name: "| `AI_Momentum_Studio_{}` | x | notes |".format(name)  # noqa: E731
+        for rows, want, why in (([row("5"), row("4.zip"), row("3.zip")], 2, "a download in the second row: two rows, as before"),
+                                ([row("5.zip"), row("4.zip"), row("3.zip")], 2, "a download in the first row: still two rows"),
+                                ([row("5"), row("4"), row("3.zip"), row("2.zip")], 3, "two connector-only releases: down to the newest download"),
+                                ([row("6"), row("5"), row("4"), row("3"), row("2.zip")], 4, "never more than four rows"),
+                                ([row("5"), row("4"), row("3")], 2, "no download at all: two rows"), ([row("5")], 1, "one row only")):
+            rel_tmp.write_text("# Releases\n\n| File | Built | What changed |\n|---|---|---|\n" + "\n".join(rows) + "\n", encoding="utf-8")
+            got = server.Content(ROOT / "skills", rel_tmp).whats_new().splitlines()
+            check("whats_new: " + why, got == rows[:want], got)
+        check("whats_new: no release notes file is said plainly", server.Content(ROOT / "skills", tmp / "none.md").whats_new() == "No release notes found.")
         check("unknown tool: JSON-RPC -32602", call(url, key, "studio_delete_everything")[1]["error"]["code"] == -32602)
 
         # ---- the flywheel: how builds end, what the checks catch, and results a builder chose to share ----
@@ -350,6 +582,196 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
         check("bad JSON: 400", post(url, None, key, raw=b"{nope")[0] == 400)
         check("batch: 400", post(url, [{"jsonrpc": "2.0", "id": 1, "method": "ping"}], key)[0] == 400)
 
+        # ---- downloads: a short-lived pass per build, never the builder's key (PROD-2, PROD-15, F-B) -----
+        def fetch(path, headers=None):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(base + path, headers=headers or {}), timeout=10) as r:
+                    return r.status, r.read(), dict(r.headers)
+            except urllib.error.HTTPError as e:
+                return e.code, e.read(), dict(e.headers)
+        import base64, os, time
+        cd = ROOT / "skills/studio-command-day"
+        CDS = "studio-command-day"
+        tok = server.mint_pass(server.key_hash(key), CDS)
+        check("pass: it never holds or reveals the key", key not in tok and key.encode() not in base64.urlsafe_b64decode(tok.split(".")[0] + "==="), tok)
+        s, body, h = fetch(f"/dl/{tok}/{CDS}/scripts/day_check.py")
+        check("download: a valid pass gets a script, byte for byte, as plain text", s == 200 and body == (cd / "scripts/day_check.py").read_bytes()
+              and h.get("Content-Type") == "text/plain; charset=utf-8" and h.get("X-Content-Type-Options") == "nosniff", (s, h))
+        s, body, _ = fetch(f"/dl/{tok}/{CDS}/references/safety.md")
+        check("download: a reference text file too", s == 200 and body == (cd / "references/safety.md").read_bytes(), s)
+        s, body, _ = fetch(f"/dl/{server.mint_pass(server.key_hash(grace_key), CDS)}/{CDS}/scripts/day_plan.py")
+        check("download: a builder inside the grace days still gets it", s == 200, s)
+        s, body, _ = fetch(f"/dl/{server.mint_pass(server.key_hash(key), CDS, now=time.time() - 31 * 60)}/{CDS}/scripts/day_check.py")
+        check("download: a pass older than 30 minutes is refused (403), nothing served", s == 403 and b"import" not in body, s)
+        s, body, _ = fetch(f"/dl/{server.mint_pass(server.key_hash(key), CDS, now=time.time() - 29 * 60)}/{CDS}/scripts/day_check.py")
+        check("download: a pass 29 minutes old still works", s == 200, s)
+        b64, sig = tok.split(".")
+        forged = server._b64(json.dumps({"m": server.key_hash(key), "s": CDS, "e": int(time.time()) + 999999}, separators=(",", ":")).encode())
+        for bad, why in ((b64 + "." + sig[:-2] + ("AA" if not sig.endswith("AA") else "BB"), "a changed signature"),
+                         (forged + "." + sig, "a changed body with the old signature"), (b64, "no signature"),
+                         ("br_not-a-real-key", "a builder key in place of a pass"), (key, "the builder's own key")):
+            s, body, _ = fetch(f"/dl/{bad}/{CDS}/scripts/day_check.py")
+            check(f"download: refused for {why} (401), nothing served", s == 401 and b"import" not in body, s)
+        other = server.mint_pass(server.key_hash(key), "studio-os")
+        s, body, _ = fetch(f"/dl/{other}/{CDS}/scripts/day_check.py")
+        check("download: a pass for another build is refused (403)", s == 403 and b"import" not in body, s)
+        s, body, _ = fetch(f"/dl/{server.mint_pass(server.key_hash('br_not-a-real-key'), CDS)}/{CDS}/scripts/day_check.py")
+        check("download: a signed pass for an unknown builder is refused (401)", s == 401 and b"import" not in body, s)
+        lapsed_tok, old_tok = (server.mint_pass(server.key_hash(k), CDS) for k in (lapsed_key, old_key))
+        members_cli(mf, "lapse", "gone@example.com")
+        for t_, why in ((lapsed_tok, "a builder who lapsed after the pass was made"), (old_tok, "an expired builder")):
+            s, body, _ = fetch(f"/dl/{t_}/{CDS}/scripts/day_check.py")
+            check(f"download: {why} is refused (403), nothing served", s == 403 and b"import" not in body, s)
+        members_cli(mf, "reactivate", "gone@example.com")
+        s, _, _ = fetch(f"/mcp/{key}/file/{CDS}/scripts/day_check.py")
+        check("download: the old key-bearing route is gone (404)", s == 404, s)
+        for path, why in ((f"/dl/{tok}/{CDS}/scripts/../SKILL.md", "a .. step"),
+                          (f"/dl/{tok}/{CDS}/scripts/%2e%2e/SKILL.md", "an encoded .. step"),
+                          (f"/dl/{tok}/{CDS}//etc/passwd", "an absolute path"),
+                          (f"/dl/{tok}/{CDS}/SKILL.md", "a file outside scripts/ and references/"),
+                          (f"/dl/{tok}/{CDS}/assets/demo/README.md", "an assets/ file"),
+                          (f"/dl/{tok}/{CDS}/scripts", "a folder (no listing)"),
+                          (f"/dl/{tok}/{CDS}/scripts/", "a folder with a slash (no listing)"),
+                          (f"/dl/{tok}/{CDS}/scripts/nope.py", "a file that is not there"),
+                          (f"/dl/{server.mint_pass(server.key_hash(key), 'studio-nope')}/studio-nope/scripts/day_check.py", "an unknown build"),
+                          (f"/dl/{tok}/..%2fconnector/scripts/server.py", "a build name with an encoded slash")):
+            s, body, _ = fetch(path)
+            check(f"download: refused for {why}", s in (400, 403, 404) and b"import " not in body, (s, body[:80]))
+        bin_skill = ROOT / "skills/studio-command-day/scripts/zz-test.png"
+        try:
+            bin_skill.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00")
+            s, body, _ = fetch(f"/dl/{tok}/{CDS}/scripts/zz-test.png")
+            check("download: a binary file is never served", s in (404, 415) and not body.startswith(b"\x89PNG"), s)
+            bin_skill.write_bytes(b"\xff\xfe\x00binary")
+            bin_skill2 = bin_skill.with_suffix(".txt")
+            bin_skill.rename(bin_skill2)
+            s, body, _ = fetch(f"/dl/{tok}/{CDS}/scripts/zz-test.txt")
+            check("download: a text-named file that is not text is refused (415)", s == 415, s)
+            bin_skill2.unlink()
+        finally:
+            if bin_skill.exists():
+                bin_skill.unlink()
+        big = ROOT / "skills/studio-command-day/references/zz-test-big.md"
+        try:
+            big.write_text("x" * (server.MAX_DOWNLOAD + 1))
+            s, _, _ = fetch(f"/dl/{tok}/{CDS}/references/zz-test-big.md")
+            check("download: a file over the size cap is refused (413)", s == 413, s)
+        finally:
+            big.unlink()
+
+        # the set-up command: one line that saves all six scripts, through the route above, with a pass and no key
+        t_cd, _ = text(call(url, key, "studio_start_build", {"skill": CDS})[1])
+        m = re.search(r'^(python3 -c ".*")$', t_cd, re.M)
+        check("set up: Command Day's start_session gives one python3 command that uses a pass",
+              m and "Set up on this computer" in t_cd and "/dl/" in m.group(1) and "30 minutes" in t_cd and "curl" not in t_cd, t_cd[-900:])
+        check("set up: no build text holds the builder's key or its fingerprint", key not in t_cd and server.key_hash(key) not in t_cd
+              and "/mcp/" not in t_cd, t_cd[-600:])
+        all_text = "".join(text(call(url, key, tool, args)[1])[0] for tool, args in (
+            ("studio_status", {}), ("studio_list_builds", {}), ("studio_find_tool", {"need": "plan my day"}),
+            ("studio_get_file", {"skill": CDS, "path": "references/safety.md"}), ("studio_whats_new", {})))
+        all_text += "".join(text(call(url, key, "studio_start_build", {"skill": d.name})[1])[0]
+                            for d in sorted((ROOT / "skills").iterdir()) if (d / "SKILL.md").is_file())
+        check("set up: no tool answer, for any build, holds the builder's key or its fingerprint", len(all_text) > 100000
+              and key not in all_text and server.key_hash(key) not in all_text, len(all_text))
+        if m:
+            dest = Path(tempfile.mkdtemp(prefix="br-setup-"))
+            try:
+                r = subprocess.run([sys.executable, "-I", "-c", m.group(1)[len('python3 -c "'):-1]], cwd=str(dest), capture_output=True, text=True, timeout=60)
+                got = sorted(p.name for p in (dest / "studio-command-day/scripts").glob("*.py"))
+                want = sorted(p.name for p in (cd / "scripts").glob("*.py"))
+                check("set up: the command saves all six scripts, byte for byte, and says so", r.returncode == 0 and got == want and len(got) == 6
+                      and all((dest / "studio-command-day/scripts" / n).read_bytes() == (cd / "scripts" / n).read_bytes() for n in got)
+                      and "Saved 6 scripts" in r.stdout, (r.stdout, r.stderr, got))
+                vr = subprocess.run([sys.executable, "-B", str(dest / "studio-command-day/scripts/day_check.py"), "version"], cwd=str(dest), capture_output=True, text=True)
+                check("set up: the saved scripts run and report their version", vr.returncode == 0 and "Command Day scripts" in vr.stdout, vr.stdout)
+            finally:
+                shutil.rmtree(dest, ignore_errors=True)
+        t_os, _ = text(call(url, key, "studio_start_build", {"skill": "studio-os"})[1])
+        check("set up: a build that does not ask for it gets no command (and no key)", "python3 -c" not in t_os and key not in t_os)
+        check("set up: the command is built only for a safe address and pass", server.setup_command("https://x.test", "a b", "s", ["scripts/a.py"]) == ""
+              and server.setup_command("javascript:x", tok, "s", ["scripts/a.py"]) == "" and server.setup_command("https://x.test", tok, "s", []) == "")
+        os.environ["BUILDROOM_DOWNLOAD_SECRET"] = "a-host-secret-of-forty-characters-0123456"
+        try:
+            check("pass: a pass made with another secret is refused", server.read_pass(tok) == (None, "bad")
+                  and server.read_pass(server.mint_pass("h", CDS)) == (server.member_ref("h"), CDS))
+        finally:
+            os.environ.pop("BUILDROOM_DOWNLOAD_SECRET", None)
+
+        # ---- F-C: N4 an opaque builder reference, N5 plain set-up errors, N7 linked files, N8 malformed passes ----------
+        body4 = json.loads(base64.urlsafe_b64decode(tok.split(".")[0] + "==="))
+        check("N4: the pass carries an opaque builder reference, never the key's sha256", body4.get("m") != server.key_hash(key)
+              and server.key_hash(key) not in json.dumps(body4) and body4.get("m") == server.member_ref(server.key_hash(key)), body4)
+        if m:
+            cmd_tok = re.search(r"/dl/([A-Za-z0-9_.-]+)/", m.group(1)).group(1)
+            decoded = base64.urlsafe_b64decode(cmd_tok.split(".")[0] + "===").decode()
+            check("N4: the set-up command in the tool answer holds no key hash", server.key_hash(key) not in decoded and key not in decoded, decoded)
+        for bad, why in (("\u00e9t\u00e9.abc", "a non-ASCII pass"), ("abc", "no dot"), ("a.b.c", "two dots"), (None, "no pass"), ("", "an empty pass")):
+            check(f"N8: read_pass refuses {why} as bad, never an error", server.read_pass(bad) == (None, "bad"))
+        listed = server._b64(json.dumps({"m": ["x"], "s": CDS, "e": int(time.time()) + 600}, separators=(",", ":")).encode())
+        listed += "." + server._b64(server.hmac.new(server._pass_secret(), listed.encode(), server.hashlib.sha256).digest())
+        check("N8: a validly signed pass with a list for the builder is bad, never an error", server.read_pass(listed) == (None, "bad"))
+        import socket
+        hp = base.split("//")[1]
+        with socket.create_connection((hp.split(":")[0], int(hp.split(":")[1])), timeout=10) as sk:
+            sk.sendall(b"GET /dl/\xc3\xa9abc.def/" + CDS.encode() + b"/scripts/day_check.py HTTP/1.0\r\nHost: x\r\n\r\n")
+            raw = b""
+            while True:
+                chunk = sk.recv(65536)
+                if not chunk:
+                    break
+                raw += chunk
+        check("N8: a non-ASCII pass on the wire gets 401, the connection is answered", raw.startswith(b"HTTP/1.0 401") or raw.startswith(b"HTTP/1.1 401"), raw[:60])
+        os.environ["BUILDROOM_DOWNLOAD_SECRET"] = "x" * 10
+        try:
+            import io, contextlib
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                short = server._pass_secret()
+                server._pass_secret()
+            check("N8: a BUILDROOM_DOWNLOAD_SECRET shorter than 32 characters is not used, with one warning",
+                  short == server._PASS_SECRET and (err.getvalue().count("shorter than 32") == 1 or server._WARNED), err.getvalue())
+        finally:
+            os.environ.pop("BUILDROOM_DOWNLOAD_SECRET", None)
+        if (CON / "README.md").is_file():  # a branded build ships the connector without its README
+            check("N8: the connector README documents BUILDROOM_DOWNLOAD_SECRET (32 characters or more)",
+                  "BUILDROOM_DOWNLOAD_SECRET" in (CON / "README.md").read_text() and "32" in (CON / "README.md").read_text())
+        # N5: any error in the set-up command prints one plain line, never a traceback
+        bad_cmd = server.setup_command(base, server.mint_pass(server.key_hash(key), CDS, now=time.time() - 3600), CDS, ["scripts/day_check.py"])
+        dest = Path(tempfile.mkdtemp(prefix="br-setup-bad-"))
+        try:
+            r = subprocess.run([sys.executable, "-I", "-c", bad_cmd[len('python3 -c "'):-1]], cwd=str(dest), capture_output=True, text=True, timeout=60)
+            check("N5: a pass that has run out prints one plain line (start the build again), no traceback", r.returncode != 0
+                  and r.stdout.startswith("Set up stopped: the set-up pass has run out") and "Traceback" not in r.stdout + r.stderr, (r.stdout, r.stderr))
+            r = subprocess.run([sys.executable, "-I", "-c", server.setup_command("http://127.0.0.1:9", tok, CDS, ["scripts/day_check.py"])[len('python3 -c "'):-1]],
+                               cwd=str(dest), capture_output=True, text=True, timeout=60)
+            check("N5: any other stop prints one plain line naming the copy-out way, no traceback", r.returncode != 0
+                  and r.stdout.startswith("Set up stopped: the scripts could not be saved") and "copy-out" in r.stdout
+                  and "Traceback" not in r.stdout + r.stderr, (r.stdout, r.stderr))
+        finally:
+            shutil.rmtree(dest, ignore_errors=True)
+        check("N5: a certificate problem names Install Certificates on a Mac and the copy-out way", "Install Certificates" in bad_cmd
+              and "'CERTIFICATE' in str(v)" in bad_cmd and not re.search(r"[$`%&|<>^!]", bad_cmd) and bad_cmd.count('"') == 2)
+        # N7: a linked scripts/ folder or a hard link is never served
+        sk_root = Path(tempfile.mkdtemp(prefix="br-n7-"))
+        try:
+            outside = sk_root / "outside"
+            outside.mkdir()
+            (outside / "secret.py").write_text("print('outside')\n")
+            s1 = sk_root / "skills" / "studio-linked"
+            s1.mkdir(parents=True)
+            (s1 / "SKILL.md").write_text("---\nname: x\ndescription: x\n---\n")
+            (s1 / "references").mkdir()
+            (s1 / "references" / "ok.md").write_text("fine\n")
+            os.symlink(str(outside), str(s1 / "scripts"))
+            (s1 / "assets").mkdir()
+            os.link(str(outside / "secret.py"), str(s1 / "assets" / "hard.py"))
+            fl = server.Content(sk_root / "skills", ROOT / "rollout/releases/README.md").files(s1)
+            check("N7: a scripts/ folder that is a link to an outside folder serves nothing", not [f for f in fl if f.startswith("scripts/")], fl)
+            check("N7: a file with a second name (a hard link) is never on the list", "assets/hard.py" not in fl and "references/ok.md" in fl, fl)
+        finally:
+            shutil.rmtree(sk_root, ignore_errors=True)
+        check("set up: the key never reaches the usage log", key not in log.read_text())
+
         # ---- logs and secrets ---------------------------------------------------------------
         lines = log.read_text().splitlines()
         check("usage log: one line per tool call, with builder, tool, skill, outcome",
@@ -433,6 +855,14 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
                   and all(l.startswith("/example/") or l == "/guide#example" for h in ex.values() for l in _re.findall(r'href="([^"#][^"]*)"', h)), [l for h in ex.values() for l in _re.findall(r'href="([^"#][^"]*)"', h)][:8])
             check("example: the build page links to the review page and the three drafts", all(f'href="/example/{n}"' in ex["build"] for n in ("review", "offer-page", "sales-script", "referrals")))
             check("example: the review page tags its lines and the drafts show their blanks", "Drafted, approved by you" in ex["review"] and "From your files" in ex["review"] and "Needs you:" in ex["offer-page"])
+            rvx, bdx = ex["review"], ex["build"]
+            check("example: the review page shows the ideal client, then the positioning, then the offer, in its parts, its open list and its review form",
+                  rvx.index('id="avatar"') < rvx.index('id="positioning"') < rvx.index('id="offer"') and "Part two</div><h2>Where you stand" in rvx and "Part three</div><h2>Your offer" in rvx
+                  and rvx.index('<fieldset data-part="Where you stand">') < rvx.index('<fieldset data-part="Your offer">') and rvx.index("Where you stand: Your unfair advantage") < rvx.index("Your offer: Value of everything included")
+                  and "who you serve, where you stand, what you sell" in rvx and "what you sell, where you stand" not in rvx + bdx)
+            check("example: the build page lists the positioning before the offer, as a run now drafts them",
+                  bdx.index("<h3>Ideal Client Avatar") < bdx.index("<h3>Positioning &amp; Messaging") < bdx.index("<h3>Signature Offer") < bdx.index("<h3>Offer Page Copy")
+                  and "02_Positioning_Messaging.md" in bdx and "03_Signature_Offer.md" in bdx and "then your ideal client, your positioning and your offer on one page" in ex["onepage"])
             check("example: the one page shows her words and three drafted ways to say it", "in your own words." in ex["onepage"] and ex["onepage"].count("Drafted for you") == 3)
             check("example: no key, access code or real address, and no promise of results", not any(_re.search(r"BUILD-\d|br_[A-Za-z0-9]{8}|/mcp/|@gmail|@aimomentum", h) for h in ex.values())
                   and not any(_re.search(r"guaranteed results|you will (get|make|earn)", h, _re.I) for h in ex.values()))
@@ -453,9 +883,14 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
                   and "claude mcp add --transport http studio" in sp and 'codex mcp add studio --url' in sp and "Streamable HTTP" in sp)
             check("start: explains the Studio File and links back to the guide and the join page",
                   "STUDIO_FILE.md" in sp and 'href="/guide"' in sp and 'href="/join"' in sp)
-            check("start: tells existing builders to run Autopilot, with research as an optional first step",
-                  'id="autopilot"' in sp and ">Run autopilot<" in sp and ">Research my business first<" in sp and "Optional, about 15 minutes." in sp
+            check("start: the foundation comes first with its one sentence, then Autopilot for the rest, and research still works by itself",
+                  'id="autopilot"' in sp and ">Build my foundation<" in sp and ">Run autopilot<" in sp and sp.index(">Build my foundation<") < sp.index(">Run autopilot<")
+                  and ">Research my business first<" in sp and ">Interview me about my business<" in sp and "<b>Research first.</b>" in sp and "Optional, about 15 minutes." not in sp
+                  and "it stops there.</b>" in sp and "When your foundation is approved and you want the rest drafted, say this:" in sp
+                  and "Without a foundation, Autopilot tells you so and offers to build it first." in sp
                   and "Nothing is published, sent or paid for." in sp and "does not run in a regular chat" in sp and 'href="#autopilot"' in sp)
+            check("start: the first sentence ends with Build my foundation where there is a folder, and the avatar build in a regular chat",
+                  'it is "Build my foundation", which fills in the rest of your Studio File in one go. In a regular chat it is the Ideal Client Avatar build.' in sp)
             check("start: no video block until a video is uploaded", "<video" not in sp)
             check("start: self-contained, no access code or key, no long dashes",
                   not _re.search(r'(src|href)="(https?:)?//', sp) and not _re.search(r"BUILD-\d|ROOM-\d|br_[A-Za-z0-9]", sp)
@@ -643,7 +1078,7 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
         pkeep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_ADMIN_KEY_SHA256", "STRIPE_WEBHOOK_SECRET", "BUILDROOM_BILLING_MODE",
                                                  "BUILDROOM_STRIPE_PRODUCTS", "BUILDROOM_CHARGE_MATCH", "BUILDROOM_BILLING_URL", "STRIPE_API_KEY", "BUILDROOM_MEMBERS_JSON",
                                                  "BUILDROOM_BILLING_PROVISION", "BUILDROOM_CHECKOUT_SKUS", "BUILDROOM_WELCOME_HOOK_URL", "BUILDROOM_PUBLIC_URL",
-                                                 "GHL_TOKEN", "GHL_LOCATION_ID", "BUILDROOM_WELCOME_FROM")}
+                                                 "GHL_TOKEN", "GHL_LOCATION_ID", "BUILDROOM_WELCOME_FROM", "BUILDROOM_ONE_FILE", "BUILDROOM_SUPPORT_EMAIL")}
         try:
             for k in pkeep:
                 os.environ.pop(k, None)
@@ -916,6 +1351,141 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
             check("payments: billing.json holds no access key", not any(k in stored for k in keys.values()) and "br_" not in stored)
             ah = urllib.request.urlopen(bp + "/admin").read().decode()
             check("payments: the approvals page has a Payments section", 'id="pay"' in ah and "/admin/billing" in ah)
+            # ---- one business per subscription (BUILDROOM_ONE_FILE) ---------------------------
+            okeep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_BILLING_MODE", "BUILDROOM_ONE_FILE", "BUILDROOM_SUPPORT_EMAIL")}
+            ho = None
+            try:
+                omf, odata, okeys = tmp / "one-builders.json", tmp / "onedata", {}
+                for who in ("one@example.com", "two@example.com"):
+                    okeys[who] = next(w for w in members_cli(omf, "add", who).stdout.split() if w.startswith("br_"))
+                os.environ.update({"BUILDROOM_DATA_DIR": str(odata), "BUILDROOM_BILLING_MODE": "off"})
+                os.environ.pop("BUILDROOM_ONE_FILE", None)
+                os.environ.pop("BUILDROOM_SUPPORT_EMAIL", None)
+                oapp = server.build_app(omf, ROOT / "skills", ROOT / "rollout/releases/README.md", tmp / "one-usage.jsonl")
+                ho = ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(oapp))
+                threading.Thread(target=ho.serve_forever, daemon=True).start()
+                bo = f"http://127.0.0.1:{ho.server_port}/mcp"
+                k1, k2 = okeys["one@example.com"], okeys["two@example.com"]
+                tool = lambda key, name, args=None: (lambda r: (True, "") if "result" not in r else (bool(r["result"].get("isError")), r["result"]["content"][0]["text"]))(call(bo, key, name, args)[1])
+                names = lambda: {x["name"]: x for x in post(bo, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, k1)[1]["result"]["tools"]}
+                start = lambda key, fid=None: tool(key, "studio_start_build", {"skill": "studio-os", **({"file_id": fid} if fid is not None else {})})
+                check("one business, switched off: no File ID tool, and a build starts as it always has",
+                      "studio_file_id" not in names() and not start(k1)[0] and "One business." not in start(k1)[1] and tool(k1, "studio_file_id")[0])
+                os.environ["BUILDROOM_ONE_FILE"] = "on"
+                ns = names()
+                init = post(bo, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}}, k1)[1]
+                check("one business: the client is told about the File ID, and starting a build asks for it",
+                      "studio_file_id" in ns and ns["studio_start_build"]["inputSchema"]["required"] == ["skill", "file_id"]
+                      and "file_id" in ns["studio_start_build"]["inputSchema"]["properties"] and "covers one business" in init["result"]["instructions"])
+                e, m = start(k1)
+                check("one business: a build will not start before the subscription has a File ID", e and "no File ID yet" in m and "studio_file_id" in m, m[:200])
+                check("one business: the other tools still work without one", not tool(k1, "studio_status")[0] and not tool(k1, "studio_list_builds")[0])
+                e, m = tool(k1, "studio_file_id")
+                fid1 = (re.search(r"sf_[0-9a-f]{24}", m) or [""])[0]
+                check("one business: the first ask makes a File ID and says where to write it", not e and fid1 and "**File ID:** " + fid1 in m, m[:200])
+                check("one business: asked again in the first days, it gives the same ID, not a second one", fid1 in tool(k1, "studio_file_id")[1])
+                e, m = start(k1, fid1)
+                check("one business: with the File ID the build starts, and says it is for the one business", not e and "One business." in m and "client's business" in m)
+                check("one business: a made-up ID or another file's ID is refused, and so is something that is not an ID",
+                      start(k1, "sf_" + "0" * 24)[0] and "not the one this subscription was set up with" in start(k1, "sf_" + "0" * 24)[1]
+                      and start(k1, "my file")[0] and "needs the File ID" in start(k1, "my file")[1] and start(k1)[0])
+                fid2 = (re.search(r"sf_[0-9a-f]{24}", tool(k2, "studio_file_id")[1]) or [""])[0]
+                check("one business: each subscription has its own File ID, and one builder's file does not work on another's subscription",
+                      fid2 and fid2 != fid1 and start(k2, fid1)[0] and not start(k2, fid2)[0] and start(k1, fid2)[0])
+                check("one business: the refusal says to contact the team when no support address is set", "contact the AI Momentum Studio team" in start(k1, fid2)[1])
+                os.environ["BUILDROOM_SUPPORT_EMAIL"] = "help@example.test"
+                check("one business: with a support address set, the refusal gives it", "email help@example.test to be allowed a new file" in start(k1, fid2)[1])
+                os.environ["BUILDROOM_SUPPORT_EMAIL"] = "not an address <x>"
+                check("one business: a support setting that is not an address is not shown", "not an address" not in start(k1, fid2)[1] and "contact the AI Momentum Studio team" in start(k1, fid2)[1])
+                os.environ["BUILDROOM_SUPPORT_EMAIL"] = "help@example.test"
+                bj = json.loads((odata / "billing.json").read_text())
+                bj["files"]["one@example.com"]["issued"] = (datetime.now(timezone.utc) - timedelta(days=8)).isoformat(timespec="seconds")
+                (odata / "billing.json").write_text(json.dumps(bj))
+                e, m = tool(k1, "studio_file_id")
+                check("one business: after the first days the ID is no longer given out, only read from the builder's file",
+                      e and "sf_" not in m and "already has a Studio File" in m and "help@example.test" in m, m[:200])
+                check("one business: from then on only a fingerprint of the ID is kept, and the file still works",
+                      fid1 not in (odata / "billing.json").read_text() and not start(k1, fid1)[0])
+                os.environ["BUILDROOM_ADMIN_KEY_SHA256"] = server.key_hash(akey)
+                ob = bo[:-4]
+                bv = json.loads(urllib.request.urlopen(urllib.request.Request(ob + "/admin/billing", headers={"Authorization": "Bearer " + akey})).read())
+                row = next((r for r in bv["builders"] if r["email"] == "one@example.com"), {})
+                check("one business: the owner page lists a builder's file, even one with no payment on record", bv.get("one_file") is True and bool(row.get("file")))
+                check("one business: only the owner can allow a new file", post(ob + "/admin/billing", {"action": "new_file", "email": "one@example.com"}, "wrong-key")[0] == 401
+                      and not start(k1, fid1)[0])
+                st = post(ob + "/admin/billing", {"action": "new_file", "email": "one@example.com"}, akey)[0]
+                e, m = start(k1, fid1)
+                fid3 = (re.search(r"sf_[0-9a-f]{24}", tool(k1, "studio_file_id")[1]) or [""])[0]
+                check("one business: when the owner allows a new file, the old file stops and a new ID is made",
+                      st == 200 and e and "no File ID yet" in m and fid3 and fid3 != fid1 and not start(k1, fid3)[0] and start(k1, fid1)[0])
+                check("one business: allowing a new file for someone who has none changes nothing", post(ob + "/admin/billing", {"action": "new_file", "email": "nobody@example.com"}, akey)[0] == 400)
+                check("one business: the owner page has the button", "Allow a new file" in urllib.request.urlopen(ob + "/admin").read().decode())
+            finally:
+                if ho:
+                    ho.shutdown()
+                for k, v in okeep.items():
+                    if v is None:
+                        os.environ.pop(k, None)
+                    else:
+                        os.environ[k] = v
+
+            # ---- the public plans page (plans.html) ------------------------------------------
+            def page(path):
+                try:
+                    return urllib.request.urlopen(bp + path, timeout=10).read().decode()
+                except urllib.error.HTTPError as e:
+                    return "HTTP %d" % e.code
+            is_guide = lambda h: "Quick Start Guide" in h and "const TOOLS = [" in h
+            for k in ("BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
+                os.environ.pop(k, None)
+            check("plans page: not set up, the root is still the guide and /plans is not found", is_guide(page("/")) and page("/plans") == "HTTP 404")
+            def art(name):
+                try:
+                    r = urllib.request.urlopen(bp + "/plans/art/" + name, timeout=10)
+                    return r.headers.get("Content-Type"), r.read()
+                except urllib.error.HTTPError as e:
+                    return "HTTP %d" % e.code, b""
+            check("plans page: not set up, its pictures are not served either", art("hero.jpg")[0] == "HTTP 404")
+            os.environ["BUILDROOM_PLAN_MONTH_URL"] = "https://buy.example.test/month"
+            check("plans page: one checkout link alone does not show it", is_guide(page("/")) and page("/plans") == "HTTP 404")
+            os.environ["BUILDROOM_PLAN_YEAR_URL"] = "http://buy.example.test/year"
+            check("plans page: a checkout link that is not https does not show it", is_guide(page("/")) and page("/plans") == "HTTP 404")
+            os.environ["BUILDROOM_PLAN_YEAR_URL"] = "https://buy.example.test/year?a=1&b=2"
+            pl = page("/")
+            n_tools = len(papp.content.skills())
+            check("plans page: set up, the root and /plans show it with both checkout links",
+                  pl == page("/plans") and not is_guide(pl) and pl.count('href="https://buy.example.test/month"') == 2
+                  and pl.count('href="https://buy.example.test/year?a=1&amp;b=2"') == 2 and "{{" not in pl)
+            check("plans page: the guide keeps its own address", is_guide(page("/guide")))
+            check("plans page: it says a subscription covers one business, and who to contact to change it",
+                  "A subscription covers one business." in pl and "for one business</li>" in pl and "contact the AI Momentum Studio team<!--/nosupport--> and we will set you up" in pl and "{{SUPPORT}}" not in pl)
+            os.environ["BUILDROOM_SUPPORT_EMAIL"] = "help@example.test"
+            check("plans page: with a support address set, it gives the address", "email help@example.test<!--/support--> and we will set you up" in page("/plans"))
+            os.environ.pop("BUILDROOM_SUPPORT_EMAIL", None)
+            used = sorted(set(re.findall(r'src="/plans/art/([^"]+)"', pl)))
+            check("plans page: it shows three pictures, each served as a JPEG, each with words for a screen reader or marked as decoration",
+                  used == ["desk.jpg", "file.jpg", "hero.jpg"] and all(art(n)[0] == "image/jpeg" and art(n)[1][:3] == b"\xff\xd8\xff" for n in used)
+                  and len(re.findall(r'<img [^>]*alt="', pl)) == 3, used)
+            check("plans page: no other file can be asked for through the picture address",
+                  art("../server.py")[0] == "HTTP 404" and art("plans.html")[0] == "HTTP 404" and art("nothing.jpg")[0] == "HTTP 404")
+            check("plans page: both prices, no trial, and it says plainly that both plans renew",
+                  "$47 <small>a month</small>" in pl and "$497 <small>a year</small>" in pl and "There is no free trial." in pl
+                  and "every month after that until you cancel" in pl and "every year after that until you cancel" in pl)
+            check("plans page: the tool count is the live one", ("adds %d guided tools" % n_tools) in pl and ("All %d tools" % n_tools) in pl, n_tools)
+            guide_names = set(re.findall(r'\n \["\w+","[\w-]+","([^"]+)"', page("/guide")))
+            named = re.findall(r'<b class="t">([^<]+)</b>', pl)
+            check("plans page: every tool it names is a real tool in the guide", len(named) >= 12 and not [n for n in named if n.replace("&amp;", "&") not in guide_names],
+                  [n for n in named if n.replace("&amp;", "&") not in guide_names])
+            check("plans page: no dashes, no promised results",
+                  not re.search("[\u2013\u2014]", pl) and not re.search(r"guarantee[ds]? (you|results|leads)|you will (get|earn|make) ", pl, re.I))
+            check("plans page: the cancel answer links to the billing page when one is set",
+                  'href="https://pay.example.test/card"' in pl and "Contact the" not in pl and "<!--manage-->" in pl)
+            was_url = os.environ.pop("BUILDROOM_BILLING_URL", None)
+            pl2 = page("/plans")
+            if was_url:
+                os.environ["BUILDROOM_BILLING_URL"] = was_url
+            check("plans page: with no billing page it says who to contact instead", "pay.example.test" not in pl2 and "{{MANAGE_URL}}" not in pl2 and "Contact the" in pl2)
+
             hp.shutdown()
 
             # the one-off sync against Stripe, with Stripe's answers faked
@@ -943,6 +1513,8 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
             check("sync: --apply writes billing.json", rc == 0 and "sub@example.com" in (sdir / "billing.json").read_text())
             billing.stripe_get = real_get
         finally:
+            for k in ("BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
+                os.environ.pop(k, None)
             for k, v in pkeep.items():
                 if v is None:
                     os.environ.pop(k, None)
@@ -953,7 +1525,7 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
         check("usage: standard library only", all(l.split()[1].split(".")[0] in {"json", "re", "datetime", "pathlib"}
               for l in (CON / "usage.py").read_text().splitlines() if l.startswith(("import ", "from "))))
         check("server: no third-party imports (runs on any Python host)",
-              all(m.strip().split(".")[0] in {"argparse", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "datetime", "http", "pathlib", "join", "usage", "billing"}
+              all(m.strip().split(".")[0] in {"argparse", "base64", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage", "billing"}
                   for l in src.splitlines() if l.startswith(("import ", "from "))
                   for m in (l.split()[1:2] if l.startswith("from ") else l.split("#")[0][7:].split(","))))
         check("server: the request log is silenced (paths can carry keys)", "def log_message" in src)
@@ -962,7 +1534,7 @@ out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
         check("Dockerfile ships every Python file the server imports", all(f"studio/connector/{m}.py" in df for m in ("server", "join", "usage", "billing", "builders")))
         gi = (CON / ".gitignore").read_text()
         check(".gitignore keeps builders.json and usage.jsonl out of git", "builders.json" in gi and "usage.jsonl" in gi)
-        check("no em dashes in the connector", not any("—" in p.read_text() for p in CON.glob("*") if p.is_file()))
+        check("no em dashes in the connector", not any("—" in p.read_text() for p in CON.glob("*") if p.is_file() and p.suffix != ".jpg"))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

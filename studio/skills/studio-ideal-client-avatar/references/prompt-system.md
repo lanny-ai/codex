@@ -386,7 +386,7 @@ Immediate uses:
 → Use the objection bank on your next sales call
 → Update your bio and website with the "for you if / not for you if" list
 
-The Signature Offer build works directly from what you just created.
+The Positioning & Messaging build works directly from what you just created.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 2 OF 2

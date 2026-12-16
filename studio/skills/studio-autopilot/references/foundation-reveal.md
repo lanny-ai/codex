@@ -1,6 +1,6 @@
 # The Foundation Reveal
 
-The one stop in a run. The builder sees their ideal client, their offer and their positioning on a single page and decides whether it is right. Done well, this is the moment they see their business said more clearly than they have said it themselves. Done carelessly, it is a page of confident guesses. The difference is specificity and honesty, not decoration.
+The one stop in a run. The builder sees their ideal client, their positioning and their offer on a single page and decides whether it is right. Done well, this is the moment they see their business said more clearly than they have said it themselves. Done carelessly, it is a page of confident guesses. The difference is specificity and honesty, not decoration.
 
 ## What makes it land
 
@@ -32,11 +32,11 @@ Top level: `business` (required), `date`, then three objects.
 
 **`avatar`**: `name`, `profile`, `job_functional`, `job_emotional`, `job_identity`, `language` (a list of real client quotes; each needs a `source`; `drafted` is refused here), `pain_surface`, `pain_emotional`, `pain_identity`, `dream_90`, `dream_year`, `force_push`, `force_pull`, `force_anxiety`, `force_habit`, `trigger`, `objections_spoken` (list), `objections_unspoken` (list), `negative`.
 
-**`offer`**: `name`, `promise`, `structure`, `phases` (list, in order, each "what happens: the outcome"), `deliverables` (list), `value`, `investment`, `guarantee`, `pitch`, `belief`, `urgency`.
-
 **`positioning`**: `statement`, `value_prop`, `tagline`, `alternative`, `category`, `differentiator`, `villain`, `for_you` (list), `not_for_you` (list), `advantage`.
 
-Leave out any field you cannot fill honestly. The page shows it under "Still open" and counts it at the top. Required before the page is worth showing: `avatar.profile`, `offer.promise`, and at least one of `positioning.statement`, `differentiator`, `alternative` or `value_prop`. A differentiator nobody can state honestly stays open.
+**`offer`**: `name`, `promise`, `structure`, `phases` (list, in order, each "what happens: the outcome"), `deliverables` (list), `value`, `investment`, `guarantee`, `pitch`, `belief`, `urgency`.
+
+Leave out any field you cannot fill honestly. The page shows it under "Still open" and counts it at the top. Required before the page is worth showing: `avatar.profile`, at least one of `positioning.statement`, `differentiator`, `alternative` or `value_prop`, and `offer.promise`. The page shows them in that order: ideal client, positioning, offer. A differentiator nobody can state honestly stays open.
 
 **What the checker refuses in a drafted line:**
 
@@ -66,9 +66,9 @@ Say very little. Something like:
 
 > Your foundation is drafted. Open **autopilot/Foundation_Reveal.html** in your browser.
 >
-> It is three parts: who you serve, what you sell, and where you stand. Every line is tagged: yours, from your files, or drafted for you. Check the drafted ones hardest.
+> It is three parts: who you serve, where you stand, and what you sell. Every line is tagged: yours, from your files, or drafted for you. Check the drafted ones hardest.
 >
-> At the bottom, mark each part "Looks right" or "Change this", tick **Go ahead** when you are ready for me to build the rest, press **Copy my review**, and paste it here. I will not go further until you say go.
+> At the bottom, mark each part "Looks right" or "Change this", tick **Go ahead** when you are ready for me to save it to your Studio File, press **Copy my review**, and paste it here. I will not go further until you say go.
 
 Do not summarise the page in the chat, do not tell them it is good, and do not ask a question. Let them read it.
 

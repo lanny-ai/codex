@@ -10,11 +10,12 @@ BEFORE YOU START
 ───────────────────
 ✅ Step 1 complete? Knowledge Base loaded?
 ✅ ICA Document open beside you?
-✅ Signature Offer Document open beside you?
+✅ Signature Offer Document open beside you, if you already have one?
+   (You do not need it. Positioning now comes before the offer.)
 
-Today positioning is built on top of a specific offer, for a specific person.
-Without those two, positioning work defaults to generic.
-With them: it becomes a precise, ownable market position.
+Today positioning is built for a specific person, from what you already
+know about what you sell. Without the ICA, positioning work defaults to generic.
+With it: it becomes a precise, ownable market position.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SYSTEM PROMPT
@@ -310,8 +311,9 @@ Immediate actions:
 → Update your social bios and LinkedIn headline
 → Update your email signature
 
-The Offer Page Copy build uses your ICA document + Offer document + Messaging Bible
-to write the complete offer page. All three documents open.
+Next comes your Signature Offer, built to match this position.
+After that, your ICA document + Messaging Bible + Offer document
+are used to write the complete offer page. All three documents open.
 This is where April pays off in full.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

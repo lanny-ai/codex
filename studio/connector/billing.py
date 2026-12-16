@@ -46,10 +46,18 @@ New buyers (BUILDROOM_BILLING_PROVISION=on). The buyer gets their link in one of
      here from Stripe. Only a fingerprint of the session ID is kept.
 A key is shown or sent once and never stored. Making a new one stops the old one.
 
+One business per subscription (BUILDROOM_ONE_FILE=on):
+    Each builder's Studio File carries a File ID that this server makes once (the studio_file_id tool) and
+    checks every time a build starts. A build started without it, or with another file's ID, is refused. Only
+    the ID's fingerprint is kept after FILE_ID_DAYS; nothing from inside the file is ever sent here. A builder who
+    starts a different business writes to support, and the owner page allows them one new file ("Allow a new
+    file"). It is a limit for ordinary use, not a lock: the file is the builder's own text and can be copied.
+    BUILDROOM_SUPPORT_EMAIL     optional address the refusals give for that request.
+
 One-off check against Stripe (prints what it would change; writes only with --apply):
     STRIPE_API_KEY=rk_live_... python3 billing.py sync --builders builders.json --data-dir /data [--apply]
 """
-import argparse, hashlib, hmac, json, os, re, sys, threading, time, urllib.parse, urllib.request
+import argparse, hashlib, hmac, json, os, re, secrets, sys, threading, time, urllib.parse, urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -57,6 +65,8 @@ MODES = ("off", "observe", "enforce")
 TOLERANCE = 300  # seconds a signed event may be old
 KEEP_SEEN, KEEP_LOG, KEEP_REVIEW = 5000, 500, 200
 LAPSING_SUB_STATUSES = ("unpaid", "canceled", "incomplete_expired")
+FILE_ID = re.compile(r"sf_[0-9a-f]{24}")
+FILE_ID_DAYS = 7  # how long a new File ID can be read again, in case the first build stopped before the file was saved
 
 
 def now_iso():
@@ -85,6 +95,20 @@ def charge_pattern():
         return re.compile(os.environ.get("BUILDROOM_CHARGE_MATCH") or r"\bThe AI Momentum Studio\b", re.I)
     except re.error:
         return re.compile(r"\bThe AI Momentum Studio\b", re.I)
+
+
+def one_file_on():
+    return os.environ.get("BUILDROOM_ONE_FILE", "").strip().lower() == "on"
+
+
+def support_line():
+    """Who a builder writes to. The address is a host setting, never in the code."""
+    addr = os.environ.get("BUILDROOM_SUPPORT_EMAIL", "").strip()
+    return f"email {addr}" if re.fullmatch(r"[^@\s<>\"']+@[^@\s<>\"']+\.[A-Za-z]{2,}", addr) else "contact the AI Momentum Studio team"
+
+
+def file_hash(file_id):
+    return hashlib.sha256(("file:" + file_id).encode()).hexdigest()
 
 
 def provision_on():
@@ -261,7 +285,7 @@ class Billing:
     # -- storage
     @staticmethod
     def empty():
-        return {"builders": {}, "customers": {}, "manual": [], "review": [], "seen": [], "log": [], "claims": {}}
+        return {"builders": {}, "customers": {}, "manual": [], "review": [], "seen": [], "log": [], "claims": {}, "files": {}}
 
     def load(self):
         if not self.path:
@@ -492,6 +516,41 @@ class Billing:
             self.save(d)
         return sent, why
 
+    # -- one business per subscription
+    def file_issue(self, email):
+        """The builder's File ID, made the first time it is asked for. Returns the ID, or None once it can no longer be
+        read here (after FILE_ID_DAYS it lives only in the builder's file)."""
+        email = norm(email)
+        with self.lock:
+            d = self.load()
+            f = d["files"].get(email)
+            if f:
+                fresh = (datetime.now(timezone.utc) - datetime.fromisoformat(f["issued"])).days < FILE_ID_DAYS
+                if f.get("id") and not fresh:
+                    f.pop("id")
+                    self.save(d)
+                return f.get("id")
+            fid = "sf_" + secrets.token_hex(12)
+            d["files"][email] = {"hash": file_hash(fid), "id": fid, "issued": now_iso()}
+            self.save(d)
+            return fid
+
+    def file_check(self, email, file_id):
+        """ok: this is the builder's file. none: no ID has been made yet. bad: not an ID. other: another file's ID."""
+        if not isinstance(file_id, str) or not FILE_ID.fullmatch(file_id.strip()):
+            return "none" if norm(email) not in self.load()["files"] else "bad"
+        with self.lock:
+            d = self.load()
+            f = d["files"].get(norm(email))
+            if not f:
+                return "none"
+            if not hmac.compare_digest(f["hash"], file_hash(file_id.strip())):
+                return "other"
+            if not f.get("used"):
+                f["used"] = now_iso()
+                self.save(d)
+            return "ok"
+
     def claim(self, session_id, replace=False):
         """The page a buyer lands on after paying. Returns (state, key or None, email or None).
         States: unknown (not a paid session we have heard of, yet), stopped (access is not current),
@@ -528,10 +587,15 @@ class Billing:
             now_m = host_members.get(email) or {}
             rows.append({"email": email, "status": rec.get("status"), "paid_through": pt, "reason": rec.get("reason"),
                          "failed_at": rec.get("failed_at"), "last": rec.get("last"), "updated": rec.get("updated"),
-                         "delivery": rec.get("delivery"),
+                         "delivery": rec.get("delivery"), "file": (d["files"].get(email) or {}).get("issued"),
                          "manual": email in d["manual"], "payments_say": "allowed" if ok else "stopped",
                          "list_says": now_m.get("status", "not on list")})
-        return {"mode": mode(), "builders": rows, "manual": d["manual"], "review": list(reversed(d["review"]))[:50],
+        for email, f in sorted(d["files"].items()):  # someone given access by hand has a file too
+            if email not in d["builders"]:
+                rows.append({"email": email, "status": None, "paid_through": None, "manual": email in d["manual"],
+                             "payments_say": "nothing yet", "list_says": (host_members.get(email) or {}).get("status", "not on list"),
+                             "file": f.get("issued")})
+        return {"mode": mode(), "one_file": one_file_on(), "builders": rows, "manual": d["manual"], "review": list(reversed(d["review"]))[:50],
                 "log": list(reversed(d["log"]))[:50]}
 
     def admin(self, body):
@@ -545,6 +609,9 @@ class Billing:
                     d["manual"] = [e for e in d["manual"] if e != email]
             elif action == "link" and email and str(body.get("customer", "")).startswith("cus_"):
                 d["customers"][body["customer"]] = email
+            elif action == "new_file" and email in d["files"]:
+                d["files"].pop(email)
+                d["log"].append({"at": now_iso(), "email": email, "change": "new file allowed"})
             elif action == "dismiss" and body.get("event"):
                 d["review"] = [r for r in d["review"] if r.get("event") != body["event"]]
             else:

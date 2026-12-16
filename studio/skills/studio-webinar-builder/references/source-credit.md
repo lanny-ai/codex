@@ -12,6 +12,7 @@ Whose methods this skill adapts, and how. Methods are credited structures; nobod
 | **Mitch Carson** | Ask three times; precision | Credited |
 | **Dharma Rose** | The paid web class; full value for the ticket | Credited |
 | **Mike Filsaime** | The time-coded replay page; real, consequence-based deadlines | Credited |
+| **Eugene Schwartz** (*Breakthrough Advertising*) | The five awareness stages: the title, the opening and the teaching time fitted to where the room starts (`talk-structures.md` §5) | Credited, used the way Positioning, the Copy Engine and Ad Studio use them |
 | **Alex Cattoni** | The emotional order: understood, safe, empowered, excited | Credited, via a framework note |
 | **Data** | ON24 2025 and 2026, Livestorm 2026, Goldcast 2025, Univid (via Zoom), WebinarGeek, WorkCast (via Zoom) | Cited with their samples in `webinar-principles.md` |
 | **Rules and standards** | FTC Act Section 5; 16 CFR 465; 16 CFR 255; the FTC dark-patterns staff report; 16 CFR 437 and the 2025 proposal; WCAG 2.2 (SC 1.4.3, 1.2.2, 1.2.4); the W3C's notes on older users | Summarised in `honesty-rules.md` and `older-audience.md`; not legal advice |

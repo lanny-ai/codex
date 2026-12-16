@@ -735,6 +735,27 @@ def consistency_tests():
     check("webinar-folder.md lists the same formats as webinar_plan.py",
           set(re.findall(r"`(\w+)`", folder.split("- `format`:")[1].split("\n")[0])) == set(wp.FORMATS))
     check("talk-structures.md minute map matches the live60 outline (offer 40–50)", "| 40–50 | The offer (`offer`)" in (R / "talk-structures.md").read_text())
+    # Schwartz's awareness stages: read from §2, the title, the opening and the teaching fitted to the room
+    ts, rp, sc = (R / "talk-structures.md").read_text(), (R / "registration-page.md").read_text(), (R / "source-credit.md").read_text()
+    ph0 = sk.split("### Phase 0")[1].split("### Phase 1")[0]
+    check("awareness: Phase 0 reads the §2 awareness stage and §4 belief to move, pointing at talk-structures.md §5",
+          "§2 *Awareness stage*" in ph0 and "§4 *Belief to move*" in ph0 and "`talk-structures.md` §5" in ph0)
+    check("awareness: an empty stage is asked or sent to the Ideal Client Avatar session, never a block",
+          "Ideal Client Avatar" in ph0 and "Never block on it" in ph0)
+    sec = ts.split("## 5. Fit the talk to the awareness stage")[1] if "## 5. Fit the talk to the awareness stage" in ts else ""
+    check("awareness: talk-structures.md §5 names Schwartz, all five stages, and the one question",
+          "Eugene Schwartz" in sec and all(f"| {x} |" in sec for x in ("Unaware", "Problem-aware", "Solution-aware", "Product-aware", "Most aware"))
+          and "Where do most of your buyers start: they don't know they have the problem, they know the problem, they're comparing solutions, "
+              "they know you, or they're ready to buy?" in sec)
+    check("awareness: §5 fits the title, the opening, the teaching and the path to the offer",
+          all(x in sec for x in ("Title and promise lead with", "The opening", "The teaching blocks", "The path to the offer"))
+          and "never changes a claim, the honesty rules or the hard stop" in sec)
+    ph1 = sk.split("### Phase 1")[1].split("### Phase 2")[0]
+    check("awareness: Phase 1 fits the beliefs and the title to the stage", "Fit them to the awareness stage" in ph1
+          and "a colder room needs the problem named" in ph1 and "a shorter path to the offer" in ph1 and "awareness stage needs" in ph1)
+    check("awareness: the registration page title fits the stage", "Fit both to the awareness stage" in rp)
+    check("awareness: Schwartz is credited in source-credit.md", "**Eugene Schwartz**" in sc)
+    check("awareness: no em or en dash in the new section", not re.search(r"[–—]", sec))
     # the skill never writes a price
     check("SKILL.md says prices come only from close.md", "never invents or changes a price" in sk)
     # privacy: no partner material, client or attendee names, founder figures, credentials

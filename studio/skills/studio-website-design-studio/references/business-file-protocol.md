@@ -1,6 +1,6 @@
 # Studio File Protocol
 
-Every AI Momentum Studio skill follows this protocol. It is what turns 47 standalone sessions into one compounding system: the builder's context persists in a single document — the **Studio File** — that every session reads at the start and updates at the end.
+Every AI Momentum Studio skill follows this protocol. It is what turns 50 standalone sessions into one compounding system: the builder's context persists in a single document — the **Studio File** — that every session reads at the start and updates at the end.
 
 A blank copy of the file lives at `references/business-file-template.md`.
 
@@ -58,6 +58,7 @@ Before closing, always:
 
 ## Never lose what is there
 
+- The **File ID** line in the file's heading ties this file to the subscription, which covers one business. Never change it, never remove it, and never copy it into another file. If the file has no File ID yet, get one with the `studio_file_id` tool and write it in before the session starts. Nothing from inside the file is sent anywhere: only that ID.
 - Start from the builder's current file, never from the blank template. Every section, field, Build Log row and hand edit this session did not touch is kept exactly as it was.
 - Never delete a section, a Build Log row or a past-launch line, and never shorten a section the session did not work on.
 - If the copy you were given is shorter or older than the one in the folder (an old paste), stop and ask which is current before writing anything.

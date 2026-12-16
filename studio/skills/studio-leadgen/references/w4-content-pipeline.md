@@ -89,6 +89,7 @@ My core result: [what changes]
 
 MY PRIMARY CONTENT PLATFORM:
 Where does my ICA spend time? [LinkedIn / Instagram / Facebook / YouTube / Email / other]
+(LinkedIn: hand to the LinkedIn Engine, "Build my LinkedIn engine". Instagram and Facebook: hand to the Social Engine, "Build my social engine". This module keeps the cross-channel plan.)
 Already posting? [Yes/No, how often, what type]
 
 MY CONTENT COMFORT LEVEL:

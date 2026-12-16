@@ -14,6 +14,7 @@ This skill adapts methods taught publicly by the people below, and data publishe
 - **Josh Braun** — permission to say no; "poke the bear" questions.
 - **Morgan J. Ingram** — sell the meeting, not the product; behaviour-filtered lists; short video and voice messages.
 - **Harry Dry** — the three tests for a line of copy.
+- **Eugene Schwartz** (*Breakthrough Advertising*): the five awareness stages, used as Positioning, the Copy Engine and Ad Studio use them: a target stage for each post and each opening line (`content-system.md` §10).
 - **Frank Kern and Gary Halbert** — the copy systems every draft passes through (references copied byte-identical from the Copy Engine).
 
 **Data**

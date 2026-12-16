@@ -1,0 +1,145 @@
+{
+ "id": "2027-01-05-kitchen-remodel-cost",
+ "kind": "long",
+ "status": "draft",
+ "publish_date": "2027-01-05",
+ "pillar": "P1",
+ "topic": "T1",
+ "question": "What does a kitchen remodel cost?",
+ "stage": "problem-aware",
+ "structure": "Long-form teach",
+ "style": "on camera",
+ "length_minutes": 8,
+ "titles": [
+  {
+   "text": "What Does a Kitchen Remodel Cost? A Contractor Breaks It Down",
+   "pays_at": "00:00 What a kitchen remodel costs"
+  },
+  {
+   "text": "Kitchen Remodel Cost: Where the Money Goes",
+   "pays_at": "Where the money goes"
+  },
+  {
+   "text": "Planning a Kitchen Remodel? Start With These Cost Numbers",
+   "pays_at": "the first 30 seconds"
+  }
+ ],
+ "title_pick": 1,
+ "thumbnail": {
+  "words": "Remodel cost, explained",
+  "picture": "Dana beside an open cabinet, holding a tape measure",
+  "layout": "Dana on the left, the words on the right, large",
+  "delivers": "The opening gives the cost range and the chapters break it down",
+  "file": null
+ },
+ "first_30": {
+  "question_said": "What does a kitchen remodel cost?",
+  "answer": "In our area most full kitchen remodels land between $45,000 and $70,000. Cabinets and labor are the two biggest parts.",
+  "who_for": "homeowners planning a first kitchen remodel",
+  "words": "What does a kitchen remodel cost? In our area most full kitchen remodels land between $45,000 and $70,000. Cabinets and labor are the two biggest parts. If this is your first remodel, the next eight minutes show where that money goes, so the quote makes sense when it arrives."
+ },
+ "chapters": [
+  {
+   "at": "00:00",
+   "label": "What a kitchen remodel costs"
+  },
+  {
+   "at": "00:45",
+   "label": "Where the money goes"
+  },
+  {
+   "at": "03:10",
+   "label": "What changes the price most"
+  },
+  {
+   "at": "05:30",
+   "label": "How to read a quote"
+  },
+  {
+   "at": "07:15",
+   "label": "What to do first"
+  }
+ ],
+ "chapters_final": false,
+ "description": {
+  "top": "What does a kitchen remodel cost? Most full remodels in our area land between $45,000 and $70,000.\nThe free remodel budget checklist is here: {link}",
+  "body": "Dana Sample of Made-Up Kitchens walks through where the money goes in a kitchen remodel: cabinets, labor, counters and the surprises behind the walls. The numbers are from our own jobs and differ by home and by area.",
+  "link": {
+   "url": "https://example.com/checklist",
+   "utm_source": "youtube",
+   "utm_medium": "video",
+   "utm_campaign": "P1",
+   "utm_content": "2027-01-05-kitchen-remodel-cost"
+  },
+  "affiliate": false
+ },
+ "pinned_comment": "The free remodel budget checklist from the video: {link}",
+ "end_screen": {
+  "next_video": "Why kitchen remodels go over budget",
+  "playlist": "Kitchen remodel costs",
+  "website_link": false
+ },
+ "playlist": "Kitchen remodel costs",
+ "tags": [
+  "kitchen remodel cost",
+  "kitchen remodel budget",
+  "remodel quote"
+ ],
+ "ask": {
+  "said": "The free budget checklist is the first link in the description.",
+  "shown": "Free budget checklist: first link in the description",
+  "where": "the link in the description"
+ },
+ "captions": {
+  "file": null,
+  "corrected": false,
+  "terms": [
+   "Dana Sample",
+   "Made-Up Kitchens",
+   "quartz"
+  ]
+ },
+ "claims": [
+  {
+   "claim": "Most full remodels in our area land between $45,000 and $70,000",
+   "proof": "Studio File, proof vault P-3"
+  }
+ ],
+ "people": [],
+ "disclosure": {
+  "answered_on": "2027-01-03",
+  "ai_altered": {
+   "answer": "no",
+   "what": "",
+   "why_no": "a real talking head; AI helped with the outline only"
+  },
+  "testimonials_results": {
+   "answer": "no",
+   "proof": "",
+   "typical": ""
+  },
+  "music": {
+   "source": "none",
+   "license": ""
+  },
+  "client_release": {
+   "answer": "no-clients",
+   "where": ""
+  },
+  "paid_promotion": {
+   "answer": "no",
+   "said_in_video": null,
+   "affiliate_words": ""
+  },
+  "made_for_kids": {
+   "answer": "no"
+  }
+ },
+ "shorts": [
+  "2027-01-05-kitchen-remodel-cost-s1",
+  "2027-01-05-kitchen-remodel-cost-s2"
+ ],
+ "ghl": {
+  "privacy": null
+ }
+}

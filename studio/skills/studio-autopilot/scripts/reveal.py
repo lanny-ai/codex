@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Foundation Reveal: the builder's ideal client, offer and positioning on one page they can review.
+"""The Foundation Reveal: the builder's ideal client, positioning and offer on one page they can review.
 
   reveal.py check FOUNDATION.json [--business-file FILE] [--ledger LEDGER.json]   every line says where it came from; nothing guessed is shown as fact
   reveal.py build FOUNDATION.json OUT.html [--business-file FILE]   the review page (one file, works offline, prints cleanly)
@@ -45,7 +45,7 @@ POSITIONING = [("statement", "Positioning statement", "text"), ("value_prop", "V
                ("alternative", "What they would do without you", "text"), ("category", "What they would call it", "text"),
                ("differentiator", "What makes you different", "text"), ("villain", "What is wrong with how your space works", "text"),
                ("for_you", "For you if", "list"), ("not_for_you", "Not for you if", "list"), ("advantage", "Your unfair advantage", "text")]
-PARTS = [("avatar", "Your ideal client", AVATAR), ("offer", "Your offer", OFFER), ("positioning", "Where you stand", POSITIONING)]
+PARTS = [("avatar", "Your ideal client", AVATAR), ("positioning", "Where you stand", POSITIONING), ("offer", "Your offer", OFFER)]
 # Without these the page is not worth showing.
 REQUIRED = [("avatar", "profile"), ("offer", "promise")]
 # Positioning needs at least one of these. A differentiator nobody can state honestly stays open.
@@ -355,7 +355,7 @@ def build(d):
     o = [f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
          f'<title>Your foundation · {E(biz)}</title><style>{CSS}</style></head><body>']
     o.append(f'<header class="cover"><div class="wrap"><div class="eyebrow">AI Momentum Studio · Foundation review</div>'
-             f'<h1>{E(biz)}:<br><em>who you serve, what you sell, where you stand.</em></h1>'
+             f'<h1>{E(biz)}:<br><em>who you serve, where you stand, what you sell.</em></h1>'
              f'<p>Everything later is built on these three. Read them, change anything that is not you, then say go.'
              + (f' Prepared {E(str(d["date"]))}.' if d.get("date") else "") + '</p>'
              f'<div class="stats"><div class="stat c"><b>{c["confirmed"]}</b><span>lines confirmed by you</span></div>'
@@ -396,8 +396,31 @@ def build(d):
         o.append(f'<div class="card">{neg}</div>')
     o.append('</section>')
 
-    # ---- 2. the offer
-    o.append('<section class="part" id="offer"><div class="num">Part two</div><h2>Your offer</h2>')
+    # ---- 2. positioning, before the offer: the offer is read against it
+    o.append('<section class="part" id="positioning"><div class="num">Part two</div><h2>Where you stand</h2>')
+    st, df = val(d, "positioning", "statement"), val(d, "positioning", "differentiator")
+    labels = {"statement": "Positioning statement", "differentiator": "What makes you different", "alternative": "What they would do without you", "value_prop": "Value in one sentence"}
+    lead_key = next(k for k in POSITION_ANY if val(d, "positioning", k))
+    lead, lead_label = val(d, "positioning", lead_key), labels[lead_key]
+    tg = val(d, "positioning", "tagline")
+    o.append('<div class="card hero">' + (f'<div class="nm">{E(str(tg["v"]))} {badge(tg)}</div>' if tg else "")
+             + f'<div class="k">{lead_label} {badge(lead)}</div><p class="big">{E(str(lead["v"]))}</p></div>')
+    a = (block(d, "positioning", "value_prop", "Value in one sentence") if lead_key != "value_prop" else "") \
+        + (block(d, "positioning", "differentiator", "What makes you different") if lead_key != "differentiator" else "") \
+        + block(d, "positioning", "advantage", "Your unfair advantage")
+    b = (block(d, "positioning", "alternative", "What they would do without you") if lead_key != "alternative" else "") + block(d, "positioning", "category", "What they would call it") \
+        + block(d, "positioning", "villain", "What is wrong with how your space works")
+    if a or b:
+        o.append('<div class="grid2">' + (f'<div class="card">{a}</div>' if a else "") + (f'<div class="card">{b}</div>' if b else "") + '</div><div style="height:20px"></div>')
+    fy, nfy = items(d, "positioning", "for_you", "list"), items(d, "positioning", "not_for_you", "list")
+    if fy or nfy:
+        mk = lambda xs: "<ul>" + "".join(f'<li>{E(str(x["v"]))} {badge(x)}</li>' for x in xs) + "</ul>"  # noqa: E731
+        o.append('<div class="grid2">' + (f'<div class="card yes"><h3>For you if</h3>{mk(fy)}</div>' if fy else "")
+                 + (f'<div class="card no"><h3>Not for you if</h3>{mk(nfy)}</div>' if nfy else "") + '</div><div style="height:20px"></div>')
+    o.append('</section>')
+
+    # ---- 3. the offer
+    o.append('<section class="part" id="offer"><div class="num">Part three</div><h2>Your offer</h2>')
     oname, promise = val(d, "offer", "name"), val(d, "offer", "promise")
     o.append('<div class="card hero">' + (f'<div class="nm">{E(str(oname["v"]))} {badge(oname)}</div>' if oname else "")
              + f'<div class="k">The promise {badge(promise)}</div><p class="big">{E(str(promise["v"]))}</p></div>')
@@ -423,29 +446,6 @@ def build(d):
         o.append(f'<div class="card">{tail}</div>')
     o.append('</section>')
 
-    # ---- 3. positioning
-    o.append('<section class="part" id="positioning"><div class="num">Part three</div><h2>Where you stand</h2>')
-    st, df = val(d, "positioning", "statement"), val(d, "positioning", "differentiator")
-    labels = {"statement": "Positioning statement", "differentiator": "What makes you different", "alternative": "What they would do without you", "value_prop": "Value in one sentence"}
-    lead_key = next(k for k in POSITION_ANY if val(d, "positioning", k))
-    lead, lead_label = val(d, "positioning", lead_key), labels[lead_key]
-    tg = val(d, "positioning", "tagline")
-    o.append('<div class="card hero">' + (f'<div class="nm">{E(str(tg["v"]))} {badge(tg)}</div>' if tg else "")
-             + f'<div class="k">{lead_label} {badge(lead)}</div><p class="big">{E(str(lead["v"]))}</p></div>')
-    a = (block(d, "positioning", "value_prop", "Value in one sentence") if lead_key != "value_prop" else "") \
-        + (block(d, "positioning", "differentiator", "What makes you different") if lead_key != "differentiator" else "") \
-        + block(d, "positioning", "advantage", "Your unfair advantage")
-    b = (block(d, "positioning", "alternative", "What they would do without you") if lead_key != "alternative" else "") + block(d, "positioning", "category", "What they would call it") \
-        + block(d, "positioning", "villain", "What is wrong with how your space works")
-    if a or b:
-        o.append('<div class="grid2">' + (f'<div class="card">{a}</div>' if a else "") + (f'<div class="card">{b}</div>' if b else "") + '</div><div style="height:20px"></div>')
-    fy, nfy = items(d, "positioning", "for_you", "list"), items(d, "positioning", "not_for_you", "list")
-    if fy or nfy:
-        mk = lambda xs: "<ul>" + "".join(f'<li>{E(str(x["v"]))} {badge(x)}</li>' for x in xs) + "</ul>"  # noqa: E731
-        o.append('<div class="grid2">' + (f'<div class="card yes"><h3>For you if</h3>{mk(fy)}</div>' if fy else "")
-                 + (f'<div class="card no"><h3>Not for you if</h3>{mk(nfy)}</div>' if nfy else "") + '</div><div style="height:20px"></div>')
-    o.append('</section>')
-
     op = open_fields(d)
     if op:
         o.append('<section class="part"><div class="card open"><h3>Still open</h3><p>Nothing reliable was found for these, so they were left blank instead of guessed. Add any you can in your review.</p><p><b>'
@@ -458,7 +458,7 @@ def build(d):
                  f'<label><input type="radio" name="{part}" value="Looks right"> Looks right</label>'
                  f'<label><input type="radio" name="{part}" value="Change this"> Change this</label>'
                  f'<textarea aria-label="What to change in {E(title)}" placeholder="What should change? Your own words are best."></textarea></fieldset>')
-    o.append('<fieldset class="go" data-go="1"><legend>Go ahead?</legend><label><input type="checkbox" id="go"> Yes. Apply my changes and build the rest.</label>'
+    o.append('<fieldset class="go" data-go="1"><legend>Go ahead?</legend><label><input type="checkbox" id="go"> Yes. Apply my changes and save this to my Studio File.</label>'
              '<p style="margin:8px 0 0;font-size:15.5px;color:var(--mute)">Leave this unticked if you want to see the page again after your changes.</p></fieldset>')
     o.append('</div><p style="margin:18px 0 0"><button class="btn" id="copy" type="button">Copy my review</button> '
              '<button class="btn alt noprint" id="print" type="button">Print or save as PDF</button></p><div id="out" aria-live="polite"></div></div></section>')

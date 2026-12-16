@@ -4,7 +4,8 @@ _One file. Every AI Momentum Studio build reads it before asking you anything, a
 
 **Owner:** [your name]
 **Business:** [business name]
-**File version:** 1.13
+**File version:** 1.16
+**File ID:** [added the first time a session starts; never change it]
 **Last updated:** [YYYY-MM-DD] by [session name]
 
 > **How to use this file:** Leave it in your AI Momentum Studio folder. Each session reads it, skips every question it already answers, saves its changes here and tells you what changed. You can edit anything by hand at any time — your edits win.
@@ -228,7 +229,7 @@ _Built by: Brainstorm Capture (and any session that produces an idea) · Require
 ## 14. Lead Generation Engine
 
 **Status:** not started · **Updated:** — · **By:** —
-_Built by: Lead Gen Machine (four modules, one session each); LinkedIn Engine (the LinkedIn lines) · Requires: §1; best with §2, §3_
+_Built by: Lead Gen Machine (four modules, one session each); LinkedIn Engine (the LinkedIn lines); Social Engine (the social lines); YouTube Engine (the YouTube lines) · Requires: §1; best with §2, §3_
 
 - **Modules run** (module · date · status):
   - 1 Warm Network: — · 2 Outreach Machine: — · 3 Referral System: — · 4 Content + Pipeline: —
@@ -243,6 +244,12 @@ _Built by: Lead Gen Machine (four modules, one session each); LinkedIn Engine (t
 - **LinkedIn engine** (pillars · cadence and formats · profile rebuilt date · Featured asset · button or Services):
 - **LinkedIn routine** (daily minutes · watch list · story bank · calendar · pipeline file · scorecard day):
 - **LinkedIn last 4 weeks** (posts · comments · conversations · calls · clients · best pillar and format):
+- **Social engine** (platforms · pillars · cadence and formats · profile rebuilt date · bio link):
+- **Social routine** (daily minutes · story bank · calendar · log file · scorecard day · GoHighLevel connected):
+- **Social last 4 weeks** (posts · saves and shares · profile visits · DMs started · sign-ups · calls · best pillar and format):
+- **YouTube engine** (channel link · who it is for · pillars · cadence and formats: long, short · where shorts also go · channel page rebuilt date · the one link):
+- **YouTube routine** (film day · publish day · minutes · topic bank · calendar · log file · scorecard day · GoHighLevel drafts: yes or no):
+- **YouTube last 4 weeks** (long videos · shorts · views from search · click-through · average view duration · sign-ups · calls · best topic and format):
 - **Full Lead Gen Pack:** [filename or link]
 
 ---
@@ -439,6 +446,26 @@ _Built by: Company Blueprint · Requires: §1, §3; best with §9, §10, §11, �
 - **Hand-off list** (first to hand off · its first step):
 - **Step** (1 to 5 · next step) · **Review rhythm:**
 - **Blueprint folder:** [blueprint/]
+
+---
+
+## 26. Daily Operating Rhythm
+
+**Status:** not started · **Updated:** — · **By:** —
+_Built by: Command Day · Requires: §1; best with §3, §12, §17, §25_
+
+- **30-day priority** (the one line · locked on · until · the boundary that protects it):
+- **Kill list** (stopped · paused · shelved · cut, each with its date):
+- **Goals** (this year · this quarter, each as how much by when, in the builder's words):
+- **Peak hours** (protected) · **Work hours** · **Time zone:**
+- **Open window** (when others can get time):
+- **Planning times** (morning plan · evening close · weekly review day · CEO Day each month):
+- **Calendar** (which calendar · how it is read · focus blocks added after a yes: yes or no):
+- **Automations I can hand work to** (name · what it does, in the builder's words · where it runs: GoHighLevel workflow, scheduled task, agent or app):
+- **Routine** (ON/OFF · schedule · delivers to · connectors; reads and drafts only):
+- **Last 4 weeks** (plans made · top task done · focus hours · handed off; real numbers from the log):
+- **Last 7 days** (chat only, updated at each evening close in the carry-forward note, saved here at the weekly review: each day's one thing · done or carried · tomorrow's one thing):
+- **Command Day folder:** [command-day/]
 
 ---
 

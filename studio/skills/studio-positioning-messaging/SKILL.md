@@ -19,15 +19,23 @@ Read these reference files, in order, before any builder-facing work:
 
 ## Prerequisites
 
-**Requires §2 (ICA) and §3 (Signature Offer).** Positioning built without a specific person and a specific offer defaults to generic — the exact failure this session exists to prevent.
+**Requires §2 (Ideal Client Avatar).** Positioning built without a specific person defaults to generic, which is the exact failure this session exists to prevent.
 
-If either is missing, follow the protocol's two-path fallback. Recommend running the missing session(s) first; if the builder proceeds anyway, run the provisional interview (who exactly, what offer, at what price, best client's own words) and mark §4 `provisional`, inheriting any provisional flags from §2/§3.
+If §2 is missing or `not started`, follow the protocol's two-path fallback. Recommend running the **Ideal Client Avatar** session first; if the builder proceeds anyway, run the provisional interview (who exactly, their #1 pain in their words, what they would do without the builder, the best client's own words) and mark §4 `provisional`.
+
+**Uses §3 (Signature Offer) when it is already there. It does not require it.** In the foundation order this session comes second: Ideal Client Avatar, then Positioning & Messaging, then Signature Offer. So §3 not being built yet is the normal case, not a gap:
+
+- Work from what is already known about the offer: what the builder does, the core result, the current price and how the work runs in §1, and the discovery ledger (`discovery/ledger.json`) where there is one.
+- Ask, one at a time, only what remains and only what positioning needs: what a client gets, and what it costs today if they know.
+- Do not send the builder away to build the offer first, and do not design the offer here. No deliverables list, value stack, price or guarantee is set in this session; those belong to Signature Offer.
+- Never invent an offer detail. What is not known about the offer is left out of the positioning, and any line that leans on it is written as a draft the Signature Offer session will confirm.
+- An empty §3 does not make §4 `provisional` on its own. §4 inherits a provisional flag from §2, and from §3 only when a provisional §3 was used.
 
 ## Session Flow
 
 ### Phase 0 — Studio File intake
 
-Follow the protocol. From the file, pre-fill: market/segment (§1, §2), best-client verbatims (§2 *Sourced language* only; if §2 holds only *Hypothesis language*, say so and ask the builder for the real phrases, never present a `[hypothesis]` line as something a client said), offer and price (§3). Ask one at a time only what remains: competitive alternatives ("if you didn't exist, what would your best-fit client do?"), first-instinct differentiators, unfair advantage, what they refuse to do, and the market problem as they see it (the villain setup).
+Follow the protocol. From the file, pre-fill: market/segment (§1, §2), best-client verbatims (§2 *Sourced language* only; if §2 holds only *Hypothesis language*, say so and ask the builder for the real phrases, never present a `[hypothesis]` line as something a client said), offer and price (§3 when it is built; otherwise §1 and the discovery ledger, as Prerequisites says). Ask one at a time only what remains: competitive alternatives ("if you didn't exist, what would your best-fit client do?"), first-instinct differentiators, unfair advantage, what they refuse to do, and the market problem as they see it (the villain setup).
 
 ### Phases 1–5 — the build
 
@@ -57,7 +65,9 @@ Quality bar: every claim specific, verifiable, and genuinely absent from the alt
    - **§4 Positioning & Messaging** — competitive alternative, category, core differentiator, positioning statement, value prop, tagline, villain statement, for/not-for top 3s, unfair advantage, market sophistication (stage and evidence), the belief to move, link to the Bible. Status per the inheritance rule.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
 3. Emit the entire updated file in one code block with the "what changed" summary.
-4. Close: "Next build: **Offer Page Copy**. Everything you've built so far becomes one page. Bring this file."
+4. Close with the next build, by what the file holds:
+   - §3 not built yet (the normal case): "Next build: **Signature Offer**. Your offer gets built to match the position you just locked. Bring this file."
+   - §3 already built: check that its promise and pitch still agree with the position locked today, and name any line that does not. Then: "Next build: **Offer Page Copy**. Everything you've built so far becomes one page. Bring this file."
 
 ## Voice & Style Rules
 
@@ -67,7 +77,8 @@ Quality bar: every claim specific, verifiable, and genuinely absent from the alt
 
 ## What This Skill Does NOT Do
 
-- Write page or ad copy (next build consumes today's output).
+- Write page or ad copy (later sessions consume today's output).
+- Design or price the offer. That is the Signature Offer session, which comes next and is built to agree with this position.
 - Accept "quality and great service" as differentiation. Excavate or cut.
 - Pick a market category that's accurate but value-obscuring.
 - Invent proof. The proof differentiator and the proof-forward value proposition use only results, numbers and client types the builder gave or the file holds; if there are none, say so and leave that version out.

@@ -5,14 +5,16 @@ AI Momentum Studio (AI Momentum Labs) is a set of guided builds for service busi
 ## Sequences and sessions
 
 ### Foundation sequence — Offer Clarity & Positioning
-Run in order. Everything else in the program stands on these.
+Run in order: Ideal Client Avatar, then Positioning & Messaging, then Signature Offer. Positioning comes before the offer, so the offer is built to match the position. The Studio File section numbers do not follow that order and do not change: §3 is still Signature Offer and §4 is still Positioning & Messaging. Everything else in the program stands on these.
 
 | # | Session | Skill | Builds (file §) | Requires |
 |---|---|---|---|---|
 | 1 | Ideal Client Avatar | `studio-ideal-client-avatar` | §2 | — |
-| 2 | Signature Offer | `studio-signature-offer` | §3 | §2 |
-| 3 | Positioning & Messaging | `studio-positioning-messaging` | §4 | §2 §3 |
+| 2 | Positioning & Messaging | `studio-positioning-messaging` | §4 | §2 (uses §3 when it is already built; otherwise works from §1) |
+| 3 | Signature Offer | `studio-signature-offer` | §3 | §2 (best with §4, which it is built to agree with) |
 | 4 | Offer Page Copy | `studio-offer-page-copy` | §5 | §2 §3 §4 |
+
+**One command for the foundation.** "Build my foundation" (the foundation run of `studio-autopilot`) does sessions 1 to 3 in one go: research first (it starts the Discovery Engine session itself), the few questions nobody but the builder can answer, then the ideal client, the positioning and the offer, shown on one review page. After the builder's go-ahead it writes §2, §3 and §4 and stops. It needs a folder (Cowork, Claude Code or Codex). In a plain chat, the same three sessions are run by hand, in that order: avatar, positioning, offer. A builder who built §3 before §4 under the earlier order has nothing to redo: their next build is simply the one still missing. The baseline extras worth doing by hand straight after are Compass ("Build my compass") and Brand Kit ("Set up my brand kit").
 
 ### Funnel sequence — Automation & Funnels
 Run after the foundation (needs at least §2 and §3 to produce strong output).
@@ -34,6 +36,8 @@ Run after the foundation (needs §1; every message gets sharper with §2 and §3
 | 3 | The Referral System | `studio-leadgen` | §14 | Module 1 |
 | 4 | Content Lead Engine + Pipeline | `studio-leadgen` | §14 (complete) | Modules 1–3; reads §6 §7 |
 | 5 | LinkedIn Engine (profile as landing page, 2–3 pillars, three posts a week from the builder's own stories, carousels, the daily 20-minute comment-and-DM routine, a local pipeline to booked calls, the weekly scorecard from LinkedIn's export; drafts only, the builder acts) | `studio-linkedin` | §14 LinkedIn lines, §13 rows | §1 §2 (best with §3 §4 §17); any time after Module 1, or first when LinkedIn is the primary channel |
+| 6 | Social Engine (Instagram and Facebook: profile and bio as a landing page, 3 or 4 pillars held for 90 days, today's post with finished images and caption, Reel briefs for the Video Director, Facebook Page and groups, the reply sheet for DMs and comments, the weekly scorecard, optional GoHighLevel scheduling as drafts; the builder approves and publishes every post) | `studio-social-engine` | §14 Social lines, §13 rows | §1 §2 (best with §3 §4 §17); any time after Module 1, or first when Instagram or Facebook is the primary channel |
+| 7 | YouTube Engine (the channel as a landing page, 3 or 4 pillars from buyers' real questions, an upload pack for each long video with a brief for the Video Director, 2 or 3 Shorts, a rhythm the builder keeps, comment replies, the scorecard every four weeks, optional GoHighLevel drafts in beta; the builder uploads and publishes every video) | `studio-youtube-engine` | §14 YouTube lines, §13 rows | requires §1, §2 (best with §3 §4 §7 §21 §22); any time after Module 1, or first when YouTube is the primary channel |
 
 ### Sales sequence — Sales Conversations
 
@@ -94,6 +98,13 @@ Run once there is an offer to organise around (§3). It reads the procedures, ro
 |---|---|---|---|---|
 | 1 | Company Blueprint (three aim questions drafted from the file → the functions and who covers each → an accountability chart → a position contract per seat, written as checkable results with authority → one to five measures per position with exact definitions, the builder's own baselines and no benchmarks → which hat to hand off first → a review that looks for the cause before the person) | `studio-company-blueprint` | §25, §13 rows | §1 §3 (best with §9 §10 §11 §12 §17) |
 
+### Your day: Command Day
+Run anytime, every working day. It reads §1, §3, §12, §17 and §25 to name the one task that pays most today, and keeps its records in `command-day/`. Focus blocks go on the builder's own calendar only after a yes; it never moves, cancels or declines a meeting with other people; a scheduled run reads and drafts only.
+
+| Session | Skill | Builds (file §) | Requires |
+|---|---|---|---|
+| Command Day (the morning plan: one top task with its payoff and source, two or three next, blocks at about 70% of free time with buffers and peak hours protected; just tell me; the evening close; the weekly review; a monthly CEO Day with a kill list and a 30-day decision lock; handoffs to AI, a read-and-draft scheduled task, GoHighLevel workflows and tasks, Agent Forge or Build It) | `studio-command-day` | §26, §13 rows | §1 (best with §3 §12 §17 §25) |
+
 ### Launch sequence — Event Launcher
 Run once there is a decided offer (§3) and a list or audience to invite; repeat each quarter or each cohort. The debrief from each launch feeds the next.
 
@@ -153,7 +164,7 @@ Capture turns a raw brainstorm (board export, transcript, notes) into outcome re
 | Finish It | `studio-finish-it` | The finishing crew for an existing project: snapshot, audit (STATE.md), the owner's questions, scope cut to the smallest shippable version (GOAL.md, LATER.md), then Build It's crew and a ship checklist. |
 | Build It | `studio-build-it` | The finishing crew for a new idea: brainstorm, Pursue Goal (GOAL.md), then planner, builder, QA, four reviewers, a five-persona panel seeded from §2, docs and a release judge. |
 | Continuity System | `studio-continuity` | Created by Jenn, and credited to her: PROJECT, STATE and DECISIONS in `projects/<name>/continuity/` keep any long project resumable across threads and between Claude and Codex. Reads the Studio File, never writes it. |
-| Autopilot | `studio-autopilot` | Drafts the foundation (ideal client, offer, positioning) without interviewing the builder, stops once for them to review the Foundation Reveal page, then drafts the offer page, funnel, lead capture, sales script, follow-up and one lead gen module straight through, ending with a Your Build page. Needs §1 filled in and a folder (Cowork, Claude Code or Codex). Recommend Deep Discovery first: it refuses to start on a thin file without the builder's own choice. Every section it writes is `provisional`. It never publishes, sends or spends, and it lists the sessions that need the builder with the phrase that starts each. |
+| Autopilot | `studio-autopilot` | Two ways in. "Build my foundation" is the foundation run: research first (it starts the Discovery Engine session itself when there is no ledger), the gap questions, then the ideal client, positioning and offer drafted without interviewing the builder, one stop for them to review the Foundation Reveal page, §2 to §4 written on their go-ahead, and it stops. "Run autopilot" drafts the rest (offer page, funnel, lead capture, sales script, follow-up and one lead gen module) straight through, ending with a Your Build page, and only on an approved foundation: an approved foundation run, or §2, §3 and §4 built by hand. Without one it says so and offers to build the foundation first. Needs a folder (Cowork, Claude Code or Codex). It refuses to start on a thin file without the builder's own choice. Every section it writes is `provisional`. It never publishes, sends or spends, and it lists the sessions that need the builder with the phrase that starts each. |
 | Discovery Engine | `studio-discovery-engine` | The founder's Magic Business Genie (36 questions + ten prompts) rebuilt per the 2026-10-07 co-design: research first, score and confirm, scripted gaps, then the prompts. Three subjects: own business, client (separate file), prospect (brief). For the builder's own business it runs Deep Discovery: agree what may be read, research their files, public footprint and market, keep a sourced ledger, show "What I found," ask at most ten questions, and give a readiness guide. For a builder with little written down it runs a short interview instead ("Interview me about my business") and hands back their business on one page, in their own words. |
 
 ## Trigger phrases to hand the builder
@@ -162,8 +173,8 @@ When routing, give the builder the exact words to start the session:
 
 - AI Momentum Studio (this navigator, and the five-minute onboarding other sessions send a builder back to) → "Where do I start?"
 - Ideal Client Avatar → "Help me build my ideal client avatar" · "Help me describe my best customer"
-- Signature Offer → "Help me build my signature offer"
 - Positioning & Messaging → "Help me position my business"
+- Signature Offer → "Help me build my signature offer"
 - Offer Page Copy → "Write my offer page"
 - Funnel Map → "Help me map my funnel"
 - Lead Capture → "Help me build my opt-in page"
@@ -175,12 +186,16 @@ When routing, give the builder the exact words to start the session:
 - Ops Dashboard → "What numbers should I be watching every week?"
 - Lead Gen Machine → "Help me get more leads" (the skill picks the module from §14)
 - LinkedIn Engine → "Build my LinkedIn engine" · "Fix my LinkedIn profile" · "Write my LinkedIn posts" · "Plan my LinkedIn week" · "Who should I message on LinkedIn today" · "Write today's LinkedIn post" · "Find me leads on LinkedIn" · "Write my LinkedIn opening lines" · "What do I say next to this person" · "How is my LinkedIn doing"
+- Social Engine → "Build my social engine" · "Help me with my Instagram" · "What should I post on Facebook" · "Write today's Instagram post" · "Write today's Facebook post" · "Fix my Instagram bio" · "Write my Reel" · "What do I say to this DM" · "Help me in Facebook groups" · "Plan my Instagram week" · "Schedule my week in GoHighLevel" · "How is my Instagram doing"
+- YouTube Engine → "Build my YouTube engine" · "What should I make a video about" · "Plan my YouTube video" · "Write my YouTube title" · "Plan my Shorts" · "Turn this video into Shorts" · "Fix my YouTube channel" · "Reply to this YouTube comment" · "I published it on YouTube" · "How is my YouTube doing" · "Show me how the YouTube engine works"
 - Proof Engine → "Capture this win" · "Ask for a testimonial" · "Build my proof bank" · "What proof can I use"
 - Search & Answer Engine → "Get found on Google" · "Fix my Google Business Profile" · "Get more Google reviews" · "Answer this question on my website" · "Publish this page" · "Am I showing up in ChatGPT" · "Search week"
 - AI Momentum Labs Book Builder → "Write my book" · "Plan my book" · "Write the next chapter" · "Edit my book" · "Review my book" · "Have readers test my book" · "Is my book ready" · "How is my book coming along"
 - Speaking Engine → "Get me speaking gigs" · "Find me places to speak" · "Help me pick a talk topic" · "Make my speaker one-sheet" · "Write my speaker pitch" · "Who should I pitch today" · "Is this speaking offer legit" · "How did my talk go" · "How is my speaking going"
-- Autopilot (after onboarding and, ideally, Deep Discovery) → "Run autopilot" · "Run the whole build" · "Build everything for me"
+- Autopilot, the foundation run (first, straight after onboarding, where there is a folder) → "Build my foundation" · "Build my studio file" · "Run the foundation" · "Set up my foundation" · "Construye mi base"
+- Autopilot, the rest (only after the foundation is approved) → "Run autopilot" · "Run the whole build" · "Build everything for me"
 - Company Blueprint → "Build my company blueprint" · "Map my business" · "Make my org chart" · "Write a position contract" · "What should I measure" · "Set my KPIs" · "What should I hand off first" · "How dependent is my business on me" · "Review my numbers"
+- Command Day → "Plan my day" · "What should I work on today" · "Just tell me what to do today" · "Close my day" · "Plan my week" · "Run my CEO Day" · "Delegate this to AI" · "Hand this to an automation" · "Set up my morning plan"
 - Brand Kit → "Set up my brand kit" · "Here is my brand kit" · "Here is my logo" · "Use my brand colours" · "I don't have a brand" · "Make me a brand kit" · "Make me a logo" · "My posts look like AI made them" · "Show me my brand sheet"
 - Website Design Studio → "Make my website look like me" · "Design my landing page" · "My pages look like AI made them" · "Set up my taste vault" · "Tweak my page" · "Is my page ready to go live" · "Change my brand colours"
 - Webinar Builder → "Build my webinar" · "Write my webinar title and registration page" · "Make my webinar slides" · "Is my webinar ready" · "Rehearse my webinar" · "How did my webinar go" · "Why didn't my webinar sell" · "Make my webinar evergreen"
@@ -218,8 +233,9 @@ When a builder asks for something no current skill covers (e.g. client delivery 
 
 1. **The file is the map.** Section statuses tell you exactly where the builder is. Never make them re-explain their progress.
 2. **One recommendation.** Builders come confused; give them the single next build and why — not a menu.
-3. **Goal-first routing.** "I want X" → find X's section, walk its `Requires` chain back to the first gap, and show the path: "Sales page needs avatar → offer → positioning. You have the avatar. Next: Signature Offer, then two sessions later you're writing the page."
+3. **Goal-first routing.** "I want X" → find X's section, walk its `Requires` chain back to the first gap, and show the path: "Sales page needs avatar → positioning → offer. You have the avatar. Next: Positioning & Messaging, then two sessions later you're writing the page."
 4. **Hypothesis language is debt too.** If §2's sourced bank is empty and the builder is heading for §5 or §7, route to Audience Insight first: a landing page built on guessed customer words ships guesses to real prospects.
 4b. **Provisional debt counts as a gap.** A `provisional` section works, but flag it: the session that hardens it is usually worth running before building higher.
 5. **Ship-state beats build-state.** If §5 or §7 says `draft` for weeks, the highest-value "next build" may be: publish what's built. Say so.
+5b. **The foundation before Autopilot.** Never recommend "Run autopilot" before §2, §3 and §4 are built and reviewed. When they are missing, the one next step is "Build my foundation" where the builder has a folder, or Ideal Client Avatar by hand in a plain chat. Once the foundation is approved, "Run autopilot" is a fair next step for a builder who wants the rest drafted.
 6. **Captured ideas are commitments waiting for a date.** If §13 has `captured` rows older than four weeks, mention it once: schedule it, park it, or ship it.

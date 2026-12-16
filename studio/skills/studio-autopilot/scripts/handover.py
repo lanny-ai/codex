@@ -31,8 +31,8 @@ NEXT_UP = keeper.NEXT_UP
 FOR = {
     "audience-insight": "The words your clients use in public, with where each was found.",
     "ideal-client-avatar": "Who you serve, in enough detail to write to one person.",
-    "signature-offer": "What you sell: the promise, the journey, the price and the pitch.",
     "positioning-messaging": "Where you stand, and why someone picks you.",
+    "signature-offer": "What you sell: the promise, the journey, the price and the pitch.",
     "offer-deep-dive": "Your offer pressure-tested: value, guarantee and the numbers behind it.",
     "offer-page-copy": "The page that does the selling when you are not in the room.",
     "funnel-map": "The path from stranger to client, and the emails where there is something to send.",
@@ -156,7 +156,7 @@ def build(run, folder, page_dir, business):
     title = f"Your Build · {business}" if business else "Your Build"
     o = [f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title><style>{CSS}</style></head><body>']
     lead = f"{E(business)}:<br>" if business else ""
-    done_line = "Here is everything that was drafted, where it is saved, and what still needs you." if not by["pending"] \
+    done_line = "Here is everything that was drafted, where it is saved, and what still needs you." if not by["pending"] and approved \
         else "The run is not finished. Here is what is drafted so far. Say “Run autopilot” to carry on."
     o.append(f'<header class="cover"><div class="wrap"><div class="eyebrow">AI Momentum Studio · Your Build</div>'
              f'<h1>{lead}<em>{"your first build, started." if thin else "your first build, drafted."}</em></h1><p>{E(done_line)} Started {E(str(run.get("started", "")))}.</p>'
@@ -189,8 +189,9 @@ def build(run, folder, page_dir, business):
     reveal = folder / "autopilot" / "Foundation_Reveal.html"
     if approved or reveal.is_file() or any(x["slug"] in keeper.MUST for x in made):
         link = f' <a href="{E(os.path.relpath(reveal.resolve(), page_dir.resolve()).replace(os.sep, "/"), quote=True)}">Open your foundation page</a>.' if reveal.is_file() else ""
-        when = f"You approved it on {E(str(approved.get('date', '')))}: “{E(str(approved.get('words', '')))}”" if approved else "It has not been approved yet, so nothing after it has run."
-        o.append(f'<section><div class="card hero"><h3>Your foundation: who you serve, what you sell, where you stand</h3><p>{when}{link}</p></div></section>')
+        when = ("It was already in your Studio File, from your own sessions, so this run started from it." if approved and approved.get("source") == keeper.BY_HAND
+                else f"You approved it on {E(str(approved.get('date', '')))}: “{E(str(approved.get('words', '')))}”" if approved else "It has not been approved yet, so nothing after it has run.")
+        o.append(f'<section><div class="card hero"><h3>Your foundation: who you serve, where you stand, what you sell</h3><p>{when}{link}</p></div></section>')
 
     if made:
         o.append('<section><div class="num">Drafted for you</div><h2>Your drafts</h2><p class="sub">In the order they were built. Each one reads what came before it.</p><div class="grid">')

@@ -452,11 +452,14 @@ async function renderOne(browser, specPath, outDir, overlay) {
 }
 
 async function main() {
-  const args = process.argv.slice(2);
-  const outIdx = args.indexOf('--out');
-  const outDir = outIdx >= 0 ? args[outIdx + 1] : 'renders';
-  const overlay = args.includes('--overlay');
-  const specs = args.filter((a, i) => a.endsWith('.json') && i !== outIdx + 1);
+  const args = process.argv.slice(2), specs = [];
+  let outDir = 'renders', overlay = false;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--out') outDir = args[++i];
+    else if (args[i] === '--overlay') overlay = true;
+    else if (args[i].endsWith('.json')) specs.push(args[i]);
+  }
+  if (!outDir) { console.error('usage: node render_linkedin.mjs spec.json [...] --out dir [--overlay]'); process.exit(2); }
   if (!specs.length) { console.error('usage: node render_linkedin.mjs spec.json [...] --out dir [--overlay]'); process.exit(2); }
   fs.mkdirSync(outDir, { recursive: true });
   const browser = await launch(loadPlaywright());

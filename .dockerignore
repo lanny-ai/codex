@@ -7,6 +7,8 @@
 !studio/connector/billing.py
 !studio/connector/dashboard.html
 !studio/connector/guide.html
+!studio/connector/plans.html
+!studio/connector/plans-*.jpg
 !studio/connector/start.html
 !studio/connector/example-*.html
 !studio/skills/**

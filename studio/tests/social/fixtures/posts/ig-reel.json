@@ -1,0 +1,43 @@
+{
+ "id": "2026-12-10-ig",
+ "date": "2026-12-10",
+ "platform": "instagram",
+ "kind": "value",
+ "format": "reel",
+ "pillar": "Job hunting after 50",
+ "topic": "Why good résumés get no replies",
+ "angle": "The first line does the sorting",
+ "based_on": "My own story of rewriting my résumé in 2019 after 30 years in one job",
+ "hooks": [
+  "Why do good résumés get no replies after 50?",
+  "Your résumé is not the problem. Your first line is.",
+  "Last spring I sent 80 applications and heard nothing."
+ ],
+ "hook_chosen": 1,
+ "caption": "Your résumé is not the problem. Your first line is.\n\nWatch me rewrite one in under a minute.\n\n#careerchange #resumetips",
+ "first_comment": "",
+ "share_check": "A friend who is job hunting after 50, because it names the fix in one line they can use today.",
+ "slides": [],
+ "stories": [],
+ "images": [],
+ "keyword": null,
+ "proof": [],
+ "ai_image": false,
+ "ai_label": false,
+ "reel": {
+  "seconds": 45,
+  "hook_3s": "Your résumé is not the problem",
+  "beats": [
+   "The old first line",
+   "Why it gets skipped",
+   "The new first line"
+  ],
+  "on_screen": [
+   "Your résumé is not the problem",
+   "Your first line is"
+  ],
+  "cover": "Fix your first line",
+  "handoff": "Video Director",
+  "avatar": false
+ }
+}

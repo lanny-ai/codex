@@ -1,0 +1,46 @@
+{
+ "id": "2026-12-09-ig",
+ "date": "2026-12-09",
+ "platform": "instagram",
+ "kind": "value",
+ "format": "card",
+ "pillar": "Is it too late to change careers?",
+ "topic": "Map your skills before you apply",
+ "angle": "The applications go nowhere until the skills have names",
+ "based_on": "Story bank 2: my first 20 applications after the bank going nowhere",
+ "hooks": [
+  "Do you know which of your skills a new field will pay for?",
+  "Do not send one application until you have mapped your skills.",
+  "My first 20 applications after the bank went nowhere."
+ ],
+ "hook_chosen": 1,
+ "caption": "Do not send one application until you have mapped your skills.\n\nMy first 20 applications after the bank went nowhere. I was describing my old job instead of the work I wanted next. So I made a 4-page worksheet that turns a long career into the skills a new field looks for. I use it with every client in our first week.\n\nWant a copy? Comment MAP and I will send it to you by DM. If you do not follow me, check your Message Requests.\n\n#careerchange #over50 #jobsearch",
+ "first_comment": "",
+ "share_check": "A friend who is about to start applying for new work, because the worksheet is the step before any application.",
+ "slides": [],
+ "stories": [],
+ "images": [
+  {
+   "image": "renders/2026-12-09-ig.jpg",
+   "alt": "Map your skills before you apply anywhere. Above it: free worksheet. Below: The Second Act Skills Map, 4 pages.",
+   "ai": false
+  }
+ ],
+ "keyword": {
+  "word": "MAP",
+  "resource": "The Second Act Skills Map, my free 4-page worksheet",
+  "from": "lead-capture",
+  "first_dm": "Thanks for commenting! Would you like me to send the Skills Map here?",
+  "resource_dm": "Here it is: https://example.com/skills-map. Start with page 2, it takes about 20 minutes.",
+  "send_after_reply": true,
+  "comment_replies": [
+   "Sent you a DM. If you do not see it, check your Message Requests.",
+   "Just messaged you, have a look in your DMs.",
+   "Sent you a quick question by DM. Check Message Requests if you do not follow me."
+  ]
+ },
+ "proof": [],
+ "ai_image": false,
+ "ai_label": false,
+ "reel": null
+}

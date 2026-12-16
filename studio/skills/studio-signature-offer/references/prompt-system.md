@@ -313,8 +313,8 @@ Immediate actions:
 → Update your intake/onboarding with your new offer name
 → Update your pricing to reflect the value stack logic
 
-The Positioning & Messaging build uses this offer as its raw material.
-The Offer Page Copy build uses both to write your complete offer page.
+Your offer now sits on top of your positioning: check the two agree.
+Your offer page is written from both, with your ICA document.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 2 OF 2

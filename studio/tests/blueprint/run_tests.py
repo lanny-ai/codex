@@ -482,17 +482,17 @@ def wiring_tests():
     check("viewer: §25 is in the section map", '25:{t:"Company Blueprint"' in rd("rollout/Business_File_Viewer.html"))
     road = rd("skills/studio-os/references/roadmap.md")
     check("roadmap: a section and trigger phrases", "### Systems — Company Blueprint" in road and '- Company Blueprint → "Build my company blueprint"' in road)
-    check("navigator: the progress view runs to §25", "§14–§25" in rd("skills/studio-os/SKILL.md"))
+    check("navigator: the progress view runs to §26", "§14–§26" in rd("skills/studio-os/SKILL.md"))
     cl, sh = rd("rollout/universal/CLAUDE.md"), rd("rollout/universal/START-HERE.md")
-    check("CLAUDE.md: the skill, the range and the rule", "`studio-company-blueprint` (§25" in cl and "§1–§25" in cl
-          and "- **Company blueprint:**" in cl and "Forty-seven skills" in cl)
-    check("START-HERE: forty-three skills, twenty-five sections", "forty-three skills" in sh and "twenty-five sections" in sh)
+    check("CLAUDE.md: the skill, the range and the rule", "`studio-company-blueprint` (§25" in cl and "§1–§26" in cl
+          and "- **Company blueprint:**" in cl and "Fifty skills" in cl)
+    check("START-HERE: fifty skills, twenty-six sections", "fifty skills" in sh and "twenty-six sections" in sh)
     for doc in ("README.md", "rollout/BUILDER-README.md"):
         check(f"{doc}: lists the skill", "`studio-company-blueprint`" in rd(doc))
     check("Quick Start: the phrase is there", "Build my company blueprint" in rd("rollout/AI_Momentum_Studio_Quick_Start.html"))
-    check("protocol: forty-seven sessions", "47 standalone sessions" in rd("shared/business-file-protocol.md"))
+    check("protocol: fifty sessions", "50 standalone sessions" in rd("shared/business-file-protocol.md"))
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("there are forty-seven skills", len(skills) == 47, len(skills))
+    check("there are fifty skills on disk", len(skills) == 50, len(skills))
     check("no __pycache__ written into the skill folder", not list(SK.rglob("__pycache__")))
 
 
