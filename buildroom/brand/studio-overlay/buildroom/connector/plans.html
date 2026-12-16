@@ -41,14 +41,36 @@ a{color:var(--link);font-weight:700}
 .btn.ghost{color:#fff;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .btn.dark{color:#fff;background:var(--navy)}
 .btn.small{font-size:15px;padding:11px 16px}
-.lede{padding:40px 0 56px}
+.lede{display:grid;grid-template-columns:1.18fr .82fr;gap:44px;align-items:center;padding:30px 0 18px}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font:700 13px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold2)}
 .eyebrow:before{content:"";width:28px;height:2px;background:linear-gradient(90deg,var(--orange),var(--gold2))}
-h1{font:800 clamp(36px,6vw,62px)/1.04 var(--display);letter-spacing:-.025em;margin:16px 0;max-width:820px}
+h1{font:800 clamp(34px,4.6vw,54px)/1.04 var(--display);letter-spacing:-.03em;margin:16px 0 16px;text-wrap:balance}
 h1 em{font-style:normal;background:linear-gradient(180deg,var(--gold1),var(--gold2) 50%,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede p{font-size:clamp(18px,2.1vw,21px);color:#cdd4ea;margin:0 0 26px;max-width:700px}
+.lede .sub1{font-size:clamp(17px,1.7vw,19.5px);line-height:1.55;color:#cdd4ea;margin:0 0 24px;max-width:560px}
+.offer{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);border-radius:18px;padding:18px;max-width:540px}
+.terms2{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 0 16px}
+.terms2>div{display:flex;flex-direction:column;padding:2px 16px}
+.terms2 .t2{border-left:1px solid rgba(255,255,255,.18)}
+.terms2 .k{font:700 12.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#aab3cf}
+.terms2 .v{font:800 44px/1.05 var(--display);letter-spacing:-.03em;color:#fff;margin:8px 0 2px}
+.terms2 .d{font:600 16px/1.3 var(--sans);color:#dfe4f3}
+.btn.big{width:100%;font-size:19px;padding:17px 26px}
+.lede .trialnote{font-size:15.5px;line-height:1.5;color:#dfe4f3;margin:12px 2px 0}
+.close .trialnote{font-size:16px;color:#aab3cf;margin:14px 0 0}
+.proof{background:#fff;color:var(--ink);border-radius:18px;padding:22px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.proof .ph{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.pill{font:800 11.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#1a1206;background:var(--gold2);padding:6px 9px;border-radius:999px}
+.pm{font:600 14px/1.3 var(--sans);color:var(--mute)}
+.proof dl{margin:0}
+.proof dt{font:700 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:14px 0 5px;padding-top:12px;border-top:1px solid var(--line)}
+.proof dt:first-child{border-top:0;padding-top:0;margin-top:0}
+.proof dd{margin:0;font-size:16px;line-height:1.45;color:var(--ink2)}
+.proof dd b{color:var(--ink)}
+.proof dd.q{font:800 20px/1.25 var(--display);letter-spacing:-.01em;color:var(--ink)}
+.proof .pl{display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0 0;font-size:15.5px}
+.proof .pf{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:30px 0 0;padding:0;list-style:none;color:#cdd4ea;font-size:16px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 32px;margin:0;padding:22px 0 30px;list-style:none;color:#cdd4ea;font-size:16px}
 .facts b{color:#fff;font:800 22px/1 var(--display);margin-right:6px}
 .edge{height:6px;background:linear-gradient(90deg,var(--orange),var(--gold2),var(--gold1))}
 
@@ -70,13 +92,13 @@ h2{font:800 clamp(27px,3.6vw,38px)/1.12 var(--display);letter-spacing:-.02em;mar
 .plain li{margin:0 0 8px}
 
 .plans{align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(270px,440px));justify-content:center}
-.lede .trialnote,.close .trialnote{font-size:16px;color:#aab3cf;margin:14px 0 0}
 .plan{display:flex;flex-direction:column;padding:30px}
 .plan.best{border-color:#f5c489;box-shadow:0 1px 2px rgba(15,20,36,.06),0 12px 40px rgba(249,115,22,.18)}
 .tag{align-self:flex-start;font:800 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#1a1206;background:var(--gold2);padding:7px 10px;border-radius:999px;margin-bottom:12px}
 .price{font:800 54px/1 var(--display);letter-spacing:-.03em;margin:6px 0 4px}
 .price small{font:600 18px/1 var(--sans);letter-spacing:0;color:var(--mute)}
-.plan .terms{font-size:15.5px;color:var(--mute);margin:14px 0 0}
+.price2{font:600 19px/1.3 var(--sans);color:var(--ink2);margin:6px 0 0}.price2 b{font:800 26px/1 var(--display);color:var(--ink)}
+.plan .terms{font-size:15.5px;color:var(--ink2);margin:14px 0 0}
 .plan ul{margin:16px 0 22px;padding-left:20px;color:var(--ink2);font-size:16.5px;flex:1}
 .plan li{margin-bottom:6px}
 .plan .btn{width:100%}
@@ -88,7 +110,9 @@ details p{margin:0 0 18px;color:var(--ink2)}
 .close h2{color:#fff}
 .close p{color:#cdd4ea;margin:0 0 22px}
 footer{padding:34px 0 46px;color:var(--mute);font-size:15px}
+@media(max-width:900px){.lede{grid-template-columns:1fr;gap:28px}}
 @media(max-width:820px){.split,.close{grid-template-columns:1fr}.hero .art{width:100%;opacity:.22}.grid,.grid.two,.grid.plans{grid-template-columns:1fr}section{padding-top:40px}.price{font-size:46px}}
+@media(max-width:480px){.terms2 .v{font-size:36px}.terms2>div{padding:2px 10px}.terms2 .d{font-size:15px}.offer{padding:14px}.proof{padding:18px}.facts{gap:8px 22px}}
 </style>
 </head>
 <body>
@@ -100,19 +124,38 @@ footer{padding:34px 0 46px;color:var(--mute);font-size:15px}
       <div class="row"><a class="btn ghost small" href="/guide">See every tool</a><!--trial--><a class="btn gold small" href="{{TRIAL_URL}}">Start for $1</a><!--/trial--><!--notrial--><a class="btn gold small" href="#plans">See the plans</a><!--/notrial--></div>
     </div>
     <div class="lede">
-      <span class="eyebrow">For business owners who use AI</span>
-      <h1>Say what you want built. <em>Your AI builds it with you.</em></h1>
-      <p>AI Momentum Studio adds {{TOOLS}} guided tools to your AI assistant through one personal link. Each one walks you through a full working build for your business: your ideal client, your offer, your pages, your follow-up, your procedures.</p>
-      <!--trial--><div class="row"><a class="btn gold" id="start-trial" href="{{TRIAL_URL}}">Start your 30 days for $1</a><a class="btn ghost" href="#example">See a finished example</a></div>
-      <p class="trialnote">$1 today. After 30 days it becomes $47 a month, until you cancel. Cancel before then and you are not charged the $47.</p><!--/trial-->
-      <!--notrial--><div class="row"><a class="btn gold" href="#plans">See the plans</a><a class="btn ghost" href="/guide#example">See a finished example</a></div><!--/notrial-->
-      <ul class="facts">
-        <li><b>{{TOOLS}}</b>guided tools</li>
-        <li><b>1</b>personal link, added once</li>
-        <!--trial--><li><b>$1</b>for your first 30 days</li><!--/trial-->
-        <!--notrial--><li><b>$47</b>a month, or $497 a year</li><!--/notrial-->
-      </ul>
+      <div class="lead-copy">
+        <span class="eyebrow">For business owners</span>
+        <h1>Build your <em>offer, page and follow-up</em> with guided AI tools.</h1>
+        <p class="sub1">AI Momentum Studio adds {{TOOLS}} guided tools to your AI assistant. Each one asks you questions, drafts from your own facts, marks what it does not know, and waits for your approval.</p>
+        <!--trial--><div class="offer">
+          <div class="terms2">
+            <div class="t1"><span class="k">Today</span><span class="v">$1</span><span class="d">for your first 30 days</span></div>
+            <div class="t2"><span class="k">After 30 days</span><span class="v">$47</span><span class="d">a month, until you cancel</span></div>
+          </div>
+          <a class="btn gold big" id="start-trial" href="{{TRIAL_URL}}">Start your 30 days for $1</a>
+          <p class="trialnote">$1 today. After 30 days it becomes $47 a month, until you cancel. Cancel before then and you are not charged the $47.</p>
+        </div><!--/trial-->
+        <!--notrial--><div class="row"><a class="btn gold big" href="#plans">See the plans</a><a class="btn ghost" href="/guide#example">See a finished example</a></div>
+        <p class="trialnote">$47 a month, or $497 a year.</p><!--/notrial-->
+      </div>
+      <aside class="proof" aria-label="From the finished example">
+        <div class="ph"><span class="pill">Finished example</span><span class="pm">Northline Bookkeeping, a made-up business</span></div>
+        <dl>
+          <dt>Offer</dt><dd><b>Clean Books Program.</b> Done-for-you monthly bookkeeping for owner-dentists with one or two locations, plus a 30-minute numbers call every month.</dd>
+          <dt>Page headline</dt><dd class="q">&ldquo;Your books closed by the 10th. Every month. And you finally know your real profit.&rdquo;</dd>
+          <dt>Follow-up</dt><dd>Five emails drafted for two moments: no decision after the call, and no-show.</dd>
+          <dt>Left for the owner</dt><dd>A booking link, and a second client result she has permission to use.</dd>
+        </dl>
+        <p class="pl"><a href="/example/offer-page">Read the offer page</a><a href="/example/build">See the full build</a></p>
+        <p class="pf">Drafted by the tools from her files and answers, and shown as produced.</p>
+      </aside>
     </div>
+    <ul class="facts">
+      <li><b>{{TOOLS}}</b>guided tools</li>
+      <li><b>1</b>personal link, added once</li>
+      <li><b>About 10</b>minutes to set up, one time</li>
+    </ul>
   </div>
   <div class="edge"></div>
 </header>
@@ -235,7 +278,8 @@ footer{padding:34px 0 46px;color:var(--mute);font-size:15px}
       <span class="tag">Start here</span>
       <h3>30 days for $1</h3>
       <div class="price">$1 <small>for 30 days</small></div>
-      <ul><li>All {{TOOLS}} tools, for one business</li><li>New tools and improvements as they are released</li><li>One personal link, added once</li><li>Then $47 a month, until you cancel</li></ul>
+      <div class="price2">then <b>$47</b> a month, until you cancel</div>
+      <ul><li>All {{TOOLS}} tools, for one business</li><li>New tools and improvements as they are released</li><li>One personal link, added once</li></ul>
       <a class="btn gold" id="buy-trial" href="{{TRIAL_URL}}">Start for $1</a>
       <p class="terms">$1 is charged today. After 30 days, $47 is charged and then every month after that until you cancel. Cancel before the 30 days are up and you are not charged the $47.</p>
     </div><!--/trial-->
@@ -277,7 +321,7 @@ footer{padding:34px 0 46px;color:var(--mute);font-size:15px}
   <div><h2>Ready to build?</h2>
   <!--trial--><p>Start your 30 days for $1, add your link to your AI, and say what you want built.</p>
   <div class="row"><a class="btn gold" href="{{TRIAL_URL}}">Start for $1</a></div>
-  <p class="trialnote">Then $47 a month, until you cancel.</p><!--/trial-->
+  <p class="trialnote" style="font-size:17px;color:#dfe4f3">Then $47 a month, until you cancel.</p><!--/trial-->
   <!--notrial--><p>Pick a plan, add your link to your AI, and say what you want built.</p>
   <div class="row"><a class="btn gold" href="{{YEAR_URL}}">Yearly, $497 a year</a><a class="btn ghost" href="{{MONTH_URL}}">Monthly, $47 a month</a></div><!--/notrial--></div>
 </div>
