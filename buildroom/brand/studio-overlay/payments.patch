@@ -108,7 +108,7 @@ index 31c4eaa..0c3125a 100644
  const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
  $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
 diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
-index 719dddc..70231f9 100644
+index 719dddc..8927327 100644
 --- a/buildroom/connector/server.py
 +++ b/buildroom/connector/server.py
 @@ -27,6 +27,7 @@ from pathlib import Path
@@ -191,7 +191,7 @@ index 719dddc..70231f9 100644
      if kind in ("gohighlevel", "mightynetworks"):
          return NotBuiltYet(kind)
      raise SystemExit(f"Unknown BUILDROOM_MEMBER_SOURCE: {kind}")
-@@ -413,13 +430,85 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
+@@ -413,13 +430,103 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
                  "shared only if the member has said yes: ask once, at a natural moment after they have a real number, "
                  "tell them exactly what is shared, and record their answer with buildroom_sharing.")
  
@@ -259,11 +259,29 @@ index 719dddc..70231f9 100644
 +    show = {"trial": safe(trial), "month": safe(month), "year": safe(year), "manage": safe(manage)}
 +    addr = billing.support_line()
 +    show["support"] = addr.startswith("email ")
++    # The pre-launch sale shows only with the trial, and only before its end. BUILDROOM_PROMO_ENDS is the real end,
++    # an ISO date and time with its UTC offset (2027-01-15T23:59:00-07:00), so the countdown runs to one fixed
++    # moment and can never reset. "preview" shows the block with a labeled placeholder instead: for previews only.
++    promo, end = link("BUILDROOM_PROMO_ENDS"), None
++    if promo and promo.lower() != "preview":
++        try:
++            end = datetime.fromisoformat(promo)
++        except ValueError:
++            end = None
++        end = end if end and end.tzinfo else None
++    preview = promo.lower() == "preview"
++    show["promo"] = show["trial"] and (preview or bool(end and end > datetime.now(timezone.utc)))
++    if end:
++        off = end.strftime("%z")
++        end_text = "%s at %s (UTC%s:%s)" % (end.strftime("%A, %B %-d, %Y"), end.strftime("%-I:%M %p"), off[:3], off[3:])
++        end_iso = end.isoformat()
++    else:
++        end_text, end_iso = "[END DATE, TIME AND TIME ZONE NOT SET]", ""
 +    for name, on in show.items():
 +        drop = ("no" + name) if on else name
 +        page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S)
 +    page = page.replace("{{SUPPORT}}", addr[6:] if show["support"] else "")
-+    for mark, value in (("{{TRIAL_URL}}", trial), ("{{MONTH_URL}}", month), ("{{YEAR_URL}}", year), ("{{MANAGE_URL}}", manage), ("{{TOOLS}}", str(tools))):
++    for mark, value in (("{{PROMO_END}}", end_text), ("{{PROMO_END_ISO}}", end_iso), ("{{TRIAL_URL}}", trial), ("{{MONTH_URL}}", month), ("{{YEAR_URL}}", year), ("{{MANAGE_URL}}", manage), ("{{TOOLS}}", str(tools))):
 +        page = page.replace(mark, value.replace("&", "&amp;"))
 +    return page
 +
@@ -277,7 +295,7 @@ index 719dddc..70231f9 100644
  def text_result(text, is_error=False):
      return {"content": [{"type": "text", "text": text}], "isError": is_error}
  
-@@ -486,10 +575,39 @@ class App:
+@@ -486,10 +593,39 @@ class App:
                                 + "\n\nThis ranking only compares words, so judge by meaning. Tell the member, in a line each, the one that fits best "
                                   "and up to two others worth knowing about, then start the one they choose with buildroom_start_session. "
                                   "If one clearly fits, name it and offer to start it now. If none of these fits, call buildroom_list_sessions before saying so.")
@@ -317,7 +335,7 @@ index 719dddc..70231f9 100644
              files = c.files(d)
              body = (d / "SKILL.md").read_text(encoding="utf-8")
              note = ("\n\n---\nFiles for this session (load with buildroom_get_file when the instructions say to):\n"
-@@ -510,6 +628,8 @@ class App:
+@@ -510,6 +646,8 @@ class App:
                           "their Business File). It saves this session's scripts there in one step. On Windows, start it with py in place "
                           f"of python3. It carries a download pass for this session that works for {PASS_MINUTES} minutes, so run it soon "
                           "and exactly as it is. If it stops with an error after that, start the session again for a new command:\n" + setup)
@@ -326,7 +344,7 @@ index 719dddc..70231f9 100644
              return text_result(body + note)
          if name == "buildroom_get_file":
              d = c.skill_dir(args.get("skill"))
-@@ -564,20 +684,20 @@ class App:
+@@ -564,20 +702,20 @@ class App:
              ver = want if want in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
              return ok({"protocolVersion": ver, "capabilities": {"tools": {"listChanged": False}},
                         "serverInfo": {"name": SERVER_NAME, "title": "Build Room OS", "version": SERVER_VERSION},
@@ -351,7 +369,7 @@ index 719dddc..70231f9 100644
              with self.lock:
                  self._pending = None
                  result = self.call_tool(member, name, params.get("arguments"), key, base)
-@@ -822,6 +942,14 @@ def make_handler(app):
+@@ -822,6 +960,14 @@ def make_handler(app):
                      return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                  except OSError:
                      return self._send(404, {"error": "not found"})
@@ -366,7 +384,7 @@ index 719dddc..70231f9 100644
              if route == "/start":
                  # Step-by-step setup for a new member. The video block shows only once a video has been uploaded.
                  try:
-@@ -834,6 +962,26 @@ def make_handler(app):
+@@ -834,6 +980,26 @@ def make_handler(app):
                  return self._page(html)
              if route.startswith("/media/"):
                  return self._media(route[len("/media/"):])
@@ -393,7 +411,7 @@ index 719dddc..70231f9 100644
              if route in ("", "/guide"):
                  # The public Quick Start Guide: one file, so it is current the moment a release merges.
                  try:
-@@ -845,6 +993,11 @@ def make_handler(app):
+@@ -845,6 +1011,11 @@ def make_handler(app):
              if route == "/admin/api":
                  status, obj = app.join.admin("GET", route, self._admin_key(), {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -405,7 +423,7 @@ index 719dddc..70231f9 100644
              if route == "/admin/dashboard":
                  try:
                      return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
-@@ -949,6 +1102,41 @@ def make_handler(app):
+@@ -949,6 +1120,41 @@ def make_handler(app):
              tmp.replace(f)
              return self._send(200, {"ok": True, "name": name, "bytes": n})
  
@@ -447,7 +465,7 @@ index 719dddc..70231f9 100644
          def do_DELETE(self):
              self._send(405, extra={"Allow": "POST"})
  
-@@ -962,6 +1150,21 @@ def make_handler(app):
+@@ -962,6 +1168,21 @@ def make_handler(app):
                  body = self._json_body()
                  status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -469,7 +487,7 @@ index 719dddc..70231f9 100644
              if not self._is_mcp_path():
                  return self._send(404, {"error": "not found"})
              key = self._key()
-@@ -990,9 +1193,14 @@ def make_handler(app):
+@@ -990,9 +1211,14 @@ def make_handler(app):
  
  def build_app(members, skills, releases, log):
      store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
@@ -486,7 +504,7 @@ index 719dddc..70231f9 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index b934f90..f52aac4 100644
+index b934f90..9990d7b 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -804,6 +804,11 @@ console.log(JSON.stringify(out));await b.close();})();
@@ -501,7 +519,7 @@ index b934f90..f52aac4 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -1067,18 +1072,518 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1067,18 +1072,544 @@ console.log(JSON.stringify(out));await b.close();})();
                  else:
                      os.environ[k] = v
  
@@ -952,6 +970,8 @@ index b934f90..f52aac4 100644
 +                  "$1 <small>for 30 days</small>" in tp and "After 30 days it becomes $47 a month, until you cancel." in tp
 +                  and "After 30 days, $47 is charged and then every month after that until you cancel." in tp
 +                  and "you are not charged the $47" in tp and "There is no free trial." not in tp and "$497" not in tp)
++            check("plans page: it promises no timing for getting the link, and says who to contact without it",
++                  "right after" not in tp and "right after" not in pl and "we will help you get it." in tp)
 +            check("plans page: with the trial, no dashes and no promised results",
 +                  not re.search("[\u2013\u2014]", tp) and not re.search(r"guarantee[ds]? (you|results|leads)|you will (get|earn|make) ", tp, re.I))
 +            named_t = re.findall(r'<b class="t">([^<]+)</b>', tp)
@@ -966,7 +986,31 @@ index b934f90..f52aac4 100644
 +            check("plans page: all three links set, all three offers show and it still leads with the trial",
 +                  'id="buy-trial"' in tp and 'id="buy-month"' in tp and 'id="buy-year"' in tp and "There is no free trial." not in tp
 +                  and tp.index('id="buy-trial"') < tp.index('id="buy-month"') and "The yearly plan renews every year at $497." in tp)
++
++            # the pre-launch sale: only with the trial, only before a real end date with its UTC offset
++            os.environ.pop("BUILDROOM_PROMO_ENDS", None)
++            check("pre-launch sale: no end date set, no sale on the page", "custom GPT" not in tp and "$97" not in tp and 'class="clock"' not in tp)
++            os.environ["BUILDROOM_PROMO_ENDS"] = "preview"
++            tp = page("/plans")
++            check("pre-launch sale: preview shows it with a labeled placeholder and no countdown end",
++                  "For our custom GPT buyers: pre-launch sale" in tp and "[END DATE, TIME AND TIME ZONE NOT SET]" in tp and 'data-end=""' in tp
++                  and "then $47 a month until you cancel." in tp and "the planned price is $97 a month, or $997 a year." in tp
++                  and "not a custom GPT. Its setup steps today are for Claude" in tp and "ChatGPT" not in tp)
++            os.environ["BUILDROOM_PROMO_ENDS"] = "2099-01-15T23:59:00-07:00"
++            tp = page("/plans")
++            check("pre-launch sale: a real end date shows the date, time and offset, and the countdown runs to that one moment",
++                  "Thursday, January 15, 2099 at 11:59 PM (UTC-07:00)" in tp and 'data-end="2099-01-15T23:59:00-07:00"' in tp
++                  and "[END DATE" not in tp and "{{" not in tp, re.findall(r"Sale ends</span><span class=\"cd\">[^<]*", tp))
++            check("pre-launch sale: no dashes, no promised results, no rate lock",
++                  not re.search("[\u2013\u2014]", tp) and not re.search(r"lock(ed)? in|forever|for life|price (is )?guaranteed", tp, re.I))
++            for bad in ("2000-01-01T00:00:00-07:00", "2099-01-15T23:59:00", "next friday"):
++                os.environ["BUILDROOM_PROMO_ENDS"] = bad
++                check("pre-launch sale: hidden for a past date, a date with no offset, or a value that is not a date (%s)" % bad,
++                      "custom GPT" not in page("/plans"))
++            os.environ["BUILDROOM_PROMO_ENDS"] = "preview"
 +            os.environ.pop("BUILDROOM_PLAN_TRIAL_URL", None)
++            check("pre-launch sale: never shown without the trial link", "custom GPT" not in page("/plans"))
++            os.environ.pop("BUILDROOM_PROMO_ENDS", None)
 +
 +            hp.shutdown()
 +
@@ -995,7 +1039,7 @@ index b934f90..f52aac4 100644
 +            check("sync: --apply writes billing.json", rc == 0 and "sub@example.com" in (sdir / "billing.json").read_text())
 +            billing.stripe_get = real_get
 +        finally:
-+            for k in ("BUILDROOM_PLAN_TRIAL_URL", "BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
++            for k in ("BUILDROOM_PLAN_TRIAL_URL", "BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL", "BUILDROOM_PROMO_ENDS"):
 +                os.environ.pop(k, None)
 +            for k, v in pkeep.items():
 +                if v is None:
