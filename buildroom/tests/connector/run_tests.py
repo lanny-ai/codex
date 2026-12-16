@@ -370,7 +370,7 @@ console.log(JSON.stringify(out));await b.close();})();
             for w in ("1280", "390"):
                 n = o.get(w, {})
                 check(f"navigation at {w}: two doors (new here, already set up) and jump links to setup, example, finder and tools",
-                      n.get("doors") == ["#setup", "#find"] and n.get("jump") == ["#setup", "#example", "#find", "#tools"], n)
+                      n.get("doors") == ["#setup", "#find"] and n.get("jump") == ["#setup", "#example", "#find", "#tools", "#skydive-panel"], n)
                 check(f"navigation at {w}: the list shows one line per tool, a row opens for the rest and stays open after a search",
                       n.get("list") and n.get("whyHidden") and n.get("opened") and n.get("staysOpen"), n)
                 az = n.get("az") or []
@@ -580,8 +580,8 @@ console.log(JSON.stringify(out));await b.close();})();
                   and o.get("kCopied") == "Open guide.aimomentumlabs.com/skydive, read it, and set up Build Room OS for me.", (ks.get("guide"), ks.get("start"), o.get("kCopied")))
             check("skydive page: a link to one tool lands on that tool's part, with the phrase to type", o.get("deep") is True and o.get("deepType") == "Write my offer page", (o.get("deep"), o.get("deepType")))
             f = o.get("off", {})
-            check("guide, Skydive never switched on: no Skydive line anywhere, the panel is closed with its contents hidden, and the only mention on the page is the panel's one heading",
-                  f.get("lines") == 0 and f.get("open") is False and f.get("inner") == 0 and f.get("pill") == 0 and f.get("slim") == 0 and f.get("said") == 1 and f.get("sw") == "false"
+            check("guide, Skydive never switched on: no Skydive line anywhere, the panel is closed with its contents hidden, and the only mentions on the page are the panel's one heading and the link to it at the top",
+                  f.get("lines") == 0 and f.get("open") is False and f.get("inner") == 0 and f.get("pill") == 0 and f.get("slim") == 0 and f.get("said") == 2 and f.get("sw") == "false"
                   and f.get("summary") == "Have Skydive in ChatGPT? Let it do the setup for you.", f)
             op = o.get("opened", {})
             check("guide: the opened panel says who can use it, the sentence to say, what stays with the member, how to stop it, and links to the Skydive page",
