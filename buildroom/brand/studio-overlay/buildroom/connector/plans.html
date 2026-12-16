@@ -54,6 +54,7 @@ h1 em{font-style:normal;background:linear-gradient(180deg,var(--gold1),var(--gol
 .terms2 .k{font:700 12.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#aab3cf}
 .terms2 .v{font:800 44px/1.05 var(--display);letter-spacing:-.03em;color:#fff;margin:8px 0 2px}
 .terms2 .d{font:600 16px/1.3 var(--sans);color:#dfe4f3}
+#offer{scroll-margin-top:16px}
 .btn.big{width:100%;font-size:19px;padding:17px 26px}
 .lede .trialnote{font-size:15.5px;line-height:1.5;color:#dfe4f3;margin:12px 2px 0}
 .close .trialnote{font-size:16px;color:#aab3cf;margin:14px 0 0}
@@ -132,7 +133,7 @@ footer{padding:34px 0 46px;color:var(--mute);font-size:15px}
   <div class="wrap">
     <div class="top">
       <a class="brand" href="/" aria-label="AI Momentum Studio by AI Momentum Labs"><b>AI MOMENTUM <i>STUDIO</i></b><span>AI Momentum Labs</span></a>
-      <div class="row"><a class="btn ghost small" href="/guide">See every tool</a><!--trial--><a class="btn gold small" href="{{TRIAL_URL}}">Start for $1</a><!--/trial--><!--notrial--><a class="btn gold small" href="#plans">See the plans</a><!--/notrial--></div>
+      <div class="row"><a class="btn ghost small" href="/guide">See every tool</a><!--trial--><a class="btn gold small" href="#offer">See the $1 offer and terms</a><!--/trial--><!--notrial--><a class="btn gold small" href="#plans">See the plans</a><!--/notrial--></div>
     </div>
     <div class="lede">
       <div class="lead-copy">
@@ -145,7 +146,7 @@ footer{padding:34px 0 46px;color:var(--mute);font-size:15px}
           <div class="clock" data-end="{{PROMO_END_ISO}}"><span class="ck">Sale ends</span><span class="cd">{{PROMO_END}}</span><span class="cl"></span></div>
           <p class="pn">AI Momentum Studio is a new product, not a custom GPT. Its setup steps today are for Claude, on a paid plan.</p>
         </div><!--/promo-->
-        <!--trial--><div class="offer">
+        <!--trial--><div class="offer" id="offer">
           <div class="terms2">
             <div class="t1"><span class="k">Today</span><span class="v">$1</span><span class="d">for your first 30 days</span></div>
             <div class="t2"><span class="k">After 30 days</span><span class="v">$47</span><span class="d">a month, until you cancel</span></div>

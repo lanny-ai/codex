@@ -504,7 +504,7 @@ index 719dddc..8927327 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index b934f90..9990d7b 100644
+index b934f90..b458b52 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -804,6 +804,11 @@ console.log(JSON.stringify(out));await b.close();})();
@@ -961,8 +961,8 @@ index b934f90..9990d7b 100644
 +            check("plans page: a trial link that is not https does not show it", is_guide(page("/")) and page("/plans") == "HTTP 404")
 +            os.environ["BUILDROOM_PLAN_TRIAL_URL"] = "https://buy.example.test/trial"
 +            tp = page("/")
-+            check("plans page: the trial link alone shows it at the root and /plans, every button goes to the trial",
-+                  tp == page("/plans") and not is_guide(tp) and tp.count('href="https://buy.example.test/trial"') == 4
++            check("plans page: the trial link alone shows it at the root and /plans; the top button goes to the terms, every other button to the trial",
++                  tp == page("/plans") and not is_guide(tp) and tp.count('href="https://buy.example.test/trial"') == 3 and 'href="#offer">See the $1 offer and terms</a>' in tp
 +                  and "buy.example.test/month" not in tp and "buy.example.test/year" not in tp and "{{" not in tp)
 +            check("plans page: with only the trial it shows no monthly or yearly card and no empty link",
 +                  'id="buy-trial"' in tp and 'id="buy-month"' not in tp and 'id="buy-year"' not in tp and 'href=""' not in tp)
