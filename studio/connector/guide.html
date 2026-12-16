@@ -154,6 +154,7 @@ kbd{font:700 13px/1 var(--mono);padding:3px 7px;border-radius:6px;border:1px sol
 .setup-hidden .lede{padding:20px 0 26px}.setup-hidden h1{font-size:clamp(28px,4vw,42px);margin:12px 0 0}
 .setup-hidden .bar{margin-top:18px}
 #setup,#example,#find{scroll-margin-top:12px}
+#setup-slim .linkbtn+.linkbtn{margin-left:14px}
 .view{display:inline-flex;flex:none;gap:2px;padding:3px;border-radius:999px;background:#fff;border:1px solid var(--line)}
 .view button{appearance:none;border:0;cursor:pointer;background:transparent;color:var(--ink2);font:600 14px/1 var(--sans);padding:8px 12px;border-radius:999px}
 .view button[aria-pressed="true"]{background:var(--navy);color:#fff}
@@ -165,6 +166,27 @@ kbd{font:700 13px/1 var(--mono);padding:3px 7px;border-radius:6px;border:1px sol
 .card.open .toggle svg{transform:rotate(180deg)}
 .card.hit{outline:3px solid var(--gold2);outline-offset:2px}
 .card{scroll-margin-top:calc(var(--bar,136px) + 60px)}
+
+/* ---------- Skydive: one closed panel in the setup steps; the lines on the tools show only when switched on ---------- */
+.sky{margin-top:18px;padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow);scroll-margin-top:12px}
+.sky>summary{padding:16px 22px;font:700 16.5px/1.4 var(--sans);color:var(--ink)}
+.sky>summary:focus-visible,.switch:focus-visible,.skypill:focus-visible,.skyline a:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.sky .in{display:grid;gap:12px;padding:0 22px 22px;color:var(--ink2);font-size:16px}
+.sky .in p{margin:0}.sky .in a{color:#b4530a;font-weight:700}
+.sky .in>*,.skyline>*{min-width:0}.sky .in .say q,.skyline .say q{min-width:0;overflow-wrap:anywhere}
+.sky .in .say{width:auto;justify-self:start;max-width:100%}
+.switch{appearance:none;cursor:pointer;justify-self:start;display:inline-flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 15.5px/1.3 var(--sans);padding:10px 16px 10px 10px;border-radius:999px}
+.switch i{flex:none;position:relative;width:42px;height:24px;border-radius:999px;background:#c9d0e2;transition:background .12s}
+.switch i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .12s}
+.switch[aria-checked="true"] i{background:var(--ok)}.switch[aria-checked="true"] i:after{transform:translateX(18px)}
+.skypill{appearance:none;cursor:pointer;flex:none;border:1px solid var(--navy);background:var(--navy);color:#fff;font:600 14px/1 var(--sans);padding:9px 13px;border-radius:999px}
+.skypill[hidden]{display:none}
+.skyline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:10px;border-top:1px dashed var(--line);font-size:14.5px}
+.skyline .tag{font:800 11.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#b4530a}
+.skyline .say{flex:1 1 260px;width:auto;min-width:0;font:600 14.5px/1.35 var(--sans);padding:9px 12px}
+.skyline a{color:#b4530a;font-weight:700}
+.list .card .skyline,.onego .skyline{grid-column:1/-1}
+.onego .skyline{border-top-color:#f0c79a}.onego .skyline .say{font:600 14.5px/1.35 var(--sans);padding:9px 12px;background:linear-gradient(180deg,#f8f9fd,#eef1f9);border-color:#d8deee}
 
 /* ---------- list view: one line per tool, open for the rest ---------- */
 .list .grid{grid-template-columns:1fr;gap:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
@@ -214,7 +236,7 @@ footer a{color:var(--gold2)}
   .jump{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}.jump::-webkit-scrollbar{display:none}.jump a{flex:none}
   .door b{font-size:21px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}.switch i,.switch i:after{transition:none}}
 
 /* ---------- print: a clean reference sheet ---------- */
 @page{size:Letter;margin:0.55in}
@@ -291,7 +313,7 @@ footer a{color:var(--gold2)}
       <div class="stat"><b id="n2">50</b><span data-i18n="st1">guided tools, each a full working build</span></div>
       <div class="stat"><b>1</b><span data-i18n="st2">personal link, added to Claude once</span></div>
       <div class="stat"><b>26</b><span data-i18n="st3">sections in the Studio File that remembers your business</span></div>
-      <div class="stat"><b id="upd">Dec 15</b><span data-i18n="st4">last updated, 2026</span></div>
+      <div class="stat"><b id="upd">Dec 16</b><span data-i18n="st4">last updated, 2026</span></div>
     </div>
   </div>
   <div class="edge"></div>
@@ -309,7 +331,7 @@ footer a{color:var(--gold2)}
     <a class="door" href="#find"><span class="tag" data-i18n="d2t">Already set up</span><b data-i18n="d2h">Find the tool you need</b><small data-i18n="d2p">Type what you need in your own words, or pick an area. Press <kbd>/</kbd> anywhere on this page to search.</small><span class="go" data-i18n="d2g">Find a tool</span></a>
   </div>
 </section>
-<p class="wrap screen" id="setup-slim"><span data-i18n="ss">The setup steps and the example are hidden.</span> <button class="linkbtn" type="button" id="show-setup" data-i18n="sh">Show them</button></p>
+<p class="wrap screen" id="setup-slim"><span data-i18n="ss">The setup steps and the example are hidden.</span> <button class="linkbtn" type="button" id="show-setup" data-i18n="sh">Show them</button><button class="linkbtn" type="button" id="sky-slim" aria-pressed="false" data-i18n="skl">Show Skydive lines</button></p>
 <section class="wrap screen" id="setup">
   <h2 class="h2" data-i18n="s0h">Start in three steps</h2>
   <p class="sub" data-i18n="s0p">About ten minutes, one time. After that you only talk to Claude.</p>
@@ -324,6 +346,19 @@ footer a{color:var(--gold2)}
     <span class="go" data-i18n="go">Start here</span>
   </a>
   <div class="note" data-i18n="note"><b>Two things that save trouble.</b> Your link goes into Claude, not your web browser, and it is yours alone. And if you already have a filled-in Studio File, attach it to the chat or open Claude in its folder, so the tools start from what you have already built.</div>
+  <details class="sky" id="skydive-panel">
+    <summary data-i18n="sk0">Have Skydive in ChatGPT? Let it do the setup for you.</summary>
+    <div class="in">
+      <p data-i18n="sk1">Skydive is a new feature of the ChatGPT desktop app. It watches your screen and works your Mac for you while you talk. It needs a Mac (macOS 26 or later) and ChatGPT Pro or a Business Premium seat. It is not on Windows yet.</p>
+      <p data-i18n="sk2"><b>Say this to Skydive, or copy it and type it:</b></p>
+      <span id="skysay"></span>
+      <p data-i18n="sk3"><b>You still do two things yourself:</b> sign in to your own accounts, and say yes when it pauses to ask. It is told not to act on LinkedIn, Instagram, Facebook or YouTube. That stays with you, to keep your accounts safe.</p>
+      <p data-i18n="sk4"><b>To stop it:</b> press Stop, press Esc twice, or move your mouse.</p>
+      <p data-i18n="sk5">Skydive is new, and these instructions have not been tested on every Mac and app version. Watch the first run. <a href="/skydive">Everything Skydive can do for you, and what it is told never to do</a></p>
+      <button class="switch" type="button" id="sky-switch" role="switch" aria-checked="false"><i aria-hidden="true"></i><span data-i18n="sk6">Show Skydive lines on every tool</span></button>
+      <p data-i18n="sk7">No Skydive? Leave this closed. Every step and every tool works the same without it.</p>
+    </div>
+  </details>
 </section>
 
 <section class="wrap screen" id="example">
@@ -350,6 +385,7 @@ footer a{color:var(--gold2)}
       <button type="button" data-view="cards" aria-pressed="false" data-i18n="vc">Full cards</button>
       <button type="button" data-view="az" aria-pressed="false" data-i18n="va">A to Z</button>
     </div>
+    <button class="skypill" type="button" id="sky-pill" hidden></button>
     <span class="count" id="count" aria-live="polite"></span>
   </div>
 </div>
@@ -379,7 +415,7 @@ footer a{color:var(--gold2)}
 </footer>
 
 <script>
-const UPDATED = "2026-12-15", RELEASE = "November 15, 2026";
+const UPDATED = "2026-12-16", RELEASE = "November 15, 2026";
 // [key, name, blurb, optional one command that runs the whole area: [phrase, what it does], optional order of its tools]
 const CATS = [
   ["foundation", "Build your foundation", "These fill your Studio File, which every other tool reads. Do them first, in this order.",
@@ -574,18 +610,30 @@ const ES = {
  f1h: "Lo que AI Momentum Studio hace y lo que no hace",
  f1p: "Las herramientas están hechas para usar tus propios datos. No inventan números, testimonios ni credenciales, y no prometen prospectos, citas ni ingresos. Tu Studio File y todo lo que creas se quedan en tu propia computadora.",
  f2p: "Necesitas Claude con un plan de pago. Algunas herramientas usan tus propias cuentas para terminar el trabajo, como un CRM para los embudos o un servicio de imágenes y video para los anuncios.",
- f3p: "De AI Momentum Labs, para los miembros de AI Momentum Studio.", f4a: "Obtén tu enlace personal"
+ f3p: "De AI Momentum Labs, para los miembros de AI Momentum Studio.", f4a: "Obtén tu enlace personal",
+ skl: "Mostrar las frases de Skydive", sk0: "¿Tienes Skydive en ChatGPT? Deja que haga la configuración por ti.",
+ sk1: "Skydive es una función nueva de la app de escritorio de ChatGPT. Ve tu pantalla y maneja tu Mac por ti mientras hablas. Necesita una Mac (macOS 26 o posterior) y ChatGPT Pro o un puesto Business Premium. Todavía no está en Windows.",
+ sk2: "<b>Dile esto a Skydive, o cópialo y escríbelo:</b>",
+ sk3: "<b>Tú sigues haciendo dos cosas:</b> iniciar sesión en tus propias cuentas y decir que sí cuando se detiene a preguntar. Tiene instrucción de no actuar en LinkedIn, Instagram, Facebook ni YouTube. Eso sigue en tus manos, para mantener tus cuentas seguras.",
+ sk4: "<b>Para detenerlo:</b> presiona Stop, presiona Esc dos veces o mueve el ratón.",
+ sk5: 'Skydive es nuevo, y estas instrucciones no se han probado en todas las Mac ni en todas las versiones de las apps. Observa la primera vez. <a href="/skydive">Todo lo que Skydive puede hacer por ti, y lo que tiene instrucción de no hacer nunca</a>',
+ sk6: "Mostrar las frases de Skydive en cada herramienta",
+ sk7: "¿No tienes Skydive? Deja esto cerrado. Cada paso y cada herramienta funcionan igual sin él."
 };
 // words the page writes as it runs
 const T = {
  en: {locale:"en-US", does:"What it does", why:"Why it matters", more:n => `${n} more things you can say`, copy:"Copy", copied:"Copied", copyLabel:"Copy the phrase: ", badge:"NEW",
       best:"Best matches", bestp:"The closest fit is first. Each one shows the words that start it.", count:(s, n) => s === n ? `${n} tools` : `${s} of ${n} tools`,
       find:"Find me a tool for", need:"what I need", first:"I'm new here. Help me get started.", show:"Show details for ", az:"All tools, A to Z", azp:"Every tool by name. Type in the search box to narrow it.", all:"All", fresh:"New", tool:"Tool", sayth:"Say this", also:"Also: ", onego:"One command for all of it", onegop:"One command for all of it:",
+      skyinstall:"Open studio.aimomentumlabs.com/skydive, read it, and set up AI Momentum Studio for me.", skysay:n => `Open studio.aimomentumlabs.com/skydive, find “${n}”, and run it with me.`,
+      skywhat:"What Skydive does for this", skyshow:"Show Skydive lines", skyhide:"Hide Skydive lines", skypill:"Skydive lines: on", skypilll:"Skydive lines are on. Turn them off.",
       pmeta:(n, d) => `${n} tools · updated ${d}`, foot:(d, r) => `Updated ${d}. Latest release: ${r}.`,
       pfoot:(n, r) => `AI Momentum Studio, from AI Momentum Labs. ${n} tools as of the ${r} release. This sheet was printed from the live guide, which always shows the current list. The tools use your own facts and do not promise leads, bookings or revenue.`},
  es: {locale:"es", does:"Qué hace", why:"Por qué importa", more:n => `${n} frases más que puedes decir`, copy:"Copiar", copied:"Copiado", copyLabel:"Copiar la frase: ", badge:"NUEVO",
       best:"Mejores coincidencias", bestp:"La más cercana va primero. Cada una muestra las palabras que la inician.", count:(s, n) => s === n ? `${n} herramientas` : `${s} de ${n} herramientas`,
       find:"Encuéntrame una herramienta para", need:"lo que necesito", first:"Soy nuevo aquí. Ayúdame a empezar.", show:"Mostrar los detalles de ", az:"Todas las herramientas, de la A a la Z", azp:"Cada herramienta por su nombre. Escribe en el buscador para acortar la lista.", all:"Todas", fresh:"Nuevas", tool:"Herramienta", sayth:"Di esto", also:"También: ", onego:"Un solo comando para todo", onegop:"Un solo comando para todo:",
+      skyinstall:"Abre studio.aimomentumlabs.com/skydive, léelo y configura AI Momentum Studio por mí.", skysay:n => `Abre studio.aimomentumlabs.com/skydive, busca “${n}” y ejecútalo conmigo.`,
+      skywhat:"Qué hace Skydive en esta", skyshow:"Mostrar las frases de Skydive", skyhide:"Ocultar las frases de Skydive", skypill:"Frases de Skydive: activadas", skypilll:"Las frases de Skydive están activadas. Desactivarlas.",
       pmeta:(n, d) => `${n} herramientas · actualizado el ${d}`, foot:(d, r) => `Actualizado el ${d}. Última versión: ${r}.`,
       pfoot:(n, r) => `AI Momentum Studio, de AI Momentum Labs. ${n} herramientas en la versión del ${r}. Esta hoja se imprimió desde la guía en vivo, que siempre muestra la lista actual. Las herramientas usan tus propios datos y no prometen prospectos, citas ni ingresos.`}
 };
@@ -650,12 +698,16 @@ function find(raw){
   const most = Math.max(0, ...scored.map(x => x.hit));
   return scored.filter(x => x.hit >= Math.max(1, most - 1) && x.total >= 2).sort((a, b) => b.total - a.total).map(x => x.t);
 }
+// Skydive mode: off unless this viewer switched it on. When on, each tool gains one line: the sentence to say to Skydive, and a link to that tool's part of the Skydive page.
+const KKEY = "studio-skydive";
+let SKYON = false;
+const skyLine = (slug, name) => SKYON ? `<div class="skyline"><span class="tag">Skydive</span>${sayBtn(L().skysay(name))}<a href="/skydive${LANG === "es" ? "?lang=es" : ""}#${slug}">${esc(L().skywhat)}</a></div>` : "";
 const card = t => { const [name, cmd, what, why, more] = say(t), l = L();
   return `<article class="card${t[6] ? " new" : ""}${OPEN.has(t[1]) ? " open" : ""}" id="${t[1]}">
         <h3>${esc(name)}${t[6] ? `<span class="badge">${l.badge}</span>` : ""}</h3>${sayBtn(cmd)}
         <dl><div class="row"><dt>${l.does}</dt><dd>${esc(what)}</dd></div><div class="row why"><dt>${l.why}</dt><dd>${esc(why)}</dd></div></dl>
         ${more ? `<details><summary>${esc(l.more(more.length))}</summary><div class="more">${more.map(sayBtn).join("")}</div></details>` : ""}
-        <button class="toggle" type="button" aria-expanded="${OPEN.has(t[1])}" aria-label="${esc(l.show + name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="toggle" type="button" aria-expanded="${OPEN.has(t[1])}" aria-label="${esc(l.show + name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${skyLine(t[1], t[2])}
       </article>`; };
 const OPEN = new Set(), VKEY = "studio-view", SKEY = "studio-setup";
 let VIEW = "list";
@@ -663,7 +715,7 @@ let VIEW = "list";
 const inArea = c => { const ts = TOOLS.filter(t => t[0] === c[0]), o = c[4]; return o ? ts.sort((a, b) => o.indexOf(a[1]) - o.indexOf(b[1])) : ts; };
 const catName = c => LANG === "es" ? CATS_ES[c[0]] : [c[1], c[2], c[3]];
 // an area's one command, shown under its heading: the phrase to copy and a line on what it runs
-const oneGo = c => { const one = catName(c)[2]; return one ? `<div class="onego"><span class="tag">${esc(L().onego)}</span>${sayBtn(one[0])}<p>${esc(one[1])}</p></div>` : ""; };
+const oneGo = c => { const one = catName(c)[2]; return one ? `<div class="onego"><span class="tag">${esc(L().onego)}</span>${sayBtn(one[0])}<p>${esc(one[1])}</p>${skyLine(c[0], c[3][0])}</div>` : ""; };
 // someone who types an area's command into the search ("build my foundation") is shown that command above the matches
 const ASKS = CATS.filter(c => c[3]).map(c => [c, (NEEDS.find(n => n[1][0] === "autopilot" && n[0].includes("foundation")) || [])[0]]).filter(x => x[1]).map(([c, re]) => [c, new RegExp(re)]);
 
@@ -736,10 +788,27 @@ function setSetup(hidden, remember){
 }
 $("hide-setup").addEventListener("click", () => { setSetup(true, true); $("find").scrollIntoView(); $("q").focus({preventScroll: true}); });
 $("show-setup").addEventListener("click", () => { setSetup(false, true); $("setup").scrollIntoView(); });
+// Skydive lines: one switch in the setup panel, one link beside "Show them" when the setup is hidden, and a pill in the search bar while they are on
+function showSky(){
+  const l = L();
+  $("sky-switch").setAttribute("aria-checked", SKYON);
+  $("sky-slim").textContent = SKYON ? l.skyhide : l.skyshow; $("sky-slim").setAttribute("aria-pressed", SKYON);
+  $("sky-pill").hidden = !SKYON; $("sky-pill").textContent = SKYON ? l.skypill + " \u00d7" : ""; if (SKYON) $("sky-pill").setAttribute("aria-label", l.skypilll); else $("sky-pill").removeAttribute("aria-label");
+  $("skysay").innerHTML = sayBtn(l.skyinstall);
+}
+function setSky(on){
+  SKYON = !!on;
+  try { localStorage.setItem(KKEY, SKYON ? "on" : "off"); } catch (e) {}
+  showSky(); render(); setBar();
+}
+$("sky-switch").addEventListener("click", () => setSky(!SKYON));
+$("sky-slim").addEventListener("click", () => setSky(!SKYON));
+$("sky-pill").addEventListener("click", () => setSky(false));
 // links inside the page: open what is hidden, show the tool that was asked for, and put the cursor in the search box
 function go(hash){
   const id = decodeURIComponent(String(hash || "").replace(/^#/, "")); if (!id) return false;
-  if (id === "setup" || id === "example") setSetup(false, false);
+  if (id === "setup" || id === "example" || id === "skydive-panel") setSetup(false, false);
+  if (id === "skydive-panel") $("skydive-panel").open = true;
   const tool = TOOLS.find(t => t[1] === id), isCat = id === "matches" || CATS.some(c => c[0] === id);
   if (tool || isCat){
     $("q").value = ""; if (isCat && VIEW === "az") setView("list", false);
@@ -788,8 +857,9 @@ function setLang(lang, remember){
   $("foot").textContent = l.foot(pretty(), release());
   $("hintsay").innerHTML = sayBtn(l.find);
   $("firstsay").innerHTML = sayBtn(l.first);
+  showSky();
   // links to the other pages carry the language, so the Start Here page opens in the same one
-  document.querySelectorAll('a[href^="/start"]').forEach(a => { a.href = a.getAttribute("href").split("?")[0] + (es ? "?lang=es" : ""); });
+  document.querySelectorAll('a[href^="/start"], .sky a[href^="/skydive"]').forEach(a => { a.setAttribute("href", a.getAttribute("href").split("?")[0] + (es ? "?lang=es" : "")); });
   render(); printable(); setBar();
   if (remember){
     try { localStorage.setItem(LKEY, LANG); } catch (e) {}
@@ -800,6 +870,8 @@ $("lang").addEventListener("click", e => { const b = e.target.closest("button[da
 try { setView(localStorage.getItem(VKEY) || "list", false); } catch (e) { setView("list", false); }
 try { setSetup(localStorage.getItem(SKEY) === "hidden", false); } catch (e) {}
 try { const q0 = new URL(location.href).searchParams.get("q"); if (q0) $("q").value = q0.slice(0, 120); } catch (e) {}
+try { SKYON = localStorage.getItem(KKEY) === "on"; } catch (e) {}
+try { if (new URL(location.href).searchParams.get("skydive") === "1"){ SKYON = true; try { localStorage.setItem(KKEY, "on"); } catch (e) {} } } catch (e) {}
 setLang(pickLang(), false);
 if (location.hash) go(location.hash);
 </script>

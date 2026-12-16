@@ -13,6 +13,7 @@ Start with [`BUSINESS-FILE-SPEC.md`](BUSINESS-FILE-SPEC.md) for the design, rule
 | `shared/business-file-protocol.md` | The behavioral contract every skill embeds (canonical copy). |
 | `curriculum/` | Raw STEP1/STEP2 curriculum pairs authored here, before packaging. |
 | `skills/` | Skill sources. Each `references/knowledge-base.md` and `references/prompt-system.md` is a byte-identical copy of the week's original STEP1/STEP2 files. |
+| `connector/skydive.html` | Skydive mode (2026-12-16), served at `/skydive` beside the guide (`connector/guide.html`) and the Start Here page: what a builder with Skydive in the ChatGPT app says, and the operator's manual Skydive itself reads (standing rules, the install runbook, and one part for each of the fifty tools). Not a tool: the count stays fifty, and everything works the same without it. |
 | `build-skills.sh` | Packages every skill into an installable `.skill` (a zip). Refuses to package drafts with unresolved `TODO-REVIEW` markers. |
 | `generate-skill.py` | Scaffolds a new weekly skill from a raw STEP1/STEP2 curriculum pair. |
 | `rollout/` | Builder-facing launch assets: Quick Start HTML, the Rent Calculator (September W1 giveaway; exports a §9 block), the AI Momentum Studio one-pager, builder README, facilitator run-of-show. |

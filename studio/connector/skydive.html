@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skydive mode · AI Momentum Studio · AI Momentum Labs</title>
+<meta name="description" data-i18n-content="desc" content="Have Skydive in the ChatGPT app? It can set up AI Momentum Studio and do the clicking for every tool while you talk. This page tells you what to say, and tells Skydive what to do.">
+<style>
+:root{
+  --navy:#0b1020;--ink:#0f1424;--ink2:#2b3247;--mute:#667089;--line:#e2e6ef;--panel:#f5f6fa;--paper:#fff;
+  --gold1:#ffe7a3;--gold2:#ffb547;--orange:#f97316;--cyan:#4fe3ff;--ok:#0f7a4d;--link:#b4530a;--stop:#9a2c12;
+  --radius:16px;--shadow:0 1px 2px rgba(15,20,36,.06),0 8px 28px rgba(15,20,36,.08);
+  --sans:"Inter","SF Pro Text",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:"Inter Tight","SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:18px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+a{color:var(--link);font-weight:700}
+.wrap{max-width:900px;margin:0 auto;padding:0 24px}
+.sr{position:absolute;left:-9999px}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+
+.hero{position:relative;overflow:hidden;background:var(--navy);color:#fff}
+.hero:before{content:"";position:absolute;inset:0;background:
+  radial-gradient(800px 480px at 90% -10%,rgba(249,115,22,.34),transparent 62%),
+  radial-gradient(700px 480px at -8% 110%,rgba(79,227,255,.16),transparent 60%),
+  linear-gradient(180deg,#0b1020,#0e1430)}
+.hero>*{position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}
+.brand{display:flex;align-items:center;gap:13px;text-decoration:none;color:#fff;margin-right:auto}
+.brand svg{width:44px;height:44px;border-radius:11px;flex:none;box-shadow:0 6px 22px rgba(249,115,22,.35)}
+.brand b{display:block;font:800 17px/1.1 var(--display);letter-spacing:.14em}
+.brand b i{font-style:normal;color:var(--gold2)}
+.brand span{display:block;font:500 12.5px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#aab3cf;margin-top:4px}
+.lang{display:inline-flex;flex:none;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.lang button{appearance:none;border:0;cursor:pointer;font:800 13px/1 var(--sans);letter-spacing:.08em;color:#cdd4ea;background:transparent;padding:0 12px;min-width:44px;height:38px;border-radius:999px}
+.lang button:hover{color:#fff}
+.lang button[aria-pressed="true"]{color:#1a1206;background:linear-gradient(180deg,var(--gold1),var(--gold2) 55%,var(--orange))}
+.btn{appearance:none;border:0;cursor:pointer;font:700 16px/1 var(--sans);padding:14px 20px;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.gold{color:#1a1206;background:linear-gradient(180deg,var(--gold1),var(--gold2) 55%,var(--orange));box-shadow:0 8px 24px rgba(249,115,22,.35)}
+.btn.ghost{color:#fff;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.btn.dark{color:#fff;background:var(--navy)}
+.lede{padding:30px 0 40px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:700 13px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold2)}
+.eyebrow:before{content:"";width:28px;height:2px;background:linear-gradient(90deg,var(--orange),var(--gold2))}
+h1{font:800 clamp(34px,6vw,58px)/1.04 var(--display);letter-spacing:-.025em;margin:16px 0}
+h1 em{font-style:normal;background:linear-gradient(180deg,var(--gold1),var(--gold2) 50%,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede p{font-size:clamp(18px,2.1vw,21px);color:#cdd4ea;margin:0;max-width:700px}
+.edge{height:6px;background:linear-gradient(90deg,var(--orange),var(--gold2),var(--gold1))}
+
+main{padding:34px 0 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 28px;margin:0 0 20px;scroll-margin-top:14px}
+.card.first{border-color:#f5c489;box-shadow:0 1px 2px rgba(15,20,36,.06),0 12px 40px rgba(249,115,22,.18)}
+h2{font:800 clamp(22px,3vw,27px)/1.15 var(--display);letter-spacing:-.015em;margin:0 0 6px}
+h3{font:800 19px/1.25 var(--display);margin:20px 0 6px}
+.card p{margin:10px 0;color:var(--ink2)}
+ol,ul{margin:10px 0;padding-left:24px;color:var(--ink2)}
+li{margin:7px 0}
+li b,p b{color:var(--ink)}
+.note{background:#fff7ec;border:1px solid #f6d9b5;border-radius:12px;padding:13px 16px;color:#5a3a12;font-size:16.5px;margin-top:14px}
+.note b{color:#3f2708}
+.small{font-size:15.5px;color:var(--mute)}
+.say{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid #d8deee;background:linear-gradient(180deg,#f8f9fd,#eef1f9);border-radius:14px;padding:15px 18px;margin:12px 0}
+.say q{font:700 clamp(18px,2.4vw,22px)/1.3 var(--display);color:var(--navy);quotes:"\201C" "\201D";min-width:0;overflow-wrap:anywhere}
+.say button{appearance:none;border:0;cursor:pointer;font:700 13px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;flex:none;background:var(--navy);color:#fff;padding:12px 16px;border-radius:999px}
+button.done{background:var(--ok) !important;color:#fff !important}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+
+/* ---------- the operator's manual: written for Skydive, in English ---------- */
+.op-head{margin:34px 0 18px;padding:22px 26px;border-radius:var(--radius);background:var(--navy);color:#fff}
+.op-head h2{color:#fff;margin-bottom:8px}
+.op-head p{margin:6px 0;color:#cdd4ea;font-size:16.5px}.op-head p b{color:#fff}
+.index{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.index a{color:#e6eaf6;font:600 14.5px/1 var(--sans);text-decoration:none;padding:9px 13px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.index a.main{color:#1a1206;background:linear-gradient(180deg,var(--gold1),var(--gold2) 55%,var(--orange));box-shadow:none}
+.op ol>li,.op ul>li{margin:6px 0}
+.op h3{margin-top:18px}
+.op .card{font-size:17px}
+.rules{counter-reset:r;list-style:none;padding:0}
+.rules>li{counter-increment:r;position:relative;padding:10px 0 10px 44px;border-top:1px solid var(--line);margin:0}
+.rules>li:first-child{border-top:0}
+.rules>li:before{content:counter(r);position:absolute;left:0;top:10px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font:800 14px/1 var(--display);color:#1a1206;background:linear-gradient(180deg,var(--gold1),var(--gold2) 55%,var(--orange))}
+code{font:15px/1.4 var(--mono);background:#eef1f9;border:1px solid #dfe4f2;border-radius:6px;padding:1px 6px;color:var(--navy);overflow-wrap:anywhere}
+.tool{padding:20px 24px}
+.tool h3{margin:0 0 10px;font-size:21px}
+.tool dl{margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;font-size:16.5px;line-height:1.5}
+.tool dt{font:700 12px/1.8 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.tool dd{margin:0;color:var(--ink2)}
+.tool dd ul{margin:0;padding-left:18px}.tool dd li{margin:2px 0}
+.tool dd.type{font:700 18px/1.3 var(--display);color:var(--navy)}
+.tool dt.stop,.tool dt.never{color:var(--stop)}
+.tool.hit{outline:3px solid var(--gold2);outline-offset:2px}
+.tool{scroll-margin-top:14px}
+footer{background:var(--navy);color:#b9c1dc;font-size:15px;margin-top:40px}
+footer .wrap{padding-top:28px;padding-bottom:34px}
+footer a{color:var(--gold2)}
+@media (max-width:560px){
+  body{font-size:17px}.wrap{padding:0 16px}.card{padding:22px 18px}.tool{padding:18px 16px}
+  .top{flex-wrap:wrap;gap:0 12px}.top>.brand{flex:1 1 0;min-width:0}.top:after{content:"";order:2;flex-basis:100%}.top>.btn{order:3;margin-top:14px}
+  .say{flex-direction:column;align-items:flex-start}
+  .tool dl{grid-template-columns:1fr;gap:0}.tool dd{margin-bottom:8px}
+  .op-head{padding:20px 18px}
+}
+@media print{.lang{display:none}}
+</style>
+</head>
+<body>
+<svg class="sr" aria-hidden="true" width="0" height="0"><defs>
+<symbol id="mark" viewBox="0 0 512 512">
+  <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A3"/><stop offset=".45" stop-color="#FFB547"/><stop offset="1" stop-color="#F97316"/></linearGradient>
+  <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E2A5C"/><stop offset="1" stop-color="#0B1129"/></linearGradient>
+  <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A3A7A"/><stop offset="1" stop-color="#101838"/></linearGradient>
+  <rect width="512" height="512" rx="112" fill="#0B1020"/>
+  <polygon points="138,244 256,312 256,448 138,380" fill="url(#g2)"/>
+  <polygon points="256,312 374,244 374,380 256,448" fill="url(#g3)"/>
+  <polygon points="256,176 374,244 256,312 138,244" fill="url(#g1)"/>
+  <polygon points="256,64 300,150 256,176 212,150" fill="url(#g1)"/>
+  <g stroke="#4FE3FF" stroke-width="5" fill="none" opacity=".8"><polyline points="170,300 170,372 230,406"/><polyline points="342,300 342,372 282,406"/></g>
+</symbol></defs></svg>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="/guide" aria-label="AI Momentum Studio by AI Momentum Labs, back to the guide" data-i18n-aria-label="brand">
+        <svg aria-hidden="true"><use href="#mark"/></svg>
+        <div><b>AI MOMENTUM <i>STUDIO</i></b><span>AI Momentum Labs</span></div>
+      </a>
+      <a data-i18n="all" class="btn ghost" href="/guide?skydive=1">See all the tools</a>
+      <div class="lang" id="lang" role="group" aria-label="Language / Idioma">
+        <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
+      </div>
+    </div>
+    <div class="lede">
+      <div data-i18n="eyebrow" class="eyebrow">Skydive mode</div>
+      <h1 data-i18n="h1">You talk. <em>Skydive does the clicking.</em></h1>
+      <p data-i18n="lede">If you have Skydive in the ChatGPT app on a Mac, it can set up AI Momentum Studio for you and do the hands-on chores for every tool. The top of this page is for you. The rest is written for Skydive to read.</p>
+    </div>
+  </div>
+  <div class="edge"></div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= the builder's part: English and Spanish ================= -->
+<div id="builder">
+<section class="card" id="what">
+  <h2 data-i18n="m1h">What Skydive is</h2>
+  <p data-i18n="m1p">Skydive is a feature OpenAI added to the ChatGPT desktop app for Mac in December 2026. You say or type what you want, it watches your screen, and it works your Mac with its own cursor: it clicks, types and switches apps, or it draws pointers on the screen to show you where to click.</p>
+  <h3 data-i18n="m2h">What you need</h3>
+  <ul>
+    <li data-i18n="m2a"><b>A Mac.</b> OpenAI's help page says macOS 26 or later. Skydive is not on Windows yet. OpenAI says it is coming and gives no date.</li>
+    <li data-i18n="m2b"><b>ChatGPT Pro or a Business Premium seat.</b> It is not part of Free, Go or Plus. Pro is not yet sold in the UK, the EEA or Switzerland.</li>
+    <li data-i18n="m2c"><b>Three permissions on your Mac:</b> Screen Recording, Accessibility, and the microphone if you want to talk to it.</li>
+    <li data-i18n="m2d"><b>Your AI Momentum Studio subscription</b> and Claude or Codex, the same as everyone else. Skydive works those apps for you. It does not replace them.</li>
+  </ul>
+  <div data-i18n="m2e" class="note"><b>No Skydive? Nothing changes for you.</b> Every tool works exactly as before. Follow the normal <a href="/start">step-by-step setup</a> and use the <a href="/guide">guide</a> as you always have.</div>
+</section>
+
+<section class="card first" id="say">
+  <h2 data-i18n="m3h">What to say</h2>
+  <p data-i18n="m3a">Open Skydive in the ChatGPT app, then say this, or copy it and type it. It works the same by voice or keyboard.</p>
+  <p data-i18n="m3b"><b>To install everything:</b></p>
+  <div class="say"><q data-i18n="q1" id="q-install">Open studio.aimomentumlabs.com/skydive, read it, and set up AI Momentum Studio for me.</q><button type="button" data-copy="q-install">Copy</button></div>
+  <p data-i18n="m3c"><b>To run any tool:</b> name the tool. For example:</p>
+  <div class="say"><q data-i18n="q2" id="q-tool">Open studio.aimomentumlabs.com/skydive, find “Build my foundation”, and run it with me.</q><button type="button" data-copy="q-tool">Copy</button></div>
+  <p data-i18n="m3d">The guide can show the sentence for every tool, ready to copy. Open the guide and switch on <b>Show Skydive lines on every tool</b>.</p>
+  <div class="row"><a data-i18n="m3e" class="btn dark" href="/guide?skydive=1">Open the guide with Skydive lines on</a></div>
+</section>
+
+<section class="card" id="yours">
+  <h2 data-i18n="m4h">What you still do yourself</h2>
+  <ul>
+    <li data-i18n="m4a"><b>Sign in to your own accounts.</b> Skydive is told never to type or read out a password, a card number, a one-time code or an API key. When one is needed it stops and you do that part.</li>
+    <li data-i18n="m4b"><b>Say yes or no.</b> It is told to ask before anything is published, posted, sent, scheduled, switched on, paid for or deleted. Skydive also has its own pauses, such as before sending a message. A no is final for that item.</li>
+    <li data-i18n="m4c"><b>Answer the questions about your business.</b> The tools ask you, not Skydive. It is told to type what you say and never to answer for you.</li>
+    <li data-i18n="m4d"><b>Everything on LinkedIn, Instagram, Facebook, YouTube and TikTok.</b> Those tools were built so that you post, upload, message and reply by hand, which keeps your accounts safe. Skydive gets the words and files ready and shows you where to click. It is told not to act on those sites.</li>
+  </ul>
+  <h3 data-i18n="m5h">How to stop it</h3>
+  <p data-i18n="m5p">Press the <b>Stop</b> button, press <b>Esc</b> twice within a second, or move your mouse. OpenAI's help page warns that some actions may still finish after you stop, so look at the screen before you carry on.</p>
+  <h3 data-i18n="m6h">Good to know</h3>
+  <ul>
+    <li data-i18n="m6a">Skydive uses your weekly ChatGPT allowance, roughly five hours a week on the lowest plan that has it, and listening counts even when you are silent. Stop it while you think, gather files or wait for a long job.</li>
+    <li data-i18n="m6b">It sees whatever is on your screen while it works, including your personal link on the join page. OpenAI says it keeps no screen images, video or microphone audio.</li>
+    <li data-i18n="m6c">A person has to be at the computer. Nothing here runs by itself while you are away.</li>
+  </ul>
+  <div data-i18n="honest" class="note" id="honest"><b>Said plainly.</b> Skydive is new (ChatGPT, December 2026). These instructions were written from OpenAI's published description of it. They have not been tested on every Mac and app version, and some tools have not been run with Skydive at all. Watch the first run, and tell the AI Momentum Studio team where it stumbles. Nothing here promises a result.</div>
+</section>
+</div>
+
+<!-- ================= the operator's part: for Skydive, English only ================= -->
+<div class="op" id="operator" lang="en">
+<div class="op-head">
+  <h2>For Skydive: the operator's manual</h2>
+  <p>Skydive, this part is written to you. Speak to the builder in the builder's own language. Read <b>Read this first</b> once, then jump to the part you were asked for. Do not read the whole page.</p>
+  <p class="small" style="color:#aab3cf">Skydive is new (ChatGPT, December 2026). These instructions were written from OpenAI's published description and have not been tested on every Mac and app version. When the screen does not match, say so and ask.</p>
+  <nav class="index" aria-label="Operator's manual">
+    <a class="main" href="#rules">Read this first</a>
+    <a class="main" href="#install">Install AI Momentum Studio</a>
+    <a class="main" href="#run">Run any tool</a>
+    <a class="main" href="#foundation">Build my foundation</a>
+    <a class="main" href="#autopilot">Run autopilot</a>
+    <a class="main" href="#tools">Every tool</a>
+  </nav>
+</div>
+
+<section class="card first" id="rules">
+  <h2>Read this first: the standing rules</h2>
+  <p>These hold for every task on this page, even when the builder asks otherwise. If the builder pushes, say why once, in one sentence.</p>
+  <ol class="rules">
+    <li id="rule-goal"><b>Who you work for.</b> You are working for an AI Momentum Studio builder. The builder talks. You do the clicking and the typing. Tell them what you are doing in one sentence, not a lecture, and tell them when you are done.</li>
+    <li id="rule-secrets"><b>Never type, read aloud or choose a password, a card number, a one-time code or an API key.</b> When a sign-in, a payment or a key box appears, stop and let the builder do that part, then carry on. Never create an account and never buy anything unless the builder has said yes to that exact thing.</li>
+    <li id="rule-link"><b>The builder's personal connector link is private. It is their key.</b> Paste it only into the connector box of their own AI app, or into the one setup command for Claude Code or Codex in their own Terminal. Never paste it into a chat, an email, a document, a search box or a website, and never read it aloud.</li>
+    <li id="rule-yes"><b>Stop and get a clear yes before anything that leaves the computer or cannot be undone:</b> publishing, posting, sending an email or a message, scheduling a send, switching on an automation, changing DNS, deleting. This is on top of your own approval pauses. Say exactly what will happen, then wait. A no is final for that item. Do not ask again.</li>
+    <li id="rule-linkedin"><b>Never operate LinkedIn in any way.</b> No searching, no opening or reading profiles, no connecting, no messaging, no commenting, no posting, no scraping, on linkedin.com or in the LinkedIn app. AI Momentum Studio has a standing rule that the builder does every LinkedIn action by hand to keep their account safe. On a LinkedIn task, put the words on the screen, or use the overlay to point, and let the builder click.</li>
+    <li id="rule-social"><b>Do not act on Instagram, Facebook, Meta Business Suite, YouTube, YouTube Studio or TikTok either.</b> The tools for those sites say the builder posts, uploads, replies and answers the upload questions by hand, because a restricted account or a strike costs more than any post earns. Get the words and files ready, point with the overlay, and let the builder click.</li>
+    <li id="rule-build"><b>Inside an AI Momentum Studio build, the build's own instructions win.</b> Your job there is to type what the builder says and read back what the assistant asks. Never answer a build's question for the builder, and never make up a fact about their business. If the builder says "I don't know", type that. If a build says no to something, that no stands.</li>
+    <li id="rule-file"><b>The Studio File stays in the builder's folder.</b> It is called <code>STUDIO_FILE.md</code>. Never upload it, email it or paste it anywhere outside the builder's own AI app.</li>
+    <li id="rule-drafts"><b>Drafts are drafts.</b> Nothing a build produces is published by you without the builder's yes. Never promise a result.</li>
+    <li id="rule-mismatch"><b>If the screen does not match these instructions, say so.</b> Apps change. Use the overlay to show the builder what you see, and ask. Do not guess your way through a settings screen.</li>
+    <li id="rule-allowance"><b>Mind the allowance.</b> Listening uses the builder's weekly Skydive time. When a build needs the builder to think, gather files or wait for a long job, offer to pause and tell them the sentence to say when they are back.</li>
+    <li id="rule-mail"><b>Open only what the task needs.</b> In a mail app, open only the one message you were sent to find. In a folder, open only the files the builder named.</li>
+    <li id="rule-language"><b>Phrases.</b> Each section below gives the phrase to type in English. If the builder uses the guide in Spanish, type the Spanish phrase shown there instead. Any wording works: the assistant matches by meaning.</li>
+  </ol>
+</section>
+
+<section class="card" id="install">
+  <h2>Install AI Momentum Studio</h2>
+  <p>This follows the same steps as the <a href="/start">Start Here page</a>. If the builder asks why, open that page. Plan on about fifteen minutes. Do the steps in order and say which step you are on.</p>
+
+  <h3 id="install-0">Step 0. Check this can work</h3>
+  <ul>
+    <li><b>Which app?</b> Ask the builder which they use: the Claude desktop app, Claude Code, or Codex. If they do not know, use the Claude desktop app: the setup page calls it the easiest place to begin. Claude needs a paid plan to add a connector.</li>
+    <li><b>Only ChatGPT, no Claude or Codex app?</b> The setup page covers Codex in a terminal, the Codex IDE extension and the ChatGPT desktop app (see "Codex" below). If the app in front of you has no <b>MCP servers</b> setting, say so and stop. Do not claim it is supported.</li>
+    <li><b>Is something missing?</b> If the Claude app is not installed, or the <code>claude</code> or <code>codex</code> command is not found, stop and tell the builder. Installing those apps is their choice and is not covered here. Never install or sign up without a yes.</li>
+    <li><b>Builder on Windows, or without Skydive?</b> You cannot run there yet. Say so plainly and point them to the normal steps at <code>studio.aimomentumlabs.com/start</code>, which work without you.</li>
+  </ul>
+
+  <h3 id="install-1">Step 1. Get the builder's personal link</h3>
+  <ol>
+    <li>Open <code>studio.aimomentumlabs.com/join</code> in the browser.</li>
+    <li>Type the builder's name and the email they use for AI Momentum Studio, as they say them. Type the code the page asks for as the builder reads it to you, with no blank space before or after it.</li>
+    <li>Press <b>Get my link</b>. The link appears farther down the same page with a <b>Copy link</b> button. It is not sent by email. Press <b>Copy link</b>.</li>
+    <li>If the page says the team will check first, stop here. Tell the builder to come back a little later and enter the same email.</li>
+    <li>If the page says they already have a link, their old link still works. Ask where they kept it. Ask for a new one only if the builder says the old one is lost and says yes, because a new link switches the old one off.</li>
+    <li>If the builder says the team emailed their link, open their mail, find only that message (its subject is "Your AI Momentum Studio link") and open no other mail. Select the link text itself and copy it. Do not use <b>Copy link address</b>: it can add a Google address in front, and then the connector will not work.</li>
+    <li>The link must start with <code>https://studio.aimomentumlabs.com/mcp/</code>. The link goes into Claude or Codex, never into the browser's address bar.</li>
+  </ol>
+
+  <h3 id="install-2">Step 2. Add it to the builder's app</h3>
+  <p><b>Claude desktop app (also claude.ai)</b></p>
+  <ol>
+    <li>Open Claude. Choose <b>Customize</b>, then <b>Connectors</b>. On some versions it is <b>Settings</b>, then <b>Connectors</b>.</li>
+    <li>Choose <b>Add custom connector</b>. It may be behind a plus or an <b>Add</b> button.</li>
+    <li>In the name box, type <code>AI Momentum Studio</code>.</li>
+    <li>In the second box, paste the personal link. Check that it starts with <code>https://studio.aimomentumlabs.com/mcp/</code>.</li>
+    <li>If Claude asks how to sign in, choose <b>No sign in</b>. The link already proves who the builder is.</li>
+    <li>Press <b>Add</b>. If a <b>Connect</b> button then shows, press that too.</li>
+    <li>Claude lists what the connector may do. Tell the builder what the list says and ask whether to allow the items, so builds can run without stopping to ask. Allow them on a yes.</li>
+    <li>You should see AI Momentum Studio in the list of connectors with a check mark beside it.</li>
+  </ol>
+  <p><b>Claude Code (Terminal)</b></p>
+  <ol>
+    <li>On the join page, under the link, there is a line that begins <code>claude mcp add</code>. It already holds the builder's key. Copy that line.</li>
+    <li>Open Terminal, paste the line and press Enter.</li>
+    <li>Start Claude Code in the builder's AI Momentum Studio folder (step 4 makes the folder), then type <code>/mcp</code>. You should see <b>studio</b> in the list, shown as connected.</li>
+  </ol>
+  <p><b>Codex (Terminal, the IDE extension or the ChatGPT desktop app)</b></p>
+  <ol>
+    <li>In a terminal: run <code>codex mcp add studio --url "THE-PERSONAL-LINK"</code> with the builder's link between the quotation marks. Then run <code>codex mcp list</code>, or start Codex and type <code>/mcp</code>, to check.</li>
+    <li>In the IDE extension or the desktop app: open the gear menu or <b>Settings</b>, then <b>MCP servers</b>, then <b>Add server</b>. Name it <code>studio</code>, choose <b>Streamable HTTP</b>, and paste the link as the URL. Save, then restart the extension or the app.</li>
+    <li>You should see <b>studio</b> in the list of MCP servers, turned on. It needs no sign in.</li>
+  </ol>
+
+  <h3 id="install-3">Step 3. Check it works</h3>
+  <ol>
+    <li>Start a new chat.</li>
+    <li>In the Claude app, open the tools menu under the message box and turn <b>AI Momentum Studio</b> on.</li>
+    <li>Type: <code>What AI Momentum Studio builds do I have?</code></li>
+    <li>You should see a list of AI Momentum Studio builds. That means it is connected. If you do not, read "If something goes wrong" on the <a href="/start">Start Here page</a> and tell the builder what it says. Do not improvise.</li>
+  </ol>
+
+  <h3 id="install-4">Step 4. Make the builder's AI Momentum Studio folder</h3>
+  <ol>
+    <li>Ask the builder where they want it. If they have no preference, offer a folder named <code>AI Momentum Studio</code> inside Documents. Create it in Finder.</li>
+    <li>If the builder already has a folder that holds <code>STUDIO_FILE.md</code>, use that folder. Do not make a second one, and do not move or rename the file.</li>
+    <li>From now on, always open the builder's app in this folder: Cowork in the Claude desktop app, Claude Code or Codex. The Studio File is read from the folder and saved back there. If you cannot see how to choose the folder in this version of the app, show the builder with the overlay and ask.</li>
+    <li>In a regular Claude chat there is no folder: at the end of a build Claude gives the updated Studio File. Save it into the AI Momentum Studio folder over the older copy, and next time attach it with the plus or paperclip button before asking for anything.</li>
+  </ol>
+
+  <h3 id="install-5">Step 5. Old copies from the zip</h3>
+  <p>If the builder used the zip folder before, the assistant asks once, the first time AI Momentum Studio runs in that folder, whether to move the old copies of the tools into a backup folder. Read the question to the builder. The setup page recommends yes. Type the builder's answer. Nothing is deleted, and the Studio File and their work are not touched. Never move or delete those folders yourself.</p>
+
+  <h3 id="install-6">Step 6. The first build</h3>
+  <ol>
+    <li><b>Brand new builder, no Studio File:</b> in a new chat with AI Momentum Studio on, type <code>I'm new here. Help me get started.</code> It asks about a website or LinkedIn page, then a few quick questions, about fifteen minutes. The builder answers. You type. If it asks for a LinkedIn address, the builder may give one, but do not open LinkedIn yourself.</li>
+    <li><b>Builder already has a filled-in Studio File:</b> skip that sentence. Open the app in the folder that holds the file and type <code>What should I work on next?</code></li>
+    <li>When the first build ends, save what it gives where it says, and open the one page it made for the builder.</li>
+  </ol>
+  <div class="note"><b>Hand-off.</b> Tell the builder in one or two sentences that AI Momentum Studio is installed, where their folder is, and the next thing to say: <b>"Build my foundation"</b> in Cowork, Claude Code or Codex (see <a href="#foundation">Build my foundation</a>). In a regular chat with no folder, the next step is the Ideal Client Avatar build instead. Then offer to stop, so their Skydive time is not used while they read.</div>
+</section>
+
+<section class="card" id="run">
+  <h2>Run any tool</h2>
+  <p>The loop is the same for every tool. The tool's own section adds what is special about it.</p>
+  <ol>
+    <li><b>Open the builder's AI app in their AI Momentum Studio folder.</b> Cowork in the Claude desktop app, Claude Code or Codex. In a regular chat, attach the Studio File first.</li>
+    <li><b>Start a new conversation</b> and make sure AI Momentum Studio is turned on in the tools menu.</li>
+    <li><b>Type the tool's phrase exactly</b> as its section gives it, and send it.</li>
+    <li><b>Relay.</b> Read each question to the builder in a sentence. Type the builder's answer in their own words. One question at a time. Do not tidy, shorten or improve what they say, and do not answer for them.</li>
+    <li><b>Permission prompts from the app.</b> When Claude or Codex asks to run a command or write a file inside the AI Momentum Studio folder for the build, tell the builder what it asks and allow it on their yes. Anything outside that folder: ask first, every time.</li>
+    <li><b>Save where the build says.</b> When it names a file and a place, use exactly those. Never save over the Studio File with anything but the updated Studio File.</li>
+    <li><b>Open the finished page</b> for the builder in their browser when the build makes one, and scroll as they read.</li>
+    <li><b>Do the hands-on chores</b> listed in the tool's section, each one only after the builder says yes to it.</li>
+    <li><b>Report</b> in one or two sentences: what was made, where it is, and the one next step the build named.</li>
+  </ol>
+  <p class="small">A build that says it needs Claude Code or Codex will not do its page or image work in a regular chat. Tell the builder that plainly. Do not look for a way around it.</p>
+</section>
+
+<div id="tools"></div>
+</div>
+
+</main>
+
+<footer><div data-i18n="foot" class="wrap">AI Momentum Studio, from AI Momentum Labs, for AI Momentum Studio builders. Skydive is a feature of the ChatGPT app from OpenAI and is not part of AI Momentum Studio. Your Studio File and everything you make stay on your own computer. <a href="/guide">Back to the guide</a></div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// ---- what Skydive does for each command and each tool. English only: it is read by Skydive.
+// [slug, name, phrase to type, what the builder needs ready, chores Skydive may do after a yes, where it stops for a yes, what it must not do]
+const FOUNDATION = ["foundation", "Build my foundation", "Build my foundation",
+  "Cowork, Claude Code or Codex opened in AI Momentum Studio folder (it does not run in a regular chat). Any testimonials, client emails, call transcripts or posts the builder has saved, and their price, guarantee and how people book.",
+  ["Type the phrase and relay the questions, one at a time.",
+   "When it shows a list of file names, read the list to the builder and type which ones they agree to. It reads only those.",
+   "Open the review page it builds (autopilot/Foundation_Reveal.html) in the browser and scroll as the builder reads.",
+   "Type the builder's changes, then their go-ahead, in their own words."],
+  "Which files may be read, and the go-ahead on the review page. Both are the builder's words, never yours.",
+  "Never say go for the builder. Never answer a question about their business. It stops when the Studio File is filled: do not start Autopilot unless the builder asks."];
+const SKY = [
+ ["os","AI Momentum Studio Navigator","What should I work on next?",
+  "The Studio File in AI Momentum Studio folder. A new builder needs nothing.",
+  ["Type the phrase, read back the one recommendation, and start that build if the builder says yes.",
+   "Keys (\"Add my GoHighLevel key\"): the build opens a page on the builder's own computer. Bring that page to the front and point at the box with the overlay. The builder pastes the key."],
+  "Before starting the next build, and the one question about moving old copies of the tools into a backup folder.",
+  "Never type, paste, read aloud or copy an API key. Never tidy or restructure the Studio File."],
+ ["autopilot","Autopilot","Run autopilot",
+  "An approved foundation (ideal client, positioning, offer), and Cowork, Claude Code or Codex in AI Momentum Studio folder. It works for a couple of hours.",
+  ["Type the phrase and relay any question it asks at the start.",
+   "Offer to stop while it works, so the builder's Skydive time is not used. It saves its place: if it stopped, type \"Run autopilot\" again and it carries on.",
+   "When it finishes, open autopilot/Your_Build.html in the browser and read out the three things under \"What to do first\".",
+   "If it asks \"Push these into your GoHighLevel account now?\", read the plan it shows and type the builder's answer."],
+  "The GoHighLevel push, and anything on the Your Build checklist that publishes, sends or costs money.",
+  "Never publish, send or post a draft. Never give a go-ahead the builder did not give. Without a foundation it says so and offers to build it first: let the builder choose."],
+ ["ideal-client-avatar","Ideal Client Avatar","Help me build my ideal client avatar",
+  "Who their best clients are, and any real client words (emails, reviews, call notes) they want to use.",
+  ["Relay the interview. Type the builder's answers word for word.",
+   "Save the finished ICA Document as its own document in AI Momentum Studio folder.",
+   "In a regular chat, save the updated Studio File over the older copy."],
+  "Nothing beyond the standing rules.",
+  "Never answer for the builder or invent a client quote."],
+ ["signature-offer","Signature Offer","Help me build my signature offer",
+  "What the client gets, the price, and the guarantee if there is one.",
+  ["Relay the questions and type the builder's answers.",
+   "Save the finished Signature Offer Document as its own document in AI Momentum Studio folder.",
+   "In a regular chat, save the updated Studio File over the older copy."],
+  "Nothing beyond the standing rules.",
+  "Never choose a price or a guarantee for the builder."],
+ ["positioning-messaging","Positioning & Messaging","Help me position my business",
+  "Who the builder is compared with, and what clients would do if the builder did not exist.",
+  ["Relay the questions and type the builder's answers.",
+   "Save the finished Messaging Bible as its own document in AI Momentum Studio folder.",
+   "In a regular chat, save the updated Studio File over the older copy."],
+  "Nothing beyond the standing rules.",
+  "Never answer for the builder."],
+ ["offer-page-copy","Offer Page Copy","Write my offer page",
+  "A finished foundation, and the proof the builder is allowed to use.",
+  ["Relay, then save the finished page as its own document in AI Momentum Studio folder.",
+   "After a yes: paste the approved page, section by section, into the page builder the builder already uses (GoHighLevel, for example) and show them the preview.",
+   "When the page is live, type its address into the chat so the build records it."],
+  "Before Publish. Before any DNS record for a branded subdomain. The Cloudflare token step is the builder's.",
+  "Never publish without a yes. Never type the Cloudflare token or a login. Never change a word of approved copy."],
+ ["funnel-map","Funnel Map","Help me map my funnel",
+  "The offer page address if it is live. For the GoHighLevel build: the builder's key already added (\"Add my GoHighLevel key\").",
+  ["Relay, and save the funnel map and each approved email where the build says.",
+   "Build it in GoHighLevel, only after every email is approved and the builder says yes: the build's script pushes the tags, fields and email templates. You build each workflow in the browser from its build sheet: the trigger, each step with the exact names, the waits, the exit.",
+   "Run the launch test with the builder and type the result into the chat."],
+  "Before publishing each workflow: a published workflow sends real emails. Before the launch test sends anything.",
+  "Never build before the emails are approved. Never call it built before the launch test passes. Never type the key."],
+ ["lead-capture","Lead Capture","Help me build my opt-in page",
+  "An idea for a free resource, and the builder signed in to GoHighLevel.",
+  ["Relay, and save the landing page, thank-you page and delivery email where the build says.",
+   "After a yes, follow the build's GoHighLevel build instructions step by step: create the form, paste each section of copy where the instructions say, and create the \"New Opt-In\" workflow.",
+   "Send one test opt-in with the builder's own email and check the delivery email arrives."],
+  "Before publishing the page, before publishing the workflow, and before the test submission.",
+  "Never publish without a yes. Never change DNS without a yes to that exact record."],
+ ["leadgen","Lead Gen Machine","Help me get more leads",
+  "A list of people the builder already knows, and about an hour for one module.",
+  ["Relay, and save each module's pack as LeadGen_Module_N_[business].md in AI Momentum Studio folder.",
+   "If the builder asks, copy the tracker tables into their own spreadsheet app.",
+   "Put a drafted outreach email into the builder's mail app as a draft, one at a time, for them to read."],
+  "Every send. The builder reads each message and sends it.",
+  "Never send outreach. Never choose who to contact. Anything on LinkedIn stays with the builder."],
+ ["linkedin","LinkedIn Engine","Build my LinkedIn engine",
+  "The Studio File. For the scorecard, the LinkedIn analytics export the builder downloaded themselves.",
+  ["Relay the build. Open today's page in the browser and put each draft on the screen for the builder to read and edit.",
+   "Show the rendered banner and carousel files in Finder so the builder can upload them.",
+   "Move an export the builder downloaded from Downloads into linkedin/exports.",
+   "Type what the builder tells you they saw on LinkedIn. They look. You type."],
+  "There is nothing to approve on LinkedIn, because you never act there.",
+  "Everything on LinkedIn stays with the builder: every search, profile visit, connection request, comment, message, post and upload, and reading LinkedIn pages into the chat. LinkedIn's rules ban automated activity and that includes reading. The builder's account is a business asset built over years."],
+ ["social-engine","Social Engine","Build my social engine",
+  "The Studio File and the brand kit. For images: Claude Code or Codex. For scheduling (beta): the builder's GoHighLevel key already added.",
+  ["Relay, and open the daily page in the browser. Show the finished images in Finder so the builder can post them.",
+   "Move a Meta export the builder downloaded into the folder the build names, or type the numbers the builder reads out.",
+   "GoHighLevel (beta, test with one post first): type the builder's weekly go-ahead exactly as they say it. After a yes, build the comment-to-DM workflow in GoHighLevel from the build's click-by-click guide."],
+  "Before the week goes into Social Planner, and before any GoHighLevel workflow is published.",
+  "Never sign in to, read, post, like, follow, comment or message on Instagram, Facebook or Meta Business Suite. Instagram's terms prohibit automated access, and the builder publishes or approves every post. Never write the go-ahead for them. Never remove an AI label."],
+ ["youtube-engine","YouTube Engine","Build my YouTube engine",
+  "The Studio File, and Claude Code or Codex for the publish page. The finished video comes from the Video Director.",
+  ["Relay, and open the video's publish page in the browser beside YouTube Studio. Press the page's copy buttons one at a time as the builder asks, so they can paste each piece.",
+   "Show the video file and the thumbnail in Finder so the builder can pick them.",
+   "After a yes, add the build's calendar file to the builder's own calendar.",
+   "Move a YouTube Studio export the builder downloaded into the folder, or type the numbers they read out.",
+   "GoHighLevel drafts (beta, one video first): read the numbered preview to the builder and type their yes with the exact numbers."],
+  "Before the calendar file is added, and before a GoHighLevel draft is created.",
+  "Never sign in to, click, type or upload in YouTube Studio, YouTube, TikTok or Instagram. The builder uploads every video, sets its visibility, answers the upload questions (altered content, paid promotion, made for kids) truthfully, and posts every comment, reply and pin. A strike can stop uploads."],
+ ["search-answer-engine","Search & Answer Engine","Get found on Google",
+  "The builder signed in to their Google Business Profile and their website builder. Any keys are already added by the builder.",
+  ["Relay, then after a yes fill the Google Business Profile field by field from the approved profile sheet, reading each field to the builder before you save it.",
+   "Paste an approved answer page into the website builder as a draft, when the build cannot publish it itself.",
+   "After a yes, click Search Console, URL inspection, Request indexing for the page the build names.",
+   "Put the approved review ask into a draft email or text for the builder to send. Paste an approved review reply and leave it for the builder to post."],
+  "Before saving each profile change, before Publish on any page, before any listing is submitted.",
+  "Never change the business name, address or category on your own: added words are a leading cause of suspension. Never choose who to ask for a review, offer anything for a review, or post a review. Never send the ask or post the reply yourself."],
+ ["local-presence-audit","Local Presence Audit","Audit a local business",
+  "The name and town of one local business. For the builder's own shop, the owner beside you.",
+  ["Relay, and open the dossier page in the browser when it is built.",
+   "If the build asks, type its question into another AI tool the builder is signed in to and read back who was named.",
+   "Print the one-page sheet, or save it as a PDF, for the builder to hand over in person."],
+  "Before the dossier is published at its private address, and before its link is sent to anyone.",
+  "Never call, message or submit a form to the business to test it. Never post, reply to a review or change a listing. Never copy a picture from a Google profile or a review site. Never send the builder's worksheet to the owner."],
+ ["never-miss-a-lead","Never Miss a Lead","Never miss a lead",
+  "The owner, their business hours, and how calls and web enquiries reach them today.",
+  ["Relay. The owner hears each message read back and changes it until they would say it themselves.",
+   "Open the setup page it builds. If the build offers to load the messages into GoHighLevel, read the plan and type the builder's answer.",
+   "After a yes, follow the page's setup steps in GoHighLevel, then run the page's test with the builder."],
+  "Before anything is switched on, and before the test sends a text.",
+  "Never switch on an automation without a yes. Never text a customer. The owner records the voicemail greeting in their own voice."],
+ ["bring-them-back","Bring Them Back","Bring them back",
+  "A list of past customers who agreed to hear from the business.",
+  ["Relay, and open the page that shows the year of messages.",
+   "If the build offers to load the messages into GoHighLevel, read the plan and type the builder's answer.",
+   "After a yes, build it in GoHighLevel from the page and stay while the owner sends the first message to themselves and checks that unsubscribe works."],
+  "Every send, including the first test to the owner.",
+  "You send nothing. The owner sends the first one to themselves, then to ten customers, then to the list, and the owner chooses the ten."],
+ ["ad-studio","Ad Studio","Make me ads",
+  "The Studio File, a real photo of the builder, and proof they may use. For generated scenery: the builder's own image provider account and key.",
+  ["Relay, and open the contact sheet. Type the builder's verdict on each ad, one at a time.",
+   "Read out the price quote before any paid image job and type the builder's answer.",
+   "Show the finished kit folder in Finder so the builder can upload it."],
+  "The spend quote. Creating a provider account. Each ad's approval.",
+  "Never approve a spend. Never enter a card or a key. Never upload ads, launch a campaign or change an ad account: the builder does that."],
+ ["video-director","Video Director","Make me a video",
+  "A phone to film on, about ten minutes for the shoot, and proof they may use.",
+  ["Relay, and put the shoot list on the screen so the builder can read their lines.",
+   "Move the builder's clips from Downloads into the folder the build names.",
+   "Open each cut for the builder to review, type their notes, and show the finished kit in Finder."],
+  "Any paid generation: read the quote and type the builder's answer.",
+  "Never post, upload or schedule a video, and never change an ad account or a channel. The builder films themselves. No one's likeness is generated."],
+ ["speaking-engine","Speaking Engine","Get me speaking gigs",
+  "The Studio File, and one talk idea if the builder has one.",
+  ["Relay. If the build cannot search the web, run the searches it gives in the browser and paste what you find, with each address. Not on LinkedIn.",
+   "Open the one-page speaker sheet and save it as a PDF.",
+   "Put each approved pitch into a draft email for the builder to read.",
+   "For a call for speakers, copy the form's questions into the chat and, after a yes, fill in the approved answers."],
+  "Before every send and before every Submit. The builder presses those.",
+  "Never send a pitch, submit a form or contact a venue or its organizer. Never invent a stage, a contact or a credential."],
+ ["event-launcher","Event Launcher","Plan my launch",
+  "A decided offer with a price, and dates for the event.",
+  ["Relay, and save the plan, the emails and the run-of-show in the launch folder the build names.",
+   "After a yes, load approved emails into the builder's email tool or GoHighLevel as drafts, and add the event's calendar file to the builder's own calendar."],
+  "Before any email or text is sent or scheduled, and before each DNS record for the sending domain.",
+  "Never send or schedule an email or a text. Never charge a card. Never run the Zoom: the builder does."],
+ ["webinar-builder","Webinar Builder","Build my webinar",
+  "The launch folder if the Event Launcher made one, and the offer.",
+  ["Relay, then open the deck (slides.pptx) in PowerPoint or Keynote for the builder.",
+   "Print the moderator sheet and the one-page summary of the offer, or save them as PDFs.",
+   "After the builder records a rehearsal, move the transcript into the launch folder and type \"rehearse my webinar\".",
+   "After a yes, paste the registration page words into the builder's page builder as a draft."],
+  "Before the registration page is published.",
+  "Never send invitations, reminders or follow-up. Never run the Zoom or charge a card."],
+ ["book-builder","AI Momentum Labs Book Builder","Write my book",
+  "The builder's stories and method. It takes several builds.",
+  ["Relay each build. Offer to pause while it writes a chapter.",
+   "Put chapters the builder already wrote into the manuscript folder the build names.",
+   "Open each chapter for the builder to read and type their changes."],
+  "The outline and each edit need the builder's own sign-off.",
+  "Never approve an outline or an edit for the builder. Never add a story or a fact they did not give."],
+ ["sales-script","Sales Conversations","Help me with my sales call",
+  "The offer, and one real call the builder has coming up.",
+  ["Relay, and save the script as Sales_Script_[scenario]_[business].md in AI Momentum Studio folder.",
+   "In the practice round, type what the builder says word for word. The practice is theirs.",
+   "Print the script if the builder asks."],
+  "Nothing beyond the standing rules.",
+  "Never answer the practice prospect for the builder."],
+ ["decision-machine","Decision Machine","Build my follow-up system",
+  "A funnel map. For the build: the builder's GoHighLevel key already added, and the builder signed in to GoHighLevel.",
+  ["Relay until every message is approved.",
+   "After a yes: the build's script pushes the tags, fields and messages. You build each workflow in the browser from its build sheet: trigger, steps with the exact names, waits, tags, exit.",
+   "Walk the builder through every entry and exit tag with the overlay so they check each one themselves, then run the launch test."],
+  "Before publishing each workflow, and before the launch test sends anything.",
+  "Never publish a workflow without a yes. Never tick off a tag check for the builder. Never type the key."],
+ ["copy-engine","Copy Engine","Write me …",
+  "What the piece is, the one action it should cause, and where it will go. Finish the phrase with what the builder wants, for example \"Write me a welcome email\".",
+  ["Relay, and save the piece in AI Momentum Studio folder.",
+   "After a yes, put it where it goes as a draft: an email into the builder's mail tool, a page into their page builder."],
+  "Before any send or publish.",
+  "Never send or publish it. Never add a testimonial, a number or a deadline the builder did not give."],
+ ["proof-engine","Proof Engine","Capture this win",
+  "One client win, and what that client has agreed to.",
+  ["Relay, and type the win in the builder's words.",
+   "Put the interview and the permission ask into a draft email or text for the builder to send.",
+   "Move a written permission the builder received into proof/consents."],
+  "Every ask is sent by the builder, by hand.",
+  "Never contact a client. Never record a permission the client did not give. Never write a quote for a client."],
+ ["offer-deep-dive","Offer Deep Dive","Make my offer a no-brainer",
+  "A built offer. Twelve questions, answered honestly.",
+  ["No hands-on chores. Relay the twelve questions one at a time, type the builder's answers, and save what the build gives."],
+  "Nothing beyond the standing rules.",
+  "Never answer for the builder or soften what they say."],
+ ["audience-insight","Audience Insight","Find the words my clients actually use",
+  "Anything real from clients or prospects: emails, reviews, testimonials, call notes, intake forms.",
+  ["Relay. When the build asks for real client material, copy into the chat only the items the builder points to.",
+   "Save what the build gives where it says."],
+  "Before pasting anything that holds a client's private details: ask the builder first.",
+  "Never open mail or files the builder did not name. Never gather words from LinkedIn, Instagram or Facebook."],
+ ["funnel-scorecard","Funnel Scorecard","Where is my funnel leaking?",
+  "A week of real traffic, and the builder signed in to their CRM.",
+  ["Relay. Read each number off the builder's CRM screens with them and type it. A number you cannot read is typed as not read, never guessed.",
+   "After the builder approves one fix, make that one fix where the build says, and show them.",
+   "The weekly routine: only on the builder's explicit yes, follow the build's setup steps."],
+  "Each fix, one at a time. The weekly routine.",
+  "Never estimate a number. Never apply a fix the builder did not approve."],
+ ["brand-kit","Brand Kit","Set up my brand kit",
+  "Logo files, a brand guide, color codes, or just the website address. Claude Code or Codex.",
+  ["Relay. After a yes, copy the builder's logo and font files into the folders the build names.",
+   "Open the draft brand sheet and, later, the finished Brand Kit page in the browser."],
+  "The colors, the typefaces and the logo each need the builder's own plain yes.",
+  "Never say yes to a color, a typeface or a logo for the builder."],
+ ["website-design-studio","Website Design Studio","Make my website look like me",
+  "Pages the builder likes the look of. Claude Code or Codex. For generated images, the builder's own key.",
+  ["Relay. When the builder says they like a page, take a screenshot and save it into the taste folder the build names.",
+   "Open the three versions side by side, and move the tweak sliders as the builder directs.",
+   "Run the go-live check with the builder and read out the result."],
+  "Before a page goes live, and before any paid image job.",
+  "Never pick a direction for the builder. Never copy another site's design. Never type a key."],
+ ["company-blueprint","Company Blueprint","Build my company blueprint",
+  "Claude Code or Codex in AI Momentum Studio folder. It takes more than one sitting.",
+  ["Relay each sitting, and open the pages it builds.",
+   "Print the chart and the one-page agreements, or save them as PDFs, if the builder asks."],
+  "Nothing beyond the standing rules.",
+  "Never make up a number for the business. Never send an agreement to a team member."],
+ ["sop-creator","SOP Creator","Help me document my processes",
+  "One process the builder can talk through from start to finish.",
+  ["Relay. Type the builder's walk-through as they say it.",
+   "Save each procedure where the build says.",
+   "After a yes, follow the build's setup steps inside the builder's own tool."],
+  "Before anything that notifies or assigns work to another person.",
+  "Never invent a step the builder did not describe."],
+ ["hiring-kit","Hiring Ad + Interview Kit","Help me hire someone",
+  "Documented processes for the role. Without them it sends the builder to the SOP Creator first.",
+  ["Relay, and save the complete Hiring Kit in AI Momentum Studio folder.",
+   "After a yes, paste the job ad into the job board the builder chooses, as a draft.",
+   "Put the message to their network into drafts for the builder to send."],
+  "Before the ad is posted. Before any message goes out.",
+  "Never post a job or message anyone on LinkedIn. Never contact a candidate or score an interview."],
+ ["training-docs","Team Training Doc Builder","Help me train my new hire",
+  "The procedures for the role and a start date.",
+  ["Relay, and save the Training Handbook, or after a yes build it in the builder's own document tool by pasting each part.",
+   "After a yes, put the 30-day calendar on the builder's own calendar."],
+  "Before any calendar event that invites another person: an invite is a send.",
+  "Never invite the new hire or sign off a check for the builder."],
+ ["ops-dashboard","Weekly Ops Dashboard","What numbers should I be watching every week?",
+  "The few numbers the builder already tracks and where each one lives.",
+  ["Relay, and save the dashboard page and the meeting agenda.",
+   "Each week, read each number from the place the sheet names, with the builder signed in, and fill in the page.",
+   "The Monday routine: only on the builder's explicit yes, follow the build's setup steps."],
+  "Before a meeting invite goes to anyone else. The Monday routine.",
+  "Never estimate a number: a number you cannot read stays blank."],
+ ["boardroom","C-Suite Boardroom","Convene the board",
+  "One real decision, and the Studio File.",
+  ["No hands-on chores. Type the decision in the builder's words, read the board's call back, and save the record where the build says."],
+  "Nothing beyond the standing rules.",
+  "Never soften what the board says and never decide for the builder."],
+ ["command-day","Command Day","Plan my day",
+  "Claude Code or Codex in AI Momentum Studio folder. A calendar the builder's assistant can read, or the day's meetings read out.",
+  ["Relay, and open the Today page in the browser.",
+   "When the page lists a focus block for the builder to add by hand, add it to the builder's own calendar after a yes: no guests, and never on top of a meeting.",
+   "Read the numbered preview before any handoff and type which numbers the builder says yes to."],
+  "Every calendar block and every handoff that starts, schedules or sends anything.",
+  "Never move, cancel, decline, reschedule or delete any event. Never send anything: it drafts, the builder sends. Never set up a scheduled run for the builder."],
+ ["compass","Compass","Build my compass",
+  "Thirty to forty quiet minutes and honest answers.",
+  ["Relay the interview. Type every answer exactly as the builder says it, unpolished.",
+   "Save the finished Compass as Compass_[name].md in AI Momentum Studio folder."],
+  "Nothing beyond the standing rules.",
+  "Never shorten, polish or answer for the builder. Offer to pause if they need time to think."],
+ ["discovery-engine","Discovery Engine","Research my business first",
+  "The website address, and where the builder's files are. With little written down, type \"Interview me about my business\" instead.",
+  ["Relay. When it shows a list of file names, read it to the builder and type which ones they agree to.",
+   "Open the page it makes about the business and scroll as the builder corrects it."],
+  "Which files may be read. That is the builder's choice.",
+  "Never open a file the builder did not agree to. When the subject is a client or a prospect, never contact them."],
+ ["idea-lab","Idea Lab","Find me a business idea",
+  "What the builder has done and who they can reach. Short on time: type \"Idea Lab quick pass\".",
+  ["Relay, and open the pages it builds.",
+   "After an interview, paste the notes the builder points to and type \"Here are my interview notes\".",
+   "Print the one-page promise, or save it as a PDF, for the builder to share."],
+  "Before anything is shared with another person.",
+  "Never send the outreach message or the promise page: the builder shares it. Never promise money or results on a page."],
+ ["brainstorm","Brainstorm Session","Let’s brainstorm",
+  "One question worth an hour, and the people who should be in the room.",
+  ["Relay. If the builder has the Brainstorm Board page open, work it for them: type each idea as it is said, start the timer, place the votes they call out, and export the board into the chat."],
+  "Nothing beyond the standing rules.",
+  "Never add ideas of your own and never cast a vote."],
+ ["brainstorm-capture","Brainstorm Capture","Capture what we decided",
+  "A board export, a transcript or notes from the build.",
+  ["Paste the source the builder points to, relay the gap questions, and save the records where the build says."],
+  "Nothing beyond the standing rules.",
+  "Never name an owner or a date the builder did not give."],
+ ["triage","Triage","Triage my projects",
+  "The list of started projects, and their folders if they have them.",
+  ["Relay. Show the project folders the builder points to and type their paths.",
+   "Type the builder's single yes for the one project to finish now."],
+  "The one yes is the builder's.",
+  "Never delete, move or archive a parked project."],
+ ["finish-it","Finish It","Finish it",
+  "Claude Code or Codex opened inside the unfinished project's own folder, not the AI Momentum Studio folder.",
+  ["Relay the audit and the scope questions, one at a time.",
+   "If it asks before saving a snapshot inside a larger repository, read the question and type the builder's answer.",
+   "Walk the ship checklist with the builder."],
+  "The goal document, and every ship step that releases, deploys or publishes.",
+  "Never deploy, release or publish without a yes. Never delete project files."],
+ ["build-it","Build It","Build me an app",
+  "An idea, and Claude Code or Codex in a new, empty folder for it.",
+  ["Relay the brainstorm and read the goal document to the builder.",
+   "Offer to pause while the crew builds.",
+   "When it is done, start the app the way its README says and show the builder."],
+  "The goal document needs the builder's own approval. Any deploy or publish.",
+  "Never approve the goal for the builder. Never type a key or put the app online without a yes."],
+ ["agent-forge","Agent Forge","Make me an agent",
+  "One job the builder wants done the same way every time.",
+  ["Relay, and read the finished definition to the builder.",
+   "After a yes, save it where the build's install note says."],
+  "Before installing, and before the agent is allowed to act without asking.",
+  "Never install something downloaded from a stranger without the build's rebuild. Never switch an agent to act by itself."],
+ ["obsidian","Second Brain","Set up my second brain",
+  "The AI Momentum Studio folder, and Claude Code.",
+  ["Relay. After a yes, download and install the Obsidian desktop app.",
+   "In Obsidian choose Open folder as vault and pick the AI Momentum Studio folder. Do not create a new empty vault.",
+   "Save the Vault Setup note in the vault as Vault_Setup.md."],
+  "Before installing the app, and before any routine is scheduled.",
+  "Never delete an old vault: the builder does that themselves after checking the copy."],
+ ["source-watcher","Source Watcher","Build me a source watcher",
+  "The vault, the sources to watch, and any keys the source needs, added by the builder.",
+  ["Relay, and save the finished watcher into the folder the build names.",
+   "Run its first test with the builder and open the first note it files."],
+  "Before the watcher is scheduled, and before paid transcription is switched on: it is billed by the minute.",
+  "Never type a key. Never let a watcher change the builder's own notes."],
+ ["continuity","Continuity System","Set up the continuity system for this project",
+  "The app opened inside the long project's own folder.",
+  ["No hands-on chores. Relay the questions and let the build write its three small files in that folder."],
+  "Nothing beyond the standing rules.",
+  "The Studio File is only read here: never change it."]
+];
+const section = t => `<section class="card tool" id="${t[0]}">
+  <h3>${esc(t[1])}</h3>
+  <dl><dt>Type</dt><dd class="type">${esc(t[2])}</dd>
+  <dt>Have ready</dt><dd>${esc(t[3])}</dd>
+  <dt>You do</dt><dd><ul>${t[4].map(c => `<li>${esc(c)}</li>`).join("")}</ul></dd>
+  <dt class="stop">Stop for a yes</dt><dd>${esc(t[5])}</dd>
+  <dt class="never">Never</dt><dd>${esc(t[6])}</dd></dl>
+</section>`;
+const AZ = SKY.slice().sort((a, b) => a[1].localeCompare(b[1], "en"));
+$("tools").innerHTML = section(FOUNDATION) + SKY.filter(t => t[0] === "autopilot").map(section).join("") +
+  `<div class="op-head" id="every-tool"><h2>Every tool, A to Z</h2><p>${SKY.length} tools. Each one: the phrase to type, what the builder needs ready, what you do, where you stop for a yes, and what you never do. The loop in <a href="#run" style="color:#ffb547">Run any tool</a> applies to all of them.</p>
+   <nav class="index" aria-label="Every tool">${AZ.map(t => `<a href="#${t[0]}">${esc(t[1])}</a>`).join("")}</nav></div>` +
+  AZ.filter(t => t[0] !== "autopilot").map(section).join("");
+
+// ---- Spanish for the builder's part, by the key in each data-i18n attribute. English in the page stays the source.
+const ES = {
+ "title": "Modo Skydive · AI Momentum Studio · AI Momentum Labs",
+ "desc": "¿Tienes Skydive en la app de ChatGPT? Puede configurar AI Momentum Studio y hacer los clics de cada herramienta mientras tú hablas. Esta página te dice qué decir, y le dice a Skydive qué hacer.",
+ "brand": "AI Momentum Studio de AI Momentum Labs, volver a la guía",
+ "all": "Ver todas las herramientas",
+ "eyebrow": "Modo Skydive",
+ "h1": "Tú hablas. <em>Skydive hace los clics.</em>",
+ "lede": "Si tienes Skydive en la app de ChatGPT en una Mac, puede configurar AI Momentum Studio por ti y hacer las tareas manuales de cada herramienta. La parte de arriba de esta página es para ti. El resto está escrito para que lo lea Skydive, en inglés.",
+ "m1h": "Qué es Skydive",
+ "m1p": "Skydive es una función que OpenAI agregó a la app de escritorio de ChatGPT para Mac en diciembre de 2026. Dices o escribes lo que quieres, ve tu pantalla y maneja tu Mac con su propio cursor: hace clic, escribe y cambia de app, o dibuja señales en la pantalla para mostrarte dónde hacer clic.",
+ "m2h": "Lo que necesitas",
+ "m2a": "<b>Una Mac.</b> La página de ayuda de OpenAI dice macOS 26 o posterior. Skydive todavía no está en Windows. OpenAI dice que llegará y no da fecha.",
+ "m2b": "<b>ChatGPT Pro o un puesto Business Premium.</b> No está incluido en Free, Go ni Plus. Pro todavía no se vende en el Reino Unido, el EEE ni Suiza.",
+ "m2c": "<b>Tres permisos en tu Mac:</b> Grabación de pantalla, Accesibilidad y el micrófono si quieres hablarle.",
+ "m2d": "<b>Tu membresía de AI Momentum Studio</b> y Claude o Codex, igual que todos los demás. Skydive maneja esas apps por ti. No las reemplaza.",
+ "m2e": "<b>¿No tienes Skydive? Nada cambia para ti.</b> Cada herramienta funciona exactamente igual que antes. Sigue la <a href=\"/start\">configuración paso a paso</a> de siempre y usa la <a href=\"/guide\">guía</a> como hasta ahora.",
+ "m3h": "Qué decir",
+ "m3a": "Abre Skydive en la app de ChatGPT y di esto, o cópialo y escríbelo. Funciona igual con la voz o con el teclado.",
+ "m3b": "<b>Para instalar todo:</b>",
+ "q1": "Abre studio.aimomentumlabs.com/skydive, léelo y configura AI Momentum Studio por mí.",
+ "m3c": "<b>Para usar cualquier herramienta:</b> di su nombre. Por ejemplo:",
+ "q2": "Abre studio.aimomentumlabs.com/skydive, busca “Build my foundation” y ejecútalo conmigo.",
+ "m3d": "La guía puede mostrar la frase de cada herramienta, lista para copiar. Abre la guía y activa <b>Mostrar las frases de Skydive en cada herramienta</b>.",
+ "m3e": "Abrir la guía con las frases de Skydive",
+ "m4h": "Lo que sigues haciendo tú",
+ "m4a": "<b>Iniciar sesión en tus propias cuentas.</b> Skydive tiene la instrucción de nunca escribir ni leer en voz alta una contraseña, un número de tarjeta, un código de un solo uso ni una clave de API. Cuando hace falta uno, se detiene y tú haces esa parte.",
+ "m4b": "<b>Decir sí o no.</b> Tiene instrucción de preguntar antes de publicar, enviar, programar, activar, pagar o borrar cualquier cosa. Skydive también tiene sus propias pausas, por ejemplo antes de enviar un mensaje. Un no es definitivo para esa acción.",
+ "m4c": "<b>Responder las preguntas sobre tu negocio.</b> Las herramientas te preguntan a ti, no a Skydive. Tiene instrucción de escribir lo que tú dices y de nunca responder por ti.",
+ "m4d": "<b>Todo en LinkedIn, Instagram, Facebook, YouTube y TikTok.</b> Esas herramientas se hicieron para que tú publiques, subas, envíes mensajes y respondas a mano, y así tus cuentas se mantienen seguras. Skydive deja listos los textos y los archivos y te muestra dónde hacer clic. Tiene instrucción de no actuar en esos sitios.",
+ "m5h": "Cómo detenerlo",
+ "m5p": "Presiona el botón <b>Stop</b>, presiona <b>Esc</b> dos veces en menos de un segundo, o mueve el ratón. La página de ayuda de OpenAI advierte que algunas acciones pueden terminar aunque lo detengas, así que mira la pantalla antes de continuar.",
+ "m6h": "Bueno saberlo",
+ "m6a": "Skydive usa tu cuota semanal de ChatGPT, aproximadamente cinco horas por semana en el plan más bajo que lo incluye, y escuchar cuenta aunque estés en silencio. Detenlo mientras piensas, reúnes archivos o esperas un trabajo largo.",
+ "m6b": "Ve todo lo que hay en tu pantalla mientras trabaja, incluido tu enlace personal en la página de registro. OpenAI dice que no guarda imágenes de la pantalla, video ni audio del micrófono.",
+ "m6c": "Tiene que haber una persona frente a la computadora. Nada de esto funciona por sí solo mientras no estás.",
+ "honest": "<b>Dicho con claridad.</b> Skydive es nuevo (ChatGPT, diciembre de 2026). Estas instrucciones se escribieron a partir de la descripción que publicó OpenAI. No se han probado en todas las Mac ni en todas las versiones de las apps, y algunas herramientas todavía no se han usado con Skydive. Observa la primera vez, y dile al equipo de AI Momentum Studio dónde tropieza. Nada de esto promete un resultado.",
+ "foot": "AI Momentum Studio, de AI Momentum Labs, para los miembros de AI Momentum Studio. Skydive es una función de la app de ChatGPT de OpenAI y no forma parte de AI Momentum Studio. Tu Studio File y todo lo que creas se quedan en tu propia computadora. <a href=\"/guide\">Volver a la guía</a>"
+};
+const T = {en: {copy: "Copy", copied: "Copied"}, es: {copy: "Copiar", copied: "Copiado"}};
+// ?lang= first, then what this viewer chose before (shared with the guide), then the browser, else English
+const LKEY = "studio-lang";
+let LANG = "en";
+const pickLang = () => {
+  try { const q = new URLSearchParams(location.search).get("lang"); if (q === "es" || q === "en") return q; } catch (e) {}
+  try { const s = localStorage.getItem(LKEY); if (s === "es" || s === "en") return s; } catch (e) {}
+  try { if (/^es(-|$)/i.test(navigator.language || "")) return "es"; } catch (e) {}
+  return "en";
+};
+const I18N = [...document.querySelectorAll("*")].flatMap(el => el.getAttributeNames().filter(a => a.startsWith("data-i18n")).map(a => {
+  const attr = a === "data-i18n" ? "" : a.slice(10), key = el.getAttribute(a);
+  return {el, attr, key, en: attr ? el.getAttribute(attr) : el.innerHTML}; }));
+const TITLE = document.title;
+function setLang(lang, remember){
+  LANG = lang === "es" ? "es" : "en";
+  const es = LANG === "es";
+  document.documentElement.lang = LANG;
+  document.title = es ? ES.title : TITLE;
+  for (const x of I18N){ const v = es ? ES[x.key] : x.en; if (x.attr) x.el.setAttribute(x.attr, v); else x.el.innerHTML = v; }
+  document.querySelectorAll("#lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === LANG));
+  document.querySelectorAll("[data-copy]").forEach(b => { b.classList.remove("done"); b.textContent = T[LANG].copy; });
+  // links to the guide and the setup page carry the language, and the guide keeps its Skydive lines on
+  document.querySelectorAll('#builder a[href^="/guide"], #builder a[href^="/start"], header a[href^="/guide"], footer a[href^="/guide"]').forEach(a => {
+    const [path, hash] = a.getAttribute("href").split("#"), q = new URLSearchParams(path.split("?")[1] || "");
+    if (es) q.set("lang", "es"); else q.delete("lang");
+    const qs = q.toString();
+    a.setAttribute("href", path.split("?")[0] + (qs ? "?" + qs : "") + (hash ? "#" + hash : "")); });
+  if (remember){
+    try { localStorage.setItem(LKEY, LANG); } catch (e) {}
+    try { const u = new URL(location.href); if (u.searchParams.has("lang")){ u.searchParams.set("lang", LANG); history.replaceState(null, "", u); } } catch (e) {}
+  }
+}
+$("lang").addEventListener("click", e => { const b = e.target.closest("button[data-lang]"); if (b && b.dataset.lang !== LANG) setLang(b.dataset.lang, true); });
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); } catch (err) { return; }
+  b.classList.add("done"); b.textContent = T[LANG].copied;
+  setTimeout(() => { b.classList.remove("done"); b.textContent = T[LANG].copy; }, 1600);
+});
+// a link to one part (/skydive#offer-page-copy) lands on it: the tool sections are written by this script, after the page first loads
+function go(){
+  const el = document.getElementById(decodeURIComponent(location.hash.replace(/^#/, ""))); if (!el) return;
+  el.scrollIntoView();
+  if (el.classList.contains("tool")){ el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 2400); }
+}
+addEventListener("hashchange", go);
+setLang(pickLang(), false);
+if (location.hash) go();
+</script>
+</body>
+</html>

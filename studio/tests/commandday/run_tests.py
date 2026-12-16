@@ -1661,13 +1661,13 @@ def registration_tests():
     check("Key Ring: knows calendly (CALENDLY_TOKEN, checked with GET /users/me, base from the process for tests)", '"calendly": {' in kr and '"env": "CALENDLY_TOKEN"' in kr
           and '"CALENDLY_API_BASE", "https://api.calendly.com", "/users/me"' in kr and "`calendly`" in rd(ROOT / "skills/studio-os/references/key-ring.md"))
     rel = [l for l in rd(ROOT / "rollout/releases/README.md").splitlines() if l.startswith("| `AI_Momentum_Studio_")]
-    top = rel[2] if len(rel) > 2 else ""  # third since the foundation release (2026-12-15); the YouTube Engine's row (2026-12-14) is second
-    check("release: the Command Day row, now third and unchanged: forty-nine tools, connector only, no zip", top.startswith("| `AI_Momentum_Studio_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
+    top = rel[3] if len(rel) > 3 else ""  # fourth since the Skydive release (2026-12-16); the foundation row (2026-12-15) is second and the YouTube Engine's row (2026-12-14) third
+    check("release: the Command Day row, now fourth and unchanged: forty-nine tools, connector only, no zip", top.startswith("| `AI_Momentum_Studio_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
           and "Command Day (\"Plan my day\")" in top and ".zip" not in top and "no new download" in top, top[:100])
     check("release: the Command Day row has no dash and no promise", top and not DASH_CHARS.search(top) and not ASCII_DASH.search(top) and not PROMISE.search(top))
-    check("release: the 2026-11-21 row is unchanged and fourth", len(rel) > 3 and rel[3].startswith("| `AI_Momentum_Studio_2026-11-21.zip` | 2026-11-21 | Forty-seven skills."))
+    check("release: the 2026-11-21 row is unchanged and fifth", len(rel) > 4 and rel[4].startswith("| `AI_Momentum_Studio_2026-11-21.zip` | 2026-11-21 | Forty-seven skills."))
     app = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md")
-    check("studio_whats_new still shows the Command Day row, third", app.whats_new().splitlines()[2:3] == [top])
+    check("studio_whats_new still shows the Command Day row, fourth", app.whats_new().splitlines()[3:4] == [top])
 
 
 # --- M9: the demo and the worked example -------------------------------------------------------------------------------

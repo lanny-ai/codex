@@ -228,12 +228,74 @@ def main():
         check("guide: the one command and its line are written for both languages", '["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review."]' in guide_html
               and 'foundation:["Construye tu base","Estas llenan tu Studio File, que todas las demás herramientas leen. Hazlas primero, en este orden.",' in guide_html
               and '["Construye mi base","Hace todo esto de una sola vez: primero investiga,' in guide_html and 'start:["Empieza a construir","Cuando tu base ya está lista."]' in guide_html
-              and 'const UPDATED = "2026-12-15"' in guide_html)
+              and 'const UPDATED = "2026-12-16"' in guide_html)
         check("guide: the search asks for the builder's own words and offers the finder phrase", "Describe what you need" in guide_html and '"Find me a tool for"' in guide_html and "It reads what you mean, not the exact words" in guide_html)
         nav = (ROOT / "skills/studio-os/SKILL.md").read_text()
         check("navigator: has the tool finder, matches by meaning and never asks the builder to rephrase", "Tool finder" in nav and "Match by meaning, not by words" in nav and "never ask them to rephrase" in nav
               and "find me a tool for" in nav.split("---")[1])
         check("instructions: the assistant is told the builder never needs an exact phrase", "studio_find_tool" in server.INSTRUCTIONS and server.INSTRUCTIONS[:512].startswith("AI Momentum Studio: the current version"))
+        # ---- Skydive mode: a page for builders who have Skydive in the ChatGPT app, and for Skydive itself; not a tool
+        sky_path = ROOT / "connector/skydive.html"
+        sky = sky_path.read_text(encoding="utf-8") if sky_path.is_file() else ""
+        sky_rows = re.findall(r'^ \["([a-z0-9-]+)","([^"]+)","([^"]+)",$', sky, re.M)
+        sky_slugs = [r[0] for r in sky_rows]
+        check("skydive: the page has one part for every tool in the guide, and none for a tool that is not in it", len(sky_slugs) == len(set(sky_slugs)) == len(slugs) == 50 and set(sky_slugs) == slugs,
+              f"missing {sorted(slugs - set(sky_slugs))}, extra {sorted(set(sky_slugs) - slugs)}")
+        g_named = {r[1]: (r[2], r[3]) for r in rows}
+        off = [r[0] for r in sky_rows if g_named.get(r[0]) != (r[1], r[2])]
+        check("skydive: each part carries the tool's name and the phrase to type exactly as the guide gives them", sky_rows and not off, off[:6])
+        check("skydive: Build my foundation has its own part, Run autopilot is a tool's part, and Skydive is not counted as a tool",
+              'const FOUNDATION = ["foundation", "Build my foundation", "Build my foundation",' in sky and ("autopilot", "Autopilot", "Run autopilot") in sky_rows
+              and "foundation" not in sky_slugs and "skydive" not in slugs and n_skills == 50 and not (ROOT / "skills/studio-skydive").exists())
+        rule = lambda i: (re.search(r'<li id="rule-%s">(.*?)</li>' % i, sky, re.S) or [None, ""])[1]  # noqa: E731
+        check("skydive rules: never a password, a card number, a one-time code or an API key, no account and no purchase without a yes",
+              "Never type, read aloud or choose a password, a card number, a one-time code or an API key." in rule("secrets") and "Never create an account and never buy anything" in rule("secrets"))
+        check("skydive rules: the personal link is private and goes only into the builder's own AI app", "It is their key." in rule("link") and "Paste it only into the connector box of their own AI app" in rule("link")
+              and "Never paste it into a chat, an email, a document, a search box or a website" in rule("link"))
+        check("skydive rules: a clear yes before publishing, posting, sending, scheduling, switching on, DNS or deleting, and a no is final",
+              all(w in rule("yes") for w in ("publishing", "posting", "sending an email or a message", "scheduling a send", "switching on an automation", "changing DNS", "deleting", "A no is final")))
+        check("skydive rules: LinkedIn is never operated, and the builder clicks", "Never operate LinkedIn in any way." in rule("linkedin") and all(w in rule("linkedin") for w in ("searching", "profiles", "connecting", "messaging", "posting", "scraping", "let the builder click")))
+        check("skydive rules: the other social sites stay with the builder too, as their own tools say", all(w in rule("social") for w in ("Instagram", "Facebook", "YouTube Studio", "TikTok", "by hand")))
+        check("skydive rules: a build's instructions win, the Studio File stays put, drafts are drafts, a mismatch is said, the allowance is minded",
+              "Never answer a build's question for the builder" in rule("build") and "I don't know" in rule("build") and "STUDIO_FILE.md" in rule("file") and "Never upload it, email it or paste it anywhere" in rule("file")
+              and "Never promise a result." in rule("drafts") and "Do not guess your way through a settings screen." in rule("mismatch") and "offer to pause" in rule("allowance") and "open only the one message" in rule("mail"))
+        li_part = next((sky.split('\n ["linkedin",')[1].split('\n ["social-engine",')[0] for _ in [0] if '\n ["linkedin",' in sky), "")
+        check("skydive: the LinkedIn Engine's part leaves everything on LinkedIn with the builder, and says why", "Everything on LinkedIn stays with the builder" in li_part and "LinkedIn's rules ban automated activity" in li_part)
+        yt_part = next((sky.split('\n ["youtube-engine",')[1].split('\n ["search-answer-engine",')[0] for _ in [0] if '\n ["youtube-engine",' in sky), "")
+        check("skydive: the YouTube Engine's part keeps the upload, the visibility and the upload questions with the builder, as the tool's own safety rules do",
+              "Never sign in to, click, type or upload in YouTube Studio" in yt_part and "The builder uploads every video" in yt_part and "made for kids" in yt_part
+              and "The builder uploads every video and sends every reply with their own hands" in (ROOT / "skills/studio-youtube-engine/references/safety.md").read_text(encoding="utf-8"))
+        check("skydive: the install part follows the setup page: the join page, Copy link address, No sign in, the check phrase, a folder, old copies, the first sentence, then Build my foundation",
+              all(x in sky for x in ("studio.aimomentumlabs.com/join", "Get my link", "Do not use <b>Copy link address</b>", "choose <b>No sign in</b>", "Add custom connector", "claude mcp add", "codex mcp add studio --url",
+                                     "Streamable HTTP", "What AI Momentum Studio builds do I have?", "AI Momentum Studio</code> inside Documents", "move the old copies of the tools into a backup folder", "I'm new here. Help me get started.",
+                                     "What should I work on next?", '<b>"Build my foundation"</b>'))
+              and -1 < sky.find('id="install-1"') < sky.find('id="install-2"') < sky.find('id="install-3"') < sky.find('id="install-4"') < sky.find('id="install-5"') < sky.find('id="install-6"')
+              and all(x in start_html for x in ("Copy link address", "No sign in", "What AI Momentum Studio builds do I have?", "Add custom connector", "Streamable HTTP")))
+        check("skydive: says plainly where it cannot run and what is not supported", "Builder on Windows, or without Skydive?" in sky and "You cannot run there yet." in sky and "Do not claim it is supported." in sky
+              and "Skydive is not on Windows yet" in sky and "ChatGPT Pro or a Business Premium seat" in sky and "It is not part of Free, Go or Plus" in sky)
+        check("skydive: the honest note is in the builder's part and at the top of the operator's part, with no promise", -1 < sky.find("have not been tested on every Mac and app version") < sky.find('id="operator"') < sky.rfind("have not been tested on every Mac and app version") < sky.find('id="rules"')
+              and "Watch the first run" in sky and "Nothing here promises a result." in sky and "Skydive is new (ChatGPT, December 2026)." in sky
+              and not re.search(r"flawless|guarantee[ds]? (results|leads|revenue|clients)|you will (get|make|earn)|works every time", sky, re.I))
+        new_text = sky + "".join(l for f in ("connector/guide.html", "connector/start.html", "rollout/releases/README.md", "rollout/BUILDER-README.md", "README.md", "skills/studio-os/SKILL.md")
+                                 for l in (ROOT / f).read_text(encoding="utf-8").splitlines() if "kydive" in l)
+        check("skydive: no dashes in the new text, no retired names, no outside automation tools, no zip as the way to get tools",
+              sky and not re.search("[\u2012-\u2015\u2212]|(?<=\\S) -{1,3} (?=\\S)", new_text)
+              and not re.search(r"Brian Tracy|Eat That Frog|Launch ?Lab|LaunchPad|\bn8n\b|\bZapier\b|\bMake\.com\b|download the zip|unzip", new_text, re.I), re.findall("[^\n]{0,30}[\u2012-\u2015\u2212][^\n]{0,30}", new_text)[:3])
+        check("skydive: no access code, access key or builder link, and nothing loaded from another site", sky and not re.search(r"BUILD-\d|ROOM-\d|br_[A-Za-z0-9]{6}|/mcp/br_", sky)
+              and not re.search(r'(src|href)="(https?:)?//', sky) and "@import" not in sky and not re.search(r"url\(\s*['\"]?(https?:|//|data:)", sky))
+        check("skydive: the guide has one closed panel in the setup steps, a switch, and the words for both languages", '<details class="sky" id="skydive-panel">' in guide_html and 'role="switch" aria-checked="false"' in guide_html
+              and "Have Skydive in ChatGPT? Let it do the setup for you." in guide_html and "Show Skydive lines on every tool" in guide_html and 'href="/skydive"' in guide_html
+              and "¿Tienes Skydive en ChatGPT? Deja que haga la configuración por ti." in guide_html and "Mostrar las frases de Skydive en cada herramienta" in guide_html
+              and guide_html.count('class="h2"') == 2 and "<details open" not in guide_html)
+        check("skydive: the start page has one closed panel before step 1, in both languages, and its steps are untouched", '<details class="card sky" id="skydive">' in start_html
+              and -1 < start_html.find('<details class="card sky" id="skydive">') < start_html.find('<section class="card" id="s1">') and "Have Skydive in ChatGPT? Let it do these steps for you." in start_html
+              and "¿Tienes Skydive en ChatGPT? Deja que haga estos pasos por ti." in start_html and 'href="/skydive"' in start_html and "<details open" not in start_html
+              and [m for m in re.findall(r'<section class="card[^"]*" id="([a-z0-9]+)"', start_html)] == ["watch", "s1", "s2", "s3", "s4", "s5", "autopilot", "recorded"])
+        check("skydive: the navigator knows the page exists and that no build changes", "Case 6: The builder mentions Skydive" in nav and "studio.aimomentumlabs.com/skydive" in nav and "own rules hold whoever is at the keyboard" in nav
+              and "never suggest they buy it" in nav)
+        check("skydive: one line each in the builder README and the repository README", "studio.aimomentumlabs.com/skydive" in (ROOT / "rollout/BUILDER-README.md").read_text(encoding="utf-8")
+              and "connector/skydive.html" in (ROOT / "README.md").read_text(encoding="utf-8"))
+        check("skydive: the image carries the page (Dockerfile and .dockerignore)", "studio/connector/skydive.html" in (CON / "Dockerfile").read_text() and "!studio/connector/skydive.html" in (ROOT.parent / ".dockerignore").read_text())
         if shutil.which("node") and subprocess.run(["node", "-e", "require('playwright')"], capture_output=True).returncode == 0:
             drive = Path(tempfile.mkdtemp()) / "drive.cjs"
             drive.write_text(r"""
@@ -429,15 +491,145 @@ console.log(JSON.stringify(out));await b.close();})();
             check("language: the switch sits top right, visible, with no overlap and no sideways scroll, at 390 and 1280 px on both pages in both languages",
                   len(lay) == 8 and all(v["visible"] and not v["overlap"] and v["topRight"] and not v["scroll"] for v in lay.values()), lay)
             check("language: the switch is hidden in print", lay and all(v.get("print") == "none" for v in lay.values()))
+            # ---- Skydive mode in the browser: invisible until chosen, one line per tool when on, and a page Skydive can find its way around
+            sky_js = Path(tempfile.mkdtemp()) / "sky.cjs"
+            sky_js.write_text(r"""
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const G='file://'+process.argv[2],S='file://'+process.argv[3],K='file://'+process.argv[4];const out={errs:[]};
+const c=await b.newContext({viewport:{width:1280,height:900},locale:'en-US'});const p=await c.newPage();p.on('pageerror',e=>out.errs.push(String(e)));
+const shown=s=>p.$$eval(s,e=>e.filter(x=>x.checkVisibility()&&x.getClientRects().length).length);
+await p.goto(K);
+out.ids=await p.$$eval('[id]',e=>e.map(x=>x.id));out.tools=await p.$$eval('#tools section.tool',e=>e.map(x=>x.id));
+out.parts=await p.$$eval('#tools section.tool',e=>e.map(x=>[x.id,[...x.querySelectorAll('dt')].map(d=>d.textContent).join('|'),[...x.querySelectorAll('dl>dd')].every(d=>d.textContent.trim().length>8)||x.querySelector('dd.type').textContent.length>3,x.querySelectorAll('dd li').length]));
+out.index=await p.$$eval('#operator .index a',a=>a.map(x=>x.getAttribute('href')));
+out.kEn=await p.evaluate(()=>({lang:document.documentElement.lang,op:document.querySelector('#operator').innerHTML,builder:document.querySelector('#builder').innerText,body:document.body.innerHTML,title:document.title,oplang:document.querySelector('#operator').lang}));
+await p.click('#lang button[data-lang=es]');
+out.kEs=await p.evaluate(()=>({lang:document.documentElement.lang,op:document.querySelector('#operator').innerHTML,builder:document.querySelector('#builder').innerText,title:document.title,missing:I18N.filter(x=>!ES[x.key]).map(x=>x.key),
+  say:document.querySelector('#q-install').textContent,copy:document.querySelector('[data-copy]').textContent,guide:document.querySelector('#say a.btn').getAttribute('href'),start:document.querySelector('#what a[href^="/start"]').getAttribute('href')}));
+await p.click('#lang button[data-lang=en]');out.kBack=await p.evaluate(()=>document.body.innerHTML);
+await c.grantPermissions(['clipboard-read','clipboard-write']);await p.click('[data-copy=q-install]');await p.waitForTimeout(150);out.kCopied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));
+await p.goto(K+'#offer-page-copy');await p.waitForTimeout(300);out.deep=await p.$eval('#offer-page-copy',e=>{const r=e.getBoundingClientRect();return r.top>=-2&&r.top<innerHeight/2;});
+out.deepType=await p.$eval('#offer-page-copy dd.type',e=>e.textContent);
+// the guide, never switched on
+await p.goto(G);
+out.off={lines:await p.$$eval('.skyline',e=>e.length),open:await p.$eval('#skydive-panel',e=>e.open),inner:await shown('#skydive-panel .in'),pill:await shown('#sky-pill'),slim:await shown('#sky-slim'),
+  said:(await p.evaluate(()=>document.body.innerText)).split('Skydive').length-1,summary:await p.$eval('#skydive-panel summary',e=>e.textContent),sw:await p.$eval('#sky-switch',e=>e.getAttribute('aria-checked'))};
+const snap=()=>p.evaluate(()=>({html:document.body.innerHTML,text:document.body.innerText,h:document.querySelector('#tools').getBoundingClientRect().height,bar:document.querySelector('.bar').offsetHeight}));
+const before=await snap();
+await p.click('#skydive-panel summary');out.opened={open:await p.$eval('#skydive-panel',e=>e.open),say:await p.$eval('#skysay .say',e=>e.dataset.say),link:await p.$eval('#skydive-panel a',e=>e.getAttribute('href')),
+  text:await p.$eval('#skydive-panel',e=>e.innerText)};
+await p.click('#skysay .say');await p.waitForTimeout(150);out.installCopied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));await p.waitForTimeout(1700);
+await p.focus('#sky-switch');await p.keyboard.press('Enter');
+out.on={sw:await p.$eval('#sky-switch',e=>e.getAttribute('aria-checked')),cards:await p.$$eval('#tools .card',e=>e.length),perCard:await p.$$eval('#tools .card',e=>e.every(x=>x.querySelectorAll('.skyline').length===1)),
+  lines:await p.$$eval('#tools .skyline',e=>e.length),vis:await shown('#tools .skyline'),one:await p.$$eval('#tools .onego .skyline',e=>e.map(x=>[x.querySelector('.say').dataset.say,x.querySelector('a').getAttribute('href')])),
+  links:await p.$$eval('#tools .card .skyline a',e=>e.map(x=>[x.closest('.card').id,x.getAttribute('href'),x.textContent])),
+  says:await p.$$eval('#tools .card .skyline .say',e=>e.map(x=>[x.closest('.card').id,x.closest('.card').querySelector('h3').firstChild.textContent,x.dataset.say])),
+  first:await p.$$eval('#tools .card',e=>e.every(x=>x.querySelector('.say')&&!x.querySelector('.say').closest('.skyline'))),pill:await shown('#sky-pill'),pillText:await p.$eval('#sky-pill',e=>e.textContent)};
+await p.click('#tools .card .skyline .say');await p.waitForTimeout(150);out.lineCopied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));await p.waitForTimeout(1700);
+await p.click('#view [data-view=cards]');out.onCards=await shown('#tools .skyline');await p.click('#view [data-view=az]');out.onAz=await p.$$eval('#tools .skyline',e=>e.length);await p.click('#view [data-view=list]');
+await p.fill('#q','reviews');out.onSearch=await p.$$eval('#tools .card',e=>e.length&&e.every(x=>x.querySelectorAll('.skyline').length===1));await p.fill('#q','');
+await p.reload();out.kept=await p.$$eval('#tools .skyline',e=>e.length);
+await p.click('#lang button[data-lang=es]');out.es={say:await p.$eval('#offer-page-copy .skyline .say',e=>e.dataset.say),what:await p.$eval('#offer-page-copy .skyline a',e=>e.textContent+'|'+e.getAttribute('href')),
+  one:await p.$eval('#tools .onego .skyline .say',e=>e.dataset.say),pill:await p.$eval('#sky-pill',e=>e.textContent),panel:await p.$eval('#skydive-panel summary',e=>e.textContent),link:await p.$eval('#skydive-panel a',e=>e.getAttribute('href')),
+  missing:I18Nmissing=await p.evaluate(()=>I18N.filter(x=>!ES[x.key]).map(x=>x.key)),tMissing:await p.evaluate(()=>Object.keys(T.en).filter(k=>!(k in T.es)))};
+await p.click('#lang button[data-lang=en]');
+await p.click('#hide-setup');out.hid={slim:await shown('#sky-slim'),slimText:await p.$eval('#sky-slim',e=>e.textContent),panel:await shown('#skydive-panel')};
+await p.click('#sky-slim');out.hid.off=await p.$$eval('#tools .skyline',e=>e.length);out.hid.text2=await p.$eval('#sky-slim',e=>e.textContent);
+await p.click('#sky-slim');out.hid.on=await p.$$eval('#tools .skyline',e=>e.length);
+await p.click('#sky-pill');out.hid.pillOff=(await p.$$eval('#tools .skyline',e=>e.length))+':'+(await shown('#sky-pill'));
+await p.click('#show-setup');
+// switched off again, and the panel closed: the page is what it was before anyone touched the switch
+await p.$eval('#skydive-panel',e=>{e.open=false;});await p.evaluate(()=>scrollTo(0,0));
+const after=await snap();out.restored={html:after.html===before.html,text:after.text===before.text,h:after.h===before.h,bar:after.bar===before.bar};
+await p.reload();out.offKept=await p.$$eval('.skyline',e=>e.length);
+const c2=await b.newContext({viewport:{width:1280,height:900}});const p2=await c2.newPage();await p2.goto(G+'?skydive=1');
+out.url={lines:await p2.$$eval('#tools .skyline',e=>e.length),sw:await p2.$eval('#sky-switch',e=>e.getAttribute('aria-checked')),open:await p2.$eval('#skydive-panel',e=>e.open)};
+await p2.goto(G+'#skydive-panel');out.hash=await p2.$eval('#skydive-panel',e=>e.open);await c2.close();
+// the start page
+await p.goto(S);out.st={open:await p.$eval('#skydive',e=>e.open),inner:await shown('#skydive .in'),summary:await p.$eval('#skydive summary',e=>e.textContent)};
+await p.click('#skydive summary');out.st.opened=await shown('#skydive .in');await p.click('[data-copy=q-sky]');await p.waitForTimeout(150);out.st.copied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));
+out.st.link=await p.$eval('#skydive a',e=>e.getAttribute('href'));
+// nothing scrolls sideways with the mode on, and nothing spills out of a card
+out.layout={};
+for(const w of [390,1280])for(const l of ['en','es']){const cx=await b.newContext({viewport:{width:w,height:844}});const pg=await cx.newPage();pg.on('pageerror',e=>out.errs.push(String(e)));
+  const wide=()=>pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+  const spill=()=>pg.evaluate(()=>[...document.querySelectorAll('.skyline,.skyline .say,.skyline a,#skydive-panel .in>*,#sky-pill')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.left<-1||r.right>innerWidth+1);}).length);
+  await pg.goto(G+'?skydive=1&lang='+l);await pg.click('#skydive-panel summary');const o=out.layout[l+' '+w]={list:await wide(),spill:await spill(),lines:await pg.$$eval('#tools .skyline',e=>e.filter(x=>x.getClientRects().length).length)};
+  await pg.click('#os .toggle');o.openRow=await pg.$eval('#os',e=>{const k=e.querySelector('.skyline').getBoundingClientRect(),d=e.querySelector('dl').getBoundingClientRect();return k.height>0&&k.top>=d.bottom-1;});
+  o.noOverlap=await pg.$$eval('#tools .card',cs=>cs.every(x=>{const k=x.querySelector('.skyline').getBoundingClientRect();return [...x.children].filter(y=>!y.classList.contains('skyline')&&y.getClientRects().length).every(y=>{const r=y.getBoundingClientRect();return r.bottom<=k.top+1||r.top>=k.bottom-1||r.right<=k.left+1||r.left>=k.right-1;});}));
+  await pg.click('#view [data-view=cards]');o.cards=await wide();o.spill2=await spill();await pg.click('#hide-setup');o.hidden=await wide();
+  await pg.goto(K+'?lang='+l);o.sky=await wide();o.skyTop=await pg.evaluate(()=>{const r=e=>e.getBoundingClientRect(),t=r(document.querySelector('#lang'));return t.width>0&&t.right<=innerWidth&&![...document.querySelectorAll('.top>*:not(#lang)')].some(e=>{const q=r(e);return q.left<t.right&&t.left<q.right&&q.top<t.bottom&&t.top<q.bottom;});});
+  await pg.goto(S+'?lang='+l);await pg.click('#skydive summary');o.start=await wide();await cx.close();}
+console.log(JSON.stringify(out));await b.close();})();
+""")
+            r = subprocess.run(["node", str(sky_js), str(ROOT / "connector/guide.html"), str(ROOT / "connector/start.html"), str(ROOT / "connector/skydive.html")], capture_output=True, text=True, timeout=300)
+            o = json.loads(r.stdout) if r.returncode == 0 else {}
+            check("skydive in the browser: no script error on the guide, the start page or the Skydive page", o.get("errs") == [], (o.get("errs"), r.stderr[-400:]))
+            k_ids = set(o.get("ids") or [])
+            check("skydive page: one part on the page for each of the 50 tools, plus Build my foundation, each with its five lines filled in",
+                  sorted(o.get("tools") or []) == sorted(list(slugs) + ["foundation"]) and all(x[1] == "Type|Have ready|You do|Stop for a yes|Never" and x[2] and x[3] >= 1 for x in o.get("parts") or [[0, "", 0, 0]]), [x for x in (o.get("parts") or []) if not (x[2] and x[3])][:4])
+            check("skydive page: every link in the operator's index lands on a part that exists, and every tool is in the index",
+                  o.get("index") and all(h.startswith("#") and h[1:] in k_ids for h in o["index"]) and slugs <= {h[1:] for h in o["index"]}
+                  and {"#rules", "#install", "#run", "#foundation", "#autopilot"} <= set(o["index"]), [h for h in (o.get("index") or []) if h[1:] not in k_ids])
+            ke, ks = o.get("kEn", {}), o.get("kEs", {})
+            check("skydive page: the builder's part reads in Spanish, with every key translated, and the operator's part stays in English", ke.get("lang") == "en" and ks.get("lang") == "es" and ks.get("missing") == []
+                  and ks.get("title", "").startswith("Modo Skydive") and "Qué es Skydive" in ks.get("builder", "") and "What Skydive is" not in ks.get("builder", "") and ks.get("op") == ke.get("op") and ke.get("op") and ke.get("oplang") == "en"
+                  and ks.get("say") == "Abre studio.aimomentumlabs.com/skydive, léelo y configura AI Momentum Studio por mí." and ks.get("copy") == "Copiar", {k: ks.get(k) for k in ("lang", "missing", "say", "copy")})
+            check("skydive page: its links keep the language and keep the guide's Skydive lines on, switching back restores English exactly, and the sentence copies",
+                  ks.get("guide") == "/guide?skydive=1&lang=es" and ks.get("start") == "/start?lang=es" and o.get("kBack") == ke.get("body") and ke.get("body")
+                  and o.get("kCopied") == "Open studio.aimomentumlabs.com/skydive, read it, and set up AI Momentum Studio for me.", (ks.get("guide"), ks.get("start"), o.get("kCopied")))
+            check("skydive page: a link to one tool lands on that tool's part, with the phrase to type", o.get("deep") is True and o.get("deepType") == "Write my offer page", (o.get("deep"), o.get("deepType")))
+            f = o.get("off", {})
+            check("guide, Skydive never switched on: no Skydive line anywhere, the panel is closed with its contents hidden, and the only mention on the page is the panel's one heading",
+                  f.get("lines") == 0 and f.get("open") is False and f.get("inner") == 0 and f.get("pill") == 0 and f.get("slim") == 0 and f.get("said") == 1 and f.get("sw") == "false"
+                  and f.get("summary") == "Have Skydive in ChatGPT? Let it do the setup for you.", f)
+            op = o.get("opened", {})
+            check("guide: the opened panel says who can use it, the sentence to say, what stays with the builder, how to stop it, and links to the Skydive page",
+                  op.get("open") is True and op.get("say") == "Open studio.aimomentumlabs.com/skydive, read it, and set up AI Momentum Studio for me." and o.get("installCopied") == op.get("say") and op.get("link") == "/skydive"
+                  and all(x in op.get("text", "") for x in ("ChatGPT Pro or a Business Premium seat", "not on Windows yet", "sign in to your own accounts", "say yes when it pauses", "press Stop, press Esc twice, or move your mouse",
+                                                            "have not been tested on every Mac and app version", "Show Skydive lines on every tool", "works the same without it")), op)
+            n = o.get("on", {})
+            links, says = n.get("links") or [], n.get("says") or []
+            check("guide, switched on by keyboard: every tool card gains exactly one Skydive line, and so does the Build my foundation box", n.get("sw") == "true" and n.get("cards") == len(slugs) and n.get("perCard") is True
+                  and n.get("lines") == len(slugs) + 1 and n.get("vis") == len(slugs) + 1 and n.get("first") is True and n.get("pill") == 1 and n.get("pillText", "").startswith("Skydive lines: on"), {k: n.get(k) for k in ("sw", "cards", "perCard", "lines", "vis", "pill", "pillText")})
+            check("guide: each Skydive line links to that tool's own part of the Skydive page, and every one of those parts exists",
+                  len(links) == len(slugs) and all(h == f"/skydive#{i}" and i in k_ids and t == "What Skydive does for this" for i, h, t in links)
+                  and n.get("one") == [["Open studio.aimomentumlabs.com/skydive, find “Build my foundation”, and run it with me.", "/skydive#foundation"]] and "foundation" in k_ids, [x for x in links if x[1] != f"/skydive#{x[0]}" or x[0] not in k_ids][:4])
+            check("guide: each Skydive line is a sentence to say that names the tool, and it copies", len(says) == len(slugs) and all(sy == f"Open studio.aimomentumlabs.com/skydive, find “{nm}”, and run it with me." for _, nm, sy in says)
+                  and o.get("lineCopied") == (says[0][2] if says else None), says[:2])
+            check("guide: the lines show in full cards, A to Z and search results, and the choice is remembered", o.get("onCards") == len(slugs) + 1 and o.get("onAz") == len(slugs) and o.get("onSearch") is True and o.get("kept") == len(slugs) + 1,
+                  {k: o.get(k) for k in ("onCards", "onAz", "onSearch", "kept")})
+            e = o.get("es", {})
+            check("guide in Spanish: the Skydive lines, the panel and the switch read in Spanish, every key is translated, and the link keeps the language",
+                  e.get("say") == "Abre studio.aimomentumlabs.com/skydive, busca “Offer Page Copy” y ejecútalo conmigo." and e.get("what") == "Qué hace Skydive en esta|/skydive?lang=es#offer-page-copy"
+                  and e.get("one") == "Abre studio.aimomentumlabs.com/skydive, busca “Build my foundation” y ejecútalo conmigo." and e.get("pill", "").startswith("Frases de Skydive: activadas")
+                  and e.get("panel") == "¿Tienes Skydive en ChatGPT? Deja que haga la configuración por ti." and e.get("link") == "/skydive?lang=es" and e.get("missing") == [] and e.get("tMissing") == [], e)
+            hd = o.get("hid", {})
+            check("guide: with the setup put away the switch is still within reach, beside Show them, and the pill in the search bar turns the lines off",
+                  hd.get("slim") == 1 and hd.get("slimText") == "Hide Skydive lines" and hd.get("panel") == 0 and hd.get("off") == 0 and hd.get("text2") == "Show Skydive lines" and hd.get("on") == len(slugs) + 1 and hd.get("pillOff") == "0:0", hd)
+            check("guide: switched off again, the page is exactly what it was before: the same words, the same markup, the same height, and it stays off",
+                  o.get("restored") == {"html": True, "text": True, "h": True, "bar": True} and o.get("offKept") == 0, o.get("restored"))
+            check("guide: ?skydive=1 turns the lines on without opening the panel, and a link to the panel opens it", o.get("url") == {"lines": len(slugs) + 1, "sw": "true", "open": False} and o.get("hash") is True, (o.get("url"), o.get("hash")))
+            st = o.get("st", {})
+            check("start page: the Skydive panel is closed until asked for, then gives the sentence to copy and the link to the Skydive page",
+                  st.get("open") is False and st.get("inner") == 0 and st.get("summary") == "Have Skydive in ChatGPT? Let it do these steps for you." and st.get("opened") == 1
+                  and st.get("copied") == "Open studio.aimomentumlabs.com/skydive, read it, and set up AI Momentum Studio for me." and st.get("link") == "/skydive", st)
+            lay = o.get("layout", {})
+            check("skydive layout: at 390 and 1280 px, in English and Spanish, nothing scrolls sideways on the guide (list, full cards, setup hidden), the start page or the Skydive page with the mode on",
+                  len(lay) == 4 and all(not v[k] for v in lay.values() for k in ("list", "cards", "hidden", "sky", "start")) and all(v["spill"] == 0 and v["spill2"] == 0 and v["skyTop"] for v in lay.values()), lay)
+            check("skydive layout: every Skydive line shows, sits below the rest of an opened row, and overlaps nothing in its card", lay and all(v["lines"] == len(slugs) + 1 and v["openRow"] and v["noOverlap"] for v in lay.values()),
+                  {k: (v.get("lines"), v.get("openRow"), v.get("noOverlap")) for k, v in lay.items()})
         for bad in ("../skills", "studio-os/../x", "nope", "", None):
             check(f"start_session refuses skill {bad!r}", text(call(url, key, "studio_start_build", {"skill": bad})[1])[1])
         t, _ = text(call(url, key, "studio_whats_new")[1])
-        check("whats_new: the newest release first (Build my foundation, connector only, still fifty tools), then YouTube Engine, then Command Day, then the 2026-11-21 download",
-              t.startswith("| `AI_Momentum_Studio_2026-12-15` (connector only, no download)") and "Still fifty tools" in t.splitlines()[0] and '"Build my foundation"' in t.splitlines()[0]
-              and "only after your foundation is approved" in t.splitlines()[0] and "no new tool" in t.splitlines()[0]
-              and "YouTube Engine" in t and "Fifty tools" in t and "Command Day" in t and "Plan my day" in t and "AI_Momentum_Studio_2026-11-21.zip" in t and "Forty-nine tools" in t
-              and len(t.splitlines()) == 4 and t.splitlines()[1].startswith("| `AI_Momentum_Studio_2026-12-14` (connector only, no download)")
-              and t.splitlines()[2].startswith("| `AI_Momentum_Studio_2026-12-10` (connector only, no download)"), t[:60])
+        check("whats_new: the newest release first (Skydive mode, connector only, still fifty tools), then Build my foundation, the YouTube Engine and Command Day: four rows, never more",
+              t.startswith("| `AI_Momentum_Studio_2026-12-16` (connector only, no download)") and "Still fifty tools" in t.splitlines()[0] and "no new tool" in t.splitlines()[0] and "Skydive mode" in t.splitlines()[0]
+              and "studio.aimomentumlabs.com/skydive" in t.splitlines()[0] and "Without Skydive nothing changes" in t.splitlines()[0] and "not to act on LinkedIn at all" in t.splitlines()[0]
+              and "have not been tested on every Mac and app version" in t.splitlines()[0] and "It is not on Windows yet" in t.splitlines()[0]
+              and len(t.splitlines()) == 4 and t.splitlines()[1].startswith("| `AI_Momentum_Studio_2026-12-15` (connector only, no download)") and '"Build my foundation"' in t.splitlines()[1]
+              and "only after your foundation is approved" in t.splitlines()[1] and t.splitlines()[2].startswith("| `AI_Momentum_Studio_2026-12-14` (connector only, no download)") and "YouTube Engine" in t.splitlines()[2]
+              and t.splitlines()[3].startswith("| `AI_Momentum_Studio_2026-12-10` (connector only, no download)") and "Command Day" in t.splitlines()[3] and "Forty-nine tools" in t.splitlines()[3]
+              and not re.search("[\u2012-\u2015\u2212]| - ", t.splitlines()[0]) and not re.search(r"guarantee|you will (get|make|earn)", t.splitlines()[0], re.I), t[:60])
         rel_tmp = tmp / "releases.md"
         row = lambda name: "| `AI_Momentum_Studio_{}` | x | notes |".format(name)  # noqa: E731
         for rows, want, why in (([row("5"), row("4.zip"), row("3.zip")], 2, "a download in the second row: two rows, as before"),
@@ -801,7 +993,7 @@ console.log(JSON.stringify(out));await b.close();})();
               rj["build"]["builder"] == "DOCKERFILE" and rj["deploy"]["healthcheckPath"] == "/health" and "studio/skills/**" in rj["build"]["watchPatterns"])
         df = (CON / "Dockerfile").read_text()
         check("Dockerfile: copies only the connector, the skills and the release notes; runs as a non-root user",
-              df.count("COPY ") == 3 and "join.py" in df and "guide.html" in df and "start.html" in df and "usage.py" in df and "dashboard.html" in df and all(f"example-{n}.html" in df for n in ("review", "build", "onepage", "offer-page", "sales-script", "referrals")) and "USER connector" in df and "builders.json" not in df)
+              df.count("COPY ") == 3 and "join.py" in df and "guide.html" in df and "start.html" in df and "skydive.html" in df and "usage.py" in df and "dashboard.html" in df and all(f"example-{n}.html" in df for n in ("review", "build", "onepage", "offer-page", "sales-script", "referrals")) and "USER connector" in df and "builders.json" not in df)
         di = (ROOT.parent / ".dockerignore").read_text()
         check(".dockerignore: everything excluded except what the image needs", di.splitlines()[1] == "*" and "!studio/skills/**" in di and "!studio/connector/guide.html" in di)
         import fnmatch
@@ -892,6 +1084,16 @@ console.log(JSON.stringify(out));await b.close();})();
             check("start: the first sentence ends with Build my foundation where there is a folder, and the avatar build in a regular chat",
                   'it is "Build my foundation", which fills in the rest of your Studio File in one go. In a regular chat it is the Ideal Client Avatar build.' in sp)
             check("start: no video block until a video is uploaded", "<video" not in sp)
+            def get_page(u):
+                try:
+                    with urllib.request.urlopen(b3 + u) as r_:
+                        return r_.status, r_.read().decode()
+                except urllib.error.HTTPError as e_:
+                    return e_.code, ""
+            ks_, kh = get_page("/skydive")
+            check("skydive: served at /skydive, the same file, and with a trailing slash or a language too", ks_ == 200 and kh == (ROOT / "connector/skydive.html").read_text(encoding="utf-8")
+                  and "For Skydive: the operator's manual" in kh and get_page("/skydive/")[1] == kh and get_page("/skydive?lang=es")[1] == kh)
+            check("skydive: linked from the guide and the start page as they are served", 'href="/skydive"' in guide and 'href="/skydive"' in sp and 'id="skydive-panel"' in guide and 'id="skydive"' in sp)
             check("start: self-contained, no access code or key, no long dashes",
                   not _re.search(r'(src|href)="(https?:)?//', sp) and not _re.search(r"BUILD-\d|ROOM-\d|br_[A-Za-z0-9]", sp)
                   and "\u2014" not in sp and "\u2013" not in sp)

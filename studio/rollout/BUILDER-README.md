@@ -77,6 +77,10 @@ Want the skills in every project? Run `install.sh` (Mac) or `install.ps1` (Windo
 
 Already ran some AI Momentum Studio builds the old way? Bring your existing documents (ICA, offer doc, Messaging Bible) to the navigator and say "set me up" — it will build your Studio File from what you have.
 
+## If you have Skydive in ChatGPT
+
+Skydive (ChatGPT desktop app on a Mac, with ChatGPT Pro or a Business Premium seat) can do the setup and the hands-on chores for you while you talk: see `studio.aimomentumlabs.com/skydive`. Without it, everything here works exactly as before.
+
 ## Upgrading from an earlier zip
 
 Do not unzip the new release over your folder, and do not replace your folder. Unzip the new release somewhere else (your Downloads folder), then run its `update.sh` (Mac) or `update.ps1` (Windows) with the path of your own folder. It replaces only the AI Momentum Studio skills, tools and instructions, saves what it replaces in `backups/`, and leaves your Studio File and everything you made untouched. The exact commands are in `START-HERE.md` under "Updating to a new release".

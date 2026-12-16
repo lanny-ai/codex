@@ -956,6 +956,12 @@ def make_handler(app):
                 if not (mp4 and mp4.is_file()):
                     html = re.sub(r"<!--video-->.*?<!--/video-->", "", html, flags=re.S)
                 return self._page(html)
+            if route == "/skydive":
+                # For a builder who has Skydive in the ChatGPT app: what to say, and the instructions Skydive itself reads.
+                try:
+                    return self._page((HERE / "skydive.html").read_text(encoding="utf-8"))
+                except OSError:
+                    return self._send(404, {"error": "not found"})
             if route.startswith("/media/"):
                 return self._media(route[len("/media/"):])
             if route.startswith("/plans/art/") and route[11:] in PLAN_ART and plans_page(0):
