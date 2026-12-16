@@ -1263,6 +1263,22 @@ console.log(JSON.stringify(out));await b.close();})();
             c = claim("cs_test_new1", True)
             check("welcome page: asking for a new link gives one and stops the old one",
                   c.get("state") == "ok" and c.get("key", "").startswith("br_") and works(c["key"]) and not works(nkey), c.get("state"))
+            wp = urllib.request.urlopen(bp + "/welcome").read().decode()
+            check("welcome page: no video block until a welcome video is uploaded", "<video" not in wp and "<!--video-->" not in wp)
+            check("welcome page: it offers Skydive instructions that carry the link, the setup steps and a no-passwords rule",
+                  "Copy instructions for Skydive" in wp and "'+$('link').textContent" in wp and "No sign in" in wp.split("function skyText")[1]
+                  and "Do not type any password" in wp and "only on your own Mac" in wp)
+            def up(name, body):
+                rq = urllib.request.Request(bp + "/admin/media/" + name, data=body, method="PUT", headers={"Authorization": "Bearer " + akey})
+                return urllib.request.urlopen(rq).status
+            up("welcome.mp4", b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 64)
+            wp = urllib.request.urlopen(bp + "/welcome").read().decode()
+            check("welcome page: once the welcome video is uploaded it shows, without a poster until one is uploaded",
+                  '<source src="/media/welcome.mp4"' in wp and "poster=" not in wp and urllib.request.urlopen(bp + "/media/welcome.mp4").status == 200)
+            up("welcome.jpg", b"\xff\xd8\xff\xe0" + b"\x00" * 64)
+            check("welcome page: with a poster uploaded the video uses it", 'poster="/media/welcome.jpg"' in urllib.request.urlopen(bp + "/welcome").read().decode())
+            (pdata / "media" / "welcome.mp4").unlink()
+            (pdata / "media" / "welcome.jpg").unlink()
             check("welcome page: an unknown or malformed build gets nothing",
                   claim("cs_test_nobody").get("state") == "unknown" and claim("").get("state") == "unknown" and claim(["x"]).get("state") == "unknown"
                   and claim("cs_test_off").get("state") == "stopped")

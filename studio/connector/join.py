@@ -232,13 +232,18 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 WELCOME_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>AI Momentum Studio: you're in</title>""" + STYLE + """</head><body><main>
 <h1>Thank you. Your AI Momentum Studio link is below.</h1><p class="lede">One personal link connects Claude to every AI Momentum Studio build.</p>
+<!--video--><div class="card"><h2 style="margin-top:0">Start with this short video</h2><p class="small">It walks through the setup below, one click at a time. Every step is also written out on this page.</p>
+<video controls preload="metadata" playsinline poster="/media/welcome.jpg" style="display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;margin-top:10px"><source src="/media/welcome.mp4" type="video/mp4">Your browser cannot play this video. The written steps below cover everything in it.</video></div><!--/video-->
 <div class="card"><div id="out" class="msg wait" role="status" aria-live="polite">Confirming your payment...</div></div>
 <div class="card" id="steps" hidden><h2 style="margin-top:0">Your personal link</h2><p class="small">Copy it now and keep it to yourself: it is yours alone, and this page shows it once.</p>
 <div class="link" id="link"></div><button class="ghost" id="copy" type="button">Copy link</button>
 <h2>Set it up in Claude desktop</h2><ol><li>Open Claude, then <b>Customize</b>, then <b>Connectors</b>. On some versions this is under <b>Settings</b>, then <b>Connectors</b>.</li><li>Click <b>Add custom connector</b>.</li>
 <li>Name it <b>AI Momentum Studio</b> and paste your link. Paste it into Claude, not into your browser.</li><li>If Claude asks how to sign in, choose <b>No sign in</b>. Then click <b>Add</b> or <b>Connect</b>, and allow it when Claude asks.</li><li>Start a new chat, open the tools menu under the message box, and switch <b>AI Momentum Studio</b> on.</li>
 <li>Type: <b>I'm new here. Help me get started.</b></li></ol>
-<p class="small">Claude Code, Codex, and every step with more detail: <a href="/start">Start here</a>. You already have your link, so skip its first step.</p></div>
+<p class="small">Claude Code, Codex, and every step with more detail: <a href="/start">Start here</a>. You already have your link, so skip its first step.</p>
+<h2>Have ChatGPT Skydive on a Mac?</h2><p>Skydive lets ChatGPT work the apps on your Mac while you watch, so it can try the steps above for you. Copy the instructions, open Skydive in the ChatGPT app and paste them in. If it gets stuck, the steps above are all it takes by hand.</p>
+<button class="ghost" id="sky" type="button">Copy instructions for Skydive</button>
+<p class="small">The instructions include your personal link, so ChatGPT will see it. Use this only on your own Mac, and stay with it while it works. Never give it a password or card details.</p></div>
 <script>
 const $=id=>document.getElementById(id);const sid=new URLSearchParams(location.search).get('session_id')||'';let tries=0;
 function say(t,ok){const o=$('out');o.textContent=t;o.className='msg '+(ok?'ok':'wait');}
@@ -251,6 +256,16 @@ if(j.state==='sent'){const b=document.createElement('button');b.type='button';b.
 if(j.key){$('link').textContent=location.origin+'/mcp/'+j.key;$('steps').hidden=false;history.replaceState(null,'',location.pathname);}}
 catch(e){say('Could not reach the AI Momentum Studio server. Refresh this page in a moment.');}}
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').textContent);$('copy').textContent='Copied';}catch(e){}});
+function skyText(){return ['Please set up a connector in the Claude desktop app on this Mac, while I watch.',
+'1. Open the Claude desktop app. If it is not installed, stop and tell me.',
+'2. Open Customize, then Connectors. On some versions this is under Settings, then Connectors.',
+'3. Click Add custom connector.',
+'4. Name it AI Momentum Studio. For the address, paste this link exactly: '+$('link').textContent,
+'5. If Claude asks how to sign in, choose No sign in. Then click Add or Connect, and allow it when Claude asks.',
+'6. Start a new chat in Claude, open the tools menu under the message box, and switch AI Momentum Studio on.',
+'7. In that chat, type: I\'m new here. Help me get started. Then stop and hand it back to me.',
+'Put this link only into that one box in Claude, nowhere else. Do not type any password, card or payment details. If anything asks for one, stop and ask me.'].join('\n');}
+$('sky').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(skyText());$('sky').textContent='Copied. Now paste it into Skydive';}catch(e){}});
 go(false);
 </script></main></body></html>"""
 

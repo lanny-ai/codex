@@ -35,7 +35,7 @@ PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 GRACE_DAYS_DEFAULT = 7
 MAX_BODY = 1_000_000
 # Media for the public pages (the setup video and its poster). Kept on the data volume, never in the repository.
-MEDIA_TYPES = {"setup.mp4": "video/mp4", "setup.jpg": "image/jpeg"}
+MEDIA_TYPES = {"setup.mp4": "video/mp4", "setup.jpg": "image/jpeg", "welcome.mp4": "video/mp4", "welcome.jpg": "image/jpeg"}
 MAX_MEDIA = 80_000_000
 
 
@@ -939,7 +939,13 @@ def make_handler(app):
                 except OSError:
                     return self._send(404, {"error": "not found"})
             if route == "/welcome":
-                return self._page(join.WELCOME_PAGE)
+                # The welcome video shows only once one has been uploaded (PUT /admin/media/welcome.mp4), and its poster likewise.
+                html, mp4, jpg = join.WELCOME_PAGE, media_path("welcome.mp4"), media_path("welcome.jpg")
+                if not (mp4 and mp4.is_file()):
+                    html = re.sub(r"<!--video-->.*?<!--/video-->", "", html, flags=re.S)
+                elif not (jpg and jpg.is_file()):
+                    html = html.replace(' poster="/media/welcome.jpg"', "")
+                return self._page(html)
             if route == "/start":
                 # Step-by-step setup for a new builder. The video block shows only once a video has been uploaded.
                 try:
