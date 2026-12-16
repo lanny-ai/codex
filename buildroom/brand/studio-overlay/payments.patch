@@ -28,23 +28,28 @@ index adf51eb..800a915 100644
  COPY buildroom/rollout/releases/README.md /app/buildroom/rollout/releases/README.md
  RUN useradd --create-home --uid 10001 connector && chown -R connector /app
 diff --git a/buildroom/connector/join.py b/buildroom/connector/join.py
-index 31c4eaa..a56dde3 100644
+index 31c4eaa..0c3125a 100644
 --- a/buildroom/connector/join.py
 +++ b/buildroom/connector/join.py
-@@ -229,6 +229,31 @@ $('f').addEventListener('submit',e=>{e.preventDefault();go(false);});
+@@ -229,6 +229,46 @@ $('f').addEventListener('submit',e=>{e.preventDefault();go(false);});
  $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').textContent);$('copy').textContent='Copied';}catch(e){}});
  </script></main></body></html>"""
  
 +WELCOME_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 +<meta name="robots" content="noindex"><title>Build Room OS: you're in</title>""" + STYLE + """</head><body><main>
 +<h1>Thank you. Your Build Room OS link is below.</h1><p class="lede">One personal link connects Claude to every Build Room session.</p>
++<!--video--><div class="card"><h2 style="margin-top:0">Start with this short video</h2><p class="small">It walks through the setup below, one click at a time. Every step is also written out on this page.</p>
++<video controls preload="metadata" playsinline poster="/media/welcome.jpg" style="display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;margin-top:10px"><source src="/media/welcome.mp4" type="video/mp4">Your browser cannot play this video. The written steps below cover everything in it.</video></div><!--/video-->
 +<div class="card"><div id="out" class="msg wait" role="status" aria-live="polite">Confirming your payment...</div></div>
 +<div class="card" id="steps" hidden><h2 style="margin-top:0">Your personal link</h2><p class="small">Copy it now and keep it to yourself: it is yours alone, and this page shows it once.</p>
 +<div class="link" id="link"></div><button class="ghost" id="copy" type="button">Copy link</button>
 +<h2>Set it up in Claude desktop</h2><ol><li>Open Claude, then <b>Customize</b>, then <b>Connectors</b>. On some versions this is under <b>Settings</b>, then <b>Connectors</b>.</li><li>Click <b>Add custom connector</b>.</li>
 +<li>Name it <b>Build Room OS</b> and paste your link. Paste it into Claude, not into your browser.</li><li>If Claude asks how to sign in, choose <b>No sign in</b>. Then click <b>Add</b> or <b>Connect</b>, and allow it when Claude asks.</li><li>Start a new chat, open the tools menu under the message box, and switch <b>Build Room OS</b> on.</li>
 +<li>Type: <b>I'm new here. Help me get started.</b></li></ol>
-+<p class="small">Claude Code, Codex, and every step with more detail: <a href="/start">Start here</a>. You already have your link, so skip its first step.</p></div>
++<p class="small">Claude Code, Codex, and every step with more detail: <a href="/start">Start here</a>. You already have your link, so skip its first step.</p>
++<h2>Have ChatGPT Skydive on a Mac?</h2><p>Skydive lets ChatGPT work the apps on your Mac while you watch, so it can try the steps above for you. Copy the instructions, open Skydive in the ChatGPT app and paste them in. If it gets stuck, the steps above are all it takes by hand.</p>
++<button class="ghost" id="sky" type="button">Copy instructions for Skydive</button>
++<p class="small">The instructions include your personal link, so ChatGPT will see it. Use this only on your own Mac, and stay with it while it works. Never give it a password or card details.</p></div>
 +<script>
 +const $=id=>document.getElementById(id);const sid=new URLSearchParams(location.search).get('session_id')||'';let tries=0;
 +function say(t,ok){const o=$('out');o.textContent=t;o.className='msg '+(ok?'ok':'wait');}
@@ -57,13 +62,23 @@ index 31c4eaa..a56dde3 100644
 +if(j.key){$('link').textContent=location.origin+'/mcp/'+j.key;$('steps').hidden=false;history.replaceState(null,'',location.pathname);}}
 +catch(e){say('Could not reach the Build Room server. Refresh this page in a moment.');}}
 +$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').textContent);$('copy').textContent='Copied';}catch(e){}});
++function skyText(){return ['Please set up a connector in the Claude desktop app on this Mac, while I watch.',
++'1. Open the Claude desktop app. If it is not installed, stop and tell me.',
++'2. Open Customize, then Connectors. On some versions this is under Settings, then Connectors.',
++'3. Click Add custom connector.',
++'4. Name it Build Room OS. For the address, paste this link exactly: '+$('link').textContent,
++'5. If Claude asks how to sign in, choose No sign in. Then click Add or Connect, and allow it when Claude asks.',
++'6. Start a new chat in Claude, open the tools menu under the message box, and switch Build Room OS on.',
++'7. In that chat, type: I\'m new here. Help me get started. Then stop and hand it back to me.',
++'Put this link only into that one box in Claude, nowhere else. Do not type any password, card or payment details. If anything asks for one, stop and ask me.'].join('\n');}
++$('sky').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(skyText());$('sky').textContent='Copied. Now paste it into Skydive';}catch(e){}});
 +go(false);
 +</script></main></body></html>"""
 +
  LINK_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Build Room OS: this link goes into Claude</title>""" + STYLE + """</head><body><main>
  <h1>This link goes into Claude, not your browser</h1>
-@@ -255,6 +280,7 @@ ADMIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta
+@@ -255,6 +295,7 @@ ADMIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta
  <div class="card" id="sent" hidden><h2 style="margin-top:0">Link to send to <span id="sendwho"></span></h2><div class="link" id="sendlink"></div><button class="ghost" id="sendcopy" type="button">Copy link</button> <a class="ghost" id="sendmail" href="#" style="display:inline-block;text-decoration:none">Email it to them</a><p class="small">This link is shown once. If you leave or refresh this page before copying it, make a new one.</p></div>
  <div class="card" id="reqs" hidden><h2 style="margin-top:0">Waiting for approval</h2><div id="pending"></div><h2>Decided</h2><div id="done"></div></div>
  <div class="card" id="mems" hidden><h2 style="margin-top:0">Signed up</h2><div id="members"></div></div>
@@ -71,7 +86,7 @@ index 31c4eaa..a56dde3 100644
  <script>
  const $=id=>document.getElementById(id);let KEY='';try{KEY=sessionStorage.getItem('brk')||''}catch(e){}
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-@@ -269,7 +295,20 @@ $('state').textContent='Sign-up is '+(j.open?'open':'closed')+(j.until?' (until
+@@ -269,7 +310,20 @@ $('state').textContent='Sign-up is '+(j.open?'open':'closed')+(j.until?' (until
  const p=j.requests.filter(r=>r.status==='pending'),d=j.requests.filter(r=>r.status!=='pending');
  $('pending').innerHTML=p.length?'<table>'+p.map(r=>row(r,b(r.email,'approve','Approve')+b(r.email,'link','Approve and get link',r.name)+b(r.email,'decline','Decline'))).join('')+'</table>':'<p class="small">No one waiting.</p>';
  $('done').innerHTML=d.length?'<table>'+d.map(r=>row(r,r.status==='declined'?b(r.email,'approve','Approve instead'):r.status==='approved'?b(r.email,'link','New link (stops the old one)',r.name):'')).join('')+'</table>':'<p class="small">None yet.</p>';
@@ -93,7 +108,7 @@ index 31c4eaa..a56dde3 100644
  const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
  $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
 diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
-index 719dddc..21b1094 100644
+index 719dddc..d4c220f 100644
 --- a/buildroom/connector/server.py
 +++ b/buildroom/connector/server.py
 @@ -27,6 +27,7 @@ from pathlib import Path
@@ -104,6 +119,15 @@ index 719dddc..21b1094 100644
  import usage  # noqa: E402  (the host dashboard's numbers, same folder)
  SERVER_NAME = "buildroom"
  SERVER_VERSION = "0.1.0-pilot"
+@@ -34,7 +35,7 @@ PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
+ GRACE_DAYS_DEFAULT = 7
+ MAX_BODY = 1_000_000
+ # Media for the public pages (the setup video and its poster). Kept on the data volume, never in the repository.
+-MEDIA_TYPES = {"setup.mp4": "video/mp4", "setup.jpg": "image/jpeg"}
++MEDIA_TYPES = {"setup.mp4": "video/mp4", "setup.jpg": "image/jpeg", "welcome.mp4": "video/mp4", "welcome.jpg": "image/jpeg"}
+ MAX_MEDIA = 80_000_000
+ 
+ 
 @@ -65,9 +66,10 @@ class AllowlistSource:
  
      name = "allowlist"
@@ -321,16 +345,22 @@ index 719dddc..21b1094 100644
              with self.lock:
                  self._pending = None
                  result = self.call_tool(member, name, params.get("arguments"), key, base)
-@@ -822,6 +936,8 @@ def make_handler(app):
+@@ -822,6 +936,14 @@ def make_handler(app):
                      return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                  except OSError:
                      return self._send(404, {"error": "not found"})
 +            if route == "/welcome":
-+                return self._page(join.WELCOME_PAGE)
++                # The welcome video shows only once one has been uploaded (PUT /admin/media/welcome.mp4), and its poster likewise.
++                html, mp4, jpg = join.WELCOME_PAGE, media_path("welcome.mp4"), media_path("welcome.jpg")
++                if not (mp4 and mp4.is_file()):
++                    html = re.sub(r"<!--video-->.*?<!--/video-->", "", html, flags=re.S)
++                elif not (jpg and jpg.is_file()):
++                    html = html.replace(' poster="/media/welcome.jpg"', "")
++                return self._page(html)
              if route == "/start":
                  # Step-by-step setup for a new member. The video block shows only once a video has been uploaded.
                  try:
-@@ -834,6 +950,26 @@ def make_handler(app):
+@@ -834,6 +956,26 @@ def make_handler(app):
                  return self._page(html)
              if route.startswith("/media/"):
                  return self._media(route[len("/media/"):])
@@ -357,7 +387,7 @@ index 719dddc..21b1094 100644
              if route in ("", "/guide"):
                  # The public Quick Start Guide: one file, so it is current the moment a release merges.
                  try:
-@@ -845,6 +981,11 @@ def make_handler(app):
+@@ -845,6 +987,11 @@ def make_handler(app):
              if route == "/admin/api":
                  status, obj = app.join.admin("GET", route, self._admin_key(), {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -369,7 +399,7 @@ index 719dddc..21b1094 100644
              if route == "/admin/dashboard":
                  try:
                      return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
-@@ -949,6 +1090,41 @@ def make_handler(app):
+@@ -949,6 +1096,41 @@ def make_handler(app):
              tmp.replace(f)
              return self._send(200, {"ok": True, "name": name, "bytes": n})
  
@@ -411,7 +441,7 @@ index 719dddc..21b1094 100644
          def do_DELETE(self):
              self._send(405, extra={"Allow": "POST"})
  
-@@ -962,6 +1138,21 @@ def make_handler(app):
+@@ -962,6 +1144,21 @@ def make_handler(app):
                  body = self._json_body()
                  status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -433,7 +463,7 @@ index 719dddc..21b1094 100644
              if not self._is_mcp_path():
                  return self._send(404, {"error": "not found"})
              key = self._key()
-@@ -990,9 +1181,14 @@ def make_handler(app):
+@@ -990,9 +1187,14 @@ def make_handler(app):
  
  def build_app(members, skills, releases, log):
      store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
@@ -450,7 +480,7 @@ index 719dddc..21b1094 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index b934f90..be71e7a 100644
+index b934f90..1a37d2f 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -804,6 +804,11 @@ console.log(JSON.stringify(out));await b.close();})();
@@ -465,7 +495,7 @@ index b934f90..be71e7a 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -1067,18 +1072,469 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1067,18 +1072,485 @@ console.log(JSON.stringify(out));await b.close();})();
                  else:
                      os.environ[k] = v
  
@@ -660,6 +690,22 @@ index b934f90..be71e7a 100644
 +            c = claim("cs_test_new1", True)
 +            check("welcome page: asking for a new link gives one and stops the old one",
 +                  c.get("state") == "ok" and c.get("key", "").startswith("br_") and works(c["key"]) and not works(nkey), c.get("state"))
++            wp = urllib.request.urlopen(bp + "/welcome").read().decode()
++            check("welcome page: no video block until a welcome video is uploaded", "<video" not in wp and "<!--video-->" not in wp)
++            check("welcome page: it offers Skydive instructions that carry the link, the setup steps and a no-passwords rule",
++                  "Copy instructions for Skydive" in wp and "'+$('link').textContent" in wp and "No sign in" in wp.split("function skyText")[1]
++                  and "Do not type any password" in wp and "only on your own Mac" in wp)
++            def up(name, body):
++                rq = urllib.request.Request(bp + "/admin/media/" + name, data=body, method="PUT", headers={"Authorization": "Bearer " + akey})
++                return urllib.request.urlopen(rq).status
++            up("welcome.mp4", b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 64)
++            wp = urllib.request.urlopen(bp + "/welcome").read().decode()
++            check("welcome page: once the welcome video is uploaded it shows, without a poster until one is uploaded",
++                  '<source src="/media/welcome.mp4"' in wp and "poster=" not in wp and urllib.request.urlopen(bp + "/media/welcome.mp4").status == 200)
++            up("welcome.jpg", b"\xff\xd8\xff\xe0" + b"\x00" * 64)
++            check("welcome page: with a poster uploaded the video uses it", 'poster="/media/welcome.jpg"' in urllib.request.urlopen(bp + "/welcome").read().decode())
++            (pdata / "media" / "welcome.mp4").unlink()
++            (pdata / "media" / "welcome.jpg").unlink()
 +            check("welcome page: an unknown or malformed session gets nothing",
 +                  claim("cs_test_nobody").get("state") == "unknown" and claim("").get("state") == "unknown" and claim(["x"]).get("state") == "unknown"
 +                  and claim("cs_test_off").get("state") == "stopped")

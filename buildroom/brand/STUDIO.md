@@ -119,6 +119,11 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 - What it is not: a lock. The Studio File is the builder's own text file, so someone determined can copy the ID line into a second file. It stops ordinary use on several businesses, and the subscription terms cover the rest.
 - The guide still lists phrases such as "research this client before I talk to them". In Studio those builds now stay on the builder's own business; the guide wording has not been changed yet.
 
+**The welcome page (after paying)**
+- It shows a welcome video once one is uploaded to the Studio service as `welcome.mp4` (and `welcome.jpg` for its still frame), with the admin key: `curl -X PUT --data-binary @welcome.mp4 -H "Authorization: Bearer <admin key>" <Studio address>/admin/media/welcome.mp4`. Until then the page shows no video block. The script is in `brand/studio-art/welcome-video-script.md`.
+- Under the Claude steps, a **Copy instructions for Skydive** button copies step-by-step instructions, with the buyer's link in them, for ChatGPT Skydive on a Mac to do the setup while they watch. It has not been tried with Skydive yet. The page tells the buyer that ChatGPT will see their link.
+- No ChatGPT setup steps yet: using the tools from ChatGPT itself has not been tested, and the tools expect to read and write the Studio File on the builder's computer.
+
 **Studio's own guide and onboarding email**
 - The Quick Start Guide and Start Here pages build for Studio today, but they are Build Room's pages with the names changed. They still list a join page with an access code.
 - A setup video. The page shows a video only when one is uploaded to the Studio service.
