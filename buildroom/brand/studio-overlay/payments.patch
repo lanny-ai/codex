@@ -108,7 +108,7 @@ index 31c4eaa..0c3125a 100644
  const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
  $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
 diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
-index 719dddc..d4c220f 100644
+index 719dddc..70231f9 100644
 --- a/buildroom/connector/server.py
 +++ b/buildroom/connector/server.py
 @@ -27,6 +27,7 @@ from pathlib import Path
@@ -191,7 +191,7 @@ index 719dddc..d4c220f 100644
      if kind in ("gohighlevel", "mightynetworks"):
          return NotBuiltYet(kind)
      raise SystemExit(f"Unknown BUILDROOM_MEMBER_SOURCE: {kind}")
-@@ -413,13 +430,79 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
+@@ -413,13 +430,85 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
                  "shared only if the member has said yes: ask once, at a natural moment after they have a real number, "
                  "tell them exactly what is shared, and record their answer with buildroom_sharing.")
  
@@ -240,24 +240,30 @@ index 719dddc..d4c220f 100644
 +def plans_page(tools):
 +    """The public plans page, or None when it is not set up.
 +
-+    BUILDROOM_PLAN_MONTH_URL and BUILDROOM_PLAN_YEAR_URL are the two checkout links (Stripe payment links). Both
-+    must be https links, or the page is not shown at all: a plans page with a dead button is worse than none.
++    Three checkout links, all Stripe payment links: BUILDROOM_PLAN_TRIAL_URL (the $1 30-day trial that becomes the
++    monthly plan), BUILDROOM_PLAN_MONTH_URL and BUILDROOM_PLAN_YEAR_URL. The page shows when the trial link is set,
++    or when both plan links are set, and it shows only the offers whose link is set. A link that is not https
++    counts as not set: a plans page with a dead button is worse than none.
 +    BUILDROOM_BILLING_URL, when set, is the link the page gives for canceling or changing a card."""
 +    link = lambda name: os.environ.get(name, "").strip()
-+    month, year, manage = link("BUILDROOM_PLAN_MONTH_URL"), link("BUILDROOM_PLAN_YEAR_URL"), link("BUILDROOM_BILLING_URL")
++    trial, month, year, manage = (link("BUILDROOM_PLAN_TRIAL_URL"), link("BUILDROOM_PLAN_MONTH_URL"),
++                                  link("BUILDROOM_PLAN_YEAR_URL"), link("BUILDROOM_BILLING_URL"))
 +    safe = lambda u: u.startswith("https://") and not re.search(r"[\s\"'<>]", u)
-+    if not (safe(month) and safe(year)):
++    if not (safe(trial) or (safe(month) and safe(year))):
 +        return None
 +    try:
 +        page = (HERE / "plans.html").read_text(encoding="utf-8")
 +    except OSError:
 +        return None
-+    drop = "nomanage" if safe(manage) else "manage"
-+    page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S)
++    # Each <!--name-->...<!--/name--> block shows only when its offer is set; <!--noname--> blocks only when it is not.
++    show = {"trial": safe(trial), "month": safe(month), "year": safe(year), "manage": safe(manage)}
 +    addr = billing.support_line()
-+    drop = "nosupport" if addr.startswith("email ") else "support"
-+    page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S).replace("{{SUPPORT}}", addr[6:] if addr.startswith("email ") else "")
-+    for mark, value in (("{{MONTH_URL}}", month), ("{{YEAR_URL}}", year), ("{{MANAGE_URL}}", manage), ("{{TOOLS}}", str(tools))):
++    show["support"] = addr.startswith("email ")
++    for name, on in show.items():
++        drop = ("no" + name) if on else name
++        page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S)
++    page = page.replace("{{SUPPORT}}", addr[6:] if show["support"] else "")
++    for mark, value in (("{{TRIAL_URL}}", trial), ("{{MONTH_URL}}", month), ("{{YEAR_URL}}", year), ("{{MANAGE_URL}}", manage), ("{{TOOLS}}", str(tools))):
 +        page = page.replace(mark, value.replace("&", "&amp;"))
 +    return page
 +
@@ -271,7 +277,7 @@ index 719dddc..d4c220f 100644
  def text_result(text, is_error=False):
      return {"content": [{"type": "text", "text": text}], "isError": is_error}
  
-@@ -486,10 +569,39 @@ class App:
+@@ -486,10 +575,39 @@ class App:
                                 + "\n\nThis ranking only compares words, so judge by meaning. Tell the member, in a line each, the one that fits best "
                                   "and up to two others worth knowing about, then start the one they choose with buildroom_start_session. "
                                   "If one clearly fits, name it and offer to start it now. If none of these fits, call buildroom_list_sessions before saying so.")
@@ -311,7 +317,7 @@ index 719dddc..d4c220f 100644
              files = c.files(d)
              body = (d / "SKILL.md").read_text(encoding="utf-8")
              note = ("\n\n---\nFiles for this session (load with buildroom_get_file when the instructions say to):\n"
-@@ -510,6 +622,8 @@ class App:
+@@ -510,6 +628,8 @@ class App:
                           "their Business File). It saves this session's scripts there in one step. On Windows, start it with py in place "
                           f"of python3. It carries a download pass for this session that works for {PASS_MINUTES} minutes, so run it soon "
                           "and exactly as it is. If it stops with an error after that, start the session again for a new command:\n" + setup)
@@ -320,7 +326,7 @@ index 719dddc..d4c220f 100644
              return text_result(body + note)
          if name == "buildroom_get_file":
              d = c.skill_dir(args.get("skill"))
-@@ -564,20 +678,20 @@ class App:
+@@ -564,20 +684,20 @@ class App:
              ver = want if want in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
              return ok({"protocolVersion": ver, "capabilities": {"tools": {"listChanged": False}},
                         "serverInfo": {"name": SERVER_NAME, "title": "Build Room OS", "version": SERVER_VERSION},
@@ -345,7 +351,7 @@ index 719dddc..d4c220f 100644
              with self.lock:
                  self._pending = None
                  result = self.call_tool(member, name, params.get("arguments"), key, base)
-@@ -822,6 +936,14 @@ def make_handler(app):
+@@ -822,6 +942,14 @@ def make_handler(app):
                      return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                  except OSError:
                      return self._send(404, {"error": "not found"})
@@ -360,7 +366,7 @@ index 719dddc..d4c220f 100644
              if route == "/start":
                  # Step-by-step setup for a new member. The video block shows only once a video has been uploaded.
                  try:
-@@ -834,6 +956,26 @@ def make_handler(app):
+@@ -834,6 +962,26 @@ def make_handler(app):
                  return self._page(html)
              if route.startswith("/media/"):
                  return self._media(route[len("/media/"):])
@@ -378,7 +384,7 @@ index 719dddc..d4c220f 100644
 +                self.end_headers()
 +                return self.wfile.write(body)
 +            if route in ("", "/plans"):
-+                # The public plans page. It shows only when both checkout links are set; until then the root is the guide.
++                # The public plans page. It shows only when its checkout links are set (see plans_page); until then the root is the guide.
 +                page = plans_page(len(app.content.skills()))
 +                if page:
 +                    return self._page(page)
@@ -387,7 +393,7 @@ index 719dddc..d4c220f 100644
              if route in ("", "/guide"):
                  # The public Quick Start Guide: one file, so it is current the moment a release merges.
                  try:
-@@ -845,6 +987,11 @@ def make_handler(app):
+@@ -845,6 +993,11 @@ def make_handler(app):
              if route == "/admin/api":
                  status, obj = app.join.admin("GET", route, self._admin_key(), {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -399,7 +405,7 @@ index 719dddc..d4c220f 100644
              if route == "/admin/dashboard":
                  try:
                      return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
-@@ -949,6 +1096,41 @@ def make_handler(app):
+@@ -949,6 +1102,41 @@ def make_handler(app):
              tmp.replace(f)
              return self._send(200, {"ok": True, "name": name, "bytes": n})
  
@@ -441,7 +447,7 @@ index 719dddc..d4c220f 100644
          def do_DELETE(self):
              self._send(405, extra={"Allow": "POST"})
  
-@@ -962,6 +1144,21 @@ def make_handler(app):
+@@ -962,6 +1150,21 @@ def make_handler(app):
                  body = self._json_body()
                  status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -463,7 +469,7 @@ index 719dddc..d4c220f 100644
              if not self._is_mcp_path():
                  return self._send(404, {"error": "not found"})
              key = self._key()
-@@ -990,9 +1187,14 @@ def make_handler(app):
+@@ -990,9 +1193,14 @@ def make_handler(app):
  
  def build_app(members, skills, releases, log):
      store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
@@ -480,7 +486,7 @@ index 719dddc..d4c220f 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index b934f90..1a37d2f 100644
+index b934f90..f52aac4 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -804,6 +804,11 @@ console.log(JSON.stringify(out));await b.close();})();
@@ -495,7 +501,7 @@ index b934f90..1a37d2f 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -1067,18 +1072,485 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1067,18 +1072,518 @@ console.log(JSON.stringify(out));await b.close();})();
                  else:
                      os.environ[k] = v
  
@@ -879,7 +885,7 @@ index b934f90..1a37d2f 100644
 +                except urllib.error.HTTPError as e:
 +                    return "HTTP %d" % e.code
 +            is_guide = lambda h: "Quick Start Guide" in h and "const TOOLS = [" in h
-+            for k in ("BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
++            for k in ("BUILDROOM_PLAN_TRIAL_URL", "BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
 +                os.environ.pop(k, None)
 +            check("plans page: not set up, the root is still the guide and /plans is not found", is_guide(page("/")) and page("/plans") == "HTTP 404")
 +            def art(name):
@@ -913,7 +919,8 @@ index b934f90..1a37d2f 100644
 +                  art("../server.py")[0] == "HTTP 404" and art("plans.html")[0] == "HTTP 404" and art("nothing.jpg")[0] == "HTTP 404")
 +            check("plans page: both prices, no trial, and it says plainly that both plans renew",
 +                  "$47 <small>a month</small>" in pl and "$497 <small>a year</small>" in pl and "There is no free trial." in pl
-+                  and "every month after that until you cancel" in pl and "every year after that until you cancel" in pl)
++                  and "every month after that until you cancel" in pl and "every year after that until you cancel" in pl
++                  and "$1" not in pl and "{{TRIAL_URL}}" not in pl)
 +            check("plans page: the tool count is the live one", ("adds %d guided tools" % n_tools) in pl and ("All %d tools" % n_tools) in pl, n_tools)
 +            guide_names = set(re.findall(r'\n \["\w+","[\w-]+","([^"]+)"', page("/guide")))
 +            named = re.findall(r'<b class="t">([^<]+)</b>', pl)
@@ -928,6 +935,38 @@ index b934f90..1a37d2f 100644
 +            if was_url:
 +                os.environ["BUILDROOM_BILLING_URL"] = was_url
 +            check("plans page: with no billing page it says who to contact instead", "pay.example.test" not in pl2 and "{{MANAGE_URL}}" not in pl2 and "Contact the" in pl2)
++
++            # the $1 trial: its link alone shows the page, and the page then leads with it
++            for k in ("BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
++                os.environ.pop(k, None)
++            os.environ["BUILDROOM_PLAN_TRIAL_URL"] = "http://buy.example.test/trial"
++            check("plans page: a trial link that is not https does not show it", is_guide(page("/")) and page("/plans") == "HTTP 404")
++            os.environ["BUILDROOM_PLAN_TRIAL_URL"] = "https://buy.example.test/trial"
++            tp = page("/")
++            check("plans page: the trial link alone shows it at the root and /plans, every button goes to the trial",
++                  tp == page("/plans") and not is_guide(tp) and tp.count('href="https://buy.example.test/trial"') == 4
++                  and "buy.example.test/month" not in tp and "buy.example.test/year" not in tp and "{{" not in tp)
++            check("plans page: with only the trial it shows no monthly or yearly card and no empty link",
++                  'id="buy-trial"' in tp and 'id="buy-month"' not in tp and 'id="buy-year"' not in tp and 'href=""' not in tp)
++            check("plans page: the trial terms are plain: $1 today, $47 a month after 30 days, until you cancel",
++                  "$1 <small>for 30 days</small>" in tp and "After 30 days it becomes $47 a month, until you cancel." in tp
++                  and "After 30 days, $47 is charged and then every month after that until you cancel." in tp
++                  and "you are not charged the $47" in tp and "There is no free trial." not in tp and "$497" not in tp)
++            check("plans page: with the trial, no dashes and no promised results",
++                  not re.search("[\u2013\u2014]", tp) and not re.search(r"guarantee[ds]? (you|results|leads)|you will (get|earn|make) ", tp, re.I))
++            named_t = re.findall(r'<b class="t">([^<]+)</b>', tp)
++            check("plans page: with the trial, every tool it names is a real tool in the guide", named_t and not [n for n in named_t if n.replace("&amp;", "&") not in guide_names],
++                  [n for n in named_t if n.replace("&amp;", "&") not in guide_names])
++            os.environ["BUILDROOM_PLAN_MONTH_URL"] = "https://buy.example.test/month"
++            tp = page("/plans")
++            check("plans page: trial and monthly links set, both offers show and the yearly does not",
++                  'id="buy-trial"' in tp and 'id="buy-month"' in tp and 'id="buy-year"' not in tp and "$497" not in tp)
++            os.environ["BUILDROOM_PLAN_YEAR_URL"] = "https://buy.example.test/year"
++            tp = page("/plans")
++            check("plans page: all three links set, all three offers show and it still leads with the trial",
++                  'id="buy-trial"' in tp and 'id="buy-month"' in tp and 'id="buy-year"' in tp and "There is no free trial." not in tp
++                  and tp.index('id="buy-trial"') < tp.index('id="buy-month"') and "The yearly plan renews every year at $497." in tp)
++            os.environ.pop("BUILDROOM_PLAN_TRIAL_URL", None)
 +
 +            hp.shutdown()
 +
@@ -956,7 +995,7 @@ index b934f90..1a37d2f 100644
 +            check("sync: --apply writes billing.json", rc == 0 and "sub@example.com" in (sdir / "billing.json").read_text())
 +            billing.stripe_get = real_get
 +        finally:
-+            for k in ("BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
++            for k in ("BUILDROOM_PLAN_TRIAL_URL", "BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
 +                os.environ.pop(k, None)
 +            for k, v in pkeep.items():
 +                if v is None:
