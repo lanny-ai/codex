@@ -2,7 +2,12 @@
 """Autopilot run keeper: the plan, the order, the review gate and the final report.
 
   autopilot.py preflight BUSINESS_FILE.md
-  autopilot.py plan   --dir autopilot --readiness N|none [--thin-ok "the member's words"] [--skip SLUG ...] [--no-web]
+  autopilot.py gate   --dir autopilot [--business-file BUSINESS_FILE.md]     may the rest be drafted yet?
+  autopilot.py plan   --dir autopilot --foundation-only --readiness N|none [--thin-ok "the member's words"] [--no-web]
+                                                  "Build my foundation": the foundation, one review, then it stops
+  autopilot.py plan   --dir autopilot --rest [--business-file BUSINESS_FILE.md] [--readiness N] [--skip SLUG ...]
+                                                  "Run autopilot": the rest, only on an approved foundation
+  autopilot.py leans  --dir autopilot             steps that lean on something the member does not have
   autopilot.py decide --dir autopilot --key KEY --value "the member's answer"
   autopilot.py next   --dir autopilot             the one step to run now, its scope and the standing rules
   autopilot.py done   --dir autopilot SLUG --status drafted|partial|blocked|skipped [--outputs F ...] [--gaps TEXT ...] [--note TEXT] [--redo]
@@ -10,6 +15,11 @@
   autopilot.py leave-out --dir autopilot SLUG --words "what the member said"   drop a step whose input they lack
   autopilot.py status --dir autopilot
   autopilot.py report --dir autopilot             the review list, as markdown
+
+The foundation comes first. The rest (offer page, funnel, opt-in page, sales script, follow-up, lead gen) is planned
+only when a foundation run in run.json has the member's go-ahead, or when the Business File's §2, §3 and §4 are all
+provisional or complete from the member's own sessions. There is no flag that gets around this. A run.json written
+before this rule (it has no "scope") carries on as it was.
 
 It keeps one file, run.json, in the folder it is given. It runs no session itself, goes nowhere online,
 and never publishes, sends or spends. Standard library only.
@@ -26,8 +36,8 @@ from pathlib import Path
 TOOLS = [
     ("audience-insight", "Audience Insight", "Find the words my clients actually use", "foundation", "public research; skipped when there is no web access"),
     ("ideal-client-avatar", "Ideal Client Avatar", "Help me build my ideal client avatar", "foundation", ""),
-    ("signature-offer", "Signature Offer", "Help me build my signature offer", "foundation", ""),
     ("positioning-messaging", "Positioning & Messaging", "Help me position my business", "foundation", ""),
+    ("signature-offer", "Signature Offer", "Help me build my signature offer", "foundation", ""),
     ("offer-page-copy", "Offer Page Copy", "Write my offer page", "auto", ""),
     ("funnel-map", "Funnel Map", "Help me map my funnel", "auto", ""),
     ("lead-capture", "Lead Capture", "Help me build my opt-in page", "auto", ""),
@@ -37,6 +47,7 @@ TOOLS = [
     ("offer-deep-dive", "Offer Deep Dive", "Make my offer a no-brainer", "needs_you", "it is an interview where you do most of the talking, about value, guarantees and numbers that are yours to set"),
     ("linkedin", "LinkedIn Engine", "Build my LinkedIn engine", "needs_you", "it starts from your current profile, your own stories and what you want to be known for"),
     ("social-engine", "Social Engine", "Build my social engine", "needs_you", "it starts from your own stories, photos and what you want to be known for"),
+    ("youtube-engine", "YouTube Engine", "Build my YouTube engine", "needs_you", "it starts from the questions your buyers ask you and videos only you can record"),
     ("search-answer-engine", "Search & Answer Engine", "Get found on Google", "needs_you", "it starts from questions only you can answer about where and how you work, and a typical client result"),
     ("local-presence-audit", "Local Presence Audit", "Audit a local business", "needs_you", "it starts from a business that you choose, and what only its owner can tell you"),
     ("never-miss-a-lead", "Never Miss a Lead", "Never miss a lead", "needs_you", "it starts from who replies to a new enquiry and by when, which only the owner can say"),
@@ -59,6 +70,7 @@ TOOLS = [
     ("book-builder", "AI Momentum Labs Book Builder", "Write my book", "needs_you", "it is written from your own stories"),
     ("speaking-engine", "Speaking Engine", "Get me speaking gigs", "needs_you", "it needs your talk and where you are willing to speak"),
     ("boardroom", "C-Suite Boardroom", "Convene the board", "needs_you", "it needs a decision you bring"),
+    ("command-day", "Command Day", "Plan my day", "needs_you", "it starts from your own calendar and what you want to get done today"),
     ("os", "Build Room OS Navigator", "What should I work on next?", "on_request", ""),
     ("discovery-engine", "Discovery Engine", "Research my business first", "on_request", ""),
     ("autopilot", "Autopilot", "Run autopilot", "on_request", ""),
@@ -79,8 +91,8 @@ TOOL = {t[0]: t for t in TOOLS}
 SCOPE = {
     "audience-insight": "Public research only: the words buyers use, each with its source. No interviews.",
     "ideal-client-avatar": "The avatar from what is known. Leave out anything that asks you to imagine clients: no invented complaints, no 'as if you interviewed 50', no testimonial fragments, no revenue or years figures, no imagined scenes (a typical Tuesday, thoughts at 11pm). Guessed phrases go under hypothesis language, never in quotation marks.",
-    "signature-offer": "Document the offer as it stands: name, promise, how it runs, phases, deliverables, price, guarantee. Do not set dollar values per deliverable, price tiers, price anchors, cost-of-problem math or new guarantee options. Those are the member's, in Offer Deep Dive.",
-    "positioning-messaging": "Positioning from the avatar and the offer. No claims about competitors you have not seen. Taglines and statements are drafts.",
+    "positioning-messaging": "Positioning from the avatar and what is already known about the offer: the Business Snapshot (§1), the research and what the member said at the start, or §3 where the offer is already drafted. Do not send the member to build the offer first, and do not invent offer details: what is not known is a marked gap. No claims about competitors you have not seen. Taglines and statements are drafts.",
+    "signature-offer": "Document the offer as it stands: name, promise, how it runs, phases, deliverables, price, guarantee. Where the positioning is already drafted, the offer agrees with it: the same buyer, the same promise, the same words. Do not set dollar values per deliverable, price tiers, price anchors, cost-of-problem math or new guarantee options. Those are the member's, in Offer Deep Dive.",
     "offer-page-copy": "The full page as copy. No cost math, no value stack figures, no composite or 'typical' results. Proof only where permission is recorded as yes. Missing proof is a marked gap, not a made-up story.",
     "funnel-map": "The funnel map and the welcome email sequence. Do not write the opt-in page (Lead Capture does) and do not run any CRM build. If the member has no free resource, there is no opt-in and nobody to welcome: map how people reach them today and how a first call gets booked, write no email sequence, and record the step as partial. Follow-up after a call belongs to Decision Machine.",
     "lead-capture": "The opt-in page copy, the thank-you page and the delivery email. If the free resource does not exist, say so and outline what it would cover; do not write as if it exists. No CRM build, no web application.",
@@ -93,9 +105,16 @@ NEXT_UP = ("brand-kit", "proof-engine", "offer-deep-dive", "compass", "linkedin"
 STATUSES = ("drafted", "partial", "blocked", "skipped")
 DONE_OK = ("drafted", "partial")
 # The three a run cannot go on without. Audience Insight is helpful, not required.
-MUST = ("ideal-client-avatar", "signature-offer", "positioning-messaging")
+MUST = ("ideal-client-avatar", "positioning-messaging", "signature-offer")
 SNAPSHOT = ("What I do", "Who I serve", "Core result I deliver")
 READY_AT = 70
+# The sections of the Business File that are the foundation, and the statuses that count as built.
+FOUNDATION_SECTIONS = ((2, "Ideal Client Avatar"), (3, "Signature Offer"), (4, "Positioning & Messaging"))
+BUILT = ("provisional", "complete")
+BY_HAND = "business-file"
+GATE_EXIT = 6
+WHY_FIRST = ("The offer page, the funnel, the opt-in page, the sales script, the follow-up and the lead gen plan are all written from "
+             "the ideal client, the positioning and the offer. Every later draft is only as good as the Business File it reads.")
 DRAFTS = "autopilot/drafts/"
 # key: (what it is, whether every later session must be told)
 # What a step leans on. When the member has said there is none, or was never asked, the step would come back
@@ -139,7 +158,7 @@ def run_path(d):
 def load(d):
     p = run_path(d)
     if not p.is_file():
-        die(f"No run found in {d}. Start one with: autopilot.py plan --dir {d} --readiness <number or none>")
+        die(f"No run found in {d}. Start one with: autopilot.py plan --dir {d} --foundation-only --readiness <number or none>")
     try:
         return json.loads(p.read_text(encoding="utf-8"))
     except ValueError as e:
@@ -191,16 +210,148 @@ def cmd_preflight(a):
         print(f"§{', §'.join(map(str, thin))} will be drafted from scratch.")
     else:
         print("§2 to §4 hold some content. A run keeps what is there and fills gaps, unless the member says to redo them.")
+    built, missing = by_hand(p)
+    if built:
+        print("The foundation (§2, §3 and §4) is built, so “Run autopilot” can draft the rest: plan --rest --business-file " + str(p))
+    else:
+        print("The foundation is not built yet (" + ", ".join(missing) + "). “Build my foundation” comes first: plan --foundation-only. "
+              "The rest is never drafted before it.")
+
+
+def built_by(text):
+    """{number: who last set the status line} from a Business File."""
+    return {int(m.group(1)): m.group(2).strip() for m in
+            re.finditer(r"^## (\d+)\. .+?\s*$\n+\*\*Status:\*\*[^\n]*?\*\*By:\*\*[ \t]*([^\n]*)$", text, re.M)}
+
+
+def by_hand(business_file):
+    """(built, missing) for the foundation sections of a Business File. Built means §2, §3 and §4 are all complete, or
+    provisional from a session that builds them. What the Discovery Engine seeds into them from research is a running
+    start for those sessions, not a foundation the member has reviewed, so it does not count."""
+    p = Path(business_file) if business_file else None
+    if not p or not p.is_file():
+        return False, [f"§{n} {t}" for n, t in FOUNDATION_SECTIONS]
+    text = p.read_text(encoding="utf-8")
+    secs, who = sections(text), built_by(text)
+    missing = []
+    for n, t in FOUNDATION_SECTIONS:
+        st = secs.get(n, ("", ""))[1]
+        if st == "provisional" and re.search(r"discover", who.get(n, ""), re.I):
+            missing.append(f"§{n} {t} (research notes only so far)")
+        elif st not in BUILT:
+            missing.append(f"§{n} {t}")
+    return not missing, missing
+
+
+def foundation_state(d, business_file=None):
+    """Where the foundation stands: (state, detail).
+      running   a run that already covers the rest, or one written before the foundation rule: carry on with 'next'
+      approved  a foundation run the member has approved: the rest may be added to it
+      waiting   a foundation run that is not approved yet
+      by_hand   no run, and §2, §3 and §4 of the Business File are built
+      missing   no run and no built foundation
+    """
+    if run_path(d).is_file():
+        run = load(d)
+        if run.get("scope") != "foundation":
+            return "running", run
+        return ("approved" if run.get("approved") else "waiting"), run
+    ok, missing = by_hand(business_file)
+    return ("by_hand", None) if ok else ("missing", missing)
+
+
+def refuse_rest(d, state, detail):
+    if state == "waiting":
+        die("FOUNDATION FIRST  The foundation in this run has not been approved yet. Carry on with 'next': finish the foundation, show the "
+            "member the review, and record their go-ahead with 'approve'. Nothing else is drafted until then.", GATE_EXIT)
+    die("FOUNDATION FIRST  There is no approved foundation yet"
+        + (": not built in the Business File: " + ", ".join(detail) + "." if detail else ".")
+        + " " + WHY_FIRST + " Tell the member this plainly and offer to start “Build my foundation” now. On a yes: "
+        f"autopilot.py plan --dir {d} --foundation-only --readiness <number or none>. "
+        "Nothing gets around this: the rest is never drafted on a missing foundation.", GATE_EXIT)
+
+
+def cmd_gate(a):
+    state, detail = foundation_state(a.dir, a.business_file)
+    if state == "running":
+        print("RUNNING  A run is already in progress in this folder. Carry on with 'next'.")
+    elif state == "approved":
+        print(f"READY  The member approved the foundation on {detail['approved']['date']}. The rest can be planned: autopilot.py plan --dir {a.dir} --rest")
+    elif state == "by_hand":
+        print("READY  §2, §3 and §4 of the Business File are built, from the member's own sessions. The rest can be planned: "
+              f"autopilot.py plan --dir {a.dir} --rest --business-file {a.business_file}")
+    else:
+        refuse_rest(a.dir, state, detail)
+
+
+def rest_steps(skip):
+    out = []
+    for slug, _n, _p, mode, _w in TOOLS:
+        if mode == "auto":
+            st = {"slug": slug, "stage": mode, "status": "pending"}
+            if slug in skip:
+                st.update(status="skipped", note="left out at the member's request")
+            out.append(st)
+    return out
+
+
+def ask_thin(run, d):
+    thin = thin_steps(run)
+    if thin:
+        print("\nASK ONCE, before going on. These steps lean on something the member does not have yet and would come back mostly blank:")
+        for slug, need in thin:
+            print(f"  - {TOOL[slug][1]} ({slug}): needs {need}")
+        print("Ask the member whether to run them anyway or leave them out. To leave one out: "
+              f"autopilot.py leave-out --dir {d} SLUG --words \"what they said\". This is the last question of the run.")
+    return thin
+
+
+def plan_rest(a):
+    """The rest of the build, only on an approved foundation."""
+    bad = [s for s in a.skip if s not in TOOL or TOOL[s][3] != "auto"]
+    if bad:
+        die("Cannot skip (not part of the rest of the build): " + ", ".join(bad)
+            + ". The ideal client, the positioning and the offer cannot be skipped. Everything after is built on them.")
+    state, detail = foundation_state(a.dir, a.business_file)
+    if state == "running":
+        die(f"A run already exists in {a.dir}. Use 'next' to carry on, or move that folder aside to start a new one.")
+    if state in ("waiting", "missing"):
+        refuse_rest(a.dir, state, detail)
+    if state == "approved":
+        run = detail
+        run["scope"] = "full"
+        run["steps"] += rest_steps(a.skip)
+        save(a.dir, run)
+        print(f"The rest of the build is added to {run_path(a.dir)}, on the foundation the member approved on {run['approved']['date']}.\n")
+        show(run)
+        ask_thin(run, a.dir)
+        return
+    r = str(a.readiness if a.readiness is not None else "by hand").strip().lower()
+    if r not in ("by hand", "none") and not (r.isdigit() and 0 <= int(r) <= 100):
+        die("--readiness is the number from the Discovery Engine's `discover.py ready` (0 to 100). Leave it out when there is no discovery ledger.")
+    run = {"started": date.today().isoformat(), "readiness": "by hand" if r == "none" else r, "thin_ok": None, "scope": "rest",
+           "approved": {"date": date.today().isoformat(), "words": "", "source": BY_HAND}, "decisions": [], "steps": rest_steps(a.skip)}
+    save(a.dir, run)
+    print(f"Plan saved to {run_path(a.dir)}, on the foundation already built in the Business File.\n")
+    show(run)
+    print("\nRecord what the member tells you and what the file already answers with 'decide', then run "
+          f"autopilot.py leans --dir {a.dir} before the first step.")
 
 
 def cmd_plan(a):
+    if not a.foundation_only:
+        return plan_rest(a)
+    if a.rest:
+        die("Choose one: --foundation-only (the foundation, then one review) or --rest (the rest, on an approved foundation).")
     if run_path(a.dir).is_file():
         die(f"A run already exists in {a.dir}. Use 'next' to carry on, or move that folder aside to start a new one.")
-    bad = [s for s in a.skip if s not in TOOL or TOOL[s][3] not in ("foundation", "auto")]
-    if bad:
-        die("Cannot skip (not part of a run): " + ", ".join(bad))
     if set(a.skip) & set(MUST):
-        die("The ideal client, the offer and the positioning cannot be skipped. Everything after is built on them.")
+        die("The ideal client, the positioning and the offer cannot be skipped. Everything after is built on them.")
+    bad = [s for s in a.skip if s not in TOOL or TOOL[s][3] != "foundation"]
+    if bad:
+        die("Cannot skip (not part of a foundation run): " + ", ".join(bad))
+    if a.readiness is None:
+        die("--readiness is the number from the Discovery Engine's `discover.py ready` (0 to 100), or 'none' when there is no discovery ledger.")
     r = str(a.readiness).strip().lower()
     if r != "none" and not (r.isdigit() and 0 <= int(r) <= 100):
         die("--readiness is the number from the Discovery Engine's `discover.py ready` (0 to 100), or 'none' when there is no discovery ledger.")
@@ -208,7 +359,8 @@ def cmd_plan(a):
     if (r == "none" or int(r) < READY_AT) and len(thin_ok) < 2:
         why = "There is no discovery ledger, so nobody knows how much is known." if r == "none" else f"Readiness is {r} out of 100, below {READY_AT}."
         die(why + " A run now would be mostly blanks and guesses. Tell the member, and offer: "
-            + ("a short interview first (\"Interview me about my business\", about ten minutes), \"Research my business first\" if they have files worth reading, "
+            + ("research first, as the foundation run's first step (the Discovery Engine session: \"Research my business first\" if they have files worth reading, "
+               "or the short interview, \"Interview me about my business\", about ten minutes), "
                if r == "none" else "answer the questions Discovery still has (only if `discover.py ready` names some), run the one session it names by hand, ")
             + "or go ahead anyway. If they choose to go ahead, "
             "record their words with --thin-ok. Words that are not a clear choice to go ahead (\"I don't know\", \"skip that\") are not one.", 5)
@@ -217,7 +369,7 @@ def cmd_plan(a):
         die(f"“{thin_ok}” is not a choice to go ahead. Do not start a run on it.", 5)
     steps = []
     for slug, _n, _p, mode, _w in TOOLS:
-        if mode not in ("foundation", "auto"):
+        if mode != "foundation":
             continue
         st = {"slug": slug, "stage": mode, "status": "pending"}
         if slug in a.skip:
@@ -225,22 +377,34 @@ def cmd_plan(a):
         elif slug == "audience-insight" and a.no_web:
             st.update(status="skipped", note="no web access in this session")
         steps.append(st)
-    run = {"started": date.today().isoformat(), "readiness": r, "thin_ok": thin_ok or None, "approved": None, "decisions": [], "steps": steps}
+    run = {"started": date.today().isoformat(), "readiness": r, "thin_ok": thin_ok or None, "scope": "foundation", "approved": None, "decisions": [], "steps": steps}
     save(a.dir, run)
     print(f"Plan saved to {run_path(a.dir)}.\n")
     show(run)
 
 
+def hand_built(run):
+    return bool(run.get("approved")) and run["approved"].get("source") == BY_HAND
+
+
 def show(run):
     r = run.get("readiness")
-    print("Readiness: " + ("no discovery was run" if r == "none" else f"{r} out of 100")
-          + (f" (the member chose to go ahead: “{run['thin_ok']}”)" if run.get("thin_ok") else ""))
+    if r != "by hand":
+        print("Readiness: " + ("no discovery was run" if r == "none" else f"{r} out of 100")
+              + (f" (the member chose to go ahead: “{run['thin_ok']}”)" if run.get("thin_ok") else ""))
     for stage, title in (("foundation", "First, the foundation (then you review it)"), ("auto", "Then, straight through")):
+        rows = [s for s in run["steps"] if s["stage"] == stage]
+        if not rows:
+            continue
         print(title + ":")
-        for s in run["steps"]:
-            if s["stage"] == stage:
-                print(f"  [{s['status']:>7}] {TOOL[s['slug']][1]}" + (f"  ({s['note']})" if s.get("note") else ""))
-    print("Review: " + (f"approved {run['approved']['date']}" if run.get("approved") else "not yet"))
+        for s in rows:
+            print(f"  [{s['status']:>7}] {TOOL[s['slug']][1]}" + (f"  ({s['note']})" if s.get("note") else ""))
+    if hand_built(run):
+        print("Foundation: already built in the Business File (§2, §3 and §4), from the member's own sessions.")
+    else:
+        print("Review: " + (f"approved {run['approved']['date']}" if run.get("approved") else "not yet"))
+    if run.get("scope") == "foundation":
+        print("This is a foundation run. It stops after the review. The rest is drafted when the member says “Run autopilot”.")
 
 
 def pending(run, stage):
@@ -325,6 +489,11 @@ def cmd_next(a):
     r = pending(run, "auto")
     if r:
         return announce(r[0], "run")
+    if run.get("scope") == "foundation":
+        print("DONE  The foundation run is finished: the member approved it. If you have not yet, write §2, §3 and §4 of the Business File "
+              "from foundation.json, then close: the foundation is in the Business File, and the rest is drafted whenever the member says "
+              f"“Run autopilot” (autopilot.py plan --dir {a.dir} --rest).")
+        return
     print("DONE  Every step is finished. Run 'report', build the Your Build page, and give both to the member.")
 
 
@@ -349,7 +518,7 @@ def cmd_done(a):
     if a.status in ("partial", "blocked", "skipped") and not (a.note or "").strip():
         die(f"A {a.status} step must say why (--note)." + (" For partial: what was drafted and what was not." if a.status == "partial" else ""))
     if a.status == "skipped" and a.slug in MUST:
-        die("The ideal client, the offer and the positioning cannot be skipped.")
+        die("The ideal client, the positioning and the offer cannot be skipped.")
     s = todo[0]
     s.update(status=a.status, outputs=outs, gaps=a.gaps or [], note=(a.note or "").strip(), finished=date.today().isoformat())
     save(a.dir, run)
@@ -358,6 +527,8 @@ def cmd_done(a):
 
 def cmd_approve(a):
     run = load(a.dir)
+    if hand_built(run):
+        die("This run started from a foundation already built in the Business File, so there is nothing to approve.")
     if pending(run, "foundation") or any(s["slug"] in MUST and s["status"] not in DONE_OK for s in run["steps"]):
         die("The foundation is not fully drafted yet, so there is nothing to approve.")
     words = (a.words or "").strip()
@@ -365,14 +536,18 @@ def cmd_approve(a):
         die("Record what the member actually said (--words). Their go-ahead is theirs to give.")
     run["approved"] = {"date": date.today().isoformat(), "words": words}
     save(a.dir, run)
+    if run.get("scope") == "foundation":
+        print("Recorded the member's go-ahead. The foundation is approved, and this run stops here. Write §2, §3 and §4 of the Business File now. "
+              f"The rest is drafted when the member says “Run autopilot”: autopilot.py plan --dir {a.dir} --rest")
+        return
     print("Recorded the member's go-ahead. The run can continue.")
-    thin = thin_steps(run)
-    if thin:
-        print("\nASK ONCE, before going on. These steps lean on something the member does not have yet and would come back mostly blank:")
-        for slug, need in thin:
-            print(f"  - {TOOL[slug][1]} ({slug}): needs {need}")
-        print("Ask the member whether to run them anyway or leave them out. To leave one out: "
-              f"autopilot.py leave-out --dir {a.dir} SLUG --words \"what they said\". This is the last question of the run.")
+    ask_thin(run, a.dir)
+
+
+def cmd_leans(a):
+    run = load(a.dir)
+    if not ask_thin(run, a.dir):
+        print("Nothing to ask. Every step still waiting has what it leans on.")
 
 
 def cmd_leave_out(a):
@@ -381,7 +556,7 @@ def cmd_leave_out(a):
     if a.slug not in TOOL:
         die(f"Unknown step “{a.slug}”. The steps still waiting are: " + ", ".join(x["slug"] for x in pending(run, "auto")) + ".")
     if not s:
-        die(f"{a.slug} is not a step still waiting in the straight run. The ideal client, the offer and the positioning cannot be left out.")
+        die(f"{a.slug} is not a step still waiting in the straight run. The ideal client, the positioning and the offer cannot be left out.")
     words = (a.words or "").strip()
     if len(words) < 2:
         die("Record what the member actually said (--words). Leaving a step out is their choice.")
@@ -413,11 +588,14 @@ def cmd_report(a):
     run = load(a.dir)
     by = {st: [s for s in run["steps"] if s["status"] == st] for st in ("drafted", "partial", "blocked", "skipped", "pending")}
     r = run.get("readiness")
-    out = ["# Your Autopilot run", "", f"Started {run['started']}. "
-           + ("No discovery was run first." if r == "none" else f"Readiness when it started: {r} out of 100.")
+    out = ["# Your Autopilot run", "", f"Started {run['started']}."
+           + ("" if r == "by hand" else " No discovery was run first." if r == "none" else f" Readiness when it started: {r} out of 100.")
            + (f" You chose to go ahead: {said(run['thin_ok'])}" if run.get("thin_ok") else ""),
-           (f"You approved the foundation on {run['approved']['date']}: {said(run['approved']['words'])}" if run.get("approved") else "The foundation has not been approved yet."), "",
-           "Everything below is a draft for you to review. Nothing was published, sent or paid for.", ""]
+           ("Your foundation was already in your Business File (§2, §3 and §4), from your own sessions, so this run started from it." if hand_built(run)
+            else f"You approved the foundation on {run['approved']['date']}: {said(run['approved']['words'])}" if run.get("approved") else "The foundation has not been approved yet."), ""]
+    if run.get("scope") == "foundation":
+        out += ["This was a foundation run. It stops after your review. Say “Run autopilot” when you want the rest drafted.", ""]
+    out += ["Everything below is a draft for you to review. Nothing was published, sent or paid for.", ""]
     top = rollup(run)
     if top:
         out += ["## What to do first", "", "These are asked for most across your drafts. Answering them improves several at once.", ""]
@@ -455,10 +633,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("preflight"); p.add_argument("file"); p.set_defaults(fn=cmd_preflight)
-    p = sub.add_parser("plan"); p.add_argument("--dir", required=True); p.add_argument("--readiness", required=True)
+    p = sub.add_parser("gate"); p.add_argument("--dir", required=True); p.add_argument("--business-file"); p.set_defaults(fn=cmd_gate)
+    p = sub.add_parser("plan"); p.add_argument("--dir", required=True); p.add_argument("--readiness")
+    p.add_argument("--foundation-only", action="store_true"); p.add_argument("--rest", action="store_true"); p.add_argument("--business-file")
     p.add_argument("--thin-ok"); p.add_argument("--skip", nargs="*", default=[]); p.add_argument("--no-web", action="store_true"); p.set_defaults(fn=cmd_plan)
     p = sub.add_parser("decide"); p.add_argument("--dir", required=True); p.add_argument("--key", required=True); p.add_argument("--value"); p.set_defaults(fn=cmd_decide)
-    for name, fn in (("next", cmd_next), ("status", cmd_status), ("report", cmd_report)):
+    for name, fn in (("next", cmd_next), ("status", cmd_status), ("report", cmd_report), ("leans", cmd_leans)):
         p = sub.add_parser(name); p.add_argument("--dir", required=True); p.set_defaults(fn=fn)
     p = sub.add_parser("done"); p.add_argument("--dir", required=True); p.add_argument("slug"); p.add_argument("--status", required=True, choices=STATUSES)
     p.add_argument("--outputs", nargs="*"); p.add_argument("--gaps", nargs="*"); p.add_argument("--note"); p.add_argument("--redo", action="store_true"); p.set_defaults(fn=cmd_done)

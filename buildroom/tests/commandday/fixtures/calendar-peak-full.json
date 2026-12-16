@@ -1,0 +1,5 @@
+{"date": "2026-12-15", "source": {"kind": "google", "can_write": true},
+ "events": [
+  {"id": "p1", "start": "2026-12-15T09:00:00-05:00", "end": "2026-12-15T10:00:00-05:00", "title": "Team call", "all_day": false, "with_others": true, "member_organizes": true, "source": "google", "ours": false},
+  {"id": "p2", "start": "2026-12-15T10:00:00-05:00", "end": "2026-12-15T11:00:00-05:00", "title": "Client review", "all_day": false, "with_others": true, "member_organizes": false, "source": "google", "ours": false}
+ ]}

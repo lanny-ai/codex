@@ -43,11 +43,26 @@ GOOD = {"business": "Harbor <Coaching>", "date": "November 19, 2026",
 D = "autopilot/drafts/"
 
 
+def legacy_run(folder, readiness="80", no_web=True):
+    """A run.json as the run keeper wrote it before 2026-12-15: the foundation and the rest in one plan, and no "scope"."""
+    am = mod(AP, "autopilot_legacy")
+    steps = [{"slug": t[0], "stage": t[3], "status": "pending"} for t in am.TOOLS if t[3] in ("foundation", "auto")]
+    # Before 2026-12-15 the offer was drafted before the positioning. An old run keeps the order it was planned in.
+    i, j = [n for n, st in enumerate(steps) if st["slug"] in ("positioning-messaging", "signature-offer")]
+    if steps[i]["slug"] == "positioning-messaging":
+        steps[i], steps[j] = steps[j], steps[i]
+    if no_web:
+        steps[0].update(status="skipped", note="no web access in this session")
+    Path(folder).mkdir(parents=True, exist_ok=True)
+    (Path(folder) / "run.json").write_text(json.dumps({"started": "2026-12-01", "readiness": readiness, "thin_ok": None, "approved": None, "decisions": [], "steps": steps}))
+
+
 def main():
     tmp = Path(tempfile.mkdtemp())
     am, rm = mod(AP, "autopilot"), mod(RV, "reveal")
 
     # ---- every tool is classified ------------------------------------------------------------
+    sc0 = am.SCOPE
     on_disk = {p.name[len("buildroom-"):] for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()}
     listed = [t[0] for t in am.TOOLS]
     check("plan: every Build Room tool is classified, once, and nothing else", set(listed) == on_disk and len(listed) == len(set(listed)),
@@ -58,8 +73,14 @@ def main():
           all(modes[s] == "needs_you" for s in ("ad-studio", "video-director", "website-design-studio", "proof-engine", "funnel-scorecard", "ops-dashboard", "compass", "hiring-kit")))
     check("plan: the sessions that came back half blank in the trials are the member's to start",
           all(modes[s] == "needs_you" for s in ("offer-deep-dive", "linkedin", "search-answer-engine")))
-    check("plan: the foundation is the avatar, the offer and the positioning, in that order",
-          [t[0] for t in am.TOOLS if t[3] == "foundation"][1:] == ["ideal-client-avatar", "signature-offer", "positioning-messaging"] == list(am.MUST))
+    check("plan: the foundation is the avatar, the positioning and the offer, in that order",
+          [t[0] for t in am.TOOLS if t[3] == "foundation"][1:] == ["ideal-client-avatar", "positioning-messaging", "signature-offer"] == list(am.MUST))
+    check("plan: the section numbers did not move with the order: §2 avatar, §3 offer, §4 positioning",
+          am.FOUNDATION_SECTIONS == ((2, "Ideal Client Avatar"), (3, "Signature Offer"), (4, "Positioning & Messaging")))
+    check("plan: positioning is drafted from the avatar and what is known about the offer, and the offer then agrees with it",
+          "what is already known about the offer" in sc0["positioning-messaging"] and "§1" in sc0["positioning-messaging"] and "Do not send the member to build the offer first" in sc0["positioning-messaging"]
+          and "from the avatar and the offer." not in sc0["positioning-messaging"] and "the offer agrees with it" in sc0["signature-offer"])
+    check("plan: every message names the foundation in the new order", "the ideal client, the positioning and the offer" in AP.read_text() and "the offer and the positioning" not in AP.read_text())
     check("plan: every session a run drafts has a stated scope", all(t[0] in am.SCOPE and len(am.SCOPE[t[0]]) > 40 for t in am.TOOLS if t[3] in ("foundation", "auto"))
           and set(am.SCOPE) == {t[0] for t in am.TOOLS if t[3] in ("foundation", "auto")})
     sc = am.SCOPE
@@ -88,22 +109,41 @@ def main():
 
     # ---- planning: readiness is part of the plan --------------------------------------------------
     Dr = tmp / "autopilot"
-    check("plan: readiness must be given", run(AP, "plan", "--dir", tmp / "r0")[0] != 0)
-    code, out = run(AP, "plan", "--dir", tmp / "r1", "--readiness", "31")
+    FO = "--foundation-only"
+    code, out = run(AP, "plan", "--dir", tmp / "r0", FO)
+    check("plan: readiness must be given", code != 0 and "--readiness" in out and not (tmp / "r0/run.json").exists(), out)
+    code, out = run(AP, "plan", "--dir", tmp / "r1", FO, "--readiness", "31")
     check("plan: a thin file is refused, with the three choices to offer", code == 5 and "Readiness is 31 out of 100" in out and "mostly blanks and guesses" in out
           and "answer the questions" in out and "--thin-ok" in out and not (tmp / "r1/run.json").exists(), out)
-    code, out = run(AP, "plan", "--dir", tmp / "r2", "--readiness", "none")
-    check("plan: no discovery at all is refused the same way", code == 5 and "no discovery ledger" in out)
-    code, out = run(AP, "plan", "--dir", tmp / "r3", "--readiness", "31", "--thin-ok", "I know, go ahead anyway")
+    code, out = run(AP, "plan", "--dir", tmp / "r2", FO, "--readiness", "none")
+    check("plan: no discovery at all is refused the same way, and research is offered as the run's first step, not as somewhere to send the member",
+          code == 5 and "no discovery ledger" in out and "research first, as the foundation run's first step" in out and "Research my business first" in out and "Interview me about my business" in out, out)
+    code, out = run(AP, "plan", "--dir", tmp / "r3", FO, "--readiness", "31", "--thin-ok", "I know, go ahead anyway")
     check("plan: the member's own choice to go ahead is recorded and shown", code == 0 and "31 out of 100 (the member chose to go ahead: “I know, go ahead anyway”)" in out)
-    check("plan: a made-up readiness is refused", run(AP, "plan", "--dir", tmp / "r4", "--readiness", "lots")[0] != 0 and run(AP, "plan", "--dir", tmp / "r4", "--readiness", "140")[0] != 0)
+    check("plan: a made-up readiness is refused", run(AP, "plan", "--dir", tmp / "r4", FO, "--readiness", "lots")[0] != 0 and run(AP, "plan", "--dir", tmp / "r4", FO, "--readiness", "140")[0] != 0)
+    # the foundation comes first: nothing after it is planned until it is approved
     code, out = run(AP, "plan", "--dir", Dr, "--readiness", "81")
-    check("plan: lists foundation then the run, review not yet", code == 0 and out.index("Ideal Client Avatar") < out.index("Offer Page Copy") and "Review: not yet" in out and "81 out of 100" in out)
-    check("plan: a second plan over an unfinished run is refused", run(AP, "plan", "--dir", Dr, "--readiness", "81")[0] != 0)
-    check("plan: the three core sessions cannot be skipped", run(AP, "plan", "--dir", tmp / "x", "--readiness", "81", "--skip", "signature-offer")[0] != 0)
-    check("plan: a tool outside the run cannot be 'skipped'", run(AP, "plan", "--dir", tmp / "x", "--readiness", "81", "--skip", "linkedin")[0] != 0)
-    code, out = run(AP, "plan", "--dir", tmp / "y", "--readiness", "81", "--skip", "leadgen", "--no-web")
-    check("plan: a member can leave a step out; no web access drops the research step", code == 0 and "[skipped] Lead Gen Machine" in out and "[skipped] Audience Insight  (no web access" in out)
+    check("gate: a full run with no approved foundation is refused, with why and the offer to build the foundation", code == 6 and out.startswith("FOUNDATION FIRST") and "Build my foundation" in out
+          and "only as good as the Business File" in out and "--foundation-only" in out and not (Dr / "run.json").exists(), out)
+    code, out = run(AP, "plan", "--dir", Dr, "--rest", "--readiness", "20", "--thin-ok", "Yes, go ahead anyway")
+    check("gate: the thin-file choice does not open it, and neither does asking for the rest by name", code == 6 and not (Dr / "run.json").exists(), out)
+    code, out = run(AP, "gate", "--dir", Dr, "--business-file", bf)
+    check("gate: asked directly, it names the sections that are not built", code == 6 and all(x in out for x in ("§2 Ideal Client Avatar", "§3 Signature Offer", "§4 Positioning & Messaging")), out)
+    check("preflight: says the foundation comes first when it is not built", "“Build my foundation” comes first" in run(AP, "preflight", bf)[1])
+    code, out = run(AP, "plan", "--dir", Dr, FO, "--readiness", "81")
+    j0 = json.loads((Dr / "run.json").read_text())
+    check("plan: a foundation run lists the foundation only, review not yet, and says it stops after the review", code == 0 and "Ideal Client Avatar" in out and "Offer Page Copy" not in out
+          and "Review: not yet" in out and "81 out of 100" in out and "It stops after the review" in out
+          and j0["scope"] == "foundation" and [x["slug"] for x in j0["steps"]] == [t[0] for t in am.TOOLS if t[3] == "foundation"], out)
+    check("plan: a second plan over an unfinished run is refused", run(AP, "plan", "--dir", Dr, FO, "--readiness", "81")[0] != 0)
+    code, out = run(AP, "plan", "--dir", Dr, "--rest")
+    check("gate: the rest cannot be added while the foundation is still being drafted", code == 6 and "has not been approved yet" in out
+          and len(json.loads((Dr / "run.json").read_text())["steps"]) == len(j0["steps"]), out)
+    check("plan: the three core sessions cannot be skipped", run(AP, "plan", "--dir", tmp / "x", FO, "--readiness", "81", "--skip", "signature-offer")[0] != 0)
+    check("plan: a tool outside the run cannot be 'skipped'", run(AP, "plan", "--dir", tmp / "x", FO, "--readiness", "81", "--skip", "linkedin")[0] != 0
+          and run(AP, "plan", "--dir", tmp / "x", FO, "--readiness", "81", "--skip", "leadgen")[0] != 0 and not (tmp / "x/run.json").exists())
+    code, out = run(AP, "plan", "--dir", tmp / "y", FO, "--readiness", "81", "--no-web")
+    check("plan: no web access drops the research step", code == 0 and "[skipped] Audience Insight  (no web access" in out)
 
     # ---- decisions: the member's rules travel with the run ---------------------------------------
     dec = lambda k, v: run(AP, "decide", "--dir", Dr, "--key", k, "--value", v)  # noqa: E731
@@ -131,14 +171,35 @@ def main():
     check("done: partial must say what was and was not drafted", done("ideal-client-avatar", "--status", "partial", "--outputs", D + "01.md")[0] != 0)
     check("done: a partly drafted core session is recorded as partial", done("ideal-client-avatar", "--status", "partial", "--outputs", D + "01_ICA.md", "--gaps", "A booking link",
           "--note", "Profile and pains drafted; triggers and objections unknown")[0] == 0)
-    for i, s in enumerate(("signature-offer", "positioning-messaging"), 2):
+    code, out = nxt()
+    check("next: after the avatar comes the positioning, not the offer", code == 0 and out.startswith("NEXT  Positioning & Messaging") and "what is already known about the offer" in out, out)
+    code, out = done("signature-offer", "--status", "drafted", "--outputs", D + "x.md")
+    check("done: the offer cannot be recorded ahead of the positioning", code != 0 and "The step to finish now is positioning-messaging" in out, out)
+    for i, s in enumerate(("positioning-messaging", "signature-offer"), 2):
+        if i == 3:
+            check("next: the offer comes third, and is told to agree with the positioning", nxt()[1].startswith("NEXT  Signature Offer") and "the offer agrees with it" in nxt()[1])
         check(f"done: {s} recorded", done(s, "--status", "drafted", "--outputs", f"{D}0{i}_{s}.md", "--gaps", "A booking link", "a typical client result")[0] == 0)
     code, out = nxt()
     check("next: stops for the review before anything else runs", code == 3 and out.startswith("REVIEW") and "Nothing else runs until then" in out)
     check("done: a run step cannot be recorded before the review", done("offer-page-copy", "--status", "drafted", "--outputs", D + "x.md")[0] != 0)
     check("approve: needs the member's own words", run(AP, "approve", "--dir", Dr)[0] != 0 and run(AP, "approve", "--dir", Dr, "--words", " ")[0] != 0)
-    check("approve: records the go-ahead", run(AP, "approve", "--dir", Dr, "--words", "Looks right, go")[0] == 0
-          and json.loads((Dr / "run.json").read_text())["approved"]["words"] == "Looks right, go")
+    code, out = run(AP, "approve", "--dir", Dr, "--words", "Looks right, go")
+    check("approve: records the go-ahead", code == 0 and json.loads((Dr / "run.json").read_text())["approved"]["words"] == "Looks right, go")
+    check("approve: a foundation run stops at the go-ahead and says what starts the rest", "this run stops here" in out and "Write §2, §3 and §4" in out and "Run autopilot" in out and "ASK ONCE" not in out, out)
+    code, out = nxt()
+    check("next: after the go-ahead a foundation run is finished, and nothing else is handed out", code == 0 and out.startswith("DONE  The foundation run is finished")
+          and "Run autopilot" in out and "NEXT" not in out, out)
+    check("done: a step of the rest cannot be recorded in a foundation run, approved or not", done("offer-page-copy", "--status", "drafted", "--outputs", D + "x.md")[0] != 0)
+    code, out = run(AP, "report", "--dir", Dr)
+    check("report: a foundation run says it stopped after the review and what starts the rest", "This was a foundation run. It stops after your review." in out and "Say “Run autopilot”" in out, out[:500])
+    code, out = run(AP, "gate", "--dir", Dr)
+    check("gate: an approved foundation run opens it", code == 0 and out.startswith("READY") and "--rest" in out, out)
+    code, out = run(AP, "plan", "--dir", Dr, "--rest")
+    j1 = json.loads((Dr / "run.json").read_text())
+    check("rest: it is added to the same run, on the approved foundation, with the member's answers kept", code == 0 and j1["scope"] == "full" and j1["approved"]["words"] == "Looks right, go"
+          and [x["slug"] for x in j1["steps"]] == [t[0] for t in am.TOOLS if t[3] in ("foundation", "auto")] and len(j1["decisions"]) == 3
+          and out.index("Ideal Client Avatar") < out.index("Offer Page Copy") and "ASK ONCE" in out and not list(tmp.glob("**/run.json.part")), out)
+    check("rest: it cannot be added twice", run(AP, "plan", "--dir", Dr, "--rest")[0] != 0 and len(json.loads((Dr / "run.json").read_text())["steps"]) == len(j1["steps"]))
     code, out = nxt()
     check("next: the run starts after the review, with the offer page, its scope and the standing rules", code == 0 and "Offer Page Copy" in out and "composite" in out and "RULE  Never claim" in out)
     done("offer-page-copy", "--status", "drafted", "--outputs", D + "04_Offer_Page.md", "--gaps", "A booking link.", "Two testimonials you may use")
@@ -147,7 +208,7 @@ def main():
     check("status: resumable, shows what is done and what is pending", "[drafted] Offer Page Copy" in out and "[partial] Ideal Client Avatar" in out and "[pending] Lead Capture" in out and "approved" in out)
     code, out = run(AP, "report", "--dir", Dr)
     check("report: opens with what to do first, built from the gaps that repeat", out.index("## What to do first") < out.index("## Drafted for you")
-          and "1. A booking link (needed by Ideal Client Avatar, Signature Offer, Positioning & Messaging, Offer Page Copy)" in out, out[:900])
+          and "1. A booking link (needed by Ideal Client Avatar, Positioning & Messaging, Signature Offer, Offer Page Copy)" in out, out[:900])
     check("report: the same gap worded twice is counted once", out.count("A booking link (needed by") == 1)
     check("report: says how ready the file was and what the member said at the start and at the review", "Readiness when it started: 81 out of 100." in out
           and "## What you told me" in out and "**Never claim or promise:** any medical outcome, and doubling anything" in out and "“Looks right, go”" in out)
@@ -162,10 +223,10 @@ def main():
           and not re.search(r"will (get|bring|double)|more clients|guaranteed", out, re.I))
     # a core session that could not be drafted stops the run
     D2 = tmp / "ap2"
-    run(AP, "plan", "--dir", D2, "--readiness", "75", "--no-web")
+    run(AP, "plan", "--dir", D2, FO, "--readiness", "75", "--no-web")
     run(AP, "done", "--dir", D2, "ideal-client-avatar", "--status", "drafted", "--outputs", D + "a.md")
-    run(AP, "done", "--dir", D2, "signature-offer", "--status", "blocked", "--note", "no confirmed core result to restate")
     run(AP, "done", "--dir", D2, "positioning-messaging", "--status", "drafted", "--outputs", D + "p.md")
+    run(AP, "done", "--dir", D2, "signature-offer", "--status", "blocked", "--note", "no confirmed core result to restate")
     code, out = run(AP, "next", "--dir", D2)
     check("next: a blocked core session stops the run and says to ask the member", code == 4 and "Signature Offer" in out and "Do not go on without it" in out)
     check("approve: cannot approve a foundation with a hole in it", run(AP, "approve", "--dir", D2, "--words", "go")[0] != 0)
@@ -197,6 +258,12 @@ def main():
     check("reveal: every line carries its tag", html.count('class="b drafted"') >= 4 and html.count('class="b files"') >= 4)
     check("reveal: client quotes show where they were found, once", html.count("Call transcript, 2026-09-14") == 1 and "<blockquote>" in html)
     check("reveal: everything is escaped", "Harbor &lt;Coaching&gt;" in html and "&lt;guessing&gt;" in html and "<guessing>" not in html and "<Coaching>" not in html)
+    check("reveal: the page shows the ideal client, then the positioning, then the offer", html.index('id="avatar"') < html.index('id="positioning"') < html.index('id="offer"')
+          and html.index("Part two</div><h2>Where you stand") < html.index("Part three</div><h2>Your offer")
+          and html.index('<fieldset data-part="Your ideal client">') < html.index('<fieldset data-part="Where you stand">') < html.index('<fieldset data-part="Your offer">')
+          and "who you serve, where you stand, what you sell" in html and [p[0] for p in rm.PARTS] == ["avatar", "positioning", "offer"])
+    tx = run(RV, "text", fj)[1]
+    check("reveal: the chat version runs in the same order", tx.index("## Your ideal client") < tx.index("## Where you stand") < tx.index("## Your offer"), tx[:300])
     check("reveal: the three parts, the review form and an explicit go-ahead are there", all(x in html for x in ('id="avatar"', 'id="offer"', 'id="positioning"', "Copy my review",
           'value="Looks right"', 'value="Change this"', 'id="go"', "Go ahead: ")))
     check("reveal: says nothing goes further without the member, and promises no results", "Nothing goes further until you say so." in html and "It does not promise results." in html)
@@ -294,10 +361,10 @@ def main():
 
     R2 = tmp / "r2" / "autopilot"
     ap2 = lambda *a: run(AP, *a[:1], "--dir", R2, *a[1:])  # noqa: E731
-    code, out = ap2("plan", "--readiness", "40", "--no-web", "--thin-ok", "I don't know, skip that one.")
+    code, out = ap2("plan", FO, "--readiness", "40", "--no-web", "--thin-ok", "I don't know, skip that one.")
     check("plan: words that are not a choice to go ahead do not start a thin run", code == 5 and "not a choice to go ahead" in out and not (R2 / "run.json").exists())
-    check("plan: nor do 'maybe' or 'OK, ask me the questions'", all(ap2("plan", "--readiness", "40", "--no-web", "--thin-ok", w)[0] == 5 for w in ("maybe", "OK, ask me the questions.", "hmm, not sure", "Leave those out.")))
-    check("plan: a clear choice does", ap2("plan", "--readiness", "40", "--no-web", "--thin-ok", "No, go ahead anyway.")[0] == 0)
+    check("plan: nor do 'maybe' or 'OK, ask me the questions'", all(ap2("plan", FO, "--readiness", "40", "--no-web", "--thin-ok", w)[0] == 5 for w in ("maybe", "OK, ask me the questions.", "hmm, not sure", "Leave those out.")))
+    check("plan: a clear choice does", ap2("plan", FO, "--readiness", "40", "--no-web", "--thin-ok", "No, go ahead anyway.")[0] == 0)
     ap2("decide", "--key", "never_claim", "--value", "Doubling enrollment or revenue.")
     code, out = ap2("decide", "--key", "never_claim", "--value", "Do not say I work with all creative businesses.")
     check("decide: a second thing the member refuses to claim is added, never in place of the first",
@@ -310,14 +377,16 @@ def main():
     check("next: 'none' for lines never to use is not printed as a rule", "Lines never to use" not in out and "RULE  Never claim or promise: Doubling" in out)
     check("next: everything else the member said is printed as known", "KNOWN  How someone books or buys: Text me on 555 0100" in out)
     D2 = "autopilot/drafts/"
-    for i, sl in enumerate(("ideal-client-avatar", "signature-offer", "positioning-messaging"), 1):
+    for i, sl in enumerate(("ideal-client-avatar", "positioning-messaging", "signature-offer"), 1):
         ap2("done", sl, "--status", "drafted" if sl == "signature-offer" else "partial", "--outputs", f"{D2}0{i}.md", "--note", "mostly blanks", "--gaps", "Your promise in one sentence" if i > 1 else "What your best client struggles with")
     code, out = ap2("next")
     check("next: a foundation that is mostly partial is said plainly at the review", code == 3 and "NOTE  2 of the 3 foundation sessions are only partly drafted" in out and "stop here" in out)
     code, out = ap2("done", "ideal-client-avatar", "--status", "partial", "--outputs", D2 + "01.md", "--note", "redrafted after the review", "--redo")
     check("done: a step drafted again after the review can be recorded again", code == 0 and json.loads((R2 / "run.json").read_text())["steps"][1]["note"] == "redrafted after the review")
     check("done: --redo does not record a step that never ran", ap2("done", "funnel-map", "--status", "drafted", "--outputs", D2 + "x.md", "--redo")[0] != 0)
-    code, out = ap2("approve", "--words", "Go.")
+    ap2("approve", "--words", "Go.")
+    code, out = ap2("plan", "--rest")
+    out = out[out.find("ASK ONCE"):]
     check("approve: steps that lean on something the member lacks are put to them once", "ASK ONCE" in out and "Lead Capture (lead-capture): needs a free resource to offer" in out and "Funnel Map (funnel-map): needs a free resource" in out
           and "Lead Gen Machine (leadgen): needs where you most want new clients" in out and "Decision Machine (decision-machine): needs the tools" in out and "Sales Conversations" not in out)
     code, out = ap2("leave-out", "lead-gen-machine", "--words", "leave it")
@@ -346,15 +415,17 @@ def main():
         (H / "autopilot/drafts" / f"{n}.md").write_text("Draft by Autopilot on 2026-11-21. Nothing here is published. Check it before you use it.\n\nx")
     HA = H / "autopilot"
     hd = lambda slug, *a: run(AP, "done", "--dir", HA, slug, *a)  # noqa: E731
-    run(AP, "plan", "--dir", HA, "--readiness", "74", "--no-web", "--skip", "leadgen")
+    run(AP, "plan", "--dir", HA, FO, "--readiness", "74", "--no-web")
     hd("ideal-client-avatar", "--status", "drafted", "--outputs", D + "01_ICA.md", "--gaps", "Two real client <quotes>", "A booking link")
-    hd("signature-offer", "--status", "partial", "--outputs", D + "02_Offer.md", "--gaps", "A booking link", "--note", "Name, promise and price only")
     hd("positioning-messaging", "--status", "drafted", "--outputs", D + "03_Pos.md")
+    hd("signature-offer", "--status", "partial", "--outputs", D + "02_Offer.md", "--gaps", "A booking link", "--note", "Name, promise and price only")
     hp = HA / "Your_Build.html"
     code, out = run(HV, "build", "--dir", HA, hp)
     h0 = hp.read_text()
     check("handover: builds before the review too, and says the foundation is not approved", code == 0 and "It has not been approved yet, so nothing after it has run." in h0 and "The run is not finished." in h0)
     run(AP, "approve", "--dir", HA, "--words", "go ahead")
+    code, out = run(AP, "plan", "--dir", HA, "--rest", "--skip", "leadgen")
+    check("rest: a member can leave a step out of the rest", code == 0 and "[skipped] Lead Gen Machine" in out, out)
     hd("offer-page-copy", "--status", "drafted", "--outputs", D + "04_Page.md", D + "Gone.md", "--gaps", "A photo of you", "--note", "Uses your guarantee wording exactly.")
     hd("funnel-map", "--status", "blocked", "--note", "No tools known")
     code, out = run(HV, "build", "--dir", HA, hp)
@@ -395,7 +466,7 @@ def main():
         {"field": "x.proof", "value": "22 to 41 students", "quote": "We went from 22 to 41 students in a term", "permission": "no", "source": {"kind": "file", "ref": "wins.md"}, "confidence": "likely"},
         {"field": "x.proof", "value": "Waitlist of 30%", "quote": "I have a waitlist for the first time, about 30% over", "permission": "yes", "source": {"kind": "file", "ref": "wins.md"}, "confidence": "likely"},
         {"field": "1.price", "value": "$3,000", "source": {"kind": "file", "ref": "Old/p.md"}, "confidence": "inferred", "stale": True}]}))
-    run(AP, "plan", "--dir", CA, "--readiness", "80", "--no-web")
+    legacy_run(CA)
     for k, v in (("guarantee", "none"), ("never_claim", "Doubling enrollment or revenue"), ("retired", "the name Studio Growth Sprint")):
         run(AP, "decide", "--dir", CA, "--key", k, "--value", v)
     HEAD = "Draft by Autopilot on 2026-11-21. Nothing here is published. Check it before you use it.\n\n"
@@ -465,11 +536,106 @@ def main():
 
     check("handover: standard library only, no network", not any(x in hsrc for x in ("requests", "urllib", "socket", "http.client", "subprocess")))
 
+    # ---- the rest from a foundation the member built by hand, and a run from before the rule -------------
+    def bfile(name, status, by=("Ideal Client Avatar", "Signature Offer", "Positioning & Messaging")):
+        t, out_ = filled, []
+        for (n, _t), st, who in zip(am.FOUNDATION_SECTIONS, status, by):
+            i = t.index(f"## {n}. ")
+            t = t[:i] + t[i:].replace("**Status:** not started · **Updated:** — · **By:** —", f"**Status:** {st} · **Updated:** 2026-12-01 · **By:** {who}", 1)
+        q = tmp / name
+        q.write_text(t)
+        return q
+    hb = bfile("BF_by_hand.md", ("complete", "provisional", "provisional"))
+    HB = tmp / "byhand" / "autopilot"
+    code, out = run(AP, "gate", "--dir", HB, "--business-file", hb)
+    check("gate: §2, §3 and §4 built by the member's own sessions open it", code == 0 and out.startswith("READY") and "--business-file" in out, out)
+    check("preflight: says the rest can be drafted when the foundation is built", "“Run autopilot” can draft the rest" in run(AP, "preflight", hb)[1])
+    code, out = run(AP, "gate", "--dir", HB, "--business-file", bfile("BF_two.md", ("complete", "not started", "provisional")))
+    check("gate: one section missing keeps it shut, and names it", code == 6 and "§3 Signature Offer" in out and "§2 Ideal Client Avatar" not in out, out)
+    code, out = run(AP, "plan", "--dir", HB, "--rest", "--business-file", bfile("BF_seed.md", ("provisional",) * 3, ("Discovery Engine",) * 3))
+    check("gate: sections only seeded by research are not a foundation the member reviewed", code == 6 and out.count("research notes only so far") == 3 and not (HB / "run.json").exists(), out)
+    code, out = run(AP, "plan", "--dir", HB, "--rest", "--business-file", hb)
+    jh = json.loads((HB / "run.json").read_text()) if (HB / "run.json").exists() else {}
+    check("rest: from a foundation built by hand, the run holds only the rest and records where the foundation came from", code == 0
+          and [x["slug"] for x in jh.get("steps", [])] == [t[0] for t in am.TOOLS if t[3] == "auto"] and jh.get("approved", {}).get("source") == "business-file"
+          and "already built in the Business File" in out and "Ideal Client Avatar" not in out, out)
+    code, out = run(AP, "next", "--dir", HB)
+    check("rest: it starts straight at the offer page, with no review of what the member built", code == 0 and "NEXT  Offer Page Copy" in out and "stage: run" in out, out)
+    check("rest: there is nothing to approve in it", run(AP, "approve", "--dir", HB, "--words", "go")[0] != 0)
+    run(AP, "decide", "--dir", HB, "--key", "free_resource", "--value", "A five-page pricing guide")
+    code, out = run(AP, "leans", "--dir", HB)
+    check("leans: after the member's answers, the steps that still lean on something missing are put to them once", code == 0 and "ASK ONCE" in out and "Lead Capture" not in out
+          and "Decision Machine (decision-machine): needs the tools" in out, out)
+    out = run(AP, "report", "--dir", HB)[1]
+    check("report: says the foundation was the member's own, and quotes no go-ahead they never gave", "Your foundation was already in your Business File (§2, §3 and §4)" in out
+          and "You approved the foundation" not in out and "No discovery was run" not in out and "“”" not in out, out[:400])
+    (HB / "drafts").mkdir()
+    code, out = run(HV, "build", "--dir", HB, HB / "Your_Build.html")
+    hbp = (HB / "Your_Build.html").read_text() if code == 0 else ""
+    check("handover: says the same on the Your Build page, without a thin-file warning", "It was already in your Business File" in hbp and "You approved it on" not in hbp and "Read this first" not in hbp, out)
+    OLD = tmp / "old" / "autopilot"
+    legacy_run(OLD)
+    code, out = run(AP, "gate", "--dir", OLD)
+    check("old run: a run.json from before the foundation rule is carried on, not refused", code == 0 and out.startswith("RUNNING") and "ideal-client-avatar" in run(AP, "next", "--dir", OLD)[1])
+    OLD_ORDER = ("ideal-client-avatar", "signature-offer", "positioning-messaging")
+    old_steps = lambda: [(x["slug"], x["status"]) for x in json.loads((OLD / "run.json").read_text())["steps"]]  # noqa: E731
+    check("old run: it was planned with the offer before the positioning", [x[0] for x in old_steps()][1:4] == list(OLD_ORDER), old_steps()[:4])
+    run(AP, "done", "--dir", OLD, "ideal-client-avatar", "--status", "drafted", "--outputs", D + "01.md")
+    code, out = run(AP, "next", "--dir", OLD)
+    check("old run: with only the avatar done it carries on in the order it was planned, offer next", code == 0 and out.startswith("NEXT  Signature Offer"), out)
+    code, out = run(AP, "done", "--dir", OLD, "positioning-messaging", "--status", "drafted", "--outputs", D + "03.md")
+    check("old run: the new order is not forced onto it", code != 0 and "The step to finish now is signature-offer" in out, out)
+    run(AP, "done", "--dir", OLD, "signature-offer", "--status", "drafted", "--outputs", D + "02.md")
+    before = old_steps()
+    code, out = run(AP, "next", "--dir", OLD)
+    check("old run: with the offer done and the positioning waiting, the positioning is simply next", code == 0 and out.startswith("NEXT  Positioning & Messaging") and "§3 where the offer is already drafted" in out, out)
+    check("old run: asking for the next step reorders nothing and reruns nothing", old_steps() == before and [x[1] for x in before][1:4] == ["drafted", "drafted", "pending"]
+          and run(AP, "status", "--dir", OLD)[1].index("Signature Offer") < run(AP, "status", "--dir", OLD)[1].index("Positioning & Messaging"))
+    check("old run: a finished offer is not asked for again", run(AP, "done", "--dir", OLD, "signature-offer", "--status", "drafted", "--outputs", D + "02.md")[0] != 0 and old_steps() == before)
+    code, out = run(AP, "done", "--dir", OLD, "positioning-messaging", "--status", "drafted", "--outputs", D + "03.md")
+    check("old run: the positioning is recorded and the steps keep their planned order", code == 0 and [x[0] for x in old_steps()][1:4] == list(OLD_ORDER)
+          and all(x[1] == "drafted" for x in old_steps()[1:4]), out)
+    check("old run: its own review still stands between the foundation and the rest", run(AP, "next", "--dir", OLD)[0] == 3
+          and run(AP, "done", "--dir", OLD, "offer-page-copy", "--status", "drafted", "--outputs", D + "04.md")[0] != 0)
+    code, out = run(AP, "approve", "--dir", OLD, "--words", "go")
+    check("old run: after the go-ahead it goes straight on to the rest, as it always did", code == 0 and "The run can continue." in out and "ASK ONCE" in out
+          and "NEXT  Offer Page Copy" in run(AP, "next", "--dir", OLD)[1] and run(AP, "plan", "--dir", OLD, "--rest")[0] != 0
+          and "scope" not in json.loads((OLD / "run.json").read_text()))
+
     # ---- the skill's instructions ------------------------------------------------------------------
     sk = (SK / "SKILL.md").read_text()
     me = (SK / "references/autopilot-method.md").read_text()
     head = sk.split("---")[1]
     check("skill: name, start phrases and a description that fits the listing", "name: buildroom-autopilot" in head and "run autopilot" in head and len(head) < 700)
+    check("skill: both ways in are in the description, with the foundation's other wordings and the Spanish one",
+          all(x in head for x in ('"build my foundation,"', '"build my business file,"', '"construye mi base,"', "only after that foundation is approved")))
+    os_sk, road = (ROOT / "skills/buildroom-os/SKILL.md").read_text(), (ROOT / "skills/buildroom-os/references/roadmap.md").read_text()
+    fr = (SK / "references/foundation-reveal.md").read_text()
+    check("skill: the foundation is run as avatar, positioning, offer, and an older run keeps the order it was planned in",
+          "Ideal Client Avatar, Positioning & Messaging, Signature Offer. Positioning comes before the offer" in sk and "A run planned before this order carries on in the order it was planned" in sk
+          and "Ideal Client Avatar, Signature Offer, Positioning & Messaging" not in sk + me and "| Audience Insight (with web access), Ideal Client Avatar, Positioning & Messaging, Signature Offer |" in me
+          and me.index("- **Positioning & Messaging** comes second") < me.index("- **Signature Offer** comes third"))
+    check("skill: no instruction still names the foundation as offer then positioning", not re.search(r"offer and (the |their |your )?positioning", sk + me + fr + os_sk + road)
+          and "It is three parts: who you serve, where you stand, and what you sell." in fr and fr.index("**`positioning`**: `statement`") < fr.index("**`offer`**: `name`")
+          and "sessions 1 to 3" in road and "then the ideal client, the positioning and the offer, shown on one review page" in road)
+    dd = (ROOT / "skills/buildroom-discovery-engine/references/deep-discovery.md").read_text()
+    check("skill: a foundation run researches first by starting the Discovery Engine session itself, and does not copy its method",
+          "**Research first.** A foundation run does its own research. It does not send the member away to do it." in sk
+          and "call `buildroom_start_session` for `buildroom-discovery-engine`" in sk and "Do not copy its method here and do not shorten it." in sk
+          and '"Research my business first"' in sk and '"Interview me about my business"' in sk and "36 questions" not in sk and "discover.py inventory" not in sk
+          and "Start that session, follow its own instructions to the end, and come back." in me)
+    check("skill: a member with no Business File gets the navigator's first session, then comes back", "**No Business File at all:**" in sk and '"The first session"' in sk and "Then come back here." in sk)
+    check("skill: the order is research, gap questions, foundation, one review", sk.index("**Research first.**") < sk.index("These are the gap questions.") < sk.index("### Phase 2: The foundation") < sk.index("### Phase 3: The review"))
+    check("skill: a foundation run stops after the review, with the baseline extras and what starts the rest", "**A foundation run stops here.**" in sk
+          and '**"Build my compass"** and **"Set up my brand kit"**' in sk and '**"Run autopilot"** will now draft the rest' in sk and "Then it stops." in me)
+    check("skill: the rest runs only through the gate, says why when refused, offers the foundation, and has no way around", "autopilot.py gate --dir autopilot --business-file BUILDROOM_BUSINESS_FILE.md" in sk
+          and "so the foundation comes first. Want me to build it now?" in sk and "There is no phrase and no flag that gets around this." in sk and "**Only on an approved foundation.**" in sk
+          and "There is no override." in me and "## The foundation comes first" in me and "it never opens the gate" in me)
+    check("skill: sent through the foundation by the gate, the member is asked once whether to carry on", "ask once" in sk.split("**The gate.**")[1].split("## Your Foundation")[0] and "plan --dir autopilot --rest" in sk)
+    check("navigator: the first session ends with Build my foundation where there is a folder, the avatar by hand in a plain chat, and never Autopilot before the foundation",
+          '**"Build my foundation"**' in os_sk and "In a plain chat with no folder it is the Ideal Client Avatar session by hand" in os_sk and 'Never recommend Autopilot ("Run autopilot") before §2, §3 and §4 are built' in os_sk
+          and "**The foundation before Autopilot.**" in road and '"Build my foundation" · "Build my business file" · "Run the foundation" · "Set up my foundation" · "Construye mi base"' in road
+          and '--next "Build my foundation"' in dd and "because \"Build my foundation\" needs a folder" in dd)
     check("skill: needs a filled snapshot and a folder", "autopilot.py preflight BUILDROOM_BUSINESS_FILE.md" in sk and "Cowork, Claude Code or Codex" in sk)
     check("skill: a thin file is named for what it is, before the run", "mostly blanks and guesses" in sk and "Never supply those words yourself, and never pass words that are not a clear choice to go ahead." in sk and "Say that before the run, not after." in me)
     check("skill: the never-draft list wins over a session's own prompts", "## The never-draft list wins" in me and "the list wins: leave that part out and mark the gap" in me
@@ -522,8 +688,8 @@ def main():
           not any("LinkedIn and search work" in rd(p) for p in ("connector/guide.html", "connector/start.html", "rollout/MEMBER-README.md", "rollout/releases/README.md", "README.md",
                                                                 "skills/buildroom-os/references/roadmap.md")))
     check("wired: the roadmap names it and its phrases", "buildroom-autopilot" in rd("skills/buildroom-os/references/roadmap.md") and '"Run autopilot"' in rd("skills/buildroom-os/references/roadmap.md"))
-    check("wired: the protocol counts forty-eight sessions", "48 standalone sessions" in proto)
-    check("wired: there are forty-eight skills", len(on_disk) == 48, len(on_disk))
+    check("wired: the protocol counts fifty sessions", "50 standalone sessions" in proto)
+    check("wired: there are fifty skills on disk", len(on_disk) == 50, len(on_disk))
     check("wired: the member README and the repo README list it", "buildroom-autopilot" in rd("rollout/MEMBER-README.md") and "buildroom-autopilot" in rd("README.md"))
 
     print(f"\n{sum(RESULTS)}/{len(RESULTS)} checks passed")

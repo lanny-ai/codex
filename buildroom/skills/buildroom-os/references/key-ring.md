@@ -36,12 +36,13 @@ The page checks the key with the provider before it saves. A refused key is not 
 | "Are my keys still working?" | `key_ring.py check` |
 | "Use my keys in this folder" | `key_ring.py link gohighlevel kie` (the ones this folder's work needs, not every key) |
 | "Change my GoHighLevel key" | `key_ring.py add gohighlevel --replace` |
+| "Add my Calendly key" (or "Change my Calendly key") | `key_ring.py add calendly` (with `--replace` to change it). Command Day reads booked calls with it, read only. |
 | "Remove my Kie key" | Ask first. Then `key_ring.py remove kie --yes`. Tell them this takes it off the computer's ring and this folder only; to make the key useless everywhere they delete it in their account with the provider. |
 | "What keys can I add?" | `key_ring.py catalog` |
 | "Connect GoHighLevel to Claude" (or "to Codex") | `key_ring.py connect gohighlevel --to claude` (or `codex`, or `both`). See below. |
 | "Disconnect GoHighLevel" | `key_ring.py disconnect gohighlevel` |
 
-Providers it knows: `gohighlevel` (also `ghl`), `cloudflare`, `kie`, `higgsfield`, `heygen`, `submagic`. GoHighLevel, Cloudflare, Kie.ai and HeyGen keys are checked on save; GoHighLevel's check was run against a real account. The Cloudflare, Kie.ai and HeyGen checks have not been confirmed against the live services, so they count only a clear yes or a clear no, and a member whose good key is refused can press "Save it anyway". Higgsfield and SubMagic keys are saved without a check.
+Providers it knows: `gohighlevel` (also `ghl`), `calendly`, `cloudflare`, `kie`, `higgsfield`, `heygen`, `submagic`. GoHighLevel, Calendly, Cloudflare, Kie.ai and HeyGen keys are checked on save; GoHighLevel's check was run against a real account. The Calendly, Cloudflare, Kie.ai and HeyGen checks have not been confirmed against the live services, so they count only a clear yes or a clear no, and a member whose good key is refused can press "Save it anyway". Higgsfield and SubMagic keys are saved without a check.
 
 ## GoHighLevel, specifically
 

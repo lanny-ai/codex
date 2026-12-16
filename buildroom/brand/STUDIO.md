@@ -108,6 +108,7 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 - `BUILDROOM_BILLING_URL`, when set, is the link the page gives for canceling or changing a card (Stripe's customer portal). Without it the page says to contact the team.
 - The tool count on the page is the live one. Every tool the page names is checked against the guide by a test, so a renamed tool stops the release instead of leaving a wrong name on the page.
 - To change a price, change it in Stripe and in `plans.html` together. Nothing reads the price from Stripe.
+- The page has three pictures (`plans-hero.jpg`, `plans-file.jpg`, `plans-desk.jpg` in the overlay), served at `/plans/art/`. They are AI-generated illustrations with no people, no words and no product screenshots; the prompts are in `brand/studio-art/README.md`. A picture in the overlay is copied as it is, because no rule can reword a picture: look at any new one before adding it.
 
 **Studio's own guide and onboarding email**
 - The Quick Start Guide and Start Here pages build for Studio today, but they are Build Room's pages with the names changed. They still list a join page with an access code.
@@ -115,6 +116,10 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 - A printed Say These Words guide, if Studio wants one.
 - The welcome email the owner page writes says "Your AI Momentum Studio link". With Stripe it should come from the purchase.
 - A way for builders to get the four tool pages (Brainstorm Board, Business File Viewer, Rent Calculator, Quick Start) and the Pages zip the offer-page tools mention. In Build Room these came in the download.
+
+## Build notes
+
+**2026-12-14, the YouTube Engine (the 50th tool).** It ships in Studio with no change to the brand file: `include` takes all of `skills/` and `tests/`, so the tool and its suite `youtube` are picked up by the build. No `edits` entry and no overlay change were needed, and `payments.patch` still applies. The connector's release notes tool now returns the newest rows down to the newest download (three rows today), which the overlay does not touch. The three failures the Studio test run shows on main are unchanged, and none come from this tool: the leak check on four Social Engine lines, its paired check, and the Social suite on the Studio output. Two things in the tool are said plainly to builders as not confirmed: the scorecard's export reader is tolerant and its header names were never checked against a real YouTube Studio export, and the GoHighLevel drafts are beta and ran only against a stand-in, never a real account.
 
 ## Adding to it later
 

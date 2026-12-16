@@ -28,14 +28,16 @@ None. This skill is always safe to run — it's the front door.
 
 Ask for it (per the protocol), parse the section statuses, then deliver two things:
 
-**1. The progress view** — a compact checklist of §2–§7, §9–§12, and §14–§25 (plus one line for §13 if it has open rows): ✅ complete · 🟡 provisional · ⬜ not started, one line each, with a one-line "what this means" summary ("Foundation done, funnel not started" — not a lecture).
+**1. The progress view** — a compact checklist of §2–§7, §9–§12, and §14–§26 (plus one line for §13 if it has open rows): ✅ complete · 🟡 provisional · ⬜ not started, one line each, with a one-line "what this means" summary ("Foundation done, funnel not started" — not a lecture).
 
 **2. The one recommendation** — apply the routing principles from `references/roadmap.md`:
 - Walk the sequences in order; the next session is the first gap whose prerequisites are met.
+- The foundation comes first. If §2, §3 or §4 is not built yet, the one recommendation is the foundation: **"Build my foundation"** where the member has a folder (Cowork, Claude Code or Codex), because it does the research, the questions and all three sections in one go and ends with one page to review; in a plain chat, the first missing foundation session by hand, in this order: Ideal Client Avatar (§2), then Positioning & Messaging (§4), then Signature Offer (§3). Positioning comes before the offer; a member with §2 built and both §3 and §4 empty is sent to Positioning & Messaging, not to Signature Offer.
+- Never recommend Autopilot ("Run autopilot") before §2, §3 and §4 are built and the member has reviewed them. It drafts the rest of the build from them, and it will refuse without them.
 - `provisional` sections are debt: if the next session would build on one, recommend hardening it first and say why.
 - If §5 or §7 has sat in `draft`, the recommendation may be "publish what you built" rather than a new session — building on unshipped work compounds nothing.
 - §13 `captured` rows older than four weeks get one line: schedule, park, or ship — then move on.
-- End with the exact trigger phrase: "Say **'Help me build my signature offer'** to start."
+- End with the exact trigger phrase: "Say **'Help me position my business'** to start."
 
 One recommendation, with reasoning in two or three sentences. Offer the runner-up only if the member pushes back.
 
@@ -61,7 +63,7 @@ Welcome them in four sentences or less: what the Build Room is (guided weekly bu
 
 Then run **the first session** without making them say another sentence, and without reading the roadmap or anything else first; a new member should not wait: start the Discovery Engine session (`buildroom-discovery-engine`) and follow the section "The first session" in its `references/deep-discovery.md`. In short: ask for their website or LinkedIn address; if they have one and you can reach the web, read it and show them what you learned for them to correct, instead of opening with questions; ask only what is still missing from the Business Snapshot; and end by giving them their business on one page, in their own words, with up to three drafted ways to say what they do. Their Business File is created along the way. If that session cannot be started, fall back to the §1 Business Snapshot intake: the six snapshot fields, one question at a time, five minutes.
 
-The first session ends with one next step, the Ideal Client Avatar session (it's the root of everything), and its trigger phrase. Nothing else in that close: no second phrase and no Compass mention. The Compass ("Build my compass", an optional thirty-minute session so later work sounds like them) is offered on a later visit. The first session creates and saves their Business File as its own instructions say.
+The first session ends with one next step and its trigger phrase. Where the member has a folder (Cowork, Claude Code or Codex) it is **"Build my foundation"**, which fills in the rest of their Business File in one go: a few questions, then their ideal client, positioning and offer on one page to review. In a plain chat with no folder it is the Ideal Client Avatar session by hand (it's the root of everything). Nothing else in that close: no second phrase and no Compass mention. The Compass ("Build my compass", an optional thirty-minute session so later work sounds like them) is offered on a later visit. The first session creates and saves their Business File as its own instructions say.
 
 ### Case 4 — Asked about something not yet in the program
 

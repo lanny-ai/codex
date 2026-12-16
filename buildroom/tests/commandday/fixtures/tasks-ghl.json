@@ -1,0 +1,11 @@
+{"tasks": [
+  {"id": "T1", "title": "Call the three people who asked about the group program", "minutes": 90, "pile": "top",
+   "payoff": {"text": "The group program is $1,500 a seat.", "source": "§3"},
+   "first_step": "Open the list of three names and dial the first one", "place": "at my desk, phone in hand"},
+  {"id": "H1", "title": "Welcome Pat to the group program inquiry list", "pile": "handoff", "route": "ghl-workflow",
+   "workflow": "New enquiry welcome", "contact": "CtPat00001", "contact_name": "Pat Example"},
+  {"id": "H2", "title": "Check the venue contract", "pile": "handoff", "route": "ghl-task", "note": "Page 3, the cancellation terms"},
+  {"id": "H3", "title": "Start the old nurture for Pat", "pile": "handoff", "route": "ghl-workflow", "workflow": "Old nurture", "contact": "CtPat00001"},
+  {"id": "H4", "title": "Start a flow nobody described", "pile": "handoff", "route": "ghl-workflow", "workflow": "Unlabeled flow", "contact": "CtPat00001"},
+  {"id": "H5", "title": "Start a flow not in the file", "pile": "handoff", "route": "ghl-workflow", "workflow": "Not listed flow", "contact": "CtPat00001"}
+ ]}

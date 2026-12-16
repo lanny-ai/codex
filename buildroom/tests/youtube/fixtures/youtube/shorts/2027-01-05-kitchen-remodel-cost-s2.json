@@ -1,0 +1,75 @@
+{
+ "id": "2027-01-05-kitchen-remodel-cost-s2",
+ "kind": "short",
+ "from": "2027-01-05-kitchen-remodel-cost",
+ "publish_date": "2027-01-09",
+ "seconds": 40,
+ "ratio": "9:16",
+ "style": "on camera",
+ "point": "Moving the sink changes the price more than any finish",
+ "hook": {
+  "said": "Want to keep a remodel quote down? Leave the sink where it is.",
+  "on_screen": "Leave the sink where it is"
+ },
+ "beats": [
+  "Moving plumbing means opening floors and walls",
+  "Finishes swap easily, pipes do not",
+  "Decide the layout before the finishes"
+ ],
+ "on_screen": [
+  "Leave the sink where it is",
+  "Layout first, finishes second"
+ ],
+ "cut": {
+  "from_at": "03:10",
+  "to_at": "03:50"
+ },
+ "cta": {
+  "said": "The full cost breakdown is in the video linked right here.",
+  "shown": "Full breakdown: tap the related video",
+  "seconds_from_end": 5,
+  "route": "related-video"
+ },
+ "related_video": "2027-01-05-kitchen-remodel-cost",
+ "youtube": {
+  "title": "What Changes a Kitchen Remodel Price Most",
+  "description": "Moving the sink changes a kitchen remodel price more than any finish. The full breakdown is in the related video."
+ },
+ "reels": {
+  "handoff": "Social Engine"
+ },
+ "tiktok": null,
+ "master": {
+  "file": null,
+  "from_app": false
+ },
+ "disclosure": {
+  "answered_on": "2027-01-03",
+  "ai_altered": {
+   "answer": "no",
+   "what": "",
+   "why_no": "a real talking head; AI helped with the outline only"
+  },
+  "testimonials_results": {
+   "answer": "no",
+   "proof": "",
+   "typical": ""
+  },
+  "music": {
+   "source": "none",
+   "license": ""
+  },
+  "client_release": {
+   "answer": "no-clients",
+   "where": ""
+  },
+  "paid_promotion": {
+   "answer": "no",
+   "said_in_video": null,
+   "affiliate_words": ""
+  },
+  "made_for_kids": {
+   "answer": "no"
+  }
+ }
+}

@@ -31,6 +31,36 @@ def main():
     pos = rd("skills/buildroom-positioning-messaging/SKILL.md")
     ref = rd("skills/buildroom-positioning-messaging/references/market-sophistication.md")
     check("positioning: the reference is in the foundation list and has a phase", "references/market-sophistication.md" in pos and "Phase 5b" in pos)
+    pre = pos.split("## Prerequisites")[1].split("## Session Flow")[0]
+    check("order: the positioning session needs the avatar only; it no longer demands the offer first",
+          "**Requires §2 (Ideal Client Avatar).**" in pre and "Requires §2 (ICA) and §3" not in pos and "It does not require it." in pre and "If either is missing" not in pre)
+    check("order: with no offer built yet it works from §1 and the discovery ledger, asks what remains, and never sends the member away",
+          "not being built yet is the normal case" in pre and "§1" in pre and "discovery/ledger.json" in pre and "Do not send the member away to build the offer first" in pre
+          and "Never invent an offer detail" in pre and "does not make §4 `provisional` on its own" in pre)
+    check("order: it states the foundation order, and its honesty rules are still there", "Ideal Client Avatar, then Positioning & Messaging, then Signature Offer" in pre
+          and "never present a `[hypothesis]` line as something a client said" in pos and "Invent proof." in pos and "could a competitor say this?" in pos)
+    check("order: positioning closes by naming Signature Offer when §3 is not built, and Offer Page Copy when it is",
+          '"Next session: **Signature Offer**.' in pos and "§3 not built yet (the normal case)" in pos and '"Next session: **Offer Page Copy**.' in pos)
+    pps = rd("skills/buildroom-positioning-messaging/references/prompt-system.md")
+    check("order: its prompt file no longer says positioning is built on top of the offer", "built on top of a specific offer" not in pps and "Without Weeks 1 and 2" not in pps and "You do not need it." in pps)
+    off = rd("skills/buildroom-signature-offer/SKILL.md")
+    check("order: the offer session reads §4 when it is built, so the offer agrees with the positioning", "**When §4 (Positioning & Messaging) is built**" in off
+          and "the positioning statement, the core differentiator" in off and "the value proposition sentence" in off and "never quietly write an offer that disagrees with their positioning" in off)
+    check("order: the offer session closes with the right next step either way, and no longer calls positioning the next session",
+          '§4 not built: "Next session: **Positioning & Messaging**. Bring this file."' in off and '"Next session: **Offer Page Copy**.' in off
+          and '4. Close: "Next session: **Positioning & Messaging**' not in off and "positioning (next session)" not in off and "Week 3 uses this offer" not in rd("skills/buildroom-signature-offer/references/prompt-system.md"))
+    ica = rd("skills/buildroom-ideal-client-avatar/SKILL.md")
+    check("order: the avatar session hands on to positioning, not to the offer", '"Next session in the sequence: **Positioning & Messaging**. Bring this file."' in ica and '"Next session in the sequence: **Signature Offer**' not in ica)
+    road, nav = rd("skills/buildroom-os/references/roadmap.md"), rd("skills/buildroom-os/SKILL.md")
+    check("order: the roadmap runs avatar, positioning, offer, and positioning requires §2 only",
+          road.index("| 2 | Positioning & Messaging | `buildroom-positioning-messaging` | §4 | §2 (") < road.index("| 3 | Signature Offer | `buildroom-signature-offer` | §3 | §2 (")
+          and "| §4 | §2 §3 |" not in road and "avatar → positioning → offer" in road and "avatar → offer → positioning" not in road
+          and "Run in order: Ideal Client Avatar, then Positioning & Messaging, then Signature Offer." in road)
+    check("order: the section numbers are stated as unchanged", "§3 is still Signature Offer and §4 is still Positioning & Messaging" in road
+          and "## 3. Signature Offer" in tpl and "## 4. Positioning & Messaging" in tpl and tpl.index("## 3. Signature Offer") < tpl.index("## 4. Positioning & Messaging"))
+    check("order: by hand, the navigator sends a member with an avatar to positioning before the offer",
+          "Ideal Client Avatar (§2), then Positioning & Messaging (§4), then Signature Offer (§3)" in nav and "is sent to Positioning & Messaging, not to Signature Offer" in nav
+          and "Say **'Help me position my business'** to start." in nav)
     check("positioning: §4 update writes both fields", "market sophistication (stage and evidence), the belief to move" in pos)
     check("reference: five stages and five starting points", all(f"| {n} |" in ref for n in "12345") and all(
         x in ref for x in ("Unaware", "Problem-aware", "Solution-aware", "Product-aware", "Most aware")))

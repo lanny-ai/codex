@@ -26,6 +26,11 @@ a{color:var(--link);font-weight:700}
   radial-gradient(700px 480px at -8% 110%,rgba(79,227,255,.16),transparent 60%),
   linear-gradient(180deg,#0b1020,#0e1430)}
 .hero>*{position:relative}
+.hero .art{position:absolute;right:0;top:0;width:56%;height:100%;object-fit:cover;object-position:right center;opacity:.5;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%)}
+.pic{display:block;width:100%;height:auto;border-radius:var(--radius);box-shadow:var(--shadow)}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;margin-bottom:22px}
+.split .sub{margin-bottom:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;flex-wrap:wrap}
 .brand{text-decoration:none;color:#fff}
 .brand b{display:block;font:800 17px/1.1 var(--display);letter-spacing:.14em}
@@ -77,16 +82,17 @@ h2{font:800 clamp(27px,3.6vw,38px)/1.12 var(--display);letter-spacing:-.02em;mar
 details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:0 22px;margin:0 0 12px}
 summary{cursor:pointer;font:700 18px/1.35 var(--sans);padding:18px 0;list-style-position:outside}
 details p{margin:0 0 18px;color:var(--ink2)}
-.close{background:var(--navy);color:#fff;border-radius:var(--radius);padding:38px 30px;text-align:center;margin:52px 0 0}
+.close{background:var(--navy);color:#fff;border-radius:var(--radius);padding:30px;margin:52px 0 0;display:grid;grid-template-columns:.9fr 1.1fr;gap:30px;align-items:center}
+.close .pic{box-shadow:none}
 .close h2{color:#fff}
-.close p{color:#cdd4ea;margin:0 auto 22px;max-width:620px}
-.close .row{justify-content:center}
+.close p{color:#cdd4ea;margin:0 0 22px}
 footer{padding:34px 0 46px;color:var(--mute);font-size:15px}
-@media(max-width:820px){.grid,.grid.two{grid-template-columns:1fr}section{padding-top:40px}.price{font-size:46px}}
+@media(max-width:820px){.split,.close{grid-template-columns:1fr}.hero .art{width:100%;opacity:.22}.grid,.grid.two{grid-template-columns:1fr}section{padding-top:40px}.price{font-size:46px}}
 </style>
 </head>
 <body>
 <header class="hero">
+  <img class="art" src="/plans/art/hero.jpg" alt="" width="1600" height="900">
   <div class="wrap">
     <div class="top">
       <a class="brand" href="/" aria-label="AI Momentum Studio by AI Momentum Labs"><b>AI MOMENTUM <i>STUDIO</i></b><span>AI Momentum Labs</span></a>
@@ -120,8 +126,11 @@ footer{padding:34px 0 46px;color:var(--mute);font-size:15px}
 </section>
 
 <section id="file">
-  <h2>Every tool starts from what the last one finished</h2>
-  <p class="sub">The first tool you run builds your Studio File: one file about your business, in your own words. Every tool after that reads it and adds to it, so you are not explaining your business again each time.</p>
+  <div class="split">
+    <div><h2>Every tool starts from what the last one finished</h2>
+    <p class="sub">The first tool you run builds your Studio File: one file about your business, in your own words. Every tool after that reads it and adds to it, so you are not explaining your business again each time.</p></div>
+    <img class="pic" src="/plans/art/file.jpg" alt="Illustration: one document at the center, linked by threads of light to a ring of smaller pages." width="1200" height="800" loading="lazy">
+  </div>
   <div class="grid two">
     <div class="card"><h3>It stays with you</h3><p>Your Studio File and everything you make stay on your own computer. They are not sent to AI Momentum Studio.</p></div>
     <div class="card"><h3>It shows where each line came from</h3><p>Drafts are tagged as yours, from your files, or drafted for you. You approve before anything goes further, and nothing is published for you.</p></div>
@@ -235,9 +244,10 @@ footer{padding:34px 0 46px;color:var(--mute);font-size:15px}
 </section>
 
 <div class="close">
-  <h2>Ready to build?</h2>
+  <img class="pic" src="/plans/art/desk.jpg" alt="Illustration: a laptop, a notebook and a cup of coffee on a desk under a lamp." width="1200" height="800" loading="lazy">
+  <div><h2>Ready to build?</h2>
   <p>Pick a plan, add your link to Claude, and say what you want built.</p>
-  <div class="row"><a class="btn gold" href="{{YEAR_URL}}">Yearly, $497 a year</a><a class="btn ghost" href="{{MONTH_URL}}">Monthly, $47 a month</a></div>
+  <div class="row"><a class="btn gold" href="{{YEAR_URL}}">Yearly, $497 a year</a><a class="btn ghost" href="{{MONTH_URL}}">Monthly, $47 a month</a></div></div>
 </div>
 
 </div>

@@ -61,7 +61,7 @@
       "why": "The names of the email templates inside the shared GoHighLevel snapshot (BR 01 Delivery and so on)."
     },
     {
-      "pattern": "\\bBUILDROOM_(DATA_DIR|JOIN_CODE|JOIN_UNTIL|PREAPPROVED|ADMIN_KEY_SHA256|MEMBERS_JSON|MEMBER_SOURCE|USAGE_LOG|SKILLS|MEMBERS|BILLING_MODE|BILLING_PROVISION|BILLING_URL|STRIPE_PRODUCTS|CHARGE_MATCH|ANNUAL_MIN_CENTS|CHECKOUT_SKUS|WELCOME_HOOK_URL|WELCOME_FROM|PUBLIC_URL|PLAN_MONTH_URL|PLAN_YEAR_URL)\\b",
+      "pattern": "\\bBUILDROOM_(DATA_DIR|JOIN_CODE|JOIN_UNTIL|PREAPPROVED|ADMIN_KEY_SHA256|MEMBERS_JSON|MEMBER_SOURCE|USAGE_LOG|SKILLS|MEMBERS|BILLING_MODE|BILLING_PROVISION|BILLING_URL|STRIPE_PRODUCTS|CHARGE_MATCH|ANNUAL_MIN_CENTS|CHECKOUT_SKUS|WELCOME_HOOK_URL|WELCOME_FROM|PUBLIC_URL|PLAN_MONTH_URL|PLAN_YEAR_URL|DOWNLOAD_SECRET)\\b",
       "why": "Settings on the server that only the owner ever sees. Studio runs as its own service with its own settings, so the names cannot clash, and keeping them means one set of operator instructions for both products."
     },
     {
@@ -611,7 +611,7 @@
     {
       "file": "buildroom/skills/buildroom-ideal-client-avatar/references/prompt-system.md",
       "find": "Bring your completed ICA to Wednesday's Build Session.\nWeek 2 builds directly on top of what you just created.",
-      "to": "The Signature Offer build works directly from what you just created.",
+      "to": "The Positioning & Messaging build works directly from what you just created.",
       "count": 1,
       "why": "The Build Room community and its live sessions. Studio has neither."
     },
@@ -658,30 +658,9 @@
       "why": "The Build Room community and its live sessions. Studio has neither."
     },
     {
-      "file": "buildroom/skills/buildroom-signature-offer/references/prompt-system.md",
-      "find": "Week 3 uses this offer as the raw material for positioning.\nWeek 4 uses both to write your complete offer page.",
-      "to": "The Positioning & Messaging build uses this offer as its raw material.\nThe Offer Page Copy build uses both to write your complete offer page.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
       "file": "buildroom/skills/buildroom-positioning-messaging/references/prompt-system.md",
       "find": "ICA Document (Week 1) open beside you?",
       "to": "ICA Document open beside you?",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-positioning-messaging/references/prompt-system.md",
-      "find": "Signature Offer Document (Week 2) open beside you?",
-      "to": "Signature Offer Document open beside you?",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-positioning-messaging/references/prompt-system.md",
-      "find": "Without Weeks 1 and 2, positioning",
-      "to": "Without those two, positioning",
       "count": 1,
       "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
     },
@@ -691,13 +670,6 @@
       "to": "",
       "count": 1,
       "why": "The Build Room community and its live sessions. Studio has neither."
-    },
-    {
-      "file": "buildroom/skills/buildroom-positioning-messaging/references/prompt-system.md",
-      "find": "Week 4 uses your ICA document",
-      "to": "The Offer Page Copy build uses your ICA document",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
     },
     {
       "file": "buildroom/skills/buildroom-offer-page-copy/SKILL.md",

@@ -1,0 +1,51 @@
+{
+ "_note": "Made up for the tests: the business, the people and the numbers are not real.",
+ "link": "https://www.youtube.com/@madeupkitchens",
+ "handle": "@madeupkitchens",
+ "name": "Made-Up Kitchens with Dana Sample",
+ "who_for": "homeowners planning a first kitchen remodel",
+ "feature_access": "advanced",
+ "partner_program": false,
+ "banner": {
+  "words": "Kitchen remodel answers, every Tuesday",
+  "picture": "Dana measuring a counter",
+  "file": null
+ },
+ "description": "For homeowners planning a first kitchen remodel. A new answer every Tuesday to the questions people ask before they hire a contractor. Start with the free remodel budget checklist.",
+ "links": [
+  {
+   "label": "Free remodel budget checklist",
+   "url": "https://example.com/checklist",
+   "kind": "opt-in"
+  },
+  {
+   "label": "Made-Up Kitchens website",
+   "url": "https://example.com",
+   "kind": "site"
+  }
+ ],
+ "one_link": {
+  "url": "https://example.com/checklist",
+  "source": "Business File, lead capture"
+ },
+ "trailer": {
+  "who_for": "homeowners planning a first kitchen remodel",
+  "opening": "What does a kitchen remodel cost, and where does the money go?",
+  "ask": "The free budget checklist is the first link on this page.",
+  "seconds": 60
+ },
+ "playlists": [
+  {
+   "name": "Kitchen remodel costs",
+   "problem": "not knowing what it costs",
+   "podcast": false
+  }
+ ],
+ "audience_setting": "not made for kids",
+ "comments_setting": "strict, links held",
+ "podcast": {
+  "has": false,
+  "note": ""
+ },
+ "rebuilt": "2026-12-20"
+}
