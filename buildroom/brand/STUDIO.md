@@ -110,6 +110,15 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 - To change a price, change it in Stripe and in `plans.html` together. Nothing reads the price from Stripe.
 - The page has three pictures (`plans-hero.jpg`, `plans-file.jpg`, `plans-desk.jpg` in the overlay), served at `/plans/art/`. They are AI-generated illustrations with no people, no words and no product screenshots; the prompts are in `brand/studio-art/README.md`. A picture in the overlay is copied as it is, because no rule can reword a picture: look at any new one before adding it.
 
+**One business per subscription (built 2026-12-16, Studio only, in `brand/studio-overlay/`)**
+- This is the difference between the two products. Build Room works on any number of Business Files. A Studio subscription works on one Studio File, for one business.
+- How: the Studio service makes a random File ID the first time a builder starts (the `studio_file_id` tool), Claude writes it into the heading of the Studio File, and every build start must carry it. A start with no ID, or with another file's ID, is refused with a plain message. Nothing from inside the file is sent, only the ID. After seven days only a fingerprint of the ID is kept on the service.
+- Every build's instructions also end with a note that the subscription covers the builder's own business, so tools that can work on a client or a prospect (Discovery Engine, Local Presence Audit and others) stay on the builder's own.
+- Starting a different business, or a lost file, goes through support: the builder writes in, and the owner page (Payments) has **Allow a new file** for that builder. The old file then stops working with Studio and a new ID is made on their next start.
+- Settings on the Studio service: `BUILDROOM_ONE_FILE=on` switches it on (off by default, and Build Room has none of this code). `BUILDROOM_SUPPORT_EMAIL` is the address the refusals and the plans page give; without it they say "contact the AI Momentum Studio team".
+- What it is not: a lock. The Studio File is the builder's own text file, so someone determined can copy the ID line into a second file. It stops ordinary use on several businesses, and the subscription terms cover the rest.
+- The guide still lists phrases such as "research this client before I talk to them". In Studio those builds now stay on the builder's own business; the guide wording has not been changed yet.
+
 **Studio's own guide and onboarding email**
 - The Quick Start Guide and Start Here pages build for Studio today, but they are Build Room's pages with the names changed. They still list a join page with an access code.
 - A setup video. The page shows a video only when one is uploaded to the Studio service.

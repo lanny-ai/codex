@@ -61,7 +61,7 @@
       "why": "The names of the email templates inside the shared GoHighLevel snapshot (BR 01 Delivery and so on)."
     },
     {
-      "pattern": "\\bBUILDROOM_(DATA_DIR|JOIN_CODE|JOIN_UNTIL|PREAPPROVED|ADMIN_KEY_SHA256|MEMBERS_JSON|MEMBER_SOURCE|USAGE_LOG|SKILLS|MEMBERS|BILLING_MODE|BILLING_PROVISION|BILLING_URL|STRIPE_PRODUCTS|CHARGE_MATCH|ANNUAL_MIN_CENTS|CHECKOUT_SKUS|WELCOME_HOOK_URL|WELCOME_FROM|PUBLIC_URL|PLAN_MONTH_URL|PLAN_YEAR_URL|DOWNLOAD_SECRET)\\b",
+      "pattern": "\\bBUILDROOM_(DATA_DIR|JOIN_CODE|JOIN_UNTIL|PREAPPROVED|ADMIN_KEY_SHA256|MEMBERS_JSON|MEMBER_SOURCE|USAGE_LOG|SKILLS|MEMBERS|BILLING_MODE|BILLING_PROVISION|BILLING_URL|STRIPE_PRODUCTS|CHARGE_MATCH|ANNUAL_MIN_CENTS|CHECKOUT_SKUS|WELCOME_HOOK_URL|WELCOME_FROM|PUBLIC_URL|PLAN_MONTH_URL|PLAN_YEAR_URL|DOWNLOAD_SECRET|ONE_FILE|SUPPORT_EMAIL)\\b",
       "why": "Settings on the server that only the owner ever sees. Studio runs as its own service with its own settings, so the names cannot clash, and keeping them means one set of operator instructions for both products."
     },
     {
@@ -600,6 +600,26 @@
       "to": "bool(names), len(names))",
       "count": 1,
       "why": "Build Room pins an older release zip and checks the Social Engine is not in it yet. Studio has no pinned zip: its test builds one fresh from the current tools, so the tool is in it."
+    },
+    {
+      "file": [
+        "buildroom/templates/BUILDROOM_BUSINESS_FILE.md",
+        "buildroom/skills/*/references/business-file-template.md"
+      ],
+      "find": "**Last updated:** [YYYY-MM-DD] by [session name]\n",
+      "to": "**File ID:** [added the first time a session starts; never change it]\n**Last updated:** [YYYY-MM-DD] by [session name]\n",
+      "count": 1,
+      "why": "One business per subscription: the Studio File carries a File ID that the Studio service makes and checks each time a build starts. Build Room has no such limit, so its template has no such line."
+    },
+    {
+      "file": [
+        "buildroom/shared/business-file-protocol.md",
+        "buildroom/skills/*/references/business-file-protocol.md"
+      ],
+      "find": "## Never lose what is there\n\n",
+      "to": "## Never lose what is there\n\n- The **File ID** line in the file's heading ties this file to the subscription, which covers one business. Never change it, never remove it, and never copy it into another file. If the file has no File ID yet, get one with the `buildroom_file_id` tool and write it in before the session starts. Nothing from inside the file is sent anywhere: only that ID.\n",
+      "count": 1,
+      "why": "One business per subscription: the Studio File carries a File ID that the Studio service makes and checks each time a build starts. Build Room has no such limit, so its template has no such line."
     },
     {
       "file": "buildroom/tests/update/run_tests.py",
