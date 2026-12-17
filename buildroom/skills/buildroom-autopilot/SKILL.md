@@ -63,6 +63,7 @@ The helpers, all standard library only:
    - If they do not choose to go ahead, there is no run. Write nothing, and tell them the one session to start next.
 7. Tell the member, in a few sentences, what will happen: a few questions, the foundation, then one review, and it stops there with their Business File filled; everything is a draft; nothing is published, sent or paid for; it saves its place after every step. If they came in through "Run autopilot", add that the rest follows only after their go-ahead and takes a couple of hours and a large share of their usage allowance.
 8. Make the plan: `autopilot.py plan --dir autopilot --foundation-only --readiness <number or none>`, with `--no-web` when there is no web access. Show it. On a thin file the member chose to run anyway, say now, before any drafting, that all three foundation pieces will most likely come back only partly drafted. Do not ask the member to choose steps by name.
+9. **Only when the folder is an Obsidian vault** (the protocol's vault section; with no vault skip this and say nothing about it): a run looks through the member's notes once, under one yes, and no step asks again. Follow "In an Obsidian vault" in the method: record the one yes with `autopilot.py vault`, and `next` hands the same notes to every step.
 
 ### Phase 1: The questions only they can answer
 
@@ -111,6 +112,7 @@ This is the one stop, and it is the moment the member decides whether to trust t
 **Only on an approved foundation.** This phase starts from the gate, never from anywhere else: `autopilot.py gate`, then `autopilot.py plan --dir autopilot --rest` (add `--business-file BUILDROOM_BUSINESS_FILE.md` when the foundation was built by hand in the member's own sessions, and `--skip` only if they ask). Tell the member once that this part takes a couple of hours and a large share of their usage allowance, and that it saves its place.
 
 - **After an approved foundation run:** the answers from Phase 1 are still in the run. `plan --rest` lists any step that leans on something the member does not have; ask once whether to run those or leave them out (`autopilot.py leave-out`).
+- **After a foundation built by hand, in an Obsidian vault:** this is where the one look through the member's notes happens (step 9 of Phase 0 and the method), before the first step.
 - **After a foundation built by hand:** there are no Phase 1 answers yet. Ask the Phase 1 questions now, only the ones the Business File does not already answer, and record them with `decide`. Then run `autopilot.py leans` and put its one question to the member. The foundation they built is not shown for review again and not rewritten.
 
 For each step `autopilot.py next` gives, run the session without the member inside its scope, save its documents under `autopilot/drafts/`, and record it with `autopilot.py done`. Do not stop to ask. Something that is not known becomes a marked gap, not a question and not a guess.
@@ -165,6 +167,7 @@ After the handover: as step 6 above when the folder is connected, or whenever th
 - Use a client's words or result in anything a stranger could read without permission recorded as yes.
 - Replace the sessions it runs. Each still owns its section; a member can run any of them properly later and it will overwrite the draft.
 - Start a second run on top of an unfinished one.
+- Ask about the member's vault more than once in a run, or open a note they did not agree to.
 
 ## When the Session Is Complete
 
