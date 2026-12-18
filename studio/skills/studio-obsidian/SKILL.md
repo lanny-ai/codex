@@ -40,7 +40,7 @@ Walk `references/obsidian-guide.md` §2 in order: the desktop app (the program, 
 
 ### Phase 2 — The standing instructions and the templates
 
-Write (or have the builder ask for) `VAULT.md` in AI Momentum Studio folder from `references/vault-starter.md` §2, with these rules: check the knowledge base first, light frontmatter, link generously, external material in its own folder, the quality gate, expert hats, save on request, one output per ask. Do not edit the toolkit's `CLAUDE.md` or `AGENTS.md`: they are replaced on every update, and they already point to `VAULT.md`. If `VAULT.md` exists, add the missing rules and never replace it. Create the layout in §1 and the templates in §3 around what is already in the folder. The Studio File stays exactly where it is. Ask for the cheat sheet: "the cheat sheet is for the human, CLAUDE.md is for the AI."
+Write (or have the builder ask for) `VAULT.md` in AI Momentum Studio folder from `references/vault-starter.md` §2, with these rules: check the knowledge base first, light frontmatter, link generously, external material in its own folder, the quality gate, expert hats, save on request, one output per ask. Do not edit the toolkit's `CLAUDE.md` or `AGENTS.md`: they are replaced on every update, and they already point to `VAULT.md`. If `VAULT.md` exists, add the missing rules and never replace it. The template ends with three lines every AI Momentum Studio build reads (whether sessions may read the notes, what is never read, session notes on or off): explain them in plain words as §2 says and set them the way the builder answers. Create the layout in §1 and the templates in §3 around what is already in the folder. The Studio File stays exactly where it is. Ask for the cheat sheet: "the cheat sheet is for the human, CLAUDE.md is for the AI."
 
 ### Phase 3 — The first fill, with the gate
 
@@ -58,7 +58,8 @@ From `references/vault-starter.md` §5: the morning briefing (scheduled; confirm
    - **§13 Build Plan** — one row: "Second brain" · source `Obsidian session [date]` · status `shipped` when the first fill and one routine are live, else `building` · owner · next step. Any watcher or persona the builder wants next gets its own `captured` row.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
 3. Save the file per the protocol and give the "what changed" summary. Remind them the AI Momentum Studio folder is now also their vault, and that the Studio File has not moved.
-4. Close with the bridge the founder used: "Tell me some things that I do on a regular basis that I could systematize and create SOPs for and have you do." That is the **SOP Creator** session, and the Operations Pack it produces gets filed under `knowledge/sops/`.
+4. Tell them what the vault now does for every other tool, in words like these: "From now on every AI Momentum Studio tool looks in your vault before it asks you anything. It shows you the names of the notes that look useful and reads only the ones you say yes to. When it finishes, it files a short note in `memory/` with links to what it made. Three lines at the bottom of `VAULT.md` are yours to change: always read or ask each time, what is never read, and notes on or off."
+5. Close with the bridge the founder used: "Tell me some things that I do on a regular basis that I could systematize and create SOPs for and have you do." That is the **SOP Creator** session, and the Operations Pack it produces gets filed under `knowledge/sops/`.
 
 ## Voice & Style Rules
 

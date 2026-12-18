@@ -1661,13 +1661,13 @@ def registration_tests():
     check("Key Ring: knows calendly (CALENDLY_TOKEN, checked with GET /users/me, base from the process for tests)", '"calendly": {' in kr and '"env": "CALENDLY_TOKEN"' in kr
           and '"CALENDLY_API_BASE", "https://api.calendly.com", "/users/me"' in kr and "`calendly`" in rd(ROOT / "skills/studio-os/references/key-ring.md"))
     rel = [l for l in rd(ROOT / "rollout/releases/README.md").splitlines() if l.startswith("| `AI_Momentum_Studio_")]
-    top = rel[3] if len(rel) > 3 else ""  # fourth since the Skydive release (2026-12-16); the foundation row (2026-12-15) is second and the YouTube Engine's row (2026-12-14) third
-    check("release: the Command Day row, now fourth and unchanged: forty-nine tools, connector only, no zip", top.startswith("| `AI_Momentum_Studio_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
+    top = rel[4] if len(rel) > 4 else ""  # fifth since the vault step (2026-12-17); Skydive mode, the foundation and the YouTube Engine sit above it
+    check("release: the Command Day row, now fifth and unchanged: forty-nine tools, connector only, no zip", top.startswith("| `AI_Momentum_Studio_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
           and "Command Day (\"Plan my day\")" in top and ".zip" not in top and "no new download" in top, top[:100])
     check("release: the Command Day row has no dash and no promise", top and not DASH_CHARS.search(top) and not ASCII_DASH.search(top) and not PROMISE.search(top))
-    check("release: the 2026-11-21 row is unchanged and fifth", len(rel) > 4 and rel[4].startswith("| `AI_Momentum_Studio_2026-11-21.zip` | 2026-11-21 | Forty-seven skills."))
+    check("release: the 2026-11-21 row is unchanged and sixth", len(rel) > 5 and rel[5].startswith("| `AI_Momentum_Studio_2026-11-21.zip` | 2026-11-21 | Forty-seven skills."))
     app = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md")
-    check("studio_whats_new still shows the Command Day row, fourth", app.whats_new().splitlines()[3:4] == [top])
+    check("studio_whats_new shows four rows at most, so the Command Day row (fifth) has left it and stays in the release notes", len(app.whats_new().splitlines()) == 4 and top not in app.whats_new().splitlines() and top in rel)
 
 
 # --- M9: the demo and the worked example -------------------------------------------------------------------------------

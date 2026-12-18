@@ -28,6 +28,8 @@ Research reads private files, so the builder decides what is read.
 - **A regular chat with no folder:** the builder attaches or pastes what they want read. That is the scope.
 - **Almost nothing to read** (fewer than three files worth opening and no website): offer the Quick Start interview below instead of research.
 
+**In an Obsidian vault, this step is the vault read.** The protocol's vault section asks every session to list note names and get a yes before reading; here the inventory and the scope agreement already do that, so do not ask a second time. Read `VAULT.md` first if it is there, and pass every folder or file on its `Never read` line to `--exclude` before showing the list.
+
 The inventory never lists `discovery/`, `autopilot/` or `backups/`. Those hold what AI Momentum Studio builds wrote. A draft is never evidence about the business, wherever it is saved. If a session's output sits in the top folder (a brief, a script, a log a session wrote), leave it out yourself.
 
 Record the agreement in the ledger's `scope`: what was read, what was excluded, how many files were opened, and the date with the builder's words. `discover.py check` fails without it.

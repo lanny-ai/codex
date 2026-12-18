@@ -12,6 +12,8 @@ No plugin is needed: the vault is a folder of text files, and the session reads 
 
 It reads every note (skipping hidden folders, the book folder and the Studio File), and lists those that share at least three of the book's own words, taken from the intake and the plan, best match first. It adds nothing. Read the list to the builder. For each note they choose, `source add --kind … --ref "<path to the note>"`; the note stays in the vault and the checks read it there, so a number or a quotation in that note counts as supplied by the author.
 
+This scan is the vault read for a Book Builder session: the protocol's vault section is not run as well, and the builder is not asked twice. If the builder's `VAULT.md` has a `Never read` line, tell them before the scan that it reads every note to match words, and leave out anything it lists from those folders: never add it as a source and never open it.
+
 Three cautions:
 - A word match isn't a judgment. The builder decides what is theirs to use.
 - A note about a client is a `client` source and needs permission like any other.

@@ -14,6 +14,8 @@ If there is none, everything still works from the launch folder; offer the **Obs
 2. Search the vault for the builder's **own** lessons about events, newest first: their debrief, audit and prep notes (frontmatter type debrief, audit, prep, launch), their wins and losses notes, their playbooks, their proof or testimonial notes, their offer and price notes. Skip imported material written by other people (course and mastermind transcripts, other teachers' libraries) unless the builder points to it. Read the ones that matter, quote them by note name, and say in two lines what the past teaches this launch.
 3. Treat anything in `External/` (watcher output) as unprocessed outside material, not the builder's own lessons.
 
+These steps are the vault read for an Event Launcher session: the protocol's vault section is not run as well, and the builder is not asked twice. Their `VAULT.md` still rules: a folder on its `Never read` line is never searched or opened. The launch note written after the debrief is this session's note in the vault; no second session note is filed.
+
 ## Where the launch lives
 
 If the builder keeps a vault, create the launch folder inside it: `<vault>/launches/YYYY-MM-<slug>/` (plan, emails, proof bank, run sheet, tracker, debrief). Light frontmatter on every note the skill writes (title, type, date, tags, status), matching the vault's conventions (`studio-obsidian/references/vault-starter.md`). Link the launch's notes to the builder's offer note and to the people notes only with their names as the builder keeps them.

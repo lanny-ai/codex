@@ -310,6 +310,7 @@ footer a{color:var(--gold2)}
     <li><b>Start a new conversation</b> and make sure AI Momentum Studio is turned on in the tools menu.</li>
     <li><b>Type the tool's phrase exactly</b> as its section gives it, and send it.</li>
     <li><b>Relay.</b> Read each question to the builder in a sentence. Type the builder's answer in their own words. One question at a time. Do not tidy, shorten or improve what they say, and do not answer for them.</li>
+    <li><b>The vault question.</b> If the AI Momentum Studio folder is also an Obsidian vault, a build may first show a short list of note names and ask which it may read. Read the names to the builder and type their answer, like any other question. That choice is the builder's: never say yes for them, never pick the notes, and never open a note yourself. The same goes for the question about filing a build note.</li>
     <li><b>Permission prompts from the app.</b> When Claude or Codex asks to run a command or write a file inside the AI Momentum Studio folder for the build, tell the builder what it asks and allow it on their yes. Anything outside that folder: ask first, every time.</li>
     <li><b>Save where the build says.</b> When it names a file and a place, use exactly those. Never save over the Studio File with anything but the updated Studio File.</li>
     <li><b>Open the finished page</b> for the builder in their browser when the build makes one, and scroll as they read.</li>
@@ -661,9 +662,10 @@ const SKY = [
   "The AI Momentum Studio folder, and Claude Code.",
   ["Relay. After a yes, download and install the Obsidian desktop app.",
    "In Obsidian choose Open folder as vault and pick the AI Momentum Studio folder. Do not create a new empty vault.",
-   "Save the Vault Setup note in the vault as Vault_Setup.md."],
-  "Before installing the app, and before any routine is scheduled.",
-  "Never delete an old vault: the builder does that themselves after checking the copy."],
+   "Save the Vault Setup note in the vault as Vault_Setup.md.",
+   "Relay the three choices the build writes at the bottom of VAULT.md (whether tools may read the notes, what is never read, build notes on or off) and type the builder's answers."],
+  "Before installing the app, before any routine is scheduled, and before any line is added to VAULT.md.",
+  "Never delete an old vault: the builder does that themselves after checking the copy. Never answer for the builder whether tools may read their notes, and never edit VAULT.md yourself."],
  ["source-watcher","Source Watcher","Build me a source watcher",
   "The vault, the sources to watch, and any keys the source needs, added by the builder.",
   ["Relay, and save the finished watcher into the folder the build names.",

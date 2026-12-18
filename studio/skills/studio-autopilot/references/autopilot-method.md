@@ -64,6 +64,14 @@ When a session asks a question, answer it from the first of these that holds a r
 
 If none holds an answer, the answer is not known.
 
+**In an Obsidian vault** (the protocol's vault section; with no vault none of this applies and nothing is said about it). A run looks through the builder's notes once, at the start, under one yes, and no step asks again:
+
+- **A foundation run:** the Discovery Engine session is the first step, and the scope the builder agreed there is the one yes. Record it: `autopilot.py vault --dir autopilot --words "<what they said>" --scope discovery`. Every later step works from the ledger.
+- **"Run autopilot" on a foundation built by hand** (no vault record in the run yet): after `plan --rest` and before the first step, run `vault_notes.py list . --session autopilot` from `studio-os` (file names only, twenty notes at most), put the one question in `references/vault-step.md` to the builder, and record the answer: `autopilot.py vault --dir autopilot --words "<what they said>" --read "<note>" "<note>"`. A no is recorded with no `--read`.
+- **Every step after that:** `autopilot.py next` prints a `VAULT` line with the notes the builder agreed to. A step reads only those, tags what it takes from one `[file: path]`, and never asks. A note counts as source 4 above: below the builder's word, the Studio File and the ledger.
+- The builder's `VAULT.md` rules hold through the whole run, and a folder it puts off limits is never opened.
+- **At the end, one session note for the whole run** (`vault_notes.py note . --session autopilot ...`), not one per step, unless `VAULT.md` says session notes are off.
+
 **Proof.** A client's words or result goes into anything a stranger could read only when permission is recorded as yes, in `discovery/Proof_Found.md` or the Studio File. A public review is not a yes: a draft may point to where the reviews are, and may not reproduce one. Otherwise the draft carries `[needs you: a result you have permission to use]`. Someone who asked not to be named is never named, anywhere.
 
 ## Running a session without the builder
@@ -140,7 +148,7 @@ The protocol says only builder-confirmed content goes into the file. An Autopilo
 
 - Publish a page, send an email, post, schedule, or connect an account.
 - Spend money or generate paid media.
-- Read files outside the scope the builder agreed.
+- Read files outside the scope the builder agreed, or ask about their vault a second time in one run.
 - Ask the builder a question in Phase 2 or Phase 4.
 - Promise a result, in its own voice or in a draft.
 

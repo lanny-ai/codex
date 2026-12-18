@@ -681,6 +681,60 @@ def main():
     check("protocol: the Autopilot exception is stated and narrow", "And an Autopilot run" in proto and "Deep Discovery may write" in proto and "never a fact" in proto
           and "update the file in place instead" in proto and "of the builder's own content" in proto)
 
+    # ---- in an Obsidian vault: one look, one yes, recorded once and reused -------------------------
+    VA = tmp / "vault-run"
+    run(AP, "plan", "--dir", VA, FO, "--readiness", "85", "--no-web")
+    plain_next, plain_status, plain_report = run(AP, "next", "--dir", VA)[1], run(AP, "status", "--dir", VA)[1], run(AP, "report", "--dir", VA)[1]
+    check("vault: a run with no vault record says nothing about a vault, in next, status or the report", not any("vault" in t.lower() for t in (plain_next, plain_status, plain_report))
+          and "vault" not in json.loads((VA / "run.json").read_text()))
+    code, out = run(AP, "vault", "--dir", VA)
+    check("vault: the builder's own words are required", code != 0 and "what the builder actually said" in out and "vault" not in json.loads((VA / "run.json").read_text()))
+    code, out = run(AP, "vault", "--dir", VA, "--words", "yes", "--read", "../outside.md")
+    check("vault: a note outside the vault folder is refused", code != 0 and "inside the vault folder" in out and "vault" not in json.loads((VA / "run.json").read_text()))
+    code, out = run(AP, "vault", "--dir", VA, "--words", "yes", "--read", *[f"n{i}.md" for i in range(21)])
+    check("vault: a run reads twenty notes at most", code != 0 and "20 notes at most" in out and am.VAULT_CAP == 20)
+    code, out = run(AP, "vault", "--dir", VA, "--words", "yes", "--scope", "discovery", "--read", "a.md")
+    check("vault: the Discovery scope and a list of notes are not mixed", code != 0 and "Leave --read out" in out)
+    code, out = run(AP, "vault", "--dir", VA, "--words", "Yes, read the first two", "--read", "knowledge/meetings/Discovery call.md", "knowledge/sources/Testimonials.md", "knowledge/meetings/Discovery call.md")
+    rec = json.loads((VA / "run.json").read_text()).get("vault", {})
+    check("vault: one yes is recorded with the builder's words, the date and the notes it covers", code == 0 and rec.get("words") == "Yes, read the first two"
+          and rec.get("read") == ["knowledge/meetings/Discovery call.md", "knowledge/sources/Testimonials.md"] and rec.get("date") and "none asks again" in out, rec)
+    nx = run(AP, "next", "--dir", VA)[1]
+    check("vault: every step is handed the same notes and told not to ask again", "VAULT  Read once at the start with the builder's yes" in nx and "knowledge/meetings/Discovery call.md; knowledge/sources/Testimonials.md" in nx
+          and "do not ask again" in nx and "[file: path]" in nx and nx.replace(next(l for l in nx.splitlines() if l.startswith("VAULT")) + "\n", "") == plain_next, nx)
+    code, out = run(AP, "vault", "--dir", VA, "--words", "Actually read everything", "--read", "Personal/diary.md")
+    check("vault: a second ask in the same run changes nothing: the first answer is reused", code == 0 and "Already recorded for this run. Do not ask the builder again" in out
+          and json.loads((VA / "run.json").read_text())["vault"] == rec and "Personal" not in run(AP, "next", "--dir", VA)[1])
+    run(AP, "done", "--dir", VA, "ideal-client-avatar", "--status", "drafted", "--outputs", D + "01.md")
+    nx2 = run(AP, "next", "--dir", VA)[1]
+    check("vault: the next step reuses the record without asking", nx2.startswith("NEXT  Positioning") and "knowledge/sources/Testimonials.md" in nx2)
+    check("vault: status and the report say what was read, in the builder's words", "Vault: Read once at the start" in run(AP, "status", "--dir", VA)[1]
+          and "## Your vault" in run(AP, "report", "--dir", VA)[1] and "- knowledge/sources/Testimonials.md" in run(AP, "report", "--dir", VA)[1] and "“Yes, read the first two”." in run(AP, "report", "--dir", VA)[1])
+    VN = tmp / "vault-no"
+    run(AP, "plan", "--dir", VN, FO, "--readiness", "85", "--no-web")
+    code, out = run(AP, "vault", "--dir", VN, "--words", "No, leave my notes alone")
+    check("vault: a no is recorded too, and every step is told to open no note", code == 0 and json.loads((VN / "run.json").read_text())["vault"]["read"] == []
+          and "said no to reading their notes" in run(AP, "next", "--dir", VN)[1] and "Open no note and do not ask again" in run(AP, "next", "--dir", VN)[1]
+          and "No note was opened." in run(AP, "report", "--dir", VN)[1])
+    VD = tmp / "vault-discovery"
+    run(AP, "plan", "--dir", VD, FO, "--readiness", "85", "--no-web")
+    code, out = run(AP, "vault", "--dir", VD, "--words", "leave out Personal", "--scope", "discovery")
+    check("vault: in a foundation run the Discovery Engine's scope agreement is the one yes", code == 0 and json.loads((VD / "run.json").read_text())["vault"]["scope"] == "discovery"
+          and "agreed what may be read in the Discovery Engine session" in run(AP, "next", "--dir", VD)[1] and "Work from discovery/ledger.json" in run(AP, "next", "--dir", VD)[1])
+    VO = tmp / "vault-old"
+    legacy_run(VO)
+    old_before = (VO / "run.json").read_text()
+    code, out = run(AP, "next", "--dir", VO)
+    check("vault: an old run.json with no vault record still works and prints nothing about a vault", code == 0 and out.startswith("NEXT") and "VAULT" not in out
+          and "vault" not in run(AP, "status", "--dir", VO)[1].lower() and "vault" not in run(AP, "report", "--dir", VO)[1].lower() and (VO / "run.json").read_text() == old_before)
+    code, out = run(AP, "vault", "--dir", VO, "--words", "yes, the first one", "--read", "notes/call.md")
+    check("vault: an old run can take the record, and its steps and order are left as they were", code == 0
+          and json.loads((VO / "run.json").read_text())["steps"] == json.loads(old_before)["steps"] and "notes/call.md" in run(AP, "next", "--dir", VO)[1])
+    check("skill and method: one look per run under one yes, recorded with autopilot.py vault; with no vault nothing is said; one note for the whole run",
+          "autopilot.py vault" in sk and "with no vault skip this and say nothing about it" in sk and "no step asks again" in sk
+          and "**In an Obsidian vault**" in me and "--scope discovery" in me and "vault_notes.py list . --session autopilot" in me and "one session note for the whole run" in me
+          and "ask about their vault a second time in one run" in me)
+
     # ---- wired in -----------------------------------------------------------------------------
     rd = lambda p: (ROOT / p).read_text()  # noqa: E731
     check("wired: the guide lists Autopilot with its start phrase", '"autopilot","Autopilot","Run autopilot"' in guide)

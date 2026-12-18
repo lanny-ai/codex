@@ -228,12 +228,47 @@ def main():
         check("guide: the one command and its line are written for both languages", '["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review."]' in guide_html
               and 'foundation:["Construye tu base","Estas llenan tu Studio File, que todas las demás herramientas leen. Hazlas primero, en este orden.",' in guide_html
               and '["Construye mi base","Hace todo esto de una sola vez: primero investiga,' in guide_html and 'start:["Empieza a construir","Cuando tu base ya está lista."]' in guide_html
-              and 'const UPDATED = "2026-12-16"' in guide_html)
+              and 'const UPDATED = "2026-12-17"' in guide_html)
         check("guide: the search asks for the builder's own words and offers the finder phrase", "Describe what you need" in guide_html and '"Find me a tool for"' in guide_html and "It reads what you mean, not the exact words" in guide_html)
         nav = (ROOT / "skills/studio-os/SKILL.md").read_text()
         check("navigator: has the tool finder, matches by meaning and never asks the builder to rephrase", "Tool finder" in nav and "Match by meaning, not by words" in nav and "never ask them to rephrase" in nav
               and "find me a tool for" in nav.split("---")[1])
         check("instructions: the assistant is told the builder never needs an exact phrase", "studio_find_tool" in server.INSTRUCTIONS and server.INSTRUCTIONS[:512].startswith("AI Momentum Studio: the current version"))
+        # ---- the vault step: carried by the connector, and nothing about a vault is ever sent to it ----
+        ins = server.INSTRUCTIONS
+        check("instructions: in an Obsidian vault the assistant reads VAULT.md and follows the protocol's vault section; with no vault it says nothing",
+              "If the working folder is an Obsidian vault (it has a .obsidian folder or a VAULT.md), read VAULT.md when it is there" in ins
+              and "follow the vault section of the build's business-file-protocol.md" in ins and "open only the notes the builder agrees to" in ins
+              and "file one short note when the build finishes" in ins and "With no vault, say nothing about one." in ins)
+        check("instructions: nothing about the vault is sent to the connector, and the reporting rule is unchanged (labels and numbers only)",
+              "Nothing about the vault is ever sent here." in ins and "Labels and numbers only: never a word the builder wrote." in ins
+              and -1 < ins.find("Nothing about the vault is ever sent here.") < ins.find("When a build finishes, or the builder stops part-way, call studio_report once"))
+        check("instructions: the vault sentences sit after the first 512 characters, which still stand on their own, and the sharing rule still closes the text",
+              "vault" not in ins[:512].lower() and "never send it here" in ins[:512] and -1 < ins.find("Nothing about the vault is ever sent here.") < ins.find("record their answer with studio_sharing.") and "\u2014" not in ins and "\u2013" not in ins)
+        cont = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md")
+        os_dir = cont.skill_dir("studio-os")
+        check("get_file: the vault reference and its helper are served from the navigator like any other reference", "references/vault-step.md" in cont.files(os_dir) and "scripts/vault_notes.py" in cont.files(os_dir)
+              and (cont.read_file(os_dir, "references/vault-step.md") or "").startswith("# The vault step") and "def cmd_list" in (cont.read_file(os_dir, "scripts/vault_notes.py") or ""))
+        every = [cont.read_file(cont.skill_dir(x["skill"]), "references/business-file-protocol.md") or "" for x in cont.skills()]
+        check("get_file: every one of the fifty builds serves the protocol with the vault section", len(every) == 50 and all("## If the folder is an Obsidian vault" in t and "`references/vault-step.md` from `studio-os`" in t for t in every))
+        check("report: the tool takes labels and numbers only, with no field a note or a note's name could travel in", not any("vault" in json.dumps(t).lower() or "note" in json.dumps(t.get("inputSchema", {})).lower()
+                                                                                                                         for t in server.TOOLS if t["name"] == "studio_report"))
+        ob = next(r for r in rows if r[1] == "obsidian")
+        check("guide: the Second Brain card says every tool reads your notes first, only the ones you agree to, and files a note after, in English and Spanish",
+              ob[4] == "Sets up Obsidian on your computer with Claude working inside it. With a vault, every tool reads your notes first, only the ones you agree to, and files a note when it finishes."
+              and '"obsidian": ["Configura mi segundo cerebro","Configura Obsidian en tu computadora con Claude trabajando dentro. Con una bóveda, cada herramienta lee primero tus notas, solo las que tú apruebas, y guarda una nota al terminar.",' in guide_html
+              and guide_html.count("every tool reads your notes first") == 1 and guide_html.count("cada herramienta lee primero tus notas") == 1, ob[4])
+        check("guide: still fifty tools, and no other card mentions a vault or Obsidian that did not before", len(rows) == 50
+              and sorted(r[1] for r in rows if re.search(r"\bvault\b|Obsidian", r[4])) == ["obsidian", "source-watcher"], sorted(r[1] for r in rows if re.search(r"\bvault\b|Obsidian", r[4])))
+        sth = (ROOT / "connector/start.html").read_text()
+        check("start page: one sentence where the folder is discussed, in both languages, and no step added", "If that folder is also your Obsidian vault, each tool can read your notes first, only the ones you agree to.</li>" in sth
+              and "Si esa carpeta también es tu bóveda de Obsidian, cada herramienta puede leer primero tus notas, solo las que tú apruebas." in sth and sth.count("Obsidian") == 2 and sth.count('data-i18n="s5g"') == 1)
+        skyh = (ROOT / "connector/skydive.html").read_text()
+        check("skydive: the vault question is relayed like any other, and Skydive never answers it or opens a note", "<b>The vault question.</b>" in skyh and "Read the names to the builder and type their answer, like any other question." in skyh
+              and "never say yes for them, never pick the notes, and never open a note yourself" in skyh and "Never answer for the builder whether tools may read their notes, and never edit VAULT.md yourself." in skyh
+              and "before any line is added to VAULT.md" in skyh)
+        check("builder README and repository README: one line each on the vault step", "## If your folder is also an Obsidian vault" in (ROOT / "rollout/BUILDER-README.md").read_text(encoding="utf-8")
+              and "Without a vault, nothing changes." in (ROOT / "rollout/BUILDER-README.md").read_text(encoding="utf-8") and "skills/studio-os/references/vault-step.md" in (ROOT / "README.md").read_text(encoding="utf-8"))
         # ---- Skydive mode: a page for builders who have Skydive in the ChatGPT app, and for Skydive itself; not a tool
         sky_path = ROOT / "connector/skydive.html"
         sky = sky_path.read_text(encoding="utf-8") if sky_path.is_file() else ""
@@ -370,7 +405,7 @@ console.log(JSON.stringify(out));await b.close();})();
             for w in ("1280", "390"):
                 n = o.get(w, {})
                 check(f"navigation at {w}: two doors (new here, already set up) and jump links to setup, example, finder and tools",
-                      n.get("doors") == ["#setup", "#find"] and n.get("jump") == ["#setup", "#example", "#find", "#tools"], n)
+                      n.get("doors") == ["#setup", "#find"] and n.get("jump") == ["#setup", "#example", "#find", "#tools", "#skydive-panel"], n)
                 check(f"navigation at {w}: the list shows one line per tool, a row opens for the rest and stays open after a search",
                       n.get("list") and n.get("whyHidden") and n.get("opened") and n.get("staysOpen"), n)
                 az = n.get("az") or []
@@ -580,8 +615,8 @@ console.log(JSON.stringify(out));await b.close();})();
                   and o.get("kCopied") == "Open studio.aimomentumlabs.com/skydive, read it, and set up AI Momentum Studio for me.", (ks.get("guide"), ks.get("start"), o.get("kCopied")))
             check("skydive page: a link to one tool lands on that tool's part, with the phrase to type", o.get("deep") is True and o.get("deepType") == "Write my offer page", (o.get("deep"), o.get("deepType")))
             f = o.get("off", {})
-            check("guide, Skydive never switched on: no Skydive line anywhere, the panel is closed with its contents hidden, and the only mention on the page is the panel's one heading",
-                  f.get("lines") == 0 and f.get("open") is False and f.get("inner") == 0 and f.get("pill") == 0 and f.get("slim") == 0 and f.get("said") == 1 and f.get("sw") == "false"
+            check("guide, Skydive never switched on: no Skydive line anywhere, the panel is closed with its contents hidden, and the only mentions on the page are the panel's one heading and the link to it at the top",
+                  f.get("lines") == 0 and f.get("open") is False and f.get("inner") == 0 and f.get("pill") == 0 and f.get("slim") == 0 and f.get("said") == 2 and f.get("sw") == "false"
                   and f.get("summary") == "Have Skydive in ChatGPT? Let it do the setup for you.", f)
             op = o.get("opened", {})
             check("guide: the opened panel says who can use it, the sentence to say, what stays with the builder, how to stop it, and links to the Skydive page",
@@ -622,14 +657,18 @@ console.log(JSON.stringify(out));await b.close();})();
         for bad in ("../skills", "studio-os/../x", "nope", "", None):
             check(f"start_session refuses skill {bad!r}", text(call(url, key, "studio_start_build", {"skill": bad})[1])[1])
         t, _ = text(call(url, key, "studio_whats_new")[1])
-        check("whats_new: the newest release first (Skydive mode, connector only, still fifty tools), then Build my foundation, the YouTube Engine and Command Day: four rows, never more",
-              t.startswith("| `AI_Momentum_Studio_2026-12-16` (connector only, no download)") and "Still fifty tools" in t.splitlines()[0] and "no new tool" in t.splitlines()[0] and "Skydive mode" in t.splitlines()[0]
-              and "studio.aimomentumlabs.com/skydive" in t.splitlines()[0] and "Without Skydive nothing changes" in t.splitlines()[0] and "not to act on LinkedIn at all" in t.splitlines()[0]
-              and "have not been tested on every Mac and app version" in t.splitlines()[0] and "It is not on Windows yet" in t.splitlines()[0]
-              and len(t.splitlines()) == 4 and t.splitlines()[1].startswith("| `AI_Momentum_Studio_2026-12-15` (connector only, no download)") and '"Build my foundation"' in t.splitlines()[1]
-              and "only after your foundation is approved" in t.splitlines()[1] and t.splitlines()[2].startswith("| `AI_Momentum_Studio_2026-12-14` (connector only, no download)") and "YouTube Engine" in t.splitlines()[2]
-              and t.splitlines()[3].startswith("| `AI_Momentum_Studio_2026-12-10` (connector only, no download)") and "Command Day" in t.splitlines()[3] and "Forty-nine tools" in t.splitlines()[3]
-              and not re.search("[\u2012-\u2015\u2212]| - ", t.splitlines()[0]) and not re.search(r"guarantee|you will (get|make|earn)", t.splitlines()[0], re.I), t[:60])
+        wn = t.splitlines()
+        check("whats_new: the newest release first (the vault step, connector only, still fifty tools), then Skydive mode, Build my foundation and the YouTube Engine: four rows, never more",
+              t.startswith("| `AI_Momentum_Studio_2026-12-17` (connector only, no download)") and "Still fifty tools" in wn[0] and "no new tool" in wn[0] and "Obsidian vault" in wn[0]
+              and "looks in your vault first and files a note after" in wn[0] and "reads only the ones you say yes to" in wn[0] and "eight notes at most" in wn[0]
+              and "Without a vault nothing changes" in wn[0] and "never leave your computer" in wn[0] and "It has not been run on a large real vault" in wn[0]
+              and "there is no new download" in wn[0] and ".zip" not in wn[0].split("|")[1]
+              and len(wn) == 4 and wn[1].startswith("| `AI_Momentum_Studio_2026-12-16` (connector only, no download)") and "Skydive mode" in wn[1]
+              and "studio.aimomentumlabs.com/skydive" in wn[1] and "Without Skydive nothing changes" in wn[1] and "not to act on LinkedIn at all" in wn[1]
+              and "have not been tested on every Mac and app version" in wn[1] and "It is not on Windows yet" in wn[1]
+              and wn[2].startswith("| `AI_Momentum_Studio_2026-12-15` (connector only, no download)") and '"Build my foundation"' in wn[2]
+              and "only after your foundation is approved" in wn[2] and wn[3].startswith("| `AI_Momentum_Studio_2026-12-14` (connector only, no download)") and "YouTube Engine" in wn[3]
+              and not any(re.search("[\u2012-\u2015\u2212]| - ", r) for r in wn[:2]) and not any(re.search(r"guarantee|you will (get|make|earn)", r, re.I) for r in wn[:2]), t[:60])
         rel_tmp = tmp / "releases.md"
         row = lambda name: "| `AI_Momentum_Studio_{}` | x | notes |".format(name)  # noqa: E731
         for rows, want, why in (([row("5"), row("4.zip"), row("3.zip")], 2, "a download in the second row: two rows, as before"),
