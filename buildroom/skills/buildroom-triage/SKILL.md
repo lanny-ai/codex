@@ -48,3 +48,7 @@ Write PORTFOLIO.md beside the Business File (or in the folder the member names w
 - One project leaves this session marked finishing now. Never two.
 - Do not start finish-it inside this session. End with the single next action and stop.
 - If the owner adds a new project during triage, write it under Parked with today's date as when it was added, a revisit date 30 days out, and move on.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Make the cost of switching the active project explicit and keep the old work recoverable.

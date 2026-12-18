@@ -78,3 +78,7 @@ Only after every email is approved and the trigger map is confirmed. Follow `ref
 ## When the Session Is Complete
 
 The member has: a complete Funnel System document saved separately, and an updated Business File with §6 set, baseline metrics recorded, a Session Log entry, and the next session named.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Let the member walk through the funnel as a buyer. Highlight the first dead end.

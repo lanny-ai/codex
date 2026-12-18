@@ -160,10 +160,17 @@ def build(run, folder, page_dir, business):
         else "The run is not finished. Here is what is drafted so far. Say “Run autopilot” to carry on."
     o.append(f'<header class="cover"><div class="wrap"><div class="eyebrow">Build Room OS · Your Build</div>'
              f'<h1>{lead}<em>{"your first build, started." if thin else "your first build, drafted."}</em></h1><p>{E(done_line)} Started {E(str(run.get("started", "")))}.</p>'
+             '<details><summary style="cursor:pointer">Build totals</summary>'
              f'<div class="stats"><div class="stat a"><b>{len(by["drafted"])}</b><span>pieces drafted for you' + (f', and {len(by["partial"])} more only in part' if by["partial"] else "") + '</span></div>'
              f'<div class="stat b"><b>{gaps}</b><span>different things they still need from you</span></div>'
-             f'<div class="stat c"><b>{len(needs)}</b><span>sessions waiting for you to start</span></div></div></div></header><div class="edge"></div><main class="wrap">')
+             f'<div class="stat c"><b>{len(needs)}</b><span>sessions waiting for you to start</span></div></div></details></div></header><div class="edge"></div><main class="wrap">')
 
+    if top and approved and not thin:
+        first = top[0]
+        o.append('<section><div class="card hero"><div class="num">One decision first</div>'
+                 f'<h2>{E(first["text"])}</h2><p>This answer matters to {len(first["in"])} drafts. '
+                 'Ask to preview the changes before editing anything.</p>'
+                 + say("Help me resolve this across my drafts: " + first["text"]) + '</div></section>')
     r = run.get("readiness")
     if thin:
         o.append('<section><div class="card warn"><h3>Read this first</h3><p>'

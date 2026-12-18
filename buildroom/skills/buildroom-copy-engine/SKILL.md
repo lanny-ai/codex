@@ -86,3 +86,7 @@ Ask what hits and what misses. Offer the variants that matter for the format: mo
 ## When the Session Is Complete
 
 The member has: one finished piece of copy saved as its own document, notes on what it argues and what to test, and a Session Log entry.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Ask where the copy will appear. Show a paste-ready version and hide rationale until requested.

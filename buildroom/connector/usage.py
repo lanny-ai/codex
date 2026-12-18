@@ -26,6 +26,7 @@ FRESH_DAYS = 90          # a shared result older than this no longer counts
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 # The only results a member can share: name -> (lowest, highest, what it is). Whole numbers or one decimal; no text.
 METRICS = {
+    "work_used_week": (0, 1000, "distinct bookmarked items the owner confirmed using in seven days"),
     "linkedin_posts_week": (0, 30, "LinkedIn posts published in a week"),
     "linkedin_comments_week": (0, 500, "comments left on other people's LinkedIn posts in a week"),
     "linkedin_conversations_week": (0, 300, "LinkedIn conversations started in a week"),

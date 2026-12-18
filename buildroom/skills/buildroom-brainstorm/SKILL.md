@@ -75,3 +75,7 @@ If the top outcome is a **build** whose smallest worthwhile version is under abo
 ## When the Session Is Complete
 
 The member has: one tested framing question, a board (or chat) of 20+ clustered ideas, a silent vote read honestly, one to three outcomes typed and owned with first steps inside 14 days, a rough prototype if the winner was small, the export block in hand, and the Brainstorm Capture handoff started.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Preserve the best rejected option and why it lost. Make the chosen test immediately actionable.

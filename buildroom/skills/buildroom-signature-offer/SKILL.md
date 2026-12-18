@@ -71,3 +71,7 @@ Quality bar: no generic language; every element specific to this ICA's situation
 ## When the Session Is Complete
 
 The member has: a full Signature Offer Document saved separately, and an updated Business File with §3 complete, a Session Log entry, and the next session named.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Turn the approved offer into a short reply to an actual price inquiry. Highlight terms awaiting confirmation.

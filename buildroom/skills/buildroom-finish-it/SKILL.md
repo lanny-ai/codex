@@ -57,3 +57,7 @@ Append "Finish It: Final Report" to PROGRESS.md: what shipped, where it lives, w
 - Scope only goes down during a run. New ideas go to LATER.md every time, without discussion.
 - Never two builders at once.
 - Low on room: update PROGRESS.md and tell the owner to start a new session in this folder and say finish it again.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Show the smallest shippable version first and separate release blockers from later polish.

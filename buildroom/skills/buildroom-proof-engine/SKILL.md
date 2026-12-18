@@ -76,3 +76,7 @@ One entry per story (`proof-bank.md`): the ID, before, the result (the client's 
 ## When the Session Is Complete
 
 The member has at least one filed story with its origin, permission and scope recorded, the interview and scoped ask ready to send for any pending ones, one placement made (or queued for the weekly check) through the owning tool, and §18 updated so every other tool knows what proof exists and where it may be used.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Show the precise quote, permitted channels and approval state together. Flag dependent drafts if consent changes.

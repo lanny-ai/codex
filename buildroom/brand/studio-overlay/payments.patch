@@ -29,7 +29,7 @@ diff --git a/buildroom/connector/join.py b/buildroom/connector/join.py
 --- a/buildroom/connector/join.py
 +++ b/buildroom/connector/join.py
 @@ -229,6 +229,46 @@
- $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').textContent);$('copy').textContent='Copied';}catch(e){}});
+ });
  </script></main></body></html>"""
  
 +WELCOME_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -963,8 +963,8 @@ diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/
          check("usage: standard library only", all(l.split()[1].split(".")[0] in {"json", "re", "datetime", "pathlib"}
                for l in (CON / "usage.py").read_text().splitlines() if l.startswith(("import ", "from "))))
          check("server: no third-party imports (runs on any Python host)",
--              all(m.strip().split(".")[0] in {"argparse", "base64", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
-+              all(m.strip().split(".")[0] in {"argparse", "base64", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage", "billing"}
+-              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
++              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage", "billing"}
                    for l in src.splitlines() if l.startswith(("import ", "from "))
                    for m in (l.split()[1:2] if l.startswith("from ") else l.split("#")[0][7:].split(","))))
          check("server: the request log is silenced (paths can carry keys)", "def log_message" in src)

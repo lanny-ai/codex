@@ -142,3 +142,7 @@ Then `webinar_plan.py render --spec launches/<slug>/webinar/webinar.json --runsh
 ## When the Session Is Complete
 
 For a build session, the member has: the big idea, the three beliefs, a timed talk that closes each loop and ends on time, a deck they can read from across the room with notes in it, the Q&A bank, the moderator sheet, the registration page words, the "what's on offer" one-pager, a check that says GO (or the list of what is left, with HOLD said plainly), and an updated Business File. After a rehearsal or a run, they have the scorecard, the three fixes and the next version drafted for approval. They know what happens next and when.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Run a two-minute rehearsal of the transition into the offer. Return one specific timing correction.

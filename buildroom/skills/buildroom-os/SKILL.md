@@ -26,6 +26,10 @@ None. This skill is always safe to run — it's the front door.
 
 ## Session Flow
 
+### Return visits and weekly review
+
+“Continue my work” / “Continúa mi trabajo” and “Review my week” / “Revisa mi semana” start here. Follow `references/member-home.md`. Check the active decision before walking the roadmap. On “Help me resolve this across my drafts” load Autopilot and go directly to its Resolve one answer section. For a general next-step request show the active decision if it still applies. Expand progress only when asked. For a new member with no file use Case 3.
+
 ### Case 1 — Member has a Business File
 
 Ask for it (per the protocol), parse the section statuses and use the following guidance:

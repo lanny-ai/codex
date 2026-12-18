@@ -95,3 +95,7 @@ If the member's working folder has a `.env` with `GHL_TOKEN` and `GHL_LOCATION_I
 ## Sharing results (only when the Build Room connector is on)
 
 After the scorecard has real numbers, and only if the tool `buildroom_report` is available: ask the member once whether they want to share their numbers with Build Room. Say exactly what is shared: a few numbers from a fixed list, visible to their host, and to other members only as a combined figure from five or more members. Never their words, clients or Business File. Record their answer with `buildroom_sharing`. If they said yes, send this period's real numbers in `buildroom_report` under `numbers`, using only these names: leads_month, calls_booked_month, clients_won_month, optin_rate_pct, booking_rate_pct, show_rate_pct, close_rate_pct. When `ghl_stats.py` ran, its `numbers` object is already in this shape: send it as it is, after the member has seen it. Never send an estimate, a sample figure or a partial period, and never ask twice after a no. If they ask what others see, `buildroom_benchmarks` answers; quote it as what members reported, never as what they will get.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Show the biggest supported drop-off and the smallest experiment that could explain it.

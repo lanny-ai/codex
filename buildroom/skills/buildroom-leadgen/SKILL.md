@@ -107,3 +107,7 @@ Run the module's Phase 0 intake first regardless; the prompt's inputs still come
 ## When the Session Is Complete
 
 The member has: one module's output pack saved as its own document, a tracker they can build in thirty minutes, three actions with days attached for this week, and an updated Business File with §14 showing which modules have run and a Session Log entry.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Start with one reachable audience and one appropriate outreach draft. Ask about replies on return.

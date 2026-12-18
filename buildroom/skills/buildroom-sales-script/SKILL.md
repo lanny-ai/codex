@@ -94,3 +94,7 @@ Offer it, don't impose it: "Want to run this live? I'll play your prospect." On 
 ## When the Session Is Complete
 
 The member has: a seven-stage script for their real offer saved as its own document, an objection set with responses, at least one stage rehearsed live, and an updated Business File with §15 set and a Session Log entry.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Add a call-in-ten-minutes option with an opener, two questions, one objection and a close.

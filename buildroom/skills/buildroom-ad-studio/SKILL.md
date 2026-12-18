@@ -143,3 +143,7 @@ Show the contact sheet. The member approves each ad, or sends it back with a not
 ## When the Session Is Complete
 
 The member has: an approved, upload-ready launch kit of statics for three distinct concepts with three hooks each in three ratios, a test plan and a disclosure sheet; a ledger showing every paid call and its cost; and an updated Business File with §18 set, §13 rows for what the ads need next, a Session Log entry, and the next step named.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Present one preferred concept with its evidence, spend ceiling and a no-cost alternative before generation.

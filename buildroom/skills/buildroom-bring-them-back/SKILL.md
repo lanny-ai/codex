@@ -76,3 +76,7 @@ If the folder is connected to GoHighLevel (`ghl_push.py ready` from `buildroom-a
 ## When the Session Is Complete
 
 The owner has `ComeBack/kit.json` with every chosen message checked, `ComeBack/Bring_Them_Back.html` showing the year and how to set it up, a stated reason these people can be contacted, something to count and someone to count it, and (if they said yes) the messages loaded into GoHighLevel as values, with nothing sent.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Start with one eligible audience, an exclusion check and a preview. Check actual return bookings later.

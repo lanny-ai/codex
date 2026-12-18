@@ -145,3 +145,7 @@ Morning of the close: `launch_tracker.py gate --stage close_morning`; the money 
 ## When the Session Is Complete
 
 For a plan session, the member has: the launch math (the typical path and the gap to the goal), a chosen format and dates, the one belief, the offer at the close, a timeline, the first emails approved, the calendar file, the reminder schedule, the run-of-show outline, the tracker and the gate opened, and an updated Business File. For a debrief, they have the numbers against the plan, the three leaks with fixes, what to protect, the vault note, and §20 moved to *Past launches*. They know what happens next and when.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Surface the next deadline and its dependency. Recalculate the schedule when the owner changes the date.

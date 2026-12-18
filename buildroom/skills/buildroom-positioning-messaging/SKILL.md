@@ -86,3 +86,7 @@ Quality bar: every claim specific, verifiable, and genuinely absent from the alt
 ## When the Session Is Complete
 
 The member has: a full Messaging Bible saved separately, and an updated Business File with §4 complete, a Session Log entry, and the next session named.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Test two opening lines against the customer’s language. Carry the winner into the next draft.

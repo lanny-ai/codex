@@ -101,3 +101,7 @@ Warn once, at the end of Phase 0 and before the board first speaks, if the file 
 ## When the Session Is Complete
 
 The member has: a board response with a real fault line and a chairperson's call, a cross-examination they drove, a decision record saved separately, and a Business File with a §13 row carrying the decision and its flip condition, plus a Session Log entry.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. End with the decision, strongest objection and evidence that would reopen it.

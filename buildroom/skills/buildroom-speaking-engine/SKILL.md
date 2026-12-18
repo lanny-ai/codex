@@ -157,3 +157,7 @@ The member has: a confirmed speaking profile drafted mostly from their own file;
 ## Sharing results (only when the Build Room connector is on)
 
 After the monthly review has real numbers, and only if the tool `buildroom_report` is available: ask the member once whether they want to share their numbers with Build Room. Say exactly what is shared: a few numbers from a fixed list, visible to their host, and to other members only as a combined figure from five or more members. Never their words, clients or Business File. Record their answer with `buildroom_sharing`. If they said yes, send this period's real numbers in `buildroom_report` under `numbers`, using only these names: speaking_pitches_month, speaking_bookings_month. Never send an estimate, a sample figure or a partial period, and never ask twice after a no. If they ask what others see, `buildroom_benchmarks` answers; quote it as what members reported, never as what they will get.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Show the best verified stage, why it fits and one editable pitch before exposing the full pipeline.

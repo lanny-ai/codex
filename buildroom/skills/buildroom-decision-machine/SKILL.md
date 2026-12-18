@@ -81,3 +81,7 @@ Quality bar: every campaign traces to a conversion point; every campaign has ent
 ## When the Session Is Complete
 
 The member has: a Decision Machine Pack saved separately, a campaign on every conversion point with tags and beliefs, messages written one at a time, a build map an agent can run, a verification checklist in hand, and an updated Business File with §16 set and a Session Log entry.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Ask where the prospect stopped. Preview the next message and the condition that stops follow-up.

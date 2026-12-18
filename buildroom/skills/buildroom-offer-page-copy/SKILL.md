@@ -69,3 +69,7 @@ Quality bar: written to one person (the ICA, by name, private conversation), eve
 ## When the Session Is Complete
 
 The member has: a complete publication-ready offer page saved separately, and an updated Business File with §5 set, a Session Log entry, and the ship nudge delivered.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Open the phone preview at the first unresolved buying decision. Test the booking path before marking it live.

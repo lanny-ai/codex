@@ -102,3 +102,7 @@ Start a new audit for the same business under a new slug (for example `rosas-bak
 ## When the Session Is Complete
 
 The member has `Audits/SLUG/audit.json` with every check accounted for, an owner's page at a private address (published, or as a file), their own worksheet, the ranked opportunities each tied to a tool or a named gap, the gaps reported, and one next step with its words.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Give the owner a customer’s-eye replay of the top missed opportunity and one verifiable repair.

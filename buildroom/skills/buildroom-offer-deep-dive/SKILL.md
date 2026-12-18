@@ -80,3 +80,7 @@ Premium, not bonus: each stack item should be sellable on its own, and ideally w
 ## When the Session Is Complete
 
 The member has: a complete offer document saved separately, a §3 that carries the belief, the stack, the math, the guarantee, and the urgency, and a Session Log entry.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Show the weak promise and one improved version alongside the cost of delivering it.

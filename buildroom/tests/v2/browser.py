@@ -1,0 +1,73 @@
+"""Run with playwright installed. Every HTTP request is fulfilled locally or blocked."""
+from pathlib import Path
+import sys
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright
+
+HERE = Path(__file__).resolve().parents[2] / "connector"
+sys.path.insert(0, str(HERE))
+import join
+
+
+def drive(page):
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    responses = iter([{"state":"pending"}, {"state":"approved", "key":"fictional-key"}])
+
+    def serve(route):
+        req = route.request
+        url = urlsplit(req.url)
+        if url.hostname != "buildroom.test":
+            route.abort()
+        elif url.path == "/join":
+            if req.method == "POST":
+                route.fulfill(json=next(responses))
+            else:
+                route.fulfill(content_type="text/html", body=join.JOIN_PAGE)
+        elif url.path in ("/guide", "/start", "/skydive"):
+            route.fulfill(content_type="text/html", path=HERE/(url.path[1:]+".html"))
+        else:
+            route.abort()
+
+    page.route("**/*", serve)
+    for lang in ("en","es"):
+        page.goto("https://buildroom.test/guide?lang="+lang)
+        mismatch = page.evaluate("""()=>TOOLS.filter(t=>find(say(t)[1])[0]?.[1]!==t[1]).map(t=>t[1])""")
+        assert not mismatch, mismatch
+        assert page.evaluate("ENTRY.every(([slug,...phrases])=>phrases.every(p=>find(p)[0]?.[1]===slug))")
+        page.fill("#quickQuery","Get found on Google")
+        page.press("#quickQuery","Enter")
+        assert page.locator("#tools article").first.get_attribute("id")=="search-answer-engine"
+        assert page.evaluate("document.body.scrollWidth<=innerWidth")
+    page.goto("https://buildroom.test/start?lang=es")
+    page.select_option("#app","codex")
+    assert page.is_visible("#p-codex") and not page.is_visible("#p-claude")
+    href = page.locator("#s1 a").first.get_attribute("href")
+    assert "app=codex" in href and "lang=es" in href
+    page.goto("https://buildroom.test"+href)
+    page.fill("#name","Ejemplo")
+    page.fill("#email","test@example.org")
+    page.fill("#code","TEST")
+    page.click("#submit")
+    page.get_by_text("Volver a consultar").click()
+    page.wait_for_selector("#link")
+    assert page.input_value("#app")=="codex"
+    assert page.inner_text("#link").endswith("/mcp/fictional-key")
+    assert page.evaluate("!JSON.stringify(localStorage).includes('fictional-key')")
+    page.click("#next")
+    assert page.is_visible("#p-codex")
+    page.goto("https://buildroom.test/skydive#offer-page-copy")
+    assert page.is_visible("#offer-page-copy")
+    assert not errors, errors
+
+
+if __name__=="__main__":
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        for width in (390,1280):
+            p = browser.new_page(viewport={"width":width,"height":844})
+            p.set_default_timeout(6000)
+            drive(p)
+            p.close()
+            print("PASS",width)
+        browser.close()

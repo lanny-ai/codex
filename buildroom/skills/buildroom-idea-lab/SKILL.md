@@ -298,3 +298,7 @@ All take `IdeaLab/lab.json` except `new`, `catalog` and `selfcheck`.
 ## When the Session Is Complete
 
 The member has `IdeaLab/lab.json` and `IdeaLab/Idea_Lab.html`: who they are as a founder, three to five ideas scored on the same questions with every claim marked for how well it is known and what was found with its source, one chosen with the belief that would sink it, the tests recorded as far as they have run, a timeline, and one next step. Along the way they may also have `IdeaLab/kits/` (one printable page for each prepared test), `IdeaLab/promise/index.html` (the one-page promise), `IdeaLab/notes/` (the raw notes of each conversation) and, when the tests are done and the brief is written, `IdeaLab/handoff/` with a file each for Build It, Signature Offer and Lead Capture.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Lead with the cheapest real-world test and the result that would make the founder stop.

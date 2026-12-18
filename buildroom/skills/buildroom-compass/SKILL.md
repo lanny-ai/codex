@@ -78,3 +78,7 @@ Now cross-check. Hold the Compass against what the file already says (§1 what t
 ## When the Session Is Complete
 
 The member has: a Compass document saved separately that ends in a statement they recognise as true, §17 filled so every other session reads their voice and constraints, a plain-spoken read on where their business honours or violates the Compass, and, if a direction emerged, one Build Plan row naming the next session.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Show one before-and-after example of how the owner’s preferences change an actual draft.

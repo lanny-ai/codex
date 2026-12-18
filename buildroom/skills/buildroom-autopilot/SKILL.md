@@ -135,6 +135,14 @@ If the run is cut short, the state is already saved. Tell the member how far it 
    - **Key refused:** say so in one sentence and offer "Change my GoHighLevel key".
    Nothing is written to the account before the member's yes to a plan they have seen.
 
+### Resolve one answer across my drafts
+
+When the member returns to a repeated gap, go directly here. Show the most repeated decision and its affected drafts. For a booking link, use `scripts/answer.py` alongside the run. Require a public HTTPS booking URL confirmed by the owner. If none exists, offer a reply-by-email draft. Run from the business folder. Pass arguments literally, never evaluate member text as shell code.
+
+1. `answer.py preview --url URL` reads only declared Markdown outputs and returns a preview ID. Show the URL, replacements per draft, any blank Snapshot field and held files. Existing destinations, unrelated links and hand edits warrant manual review. No other marker may be changed.
+2. Wait for explicit approval of this exact preview. Then `answer.py apply --url URL --approve ID`. A changed file needs a new preview and new approval. Retain the undo ID. Run drafts.py check, regenerate the report and handover, and offer one draft for review. Do not call it live. For recovery, on request `answer.py undo --approve ID` and regenerate those pages. If a draft changed after the update, preserve it and reconcile manually.
+3. For other gaps, show the proposed edit for each affected file and check it against the source, proof rules and current local edits before asking once. Back up files before approved edits. Never turn a proposed result into a fact. This is separate from permission to send, publish, spend or push to a service.
+
 ### GoHighLevel values
 
 After the handover: as step 6 above when the folder is connected, or whenever the member asks ("Prepare my GoHighLevel values"). Follow `references/ghl-values.md`: `scripts/ghl_values.py` lists the snapshot's custom values, checks the ones you fill from the approved drafts, and writes a review sheet and a values file. A fact is never drafted, an unknown is left out, and nothing is sent to GoHighLevel.

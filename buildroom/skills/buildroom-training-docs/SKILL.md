@@ -74,3 +74,7 @@ Quality bar: nothing taught that a practice task doesn't require; every module e
 ## When the Session Is Complete
 
 The member has: a complete Training Handbook saved separately (or built in their tool), a 30-day calendar that starts on a date, a checkout for every process in the role, and an updated Business File with §11 set, a Session Log entry, and the build-before-Monday checklist in hand.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Generate a day-one practice task from the approved procedure and collect the trainee’s first blocker.

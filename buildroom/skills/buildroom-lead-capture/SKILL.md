@@ -331,3 +331,7 @@ End the session with the Build Sequence:
 **Day 7:** Check metrics, optimize headline if below 10%
 
 Remind them: launch before perfect. A live page with real data beats a perfect page in drafts.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Test a fake signup through delivery and the thank-you step. Show which part still needs connecting.

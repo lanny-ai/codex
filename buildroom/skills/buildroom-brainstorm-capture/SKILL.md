@@ -71,3 +71,7 @@ Quality bar: nothing in a record that isn't in the source or the member's answer
 ## When the Session Is Complete
 
 The member has: a Brainstorm Log entry saved, §13 updated with every outcome typed and owned, three things with a first step and a date inside 14 days, proto-SOPs ready for the SOP Creator, and a clear list of what was parked and what stayed open.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Preview the decision, owner and next action before updating the plan. Offer to merge duplicate entries.

@@ -83,3 +83,7 @@ Read the file the member gives you. Report in plain words what it does, what it 
 ## When the Session Is Complete
 
 The member has: one agent definition covering all thirteen elements, saved separately, that installs as a skill or reads as a build brief; a Build Plan row with an owner and a next step; and, if it came from a mapped process, a §9 candidate ready to move to shadow mode.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Run a normal request and a boundary case in preview. Show where a human takes over.

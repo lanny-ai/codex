@@ -338,3 +338,7 @@ The member walks away with a complete, runnable watcher tool customized to:
 - Their vault path (with /External structure ready)
 
 The watcher protects their vault. The watcher only adds value. The watcher never costs them their proprietary thinking.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Offer one sample digest and an adjustable noise limit before turning on the recurring feed.

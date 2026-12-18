@@ -188,3 +188,7 @@ A working session is done when the member knows which stage they're at, what was
 ## Template
 
 If the member has no Business File, create one from `references/business-file-template.md` per the protocol.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Start with an approved source set and one sample page. Make exclusions enforceable throughout.

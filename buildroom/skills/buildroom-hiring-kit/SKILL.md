@@ -69,3 +69,7 @@ Quality bar: every outcome measurable with a timeframe; every interview question
 ## When the Session Is Complete
 
 The member has: a complete Hiring Kit saved separately, an ad they can post tonight, a funnel they can run from a script, and an updated Business File with §10 set, a Session Log entry, and the network message ready to send.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Tie each interview question to a real task and show what an acceptable answer looks like.

@@ -87,3 +87,7 @@ The routine prepares; the member decides. Never create, modify, or schedule anyt
 ## When the Session Is Complete
 
 The member has: a complete Ops Pack saved separately, a dashboard built (or buildable in one sitting) in their tool, a recurring meeting on the calendar, the constraint named, the issues list seeded, a clear decision on the routine, and an updated Business File with §12 set and a Session Log entry.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Identify one measure off track and the person who agreed to act before the next review.

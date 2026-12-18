@@ -191,6 +191,8 @@ footer a{color:var(--gold2)}
 </div>
 
 <!-- ================= the operator's part: for Skydive, English only ================= -->
+<details id="manual">
+<summary class="card" style="cursor:pointer;font-weight:700" data-i18n="manualTitle">Open the operator’s manual and all 50 tool instructions</summary>
 <div class="op" id="operator" lang="en">
 <div class="op-head">
   <h2>For Skydive: the operator's manual</h2>
@@ -322,6 +324,7 @@ footer a{color:var(--gold2)}
 
 <div id="tools"></div>
 </div>
+</details>
 
 </main>
 
@@ -694,6 +697,7 @@ $("tools").innerHTML = section(FOUNDATION) + SKY.filter(t => t[0] === "autopilot
 
 // ---- Spanish for the member's part, by the key in each data-i18n attribute. English in the page stays the source.
 const ES = {
+ manualTitle:"Abrir el manual del operador y las instrucciones de las 50 herramientas (en inglés)",
  "title": "Modo Skydive · Build Room OS · AI Momentum Labs",
  "desc": "¿Tienes Skydive en la app de ChatGPT? Puede configurar Build Room OS y hacer los clics de cada herramienta mientras tú hablas. Esta página te dice qué decir, y le dice a Skydive qué hacer.",
  "brand": "Build Room OS de AI Momentum Labs, volver a la guía",
@@ -767,14 +771,15 @@ function setLang(lang, remember){
 $("lang").addEventListener("click", e => { const b = e.target.closest("button[data-lang]"); if (b && b.dataset.lang !== LANG) setLang(b.dataset.lang, true); });
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-copy]"); if (!b) return;
-  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); } catch (err) { return; }
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); } catch (err) { window.prompt(LANG==="es"?"Copia la frase":"Copy this phrase",$(b.dataset.copy).textContent); return; }
   b.classList.add("done"); b.textContent = T[LANG].copied;
   setTimeout(() => { b.classList.remove("done"); b.textContent = T[LANG].copy; }, 1600);
 });
 // a link to one part (/skydive#offer-page-copy) lands on it: the tool sections are written by this script, after the page first loads
 function go(){
   const el = document.getElementById(decodeURIComponent(location.hash.replace(/^#/, ""))); if (!el) return;
-  el.scrollIntoView();
+  if (el.closest("#manual")) $("manual").open=true;
+  el.scrollIntoView({behavior:"instant"});
   if (el.classList.contains("tool")){ el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 2400); }
 }
 addEventListener("hashchange", go);

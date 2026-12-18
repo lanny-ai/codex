@@ -68,6 +68,10 @@ Before closing, always:
 5. **Emit the ENTIRE updated file** in a single fenced code block — not a diff, not just the changed sections — so the member can replace their saved copy in one paste. Precede it with a 2–4 bullet "What changed in your Business File" summary. Where you can write files (Cowork, Claude Code, Codex), update the file in place instead and tell the member what changed; do not also print the whole file into the chat.
 6. Remind them: "Save this over your old copy. Bring it to every Build Room session."
 
+## Continue my work
+
+When a member wants to pick up a deliverable later, offer a local bookmark with one next decision. Read `references/member-home.md` from `buildroom-os` for this, for a weekly review, or when an existing bookmark needs to advance. Fetch it with `buildroom_get_file` on the connector. Use only the member's folder and approved work. Respect opt-outs, vault exclusions, demo mode and every existing approval gate. Never send bookmark data to the connector. Without folder access keep one resume sentence in the Session Log alongside the normal update. Skip additional questions at first-session close.
+
 ## Never lose what is there
 
 - Start from the member's current file, never from the blank template. Every section, field, Session Log row and hand edit this session did not touch is kept exactly as it was.

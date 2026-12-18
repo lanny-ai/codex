@@ -77,3 +77,7 @@ Quality bar throughout: no vague verbs survive; every step names its tool and fi
 ## When the Session Is Complete
 
 The member has: a complete Operations Pack saved separately, 2-4 processes that someone else could now run, and an updated Business File with §9 set, a Session Log entry, and the recording list waiting for one focused sitting.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Let a teammate try the procedure cold. Record the first point where they needed the owner.

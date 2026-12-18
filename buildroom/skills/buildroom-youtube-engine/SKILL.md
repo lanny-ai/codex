@@ -162,3 +162,7 @@ Build is complete when the channel file, the plan, the calendar and one checked 
 ## Sharing results (only when the Build Room connector is on)
 
 After the first review has real numbers, and only if the tool `buildroom_report` is available: ask the member once whether they want to share their numbers with Build Room. Say exactly what is shared: a few numbers from a fixed list, visible to their host, and to others only as a combined figure from five or more members. Never their words, titles, comments, channel or Business File. Record their answer with `buildroom_sharing`. If they said yes, send a finished week's real numbers, as `yt_log.py numbers --week <ISO week>` prints them, in `buildroom_report` under `numbers`, using only these names: youtube_videos_published_week, youtube_shorts_published_week, youtube_signups_week, youtube_calls_booked_week. Never send an estimate, a sample figure, a partial week or a number nobody recorded, and never ask twice after a no. If they ask what others see, `buildroom_benchmarks` answers; quote it as what members reported, never as what they will get.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Offer a record-today view with the opening, three beats and closing line. Keep upload details for later.

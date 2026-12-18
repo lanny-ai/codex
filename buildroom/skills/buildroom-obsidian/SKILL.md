@@ -78,3 +78,7 @@ From `references/vault-starter.md` §5: the morning briefing (scheduled; confirm
 ## When the Session Is Complete
 
 The member has: Obsidian on local disk with Claude Code opened on it, a `VAULT.md` with the rules that matter, in the Build Room folder that is now also their vault, templates and a layout, at least one source filed through a quality gate, one use that crushed it, the morning briefing and weekly synthesis set, the Business File living in the vault root with its §1 tools line, a Build Plan row, and a Session Log entry.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Show an exact read-and-write preview with a no-notes option. Test exclusions on setup.

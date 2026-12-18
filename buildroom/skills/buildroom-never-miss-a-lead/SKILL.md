@@ -75,3 +75,7 @@ If the folder is connected to GoHighLevel (`ghl_push.py ready` from `buildroom-a
 ## When the Session Is Complete
 
 The owner has `LeadKit/kit.json` with every message checked, `LeadKit/Never_Miss_a_Lead.html` to set it up and test from, a named person and a time behind every promise, and (if they said yes) the messages loaded into GoHighLevel as values, with nothing switched on until they have tested it.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Simulate a missed call and show the exact reply, delay and handoff before any live setup.

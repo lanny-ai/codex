@@ -69,3 +69,7 @@ Quality bar throughout: specific over general, verbatim over paraphrased, psycho
 ## When the Session Is Complete
 
 The member has: a full ICA Document saved separately, and an updated Business File with §2 complete, §1 enriched, and a Session Log entry. Both delivered, statuses set, next session named.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Show one real-fit and one poor-fit lead side by side. Let the founder correct the distinction.

@@ -79,3 +79,7 @@ Write for a developer and a non-technical owner. Verify install and start from c
 
 ### release-judge (read, search, run; never edit)
 You are the CEO approving release. Do not read PROGRESS.md, FINDINGS.md, or reports/. Judge only GOAL.md, the running app at desktop and phone widths, and the docs. Answer with evidence: would customers pay, would users understand it, would support be low, is onboarding intuitive, does it solve the stated problem, is it polished, is it premium, is every Definition of Done item actually met (check each). Write RELEASE-DECISION.md: APPROVED or NOT APPROVED; answers with evidence; if not approved, a ranked list of specific changes small enough for a builder; if approved, top three next-version improvements. Be demanding.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Let the member try the primary task before reading the build report. Capture where they got stuck.

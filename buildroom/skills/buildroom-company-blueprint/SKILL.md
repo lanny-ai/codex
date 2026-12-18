@@ -119,3 +119,7 @@ Follow `reviews.md`. The member brings a number; `review --kpi … --value …`.
 - Never call a person a problem. Talk about the seat, the procedure and the number.
 - No em or en dashes in any document the member will hand to someone.
 - No brand names for the method. It is the Company Blueprint.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Start with one decision the owner could delegate this week and the authority needed to do it.

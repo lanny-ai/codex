@@ -528,7 +528,7 @@ def main():
     drafts(HEAD + "Classes that fill.")
     check("handover: builds once the drafts pass", run(HV, "build", "--dir", CA, CA / "Your_Build.html")[0] == 0)
     hb = (CA / "Your_Build.html").read_text()
-    check("handover: the sessions most members reach for come first, the rest behind one click", hb.index("Proof Engine") < hb.index("<details") < hb.index("Hiring Ad") and "more, for when you need them" in hb)
+    check("handover: the sessions most members reach for come first, the rest behind one click", hb.index("Proof Engine") < hb.index('<details class="more"') < hb.index("Hiring Ad") and "more, for when you need them" in hb)
     dsrc = DC.read_text()
     check("drafts: standard library only, no network, writes nothing", not any(x in dsrc for x in ("requests", "urllib", "socket", "http.client", "subprocess", "write_text", "open(")))
     check("skill: the drafts are checked before the handover, and the rule is never deleted to pass", "drafts.py check --dir autopilot" in (SK / "SKILL.md").read_text() and "Never get past it by deleting the rule." in (SK / "SKILL.md").read_text()

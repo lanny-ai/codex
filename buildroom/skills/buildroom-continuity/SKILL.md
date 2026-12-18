@@ -86,3 +86,7 @@ Those skills keep their own files at the project's top level (STATE.md there is 
 - Put a key, password, client name or personal detail in any continuity file.
 - Push to an online repository without the member's yes.
 - Rewrite or delete a DECISIONS entry; a changed decision is a new dated entry that supersedes it.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. After a fresh chat, show the last confirmed decision and next open action. Check both against saved work.

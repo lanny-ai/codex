@@ -120,3 +120,7 @@ Follow `creating.md`. In short:
 - `Design/Brand/logo/`: their logo files, or the wordmark and small mark made here as vector files
 - `Design/System/`: the locked Design System that every other session reads
 - Business File §22 and the §18 brand kit line updated
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Preview the kit on the member’s actual page and post. Let the owner approve both together.

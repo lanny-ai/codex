@@ -72,3 +72,7 @@ Build `[Niche]_Audience_Playbook.md` in the exact format from the source: method
 ## When the Session Is Complete
 
 The member has: a cited Audience Playbook saved as its own document, sourced customer language in §2 with provenance on every line, hypotheses clearly labeled as such, and a Session Log entry.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Separate exact buyer words from interpretations. Make internal-only material visibly distinct.

@@ -164,3 +164,7 @@ Every page, deck and ad after this one reads the same system.
 ## Template
 
 If the member has no Business File, create one from `references/business-file-template.md` per the protocol, and put it in the vault.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Compare the old and proposed first phone screen with identical copy and a working call to action.

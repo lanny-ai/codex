@@ -75,7 +75,7 @@ def settings(root):
     return out
 
 
-def vault_blocked(path, writing=False):
+def vault_blocked(path, writing=False, work=False):
     """Recheck ancestors on reuse, including when the chosen source is a subfolder."""
     import os
     p = Path(os.path.abspath(path))
@@ -88,7 +88,7 @@ def vault_blocked(path, writing=False):
         if not rule.exists() and not rule.is_symlink():
             continue
         policy = settings(parent)
-        if (writing and policy["notes"] == "off") or (not writing and policy["read"] == "never"):
+        if not work and ((writing and policy["notes"] == "off") or (not writing and policy["read"] == "never")):
             return True
         rel = p.relative_to(parent).as_posix().casefold()
         for item in policy["never"]:

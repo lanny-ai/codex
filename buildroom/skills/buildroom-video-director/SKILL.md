@@ -114,3 +114,7 @@ Update the Business File per the protocol: **§19 Video** (the playbook run, foo
 ## When the Session Is Complete
 
 The member has: approved, reviewed videos in every ratio the playbook calls for, captioned and at platform loudness; a kit ready to publish with a disclosure sheet; a ledger of every paid call; and an updated Business File with §19 set, the playbook's other line written, a Session Log entry, and the next step named.
+
+## Put the work to use
+
+When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Offer a phone-only shot list organized by location. Let the member tick off footage as they record.
