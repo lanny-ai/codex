@@ -94,11 +94,17 @@ class AllowlistSource:
     def _load(self):
         env = os.environ.get("BUILDROOM_MEMBERS_JSON")
         if env:  # hosted pilot: the list lives in a host setting (hashes only), pasted from `members.py export`
-            if env != getattr(self, "_env_seen", None):
+            # The owner list is managed separately. Never enable test links on live deployments.
+            testers = os.environ.get("BUILDROOM_STAGING_TESTERS_JSON") if STAGING else None
+            if (env, testers) != getattr(self, "_env_seen", None):
                 data = json.loads(env)
-                self._cache = {e["key_sha256"]: e for e in data.get("members", [])}
+                members = {e["key_sha256"]: e for e in data.get("members", [])}
+                if testers:
+                    for entry in json.loads(testers)["members"]:
+                        members.setdefault(entry["key_sha256"], entry)
+                self._cache = members
                 self._grace = int(data.get("grace_days", GRACE_DAYS_DEFAULT))
-                self._env_seen = env
+                self._env_seen = (env, testers)
             return
         try:
             m = self.path.stat().st_mtime

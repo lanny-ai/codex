@@ -24,6 +24,19 @@ class StagingTests(unittest.TestCase):
             app = server.build_app(Path(folder)/"members.json", ROOT/"skills", ROOT/"rollout/releases/README.md", None)
             self.assertFalse(app.join.open_now())
             self.assertFalse(app.source.check("wrong")[0])
+            os.environ["BUILDROOM_STAGING_TESTERS_JSON"] = json.dumps({"members": [
+                {"key_sha256": server.key_hash("tester"), "status": "active", "email": "tester@example.org"},
+                {"key_sha256": server.key_hash("fixture"), "status": "lapsed"}]})
+            self.assertTrue(app.source.check("tester")[0])
+            self.assertTrue(app.source.check("fixture")[0])
+            self.assertIn(server.key_hash("tester"), app.source.key_hashes())
+            with patch.object(server, "STAGING", False):
+                self.assertFalse(app.source.check("tester")[0])
+                self.assertTrue(app.source.check("fixture")[0])
+            self.assertTrue(app.source.check("tester")[0])
+            del os.environ["BUILDROOM_STAGING_TESTERS_JSON"]
+            self.assertFalse(app.source.check("tester")[0])
+            self.assertTrue(app.source.check("fixture")[0])
             def request(method, **params):
                 code, response = app.handle("fixture", dict(jsonrpc="2.0", id=1, method=method, params=params))
                 self.assertEqual(code, 200)
