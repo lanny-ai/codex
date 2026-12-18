@@ -18,6 +18,8 @@ Read these reference files before any member-facing work:
 4. **`references/connector-cleanup.md`** — when the member is on the connector and old zip copies of the tools are still on their computer: ask once, then move them aside with `scripts/retire_local_copies.py`. Read it only in that case.
 5. **`references/key-ring.md`** — when the member wants to add, see, check or remove an API key ("add my GoHighLevel key", "show my keys"), or another session sends them here for one: `scripts/key_ring.py` opens a page on their own computer where they paste it, so a key never enters the chat. Read it only in that case.
 
+6. **`references/vault-step.md`**: the vault step every session shares when the member's folder is also an Obsidian vault: read `VAULT.md`, list note names and read only what the member agrees to, file one note at the end. `scripts/vault_notes.py` is its helper. Other sessions load both from here. You, the navigator, read the Business File only: you open no note, and you never bring up Obsidian with a member who has no vault unless they ask what would stop Claude forgetting their business.
+
 ## Prerequisites
 
 None. This skill is always safe to run — it's the front door.

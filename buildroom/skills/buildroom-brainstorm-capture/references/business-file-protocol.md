@@ -40,6 +40,18 @@ Open every session with (adapt wording to the skill's voice; a brand-new member'
   b. **Provisional interview** — a compressed 4–6 question version of the prerequisite's core inputs, 5 minutes, clearly framed as a stopgap. Mark every section built on it `provisional` in the file, and say plainly: "This will work, but the output gets meaningfully stronger once you run the full [session name] session."
 - Never silently fabricate the missing foundation.
 
+## If the folder is an Obsidian vault
+
+Only where you can read files. The working folder is a vault when it holds a `.obsidian` folder or a `VAULT.md`. **No vault: skip this section, say nothing about vaults or Obsidian, and run the session exactly as written.** In a vault, load `references/vault-step.md` from `buildroom-os` (on the connector, with `buildroom_get_file`) and follow it. In short:
+
+1. **The member's rules first.** Read `VAULT.md` if it is there and follow it. It is the member's file: never overwrite it. A folder it puts off limits is never opened, whatever else this section says.
+2. **Look before you ask.** After reading the Business File and before the session's questions, list the notes that look useful for this session by file name only, with one line on why each looks useful, and open only the ones the member agrees to. Eight notes at most in a session, newest and most specific first. Never a file that looks like passwords, keys or private records, and never an image or other binary. If `VAULT.md` says sessions may always read the vault, do not ask: read, then say in one line which notes you read. Use what you read to pre-fill and to ask fewer questions.
+3. **A note is a source, not the member's word.** Tag anything taken from a note `[file: path]`, and say a note's date when it is more than a year old. It goes into the Business File only once the member confirms it. What the member says now outranks a note. When a note and the Business File disagree, ask which is current; never choose. A client's words found in a note inform the work, and are not publishable until the Proof Engine session has recorded permission (§18).
+4. **File what you made.** When the session finishes, after the Business File update, write one short session note in `memory/`: what was made, links to those files and to the notes used, the date, and the Business File sections updated. One note per finished session. Never rewrite or move the member's notes, never create a second Business File, and write no note when `VAULT.md` says session notes are off.
+5. **Sessions with vault steps of their own** (Discovery Engine, Book Builder, Event Launcher, Website Design Studio, Second Brain, Source Watcher): those steps are the vault read for that session. Do not ask twice. In an Autopilot run the look happens once, at the start, under one yes, and every later step reuses it.
+
+Nothing in this section leaves the computer: no note, note name or count is ever sent to the connector, and `buildroom_report` carries nothing about the vault.
+
 ## During the session
 
 - When a prompt in the skill's `references/prompt-system.md` (if it has one) says to pull from a Week-N document ("Pull this from your Week 1 ICA document"), pull it from the corresponding Business File section instead. The file is the canonical carrier of prior work.
