@@ -221,14 +221,20 @@ def known_text(book, business_file):
         parts.append(s.get("title", ""))
         ref = s.get("ref") or ""
         for cand in (Path(book) / ref, Path(book) / "sources" / ref, Path(ref)):
-            if ref and cand.is_file() and cand.suffix.lower() in (".md", ".txt", ".vtt", ".srt", ".json", ".csv"):
+            if ref and not bl.vault_blocked(cand) and cand.is_file() and cand.suffix.lower() in (".md", ".txt", ".vtt", ".srt", ".json", ".csv"):
                 parts.append(bl.read_text(cand))
                 break
     src_dir = Path(book) / "sources"
-    if src_dir.is_dir():
-        for f in src_dir.rglob("*"):
-            if f.is_file() and f.suffix.lower() in (".md", ".txt", ".vtt", ".srt"):
-                parts.append(bl.read_text(f))
+    if not bl.vault_blocked(src_dir) and src_dir.is_dir():
+        import os
+        for folder, dirs, names in os.walk(src_dir):
+            dirs[:] = [n for n in dirs if not bl.vault_blocked(Path(folder) / n)]
+            for name in names:
+                f = Path(folder) / name
+                if bl.vault_blocked(f):
+                    continue
+                if f.is_file() and f.suffix.lower() in (".md", ".txt", ".vtt", ".srt"):
+                    parts.append(bl.read_text(f))
     if business_file:
         parts.append(bl.read_text(business_file))
     plan = bl.read_json(Path(book) / "plan.json", {})

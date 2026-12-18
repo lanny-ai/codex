@@ -18,6 +18,83 @@ Standard library only.
 import argparse, json, os, re, sys, time
 from pathlib import Path
 
+# BEGIN vault policy
+"""Embedded in standalone helpers by sync-vault.py. Keep these functions dependency-free."""
+import re
+from pathlib import Path
+
+SETTING = re.compile(r"^\s*(?:[-*]\s*)?\**\s*(sessions may read my notes|never read|session notes)\s*\**\s*:\s*\**\s*(.*?)\s*$", re.I)
+
+
+def settings(root):
+    out = {"read": "ask", "never": [], "notes": None}
+    rules = root / "VAULT.md"
+    closed = {"read": "never", "never": [], "notes": "off"}
+    if rules.is_symlink():
+        return closed
+    try:
+        text = rules.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return out
+    except (OSError, UnicodeError):
+        return closed
+    in_code = False
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        m = SETTING.match(line)
+        if not m:
+            if re.match(r"^[\s*#-]*never read\b", line, re.I):
+                return closed
+            continue
+        key, val = m.group(1).lower(), m.group(2).strip().strip("`").strip()
+        low = val.lower()
+        if key == "sessions may read my notes":
+            if low in ("never", "no", "off"):
+                out["read"] = "never"
+            elif out["read"] != "never":
+                out["read"] = "always" if low == "always" else "ask"
+        elif key == "never read":
+            if not val:
+                continue
+            for raw in re.split(r"[,;]", val):
+                name = raw.strip().strip("`").replace(chr(92), "/").strip("/")
+                if name.lower() in ("none", "nothing"):
+                    continue
+                if not name or ".." in Path(name).parts or any(c in name for c in "*?[]"):
+                    return closed
+                out["never"].append(Path(name).as_posix())
+        elif key == "session notes":
+            out["notes"] = "off" if low.startswith(("off", "no", "never")) else "on" if low in ("on", "yes") else None
+    return out
+
+
+def vault_blocked(path, writing=False):
+    """Recheck ancestors on reuse, including when the chosen source is a subfolder."""
+    import os
+    p = Path(os.path.abspath(path))
+    for parent in reversed([p, *p.parents]):
+        if parent.is_symlink():
+            return True
+        if not parent.is_dir():
+            continue
+        rule = parent / "VAULT.md"
+        if not rule.exists() and not rule.is_symlink():
+            continue
+        policy = settings(parent)
+        if (writing and policy["notes"] == "off") or (not writing and policy["read"] == "never"):
+            return True
+        rel = p.relative_to(parent).as_posix().casefold()
+        for item in policy["never"]:
+            name = item.casefold()
+            if name in rel.split("/") or rel == name or rel.startswith(name + "/"):
+                return True
+    return p.is_file() and p.stat().st_nlink > 1
+# END vault policy
+
 # key, Business File section, label, weight (how much later work leans on it), list?, the question to ask
 FIELDS = [
     ("1.what_i_do", 1, "What I do", 10, False, "In a sentence or two, what do you do for your clients?"),
@@ -399,13 +476,14 @@ def cmd_inventory(a):
     if not root.is_dir():
         sys.exit(f"Not a folder: {root}")
     excl = {e.lower().strip("/").replace("\\", "/") for e in a.exclude}
+    excl.update(n.lower() for n in settings(root)["never"])
     rows, skipped, sensitive, business_files, left_out = [], 0, [], [], []
-    for dp, dns, fns in os.walk(root):
+    for dp, dns, fns in (() if vault_blocked(root) else os.walk(root)):
         rel_dir = Path(dp).relative_to(root)
         keep = []
         for x in dns:
             rel = str(rel_dir / x).replace("\\", "/").lower()
-            if x.lower() in excl or rel in excl:
+            if x.lower() in excl or rel in excl or (Path(dp) / x).is_symlink() or (Path(dp) / x / "VAULT.md").exists():
                 left_out.append(str(rel_dir / x) + "/")
             elif not x.startswith((".", "_")) and x.lower() not in SKIP_DIRS:
                 keep.append(x)
@@ -415,6 +493,8 @@ def cmd_inventory(a):
             rel = str(p.relative_to(root))
             if fn.lower() in excl or rel.replace("\\", "/").lower() in excl:
                 left_out.append(rel)
+                continue
+            if fn.lower() == "vault.md" or p.is_symlink():
                 continue
             if fn == BUSINESS_FILE:
                 business_files.append(rel)
@@ -429,10 +509,14 @@ def cmd_inventory(a):
                 st = p.stat()
             except OSError:
                 continue
+            if st.st_nlink > 1:
+                continue
             rel_score = sum(w for pat, w in RELEVANT if re.search(pat, rel, re.I))
             rows.append({"path": rel, "kb": round(st.st_size / 1024, 1), "modified": time.strftime("%Y-%m-%d", time.localtime(st.st_mtime)),
                          "relevance": rel_score})
     rows.sort(key=lambda r: (-r["relevance"], -int(r["modified"].replace("-", "")), r["path"]))
+    if (root / "VAULT.md").exists() or (root / ".obsidian").exists():
+        a.max = min(8, max(1, a.max))
     shown = rows[:a.max]
     if a.json:
         print(json.dumps({"folder": str(root), "files": shown, "more": len(rows) - len(shown), "business_files": sorted(business_files),

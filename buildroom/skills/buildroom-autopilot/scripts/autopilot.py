@@ -415,7 +415,7 @@ def show(run):
         print("This is a foundation run. It stops after the review. The rest is drafted when the member says “Run autopilot”.")
 
 
-VAULT_CAP = 20  # notes one run may read from the member's vault, under one yes
+VAULT_CAP = 8  # notes one run may read from the member's vault, under one yes
 
 
 def vault_lines(run):

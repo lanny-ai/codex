@@ -34,7 +34,7 @@ When: after the Business File is read, before the session's own questions.
 
    `python3 buildroom-os/scripts/vault_notes.py list . --session <session name>`
 
-   It prints up to eight notes that look useful for this session, newest and most specific first, each with its date, its size and the kind of note it looks like. To rank them it looks at file names, folders, dates, the front matter at the top of each note (tags, type, title, date) and the heading lines, on the member's computer. It prints nothing from inside a note. It never enters a folder that `VAULT.md` puts off limits. Add `--names-only` and it opens no file at all. Add `--exclude <folder>` for anything the member names on the spot.
+   It prints up to eight notes that look useful for this session, newest and most specific first, each with its date, its size and the kind of note it looks like. By default it uses only file names, folders, and dates. Only with standing permission can it also rank by the front matter at the top of each note (tags, type, title, date) and the heading lines, on the member's computer. It prints nothing from inside a note. It never enters a folder that `VAULT.md` puts off limits. Add `--names-only` and it opens no file at all. Add `--exclude <folder>` for anything the member names on the spot.
 
    No Python on this computer: do the same by hand. List file names only (never open a note to decide), in the folders the table in section 7 points to, newest first, and leave out everything section 4 leaves out.
 
@@ -44,7 +44,7 @@ When: after the Business File is read, before the session's own questions.
    > 1. `knowledge/meetings/2026-11-04 Discovery call.md` (call notes, November 4)
    > 2. `knowledge/sources/documents/Old sales page 2024.md` (a past sales page, from May 2024)
    >
-   > So far a script on your computer has looked only at file names, tags and headings. I have not read any of these notes. Which may I read? Say all, some by number, or none. Nothing I read leaves your computer.
+   > So far a script on your computer has looked only at file names and dates. I have not read any of these notes. Which may I read? Say all, some by number, or none. The helper sends nothing to Build Room. Your AI app may process approved content.
 
    In Spanish:
 
@@ -52,11 +52,11 @@ When: after the Business File is read, before the session's own questions.
    > 1. `knowledge/meetings/2026-11-04 Discovery call.md` (notas de una llamada, 4 de noviembre)
    > 2. `knowledge/sources/documents/Old sales page 2024.md` (una página de ventas anterior, de mayo de 2024)
    >
-   > Hasta ahora un programa en tu computadora solo ha mirado los nombres de archivo, las etiquetas y los títulos. No he leído ninguna de estas notas. ¿Cuáles puedo leer? Di todas, algunas por número, o ninguna. Nada de lo que lea sale de tu computadora.
+   > Hasta ahora un programa en tu computadora solo ha mirado los nombres de archivo y las fechas. No he leído ninguna de estas notas. ¿Cuáles puedo leer? Di todas, algunas por número, o ninguna. El programa no envía notas a Build Room. Tu aplicación de IA puede procesar el contenido autorizado.
 
    If you listed the names by hand, or ran the helper with `--names-only`, say "I have looked only at file names" instead. Say what was really done.
 
-3. **Open only what they agreed to.** A "no" or "none" is final for this session: open nothing, do not ask again, and carry on as written. Nothing the helper lists as off limits or as looking private is opened unless the member names that file themselves.
+3. **Open only what they agreed to.** A "no" or "none" is final for this session: open nothing, do not ask again, and carry on as written. Never open off-limits or private files.
 
 4. **The standing choice.** After the member's first yes, offer it once: "Want me to do this without asking each time? I would add this line to your `VAULT.md`: `- Sessions may read my notes: always`. Tell me any folder to leave out and I will add `- Never read: [folder]` beside it. You can change either line whenever you like." Add the lines only on their yes, at the end of `VAULT.md` under a heading `## Build Room sessions`, changing nothing else in the file. If there is no `VAULT.md` (a vault the member made themselves), create one holding only that heading and those lines, on their yes. When the member says it in their own words first ("always read my vault, except Personal"), show them the exact lines and add them on their yes.
 
@@ -66,7 +66,7 @@ When: after the Business File is read, before the session's own questions.
 
 ## 4. Limits
 
-- **Eight notes at most in one session.** Enough for a session to stop re-asking what is written down, small enough that the member can read the list in one glance and the session still has room to work. The list never grows past eight; if the member wants a different note read, they name it and it takes the place of one on the list. An Autopilot run gets one list of up to twenty for the whole run (section 6).
+- **Eight notes at most in one session.** Enough for a session to stop re-asking what is written down, small enough that the member can read the list in one glance and the session still has room to work. The list never grows past eight; if the member wants a different note read, they name it and it takes the place of one on the list. An Autopilot run gets one list of up to eight for the whole run (section 6).
 - **Notes only.** `.md`, `.markdown` and `.txt`. Never an image, a PDF, a recording or any other binary for this step.
 - **Never offered:** anything off limits in `VAULT.md`; a file whose name looks like passwords, keys, tax, bank, medical or personal records; hidden folders; `backups/`, `discovery/`, `autopilot/`, `templates/`, the toolkit's own folders; `External/` (what watchers brought in, not the member's own word until they promote it); notes that earlier sessions filed (`type: session`); the Business File itself, which is read as the protocol says.
 - **A large note** (a long transcript): read the part the session needs, not all of it.
@@ -84,7 +84,7 @@ When: after the Business File is read, before the session's own questions.
 Where a session has its own vault instructions, those are the vault read for that session. Do not run section 3 as well, and never ask twice.
 
 - **Discovery Engine:** its inventory and scope agreement (`discover.py inventory`) are the vault read. Pass the `Never read` folders to `--exclude`.
-- **Book Builder:** its source scan, with the member choosing each note. That scan reads every note to match words, so in a vault with `Never read` folders say so first and do not use anything it lists from them.
+- **Book Builder:** list names only before approval, then scan only approved paths with --approved. Never enter an excluded folder.
 - **Event Launcher:** its read of past launch notes and its own write-back to `launches/`.
 - **Website Design Studio:** its `Design/` folder and taste vault.
 - **Second Brain and Source Watcher:** they build and feed the vault. Nothing to look up first.
@@ -94,7 +94,7 @@ Those sessions still file the one session note in section 8, except where their 
 
 **Autopilot** runs several sessions without the member. The look happens once, at the start of the run, under one yes, and is recorded in the run; later steps reuse it and never ask.
 - In a foundation run the Discovery Engine session is the first step, and its scope agreement is the one yes. Record it: `autopilot.py vault --dir autopilot --words "<what they said>" --scope discovery`.
-- In "Run autopilot" (the rest), after the plan is made and before the first step: `vault_notes.py list . --session autopilot` (one list, twenty notes at most), ask the one question in section 3, then record the answer: `autopilot.py vault --dir autopilot --words "<what they said>" --read "<note>" "<note>"`. A no is recorded with no `--read`.
+- In "Run autopilot" (the rest), after the plan is made and before the first step: `vault_notes.py list . --session autopilot` (one list, eight notes at most), ask the one question in section 3, then record the answer: `autopilot.py vault --dir autopilot --words "<what they said>" --read "<note>" "<note>"`. A no is recorded with no `--read`.
 - From then on `autopilot.py next` prints the notes with every step. Each step reads only those. A run with no vault records nothing and prints nothing about one.
 - At the end, one session note for the whole run, not one per step.
 

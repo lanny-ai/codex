@@ -692,7 +692,7 @@ def main():
     code, out = run(AP, "vault", "--dir", VA, "--words", "yes", "--read", "../outside.md")
     check("vault: a note outside the vault folder is refused", code != 0 and "inside the vault folder" in out and "vault" not in json.loads((VA / "run.json").read_text()))
     code, out = run(AP, "vault", "--dir", VA, "--words", "yes", "--read", *[f"n{i}.md" for i in range(21)])
-    check("vault: a run reads twenty notes at most", code != 0 and "20 notes at most" in out and am.VAULT_CAP == 20)
+    check("vault: a run reads eight notes at most", code != 0 and "8 notes at most" in out and am.VAULT_CAP == 8)
     code, out = run(AP, "vault", "--dir", VA, "--words", "yes", "--scope", "discovery", "--read", "a.md")
     check("vault: the Discovery scope and a list of notes are not mixed", code != 0 and "Leave --read out" in out)
     code, out = run(AP, "vault", "--dir", VA, "--words", "Yes, read the first two", "--read", "knowledge/meetings/Discovery call.md", "knowledge/sources/Testimonials.md", "knowledge/meetings/Discovery call.md")

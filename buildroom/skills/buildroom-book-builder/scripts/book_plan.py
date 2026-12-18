@@ -30,7 +30,7 @@ Usage
   book_plan.py status   --book B
 Every command prints JSON. Exit 1 on a refusal.
 """
-import argparse, re, sys
+import argparse, os, re, sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -173,10 +173,17 @@ SCAN_STOP = set("about after again their there these those which while would cou
                 "people thing things every other really through where still little always never might first".split())
 
 
-def scan_vault(book, vault, query, limit):
+def scan_vault(book, vault, query, limit, approved=()):
     """Notes in the member's vault (or any folder of their own writing) that look relevant to this book, ranked
     by how many of the book's own words they share. Read-only: nothing is added until the member says so."""
-    root = Path(vault).resolve()
+    root = Path(vault).absolute()
+    if bl.vault_blocked(root):
+        return {"ok": True, "notes_read": 0, "candidates": [], "more": 0, "next": "Vault rules prevent reading. Continue without notes."}
+    policy = bl.settings(root)
+    allowed = {str(Path(x).absolute()) for x in approved}
+    if len(allowed) > 8:
+        bl.refuse("choose at most eight notes")
+    names_only = not allowed and policy["read"] != "always"
     if not root.is_dir():
         bl.refuse(f"no folder at {vault}")
     ans = bl.read_json(Path(book) / "intake.json", {"answers": {}})["answers"]
@@ -190,12 +197,33 @@ def scan_vault(book, vault, query, limit):
     have = {str(s.get("ref", "")) for s in bl.read_json(Path(book) / "sources.json", {"sources": []})["sources"]}
     book_dir = Path(book).resolve()
     rows, seen = [], 0
-    for f in sorted(root.rglob("*")):
+    def eligible():
+        for folder, dirs, files in os.walk(root):
+            here = Path(folder)
+            dirs[:] = sorted(n for n in dirs if not n.startswith((".", "_")) and n.lower() not in SCAN_SKIP
+                             and here / n != book_dir and not bl.vault_blocked(here / n))
+            for name in sorted(files):
+                if name.startswith((".", "_")) or name.lower() in ("vault.md", "agents.md", "claude.md"):
+                    continue
+                path = here / name
+                if not bl.vault_blocked(path):
+                    yield path
+
+    for f in eligible():
         rel = f.relative_to(root)
         if not f.is_file() or f.suffix.lower() not in (".md", ".txt") or any(p.startswith(".") or p.lower() in SCAN_SKIP for p in rel.parts[:-1]):
             continue
         if book_dir in f.resolve().parents or f.name.startswith("BUILDROOM_BUSINESS_FILE") or f.stat().st_size > 2_000_000:
             continue
+        if re.search(r"(?i)password|secret|credential|api[-_ ]?key|private|personal|passport|bank statement|medical record", rel.as_posix()):
+            continue
+        if names_only:
+            rows.append({"path": str(f), "already_a_source": str(f) in have or str(rel) in have})
+            continue
+        if allowed and str(f) not in allowed:
+            continue
+        if seen >= 8:
+            break
         seen += 1
         text = bl.read_text(f)
         n = bl.words(text)
@@ -208,6 +236,11 @@ def scan_vault(book, vault, query, limit):
         head = next((ln.lstrip("# ").strip() for ln in text.splitlines() if ln.startswith("#")), f.stem)
         rows.append({"path": str(f), "title": head[:80], "words": n, "matches": len(hit), "matched": hit[:8],
                      "already_a_source": str(f) in have or str(rel) in have})
+    limit = min(8, max(1, limit))
+    if names_only:
+        rows.sort(key=lambda r: -len(keys.intersection(re.findall(r"[a-z]+", Path(r["path"]).name.lower()))))
+        return {"ok": True, "vault": str(root), "notes_read": 0, "candidates": rows[:limit],
+                "more": max(0, len(rows)-limit), "next": "Ask which paths to read. Repeat scan with --approved and only the agreed paths."}
     rows.sort(key=lambda r: (-r["matches"], -r["words"]))
     return {"ok": True, "vault": str(root), "notes_read": seen, "candidates": rows[:limit], "more": max(0, len(rows) - limit),
             "next": "read the list to the member; for each note they choose: book_plan.py source add --title \"…\" --kind "
@@ -224,7 +257,7 @@ def cmd_source(a):
     if a.action == "list":
         return {"ok": True, "sources": d["sources"]}
     if a.action == "scan":
-        return scan_vault(a.book, a.vault or ".", a.query, a.limit)
+        return scan_vault(a.book, a.vault or ".", a.query, a.limit, a.approved)
     if a.action in ("remove", "set"):
         src = next((x for x in d["sources"] if str(x.get("id", "")).lower() == (a.id or "").lower()), None)
         if not src:
@@ -468,7 +501,7 @@ def main():
     x.add_argument("--gap", action="append", default=[]); x.add_argument("--question", action="append", default=[])
     x.add_argument("--by", default="editor")
     x = p("source"); x.add_argument("action", choices=["add", "list", "remove", "set", "scan"]); x.add_argument("--title")
-    x.add_argument("--vault"); x.add_argument("--query"); x.add_argument("--limit", type=int, default=25)
+    x.add_argument("--approved", nargs="+", default=[]); x.add_argument("--vault"); x.add_argument("--query"); x.add_argument("--limit", type=int, default=25)
     x.add_argument("--kind"); x.add_argument("--ref"); x.add_argument("--permission"); x.add_argument("--id")
     p("plan-check")
     x = p("approve"); x.add_argument("--what", choices=["outline", "sample"], required=True); x.add_argument("--by", required=True)

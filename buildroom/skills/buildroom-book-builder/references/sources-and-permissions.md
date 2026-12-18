@@ -10,9 +10,9 @@ No plugin is needed: the vault is a folder of text files, and the session reads 
 
 `book_plan.py source scan --vault <vault folder> [--query "cash flow, trades"]`
 
-It reads every note (skipping hidden folders, the book folder and the Business File), and lists those that share at least three of the book's own words, taken from the intake and the plan, best match first. It adds nothing. Read the list to the member. For each note they choose, `source add --kind … --ref "<path to the note>"`; the note stays in the vault and the checks read it there, so a number or a quotation in that note counts as supplied by the author.
+The initial scan lists filenames only unless the member has explicitly enabled standing access. Ask once. To compare content, repeat the command with `--approved "path from list" ...` for only the selected paths (up to eight). No means stop. Use `source add --kind … --ref "<path>"` only for approved sources. Recheck the rules before every reuse.
 
-This scan is the vault read for a Book Builder session: the protocol's vault section is not run as well, and the member is not asked twice. If the member's `VAULT.md` has a `Never read` line, tell them before the scan that it reads every note to match words, and leave out anything it lists from those folders: never add it as a source and never open it.
+This scan is the vault read for a Book Builder session. Always honor VAULT.md. A forbidden folder is pruned before traversal. If a note is excluded, never add it as a source and never open it.
 
 Three cautions:
 - A word match isn't a judgment. The member decides what is theirs to use.
