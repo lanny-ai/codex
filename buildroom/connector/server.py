@@ -515,7 +515,7 @@ class App:
                 return text_result("No session matched those words. That does not mean none fits: call buildroom_list_sessions, read the "
                                    "descriptions and choose by meaning. Only tell the member nothing fits after reading the full list.")
             return text_result("Closest Build Room sessions, best first:\n" + "\n".join(f"- {x['skill']}: {x['description']}" for x in found)
-                               + "\n\nThis ranking only compares words, so judge by meaning. Tell the member, in a line each, the one that fits best "
+                               + "\n\nThis ranking only compares words, so judge by meaning. If two tools fit equally well, ask one question to distinguish them. Otherwise name the best fit "
                                  "and up to two others worth knowing about, then start the one they choose with buildroom_start_session. "
                                  "If one clearly fits, name it and offer to start it now. If none of these fits, call buildroom_list_sessions before saying so.")
         if name == "buildroom_start_session":

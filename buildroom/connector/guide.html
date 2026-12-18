@@ -379,7 +379,7 @@ footer a{color:var(--gold2)}
     <span><b data-i18n="ctab">Brand new? Follow the step-by-step setup.</b><small data-i18n="ctas">How to add it to Claude, Claude Code or Codex, and the one sentence that builds your Business File.</small></span>
     <span class="go" data-i18n="go">Start here</span>
   </a>
-  <div class="note" data-i18n="note"><b>Two things that save trouble.</b> Your link goes into Claude, not your web browser, and it is yours alone. And if you already have a filled-in Business File, attach it to the chat or open Claude in its folder, so the tools start from what you have already built.</div>
+  <div class="note" data-i18n="note"><b>Two things that save trouble.</b> Use your private link only in Claude or Codex settings. And if you already have a filled-in Business File, attach it to the chat or open Claude in its folder, so the tools start from what you have already built.</div>
 </section>
 
 <section class="wrap screen" id="example">
@@ -518,7 +518,7 @@ const TOOLS = [
  ["think","finish-it","Finish It","Finish it","Audits an unfinished project, cuts it to the smallest version worth shipping, and ships it.","Something of yours gets done."],
  ["think","build-it","Build It","Build me an app","Takes an idea to a working app or tool: a goal you approve, then a crew that builds, tests and reviews it.","You get the tool you needed without hiring a developer."],
  ["think","agent-forge","Agent Forge","Make me an agent","Defines a world-class AI agent for a job you describe and installs it.","A helper that does one job well, your way, every time."],
- ["think","obsidian","Second Brain","Set up my second brain","Sets up Obsidian on your computer with Claude working inside it. With a vault, every tool reads your notes first, only the ones you agree to, and files a note when it finishes.","Your notes, files and business knowledge in one place Claude can use."],
+ ["think","obsidian","Second Brain","Set up my second brain","Sets up Obsidian on your computer with Claude working inside it. You choose which notes tools can read and whether to save a session note.","Your notes, files and business knowledge in one place Claude can use."],
  ["think","source-watcher","Source Watcher","Build me a source watcher","Builds a watcher that files filtered notes from any source into your vault.","You keep up with what matters without reading everything."],
  ["think","continuity","Continuity System","Set up the continuity system for this project","Keeps a long project resumable across new chats and between tools.","You pick up where you left off, even weeks later."]
 ];
@@ -595,7 +595,7 @@ const TOOLS_ES = {
  "finish-it": ["Termínalo","Revisa un proyecto sin terminar, lo reduce a la versión más pequeña que valga la pena entregar, y lo entrega.","Algo tuyo queda terminado."],
  "build-it": ["Créame una aplicación","Lleva una idea a una aplicación o herramienta que funciona: una meta que tú apruebas, y luego un equipo que la construye, la prueba y la revisa.","Obtienes la herramienta que necesitabas sin contratar a un programador."],
  "agent-forge": ["Hazme un agente","Define un agente de IA de primer nivel para un trabajo que describes, y lo instala.","Un ayudante que hace bien un solo trabajo, a tu manera, siempre."],
- "obsidian": ["Configura mi segundo cerebro","Configura Obsidian en tu computadora con Claude trabajando dentro. Con una bóveda, cada herramienta lee primero tus notas, solo las que tú apruebas, y guarda una nota al terminar.","Tus notas, tus archivos y lo que sabes de tu negocio en un solo lugar que Claude puede usar."],
+ "obsidian": ["Configura mi segundo cerebro","Configura Obsidian en tu computadora con Claude trabajando dentro. Tú eliges qué notas pueden leer las herramientas y si se guarda una nota de la sesión.","Tus notas, tus archivos y lo que sabes de tu negocio en un solo lugar que Claude puede usar."],
  "source-watcher": ["Créame un vigilante de fuentes","Crea un vigilante que guarda notas filtradas de cualquier fuente en tu bóveda.","Te mantienes al día con lo importante sin leerlo todo."],
  "continuity": ["Configura el sistema de continuidad para este proyecto","Permite retomar un proyecto largo en chats nuevos y entre herramientas.","Retomas donde lo dejaste, incluso semanas después."]
 };
@@ -619,7 +619,7 @@ const ES = {
  s2h: "Agrégalo a Claude", s2p: "En Claude, abre Customize (o Settings), luego Connectors y luego Add custom connector. Ponle de nombre Build Room OS, pega tu enlace, elige No sign in y conecta.",
  s3h: "Di lo que quieres", s3p: "Empieza un chat nuevo, activa Build Room OS en el menú de herramientas y escribe cualquier frase de esta página. Claude encuentra la herramienta correcta y la usa contigo.",
  ctab: "¿Eres nuevo? Sigue la configuración paso a paso.", ctas: "Cómo agregarlo a Claude, Claude Code o Codex, y la frase que crea tu Business File.", go: "Empieza aquí",
- note: "<b>Dos cosas que evitan problemas.</b> Tu enlace va en Claude, no en tu navegador, y es solo tuyo. Y si ya tienes un Business File lleno, adjúntalo al chat o abre Claude en su carpeta, para que las herramientas partan de lo que ya construiste.",
+ note: "<b>Dos cosas que evitan problemas.</b> Usa tu enlace privado solo en la configuración de Claude o Codex. Y si ya tienes un Business File lleno, adjúntalo al chat o abre Claude en su carpeta, para que las herramientas partan de lo que ya construiste.",
  exh: "Mira lo que obtienes", exp: "Un ejemplo terminado, de principio a fin, para un negocio de contabilidad inventado. Cada página de abajo es lo que Build Room OS produjo a partir de sus archivos y sus respuestas. No se arregló nada después, así que verás los espacios en blanco que dejó donde no sabía algo.",
  ex1h: "Su negocio en una página", ex1p: "Lo que obtiene en sus primeros quince minutos: sus propias palabras y tres formas de decir a qué se dedica.",
  ex2h: "La página de revisión", ex2p: "Su cliente ideal, su posicionamiento y su oferta. Cada línea está marcada como suya, tomada de sus archivos o redactada para ella. Nada avanza hasta que ella da el visto bueno.",
@@ -714,7 +714,36 @@ function score(t, qs, raw){
   return {total, hit};
 }
 // Published commands are a contract. Keep them ahead of fuzzy suggestions.
-const ENTRY = [["os","I'm new here. Help me get started.","Soy nuevo aquí. Ayúdame a empezar.","I'm new here","Soy nuevo aquí","Continue my work","Continúa mi trabajo","Help me follow up on a quote","Ayúdame a dar seguimiento a un presupuesto","I have a call in ten minutes","Tengo una llamada en diez minutos","Review my week","Revisa mi semana","What Build Room sessions do I have?","¿Qué sesiones de Build Room tengo?"]];
+const SECTIONS = {
+  "1": {"t": "Business Snapshot", "req": [], "slug": "os"},
+  "2": {"t": "Ideal Client Avatar", "req": [], "slug": "ideal-client-avatar"},
+  "3": {"t": "Signature Offer", "req": [2], "slug": "signature-offer"},
+  "4": {"t": "Positioning & Messaging", "req": [2], "slug": "positioning-messaging"},
+  "5": {"t": "Offer Page", "req": [2, 4, 3], "slug": "offer-page-copy"},
+  "6": {"t": "Funnel & Automation", "req": [1], "soft": [2, 3], "slug": "funnel-map"},
+  "7": {"t": "Lead Capture", "req": [6], "slug": "lead-capture"},
+  "9": {"t": "Operations & SOPs", "req": [1], "slug": "sop-creator"},
+  "10": {"t": "Team & Hiring", "req": [9], "slug": "hiring-kit"},
+  "11": {"t": "Training & Onboarding", "req": [9, 10], "slug": "training-docs"},
+  "12": {"t": "Weekly Ops", "req": [9, 11], "slug": "ops-dashboard"},
+  "13": {"t": "Build Plan", "req": [], "slug": "brainstorm"},
+  "14": {"t": "Lead Generation Engine", "req": [1], "soft": [2, 3], "slug": "leadgen"},
+  "15": {"t": "Sales Conversations", "req": [3], "soft": [2, 4], "slug": "sales-script"},
+  "16": {"t": "Follow-Up Engine", "req": [3, 6], "soft": [2, 7], "slug": "decision-machine"},
+  "17": {"t": "Founder Compass", "req": [], "slug": "compass"},
+  "18": {"t": "Advertising", "req": [2, 3], "soft": [4, 7], "slug": "ad-studio"},
+  "19": {"t": "Video", "req": [1, 2], "soft": [3, 4, 17], "slug": "video-director"},
+  "20": {"t": "Launches & Events", "skill": "Event Launcher (webinar: Webinar Builder)", "req": [1, 2, 3], "soft": [4, 6, 16, 17], "slug": "event-launcher"},
+  "21": {"t": "Search & Answer Presence", "req": [1, 2], "soft": [3, 4, 14, 18], "slug": "search-answer-engine"},
+  "22": {"t": "Design System", "req": [1, 2], "soft": [3, 4, 5, 7, 18], "slug": "website-design-studio"},
+  "23": {"t": "Book", "req": [1, 2], "soft": [3, 4, 17, 18], "slug": "book-builder"},
+  "24": {"t": "Speaking", "req": [1, 2], "soft": [3, 4, 6, 17, 18, 22], "slug": "speaking-engine"},
+  "25": {"t": "Company Blueprint", "req": [1, 3], "soft": [9, 10, 11, 12, 17], "slug": "company-blueprint"},
+  "26": {"t": "Daily Operating Rhythm", "req": [1], "soft": [3, 12, 17, 25], "slug": "command-day"},
+  "8": {"t": "Session Log", "skill": "", "req": [], "slug": null}
+};
+const SEQUENCES = [{"name": "Foundation · Offer Clarity", "secs": [2, 4, 3, 5]}, {"name": "Funnel · Automation", "secs": [6, 16, 7, 22]}, {"name": "Lead Generation", "secs": [14, 21]}, {"name": "Sales · Launches", "secs": [15, 20]}, {"name": "Advertising · Video", "secs": [18, 19]}, {"name": "Operations · SOPs", "secs": [9, 10, 11, 12]}, {"name": "Anytime", "secs": [1, 13, 17, 23, 24, 25, 26]}];
+const ENTRY = [["os","I'm new to the Build Room — set me up","What do I say about my business?","¿Qué digo sobre mi negocio?","I have a call today","Tengo una llamada hoy","Help me resolve this across my drafts","Ayúdame a resolver esto en mis borradores","I'm new here. Help me get started.","Soy nuevo aquí. Ayúdame a empezar.","I'm new here","Soy nuevo aquí","Continue my work","Continúa mi trabajo","Help me follow up on a quote","Ayúdame a dar seguimiento a un presupuesto","I have a call in ten minutes","Tengo una llamada en diez minutos","Review my week","Revisa mi semana","What Build Room sessions do I have?","¿Qué sesiones de Build Room tengo?"]];
 const commandKey = s => fold(s).replace(/[^a-z0-9]+/g, " ").trim();
 const commands = new Map();
 for (const t of TOOLS) {
@@ -735,10 +764,16 @@ function find(raw){
 const KKEY = "buildroom-skydive";
 let SKYON = false;
 const skyLine = (slug, name) => SKYON ? `<div class="skyline"><span class="tag">Skydive</span>${sayBtn(L().skysay(name))}<a href="/skydive${LANG === "es" ? "?lang=es" : ""}#${slug}">${esc(L().skywhat)}</a></div>` : "";
+function needsLine(slug){
+  const section = Object.values(SECTIONS).find(s=>s.slug===slug);
+  if(!section?.req.length) return "";
+  const names=section.req.map(n=>TOOLS.find(t=>t[1]===SECTIONS[n].slug)).map(t=>LANG==="es"?TOOLS_ES[t[1]][0]:t[2]);
+  return '<div class="row why"><dt>'+(LANG==="es"?"Antes":"Start with")+'</dt><dd>'+names.map(esc).join(" · ")+'</dd></div>';
+}
 const card = t => { const [name, cmd, what, why, more] = say(t), l = L();
   return `<article class="card${t[6] ? " new" : ""}${OPEN.has(t[1]) ? " open" : ""}" id="${t[1]}">
         <h3>${esc(name)}${t[6] ? `<span class="badge">${l.badge}</span>` : ""}</h3>${sayBtn(cmd)}
-        <dl><div class="row"><dt>${l.does}</dt><dd>${esc(what)}</dd></div><div class="row why"><dt>${l.why}</dt><dd>${esc(why)}</dd></div></dl>
+        <dl><div class="row"><dt>${l.does}</dt><dd>${esc(what)}</dd></div><div class="row why"><dt>${l.why}</dt><dd>${esc(why)}</dd></div>${needsLine(t[1])}</dl>
         ${more ? `<details><summary>${esc(l.more(more.length))}</summary><div class="more">${more.map(sayBtn).join("")}</div></details>` : ""}
         <button class="toggle" type="button" aria-expanded="${OPEN.has(t[1])}" aria-label="${esc(l.show + name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${skyLine(t[1], t[2])}
       </article>`; };

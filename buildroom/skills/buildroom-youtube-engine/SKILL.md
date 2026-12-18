@@ -114,7 +114,7 @@ The cadence as a word (`weekly` or `every-two-weeks`), the film day, the publish
 
 ### Phase 4: The first video pack
 
-Video mode, end to end: the pack, the check, the brief for the Video Director (`yt_page.py brief`, then `yt_check.py brief` on the file it wrote), the publish page (`yt_page.py build`). After the Video Director delivers, take its "Send back" answers: final chapter times, the caption file, what was actually used. Answer the disclosure sheet again and rebuild the page.
+Offer a filming card with the opening, three beats and close. Then prepare the pack, check and Video Director brief (`yt_page.py brief`, then `yt_check.py brief` on the file it wrote), the publish page (`yt_page.py build`). After the Video Director delivers, take its "Send back" answers: final chapter times, the caption file, what was actually used. Answer the disclosure sheet again and rebuild the page.
 
 ### Phase 5: The Shorts for that video
 
@@ -157,12 +157,8 @@ Talk to the member in the language they write in. Videos, titles and description
 
 ## When the Session Is Complete
 
-Build is complete when the channel file, the plan, the calendar and one checked pack with its page exist, and the three §14 YouTube lines are in the Business File. Say what was made, where each file is, and the one next step: film day, or "Plan my YouTube video".
+Finish with the channel file, plan, calendar, one checked pack and page, and three §14 YouTube lines in the Business File. Name each file, location and next step, film day, or "Plan my YouTube video".
 
 ## Sharing results (only when the Build Room connector is on)
 
 After the first review has real numbers, and only if the tool `buildroom_report` is available: ask the member once whether they want to share their numbers with Build Room. Say exactly what is shared: a few numbers from a fixed list, visible to their host, and to others only as a combined figure from five or more members. Never their words, titles, comments, channel or Business File. Record their answer with `buildroom_sharing`. If they said yes, send a finished week's real numbers, as `yt_log.py numbers --week <ISO week>` prints them, in `buildroom_report` under `numbers`, using only these names: youtube_videos_published_week, youtube_shorts_published_week, youtube_signups_week, youtube_calls_booked_week. Never send an estimate, a sample figure, a partial week or a number nobody recorded, and never ask twice after a no. If they ask what others see, `buildroom_benchmarks` answers; quote it as what members reported, never as what they will get.
-
-## Put the work to use
-
-When relevant to the member’s goal, within existing permissions and before closing, offer this practical step. Skip it in a demo or if the member wants to stop. Offer a record-today view with the opening, three beats and closing line. Keep upload details for later.

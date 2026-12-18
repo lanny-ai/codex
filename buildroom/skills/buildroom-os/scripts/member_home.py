@@ -235,7 +235,7 @@ ul{{padding-left:20px}}small{{font-size:15px}}summary{{cursor:pointer;font-weigh
 <p>{escape(current.get('decision',''))}</p>
 <small>{t('Say in your app','Di en tu aplicación')} · {escape(phrase)}</small></article>
 <section><h2>{t('Last seven days','Últimos siete días')}</h2>
-{w['worked_on']} {t('items worked on','trabajos')} · {w['used']} {t('confirmed used','usos confirmados')} · {len(w['blocked'])} {t('currently blocked','bloqueados ahora')}
+{t('Worked on','En curso')} · {w['worked_on']} &nbsp; {t('Confirmed used','Usos confirmados')} · {w['used']} &nbsp; {t('Currently blocked','Bloqueados ahora')} · {len(w['blocked'])}
 <ul>{findings}</ul>
 {t('What worked? What got in the way? Say “Review my week”.','¿Qué funcionó? ¿Qué te impidió avanzar? Di «Revisa mi semana».')}</section>
 <section><details open><summary>{t('Your work','Tu trabajo')} ({len(state['items'])})</summary><ul>{rows}</ul></details>

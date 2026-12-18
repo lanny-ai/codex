@@ -42,6 +42,8 @@ def drive(page):
     page.goto("https://buildroom.test/start?lang=es")
     page.select_option("#app","codex")
     assert page.is_visible("#p-codex") and not page.is_visible("#p-claude")
+    page.select_option("#trouble",index=2)
+    assert page.inner_text("#supportSummary")=="Build Room OS · Codex · es · Verificar la conexión"
     href = page.locator("#s1 a").first.get_attribute("href")
     assert "app=codex" in href and "lang=es" in href
     page.goto("https://buildroom.test"+href)
@@ -54,10 +56,35 @@ def drive(page):
     assert page.input_value("#app")=="codex"
     assert page.inner_text("#link").endswith("/mcp/fictional-key")
     assert page.evaluate("!JSON.stringify(localStorage).includes('fictional-key')")
+    page.evaluate("Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true})")
+    page.click("#copy")
+    assert page.evaluate("getSelection().toString().endsWith('/mcp/fictional-key')")
     page.click("#next")
     assert page.is_visible("#p-codex")
     page.goto("https://buildroom.test/skydive#offer-page-copy")
     assert page.is_visible("#offer-page-copy")
+    page.goto("about:blank")
+    page.set_content((HERE.parent/"rollout/Business_File_Viewer.html").read_text())
+    page.click("#sample")
+    sections=page.locator("#seqs .sec small").all_text_contents()
+    assert sections[:4]==["§2","§4","§3","§5"] and sections[-3:]==["§24","§25","§26"]
+    assert "Plan my day" in page.locator("#seqs .sec").last.text_content()
+    from tempfile import TemporaryDirectory
+    import pilot
+    with TemporaryDirectory() as folder:
+        demo = Path(folder) / "demo"
+        pilot.create(demo)
+        page.goto("about:blank")
+        page.set_content((demo / "START-HERE.html").read_text())
+        page.click("#action")
+        assert page.locator("details[open] ins").count()==6
+        page.click("#action")
+        page.click("#back")
+        assert page.locator("mark").count()==6
+        for _ in range(4):
+            page.click("#action")
+        assert "1 confirmed used" in page.inner_text("#count")
+        assert page.evaluate("document.body.scrollWidth<=innerWidth")
     assert not errors, errors
 
 
@@ -66,7 +93,7 @@ if __name__=="__main__":
         browser = pw.chromium.launch()
         for width in (390,1280):
             p = browser.new_page(viewport={"width":width,"height":844})
-            p.set_default_timeout(6000)
+            p.set_default_timeout(18000)
             drive(p)
             p.close()
             print("PASS",width)

@@ -96,6 +96,8 @@ def clean_report(args, skills):
         for k, v in nums.items():
             if k not in METRICS:
                 return None, f"{k!r} is not a result that can be shared. The list: " + ", ".join(METRICS)
+            if k == "work_used_week" and (args["event"] != "finished" or type(v) is not int):
+                return None, "Report confirmed uses as a whole number at the end of the review"
             lo, hi, _ = METRICS[k]
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not lo <= v <= hi:
                 return None, f"{k} must be a number from {lo} to {hi}"

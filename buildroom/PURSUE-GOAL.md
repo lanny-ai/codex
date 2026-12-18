@@ -11,3 +11,5 @@ Work on `codex/build-room-os-2` only. Do not deploy, merge or contact members. T
 5. Review outcomes weekly, measure with consent and give the host a repeatable pilot.
 
 Acceptance requires regression tests, a repeatable walkthrough with fictional data, an explicit list of unverified member outcomes and a test branch for review. Targets for the pilot are a median five minutes from verified connection to first accepted item, 90% unaided resume within one minute, and an increase of 15 percentage points in confirmed use within seven days. Zero excluded reads, lost edits or unapproved sends. Never claim these results before observing them.
+
+[Run the fictional walkthrough and score a pilot](rollout/2.0-PILOT.md). The 60-day sequence is implemented for branch testing. Real member sessions, seven-day outcomes, third-party integration trials and production release remain unverified.

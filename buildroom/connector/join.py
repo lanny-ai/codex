@@ -283,9 +283,10 @@ $("copy").addEventListener("click",async()=>{
 </script></main></body></html>"""
 
 LINK_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Build Room OS: this link goes into Claude</title>""" + STYLE + """</head><body><main>
-<h1>This link goes into Claude, not your browser</h1>
-<p class="lede">Nothing is wrong. Your Build Room OS link is not a web page, so there is nothing to see here. Copy it and paste it into Claude like this.</p>
+<title>Build Room OS · Connect your app</title>""" + STYLE + """</head><body><main>
+<h1>Use your private link in Claude or Codex</h1>
+<p class="lede">Copy the address from this window. Keep it private and paste it only into your app’s connection settings.</p>
+<p><a href="/start?app=codex#s2">Codex setup</a> · <a href="/start?app=cc#s2">Claude Code setup</a> · <a href="/start?lang=es#s1" lang="es">Ver instrucciones en español</a></p>
 <div class="card"><h2>Set it up in Claude</h2><ol>
 <li><b>Copy your link.</b> It is in the address bar at the top of this window. Click it once so it is all selected, then copy it.</li>
 <li>Open <b>Claude</b> (the desktop app, or claude.ai).</li>

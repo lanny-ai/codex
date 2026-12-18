@@ -2,6 +2,8 @@
 
 You unzipped one folder. It works in **Claude Code** and **Codex**. Pick your tool below. Two minutes each.
 
+For a first draft, say “What do I say about my business?”, “I have a call today” or “Help me follow up on a quote”. Later, say “Continue my work” or “Review my week”. You decide whether to save a local bookmark, share a count or use a draft.
+
 Keep this folder. Your Business File lives in it, and every session reads and updates that file, so the work compounds.
 
 ---

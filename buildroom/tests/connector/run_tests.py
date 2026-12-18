@@ -254,10 +254,10 @@ def main():
         check("report: the tool takes labels and numbers only, with no field a note or a note's name could travel in", not any("vault" in json.dumps(t).lower() or "note" in json.dumps(t.get("inputSchema", {})).lower()
                                                                                                                          for t in server.TOOLS if t["name"] == "buildroom_report"))
         ob = next(r for r in rows if r[1] == "obsidian")
-        check("guide: the Second Brain card says every tool reads your notes first, only the ones you agree to, and files a note after, in English and Spanish",
-              ob[4] == "Sets up Obsidian on your computer with Claude working inside it. With a vault, every tool reads your notes first, only the ones you agree to, and files a note when it finishes."
-              and '"obsidian": ["Configura mi segundo cerebro","Configura Obsidian en tu computadora con Claude trabajando dentro. Con una bóveda, cada herramienta lee primero tus notas, solo las que tú apruebas, y guarda una nota al terminar.",' in guide_html
-              and guide_html.count("every tool reads your notes first") == 1 and guide_html.count("cada herramienta lee primero tus notas") == 1, ob[4])
+        check("guide: the Second Brain card says members control reading and saving notes, in English and Spanish",
+              ob[4] == "Sets up Obsidian on your computer with Claude working inside it. You choose which notes tools can read and whether to save a session note."
+              and '"obsidian": ["Configura mi segundo cerebro","Configura Obsidian en tu computadora con Claude trabajando dentro. Tú eliges qué notas pueden leer las herramientas y si se guarda una nota de la sesión.",' in guide_html
+              and guide_html.count("You choose which notes tools can read") == 1 and guide_html.count("Tú eliges qué notas pueden leer") == 1, ob[4])
         check("guide: still fifty tools, and no other card mentions a vault or Obsidian that did not before", len(rows) == 50
               and sorted(r[1] for r in rows if re.search(r"\bvault\b|Obsidian", r[4])) == ["obsidian", "source-watcher"], sorted(r[1] for r in rows if re.search(r"\bvault\b|Obsidian", r[4])))
         sth = (ROOT / "connector/start.html").read_text()
@@ -798,7 +798,7 @@ console.log(JSON.stringify(out));await b.close();})();
         # a member who opens their link in a browser gets instructions, and the key is not echoed
         page = urllib.request.urlopen(urllib.request.Request(base + "/mcp/" + key, headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}))
         html = page.read().decode()
-        check("a link opened in a browser shows how to add it to Claude", page.status == 200 and "goes into Claude, not your browser" in html
+        check("a link opened in a browser shows how to add it to Claude", page.status == 200 and "private link in Claude or Codex" in html and "/start?app=codex#s2" in html
               and "Add custom connector" in html and "No sign in" in html, html[:200])
         check("that page never echoes the key and is not cached", key not in html and page.headers.get("Cache-Control") == "no-store"
               and page.headers.get("Referrer-Policy") == "no-referrer")

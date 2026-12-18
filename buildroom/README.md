@@ -1,5 +1,7 @@
 # Build Room — Skills Library
 
+**Testing 2.0** · Read the [goal](PURSUE-GOAL.md) and [offline walkthrough and pilot guide](rollout/2.0-PILOT.md). The guide catalog supplies the viewer and connector. After editing catalog sections or phrases, run `python3 sync-viewer.py`. After editing `shared/vault_policy.py`, run `python3 sync-vault.py`.
+
 The Build Room's weekly automations as installable Claude Code and Codex skills, unified by the **Build Room Business File** — one member-owned document that every session reads at the start and updates at the end, so each week compounds on the last automatically instead of relying on the member to keep documents open beside them.
 
 Start with [`BUSINESS-FILE-SPEC.md`](BUSINESS-FILE-SPEC.md) for the design, rules for authoring new weekly skills, and the section registry.

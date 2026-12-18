@@ -343,9 +343,9 @@ details.sky .in>p:first-child{margin-top:0}
   <table>
     <thead><tr><th data-i18n="th1">What you see</th><th data-i18n="th2">What to do</th></tr></thead>
     <tbody>
-      <tr><td data-i18n="t1a">You clicked your link and saw a page saying it goes into Claude</td><td data-i18n="t1b">Your link is fine. It is not a web page. Copy it and paste it into Claude or Codex, as in step 2.</td></tr>
+      <tr><td data-i18n="t1a">You opened the personal link in a browser</td><td data-i18n="t1b">Your link is fine. It is not a web page. Copy it and paste it into Claude or Codex, as in step 2.</td></tr>
       <tr><td data-i18n="t2a">The join page shows an error</td><td data-i18n="t2b">Type the room code again by hand, with no space before or after it.</td></tr>
-      <tr><td data-i18n="t3a">“The Build Room team will check your membership”</td><td data-i18n="t3b">Wait a little, then go back to the join page and enter the same email.</td></tr>
+      <tr><td data-i18n="t3a">“The Build Room team will check your membership”</td><td data-i18n="t3b">Wait a few minutes, then select Check again on the join page.</td></tr>
       <tr><td data-i18n="t4a">The join page says you already have a link</td><td data-i18n="t4b">Your link still works. Only ask for a new one if you really lost it, because a new link turns the old one off.</td></tr>
       <tr><td data-i18n="t5a">Claude asks about signing in</td><td data-i18n="t5b">Choose <b>No sign in</b>.</td></tr>
       <tr><td data-i18n="t6a">The connector is listed but says Connect</td><td data-i18n="t6b">Press <b>Connect</b>.</td></tr>
@@ -355,6 +355,14 @@ details.sky .in>p:first-child{margin-top:0}
       <tr><td data-i18n="t10a">Anything else</td><td data-i18n="t10b">Tell the support team which app and step failed. Leave out personal links, keys, screenshots and client information.</td></tr>
     </tbody>
   </table>
+  <p><label for="trouble" data-i18n="stuck">Where did setup stop?</label>
+  <select id="trouble" style="font:inherit;padding:8px;max-width:100%">
+    <option data-i18n="tr1">Getting my link</option><option data-i18n="tr2">Connecting my app</option>
+    <option data-i18n="tr3">Checking the connection</option><option data-i18n="tr4">Starting my first session</option>
+    <option data-i18n="tr5">Finding my Business File</option>
+  </select></p>
+  <div class="say sm"><code id="supportSummary"></code><button type="button" data-copy="supportSummary">Copy</button></div>
+
 </section>
 
 <section class="card" id="recorded">
@@ -483,12 +491,12 @@ const ES = {
  "t0": "Si algo sale mal",
  "th1": "Lo que ves",
  "th2": "Qué hacer",
- "t1a": "Hiciste clic en tu enlace y viste una página que dice que va en Claude",
+ "t1a": "Abriste tu enlace personal en un navegador",
  "t1b": "Tu enlace está bien. No es una página web. Cópialo y pégalo en Claude o en Codex, como en el paso 2.",
  "t2a": "La página de registro muestra un error",
  "t2b": "Vuelve a escribir el código de sala a mano, sin espacios antes ni después.",
  "t3a": "“The Build Room team will check your membership” (el equipo de Build Room revisará tu membresía)",
- "t3b": "Espera un poco, luego vuelve a la página de registro y escribe el mismo correo.",
+ "t3b": "Espera unos minutos y elige Volver a consultar en la página de registro.",
  "t4a": "La página de registro dice que ya tienes un enlace",
  "t4b": "Tu enlace sigue funcionando. Pide uno nuevo solo si de verdad lo perdiste, porque un enlace nuevo desactiva el anterior.",
  "t5a": "Claude pregunta por el inicio de sesión",
@@ -502,6 +510,9 @@ const ES = {
  "t9a": "Antes usabas la carpeta zip y te preguntas si tienes las herramientas más nuevas",
  "t9b": "No necesitas hacer nada. La primera vez que uses Build Room OS en esa carpeta, Claude o Codex te ofrece mover las copias antiguas a una carpeta de respaldo. Di que sí. Tu Business File y tu trabajo no se tocan.",
  "t10a": "Cualquier otra cosa",
+ "stuck": "¿Dónde te quedaste?",
+ "tr1": "Obtener mi enlace", "tr2": "Conectar mi aplicación", "tr3": "Verificar la conexión",
+ "tr4": "Iniciar mi primera sesión", "tr5": "Buscar mi Business File",
  "t10b": "Indica al equipo de soporte la aplicación y el paso que falló. Omite enlaces personales, claves, capturas y datos de clientes.",
  "r0": "Lo que Build Room OS registra, y lo que nunca registra",
  "r1": "<b>Nunca se registra:</b> nada de lo que escribes, tu Business File, tus borradores, tus clientes, tus contactos ni tus claves. El conector no guarda tu trabajo. Tu aplicación de IA puede procesar el contenido que compartas.",
@@ -563,7 +574,15 @@ $("lang").addEventListener("click", e => { const b = e.target.closest("button[da
 
 $("c-cc").textContent = 'claude mcp add --transport http buildroom ' + location.origin + '/mcp --header "Authorization: Bearer YOUR-KEY"';
 const tabs = [...document.querySelectorAll(".tab")];
+function updateSummary(){
+  const selected=id=>$(id).selectedOptions[0].textContent;
+  $("supportSummary").textContent=["Build Room OS",selected("app"),LANG,selected("trouble")].join(" · ");
+  const b=document.querySelector('[data-copy="supportSummary"]');
+  b.classList.remove("done"); b.textContent=T[LANG].copy;
+}
+$("trouble").addEventListener("change",updateSummary);
 function syncApp(){
+  updateSummary();
   const app=$("app").value;
   document.querySelectorAll('a[href^="/join"]').forEach(a=>a.href="/join?lang="+LANG+"&app="+app);
   tabs.forEach(o=>{

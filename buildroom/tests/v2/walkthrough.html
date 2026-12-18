@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Northline · Build Room OS 2.0 walkthrough</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#142338;font:17px/1.55 system-ui;overflow-wrap:anywhere}
+main{max-width:860px;margin:auto;padding:24px 16px 52px}header,footer,.buttons{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:12px}
+header{font-size:14px;font-weight:750;letter-spacing:.05em}header span{color:#00685d}
+article,section{border-radius:20px;margin-top:22px;padding:clamp(18px,5vw,36px);background:white}
+article{background:#112840;color:white}article b{color:#ffd78b}
+h1,h2{line-height:1.17;margin:12px 0}h1{font-size:clamp(28px,5vw,42px);max-width:24ch}h2{font-size:22px}
+button{cursor:pointer;padding:13px 18px;border:0;border-radius:10px;color:white;background:#00685d;font:inherit;font-weight:700}
+button.secondary{background:#e3ebf1;color:#112840}article button{background:#ffd78b;color:#112840}
+button:focus-visible,summary:focus-visible{outline:3px solid #ed8823;outline-offset:4px}
+summary{cursor:pointer;font-weight:650;padding:14px 0}details{border-bottom:1px solid #dae2e7}
+details p{margin-top:0}footer{margin:24px 0;font-size:15px;color:#485d72}mark{padding:2px 4px;background:#fff0c9}ins{background:#dff6ea;color:#005449}
+</style>
+<main>
+<header>BUILD ROOM OS &nbsp; 2.0 <span>OFFLINE WALKTHROUGH</span></header>
+<p>Northline Bookkeeping is fictional. Nothing here writes to your files or sends a message. Refresh to start over.</p>
+<article>
+<b id="step"></b>
+<h1 id="title" tabindex="-1"></h1>
+<p id="intro"></p>
+<div class="buttons"><button id="action"></button><button id="back" class="secondary">Undo</button></div>
+</article>
+<section><h2 id="caption"></h2><div id="list"></div></section>
+<footer><span id="count"></span><span>Example only · No data collected</span></footer>
+</main>
+<script>
+const drafts = __DRAFTS__;
+const stages = [
+ ["Your next decision","Which booking link belongs in six drafts?","Northline has a referral email ready for review. The same booking link is missing in five other drafts. Try the sample link.","Preview six changes"],
+ ["Before you approve","Use https://example.org/book in all six drafts?","Check each highlighted edit below. The blank booking field and the list of open questions would also update. Approval only changes this example.","Approve example edits"],
+ ["Six drafts updated","Would you use this referral email?","Read the email in context. You can undo the edits or mark the message ready for the owner to send.","Mark ready"],
+ ["Ready for the owner","Did you use the referral email?","A ready draft still counts as zero uses. In this example, imagine the owner sent it yesterday and received one reply.","Simulate one reply"],
+ ["Your week","One referral email used. One reply.","Northline’s next step is to ask whether the new contact would like an introduction. The other five drafts are still awaiting review.","Restart walkthrough"]
+];
+const $=id=>document.getElementById(id);
+function show(i){
+ const [step,title,intro,action]=stages[i];
+ for(const [key,value] of Object.entries({step,title,intro,action})) $(key).textContent=value;
+ $('action').onclick=()=>show((i+1)%stages.length);
+ $('back').hidden=i===0;
+ $('back').textContent=i===1?"Cancel":i===2?"Undo edits":"Back";
+ $('back').onclick=()=>show(i===2?0:i-1);
+ $('caption').textContent=i===0?"Waiting for one answer":i===1?"Review the proposed changes":"Referral email and five other drafts";
+ $('count').textContent="6 drafts  ·  "+(i>=3?"1":"0")+" reviewed  ·  "+(i===4?"1":"0")+" confirmed used";
+ $('list').replaceChildren();
+ for(const [label,before,after] of drafts){
+   const row=document.createElement("details"), summary=document.createElement("summary"), p=document.createElement("p");
+   summary.textContent=label;
+   const [body,marker]=before.trim().split("\n\n");
+   p.append(body+" ");
+   if(i<=1){const old=document.createElement(i===0?"mark":"del");old.textContent=marker;p.append(old," ")}
+   if(i>=1){const link=document.createElement("ins");link.textContent=after.trim().split("\n\n")[1];p.append(link)}
+   row.open=label==="Referral email"||i===1;
+   row.append(summary,p);$('list').append(row);
+ }
+ if(document.activeElement!==document.body)$('title').focus();
+}
+show(0);
+</script>
+</html>

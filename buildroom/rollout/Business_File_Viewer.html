@@ -112,6 +112,7 @@ tr:last-child td{border-bottom:0}
   <div class="panel drop" id="drop">
     <h2>Paste your Business File</h2>
     <p class="hint">Open <code>BUILDROOM_BUSINESS_FILE.md</code>, select all, copy, paste here. Or drop the file onto this box.</p>
+    <label><input id="remember" type="checkbox"> Remember this file in this browser on this device</label>
     <textarea id="src" placeholder="# Build Room Business File&#10;&#10;**Owner:** …" spellcheck="false"></textarea>
     <div class="row" style="margin-top:10px">
       <button class="btn" id="go">Show my business</button>
@@ -163,18 +164,18 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 
 /* ---- registry: the program map (mirrors buildroom-os/references/roadmap.md) ---- */
 const REG={
-  1:{t:"Business Snapshot",skill:"Build Room OS",say:"I'm new to the Build Room — set me up",req:[]},
+  1:{t:"Business Snapshot",skill:"Build Room OS Navigator",say:"I'm new to the Build Room — set me up",req:[]},
   2:{t:"Ideal Client Avatar",skill:"Ideal Client Avatar",say:"Help me build my ideal client avatar",req:[]},
   3:{t:"Signature Offer",skill:"Signature Offer",say:"Help me build my signature offer",req:[2]},
   4:{t:"Positioning & Messaging",skill:"Positioning & Messaging",say:"Help me position my business",req:[2]},
-  5:{t:"Offer Page",skill:"Offer Page Copy",say:"Write my offer page",req:[2,3,4]},
+  5:{t:"Offer Page",skill:"Offer Page Copy",say:"Write my offer page",req:[2,4,3]},
   6:{t:"Funnel & Automation",skill:"Funnel Map",say:"Help me map my funnel",req:[1],soft:[2,3]},
   7:{t:"Lead Capture",skill:"Lead Capture",say:"Help me build my opt-in page",req:[6]},
-  9:{t:"Operations & SOPs",skill:"SOP Creator",say:"Help me document my process",req:[1]},
-  10:{t:"Team & Hiring",skill:"Hiring Ad + Interview Kit",say:"Help me hire for this role",req:[9]},
+  9:{t:"Operations & SOPs",skill:"SOP Creator",say:"Help me document my processes",req:[1]},
+  10:{t:"Team & Hiring",skill:"Hiring Ad + Interview Kit",say:"Help me hire someone",req:[9]},
   11:{t:"Training & Onboarding",skill:"Team Training Doc Builder",say:"Help me train my new hire",req:[9,10]},
   12:{t:"Weekly Ops",skill:"Weekly Ops Dashboard",say:"What numbers should I be watching every week?",req:[9,11]},
-  13:{t:"Build Plan",skill:"Brainstorm Session",say:"Let's brainstorm",req:[]},
+  13:{t:"Build Plan",skill:"Brainstorm Session",say:"Let’s brainstorm",req:[]},
   14:{t:"Lead Generation Engine",skill:"Lead Gen Machine",say:"Help me get more leads",req:[1],soft:[2,3]},
   15:{t:"Sales Conversations",skill:"Sales Conversations",say:"Help me with my sales call",req:[3],soft:[2,4]},
   16:{t:"Follow-Up Engine",skill:"Decision Machine",say:"Build my follow-up system",req:[3,6],soft:[2,7]},
@@ -191,13 +192,13 @@ const REG={
   8:{t:"Session Log",skill:"",say:"",req:[]}
 };
 const SEQ=[
-  {name:"Foundation · Offer Clarity",secs:[2,4,3,5]},
-  {name:"Funnel · Automation",secs:[6,16,7,22]},
-  {name:"Lead Generation",secs:[14,21]},
-  {name:"Sales · Launches",secs:[15,20]},
-  {name:"Advertising · Video",secs:[18,19]},
-  {name:"Operations · SOPs",secs:[9,10,11,12]},
-  {name:"Anytime",secs:[1,13,17,23,24,25,26]}
+  {"name":"Foundation · Offer Clarity","secs":[2,4,3,5]},
+  {"name":"Funnel · Automation","secs":[6,16,7,22]},
+  {"name":"Lead Generation","secs":[14,21]},
+  {"name":"Sales · Launches","secs":[15,20]},
+  {"name":"Advertising · Video","secs":[18,19]},
+  {"name":"Operations · SOPs","secs":[9,10,11,12]},
+  {"name":"Anytime","secs":[1,13,17,23,24,25,26]}
 ];
 const GOALS={"5":"a sales page","14":"more leads","15":"a sales call script","7":"an opt-in page","16":"automated follow-up","6":"a funnel","9":"to delegate a process","11":"a trained hire","12":"my numbers on one page","18":"ads that work","19":"videos for my business","20":"a launch event that sells","22":"a website that looks like me","23":"a book of my own"};
 
@@ -322,7 +323,9 @@ function secCard(doc,n){const r=REG[n];const s=doc.map[n];const st=s?s.status:"n
 /* ---- wiring ---- */
 function run(){const md=$("src").value;$("errmsg").hidden=true;$("msg").hidden=true;
   if(!/##\s+\d+\./.test(md)){$("errmsg").textContent="That doesn't look like a Business File. It should have headings like \"## 1. Business Snapshot\".";$("errmsg").hidden=false;return}
-  try{localStorage.setItem(KEY,md)}catch(e){}
+  if($("remember").checked && md!==SAMPLE){
+    try{localStorage.setItem(KEY,md)}catch(e){$("msg").textContent="Browser storage unavailable. Keep your original file.";$("msg").hidden=false}
+  }
   render(parse(md))}
 $("go").addEventListener("click",run);
 $("src").addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key==="Enter")run()});
@@ -334,9 +337,10 @@ dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");co
 $("again").addEventListener("click",()=>{$("dash").classList.remove("on");window.scrollTo({top:0,behavior:"smooth"});$("src").focus()});
 $("print").addEventListener("click",()=>window.print());
 $("copyNext").addEventListener("click",async()=>{if(!NEXT)return;const r=REG[NEXT.n];const t=`Next Build Room session: ${r.skill} (writes §${NEXT.n}). ${NEXT.why} Say: "${r.say}"`;try{await navigator.clipboard.writeText(t);$("msg2").textContent="Copied.";$("msg2").hidden=false;setTimeout(()=>{$("msg2").hidden=true},2000)}catch(e){}});
-$("clear").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(e){}$("src").value="";$("dash").classList.remove("on");$("msg").textContent="Forgotten.";$("msg").hidden=false});
+$("remember").addEventListener("change",()=>{if(!$("remember").checked){try{localStorage.removeItem(KEY)}catch(e){}}});
+$("clear").addEventListener("click",()=>{$("remember").checked=false;try{localStorage.removeItem(KEY)}catch(e){}$("src").value="";$("dash").classList.remove("on");$("msg").textContent="Forgotten.";$("msg").hidden=false});
 $("sample").addEventListener("click",()=>{$("src").value=SAMPLE;run()});
-try{const last=localStorage.getItem(KEY);if(last){$("src").value=last;$("msg").textContent="Restored your last paste from this browser.";$("msg").hidden=false}}catch(e){}
+try{const last=localStorage.getItem(KEY);if(last){const b=document.createElement("button");b.className="ghost";b.textContent="Open previously saved file";b.onclick=()=>{$("src").value=last;$("remember").checked=true;run();b.remove()};$("clear").addEventListener("click",()=>b.remove());$("remember").addEventListener("change",()=>b.remove());$("go").after(b)}}catch(e){}
 
 const SAMPLE=`# Build Room Business File
 

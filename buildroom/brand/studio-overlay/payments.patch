@@ -73,8 +73,8 @@ diff --git a/buildroom/connector/join.py b/buildroom/connector/join.py
 +</script></main></body></html>"""
 +
  LINK_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <title>Build Room OS: this link goes into Claude</title>""" + STYLE + """</head><body><main>
- <h1>This link goes into Claude, not your browser</h1>
+ <title>Build Room OS · Connect your app</title>""" + STYLE + """</head><body><main>
+ <h1>Use your private link in Claude or Codex</h1>
 @@ -255,6 +295,7 @@
  <div class="card" id="sent" hidden><h2 style="margin-top:0">Link to send to <span id="sendwho"></span></h2><div class="link" id="sendlink"></div><button class="ghost" id="sendcopy" type="button">Copy link</button> <a class="ghost" id="sendmail" href="#" style="display:inline-block;text-decoration:none">Email it to them</a><p class="small">This link is shown once. If you leave or refresh this page before copying it, make a new one.</p></div>
  <div class="card" id="reqs" hidden><h2 style="margin-top:0">Waiting for approval</h2><div id="pending"></div><h2>Decided</h2><div id="done"></div></div>
@@ -268,7 +268,7 @@ diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
      return {"content": [{"type": "text", "text": text}], "isError": is_error}
  
 @@ -486,10 +569,39 @@
-                                + "\n\nThis ranking only compares words, so judge by meaning. Tell the member, in a line each, the one that fits best "
+                                + "\n\nThis ranking only compares words, so judge by meaning. If two tools fit equally well, ask one question to distinguish them. Otherwise name the best fit "
                                   "and up to two others worth knowing about, then start the one they choose with buildroom_start_session. "
                                   "If one clearly fits, name it and offer to start it now. If none of these fits, call buildroom_list_sessions before saying so.")
 +        if name == "buildroom_file_id":
