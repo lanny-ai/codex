@@ -954,7 +954,7 @@ def make_handler(app):
                 # A member who opens their link in a browser gets instructions, never the key back.
                 # Claude and other MCP clients do not ask for HTML, and still get 405 (no server-sent stream).
                 if "text/html" in self.headers.get("Accept", ""):
-                    return self._page(join.LINK_PAGE)
+                    return self._page(join.STAGING_LINK_PAGE if STAGING else join.LINK_PAGE)
                 return self._send(405, extra={"Allow": "POST"})
             self._send(404, {"error": "not found"})
 

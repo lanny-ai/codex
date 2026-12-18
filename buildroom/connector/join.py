@@ -302,6 +302,76 @@ LINK_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta 
 <p class="small">No link yet? <a href="/join">Get your link here</a>. Still stuck? Bring it to the next Build Room session.</p></div>
 </main></body></html>"""
 
+# Browser-only setup. Never echo or store an access key in the server response.
+STAGING_LINK_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect Build Room OS 2.0 Staging</title>""" + STYLE + """
+<style>
+body{font-size:17px}main{padding-top:36px}h1{font:500 clamp(32px,6vw,44px)/1.08 Georgia,serif;letter-spacing:-.035em;margin-bottom:14px}
+h2{font-size:19px;margin:0}label{margin:0}ol{margin:12px 0 0;padding-left:22px}
+textarea{display:block;width:100%;resize:none;color:inherit;overflow-wrap:anywhere}
+.buttons{display:flex;flex-wrap:wrap;gap:10px}.buttons button{margin:0;font-size:16px;min-height:46px}
+#copy-url{background:#173d3b;color:white;flex-grow:1}#copy-url:disabled{opacity:.6;cursor:wait}
+#feedback{margin:12px 0 0;font-size:15px}summary{font-weight:650;cursor:pointer}
+#test{border-left:4px solid #dfae5e;padding-left:16px}
+</style></head><body><main>
+<h1>Connect Build Room OS</h1>
+<p class="lede">This page’s address is your private MCP URL. Copy it below and paste it into Claude or Codex.</p>
+<noscript>Copy the complete address from your browser, including the private code after /mcp/.</noscript>
+<div id="connection" class="card" hidden>
+<label for="mcp-url">Your private MCP URL</label>
+<textarea class="link" id="mcp-url" rows="3" readonly spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+<div class="buttons"><button id="copy-url" type="button">Copy MCP URL</button>
+<button class="ghost" id="show-url" type="button" aria-pressed="false">Show URL</button></div>
+<p id="feedback" role="status">Keep this link private. Copying includes the hidden code.</p></div>
+<div id="missing" class="card" hidden>Open the full private link you received. It must include your personal code after <b>/mcp/</b>. Ask the person who invited you to resend it if it’s missing.</div>
+<div id="steps">
+<details class="card" open><summary>Set up in Claude</summary><ol>
+<li>Open <b>Customize → Connectors</b> or <b>Settings → Connectors</b>.</li>
+<li>Choose <b>Add custom connector</b>. Name it <b>Build Room OS 2.0 Staging</b>.</li>
+<li>Paste the copied URL. Choose <b>No sign in</b> if asked, then connect.</li></ol></details>
+<details class="card"><summary>Set up in Codex</summary><ol>
+<li>Open <b>Settings → MCP Servers → Add server</b>.</li>
+<li>Choose <b>Streamable HTTP</b> and name it <b>buildroom-staging</b>.</li>
+<li>Paste the copied URL. Leave authentication fields empty and save.</li></ol></details>
+<p>In a new chat, enable only the staging Build Room connector and ask</p>
+<p id="test">Check my Build Room staging access with buildroom_status. How many sessions do I have?</p>
+<p class="small">Expect 50 sessions. Use a separate folder with test copies.</p>
+</div>
+<script>
+const byId=id=>document.getElementById(id);
+const path=location.pathname.replace(/[/]$/,"");
+const full=/^[/]mcp[/]br_[A-Za-z0-9_-]{32,64}$/.test(path);
+byId("missing").hidden=full;
+byId("steps").hidden=!full;
+if(full){
+ const url=location.origin+path;
+ const field=byId("mcp-url"), toggle=byId("show-url"), feedback=byId("feedback");
+ const display=shown=>{
+   field.disabled=!shown;
+   field.value=shown?url:location.origin+"/mcp/br_••••••••••••";
+   field.rows=Math.max(2,Math.ceil((field.value.length+2)/Math.max(15,Math.floor((field.clientWidth-26)/10))));
+   toggle.textContent=shown?"Hide URL":"Show URL";
+   toggle.setAttribute("aria-pressed",String(shown));
+ };
+ byId("connection").hidden=false;
+ display(false);
+ toggle.onclick=()=>display(toggle.getAttribute("aria-pressed")!=="true");
+ byId("copy-url").onclick=async()=>{
+   try{
+     await navigator.clipboard.writeText(url);
+     display(false);
+     feedback.textContent="MCP URL copied. Paste it into the connector settings.";
+   }catch{
+     display(true);field.focus();field.select();
+     feedback.textContent="The full URL is selected. Use your device’s Copy command.";
+   }
+ };
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)display(false)});
+}
+</script></main></body></html>"""
+
+
 ADMIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Build Room OS: approvals</title>""" + STYLE + """</head><body><main style="max-width:900px">
 <h1>Build Room OS approvals</h1><p class="lede" id="state">Enter your admin key.</p><p class="small"><a href="/admin/dashboard">Host dashboard: who is using it, and who needs a nudge</a></p>

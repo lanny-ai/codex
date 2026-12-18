@@ -19,6 +19,8 @@ def drive(page):
         url = urlsplit(req.url)
         if url.hostname != "buildroom.test":
             route.abort()
+        elif url.path.startswith("/mcp"):
+            route.fulfill(content_type="text/html", body=join.STAGING_LINK_PAGE)
         elif url.path == "/join":
             if req.method == "POST":
                 route.fulfill(json=next(responses))
@@ -30,6 +32,23 @@ def drive(page):
             route.abort()
 
     page.route("**/*", serve)
+    endpoint = "https://buildroom.test/mcp/br_" + "a"*43
+    page.goto(endpoint + "/?test=1#ignored")
+    assert page.is_disabled("#mcp-url") and "a"*43 not in page.input_value("#mcp-url")
+    page.click("#show-url")
+    assert page.input_value("#mcp-url") == endpoint
+    assert page.evaluate("document.body.scrollWidth<=innerWidth")
+    page.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.copied=t}})")
+    page.click("#copy-url")
+    assert page.evaluate("window.copied") == endpoint and page.is_disabled("#mcp-url")
+    page.evaluate("()=>{navigator.clipboard.writeText=async()=>{throw Error('blocked')}}")
+    page.click("#copy-url")
+    assert page.input_value("#mcp-url") == endpoint
+    assert page.evaluate("document.activeElement.selectionEnd") == len(endpoint)
+    page.get_by_text("Set up in Codex").click()
+    assert page.get_by_text("Streamable HTTP",exact=True).is_visible()
+    page.goto("https://buildroom.test/mcp")
+    assert page.is_visible("#missing") and not page.is_visible("#copy-url")
     for lang in ("en","es"):
         page.goto("https://buildroom.test/guide?lang="+lang)
         mismatch = page.evaluate("""()=>TOOLS.filter(t=>find(say(t)[1])[0]?.[1]!==t[1]).map(t=>t[1])""")
