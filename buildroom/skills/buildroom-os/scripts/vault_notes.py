@@ -315,7 +315,12 @@ def cmd_detect(a):
                                None: "not set. Offer once at the end, and add the line to VAULT.md only on the member's yes."}[s["notes"]])
 
 
-def scan(root, kinds, excl, names_only, today):
+def scan(root, kinds, excl, names_only, today, cap=CAP):
+    # Shortlist by name first. Standing permission never expands the read budget.
+    shortlist = None
+    if not names_only:
+        ranked, _, _ = scan(root, kinds, excl, True, today)
+        shortlist = {r["path"] for r in ranked[:cap]}
     rows, private, left_out, matched_any = [], [], [], 0
     pats = [(k, KINDS[k][0], re.compile(KINDS[k][1], re.I)) for k in kinds]
     for dp, dns, fns in os.walk(root):
@@ -323,7 +328,7 @@ def scan(root, kinds, excl, names_only, today):
         keep = []
         for x in sorted(dns):
             rel = (rel_dir / x).as_posix().lower()
-            if x.lower() in excl or rel in excl or (not (Path(dp) / x).is_symlink() and (Path(dp) / x / "VAULT.md").exists()):
+            if x.lower() in excl or rel in excl or (not (Path(dp) / x).is_symlink() and (vault_blocked(Path(dp) / x) or (Path(dp) / x / "VAULT.md").exists())):
                 left_out.append((rel_dir / x).as_posix() + "/")
             elif not x.startswith((".", "_")) and x.lower() not in SKIP_DIRS and not (Path(dp) / x).is_symlink():
                 keep.append(x)
@@ -343,7 +348,9 @@ def scan(root, kinds, excl, names_only, today):
                 st = p.stat()
             except OSError:
                 continue
-            if st.st_nlink > 1:
+            if st.st_nlink > 1 or vault_blocked(p):
+                continue
+            if shortlist is not None and rel not in shortlist:
                 continue
             meta, heads = ({}, []) if names_only else head_of(p)
             if str(meta.get("type", "")).strip().strip("\"'").lower() == NOTE_TYPE:
@@ -393,7 +400,7 @@ def cmd_list(a):
     cap = a.max if a.max else (RUN_CAP if len(slugs) > 1 or "autopilot" in slugs else CAP)
     cap = max(1, min(cap, RUN_CAP))
     excl = {e.lower().strip("/\\").replace("\\", "/") for e in list(a.exclude) + s["never"]}
-    rows, private, left_out = scan(root, kinds, excl, a.names_only, today_of(a))
+    rows, private, left_out = scan(root, kinds, excl, a.names_only, today_of(a), cap)
     shown = rows[:cap]
     if a.json:
         print(json.dumps({"vault": True, "folder": str(root), "sessions": slugs, "looking_for": [KINDS[k][0] for k in kinds], "read": s["read"], "cap": cap,

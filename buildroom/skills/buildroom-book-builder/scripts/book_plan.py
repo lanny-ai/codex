@@ -201,7 +201,8 @@ def scan_vault(book, vault, query, limit, approved=()):
         for folder, dirs, files in os.walk(root):
             here = Path(folder)
             dirs[:] = sorted(n for n in dirs if not n.startswith((".", "_")) and n.lower() not in SCAN_SKIP
-                             and here / n != book_dir and not bl.vault_blocked(here / n))
+                             and here / n != book_dir and not bl.vault_blocked(here / n)
+                             and not (here / n / "VAULT.md").exists())
             for name in sorted(files):
                 if name.startswith((".", "_")) or name.lower() in ("vault.md", "agents.md", "claude.md"):
                     continue

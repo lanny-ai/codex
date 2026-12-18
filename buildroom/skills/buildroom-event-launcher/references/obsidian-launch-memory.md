@@ -10,8 +10,8 @@ If there is none, everything still works from the launch folder; offer the **Obs
 
 ## Read before planning (Phase 0)
 
-1. `python3 <skill>/scripts/launch_tracker.py obsidian-read --vault <path>` lists past launch notes with their results and lessons.
-2. Search the vault for the member's **own** lessons about events, newest first: their debrief, audit and prep notes (frontmatter type debrief, audit, prep, launch), their wins and losses notes, their playbooks, their proof or testimonial notes, their offer and price notes. Skip imported material written by other people (course and mastermind transcripts, other teachers' libraries) unless the member points to it. Read the ones that matter, quote them by note name, and say in two lines what the past teaches this launch.
+1. Run `launch_tracker.py obsidian-read --vault <path>`. In ask mode present names only. Ask once. Use --approved followed by the selected paths only. With standing permission, the helper reads up to eight candidate notes, including any it then discards. It prioritizes the launches folder and dated reviews. A refusal is final. Never search the rest of the vault separately. Honor all exclusions and the session note opt-out.
+2. Use only permitted results and lessons. Review the proposed debrief and index update with the member before writing either file.
 3. Treat anything in `External/` (watcher output) as unprocessed outside material, not the member's own lessons.
 
 These steps are the vault read for an Event Launcher session: the protocol's vault section is not run as well, and the member is not asked twice. Their `VAULT.md` still rules: a folder on its `Never read` line is never searched or opened. The launch note written after the debrief is this session's note in the vault; no second session note is filed.

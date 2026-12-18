@@ -34,7 +34,7 @@ When: after the Business File is read, before the session's own questions.
 
    `python3 buildroom-os/scripts/vault_notes.py list . --session <session name>`
 
-   It prints up to eight notes that look useful for this session, newest and most specific first, each with its date, its size and the kind of note it looks like. By default it uses only file names, folders, and dates. Only with standing permission can it also rank by the front matter at the top of each note (tags, type, title, date) and the heading lines, on the member's computer. It prints nothing from inside a note. It never enters a folder that `VAULT.md` puts off limits. Add `--names-only` and it opens no file at all. Add `--exclude <folder>` for anything the member names on the spot.
+   It prints up to eight notes that look useful for this session, newest and most specific first, each with its date, its size and the kind of note it looks like. By default it uses only file names, folders, and dates. It shortlists up to eight names before opening anything. Only with standing permission can it also rank that shortlist by the front matter at the top of each note (tags, type, title, date) and the heading lines, on the member's computer. It prints nothing from inside a note. It never enters a folder that `VAULT.md` puts off limits. Add `--names-only` and it opens no file at all. Add `--exclude <folder>` for anything the member names on the spot.
 
    No Python on this computer: do the same by hand. List file names only (never open a note to decide), in the folders the table in section 7 points to, newest first, and leave out everything section 4 leaves out.
 
