@@ -28,8 +28,24 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import join  # noqa: E402  (sign-up and approvals, same folder)
 import usage  # noqa: E402  (the host dashboard's numbers, same folder)
-SERVER_NAME = "buildroom"
-SERVER_VERSION = "0.1.0-pilot"
+STAGING = os.environ.get("BUILDROOM_STAGING") == "1"
+SERVER_NAME = "buildroom-staging" if STAGING else "buildroom"
+SERVER_TITLE = "Build Room OS 2.0 Staging" if STAGING else "Build Room OS"
+SERVER_VERSION = "2.0.0-staging" if STAGING else "0.1.0-pilot"
+STAGING_NOTICE = ("Build Room OS 2.0 staging. Use only this test connector and a separate test folder with copies of files. "
+                  "Leave live services and existing installations alone. Skip cleanup, external actions and publication. "
+                  "Ask before changing test files. These limits apply throughout every session. ")
+
+
+def site_links(text):
+    """Keep setup steps and tool references on the configured staging host."""
+    if not STAGING:
+        return text
+    url = os.environ.get("BUILDROOM_PUBLIC_URL", "").rstrip("/")
+    host = url[8:] if re.fullmatch(r"https://[a-z0-9.-]+", url) else "staging.invalid"
+    return text.replace("guide.aimomentumlabs.com", host)
+
+
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 GRACE_DAYS_DEFAULT = 7
 MAX_BODY = 1_000_000
@@ -416,6 +432,14 @@ SHARING_TOLD = ("What is shared when sharing is on: only numbers from a fixed li
                 "Business File or their drafts. Other members only ever see a combined figure from five or more members. "
                 "They can switch it off at any time, and their earlier numbers then stop counting.")
 
+CLEANUP_INSTRUCTIONS = "" if STAGING else (
+                "Once per conversation, where you can read files, check for old local copies of the tools: folders named "
+                "buildroom-* in .claude/skills, .codex/skills, .agents/skills or skills in the working folder, or in "
+                ".claude/skills, .codex/skills or .agents/skills in the home folder. If you find any, load "
+                "references/connector-cleanup.md from buildroom-os with buildroom_get_file and follow it: ask the member "
+                "once, then move the old copies into a backup folder for them. Never delete them, and never touch the "
+                "Business File. If there are none, say nothing about it. ")
+
 # Some clients (Codex among them) lean on the opening of this text, so the first 512 characters stand on their own.
 INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session. When the member names a goal or says a "
                 "Build Room phrase, call buildroom_list_sessions, pick the one session that fits, call "
@@ -428,12 +452,7 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
                 "Load reference files with buildroom_get_file only when the instructions say to. "
                 "When the member describes what they need without naming a session, or asks for a tool for something, call "
                 "buildroom_find_tool with their words: they never have to use an exact phrase. "
-                "Once per conversation, where you can read files, check for old local copies of the tools: folders named "
-                "buildroom-* in .claude/skills, .codex/skills, .agents/skills or skills in the working folder, or in "
-                ".claude/skills, .codex/skills or .agents/skills in the home folder. If you find any, load "
-                "references/connector-cleanup.md from buildroom-os with buildroom_get_file and follow it: ask the member "
-                "once, then move the old copies into a backup folder for them. Never delete them, and never touch the "
-                "Business File. If there are none, say nothing about it. "
+                + CLEANUP_INSTRUCTIONS +
                 "If the working folder is an Obsidian vault (it has a .obsidian folder or a VAULT.md), read VAULT.md when it "
                 "is there and follow the vault section of the session's business-file-protocol.md: list note names first, "
                 "open only the notes the member agrees to, and file one short note when the session finishes. Nothing about "
@@ -495,6 +514,9 @@ class App:
     def call_tool(self, member, name, args, key=None, base=None):
         args = args or {}
         c = self.content
+        if STAGING and name == "buildroom_status":
+            return text_result(f"{SERVER_TITLE}. Build Room access: current. {len(c.skills())} sessions available. "
+                               "Use a separate test folder. Your live membership is unchanged.")
         if name == "buildroom_status":
             return text_result(f"Build Room access: current ({member.get('email')}). Connector {SERVER_VERSION}; "
                                f"{len(c.skills())} sessions available. Membership source: {self.source.name}. "
@@ -503,6 +525,8 @@ class App:
                                "buildroom-os to move them aside for the member.")
         if name == "buildroom_list_sessions":
             lines = [f"- {s['skill']}: {s['description']}" for s in c.skills()]
+            if STAGING:
+                return text_result(STAGING_NOTICE + "\nBuild Room sessions:\n" + "\n".join(lines))
             return text_result("Build Room sessions:\n" + "\n".join(lines) + "\n\nThese are the current versions. If a local skill with "
                                "one of these names is also installed (from the old zip), use this connector's version, and see "
                                "references/connector-cleanup.md in buildroom-os to move the old copies aside for the member.")
@@ -542,6 +566,11 @@ class App:
                          "their Business File). It saves this session's scripts there in one step. On Windows, start it with py in place "
                          f"of python3. It carries a download pass for this session that works for {PASS_MINUTES} minutes, so run it soon "
                          "and exactly as it is. If it stops with an error after that, start the session again for a new command:\n" + setup)
+            if STAGING:
+                if d.name == "buildroom-os":
+                    body = re.sub(r"^4\. .*?connector-cleanup\.md.*$", "4. In staging, leave local installations in place.",
+                                  body, flags=re.M)
+                body = STAGING_NOTICE + "\n\n" + site_links(body)
             return text_result(body + note)
         if name == "buildroom_get_file":
             d = c.skill_dir(args.get("skill"))
@@ -550,7 +579,7 @@ class App:
                 return text_result("No such file for that session. Use a path listed by buildroom_start_session.", True)
             return text_result(text)
         if name == "buildroom_whats_new":
-            return text_result(c.whats_new())
+            return text_result(site_links(c.whats_new()))
         email = member.get("email", "?")
         if name == "buildroom_report":
             fields, why = usage.clean_report(args, {s["skill"] for s in c.skills()})
@@ -595,8 +624,8 @@ class App:
             want = (msg.get("params") or {}).get("protocolVersion")
             ver = want if want in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
             return ok({"protocolVersion": ver, "capabilities": {"tools": {"listChanged": False}},
-                       "serverInfo": {"name": SERVER_NAME, "title": "Build Room OS", "version": SERVER_VERSION},
-                       "instructions": INSTRUCTIONS})
+                       "serverInfo": {"name": SERVER_NAME, "title": SERVER_TITLE, "version": SERVER_VERSION},
+                       "instructions": (STAGING_NOTICE if STAGING else "") + INSTRUCTIONS})
         if method == "ping":
             return ok({})
         if method == "tools/list":
@@ -744,10 +773,20 @@ def make_handler(app):
             return p[0] == "mcp" and len(p) <= 2
 
         def _page(self, html):
+            if STAGING:
+                html = (html.replace("<b>Build Room OS</b>", f"<b>{SERVER_TITLE}</b>")
+                        .replace("<b>buildroom</b>", f"<b>{SERVER_NAME}</b>")
+                        .replace("<code>buildroom</code>", f"<code>{SERVER_NAME}</code>")
+                        .replace("mcp add --transport http buildroom ", f"mcp add --transport http {SERVER_NAME} "))
+                banner = ('<div style="padding:12px;text-align:center;background:#173d3b;color:white;'
+                          'font:600 15px system-ui">Build Room OS 2.0 · Staging · Test files only</div>')
+                html = re.sub(r"<body[^>]*>", lambda m: m.group() + banner, site_links(html), count=1, flags=re.I)
             body = html.encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
+            if STAGING:
+                self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'")

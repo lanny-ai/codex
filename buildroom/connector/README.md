@@ -103,3 +103,11 @@ claude mcp add --transport http buildroom https://YOUR-HOST/mcp --header "Author
 1. **Sign-in instead of keys.** The link with a key in it is a pilot shortcut: anyone holding the link gets in until the key is replaced. Full launch adds a proper sign-in (OAuth with the member's email), which Claude's connectors support.
 2. **GoHighLevel as the membership source**, once the member data is cleaned up: one tag or field meaning "current Build Room member", ideally set by payments.
 3. **The local kit**: the scripts members run on their own computer, shipped rarely, with the safe `update.sh` / `update.ps1`.
+
+## Build Room OS 2.0 on Railway staging
+
+The private Railway project `buildroom-os-2-staging` contains one service, `buildroom-v2`, in its own `staging` environment. Its GitHub source is `lanny-ai/codex` on `codex/build-room-os-2`. Automatic updates follow the watch paths in `railway.json`. The original project, its member list, the studio service and the standalone browser preview are independent.
+
+Use `BUILDROOM_STAGING=1` and set `BUILDROOM_PUBLIC_URL` to the service's own HTTPS origin. Keep a separate volume at `/data`, a new download signing secret and a staging-only allowlist in `BUILDROOM_MEMBERS_JSON`. Leave public enrollment closed. To revoke a test URL, remove its fingerprint from that allowlist. Store the URL outside Git. The HTTPS health check is `/health`.
+
+Name the connection `buildroom-staging` and turn off other Build Room connectors in the test chat because the nine tool names are shared. Check that `buildroom_status` reports **Build Room OS 2.0 Staging** and 50 sessions. Use a separate local folder with test copies. The client still controls local edits and external actions. Keep live integrations disabled. Run `python3 -B buildroom/tests/connector/test_staging.py` from the repository root to check staging behavior offline.
