@@ -1592,7 +1592,8 @@ def kit_faults(kit, chosen):
             if re.match(r"\W*this is a pilot\b", k["pilot_note"], re.I):  # the note opens with the words of its own heading
                 look.append(f"{tag}.pilot_note starts with 'This is a pilot', and the page already prints those words as the heading above it. Start with what the pilot means for the person")
             target = raw.get("cta_target")
-            more = next((y for f in texts + lists if f not in ("cta_target", "size_confirmed") for x in ([k[f]] if f in texts else k[f])  # the words on the button may say "Email me": that is the one thing to do
+            # Each identical line yields the same contact check. Keep order and count all lines in the length check above.
+            more = next((y for f in texts + lists if f not in ("cta_target", "size_confirmed") for x in ([k[f]] if f in texts else dict.fromkeys(k[f]))  # the words on the button may say "Email me": that is the one thing to do
                          for m in [ELSEWHERE.search(x) or (ALSO.search(re.sub(r"^\W*(?:yes|ok|okay|sure|please|great)\s*,\s*", "", x, flags=re.I)) if f == "cta_label" else AWAY.search(x) or OTHER_WAY.search(x))]  # "Yes, ..." opens one action
                          for y in [m.group(0) if m else phone(x)] if y), "")
             if isinstance(target, list) or (isinstance(target, str) and len(target) <= 500 and (len(ADDRESS.findall(target)) > 1 or (ADDRESS.search(target) and re.search(r"\s(?:and|or)\s", target, re.I)))):  # two addresses, or one address joined to something else by and or or
