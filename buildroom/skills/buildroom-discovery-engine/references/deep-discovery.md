@@ -213,6 +213,8 @@ This is what runs when a brand-new member says **"I'm new here. Help me get star
    2. "In a sentence or two, what do you do for people?"
    3. "Who do you do it for?"
    4. "What is the main thing they get out of it?"
+   **Pause for a useful result.** As soon as the service, audience and result are confirmed, offer one introduction in their own words, even if those three facts all came from step 2. Ask whether it sounds like them. Do not wait for price or background. If they want to stop, save the confirmed Snapshot and draft, leave unconfirmed fields blank and finish with one next action. If a fact is skipped, omit it, never guess. Respect retired claims and restrictions. Continue with only the gaps if they want the full page.
+
    5. "What do you charge today? A price or a range is fine."
    6. "What does someone actually get when they hire you?"
    7. "How do people find you today?"

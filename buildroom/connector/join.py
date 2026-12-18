@@ -204,29 +204,82 @@ ol li{margin:6px 0}table{width:100%;border-collapse:collapse;font-size:16px}td,t
 
 JOIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Build Room OS: get your link</title>""" + STYLE + """</head><body><main>
-<h1>Get your Build Room OS link</h1><p class="lede">One personal link connects Claude to every Build Room session.</p>
+<h1>Get your Build Room OS link</h1>
+<p class="lede">One private link connects your app to every Build Room session.</p>
 <div class="card" id="formcard"><form id="f">
+<label for="app">Choose your app</label><select id="app" style="font:inherit;padding:10px">
+<option value="claude">Claude</option><option value="cc">Claude Code</option><option value="codex">Codex</option></select>
 <label for="name">Your name</label><input id="name" autocomplete="name" required>
-<label for="email">The email you use for the Build Room</label><input id="email" type="email" autocomplete="email" required>
+<label for="email">Your Build Room email</label><input id="email" type="email" autocomplete="email" required>
 <label for="code">Room code (from the host)</label><input id="code" autocapitalize="characters" required>
-<button type="submit">Get my link</button></form><div id="out" role="status" aria-live="polite"></div></div>
-<div class="card" id="steps" hidden><h2 style="margin-top:0">Your personal link</h2><p class="small">Keep it to yourself: it is yours alone.</p>
-<div class="link" id="link"></div><button class="ghost" id="copy" type="button">Copy link</button>
-<h2>Set it up in Claude desktop</h2><ol><li>Open Claude, then <b>Customize</b>, then <b>Connectors</b>. On some versions this is under <b>Settings</b>, then <b>Connectors</b>.</li><li>Click <b>Add custom connector</b>.</li>
-<li>Name it <b>Build Room OS</b> and paste your link. Paste it into Claude, not into your browser.</li><li>If Claude asks how to sign in, choose <b>No sign in</b>. Then click <b>Add</b> or <b>Connect</b>, and allow it when Claude asks.</li><li>Start a new chat, open the tools menu under the message box, and switch <b>Build Room OS</b> on.</li>
-<li>Type: <b>What Build Room sessions do I have?</b></li></ol>
-<p class="small">Claude Code instead: <span class="link" id="cc"></span></p></div>
+<button type="submit" id="submit">Get my link</button></form><div id="out" role="status" aria-live="polite"></div></div>
+<div class="card" id="steps" hidden><h2>Your personal link</h2>
+<p id="warning">Keep it private. Never paste it into chat or share a screenshot of this page.</p>
+<div class="link" id="link" tabindex="0"></div><button class="ghost" id="copy" type="button">Copy link</button>
+<p id="how"></p><a id="next" href="/start#s2">Show setup instructions</a>
+</div>
 <script>
 const $=id=>document.getElementById(id);
-async function go(replace){const out=$('out');out.className='msg';out.textContent='Checking...';
-try{const r=await fetch('/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('name').value,email:$('email').value,code:$('code').value,replace:replace===true})});
-const j=await r.json();out.textContent=j.message||'Something went wrong.';out.className='msg '+(j.state==='approved'?'ok':'wait');
-if(j.state==='have_link'){const b=document.createElement('button');b.type='button';b.className='ghost';b.style.marginTop='12px';b.textContent='I lost it. Give me a new link';
-b.addEventListener('click',()=>go(true));out.appendChild(document.createElement('br'));out.appendChild(b);}
-if(j.key){const url=location.origin+'/mcp/'+j.key;$('link').textContent=url;$('cc').textContent='claude mcp add --transport http buildroom '+location.origin+'/mcp --header "Authorization: Bearer '+j.key+'"';$('steps').hidden=false;$('steps').scrollIntoView({behavior:'smooth'});}}
-catch(err){out.textContent='Could not reach the Build Room server. Try again in a moment.';out.className='msg wait';}}
-$('f').addEventListener('submit',e=>{e.preventDefault();go(false);});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').textContent);$('copy').textContent='Copied';}catch(e){}});
+const params=new URLSearchParams(location.search);
+const es=(params.get("lang")||navigator.language).startsWith("es");
+const say=(en,spanish)=>es?spanish:en;
+if(["claude","cc","codex"].includes(params.get("app"))) $("app").value=params.get("app");
+if(es){
+ document.documentElement.lang="es";
+ document.title=document.querySelector("h1").textContent="Obtén tu enlace de Build Room OS";
+ document.querySelector(".lede").textContent="Un enlace privado conecta tu aplicación a todas las sesiones.";
+ document.querySelectorAll("label").forEach((l,i)=>l.textContent=["Elige tu aplicación","Tu nombre","Tu correo de Build Room","Código de la sala"][i]);
+ $("submit").textContent="Obtener mi enlace";
+ document.querySelector("h2").textContent="Tu enlace personal";
+ $("warning").textContent="Es privado. No lo pegues en el chat ni compartas una captura de esta página.";
+ $("next").textContent="Ver instrucciones de configuración";
+}
+const messages={pending:"Estamos revisando tu membresía. Vuelve a consultar en unos minutos.",
+ approved:"Tu enlace está listo.",bad_code:"Comprueba el código con tu anfitrión.",bad_email:"Usa tu correo de Build Room.",
+ already:"Ya tienes un enlace. Usa el que te dio el equipo o pide otro.",closed:"El registro está cerrado. Pide tu enlace al equipo.",
+ declined:"Consulta tu membresía con el equipo.",slow_down:"Espera diez minutos antes de volver a intentarlo.",
+ have_link:"Ya tienes un enlace activo. Si pides otro, el anterior dejará de funcionar."};
+let key="",busy=false;
+function show(){
+ const app=$("app").value;
+ const url=location.origin+"/mcp/"+key;
+ $("link").textContent=app==="cc"?'claude mcp add --transport http buildroom '+location.origin+'/mcp --header "Authorization: Bearer '+key+'"':url;
+ $("copy").textContent=app==="cc"?say("Copy command","Copiar comando"):say("Copy link","Copiar enlace");
+ $("how").textContent=app==="cc"?say("Run the command in your terminal.","Ejecuta el comando en tu terminal."):
+ app==="codex"?say("Paste this URL into the Codex MCP server settings.","Pega esta dirección en la configuración del servidor MCP de Codex."):
+ say("Open Customize → Connectors → Add custom connector in Claude. Name it Build Room OS, paste your link and choose No sign in.","En Claude abre Customize → Connectors → Add custom connector. Escribe Build Room OS, pega el enlace y elige No sign in.");
+ $("next").href="/start?app="+app+"&lang="+(es?"es":"en")+"#s2";
+ $("steps").hidden=false;
+}
+$("app").addEventListener("change",()=>{if(key)show()});
+async function go(replace){
+ if(busy)return;
+ busy=true;$("submit").disabled=true;
+ const out=$("out");out.className="msg";out.textContent=say("Checking…","Comprobando…");
+ key="";$("link").textContent="";$("steps").hidden=true;
+ try{
+  const r=await fetch("/join",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("name").value,email:$("email").value,code:$("code").value,replace:replace===true})});
+  const j=await r.json();
+  out.textContent=(es?messages[j.state]:j.message)||say("Please try again.","Inténtalo de nuevo.");
+  out.className="msg "+(j.state==="approved"?"ok":"wait");
+  if(j.state==="pending"||j.state==="have_link"){
+    const lost=j.state==="have_link";
+    const b=document.createElement("button");b.type="button";b.className="ghost";
+    b.textContent=lost?say("I lost it. Give me a new link","Perdí el enlace. Crear otro"):say("Check again","Volver a consultar");
+    b.addEventListener("click",()=>{if($("f").reportValidity())go(lost)});out.append(document.createElement("br"),b);
+  }
+  if(j.key){key=j.key;show();$("steps").scrollIntoView();}
+ } catch(err){out.textContent=say("Could not reach Build Room. Try again.","No hay conexión. Inténtalo de nuevo.");out.className="msg wait";}
+ finally{busy=false;$("submit").disabled=false}
+}
+$("f").addEventListener("submit",e=>{e.preventDefault();go(false)});
+$("f").addEventListener("input",e=>{
+ if(e.target.id!=="app"){key="";$("link").textContent="";$("steps").hidden=true;$("out").textContent="";}
+});
+$("copy").addEventListener("click",async()=>{
+ try{await navigator.clipboard.writeText($("link").textContent);$("copy").textContent=say("Copied","Copiado")}
+ catch{const selection=getSelection();selection.selectAllChildren($("link"));$("copy").textContent=say("Selected. Copy manually.","Seleccionado. Copia manualmente.")}
+});
 </script></main></body></html>"""
 
 LINK_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

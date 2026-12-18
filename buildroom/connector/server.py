@@ -19,7 +19,7 @@ command: signed (HMAC-SHA256, BUILDROOM_DOWNLOAD_SECRET or a random secret per p
 session, good for 30 minutes. It never holds the key. Each download checks the member is still current. Only files the
 buildroom_get_file tool serves, under scripts/ or references/, as plain text; no listing.
 """
-import argparse, base64, hashlib, hmac, json, os, re, secrets, sys, threading, time
+import argparse, base64, functools, hashlib, hmac, json, os, re, secrets, sys, threading, time
 from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -288,9 +288,34 @@ def skip_rules():
         return []
 
 
+def command_key(value):
+    return re.sub("[^a-z0-9]+", " ", _fold(value)).strip()
+
+
+@functools.lru_cache(maxsize=1)
+def published_commands():
+    """Use the same bilingual catalog as the guide. The server restarts on deploy."""
+    guide = (HERE / "guide.html").read_text(encoding="utf-8")
+    def catalog(name):
+        return json.loads(guide.split(f"const {name} = ", 1)[1].split(";\n", 1)[0])
+    spanish = catalog("TOOLS_ES")
+    commands = {}
+    for row in catalog("TOOLS"):
+        es = spanish[row[1]]
+        for phrase in [row[3], es[0], *(row[7] if len(row) > 7 else []), *(es[3] if len(es) > 3 else [])]:
+            commands[command_key(phrase)] = row[1]
+    for slug, *phrases in catalog("ENTRY"):
+        for phrase in phrases:
+            commands[command_key(phrase)] = slug
+    return commands
+
+
 def find_sessions(need, skills, groups, rules=(), limit=6, skips=()):
     """Rank sessions against a need said in the member's own words: same word, start of a word, a word that means the
     same, or a slip of the keyboard. Nothing leaves the server and nothing is stored."""
+    slug = published_commands().get(command_key(need))
+    if slug:
+        return [sk for sk in skills if sk["skill"] == "buildroom-" + slug][:limit]
     group = {}
     for i, g in enumerate(groups):
         for w in g:
@@ -397,6 +422,9 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
                 "buildroom_start_session and follow it. Use these sessions instead of any local skill named buildroom-*, "
                 "which is an older copy. The member's Business File (BUILDROOM_BUSINESS_FILE.md) stays on their computer: "
                 "read and update it there, and never send it here. "
+                "For the welcome sentence, continue my work, review my week, urgent call prep or a quote follow-up, "
+                "including equivalents in Spanish, start buildroom-os directly. If asked to verify the connection, call "
+                "buildroom_status and confirm access before offering a first result. Never send private context into search. "
                 "Load reference files with buildroom_get_file only when the instructions say to. "
                 "When the member describes what they need without naming a session, or asks for a tool for something, call "
                 "buildroom_find_tool with their words: they never have to use an exact phrase. "
