@@ -1,127 +1,96 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Build Room OS 2.0 · Test workspace</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f6f7fa;color:#11243a;font:16px/1.5 "Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-.wrap{width:min(1090px,91%);margin:auto}
-header{background:white;border-bottom:1px solid #dfe4ea}
-header .wrap,nav,.brand,.privacy,.row,.cta,.meta,footer{display:flex;align-items:center}
-header .wrap,.row,footer{justify-content:space-between;gap:18px}
-header .wrap{min-height:78px}
-.brand{gap:10px;font-size:20px;font-weight:790;letter-spacing:-.8px;white-space:nowrap}
-.brand span{font-size:13px;letter-spacing:0;border:1px solid #d9dfe6;border-radius:5px;padding:0 6px}
-nav{gap:28px;font-weight:580;font-size:15px;color:#44536a}
-nav a{padding:9px 0}
-nav a:hover,footer a:hover,.row a:hover{text-decoration:underline;text-underline-offset:4px}
-.privacy{gap:7px;background:#e2f3ed;color:#115c4b;font-size:13px;font-weight:650;padding:7px 13px;border-radius:50px}
-svg{flex:none}
-main{padding:36px 0}
-h1,h2,h3,p{margin:0}
-h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.2px;line-height:1.25}
-h2{font-size:23px;letter-spacing:-.6px}
-.meta{gap:8px;color:#56667a;font-size:14px;margin-top:6px}
-.hero{margin:23px 0 34px;background:radial-gradient(ellipse at 92% -30%,#235274,transparent 62%),#10263e;position:relative;isolation:isolate;color:white;border-radius:22px;overflow:hidden;display:grid;grid-template-columns:58% 42%;align-items:center}
-.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(90deg,transparent,#000);z-index:-1}
-.copy{padding:clamp(25px,4vw,48px);padding-right:0}
-.kicker{font-size:12px;letter-spacing:1.7px;text-transform:uppercase;font-weight:750;color:#ffd789;display:flex;align-items:center;gap:10px}
-.kicker:before{content:'';background:#ffd789;width:20px;height:2px}
-.hero h2{font-size:clamp(33px,4.2vw,52px);letter-spacing:-1.9px;line-height:1.07;margin:16px 0;max-width:17ch}
-.hero p{color:#d4dfeb;font-size:17px;max-width:48ch}
-.cta{margin-top:26px;padding:13px 21px;gap:12px;width:fit-content;font-weight:720;border-radius:10px;background:#ffd387;color:#10263e}
-.cta:hover{background:#ffe2aa}
-.art{width:100%;height:auto;max-height:345px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;margin-top:16px}
-.card{display:flex;flex-direction:column;align-items:flex-start;padding:23px;border:1px solid #dce2e9;border-radius:16px;background:white;box-shadow:0 3px 6px #132b4510}
-.card:hover{border-color:#86a3b9;box-shadow:0 5px 16px #132b4514}
-.card svg{padding:10px;width:44px;height:44px;background:#e4f5ee;color:#14735f;border-radius:12px}
-.card:nth-child(2) svg{background:#e9eeff;color:#445fba}
-.card:nth-child(3) svg{background:#fff1d8;color:#a55b12}
-h3{font-size:19px;letter-spacing:-.45px;margin:15px 0 6px}
-.card p{font-size:15px;color:#506074;flex:1}
-.card b,.row a{font-size:14px;color:#09695d;font-weight:680}
-.card b{margin-top:19px}
-footer{border-top:1px solid #dbe0e7;margin-top:30px;padding-top:18px;flex-wrap:wrap;color:#516179;font-size:14px}
-footer a{font-weight:640}
-button{font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer}
-:focus-visible{outline:3px solid #db8814;outline-offset:4px}
-@media(max-width:780px){
-header .wrap{flex-wrap:wrap;gap:8px;padding:14px 0 7px}
-nav{order:3;width:100%;justify-content:space-between;gap:8px;font-size:14px}
-.grid{grid-template-columns:1fr;gap:12px}
-.hero{grid-template-columns:1fr;margin:20px 0 25px}
-.copy{padding:26px}
-.art{display:none}
-.hero p{font-size:16px}
-main{padding:24px 0}
-.brand{font-size:17px;gap:6px}.brand svg{width:30px}
-.privacy{font-size:12px;padding:6px 9px}
-.row{flex-wrap:wrap;gap:5px}
-.card{padding:19px}.card b{margin-top:12px}h3{margin-top:10px}
-}
-</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Room OS · Workspace</title>
+<link rel="stylesheet" href="/room.css">
+<script src="/room.js" defer></script>
 </head>
 <body>
-<header><div class="wrap">
-<a class="brand" href="/"><svg viewBox="0 0 36 36" width="36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#10263e"/><path d="m7 11 11-5 11 5-11 5z" fill="#ffd387"/><path d="m7 15 11 5 11-5v5l-11 5-11-5z" fill="#fff"/><path d="m7 24 11 5 11-5" fill="none" stroke="#8ad8c5" stroke-width="3"/></svg>Build Room OS <span>2.0</span></a>
-<nav aria-label="Preview"><a href="/guide">Tool guide</a><a href="/start">Setup</a><a href="/skydive">Skydive</a><a href="/guide?lang=es" lang="es">Español</a></nav>
-<div class="privacy"><svg width="14" height="16" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M4.5 8V5a3.5 3.5 0 0 1 7 0v3M8 11v3"/></svg>Private preview</div>
-</div></header>
-<main class="wrap">
-<h1>Northline Bookkeeping</h1>
-<p class="meta">Fictional workspace · No messages or changes reach the live site.</p>
-<section class="hero">
-<div class="copy">
-<div class="kicker" id="label">Your next decision</div>
-<h2 id="heading">One booking link, six drafts.</h2>
-<p id="detail">See where the link goes, approve or undo the edits, then try a referral email and review the result.</p>
-<a class="cta" href="/walkthrough"><span id="go">Start walkthrough</span><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+<aside id="sidebar">
+ <a class="brand" href="#home"><svg viewBox="0 0 40 40" width="38" aria-hidden="true"><path d="m3 13 17-9 17 9-17 9Z" fill="#f5c981"/><path d="m3 20 17 9 17-9M3 27l17 9 17-9" fill="none" stroke="#f5c981" stroke-width="3.6" stroke-linejoin="round"/></svg><span>Build Room <small>OS 2.0</small></span></a>
+ <nav aria-label="Main navigation">
+  <span class="eyebrow">Workspace</span>
+  <a href="#home" data-icon="home">Home</a>
+  <a href="#tools" data-icon="tools">All tools <small>50</small></a>
+  <a href="#business" data-icon="briefcase">My business</a>
+  <a href="#drafts" data-icon="folder">Saved drafts <small id="draft-count">0</small></a>
+  <div class="resources">
+   <span class="eyebrow">Resources</span>
+   <a href="/guide" data-icon="book">Tool guide</a>
+   <a href="/viewer" data-icon="file">File viewer</a>
+   <a href="/demo" data-icon="play">Sample workspace</a>
+   <button data-icon="download" id="local">Desktop setup</button>
+  </div>
+ </nav>
+ <div class="sidefoot"><span data-icon="lock">Private test site</span><p>Separate from the live Build Room.</p></div>
+</aside>
+<div class="canvas">
+ <div class="top"><span id="crumb">Workspace</span><div class="controls">
+  <button type="button" id="help" data-icon="help" aria-label="How it works"></button>
+  <button id="account" data-icon="connect">Connect ChatGPT</button>
+ </div></div>
+ <main>
+  <div id="home">
+   <section class="hero"><div>
+    <span class="eyebrow" id="flag">Get started</span>
+    <h1 id="welcome">Make it yours.</h1>
+    <p id="explain">Tell us what you do and who you serve. Your tools will use those details to shape every draft.</p>
+    <a class="primary" id="hero-action" href="#business">Set up my business <span>→</span></a>
+   </div></section>
+   <section class="start"><h2>Quick starts</h2><div id="quick" class="grid"></div></section>
+  </div>
+  <section id="library">
+    <div class="heading"><h2 id="library-title">Explore tools</h2>
+    <label class="search" data-icon="search"><input type="search" id="query" placeholder="Find a tool or describe a goal" aria-label="Find a tool or describe a goal"><kbd>/</kbd></label></div>
+    <div id="filters" role="group" aria-label="Filter by category"></div>
+    <div class="grid" id="cards"></div>
+    <button class="secondary more" id="more">See all 50 tools →</button>
+  </section>
+  <section id="business" hidden>
+    <h1>My business</h1>
+    <p class="lede">Start with a few details or bring a copy of your Business File. You choose what goes into each AI session.</p>
+    <form id="profile" class="paper">
+     <div class="heading"><h2>Business snapshot</h2><label class="filebtn" data-icon="upload">Import .md or .txt<input id="import" type="file" accept=".md,.txt,text/plain,text/markdown"></label></div>
+     <label>Business name<input id="company" maxlength="115" placeholder="Your business name"></label>
+     <div class="two"><label>What do you offer?<textarea id="offer" maxlength="2000" placeholder="Products or services"></textarea></label>
+     <label>Who do you help?<textarea id="audience" maxlength="2000" placeholder="Your ideal customer"></textarea></label></div>
+     <label>What changes for your customers?<textarea id="result" maxlength="2000" placeholder="The outcome you help them achieve"></textarea></label>
+     <label>Additional context or Business File<textarea id="notes" rows="6" maxlength="70000" placeholder="Your voice, price range, claims to avoid, or the text of a test copy"></textarea></label>
+     <p class="hint">Leave out client identities, private records, passwords and keys. Imported files stay on this device until you send context to your AI app.</p>
+     <label class="tick"><input type="checkbox" id="remember"> Remember my profile and saved drafts in this browser</label>
+     <div class="actions"><button class="primary">Use this profile →</button><button type="button" class="secondary" id="export">Export profile</button><button type="button" id="clear" class="quiet">Clear local data</button></div>
+    </form>
+  </section>
+  <section id="drafts" hidden><h1>Saved drafts</h1><p class="lede">Review, export or continue work you saved here. Nothing is sent to customers.</p><div id="saved"></div></section>
+  <section id="session" hidden>
+    <a href="#tools" class="back">← All tools</a>
+    <h1 id="tool-name"></h1><p class="lede" id="description"></p>
+    <div class="work">
+     <div class="paper">
+      <div class="heading"><h2>Your session</h2><button class="quiet" id="restart">Start over</button></div>
+      <div id="chat" aria-live="polite"></div>
+      <form id="compose">
+       <label for="question" id="ask-label">What would you like to do?</label>
+       <textarea id="question" rows="4" maxlength="12000" required></textarea>
+       <details id="context"><summary id="context-title">Review business context</summary>
+        <textarea id="scope" rows="7" maxlength="80000" aria-label="Business details for this request"></textarea>
+        <p class="hint">Only the text here and your request go into the first message. Remove any details you prefer to leave out.</p>
+       </details>
+       <div class="actions"><button class="primary" id="send">Connect ChatGPT</button><button type="button" class="secondary" id="portable">Use my own app</button></div>
+       <p id="send-hint" class="hint"></p>
+      </form>
+     </div>
+     <div class="paper outputs">
+      <h2>Draft</h2><p class="hint">AI answers appear here. You can also paste a response from your own chat.</p>
+      <textarea id="draft" rows="12" aria-label="Editable draft" placeholder="Review and edit your work here…"></textarea>
+      <div class="actions"><button class="primary" id="save">Save draft</button><button class="secondary" id="download" data-icon="download">Export</button></div>
+      <button class="quiet" id="copy-draft">Copy text</button>
+     </div>
+    </div>
+  </section>
+  <footer>Build Room OS 2.0 &nbsp; / &nbsp; Private workspace <button id="help-footer">Help &amp; setup</button> <a href="/guide?lang=es">Guía en español →</a></footer>
+ </main>
 </div>
-<svg class="art" viewBox="0 0 440 340" aria-hidden="true" fill="none">
-<defs><g id="doc"><rect width="102" height="68" rx="10" fill="#eff5fb"/><rect x="12" y="13" width="35" height="6" rx="3" fill="#55738e"/><path d="M14 31h74M14 41h62" stroke="#bccddd" stroke-width="4" stroke-linecap="round"/><rect x="12" y="51" width="44" height="6" rx="3" fill="#efae40"/></g></defs>
-<circle cx="215" cy="170" r="135" stroke="#76cfce" stroke-dasharray="3 7" opacity=".45"/>
-<circle cx="215" cy="170" r="76" fill="#233e54" stroke="#8ab2c6" opacity=".6"/>
-<g stroke="#8ddaca" stroke-width="2.5"><path d="M102 69h20q13 0 21 13l72 88-72 88q-8 13-21 13h-20M328 69h-20q-13 0-21 13l-72 88 72 88q8 13 21 13h20M55 170h320"/></g>
-<use href="#doc" x="43" y="35"/><use href="#doc" x="15" y="136"/><use href="#doc" x="43" y="237"/>
-<use href="#doc" x="285" y="35"/><use href="#doc" x="313" y="136"/><use href="#doc" x="285" y="237"/>
-<circle cx="215" cy="170" r="49" fill="#ffd387"/><g stroke="#162d45" stroke-width="6" stroke-linecap="round" transform="rotate(-42 215 170)"><path d="M209 157h-10a13 13 0 0 0 0 26h10m12 0h10a13 13 0 0 0 0-26h-10m-18 13h24"/></g>
-</svg>
-</section>
-<div class="row"><h2>Explore the workspace</h2><a href="/guide">Browse all 50 tools →</a></div>
-<div class="grid">
-<a class="card" href="/start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>
-<h3>First visit</h3><p>Pick an app and try signup with a sample account. No personal link or key is needed.</p><b>Test setup →</b></a>
-<a class="card" href="/example/build"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>
-<h3>Example build</h3><p>Read a completed sample build, from the offer page to the sales script and referral email.</p><b>Open the build →</b></a>
-<a class="card" href="/viewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 5h6"/></svg>
-<h3>Business File</h3><p>Choose “Try a sample” to see progress across the business and the next recommended session.</p><b>Open viewer →</b></a>
-</div>
-<footer><span>Test mode · The walkthrough saves its step in this browser.</span><button id="reset" hidden>Reset walkthrough</button><a href="/start?lang=es">Configuración en español →</a></footer>
-</main>
-<script>
-const byId=id=>document.getElementById(id);
-const resume=[
- null,
- ["Review your six changes.","Check the proposed link in each draft before you approve it."],
- ["Review your referral email.","You can still undo the booking link edits or mark the email ready."],
- ["Did you use the referral email?","Try the sample response and see how it changes your weekly review."],
- ["One email used. One reply.","Review the simulated outcome and the next step for Northline."]
-];
-function reflect(){
- let step=0;
- try{step=Number(localStorage.getItem("room-test-step"))}catch{}
- if(resume[step]){
-   byId("label").textContent=step===4?"Your week":"Continue your work";
-   byId("heading").textContent=resume[step][0];
-   byId("detail").textContent=resume[step][1];
-   byId("go").textContent=step===4?"Review my week":"Resume walkthrough";
-   byId("reset").hidden=false;
- } else if(!byId("reset").hidden) location.reload();
-}
-byId("reset").onclick=()=>{try{localStorage.removeItem("room-test-step")}catch{} location.reload()};
-addEventListener("pageshow",reflect);
-</script>
+<dialog id="modal"><div class="heading"><h2 id="modal-title"></h2><button id="close" aria-label="Close">×</button></div><div id="content"></div></dialog>
+<div id="notice" role="status" hidden></div>
 </body></html>

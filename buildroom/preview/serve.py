@@ -1,9 +1,15 @@
-"""Read-only owner preview. Run on a private, authenticated Cloud portal only."""
+"""Subscription workspace and isolated demo. Run on a private, authenticated Cloud portal only."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
+import json
 import re
+import threading
+
+import library
+import subscription
+from landscape import landscape
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -16,9 +22,9 @@ import pilot
 
 BANNER = """<div id="sandbox-bar" style="background:#10263c;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px max(5%,16px);font:600 14px/1.5 system-ui">
 <a style="color:#ffdc91;text-decoration:none" href="/">← Build Room OS 2.0</a>
-<span id="sandbox-note">Private test · Fictional data only · No live connections</span></div>
+<span id="sandbox-note">Reference &amp; demo · Use the workspace for real sessions</span></div>
 <script>if ((new URLSearchParams(location.search).get("lang")||navigator.language).startsWith("es"))
-document.getElementById("sandbox-note").textContent="Prueba privada · Solo datos ficticios · Sin conexiones reales";</script>"""
+document.getElementById("sandbox-note").textContent="Guía y ejemplo · Vuelve al inicio para trabajar";</script>"""
 
 
 def sample_join():
@@ -54,7 +60,7 @@ show(Number.isInteger(saved) && stages[saved] ? saved : 0);""")
 
 
 def pages():
-    routes = {"/": (HERE / "home.html").read_text(encoding="utf8"), "/join":sample_join(),
+    routes = {"/demo": (HERE / "demo.html").read_text(encoding="utf8"), "/join":sample_join(),
               "/walkthrough":walkthrough(), "/viewer":(ROOT / "rollout/Business_File_Viewer.html").read_text(encoding="utf8")}
     for name in ("guide","start","skydive","example-build","example-onepage","example-review",
                  "example-referrals","example-sales-script","example-offer-page"):
@@ -62,10 +68,20 @@ def pages():
         html = re.sub(r"<!--video-->.*?<!--/video-->", "", html, flags=re.S)
         routes["/"+name.replace("example-","example/")] = html
     for key,html in routes.items():
-        if key != "/":
+        if key == "/walkthrough":
+            html = html.replace("<body>","<body>"+BANNER.replace('href="/"','href="/demo"'),1)
+        elif key == "/guide":
+            html = html.replace("<body>","<body>"+BANNER,1).replace('${sayBtn(cmd)}', '${sayBtn(cmd)}<a style="font-weight:700;color:#126053" href="/#tool/${t[1]}">${LANG==="es"?"Abrir herramienta":"Open tool"} →</a>',1)
+        else:
             html = re.sub(r"<body[^>]*>",lambda m:m.group()+BANNER,html,count=1,flags=re.I)
         html = html.replace("guide.aimomentumlabs.com","preview.invalid").replace("location.origin",'"https://preview.invalid"')
         routes[key] = html.encode("utf8")
+    routes.update({"/": (HERE/"home.html").read_bytes(), "/room.css":(HERE/"room.css").read_bytes(),
+                   "/room.js":(HERE/"room.js").read_bytes(),"/landscape.svg":landscape(),
+                   "/tools.json":json.dumps(list(library.TOOLS.values())).encode(),
+                   "/workspace.zip":library.workspace_zip()})
+    for slug in library.TOOLS:
+        routes["/pack/"+slug] = library.instructions(slug).encode()
     return routes
 
 
@@ -73,17 +89,56 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass  # Never log paths or queries.
 
+    def do_POST(self):
+        if self.path!="/session":
+            self.send_error(405)
+            return
+        if (self.headers.get("X-Build-Room")!="private-v1" or
+            self.headers.get("Sec-Fetch-Site","same-origin")!="same-origin" or
+            self.headers.get_content_type()!="application/json"):
+            self.send_error(403)
+            return
+        try:
+            count = int(self.headers.get("Content-Length", "0"))
+            if not 0<count<=450000:
+                raise ValueError
+            payload = subscription.request(json.loads(self.rfile.read(count)))
+            code=200
+        except (ValueError,RecursionError,subscription.Problem) as exc:
+            code=400
+            payload={"error":str(exc) if isinstance(exc,subscription.Problem) else "Invalid request."}
+        body=json.dumps(payload).encode()
+        self.send_response(code)
+        self.send_header("Content-Type","application/json")
+        self.send_header("Cache-Control","private, no-store")
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Content-Length",str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
-        page = self.server.pages.get(urlsplit(self.path).path)
+        path=urlsplit(self.path).path
+        page = self.server.pages.get(path)
         self.send_response(200 if page else 404)
         if not page:
             page = b'<p>This route is disabled in the private test. <a href="/">Return to the workspace</a></p>'
-        self.send_header("Content-Type","text/html; charset=utf-8")
+        kind={"/room.js":"text/javascript","/room.css":"text/css","/landscape.svg":"image/svg+xml",
+              "/tools.json":"application/json","/workspace.zip":"application/zip"}.get(path,"text/html; charset=utf-8")
+        if page and path.startswith("/pack/") and path[6:] in library.TOOLS:
+            kind="text/plain; charset=utf-8"
+            self.send_header("Content-Disposition",f'attachment; filename="BuildRoom-{path[6:]}.txt"')
+        if path=="/workspace.zip":
+            self.send_header("Content-Disposition",'attachment; filename="Build-Room-Private.zip"')
+        self.send_header("Content-Type",kind)
         self.send_header("Cache-Control","private, no-store")
         self.send_header("X-Content-Type-Options","nosniff")
         self.send_header("X-Robots-Tag","noindex, nofollow, noarchive")
         self.send_header("Referrer-Policy","no-referrer")
-        self.send_header("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
+        if path=="/":
+            self.send_header("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'self'; "
+                             "connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+        else:
+            self.send_header("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
                          "img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'")
         self.send_header("Content-Length",str(len(page)))
         self.end_headers()
@@ -95,6 +150,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     site = pages()
+    threading.Thread(target=subscription.cleanup_loop,daemon=True).start()
     with ThreadingHTTPServer(("0.0.0.0",3000),Handler) as server:
         server.pages = site
         server.serve_forever()
