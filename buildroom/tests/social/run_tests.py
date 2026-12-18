@@ -4598,6 +4598,19 @@ def example_tests():
             elif p.suffix in (".png", ".jpg"):
                 if any_size(p) != any_size(twin):
                     odd.append((str(rel), "size"))
+            elif rel.as_posix() == "weeks/2026-W50.json":
+                # Image bytes vary by platform, font build and browser. The text-only demo
+                # omits those images. Verify each approval against this run's actual render.
+                shipped_week, rendered_week = json.loads(rd(p)), json.loads(rd(twin))
+                for entry in rendered_week["posts"]:
+                    post = json.loads(rd(soc / entry["file"]))
+                    if entry.pop("fingerprint", None) != check_module().fingerprint(post, soc):
+                        odd.append((entry["id"], "approval does not match the rendered post"))
+                for entry in shipped_week["posts"]:
+                    if not re.fullmatch(r"[0-9a-f]{16}", entry.pop("fingerprint", "")):
+                        odd.append((entry["id"], "missing demo fingerprint"))
+                if shipped_week != rendered_week:
+                    odd.append((str(rel), "approval details differ"))
             elif rd(p) != (make_example_module().demo_page(rd(twin)) if p.suffix == ".html" else rd(twin)):
                 odd.append((str(rel), "text differs"))
         check("example: assets/demo holds the rebuilt week (pages, posts, replies, scorecard), text only",
