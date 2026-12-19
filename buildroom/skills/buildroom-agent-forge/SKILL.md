@@ -64,7 +64,7 @@ Read the file the member gives you. Report in plain words what it does, what it 
    - **§13 Build Plan** — one row: "<Agent name>" · source `Agent Forge [date]` · status `scheduled` (or `building` if the member is going straight to Claude Code or Codex) · owner · next step (install and run in shadow mode, or hand the brief to the build session). If it came from a §9 candidate, say so in the row.
    - **§9** — do not edit it. If the agent came from an automation candidate, tell the member to have the SOP Creator move that candidate's stage to `shadow` once the agent has run; the SOP Creator owns §9.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the trust ladder: "Shadow mode first, nothing sent. Then approve each action. Autonomous only for the steps that have proven themselves. Every correction you make goes into its test set."
 
 ## Voice & Style Rules

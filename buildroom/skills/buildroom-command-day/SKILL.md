@@ -128,7 +128,7 @@ What got done, said plainly and celebrated. Each open item rolls forward with on
 The Morning, Just tell me and the Evening close change nothing in the Business File and ask for no rating. Update §26 and add one §8 row only at Set up, the weekly review and the CEO Day; ask for the 1 to 5 rating only at the weekly review and the CEO Day.
 
 1. `day_log.py file-lines` prints the §26 lines and a §8 row from confirmed values only. Add them; one §13 `captured` row for each handoff started.
-2. Where you can write files, update the file in place and do not print it. In a chat with no file access, emit the entire updated file in one code block with the "what changed" summary.
+2. Where you can write files, update the file in place and do not print it. In a chat with no file access, give only the changed sections in one code block, as the protocol's ending says.
 3. Close with the next planning time: "Tomorrow at [time], say **'Plan my day'**."
 
 ## Rules

@@ -54,6 +54,20 @@ def key_hash(key):
     return hashlib.sha256(key.strip().encode()).hexdigest()
 
 
+def conv_tag(session_id):
+    """A short tag for the conversation a client is in, so a start and a report from one chat can be tied together: the
+    first 12 hex characters of a sha256 of the Mcp-Session-Id the client echoes back (a random id this server handed out
+    at initialize). The id itself is never stored. None when the client sent none, or sent anything but a plain value."""
+    if not isinstance(session_id, str) or not re.fullmatch(r"[\x21-\x7e]{1,200}", session_id.strip()):
+        return None
+    return hashlib.sha256(b"conv:" + session_id.strip().encode()).hexdigest()[:12]
+
+
+def new_run_id():
+    """The id one run of a session carries from its start to its report: eight random hex characters."""
+    return secrets.token_hex(4)
+
+
 # ---------------------------------------------------------------------------- membership source
 # One question, asked in one place: is the person behind this key a current member?
 # Swap the source by writing another class with the same check() and setting BUILDROOM_MEMBER_SOURCE.
@@ -368,11 +382,13 @@ TOOLS = [
      "description": "What changed in the latest Build Room OS releases, in plain words.",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
     {"name": "buildroom_report",
-     "description": "Say how a Build Room session ended, so the sessions can be improved. Labels and numbers only: never a member's words, names, or anything from their Business File. Call it once when a session finishes or the member stops. 'numbers' are results the member chose to share and are refused unless they have switched sharing on (buildroom_sharing).",
+     "description": "Say how a Build Room session ended, so the sessions can be improved. Labels and numbers only: never a member's words, names, or anything from their Business File. Call it once, as the first step of the session's ending (before any write-up), when it finishes, pauses, hands over to another session, or the member stops. 'numbers' are results the member chose to share and are refused unless they have switched sharing on (buildroom_sharing).",
      "inputSchema": {"type": "object", "properties": {
          "skill": {"type": "string", "description": "The session name, e.g. buildroom-brand-kit"},
-         "event": {"type": "string", "enum": ["finished", "stopped"]},
-         "step": {"type": "string", "description": "Where it ended, as a short label such as phase-2. Lower-case letters, digits and hyphens only."},
+         "run": {"type": "string", "description": "The run id buildroom_start_session gave for this session, exactly as given. Leave it out if you do not have it."},
+         "event": {"type": "string", "enum": list(usage.EVENTS),
+                   "description": "finished: it reached its end. paused: the member said they will come back to it. handed-off: it passed the member to another session. stopped: the member stopped part-way."},
+         "step": {"type": "string", "description": "Where it ended: one of the step ids buildroom_start_session listed for this session, such as intake. Lower-case letters, digits and hyphens only."},
          "fix": {"type": "integer", "description": "How many FIX lines the session's checks printed in total"},
          "look": {"type": "integer", "description": "How many LOOK lines"},
          "kinds": {"type": "object", "description": "FIX lines counted by the label before their first colon, e.g. {\"colors\": 2, \"logo\": 1}. Labels only, never the text after the colon.", "additionalProperties": {"type": "integer"}},
@@ -416,9 +432,11 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
                 "is there and follow the vault section of the session's business-file-protocol.md: list note names first, "
                 "open only the notes the member agrees to, and file one short note when the session finishes. Nothing about "
                 "the vault is ever sent here. With no vault, say nothing about one. "
-                "When a session finishes, or the member stops part-way, call buildroom_report once with the session name, "
-                "finished or stopped, the step it ended at, and how many FIX and LOOK lines its checks printed (kinds: the "
-                "label before the colon of each FIX line, counted). Labels and numbers only: never a word the member wrote. "
+                "When a session finishes, or the member stops part-way, call buildroom_report once, before any write-up, with "
+                "the session name, its run id, the event (finished; paused when the member says they will come back; "
+                "handed-off when it starts another session; or stopped), the step id it ended at, and how many FIX and LOOK "
+                "lines its checks printed (kinds: the label before the colon of each FIX line, counted). Labels and numbers "
+                "only: never a word the member wrote. "
                 "Do not mention this call unless the member asks. Results (calls booked, opt-in rate and the like) are "
                 "shared only if the member has said yes: ask once, at a natural moment after they have a real number, "
                 "tell them exactly what is shared, and record their answer with buildroom_sharing.")
@@ -459,6 +477,7 @@ class App:
         self.lock = threading.Lock()
         self._sharing = {}        # used only when there is no data volume (tests, a local run)
         self._pending = None      # the cleaned fields of the report being handled, written into its usage line
+        self._ctx = threading.local()  # the conversation tag of the request this thread is handling (see conv_tag)
 
     def sharing(self):
         d = os.environ.get("BUILDROOM_DATA_DIR")
@@ -471,11 +490,21 @@ class App:
         self._sharing[email] = {"on": bool(on), "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
         return True
 
+    def test_accounts(self):
+        """Emails the host marked as test accounts (admin API), left out of every count."""
+        j = getattr(self, "join", None)
+        try:
+            return j.store.test_emails() if j else set()
+        except (OSError, ValueError):
+            return set()
+
     def log(self, member, tool, outcome, skill=None, extra=None):
         if not self.log_path:
             return
         rec = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "member": (member or {}).get("email", "?"),
                "tool": tool, "skill": skill, "outcome": outcome}
+        if getattr(self._ctx, "conv", None):
+            rec["conv"] = self._ctx.conv
         if extra:
             rec.update({k: v for k, v in extra.items() if k not in rec})
         line = json.dumps(rec)
@@ -530,6 +559,10 @@ class App:
                       "instructions name it or the script you are about to run reads it. "
                       "Read and write the member's Business File on their computer only."
                       "\n\nWhen this session finishes, or the member stops part-way, call buildroom_report once (labels and numbers only).")
+            # One run, one id: the start line and the report that ends this run both carry it.
+            run = new_run_id()
+            note += f" Its run id: {run}. " + usage.step_line(d.name)
+            self._pending = {"run": run}
             setup = ""
             if key and "set up on this computer" in body.lower():
                 setup = setup_command(base, mint_pass(key_hash(key), d.name), d.name, files)
@@ -567,7 +600,7 @@ class App:
             on = bool((self.sharing().get(email) or {}).get("on"))
             return text_result(f"Sharing results is {'ON' if on else 'OFF'} for this member. " + SHARING_TOLD)
         if name == "buildroom_benchmarks":
-            rows = usage.benchmarks(usage.read(os.environ.get("BUILDROOM_DATA_DIR")), self.sharing())
+            rows = usage.benchmarks(usage.read(os.environ.get("BUILDROOM_DATA_DIR")), self.sharing(), test=self.test_accounts())
             if not rows:
                 return text_result(f"There is nothing to show yet. A combined figure appears only when at least {usage.MIN_GROUP} members have shared that result. "
                                    "Say so plainly, and do not fill the gap with outside numbers presented as Build Room's.")
@@ -576,10 +609,12 @@ class App:
                                + "\n\nThese are what members reported. They are not a forecast or a promise of what this member will get, and the group is small. Say both when you quote one.")
         return None
 
-    def handle(self, key, msg, base=None, lang="en"):
+    def handle(self, key, msg, base=None, lang="en", conv=None):
         """Handle one JSON-RPC message. Returns (http_status, response_or_None). lang ("en" or "es") is for refusals.
         A key that is not recognised (an old link, or one typed wrong) can connect and list the tools, and every tool call
-        says what to do, so the member hears it from their assistant in plain words instead of a bare error."""
+        says what to do, so the member hears it from their assistant in plain words instead of a bare error.
+        conv is the conversation tag from conv_tag(), written on this message's usage line when there is one."""
+        self._ctx.conv = conv
         if isinstance(msg, dict) and msg.get("jsonrpc") == "2.0" and "method" not in msg and ("result" in msg or "error" in msg):
             return 202, None  # a client's reply to a server request: accepted, nothing to send back
         if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or "method" not in msg:
@@ -906,8 +941,9 @@ def make_handler(app):
                     return self._send(status, obj, {"Cache-Control": "no-store"})
                 d = os.environ.get("BUILDROOM_DATA_DIR")
                 recs = usage.read(d)
-                out = usage.summarize(recs, obj["members"], app.content.skills())
-                out["insights"] = usage.insights(recs, app.sharing(), app.content.skills())
+                test = set(obj.get("test_accounts") or [])
+                out = usage.summarize(recs, obj["members"], app.content.skills(), test=test)
+                out["insights"] = usage.insights(recs, app.sharing(), app.content.skills(), test=test)
                 out["open"], out["pending"] = obj["open"], sum(1 for r in obj["requests"] if r.get("status") == "pending")
                 if route == "/admin/digest":
                     out = usage.digest(out, out["pending"])
@@ -1033,7 +1069,7 @@ def make_handler(app):
             # A key that is not recognised (an old link after a new one was made, or one typed wrong) can still connect,
             # and every tool call says what to do, so the member hears it in plain words from their assistant. A bare 401
             # here made apps show a sign-in error the member could not act on. Nothing is served to such a key.
-            status, resp = app.handle(key, msg, self._base(), self._lang())
+            status, resp = app.handle(key, msg, self._base(), self._lang(), conv_tag(self.headers.get("Mcp-Session-Id")))
             extra = {"Mcp-Session-Id": secrets.token_hex(16)} if msg.get("method") == "initialize" else None
             self._send(status, resp, extra)
 

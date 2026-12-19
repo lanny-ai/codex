@@ -58,7 +58,7 @@ Now cross-check. Hold the Compass against what the file already says (§1 what t
    - **§17 Founder Compass** — the statement; top three values; life philosophy in one sentence; personality pattern in plain words; zone of genius; spark zone; drain zone; blind spots; unique truth; communication style (how they talk when they're at their best, for every copy session); the full document's filename. Status `complete`.
    - **§13 Build Plan** — one `captured` row only if Phase 3 produced a direction, with the session that builds it as the next step.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the founder's use: "Drop this into any thread and ask, is this right for me? Every Build Room session reads it now, so your emails, pages and plans will sound like you and stay out of your drain zone. Redo it when your circumstances change."
 
 ## Voice & Style Rules

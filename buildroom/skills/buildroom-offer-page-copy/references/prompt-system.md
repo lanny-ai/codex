@@ -85,8 +85,9 @@ Villain statement:
 
 SOCIAL PROOF YOU HAVE:
 Client result(s): [specific — numbers, timeframe, before/after]
-If no testimonials yet: describe a realistic, representative result
-and mark it as [composite result based on typical client outcomes]
+Only real clients, in their own words, with their permission to use them.
+If you have none yet: write NONE. The page then carries the placeholder
+[Client result goes here: get permission first], never a made-up, "typical" or composite result.
 
 YOUR CREDIBILITY ANCHOR:
 The one fact about your experience that makes you the right person
@@ -215,24 +216,24 @@ PROMPT 4 — SOCIAL PROOF + CREDIBILITY SECTION
 Write the complete proof and credibility sections.
 
 [SECTION: PROOF INTRODUCTION]
-2-3 sentences. Frame the results below as typical, not exceptional.
-Explain WHY these results happen — the mechanism, not just the outcome.
+2-3 sentences. Explain WHY these results happened: the mechanism, not just
+the outcome. Never call a result typical unless I have the numbers to show it.
 This section makes the upcoming testimonials feel inevitable, not lucky.
 
 [SECTION: TRANSFORMATION PROOF BLOCKS]
-Using the client results I provided, write 2-3 structured proof blocks.
-Each block format:
+Write one structured proof block for each client result I provided,
+two or three at most. Each block format:
 
-━━ [CLIENT TYPE — not their name unless you have permission]
-BEFORE: [Specific situation when they started — 1-2 sentences]
-THE RESULT: [Bold, specific — numbers, timeframe, clear before/after]
-WHAT THEY SAID: [Paraphrase their experience in their own voice — 2-3 sentences.
-                 If this is a composite: there is no client to quote. Leave this line out
-                 and keep the label [composite result based on typical client outcomes]
-                 on the block. Never write a composite as something a client said.]
+━━ [CLIENT TYPE: not their name unless you have permission]
+BEFORE: [Specific situation when they started: 1-2 sentences]
+THE RESULT: [Bold, specific: their numbers, timeframe, clear before/after]
+WHAT THEY SAID: [Their own words, exactly as they said or wrote them, with
+                 their permission recorded. Never written or improved for them.]
 
-If I haven't provided real testimonials: write 2 template blocks with
-[BRACKETS] showing exactly what to fill in, then give me:
+Never write a composite, a "typical client" or an invented result, quote
+or case, even with a label. For each result I have not provided, the block
+is this placeholder, exactly: [Client result goes here: get permission first]
+Then give me:
 3 specific questions to ask a current client to generate a powerful
 transformation testimonial in 10 minutes.
 
@@ -240,8 +241,8 @@ transformation testimonial in 10 minutes.
 3 sentences. The single most credibility-building fact about you
 for this specific offer — experience, niche track record, unique background.
 Written as social proof, not biography.
-Not "I've been in business for 10 years" — but "I've helped 47 [specific type]
-businesses [specific result] in the last [timeframe]."
+Not "I've been in business for [years]" but "I've helped [number] [specific type]
+businesses [specific result] in the last [timeframe]", with my real numbers only.
 Apply the Hopkins reason-why: give the mechanism, not just the claim.
 
 ---

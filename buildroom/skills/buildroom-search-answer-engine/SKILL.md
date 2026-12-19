@@ -125,7 +125,7 @@ One long-form answer video every two to four weeks for Google's AI surfaces and 
    - **§13 Build Plan** — one `captured` row per missing asset (a service page, the About page, Search Console verification, text consent at booking, a reviewer for a regulated topic, a YouTube brief), each a single line pointing to `search/`; update an existing row for the same asset instead of adding another.
    - **§8 Session Log** — one row per working session; ask for the 1–5 rating.
    - **Size check:** over about 2,500 words, say so and offer to distil.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close: the next question from the map with its draft day, the week's 30-minute profile list, the first check date, a note that a member who runs only the profile keeps §21 `provisional` on purpose (so the navigator's provisional routing is not a nag), and what to say next ("Search week" each week; "Am I showing up in ChatGPT?" monthly; "Fix my Google Business Profile" when the score drops).
 
 ## Voice & Style Rules

@@ -140,6 +140,8 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 
 **2026-12-19, program weeks removed from the Build Room source.** The Copy Engine, Signature Offer and Positioning & Messaging were reworked, and every prompt and knowledge file that still said "Week 2", "April, Week 2", "Wednesday's session" or "loaded into Claude Cowork?" now names the session instead. The 75 edits whose Build Room text no longer exists were removed, because the source now says what they said for Studio. The signature-offer knowledge base no longer needs its exception to the numbered-week leak pattern, so that exception is gone too. `payments.patch` is unchanged.
 
+**2026-12-19, session reporting and lighter endings.** The navigator's program map no longer says which month and weeks the Source Watcher and Second Brain were taught in, so the two edits that removed that wording for Studio are gone. The connector now hands out a run id, takes four end states and leaves test accounts out of the owner's numbers; none of it needs an edit. `payments.patch` was rebuilt by a three-way merge onto the new `server.py`, `join.py` and connector tests: its changes are the same, only their line positions moved.
+
 ## Adding to it later
 
 - **A new Build Room tool** needs nothing. It is picked up by the next build.
