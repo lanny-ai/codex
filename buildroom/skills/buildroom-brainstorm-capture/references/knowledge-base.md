@@ -101,7 +101,7 @@ DECISION. "We'll respond faster" is filed as a decision, nobody
 writes the SOP, and nothing changes. When an outcome contains the
 word "every" or "whenever" or "each time," it is a process.
 
-FRAMEWORK 3 — THE PROTO-SOP (from the SOP Creator, Week 1)
+FRAMEWORK 3 — THE PROTO-SOP (from the SOP Creator)
 ──────────────────────────────────────────────────────────
 
 A process outcome is captured in the same shape the SOP Creator
@@ -301,9 +301,9 @@ PRINCIPLE 9: THE FILE CARRIES ROWS, THE LOG CARRIES DETAIL
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: BONUS_BRAINSTORM_CAPTURE_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 BUILD ROOM · AI MOMENTUM LABS · ANYTIME TOOL · STEP 1 OF 2

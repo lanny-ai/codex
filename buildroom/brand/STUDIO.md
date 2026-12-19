@@ -17,7 +17,7 @@ python3 buildroom/tests/studio/run_tests.py --quick
 ## What the build step does
 
 1. **Takes the files that make the product.** The 43 tools, the shared files, the blank customer file, the connector, the tests, the zip builder and the few documents the tests read. The list is `include` in the brand file.
-2. **Applies the audited edits.** Over 120 exact pieces of Build Room text that Studio drops or rewords (the live-program audit, below). Each one names its file, the exact text, the new text and the reason. If Build Room later changes one of those sentences, the Studio build stops and shows which edit to look at. A wording change cannot slip through unreviewed.
+2. **Applies the audited edits.** About 50 exact pieces of Build Room text that Studio drops or rewords (the live-program audit, below). Each one names its file, the exact text, the new text and the reason. If Build Room later changes one of those sentences, the Studio build stops and shows which edit to look at. A wording change cannot slip through unreviewed.
 3. **Protects the names that must not change** (`keep`, below).
 4. **Applies the rules** to every file and every file name, in order: the product name, the customer's file, the tool names, member to builder, the domain.
 5. **Checks for leaks** (`forbidden`): the Build Room name in any spelling, its web address, "member", "Business File", the room code, the host, the community, live sessions, the monthly calendar, the Build Room logo.
@@ -60,7 +60,7 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 
 **The program itself.** The navigator and its map described "a monthly-theme, weekly-session program" and "guided weekly builds". Studio says a set of guided builds, run whenever the builder chooses. The table of live sessions kept as notes is dropped. "Themes on the 2026 roadmap (sessions arriving through the year)" becomes "Themes with no tool yet", and Studio promises nothing about what arrives when.
 
-**The monthly calendar.** About a dozen tools were first taught as weeks of a month. Their notes said things like "from Week 1", "Week 2 builds on this", "this closes the Operations month", "May's theme drops next week". 73 edits replace each with the name of the tool it meant, or remove it. The headers "BUILD ROOM · AI MOMENTUM LABS · APR WEEK 1" lose the week.
+**The monthly calendar.** About a dozen tools were first taught as weeks of a month. Their notes said things like "from Week 1", "Week 2 builds on this", "this closes the Operations month", "May's theme drops next week". Build Room no longer runs on program weeks either, so since 2026-12-19 the Build Room source itself names the session it meant ("the Signature Offer session") and the edits that did this for Studio are gone. The rules still turn any old header such as "BUILD ROOM · AI MOMENTUM LABS · APR WEEK 1" into a Studio one, and the leak check still catches a numbered week.
 
 **The community and live sessions.** "Post your offer page in the Build Room community", "Bring your Deliverables Stack to Wednesday's session, we refine live" and "Need help? Ask in the Build Room" are dropped or point to the AI Momentum Studio team. Jenn keeps her credit for the Continuity System, without the words "community member".
 
@@ -137,6 +137,8 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 ## Build notes
 
 **2026-12-14, the YouTube Engine (the 50th tool).** It ships in Studio with no change to the brand file: `include` takes all of `skills/` and `tests/`, so the tool and its suite `youtube` are picked up by the build. No `edits` entry and no overlay change were needed, and `payments.patch` still applies. The connector's release notes tool now returns the newest rows down to the newest download (three rows today), which the overlay does not touch. The three failures the Studio test run shows on main are unchanged, and none come from this tool: the leak check on four Social Engine lines, its paired check, and the Social suite on the Studio output. Two things in the tool are said plainly to builders as not confirmed: the scorecard's export reader is tolerant and its header names were never checked against a real YouTube Studio export, and the GoHighLevel drafts are beta and ran only against a stand-in, never a real account.
+
+**2026-12-19, program weeks removed from the Build Room source.** The Copy Engine, Signature Offer and Positioning & Messaging were reworked, and every prompt and knowledge file that still said "Week 2", "April, Week 2", "Wednesday's session" or "loaded into Claude Cowork?" now names the session instead. The 75 edits whose Build Room text no longer exists were removed, because the source now says what they said for Studio. The signature-offer knowledge base no longer needs its exception to the numbered-week leak pattern, so that exception is gone too. `payments.patch` is unchanged.
 
 ## Adding to it later
 
