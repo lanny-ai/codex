@@ -3,11 +3,11 @@ AUTOMATION & FUNNELS — PROMPT SYSTEM
 Step 2 of 2 · Load AFTER the Knowledge Base
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-AI Momentum Studio
+AI Momentum Studio · Funnel Map session
 
 BEFORE YOU START
 ───────────────────
-✅ Knowledge Base loaded into Claude Cowork?
+✅ Knowledge Base read?
 ✅ Your ICA profile and offer details within reach?
 
 This week you are building your first (or first properly mapped) funnel.
@@ -328,5 +328,5 @@ It has to go live to become perfect.
 A live funnel with real data beats a perfect funnel in draft every time.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 2 OF 2
+AI MOMENTUM STUDIO · AI MOMENTUM LABS · FUNNEL MAP · STEP 2 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

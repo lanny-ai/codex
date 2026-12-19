@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Your business on one page: the page a builder gets at the end of their first session.
 
-  onepage.py check LEDGER.json [--words WORDS.json] [--business-file FILE]
-  onepage.py build LEDGER.json OUT.html [--words WORDS.json] [--business-file FILE] [--next "sentence to say next"] [--why "what that session does, in plain words"]
+  onepage.py check LEDGER.json [--words WORDS.json] [--business-file FILE] [--lang es]
+  onepage.py build LEDGER.json OUT.html [--words WORDS.json] [--business-file FILE] [--next "sentence to say next"] [--why "what that session does, in plain words"] [--lang es]
 
 The page shows what the builder said, in their own words, from the ledger's builder and Studio File findings.
 Nothing found on a page or in a file, and nothing guessed, is shown as theirs.
@@ -13,6 +13,9 @@ They are shown as drafted, never as the builder's words, and are refused if they
 did not give (in digits or in words), a claim about them they did not make (certified, insured, trusted, best),
 a guarantee or a promise of an outcome, or a line the builder retired. A bio is refused unless
 the builder has given their background or their story.
+
+--lang es writes the page in Spanish, for a builder who speaks Spanish, and makes the check also read Spanish numbers,
+claims and promises. The builder's own words are shown as they gave them, in either language.
 
 One self-contained file. It works offline and prints cleanly. Standard library only.
 """
@@ -37,6 +40,55 @@ LABELS = {"sentence": ("In one sentence", "For when someone asks what you do."),
           "paragraph": ("In one paragraph", "For a flyer, a card or a note to a new client."),
           "bio": ("A short bio", "For a profile or anywhere someone asks about you.")}
 HEAD = ("1.what_i_do", "1.who_i_serve", "1.core_result")
+# The same checks for a draft written in Spanish (--lang es). They are added to the English ones, never in place of them.
+NUMBER_WORD_ES = re.compile(r"\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|"
+                            r"cien|cientos|mil|miles|millones?|docenas?|d[eé]cadas?|varios|varias|incontables|muchos a[nñ]os)\b", re.I)
+CLAIM_WORD_ES = re.compile(r"\b(certificad[oa]s?|licenciad[oa]s?|asegurad[oa]s?|acreditad[oa]s?|premiad[oa]s?|premios?|confiables?|de confianza|mejor(es)?|l[ií]der(es)?|"
+                           r"expert[oa]s?|especialistas?|profesional(es)?|comprobad[oa]s?|de clase mundial|n[uú]mero uno|experimentad[oa]s?|calificad[oa]s?|"
+                           r"a[nñ]os de experiencia|resultados)\b", re.I)
+PROMISE_ES = re.compile(r"\b(garant[ií]as?|garantizad[oa]s?|garantiz\w*|reembolso\w*|devoluci[oó]n|te devuelvo|le devolvemos|te devolvemos|sin riesgo|no pagas|"
+                        r"no paga nada|te lo prometo|prometo|prometemos|duplica\w*|triplica\w*)\b", re.I)
+COMMON_ES = set("""para personas persona cuando donde porque sobre todos todas cada desde hasta entre durante mientras tambien siempre nunca nuestro nuestra
+nuestros nuestras ellos ellas usted ustedes trabajo trabaja trabajar negocio negocios hacer hacen tiene tienen tengo puedo puede pueden quiero quieren
+necesitan necesita alguien mucho mucha muchos muchas otro otra otros otras mismo misma tiempo meses semana semanas ayudo ayuda ayudar ayudamos
+cliente clientes llamar llama dueños dueñas gente""".split())
+# Everything the page says, in English and in Spanish. The builder's own words are never translated.
+PAGE = {
+    "en": {"lang": "en", "title": "{name} on one page", "eyebrow": "AI Momentum Studio · Your business on one page", "h1": "{name},<br><em>in your own words.</em>",
+           "cover": "The boxes are what you said or confirmed, in your words. Anything written for you is marked as a draft.", "asof": " As of {date}.",
+           "head": {"1.what_i_do": "What I do", "1.who_i_serve": "Who it is for", "1.core_result": "What they get"},
+           "count": {1: "One way", 2: "Two ways", 3: "Three ways"}, "ways": "{count} to say what you do",
+           "drafts": "Written only from what you told me. They are drafts: change anything that does not sound like you.",
+           "nobio": " A short bio comes later, once you have said something about your background.",
+           "tag": "Drafted for you", "copy": "Copy", "copied": "Copied", "mine": " (my wording; you said it looks right)", "none": "None",
+           "titles": {"Your offer": "What you sell", "Your client": "Who you sell to", "You and your business": "You and your business"},
+           "comes": "What comes next", "told": "You have told me {n} things about your business so far. That is enough to start. ",
+           "next_works": "The next build works out {what}.", "later": "Later sessions fill in the rest, one piece at a time.", "and": " and ",
+           "you": {"2.profile": "who your best client is", "2.pains": "what they struggle with", "2.dream": "what they want", "2.objections": "why they hesitate"},
+           "todo": "What to do next", "step": "One step. Start a new conversation with Claude and say this:", "print": "Print or save as PDF",
+           "foot": "AI Momentum Studio, from AI Momentum Labs. This page is a file on your own computer. Nothing on it was published or sent, and nothing on it promises results."},
+    "es": {"lang": "es", "title": "{name} en una página", "eyebrow": "AI Momentum Studio · Tu negocio en una página", "h1": "{name},<br><em>con tus propias palabras.</em>",
+           "cover": "Los recuadros son lo que dijiste o confirmaste, con tus palabras. Todo lo que se escribió para ti está marcado como borrador.", "asof": " Al {date}.",
+           "head": {"1.what_i_do": "Lo que hago", "1.who_i_serve": "Para quién es", "1.core_result": "Lo que obtienen"},
+           "count": {1: "Una forma", 2: "Dos formas", 3: "Tres formas"}, "ways": "{count} de decir a qué te dedicas",
+           "drafts": "Escritas solo a partir de lo que me dijiste. Son borradores: cambia todo lo que no suene a ti.",
+           "nobio": " Una biografía corta vendrá después, cuando hayas contado algo de tu experiencia.",
+           "tag": "Redactado para ti", "copy": "Copiar", "copied": "Copiado", "mine": " (mis palabras; dijiste que está bien)", "none": "Ninguna",
+           "titles": {"Your offer": "Lo que vendes", "Your client": "A quién le vendes", "You and your business": "Tú y tu negocio"},
+           "comes": "Lo que sigue", "told": "Hasta ahora me has contado {n} cosas sobre tu negocio. Es suficiente para empezar. ",
+           "next_works": "La próxima sesión define {what}.", "later": "Las siguientes sesiones completan el resto, una parte a la vez.", "and": " y ",
+           "you": {"2.profile": "quién es tu mejor cliente", "2.pains": "lo que les cuesta", "2.dream": "lo que quieren", "2.objections": "por qué dudan"},
+           "todo": "Qué hacer ahora", "step": "Un paso. Empieza una conversación nueva con Claude y di esto:", "print": "Imprimir o guardar como PDF",
+           "foot": "AI Momentum Studio, de AI Momentum Labs. Esta página es un archivo en tu propia computadora. Nada de lo que contiene se publicó ni se envió, y nada promete resultados."},
+}
+LABELS_ES = {"sentence": ("En una frase", "Para cuando alguien te pregunta a qué te dedicas."),
+             "paragraph": ("En un párrafo", "Para un folleto, una tarjeta o una nota a un cliente nuevo."),
+             "bio": ("Una biografía corta", "Para un perfil o donde alguien pregunte por ti.")}
+PLAIN_ES = {"3.deliverables": "Lo que recibe un cliente", "2.pains": "Lo que les cuesta", "2.profile": "Mi mejor cliente", "2.dream": "Lo que quieren",
+            "2.trigger": "Lo que los hace actuar", "2.objections": "Por qué dudan", "2.negative": "A quién no atiendo", "3.structure": "Cómo funciona el trabajo",
+            "1.price": "Precio", "1.booking": "Cómo se agenda o se compra", "x.credentials": "Mi experiencia", "x.story": "Por qué empecé", "1.lead_sources": "Cómo me encuentran",
+            "3.promise": "Mi promesa", "4.alternative": "Qué harían sin mí", "3.typical_result": "Un resultado típico", "3.offer_name": "Mi oferta", "1.tools": "Herramientas",
+            "3.guarantee": "Garantía"}
 # The ledger's labels are written for the session. These are written for the builder.
 PLAIN = {"3.deliverables": "What a client receives", "2.pains": "What they struggle with", "2.profile": "My best client", "2.dream": "What they want",
          "2.trigger": "What makes them act", "2.objections": "Why they hesitate", "2.negative": "Who I turn away", "3.structure": "How the work runs",
@@ -44,7 +96,9 @@ PLAIN = {"3.deliverables": "What a client receives", "2.pains": "What they strug
          "3.promise": "My promise", "4.alternative": "What they would do without me", "3.typical_result": "A typical result", "3.offer_name": "My offer", "1.tools": "Tools"}
 
 
-def label(key):
+def label(key, lang="en"):
+    if lang == "es" and key in PLAIN_ES:
+        return PLAIN_ES[key]
     return PLAIN.get(key, dz.FIELD[key][2])
 
 
@@ -63,19 +117,20 @@ would your yours mine myself work works working help helps helping make makes ma
 like want wants people person someone anyone everyone thing things time times month months week weeks year years today each call called business""".split())
 
 
-def unfamiliar(d, words):
+def unfamiliar(d, words, lang="en"):
     """Words in a draft that appear in nothing the builder said. Not a refusal: a list for the session to justify, one by one."""
     stem = lambda w: re.sub(r"(ings?|ed|es|s|e|ly)$", "", w) if len(w) > 5 else w  # noqa: E731
     theirs = {stem(w) for w in re.findall(r"[a-z]{5,}", (said(d) + " " + str(d.get("subject", "")) + " " + str(d.get("owner", ""))).lower())}
     out = {}
     for k, v in (words or {}).items():
-        new = sorted({w for w in re.findall(r"[a-z]{5,}", str(v).lower()) if w not in COMMON and stem(w) not in theirs})
+        common = COMMON | (COMMON_ES if lang == "es" else set())
+        new = sorted({w for w in re.findall(r"[a-z]{5,}", str(v).lower()) if w not in common and stem(w) not in theirs})
         if new:
             out[k] = new
     return out
 
 
-def word_problems(d, words, retired=()):
+def word_problems(d, words, retired=(), lang="en"):
     out = []
     if not isinstance(words, dict):
         return ['the words file must be an object: {"sentence": ..., "paragraph": ..., "bio": ...}']
@@ -100,7 +155,14 @@ def word_problems(d, words, retired=()):
         cw = sorted({m.group(0).lower() for m in CLAIM_WORD.finditer(v) if m.group(0).lower() not in theirs})
         if cw:
             out.append(f"{k}: makes a claim the builder did not make ({', '.join(cw)}). Use their words, or leave it out")
-        if PROMISE.search(v):
+        if lang == "es":
+            nw = sorted({m.group(0).lower() for m in NUMBER_WORD_ES.finditer(v) if m.group(0).lower() not in theirs})
+            if nw:
+                out.append(f"{k}: carries a number or amount the builder did not give ({', '.join(nw)})")
+            cw = sorted({m.group(0).lower() for m in CLAIM_WORD_ES.finditer(v) if m.group(0).lower() not in theirs})
+            if cw:
+                out.append(f"{k}: makes a claim the builder did not make ({', '.join(cw)}). Use their words, or leave it out")
+        if PROMISE.search(v) or (lang == "es" and PROMISE_ES.search(v)):
             out.append(f"{k}: reads as a guarantee or a promise of an outcome. That is the builder's to write")
         if re.search(r"[\"“][^\"”]{12,}[\"”]", v):
             out.append(f"{k}: no quotation marks. Nobody's words are quoted here")
@@ -177,23 +239,25 @@ var p=document.getElementById("print");if(p)p.addEventListener("click",function(
 """
 
 
-def build(d, words=None, next_phrase="", why=""):
-    name = str(d.get("subject") or "Your business")
-    o = [f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(name)} on one page</title><style>{CSS}</style></head><body>']
-    o.append(f'<header class="cover"><div class="wrap"><div class="eyebrow">AI Momentum Studio · Your business on one page</div><h1>{E(name)},<br><em>in your own words.</em></h1>'
-             f'<p>The boxes are what you said or confirmed, in your words. Anything written for you is marked as a draft.{" As of " + E(str(d["date"])) + "." if d.get("date") else ""}</p></div></header><div class="edge"></div><main class="wrap">')
-    head = [({"1.what_i_do": "What I do", "1.who_i_serve": "Who it is for", "1.core_result": "What they get"}[k], dz.best(own(d, k))["value"]) for k in HEAD if own(d, k)]
+def build(d, words=None, next_phrase="", why="", lang="en"):
+    t = PAGE["es" if lang == "es" else "en"]
+    labels = LABELS_ES if lang == "es" else LABELS
+    name = str(d.get("subject") or ("Tu negocio" if lang == "es" else "Your business"))
+    o = [f'<!doctype html><html lang="{t["lang"]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(t["title"].format(name=name))}</title><style>{CSS}</style></head><body>']
+    o.append(f'<header class="cover"><div class="wrap"><div class="eyebrow">{E(t["eyebrow"])}</div><h1>{t["h1"].format(name=E(name))}</h1>'
+             f'<p>{E(t["cover"])}{E(t["asof"].format(date=str(d["date"]))) if d.get("date") else ""}</p></div></header><div class="edge"></div><main class="wrap">')
+    head = [(t["head"][k], dz.best(own(d, k))["value"]) for k in HEAD if own(d, k)]
     if head:
         o.append('<div class="trio">' + "".join(f'<div class="big"><div class="k">{E(l)}</div><p>{E(str(v))}</p></div>' for l, v in head) + '</div>')
     if words:
         n = sum(1 for k in ("sentence", "paragraph", "bio") if words.get(k))
-        count = {1: "One way", 2: "Two ways", 3: "Three ways"}.get(n, "Ways")
-        o.append(f'<section><h2>{count} to say what you do</h2><p class="sub">Written only from what you told me. They are drafts: change anything that does not sound like you.'
-                 + ("" if words.get("bio") else " A short bio comes later, once you have said something about your background.") + '</p><div class="say3">')
+        count = t["count"].get(n, "Formas" if lang == "es" else "Ways")
+        o.append(f'<section><h2>{E(t["ways"].format(count=count))}</h2><p class="sub">{E(t["drafts"])}'
+                 + ("" if words.get("bio") else E(t["nobio"])) + '</p><div class="say3">')
         for k in ("sentence", "paragraph", "bio"):
             if words.get(k):
-                o.append(f'<div class="way"><div class="t"><h3>{LABELS[k][0]}</h3><span class="tag">Drafted for you</span></div><p class="for">{LABELS[k][1]}</p>'
-                         f'<p class="w" id="w-{k}">{E(str(words[k]).strip())}</p><button class="copy" type="button" data-copy="w-{k}">Copy</button></div>')
+                o.append(f'<div class="way"><div class="t"><h3>{E(labels[k][0])}</h3><span class="tag">{E(t["tag"])}</span></div><p class="for">{E(labels[k][1])}</p>'
+                         f'<p class="w" id="w-{k}">{E(str(words[k]).strip())}</p><button class="copy" type="button" data-copy="w-{k}">{E(t["copy"])}</button></div>')
         o.append('</div></section>')
     shown = set(HEAD)
     for title, keys in dz.INTERVIEW:
@@ -205,31 +269,30 @@ def build(d, words=None, next_phrase="", why=""):
             if not fs:
                 continue
             shown.add(key)
-            mine = lambda f: " (my wording; you said it looks right)" if f.get("guess_ok") else ""  # noqa: E731
-            vals = list(dict.fromkeys(("None" if f.get("absent") else str(f["value"])) + mine(f) for f in (fs if dz.FIELD[key][4] else [dz.best(fs)])))
+            mine = lambda f: t["mine"] if f.get("guess_ok") else ""  # noqa: E731
+            vals = list(dict.fromkeys((t["none"] if f.get("absent") else str(f["value"])) + mine(f) for f in (fs if dz.FIELD[key][4] else [dz.best(fs)])))
             body = f"<p>{E(vals[0])}</p>" if len(vals) == 1 else "<ul>" + "".join(f"<li>{E(v)}</li>" for v in vals) + "</ul>"
-            cards.append(f'<div class="card"><div class="k">{E(label(key))}</div>{body}</div>')
+            cards.append(f'<div class="card"><div class="k">{E(label(key, lang))}</div>{body}</div>')
         if cards:
-            o.append(f'<section><h2>{E({"Your offer": "What you sell", "Your client": "Who you sell to"}.get(title, title))}</h2><div class="grid">{"".join(cards)}</div></section>')
+            o.append(f'<section><h2>{E(t["titles"].get(title, title))}</h2><div class="grid">{"".join(cards)}</div></section>')
     # Not a list of homework and not a grade: the few things the next build works out, leaving out anything they chose to skip.
     skipped = set(d.get("skipped") or [])
-    YOU = {"2.profile": "who your best client is", "2.pains": "what they struggle with", "2.dream": "what they want", "2.objections": "why they hesitate"}
-    coming = [YOU[k] for k in YOU if k not in shown and k not in skipped]
+    coming = [t["you"][k] for k in t["you"] if k not in shown and k not in skipped]
     answered = len(shown)
-    o.append('<section><h2>What comes next</h2><div class="open">' + f'You have told me {answered} things about your business so far. That is enough to start. '
-             + (f'The next build works out {E(", ".join(coming[:-1]) + " and " + coming[-1])}.' if len(coming) >= 2 else 'Later sessions fill in the rest, one piece at a time.') + '</div></section>')
+    o.append(f'<section><h2>{E(t["comes"])}</h2><div class="open">' + E(t["told"].format(n=answered))
+             + (E(t["next_works"].format(what=", ".join(coming[:-1]) + t["and"] + coming[-1])) if len(coming) >= 2 else E(t["later"])) + '</div></section>')
     if next_phrase:
-        o.append(f'<section><div class="next"><h2>What to do next</h2><p>One step. Start a new conversation with Claude and say this:</p><div class="phrase"><span id="nx">{E(next_phrase)}</span>'
-                 '<button class="copy noprint" type="button" data-copy="nx">Copy</button></div>' + (f'<p style="margin-top:14px">{E(why)}</p>' if why else "") + '</div></section>')
-    o.append('<section class="noprint"><button class="btn" id="print" type="button">Print or save as PDF</button></section>')
-    o.append(f'</main><footer class="wrap">AI Momentum Studio, from AI Momentum Labs. This page is a file on your own computer. Nothing on it was published or sent, and nothing on it promises results.</footer><script>{JS}</script></body></html>')
+        o.append(f'<section><div class="next"><h2>{E(t["todo"])}</h2><p>{E(t["step"])}</p><div class="phrase"><span id="nx">{E(next_phrase)}</span>'
+                 f'<button class="copy noprint" type="button" data-copy="nx">{E(t["copy"])}</button></div>' + (f'<p style="margin-top:14px">{E(why)}</p>' if why else "") + '</div></section>')
+    o.append(f'<section class="noprint"><button class="btn" id="print" type="button">{E(t["print"])}</button></section>')
+    o.append(f'</main><footer class="wrap">{E(t["foot"])}</footer><script>{JS.replace("Copied", t["copied"])}</script></body></html>')
     return "".join(o)
 
 
 def main():
     a = sys.argv[1:]
     opt = {}
-    for flag in ("--words", "--business-file", "--next", "--why"):
+    for flag in ("--words", "--business-file", "--next", "--why", "--lang"):
         if flag in a:
             k = a.index(flag)
             if k + 1 >= len(a):
@@ -238,6 +301,9 @@ def main():
             del a[k:k + 2]
     if len(a) < 2 or a[0] not in ("check", "build") or (a[0] == "build" and len(a) != 3):
         sys.exit(__doc__)
+    lang = opt.get("--lang", "en")
+    if lang not in ("en", "es"):
+        sys.exit("--lang is en or es")
     d = dz.load(a[1])
     retired = dz.retired_lines(opt["--business-file"]) if opt.get("--business-file") else []
     # A line the builder retired in this very session is in the ledger before any Studio File exists.
@@ -249,13 +315,13 @@ def main():
             words = json.loads(Path(opt["--words"]).read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
             sys.exit(f"Cannot read the words file: {e}")
-        probs += word_problems(d, words, retired)
+        probs += word_problems(d, words, retired, lang)
     if not any(own(d, k) for k in HEAD):
         probs.append("nothing here is the builder's own word yet. Ask the first questions before building a page")
     if a[0] == "check" or probs:
         for p in probs:
             print("FIX  " + p)
-        for k, new in (unfamiliar(d, words).items() if words else ()):
+        for k, new in (unfamiliar(d, words, lang).items() if words else ()):
             print(f"LOOK  {k}: these words are in nothing the builder said: {', '.join(new)}. Keep each only if it adds no fact, credential or claim of its own")
         if a[0] == "check":
             print(f"{len(probs)} to fix." + (" A clean check is not proof: it reads for numbers, claims and promises, not for meaning." if not probs else ""))
@@ -264,7 +330,7 @@ def main():
     if out.suffix.lower() != ".html":
         sys.exit("The output file must end in .html")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(build(d, words, opt.get("--next", ""), opt.get("--why", "")), encoding="utf-8")
+    out.write_text(build(d, words, opt.get("--next", ""), opt.get("--why", ""), lang), encoding="utf-8")
     print(f"Wrote {out}. Tell the builder to open it by double-clicking the file; it opens in their web browser.")
 
 

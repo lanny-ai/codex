@@ -3,7 +3,7 @@ KNOWLEDGE BASE: SOP CREATION & SYSTEMS DOCUMENTATION
 World-Class Frameworks, Research & Best Practices
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-AI Momentum Studio | Step 1 of 2
+AI Momentum Studio · SOP Creator session | Step 1 of 2
 AI Momentum Labs
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -374,7 +374,7 @@ Variance is scored but NOT multiplied in — it selects the format:
 THE PARETO RULE FOR SOPs
 In most service businesses, three to five processes generate the
 large majority of recurring errors and owner interruptions. Those
-are the month's work. Everything else waits.
+come first. Everything else waits.
 
 THE FOUR USUAL SUSPECTS in service businesses — start here unless
 the builder's own triage says otherwise:
@@ -461,10 +461,10 @@ cannot be scheduled, quoted, staffed, or delegated with confidence.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: SEPT_W1_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 1 OF 2
+AI MOMENTUM STUDIO · AI MOMENTUM LABS · SOP CREATOR · STEP 1 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

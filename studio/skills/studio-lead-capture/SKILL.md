@@ -299,11 +299,11 @@ Before closing, follow the protocol's session-end steps:
 - This produces persuasive copy, not deceptive copy. The offer must be genuinely good.
 - If the builder doesn't have proof or case studies, help them identify what credibility elements they CAN use (personal experience, empathy, logic, damaging admissions).
 - Don't water down with excessive hedging or disclaimers unless the builder specifically asks.
-- The best copy can't save a bad offer. If the builder's offer needs work, gently note this and recommend they revisit their offer first (the Signature Offer build).
+- The best copy can't save a bad offer. If the builder's offer needs work, gently note this and recommend they revisit their offer first (the Signature Offer session, `studio-signature-offer`).
 
 ## What This Skill Does NOT Do
 
-- It does not build the funnel structure (that's the Funnel Map build)
+- It does not build the funnel structure (that's the Funnel Map session, `studio-funnel-map`)
 - It does not build the follow-up email sequences inside the funnel (that's the `studio-decision-machine` skill, which writes §16)
 - It does not run Facebook ads, set up tracking pixels, or handle traffic generation
 - It connects to the Decision Machine but does not build the Decision Machine itself

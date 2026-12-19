@@ -90,7 +90,127 @@ def main():
           and all(x in match for x in ("Headline:", "Lead magnet:", "Thank-you next step:")) and not any(c in match for c in "\u2013\u2014"))
     check("spec: the two fields are recorded under version 1.11", "*Market sophistication* and *Belief to move*" in rd("BUSINESS-FILE-SPEC.md"))
     check("viewer: the sample file carries the fields", "**Market sophistication**" in rd("rollout/Business_File_Viewer.html"))
+    quality_pass(rd)
     print(f"\n{sum(RESULTS)}/{len(RESULTS)} checks passed")
+
+
+def quality_pass(rd):
+    """The 2026-12-19 quality pass: a useful draft fast, corrected guidance, and no program calendar."""
+    import re
+    skills = ROOT / "skills"
+
+    # ---- Copy Engine: the draft comes first
+    copy = rd("skills/studio-copy-engine/SKILL.md")
+    ph0 = copy.split("### Phase 0")[1].split("### Phase 1")[0]
+    ph1 = copy.split("### Phase 1")[1].split("### Phase 2")[0]
+    check("copy engine: at most two questions, and only when the draft cannot be written without them",
+          "Ask at most two questions, and only if the draft cannot be written without them" in ph0 and "one question at a time, only what no section answers" not in copy)
+    check("copy engine: the reply after the confirm holds the three-line plan and the full draft, with no yes asked in between",
+          "The reply after the builder confirms (or answers the last question) holds the whole first deliverable" in ph1 and "**The plan, three lines.**" in ph1
+          and "**The full draft**" in ph1 and 'No "shall I go ahead?"' in ph1 and "get a yes before drafting" not in copy)
+    check("copy engine: revisions are an optional follow-on that stops after two rounds",
+          "### Phase 3 — Optional revisions (a follow-on)" in copy and "**Stop after two rounds:**" in copy and "Iterate until it's ready to ship" not in copy)
+    done = copy.split("## When the Session Is Complete")[1]
+    check("copy engine: the finished point is the draft with its notes, and the report says so",
+          "That is the reply that delivers the draft and its notes." in done and "`finished` there, with the step `draft`" in done and "change neither" in done)
+    check("copy engine: composites are not written, even with a label",
+          "**No composites:**" in copy and "A composite keeps its" not in copy and "composite result based on typical client outcomes" not in copy)
+    ch = rd("skills/studio-copy-engine/references/channel-rules.md")
+    check("copy engine: the channel rules are in the foundation list and cover email, phone pages and single ads",
+          "references/channel-rules.md" in copy.split("## Prerequisites")[0] and "**Subject and preview, as a pair.**" in ch
+          and "**Write the first screen on a phone first.**" in ch and "[first phone screen ends here]" in ch and "**Personal attributes.**" in ch
+          and "Business owners over 45 who are tired of chasing leads" in ch.split("## 4.")[1] and "all fail" in ch)
+    src = ch.split("## Sources")[1]
+    check("copy engine: the email, ad-policy and endorsement facts carry their sources in the reference, not in the copy",
+          all(u in src for u in ("https://support.google.com/mail/answer/81126", "https://support.google.com/mail/answer/14229414",
+                                 "https://senders.yahooinc.com/best-practices", "https://transparency.meta.com/policies/ad-standards/objectionable-content/privacy-violations-personal-attributes/",
+                                 "https://www.law.cornell.edu/cfr/text/16/255.2", "https://www.law.cornell.edu/cfr/text/16/465.2", "https://www.law.cornell.edu/cfr/text/16/233.1"))
+          and "http" not in ch.split("## Sources")[0] and not re.search("[\u2013\u2014]", ch))
+    hal = sorted(skills.glob("*/references/halbert-writing-system.md"))
+    h = hal[0].read_text(encoding="utf-8") if hal else ""
+    check("halbert: every copy is the same file", len(hal) >= 10 and len({p.read_bytes() for p in hal}) == 1, len(hal))
+    check("halbert: no example models invented proof or an age call-out",
+          not any(x in h for x in ("97%", "$47,000", "over 45", "between 45 and 65", "$127,843", "2,347", "$2.3M", "7 new clients", "45-65", "Brian Kurtz says")))
+    check("halbert: the 4 U's are credited to Masterson and Bonner (AWAI), not to Halbert, with the source",
+          "not Halbert's own: it comes from Michael Masterson and Bill Bonner" in h and "https://www.awai.com/2001/06/a-review-of-the-4-us/" in h)
+    check("halbert: no composite clients, and a dollar value needs a real basis",
+          "No composites:" in h and "has actually sold that piece on its own at that price" in h and 'Total the value: "That\'s a total value of $X,XXX"' not in h)
+    check("kern: the invented statistic is gone from every copy",
+          all("437,892" not in p.read_text(encoding="utf-8") for p in skills.glob("*/references/kern-framework.md")))
+
+    # ---- Signature Offer: a one-page draft right after intake
+    off = rd("skills/studio-signature-offer/SKILL.md")
+    ops = rd("skills/studio-signature-offer/references/prompt-system.md")
+    okb = rd("skills/studio-signature-offer/references/knowledge-base.md")
+    check("signature offer: the one-page draft arrives by the builder's third reply when §1 and §2 are filled",
+          "**When the file has §1 and §2, the one-page draft arrives by the builder's third reply**" in off and "### Phase 1 — The one-page offer draft" in off
+          and "PROMPT 1 · THE ONE-PAGE OFFER DRAFT (right after intake)" in ops and "keep\ngoing: don't stop to ask" in ops)
+    check("signature offer: the five gated walls are cut, with the extras on request",
+          not any(x in ops for x in ("every single reason", "10 OUTCOME PROMISE VARIATIONS", "Design 3 tiers", "Design 3 guarantee options", "Write 3 versions:"))
+          and "Tiers only if I ask" in ops and "More versions only if I ask" in ops and "only if I ask." in ops.split("PROMPT 6")[1])
+    check("signature offer: Prospect Theory was 1979 and Kahneman's Nobel 2002",
+          "Nobel Prize 1979" not in okb and "Kahneman's Nobel Prize in Economic Sciences came in 2002" in okb and "https://www.nobelprize.org/prizes/economic-sciences/2002/press-release/" in okb)
+    check("signature offer: a pricier tier is anchoring; a decoy is an option nobody should prefer",
+          "decoy effect in action" not in ops and "THE DECOY EFFECT (Ariely" not in okb and "(decoy effect in action)" not in ops
+          and "that is anchoring. A decoy is an option nobody should\nprefer; never design one." in ops and "ANCHORING WITH A HIGHER TIER (not a decoy)" in okb
+          and "Huber, Payne & Puto" in okb and "decoy effect" not in off)
+    check("signature offer: no unsourced research or 'proven' claims, and the invented case study is gone",
+          not any(x in okb for x in ("Hormozi's research", "Counter-intuitive but proven", "The proven template", "CASE STUDY 3: The Decoy Effect", "Setsail")))
+    check("signature offer: no invented client result, and no dollar value per deliverable without a real basis",
+          "a real result (or realistic result)" not in ops and "[name] went from" not in ops and "Perceived standalone value ($)" not in ops
+          and "Write a dollar figure only with that basis" in ops and "16 CFR Part 233" in okb and "https://www.law.cornell.edu/cfr/text/16/233.1" in okb)
+    check("signature offer: delivery economics are checked against the income goal",
+          "PROMPT 2 · DELIVERY ECONOMICS" in ops and "THE INCOME CHECK" in ops and "§26 *Goals*" in off and "never pad the value stack instead" in off
+          and "DELIVERY ECONOMICS (five numbers, before the price is final)" in okb)
+    check("signature offer: a first offer is usually one offer; tiers are optional",
+          "A first offer is usually one offer; tiers only on request." in off and "A first offer is usually one offer at one price." in okb)
+    check("signature offer: real buyers test it before §3 is complete, and until then it is provisional",
+          "### Phase 3 — Test with real buyers" in off and "§3 is marked `complete` only after the test" in off and "Until then §3 is `provisional`" in off
+          and "PROMPT 7 · TEST IT WITH REAL BUYERS" in ops and "**Coming back with buyer results.**" in off)
+    check("signature offer: the finished point is the document and the file update",
+          "`finished` there, with the step `offer`" in off and "with the step `draft`" in off)
+
+    # ---- Positioning & Messaging: Moore's template, evidence first, a few taglines, the sales story
+    pos = rd("skills/studio-positioning-messaging/SKILL.md")
+    pps = rd("skills/studio-positioning-messaging/references/prompt-system.md")
+    pkb = rd("skills/studio-positioning-messaging/references/knowledge-base.md")
+    check("positioning: the statement is Geoffrey Moore's template, with its Unlike clause, and no longer called Dunford's format",
+          "Dunford format" not in pps + pkb + pos and "Geoffrey Moore's template, from Crossing the Chasm" in pps
+          and "Unlike [the primary competitive alternative, from Component 1],\nwe [the primary differentiation]." in pps
+          and "Never drop the \"Unlike\" line" in pps and "Unlike\n[the primary competitive alternative], we [the primary differentiation]." in pkb
+          and 'its "Unlike [the competitive alternative]" clause' in pos)
+    check("positioning: it starts from what the best clients compared the builder with and why they chose them",
+          "**Start from evidence, not first instinct.**" in pos and "what their best clients compared them with and why they chose them" in pos
+          and "the vault step" in pos and "WHAT MY BEST CLIENTS COMPARED ME WITH, AND WHY THEY CHOSE ME:" in pps
+          and "Understand the customers who\n  love your product" in pkb)
+    check("positioning: a few taglines, not fifteen",
+          "15 options" not in pps and "15 tagline" not in pos and "THE TAGLINE (3 options, one from each angle):" in pps and "three tagline candidates" in pos)
+    check("positioning: the Bible carries a sales-call story built from the positioning",
+          "PART B — THE SALES-CALL STORY" in pps and "11. Sales-Call Story" in pps and "LEVEL 6 — THE SALES-CALL STORY" in pkb and "sales-call story" in pos
+          and "Never describe a competitor's offer from memory." in pps)
+    check("positioning: the honesty rules stay", "Never describe a competitor's page from memory" in pos and "never present a `[hypothesis]` line as something a client said" in pos
+          and "`finished` there, with the step `bible`" in pos)
+
+    # ---- the program calendar is gone
+    core = ("studio-copy-engine", "studio-signature-offer", "studio-positioning-messaging")
+    shared = ("business-file-protocol.md", "business-file-template.md")
+    left = [f"{p.relative_to(skills)}" for s in core for p in sorted((skills / s).rglob("*.md"))
+            if p.name not in shared and re.search(r"\bWeeks? [0-9]|\bWEEKS? [0-9]", p.read_text(encoding="utf-8"))]
+    check("calendar: no numbered week is left in the three reworked sessions", not left, left)
+    cal = re.compile(r"April, Week|\b(?:APR|SEP|AUTOMATION) WEEK \d|Funnels Month \| Week|FUNNELS MONTH · WEEK|Wednesday's (?:Build )?[Ss]ession|Build Session"
+                     r"|loaded into Claude Cowork|Paste this into Claude Cowork|STEP[12]_(?:Prompt_System|Knowledge_Base)\.txt|MONTH'S PAYOFF|month's payoff"
+                     r"|Operations month|Obsidian KB month|Next month builds|rest of the year|from Week \d|Week \d builds|\(Week \d\)|in Weeks \d-\d|Weeks \d-\d of")
+    skip = ("studio-os", "studio-discovery-engine")       # kept by another change; their own suites cover them
+    real = {"studio-funnel-map/references/prompt-system.md",  # the builder's own four-week build plan ("Week 1 (this week)")
+            "studio-obsidian/references/obsidian-guide.md"}   # dated notes on when a method was taught, with line references
+    hits = [f"{p.relative_to(skills)}: {m.group(0)}" for p in sorted(skills.rglob("*.md")) if p.parts[len(skills.parts)] not in skip and p.name not in shared
+            and p.relative_to(skills).as_posix() not in real for m in [cal.search(p.read_text(encoding="utf-8"))] if m]
+    check("calendar: no prompt, knowledge base or session in any other tool still runs on program weeks", not hits, hits[:6])
+    lc = rd("skills/studio-lead-capture/references/prompt-system.md")
+    check("calendar: Lead Capture names the sessions it builds on", "You built the funnel (the Funnel Map session)." in lc
+          and "You built the follow-up automation (the Decision Machine session)." in lc and "AI MOMENTUM STUDIO · AI MOMENTUM LABS · LEAD CAPTURE · STEP 2 OF 2" in lc)
+    ica = rd("skills/studio-ideal-client-avatar/references/prompt-system.md")
+    check("calendar: the avatar session hands on by session name", "Next comes the Positioning & Messaging session." in ica and "Wednesday" not in ica)
     return 0 if all(RESULTS) else 1
 
 

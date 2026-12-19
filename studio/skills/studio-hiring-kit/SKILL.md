@@ -50,7 +50,7 @@ Quality bar: every outcome measurable with a timeframe; every interview question
    - **§1** — update team size once a hire is made (note it for the builder's next build).
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
 3. Emit the entire updated file in one code block with the "what changed" summary.
-4. Close with the ship nudge: "Send the network message to 10 people today, before the ad goes up. Post by Wednesday. Block 8–12 hours over three weeks for the funnel now. Next build: **Team Training Doc Builder** — it turns these SOPs into the training for the person you hire."
+4. Close with the ship nudge: "Send the network message to 10 people today, before the ad goes up. Post it this week. Block 8–12 hours over three weeks for the funnel now. Next build: **Team Training Doc Builder** — it turns these SOPs into the training for the person you hire."
 
 ## Voice & Style Rules
 

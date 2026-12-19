@@ -287,9 +287,9 @@ Capture handoff started.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: BONUS_BRAINSTORM_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 1 OF 2

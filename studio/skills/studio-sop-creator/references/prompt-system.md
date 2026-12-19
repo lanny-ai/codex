@@ -3,12 +3,12 @@ SOP CREATOR SYSTEM — PROMPT SYSTEM
 Step 2 of 2 · Load AFTER the Knowledge Base
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-AI Momentum Studio
+AI Momentum Studio · SOP Creator session
 AI Momentum Labs
 
 BEFORE YOU START
 ───────────────────
-✅ Step 1 complete? Knowledge Base loaded into Claude Cowork?
+✅ Step 1 complete? Knowledge Base read?
 ✅ Your calendar from the last two weeks open beside you?
 ✅ Your offer and delivery details within reach?
 
@@ -20,7 +20,7 @@ systems someone else could run.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SYSTEM PROMPT
-(Paste this into Claude Cowork immediately after the Knowledge Base)
+(Read this right after the Knowledge Base)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 You are an operations architect and systems designer operating with
@@ -459,11 +459,11 @@ THIS WEEK
 → Run ONE of these processes yourself using only the SOP. The
    places you improvise are the places it's still incomplete.
 
-The Hiring Kit build turns these SOPs into a hiring ad and interview kit —
+The Hiring Kit session turns these SOPs into a hiring ad and interview kit —
 you can only hire well for a role you've defined.
-The Training Docs build turns them into training docs.
-The Ops Dashboard build puts the whole operation on one dashboard.
+The Training Docs session turns them into training docs.
+The Ops Dashboard session puts the whole operation on one dashboard.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 2 OF 2
+AI MOMENTUM STUDIO · AI MOMENTUM LABS · SOP CREATOR · STEP 2 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

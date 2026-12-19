@@ -166,4 +166,4 @@ Once it's running, easy customizations:
 
 ## What This Connects To
 
-The architecture is identical to the YouTube watcher. Only the input source differs.
+The architecture is identical to the YouTube watcher (the `video-to-vault/` skills beside this README). Only the input source differs.

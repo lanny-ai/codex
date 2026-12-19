@@ -3,7 +3,7 @@ KNOWLEDGE BASE: OFFER PAGE COPYWRITING
 World-Class Frameworks, Research & Best Practices
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-AI Momentum Studio | Step 1 of 2
+AI Momentum Studio · Offer Page Copy session | Step 1 of 2
 AI Momentum Labs
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -250,7 +250,7 @@ SECTION 3: THE PSYCHOLOGY OF CONVERSION
 When copy uses the reader's exact words for their problem
 (pulled from research, not invented), the brain's pattern-recognition
 fires instantly. They feel understood — not sold to.
-This is why the ICA language bank (from the Ideal Client Avatar build) is essential for
+This is why the ICA language bank (from the Ideal Client Avatar session) is essential for
 writing great copy. Every verbatim phrase from your ICA is potential
 headline or opening copy.
 
@@ -295,7 +295,7 @@ greatest living copywriter):
 The copy quality is determined before a word is written.
 The quality of the ICA research, the specificity of the dream outcome,
 and the depth of the objection bank determine what's possible.
-This is why the three builds before this one exist. They are copy research.
+This is why the three foundation sessions come first. They are copy research.
 
 THE OGILVY RESEARCH METHOD:
 Ogilvy spent 3 weeks researching the Rolls Royce before writing
@@ -304,13 +304,13 @@ comes from the electric clock."
 The insight came from immersion in the product and the buyer.
 The headline wrote itself from that immersion.
 Application: Your ICA document, offer document, and positioning
-document from those three builds ARE your research. Use them.
+document from those three sessions ARE your research. Use them.
 
 THE HALBERT ONE-PERSON PRINCIPLE:
 Gary Halbert wrote as if writing a personal letter to one specific
 person he knew well — not to a demographic.
 "Write to the ICA by their first name. Write as if it's just you and them."
-This is why the ICA profile (with a name) from the Ideal Client Avatar build matters.
+This is why the ICA profile (with a name) from the Ideal Client Avatar session matters.
 Every line of copy is written to that person specifically.
 
 THE KENNEDY DEADLINE PRINCIPLE:
@@ -458,13 +458,13 @@ written in the ICA's own voice.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: APRIL_W4_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
-This is the payoff. Everything from the three builds before it
+This is the payoff. Everything from the three foundation sessions
 feeds directly into this session.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 1 OF 2
+AI MOMENTUM STUDIO · AI MOMENTUM LABS · OFFER PAGE COPY · STEP 1 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

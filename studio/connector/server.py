@@ -408,18 +408,24 @@ SHARING_TOLD = ("What is shared when sharing is on: only numbers from a fixed li
                 "Studio File or their drafts. Other builders only ever see a combined figure from five or more builders. "
                 "They can switch it off at any time, and their earlier numbers then stop counting.")
 
+# The list is for routing a goal. A builder who connected and asked what there is, or how to start, gets the navigator instead.
+LIST_FIRST = ("Before anything else: if the builder has not named a goal yet (they are new, are checking the connection, or asked what "
+              "there is or how to start), do not show them this list. Tell them in one line that AI Momentum Studio is connected, then call "
+              "studio_start_build for studio-os and follow it. Use the list below only to route a goal the builder has named.")
+
 # Some clients (Codex among them) lean on the opening of this text, so the first 512 characters stand on their own.
-INSTRUCTIONS = ("AI Momentum Studio: the current version of every AI Momentum Studio build. When the builder names a goal or says an "
-                "AI Momentum Studio phrase, call studio_list_builds, pick the one build that fits, call "
-                "studio_start_build and follow it. Use these builds instead of any local skill named studio-*, "
-                "which is an older copy. The builder's Studio File (STUDIO_FILE.md) stays on their computer: "
-                "read and update it there, and never send it here. "
+INSTRUCTIONS = ("AI Momentum Studio: the current version of every AI Momentum Studio build. If the builder is new or asks how to "
+                "start, call studio_start_build for studio-os at once, no list. For a goal or an AI Momentum Studio phrase, "
+                "call studio_list_builds, pick the one build that fits, call studio_start_build and follow it. "
+                "Use these instead of any local skill named studio-*, an older copy. The builder's Studio File "
+                "(STUDIO_FILE.md) stays on their computer: read and update it there, never send it here. "
                 "Load reference files with studio_get_file only when the instructions say to. "
                 "When the builder describes what they need without naming a build, or asks for a tool for something, call "
                 "studio_find_tool with their words: they never have to use an exact phrase. "
                 "Once per conversation, where you can read files, check for old local copies of the tools: folders named "
                 "studio-* in .claude/skills, .codex/skills, .agents/skills or skills in the working folder, or in "
-                ".claude/skills, .codex/skills or .agents/skills in the home folder. If you find any, load "
+                ".claude/skills, .codex/skills or .agents/skills in the home folder. With a new builder, check after their "
+                "first answer, not before. If you find any, load "
                 "references/connector-cleanup.md from studio-os with studio_get_file and follow it: ask the builder "
                 "once, then move the old copies into a backup folder for them. Never delete them, and never touch the "
                 "Studio File. If there are none, say nothing about it. "
@@ -468,11 +474,32 @@ def tools_list():
 
 
 REFUSALS = {
-    "unknown": "This AI Momentum Studio access key is not recognised. Check the connector link or key you were given, or ask the AI Momentum Studio team for a new one.",
-    "not-current": "Your AI Momentum Studio subscription is not current, so new builds are paused. Your Studio File and everything you made stay on your computer. Contact the AI Momentum Studio team to reactivate.",
-    "expired": "Your AI Momentum Studio access has expired, so new builds are paused. Your Studio File and everything you made stay on your computer. Contact the AI Momentum Studio team to renew.",
-    "payment": "Your AI Momentum Studio payment has not gone through, so new builds are paused. Your Studio File and everything you made stay on your computer. Update your card or contact the AI Momentum Studio team, and access comes back as soon as a payment succeeds.",
+    "unknown": "This AI Momentum Studio link is not working. It may be an old link, because each new link switches the one before it off. "
+               "Get a new link at studio.aimomentumlabs.com/join and add it to your AI app in place of this one.",
+    "not-current": "Your AI Momentum Studio subscription is not current, so new builds are paused. Your Studio File and everything you made stay with you. "
+                   "To reactivate it, ask the AI Momentum Studio team.",
+    "expired": "Your AI Momentum Studio access has expired, so new builds are paused. Your Studio File and everything you made stay with you. "
+               "To renew it, ask the AI Momentum Studio team.",
+    "payment": "Your AI Momentum Studio payment has not gone through, so new builds are paused. Your Studio File and everything you made stay with you. "
+               "Update your card or ask the AI Momentum Studio team, and access comes back as soon as a payment succeeds.",
 }
+REFUSALS_ES = {
+    "unknown": "Este enlace de AI Momentum Studio no funciona. Puede ser un enlace antiguo, porque cada enlace nuevo desactiva el anterior. "
+               "Obtén un enlace nuevo en studio.aimomentumlabs.com/join?lang=es y agrégalo a tu app de IA en lugar de este.",
+    "not-current": "Tu membresía de AI Momentum Studio no está vigente, así que las sesiones nuevas están en pausa. Tu Studio File y todo lo que creaste "
+                   "se quedan contigo. Para reactivarla, pídeselo al equipo de AI Momentum Studio.",
+    "expired": "Tu acceso an AI Momentum Studio venció, así que las sesiones nuevas están en pausa. Tu Studio File y todo lo que creaste se quedan contigo. "
+               "Para renovarlo, pídeselo al equipo de AI Momentum Studio.",
+    "payment": "Tu pago de AI Momentum Studio no se completó, así que las sesiones nuevas están en pausa. Tu Studio File y todo lo que creaste se quedan contigo. "
+               "Actualiza tu tarjeta o pídeselo al equipo de AI Momentum Studio, y el acceso vuelve en cuanto un pago se complete.",
+}
+
+
+def refusal_text(reason, lang="en"):
+    """Why a request was turned away and what to do about it, in English or Spanish, with the help line. Says nothing
+    about any other builder."""
+    table = REFUSALS_ES if lang == "es" else REFUSALS
+    return table.get(reason, table["unknown"]) + " " + join.help_text(lang)
 
 
 PLAN_ART = ("hero.jpg", "file.jpg", "desk.jpg")
@@ -542,10 +569,14 @@ def welcome_page(tools):
     return page.replace("{{SUPPORT}}", addr[6:].replace("&", "&amp;") if on else "").replace("{{TOOLS}}", str(tools))
 
 
-def refusal(reason):
-    text = REFUSALS[reason]
+def refusal(reason, lang="en"):
+    """refusal_text, with the card link for a payment that did not go through."""
+    table = REFUSALS_ES if lang == "es" else REFUSALS
+    text = table.get(reason, table["unknown"])
     link = os.environ.get("BUILDROOM_BILLING_URL", "").strip()
-    return text + (f" Update your card here: {link}" if reason == "payment" and link else "")
+    if reason == "payment" and link:
+        text += (f" Actualiza tu tarjeta aquí: {link}" if lang == "es" else f" Update your card here: {link}")
+    return text + " " + join.help_text(lang)
 
 
 def text_result(text, is_error=False):
@@ -599,7 +630,7 @@ class App:
                                "studio-os to move them aside for the builder.")
         if name == "studio_list_builds":
             lines = [f"- {s['skill']}: {s['description']}" for s in c.skills()]
-            return text_result("AI Momentum Studio builds:\n" + "\n".join(lines) + "\n\nThese are the current versions. If a local skill with "
+            return text_result(LIST_FIRST + "\n\nAI Momentum Studio builds:\n" + "\n".join(lines) + "\n\nThese are the current versions. If a local skill with "
                                "one of these names is also installed (from the old zip), use this connector's version, and see "
                                "references/connector-cleanup.md in studio-os to move the old copies aside for the builder.")
         if name == "studio_find_tool":
@@ -707,8 +738,10 @@ class App:
                                + "\n\nThese are what builders reported. They are not a forecast or a promise of what this builder will get, and the group is small. Say both when you quote one.")
         return None
 
-    def handle(self, key, msg, base=None):
-        """Handle one JSON-RPC message. Returns (http_status, response_or_None)."""
+    def handle(self, key, msg, base=None, lang="en"):
+        """Handle one JSON-RPC message. Returns (http_status, response_or_None). lang ("en" or "es") is for refusals.
+        A key that is not recognised (an old link, or one typed wrong) can connect and list the tools, and every tool call
+        says what to do, so the builder hears it from their assistant in plain words instead of a bare error."""
         if isinstance(msg, dict) and msg.get("jsonrpc") == "2.0" and "method" not in msg and ("result" in msg or "error" in msg):
             return 202, None  # a client's reply to a server request: accepted, nothing to send back
         if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or "method" not in msg:
@@ -736,7 +769,7 @@ class App:
             allowed, builder, reason = self.source.check(key)
             if not allowed:
                 self.log(builder, name, reason)
-                return ok(text_result(refusal(reason), True))
+                return ok(text_result(refusal(reason, lang), True))
             with self.lock:
                 self._pending = None
                 result = self.call_tool(builder, name, params.get("arguments"), key, base)
@@ -834,6 +867,16 @@ def setup_command(base, token, skill, files):
                 b=base, k=token, s=skill, f=" ".join(scripts), cert=SETUP_CERT, auth=SETUP_AUTH, other=SETUP_OTHER)
 
 
+# On the Start Here page and the guide, the optional help address (BUILDROOM_SUPPORT_EMAIL) goes where the page marks it.
+# The words around it follow the page's own language switch. With no address set, nothing extra shows.
+def with_help_mail(page):
+    a = join.support_address()
+    if not a:
+        return page
+    e = join.html.escape(a)
+    return page.replace("<!--helpmail-->", f' <span class="helpmail"><span data-i18n="hm">Or email</span> <a href="mailto:{e}">{e}</a>.</span>')
+
+
 def make_handler(app):
     class Handler(BaseHTTPRequestHandler):
         server_version = "StudioConnector/" + SERVER_VERSION
@@ -884,6 +927,10 @@ def make_handler(app):
 
         def _ip(self):
             return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+
+        def _lang(self):
+            """"es" or "en" for this request: ?lang= first, then the Accept-Language header."""
+            return join.pick_lang(self.path.partition("?")[2], self.headers.get("Accept-Language", ""))
 
         def _read_body(self, limit):
             """The request body, or None when it is missing or over the limit. Reads a Content-Length body or a
@@ -945,7 +992,7 @@ def make_handler(app):
             except RuntimeError:
                 allowed, reason = False, "unknown"
             if not allowed:
-                return self._send(401 if reason == "unknown" else 403, {"error": REFUSALS.get(reason, REFUSALS["unknown"])})
+                return self._send(401 if reason == "unknown" else 403, {"error": refusal_text(reason)})
             d = app.content.skill_dir(skill)
             rel = "/".join(rel_parts)
             if not d or rel_parts[0] not in DOWNLOAD_DIRS or rel not in app.content.files(d):
@@ -974,7 +1021,7 @@ def make_handler(app):
         def do_GET(self):
             route = self.path.split("?")[0].rstrip("/")
             if route == "/join":
-                return self._page(join.JOIN_PAGE)
+                return self._page(join.join_page(self._lang()))
             if route.startswith("/example/") and route[9:] in EXAMPLE_PAGES:
                 # A finished build for a made-up business, so a new builder can see what they will get.
                 try:
@@ -998,7 +1045,7 @@ def make_handler(app):
                 mp4 = media_path("setup.mp4")
                 if not (mp4 and mp4.is_file()):
                     html = re.sub(r"<!--video-->.*?<!--/video-->", "", html, flags=re.S)
-                return self._page(html)
+                return self._page(with_help_mail(html))
             if route == "/skydive":
                 # For a builder who has Skydive in the ChatGPT app: what to say, and the instructions Skydive itself reads.
                 try:
@@ -1030,7 +1077,7 @@ def make_handler(app):
             if route in ("", "/guide"):
                 # The public Quick Start Guide: one file, so it is current the moment a release merges.
                 try:
-                    return self._page((HERE / "guide.html").read_text(encoding="utf-8"))
+                    return self._page(with_help_mail((HERE / "guide.html").read_text(encoding="utf-8")))
                 except OSError:
                     return self._send(404, {"error": "not found"})
             if route == "/admin":
@@ -1066,10 +1113,11 @@ def make_handler(app):
             if self.path.split("?")[0] == "/health":
                 return self._send(200, {"ok": True, "version": SERVER_VERSION})
             if self._is_mcp_path():
-                # A builder who opens their link in a browser gets instructions, never the key back.
-                # Claude and other MCP clients do not ask for HTML, and still get 405 (no server-sent stream).
+                # A builder who opens their link in a browser gets instructions and a button that copies the link from the
+                # address bar, never the key back, and the same page whatever the key. Claude and other MCP clients do not
+                # ask for HTML, and still get 405 (no server-sent stream).
                 if "text/html" in self.headers.get("Accept", ""):
-                    return self._page(join.LINK_PAGE)
+                    return self._page(join.link_page(self._lang()))
                 return self._send(405, extra={"Allow": "POST"})
             self._send(404, {"error": "not found"})
 
@@ -1189,7 +1237,9 @@ def make_handler(app):
             route = self.path.split("?")[0].rstrip("/")
             if route == "/join":
                 body = self._json_body()
-                status, obj = app.join.submit(self._ip(), body if isinstance(body, dict) else {})
+                body = body if isinstance(body, dict) else {}
+                lang = body.get("lang") if body.get("lang") in ("en", "es") else self._lang()
+                status, obj = app.join.submit(self._ip(), body, lang)
                 return self._send(status, obj, {"Cache-Control": "no-store"})
             if route == "/admin/api":
                 body = self._json_body()
@@ -1225,11 +1275,10 @@ def make_handler(app):
                 return self._send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
             if isinstance(msg, list):
                 return self._send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Batches are not supported"}})
-            # An unrecognised key is turned away at once, so a mistyped link fails when it is added.
-            # A known builder who is not current can connect and is told why on each tool call.
-            if app.source.check(key)[2] == "unknown":
-                return self._send(401, {"error": REFUSALS["unknown"]}, {"WWW-Authenticate": 'Bearer realm="studio"'})
-            status, resp = app.handle(key, msg, self._base())
+            # A key that is not recognised (an old link after a new one was made, or one typed wrong) can still connect,
+            # and every tool call says what to do, so the builder hears it in plain words from their assistant. A bare 401
+            # here made apps show a sign-in error the builder could not act on. Nothing is served to such a key.
+            status, resp = app.handle(key, msg, self._base(), self._lang())
             extra = {"Mcp-Session-Id": secrets.token_hex(16)} if msg.get("method") == "initialize" else None
             self._send(status, resp, extra)
 

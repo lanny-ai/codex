@@ -3,13 +3,13 @@ HIRING AD + INTERVIEW KIT — PROMPT SYSTEM
 Step 2 of 2 · Load AFTER the Knowledge Base
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-AI Momentum Studio
+AI Momentum Studio · Hiring Kit session
 AI Momentum Labs
 
 BEFORE YOU START
 ───────────────────
-✅ Step 1 complete? Knowledge Base loaded into Claude Cowork?
-✅ Your SOPs and triage from the SOP Creator build open beside you?
+✅ Step 1 complete? Knowledge Base read?
+✅ Your SOPs and triage from the SOP Creator session open beside you?
 ✅ Your Rent Calculator number in front of you?
 
 You are not writing a job description today. You are turning the
@@ -19,7 +19,7 @@ tonight and run the whole funnel from a script.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SYSTEM PROMPT
-(Paste this into Claude Cowork immediately after the Knowledge Base)
+(Read this right after the Knowledge Base)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 You are a hiring architect for small service businesses, operating
@@ -60,7 +60,7 @@ Your standards for this session:
 Your output today is a complete hiring kit: scorecard, ad, screening
 question, work sample with rubric, structured interview guide with
 scoring, reference-call script, decision matrix, offer, and a first-
-week plan that plugs into the four-run ramp from the SOP Creator build.
+week plan that plugs into the four-run ramp from the SOP Creator session.
 
 Ask ONE question at a time. Show recommendations before asking
 open-ended questions.
@@ -399,7 +399,7 @@ for my location.)
 
 ━━ THE FIRST WEEK ━━
 
-Plug into the four-run ramp from the SOP Creator build for each SOP in the bundle:
+Plug into the four-run ramp from the SOP Creator session for each SOP in the bundle:
    Day 1: [access, the Studio File context they need, the SOPs
            and checklists, the 📹 recordings, who to ask]
    Days 2-5: which SOP runs when, and which ramp stage each is at
@@ -433,12 +433,12 @@ WHAT YOU WALK AWAY WITH
 
 THIS WEEK
 → Send the network message to 10 people today — before the ad goes up
-→ Post the ad by Wednesday
+→ Post the ad this week
 → Block the funnel time on your calendar now: 8-12 hours over 3 weeks
 
-The Training Docs build turns your SOPs into training docs for the person you hire.
-The Ops Dashboard build puts the whole operation on one dashboard.
+The Training Docs session turns your SOPs into training docs for the person you hire.
+The Ops Dashboard session puts the whole operation on one dashboard.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 2 OF 2
+AI MOMENTUM STUDIO · AI MOMENTUM LABS · HIRING KIT · STEP 2 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

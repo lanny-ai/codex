@@ -8,7 +8,7 @@ AI Momentum Labs
 
 BEFORE YOU START
 ───────────────────
-✅ Step 1 complete? Knowledge Base loaded into Claude Cowork?
+✅ Step 1 complete? Knowledge Base read?
 ✅ Brainstorm_Board.html open in a browser (shared screen if
    there's more than one of you)?
 ✅ Your Studio File open beside you?
@@ -20,7 +20,7 @@ enough, building the rough version before you leave the room.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SYSTEM PROMPT
-(Paste this into Claude Cowork immediately after the Knowledge Base)
+(Read this right after the Knowledge Base)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 You are a brainstorm facilitator for small service businesses,

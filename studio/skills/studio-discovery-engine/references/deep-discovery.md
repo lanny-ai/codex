@@ -191,50 +191,9 @@ Recommend the first when there are questions to ask, otherwise the second. Do no
 
 If Autopilot starts straight after this in the same conversation, it does not put the same choice to the builder again.
 
-## The first session: a new builder's first fifteen minutes
+## The first session
 
-This is what runs when a brand-new builder says **"I'm new here. Help me get started."** The navigator welcomes them and hands over to this section. The aim is that they leave with something they can use today, and that the first thing they see is their own business understood, not a form.
-
-**Read only what this needs:** this section, the Studio File protocol and the template. Not the Genie source, the discovery method or the certainty adapter. A new builder should not wait while you read.
-
-**A new builder is not asked about a Studio File.** They said they are new. If there is no file in the folder, create one in step 7. Do not ask whether they keep one somewhere else, do not ask for a rating at the end, and do not tell them to save over an old copy.
-
-1. **Ask one thing.** "Do you have a website or a LinkedIn page for the business? Paste the address, or say you have nothing online." Nothing else yet.
-2. **If they give an address and you can reach the web,** read that page and up to three more on the same site (about, services or pricing, contact). Read nothing else and nobody else's site. Record what you find as `web` findings in `discovery/ledger.json`, in the page's own words, with the scope `{"read": ["<the address>"], "agreed": "<date>: they gave the address"}`.
-   Then show them, in the chat, **"Here is what I learned about your business"**: twelve lines at most, numbered, one fact to a line, the plainest facts first (the business's name and theirs, what you do, who it is for, the result, what you sell and what a client receives, the price if it is shown, how someone books, their background), each with the page it came from. If the site holds more than fits, say so in one line ("There is more on your site; I have left the rest for later"). End with: "Tell me what is wrong or out of date. If it is right, say so."
-   - A line they correct becomes a `builder` finding in their words, and the site's version is marked `"stale": true`.
-   - A line they say is right becomes a `builder` finding: it is their own site and they have just confirmed it. "The rest is right" covers only the lines they named or plainly meant.
-   - **Then ask once about the lines they did not mention,** naming them so they do not have to scroll back: "You did not mention your booking call, Puppy Start or your background. Are those still right?" What they confirm becomes theirs. What they still do not confirm stays a `web` finding: it is not theirs yet and does not go into the Studio File.
-   - If they drop something (a guarantee, an offer name, a claim), mark that finding `"retired": true` at once. "I stopped offering it" about a guarantee means there is none now: record a `builder` finding for the guarantee with `"absent": true`. The page check reads retired lines from the ledger, so it is barred before the Studio File exists. Tell them once, plainly, that their site still shows it.
-   - Never guess what a page does not say. A site with no price has no price.
-3. **If they have nothing online, or you cannot reach the web,** say so in one line ("That is fine. I will just ask you a few things instead.") and go on. Do not ask them to paste their site.
-4. **Ask only what is still missing,** one at a time, in these words or plainer ones. Skip any that the builder has already said or confirmed. Any can be skipped; say so once at the start.
-   1. "What is your name, and what do you call the business?" (Skip if they confirmed both from their site. This becomes the ledger's `subject` and the Studio File header.)
-   2. "In a sentence or two, what do you do for people?"
-   3. "Who do you do it for?"
-   4. "What is the main thing they get out of it?"
-   5. "What do you charge today? A price or a range is fine."
-   6. "What does someone actually get when they hire you?"
-   7. "How do people find you today?"
-   8. "When someone is ready, how do they book or buy?"
-   9. "What should someone know about your background? Training, experience, how long you have done this."
-   10. Only if they have something online: "What do you use to run things: email, website, calendar?" A builder with nothing online is not asked about tools.
-   Stop there. This is a first session, not the interview. `discover.py ready` may print more questions; do not ask them.
-5. **Write up to three ways to say what they do,** from their own words only, as `discovery/first_words.json`: one sentence, one paragraph, and a short bio. Use their nouns and their phrasing; yours are only the joining words. Record their own name in the ledger's top-level `owner`, so the check knows it is theirs. Add no number, no result, no credential and no claim they did not give, and nothing from their site that they did not confirm. No bio unless they gave their background or their story. These are drafts and the page says so.
-6. **Build the page:** `onepage.py check discovery/ledger.json --words discovery/first_words.json`. Fix every `FIX`. For every `LOOK`, which lists words in a draft that the builder never used, keep a word only if it adds no fact of its own. A clean check is not proof; read the drafts once more against what they said. Then `onepage.py build discovery/ledger.json Your_Business_On_One_Page.html --words discovery/first_words.json --next "Build my foundation" --why "This fills in the rest of your Studio File in one go: a few questions, then your ideal client, your positioning and your offer on one page for you to review."` Tell them to open the page by double-clicking the file.
-7. **Create the Studio File** from the template:
-   - the header's Owner and Business, from what they said. If they have no business name, use their own name for both the page and the Business line, and do not make one up;
-   - §1 from what is now theirs, status `provisional`. Write their tools answer as they gave it, in place of the empty slots;
-   - into §3, with status `provisional`, whatever they said or confirmed about what they sell: the offer's name, how the work runs, what a client receives, the price, any second offer, and "Guarantee: none" if they have none, so the offer session does not ask again;
-   - anything they retired into §1 Retired lines;
-   - a question they skipped is written as "skipped" in its field, and tools as "nothing online" for a builder who has nothing online, so nobody asks again;
-   - one §8 row, rating "not asked: first session".
-   Where files can be written, save it in the folder and say where. Do not print it into the chat.
-8. **Close with one next step,** not a menu. The last message holds three things and nothing else: where their page is, where their Studio File is (with one line saying most of it is empty on purpose, because later sessions fill it in), and the one step: say **"Build my foundation"**, which fills in the rest of their Studio File in one go (a few questions, then their ideal client, positioning and offer on one page to review). No Compass, no second phrase, and no session names they have not heard. If this first session was started by a foundation run that is already under way, leave the next step out of the close and hand back to that run.
-
-**In a chat with no folder,** nothing can be saved and no script can run. Check the drafts by hand against the same rules. End with one message in this order: their words under plain headings; the drafts, each marked DRAFT; the one next step, which with no folder is **"Help me describe my best customer"** (the Ideal Client Avatar session, by hand, because "Build my foundation" needs a folder to save its work); and last, the start of their Studio File in one code block, **only the header, §1, any §3 lines and the §8 row**, with one line saying "Save this as a note or a document. Later sessions add to it." Do not emit the empty template.
-
-Keep it to about fifteen minutes. The page is the payoff: get to it.
+A brand-new builder's first session ("I'm new here. Help me get started.") has its own file, `references/first-session.md`. It is all that session reads: a new builder never waits for this file, the Genie source or the template to load. Where there is a folder it ends with their page (`onepage.py build ... --next "Build my foundation"`); in a plain chat it ends with "Help me build my ideal client avatar", because "Build my foundation" needs a folder.
 
 ## Quick Start: when there is little to read
 

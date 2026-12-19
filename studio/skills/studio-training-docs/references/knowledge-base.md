@@ -3,7 +3,7 @@ KNOWLEDGE BASE: TRAINING DESIGN & TEAM DOCUMENTATION
 World-Class Frameworks, Research & Best Practices
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-AI Momentum Studio | Step 1 of 2
+AI Momentum Studio · Training Docs session | Step 1 of 2
 AI Momentum Labs
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -86,7 +86,7 @@ STEP 4: FOLLOW UP
    Put them on their own. Designate who to ask for help.
    Check frequently. Encourage questions. Taper off coaching.
 
-Notice how precisely Step 4 matches the four-run ramp from the SOP Creator build.
+Notice how precisely Step 4 matches the four-run ramp from the SOP Creator session.
 That is not a coincidence — the ramp IS Job Instruction Follow Up.
 
 THE JOB BREAKDOWN SHEET — TWI's teaching document, distinct from
@@ -216,7 +216,7 @@ THEY TRAIN FROM THE BREAKDOWN, REFERENCE FROM THE SOP
    the tricky parts. The SOP is complete and lives beside it.
 
 THEY RECORD ONCE, TEACH FOREVER
-   The 📹 shot list from the SOP Creator build becomes the Present step. A 4-minute
+   The 📹 shot list from the SOP Creator session becomes the Present step. A 4-minute
    screen recording of the owner running the phase — talking through
    the key points — replaces the live walkthrough for every future
    hire. Record the key points out loud, not just the clicks.
@@ -409,10 +409,10 @@ or the SOP the same day.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: SEPT_W3_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 1 OF 2
+AI MOMENTUM STUDIO · AI MOMENTUM LABS · TRAINING DOCS · STEP 1 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

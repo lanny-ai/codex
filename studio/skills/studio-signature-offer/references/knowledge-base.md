@@ -3,7 +3,7 @@ KNOWLEDGE BASE: SIGNATURE OFFER DESIGN
 World-Class Frameworks, Research & Best Practices
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-AI Momentum Studio | Step 1 of 2
+AI Momentum Studio · Signature Offer session | Step 1 of 2
 AI Momentum Labs
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -64,9 +64,9 @@ How confident is the client that this specific offer will work for THEM?
 Factors that increase it: testimonials from similar people, track record,
 case studies, your process specificity, your credentials in their world,
 the presence of a guarantee.
-Critical insight: Perceived likelihood matters MORE than actual likelihood.
-You can have a 99% success rate — if the client doesn't believe it,
-they won't buy.
+Critical insight: what the buyer believes about their own chances is
+what they act on. A strong record they cannot see does not help the
+sale; make the real evidence visible.
 
 VARIABLE 3 — TIME DELAY (minimize this)
 How long until the client experiences their first meaningful result?
@@ -75,8 +75,9 @@ first 2 weeks — that sustain motivation through a longer engagement.
 "Reduce time delay by promising faster results or providing quick wins
 early in the process." — Coachvox
 Real-world application: Structure your offer so the client can report
-back to their spouse/partner/team with a concrete win by Week 2.
-This reduces buyer's remorse and improves completion rates.
+back to their spouse/partner/team with a concrete win in the first
+two weeks. An early, visible win keeps a client going through the
+longer middle of the work.
 
 VARIABLE 4 — EFFORT & SACRIFICE (minimize this)
 How much work does the client have to do? What must they give up?
@@ -99,15 +100,16 @@ FRAMEWORK 2: THE GRAND SLAM OFFER METHODOLOGY
 ─────────────────────────────────────────────────────────────
 
 Step 1: IDENTIFY THE DREAM OUTCOME
-Start with the end in mind. Research (using your ICA document)
-what your client ultimately desires — not what you think they need.
+Start with the end in mind. Research (using your Ideal Client Avatar, §2)
+what your client ultimately desires, not what you think they need.
 "Define the Dream Outcome: What is the ultimate goal your audience wants
 to achieve? People don't buy products. They buy results.
 They buy the feeling of success, confidence, or relief."
 
-Step 2: LIST EVERY OBSTACLE TO THAT OUTCOME
-Brainstorm every single reason they might not achieve the dream outcome.
-This is not what you want to address — it's what they fear will stop them.
+Step 2: LIST THE OBSTACLES TO THAT OUTCOME
+Hormozi's method starts by brainstorming every reason they might not
+achieve the dream outcome. In a session, keep the three to five that
+matter most: what they fear will stop them, not what you want to address.
 Examples: "Won't have time to implement," "Will get leads but can't close
 them," "Partner won't support the investment," "Previous thing didn't work."
 
@@ -129,11 +131,13 @@ A strong guarantee is not a liability. It is a conversion mechanism.
 "What's the best type of guarantee? A 'Service-Based Guarantee' is powerful:
 you promise to keep working with the client for free until they get the
 promised result." — Hormozi
-Types of guarantees ranked by conversion power:
-1. Conditional (keep working until X is achieved) — most powerful
-2. Outcome-based (results or money back) — very strong
-3. Satisfaction (refund if not happy) — moderate
-4. Time-based (30-day money back) — weakest but still better than nothing
+Common types of guarantee (no ranking is proven; choose the one the
+builder can honor at their capacity, and write down exactly what
+happens when it is triggered):
+1. Conditional (keep working until X is achieved, if the client does Y)
+2. Outcome-based (the result, or money back)
+3. Satisfaction (refund if not happy)
+4. Time-based (money back within a set period)
 
 ─────────────────────────────────────────────────────────────
 FRAMEWORK 3: THE PRICING PSYCHOLOGY TOOLKIT
@@ -144,44 +148,59 @@ THE ANCHORING EFFECT (Tversky & Kahneman, 1974)
 The first price a buyer sees becomes the reference point for all
 subsequent price evaluations. This is anchoring bias.
 Critical application: Never present your price first. Always establish
-value before price. Build the value stack so the total perceived value
-dwarfs the investment. Then present price as a fraction of that value.
+value before price: the cost of the problem, the real alternatives at
+their real prices, and the return at the builder's typical result. Then
+present the price against that value, using real numbers.
 
-Real-world evidence:
-Williams-Sonoma: After introducing a $429 bread maker, sales of their
-$275 model surged — because the $429 acted as an anchor making $275
-look reasonable. (Previously $275 had seemed expensive.)
-
-De Beers: Successfully anchored the idea that an engagement ring should
-cost 1-3 months' salary — reshaping consumer expectations globally.
-Neither example manipulated the product. Both manipulated the reference point.
+An often retold example (an anecdote, not a controlled study, and the
+figures differ between retellings): Williams-Sonoma's bread machine sold
+better once a larger, pricier model sat beside it, which made the
+first one look reasonable. Dan Ariely tells it in Predictably
+Irrational (2008).
+The product did not change. The reference point did.
 
 THE VALUE STACK (Hormozi / direct response marketing)
-List every component of your offer with a perceived individual value.
-Show the total. Then show your actual investment.
-The gap between the two IS the psychological power of the offer.
-Example structure:
-→ Component A: $1,200 value
-→ Component B: $800 value
-→ Component C: $600 value
-→ Total value: $2,600
-→ Your investment: $997
-The math creates a feeling: "I'm getting $2,600 of value for $997."
-This is not manipulation — it is framing. The components must have
-real, defensible value. If they don't, the frame collapses under scrutiny.
+List every component of your offer and what it does for the client,
+then the investment. The stack makes the size of what they get visible.
+A dollar value on a component needs a real basis: a price the builder
+has actually charged for that piece on its own, for a real period.
+Without one, describe the piece by what it does and leave the figure
+out. A "total value" or "regular price" built from guesses is a
+fictitious comparison, which the FTC's Guides Against Deceptive Pricing
+(16 CFR Part 233) treat as deceptive. Shape, with [bracketed] slots
+for real figures only:
+→ Component A: [what it does] ([the price charged for it alone, if any])
+→ Component B: [what it does]
+→ Your investment: [the price]
+The components must have real, defensible value. If they don't, the
+frame collapses under scrutiny.
 
-LOSS AVERSION (Kahneman, Prospect Theory, Nobel Prize 1979)
-Losses hurt approximately 2x more than equivalent gains feel good.
+LOSS AVERSION (Kahneman & Tversky, Prospect Theory, published 1979;
+Kahneman's Nobel Prize in Economic Sciences came in 2002)
+Losses loom larger than equivalent gains: a 2024 meta-analysis of 607
+estimates puts the average loss-aversion coefficient at about 1.96,
+so a loss weighs roughly twice as much as a gain of the same size.
 Application: Frame the price conversation around what the client loses
 by NOT solving the problem, not just what they gain by solving it.
 "What is this costing you every month you don't fix it?" creates urgency
 that "here's what you'll achieve" does not.
 
-THE DECOY EFFECT (Ariely, Predictably Irrational)
-Introducing a third option changes behavior around the other two.
-Application for service offers: A premium tier at 3x the price of your
-core offer makes the core offer feel reasonable and increases its sales.
-Even if few people buy the premium tier, its presence does work.
+ANCHORING WITH A HIGHER TIER (not a decoy)
+A pricier option shown first, such as a done-for-you tier above the
+core offer, sets a high reference point and can make the core offer
+feel reasonable. That is anchoring. Use it only when the higher tier is
+real: something you would deliver and someone should want.
+
+THE DECOY EFFECT (Huber, Payne & Puto, 1982)
+A decoy is a different thing: an option nobody should prefer, because
+another option beats it on everything, added so that the option beating
+it looks better. Replications are mixed. Never design a decoy into a
+service offer: every option on the page should be one you would be glad
+to sell to the right client.
+
+ONE OFFER FIRST
+A first offer is usually one offer at one price. Tiers are optional and
+come later, once real buyers have shown which parts they value.
 
 ─────────────────────────────────────────────────────────────
 FRAMEWORK 4: THE OUTCOME PROMISE ARCHITECTURE
@@ -195,16 +214,15 @@ It must answer four questions simultaneously:
 3. How long will it take? (time delay reduction)
 4. What won't they have to do? (effort & sacrifice reduction)
 
-The proven template:
+A common template:
 "I help [specific ICA] achieve [specific outcome] in [timeframe]
 without [painful frustration they fear]."
 
-Examples that work:
-"I help solo chiropractors get 20 new qualified patients per month
-in 60 days — without posting on social media or running ads."
-
-"I help B2B founders close $50K+ deals consistently in 90 days
-without cold calling or expensive marketing funnels."
+The shape that works (the figures come from the builder's typical result,
+never from an example):
+"I help solo chiropractors get [the number of new patients their
+clients typically get] in [the real timeframe], without posting on
+social media or running ads."
 
 Examples that don't work (and why):
 "I help businesses grow." (No ICA, no outcome, no timeframe, no sacrifice)
@@ -222,14 +240,14 @@ The wider and more clearly defined the gap, the more the offer is worth.
 SECTION 3: WHAT RESEARCH SHOWS ABOUT PREMIUM PRICING
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. PREMIUM PRICING SIGNALS QUALITY (Counter-intuitive but proven)
-In markets where buyers cannot fully assess quality before purchase —
-which describes virtually all high-ticket service businesses — price
-is used as a proxy for quality. Charging premium prices attracts
-premium clients who are more committed, produce better results,
-generate better referrals, and create fewer support burdens.
-Low prices attract price-sensitive clients who second-guess, complain,
-and churn — creating a negative feedback loop.
+1. PRICE CAN SIGNAL QUALITY (a real but modest effect)
+When buyers cannot judge quality before they buy, which describes most
+high-ticket services, some use price as a clue to quality. A review of
+36 studies (Rao & Monroe, 1989) found a positive but modest link
+between price and perceived quality. Price is one clue among many, not
+a substitute for proof. Many service providers find that clients who
+pay more commit more; treat that as the builder's own observation to
+check, not a rule.
 
 2. THE COST OF NOT SOLVING MATTERS MORE THAN THE PRICE
 Premium buyers focus on ROI, not price. The question in their mind
@@ -253,12 +271,12 @@ on value. "Marketing help" competes with every other marketing provider.
 "23 qualified leads per month from your existing email list" is a
 specific outcome that can be evaluated on ROI, not price.
 
-5. THE GUARANTEE PARADOX
-Counter-intuitively, a strong guarantee does not attract "gaming."
-It attracts serious buyers who were previously held back by risk.
-Hormozi's research: buyers who purchase primarily because of a guarantee
-are actually less likely to refund — because the guarantee gave them
-the permission to commit, and committed buyers see results.
+5. THE GUARANTEE QUESTION
+A guarantee lowers the buyer's risk, which can bring in serious buyers
+who were held back. Whether it also raises refunds depends on the offer
+and the buyers; there is no general rule to quote. Choose a guarantee
+the builder can honor, attach conditions the client controls (they show
+up, they do the work), and track refunds in the builder's own numbers.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SECTION 4: WHAT WORLD-CLASS PRACTITIONERS DO DIFFERENTLY
@@ -276,7 +294,9 @@ WORLD-CLASS APPROACH:
 → Map every client obstacle and build deliverables to eliminate each
 → Price based on outcome value, not time spent
 → Use a guarantee as a conversion mechanism AND a delivery standard
-→ Create tiered options that serve different risk profiles
+→ Start with one offer; add tiers once buyers show what they value
+→ Check that the price works for the provider too (hours, capacity, margin)
+→ Test the offer with real buyers before calling it done
 
 Four things the best practitioners do that amateurs miss:
 
@@ -288,20 +308,22 @@ Most providers start from what they know how to do. World-class providers
 start from what the client needs.
 
 2. THEY ENGINEER THE QUICK WIN DELIBERATELY
-The first win happens in Week 1-2. It is designed, not accidental.
-It serves as emotional proof that the rest of the journey is possible.
-Without a deliberate quick win, clients get buyer's remorse in Week 3.
+The first win happens in the first week or two. It is designed, not
+accidental. It serves as emotional proof that the rest of the journey
+is possible, before doubt sets in.
 
 3. THEY MAKE THE PRICE FEEL LIKE AN OBVIOUS DECISION
-Through anchoring (establishing high value first), value stacking
-(showing component value vs investment), and loss framing (calculating
-cost of inaction), the price reveal is the last beat — when the client
-already believes the result is worth multiples of the investment.
+Through anchoring (the cost of the problem and the real alternatives
+first), the value stack (what each piece does), and loss framing (the
+cost of inaction, in the client's own numbers), the price reveal is the
+last beat, when the client already sees what the result is worth.
 
-4. THEY INCLUDE A TIER THEY DON'T EXPECT MOST PEOPLE TO TAKE
-A premium "white glove" or "done-for-you" tier at 3-5x the core offer
-does two things: (a) makes core offer feel accessible by comparison,
-and (b) attracts a segment of serious buyers who genuinely want that level.
+4. THEY KNOW THEIR NUMBERS
+They know the hours each client takes, how many clients they can serve
+at once, the margin, and whether the price at that capacity reaches
+their income goal. A tier comes later, once real buyers show which
+parts they value; a higher tier should be one someone genuinely wants,
+not a prop to make the core offer look cheap.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SECTION 5: THE MOST COMMON OFFER DESIGN FAILURES
@@ -313,11 +335,16 @@ FAILURE 1: SELLING ACTIVITIES, NOT OUTCOMES
 Activities create buyers who count sessions. Outcomes create buyers
 who measure results. Measure-results buyers are better in every way.
 
-FAILURE 2: PRICING ON COST, NOT VALUE
+FAILURE 2: PRICING ON COST ALONE
 Cost-plus pricing (time × rate) creates a ceiling on what you can earn.
-Value-based pricing (outcome value × perceived likelihood) has no ceiling.
-The work of transitioning from cost to value pricing is entirely in
-how the offer is framed — not in what is actually delivered.
+Value-based pricing starts from what the outcome is worth to the client.
+But the cost side still matters: a price that does not cover the hours
+at the builder's capacity is a problem no framing fixes.
+
+FAILURE 2b: NEVER CHECKING THE MATH FOR THE PROVIDER
+An offer can sell and still fail the person delivering it: too many
+hours per client, too few clients at once, payment that arrives after
+the work. Price × capacity has to reach the income goal.
 
 FAILURE 3: ADDING DELIVERABLES INSTEAD OF REMOVING FRICTION
 More deliverables ≠ more value. More outcomes per unit of client effort =
@@ -325,12 +352,12 @@ more value. Strip out anything that adds complexity to the client's
 experience without improving their result. Less is more — if the less
 is strategically designed.
 
-FAILURE 4: THE GENERIC GUARANTEE (OR NONE AT ALL)
-"30-day money-back guarantee" is standard. It does convert marginally.
-But "If you don't have X result by Day 90, we keep working at no charge
-until you do" is the guarantee that closes premium buyers. It signals
-complete confidence in your delivery — and it improves your own delivery
-standards because you now have skin in the outcome.
+FAILURE 4: THE GENERIC GUARANTEE (OR ONE YOU CAN'T KEEP)
+"30-day money-back guarantee" is standard. A conditional guarantee
+("If you do the work and don't have X result by Day 90, we keep working
+at no charge until you do") signals confidence and raises your own
+delivery standard, but only make it if your capacity can absorb the
+extra work it may bring.
 
 FAILURE 5: NO CLEAR PHASE STRUCTURE
 Offers without phases feel ambiguous and infinite to clients.
@@ -380,29 +407,20 @@ Not: "Email support" → "48-Hour Priority Access"
 SECTION 7: REAL-WORLD OFFER CASE STUDIES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-CASE STUDY 1: The Gym Launch Model (Hormozi)
-Before: Gym owner sells memberships. Competes on price. Margin-thin.
-After: Gym owner sells a "6-Week Challenge" — specific outcome
-(lose 15lbs or money back), specific timeline, specific guarantee.
-Result: 2-3x higher front-end revenue, better client commitment,
-fewer cancellations, stronger referrals.
-Lesson: The same service, repackaged as a specific outcome-promise
-with a guarantee, commands dramatically more revenue.
+ILLUSTRATION 1: The Gym Challenge Model (the pattern Hormozi teaches)
+Before: a gym owner sells memberships, competes on price, margin-thin.
+After: the same gym sells a fixed-length challenge with a specific
+outcome, a specific timeline and a specific guarantee.
+Lesson: the same service, repackaged as a specific outcome-promise
+with a guarantee the owner can honor, is easier to value.
+(A teaching pattern, not a measured result: no figures are claimed.)
 
-CASE STUDY 2: Marketing Agency Reframe (Setsail Marketing)
-Client wanted "Facebook ads."
-Agency reframed: "We'll help you break $100K/month in 90 days with
-a full-funnel performance marketing strategy — if we don't hit the
-target, your final month is free."
-Lesson: The service is the same. The offer is transformed. The fee
-justifies itself — because it's tied to a specific, measurable outcome.
-
-CASE STUDY 3: The Decoy Effect in Coaching (Hormozi principle applied)
-Coach's offer: $2,500 for 6-month program.
-After introducing a $7,500 "Done For You" tier:
-Sales of the $2,500 program increased significantly — not because
-anything changed, but because the $7,500 anchor made $2,500 feel accessible.
-Lesson: Pricing architecture (not just the price itself) drives conversion.
+ILLUSTRATION 2: The Agency Reframe (a made-up example of the pattern)
+A client asks for "Facebook ads." The agency reframes the service as
+a specific, measurable outcome in a set time, with a guarantee it can
+honor if the target is missed.
+Lesson: the service is the same. The offer is transformed, because the
+fee is tied to an outcome the client can measure.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SECTION 8: THE OPERATING PRINCIPLES CLAUDE WILL APPLY
@@ -422,9 +440,11 @@ between the client and their dream outcome. Deliverables that don't
 eliminate obstacles are filler.
 
 PRINCIPLE 4: PRICE MATH MUST BE OBVIOUS
-The value stack must make the investment feel like a fraction of the
-value. The guarantee must make the risk feel negligible. The price
-reveal must be the last thing — after full value establishment.
+The anchors (the cost of the problem, the real alternatives, the
+return at the typical result) must make the investment look small next
+to the value, using real numbers. The guarantee must make the risk feel
+manageable, and be one the builder can honor. The price reveal comes
+last, after the value is clear.
 
 PRINCIPLE 5: SPECIFICITY EARNS PREMIUM
 Vague offers get compared on price. Specific offers get evaluated
@@ -435,12 +455,81 @@ PRINCIPLE 6: BUILD BACKWARD FROM THE RESULT
 Start with the dream outcome → list the obstacles → build deliverables
 to eliminate each obstacle → trim what doesn't move the result.
 
+PRINCIPLE 7: DRAFT FIRST, THEN REFINE
+The builder sees a one-page offer right after intake. Every refinement
+step after that earns its place by changing the draft.
+
+PRINCIPLE 8: THE PRICE WORKS FOR BOTH SIDES
+Hours per client, capacity, margin and payment terms are checked against
+the builder's income goal before the price is final.
+
+PRINCIPLE 9: REAL BUYERS DECIDE
+Until three to five people who fit the ICA have answered the offer
+with its price, it is a draft. A yes with money or a firm date counts;
+praise does not.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+SECTION 9: DELIVERY ECONOMICS AND THE BUYER TEST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Open: APRIL_W2_STEP2_Prompt_System.txt
+DELIVERY ECONOMICS (five numbers, before the price is final):
+1. Hours per client: per week and over the engagement, including prep,
+   admin, messages and travel.
+2. Capacity: clients at once, given the hours the builder wants to work.
+3. Cost to deliver per client, and the margin left.
+4. Payment terms: in full, installments or monthly, and when the money
+   arrives compared with when the work happens.
+5. The income check: price × clients per year (full and realistic fill)
+   against the income goal in the Studio File, when there is one.
+If it falls short, the levers are price, capacity, format (group,
+done-with-you) and length. Padding the value stack is not a lever.
+
+THE BUYER TEST (before §3 is marked complete):
+Three to five conversations with people who fit the ICA and could buy,
+showing the one-page offer or the pitch with its price. Ask what would
+stop them, how the price compares with what they'd use instead, and
+whether they would start (or put down a deposit). Record yes / no /
+not now, the price, and the objection in their words. If the same
+objection comes up twice, change the offer, not the pitch. An offer
+already sold at this price to real buyers has passed the test.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 1 OF 2
+SOURCES (for whoever maintains this file; checked 2026-12-19)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+- Prospect theory: Kahneman & Tversky, "Prospect Theory: An Analysis
+  of Decision under Risk", Econometrica 47 (1979). Kahneman received
+  the 2002 Nobel Memorial Prize in Economic Sciences:
+  https://www.nobelprize.org/prizes/economic-sciences/2002/press-release/
+- Loss aversion, average coefficient 1.955 across 607 estimates:
+  Brown, Imai, Vieider & Camerer, "Meta-analysis of Empirical Estimates
+  of Loss Aversion", Journal of Economic Literature 62(2), 2024:
+  https://www.aeaweb.org/doi/10.1257/jel.20221698
+- The decoy (asymmetric dominance) effect: Huber, Payne & Puto, "Adding
+  Asymmetrically Dominated Alternatives", Journal of Consumer Research
+  9(1), 1982, https://doi.org/10.1086/208899 ; on mixed replications,
+  Huber, Payne & Puto (2014), Journal of Marketing Research:
+  https://people.duke.edu/~jch8/bio/Papers/HuberPaynePutoJMR%202014.pdf
+- Anchoring: Tversky & Kahneman, "Judgment under Uncertainty:
+  Heuristics and Biases", Science 185 (1974).
+- The bread-machine anecdote, as retold from Predictably Irrational:
+  https://fs.blog/how-williams-sonoma-inadvertently-sold-more-bread-machines/
+- Price and perceived quality: Rao & Monroe, "The Effect of Price,
+  Brand Name, and Store Name on Buyers' Perceptions of Product Quality:
+  An Integrative Review", Journal of Marketing Research 26(3), 1989:
+  https://carlsonschool.umn.edu/sites/carlsonschool.umn.edu/files/2024-06/Rao%20and%20Monroe%201989.pdf
+- Former and comparable prices: 16 CFR 233.1 (a former price must be
+  the actual, bona fide price at which the article was openly offered
+  for a reasonably substantial period) and 233.2 (comparable value
+  claims), FTC Guides Against Deceptive Pricing:
+  https://www.law.cornell.edu/cfr/text/16/233.1
+  https://www.law.cornell.edu/cfr/text/16/233.2
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+KNOWLEDGE BASE READ. NEXT: references/prompt-system.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AI MOMENTUM STUDIO · AI MOMENTUM LABS · SIGNATURE OFFER · STEP 1 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

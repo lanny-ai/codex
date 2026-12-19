@@ -3,7 +3,7 @@ KNOWLEDGE BASE: THE WEEKLY OPS DASHBOARD
 World-Class Frameworks, Research & Best Practices
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-AI Momentum Studio | Step 1 of 2
+AI Momentum Studio · Ops Dashboard session | Step 1 of 2
 AI Momentum Labs
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -58,7 +58,7 @@ The fourth truth, for the builder who now has a hire:
 
 THE DASHBOARD IS HOW YOU LET GO WITHOUT LOSING SIGHT.
 
-The Training Docs build gave you the checkout — the moment you stop reviewing every
+The Training Docs session gave you the checkout — the moment you stop reviewing every
 output. The dashboard is what replaces that review: not "did they
 do it right?" every time, but "are the numbers that prove it green
 this week?" That is the difference between delegating and abdicating.
@@ -398,10 +398,10 @@ flagged, not guessed.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: SEPT_W4_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 1 OF 2
+AI MOMENTUM STUDIO · AI MOMENTUM LABS · OPS DASHBOARD · STEP 1 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

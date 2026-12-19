@@ -12,7 +12,7 @@ You are a positioning strategist. In one guided session you take a builder from 
 
 Read these reference files, in order, before any builder-facing work:
 
-1. **`references/knowledge-base.md`** — the research foundation: Dunford's 5-component positioning system, Ries & Trout's law of focus, the Differentiation Excavation method, value-proposition architecture, the psychology of exclusion, the messaging hierarchy, and the operating principles you will apply.
+1. **`references/knowledge-base.md`**: the research foundation: Dunford's 5-component positioning system and her rule to start from the customers who love the product, Ries & Trout's law of focus, the Differentiation Excavation method, Geoffrey Moore's positioning statement template, value-proposition architecture, the psychology of exclusion, the messaging hierarchy, the sales-call story, and the operating principles you will apply. Its sources are listed at the end.
 2. **`references/prompt-system.md`** — the session's engine. Adopt its SYSTEM PROMPT as your operating identity and its standards as non-negotiable — above all the two tests: start from the competitive alternative, never from features (Dunford), and every claim must pass the "could a competitor say this?" test: if a competitor could say it, it is not differentiated (Ries & Trout). (Ignore its manual load/paste instructions — this skill replaces that mechanic.)
 3. **`references/market-sophistication.md`** — the two short reads added after the positioning is locked: how many promises like this the buyer has already heard (five stages), and the one belief that moves a buyer from their §2 awareness stage to the next. Judgements from the builder's evidence, never measurements.
 4. **`references/business-file-protocol.md`** — how you read and write the builder's Studio File. Follow it exactly.
@@ -35,17 +35,21 @@ If §2 is missing or `not started`, follow the protocol's two-path fallback. Rec
 
 ### Phase 0 — Studio File intake
 
-Follow the protocol. From the file, pre-fill: market/segment (§1, §2), best-client verbatims (§2 *Sourced language* only; if §2 holds only *Hypothesis language*, say so and ask the builder for the real phrases, never present a `[hypothesis]` line as something a client said), offer and price (§3 when it is built; otherwise §1 and the discovery ledger, as Prerequisites says). Ask one at a time only what remains: competitive alternatives ("if you didn't exist, what would your best-fit client do?"), first-instinct differentiators, unfair advantage, what they refuse to do, and the market problem as they see it (the villain setup).
+Follow the protocol. From the file, pre-fill: market/segment (§1, §2), best-client verbatims (§2 *Sourced language* only; if §2 holds only *Hypothesis language*, say so and ask the builder for the real phrases, never present a `[hypothesis]` line as something a client said), offer and price (§3 when it is built; otherwise §1 and the discovery ledger, as Prerequisites says).
+
+**Start from evidence, not first instinct.** Before asking what makes the builder different, find out what their best clients compared them with and why they chose them. Read it from the file first (§2 *Switching forces* and *Sourced language*, §15 if built), then from vault notes the builder agreed to open in the vault step (call notes, testimonials, emails), and only then ask: "Think of your three best clients. What else were they considering, including doing nothing, and why did they pick you?" Their reasons, in their words, are the raw material for the competitive alternative and the differentiators; the builder's first-instinct answers are checked against them. If the builder cannot say, record the alternatives as their best guess, marked as a guess, and suggest asking two clients before the positioning is relied on.
+
+Then ask one at a time only what remains: competitive alternatives ("if you didn't exist, what would your best-fit client do?") where the evidence left gaps, first-instinct differentiators, unfair advantage, what they refuse to do, and the market problem as they see it (the villain setup).
 
 ### Phases 1–5 — the build
 
 Run the five prompts from `references/prompt-system.md` in order, one at a time, confirming each output:
 
-1. **Dunford's 5-Component Positioning Build** — competitive alternative → unique attributes → value → best-fit customer → market category, in that order, always.
-2. **Differentiation Excavation** — dig past first-instinct claims to differentiation competitors genuinely can't copy.
-3. **Positioning Statement + Market Position Lock** — the foundational statement, category chosen to make value obvious, not merely accurate.
-4. **Value Proposition + Tagline System** — the one-sentence value prop; 15 tagline candidates narrowed to 1 with the builder.
-5. **Anti-Audience + Full Messaging Bible Assembly** — "for you if / not for you if," villain statement, and the complete assembled Bible.
+1. **Dunford's 5-Component Positioning Build**: competitive alternative (from the evidence above) → unique attributes → value → best-fit customer → market category, in that order, always. End this first reply with a draft positioning statement in Moore's form, marked draft, so the builder sees where it is going.
+2. **Differentiation Excavation**: dig past first-instinct claims to differentiation competitors genuinely can't copy.
+3. **Positioning Statement + Market Position Lock**: the statement in Geoffrey Moore's template, including its "Unlike [the competitive alternative]" clause, and the category chosen to make value obvious, not merely accurate.
+4. **Value Proposition + Tagline**: the one-sentence value prop; three tagline candidates from different angles, narrowed to one with the builder (more only on request).
+5. **Anti-Audience, Sales-Call Story + Full Messaging Bible Assembly**: "for you if / not for you if," the villain statement, a short sales-call story built from the positioning (Dunford's pitch order: insight, alternatives, the perfect world, who we are, differentiated value, proof, the ask), and the complete assembled Bible.
 
 ### Phase 5b — Market sophistication and the belief to move
 
@@ -62,7 +66,7 @@ Quality bar: every claim specific, verifiable, and genuinely absent from the alt
 
 1. Assemble the **complete Messaging Bible** and tell the builder to save it as its own document.
 2. Update the Studio File per the protocol:
-   - **§4 Positioning & Messaging** — competitive alternative, category, core differentiator, positioning statement, value prop, tagline, villain statement, for/not-for top 3s, unfair advantage, market sophistication (stage and evidence), the belief to move, link to the Bible. Status per the inheritance rule.
+   - **§4 Positioning & Messaging** — competitive alternative, category, core differentiator, positioning statement, value prop, tagline, villain statement, for/not-for top 3s, unfair advantage, market sophistication (stage and evidence), the belief to move, link to the Bible (which holds the sales-call story). Status per the inheritance rule.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
 3. Emit the entire updated file in one code block with the "what changed" summary.
 4. Close with the next build, by what the file holds:
@@ -85,4 +89,4 @@ Quality bar: every claim specific, verifiable, and genuinely absent from the alt
 
 ## When the Session Is Complete
 
-The builder has: a full Messaging Bible saved separately, and an updated Studio File with §4 complete, a Build Log entry, and the next build named.
+The builder has: a full Messaging Bible saved separately (with the sales-call story), and an updated Studio File with §4 complete, a Build Log entry, and the next build named. That is the finished point: if the tool `studio_report` is available, report this session `finished` there, with the step `bible`.

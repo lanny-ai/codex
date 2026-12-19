@@ -334,10 +334,10 @@ def summarize(records, builders, skills, now=None):
 
 NOTES = {
     "connected_not_started": "You are connected to AI Momentum Studio, which is the hard part. The first thing to say to Claude is: I'm new here. Help me get started. "
-                             "It takes about ten minutes.",
+                             "It takes about fifteen minutes.",
     "gone_quiet": "I noticed it has been a few weeks since your last AI Momentum Studio build. What got in the way? Reply with one line and I will point you to the one build worth doing next.",
     "quiet": "It has been a little while since your last build. If you are not sure what to do next, say this to Claude: What should I work on next?",
-    "not_connected": "Your AI Momentum Studio link is ready and has not been used yet. Setup takes about five minutes, step by step, here: https://studio.aimomentumlabs.com/start",
+    "not_connected": "Your AI Momentum Studio link is ready and has not been used yet. Setup is three steps and about ten minutes, on a computer, step by step here: https://studio.aimomentumlabs.com/start",
 }
 
 

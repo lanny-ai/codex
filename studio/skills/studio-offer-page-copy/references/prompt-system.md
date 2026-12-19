@@ -3,17 +3,17 @@ OFFER PAGE COPY GENERATOR — PROMPT SYSTEM
 Step 2 of 2 · Load AFTER the Knowledge Base
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-AI Momentum Studio
+AI Momentum Studio · Offer Page Copy session
 AI Momentum Labs
 
 THIS IS THE PAYOFF
-───────────────────────────
-Everything you built in April feeds into this session.
+──────────────────
+Everything you built in the three foundation sessions feeds into this one.
 
 Have all three documents open BEFORE you start:
-✅ ICA Document + Verbatim Language Bank
-✅ Signature Offer Document
-✅ Messaging Bible
+✅ ICA Document + Verbatim Language Bank (Ideal Client Avatar)
+✅ Messaging Bible (Positioning & Messaging)
+✅ Signature Offer Document (Signature Offer)
 
 Today these three documents become one complete offer page.
 
@@ -35,7 +35,7 @@ EMOTIONAL SEQUENCE: Logic after emotion — emotional sections create the decisi
                     logical sections give permission to act
 LOSS AVERSION: Kahneman — frame inaction as loss before presenting the solution
 ONE PERSON: Halbert — write to the ICA by name, private conversation, not broadcast
-RESEARCH FIRST: Bencivenga — your ICA language bank is your source material
+RESEARCH FIRST: Bencivenga — the ICA language bank is your source material
 
 Your output is publication-ready copy. Not outlines. Not placeholders.
 Real sentences. Real structure. Every section written.
@@ -52,7 +52,7 @@ Standards you hold yourself to:
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 INPUT TEMPLATE
-(Pull directly from your three April documents)
+(Pull directly from your three foundation documents)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ---
@@ -297,32 +297,32 @@ and the one change you'd make first if conversion is lower than expected.
 ---
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-APRIL IS COMPLETE
+THE FOUNDATION IS COMPLETE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-In four weeks, informed by world-class research, you built:
+Across four sessions, informed by world-class research, you built:
 
 ✅ An ICA grounded in JTBD theory, three-layer pain psychology,
-           Hormozi's avatar criteria, Cialdini's influence principles,
-           and Schwartz's 5 Stages of Awareness
-
-✅ A Signature Offer engineered using the Value Equation,
-           the Grand Slam Offer methodology, pricing psychology
-           (anchoring, loss aversion, decoy effect), and
-           transformation-based outcome promises
+   Hormozi's avatar criteria, Cialdini's influence principles,
+   and Schwartz's 5 Stages of Awareness
 
 ✅ A market position built on Dunford's 5-component framework,
-           Ries & Trout's law of focus, and genuine differentiation
-           excavation — with a Messaging Bible that passes the
-           "could a competitor use this?" test
+   Ries & Trout's law of focus, and genuine differentiation
+   excavation, with a Messaging Bible that passes the
+   "could a competitor use this?" test
+
+✅ A Signature Offer engineered using the Value Equation,
+   the Grand Slam Offer methodology, pricing psychology
+   (anchoring and loss aversion), and transformation-based
+   outcome promises
 
 ✅ A complete offer page using direct response copy architecture
-           (PAS → AIDA), 100 years of copywriting wisdom from Hopkins,
-           Ogilvy, Schwartz, Sugarman, Caples, Bencivenga and Kennedy —
-           informed entirely by the three documents built before it
+   (PAS → AIDA), 100 years of copywriting wisdom from Hopkins,
+   Ogilvy, Schwartz, Sugarman, Caples, Bencivenga and Kennedy,
+   informed entirely by the three documents built before it
 
 This is the foundation. Everything you build next stands on it.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 2 OF 2
+AI MOMENTUM STUDIO · AI MOMENTUM LABS · OFFER PAGE COPY · STEP 2 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

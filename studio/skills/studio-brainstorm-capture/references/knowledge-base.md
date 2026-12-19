@@ -301,9 +301,9 @@ PRINCIPLE 9: THE FILE CARRIES ROWS, THE LOG CARRIES DETAIL
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: BONUS_BRAINSTORM_CAPTURE_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 1 OF 2

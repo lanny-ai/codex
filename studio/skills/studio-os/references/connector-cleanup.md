@@ -8,6 +8,8 @@ The fix is to move the old copies aside, once. Many builders are not technical, 
 
 Once per conversation, the first time you use the connector in a place where you can read files (Cowork, Claude Code, or Codex in a terminal, the IDE extension or the desktop app). In a regular chat there are no local copies, so there is nothing to check and nothing to say.
 
+With a brand-new builder ("I'm new here. Help me get started."), check after they have answered the first question, not before. The welcome and that one question come first; this check waits until they have answered it.
+
 ## How
 
 1. Look for folders named `studio-*` in these places: `.claude/skills`, `.codex/skills`, `.agents/skills` and `skills` in the working folder, and `.claude/skills`, `.codex/skills` and `.agents/skills` in the builder's home folder. Claude looks in `.claude`; Codex looks in `.codex` and `.agents`. Check all of them whichever app you are, because many builders use both.

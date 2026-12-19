@@ -3,7 +3,7 @@ KNOWLEDGE BASE: POSITIONING & MESSAGING
 World-Class Frameworks, Research & Best Practices
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-AI Momentum Studio | Step 1 of 2
+AI Momentum Studio · Positioning & Messaging session | Step 1 of 2
 AI Momentum Labs
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -36,8 +36,12 @@ The fundamental rule Dunford discovered after 16 product launches:
 downstream is wrong."
 
 Positioning doesn't start with your product. It starts with the
-question: what would your best-fit customer do if you didn't exist?
-THAT is your competitive alternative. And THAT is the starting point.
+customers who love it: the first step of Dunford's ten-step process is
+to understand them. Make a short list of your best customers, then ask
+what they compared you with and why they chose you. That gives the
+answer to the next question with evidence instead of guesswork: what
+would your best-fit customer do if you didn't exist? THAT is your
+competitive alternative. And THAT is the starting point.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SECTION 2: THE FOUR MASTER FRAMEWORKS
@@ -137,7 +141,8 @@ Their core insight has never been improved upon:
 "Positioning is not what you do to a product. It is what you do
 to the mind of the prospect."
 
-The core laws they identified (still true 50+ years later):
+The core laws (from their later book, The 22 Immutable Laws of
+Marketing, 1993; rules of thumb, not laws of nature):
 
 THE LAW OF LEADERSHIP:
 It's better to be first than to be better.
@@ -185,16 +190,18 @@ strategy that isn't working."
 
 SOURCE 2 — THE PROOF DIFFERENTIATOR
 Your track record in a specific niche or for a specific outcome.
-"I've worked exclusively with orthodontists for 8 years and have helped
-47 practices grow revenue by an average of 34%."
-This is nearly impossible to copy and instantly credible to the right buyer.
+Shape: "I've worked exclusively with [niche] for [real years] and have
+helped [real number] [clients] [real result]." Only the builder's own,
+true figures; with none, this source is not available yet.
+A real track record is hard to copy and credible to the right buyer.
 
 SOURCE 3 — THE CONSTRAINT DIFFERENTIATOR
-You deliberately limit who you work with — making the included few feel
+You deliberately limit who you work with, making the included few feel
 like builders of an exclusive, well-served group.
-"We only work with 6 clients at a time. You'll have my direct attention,
-not a team of account managers who've never met you."
-This signals premium and creates urgency simultaneously.
+Shape: "We only work with [the real limit] clients at a time. You'll
+have my direct attention, not a team of account managers who've never
+met you." The limit must be real.
+This signals premium and, when the limit is real, honest urgency.
 
 SOURCE 4 — THE VILLAIN DIFFERENTIATOR
 Define what's wrong with how everyone else does it.
@@ -232,9 +239,10 @@ If yes, it's not a value proposition. It's category description.
 LAYER 4 — CREDIBILITY (Does it feel believable?)
 Test: Is there a mechanism, proof point, or reason-why that makes the claim
 feel earned rather than asserted?
-"We help clients double revenue" = assertion.
-"We help clients double revenue by rebuilding their client pipeline
-from scratch — we've done it for 23 businesses in the last 18 months." = credible.
+"We help clients grow revenue" = assertion.
+"We help clients grow revenue by rebuilding their client pipeline
+from scratch. We've done it for [real number] businesses in the last
+[real period]." = credible, when the numbers are the builder's own.
 
 LAYER 5 — EMOTIONAL RESONANCE (Does it land emotionally?)
 Test: Does reading it make the right person feel seen, understood,
@@ -343,7 +351,13 @@ SECTION 6: THE MESSAGING SYSTEM ARCHITECTURE
 Great positioning becomes great messaging through a hierarchy:
 
 LEVEL 1 — THE POSITIONING STATEMENT (internal, strategic)
-Full articulation of the five Dunford components.
+The five Dunford components, written in Geoffrey Moore's template from
+Crossing the Chasm:
+"For [target customer] who [the need or opportunity], [the business] is
+a [market category] that [the key benefit, the reason to buy]. Unlike
+[the primary competitive alternative], we [the primary differentiation]."
+The "Unlike" sentence is where the competitive alternative lives; a
+statement without it is incomplete.
 Not used in public. Used to guide all messaging decisions.
 
 LEVEL 2 — THE VALUE PROPOSITION (external, one sentence)
@@ -353,7 +367,8 @@ Maximum: 20-25 words. Answers: who, what outcome, why different.
 
 LEVEL 3 — THE TAGLINE (brand-level, 3-8 words)
 Captures the essence of the position in a memorable phrase.
-Not the value proposition — shorter, more emotional, more ownable.
+Not the value proposition: shorter, more emotional, more ownable.
+A few strong candidates beat a long list: three, from different angles.
 
 LEVEL 4 — THE PROOF NARRATIVE (external, 2-3 paragraphs)
 The story that makes the position credible.
@@ -363,26 +378,42 @@ This is what lives on your About page and in your sales deck.
 LEVEL 5 — THE OBJECTION RESPONSES (contextual)
 How you maintain position when challenged on alternatives,
 price, or proof. Every objection should be handled within
-the positioning frame — not outside it.
+the positioning frame, not outside it.
+
+LEVEL 6 — THE SALES-CALL STORY (spoken, about two minutes)
+Failure 6 below is positioning that never reaches the sales
+conversation. The fix is a short story built from the positioning,
+in the order Dunford sets out in Sales Pitch (2023):
+1. Insight: what has changed, or what most of the market gets wrong
+2. Alternatives: the approaches the buyer could take, including doing
+   nothing, described fairly, with what each leaves undone
+3. The perfect world: what a solution would need to do
+4. Who we are: the business and its category
+5. Differentiated value: two or three themes, one at a time
+6. Proof: real results for each theme (only the builder's own)
+7. Objections (optional)
+8. The ask: one specific next step
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SECTION 7: REAL-WORLD POSITIONING CASE STUDIES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-CASE STUDY 1: The Database Company (Dunford, Obviously Awesome)
-Before: Positioned as a database → competed with Oracle → always lost
-After: Repositioned as Business Intelligence tool →
-       their speed advantage was the defining differentiator in BI
-       (not a weakness vs Oracle) → dominated their new niche
+ILLUSTRATION 1: The Fast Database (the category pattern)
+Before: positioned as a general database, compared with the biggest
+database vendors, and judged on their terms.
+After: positioned in an analytics category, where speed is the thing
+buyers care about most.
 Lesson: Positioning in the wrong category turns your strength into
 a weakness. Positioning in the right category makes your strength obvious.
+(A teaching illustration of the pattern; no outcome figures are claimed.)
 
-CASE STUDY 2: The Credit Union Focus (Dunford)
-Company targeted: everyone who needs financial software.
-Repositioned to: exclusively credit unions.
-Result: Initially scary (shrinking target). Actual outcome: dramatically
-better win rates because their differentiation was undeniable to credit unions.
+ILLUSTRATION 2: The Narrow Focus (the best-fit pattern)
+A software company that sold to every kind of financial institution
+narrows to one kind of buyer, for whom its differentiation is obvious.
+Narrowing feels scary; the point is that the right buyers see the
+difference at once.
 Lesson: Narrowing positioning expands conviction, not just audience.
+(An illustration, not a measured case.)
 
 CASE STUDY 3: Hormozi's $19 → $2000 Niche Example
 Generic time management course → $19 (commoditized market)
@@ -400,9 +431,10 @@ Lesson: Owning one clear position beats having many features.
 SECTION 8: THE OPERATING PRINCIPLES CLAUDE WILL APPLY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-PRINCIPLE 1: COMPETITIVE ALTERNATIVE FIRST
-Always establish what the buyer would do instead before evaluating
-differentiation. Differentiation only exists in comparison.
+PRINCIPLE 1: EVIDENCE, THEN THE COMPETITIVE ALTERNATIVE
+Start from what the best clients compared the builder with and why they
+chose them. Always establish what the buyer would do instead before
+evaluating differentiation. Differentiation only exists in comparison.
 
 PRINCIPLE 2: DUNFORD'S FIVE COMPONENTS IN SEQUENCE
 Work through competitive alternatives → differentiated attributes →
@@ -424,14 +456,34 @@ This increases quality of inquiry AND conversion with the right people.
 
 PRINCIPLE 6: MESSAGING HIERARCHY
 Positioning → Value proposition → Tagline → Proof narrative →
-Objection responses. Never skip levels. Each builds on the last.
+Objection responses → Sales-call story. Never skip levels. Each builds
+on the last.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+SOURCES (for whoever maintains this file; checked 2026-12-19)
 
-Open: APRIL_W3_STEP2_Prompt_System.txt
+- Dunford's ten-step process, step 1 "Understand the customers who
+  love your product" (make a short list of your best customers), as
+  set out from Obviously Awesome: https://userlist.com/positioning-overhaul/
+- Geoffrey Moore's positioning statement, Crossing the Chasm (1991):
+  "For [target customer] who [statement of the need or opportunity],
+  the [product name] is a [product category] that [key benefit,
+  compelling reason to buy]. Unlike [primary competitive alternative],
+  our product [statement of primary differentiation]."
+  https://bdow.com/stories/positioning-statement/
+- Dunford's pitch order (insight, alternatives, perfect world,
+  introduction, differentiated value, proof, objections, the ask),
+  from Sales Pitch (2023): https://www.willpatrick.co.uk/notes/sales-pitch-april-dunford/
+  and the author's page: https://www.aprildunford.com/books
+- The 22 Immutable Laws of Marketing, Al Ries and Jack Trout, 1993
+  (being first, creating a category you can be first in, owning one
+  word): https://www.shortform.com/blog/the-22-immutable-laws-of-marketing/
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AI MOMENTUM STUDIO · AI MOMENTUM LABS · STEP 1 OF 2
+
+KNOWLEDGE BASE READ. NEXT: references/prompt-system.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AI MOMENTUM STUDIO · AI MOMENTUM LABS · POSITIONING & MESSAGING · STEP 1 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
