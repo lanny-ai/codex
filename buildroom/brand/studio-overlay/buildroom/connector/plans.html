@@ -69,6 +69,20 @@ h1 em{font-style:normal;background:linear-gradient(180deg,var(--gold1),var(--gol
 .clock .cl{flex-basis:100%;font:800 26px/1.1 var(--display);letter-spacing:-.01em;color:#fff;font-variant-numeric:tabular-nums}
 .clock.unset .cd{background:#fff1d6;color:#92400e;padding:3px 8px;border-radius:6px;font-size:14px}
 .clock.unset .cl{font:600 14px/1.4 var(--sans);color:#aab3cf}
+.fit h3{display:flex;align-items:center;gap:10px}
+.fit.yes h3:before,.fit.no h3:before{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font:800 15px/1 var(--sans)}
+.fit.yes h3:before{content:"\2713";background:#dff5ea;color:var(--ok)}
+.fit.no h3:before{content:"\2715";background:#fde8e1;color:#b42318}
+.band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 28px;margin:44px 0 0;padding:26px 30px;border-radius:var(--radius);background:var(--navy);color:#fff}
+.band h3{font:800 24px/1.2 var(--display);margin:0 0 6px}
+.band p{margin:0;color:#dfe4f3;font-size:16.5px;max-width:620px}
+.band b{color:#fff}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(11,16,32,.96);box-shadow:0 -8px 24px rgba(0,0,0,.25);padding:10px 0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.sticky .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.sticky p{margin:0;color:#dfe4f3;font-size:15.5px;line-height:1.3}
+.sticky b{color:#fff}
+.sticky .btn{flex:none}
+body.has-sticky{padding-bottom:76px}
 .proof{background:#fff;color:var(--ink);border-radius:18px;padding:22px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .proof .ph{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .pill{font:800 11.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#1a1206;background:var(--gold2);padding:6px 9px;border-radius:999px}
@@ -191,6 +205,23 @@ footer{padding:34px 0 46px;color:var(--mute);font-size:15px}
   </div>
 </section>
 
+<section id="fit">
+  <h2>Is it right for you?</h2>
+  <div class="grid two">
+    <div class="card fit yes"><h3>It fits if</h3><ul class="plain">
+      <li>You want your offer, an offer page and follow-up for your own business, drafted with you instead of for you.</li>
+      <li>You would rather answer questions than stare at a blank page.</li>
+      <li>You want to see and approve every line before anything goes out.</li>
+      <li>You have a paid AI plan, or will get one. The setup steps today are written for Claude.</li>
+    </ul></div>
+    <div class="card fit no"><h3>Skip it if</h3><ul class="plain">
+      <li>You want leads, bookings or revenue promised. Nothing here promises them.</li>
+      <li>You want something that posts, sends or publishes on its own.</li>
+      <li>You want to run it for clients. One subscription covers one business: your own.</li>
+    </ul></div>
+  </div>
+</section>
+
 <section id="file">
   <div class="split">
     <div><h2>Every tool starts from what the last one finished</h2>
@@ -262,6 +293,11 @@ footer{padding:34px 0 46px;color:var(--mute);font-size:15px}
   <p class="sub" style="margin-top:18px">An example shows the work, not a result. What you get depends on what you bring.</p>
 </section>
 
+<!--trial--><div class="band">
+  <div><h3>Run your own build this week</h3><p><b>$1 today</b>, then $47 a month until you cancel. Cancel before the 30 days are up and you are not charged the $47.<!--promo--> The sale ends {{PROMO_END}}.<!--/promo--></p></div>
+  <a class="btn gold" href="{{TRIAL_URL}}">Start for $1</a>
+</div><!--/trial-->
+
 <section id="honest">
   <h2>What it will and will not do</h2>
   <div class="grid two">
@@ -325,9 +361,9 @@ footer{padding:34px 0 46px;color:var(--mute);font-size:15px}
   <h2>Questions</h2>
   <!--trial--><details open><summary>How does the $1 trial work?</summary><p>You pay $1 today and get every tool for 30 days. After 30 days your subscription becomes $47 a month on the card you paid with, and it renews every month until you cancel. If you cancel before the 30 days are up, you are not charged the $47.</p></details><!--/trial-->
   <!--notrial--><details><summary>Is there a free trial?</summary><p>No. You can <a href="/guide#example">look through a finished example</a> and <a href="/guide">read what every tool does</a> before you subscribe.</p></details><!--/notrial-->
+  <details><summary>How do I cancel?</summary><!--manage--><p>Use the <a href="{{MANAGE_URL}}">billing page</a> to cancel or change your card. You will not be charged again after you cancel.</p><!--/manage--><!--nomanage--><p>Contact the AI Momentum Studio team before your next renewal date. You will not be charged again after you cancel.</p><!--/nomanage--></details>
   <details><summary>Does it renew?</summary><p>Yes. <!--trial-->After the 30 days, <!--/trial-->$47 is charged every month on the card you paid with, until you cancel.<!--year--> The yearly plan renews every year at $497.<!--/year--></p></details>
   <details><summary>What happens to my work if I cancel?</summary><p>It stays yours. Your Studio File and everything you made stay on your own computer. New builds stop when your subscription ends.</p></details>
-  <details><summary>How do I cancel?</summary><!--manage--><p>Use the <a href="{{MANAGE_URL}}">billing page</a> to cancel or change your card. You will not be charged again after you cancel.</p><!--/manage--><!--nomanage--><p>Contact the AI Momentum Studio team before your next renewal date. You will not be charged again after you cancel.</p><!--/nomanage--></details>
   <details><summary>Can I use it for more than one business?</summary><p>No. One subscription covers one business, held in one Studio File. The tools will not start on a second file, and they work on your own business, not on a client's. If you close one business and start another, <!--support-->email {{SUPPORT}}<!--/support--><!--nosupport-->contact the AI Momentum Studio team<!--/nosupport--> and we will set you up with a new file.</p></details>
   <details><summary>Do I need to know how to code?</summary><p>No. You add one link to your AI and then type what you want in plain words. Setup takes about ten minutes.</p></details>
   <details><summary>Where does my business information go?</summary><p>Your Studio File and everything you make stay on your own computer. AI Momentum Studio serves the tool instructions to your AI. It records which tool ran and whether it finished, never what you wrote. Your file carries a random ID that is checked when a tool starts, so the subscription stays with one business. Nothing from inside the file is sent. Results such as an opt-in rate are shared only if you say yes.</p></details>
@@ -345,8 +381,12 @@ footer{padding:34px 0 46px;color:var(--mute);font-size:15px}
 </div>
 
 </div>
+<!--trial--><div class="sticky" id="sticky" hidden><div class="wrap"><p><b>$1 today</b>, then $47 a month until you cancel</p><a class="btn gold small" href="{{TRIAL_URL}}">Start for $1</a></div></div><!--/trial-->
 <footer><div class="wrap">AI Momentum Studio, from AI Momentum Labs. <!--trial-->The $1 trial becomes $47 a month after 30 days, until you cancel.<!--/trial--><!--notrial-->Both plans renew until canceled.<!--/notrial--> Your Studio File and everything you make stay on your own computer. <a href="/guide">Quick Start Guide</a></div></footer>
 <script>
+(function(){var bar=document.getElementById('sticky'),offer=document.getElementById('offer');if(!bar||!offer||!('IntersectionObserver' in window))return;
+document.body.classList.add('has-sticky');var past=false;
+new IntersectionObserver(function(e){past=!e[0].isIntersecting&&e[0].boundingClientRect.top<0;bar.hidden=!past;},{threshold:0}).observe(offer);})();
 (function(){var c=document.querySelector('.clock');if(!c)return;var out=c.querySelector('.cl'),iso=c.getAttribute('data-end'),end=iso?Date.parse(iso):NaN;
 if(!iso||isNaN(end)){c.classList.add('unset');out.textContent='Placeholder: the countdown starts once the real end date is set.';return;}
 function two(n){return(n<10?'0':'')+n}
