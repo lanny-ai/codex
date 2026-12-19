@@ -2,8 +2,6 @@
 
 Automated podcast monitoring → transcript pulling → LLM importance filtering → auto-expanding Obsidian knowledge base.
 
-Built for Build Room members on Week 3 of the Obsidian KB month.
-
 ## What This Does
 
 You give it a list of podcast RSS feeds.
@@ -168,10 +166,4 @@ Once it's running, easy customizations:
 
 ## What This Connects To
 
-This is Week 3 of the Obsidian KB month:
-- **Week 1**: Obsidian.md installation and vault setup
-- **Week 2**: YouTube watcher (automated YouTube monitoring + LLM importance filtering)
-- **Week 3**: Podcast watcher (this) — same architecture, different source
-- **Week 4**: Optimization (better tagging, linking, querying)
-
-The architecture is identical to Week 2's YouTube watcher — only the input source differs. If you understood Week 2, you understand 90% of this.
+The architecture is identical to the YouTube watcher (the `video-to-vault/` skills beside this README). Only the input source differs.

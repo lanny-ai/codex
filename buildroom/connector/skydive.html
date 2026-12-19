@@ -228,9 +228,9 @@ footer a{color:var(--gold2)}
 
 <section class="card" id="install">
   <h2>Install Build Room OS</h2>
-  <p>This follows the same steps as the <a href="/start">Start Here page</a>. If the member asks why, open that page. Plan on about fifteen minutes. Do the steps in order and say which step you are on.</p>
+  <p>This follows the same three steps as the <a href="/start">Start Here page</a>: the link, the app, the first sentence. Plan on about ten minutes for the setup, then about fifteen for the member's first session. Do the steps in order and say which step you are on.</p>
 
-  <h3 id="install-0">Step 0. Check this can work</h3>
+  <h3 id="install-0">Before step 1. Check this can work</h3>
   <ul>
     <li><b>Which app?</b> Ask the member which they use: the Claude desktop app, Claude Code, or Codex. If they do not know, use the Claude desktop app: the setup page calls it the easiest place to begin. Claude needs a paid plan to add a connector.</li>
     <li><b>Only ChatGPT, no Claude or Codex app?</b> The setup page covers Codex in a terminal, the Codex IDE extension and the ChatGPT desktop app (see "Codex" below). If the app in front of you has no <b>MCP servers</b> setting, say so and stop. Do not claim it is supported.</li>
@@ -240,10 +240,10 @@ footer a{color:var(--gold2)}
 
   <h3 id="install-1">Step 1. Get the member's personal link</h3>
   <ol>
-    <li>Open <code>guide.aimomentumlabs.com/join</code> in the browser.</li>
+    <li>Open <code>guide.aimomentumlabs.com/join</code> in the browser. For a member who reads Spanish, open <code>guide.aimomentumlabs.com/join?lang=es</code>.</li>
     <li>Type the member's name and the email they use for the Build Room, as they say them. Type the code the page asks for as the member reads it to you, with no blank space before or after it.</li>
-    <li>Press <b>Get my link</b>. The link appears farther down the same page with a <b>Copy link</b> button. It is not sent by email. Press <b>Copy link</b>.</li>
-    <li>If the page says the team will check first, stop here. Tell the member to come back a little later and enter the same email.</li>
+    <li>Press <b>Get my link</b>. The link appears farther down the same page with a <b>Copy link</b> button. The page shows it once, so press <b>Copy link</b> straight away.</li>
+    <li>If the page says the request is waiting for the Build Room team, stop here. Tell the member to come back later and enter the same email. The team may also email the link.</li>
     <li>If the page says they already have a link, their old link still works. Ask where they kept it. Ask for a new one only if the member says the old one is lost and says yes, because a new link switches the old one off.</li>
     <li>If the member says the team emailed their link, open their mail, find only that message (its subject is "Your Build Room OS link") and open no other mail. Select the link text itself and copy it. Do not use <b>Copy link address</b>: it can add a Google address in front, and then the connector will not work.</li>
     <li>The link must start with <code>https://guide.aimomentumlabs.com/mcp/</code>. The link goes into Claude or Codex, never into the browser's address bar.</li>
@@ -263,43 +263,34 @@ footer a{color:var(--gold2)}
   </ol>
   <p><b>Claude Code (Terminal)</b></p>
   <ol>
-    <li>On the join page, under the link, there is a line that begins <code>claude mcp add</code>. It already holds the member's key. Copy that line.</li>
-    <li>Open Terminal, paste the line and press Enter.</li>
-    <li>Start Claude Code in the member's Build Room folder (step 4 makes the folder), then type <code>/mcp</code>. You should see <b>buildroom</b> in the list, shown as connected.</li>
+    <li>On the join page, under the link, there is a box that begins <code>claude mcp add --transport http --scope user</code>, with its own Copy button. It already holds the member's key. Press that Copy button.</li>
+    <li>Open Terminal, paste the line and press Enter. The <code>--scope user</code> part adds Build Room OS for every folder on this Mac, not only the one Terminal is in.</li>
+    <li>Start Claude Code in the member's Build Room folder (below), then type <code>/mcp</code>. You should see <b>buildroom</b> in the list, shown as connected.</li>
   </ol>
   <p><b>Codex (Terminal, the IDE extension or the ChatGPT desktop app)</b></p>
   <ol>
-    <li>In a terminal: run <code>codex mcp add buildroom --url "THE-PERSONAL-LINK"</code> with the member's link between the quotation marks. Then run <code>codex mcp list</code>, or start Codex and type <code>/mcp</code>, to check.</li>
+    <li>In a terminal: run <code>codex mcp add buildroom --url "THE-PERSONAL-LINK"</code> with the member's link between the quotation marks. The join page shows this line with the link already in it. Then run <code>codex mcp list</code>, or start Codex and type <code>/mcp</code>, to check.</li>
     <li>In the IDE extension or the desktop app: open the gear menu or <b>Settings</b>, then <b>MCP servers</b>, then <b>Add server</b>. Name it <code>buildroom</code>, choose <b>Streamable HTTP</b>, and paste the link as the URL. Save, then restart the extension or the app.</li>
     <li>You should see <b>buildroom</b> in the list of MCP servers, turned on. It needs no sign in.</li>
   </ol>
-
-  <h3 id="install-3">Step 3. Check it works</h3>
-  <ol>
-    <li>Start a new chat.</li>
-    <li>In the Claude app, open the tools menu under the message box and turn <b>Build Room OS</b> on.</li>
-    <li>Type: <code>What Build Room sessions do I have?</code></li>
-    <li>You should see a list of Build Room sessions. That means it is connected. If you do not, read "If something goes wrong" on the <a href="/start">Start Here page</a> and tell the member what it says. Do not improvise.</li>
-  </ol>
-
-  <h3 id="install-4">Step 4. Make the member's Build Room folder</h3>
+  <p id="install-folder"><b>The member's Build Room folder (Cowork, Claude Code and Codex)</b></p>
   <ol>
     <li>Ask the member where they want it. If they have no preference, offer a folder named <code>Build Room</code> inside Documents. Create it in Finder.</li>
     <li>If the member already has a folder that holds <code>BUILDROOM_BUSINESS_FILE.md</code>, use that folder. Do not make a second one, and do not move or rename the file.</li>
     <li>From now on, always open the member's app in this folder: Cowork in the Claude desktop app, Claude Code or Codex. The Business File is read from the folder and saved back there. If you cannot see how to choose the folder in this version of the app, show the member with the overlay and ask.</li>
-    <li>In a regular Claude chat there is no folder: at the end of a session Claude gives the updated Business File. Save it into the Build Room folder over the older copy, and next time attach it with the plus or paperclip button before asking for anything.</li>
+    <li>In a regular Claude chat there is no folder: at the end of a session Claude gives the updated Business File as text. Save it into the Build Room folder as <code>BUILDROOM_BUSINESS_FILE.md</code>, over the older copy, and in every new chat turn Build Room OS on and attach it with the plus or paperclip button before asking for anything.</li>
   </ol>
 
-  <h3 id="install-5">Step 5. Old copies from the zip</h3>
-  <p>If the member used the zip folder before, the assistant asks once, the first time Build Room OS runs in that folder, whether to move the old copies of the tools into a backup folder. Read the question to the member. The setup page recommends yes. Type the member's answer. Nothing is deleted, and the Business File and their work are not touched. Never move or delete those folders yourself.</p>
-
-  <h3 id="install-6">Step 6. The first session</h3>
+  <h3 id="install-3">Step 3. Say the first sentence</h3>
   <ol>
-    <li><b>Brand new member, no Business File:</b> in a new chat with Build Room OS on, type <code>I'm new here. Help me get started.</code> It asks about a website or LinkedIn page, then a few quick questions, about fifteen minutes. The member answers. You type. If it asks for a LinkedIn address, the member may give one, but do not open LinkedIn yourself.</li>
+    <li>Start a new chat. In the Claude app, open the tools menu under the message box and turn <b>Build Room OS</b> on. In Cowork, Claude Code or Codex, open the member's Build Room folder first.</li>
+    <li><b>Brand new member, no Business File:</b> type <code>I'm new here. Help me get started.</code> This is also the check that it is connected: you should see a short welcome and one question about the member's website. If you see an error instead, read "If something goes wrong" on the <a href="/start">Start Here page</a> and tell the member what it says. Do not improvise.</li>
+    <li>The member answers; you type. A few quick questions follow, about fifteen minutes in all. If the member gives a LinkedIn address, do not open LinkedIn yourself.</li>
+    <li><b>Old copies from the zip:</b> if the member used the zip folder before, after their first answer the assistant asks once whether to move the old copies of the tools into a backup folder. Read the question to the member. The setup page recommends yes. Type the member's answer. Nothing is deleted, and the Business File and their work are not touched. Never move or delete those folders yourself.</li>
     <li><b>Member already has a filled-in Business File:</b> skip that sentence. Open the app in the folder that holds the file and type <code>What should I work on next?</code></li>
     <li>When the first session ends, save what it gives where it says, and open the one page it made for the member.</li>
   </ol>
-  <div class="note"><b>Hand-off.</b> Tell the member in one or two sentences that Build Room OS is installed, where their folder is, and the next thing to say: <b>"Build my foundation"</b> in Cowork, Claude Code or Codex (see <a href="#foundation">Build my foundation</a>). In a regular chat with no folder, the next step is the Ideal Client Avatar session instead. Then offer to stop, so their Skydive time is not used while they read.</div>
+  <div class="note"><b>Hand-off.</b> Tell the member in one or two sentences that Build Room OS is installed, where their folder is, and the next thing to say: <b>"Build my foundation"</b> in Cowork, Claude Code or Codex (see <a href="#foundation">Build my foundation</a>). In a regular chat with no folder, the next thing to say is <b>"Help me build my ideal client avatar"</b> instead. Then offer to stop, so their Skydive time is not used while they read.</div>
 </section>
 
 <section class="card" id="run">

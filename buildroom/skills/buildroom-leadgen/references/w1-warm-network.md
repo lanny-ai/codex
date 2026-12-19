@@ -109,7 +109,7 @@ MY DISCOMFORT LEVEL with asking people I know: [1-10 + note]
 For each type: exact message (ready to send), when to use, what response to hope for, follow-up if no response. Messages: (1) Past Client Re-engagement, (2) Warm Professional Contact referral ask (ACA), (3) Personal Network education + soft ask, (4) Content Engager warm-to-real conversation, (5) Intro Request to mutual connection. Bonus: Pre-written intro email (formal + casual versions).
 
 ### Prompt 3 — This-Week Activation Plan
-Day-by-day: Monday = Audit Day (hour by hour, specific outputs). Tuesday = First Outreach (A contacts only, how many, what platform, handling same-day responses). Wednesday = Build Session + Follow-up. Thursday = Intro Requests + B Contacts. Friday = Pipeline Review (what "good week" looks like in numbers). Plus: Daily Habit going forward (minimum action, time required).
+Day-by-day: Monday = Audit Day (hour by hour, specific outputs). Tuesday = First Outreach (A contacts only, how many, what platform, handling same-day responses). Wednesday = Follow-up (Tuesday's replies, and a second message where there was none). Thursday = Intro Requests + B Contacts. Friday = Pipeline Review (what "good week" looks like in numbers). Plus: Daily Habit going forward (minimum action, time required).
 
 ### Prompt 4 — Conversation Handling + Objection Responses
 Five scenarios: (1) They want to learn more → message sequence to booked call. (2) "I don't know anyone right now" → keep door open. (3) They're interested for themselves → pivot from referral to sales conversation. (4) Ghost/no response → single follow-up message. (5) They refer someone → exact first message to referred prospect.

@@ -216,13 +216,13 @@ def main():
     W = {"sentence": "I keep the books for owner-dentists, closed by the 10th of every month.", "paragraph": "Monthly bookkeeping for dental practices, and nothing else.", "bio": "I have kept books for eleven years."}
     wf.write_text(json.dumps(W))
     page = led.parent / "one.html"
-    code, out = op("build", led, page, "--words", wf, "--next", "Help me describe my best customer")
+    code, out = op("build", led, page, "--words", wf, "--next", "Help me build my ideal client avatar")
     ph = page.read_text() if page.exists() else ""
     check("onepage: one self-contained page in the member's own words", code == 0 and ph.startswith("<!doctype html>") and "in your own words." in ph and "Owner-dentists &lt;with&gt; one or two locations" in ph
           and not re.search(r'(src|href)="https?:', ph) and "@import" not in ph and "url(" not in ph, out)
     check("onepage: what a page or a guess said is never shown as theirs", "$9,999" not in ph and "fear of audits" not in ph)
     check("onepage: the three ways to say it are marked as drafted, each with a copy button", ph.count("Drafted for you") == 3 and ph.count('data-copy="w-') == 3 and "They are drafts" in ph)
-    check("onepage: plain labels, what is open, one next step, and no promise", "What a client receives" in ph and "What comes next" in ph and "Help me describe my best customer" in ph and "What they get" in ph
+    check("onepage: plain labels, what is open, one next step, and no promise", "What a client receives" in ph and "What comes next" in ph and "Help me build my ideal client avatar" in ph and "What they get" in ph
           and "out of 100" not in ph and "Still open" not in ph and "The next session works out who your best client is" in ph and "\u2014" not in ph and "\u2013" not in ph)
     def wbad(change, expect):
         wf.write_text(json.dumps({**W, **change}))
@@ -260,10 +260,50 @@ def main():
     write([F(5, "1.what_i_do", "Bookkeeping", "web", "https://example.com/", "likely")])
     check("onepage: no page until something is the member's own word", op("build", led, page)[0] != 0)
     osk = (SCRIPT.parent.parent.parent / "buildroom-os/SKILL.md").read_text()
-    check("skill: a new member's first session reads their site first and ends with the page", "## The first session: a new member's first fifteen minutes" in QREF and "Here is what I learned about your business" in QREF
-          and "Never guess what a page does not say." in QREF and "Then ask once about the lines they did not mention" in QREF and "A new member is not asked about a Business File." in QREF
-          and "A member with nothing online is not asked about tools." in QREF and "Do not emit the empty template." in QREF and "No Compass, no second phrase" in QREF and "onepage.py build" in QREF
-          and "follow the section \"The first session\"" in osk and "onepage.py" in QSK)
+    FREF = (SCRIPT.parent.parent / "references/first-session.md").read_text() if (SCRIPT.parent.parent / "references/first-session.md").is_file() else ""
+    check("skill: a new member's first session has its own file, reads their site first and ends with the page", FREF.startswith("# The first session: a new member's first fifteen minutes")
+          and "Here is what I learned about your business" in FREF and "Never guess what a page does not say." in FREF and "Then ask once about the lines they did not mention" in FREF
+          and "No questions about a Business File." in FREF and "Only if they have something online:" in FREF and "never the empty template" in FREF and "No Compass, no second phrase" in FREF
+          and "onepage.py build" in FREF and "`references/first-session.md`" in osk and "`references/first-session.md`" in QSK and "onepage.py" in QSK
+          and "## The first session: a new member" not in QREF and "`references/first-session.md`" in QREF)
+    check("first session: reads nothing else, and says so in the skill, the navigator and the file", "**Read nothing else.**" in FREF and "Read nothing else." in osk
+          and "That file is the only one a new member's first session reads" in QSK and "before any member-facing work" not in QSK)
+    check("first session: a new member skips Phase 0 and never hears of the Genie or its 36 questions", "A brand-new member skips this phase" in QSK
+          and "skip Phase 0" in QSK.split("You are the Magic Business Genie")[0] and "Never mention the Magic Business Genie, its 36 questions" in FREF
+          and not any(re.search(r"genie|36", q, re.I) for q in re.findall(r'"([^"<>{}]{8,})"', FREF.split("## The ledger")[0])))
+    check("first session: a first draft of the one-sentence description after three answers, from their words only, then refined",
+          "**A first draft after three answers.**" in FREF and "It adds no number, no result, no credential and no claim of its own." in FREF and "(the first draft, sharpened)" in FREF)
+    check("first session: Spanish speakers get the session and the page in Spanish", "the whole session is in Spanish" in FREF and "add `--lang es` to both commands" in FREF
+          and '--next "Construye mi base"' in FREF)
+    check("first session: the website only, and LinkedIn is never opened", "Never open LinkedIn" in FREF and "LinkedIn page" not in FREF)
+    check("first session: no long dashes outside the template lines it copies", not re.search("[\u2014\u2013]", re.sub(r"```.*?```", "", FREF, flags=re.S)))
+    # the page in Spanish
+    wf.write_text(json.dumps({"sentence": "Llevo la contabilidad de dentistas dueños de su consultorio.", "paragraph": "Contabilidad mensual para consultorios dentales."}))
+    write([F(1, "1.what_i_do", "Contabilidad mensual para consultorios dentales", "member", "said in session", "confirmed"),
+           F(2, "1.who_i_serve", "Dentistas dueños de su consultorio", "member", "said in session", "confirmed"),
+           F(3, "1.core_result", "Libros cerrados el día 10 de cada mes", "member", "said in session", "confirmed"),
+           dict(F(4, "3.guarantee", "ninguna", "member", "said in session", "confirmed"), absent=True)])
+    pes = led.parent / "uno.html"
+    ec, eo = op("build", led, pes, "--words", wf, "--next", "Construye mi base", "--why", "Esto llena el resto de tu Business File.", "--lang", "es")
+    ph_es = pes.read_text() if pes.exists() else ""
+    check("onepage --lang es: the page is in Spanish, with the member's own words as they gave them", ec == 0 and '<html lang="es">' in ph_es and "Tu negocio en una página" in ph_es
+          and "con tus propias palabras." in ph_es and ph_es.count("Redactado para ti") == 2 and "Qué hacer ahora" in ph_es and "Lo que sigue" in ph_es and "Construye mi base" in ph_es
+          and "Dentistas dueños de su consultorio" in ph_es and "<p>Ninguna</p>" in ph_es and "Dos formas de decir a qué te dedicas" in ph_es, eo)
+    check("onepage --lang es: none of the page's own English is left", not any(x in ph_es for x in ("Your business on one page", "in your own words", "Drafted for you", "What to do next",
+          "What comes next", "Print or save as PDF", ">Copy<", "What I do")) and "\u2014" not in ph_es and "\u2013" not in ph_es)
+    def wbad_es(sentence, expect):
+        wf.write_text(json.dumps({"sentence": sentence}))
+        c, o = op("check", led, "--words", wf, "--lang", "es")
+        return c == 1 and expect in o
+    check("onepage --lang es: the check reads Spanish numbers, claims and promises too", wbad_es("Contabilidad con veinte años de experiencia.", "a number or amount the member did not give")
+          and wbad_es("Soy la mejor contadora certificada.", "makes a claim the member did not make") and wbad_es("Libros al día, garantizado o te devuelvo tu dinero.", "reads as a guarantee"))
+    wf.write_text(json.dumps({"sentence": "Contabilidad mensual para consultorios dentales, con libros cerrados el día 10 de cada mes."}))
+    check("onepage --lang es: a draft in the member's own words passes", op("check", led, "--words", wf, "--lang", "es")[0] == 0)
+    wf.write_text(json.dumps({"sentence": "Monthly bookkeeping, once a month."}))
+    write(mine)
+    check("onepage: without --lang es an English draft is read in English only (the Spanish word list is not applied)", op("check", led, "--words", wf)[0] == 0
+          and "carries a number" in op("check", led, "--words", wf, "--lang", "es")[1])
+    check("onepage: a language other than en or es is refused", op("check", led, "--lang", "fr")[0] != 0)
     osrc = OP.read_text()
     check("onepage: standard library only, no network", not any(x in osrc for x in ("requests", "urllib", "socket", "http.client", "subprocess")))
 

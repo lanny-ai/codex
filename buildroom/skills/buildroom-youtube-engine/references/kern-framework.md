@@ -88,7 +88,7 @@ If you help them within the context of the article or letter, you are instantly 
 Other credibility tools:
 - **Case studies and examples.** Have them for everything. Never take trust for granted because 30 seconds after they consume your content, they'll be exposed to nine million other pieces trying to shift their attention.
 - **Expert opinions and third-party validation.** "Don't believe me, believe this person."
-- **Facts and data with specific numbers.** Statistics create authority. "437,892 people were cured" hits harder than "lots of people got better."
+- **Facts and data with specific numbers.** Statistics create authority. "[The exact number] clients have [the real result]" hits harder than "lots of clients got results." The number is the member's own and true; never an invented or rounded-up figure.
 - **Damaging admissions.** Acknowledge the downside honestly. "This is expensive." "This is hard." It works because people expect you to only say positive things, so honesty builds massive trust.
 
 ### Step 7: Organize the Structure

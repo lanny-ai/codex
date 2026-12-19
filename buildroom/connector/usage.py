@@ -334,10 +334,10 @@ def summarize(records, members, skills, now=None):
 
 NOTES = {
     "connected_not_started": "You are connected to Build Room OS, which is the hard part. The first thing to say to Claude is: I'm new here. Help me get started. "
-                             "It takes about ten minutes. Want to do it together on a quick call?",
+                             "It takes about fifteen minutes. Want to do it together on a quick call?",
     "gone_quiet": "I noticed it has been a few weeks since your last Build Room session. What got in the way? Reply with one line and I will point you to the one session worth doing next.",
     "quiet": "It has been a little while since your last session. If you are not sure what to do next, say this to Claude: What should I work on next?",
-    "not_connected": "Your Build Room OS link is ready and has not been used yet. Setup takes about five minutes, step by step, here: https://guide.aimomentumlabs.com/start",
+    "not_connected": "Your Build Room OS link is ready and has not been used yet. Setup is three steps and about ten minutes, on a computer, step by step here: https://guide.aimomentumlabs.com/start",
 }
 
 

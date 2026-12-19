@@ -3,7 +3,7 @@ KNOWLEDGE BASE: HIRING FOR A DEFINED ROLE
 World-Class Frameworks, Research & Best Practices
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Build Room — September, Week 2 | Step 1 of 2
+Build Room · Hiring Kit session | Step 1 of 2
 AI Momentum Labs
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -451,10 +451,10 @@ The competencies reflect which one this is.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: SEPT_W2_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BUILD ROOM · AI MOMENTUM LABS · SEP WEEK 2 · STEP 1 OF 2
+BUILD ROOM · AI MOMENTUM LABS · HIRING KIT · STEP 1 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

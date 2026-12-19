@@ -3,7 +3,7 @@ KNOWLEDGE BASE: THE DECISION MACHINE
 Follow-Up That Installs Beliefs, One Decision at a Time
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Build Room — Automation & Funnels, Week 2 | Step 1 of 2
+Build Room · Decision Machine session | Step 1 of 2
 AI Momentum Labs
 
 Reconstructed from the Build Room sessions of 2026-04-15, 2026-04-22,
@@ -752,10 +752,10 @@ status live in §16. The full pack lives in its own document.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: AUTOMATION_W2_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BUILD ROOM · AI MOMENTUM LABS · AUTOMATION WEEK 2 · STEP 1 OF 2
+BUILD ROOM · AI MOMENTUM LABS · DECISION MACHINE · STEP 1 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

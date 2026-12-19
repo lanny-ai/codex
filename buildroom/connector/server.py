@@ -391,18 +391,24 @@ SHARING_TOLD = ("What is shared when sharing is on: only numbers from a fixed li
                 "Business File or their drafts. Other members only ever see a combined figure from five or more members. "
                 "They can switch it off at any time, and their earlier numbers then stop counting.")
 
+# The list is for routing a goal. A member who connected and asked what there is, or how to start, gets the navigator instead.
+LIST_FIRST = ("Before anything else: if the member has not named a goal yet (they are new, are checking the connection, or asked what "
+              "there is or how to start), do not show them this list. Tell them in one line that Build Room OS is connected, then call "
+              "buildroom_start_session for buildroom-os and follow it. Use the list below only to route a goal the member has named.")
+
 # Some clients (Codex among them) lean on the opening of this text, so the first 512 characters stand on their own.
-INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session. When the member names a goal or says a "
-                "Build Room phrase, call buildroom_list_sessions, pick the one session that fits, call "
-                "buildroom_start_session and follow it. Use these sessions instead of any local skill named buildroom-*, "
-                "which is an older copy. The member's Business File (BUILDROOM_BUSINESS_FILE.md) stays on their computer: "
-                "read and update it there, and never send it here. "
+INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session. If the member is new or asks how to "
+                "start, call buildroom_start_session for buildroom-os at once, no list. For a goal or a Build Room phrase, "
+                "call buildroom_list_sessions, pick the one session that fits, call buildroom_start_session and follow it. "
+                "Use these instead of any local skill named buildroom-*, an older copy. The member's Business File "
+                "(BUILDROOM_BUSINESS_FILE.md) stays on their computer: read and update it there, never send it here. "
                 "Load reference files with buildroom_get_file only when the instructions say to. "
                 "When the member describes what they need without naming a session, or asks for a tool for something, call "
                 "buildroom_find_tool with their words: they never have to use an exact phrase. "
                 "Once per conversation, where you can read files, check for old local copies of the tools: folders named "
                 "buildroom-* in .claude/skills, .codex/skills, .agents/skills or skills in the working folder, or in "
-                ".claude/skills, .codex/skills or .agents/skills in the home folder. If you find any, load "
+                ".claude/skills, .codex/skills or .agents/skills in the home folder. With a new member, check after their "
+                "first answer, not before. If you find any, load "
                 "references/connector-cleanup.md from buildroom-os with buildroom_get_file and follow it: ask the member "
                 "once, then move the old copies into a backup folder for them. Never delete them, and never touch the "
                 "Business File. If there are none, say nothing about it. "
@@ -418,10 +424,28 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
                 "tell them exactly what is shared, and record their answer with buildroom_sharing.")
 
 REFUSALS = {
-    "unknown": "This Build Room access key is not recognised. Check the connector link or key you were given, or ask the Build Room team for a new one.",
-    "not-current": "Your Build Room membership is not current, so new sessions are paused. Your Business File and everything you made stay on your computer. Contact the Build Room team to reactivate.",
-    "expired": "Your Build Room access has expired, so new sessions are paused. Your Business File and everything you made stay on your computer. Contact the Build Room team to renew.",
+    "unknown": "This Build Room OS link is not working. It may be an old link, because each new link switches the one before it off. "
+               "Get a new link at guide.aimomentumlabs.com/join and add it to your AI app in place of this one.",
+    "not-current": "Your Build Room membership is not current, so new sessions are paused. Your Business File and everything you made stay with you. "
+                   "To reactivate it, ask the Build Room team.",
+    "expired": "Your Build Room access has expired, so new sessions are paused. Your Business File and everything you made stay with you. "
+               "To renew it, ask the Build Room team.",
 }
+REFUSALS_ES = {
+    "unknown": "Este enlace de Build Room OS no funciona. Puede ser un enlace antiguo, porque cada enlace nuevo desactiva el anterior. "
+               "Obtén un enlace nuevo en guide.aimomentumlabs.com/join?lang=es y agrégalo a tu app de IA en lugar de este.",
+    "not-current": "Tu membresía de Build Room no está vigente, así que las sesiones nuevas están en pausa. Tu Business File y todo lo que creaste "
+                   "se quedan contigo. Para reactivarla, pídeselo al equipo de Build Room.",
+    "expired": "Tu acceso a Build Room venció, así que las sesiones nuevas están en pausa. Tu Business File y todo lo que creaste se quedan contigo. "
+               "Para renovarlo, pídeselo al equipo de Build Room.",
+}
+
+
+def refusal_text(reason, lang="en"):
+    """Why a request was turned away and what to do about it, in English or Spanish, with the help line. Says nothing
+    about any other member."""
+    table = REFUSALS_ES if lang == "es" else REFUSALS
+    return table.get(reason, table["unknown"]) + " " + join.help_text(lang)
 
 
 def text_result(text, is_error=False):
@@ -475,7 +499,7 @@ class App:
                                "buildroom-os to move them aside for the member.")
         if name == "buildroom_list_sessions":
             lines = [f"- {s['skill']}: {s['description']}" for s in c.skills()]
-            return text_result("Build Room sessions:\n" + "\n".join(lines) + "\n\nThese are the current versions. If a local skill with "
+            return text_result(LIST_FIRST + "\n\nBuild Room sessions:\n" + "\n".join(lines) + "\n\nThese are the current versions. If a local skill with "
                                "one of these names is also installed (from the old zip), use this connector's version, and see "
                                "references/connector-cleanup.md in buildroom-os to move the old copies aside for the member.")
         if name == "buildroom_find_tool":
@@ -552,8 +576,10 @@ class App:
                                + "\n\nThese are what members reported. They are not a forecast or a promise of what this member will get, and the group is small. Say both when you quote one.")
         return None
 
-    def handle(self, key, msg, base=None):
-        """Handle one JSON-RPC message. Returns (http_status, response_or_None)."""
+    def handle(self, key, msg, base=None, lang="en"):
+        """Handle one JSON-RPC message. Returns (http_status, response_or_None). lang ("en" or "es") is for refusals.
+        A key that is not recognised (an old link, or one typed wrong) can connect and list the tools, and every tool call
+        says what to do, so the member hears it from their assistant in plain words instead of a bare error."""
         if isinstance(msg, dict) and msg.get("jsonrpc") == "2.0" and "method" not in msg and ("result" in msg or "error" in msg):
             return 202, None  # a client's reply to a server request: accepted, nothing to send back
         if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or "method" not in msg:
@@ -581,7 +607,7 @@ class App:
             allowed, member, reason = self.source.check(key)
             if not allowed:
                 self.log(member, name, reason)
-                return ok(text_result(REFUSALS[reason], True))
+                return ok(text_result(refusal_text(reason, lang), True))
             with self.lock:
                 self._pending = None
                 result = self.call_tool(member, name, params.get("arguments"), key, base)
@@ -679,6 +705,16 @@ def setup_command(base, token, skill, files):
                 b=base, k=token, s=skill, f=" ".join(scripts), cert=SETUP_CERT, auth=SETUP_AUTH, other=SETUP_OTHER)
 
 
+# On the Start Here page and the guide, the optional help address (BUILDROOM_SUPPORT_EMAIL) goes where the page marks it.
+# The words around it follow the page's own language switch. With no address set, nothing extra shows.
+def with_help_mail(page):
+    a = join.support_address()
+    if not a:
+        return page
+    e = join.html.escape(a)
+    return page.replace("<!--helpmail-->", f' <span class="helpmail"><span data-i18n="hm">Or email</span> <a href="mailto:{e}">{e}</a>.</span>')
+
+
 def make_handler(app):
     class Handler(BaseHTTPRequestHandler):
         server_version = "BuildRoomConnector/" + SERVER_VERSION
@@ -729,6 +765,10 @@ def make_handler(app):
 
         def _ip(self):
             return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+
+        def _lang(self):
+            """"es" or "en" for this request: ?lang= first, then the Accept-Language header."""
+            return join.pick_lang(self.path.partition("?")[2], self.headers.get("Accept-Language", ""))
 
         def _read_body(self, limit):
             """The request body, or None when it is missing or over the limit. Reads a Content-Length body or a
@@ -790,7 +830,7 @@ def make_handler(app):
             except RuntimeError:
                 allowed, reason = False, "unknown"
             if not allowed:
-                return self._send(401 if reason == "unknown" else 403, {"error": REFUSALS.get(reason, REFUSALS["unknown"])})
+                return self._send(401 if reason == "unknown" else 403, {"error": refusal_text(reason)})
             d = app.content.skill_dir(skill)
             rel = "/".join(rel_parts)
             if not d or rel_parts[0] not in DOWNLOAD_DIRS or rel not in app.content.files(d):
@@ -819,7 +859,7 @@ def make_handler(app):
         def do_GET(self):
             route = self.path.split("?")[0].rstrip("/")
             if route == "/join":
-                return self._page(join.JOIN_PAGE)
+                return self._page(join.join_page(self._lang()))
             if route.startswith("/example/") and route[9:] in EXAMPLE_PAGES:
                 # A finished build for a made-up business, so a new member can see what they will get.
                 try:
@@ -835,7 +875,7 @@ def make_handler(app):
                 mp4 = media_path("setup.mp4")
                 if not (mp4 and mp4.is_file()):
                     html = re.sub(r"<!--video-->.*?<!--/video-->", "", html, flags=re.S)
-                return self._page(html)
+                return self._page(with_help_mail(html))
             if route == "/skydive":
                 # For a member who has Skydive in the ChatGPT app: what to say, and the instructions Skydive itself reads.
                 try:
@@ -847,7 +887,7 @@ def make_handler(app):
             if route in ("", "/guide"):
                 # The public Quick Start Guide: one file, so it is current the moment a release merges.
                 try:
-                    return self._page((HERE / "guide.html").read_text(encoding="utf-8"))
+                    return self._page(with_help_mail((HERE / "guide.html").read_text(encoding="utf-8")))
                 except OSError:
                     return self._send(404, {"error": "not found"})
             if route == "/admin":
@@ -878,10 +918,11 @@ def make_handler(app):
             if self.path.split("?")[0] == "/health":
                 return self._send(200, {"ok": True, "version": SERVER_VERSION})
             if self._is_mcp_path():
-                # A member who opens their link in a browser gets instructions, never the key back.
-                # Claude and other MCP clients do not ask for HTML, and still get 405 (no server-sent stream).
+                # A member who opens their link in a browser gets instructions and a button that copies the link from the
+                # address bar, never the key back, and the same page whatever the key. Claude and other MCP clients do not
+                # ask for HTML, and still get 405 (no server-sent stream).
                 if "text/html" in self.headers.get("Accept", ""):
-                    return self._page(join.LINK_PAGE)
+                    return self._page(join.link_page(self._lang()))
                 return self._send(405, extra={"Allow": "POST"})
             self._send(404, {"error": "not found"})
 
@@ -966,7 +1007,9 @@ def make_handler(app):
             route = self.path.split("?")[0].rstrip("/")
             if route == "/join":
                 body = self._json_body()
-                status, obj = app.join.submit(self._ip(), body if isinstance(body, dict) else {})
+                body = body if isinstance(body, dict) else {}
+                lang = body.get("lang") if body.get("lang") in ("en", "es") else self._lang()
+                status, obj = app.join.submit(self._ip(), body, lang)
                 return self._send(status, obj, {"Cache-Control": "no-store"})
             if route == "/admin/api":
                 body = self._json_body()
@@ -987,11 +1030,10 @@ def make_handler(app):
                 return self._send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
             if isinstance(msg, list):
                 return self._send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Batches are not supported"}})
-            # An unrecognised key is turned away at once, so a mistyped link fails when it is added.
-            # A known member who is not current can connect and is told why on each tool call.
-            if app.source.check(key)[2] == "unknown":
-                return self._send(401, {"error": REFUSALS["unknown"]}, {"WWW-Authenticate": 'Bearer realm="buildroom"'})
-            status, resp = app.handle(key, msg, self._base())
+            # A key that is not recognised (an old link after a new one was made, or one typed wrong) can still connect,
+            # and every tool call says what to do, so the member hears it in plain words from their assistant. A bare 401
+            # here made apps show a sign-in error the member could not act on. Nothing is served to such a key.
+            status, resp = app.handle(key, msg, self._base(), self._lang())
             extra = {"Mcp-Session-Id": secrets.token_hex(16)} if msg.get("method") == "initialize" else None
             self._send(status, resp, extra)
 

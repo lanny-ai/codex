@@ -89,6 +89,10 @@
       "why": "The name of a tool."
     },
     {
+      "pattern": "first-session",
+      "why": "The name of the Discovery Engine's file for a new member's first run (references/first-session.md), and the step label its report uses. Claude loads the file by that name, and the tool's files keep their names."
+    },
+    {
       "pattern": "the word session",
       "why": "The one sentence that tells Claude to say 'build' has to name the word it replaces."
     },
@@ -174,6 +178,29 @@
     {
       "find": "Still stuck\\? Bring it to the next Build Room session\\.",
       "to": "Still stuck? Contact the AI Momentum Studio team."
+    },
+    {
+      "section": "Help. Build Room members reply to the host's emails or ask in the community. Studio has neither: the AI Momentum Studio team answers, and BUILDROOM_SUPPORT_EMAIL, when set, adds the address in both products"
+    },
+    {
+      "find": "Reply to any email from Lanny, or ask in the Build Room community\\.",
+      "to": "Contact the AI Momentum Studio team."
+    },
+    {
+      "find": "reply to any email from Lanny, or ask in the Build Room community",
+      "to": "contact the AI Momentum Studio team"
+    },
+    {
+      "find": "Responde a cualquier correo de Lanny o pregunta en la comunidad de Build Room\\.",
+      "to": "Escribe al equipo de AI Momentum Studio."
+    },
+    {
+      "find": "so your host can help if you get stuck",
+      "to": "so the AI Momentum Studio team can help if you get stuck"
+    },
+    {
+      "find": "para que tu anfitrión pueda ayudarte si te atoras",
+      "to": "para que el equipo de AI Momentum Studio pueda ayudarte si te atoras"
     },
     {
       "section": "The host. In Build Room a person hosts the sessions and looks after members. In Studio that is the owner or the team"
@@ -629,466 +656,11 @@
       "why": "One file fewer in a Studio release: no printed guide."
     },
     {
-      "file": "buildroom/skills/buildroom-ideal-client-avatar/references/prompt-system.md",
-      "find": "Bring your completed ICA to Wednesday's Build Session.\nWeek 2 builds directly on top of what you just created.",
-      "to": "The Positioning & Messaging build works directly from what you just created.",
-      "count": 1,
-      "why": "The Build Room community and its live sessions. Studio has neither."
-    },
-    {
-      "file": "buildroom/skills/buildroom-signature-offer/references/knowledge-base.md",
-      "find": "(using your ICA document from Week 1)",
-      "to": "(using your ICA document)",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-signature-offer/references/prompt-system.md",
-      "find": "ICA Document from Week 1 open beside you?",
-      "to": "ICA Document open beside you?",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-signature-offer/references/prompt-system.md",
-      "find": "your Week 1 ICA.",
-      "to": "your ICA.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-signature-offer/references/prompt-system.md",
-      "find": "[Pull this from your Week 1 ICA document]",
-      "to": "[Pull this from your ICA document]",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-signature-offer/references/prompt-system.md",
-      "find": "[Copy from Week 1 ICA work if you used that prompt]",
-      "to": "[Copy from your ICA work if you used that prompt]",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-signature-offer/references/prompt-system.md",
-      "find": "→ Share your Core Transformation Promise in the Build Room community\n→ Bring your Deliverables Stack to Wednesday's session — we refine live\n",
-      "to": "",
-      "count": 1,
-      "why": "The Build Room community and its live sessions. Studio has neither."
-    },
-    {
-      "file": "buildroom/skills/buildroom-positioning-messaging/references/prompt-system.md",
-      "find": "ICA Document (Week 1) open beside you?",
-      "to": "ICA Document open beside you?",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-positioning-messaging/references/prompt-system.md",
-      "find": "→ Share your Tagline and Villain Statement in the Build Room community\n",
-      "to": "",
-      "count": 1,
-      "why": "The Build Room community and its live sessions. Studio has neither."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/SKILL.md",
-      "find": "everything the member built this month — avatar",
-      "to": "everything the member has built so far — avatar",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/SKILL.md",
-      "find": "it consumes the ICA (Week 1), the Signature Offer (Week 2), and the Messaging Bible (Week 3).",
-      "to": "it consumes the ICA, the Signature Offer, and the Messaging Bible.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
-      "find": "ICA language bank (from Week 1) is essential",
-      "to": "ICA language bank (from the Ideal Client Avatar build) is essential",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
-      "find": "(Damasio, Week 1 research)",
-      "to": "(Damasio, from the Ideal Client Avatar research)",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
-      "find": "This is why Weeks 1-3 of April exist. They are copy research.",
-      "to": "This is why the three builds before this one exist. They are copy research.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
-      "find": "document from Weeks 1-3 ARE your research.",
-      "to": "document from those three builds ARE your research.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
-      "find": "(with a name) from Week 1 matters.",
-      "to": "(with a name) from the Ideal Client Avatar build matters.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
-      "find": "(from Week 1 ICA work)",
-      "to": "(from your ICA work)",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
-      "find": "Source: ICA language bank from Week 1.",
-      "to": "Source: your ICA language bank.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/knowledge-base.md",
-      "find": "This is the month's payoff. Everything built in Weeks 1-3\n",
-      "to": "This is the payoff. Everything from the three builds before it\n",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "Verbatim Language Bank (Week 1)",
-      "to": "Verbatim Language Bank",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "Signature Offer Document (Week 2)",
-      "to": "Signature Offer Document",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "Messaging Bible (Week 3)",
-      "to": "Messaging Bible",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "the ICA language bank from Week 1 is your source material",
-      "to": "your ICA language bank is your source material",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "using the 3 anchors from Week 2:",
-      "to": "using the 3 anchors from your Signature Offer document:",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "as it appeared in Week 2 offer document,",
-      "to": "as it appeared in your Signature Offer document,",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "using the objection bank from Week 1.",
-      "to": "using the objection bank from your ICA document.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "FROM WEEK 1 — ICA DOCUMENT:",
-      "to": "FROM YOUR ICA DOCUMENT:",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "FROM WEEK 2 — OFFER DOCUMENT:",
-      "to": "FROM YOUR OFFER DOCUMENT:",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "FROM WEEK 3 — MESSAGING BIBLE:",
-      "to": "FROM YOUR MESSAGING BIBLE:",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "✅ WEEK 1: ",
-      "to": "✅ ",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "✅ WEEK 2: ",
-      "to": "✅ ",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "✅ WEEK 3: ",
-      "to": "✅ ",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "✅ WEEK 4: ",
-      "to": "✅ ",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "the three documents built in Weeks 1-3",
-      "to": "the three documents built before it",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "This is the foundation. Everything in the rest of the year builds on it.\n\nPost your completed offer page in the Build Room community.\nMay's theme drops next week: Lead Generation Engine.\n",
-      "to": "This is the foundation. Everything you build next stands on it.\n",
-      "count": 1,
-      "why": "The Build Room community and its live sessions. Studio has neither."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": " · MONTH COMPLETE",
-      "to": "",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-sop-creator/references/knowledge-base.md",
-      "find": "Members should understand that this month's\nwork compounds",
-      "to": "Members should understand that this\nwork compounds",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-sop-creator/references/prompt-system.md",
-      "find": "Week 2 turns these SOPs into a hiring ad and interview kit —",
-      "to": "The Hiring Kit build turns these SOPs into a hiring ad and interview kit —",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-sop-creator/references/prompt-system.md",
-      "find": "Week 3 turns them into training docs.\nWeek 4 puts the whole operation on one dashboard.",
-      "to": "The Training Docs build turns them into training docs.\nThe Ops Dashboard build puts the whole operation on one dashboard.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-hiring-kit/references/prompt-system.md",
-      "find": "Your SOPs and triage from Week 1 open beside you?",
-      "to": "Your SOPs and triage from the SOP Creator build open beside you?",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-hiring-kit/references/prompt-system.md",
-      "find": "plugs into the four-run ramp from Week 1.",
-      "to": "plugs into the four-run ramp from the SOP Creator build.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-hiring-kit/references/prompt-system.md",
-      "find": "Plug into the four-run ramp from Week 1 for each SOP",
-      "to": "Plug into the four-run ramp from the SOP Creator build for each SOP",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-hiring-kit/references/prompt-system.md",
-      "find": "Week 3 turns your SOPs into training docs for the person you hire.\nWeek 4 puts the whole operation on one dashboard.",
-      "to": "The Training Docs build turns your SOPs into training docs for the person you hire.\nThe Ops Dashboard build puts the whole operation on one dashboard.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-training-docs/references/knowledge-base.md",
-      "find": "matches the four-run ramp from Week 1.",
-      "to": "matches the four-run ramp from the SOP Creator build.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-training-docs/references/knowledge-base.md",
-      "find": "The 📹 shot list from Week 1 becomes",
-      "to": "The 📹 shot list from the SOP Creator build becomes",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-training-docs/references/knowledge-base.md",
-      "find": "That is the compounding this month is for.",
-      "to": "That is the compounding this sequence is for.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-training-docs/references/prompt-system.md",
-      "find": "Your SOPs and checklists from Week 1 open beside you?",
-      "to": "Your SOPs and checklists from the SOP Creator build open beside you?",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-training-docs/references/prompt-system.md",
-      "find": "Your scorecard from Week 2 open beside you?",
-      "to": "Your scorecard from the Hiring Kit build open beside you?",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-training-docs/references/prompt-system.md",
-      "find": "The four-run ramp from Week 1 as the Follow Up step",
-      "to": "The four-run ramp from the SOP Creator build as the Follow Up step",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-training-docs/references/prompt-system.md",
-      "find": "the SOPs it bundles (from Week 2):",
-      "to": "the SOPs it bundles (from the Hiring Kit build):",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-training-docs/references/prompt-system.md",
-      "find": "the SOP library from Week 1]",
-      "to": "the SOP library from the SOP Creator build]",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-training-docs/references/prompt-system.md",
-      "find": "Week 4 puts the whole operation —",
-      "to": "The Ops Dashboard build puts the whole operation —",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-ops-dashboard/SKILL.md",
-      "find": "the machine the member built this month:",
-      "to": "the machine the member has built:",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-ops-dashboard/SKILL.md",
-      "find": "This closes the Operations month —",
-      "to": "This closes the Operations sequence —",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-ops-dashboard/references/knowledge-base.md",
-      "find": "This month you documented your processes, defined a role, and\nbuilt the training. All of that is a machine. This week you build\nthe gauge on the machine.",
-      "to": "You have documented your processes, defined a role, and\nbuilt the training. All of that is a machine. Now you build\nthe gauge on the machine.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-ops-dashboard/references/knowledge-base.md",
-      "find": "Week 3 gave you the checkout",
-      "to": "The Training Docs build gave you the checkout",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-ops-dashboard/references/prompt-system.md",
-      "find": "the sign-off log from Week 3",
-      "to": "the sign-off log from the Training Docs build",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-ops-dashboard/references/prompt-system.md",
-      "find": "This closes the Operations month. Your processes",
-      "to": "This closes the Operations sequence. Your processes",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-ops-dashboard/references/prompt-system.md",
-      "find": "operation is on one page. Next month builds on top of it.",
-      "to": "operation is on one page.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-brainstorm-capture/references/knowledge-base.md",
-      "find": "(from the SOP Creator, Week 1)",
-      "to": "(from the SOP Creator)",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-decision-machine/references/prompt-system.md",
-      "find": "Week 3 builds the front door that feeds this machine:",
-      "to": "The Lead Capture build makes the front door that feeds this machine:",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-lead-capture/SKILL.md",
-      "find": "recommend they revisit Week 2 (offer design).",
-      "to": "recommend they revisit their offer first (the Signature Offer build).",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-lead-capture/SKILL.md",
-      "find": "(that's Week 1 — funnel mapping skill)",
-      "to": "(that's the Funnel Map build)",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-lead-capture/SKILL.md",
-      "find": "(that's Week 2 — the `buildroom-decision-machine` skill, which writes §16)",
-      "to": "(that's the `buildroom-decision-machine` skill, which writes §16)",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-lead-capture/references/prompt-system.md",
-      "find": "You built the funnel (Week 1).\nYou built the follow-up automation (Week 2).",
-      "to": "You built the funnel.\nYou built the follow-up automation.",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
       "file": "buildroom/skills/buildroom-os/SKILL.md",
-      "find": "what the Build Room is (guided weekly builds)",
-      "to": "what AI Momentum Studio is (guided builds, run whenever they choose)",
+      "find": "Build Room OS is a set of guided sessions they run whenever they choose",
+      "to": "AI Momentum Studio is a set of guided builds, run whenever they choose",
       "count": 1,
-      "why": "Describes the live program (weekly sessions on a calendar). Studio is self-serve."
+      "why": "The navigator's welcome to a new member. Studio calls a run of a tool a build when it speaks to the builder."
     },
     {
       "file": "buildroom/skills/buildroom-os/references/roadmap.md",
@@ -1273,27 +845,6 @@
       "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."
     },
     {
-      "file": "buildroom/skills/buildroom-brainstorm/references/knowledge-base.md",
-      "find": "with a member on Tuesday or it doesn't",
-      "to": "with a real customer or it doesn't",
-      "count": 1,
-      "why": "An example drawn from the live program's Tuesday session."
-    },
-    {
-      "file": "buildroom/skills/buildroom-brainstorm/references/prompt-system.md",
-      "find": "\"we have a session Tuesday and nothing to give away\"",
-      "to": "\"we have a workshop Tuesday and nothing to give away\"",
-      "count": 1,
-      "why": "An example drawn from the live program's Tuesday session."
-    },
-    {
-      "file": "buildroom/skills/buildroom-brainstorm-capture/references/prompt-system.md",
-      "find": "do we give away at Tuesday's session?\"",
-      "to": "do we give away at Tuesday's workshop?\"",
-      "count": 1,
-      "why": "An example drawn from the live program's Tuesday session."
-    },
-    {
       "file": "buildroom/connector/guide.html",
       "find": "<b>BUILD ROOM <i>OS</i></b>",
       "to": "<b>AI MOMENTUM <i>STUDIO</i></b>",
@@ -1340,55 +891,6 @@
       "find": "says to pull from a Week-N document (\"Pull this from your Week 1 ICA document\"), pull it",
       "to": "says to pull from an earlier document (\"Pull this from your ICA document\"), pull it",
       "count": "any",
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-hiring-kit/SKILL.md",
-      "find": "the first week mapped onto Week 1's four-run ramp per SOP",
-      "to": "the first week mapped onto the SOP Creator's four-run ramp per SOP",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-offer-page-copy/references/prompt-system.md",
-      "find": "THIS IS THE MONTH'S PAYOFF",
-      "to": "THIS IS THE PAYOFF",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-source-watcher/SKILL.md",
-      "find": "(the Week 2 YouTube skills",
-      "to": "(the YouTube skills",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-source-watcher/SKILL.md",
-      "find": "(the Week 3 podcast watcher)",
-      "to": "(the podcast watcher)",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-source-watcher/references/watchers-guide.md",
-      "find": "holds the Week 2 YouTube skills",
-      "to": "holds the YouTube skills",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-source-watcher/references/podcast-watcher-README.md",
-      "find": "Built for Build Room members on Week 3 of the Obsidian KB month.\n\n",
-      "to": "",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-source-watcher/references/podcast-watcher-README.md",
-      "find": "## What This Connects To\n\nThis is Week 3 of the Obsidian KB month:\n- **Week 1**: Obsidian.md installation and vault setup\n- **Week 2**: YouTube watcher (automated YouTube monitoring + LLM importance filtering)\n- **Week 3**: Podcast watcher (this) — same architecture, different source\n- **Week 4**: Optimization (better tagging, linking, querying)\n\nThe architecture is identical to Week 2's YouTube watcher — only the input source differs. If you understood Week 2, you understand 90% of this.",
-      "to": "## What This Connects To\n\nThe architecture is identical to the YouTube watcher. Only the input source differs.",
-      "count": 1,
       "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
     },
     {
@@ -1486,7 +988,6 @@
       "except": [
         "studio/skills/studio-leadgen/*",
         "studio/skills/studio-funnel-map/references/*",
-        "studio/skills/studio-signature-offer/references/knowledge-base.md",
         "studio/skills/studio-obsidian/references/obsidian-guide.md",
         "studio/skills/studio-event-launcher/*",
         "studio/skills/studio-webinar-builder/*",

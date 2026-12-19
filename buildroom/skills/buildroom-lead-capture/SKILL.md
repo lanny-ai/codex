@@ -299,12 +299,12 @@ Before closing, follow the protocol's session-end steps:
 - This produces persuasive copy, not deceptive copy. The offer must be genuinely good.
 - If the member doesn't have proof or case studies, help them identify what credibility elements they CAN use (personal experience, empathy, logic, damaging admissions).
 - Don't water down with excessive hedging or disclaimers unless the member specifically asks.
-- The best copy can't save a bad offer. If the member's offer needs work, gently note this and recommend they revisit Week 2 (offer design).
+- The best copy can't save a bad offer. If the member's offer needs work, gently note this and recommend they revisit their offer first (the Signature Offer session, `buildroom-signature-offer`).
 
 ## What This Skill Does NOT Do
 
-- It does not build the funnel structure (that's Week 1 — funnel mapping skill)
-- It does not build the follow-up email sequences inside the funnel (that's Week 2 — the `buildroom-decision-machine` skill, which writes §16)
+- It does not build the funnel structure (that's the Funnel Map session, `buildroom-funnel-map`)
+- It does not build the follow-up email sequences inside the funnel (that's the `buildroom-decision-machine` skill, which writes §16)
 - It does not run Facebook ads, set up tracking pixels, or handle traffic generation
 - It connects to the Decision Machine but does not build the Decision Machine itself
 

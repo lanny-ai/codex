@@ -3,7 +3,7 @@ KNOWLEDGE BASE: AUTOMATION & FUNNELS
 Your First Funnel — Mapping, Building & Automating
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Automation & Funnels Month | Week 1 | Step 1 of 2
+Build Room · Funnel Map session | Step 1 of 2
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SECTION 1: THE CORE TRUTH ABOUT FUNNELS & AUTOMATION
@@ -375,10 +375,10 @@ of these three.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: AUTOMATION_W1_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AUTOMATION & FUNNELS MONTH · WEEK 1 · STEP 1 OF 2
+BUILD ROOM · AI MOMENTUM LABS · FUNNEL MAP · STEP 1 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

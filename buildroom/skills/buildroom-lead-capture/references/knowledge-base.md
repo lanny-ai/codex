@@ -3,7 +3,7 @@ KNOWLEDGE BASE: THE LEAD CAPTURE SYSTEM
 Landing Pages, Lead Magnets & The Front Door of Your Funnel
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Automation & Funnels Month | Week 3 | Step 1 of 2
+Build Room · Lead Capture session | Step 1 of 2
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SECTION 1: THE CORE TRUTH
@@ -498,10 +498,10 @@ Lead capture and follow-up are designed as one system.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: LEAD_CAPTURE_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AUTOMATION & FUNNELS MONTH · WEEK 3 · STEP 1 OF 2
+BUILD ROOM · AI MOMENTUM LABS · LEAD CAPTURE · STEP 1 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

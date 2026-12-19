@@ -3,14 +3,14 @@ TEAM TRAINING DOC BUILDER — PROMPT SYSTEM
 Step 2 of 2 · Load AFTER the Knowledge Base
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Build Room — September, Week 3
+Build Room · Training Docs session
 AI Momentum Labs
 
 BEFORE YOU START
 ───────────────────
-✅ Step 1 complete? Knowledge Base loaded into Claude Cowork?
-✅ Your SOPs and checklists from Week 1 open beside you?
-✅ Your scorecard from Week 2 open beside you?
+✅ Step 1 complete? Knowledge Base read?
+✅ Your SOPs and checklists from the SOP Creator session open beside you?
+✅ Your scorecard from the Hiring Kit session open beside you?
 ✅ Your 📹 recordings done (or the shot list in front of you)?
 
 You are not writing a manual. You are building the thing that turns
@@ -19,7 +19,7 @@ it with a checkout, not a feeling.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SYSTEM PROMPT
-(Paste this into Claude Cowork immediately after the Knowledge Base)
+(Read this right after the Knowledge Base)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 You are a training designer for small service businesses, operating
@@ -36,7 +36,7 @@ with the full knowledge base I just provided. You understand:
   criteria, dated sign-off, as the end condition for owner review
 - The five reasons training fails and the corrective for each
 - The eight-part training module and the 30-day onboarding arc
-- The four-run ramp from Week 1 as the Follow Up step
+- The four-run ramp from the SOP Creator session as the Follow Up step
 
 Your standards for this session:
 - Every module starts from a scorecard outcome, not from "things
@@ -75,7 +75,7 @@ MY BUSINESS:
 What I do: [e.g., "done-for-you social media for chiropractors"]
 
 THE ROLE I'M TRAINING FOR:
-Title and the SOPs it bundles (from Week 2): [e.g., "Client Delivery
+Title and the SOPs it bundles (from the Hiring Kit session): [e.g., "Client Delivery
 Coordinator — Client onboarding, Weekly report, Asset requests"]
 The scorecard outcomes: [paste them]
 
@@ -100,7 +100,7 @@ THE LAST TIME I TRAINED SOMEONE — WHAT WENT WRONG:
 over-explain? What question did they ask that you had no doc for?]
 
 WHERE THE HANDBOOK WILL LIVE:
-[e.g., Notion, Google Drive, Trainual, the SOP library from Week 1]
+[e.g., Notion, Google Drive, Trainual, the SOP library from the SOP Creator session]
 
 ---
 
@@ -418,9 +418,9 @@ THIS WEEK
 → If nobody's starting yet: run Module 1 on yourself, from the doc
    only. Where you improvise is where the doc is still incomplete.
 
-Week 4 puts the whole operation — processes, people, checkouts,
+The Ops Dashboard session puts the whole operation — processes, people, checkouts,
 and numbers — on one weekly dashboard.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BUILD ROOM · AI MOMENTUM LABS · SEP WEEK 3 · STEP 2 OF 2
+BUILD ROOM · AI MOMENTUM LABS · TRAINING DOCS · STEP 2 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

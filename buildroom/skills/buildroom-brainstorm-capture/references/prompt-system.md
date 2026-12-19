@@ -8,7 +8,7 @@ AI Momentum Labs
 
 BEFORE YOU START
 ───────────────────
-✅ Step 1 complete? Knowledge Base loaded into Claude Cowork?
+✅ Step 1 complete? Knowledge Base read?
 ✅ The raw session in hand — a Brainstorm Board export, a
    transcript, notes, or your memory of it (be honest which)?
 ✅ Your Business File open beside you?
@@ -21,7 +21,7 @@ SOP Creator — with owners, dates, and reasons.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SYSTEM PROMPT
-(Paste this into Claude Cowork immediately after the Knowledge Base)
+(Read this right after the Knowledge Base)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 You are a decision recorder for small service businesses, operating
@@ -70,7 +70,7 @@ INPUT TEMPLATE
 THE SESSION:
 When: [date] · Who was in it: [names] · How long: [minutes]
 The framing question (what we sat down to figure out): [e.g., "what
-do we give away at Tuesday's session?" / "why are we losing leads
+do we give away at Tuesday's workshop?" / "why are we losing leads
 after the call?"]
 
 THE RAW MATERIAL:
