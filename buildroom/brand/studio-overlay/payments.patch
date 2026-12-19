@@ -1,8 +1,8 @@
 diff --git a/.dockerignore b/.dockerignore
-index 964befb..cf1d5f9 100644
+index 964befb..0603ced 100644
 --- a/.dockerignore
 +++ b/.dockerignore
-@@ -4,8 +4,11 @@
+@@ -4,8 +4,12 @@
  !buildroom/connector/members.py
  !buildroom/connector/join.py
  !buildroom/connector/usage.py
@@ -10,12 +10,13 @@ index 964befb..cf1d5f9 100644
  !buildroom/connector/dashboard.html
  !buildroom/connector/guide.html
 +!buildroom/connector/plans.html
++!buildroom/connector/welcome.html
 +!buildroom/connector/plans-*.jpg
  !buildroom/connector/start.html
  !buildroom/connector/skydive.html
  !buildroom/connector/example-*.html
 diff --git a/buildroom/connector/Dockerfile b/buildroom/connector/Dockerfile
-index b98dfd4..07341e4 100644
+index b98dfd4..179149f 100644
 --- a/buildroom/connector/Dockerfile
 +++ b/buildroom/connector/Dockerfile
 @@ -3,7 +3,7 @@
@@ -23,12 +24,12 @@ index b98dfd4..07341e4 100644
  ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 BUILDROOM_USAGE_LOG=stdout
  WORKDIR /app
 -COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
-+COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/plans.html buildroom/connector/plans-hero.jpg buildroom/connector/plans-file.jpg buildroom/connector/plans-desk.jpg buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
++COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/plans.html buildroom/connector/welcome.html buildroom/connector/plans-hero.jpg buildroom/connector/plans-file.jpg buildroom/connector/plans-desk.jpg buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
  COPY buildroom/skills /app/buildroom/skills
  COPY buildroom/rollout/releases/README.md /app/buildroom/rollout/releases/README.md
  RUN useradd --create-home --uid 10001 connector && chown -R connector /app
 diff --git a/buildroom/connector/join.py b/buildroom/connector/join.py
-index 5c3f3fa..99d1f05 100644
+index 3e4607d..18980cd 100644
 --- a/buildroom/connector/join.py
 +++ b/buildroom/connector/join.py
 @@ -493,6 +493,46 @@ def link_page(lang="en"):
@@ -69,8 +70,8 @@ index 5c3f3fa..99d1f05 100644
 +'4. Name it Build Room OS. For the address, paste this link exactly: '+$('link').textContent,
 +'5. If Claude asks how to sign in, choose No sign in. Then click Add or Connect, and allow it when Claude asks.',
 +'6. Start a new chat in Claude, open the tools menu under the message box, and switch Build Room OS on.',
-+'7. In that chat, type: I\'m new here. Help me get started. Then stop and hand it back to me.',
-+'Put this link only into that one box in Claude, nowhere else. Do not type any password, card or payment details. If anything asks for one, stop and ask me.'].join('\n');}
++'7. In that chat, type: I\\'m new here. Help me get started. Then stop and hand it back to me.',
++'Put this link only into that one box in Claude, nowhere else. Do not type any password, card or payment details. If anything asks for one, stop and ask me.'].join('\\n');}
 +$('sky').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(skyText());$('sky').textContent='Copied. Now paste it into Skydive';}catch(e){}});
 +go(false);
 +</script></main></body></html>"""
@@ -92,8 +93,8 @@ index 5c3f3fa..99d1f05 100644
  $('done').innerHTML=d.length?'<table>'+d.map(r=>row(r,r.status==='declined'?b(r.email,'approve','Approve instead'):r.status==='approved'?b(r.email,'link','New link (stops the old one)',r.name):'')).join('')+'</table>':'<p class="small">None yet.</p>';
 +loadPay();
  $('members').innerHTML=j.members.length?'<table>'+j.members.map(m=>row(m,m.status==='active'?b(m.email,'lapse','Stop access')+b(m.email,'link','New link (stops the old one)',m.name):b(m.email,'link','Give access back (new link)',m.name))).join('')+'</table>':'<p class="small">No one yet.</p>';}
-+const MODES={observe:'Watching only: payments are recorded here, and no one\'s access changes because of them.',enforce:'On: payments decide access, except for members marked Manual.',off:'Off: payment events are ignored.'};
-+function pb(o,label){return '<button class="ghost" data-pay=\''+esc(JSON.stringify(o))+'\'>'+label+'</button>';}
++const MODES={observe:'Watching only: payments are recorded here, and no one\\'s access changes because of them.',enforce:'On: payments decide access, except for members marked Manual.',off:'Off: payment events are ignored.'};
++function pb(o,label){return '<button class="ghost" data-pay=\\''+esc(JSON.stringify(o))+'\\'>'+label+'</button>';}
 +async function loadPay(){const r=await fetch('/admin/billing',{headers:{'Authorization':'Bearer '+KEY}});if(r.status!==200)return;const j=await r.json();$('pay').hidden=false;
 +$('paymode').textContent=MODES[j.mode]||j.mode;
 +$('paymembers').innerHTML=j.members.length?'<table>'+j.members.map(m=>'<tr><td><b>'+esc(m.email)+'</b><br><span class="small">'+(m.manual?'Manual: payments ignored':'Payments say: '+esc(m.payments_say))+(m.delivery==='waiting'?'<br><b>New buyer: link not sent yet. Use Email a new link.</b>':m.delivery==='sent'?'<br>New buyer: link emailed':m.delivery==='shown'?'<br>New buyer: link shown after payment':'')+'</span></td><td class="small">paid through '+esc(m.paid_through||'-')+(m.reason?'<br>'+esc(m.reason):'')+(m.file?'<br>Business File set up '+esc(m.file.slice(0,10)):'')+(m.failed_at?'<br>last failed '+esc(m.failed_at.slice(0,10)):'')+'</td><td>'+pb({action:'manual',email:m.email,on:!m.manual},m.manual?'Follow payments':'Mark Manual')+pb({action:'resend',email:m.email},'Email a new link')+(m.file?pb({action:'new_file',email:m.email},'Allow a new file'):'')+'</td></tr>').join('')+'</table>':'<p class="small">No payments recorded yet.</p>';
@@ -108,7 +109,7 @@ index 5c3f3fa..99d1f05 100644
  const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
  $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
 diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
-index bc8337b..c1e0160 100644
+index bc8337b..3dbdca0 100644
 --- a/buildroom/connector/server.py
 +++ b/buildroom/connector/server.py
 @@ -27,6 +27,7 @@ from pathlib import Path
@@ -247,7 +248,7 @@ index bc8337b..c1e0160 100644
  }
  
  
-@@ -448,6 +500,70 @@ def refusal_text(reason, lang="en"):
+@@ -448,6 +500,83 @@ def refusal_text(reason, lang="en"):
      return table.get(reason, table["unknown"]) + " " + join.help_text(lang)
  
  
@@ -305,6 +306,19 @@ index bc8337b..c1e0160 100644
 +    return page
 +
 +
++def welcome_page(tools):
++    """The page a buyer lands on after paying (welcome.html), with the tool count and the support address filled in."""
++    try:
++        page = (HERE / "welcome.html").read_text(encoding="utf-8")
++    except OSError:
++        return join.WELCOME_PAGE
++    addr = billing.support_line()
++    on = addr.startswith("email ")
++    page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (("nosupport",) * 2 if on else ("support",) * 2), "", page, flags=re.S)
++    page = re.sub(r"<!--/?(?:no)?support-->", "", page)
++    return page.replace("{{SUPPORT}}", addr[6:].replace("&", "&amp;") if on else "").replace("{{TOOLS}}", str(tools))
++
++
 +def refusal(reason, lang="en"):
 +    """refusal_text, with the card link for a payment that did not go through."""
 +    table = REFUSALS_ES if lang == "es" else REFUSALS
@@ -318,7 +332,7 @@ index bc8337b..c1e0160 100644
  def text_result(text, is_error=False):
      return {"content": [{"type": "text", "text": text}], "isError": is_error}
  
-@@ -514,10 +630,39 @@ class App:
+@@ -514,10 +643,39 @@ class App:
                                 + "\n\nThis ranking only compares words, so judge by meaning. Tell the member, in a line each, the one that fits best "
                                   "and up to two others worth knowing about, then start the one they choose with buildroom_start_session. "
                                   "If one clearly fits, name it and offer to start it now. If none of these fits, call buildroom_list_sessions before saying so.")
@@ -358,7 +372,7 @@ index bc8337b..c1e0160 100644
              files = c.files(d)
              body = (d / "SKILL.md").read_text(encoding="utf-8")
              note = ("\n\n---\nFiles for this session (load with buildroom_get_file when the instructions say to):\n"
-@@ -538,6 +683,8 @@ class App:
+@@ -538,6 +696,8 @@ class App:
                           "their Business File). It saves this session's scripts there in one step. On Windows, start it with py in place "
                           f"of python3. It carries a download pass for this session that works for {PASS_MINUTES} minutes, so run it soon "
                           "and exactly as it is. If it stops with an error after that, start the session again for a new command:\n" + setup)
@@ -367,7 +381,7 @@ index bc8337b..c1e0160 100644
              return text_result(body + note)
          if name == "buildroom_get_file":
              d = c.skill_dir(args.get("skill"))
-@@ -594,20 +741,20 @@ class App:
+@@ -594,20 +754,20 @@ class App:
              ver = want if want in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
              return ok({"protocolVersion": ver, "capabilities": {"tools": {"listChanged": False}},
                         "serverInfo": {"name": SERVER_NAME, "title": "Build Room OS", "version": SERVER_VERSION},
@@ -392,13 +406,13 @@ index bc8337b..c1e0160 100644
              with self.lock:
                  self._pending = None
                  result = self.call_tool(member, name, params.get("arguments"), key, base)
-@@ -866,6 +1013,14 @@ def make_handler(app):
+@@ -866,6 +1026,14 @@ def make_handler(app):
                      return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                  except OSError:
                      return self._send(404, {"error": "not found"})
 +            if route == "/welcome":
 +                # The welcome video shows only once one has been uploaded (PUT /admin/media/welcome.mp4), and its poster likewise.
-+                html, mp4, jpg = join.WELCOME_PAGE, media_path("welcome.mp4"), media_path("welcome.jpg")
++                html, mp4, jpg = welcome_page(len(app.content.skills())), media_path("welcome.mp4"), media_path("welcome.jpg")
 +                if not (mp4 and mp4.is_file()):
 +                    html = re.sub(r"<!--video-->.*?<!--/video-->", "", html, flags=re.S)
 +                elif not (jpg and jpg.is_file()):
@@ -407,7 +421,7 @@ index bc8337b..c1e0160 100644
              if route == "/start":
                  # Step-by-step setup for a new member. The video block shows only once a video has been uploaded.
                  try:
-@@ -884,6 +1039,26 @@ def make_handler(app):
+@@ -884,6 +1052,26 @@ def make_handler(app):
                      return self._send(404, {"error": "not found"})
              if route.startswith("/media/"):
                  return self._media(route[len("/media/"):])
@@ -434,7 +448,7 @@ index bc8337b..c1e0160 100644
              if route in ("", "/guide"):
                  # The public Quick Start Guide: one file, so it is current the moment a release merges.
                  try:
-@@ -895,6 +1070,11 @@ def make_handler(app):
+@@ -895,6 +1083,11 @@ def make_handler(app):
              if route == "/admin/api":
                  status, obj = app.join.admin("GET", route, self._admin_key(), {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -446,7 +460,7 @@ index bc8337b..c1e0160 100644
              if route == "/admin/dashboard":
                  try:
                      return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
-@@ -1000,6 +1180,41 @@ def make_handler(app):
+@@ -1000,6 +1193,41 @@ def make_handler(app):
              tmp.replace(f)
              return self._send(200, {"ok": True, "name": name, "bytes": n})
  
@@ -488,7 +502,7 @@ index bc8337b..c1e0160 100644
          def do_DELETE(self):
              self._send(405, extra={"Allow": "POST"})
  
-@@ -1015,6 +1230,21 @@ def make_handler(app):
+@@ -1015,6 +1243,21 @@ def make_handler(app):
                  body = self._json_body()
                  status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -510,7 +524,7 @@ index bc8337b..c1e0160 100644
              if not self._is_mcp_path():
                  return self._send(404, {"error": "not found"})
              key = self._key()
-@@ -1042,9 +1272,14 @@ def make_handler(app):
+@@ -1042,9 +1285,14 @@ def make_handler(app):
  
  def build_app(members, skills, releases, log):
      store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
@@ -527,10 +541,10 @@ index bc8337b..c1e0160 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index 5d98bbd..1d7cce1 100644
+index 5f13822..ae462aa 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
-@@ -1157,6 +1157,11 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1177,6 +1177,11 @@ console.log(JSON.stringify(out));await b.close();})();
                df.count("COPY ") == 3 and "join.py" in df and "guide.html" in df and "start.html" in df and "skydive.html" in df and "usage.py" in df and "dashboard.html" in df and all(f"example-{n}.html" in df for n in ("review", "build", "onepage", "offer-page", "sales-script", "referrals")) and "USER connector" in df and "members.json" not in df)
          di = (ROOT.parent / ".dockerignore").read_text()
          check(".dockerignore: everything excluded except what the image needs", di.splitlines()[1] == "*" and "!buildroom/skills/**" in di and "!buildroom/connector/guide.html" in di)
@@ -542,7 +556,7 @@ index 5d98bbd..1d7cce1 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -1581,18 +1586,547 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1613,18 +1618,565 @@ console.log(JSON.stringify(out));await b.close();})();
                  else:
                      os.environ[k] = v
  
@@ -753,6 +767,21 @@ index 5d98bbd..1d7cce1 100644
 +            check("welcome page: with a poster uploaded the video uses it", 'poster="/media/welcome.jpg"' in urllib.request.urlopen(bp + "/welcome").read().decode())
 +            (pdata / "media" / "welcome.mp4").unlink()
 +            (pdata / "media" / "welcome.jpg").unlink()
++            wjs = re.findall(r"<script>(.*?)</script>", urllib.request.urlopen(bp + "/welcome").read().decode(), re.S)[-1]
++            check("welcome page: its script keeps the apostrophe in the Skydive steps escaped, so the page does not stop at 'Confirming your payment'",
++                  "type: I\\'m new here" in wjs)
++            if shutil.which("node"):
++                for pg in ("/welcome", "/join", "/admin"):
++                    pjs = re.findall(r"<script>(.*?)</script>", urllib.request.urlopen(bp + pg).read().decode(), re.S)[-1]
++                    with tempfile.TemporaryDirectory() as jd:
++                        jp = Path(jd) / "page.js"
++                        jp.write_text(pjs, encoding="utf-8")
++                        nr = subprocess.run(["node", "--check", str(jp)], capture_output=True, text=True)
++                    check(pg + " page: its script parses (node --check), so the page is not stuck", nr.returncode == 0, nr.stderr[-300:])
++            wp = urllib.request.urlopen(bp + "/welcome").read().decode()
++            check("welcome page: the designed page is served, with the tool count and support filled in and no dashes",
++                  "Welcome to the Studio" in wp and "{{" not in wp and "<!--support-->" not in wp and "<!--nosupport-->" not in wp
++                  and "\u2014" not in wp and "\u2013" not in wp and "Payment received" in wp and "Try again" in wp)
 +            check("welcome page: an unknown or malformed session gets nothing",
 +                  claim("cs_test_nobody").get("state") == "unknown" and claim("").get("state") == "unknown" and claim(["x"]).get("state") == "unknown"
 +                  and claim("cs_test_off").get("state") == "stopped")
@@ -985,7 +1014,7 @@ index 5d98bbd..1d7cce1 100644
 +            os.environ["BUILDROOM_PLAN_TRIAL_URL"] = "https://buy.example.test/trial"
 +            tp = page("/")
 +            check("plans page: the trial link alone shows it at the root and /plans; the top button goes to the terms, every other button to the trial",
-+                  tp == page("/plans") and not is_guide(tp) and tp.count('href="https://buy.example.test/trial"') == 3 and 'href="#offer">See the $1 offer and terms</a>' in tp
++                  tp == page("/plans") and not is_guide(tp) and tp.count('href="https://buy.example.test/trial"') == 5 and 'href="#offer">See the $1 offer and terms</a>' in tp
 +                  and "buy.example.test/month" not in tp and "buy.example.test/year" not in tp and "{{" not in tp)
 +            check("plans page: with only the trial it shows no monthly or yearly card and no empty link",
 +                  'id="buy-trial"' in tp and 'id="buy-month"' not in tp and 'id="buy-year"' not in tp and 'href=""' not in tp)
@@ -1012,13 +1041,16 @@ index 5d98bbd..1d7cce1 100644
 +
 +            # the pre-launch sale: only with the trial, only before a real end date with its UTC offset
 +            os.environ.pop("BUILDROOM_PROMO_ENDS", None)
++            check("plans page: the sticky bar and the mid-page band show the recurring terms next to their button",
++                  '<p><b>$1 today</b>, then $47 a month until you cancel</p><a class="btn gold small" href="https://buy.example.test/trial">' in tp
++                  and "<b>$1 today</b>, then $47 a month until you cancel. Cancel before the 30 days are up" in tp)
 +            check("pre-launch sale: no end date set, no sale on the page", "custom GPT" not in tp and "$97" not in tp and 'class="clock"' not in tp)
 +            os.environ["BUILDROOM_PROMO_ENDS"] = "preview"
 +            tp = page("/plans")
 +            check("pre-launch sale: preview shows it with a labeled placeholder and no countdown end",
 +                  "For our custom GPT buyers: seven-day pre-launch sale" in tp and "[END DATE, TIME AND TIME ZONE NOT SET]" in tp and 'data-end=""' in tp
 +                  and "then $47 a month until you cancel." in tp and "the planned price is $97 a month, or $997 a year." in tp
-+                  and "not a custom GPT. Its setup steps today are for Claude" in tp and "ChatGPT" not in tp)
++                  and "not a custom GPT. Its setup steps are for the Claude desktop app or ChatGPT" in tp)
 +            os.environ["BUILDROOM_PROMO_ENDS"] = "2099-01-15T23:59:00-07:00"
 +            tp = page("/plans")
 +            check("pre-launch sale: a real end date shows the date, time and offset, and the countdown runs to that one moment",
