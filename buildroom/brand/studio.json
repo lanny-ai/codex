@@ -89,6 +89,10 @@
       "why": "The name of a tool."
     },
     {
+      "pattern": "first-session",
+      "why": "The name of the Discovery Engine's file for a new member's first run (references/first-session.md), and the step label its report uses. Claude loads the file by that name, and the tool's files keep their names."
+    },
+    {
       "pattern": "the word session",
       "why": "The one sentence that tells Claude to say 'build' has to name the word it replaces."
     },
@@ -174,6 +178,29 @@
     {
       "find": "Still stuck\\? Bring it to the next Build Room session\\.",
       "to": "Still stuck? Contact the AI Momentum Studio team."
+    },
+    {
+      "section": "Help. Build Room members reply to the host's emails or ask in the community. Studio has neither: the AI Momentum Studio team answers, and BUILDROOM_SUPPORT_EMAIL, when set, adds the address in both products"
+    },
+    {
+      "find": "Reply to any email from Lanny, or ask in the Build Room community\\.",
+      "to": "Contact the AI Momentum Studio team."
+    },
+    {
+      "find": "reply to any email from Lanny, or ask in the Build Room community",
+      "to": "contact the AI Momentum Studio team"
+    },
+    {
+      "find": "Responde a cualquier correo de Lanny o pregunta en la comunidad de Build Room\\.",
+      "to": "Escribe al equipo de AI Momentum Studio."
+    },
+    {
+      "find": "so your host can help if you get stuck",
+      "to": "so the AI Momentum Studio team can help if you get stuck"
+    },
+    {
+      "find": "para que tu anfitrión pueda ayudarte si te atoras",
+      "to": "para que el equipo de AI Momentum Studio pueda ayudarte si te atoras"
     },
     {
       "section": "The host. In Build Room a person hosts the sessions and looks after members. In Studio that is the owner or the team"
@@ -1064,10 +1091,10 @@
     },
     {
       "file": "buildroom/skills/buildroom-os/SKILL.md",
-      "find": "what the Build Room is (guided weekly builds)",
-      "to": "what AI Momentum Studio is (guided builds, run whenever they choose)",
+      "find": "Build Room OS is a set of guided sessions they run whenever they choose",
+      "to": "AI Momentum Studio is a set of guided builds, run whenever they choose",
       "count": 1,
-      "why": "Describes the live program (weekly sessions on a calendar). Studio is self-serve."
+      "why": "The navigator's welcome to a new member. Studio calls a run of a tool a build when it speaks to the builder."
     },
     {
       "file": "buildroom/skills/buildroom-os/references/roadmap.md",

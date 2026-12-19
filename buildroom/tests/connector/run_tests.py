@@ -48,6 +48,8 @@ def call(url, key, tool, args=None, mid=1):
 
 
 def text(resp):
+    if not (isinstance(resp, dict) and isinstance(resp.get("result"), dict)):  # an error or an HTTP refusal: reported as a failed check, never a crash
+        return json.dumps(resp)[:300] if resp else "", True
     return resp["result"]["content"][0]["text"], resp["result"]["isError"]
 
 
@@ -95,13 +97,18 @@ def main():
 
         # ---- access ---------------------------------------------------------------------
         check("no key: 401", post(url, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})[0] == 401)
-        check("unknown key: 401 at connection time", post(url, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, "br_wrong")[0] == 401)
+        s_, r_, _ = post(url, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, "br_wrong")
+        t_, e_ = text(call(url, "br_wrong", "buildroom_start_session", {"skill": "buildroom-os"})[1])
+        check("unknown key: it connects, and every tool call says what to do instead of a bare 401 (a new link at /join, or the help line), serving nothing",
+              s_ == 200 and "result" in r_ and e_ and "This Build Room OS link is not working" in t_ and "guide.aimomentumlabs.com/join" in t_
+              and "Reply to any email from Lanny, or ask in the Build Room community." in t_ and "# Build Room OS" not in t_ and "@" not in t_, t_)
         t, err = text(call(url, key, "buildroom_status")[1])
         check("current member: status says current", not err and "current (pilot@example.com)" in t, t)
         s, r, _ = post(f"{url}/{key}", {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "buildroom_status", "arguments": {}}})
         check("key in the URL works (Claude desktop custom connectors)", s == 200 and not r["result"]["isError"])
         t, err = text(call(url, lapsed_key, "buildroom_start_session", {"skill": "buildroom-os"})[1])
-        check("lapsed member: refused politely, told their files stay on their computer", err and "not current" in t and "stay on your computer" in t, t)
+        check("lapsed member: refused politely, told their files stay with them, and where to get help", err and "not current" in t and "stay with you" in t
+              and "Need help? Reply to any email from Lanny, or ask in the Build Room community." in t and "Contact the Build Room team to reactivate" not in t, t)
         check("lapsed member can still connect (so they see why)", post(url, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, lapsed_key)[0] == 200)
         t, err = text(call(url, old_key, "buildroom_list_sessions")[1])
         check("expired past the grace period: refused", err and "expired" in t, t)
@@ -110,8 +117,8 @@ def main():
         members_cli(mf, "reactivate", "gone@example.com")
         check("reactivate takes effect without a restart", not text(call(url, lapsed_key, "buildroom_status")[1])[1])
         new = next(w for w in members_cli(mf, "new-key", "pilot@example.com").stdout.split() if w.startswith("br_"))
-        check("new-key: the old key stops at once, the new one works",
-              post(url, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, key)[0] == 401 and not text(call(url, new, "buildroom_status")[1])[1])
+        check("new-key: the old key stops at once (its calls say the link is not working), the new one works",
+              text(call(url, key, "buildroom_status")[1])[1] and "not working" in text(call(url, key, "buildroom_status")[1])[0] and not text(call(url, new, "buildroom_status")[1])[1])
         key = new
 
         # ---- content ----------------------------------------------------------------------
@@ -174,15 +181,23 @@ def main():
                            ("I interviewed three salon owners yesterday, what next", "idea-lab"),
                            ("questions for interviewing a nanny", "hiring-kit"), ("interview scorecard for a sales rep", "hiring-kit"),
                            ("build my foundation", "autopilot"), ("fill in my business file", "autopilot"), ("set up my foundation", "autopilot"), ("run the foundation", "autopilot"),
-                           ("build my business file", "autopilot"), ("where do I start", "os")):
+                           ("build my business file", "autopilot"), ("where do I start", "os"),
+                           ("get started", "os"), ("help me get started", "os"), ("I'm new here. Help me get started.", "os"), ("how do I start", "os"),
+                           ("I just need a better email to send to people who asked about my coaching", "copy-engine"), ("I want to get clients from YouTube videos", "youtube-engine")):
             got, _, err = found(need)
             check(f"find_tool: {need!r} leads to {want}", not err and got[:1] == [want], got[:4])
+        got, _, _ = found("I just need a better email to send to people who asked about my coaching")
+        check("find_tool: the better email to people who asked offers the Decision Machine second, not Bring Them Back first", got[:2] == ["copy-engine", "decision-machine"], got[:4])
+        for need, want in (("I want to start a new business", "idea-lab"), ("get started with LinkedIn", "linkedin")):
+            got, _, _ = found(need)
+            check(f"find_tool: getting started with something else still goes to that ({need!r} leads to {want})", got[:1] == [want], got[:4])
         for need, want in (("hirng someone", "hiring-kit"), ("make a vidoe", "video-director"), ("webnar", "webinar-builder"), ("posisioning", "positioning-messaging")):
             got, _, _ = found(need)
             check(f"find_tool: a typo still finds it ({need!r})", want in got[:2], got[:4])
         for need, want in (("quiero conseguir más clientes", "leadgen"), ("escribir mi libro", "book-builder"), ("guion de ventas", "sales-script"),
                            ("página de ventas", "offer-page-copy"), ("¿cuánto debo cobrar?", "signature-offer"), ("contratar a alguien", "hiring-kit"),
-                           ("construye mi base", "autopilot"), ("quiero llenar mi business file", "autopilot"), ("¿dónde empiezo?", "os")):
+                           ("construye mi base", "autopilot"), ("quiero llenar mi business file", "autopilot"), ("¿dónde empiezo?", "os"),
+                           ("Soy nuevo aquí. Ayúdame a empezar.", "os")):
             got, _, err = found(need)
             check(f"find_tool in Spanish: {need!r} leads to {want}", not err and got[:1] == [want], got[:4])
         got, t, err = found("zzzqqq")
@@ -225,15 +240,140 @@ def main():
         check("guide: Autopilot's card says it runs after the foundation, and the foundation command has one home, the area's heading", auto_row[3] == "Run autopilot"
               and auto_row[4].startswith("After your foundation is approved, drafts your offer page") and "offers to build it first" in auto_row[4]
               and "Build my foundation" not in auto_line and guide_html.count('"Build my foundation"') == 1 and guide_html.count('"Construye mi base"') == 1, auto_row[4][:90])
-        check("guide: the one command and its line are written for both languages", '["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review."]' in guide_html
+        check("guide: the one command and its line are written for both languages, and say it needs a folder", '["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review. It needs Cowork, Claude Code or Codex, because it saves its work in a folder."]' in guide_html
               and 'foundation:["Construye tu base","Estas llenan tu Business File, que todas las demás herramientas leen. Hazlas primero, en este orden.",' in guide_html
-              and '["Construye mi base","Hace todo esto de una sola vez: primero investiga,' in guide_html and 'start:["Empieza a construir","Cuando tu base ya está lista."]' in guide_html
+              and '["Construye mi base","Hace todo esto de una sola vez: primero investiga,' in guide_html and "Necesita Cowork, Claude Code o Codex, porque guarda su trabajo en una carpeta.\"]]," in guide_html and 'start:["Empieza a construir","Cuando tu base ya está lista."]' in guide_html
               and 'const UPDATED = "2026-12-17"' in guide_html)
         check("guide: the search asks for the member's own words and offers the finder phrase", "Describe what you need" in guide_html and '"Find me a tool for"' in guide_html and "It reads what you mean, not the exact words" in guide_html)
         nav = (ROOT / "skills/buildroom-os/SKILL.md").read_text()
         check("navigator: has the tool finder, matches by meaning and never asks the member to rephrase", "Tool finder" in nav and "Match by meaning, not by words" in nav and "never ask them to rephrase" in nav
               and "find me a tool for" in nav.split("---")[1])
         check("instructions: the assistant is told the member never needs an exact phrase", "buildroom_find_tool" in server.INSTRUCTIONS and server.INSTRUCTIONS[:512].startswith("Build Room OS: the current version"))
+        # ---- a new member: the first sentence is the check, the fast path, and only a little reading before the first question ----
+        # (what an older connector lacks reads as empty, so against it these checks fail one by one instead of stopping the run)
+        import join as J
+        rd_ = lambda p_: p_.read_text(encoding="utf-8") if p_.is_file() else ""  # noqa: E731
+        LIST_FIRST, REF_ES, MSGS = getattr(server, "LIST_FIRST", "\x00"), getattr(server, "REFUSALS_ES", {}), getattr(J, "MESSAGES", {})
+        jpage = lambda l_: J.join_page(l_) if hasattr(J, "join_page") else J.JOIN_PAGE  # noqa: E731
+        lpage = lambda l_: J.link_page(l_) if hasattr(J, "link_page") else J.LINK_PAGE  # noqa: E731
+        helpt = lambda l_: J.help_text(l_) if hasattr(J, "help_text") else ""  # noqa: E731
+        ins = server.INSTRUCTIONS
+        check("instructions: a member who is new or asks how to start goes straight to the navigator, said in the first 512 characters, which keep the privacy line",
+              "If the member is new or asks how to start, call buildroom_start_session for buildroom-os at once, no list." in ins[:512]
+              and "never send it here" in ins[:512] and "buildroom_list_sessions" in ins[:512], ins[:512])
+        check("instructions: with a new member, the check for old copies waits until after their first answer", "With a new member, check after their first answer, not before." in ins)
+        t, err = text(call(url, key, "buildroom_list_sessions")[1])
+        first_line = t.split("\n")[0]
+        check("list_sessions: opens by telling the assistant not to show the list to a member with no goal yet, but to say they are connected and start the navigator",
+              not err and t.startswith(LIST_FIRST) and "do not show them this list" in first_line and "Build Room OS is connected" in first_line
+              and "buildroom_start_session for buildroom-os" in first_line and t.count("\n- buildroom-") == n_skills, first_line)
+        osk = (ROOT / "skills/buildroom-os/SKILL.md").read_text(encoding="utf-8")
+        dsk = (ROOT / "skills/buildroom-discovery-engine/SKILL.md").read_text(encoding="utf-8")
+        fsr = rd_(ROOT / "skills/buildroom-discovery-engine/references/first-session.md")
+        ddr = (ROOT / "skills/buildroom-discovery-engine/references/deep-discovery.md").read_text(encoding="utf-8")
+        case3 = (osk.split("### Case 3")[1:] or [""])[0].split("### Case 4")[0]
+        check("navigator: a brand-new member is welcomed and asked one question about their website, with nothing read first",
+              "**A brand-new member**" in osk.split("## Prerequisites")[0] and "read nothing else first" in osk and "Do not read the roadmap, the protocol or the template first" in case3
+              and "do not call `buildroom_list_sessions` or `buildroom_find_tool`" in case3 and '"Do you have a website for your business? Paste the address, or say you have nothing online."' in case3
+              and "Read these reference files before any member-facing work" not in osk and "weekly" not in osk, case3[:300])
+        check("navigator: after the first answer it does the old-copies check, reports the hand-over (finished, step handoff), starts the Discovery Engine and loads first-session.md only",
+              -1 < case3.find("After their answer, and not before") < case3.find("connector-cleanup.md") < case3.find("`buildroom_report` with skill `buildroom-os`, event `finished` and step `handoff`")
+              < case3.find("`buildroom_start_session` (`buildroom-discovery-engine`)") < case3.find("`references/first-session.md`") and "Read nothing else." in case3
+              and "never ask about the website again" in case3)
+        t, err = text(call(url, key, "buildroom_report", {"skill": "buildroom-os", "event": "finished", "step": "handoff"})[1])
+        last = json.loads(log.read_text().strip().splitlines()[-1])
+        check("report: the navigator's hand-over is a valid report (finished, step handoff), so a new member's start no longer counts as a session that never ended",
+              not err and "Recorded" in t and last["skill"] == "buildroom-os" and last["event"] == "finished" and last["step"] == "handoff", (t, last))
+        check("discovery: a brand-new member reads first-session.md and nothing else, skips Phase 0, and no line still says to read every reference first",
+              dsk.index("**A brand-new member**") < dsk.index("You are the Magic Business Genie") and "skip Phase 0" in dsk.split("You are the Magic Business Genie")[0]
+              and "read nothing else" in dsk.split("You are the Magic Business Genie")[0] and "before any member-facing work" not in dsk
+              and "A brand-new member skips this phase" in dsk and "**Read nothing else.**" in fsr and "not `deep-discovery.md`" in fsr
+              and "`references/first-session.md`" in ddr and "## The first session: a new member" not in ddr, dsk[:400])
+        member_told = re.findall(r'"([^"]{8,})"', case3) + re.findall(r'"([^"<>{}]{8,})"', fsr.split("## The ledger")[0]) + re.findall(r"^> (.+)$", fsr, re.M)
+        check("a new member never hears of the Genie or its 36 questions: nothing they are told carries them, and both files forbid them",
+              member_told and not [x for x in member_told if re.search(r"genie|36 questions|ledger|phase", x, re.I)]
+              and "Never mention the Magic Business Genie, its 36 questions" in fsr and "none of its names (the Genie, the 36 questions, phases, the ledger) are ever said to them" in dsk,
+              [x for x in member_told if re.search(r"genie|36 questions|ledger|phase", x, re.I)][:3])
+        # what the model loads, as the instructions name it, measured from the connector's own answers
+        nwords = lambda s_: len(re.findall(r"\S+", s_))  # noqa: E731
+        before_q = [("buildroom_start_session", {"skill": "buildroom-os"})]
+        handover = [("buildroom_report", {"skill": "buildroom-os", "event": "finished", "step": "handoff"}),
+                    ("buildroom_start_session", {"skill": "buildroom-discovery-engine"}),
+                    ("buildroom_get_file", {"skill": "buildroom-discovery-engine", "path": "references/first-session.md"})]
+        got1 = [text(call(url, key, tl, a)[1]) for tl, a in before_q]
+        got2 = [text(call(url, key, tl, a)[1]) for tl, a in handover]
+        w1 = nwords(ins) + sum(nwords(t_) for t_, _ in got1)
+        w2 = w1 + sum(nwords(t_) for t_, _ in got2)
+        served = not any(e_ for _, e_ in got1 + got2) and "Do you have a website for your business?" in got1[0][0] and got2[2][0].startswith("# The first ") and "first fifteen minutes" in got2[2][0]
+        print(f"INFO  read budget for \"I'm new here\": {len(before_q)} tool call(s) and {w1} words before the first question; "
+              f"{len(before_q) + len(handover)} calls and {w2} words before the Discovery Engine's first step")
+        check(f"read budget: before the first question to a new member, {len(before_q)} tool call and {w1} words (3 calls and about 5,000 words at most), and that answer holds the first question",
+              served and len(before_q) <= 3 and w1 <= 5000, w1)
+        check(f"read budget: through the hand-over to the Discovery Engine's first step, {w2} words in all (under 7,500), and first-session.md loads no other reference",
+              served and w2 <= 7500 and not re.search(r"load `references/(?!first-session)|business-file-template\.md|genie-source\.md` with", fsr)
+              and set(re.findall(r"load `(scripts/[a-z_]+\.py)`", fsr) + re.findall(r"and `(scripts/[a-z_]+\.py)` with `buildroom_get_file`", fsr)) <= {"scripts/onepage.py", "scripts/discover.py"}, w2)
+        tpl_lines = set((ROOT / "templates/BUILDROOM_BUSINESS_FILE.md").read_text(encoding="utf-8").splitlines())
+        starter = (fsr.split("```markdown\n")[1:] or [""])[0].split("```")[0].splitlines()
+        check("first session: the Business File starter holds only the header, §1, §3 and §8, every line copied from the template",
+              [l for l in starter if l.startswith("## ")] == ["## 1. Business Snapshot", "## 3. Signature Offer", "## 8. Session Log"] and all(l in tpl_lines for l in starter)
+              and "**File version:** 1.16" in starter, [l for l in starter if l not in tpl_lines][:3])
+        check("first session: something useful sooner, a first draft of the one-sentence description after three answers, from their words only",
+              "**A first draft after three answers.**" in fsr and "It adds no number, no result, no credential and no claim of its own." in fsr
+              and fsr.index('1. "In a sentence or two, what do you do for people?"') < fsr.index('2. "Who do you do it for?"') < fsr.index('3. "What is the main thing they get out of it?"') < fsr.index("**A first draft after three answers.**"))
+        check("first session: the website question only, LinkedIn and social pages are never opened, and Spanish speakers get a Spanish page",
+              "Never open LinkedIn" in fsr and "LinkedIn page" not in fsr and "--lang es" in fsr and '--next "Construye mi base"' in fsr and "Spanish, the whole " in fsr and " is in Spanish." in fsr)
+        check("first session: in a chat with no folder, one name for the file and the Mac and Windows steps to save it, and the chat's next step is the avatar phrase",
+              "Save this as a file named **BUILDROOM_BUSINESS_FILE.md**" in fsr and "On a Mac: open TextEdit, choose Format, then Make Plain Text" in fsr
+              and "On Windows: open Notepad, paste it, choose File, then Save as, set Save as type to All files" in fsr and '**"Help me build my ideal client avatar"**' in fsr
+              and "Save this as a note or a document" not in fsr + ddr and "Help me describe my best customer" not in fsr + ddr)
+        def no_fence(t_):
+            return re.sub(r"```.*?```", "", t_, flags=re.S)
+        new_text = "\n".join([no_fence(fsr), case3, LIST_FIRST, ins, helpt("en"), helpt("es"), jpage("en"), jpage("es"), lpage("en"), lpage("es")]
+                             + list(server.REFUSALS.values()) + list(REF_ES.values()) + [v for m_ in MSGS.values() for v in m_.values()])
+        check("no dashes in the new text: the first session, the navigator's welcome, the list's first line, the join and link pages, the messages and the refusals, in both languages",
+              not re.search("[\u2012-\u2015\u2212]|(?<=\\S) -{1,3} (?=\\S)", new_text), re.findall("[^\n]{0,30}[\u2012-\u2015\u2212][^\n]{0,30}", new_text)[:3])
+        check("no retired names, no zip as the way in, and no LinkedIn reading in the new text", not re.search(r"Brian Tracy|Eat That Frog|Launch ?Lab|LaunchPad|download the zip|unzip", new_text, re.I))
+        # one journey, told the same way on every page
+        gh, sh, kh_ = guide_html, start_html, (ROOT / "connector/skydive.html").read_text(encoding="utf-8")
+        jp, us_ = jpage("en") + jpage("es"), (CON / "usage.py").read_text(encoding="utf-8")
+        check("pages agree: three steps and about ten minutes to set up, on the guide, the start page, the join page, the Skydive page and the host's note, in English and Spanish",
+              "Set up in three steps" in gh and "Start in three steps" in gh and "About ten minutes, one time, on a computer." in gh and "Configúralo en tres pasos" in gh and "Unos diez minutos, una sola vez, en una computadora." in gh
+              and "Three steps and one sentence." in sh and "Three steps, about ten minutes, on a computer." in sh and "Tres pasos y una frase." in sh and "Tres pasos, unos diez minutos, en una computadora." in sh
+              and "Setup is three steps and about ten minutes, on a computer." in jp and "La configuración son tres pasos y unos diez minutos, en una computadora." in jp
+              and "the same three steps as the" in kh_ and "about ten minutes for the setup" in kh_ and "Setup is three steps and about ten minutes" in us_
+              and not re.search(r"Four steps|Cuatro pasos|about five minutes|Plan on about fifteen minutes\.", gh + sh + kh_ + us_)
+              and len(re.findall(r'<span class="n">\d</span>', sh)) == 3 and len(re.findall(r'<li><a data-i18n="p\d" href="#[a-z0-9]+"><b>\d</b>', sh)) == 3)
+        check("pages agree: no false promise that after setup you only talk to Claude, no 'type any phrase', and no 'not sent by email'",
+              not re.search(r"only talk to Claude|solo hablas con Claude|type any phrase on this page|cualquier frase de esta página|not sent by email|No se envía por correo", gh + sh + kh_)
+              and "In every new chat, turn Build Room OS on and attach the file" in sh)
+        check("guide: step 3 is the first sentence, and it is the check", "<h3 data-i18n=\"s3h\">Say the first sentence</h3>" in gh
+              and "type <b>I'm new here. Help me get started.</b> You should see a short welcome and one question about your website." in gh and "escribe <b>Soy nuevo aquí. Ayúdame a empezar.</b>" in gh)
+        check("the first sentence is the check everywhere: no page tells a member to ask which sessions they have",
+              not re.search(r"What Build Room sessions do I have|Qué sesiones de Build Room tengo", gh + sh + kh_ + jp + lpage("en") + lpage("es"))
+              and all("I'm new here. Help me get started." in x for x in (gh, sh, kh_, jpage("en"), lpage("en")))
+              and all("Soy nuevo aquí. Ayúdame a empezar." in x for x in (gh, sh, jpage("es"), lpage("es"))))
+        auto_es = (re.search(r'^ "autopilot": \["Ejecuta Autopilot","([^"]+)"', gh, re.M) or [None, ""])[1]
+        check("guide: the Build my foundation box and the Autopilot card both say they need Cowork, Claude Code or Codex because they save to a folder, in both languages",
+              "It needs Cowork, Claude Code or Codex, because it saves its work in a folder." in auto_row[4] and "Necesita Cowork, Claude Code o Codex, porque guarda su trabajo en una carpeta." in auto_es
+              and gh.count("It needs Cowork, Claude Code or Codex, because it saves its work in a folder.") == 2 and gh.count("Necesita Cowork, Claude Code o Codex, porque guarda su trabajo en una carpeta.") == 2)
+        check("one next step in a regular chat, everywhere: Help me build my ideal client avatar",
+              '"Help me build my ideal client avatar"' in sh and '"Help me build my ideal client avatar"' in kh_ and '"Help me build my ideal client avatar"' in case3
+              and "In a regular chat it is the Ideal Client Avatar session" not in sh and "the next step is the Ideal Client Avatar session" not in kh_)
+        privacy = "Build Room OS never receives your Business File or drafts. They stay with you and your AI app."
+        check("privacy, said accurately: the connector never receives the Business File or drafts, what is recorded is said, and the finder's words are not stored",
+              privacy in gh and privacy in sh and "We record which tool you used and how it ended, with your email, so your host can help if you get stuck." in gh
+              and "we record which tool you used and how it ended" in sh and "They are used for that answer and not stored." in sh
+              and "stay on your own computer" not in gh + sh and "nunca recibe tu Business File ni tus borradores" in gh + sh
+              and all(k_ in ("at", "member", "tool", "skill", "outcome", "event", "step", "fix", "look", "kinds", "numbers")
+                      for l_ in log.read_text().splitlines() for k_ in json.loads(l_)), privacy)
+        check("guide: one date in plain words, no release jargon", "RELEASE" not in gh and "Latest release" not in gh and "Última versión" not in gh and "This page was last updated" in gh
+              and "this page was last updated, 2026" in gh)
+        check("guide and join: the paid plan is a requirement stated before the steps, not the last line of the page",
+              -1 < gh.find('id="need"') < gh.find('class="steps"') and "Claude needs a paid plan to add a connector." in gh.split('class="steps"')[0]
+              and "You need Claude on a paid plan" not in gh and jpage("en").find('id="need"') < jpage("en").find('id="formcard"')
+              and "the room code from your host" in jpage("en") and "Claude needs a paid plan to add a connector." in jpage("en"))
+        check("phones: the setup is said to be for a computer, and the keyboard hint is only for keyboards", 'class="phone"' in gh and 'class="phone"' in sh and "phone" in jpage("en")
+              and "Do the setup on your computer. You can read along here." in gh + sh + jpage("en") and '<span class="kbdhint"> Press <kbd>/</kbd>' in gh and ".touch .kbdhint{display:none}" in gh)
         # ---- the vault step: carried by the connector, and nothing about a vault is ever sent to it ----
         ins = server.INSTRUCTIONS
         check("instructions: in an Obsidian vault the assistant reads VAULT.md and follows the protocol's vault section; with no vault it says nothing",
@@ -300,12 +440,13 @@ def main():
         check("skydive: the YouTube Engine's part keeps the upload, the visibility and the upload questions with the member, as the tool's own safety rules do",
               "Never sign in to, click, type or upload in YouTube Studio" in yt_part and "The member uploads every video" in yt_part and "made for kids" in yt_part
               and "The member uploads every video and sends every reply with their own hands" in (ROOT / "skills/buildroom-youtube-engine/references/safety.md").read_text(encoding="utf-8"))
-        check("skydive: the install part follows the setup page: the join page, Copy link address, No sign in, the check phrase, a folder, old copies, the first sentence, then Build my foundation",
-              all(x in sky for x in ("guide.aimomentumlabs.com/join", "Get my link", "Do not use <b>Copy link address</b>", "choose <b>No sign in</b>", "Add custom connector", "claude mcp add", "codex mcp add buildroom --url",
-                                     "Streamable HTTP", "What Build Room sessions do I have?", "Build Room</code> inside Documents", "move the old copies of the tools into a backup folder", "I'm new here. Help me get started.",
-                                     "What should I work on next?", '<b>"Build my foundation"</b>'))
-              and -1 < sky.find('id="install-1"') < sky.find('id="install-2"') < sky.find('id="install-3"') < sky.find('id="install-4"') < sky.find('id="install-5"') < sky.find('id="install-6"')
-              and all(x in start_html for x in ("Copy link address", "No sign in", "What Build Room sessions do I have?", "Add custom connector", "Streamable HTTP")))
+        check("skydive: the install part follows the setup page's three steps: the join page, Copy link address, No sign in, a folder, the first sentence as the check, old copies after the first answer, then Build my foundation",
+              all(x in sky for x in ("guide.aimomentumlabs.com/join", "Get my link", "Do not use <b>Copy link address</b>", "choose <b>No sign in</b>", "Add custom connector", "claude mcp add --transport http --scope user", "codex mcp add buildroom --url",
+                                     "Streamable HTTP", "Build Room</code> inside Documents", "move the old copies of the tools into a backup folder", "I'm new here. Help me get started.",
+                                     "This is also the check that it is connected", "What should I work on next?", '<b>"Build my foundation"</b>', '<b>"Help me build my ideal client avatar"</b>', "same three steps"))
+              and -1 < sky.find('id="install-0"') < sky.find('id="install-1"') < sky.find('id="install-2"') < sky.find('id="install-folder"') < sky.find('id="install-3"') and 'id="install-4"' not in sky
+              and "What Build Room sessions do I have?" not in sky + start_html and "It is not sent by email" not in sky + start_html
+              and all(x in start_html for x in ("Copy link address", "No sign in", "Add custom connector", "Streamable HTTP")))
         check("skydive: says plainly where it cannot run and what is not supported", "Member on Windows, or without Skydive?" in sky and "You cannot run there yet." in sky and "Do not claim it is supported." in sky
               and "Skydive is not on Windows yet" in sky and "ChatGPT Pro or a Business Premium seat" in sky and "It is not part of Free, Go or Plus" in sky)
         check("skydive: the honest note is in the member's part and at the top of the operator's part, with no promise", -1 < sky.find("have not been tested on every Mac and app version") < sky.find('id="operator"') < sky.rfind("have not been tested on every Mac and app version") < sky.find('id="rules"')
@@ -325,7 +466,7 @@ def main():
         check("skydive: the start page has one closed panel before step 1, in both languages, and its steps are untouched", '<details class="card sky" id="skydive">' in start_html
               and -1 < start_html.find('<details class="card sky" id="skydive">') < start_html.find('<section class="card" id="s1">') and "Have Skydive in ChatGPT? Let it do these steps for you." in start_html
               and "¿Tienes Skydive en ChatGPT? Deja que haga estos pasos por ti." in start_html and 'href="/skydive"' in start_html and "<details open" not in start_html
-              and [m for m in re.findall(r'<section class="card[^"]*" id="([a-z0-9]+)"', start_html)] == ["watch", "s1", "s2", "s3", "s4", "s5", "autopilot", "recorded"])
+              and [m for m in re.findall(r'<section class="card[^"]*" id="([a-z0-9]+)"', start_html)] == ["watch", "s1", "s2", "s3", "keep", "autopilot", "recorded"])
         check("skydive: the navigator knows the page exists and that no session changes", "Case 6: The member mentions Skydive" in nav and "guide.aimomentumlabs.com/skydive" in nav and "own rules hold whoever is at the keyboard" in nav
               and "never suggest they buy it" in nav)
         check("skydive: one line each in the member README and the repository README", "guide.aimomentumlabs.com/skydive" in (ROOT / "rollout/MEMBER-README.md").read_text(encoding="utf-8")
@@ -416,12 +557,12 @@ console.log(JSON.stringify(out));await b.close();})();
                       n.get("cats", [])[:2] == ["foundation", "start"] and n.get("fIds") == ["discovery-engine", "ideal-client-avatar", "positioning-messaging", "signature-offer", "compass", "brand-kit"]
                       and n.get("chipCats", [])[:4] == [f"all:{len(slugs)}", n.get("chipCats", ["", ""])[1], "foundation:6", "start:5"], n)
                 check(f"navigation at {w}: one command sits under the foundation heading, above its tools, as a button that copies the words",
-                      n.get("one") == [["foundation", "Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review.", "BUTTON"]]
+                      n.get("one") == [["foundation", "Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review. It needs Cowork, Claude Code or Codex, because it saves its work in a folder.", "BUTTON"]]
                       and n.get("oneFirst") and n.get("copied") == "Build my foundation" and n.get("copiedMark") == "true:Copied", {k: n.get(k) for k in ("one", "oneFirst", "copied", "copiedMark")})
                 check(f"navigation at {w}: the command shows in the list, in full cards and when its own area is picked; not in A to Z or under New",
                       n.get("oneCards") is True and n.get("oneOnly") == "1:6" and n.get("oneAz") == 0 and n.get("oneNew") == 0, {k: n.get(k) for k in ("oneCards", "oneOnly", "oneAz", "oneNew")})
                 check(f"navigation at {w}: the print sheet has the command on one line under the foundation heading",
-                      n.get("onePrint") == ["Build your foundation", True, "One command for all of it: “Build my foundation”. Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review.", True, 1], n.get("onePrint"))
+                      n.get("onePrint") == ["Build your foundation", True, "One command for all of it: “Build my foundation”. Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review. It needs Cowork, Claude Code or Codex, because it saves its work in a folder.", True, 1], n.get("onePrint"))
                 check(f"navigation at {w}: the print sheet lists the foundation in the same order, positioning before the offer",
                       n.get("printRows") == ["Discovery Engine", "Ideal Client Avatar", "Positioning & Messaging", "Signature Offer", "Compass", "Brand Kit"], n.get("printRows"))
                 check(f"navigation at {w}: / puts the cursor in the search box, Escape clears it, and the second door does the same",
@@ -460,7 +601,7 @@ await p.click('#lang button[data-lang=en]');out.back=await snap();
 await p.goto(G+'?lang=es');out.urlEs=(await snap()).lang;
 await p.goto(S);out.sEn=await snap();
 await p.click('#lang button[data-lang=es]');out.sEs=await snap();
-out.sBits=await p.evaluate(()=>({first:document.querySelector('#q-new').textContent,test:document.querySelector('#q-test').textContent,copy:document.querySelector('[data-copy]').textContent,
+out.sBits=await p.evaluate(()=>({first:document.querySelector('#q-new').textContent,test:!!document.querySelector('#q-test'),copy:document.querySelector('[data-copy]').textContent,
   guide:document.querySelector('a.btn.ghost').getAttribute('href'),code:document.querySelector('#c-codex').textContent,missing:I18N.filter(x=>!ES[x.key]).map(x=>x.key),toggle:!!document.querySelector('header #lang')}));
 await p.goto(G);out.shared=(await snap()).lang;
 await p.goto(S);await p.click('#lang button[data-lang=en]');out.sBack=await snap();
@@ -496,7 +637,7 @@ console.log(JSON.stringify(out));await b.close();})();
                   and eb.get("h2") == ["Empieza en tres pasos", "Mira lo que obtienes"] and eb.get("chips", [])[:4] == ["Todas", "Nuevas", "Construye tu base", "Empieza a construir"] and eb.get("groups", [])[:3] == ["Construye tu base", "Empieza a construir", "Consigue clientes"]
                   and eb.get("hint") == "Encuéntrame una herramienta para" and eb.get("foot") == "Lo que Build Room OS hace y lo que no hace" and eb.get("count") == f"{len(slugs)} herramientas"
                   and eb.get("print") == "Construye tu base" and eb.get("missing") == [] and "Export as PDF" not in es.get("text", "") and "What it does" not in es.get("text", ""), eb)
-            es_line = "Hace todo esto de una sola vez: primero investiga, luego unas pocas preguntas para llenar los vacíos, y después tu cliente ideal, tu posicionamiento y tu oferta para que los revises."
+            es_line = "Hace todo esto de una sola vez: primero investiga, luego unas pocas preguntas para llenar los vacíos, y después tu cliente ideal, tu posicionamiento y tu oferta para que los revises. Necesita Cowork, Claude Code o Codex, porque guarda su trabajo en una carpeta."
             check("language: the foundation command reads in Spanish under its heading, copies the Spanish words, shows above a Spanish search for it, and is on the print sheet",
                   eb.get("one") == [["foundation", "Construye mi base", es_line, "Un solo comando para todo", "Copiar"]] and o.get("esCopied") == "Construye mi base" and o.get("esAsk") == ["Construye mi base"]
                   and eb.get("onePrint") == ["Un solo comando para todo: “Construye mi base”. " + es_line], (eb.get("one"), o.get("esCopied"), o.get("esAsk"), eb.get("onePrint")))
@@ -515,7 +656,7 @@ console.log(JSON.stringify(out));await b.close();})();
             check("language: ?lang=es and ?lang=en win over what was remembered, and a Spanish browser gets Spanish", o.get("urlEs") == "es" and o.get("urlEn") == "en" and o.get("browserEs") == "es")
             se, sb = o.get("sEs", {}), o.get("sBits", {})
             check("start page: the same switch, and Spanish sets lang, title and the phrases to copy", sb.get("toggle") and o.get("sEn", {}).get("lang") == "en" and se.get("lang") == "es"
-                  and se.get("title", "").startswith("Empieza aquí") and sb.get("first") == "Soy nuevo aquí. Ayúdame a empezar." and sb.get("test") == "¿Qué sesiones de Build Room tengo?"
+                  and se.get("title", "").startswith("Empieza aquí") and sb.get("first") == "Soy nuevo aquí. Ayúdame a empezar." and sb.get("test") is False
                   and sb.get("copy") == "Copiar" and sb.get("missing") == [] and "Ejecuta Autopilot" in se.get("text", "") and "Construye mi base" in se.get("text", "")
                   and se.get("text", "").index("Construye mi base") < se.get("text", "").index("Ejecuta Autopilot") and "Si algo sale mal" in se.get("text", ""), sb)
             check("start page in Spanish: commands and the connector address are unchanged, and the warnings are kept", sb.get("code") == 'codex mcp add buildroom --url "YOUR-PERSONAL-LINK"'
@@ -531,7 +672,8 @@ console.log(JSON.stringify(out));await b.close();})();
             sky_js.write_text(r"""
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const G='file://'+process.argv[2],S='file://'+process.argv[3],K='file://'+process.argv[4];const out={errs:[]};
-const c=await b.newContext({viewport:{width:1280,height:900},locale:'en-US'});const p=await c.newPage();p.on('pageerror',e=>out.errs.push(String(e)));
+const MAC='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const c=await b.newContext({viewport:{width:1280,height:900},locale:'en-US',userAgent:MAC});const p=await c.newPage();p.on('pageerror',e=>out.errs.push(String(e)));
 const shown=s=>p.$$eval(s,e=>e.filter(x=>x.checkVisibility()&&x.getClientRects().length).length);
 await p.goto(K);
 out.ids=await p.$$eval('[id]',e=>e.map(x=>x.id));out.tools=await p.$$eval('#tools section.tool',e=>e.map(x=>x.id));
@@ -577,7 +719,7 @@ await p.click('#show-setup');
 await p.$eval('#skydive-panel',e=>{e.open=false;});await p.evaluate(()=>scrollTo(0,0));
 const after=await snap();out.restored={html:after.html===before.html,text:after.text===before.text,h:after.h===before.h,bar:after.bar===before.bar};
 await p.reload();out.offKept=await p.$$eval('.skyline',e=>e.length);
-const c2=await b.newContext({viewport:{width:1280,height:900}});const p2=await c2.newPage();await p2.goto(G+'?skydive=1');
+const c2=await b.newContext({viewport:{width:1280,height:900},userAgent:MAC});const p2=await c2.newPage();await p2.goto(G+'?skydive=1');
 out.url={lines:await p2.$$eval('#tools .skyline',e=>e.length),sw:await p2.$eval('#sky-switch',e=>e.getAttribute('aria-checked')),open:await p2.$eval('#skydive-panel',e=>e.open)};
 await p2.goto(G+'#skydive-panel');out.hash=await p2.$eval('#skydive-panel',e=>e.open);await c2.close();
 // the start page
@@ -586,7 +728,7 @@ await p.click('#skydive summary');out.st.opened=await shown('#skydive .in');awai
 out.st.link=await p.$eval('#skydive a',e=>e.getAttribute('href'));
 // nothing scrolls sideways with the mode on, and nothing spills out of a card
 out.layout={};
-for(const w of [390,1280])for(const l of ['en','es']){const cx=await b.newContext({viewport:{width:w,height:844}});const pg=await cx.newPage();pg.on('pageerror',e=>out.errs.push(String(e)));
+for(const w of [390,1280])for(const l of ['en','es']){const cx=await b.newContext({viewport:{width:w,height:844},userAgent:MAC});const pg=await cx.newPage();pg.on('pageerror',e=>out.errs.push(String(e)));
   const wide=()=>pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
   const spill=()=>pg.evaluate(()=>[...document.querySelectorAll('.skyline,.skyline .say,.skyline a,#skydive-panel .in>*,#sky-pill')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.left<-1||r.right>innerWidth+1);}).length);
   await pg.goto(G+'?skydive=1&lang='+l);await pg.click('#skydive-panel summary');const o=out.layout[l+' '+w]={list:await wide(),spill:await spill(),lines:await pg.$$eval('#tools .skyline',e=>e.filter(x=>x.getClientRects().length).length)};
@@ -798,7 +940,7 @@ console.log(JSON.stringify(out));await b.close();})();
         # a member who opens their link in a browser gets instructions, and the key is not echoed
         page = urllib.request.urlopen(urllib.request.Request(base + "/mcp/" + key, headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}))
         html = page.read().decode()
-        check("a link opened in a browser shows how to add it to Claude", page.status == 200 and "goes into Claude, not your browser" in html
+        check("a link opened in a browser shows how to add it to Claude", page.status == 200 and "goes into Claude, not your web browser" in html
               and "Add custom connector" in html and "No sign in" in html, html[:200])
         check("that page never echoes the key and is not cached", key not in html and page.headers.get("Cache-Control") == "no-store"
               and page.headers.get("Referrer-Policy") == "no-referrer")
@@ -1039,7 +1181,7 @@ console.log(JSON.stringify(out));await b.close();})();
         # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
         import hashlib as _h
         data = tmp / "data"
-        env_keep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_JOIN_CODE", "BUILDROOM_JOIN_UNTIL", "BUILDROOM_PREAPPROVED", "BUILDROOM_ADMIN_KEY_SHA256")}
+        env_keep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_JOIN_CODE", "BUILDROOM_JOIN_UNTIL", "BUILDROOM_PREAPPROVED", "BUILDROOM_ADMIN_KEY_SHA256", "BUILDROOM_SUPPORT_EMAIL")}
         admin_key = "admin-test-key-123"
         os.environ.update({"BUILDROOM_DATA_DIR": str(data), "BUILDROOM_JOIN_CODE": "ROOM-1111",
                            "BUILDROOM_JOIN_UNTIL": (date.today() + timedelta(days=1)).isoformat(),
@@ -1106,7 +1248,7 @@ console.log(JSON.stringify(out));await b.close();})();
             check("guide: has a clear call to action to the Start Here page", guide.count('href="/start"') >= 2 and "Brand new?" in guide)
             check("start: served, with the first sentence and all three ways to connect",
                   "I'm new here. Help me get started." in sp and "Add custom connector" in sp
-                  and "claude mcp add --transport http buildroom" in sp and 'codex mcp add buildroom --url' in sp and "Streamable HTTP" in sp)
+                  and "claude mcp add --transport http --scope user buildroom" in sp and 'codex mcp add buildroom --url' in sp and "Streamable HTTP" in sp)
             check("start: explains the Business File and links back to the guide and the join page",
                   "BUILDROOM_BUSINESS_FILE.md" in sp and 'href="/guide"' in sp and 'href="/join"' in sp)
             check("start: the foundation comes first with its one sentence, then Autopilot for the rest, and research still works by itself",
@@ -1116,7 +1258,7 @@ console.log(JSON.stringify(out));await b.close();})();
                   and "Without a foundation, Autopilot tells you so and offers to build it first." in sp
                   and "Nothing is published, sent or paid for." in sp and "does not run in a regular chat" in sp and 'href="#autopilot"' in sp)
             check("start: the first sentence ends with Build my foundation where there is a folder, and the avatar session in a regular chat",
-                  'it is "Build my foundation", which fills in the rest of your Business File in one go. In a regular chat it is the Ideal Client Avatar session.' in sp)
+                  'it is "Build my foundation", which fills in the rest of your Business File in one go. In a regular chat it is "Help me build my ideal client avatar".' in sp)
             check("start: no video block until a video is uploaded", "<video" not in sp)
             def get_page(u):
                 try:
@@ -1214,7 +1356,7 @@ console.log(JSON.stringify(out));await b.close();})();
             s, r, _ = jn({"name": "Pat Payer", "email": "payer@example.com", "code": "ROOM-1111", "replace": True})
             check("join again, asking for a new link: a new one, and the old one stops", r["state"] == "approved" and r["key"] != k1
                   and "old one no longer works" in r["message"]
-                  and post(b3 + "/mcp", {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, k1)[0] == 401, r)
+                  and "not working" in text(call(b3 + "/mcp", k1, "buildroom_status")[1])[0] and text(call(b3 + "/mcp", k1, "buildroom_status")[1])[1], r)
             check("join page: offers a new link only behind a button", "Give me a new link" in page and "replace:replace===true" in page)
             s, r, _ = jn({"name": "New Person", "email": "new@example.com", "code": "ROOM-1111"})
             check("join: an unknown email waits for approval, no key", r["state"] == "pending" and "key" not in r, r)
@@ -1300,6 +1442,169 @@ console.log(JSON.stringify(out));await b.close();})();
             for _ in range(40):
                 s_last = jn({"name": "Spam", "email": "spam@example.com", "code": "WRONG"})[0]
             check("join: too many tries from one address are slowed down", s_last == 429)
+            app3.join.hits.clear()
+            # ---- the join page and the link page in English and Spanish, with a way to get help ----------------
+            import join as J
+            def page_of(u, headers=None):
+                with urllib.request.urlopen(urllib.request.Request(b3 + u, headers=headers or {})) as r_:
+                    return r_.read().decode()
+            j_en, j_es = page_of("/join"), page_of("/join?lang=es")
+            check("join page: English by default, Spanish with ?lang=es, the same look", '<html lang="en">' in j_en and "Get your Build Room OS link" in j_en
+                  and '<html lang="es">' in j_es and "Obtén tu enlace de Build Room OS" in j_es and "Antes de empezar" in j_es and "Obtener mi enlace" in j_es
+                  and j_en.split("<style>")[1].split("</style>")[0] == j_es.split("<style>")[1].split("</style>")[0])
+            check("join page: a Spanish browser gets Spanish, and ?lang=en wins over it", '<html lang="es">' in page_of("/join", {"Accept-Language": "es-MX,es;q=0.9,en;q=0.5"})
+                  and '<html lang="en">' in page_of("/join?lang=en", {"Accept-Language": "es-MX,es;q=0.9"}) and '<html lang="en">' in page_of("/join", {"Accept-Language": "en-US,en;q=0.9,es;q=0.8"}))
+            check("link page: follows the language too, and is still the same for every key", '<html lang="es">' in page_of("/mcp/" + k1, {"Accept": "text/html", "Accept-Language": "es"})
+                  and "Este enlace va en Claude, no en tu navegador web" in page_of("/mcp/" + k1 + "?lang=es", {"Accept": "text/html"})
+                  and page_of("/mcp/" + k1 + "?lang=es", {"Accept": "text/html"}) == page_of("/mcp/nobody?lang=es", {"Accept": "text/html"}) and k1 not in page_of("/mcp/" + k1, {"Accept": "text/html"}))
+            check("join page: what you need before you start comes first (a computer, a paid Claude plan or Codex, the room code), in both languages",
+                  -1 < j_en.find('id="need"') < j_en.find('id="formcard"') and all(x in j_en for x in ("<b>A computer.</b>", "Claude needs a paid plan to add a connector.", "the room code from your host"))
+                  and all(x in j_es for x in ("<b>Una computadora.</b>", "Claude necesita un plan de pago para agregar un conector.", "el código de sala que te da tu anfitrión")))
+            check("join page: the success screen has the Claude app and Codex steps ending at the first sentence, a warning to copy the link now, and the Claude Code line as its own block with a Copy button and --scope user",
+                  all(x in j_en for x in ("Copy it now and keep it somewhere safe.", "This page shows it once.", "Add it to the Claude app", "Using Codex instead", "Using Claude Code instead",
+                                          'id="cccopy" data-copy="cc"', "'claude mcp add --transport http --scope user buildroom '", "codex mcp add buildroom --url",
+                                          "Type: <b>I'm new here. Help me get started.</b> You should see a short welcome and one question about your website.",
+                                          "Then start a new chat in Codex and type: <b>I'm new here. Help me get started.</b>"))
+                  and 'class="small">Claude Code instead' not in j_en and "Cópialo ahora y guárdalo en un lugar seguro." in j_es)
+            os.environ.pop("BUILDROOM_SUPPORT_EMAIL", None)
+            def msg(st, lang="en"):
+                try:
+                    return J.Join(app3.join.store, app3.join.existing_emails).submit("10.9.9.%d" % len(st), {}, lang)
+                except TypeError:  # an older sign-up that knows one language
+                    return J.Join(app3.join.store, app3.join.existing_emails).submit("10.9.9.%d" % len(st), {})
+            closed_keep = os.environ.pop("BUILDROOM_JOIN_CODE")
+            m_closed = (msg("a")[1]["message"], msg("b", "es")[1]["message"])
+            os.environ["BUILDROOM_JOIN_CODE"] = closed_keep
+            m_pending = jn({"name": "Waiting", "email": "waiting@example.com", "code": "ROOM-1111", "lang": "es"})[1]
+            m_pending_en = jn({"name": "Waiting", "email": "waiting@example.com", "code": "ROOM-1111"})[1]
+            m_already = jn({"name": "Pilot", "email": "pilot@example.com", "code": "ROOM-1111"})[1]
+            post_es = post(b3 + "/join", {"name": "Pilot", "email": "pilot@example.com", "code": "ROOM-1111"})  # no lang in the body: Accept-Language decides
+            req_es = urllib.request.Request(b3 + "/join", data=json.dumps({"name": "Pilot", "email": "pilot@example.com", "code": "ROOM-1111"}).encode(), method="POST",
+                                            headers={"Content-Type": "application/json", "Accept-Language": "es-ES,es;q=0.9"})
+            m_already_es = json.loads(urllib.request.urlopen(req_es).read())
+            help_en, help_es = "Need help? Reply to any email from Lanny, or ask in the Build Room community.", "¿Necesitas ayuda? Responde a cualquier correo de Lanny o pregunta en la comunidad de Build Room."
+            check("join messages: closed, already, pending (and declined and slowed down) say where to get help, in the member's language",
+                  help_en in m_closed[0] and help_es in m_closed[1] and help_en in m_already["message"] and help_es in m_pending["message"] and help_en in m_pending_en["message"]
+                  and help_es in m_already_es["message"] and post_es[1]["state"] == "already" and help_en in MSGS.get("en", {}).get("declined", "") + " " + helpt("en")
+                  and all(MSGS.get(l_, {}).get(k_) for l_ in ("en", "es") for k_ in ("slow_down", "declined", "stopped")), (m_closed, m_already, m_pending))
+            check("join messages: pending says truthfully what happens next (checked by hand, come back with the same email, the team may email it with the subject the owner page uses)",
+                  m_pending_en["state"] == "pending" and "check each one by hand" in m_pending_en["message"] and "enter the same email" in m_pending_en["message"]
+                  and "may also email it to you, with the subject \"Your Build Room OS link\"" in m_pending_en["message"] and "encodeURIComponent('Your Build Room OS link')" in J.ADMIN_PAGE
+                  and "Nothing is emailed for you" in J.ADMIN_PAGE and "Gracias. Tu solicitud está esperando al equipo de Build Room" in m_pending["message"])
+            check("join messages: already says the link came from the team and how to find it", "Search your email for \"Build Room OS link\"" in m_already["message"]
+                  and "Busca en tu correo \"Build Room OS link\"" in m_already_es["message"])
+            check("help: with no address set, nothing extra shows: no mailto on the join page, the link page, the start page or the guide", "mailto:" not in j_en + j_es
+                  and "mailto:" not in page_of("/start") + page_of("/guide") + page_of("/mcp/x", {"Accept": "text/html"}) and help_en in j_en and help_es in j_es
+                  and help_en in page_of("/mcp/x", {"Accept": "text/html"}) and "<!--helpmail-->" in page_of("/start") and "Or email" not in m_pending_en["message"])
+            os.environ["BUILDROOM_SUPPORT_EMAIL"] = "help@example.test"
+            try:
+                sp_m, gd_m, jo_m = page_of("/start"), page_of("/guide"), page_of("/join?lang=es")
+                m_mail = jn({"name": "Waiting", "email": "waiting@example.com", "code": "ROOM-1111"})[1]["message"]
+                t_ref, _ = text(call(b3 + "/mcp", "br_not-a-real-key", "buildroom_status")[1])
+                rq = urllib.request.Request(b3 + "/mcp", data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "buildroom_status", "arguments": {}}}).encode(),
+                                            method="POST", headers={"Content-Type": "application/json", "Authorization": "Bearer br_not-a-real-key", "Accept-Language": "es"})
+                try:
+                    t_ref_es = text(json.loads(urllib.request.urlopen(rq).read()))[0]
+                except urllib.error.HTTPError as e_:
+                    t_ref_es = e_.read().decode()
+                check("help: with BUILDROOM_SUPPORT_EMAIL set, a mailto line joins the help on every page, the messages and the refusals, in the page's language",
+                      'href="mailto:help@example.test"' in sp_m and 'data-i18n="hm">Or email</span>' in sp_m and 'href="mailto:help@example.test"' in gd_m and '<span class="helpmail">' in gd_m
+                      and 'O escribe a <a href="mailto:help@example.test">help@example.test</a>.' in jo_m and m_mail.endswith("Or email help@example.test.")
+                      and t_ref.endswith("Or email help@example.test.") and "O escribe a help@example.test." in t_ref_es and "Este enlace de Build Room OS no funciona" in t_ref_es, (t_ref, t_ref_es[-80:]))
+                os.environ["BUILDROOM_SUPPORT_EMAIL"] = "not an address <x>"
+                check("help: a setting that is not an address is not shown", "mailto:" not in page_of("/join") + page_of("/start") and "not an address" not in helpt("en"))
+            finally:
+                os.environ.pop("BUILDROOM_SUPPORT_EMAIL", None)
+            t_unk, e_unk = text(call(b3 + "/mcp", "br_not-a-real-key", "buildroom_start_session", {"skill": "buildroom-os"})[1])
+            check("an unknown or old link: the MCP client gets words a member can act on (a new link at /join, or the help line), and nothing about any member",
+                  e_unk and t_unk == getattr(server, "refusal_text", lambda r_: None)("unknown") and "guide.aimomentumlabs.com/join" in t_unk and help_en in t_unk and "@" not in t_unk
+                  and post(b3 + "/mcp", {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, "br_not-a-real-key")[0] == 200)
+            # ---- in a browser: the join page, its success screen, the link page, the guide's setup card, Skydive by platform, phones, and the finder
+            if shutil.which("node") and subprocess.run(["node", "-e", "require('playwright')"], capture_output=True).returncode == 0:
+                pw_emails = [f"pw-{w}-{l}@example.com" for w in (390, 1280) for l in ("en", "es")]
+                os.environ["BUILDROOM_PREAPPROVED"] = json.dumps([_h.sha256(e.encode()).hexdigest() for e in ["payer@example.com"] + pw_emails])
+                app3.join.hits.clear()
+                pw = Path(tempfile.mkdtemp()) / "join.cjs"
+                pw.write_text(r"""
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const B=process.argv[2];const out={errs:[],join:{},guide:{},ua:{},touch:{},find:{}};
+const rect=(p,s)=>p.$eval(s,e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,h:r.height,w:r.width,vis:getComputedStyle(e).display!=='none'&&r.height>0};});
+for(const w of [390,1280])for(const l of ['en','es']){
+  const c=await b.newContext({viewport:{width:w,height:w===390?844:900}});await c.grantPermissions(['clipboard-read','clipboard-write'],{origin:B});const p=await c.newPage();p.on('pageerror',e=>out.errs.push(String(e)));
+  await p.goto(B+'/join?lang='+l);const o=out.join[w+' '+l]={};o.need=await rect(p,'#need');o.innerH=await p.evaluate(()=>innerHeight);
+  await p.fill('#name','Test');await p.fill('#email','pw-'+w+'-'+l+'@example.com');await p.fill('#code','ROOM-1111');await p.click('#f button[type=submit]');
+  await p.waitForSelector('#steps:not([hidden])',{timeout:15000});await p.waitForTimeout(400);
+  o.cc=await p.$eval('#cc',e=>e.textContent);o.cx=await p.$eval('#cx',e=>e.textContent);o.link=await p.$eval('#link',e=>e.textContent);o.once=(await rect(p,'#once')).vis;
+  o.ccFits=await p.$eval('#cc',e=>e.scrollWidth<=e.clientWidth+1);o.scroll=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+  o.block=await p.$eval('#cc',e=>{const r=e.closest('.code').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;});
+  o.overlap=await p.$eval('#steps',s=>{const k=[...s.children].filter(x=>x.getClientRects().length).map(x=>x.getBoundingClientRect());let n=0;
+    for(let i=0;i<k.length;i++)for(let j=i+1;j<k.length;j++){const a=k[i],c=k[j];if(a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)n++;}return n;});
+  o.lastStep=await p.$eval('#claude-steps li:last-child',e=>e.textContent);
+  await p.click('#cccopy');await p.waitForTimeout(150);o.copied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));
+  const lp=await c.newPage();lp.on('pageerror',e=>out.errs.push(String(e)));await lp.goto(o.link+'?lang='+l);
+  o.lh1=await lp.$eval('h1',e=>e.textContent);o.lcc=await lp.$eval('#cc',e=>e.textContent);o.lscroll=await lp.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+  await lp.click('#copylink');await lp.waitForTimeout(150);o.lcopied=await lp.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));
+  await p.goto(B+'/guide?lang='+l+'#setup');await p.waitForTimeout(700);out.guide[w+' '+l]={need:await rect(p,'#need'),innerH:await p.evaluate(()=>innerHeight),
+    before:await p.evaluate(()=>!!(document.querySelector('#need').compareDocumentPosition(document.querySelector('.steps'))&Node.DOCUMENT_POSITION_FOLLOWING))};
+  await c.close();}
+const UA={windows:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  mac:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  linux:'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  android:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+  iphone:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+  unknown:'SomeBrowser/1.0'};
+for(const [k,ua] of Object.entries(UA)){const c=await b.newContext({viewport:{width:1280,height:900},userAgent:ua});const p=await c.newPage();p.on('pageerror',e=>out.errs.push(String(e)));
+  await p.goto(B+'/guide');const vis=s=>p.$eval(s,e=>getComputedStyle(e).display!=='none'&&e.getClientRects().length>0);
+  out.ua[k]={panel:await vis('#skydive-panel'),jump:await vis('.jump a.skyj')};await p.goto(B+'/start');out.ua[k].start=await vis('#skydive');await c.close();}
+for(const t of ['touch','desk']){const c=await b.newContext(t==='touch'?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:900}});const p=await c.newPage();
+  const vis=s=>p.$eval(s,e=>getComputedStyle(e).display!=='none'&&e.getClientRects().length>0);
+  await p.goto(B+'/guide');out.touch[t]={guide:await vis('#setup .phone'),kbd:await vis('.kbdhint')};await p.goto(B+'/start');out.touch[t].start=await vis('.lede .phone');
+  await p.goto(B+'/guide?lang=es');out.phoneEs=await p.$eval('#setup .phone',e=>e.textContent);out.phEs=await p.$eval('#q',e=>e.placeholder);
+  await p.goto(B+'/start?lang=es');out.phoneEsStart=await p.$eval('.lede .phone',e=>e.textContent);
+  await p.goto(B+'/join');out.touch[t].join=await vis('.phone');await c.close();}
+const c=await b.newContext();const p=await c.newPage();await p.goto(B+'/guide?lang=en');
+for(const q of JSON.parse(process.argv[4])){await p.fill('#q',q);out.find[q]=await p.$$eval('#tools .card',c=>c.map(x=>x.id).slice(0,3));}
+console.log(JSON.stringify(out));await b.close();})();
+""")
+                shots = Path(tempfile.mkdtemp())
+                fq = {"get started": "os", "where do I start": "os", "help me get started": "os", "I'm new here. Help me get started.": "os",
+                      "I just need a better email to send to people who asked about my coaching": "copy-engine", "I want to get clients from YouTube videos": "youtube-engine"}
+                r = subprocess.run(["node", str(pw), b3, str(shots), json.dumps(list(fq))], capture_output=True, text=True, timeout=300)
+                o = json.loads(r.stdout) if r.returncode == 0 else {}
+                jo, go_ = o.get("join", {}), o.get("guide", {})
+                check("join and link pages in a browser: no script error", o.get("errs") == [], (o.get("errs"), r.stderr[-500:]))
+                check("join page in a browser: what you need is above the fold at 390 and 1280 wide, in English and Spanish", len(jo) == 4 and all(v["need"]["vis"] and v["need"]["top"] < v["innerH"] for v in jo.values()),
+                      {k_: (v.get("need"), v.get("innerH")) for k_, v in jo.items()})
+                check("join success screen: the Claude Code command has --scope user and its own Copy button that copies it, the Codex line carries the link, and the Claude steps end at the first sentence",
+                      all("claude mcp add --transport http --scope user buildroom " in v["cc"] and v["cc"].endswith('/mcp --header "Authorization: Bearer ' + v["link"].split("/mcp/")[1] + '"')
+                          and v["copied"] == v["cc"] and v["cx"] == 'codex mcp add buildroom --url "' + v["link"] + '"' and v["once"]
+                          and ("I'm new here. Help me get started." in v["lastStep"] or "Soy nuevo aquí. Ayúdame a empezar." in v["lastStep"]) for v in jo.values()) and len(jo) == 4,
+                      {k_: (v.get("cc"), v.get("copied")) for k_, v in jo.items()})
+                check("join success screen: at 390 and 1280 wide the Claude Code block fits, wraps instead of clipping, overlaps nothing and nothing scrolls sideways",
+                      len(jo) == 4 and all(v["ccFits"] and v["block"] and v["overlap"] == 0 and not v["scroll"] for v in jo.values()),
+                      {k_: (v.get("ccFits"), v.get("block"), v.get("overlap"), v.get("scroll")) for k_, v in jo.items()})
+                check("link opened in a browser: a friendly page in the member's language, a Copy button for the link they are on, and the Claude Code line built from it",
+                      len(jo) == 4 and all(v["lcopied"] == v["link"] and v["link"].split("/mcp/")[1] in v["lcc"] and "--scope user" in v["lcc"] and not v["lscroll"] for v in jo.values())
+                      and jo.get("390 en", {}).get("lh1") == "This link goes into Claude, not your web browser" and jo.get("390 es", {}).get("lh1") == "Este enlace va en Claude, no en tu navegador web",
+                      {k_: (v.get("lh1"), v.get("lcopied")) for k_, v in jo.items()})
+                check("guide setup card: what you need sits above the steps and is in view when you land on the setup steps, at 390 and 1280 wide, in both languages",
+                      len(go_) == 4 and all(v["need"]["vis"] and 0 <= v["need"]["top"] < v["innerH"] and v["before"] for v in go_.values()), go_)
+                ua = o.get("ua", {})
+                check("Skydive: the panel, the gold Use Skydive link and the start page panel show on a Mac and when unsure, and are hidden on Windows, Linux, Android and iPhone",
+                      ua.get("mac") == {"panel": True, "jump": True, "start": True} and ua.get("unknown") == {"panel": True, "jump": True, "start": True}
+                      and all(ua.get(k_) == {"panel": False, "jump": False, "start": False} for k_ in ("windows", "linux", "android", "iphone")), ua)
+                tc = o.get("touch", {})
+                check("phones: the computer note shows on a touch screen and not on a desktop, and the / hint hides on a touch screen",
+                      tc.get("touch") == {"guide": True, "kbd": False, "start": True, "join": True} and tc.get("desk") == {"guide": False, "kbd": True, "start": False, "join": False}, tc)
+                check("phones: the computer note reads in Spanish on the Spanish guide and start page, and the search box keeps its own words",
+                      o.get("phoneEs") == o.get("phoneEsStart") == "Haz la configuración en tu computadora. Aquí puedes ir leyendo." and (o.get("phEs") or "").startswith("Describe lo que necesitas"),
+                      (o.get("phoneEs"), o.get("phoneEsStart"), o.get("phEs")))
+                for q_, want in fq.items():
+                    check(f"guide page finder: {q_!r} puts {want} first", (o.get("find", {}).get(q_) or [None])[:1] == [want], o.get("find", {}).get(q_))
+                check("guide page finder: the better email offers the Decision Machine second", (o.get("find", {}).get("I just need a better email to send to people who asked about my coaching") or [None, None])[1:2] == ["decision-machine"])
+                app3.join.hits.clear()
+            else:
+                print("SKIP  the join and link pages in a browser (Node or Playwright is not installed here)")
             h3.shutdown()
         finally:
             for k, v in env_keep.items():
