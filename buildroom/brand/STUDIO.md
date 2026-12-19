@@ -79,7 +79,7 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 
 ## Not decided, and not invented
 
-- Prices, the annual discount, a free trial. Nothing in the output names a price.
+- Prices are the owner's and are written only on the plans page (`plans.html`). The brand file names none.
 - Colors. The brand file has a place for them (`colors.replace`). It is empty, so Studio uses today's palette.
 - A logo and a support address. The output says "the AI Momentum Studio team" and gives no email address.
 
@@ -102,9 +102,12 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 - If Build Room's connector changes where the overlay touches it, the Studio build stops and says where. Redo that change against the new file and save `payments.patch` again.
 
 **The plans page (built 2026-12-10, Studio only, in `brand/studio-overlay/`)**
-- `plans.html` is the public sales page: what Studio is, a sample of the tools, the finished example, what it will and will not do, the two plans, and questions. Prices on it are the owner's: $47 a month and $497 a year, both renewing until canceled, no trial.
-- It shows at the site root and at `/plans` only when both checkout links are set on the Studio service: `BUILDROOM_PLAN_MONTH_URL` and `BUILDROOM_PLAN_YEAR_URL` (Stripe payment links, https). Until then the root is still the guide, so there is never a page with a dead button. The guide is always at `/guide`.
-- Each payment link needs `offer_sku` in its metadata (`studio_month` or `studio_year`) and must send the buyer to `/welcome?session_id={CHECKOUT_SESSION_ID}` after paying. The product behind the two prices must be listed in `BUILDROOM_STRIPE_PRODUCTS`, or renewals and cancellations are ignored.
+- `plans.html` is the public sales page: what Studio is, a sample of the tools, the finished example, what it will and will not do, the offers, and questions. Prices on it are the owner's: a $1 30-day trial that becomes $47 a month, $47 a month, and $497 a year, each renewing until canceled.
+- It has three checkout links, set on the Studio service: `BUILDROOM_PLAN_TRIAL_URL` (the $1 trial), `BUILDROOM_PLAN_MONTH_URL` and `BUILDROOM_PLAN_YEAR_URL` (Stripe payment links, https). It shows at the site root and at `/plans` when the trial link is set, or when both plan links are set, and it shows only the offers whose link is set. With the trial link set, every main button goes to the trial and the page explains it: $1 today, $47 a month after 30 days until canceled, no $47 if canceled before then. Without it, the page is the two-plan page that says there is no free trial. Until a link is set the root is still the guide, so there is never a page with a dead button. The guide is always at `/guide`.
+- **Launch blocker (2026-12-16): buyer delivery is not proven end to end.** The page makes no promise about how or when the personal link arrives. Before launch, one real purchase must show the link reaching the buyer. In the code the link shows on `/welcome` only if Stripe's event for that checkout has already reached the service, and the email copy needs `GHL_TOKEN` and `GHL_LOCATION_ID`, which the Studio service does not have yet. Once delivery is proven, put the confirmed wording back on the page and in its test.
+- The pre-launch sale: `BUILDROOM_PROMO_ENDS` is its real end, an ISO date and time with its UTC offset (`2027-01-15T23:59:00-07:00`). The sale block and countdown show only with the trial link and only before that moment; the countdown runs to that one fixed time and cannot reset. `preview` shows the block with a labeled placeholder, for review only. Planned prices ($97 a month, $997 a year) are written as planned, with no checkout link. The first sale (decided 2026-12-16) runs seven days and ends December 23, 2026 at 11:59 PM Pacific Standard Time: `BUILDROOM_PROMO_ENDS=2026-12-23T23:59:00-08:00`.
+- In the page, `<!--trial-->...<!--/trial-->` shows only when that link is set and `<!--notrial-->...<!--/notrial-->` only when it is not; `month`, `year`, `manage` and `support` work the same way.
+- Each payment link needs `offer_sku` in its metadata (`studio_trial`, `studio_month` or `studio_year`) and must send the buyer to `/welcome?session_id={CHECKOUT_SESSION_ID}` after paying. The product behind the two prices must be listed in `BUILDROOM_STRIPE_PRODUCTS`, or renewals and cancellations are ignored.
 - `BUILDROOM_BILLING_URL`, when set, is the link the page gives for canceling or changing a card (Stripe's customer portal). Without it the page says to contact the team.
 - The tool count on the page is the live one. Every tool the page names is checked against the guide by a test, so a renamed tool stops the release instead of leaving a wrong name on the page.
 - To change a price, change it in Stripe and in `plans.html` together. Nothing reads the price from Stripe.
