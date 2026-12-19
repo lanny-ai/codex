@@ -1767,7 +1767,7 @@ console.log(JSON.stringify(out));await b.close();})();
             os.environ["BUILDROOM_PLAN_TRIAL_URL"] = "https://buy.example.test/trial"
             tp = page("/")
             check("plans page: the trial link alone shows it at the root and /plans; the top button goes to the terms, every other button to the trial",
-                  tp == page("/plans") and not is_guide(tp) and tp.count('href="https://buy.example.test/trial"') == 3 and 'href="#offer">See the $1 offer and terms</a>' in tp
+                  tp == page("/plans") and not is_guide(tp) and tp.count('href="https://buy.example.test/trial"') == 5 and 'href="#offer">See the $1 offer and terms</a>' in tp
                   and "buy.example.test/month" not in tp and "buy.example.test/year" not in tp and "{{" not in tp)
             check("plans page: with only the trial it shows no monthly or yearly card and no empty link",
                   'id="buy-trial"' in tp and 'id="buy-month"' not in tp and 'id="buy-year"' not in tp and 'href=""' not in tp)
@@ -1794,13 +1794,16 @@ console.log(JSON.stringify(out));await b.close();})();
 
             # the pre-launch sale: only with the trial, only before a real end date with its UTC offset
             os.environ.pop("BUILDROOM_PROMO_ENDS", None)
+            check("plans page: the sticky bar and the mid-page band show the recurring terms next to their button",
+                  '<p><b>$1 today</b>, then $47 a month until you cancel</p><a class="btn gold small" href="https://buy.example.test/trial">' in tp
+                  and "<b>$1 today</b>, then $47 a month until you cancel. Cancel before the 30 days are up" in tp)
             check("pre-launch sale: no end date set, no sale on the page", "custom GPT" not in tp and "$97" not in tp and 'class="clock"' not in tp)
             os.environ["BUILDROOM_PROMO_ENDS"] = "preview"
             tp = page("/plans")
             check("pre-launch sale: preview shows it with a labeled placeholder and no countdown end",
                   "For our custom GPT buyers: seven-day pre-launch sale" in tp and "[END DATE, TIME AND TIME ZONE NOT SET]" in tp and 'data-end=""' in tp
                   and "then $47 a month until you cancel." in tp and "the planned price is $97 a month, or $997 a year." in tp
-                  and "not a custom GPT. Its setup steps today are for Claude" in tp and "ChatGPT" not in tp)
+                  and "not a custom GPT. Its setup steps are for the Claude desktop app or ChatGPT" in tp)
             os.environ["BUILDROOM_PROMO_ENDS"] = "2099-01-15T23:59:00-07:00"
             tp = page("/plans")
             check("pre-launch sale: a real end date shows the date, time and offset, and the countdown runs to that one moment",
