@@ -130,6 +130,8 @@ def main():
     first = ins[:512]
     check("connector: the first 512 characters stand alone (Codex leans on them)", all(x in first for x in (
         "buildroom_list_sessions", "buildroom_start_session", "instead of any local skill named buildroom-*", "older copy", "stays on their computer", "never send it here")), first)
+    check("connector: the vault sentences came in after the clean-up rule and before the reporting rule, and changed neither",
+          -1 < ins.find("If there are none, say nothing about it. ") < ins.find("If the working folder is an Obsidian vault") < ins.find("call buildroom_report once"))
     ref = (ROOT / "skills/buildroom-os/references/connector-cleanup.md").read_text()
     check("procedure: one plain question that promises nothing is deleted or touched", "nothing is deleted. OK to do that?" in ref and "Your Business File and everything you have made stay exactly where they are" in ref)
     check("procedure: a no is respected and not asked again", "do not ask again in this conversation" in ref and "One ask. Never nag." in ref)

@@ -13,6 +13,8 @@
   autopilot.py done   --dir autopilot SLUG --status drafted|partial|blocked|skipped [--outputs F ...] [--gaps TEXT ...] [--note TEXT] [--redo]
   autopilot.py approve --dir autopilot --words "what the member said"
   autopilot.py leave-out --dir autopilot SLUG --words "what the member said"   drop a step whose input they lack
+  autopilot.py vault  --dir autopilot --words "what the member said" [--read NOTE ...] [--scope discovery]
+                                                  in an Obsidian vault only: the one yes for the whole run, and the notes it covers
   autopilot.py status --dir autopilot
   autopilot.py report --dir autopilot             the review list, as markdown
 
@@ -20,6 +22,10 @@ The foundation comes first. The rest (offer page, funnel, opt-in page, sales scr
 only when a foundation run in run.json has the member's go-ahead, or when the Business File's §2, §3 and §4 are all
 provisional or complete from the member's own sessions. There is no flag that gets around this. A run.json written
 before this rule (it has no "scope") carries on as it was.
+
+In an Obsidian vault the look through the member's notes happens once, at the start, under one yes. `vault` records
+it and `next` hands the same notes to every step, so no step asks again. A run with no vault records nothing, and a
+run.json with no "vault" in it behaves exactly as before.
 
 It keeps one file, run.json, in the folder it is given. It runs no session itself, goes nowhere online,
 and never publishes, sends or spends. Standard library only.
@@ -403,8 +409,54 @@ def show(run):
         print("Foundation: already built in the Business File (§2, §3 and §4), from the member's own sessions.")
     else:
         print("Review: " + (f"approved {run['approved']['date']}" if run.get("approved") else "not yet"))
+    for line in vault_lines(run):
+        print("Vault: " + line)
     if run.get("scope") == "foundation":
         print("This is a foundation run. It stops after the review. The rest is drafted when the member says “Run autopilot”.")
+
+
+VAULT_CAP = 20  # notes one run may read from the member's vault, under one yes
+
+
+def vault_lines(run):
+    """What every step is told about the member's vault. Nothing at all when the run recorded no vault look."""
+    v = run.get("vault")
+    if not v:
+        return []
+    if v.get("scope") == "discovery":
+        return [f"The member agreed what may be read in the Discovery Engine session ({v['date']}: {said(v['words']).rstrip('.')}). "
+                "Work from discovery/ledger.json. Open no other note and do not ask again."]
+    if not v.get("read"):
+        return [f"The member said no to reading their notes ({v['date']}: {said(v['words']).rstrip('.')}). Open no note and do not ask again."]
+    return [f"Read once at the start with the member's yes ({v['date']}: {said(v['words']).rstrip('.')}). Use only these notes, tag what you take "
+            "from one [file: path], and do not ask again: " + "; ".join(v["read"])]
+
+
+def cmd_vault(a):
+    run = load(a.dir)
+    if run.get("vault"):
+        print("Already recorded for this run. Do not ask the member again:")
+        for line in vault_lines(run):
+            print("VAULT  " + line)
+        return
+    words = (a.words or "").strip()
+    if len(words) < 2:
+        die("Record what the member actually said (--words). Whether their notes are read is theirs to decide.")
+    notes = list(dict.fromkeys(str(n).replace("\\", "/").strip() for n in (a.read or []) if str(n).strip()))
+    if a.scope == "discovery" and notes:
+        die("--scope discovery means the Discovery Engine session's own agreement covers the reading. Leave --read out.")
+    bad = [n for n in notes if n.startswith(("/", "~")) or ".." in n.split("/") or re.match(r"^[A-Za-z]:", n)]
+    if bad:
+        die("Name each note by its path inside the vault folder: " + ", ".join(bad))
+    if len(notes) > VAULT_CAP:
+        die(f"A run reads {VAULT_CAP} notes at most. {len(notes)} were named. Keep the most useful {VAULT_CAP}.")
+    run["vault"] = {"date": date.today().isoformat(), "words": words, "read": notes}
+    if a.scope:
+        run["vault"]["scope"] = a.scope
+    save(a.dir, run)
+    print("Recorded once for the whole run. Every step is handed this, and none asks again:")
+    for line in vault_lines(run):
+        print("VAULT  " + line)
 
 
 def pending(run, stage):
@@ -469,6 +521,8 @@ def cmd_next(a):
             print("RULE  " + line)
         for line in known(run):
             print("KNOWN  " + line)
+        for line in vault_lines(run):
+            print("VAULT  " + line)
 
     f = pending(run, "foundation")
     if f:
@@ -603,6 +657,11 @@ def cmd_report(a):
         out += ["", "Then read each draft, fix anything that does not sound like you, and publish only what you have checked.", ""]
     else:
         out += ["## What to do first", "", "1. Read the drafts and fix anything that does not sound like you.", "2. Publish only what you have checked.", ""]
+    v = run.get("vault")
+    if v:
+        out += ["## Your vault", "", f"You were asked once, on {v['date']}, and said: {said(v['words'])}"]
+        out += (["The reading you agreed to in the research step was used. No other note was opened."] if v.get("scope") == "discovery"
+                else ["These notes were read, and no others:"] + [f"- {n}" for n in v["read"]] if v.get("read") else ["No note was opened."]) + [""]
     if run.get("decisions"):
         out += ["## What you told me", ""] + [f"- **{DECISIONS[x['key']][0]}:** {x['value']}" for x in run["decisions"]] + [""]
     for st, title in (("drafted", "Drafted for you"), ("partial", "Partly drafted")):
@@ -644,6 +703,8 @@ def main():
     p.add_argument("--outputs", nargs="*"); p.add_argument("--gaps", nargs="*"); p.add_argument("--note"); p.add_argument("--redo", action="store_true"); p.set_defaults(fn=cmd_done)
     p = sub.add_parser("leave-out"); p.add_argument("--dir", required=True); p.add_argument("slug"); p.add_argument("--words"); p.set_defaults(fn=cmd_leave_out)
     p = sub.add_parser("approve"); p.add_argument("--dir", required=True); p.add_argument("--words"); p.set_defaults(fn=cmd_approve)
+    p = sub.add_parser("vault"); p.add_argument("--dir", required=True); p.add_argument("--words"); p.add_argument("--read", nargs="*")
+    p.add_argument("--scope", choices=["discovery"]); p.set_defaults(fn=cmd_vault)
     a = ap.parse_args()
     a.fn(a)
 

@@ -13,6 +13,8 @@ Start with [`BUSINESS-FILE-SPEC.md`](BUSINESS-FILE-SPEC.md) for the design, rule
 | `shared/business-file-protocol.md` | The behavioral contract every skill embeds (canonical copy). |
 | `curriculum/` | Raw STEP1/STEP2 curriculum pairs authored here, before packaging. |
 | `skills/` | Skill sources. Each `references/knowledge-base.md` and `references/prompt-system.md` is a byte-identical copy of the week's original STEP1/STEP2 files. |
+| `skills/buildroom-os/references/vault-step.md`, `skills/buildroom-os/scripts/vault_notes.py` | The vault step (2026-12-17): when a member's folder is an Obsidian vault, every session follows the vault section of `shared/business-file-protocol.md`: read `VAULT.md`, list note names and read only what the member agrees to (eight at most), tag what a note supplied, file one note in `memory/`. With no vault nothing changes. Nothing about the vault goes to the connector. |
+| `connector/skydive.html` | Skydive mode (2026-12-16), served at `/skydive` beside the guide (`connector/guide.html`) and the Start Here page: what a member with Skydive in the ChatGPT app says, and the operator's manual Skydive itself reads (standing rules, the install runbook, and one part for each of the fifty tools). Not a tool: the count stays fifty, and everything works the same without it. |
 | `build-skills.sh` | Packages every skill into an installable `.skill` (a zip). Refuses to package drafts with unresolved `TODO-REVIEW` markers. |
 | `generate-skill.py` | Scaffolds a new weekly skill from a raw STEP1/STEP2 curriculum pair. |
 | `rollout/` | Member-facing launch assets: Quick Start HTML, the Rent Calculator (September W1 giveaway; exports a §9 block), the Build Room OS one-pager, member README, facilitator run-of-show. |

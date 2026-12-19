@@ -3662,7 +3662,7 @@ def guide_list(guide, name):
 def registration_tests():
     guide = rd(ROOT / "connector/guide.html")
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("guide: last updated is the date of the newest release (2026-12-15, the foundation command), in both places", 'const UPDATED = "2026-12-15"' in guide and '<b id="upd">Dec 15</b>' in guide)
+    check("guide: last updated is the date of the newest release (2026-12-17, the vault step), in both places", 'const UPDATED = "2026-12-17"' in guide and '<b id="upd">Dec 17</b>' in guide)
     check("guide: still 50 tools and 26 sections (no new section in the Business File)", '<b id="n2">50</b>' in guide and '<div class="stat"><b>26</b>' in guide)
     alike = guide_list(guide, "ALIKE")
     check("finder: the old video word group is unchanged, and one new group holds thumbnail, vlog and the Spanish word (the bare word channel is in none: it is not always YouTube)",
@@ -3754,19 +3754,20 @@ def registration_tests():
     qrow = next((l for l in qs.splitlines() if "<td>YouTube Engine <em>(YouTube and Shorts)</em></td>" in l), "")
     check("Quick Start: one row with the phrase", qrow and '<span class="say">{}</span>'.format(PHRASE) in qrow and not DASH_CHARS.search(qrow) and not PROMISE.search(qrow), qrow[:120])
     rel = [l for l in rd(ROOT / "rollout/releases/README.md").splitlines() if l.startswith("| `BuildRoom_OS_")]
-    top = rel[1] if len(rel) > 1 else ""  # second since the foundation release (2026-12-15)
-    check("release: the second row is the YouTube Engine: fifty tools, connector only, no download, no zip", top.startswith(RELEASE_ROW) and "YouTube Engine (\"{}\")".format(PHRASE) in top
+    top = rel[3] if len(rel) > 3 else ""  # fourth since the vault step (2026-12-17); Skydive mode (2026-12-16) is second and the foundation release (2026-12-15) third
+    check("release: the fourth row is the YouTube Engine: fifty tools, connector only, no download, no zip", top.startswith(RELEASE_ROW) and "YouTube Engine (\"{}\")".format(PHRASE) in top
           and ".zip" not in top and "there is no new download" in top and "the 2026-11-21 download below is unchanged" in top, top[:120])
     check("release: the YouTube Engine row has no dash and no promise", top and not DASH_CHARS.search(top) and not ASCII_DASH.search(top) and not PROMISE.search(top))
     check("release notes: the export reader is tolerant and not confirmed against a real export, said plainly",
           "the export reader is tolerant and its column names are not confirmed against a real YouTube Studio export" in top and "typed numbers always work" in top)
     check("release notes: the GoHighLevel drafts are beta and not tested on a real account, test first, said plainly",
           "GoHighLevel drafts are in beta and were not tested on a real account: test first, with one video." in top)
-    check("release: the Command Day row is third, then the 2026-11-21 download", len(rel) > 3 and rel[2].startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
-          and rel[3].startswith("| `BuildRoom_OS_2026-11-21.zip` | 2026-11-21 |"))
+    check("release: the Command Day row is fifth, then the 2026-11-21 download", len(rel) > 5 and rel[4].startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
+          and rel[5].startswith("| `BuildRoom_OS_2026-11-21.zip` | 2026-11-21 |"))
     app = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md")
     new = app.whats_new().splitlines()
-    check("buildroom_whats_new: the foundation row first, the YouTube Engine row second, the Command Day row third, down to the newest download", new[:4] == rel[:4] and len(new) == 4, [l[:40] for l in new])
+    check("buildroom_whats_new: the newest four rows (the vault step, Skydive mode, the foundation, the YouTube Engine); never more than four", new[:4] == rel[:4] and len(new) == 4 and new[0].startswith("| `BuildRoom_OS_2026-12-17` (connector only, no download)")
+          and new[3] == top, [l[:40] for l in new])
     stale = [str(p.relative_to(ROOT)) for d in ("tests", "connector", "rollout", "shared", "skills/buildroom-os") for p in sorted((ROOT / d).rglob("*"))
              if p.is_file() and p.suffix in (".md", ".html", ".py", ".txt") and "releases" not in p.parts and p.name != "run_tests.py"
              and re.search(r"== 49\b|>49<|49 standalone|\bforty-nine skills\b", p.read_text(encoding="utf-8", errors="replace"), re.I)]

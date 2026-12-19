@@ -23,7 +23,7 @@ BuildRoom_OS/                   the member's Build Room folder, opened as the va
   launches/                     one folder per launch event, plus a debrief note each and _index.md (the Event Launcher reads these before planning the next one; a webinar's talk, deck and scorecards sit in its webinar/ subfolder)
   Design/                       the Website Design Studio: Taste Vault/ (screenshots you like, filed and read), one folder per page designed, and System/ (your locked colours, fonts and sizes, read by every skill that designs)
   External/                     what watchers write; never edited by hand until promoted
-  memory/                       session logs, tasks/open, tasks/done
+  memory/                       session logs (one short note per finished Build Room session lands here), tasks/open, tasks/done
   templates/                    the note templates below
   voice/brand-voice.md          the member's voice, once captured
   .claude/skills/               the Build Room skills, and any others the member installs
@@ -52,7 +52,20 @@ This folder is my second brain and my Build Room workspace. Read it before you a
 - When I say "save", write a session log to memory/ with what we did and what's next.
 - One output per ask. If I ask for three things, give me the first and stop.
 - Don't code unless I ask you to build something. If I'm thinking, collaborate.
+
+## Build Room sessions
+- Sessions may read my notes: ask me each time
+- Never read:
+- Session notes: on
 ```
+
+**The last three lines are the member's switches for every Build Room session** (the vault section of `business-file-protocol.md`). Explain them in plain words before writing them, and set them the way the member answers:
+
+- **Sessions may read my notes.** With a vault, every tool looks through the notes before it asks its questions. `ask me each time` means it shows a short list of note names first and reads only the ones the member says yes to. `always` means it reads without asking and says in one line which notes it read. `never` means no tool opens a note.
+- **Never read.** Folders or files that stay off limits to every tool whatever the line above says, separated by commas: `Never read: Personal, Finance`. Ask the member what belongs here.
+- **Session notes.** `on` means each finished session files one short note in `memory/` with links to what it made and the notes it used. `off` means none is written.
+
+The member can change these three lines by hand whenever they like. Nothing about the vault is sent to the connector.
 
 ## 3. Templates (`templates/`)
 

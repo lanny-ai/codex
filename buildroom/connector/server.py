@@ -406,6 +406,10 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
                 "references/connector-cleanup.md from buildroom-os with buildroom_get_file and follow it: ask the member "
                 "once, then move the old copies into a backup folder for them. Never delete them, and never touch the "
                 "Business File. If there are none, say nothing about it. "
+                "If the working folder is an Obsidian vault (it has a .obsidian folder or a VAULT.md), read VAULT.md when it "
+                "is there and follow the vault section of the session's business-file-protocol.md: list note names first, "
+                "open only the notes the member agrees to, and file one short note when the session finishes. Nothing about "
+                "the vault is ever sent here. With no vault, say nothing about one. "
                 "When a session finishes, or the member stops part-way, call buildroom_report once with the session name, "
                 "finished or stopped, the step it ended at, and how many FIX and LOOK lines its checks printed (kinds: the "
                 "label before the colon of each FIX line, counted). Labels and numbers only: never a word the member wrote. "
@@ -832,6 +836,12 @@ def make_handler(app):
                 if not (mp4 and mp4.is_file()):
                     html = re.sub(r"<!--video-->.*?<!--/video-->", "", html, flags=re.S)
                 return self._page(html)
+            if route == "/skydive":
+                # For a member who has Skydive in the ChatGPT app: what to say, and the instructions Skydive itself reads.
+                try:
+                    return self._page((HERE / "skydive.html").read_text(encoding="utf-8"))
+                except OSError:
+                    return self._send(404, {"error": "not found"})
             if route.startswith("/media/"):
                 return self._media(route[len("/media/"):])
             if route in ("", "/guide"):

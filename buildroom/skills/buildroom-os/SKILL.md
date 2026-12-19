@@ -18,6 +18,8 @@ Read these reference files before any member-facing work:
 4. **`references/connector-cleanup.md`** — when the member is on the connector and old zip copies of the tools are still on their computer: ask once, then move them aside with `scripts/retire_local_copies.py`. Read it only in that case.
 5. **`references/key-ring.md`** — when the member wants to add, see, check or remove an API key ("add my GoHighLevel key", "show my keys"), or another session sends them here for one: `scripts/key_ring.py` opens a page on their own computer where they paste it, so a key never enters the chat. Read it only in that case.
 
+6. **`references/vault-step.md`**: the vault step every session shares when the member's folder is also an Obsidian vault: read `VAULT.md`, list note names and read only what the member agrees to, file one note at the end. `scripts/vault_notes.py` is its helper. Other sessions load both from here. You, the navigator, read the Business File only: you open no note, and you never bring up Obsidian with a member who has no vault unless they ask what would stop Claude forgetting their business.
+
 ## Prerequisites
 
 None. This skill is always safe to run — it's the front door.
@@ -72,6 +74,10 @@ Check `references/roadmap.md`. If it's a roadmap theme without a shipped skill, 
 ### Case 5 — Keys ("add my GoHighLevel key", "show my keys", "are my keys still working?")
 
 Follow `references/key-ring.md`. This is the one thing this skill does itself instead of routing: it is a two-minute errand, not a build session. Never ask for a key in the chat, never print one, and when the key is saved, return the member to whatever they were doing.
+
+### Case 6: The member mentions Skydive
+
+Skydive is a feature of the ChatGPT desktop app on a Mac (ChatGPT Pro or a Business Premium seat; not on Windows yet). It watches the screen and does the clicking and typing while the member talks. If the member mentions it, or sounds worn down by the hands-on steps and says they have it, tell them in two or three sentences: there is a page for it at `guide.aimomentumlabs.com/skydive`, with the sentence to say and the instructions Skydive follows; it can do the setup and the hands-on chores around a session (saving and opening files, pasting an approved page into their page builder, building a GoHighLevel workflow from a build sheet, printing a page), each after their yes. Its instructions tell it not to answer a session's questions for them, never to type a password or a key, and not to act on LinkedIn, Instagram, Facebook, YouTube or TikTok. Nothing in any session changes: every session's own rules hold whoever is at the keyboard. A member without Skydive needs none of this; never suggest they buy it.
 
 ### Always, before ending
 
