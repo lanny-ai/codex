@@ -1520,6 +1520,17 @@ console.log(JSON.stringify(out));await b.close();})();
             check("welcome page: with a poster uploaded the video uses it", 'poster="/media/welcome.jpg"' in urllib.request.urlopen(bp + "/welcome").read().decode())
             (pdata / "media" / "welcome.mp4").unlink()
             (pdata / "media" / "welcome.jpg").unlink()
+            wjs = re.findall(r"<script>(.*?)</script>", urllib.request.urlopen(bp + "/welcome").read().decode(), re.S)[-1]
+            check("welcome page: its script keeps the apostrophe in the Skydive steps escaped, so the page does not stop at 'Confirming your payment'",
+                  "type: I\\'m new here" in wjs)
+            if shutil.which("node"):
+                for pg in ("/welcome", "/join", "/admin"):
+                    pjs = re.findall(r"<script>(.*?)</script>", urllib.request.urlopen(bp + pg).read().decode(), re.S)[-1]
+                    with tempfile.TemporaryDirectory() as jd:
+                        jp = Path(jd) / "page.js"
+                        jp.write_text(pjs, encoding="utf-8")
+                        nr = subprocess.run(["node", "--check", str(jp)], capture_output=True, text=True)
+                    check(pg + " page: its script parses (node --check), so the page is not stuck", nr.returncode == 0, nr.stderr[-300:])
             check("welcome page: an unknown or malformed build gets nothing",
                   claim("cs_test_nobody").get("state") == "unknown" and claim("").get("state") == "unknown" and claim(["x"]).get("state") == "unknown"
                   and claim("cs_test_off").get("state") == "stopped")

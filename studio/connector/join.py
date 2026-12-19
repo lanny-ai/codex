@@ -263,8 +263,8 @@ function skyText(){return ['Please set up a connector in the Claude desktop app 
 '4. Name it AI Momentum Studio. For the address, paste this link exactly: '+$('link').textContent,
 '5. If Claude asks how to sign in, choose No sign in. Then click Add or Connect, and allow it when Claude asks.',
 '6. Start a new chat in Claude, open the tools menu under the message box, and switch AI Momentum Studio on.',
-'7. In that chat, type: I\'m new here. Help me get started. Then stop and hand it back to me.',
-'Put this link only into that one box in Claude, nowhere else. Do not type any password, card or payment details. If anything asks for one, stop and ask me.'].join('\n');}
+'7. In that chat, type: I\\'m new here. Help me get started. Then stop and hand it back to me.',
+'Put this link only into that one box in Claude, nowhere else. Do not type any password, card or payment details. If anything asks for one, stop and ask me.'].join('\\n');}
 $('sky').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(skyText());$('sky').textContent='Copied. Now paste it into Skydive';}catch(e){}});
 go(false);
 </script></main></body></html>"""
@@ -312,8 +312,8 @@ $('pending').innerHTML=p.length?'<table>'+p.map(r=>row(r,b(r.email,'approve','Ap
 $('done').innerHTML=d.length?'<table>'+d.map(r=>row(r,r.status==='declined'?b(r.email,'approve','Approve instead'):r.status==='approved'?b(r.email,'link','New link (stops the old one)',r.name):'')).join('')+'</table>':'<p class="small">None yet.</p>';
 loadPay();
 $('builders').innerHTML=j.builders.length?'<table>'+j.builders.map(m=>row(m,m.status==='active'?b(m.email,'lapse','Stop access')+b(m.email,'link','New link (stops the old one)',m.name):b(m.email,'link','Give access back (new link)',m.name))).join('')+'</table>':'<p class="small">No one yet.</p>';}
-const MODES={observe:'Watching only: payments are recorded here, and no one\'s access changes because of them.',enforce:'On: payments decide access, except for builders marked Manual.',off:'Off: payment events are ignored.'};
-function pb(o,label){return '<button class="ghost" data-pay=\''+esc(JSON.stringify(o))+'\'>'+label+'</button>';}
+const MODES={observe:'Watching only: payments are recorded here, and no one\\'s access changes because of them.',enforce:'On: payments decide access, except for builders marked Manual.',off:'Off: payment events are ignored.'};
+function pb(o,label){return '<button class="ghost" data-pay=\\''+esc(JSON.stringify(o))+'\\'>'+label+'</button>';}
 async function loadPay(){const r=await fetch('/admin/billing',{headers:{'Authorization':'Bearer '+KEY}});if(r.status!==200)return;const j=await r.json();$('pay').hidden=false;
 $('paymode').textContent=MODES[j.mode]||j.mode;
 $('paymembers').innerHTML=j.builders.length?'<table>'+j.builders.map(m=>'<tr><td><b>'+esc(m.email)+'</b><br><span class="small">'+(m.manual?'Manual: payments ignored':'Payments say: '+esc(m.payments_say))+(m.delivery==='waiting'?'<br><b>New buyer: link not sent yet. Use Email a new link.</b>':m.delivery==='sent'?'<br>New buyer: link emailed':m.delivery==='shown'?'<br>New buyer: link shown after payment':'')+'</span></td><td class="small">paid through '+esc(m.paid_through||'-')+(m.reason?'<br>'+esc(m.reason):'')+(m.file?'<br>Studio File set up '+esc(m.file.slice(0,10)):'')+(m.failed_at?'<br>last failed '+esc(m.failed_at.slice(0,10)):'')+'</td><td>'+pb({action:'manual',email:m.email,on:!m.manual},m.manual?'Follow payments':'Mark Manual')+pb({action:'resend',email:m.email},'Email a new link')+(m.file?pb({action:'new_file',email:m.email},'Allow a new file'):'')+'</td></tr>').join('')+'</table>':'<p class="small">No payments recorded yet.</p>';
