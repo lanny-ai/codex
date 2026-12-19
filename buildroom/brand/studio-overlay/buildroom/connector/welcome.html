@@ -103,6 +103,10 @@ h3{font:800 19px/1.3 var(--display);margin:0 0 4px}
 .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:6px 0 0}
 .trust svg{width:26px;height:26px;color:var(--ok);margin-bottom:6px}
 .trust p{margin:0;font-size:15.5px;color:var(--ink2);line-height:1.45}
+/* Tabs */
+.tabs{display:inline-flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;margin:14px 0 0}
+.tabs button{appearance:none;border:0;background:transparent;font:700 15.5px/1 var(--sans);color:var(--mute);padding:11px 16px;border-radius:999px;cursor:pointer;min-height:42px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
 details{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}
 summary{cursor:pointer;font-weight:700;color:var(--ink)}
 details p{color:var(--ink2);font-size:16px}
@@ -148,16 +152,30 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
 
   <section class="card" id="steps" hidden aria-labelledby="lk">
     <h2 id="lk">Your personal link</h2>
-    <p class="lead">This one link connects Claude to every AI Momentum Studio tool.</p>
+    <p class="lead">This one link connects the Claude desktop app or ChatGPT to every AI Momentum Studio tool.</p>
     <div class="keybox"><div class="key" id="link"></div><button class="btn gold" id="copy" type="button">Copy link</button></div>
     <p class="warnline"><svg viewBox="0 0 24 24" fill="none" stroke="#8a4b06" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Copy it now and keep it private. It is yours alone, and this page shows it only once.</span></p>
 
-    <h2 style="margin-top:34px">Set it up in Claude</h2>
+    <h2 style="margin-top:34px">Set it up in the Claude desktop app or ChatGPT</h2>
+    <div class="tabs" role="tablist" aria-label="Choose your AI">
+      <button type="button" role="tab" id="tab-claude" aria-selected="true" aria-controls="pane-claude">Claude desktop app</button>
+      <button type="button" role="tab" id="tab-gpt" aria-selected="false" aria-controls="pane-gpt" tabindex="-1">ChatGPT</button>
+    </div>
+    <div role="tabpanel" id="pane-claude" aria-labelledby="tab-claude">
     <ol class="steps">
       <li><h3>Add the connector</h3><p>In the Claude desktop app, open <b>Customize</b>, then <b>Connectors</b> (on some versions: <b>Settings</b>, then <b>Connectors</b>). Click <b>Add custom connector</b>.</p></li>
       <li><h3>Paste your link</h3><p>Name it <b>AI Momentum Studio</b> and paste your link into Claude, not into your browser. If Claude asks how to sign in, choose <b>No sign in</b>, then click <b>Add</b> or <b>Connect</b> and allow it.</p></li>
       <li><h3>Start your first build</h3><p>Open a new chat, switch <b>AI Momentum Studio</b> on in the tools menu under the message box, and type:</p><span class="say">I'm new here. Help me get started.</span></li>
     </ol>
+    </div>
+    <div role="tabpanel" id="pane-gpt" aria-labelledby="tab-gpt" hidden>
+    <ol class="steps">
+      <li><h3>Add a custom MCP server</h3><p>In ChatGPT on the web, open <b>Plugins</b> and choose to add a <b>custom MCP server</b>. On some versions this is under <b>Settings</b>, then <b>Apps</b>, then <b>Create</b>.</p></li>
+      <li><h3>Paste your link</h3><p>Name it <b>AI Momentum Studio</b> and paste your link as the server URL. For authentication, choose <b>No authentication</b>, accept the notice and create it.</p></li>
+      <li><h3>Start your first build</h3><p>Open a new chat, type <b>@</b> and pick <b>AI Momentum Studio</b>, then type:</p><span class="say">I'm new here. Help me get started.</span></li>
+    </ol>
+    <p class="small">Custom MCP servers depend on your ChatGPT plan and workspace settings, and OpenAI changes these menus from time to time. If you do not see the option, <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt" rel="noopener" target="_blank">OpenAI's guide</a> has the current steps.</p>
+    </div>
     <p class="small">Using Claude Code or Codex, or want every step with pictures? <a href="/start">Open the full setup guide</a>. You already have your link, so skip its first step.</p>
 
     <!--video--><details open><summary>Watch the setup, one click at a time</summary>
@@ -174,7 +192,7 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
     <h2 id="hv">What you have now</h2>
     <div class="have">
       <div><b>{{TOOLS}}</b><span>guided tools for your offer, pages, follow-up and more</span></div>
-      <div><b>1</b><span>personal link, added to Claude once</span></div>
+      <div><b>1</b><span>personal link, added to your AI once</span></div>
       <div><b>+</b><span>every new tool and improvement as it is released</span></div>
     </div>
     <p class="small" style="margin-top:16px">Want to see where you are headed? <a href="/guide#example">See a finished example build</a>.</p>
@@ -218,7 +236,7 @@ async function go(replace){
     if(j.state==='stopped'){step('t2','');step('t3','');note('bad','Your access needs a quick check','Your account is not active right now, so we cannot show a link here. We will fix it with you.');$('out').appendChild(help());return;}
     step('t2','done');
     if(j.state==='sent'){step('t3','done');
-      note('ok','Your link was already sent or shown','If you set it up in Claude, you do not need to do anything. A new link switches your old one off, and you would add the new one to Claude again.',[btn('Give me a new link','line',()=>go(true))]);return;}
+      note('ok','Your link was already sent or shown','If you set it up in Claude or ChatGPT, you do not need to do anything. A new link switches your old one off, and you would add the new one again.',[btn('Give me a new link','line',()=>go(true))]);return;}
     if(j.key){step('t3','done');$('t2s').textContent='Done.';$('t3').querySelector('small').textContent='Shown below.';
       note('ok','All set','Your link is ready below. Copy it, then follow the three steps.');
       $('link').textContent=location.origin+'/mcp/'+j.key;$('steps').hidden=false;history.replaceState(null,'',location.pathname);
@@ -238,6 +256,7 @@ function skyText(){return ['Please set up a connector in the Claude desktop app 
 '7. In that chat, type: I\'m new here. Help me get started. Then stop and hand it back to me.',
 'Put this link only into that one box in Claude, nowhere else. Do not type any password, card or payment details. If anything asks for one, stop and ask me.'].join('\n');}
 $('sky').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(skyText());$('sky').textContent='Copied. Now paste it into Skydive';}catch(e){}});
+document.querySelectorAll('[role=tab]').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('[role=tab]').forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on;});}));
 go(false);
 </script>
 </body>
