@@ -506,7 +506,7 @@ index ce8b703..9908a5e 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index f23627e..6779eb4 100644
+index f23627e..5bde6f5 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -1035,6 +1035,11 @@ console.log(JSON.stringify(out));await b.close();})();
@@ -521,7 +521,7 @@ index f23627e..6779eb4 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -1308,18 +1313,547 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1308,18 +1313,550 @@ console.log(JSON.stringify(out));await b.close();})();
                  else:
                      os.environ[k] = v
  
@@ -964,7 +964,7 @@ index f23627e..6779eb4 100644
 +            os.environ["BUILDROOM_PLAN_TRIAL_URL"] = "https://buy.example.test/trial"
 +            tp = page("/")
 +            check("plans page: the trial link alone shows it at the root and /plans; the top button goes to the terms, every other button to the trial",
-+                  tp == page("/plans") and not is_guide(tp) and tp.count('href="https://buy.example.test/trial"') == 3 and 'href="#offer">See the $1 offer and terms</a>' in tp
++                  tp == page("/plans") and not is_guide(tp) and tp.count('href="https://buy.example.test/trial"') == 5 and 'href="#offer">See the $1 offer and terms</a>' in tp
 +                  and "buy.example.test/month" not in tp and "buy.example.test/year" not in tp and "{{" not in tp)
 +            check("plans page: with only the trial it shows no monthly or yearly card and no empty link",
 +                  'id="buy-trial"' in tp and 'id="buy-month"' not in tp and 'id="buy-year"' not in tp and 'href=""' not in tp)
@@ -991,6 +991,9 @@ index f23627e..6779eb4 100644
 +
 +            # the pre-launch sale: only with the trial, only before a real end date with its UTC offset
 +            os.environ.pop("BUILDROOM_PROMO_ENDS", None)
++            check("plans page: the sticky bar and the mid-page band show the recurring terms next to their button",
++                  '<p><b>$1 today</b>, then $47 a month until you cancel</p><a class="btn gold small" href="https://buy.example.test/trial">' in tp
++                  and "<b>$1 today</b>, then $47 a month until you cancel. Cancel before the 30 days are up" in tp)
 +            check("pre-launch sale: no end date set, no sale on the page", "custom GPT" not in tp and "$97" not in tp and 'class="clock"' not in tp)
 +            os.environ["BUILDROOM_PROMO_ENDS"] = "preview"
 +            tp = page("/plans")
