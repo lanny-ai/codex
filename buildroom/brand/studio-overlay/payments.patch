@@ -1,8 +1,8 @@
 diff --git a/.dockerignore b/.dockerignore
-index 964befb..0603ced 100644
+index 964befb..02b0bd4 100644
 --- a/.dockerignore
 +++ b/.dockerignore
-@@ -4,8 +4,12 @@
+@@ -4,8 +4,14 @@
  !buildroom/connector/members.py
  !buildroom/connector/join.py
  !buildroom/connector/usage.py
@@ -11,12 +11,14 @@ index 964befb..0603ced 100644
  !buildroom/connector/guide.html
 +!buildroom/connector/plans.html
 +!buildroom/connector/welcome.html
++!buildroom/connector/upgrade.html
++!buildroom/connector/upgrade.json
 +!buildroom/connector/plans-*.jpg
  !buildroom/connector/start.html
  !buildroom/connector/skydive.html
  !buildroom/connector/example-*.html
 diff --git a/buildroom/connector/Dockerfile b/buildroom/connector/Dockerfile
-index b98dfd4..179149f 100644
+index b98dfd4..859a42c 100644
 --- a/buildroom/connector/Dockerfile
 +++ b/buildroom/connector/Dockerfile
 @@ -3,7 +3,7 @@
@@ -24,12 +26,12 @@ index b98dfd4..179149f 100644
  ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 BUILDROOM_USAGE_LOG=stdout
  WORKDIR /app
 -COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
-+COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/plans.html buildroom/connector/welcome.html buildroom/connector/plans-hero.jpg buildroom/connector/plans-file.jpg buildroom/connector/plans-desk.jpg buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
++COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/plans.html buildroom/connector/welcome.html buildroom/connector/upgrade.html buildroom/connector/upgrade.json buildroom/connector/plans-hero.jpg buildroom/connector/plans-file.jpg buildroom/connector/plans-desk.jpg buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
  COPY buildroom/skills /app/buildroom/skills
  COPY buildroom/rollout/releases/README.md /app/buildroom/rollout/releases/README.md
  RUN useradd --create-home --uid 10001 connector && chown -R connector /app
 diff --git a/buildroom/connector/join.py b/buildroom/connector/join.py
-index 31c4eaa..b7f49a5 100644
+index 31c4eaa..90893cd 100644
 --- a/buildroom/connector/join.py
 +++ b/buildroom/connector/join.py
 @@ -229,6 +229,46 @@ $('f').addEventListener('submit',e=>{e.preventDefault();go(false);});
@@ -83,11 +85,11 @@ index 31c4eaa..b7f49a5 100644
  <div class="card" id="sent" hidden><h2 style="margin-top:0">Link to send to <span id="sendwho"></span></h2><div class="link" id="sendlink"></div><button class="ghost" id="sendcopy" type="button">Copy link</button> <a class="ghost" id="sendmail" href="#" style="display:inline-block;text-decoration:none">Email it to them</a><p class="small">This link is shown once. If you leave or refresh this page before copying it, make a new one.</p></div>
  <div class="card" id="reqs" hidden><h2 style="margin-top:0">Waiting for approval</h2><div id="pending"></div><h2>Decided</h2><div id="done"></div></div>
  <div class="card" id="mems" hidden><h2 style="margin-top:0">Signed up</h2><div id="members"></div></div>
-+<div class="card" id="pay" hidden><h2 style="margin-top:0">Payments</h2><p class="small" id="paymode"></p><div id="paymembers"></div><h2>Needs a look</h2><div id="payreview"></div></div>
++<div class="card" id="pay" hidden><h2 style="margin-top:0">Payments</h2><p class="small" id="paymode"></p><div id="paymembers"></div><h2>Needs a look</h2><div id="payreview"></div><div id="upg" hidden><h2>Upgrades bought after the trial</h2><p class="small">Each one paid for the upgrade on the page shown after their trial checkout. Give them access to the upgraded program by hand.</p><div id="upgrades"></div></div></div>
  <script>
  const $=id=>document.getElementById(id);let KEY='';try{KEY=sessionStorage.getItem('brk')||''}catch(e){}
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-@@ -269,7 +310,20 @@ $('state').textContent='Sign-up is '+(j.open?'open':'closed')+(j.until?' (until
+@@ -269,7 +310,21 @@ $('state').textContent='Sign-up is '+(j.open?'open':'closed')+(j.until?' (until
  const p=j.requests.filter(r=>r.status==='pending'),d=j.requests.filter(r=>r.status!=='pending');
  $('pending').innerHTML=p.length?'<table>'+p.map(r=>row(r,b(r.email,'approve','Approve')+b(r.email,'link','Approve and get link',r.name)+b(r.email,'decline','Decline'))).join('')+'</table>':'<p class="small">No one waiting.</p>';
  $('done').innerHTML=d.length?'<table>'+d.map(r=>row(r,r.status==='declined'?b(r.email,'approve','Approve instead'):r.status==='approved'?b(r.email,'link','New link (stops the old one)',r.name):'')).join('')+'</table>':'<p class="small">None yet.</p>';
@@ -97,6 +99,7 @@ index 31c4eaa..b7f49a5 100644
 +function pb(o,label){return '<button class="ghost" data-pay=\\''+esc(JSON.stringify(o))+'\\'>'+label+'</button>';}
 +async function loadPay(){const r=await fetch('/admin/billing',{headers:{'Authorization':'Bearer '+KEY}});if(r.status!==200)return;const j=await r.json();$('pay').hidden=false;
 +$('paymode').textContent=MODES[j.mode]||j.mode;
++const U=j.upgrades||[];$('upg').hidden=!U.length;$('upgrades').innerHTML=U.length?'<table>'+U.map(u=>'<tr><td><b>'+esc(u.email)+'</b><br><span class="small">'+esc(u.name)+'</span></td><td class="small">'+esc((u.at||'').slice(0,16).replace('T',' '))+'<br>'+esc(u.via)+'</td><td class="small">trial: '+esc(u.trial)+'</td></tr>').join('')+'</table>':'';
 +$('paymembers').innerHTML=j.members.length?'<table>'+j.members.map(m=>'<tr><td><b>'+esc(m.email)+'</b><br><span class="small">'+(m.manual?'Manual: payments ignored':'Payments say: '+esc(m.payments_say))+(m.delivery==='waiting'?'<br><b>New buyer: link not sent yet. Use Email a new link.</b>':m.delivery==='sent'?'<br>New buyer: link emailed':m.delivery==='shown'?'<br>New buyer: link shown after payment':'')+'</span></td><td class="small">paid through '+esc(m.paid_through||'-')+(m.reason?'<br>'+esc(m.reason):'')+(m.file?'<br>Business File set up '+esc(m.file.slice(0,10)):'')+(m.failed_at?'<br>last failed '+esc(m.failed_at.slice(0,10)):'')+'</td><td>'+pb({action:'manual',email:m.email,on:!m.manual},m.manual?'Follow payments':'Mark Manual')+pb({action:'resend',email:m.email},'Email a new link')+(m.file?pb({action:'new_file',email:m.email},'Allow a new file'):'')+'</td></tr>').join('')+'</table>':'<p class="small">No payments recorded yet.</p>';
 +$('payreview').innerHTML=j.review.length?'<table>'+j.review.map(r=>'<tr><td><b>'+esc(r.email||'no email')+'</b><br><span class="small">'+esc(r.note)+'</span></td><td class="small">'+esc((r.at||'').slice(0,16).replace('T',' '))+'<br>'+esc(r.type)+'</td><td>'+(r.customer?pb({action:'link',customer:r.customer},'Link to member'):'')+pb({action:'dismiss',event:r.event},'Dismiss')+'</td></tr>').join('')+'</table>':'<p class="small">Nothing to look at.</p>';}
 +document.addEventListener('click',async e=>{const t=e.target;if(!t.dataset||!t.dataset.pay)return;const o=JSON.parse(t.dataset.pay);
@@ -109,7 +112,7 @@ index 31c4eaa..b7f49a5 100644
  const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
  $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
 diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
-index ce8b703..df734fe 100644
+index ce8b703..1c2cf22 100644
 --- a/buildroom/connector/server.py
 +++ b/buildroom/connector/server.py
 @@ -27,6 +27,7 @@ from pathlib import Path
@@ -120,16 +123,17 @@ index ce8b703..df734fe 100644
  import usage  # noqa: E402  (the host dashboard's numbers, same folder)
  SERVER_NAME = "buildroom"
  SERVER_VERSION = "0.1.0-pilot"
-@@ -34,7 +35,7 @@ PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
+@@ -34,7 +35,8 @@ PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
  GRACE_DAYS_DEFAULT = 7
  MAX_BODY = 1_000_000
  # Media for the public pages (the setup video and its poster). Kept on the data volume, never in the repository.
 -MEDIA_TYPES = {"setup.mp4": "video/mp4", "setup.jpg": "image/jpeg"}
-+MEDIA_TYPES = {"setup.mp4": "video/mp4", "setup.jpg": "image/jpeg", "welcome.mp4": "video/mp4", "welcome.jpg": "image/jpeg"}
++MEDIA_TYPES = {"setup.mp4": "video/mp4", "setup.jpg": "image/jpeg", "welcome.mp4": "video/mp4", "welcome.jpg": "image/jpeg",
++               "upgrade.mp4": "video/mp4", "upgrade.jpg": "image/jpeg"}
  MAX_MEDIA = 80_000_000
  
  
-@@ -65,9 +66,10 @@ class AllowlistSource:
+@@ -65,9 +67,10 @@ class AllowlistSource:
  
      name = "allowlist"
  
@@ -141,7 +145,7 @@ index ce8b703..df734fe 100644
          self._cache, self._mtime = {}, None
  
      def listed_emails(self):
-@@ -75,6 +77,18 @@ class AllowlistSource:
+@@ -75,6 +78,18 @@ class AllowlistSource:
          self._load()
          return {e.get("email", "") for e in self._cache.values()}
  
@@ -160,7 +164,7 @@ index ce8b703..df734fe 100644
      def _load(self):
          env = os.environ.get("BUILDROOM_MEMBERS_JSON")
          if env:  # hosted pilot: the list lives in a host setting (hashes only), pasted from `members.py export`
-@@ -117,14 +131,17 @@ class AllowlistSource:
+@@ -117,14 +132,17 @@ class AllowlistSource:
                  break
          if not member:
              return False, None, "unknown"
@@ -180,7 +184,7 @@ index ce8b703..df734fe 100644
          return True, member, "ok"
  
  
-@@ -139,9 +156,9 @@ class NotBuiltYet:
+@@ -139,9 +157,9 @@ class NotBuiltYet:
          raise RuntimeError(f"The {self.name} membership source is not built yet; use allowlist for the pilot.")
  
  
@@ -192,7 +196,7 @@ index ce8b703..df734fe 100644
      if kind in ("gohighlevel", "mightynetworks"):
          return NotBuiltYet(kind)
      raise SystemExit(f"Unknown BUILDROOM_MEMBER_SOURCE: {kind}")
-@@ -417,13 +434,118 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
+@@ -417,13 +435,145 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
                  "shared only if the member has said yes: ask once, at a natural moment after they have a real number, "
                  "tell them exactly what is shared, and record their answer with buildroom_sharing.")
  
@@ -302,6 +306,33 @@ index ce8b703..df734fe 100644
 +    return page.replace("{{SUPPORT}}", addr[6:].replace("&", "&amp;") if on else "").replace("{{TOOLS}}", str(tools))
 +
 +
++def upgrade_page(offer):
++    """The one-time upgrade a buyer sees before their welcome page (upgrade.html), or None when it is off. The video
++    shows once one has been uploaded (PUT /admin/media/upgrade.mp4). The price-rise line goes away on its date, and
++    the line about the trial ending shows only when upgrade.json ends it."""
++    if not offer:
++        return None
++    try:
++        page = (HERE / "upgrade.html").read_text(encoding="utf-8")
++    except OSError:
++        return None
++    mp4, jpg = media_path("upgrade.mp4"), media_path("upgrade.jpg")
++    if not (mp4 and mp4.is_file()):
++        page = re.sub(r"<!--video-->.*?<!--/video-->", "", page, flags=re.S)
++    elif not (jpg and jpg.is_file()):
++        page = page.replace(' poster="/media/upgrade.jpg"', "")
++    try:
++        rise = datetime.fromisoformat(offer.get("price_rise_until") or "")
++        rise_on = datetime.now(timezone.utc) < (rise if rise.tzinfo else rise.replace(tzinfo=timezone.utc))
++    except (TypeError, ValueError):
++        rise_on = False
++    if not rise_on:
++        page = re.sub(r"<!--rise-->.*?<!--/rise-->", "", page, flags=re.S)
++    if not offer.get("end_trial"):
++        page = re.sub(r"<!--endtrial-->.*?<!--/endtrial-->", "", page, flags=re.S)
++    return page
++
++
 +def refusal(reason):
 +    text = REFUSALS[reason]
 +    link = os.environ.get("BUILDROOM_BILLING_URL", "").strip()
@@ -311,7 +342,7 @@ index ce8b703..df734fe 100644
  def text_result(text, is_error=False):
      return {"content": [{"type": "text", "text": text}], "isError": is_error}
  
-@@ -490,10 +612,39 @@ class App:
+@@ -490,10 +640,39 @@ class App:
                                 + "\n\nThis ranking only compares words, so judge by meaning. Tell the member, in a line each, the one that fits best "
                                   "and up to two others worth knowing about, then start the one they choose with buildroom_start_session. "
                                   "If one clearly fits, name it and offer to start it now. If none of these fits, call buildroom_list_sessions before saying so.")
@@ -351,7 +382,7 @@ index ce8b703..df734fe 100644
              files = c.files(d)
              body = (d / "SKILL.md").read_text(encoding="utf-8")
              note = ("\n\n---\nFiles for this session (load with buildroom_get_file when the instructions say to):\n"
-@@ -514,6 +665,8 @@ class App:
+@@ -514,6 +693,8 @@ class App:
                           "their Business File). It saves this session's scripts there in one step. On Windows, start it with py in place "
                           f"of python3. It carries a download pass for this session that works for {PASS_MINUTES} minutes, so run it soon "
                           "and exactly as it is. If it stops with an error after that, start the session again for a new command:\n" + setup)
@@ -360,7 +391,7 @@ index ce8b703..df734fe 100644
              return text_result(body + note)
          if name == "buildroom_get_file":
              d = c.skill_dir(args.get("skill"))
-@@ -568,20 +721,20 @@ class App:
+@@ -568,20 +749,20 @@ class App:
              ver = want if want in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
              return ok({"protocolVersion": ver, "capabilities": {"tools": {"listChanged": False}},
                         "serverInfo": {"name": SERVER_NAME, "title": "Build Room OS", "version": SERVER_VERSION},
@@ -385,10 +416,26 @@ index ce8b703..df734fe 100644
              with self.lock:
                  self._pending = None
                  result = self.call_tool(member, name, params.get("arguments"), key, base)
-@@ -826,6 +979,14 @@ def make_handler(app):
+@@ -826,6 +1007,30 @@ def make_handler(app):
                      return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                  except OSError:
                      return self._send(404, {"error": "not found"})
++            if route == "/welcome" and "next=1" not in self.path.split("?", 1)[-1].split("&") and billing.upgrade_offer():
++                # A buyer sees the one-time upgrade first. The upgrade page sends them straight on when it is not for them.
++                sid = billing.query_param(self.path, "session_id") or ""
++                if sid.startswith("cs_") and re.fullmatch(r"[A-Za-z0-9_]{10,220}", sid):
++                    return self._send(302, None, {"Location": "/upgrade?session_id=" + sid})
++            if route == "/upgrade":
++                page = upgrade_page(billing.upgrade_offer())
++                if not page:
++                    qs = self.path.split("?", 1)[1] if "?" in self.path else ""
++                    return self._send(302, None, {"Location": "/welcome?" + ("&".join(x for x in qs.split("&") if x.startswith("session_id=")) + "&next=1").lstrip("&")})
++                return self._page(page)
++            if route == "/upgrade/offer":
++                if app.join.limited(self._ip(), 120):
++                    return self._send(429, {"state": "slow_down"})
++                state, info = app.billing.upgrade_look(billing.query_param(self.path, "session_id"), billing.query_param(self.path, "paid"))
++                return self._send(200, {"state": state, **info}, {"Cache-Control": "no-store"})
 +            if route == "/welcome":
 +                # The welcome video shows only once one has been uploaded (PUT /admin/media/welcome.mp4), and its poster likewise.
 +                html, mp4, jpg = welcome_page(len(app.content.skills())), media_path("welcome.mp4"), media_path("welcome.jpg")
@@ -400,7 +447,7 @@ index ce8b703..df734fe 100644
              if route == "/start":
                  # Step-by-step setup for a new member. The video block shows only once a video has been uploaded.
                  try:
-@@ -844,6 +1005,26 @@ def make_handler(app):
+@@ -844,6 +1049,26 @@ def make_handler(app):
                      return self._send(404, {"error": "not found"})
              if route.startswith("/media/"):
                  return self._media(route[len("/media/"):])
@@ -427,7 +474,7 @@ index ce8b703..df734fe 100644
              if route in ("", "/guide"):
                  # The public Quick Start Guide: one file, so it is current the moment a release merges.
                  try:
-@@ -855,6 +1036,11 @@ def make_handler(app):
+@@ -855,6 +1080,11 @@ def make_handler(app):
              if route == "/admin/api":
                  status, obj = app.join.admin("GET", route, self._admin_key(), {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -439,7 +486,7 @@ index ce8b703..df734fe 100644
              if route == "/admin/dashboard":
                  try:
                      return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
-@@ -959,6 +1145,41 @@ def make_handler(app):
+@@ -959,6 +1189,41 @@ def make_handler(app):
              tmp.replace(f)
              return self._send(200, {"ok": True, "name": name, "bytes": n})
  
@@ -481,7 +528,7 @@ index ce8b703..df734fe 100644
          def do_DELETE(self):
              self._send(405, extra={"Allow": "POST"})
  
-@@ -972,6 +1193,21 @@ def make_handler(app):
+@@ -972,6 +1237,31 @@ def make_handler(app):
                  body = self._json_body()
                  status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -500,10 +547,20 @@ index ce8b703..df734fe 100644
 +                return self._stripe()
 +            if route == "/welcome/claim":
 +                return self._claim()
++            if route in ("/upgrade/buy", "/upgrade/decline"):
++                if app.join.limited(self._ip()):
++                    return self._send(429, {"state": "error", "message": "Too many tries. Wait ten minutes and try again."})
++                body = self._json_body()
++                sid = body.get("session_id") if isinstance(body, dict) else None
++                if route == "/upgrade/decline":
++                    app.billing.upgrade_decline(sid)
++                    return self._send(200, {"ok": True})
++                state, info = app.billing.upgrade_buy(sid, self._base())
++                return self._send(200, {"state": state, **info}, {"Cache-Control": "no-store"})
              if not self._is_mcp_path():
                  return self._send(404, {"error": "not found"})
              key = self._key()
-@@ -1000,9 +1236,14 @@ def make_handler(app):
+@@ -1000,9 +1290,14 @@ def make_handler(app):
  
  def build_app(members, skills, releases, log):
      store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
@@ -520,7 +577,7 @@ index ce8b703..df734fe 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index f23627e..200c8fd 100644
+index f23627e..80fc6cc 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -1035,6 +1035,11 @@ console.log(JSON.stringify(out));await b.close();})();
@@ -535,7 +592,7 @@ index f23627e..200c8fd 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -1308,18 +1313,565 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1308,18 +1313,690 @@ console.log(JSON.stringify(out));await b.close();})();
                  else:
                      os.environ[k] = v
  
@@ -545,7 +602,8 @@ index f23627e..200c8fd 100644
 +        pkeep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_ADMIN_KEY_SHA256", "STRIPE_WEBHOOK_SECRET", "BUILDROOM_BILLING_MODE",
 +                                                 "BUILDROOM_STRIPE_PRODUCTS", "BUILDROOM_CHARGE_MATCH", "BUILDROOM_BILLING_URL", "STRIPE_API_KEY", "BUILDROOM_MEMBERS_JSON",
 +                                                 "BUILDROOM_BILLING_PROVISION", "BUILDROOM_CHECKOUT_SKUS", "BUILDROOM_WELCOME_HOOK_URL", "BUILDROOM_PUBLIC_URL",
-+                                                 "GHL_TOKEN", "GHL_LOCATION_ID", "BUILDROOM_WELCOME_FROM", "BUILDROOM_ONE_FILE", "BUILDROOM_SUPPORT_EMAIL")}
++                                                 "GHL_TOKEN", "GHL_LOCATION_ID", "BUILDROOM_WELCOME_FROM", "BUILDROOM_ONE_FILE", "BUILDROOM_SUPPORT_EMAIL",
++                                                 "BUILDROOM_UPGRADE")}
 +        try:
 +            for k in pkeep:
 +                os.environ.pop(k, None)
@@ -849,6 +907,130 @@ index f23627e..200c8fd 100644
 +            check("payments: billing.json holds no access key", not any(k in stored for k in keys.values()) and "br_" not in stored)
 +            ah = urllib.request.urlopen(bp + "/admin").read().decode()
 +            check("payments: the approvals page has a Payments section", 'id="pay"' in ah and "/admin/billing" in ah)
++            # ---- the one-time upgrade after the trial (BUILDROOM_UPGRADE, upgrade.json) -------------
++            ucfg = json.loads((CON / "upgrade.json").read_text())
++            now_t = int(time.time())
++            card = {"id": "pm_card", "type": "card", "card": {"brand": "mastercard", "last4": "4242"}}
++            fake_sessions = {
++                "cs_test_up1aaaaaaaa": {"id": "cs_test_up1aaaaaaaa", "status": "complete", "payment_status": "paid", "created": now_t - 60, "customer": "cus_up1",
++                                        "metadata": {"offer_sku": ucfg["after"][0]}, "customer_details": {"email": "up1@example.com"},
++                                        "subscription": {"id": "sub_up1", "default_payment_method": card}},
++                "cs_test_up2aaaaaaaa": {"id": "cs_test_up2aaaaaaaa", "status": "complete", "payment_status": "paid", "created": now_t - 60, "customer": "cus_up2",
++                                        "metadata": {"offer_sku": ucfg["after"][0]}, "customer_details": {"email": "up2@example.com"},
++                                        "subscription": {"id": "sub_up2", "default_payment_method": card}},
++                "cs_test_up3aaaaaaaa": {"id": "cs_test_up3aaaaaaaa", "status": "complete", "payment_status": "paid", "created": now_t - 60, "customer": "cus_up3",
++                                        "metadata": {"offer_sku": ucfg["after"][0]}, "customer_details": {"email": "up3@example.com"},
++                                        "subscription": {"id": "sub_up3", "default_payment_method": card}},
++                "cs_test_monthaaaaaa": {"id": "cs_test_monthaaaaaa", "status": "complete", "payment_status": "paid", "created": now_t - 60, "customer": "cus_m",
++                                        "metadata": {"offer_sku": "studio_month"}, "customer_details": {"email": "m@example.com"}},
++                "cs_test_oldaaaaaaaa": {"id": "cs_test_oldaaaaaaaa", "status": "complete", "payment_status": "paid", "created": now_t - (ucfg["hours"] + 1) * 3600,
++                                        "customer": "cus_old", "metadata": {"offer_sku": ucfg["after"][0]}, "customer_details": {"email": "old@example.com"}},
++            }
++            posts, pi_reply = [], {"mode": "ok"}
++
++            def fake_get(path, params=None):
++                return fake_sessions.get(path.split("/")[-1]) if path.startswith("checkout/" + "sess" + "ions/") else None  # split so the brand cannot rename Stripe's real path
++
++            def fake_post(path, params, idem=None):
++                posts.append((path, params, idem))
++                if path == "payment_intents":
++                    if pi_reply["mode"] == "ok":
++                        return 200, {"id": "pi_" + str(len(posts)), "status": "succeeded"}
++                    if pi_reply["mode"] == "auth":
++                        return 402, {"error": {"type": "card_error", "code": "authentication_required"}}
++                    return 401, {"error": {"type": "invalid_request_error", "message": "bad key"}}
++                if path == "checkout/" + "sess" + "ions":
++                    fake_sessions["cs_test_paidupgrade"] = {"id": "cs_test_paidupgrade", "payment_status": "paid", "payment_intent": "pi_c",
++                                                            "metadata": dict(params["metadata"])}
++                    return 200, {"id": "cs_test_paidupgrade", "url": "https://checkout.stripe.test/pay/cs_test_paidupgrade"}
++                if path.startswith("subscriptions/"):
++                    return 200, {"id": path.split("/")[1], "cancel_at_period_end": True}
++                return 404, {}
++            papp.billing.fetch, papp.billing.post = fake_get, fake_post
++
++            class NoRedirect(urllib.request.HTTPRedirectHandler):
++                def redirect_request(self, *a, **k):
++                    return None
++            nr = urllib.request.build_opener(NoRedirect)
++
++            def where(path):
++                try:
++                    r = nr.open(bp + path)
++                    return r.status, ""
++                except urllib.error.HTTPError as e:
++                    return e.code, e.headers.get("Location") or ""
++
++            def offer(sid, paid=None):
++                q = "session_id=" + sid + ("&paid=" + paid if paid else "")
++                return json.loads(urllib.request.urlopen(bp + "/upgrade/offer?" + q).read())
++
++            def buy(sid):
++                return post(bp + "/upgrade/buy", {"session_id": sid})[1]
++            check("upgrade: off by default, the welcome page shows as before", where("/welcome?session_id=cs_test_up1aaaaaaaa") == (200, "")
++                  and where("/upgrade?session_id=cs_test_up1aaaaaaaa") == (302, "/welcome?session_id=cs_test_up1aaaaaaaa&next=1")
++                  and offer("cs_test_up1aaaaaaaa")["state"] == "off")
++            os.environ["BUILDROOM_UPGRADE"] = "on"
++            check("upgrade: on but with no Stripe key it stays off", offer("cs_test_up1aaaaaaaa")["state"] == "off" and where("/welcome?session_id=cs_test_up1aaaaaaaa") == (200, ""))
++            os.environ["STRIPE_API_KEY"] = "rk_test_upgrade"
++            check("upgrade: a buyer lands on the upgrade before their welcome page", where("/welcome?session_id=cs_test_up1aaaaaaaa") == (302, "/upgrade?session_id=cs_test_up1aaaaaaaa")
++                  and where("/welcome?session_id=cs_test_up1aaaaaaaa&next=1") == (200, "") and where("/welcome") == (200, ""))
++            check("upgrade: an odd session id is not echoed into the redirect", where("/welcome?session_id=cs_x%0d%0aSet-Cookie:a") == (200, ""))
++            up = urllib.request.urlopen(bp + "/upgrade?session_id=cs_test_up1aaaaaaaa").read().decode()
++            dollars = "${:,}".format(ucfg["cents"] // 100)
++            check("upgrade page: shows the price in upgrade.json and the one-time notice", dollars in up and "one time" in up and "/upgrade/buy" in up)
++            check("upgrade page: no video block until one is uploaded", "/media/upgrade.mp4" not in up)
++            check("upgrade page: says the trial ends without charge only when upgrade.json ends it", ("ends on its own date" in up) == bool(ucfg.get("end_trial")))
++            check("upgrade page: no long dashes", "\u2014" not in up and "\u2013" not in up)
++            o1 = offer("cs_test_up1aaaaaaaa")
++            check("upgrade: a paid trial checkout is offered the upgrade, with the card it used", o1.get("state") == "offer" and o1.get("card") == "Mastercard ending 4242"
++                  and o1.get("cents") == ucfg["cents"])
++            check("upgrade: a reload right away still shows it", offer("cs_test_up1aaaaaaaa").get("state") == "offer")
++            check("upgrade: other purchases, old purchases and unknown sessions are not offered it",
++                  offer("cs_test_monthaaaaaa")["state"] == "not_offered" and offer("cs_test_oldaaaaaaaa")["state"] == "gone"
++                  and offer("cs_test_nopeaaaaaaa")["state"] == "unknown" and offer("bad")["state"] == "unknown")
++            r = buy("cs_test_up1aaaaaaaa")
++            pis = [x for x in posts if x[0] == "payment_intents"]
++            check("upgrade: one click charges the saved card once, off session, for the price in upgrade.json",
++                  r.get("state") == "paid" and len(pis) == 1 and pis[0][1]["amount"] == ucfg["cents"] and pis[0][1]["payment_method"] == "pm_card"
++                  and pis[0][1]["customer"] == "cus_up1" and pis[0][1]["off_session"] is True and pis[0][1]["confirm"] is True
++                  and pis[0][1]["description"] == ucfg["name"] and pis[0][2], r)
++            subs = [x for x in posts if x[0].startswith("subscriptions/")]
++            check("upgrade: the trial it came from is set to end without charging", (len(subs) == 1 and subs[0][0] == "subscriptions/sub_up1"
++                  and subs[0][1] == {"cancel_at_period_end": True}) if ucfg.get("end_trial") else not subs)
++            check("upgrade: a second click does not charge again", buy("cs_test_up1aaaaaaaa").get("state") == "done"
++                  and len([x for x in posts if x[0] == "payment_intents"]) == 1 and offer("cs_test_up1aaaaaaaa").get("state") == "done")
++            bj = json.loads((pdata / "billing.json").read_text())
++            check("upgrade: recorded for the owner without a card number or key", len(bj["upgrades"]) == 1 and list(bj["upgrades"].values())[0]["email"] == "up1@example.com"
++                  and "4242" not in json.dumps(bj["upgrades"]) and "cs_test_up1" not in json.dumps(bj))
++            bv = json.loads(urllib.request.urlopen(urllib.request.Request(bp + "/admin/billing", headers={"Authorization": "Bearer " + akey})).read())
++            check("upgrade: the owner's payments view lists it", [u["email"] for u in bv.get("upgrades", [])] == ["up1@example.com"])
++            check("upgrade: no thanks means the offer does not come back", offer("cs_test_up2aaaaaaaa")["state"] == "offer"
++                  and post(bp + "/upgrade/decline", {"session_id": "cs_test_up2aaaaaaaa"})[0] == 200 and offer("cs_test_up2aaaaaaaa")["state"] == "gone"
++                  and buy("cs_test_up2aaaaaaaa")["state"] == "gone")
++            bj = json.loads((pdata / "billing.json").read_text())
++            bj["upgrade_seen"][billing.session_hash("cs_test_up3aaaaaaaa")] = "2020-01-01T00:00:00+00:00"
++            (pdata / "billing.json").write_text(json.dumps(bj))
++            check("upgrade: once seen and left, it is gone on a later visit", offer("cs_test_up3aaaaaaaa")["state"] == "gone")
++            bj["upgrade_seen"].pop(billing.session_hash("cs_test_up3aaaaaaaa"))
++            (pdata / "billing.json").write_text(json.dumps(bj))
++            pi_reply["mode"] = "refused"
++            r = buy("cs_test_up3aaaaaaaa")
++            check("upgrade: when Stripe refuses the key nothing is recorded and the buyer is told nothing was charged",
++                  r.get("state") == "error" and "Nothing was charged" in r.get("message", "") and len(json.loads((pdata / "billing.json").read_text())["upgrades"]) == 1)
++            pi_reply["mode"] = "auth"
++            r = buy("cs_test_up3aaaaaaaa")
++            cs = [x for x in posts if x[0] == "checkout/" + "sess" + "ions"]
++            check("upgrade: when the bank wants the buyer to confirm, they go to Stripe's page for the same price",
++                  r.get("state") == "checkout" and r.get("url", "").startswith("https://") and cs and cs[-1][1]["line_items"][0]["price_data"]["unit_amount"] == ucfg["cents"]
++                  and "paid={CHECKOUT_SESSION_ID}" in cs[-1][1]["success_url"] and cs[-1][1]["customer"] == "cus_up3", r)
++            check("upgrade: a paid session for something else does not count as the upgrade", offer("cs_test_up3aaaaaaaa", "cs_test_up1aaaaaaaa")["state"] == "offer")
++            check("upgrade: coming back from Stripe's page records it", offer("cs_test_up3aaaaaaaa", "cs_test_paidupgrade")["state"] == "done"
++                  and sorted(u["via"] for u in json.loads((pdata / "billing.json").read_text())["upgrades"].values()) == ["checkout", "one click"])
++            check("upgrade: the form encoding Stripe needs", billing.stripe_form({"a": 1, "m": {"k": "v"}, "l": [{"p": {"q": 2}}], "t": True, "n": None})
++                  == [("a", "1"), ("m[k]", "v"), ("l[0][p][q]", "2"), ("t", "true")])
++            os.environ.pop("BUILDROOM_UPGRADE", None)
++            os.environ.pop("STRIPE_API_KEY", None)
++            papp.billing.fetch, papp.billing.post = billing.stripe_get, billing.stripe_post
 +            # ---- one business per subscription (BUILDROOM_ONE_FILE) ---------------------------
 +            okeep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_BILLING_MODE", "BUILDROOM_ONE_FILE", "BUILDROOM_SUPPORT_EMAIL")}
 +            ho = None

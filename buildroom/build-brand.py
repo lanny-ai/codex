@@ -15,6 +15,9 @@ complete, separate tree (its own skills, connector and tests) made by applying t
     2b. overlay         files and changes that exist for this brand only (for Studio: payment to access).
                         They are written in Build Room's own words and go through the same rules. A change
                         that no longer fits the Build Room file it changes stops the build.
+                        An overlay file listed under "verbatim" is copied as it is, with no rules, because it
+                        names Build Room on purpose (Studio's upgrade offer). The leak check reads it only
+                        with the forbidden entries marked "verbatim": true.
     3. keep             names that must not change, hidden from the rules below
     4. rules            the renames and wording, applied in order to every file and every path
 
@@ -50,9 +53,11 @@ class Brand:
         self.rules += [(re.compile(re.escape(a), re.I), b, None) for a, b in d.get("colors", {}).get("replace", {}).items()]
         self.edits = d.get("edits", [])
         self.overlay = d.get("overlay") or {}
+        self.verbatim = [v["path"] for v in self.overlay.get("verbatim", [])]
         as_list = lambda v: [v] if isinstance(v, str) else list(v)
         self.forbidden = [(re.compile(f["pattern"], re.I if f.get("ignore_case", True) else 0), as_list(f.get("where", "*")),
                            as_list(f.get("except", [])), f["why"]) for f in d.get("forbidden", [])]
+        self.forbidden_verbatim = {f["why"] for f in d.get("forbidden", []) if f.get("verbatim") is True}
 
     def omitted(self, rel):
         return any(fnmatch.fnmatch(rel, o) or rel.startswith(o.rstrip("/") + "/") for o in self.omit)
@@ -208,7 +213,10 @@ def build(brand, out):
             texts[f] = raw.decode("utf-8")
         except UnicodeDecodeError:
             binaries.append(f)
-    brand.overlay_modes, brand.overlay_pictures = {}, {}
+    brand.overlay_modes, brand.overlay_pictures, brand.verbatim_out = {}, {}, set()
+    missing = [v for v in brand.verbatim if not (REPO / brand.overlay.get("folder", "") / v).is_file()]
+    if missing:
+        fail(f"verbatim file(s) not in the overlay folder: {', '.join(missing)}")
     added, changed = apply_overlay(brand, files, texts)
     edits = apply_edits(brand, files, texts)
     if out.exists():
@@ -221,7 +229,12 @@ def build(brand, out):
         seen[dest_rel] = f
         dest = out / dest_rel
         dest.parent.mkdir(parents=True, exist_ok=True)
-        if f in texts:
+        if f in texts and f in brand.verbatim:
+            if f not in brand.overlay_modes:
+                fail(f"{f} is listed as verbatim but is not one of the brand's own overlay files. Only those can skip the rules.")
+            dest.write_bytes(texts[f].encode("utf-8"))
+            brand.verbatim_out.add(dest_rel)
+        elif f in texts:
             dest.write_bytes(brand.reword(texts[f], f).encode("utf-8"))
         elif f in brand.overlay_pictures:
             shutil.copyfile(brand.overlay_pictures[f], dest)
@@ -241,7 +254,8 @@ def leaks(brand, out):
             p = Path(root) / name
             rel = str(p.relative_to(out))
             rules = [(rx, why) for rx, where, skip, why in brand.forbidden
-                     if any(fnmatch.fnmatch(rel, w) for w in where) and not any(fnmatch.fnmatch(rel, x) for x in skip)]
+                     if any(fnmatch.fnmatch(rel, w) for w in where) and not any(fnmatch.fnmatch(rel, x) for x in skip)
+                     and (rel not in getattr(brand, "verbatim_out", ()) or why in brand.forbidden_verbatim)]
             masked_rel, _ = brand.mask(rel)
             for rx, why in rules:
                 if rx.search(masked_rel):
