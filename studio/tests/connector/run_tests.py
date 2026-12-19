@@ -1531,6 +1531,10 @@ console.log(JSON.stringify(out));await b.close();})();
                         jp.write_text(pjs, encoding="utf-8")
                         nr = subprocess.run(["node", "--check", str(jp)], capture_output=True, text=True)
                     check(pg + " page: its script parses (node --check), so the page is not stuck", nr.returncode == 0, nr.stderr[-300:])
+            wp = urllib.request.urlopen(bp + "/welcome").read().decode()
+            check("welcome page: the designed page is served, with the tool count and support filled in and no dashes",
+                  "Welcome to the Studio" in wp and "{{" not in wp and "<!--support-->" not in wp and "<!--nosupport-->" not in wp
+                  and "\u2014" not in wp and "\u2013" not in wp and "Payment received" in wp and "Try again" in wp)
             check("welcome page: an unknown or malformed build gets nothing",
                   claim("cs_test_nobody").get("state") == "unknown" and claim("").get("state") == "unknown" and claim(["x"]).get("state") == "unknown"
                   and claim("cs_test_off").get("state") == "stopped")

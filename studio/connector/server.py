@@ -529,6 +529,19 @@ def plans_page(tools):
     return page
 
 
+def welcome_page(tools):
+    """The page a buyer lands on after paying (welcome.html), with the tool count and the support address filled in."""
+    try:
+        page = (HERE / "welcome.html").read_text(encoding="utf-8")
+    except OSError:
+        return join.WELCOME_PAGE
+    addr = billing.support_line()
+    on = addr.startswith("email ")
+    page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (("nosupport",) * 2 if on else ("support",) * 2), "", page, flags=re.S)
+    page = re.sub(r"<!--/?(?:no)?support-->", "", page)
+    return page.replace("{{SUPPORT}}", addr[6:].replace("&", "&amp;") if on else "").replace("{{TOOLS}}", str(tools))
+
+
 def refusal(reason):
     text = REFUSALS[reason]
     link = os.environ.get("BUILDROOM_BILLING_URL", "").strip()
@@ -970,7 +983,7 @@ def make_handler(app):
                     return self._send(404, {"error": "not found"})
             if route == "/welcome":
                 # The welcome video shows only once one has been uploaded (PUT /admin/media/welcome.mp4), and its poster likewise.
-                html, mp4, jpg = join.WELCOME_PAGE, media_path("welcome.mp4"), media_path("welcome.jpg")
+                html, mp4, jpg = welcome_page(len(app.content.skills())), media_path("welcome.mp4"), media_path("welcome.jpg")
                 if not (mp4 and mp4.is_file()):
                     html = re.sub(r"<!--video-->.*?<!--/video-->", "", html, flags=re.S)
                 elif not (jpg and jpg.is_file()):
