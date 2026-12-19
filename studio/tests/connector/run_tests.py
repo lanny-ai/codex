@@ -1693,7 +1693,7 @@ console.log(JSON.stringify(out));await b.close();})();
                 except urllib.error.HTTPError as e:
                     return "HTTP %d" % e.code
             is_guide = lambda h: "Quick Start Guide" in h and "const TOOLS = [" in h
-            for k in ("BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
+            for k in ("BUILDROOM_PLAN_TRIAL_URL", "BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
                 os.environ.pop(k, None)
             check("plans page: not set up, the root is still the guide and /plans is not found", is_guide(page("/")) and page("/plans") == "HTTP 404")
             def art(name):
@@ -1727,7 +1727,8 @@ console.log(JSON.stringify(out));await b.close();})();
                   art("../server.py")[0] == "HTTP 404" and art("plans.html")[0] == "HTTP 404" and art("nothing.jpg")[0] == "HTTP 404")
             check("plans page: both prices, no trial, and it says plainly that both plans renew",
                   "$47 <small>a month</small>" in pl and "$497 <small>a year</small>" in pl and "There is no free trial." in pl
-                  and "every month after that until you cancel" in pl and "every year after that until you cancel" in pl)
+                  and "every month after that until you cancel" in pl and "every year after that until you cancel" in pl
+                  and "$1" not in pl and "{{TRIAL_URL}}" not in pl)
             check("plans page: the tool count is the live one", ("adds %d guided tools" % n_tools) in pl and ("All %d tools" % n_tools) in pl, n_tools)
             guide_names = set(re.findall(r'\n \["\w+","[\w-]+","([^"]+)"', page("/guide")))
             named = re.findall(r'<b class="t">([^<]+)</b>', pl)
@@ -1742,6 +1743,67 @@ console.log(JSON.stringify(out));await b.close();})();
             if was_url:
                 os.environ["BUILDROOM_BILLING_URL"] = was_url
             check("plans page: with no billing page it says who to contact instead", "pay.example.test" not in pl2 and "{{MANAGE_URL}}" not in pl2 and "Contact the" in pl2)
+
+            # the $1 trial: its link alone shows the page, and the page then leads with it
+            for k in ("BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
+                os.environ.pop(k, None)
+            os.environ["BUILDROOM_PLAN_TRIAL_URL"] = "http://buy.example.test/trial"
+            check("plans page: a trial link that is not https does not show it", is_guide(page("/")) and page("/plans") == "HTTP 404")
+            os.environ["BUILDROOM_PLAN_TRIAL_URL"] = "https://buy.example.test/trial"
+            tp = page("/")
+            check("plans page: the trial link alone shows it at the root and /plans; the top button goes to the terms, every other button to the trial",
+                  tp == page("/plans") and not is_guide(tp) and tp.count('href="https://buy.example.test/trial"') == 3 and 'href="#offer">See the $1 offer and terms</a>' in tp
+                  and "buy.example.test/month" not in tp and "buy.example.test/year" not in tp and "{{" not in tp)
+            check("plans page: with only the trial it shows no monthly or yearly card and no empty link",
+                  'id="buy-trial"' in tp and 'id="buy-month"' not in tp and 'id="buy-year"' not in tp and 'href=""' not in tp)
+            check("plans page: the trial terms are plain: $1 today, $47 a month after 30 days, until you cancel",
+                  "$1 <small>for 30 days</small>" in tp and "After 30 days it becomes $47 a month, until you cancel." in tp
+                  and "After 30 days, $47 is charged and then every month after that until you cancel." in tp
+                  and "you are not charged the $47" in tp and "There is no free trial." not in tp and "$497" not in tp)
+            check("plans page: it makes no promise about how or when the link arrives (delivery is not yet proven end to end)",
+                  not [w for w in ("right after", "After checkout you get", "your personal link is shown", "help you get it") for h in (tp, pl) if w in h])
+            check("plans page: with the trial, no dashes and no promised results",
+                  not re.search("[\u2013\u2014]", tp) and not re.search(r"guarantee[ds]? (you|results|leads)|you will (get|earn|make) ", tp, re.I))
+            named_t = re.findall(r'<b class="t">([^<]+)</b>', tp)
+            check("plans page: with the trial, every tool it names is a real tool in the guide", named_t and not [n for n in named_t if n.replace("&amp;", "&") not in guide_names],
+                  [n for n in named_t if n.replace("&amp;", "&") not in guide_names])
+            os.environ["BUILDROOM_PLAN_MONTH_URL"] = "https://buy.example.test/month"
+            tp = page("/plans")
+            check("plans page: trial and monthly links set, both offers show and the yearly does not",
+                  'id="buy-trial"' in tp and 'id="buy-month"' in tp and 'id="buy-year"' not in tp and "$497" not in tp)
+            os.environ["BUILDROOM_PLAN_YEAR_URL"] = "https://buy.example.test/year"
+            tp = page("/plans")
+            check("plans page: all three links set, all three offers show and it still leads with the trial",
+                  'id="buy-trial"' in tp and 'id="buy-month"' in tp and 'id="buy-year"' in tp and "There is no free trial." not in tp
+                  and tp.index('id="buy-trial"') < tp.index('id="buy-month"') and "The yearly plan renews every year at $497." in tp)
+
+            # the pre-launch sale: only with the trial, only before a real end date with its UTC offset
+            os.environ.pop("BUILDROOM_PROMO_ENDS", None)
+            check("pre-launch sale: no end date set, no sale on the page", "custom GPT" not in tp and "$97" not in tp and 'class="clock"' not in tp)
+            os.environ["BUILDROOM_PROMO_ENDS"] = "preview"
+            tp = page("/plans")
+            check("pre-launch sale: preview shows it with a labeled placeholder and no countdown end",
+                  "For our custom GPT buyers: seven-day pre-launch sale" in tp and "[END DATE, TIME AND TIME ZONE NOT SET]" in tp and 'data-end=""' in tp
+                  and "then $47 a month until you cancel." in tp and "the planned price is $97 a month, or $997 a year." in tp
+                  and "not a custom GPT. Its setup steps today are for Claude" in tp and "ChatGPT" not in tp)
+            os.environ["BUILDROOM_PROMO_ENDS"] = "2099-01-15T23:59:00-07:00"
+            tp = page("/plans")
+            check("pre-launch sale: a real end date shows the date, time and offset, and the countdown runs to that one moment",
+                  "Thursday, January 15, 2099 at 11:59 PM (UTC-07:00)" in tp and 'data-end="2099-01-15T23:59:00-07:00"' in tp
+                  and "[END DATE" not in tp and "{{" not in tp, re.findall(r"Sale ends</span><span class=\"cd\">[^<]*", tp))
+            check("pre-launch sale: no dashes, no promised results, no rate lock",
+                  not re.search("[\u2013\u2014]", tp) and not re.search(r"lock(ed)? in|forever|for life|price (is )?guaranteed", tp, re.I))
+            os.environ["BUILDROOM_PROMO_ENDS"] = "2099-12-23T23:59:00-08:00"
+            check("pre-launch sale: a Pacific Standard Time end is named as such",
+                  "Wednesday, December 23, 2099 at 11:59 PM (Pacific Standard Time, UTC-08:00)" in page("/plans"))
+            for bad in ("2000-01-01T00:00:00-07:00", "2099-01-15T23:59:00", "next friday"):
+                os.environ["BUILDROOM_PROMO_ENDS"] = bad
+                check("pre-launch sale: hidden for a past date, a date with no offset, or a value that is not a date (%s)" % bad,
+                      "custom GPT" not in page("/plans"))
+            os.environ["BUILDROOM_PROMO_ENDS"] = "preview"
+            os.environ.pop("BUILDROOM_PLAN_TRIAL_URL", None)
+            check("pre-launch sale: never shown without the trial link", "custom GPT" not in page("/plans"))
+            os.environ.pop("BUILDROOM_PROMO_ENDS", None)
 
             hp.shutdown()
 
@@ -1770,7 +1832,7 @@ console.log(JSON.stringify(out));await b.close();})();
             check("sync: --apply writes billing.json", rc == 0 and "sub@example.com" in (sdir / "billing.json").read_text())
             billing.stripe_get = real_get
         finally:
-            for k in ("BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL"):
+            for k in ("BUILDROOM_PLAN_TRIAL_URL", "BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL", "BUILDROOM_PROMO_ENDS"):
                 os.environ.pop(k, None)
             for k, v in pkeep.items():
                 if v is None:

@@ -481,24 +481,50 @@ PLAN_ART = ("hero.jpg", "file.jpg", "desk.jpg")
 def plans_page(tools):
     """The public plans page, or None when it is not set up.
 
-    BUILDROOM_PLAN_MONTH_URL and BUILDROOM_PLAN_YEAR_URL are the two checkout links (Stripe payment links). Both
-    must be https links, or the page is not shown at all: a plans page with a dead button is worse than none.
+    Three checkout links, all Stripe payment links: BUILDROOM_PLAN_TRIAL_URL (the $1 30-day trial that becomes the
+    monthly plan), BUILDROOM_PLAN_MONTH_URL and BUILDROOM_PLAN_YEAR_URL. The page shows when the trial link is set,
+    or when both plan links are set, and it shows only the offers whose link is set. A link that is not https
+    counts as not set: a plans page with a dead button is worse than none.
     BUILDROOM_BILLING_URL, when set, is the link the page gives for canceling or changing a card."""
     link = lambda name: os.environ.get(name, "").strip()
-    month, year, manage = link("BUILDROOM_PLAN_MONTH_URL"), link("BUILDROOM_PLAN_YEAR_URL"), link("BUILDROOM_BILLING_URL")
+    trial, month, year, manage = (link("BUILDROOM_PLAN_TRIAL_URL"), link("BUILDROOM_PLAN_MONTH_URL"),
+                                  link("BUILDROOM_PLAN_YEAR_URL"), link("BUILDROOM_BILLING_URL"))
     safe = lambda u: u.startswith("https://") and not re.search(r"[\s\"'<>]", u)
-    if not (safe(month) and safe(year)):
+    if not (safe(trial) or (safe(month) and safe(year))):
         return None
     try:
         page = (HERE / "plans.html").read_text(encoding="utf-8")
     except OSError:
         return None
-    drop = "nomanage" if safe(manage) else "manage"
-    page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S)
+    # Each <!--name-->...<!--/name--> block shows only when its offer is set; <!--noname--> blocks only when it is not.
+    show = {"trial": safe(trial), "month": safe(month), "year": safe(year), "manage": safe(manage)}
     addr = billing.support_line()
-    drop = "nosupport" if addr.startswith("email ") else "support"
-    page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S).replace("{{SUPPORT}}", addr[6:] if addr.startswith("email ") else "")
-    for mark, value in (("{{MONTH_URL}}", month), ("{{YEAR_URL}}", year), ("{{MANAGE_URL}}", manage), ("{{TOOLS}}", str(tools))):
+    show["support"] = addr.startswith("email ")
+    # The pre-launch sale shows only with the trial, and only before its end. BUILDROOM_PROMO_ENDS is the real end,
+    # an ISO date and time with its UTC offset (2027-01-15T23:59:00-07:00), so the countdown runs to one fixed
+    # moment and can never reset. "preview" shows the block with a labeled placeholder instead: for previews only.
+    promo, end = link("BUILDROOM_PROMO_ENDS"), None
+    if promo and promo.lower() != "preview":
+        try:
+            end = datetime.fromisoformat(promo)
+        except ValueError:
+            end = None
+        end = end if end and end.tzinfo else None
+    preview = promo.lower() == "preview"
+    show["promo"] = show["trial"] and (preview or bool(end and end > datetime.now(timezone.utc)))
+    if end:
+        off = end.strftime("%z")
+        zone = "UTC%s:%s" % (off[:3], off[3:])
+        zone = "Pacific Standard Time, " + zone if off == "-0800" else zone
+        end_text = "%s at %s (%s)" % (end.strftime("%A, %B %-d, %Y"), end.strftime("%-I:%M %p"), zone)
+        end_iso = end.isoformat()
+    else:
+        end_text, end_iso = "[END DATE, TIME AND TIME ZONE NOT SET]", ""
+    for name, on in show.items():
+        drop = ("no" + name) if on else name
+        page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S)
+    page = page.replace("{{SUPPORT}}", addr[6:] if show["support"] else "")
+    for mark, value in (("{{PROMO_END}}", end_text), ("{{PROMO_END_ISO}}", end_iso), ("{{TRIAL_URL}}", trial), ("{{MONTH_URL}}", month), ("{{YEAR_URL}}", year), ("{{MANAGE_URL}}", manage), ("{{TOOLS}}", str(tools))):
         page = page.replace(mark, value.replace("&", "&amp;"))
     return page
 
@@ -982,7 +1008,7 @@ def make_handler(app):
                 self.end_headers()
                 return self.wfile.write(body)
             if route in ("", "/plans"):
-                # The public plans page. It shows only when both checkout links are set; until then the root is the guide.
+                # The public plans page. It shows only when its checkout links are set (see plans_page); until then the root is the guide.
                 page = plans_page(len(app.content.skills()))
                 if page:
                     return self._page(page)
