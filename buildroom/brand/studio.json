@@ -1056,27 +1056,6 @@
       "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
     },
     {
-      "file": "buildroom/skills/buildroom-lead-capture/SKILL.md",
-      "find": "recommend they revisit Week 2 (offer design).",
-      "to": "recommend they revisit their offer first (the Signature Offer build).",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-lead-capture/SKILL.md",
-      "find": "(that's Week 1 — funnel mapping skill)",
-      "to": "(that's the Funnel Map build)",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
-      "file": "buildroom/skills/buildroom-lead-capture/SKILL.md",
-      "find": "(that's Week 2 — the `buildroom-decision-machine` skill, which writes §16)",
-      "to": "(that's the `buildroom-decision-machine` skill, which writes §16)",
-      "count": 1,
-      "why": "The live program's calendar (which week or month a tool was taught in). Studio names the tool instead."
-    },
-    {
       "file": "buildroom/skills/buildroom-lead-capture/references/prompt-system.md",
       "find": "You built the funnel (Week 1).\nYou built the follow-up automation (Week 2).",
       "to": "You built the funnel.\nYou built the follow-up automation.",
