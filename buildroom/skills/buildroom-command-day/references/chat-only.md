@@ -26,7 +26,7 @@ A focus block added through the member's calendar connector still goes preview, 
   Carried, out of sight: newsletter draft; update the bio
   ```
 - **Each morning,** plan from the Business File, the carry-forward note in the Project and what the member says about today. Start from its "Tomorrow's one thing". Do not ask them to paste anything else.
-- **The weekly review works from the *Last 7 days* line:** the wins are the days marked done, the real numbers are counted from it ("the one thing got done on 4 days", labeled "from your Last 7 days line"), and nothing is rebuilt from memory. Then the line goes into §26 with the rest of the review's changes, by emitting the whole updated file per the protocol (or updating it in place where files can be written). Never ask for a separate log block.
+- **The weekly review works from the *Last 7 days* line:** the wins are the days marked done, the real numbers are counted from it ("the one thing got done on 4 days", labeled "from your Last 7 days line"), and nothing is rebuilt from memory. Then the line goes into §26 with the rest of the review's changes, as the protocol's ending says: only the changed sections, in one code block (or updated in place where files can be written). Never ask for a separate log block.
 
 ## 4. What needs a terminal
 

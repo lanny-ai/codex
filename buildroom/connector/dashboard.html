@@ -37,7 +37,10 @@ button.ghost[aria-pressed=true]{background:var(--navy);color:#fff;border-color:v
 .tile.hot{border-color:#f5c489;background:#fffaf0}
 .pill{display:inline-block;font:700 11.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:999px;white-space:nowrap}
 .s-active{color:var(--ok);background:var(--okbg)}.s-quiet{color:var(--warn);background:var(--warnbg)}.s-gone_quiet,.s-connected_not_started{color:var(--bad);background:var(--badbg)}
-.s-not_connected{color:var(--blue);background:var(--bluebg)}.s-stopped{color:var(--grey);background:var(--greybg)}
+.s-not_connected{color:var(--blue);background:var(--bluebg)}.s-stopped,.s-test{color:var(--grey);background:var(--greybg)}
+.ends{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin:6px 0 4px}
+.ends div{border:1px solid var(--line);border-radius:12px;padding:12px 12px}
+.ends b{display:block;font:800 26px/1 var(--display)}.ends span{display:block;color:var(--mute);font-size:13.5px;margin-top:6px;line-height:1.3}
 table{width:100%;border-collapse:collapse;font-size:15.5px}
 th,td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid var(--line)}
 th{font:700 12px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
@@ -54,8 +57,8 @@ td small{display:block;color:var(--mute);font-size:13.5px;word-break:break-all}
 .note{background:#fff7ec;border:1px solid #f6d9b5;border-radius:12px;padding:12px 16px;color:#5a3a12;font-size:15px;margin:0 0 20px}
 .scroll{overflow-x:auto}
 [hidden]{display:none !important}
-@media (max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:560px){.wrap{padding:0 14px}.card{padding:18px 14px}.tiles{grid-template-columns:1fr 1fr}th,td{padding:8px 6px}}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.ends{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.wrap{padding:0 14px}.card{padding:18px 14px}.tiles{grid-template-columns:1fr 1fr}.ends{grid-template-columns:1fr 1fr}th,td{padding:8px 6px}}
 </style>
 </head>
 <body>
@@ -82,13 +85,16 @@ td small{display:block;color:var(--mute);font-size:13.5px;word-break:break-all}
 
     <div class="card"><h2>Members</h2><p class="sub" id="msub"></p>
       <div class="row"><input id="q" type="search" placeholder="Search a name or email" aria-label="Search members"><span id="filters"></span></div>
-      <div class="scroll"><table><thead><tr><th>Member</th><th>State</th><th>Last session</th><th class="n">Sessions</th><th class="n">Tools tried</th><th>Most used</th></tr></thead><tbody id="mrows"></tbody></table></div></div>
+      <div class="scroll"><table><thead><tr><th>Member</th><th>State</th><th>Last session</th><th class="n">Sessions</th><th class="n">Tools tried</th><th>Most used</th><th>Counted</th></tr></thead><tbody id="mrows"></tbody></table></div>
+      <p class="sub" id="tsub"></p></div>
 
     <div class="card"><h2>Tools</h2><p class="sub">Sessions started per tool, most used first. Tools nobody has started are at the bottom.</p>
       <div class="scroll"><table><thead><tr><th>Tool</th><th class="n">Sessions</th><th class="n">Last 30 days</th><th class="n">Members</th><th>Last used</th></tr></thead><tbody id="trows"></tbody></table></div></div>
 
+    <div class="card"><h2>How sessions end</h2><p class="sub" id="esub"></p><div class="ends" id="ends"></div></div>
+
     <div class="card"><h2>Where sessions stop</h2><p class="sub" id="isub"></p>
-      <div class="scroll"><table><thead><tr><th>Tool</th><th class="n">Started</th><th class="n">Finished</th><th class="n">Stopped</th><th>Most often stopped at</th><th class="n">Fixes per session</th></tr></thead><tbody id="irows"></tbody></table></div></div>
+      <div class="scroll"><table><thead><tr><th>Tool</th><th class="n">Runs</th><th class="n">Finished</th><th class="n">Handed off</th><th class="n">Paused</th><th class="n">Stopped</th><th class="n">No report yet</th><th class="n">In progress</th><th class="n">Resumed</th><th>Most often stopped at</th><th class="n">Fixes per session</th></tr></thead><tbody id="irows"></tbody></table></div></div>
 
     <div class="card"><h2>What the checks keep catching</h2><p class="sub">The kinds of problem a tool's own checks ask sessions to fix most often. A kind near the top means the instructions before that check need work.</p>
       <div class="scroll"><table><thead><tr><th>Tool</th><th>Kind</th><th class="n">Times</th></tr></thead><tbody id="crows"></tbody></table></div></div>
@@ -96,7 +102,7 @@ td small{display:block;color:var(--mute);font-size:13.5px;word-break:break-all}
     <div class="card"><h2>Results members chose to share</h2><p class="sub" id="ssub"></p>
       <div class="scroll"><table><thead><tr><th>Result</th><th class="n">Members</th><th class="n">Middle</th><th class="n">Middle half</th><th>Shown to members</th></tr></thead><tbody id="srows"></tbody></table></div></div>
 
-    <p class="sub">What is recorded: the time, the member, the tool and whether it worked; how a session ended and how many things its checks flagged; and, only for members who switched sharing on, results from a fixed list of numbers. Nothing a member types and nothing from their Business File is ever stored here.</p>
+    <p class="sub">What is recorded: the time, the member, the tool and whether it worked; a random run number and a scrambled tag of the connection, so a session's start and its end can be matched; how a session ended, at which step, and how many things its checks flagged; and, only for members who switched sharing on, results from a fixed list of numbers. Nothing a member types and nothing from their Business File is ever stored here.</p>
   </div>
 </main>
 
@@ -105,7 +111,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let KEY = ""; try { KEY = sessionStorage.getItem("brk") || ""; } catch (e) {}
 let DATA = null, FILTER = "all";
-const STATES = {active:"Active", quiet:"Quiet", gone_quiet:"Gone quiet", connected_not_started:"Connected, never started", not_connected:"Not connected yet", stopped:"Access stopped"};
+const STATES = {active:"Active", quiet:"Quiet", gone_quiet:"Gone quiet", connected_not_started:"Connected, never started", not_connected:"Not connected yet", stopped:"Access stopped", test:"Test account"};
 const toolName = s => String(s || "").replace(/^buildroom-/, "").split("-").map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(" ").replace(/^Os$/, "Navigator").replace("Sop ", "SOP ").replace("Linkedin", "LinkedIn").replace("Leadgen", "Lead Gen");
 const day = iso => iso ? new Date(iso).toLocaleDateString("en-US", {month:"short", day:"numeric"}) : "";
 const ago = n => n === null || n === undefined ? "" : n === 0 ? "today" : n === 1 ? "yesterday" : n + " days ago";
@@ -133,7 +139,7 @@ async function load() {
 
 function render() {
   const d = DATA, c = d.counts || {}, t = d.thresholds;
-  const total = d.members.filter(m => m.state !== "stopped").length;
+  const total = d.members.filter(m => m.state !== "stopped" && m.state !== "test").length;
   $("lede").innerHTML = `Sign-up is ${d.open ? "open" : "closed"}${d.pending ? `, with <b>${d.pending}</b> waiting for approval` : ""}. <a href="/admin">Approvals</a>`;
   $("since").innerHTML = d.tracking_since
     ? `<b>Activity is counted from ${esc(day(d.tracking_since))}.</b> Anything a member did before that date is not shown, so "not connected yet" can include people who connected earlier and have not been back.`
@@ -166,9 +172,17 @@ function render() {
 
 function insights(d) {
   const i = d.insights || {tools: [], caught: [], shared: [], window_days: 90, sharing_on: 0, min_group: 5};
-  $("isub").textContent = "Last " + i.window_days + " days. A session reports how it ended; older sessions and sessions run from the zip do not, so the finished and stopped counts start low.";
-  $("irows").innerHTML = i.tools.map(x => `<tr><td><b>${esc(toolName(x.skill))}</b></td><td class="n">${x.starts}</td><td class="n">${x.finished}</td><td class="n">${x.stopped}</td><td>${x.stopped_at.length ? x.stopped_at.map(s => esc(s[0]) + " (" + s[1] + ")").join(", ") : ""}</td><td class="n">${x.fixes_per_report == null ? "" : x.fixes_per_report}</td></tr>`).join("")
-    || `<tr><td colspan="6">No session has reported how it ended yet.</td></tr>`;
+  const r = i.runs, k = i.rules || {}, left = i.test_accounts ? ` ${i.test_accounts} test account${i.test_accounts === 1 ? " is" : "s are"} left out.` : "";
+  const pct = n => r && r.runs ? Math.round(100 * n / r.runs) + "%" : "";
+  $("esub").textContent = r && r.runs
+    ? `Last ${i.window_days} days: ${r.runs} runs from ${r.starts} session starts. A run is one session from its start to how it ended. A member who comes back to the same session within ${k.resume_hours} hours, or within ${k.pause_days} days of pausing it, resumes that run, and a session that starts another one hands over, so neither counts as a drop-off. No report yet means it ended without saying how; a run started or resumed in the last ${k.in_progress_hours} hours is in progress.${left}`
+    : `No session has started in the last ${i.window_days} days.${left}`;
+  $("ends").innerHTML = r && r.runs ? [[r.finished, "finished", pct(r.finished)], [r.handed_off, "handed off to another session", pct(r.handed_off)], [r.paused, "paused, coming back", pct(r.paused)],
+    [r.stopped, "stopped part-way", pct(r.stopped)], [r.no_report, "no report yet", pct(r.no_report)], [r.in_progress, "in progress", pct(r.in_progress)], [r.resumed, "starts that resumed a run", ""]]
+    .map(([n, l, p]) => `<div><b>${n}</b><span>${esc(l)}${p ? " (" + p + ")" : ""}</span></div>`).join("") : "";
+  $("isub").textContent = "Per tool, the same runs. Most often stopped at groups each tool's fixed step ids; a label a session made up counts as other.";
+  $("irows").innerHTML = i.tools.map(x => { const u = x.runs || {}; return `<tr><td><b>${esc(toolName(x.skill))}</b></td><td class="n">${u.runs ?? ""}</td><td class="n">${u.finished ?? ""}</td><td class="n">${u.handed_off ?? ""}</td><td class="n">${u.paused ?? ""}</td><td class="n">${u.stopped ?? ""}</td><td class="n">${u.no_report ?? ""}</td><td class="n">${u.in_progress ?? ""}</td><td class="n">${u.resumed ?? ""}</td><td>${(u.stopped_at || []).length ? u.stopped_at.map(s => esc(s[0]) + " (" + s[1] + ")").join(", ") : ""}</td><td class="n">${x.fixes_per_report == null ? "" : x.fixes_per_report}</td></tr>`; }).join("")
+    || `<tr><td colspan="11">No session has reported how it ended yet.</td></tr>`;
   $("crows").innerHTML = i.caught.map(x => `<tr><td><b>${esc(toolName(x.skill))}</b></td><td>${esc(x.kind)}</td><td class="n">${x.count}</td></tr>`).join("") || `<tr><td colspan="3">Nothing reported yet.</td></tr>`;
   $("ssub").textContent = i.sharing_on + " member" + (i.sharing_on === 1 ? " has" : "s have") + " switched sharing on. Members only ever see a combined figure, and only when at least " + i.min_group + " members are behind it. These are what members reported, not a forecast.";
   $("srows").innerHTML = i.shared.map(x => `<tr><td><b>${esc(x.what)}</b></td><td class="n">${x.members}</td><td class="n">${x.middle}</td><td class="n">${x.from} to ${x.to}</td><td>${x.shown_to_members ? "Yes" : "Not yet"}</td></tr>`).join("")
@@ -179,14 +193,22 @@ function members() {
   const q = $("q").value.trim().toLowerCase();
   const rows = DATA.members.filter(m => (FILTER === "all" || m.state === FILTER) && (!q || (m.name + " " + m.email).toLowerCase().includes(q)));
   $("msub").textContent = rows.length + " of " + DATA.members.length + " shown.";
-  $("mrows").innerHTML = rows.map(m => `<tr><td><b>${esc(m.name || "(no name)")}</b><small>${esc(m.email)}${m.via ? " · " + esc(m.via) : ""}</small></td><td><span class="pill s-${m.state}">${STATES[m.state]}</span></td><td>${m.last_session ? esc(day(m.last_session)) + "<small>" + esc(ago(m.days_since_session)) + "</small>" : ""}</td><td class="n">${m.sessions}</td><td class="n">${m.tools_used}</td><td>${m.top_tool ? esc(toolName(m.top_tool)) : ""}</td></tr>`).join("")
-    || `<tr><td colspan="6">No one matches.</td></tr>`;
+  $("mrows").innerHTML = rows.map(m => `<tr><td><b>${esc(m.name || "(no name)")}</b><small>${esc(m.email)}${m.via ? " · " + esc(m.via) : ""}</small></td><td><span class="pill s-${m.state}">${STATES[m.state]}</span></td><td>${m.last_session ? esc(day(m.last_session)) + "<small>" + esc(ago(m.days_since_session)) + "</small>" : ""}</td><td class="n">${m.sessions}</td><td class="n">${m.tools_used}</td><td>${m.top_tool ? esc(toolName(m.top_tool)) : ""}</td><td><button class="ghost" type="button" data-t="${m.test ? "untest" : "test"}" data-e="${esc(m.email)}">${m.test ? "Count this account" : "Mark as test"}</button></td></tr>`).join("")
+    || `<tr><td colspan="7">No one matches.</td></tr>`;
+  $("tsub").textContent = "Mark as test: your own accounts and demo accounts. A test account is left out of every number on this page and in the digest" + (DATA.test_accounts ? ` (${DATA.test_accounts} now).` : ".");
 }
 
 $("go").addEventListener("click", () => { KEY = $("k").value.trim(); load(); });
 $("k").addEventListener("keydown", e => { if (e.key === "Enter") { KEY = $("k").value.trim(); load(); } });
 $("q").addEventListener("input", () => DATA && members());
 $("filters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; FILTER = b.dataset.f; render(); });
+$("mrows").addEventListener("click", async e => {
+  const b = e.target.closest("[data-t]"); if (!b) return;
+  b.disabled = true;
+  try { const r = await fetch("/admin/api", {method: "POST", headers: {Authorization: "Bearer " + KEY, "Content-Type": "application/json"}, body: JSON.stringify({email: b.dataset.e, decision: b.dataset.t})}); if (!r.ok) throw 0; }
+  catch (err) { alert("That did not work. Try again."); }
+  load();
+});
 if (KEY) load();
 </script>
 </body>

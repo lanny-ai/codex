@@ -61,7 +61,7 @@ Premium, not bonus: each stack item should be sellable on its own, and ideally w
    - **§3 Signature Offer** — offer name if it changed; the one belief; the value stack (item · standalone value) and total; investment; the guarantee's full wording; urgency (why now); the 60-second pitch replaced by the sixty-second cut if the member prefers it (never the ninety-second version: the Sales Conversations script and the Video Director read this field as sixty seconds; the ninety-second pitch stays in the deep-dive document); the deep-dive document name. Ask before replacing anything the Signature Offer session wrote that the member liked. Status `complete` if §3 was complete, otherwise `provisional`.
    - **§4** — the common enemy as the villain statement, if §4 has none (confirm first; that section belongs to another session).
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the leverage point: the one number from the million-dollar math that decides which path is real, and the session that moves it (usually the Lead Gen Machine or Offer Page Copy).
 
 ## Voice & Style Rules

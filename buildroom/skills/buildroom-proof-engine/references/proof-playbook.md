@@ -7,7 +7,7 @@ The founder's rule, from his own case-study loop: **a win isn't an asset until i
 1. **Trigger.** Any win signal: a first win in the first two weeks, a testimonial-shaped email, a result mentioned on a call, a number the client reports, a live comment at an event, a public review.
 2. **Capture.** Send the interview and the scoped permission ask. Ten minutes of the client's time, at most.
 3. **File.** One entry per story with its ID, origin, kind, the client's words, and permission with its scope.
-4. **Deploy.** Only once permission is `named` or `anonymous`: replace one composite or generic proof block with the real result. One story, one placement. While permission is pending, the story waits (a §13 row), and the weekly check deploys it when the answer comes.
+4. **Deploy.** Only once permission is `named` or `anonymous`: replace one placeholder or generic proof block with the real result. One story, one placement. While permission is pending, the story waits (a §13 row), and the weekly check deploys it when the answer comes.
 
 Run it weekly for ten minutes; the stories compound.
 
@@ -56,7 +56,7 @@ Every entry carries an **origin** (the class letter other Build Room tools read)
 - **D** a paid-program result: a client of the member's paid offer. The strongest proof for the offer, and **never presented as what a free event or free tool produces**. A first win in week two of a paid program is still D.
 - **E** an outside example: someone not the member's client, cited publicly. "What is possible in the world", never "what my clients get".
 - **H** the member's own counts and results, with the typical result beside them.
-- **X** a composite or illustration, labelled `[composite result based on typical client outcomes]` wherever it appears.
+- **X** not used. A composite, a "typical client" story or an invented illustration is never filed or written, labelled or not. Where an asset needs a story the member does not have yet, it carries the placeholder `[Client result goes here: get permission first]` until a real one is filed with permission. An X entry left in an older proof bank is not used.
 - **R** retired: on §1's retired-lines list, or a paraphrase of one. Never used.
 - **U** uncertain: who, what, when or the number is not confirmed, or the words have not been matched to their source. Not used until confirmed.
 
@@ -70,7 +70,7 @@ Every entry carries an **origin** (the class letter other Build Room tools read)
 - **Quotes are attributed to the thing they were about.** A quote about a training is not a quote about the paid program. The founder corrected his own offer page for exactly this.
 - **Every results claim carries what a typical client gets, or stays out.** Money, hours, clients, calls: all of them. The client's own number, never the member's estimate. [FTC: "results not typical" does not cure a misleading claim]
 - **A declined or withdrawn permission is respected forever.**
-- **Composites are always labelled.**
+- **No composites, labelled or not.** A missing story is the placeholder `[Client result goes here: get permission first]`, never an invented one.
 - **Material connections are disclosed.**
 - **No rewards for positive reviews**; a thank-you after the fact is fine, conditioning anything on a good word is not.
 - **Nothing on §18's never-say list**, and no retired line or paraphrase of one.
@@ -90,9 +90,8 @@ Scope decides the channel; origin decides the honesty of the claim. A story goes
 | Answer pages and service pages (Search & Answer Engine) | D or B, named or anonymous, with the typical result beside the number; H with typical result | `site` | Copied by ID into `search/answers/<slug>.md`; the page's gate requires the typical result in the same paragraph |
 | Launch Day 2 proof and invitation emails (Event Launcher) | A and B for a free event; D only labelled as a paid-program result; E as "what's possible" | `events` (and `emails` for the invitations) | The launch gate re-checks before the cart emails |
 | Sales calls (Sales Conversations) | Any `named` or `anonymous` story, in the member's words | `events` or `emails` (either shows the client expects it to be told) | Pending stories are not told |
-| Composites (X) | Anywhere a labelled illustration helps | none (no real person) | The label travels with the words |
 
-When the right origin or scope is missing, say so plainly and route to the honest alternative: the member's own story with a damaging admission, the method shown live, or H numbers with their typical result. Never stretch a story or a scope to fill the gap.
+When the right origin or scope is missing, say so plainly and route to the honest alternative: the member's own story with a damaging admission, the method shown live, H numbers with their typical result, or the placeholder `[Client result goes here: get permission first]` until a real story is filed. Never stretch a story or a scope to fill the gap.
 
 ## 7. Public reviews
 

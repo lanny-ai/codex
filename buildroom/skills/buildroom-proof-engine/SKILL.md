@@ -44,11 +44,11 @@ Draft the **interview** and the **scoped permission ask** (`proof-playbook.md` �
 
 ### Phase 3 — File
 
-One entry per story (`proof-bank.md`): the ID, before, the result (the client's number, timeframe and how it is measured), their verbatim words, the **origin** (A, B, D, E, H, X, R, U) and **kind**, the **permission** (named · anonymous · pending · declined · withdrawn) with its **scope** (site, emails, social, ads, video, events; name, company, photo), any material connection, the typical result to show beside it, the date and source, and which offer it proves. Pending stays pending until the client answers (a §13 row says so). Declined and withdrawn are respected forever.
+One entry per story (`proof-bank.md`): the ID, before, the result (the client's number, timeframe and how it is measured), their verbatim words, the **origin** (A, B, D, E, H, R, U; never X) and **kind**, the **permission** (named · anonymous · pending · declined · withdrawn) with its **scope** (site, emails, social, ads, video, events; name, company, photo), any material connection, the typical result to show beside it, the date and source, and which offer it proves. Pending stays pending until the client answers (a §13 row says so). Declined and withdrawn are respected forever.
 
 ### Phase 4 — Deploy
 
-**Only when permission is `named` or `anonymous` and the scope covers the channel.** Replace **one** generic or composite proof block with the real result: the offer page's proof section, email 3 of the follow-up, the landing page, a LinkedIn post, an ad, the Day 2 proof slot of a launch. One story, one placement. Copy the entry by ID into the owning tool's view (Offer Page Copy, Copy Engine, Ad Studio, Video Director, LinkedIn Engine, Event Launcher), with its origin, permission, scope and material connection; show the client the wording in place if they asked to see it; record the placement under `placed`. A pending story gets a §13 row and is deployed in the weekly check once the answer arrives.
+**Only when permission is `named` or `anonymous` and the scope covers the channel.** Replace **one** placeholder or generic proof block with the real result: the offer page's proof section, email 3 of the follow-up, the landing page, a LinkedIn post, an ad, the Day 2 proof slot of a launch. One story, one placement. Copy the entry by ID into the owning tool's view (Offer Page Copy, Copy Engine, Ad Studio, Video Director, LinkedIn Engine, Event Launcher), with its origin, permission, scope and material connection; show the client the wording in place if they asked to see it; record the placement under `placed`. A pending story gets a §13 row and is deployed in the weekly check once the answer arrives.
 
 ### Phase 5 — Business File update
 
@@ -57,18 +57,18 @@ One entry per story (`proof-bank.md`): the ID, before, the result (the client's 
 - §18 and §19 are shared with the Ad Studio and the Video Director: put this skill's status at the end of the lines it writes and leave each section's own status line to the session that owns it unless it was empty.
 - **§13** — one `captured` row for each story still pending permission or waiting on a number, pointing to `proof/` and its ID; update an existing row for the same story or ask instead of adding another.
 - **§8** — one row; ask for the 1–5 rating.
-- Emit the entire updated file with the "what changed" summary.
+- Show only what changed, as the protocol's ending says. Never print the whole file.
 
 ## Voice & Style Rules
 
 - One question at a time. The member's clients are never contacted by the skill; the member sends every ask.
 - Verbatim means verbatim. Tidy spelling only; cuts shown with `[…]`; never improve a quote.
-- In the session, say which origin, permission and scope every story carries whenever it is shown to the member (never on the public asset itself, apart from a composite's label and a material-connection disclosure).
+- In the session, say which origin, permission and scope every story carries whenever it is shown to the member (never on the public asset itself, apart from a material-connection disclosure).
 - Never promise what a story will do for conversion.
 
 ## What This Skill Does NOT Do
 
-- Invent, embellish or combine stories; write a composite without the `[composite result based on typical client outcomes]` label; present a paid-program result as a free-event result; attribute a quote to something it was not about.
+- Invent, embellish or combine stories, or write a composite, a "typical client" story or any testimonial, quote, result or case nobody gave, labeled or not (where a story is missing, the asset keeps the placeholder `[Client result goes here: get permission first]`); present a paid-program result as a free-event result; attribute a quote to something it was not about.
 - Use a result the client has not given a number for, any results claim without the typical result beside it, or a story outside the scope the client agreed to.
 - Use anything declined, anything on §18's never-say list, or a retired line.
 - Record a testimonial video (Video Director), write the page or email that carries the proof (the owning tool does), or offer rewards for positive reviews.

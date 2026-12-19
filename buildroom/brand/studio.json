@@ -671,20 +671,6 @@
     },
     {
       "file": "buildroom/skills/buildroom-os/references/roadmap.md",
-      "find": "The founder's Watcher Master (Obsidian month, week 3):",
-      "to": "The founder's Watcher Master:",
-      "count": 1,
-      "why": "Describes the live program (weekly sessions on a calendar). Studio is self-serve."
-    },
-    {
-      "file": "buildroom/skills/buildroom-os/references/roadmap.md",
-      "find": "The Obsidian + Claude Code second brain (June month, weeks 1, 2 and 4):",
-      "to": "The Obsidian + Claude Code second brain:",
-      "count": 1,
-      "why": "Describes the live program (weekly sessions on a calendar). Studio is self-serve."
-    },
-    {
-      "file": "buildroom/skills/buildroom-os/references/roadmap.md",
       "find": "From community member Jenn: PROJECT,",
       "to": "Created by Jenn, and credited to her: PROJECT,",
       "count": 1,
