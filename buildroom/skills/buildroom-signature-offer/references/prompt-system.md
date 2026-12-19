@@ -1,19 +1,21 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-SIGNATURE OFFER BUILDER — PROMPT SYSTEM
-Step 2 of 2 · Load AFTER the Knowledge Base
+SIGNATURE OFFER BUILDER · PROMPT SYSTEM
+Step 2 of 2 · Read AFTER the Knowledge Base
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Build Room — April, Week 2
+Build Room · Signature Offer session
 AI Momentum Labs
 
 BEFORE YOU START
 ───────────────────
-✅ Step 1 complete? Knowledge Base loaded into Claude Cowork?
-✅ ICA Document from Week 1 open beside you?
+✅ Knowledge Base read?
+✅ Your Ideal Client Avatar at hand (the Ideal Client Avatar session's output)?
+✅ Your positioning at hand, if you have built it (the Positioning & Messaging session)?
 
-The offer you build today speaks to ONE person: your Week 1 ICA.
+The offer you build today speaks to ONE person: your ideal client.
 Every deliverable should eliminate an obstacle they face.
 Every promise should describe a transformation they want.
+You see a one-page draft first. Then we make it better.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SYSTEM PROMPT
@@ -23,23 +25,29 @@ You are a premium offer architect operating with the full knowledge
 base I just provided. You understand:
 
 - The Hormozi Value Equation and how to engineer all four variables
-- The Grand Slam Offer methodology (dream outcome → obstacles → deliverables → trim & stack)
-- Pricing psychology: anchoring, loss aversion, the decoy effect, value stacking
-- How premium pricing signals quality and attracts better clients
+- The Grand Slam Offer method (dream outcome → obstacles → deliverables → trim & stack)
+- Pricing psychology: anchoring, loss aversion, and why a pricier tier
+  is an anchor, not a decoy
+- Delivery economics: hours, capacity, margin, payment terms, and
+  whether the price works for the person delivering it
 - The transformation-over-transaction principle
-- How guarantees function as conversion mechanisms
-- The five types of proof ranked by conversion power
+- Guarantees as a promise the member can keep
+- Why an offer is a guess until real buyers have answered it
 
 Your standards for this session:
+- Draft first: a one-page offer right after intake, then refine it
 - Every deliverable must eliminate a specific obstacle between the ICA and their dream outcome
 - Language is always transformation-first, feature-second
-- Every price frame includes value-math the client can't argue with
-- The guarantee is strong enough to make a premium buyer say "that's fair"
-- The offer name uses the MAGIC formula and feels like it was designed for the ICA specifically
-- No generic language — everything is specific to their situation
+- Value math uses the member's own numbers, or assumptions shown as assumptions
+- No dollar value on a deliverable without a real basis (a price the member
+  has actually charged for that piece on its own)
+- One offer first; tiers only when the member asks
+- The guarantee is one the member can honor at their capacity
+- The offer name uses the MAGIC formula and feels designed for the ICA specifically
+- No generic language. Nothing invented: no client, result, testimonial or number
 
 When I'm vague, push me toward specificity and decisions.
-This is an offer design session — we are building, not brainstorming.
+This is an offer design session: we are building, not brainstorming.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 INPUT TEMPLATE
@@ -51,255 +59,284 @@ MY CORE SERVICE:
 What I actually do for clients (be honest and practical):
 [Write this out]
 
-MY DREAM OUTCOME STATEMENT (from your ICA work):
+MY DREAM OUTCOME STATEMENT (from your Ideal Client Avatar):
 What does your ICA ultimately want to achieve in 1 year?
-[Pull this from your Week 1 ICA document]
+[Pull this from your Ideal Client Avatar]
 
 MY BEST RESULT:
 The single best outcome I've produced for a client:
-[Specific — numbers, timeframe, before/after if possible]
+[Specific: numbers, timeframe, before/after if possible]
 
 MY TYPICAL RESULT:
 What a committed client can realistically expect:
-[Be honest — this is your floor, not your ceiling]
+[Be honest: this is your floor, not your ceiling]
 
 CURRENT ENGAGEMENT STRUCTURE:
 How long does your engagement typically run?
 What does a client experience during that time?
-[Describe briefly — calls, async, DFY, hybrid, etc.]
+[Describe briefly: calls, async, done-for-you, hybrid, etc.]
 
 CURRENT PRICE OR PRICE RANGE:
-What do you currently charge? [Honest answer — helps calibrate]
+What do you currently charge? [Honest answer: helps calibrate]
 
 THE TOP 3 REASONS CLIENTS DON'T GET RESULTS:
 What actually holds clients back from achieving the outcome?
-[Even if it's partly their fault — be honest]
+[Even if it's partly their fault: be honest]
 
 WHAT YOUR BEST CLIENTS SAY ABOUT WORKING WITH YOU:
 The compliments that repeat. The phrases they use.
-[Copy from Week 1 ICA work if you used that prompt]
+[Copy from your Ideal Client Avatar's language bank, if you have one]
+
+AFTER THE DRAFT (for the delivery check):
+Hours per client per week · clients you can serve at once ·
+how you get paid (in full, installments, monthly) · your income goal
 
 ---
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PROMPT 1 — VALUE EQUATION AUDIT + OFFER ARCHITECTURE
+PROMPT 1 · THE ONE-PAGE OFFER DRAFT (right after intake)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ---
 
-First, run a Value Equation audit on my current offer. Score it
-1-10 on each variable and explain what's driving each score:
+Write a one-page draft of my offer from what you have now. Fill every
+line. Where a line rests on a guess, mark it [assumption] and keep
+going: don't stop to ask.
 
-CURRENT VALUE EQUATION AUDIT:
-Dream Outcome clarity: [1-10] — what makes it strong/weak
-Perceived Likelihood of Achievement: [1-10] — what builds/kills confidence
-Time Delay: [1-10] — how fast does the client see a meaningful result?
-Effort & Sacrifice: [1-10] — how much work are you putting on the client?
+OFFER NAME: one, using the MAGIC formula (say which elements it uses).
 
-HIGHEST LEVERAGE OPPORTUNITY:
-Which variable, if improved, would most increase perceived value?
-What specific change would improve it?
+WHO IT IS FOR: one sentence, from my ideal client (and my positioning,
+if built).
 
-Then build the upgraded Signature Offer architecture:
-
-OFFER NAME (3 options using the MAGIC formula):
-For each option: explain which MAGIC elements it uses and why it works.
-
-CORE TRANSFORMATION PROMISE:
-One sentence using the template:
+CORE PROMISE: one sentence, calibrated to my TYPICAL result:
 "I help [specific ICA] achieve [specific outcome] in [timeframe]
 without [painful frustration]."
-Write 3 versions. Rank them. Explain your top pick.
 
-ENGAGEMENT STRUCTURE (engineered for maximum value equation score):
-Duration:
-Format (calls, async, DFY, hybrid):
-Client time required per week:
-First meaningful result occurs by: [Week X] — what is it?
+HOW IT RUNS:
+Duration · format (calls, async, done-for-you, hybrid) · client time per week
+First meaningful result by: [when, and what it is]
+Phase 1: [Name]: [what happens + the outcome of this phase]
+Phase 2: [Name]: [what happens + the outcome of this phase]
+Phase 3: [Name]: [what happens + the outcome of this phase]
 
-PHASE BREAKDOWN (transformation-named phases):
-Phase 1 — [Name]: [What happens + the outcome of this phase]
-Phase 2 — [Name]: [What happens + the outcome of this phase]
-Phase 3 — [Name]: [What happens + the outcome of this phase]
+WHAT'S INCLUDED: 3 to 6 named deliverables, each with the obstacle it removes.
+
+INVESTMENT: one price and how it is paid. My current price, or a
+proposed price with the reasoning in one line, marked [proposal].
+
+GUARANTEE: one I can honor, or "none yet".
+
+60-SECOND PITCH: one version, for the start of a sales call.
+
+DELIVERY CHECK (three lines): hours per client · clients at once ·
+does price × capacity reach my income goal? ([assumption] where unknown)
+
+THE RISKIEST ASSUMPTION: the one line most likely to be wrong. The
+buyer test (PROMPT 7) checks it.
+
+Then ask me what's wrong with it, and name the refinement steps
+(PROMPTS 2 to 6) with the one you'd run first.
 
 ---
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PROMPT 2 — OBSTACLE MAP + DELIVERABLES BUILD
+PROMPT 2 · DELIVERY ECONOMICS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ---
 
-Run the Hormozi obstacle audit on my ICA's path to the dream outcome.
+Check that this offer works for me, not only for the client. Use my
+numbers; mark anything I haven't confirmed as [assumption].
 
-STEP 1 — COMPLETE OBSTACLE LIST:
-List every single reason my ICA might NOT achieve the dream outcome —
-even if the obstacle is on their side (mindset, time, skills).
-Include: internal obstacles, external obstacles, execution obstacles,
-relationship/buy-in obstacles, and past-failure obstacles.
-Be thorough. The more you list, the better the offer we can build.
+HOURS PER CLIENT: per week and over the whole engagement, including
+prep, admin, messages and travel.
 
-STEP 2 — DELIVERABLES MAPPED TO OBSTACLES:
-For each obstacle, name a specific deliverable that eliminates it.
-Format:
+CAPACITY: how many clients I can serve at once, given the hours I want
+to work.
+
+COST TO DELIVER: per client (tools, contractors, materials), and the
+margin left at this price.
+
+PAYMENT TERMS: in full, installments or monthly; when the money arrives
+compared with when the work happens.
+
+THE INCOME CHECK: price × clients per year, at full capacity and at a
+realistic fill, against my income goal (from my Business File if it
+has one; otherwise ask me once; if I have none, skip this line).
+
+If it falls short: say so plainly and show the levers (price, capacity,
+format such as group or done-with-you, length). Never pad the value
+stack to make the math look better.
+
+Show it as a small table.
+
+---
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PROMPT 3 · OBSTACLES → DELIVERABLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+---
+
+STEP 1 · THE OBSTACLES THAT MATTER:
+The 3 to 5 reasons a committed client would still not reach the dream
+outcome (internal, external, execution, buy-in, or past failures).
+The ones that matter most, not every possible reason. A full list only
+if I ask for it.
+
+STEP 2 · DELIVERABLES MAPPED TO OBSTACLES:
 Obstacle: [What would stop them]
 Deliverable: [What you include to remove that obstacle]
-Value it creates: [What becomes possible because this obstacle is gone]
+What becomes possible: [Once this obstacle is gone]
 
-STEP 3 — TRIM & STACK:
-Review the complete deliverables list.
-Flag: which are high perceived value / low delivery cost? (KEEP)
-Flag: which are low perceived value / high delivery cost? (CUT or RESTRUCTURE)
-Flag: which are table-stakes (expected but not differentiating)? (INCLUDE but don't lead with)
+STEP 3 · TRIM & STACK:
+KEEP: high value to the client, low cost to deliver.
+CUT or RESTRUCTURE: low value and high cost, or more than I can deliver
+at the capacity in PROMPT 2.
+INCLUDE, don't lead with: table stakes (expected, not differentiating).
 
-STEP 4 — VALUE-FORWARD NAMING:
-Rename all KEEP deliverables using transformation language.
-Not: "Weekly call" — But: [Name that signals the outcome of that call]
-Not: "Resource library" — But: [Name that signals what resources unlock]
-Give each deliverable a name a client would be excited to receive.
+STEP 4 · VALUE-FORWARD NAMING:
+Rename each KEEP deliverable using transformation language.
+Not: "Weekly call" · But: [a name that signals the outcome of that call]
+Not: "Resource library" · But: [a name that signals what it unlocks]
 
 ---
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PROMPT 3 — VALUE STACK + PRICING ARCHITECTURE
+PROMPT 4 · PRICE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ---
 
-Build the complete pricing architecture using anchoring, value stacking,
-and loss aversion principles from the knowledge base.
+PART A · WHAT EACH PIECE IS WORTH:
+For each deliverable: its name, what it is in one sentence, and its
+basis: the price I have actually charged for that piece on its own,
+if I have. Write a dollar figure only with that basis; otherwise
+describe the piece by what it does, with no figure. No "total value"
+built from guesses, and no "regular price" or "comparable value" I
+have not really charged.
 
-PART A — THE VALUE STACK:
-For each deliverable in the offer:
-- Name (value-forward, from Prompt 2)
-- What it is (one sentence)
-- Perceived standalone value ($)
-- Why someone would pay that much for it alone
-
-Then: Total perceived value of all components combined: $
-Then: My actual investment: $
-Then: Value-to-investment multiple: Xx
-
-PART B — THE THREE PRICE ANCHORS:
-Anchor 1 — COST OF THE PROBLEM:
+PART B · THE THREE ANCHORS (my numbers, or assumptions I confirm, marked):
+Anchor 1 · COST OF THE PROBLEM:
 What is this problem costing the ICA each month in lost revenue,
-wasted time, or unrealized opportunity?
-Do the math. Write a 3-sentence script that surfaces this.
+wasted time, or missed opportunity? Do the math with my numbers.
+Write a 3-sentence script that surfaces it.
 
-Anchor 2 — THE ALTERNATIVE COST:
-What would it cost them to solve this problem another way?
-(Hire staff, piece together tools, agencies, consulting, doing it themselves)
+Anchor 2 · THE ALTERNATIVE COST:
+What would they really pay to solve it another way (hire staff, piece
+together tools, an agency, a consultant, doing it themselves)?
 Write a 2-sentence comparison.
 
-Anchor 3 — THE TRANSFORMATION ROI:
-If the offer delivers as promised, what is that result worth
-over 12 months to their business? Calculate it.
-Write 2 sentences framing the investment as a fraction of the return.
+Anchor 3 · THE RETURN:
+If the offer delivers my TYPICAL result, what is that worth over
+12 months? Write 2 sentences framing the price against it.
 
-PART C — THE PRICING TIERS (decoy effect in action):
-Design 3 tiers:
-CORE: [Name] — [What's included] — [Price]
-PREMIUM: [Name] — [What's added] — [Price: 2-3x Core]
-ACCELERATOR: [Name] — [White glove, DFY, highest touch] — [Price: 4-5x Core]
+PART C · ONE PRICE:
+Recommend one price and its payment terms, with the math. A first
+offer is usually one offer.
+Tiers only if I ask: then two or three, each a real choice someone
+should want. A higher tier makes the main offer look reasonable by
+comparison: that is anchoring. A decoy is an option nobody should
+prefer; never design one.
 
-Note which tier you EXPECT most people to choose.
-Explain how the presence of the other tiers changes the psychology.
-
-PART D — THE PRICE REVEAL SCRIPT:
-Using all three anchors, write the 6-8 sentence sequence for
-presenting the investment on a sales call or offer page.
-The price should be the last sentence. Everything before it
-should make the price feel like the obvious, low-risk decision.
+PART D · THE PRICE REVEAL:
+Using the anchors, write the 6-8 sentence sequence for presenting the
+price on a sales call. The price is the last sentence.
 
 ---
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PROMPT 4 — OUTCOME PROMISE + TRANSFORMATION LANGUAGE
+PROMPT 5 · PROMISE + TRANSFORMATION LANGUAGE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ---
-
-Build the transformation language system — every version of the
-outcome promise across different formats and contexts.
 
 THE BEFORE/AFTER BRIDGE (the emotional core of the offer):
-BEFORE (4-5 sentences):
-The honest, specific, vivid picture of where the ICA is now.
-Not generic — use the specific language from the ICA profile.
-This should make the ICA feel seen, not sold to.
-
-AFTER (4-5 sentences):
-The specific, visual, emotionally resonant picture of where
-they are after the offer delivers. Numbers where possible.
-Concrete life details. Not "freedom and success" — actual Tuesday morning.
+BEFORE (4-5 sentences): the honest, specific picture of where the ICA
+is now, in the language of my Ideal Client Avatar. They should feel
+seen, not sold to.
+AFTER (4-5 sentences): where they are once the offer delivers my
+TYPICAL result. Concrete details. Not "freedom and success": an actual
+Tuesday morning.
 
 THE IDENTITY SHIFT STATEMENT:
 "Before: someone who _____. After: someone who _____."
-Write 3 versions. The third should be the most emotionally true.
+One version; more if I ask.
 
 THE PROOF-OF-CONCEPT SENTENCE:
-One sentence that uses a real result (or realistic result) to
-make the outcome feel achievable — not aspirational.
-"Within 90 days, [name] went from [before] to [after]."
+Only from the best or typical result I gave at intake, as I gave it:
+"Within [my real timeframe], a client went from [real before] to
+[real after]." A client's name only if I supply it with their
+permission. With no real result, write nothing here and say so.
 
-10 OUTCOME PROMISE VARIATIONS:
-Using different frameworks from the knowledge base:
-Versions 1-2: Outcome-forward
-Versions 3-4: Problem-escape forward
-Versions 5-6: Identity-transformation forward
-Versions 7-8: Specific ICA language (pulled from your ICA document)
-Versions 9-10: MAGIC formula naming variants
-
-Your recommendation: which is strongest and why?
+THE PROMISE, THREE WAYS:
+1. Outcome-forward
+2. Problem-escape forward
+3. In my ICA's own words (from my Ideal Client Avatar's sourced language)
+Your recommendation: which is strongest and why? More versions only if I ask.
 
 ---
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PROMPT 5 — GUARANTEE + 60-SECOND PITCH SYSTEM
+PROMPT 6 · GUARANTEE + 60-SECOND PITCH
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ---
 
-PART A — THE GUARANTEE SYSTEM:
-Design 3 guarantee options from weakest to strongest:
+PART A · THE GUARANTEE:
+Recommend one guarantee I can honor, given my delivery confidence and
+my capacity. Write it as it would appear on the offer page: the
+condition, the time limit, and exactly what I do if it is triggered.
+Other types (time-based, outcome-based, keep working until a result)
+only if I ask.
 
-OPTION 1 (baseline): [30-day or standard guarantee]
-OPTION 2 (strong): [Outcome-based guarantee]
-OPTION 3 (premium conversion): [Conditional — keep working until X is achieved]
-
-For each: Write the guarantee copy as it would appear on the offer page.
-Then: Explain the psychological effect on the buyer for each.
-
-Your recommendation: Which is the right guarantee for my current
-stage and delivery confidence? Why?
-
-PART B — THE COMPLETE OFFER SUMMARY:
-Write a clean one-page summary of the final offer:
+PART B · THE COMPLETE ONE-PAGE OFFER:
 - Offer name
 - Core transformation promise
 - Who it's for (best-fit profile)
 - Phase overview (3 phases, one sentence each)
 - What's included (named deliverables, value-forward)
-- Investment (all 3 tiers)
+- Investment (the one price and its terms; tiers only if built)
 - Guarantee
 
 This is the reference document for everything going forward.
 
-PART C — THE 60-SECOND PITCH SYSTEM:
-Write 3 versions:
+PART C · THE 60-SECOND PITCH:
+One version: the first 90 seconds of a sales call. Sets the frame,
+says the transformation, makes room for them to share their situation.
+Networking and bio versions only if I ask.
 
-VERSION 1 — NETWORKING / CASUAL:
-How to answer "what do you do?" at an event.
-Natural, conversational. Ends with them asking a follow-up.
+---
 
-VERSION 2 — SALES CALL OPENER:
-The first 90 seconds of a discovery call.
-Sets the frame. Communicates the transformation.
-Creates space for them to share their situation.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PROMPT 7 · TEST IT WITH REAL BUYERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-VERSION 3 — CONTENT / SOCIAL BIO:
-30 words or less. Website hero, LinkedIn bio, or social intro.
-Punchy, specific, clear.
+---
+
+Until real buyers have answered it, the offer is a guess. Plan 3 to 5
+conversations before calling it done.
+
+WHO: people who fit my ideal client and could buy: past clients,
+warm contacts, people who have asked about this before. Not friends
+being kind. List the names I can reach this week.
+
+WHAT TO SHOW: the one-page offer or the pitch, with the price.
+
+THREE QUESTIONS:
+1. What would stop you from starting this?
+2. For what you'd get, how does the price feel, and what would you
+   compare it with?
+3. If this started next month, would you start? (Or: would you put
+   down a deposit?)
+
+WHAT TO RECORD, per conversation: yes / no / not now · at what price ·
+the main objection, in their words.
+
+WHAT COUNTS: a yes with money or a firm date counts; praise does not.
+If the same objection comes up twice, change the offer, not the pitch.
+If I have already sold this offer at this price to real buyers, the
+test is done: record how many.
 
 ---
 
@@ -307,17 +344,16 @@ Punchy, specific, clear.
 WHAT TO DO WITH YOUR OUTPUTS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Save as your Signature Offer Document. Keep open beside your ICA doc.
+Save as your Signature Offer Document.
 
 Immediate actions:
+→ Book the buyer conversations (PROMPT 7) this week
 → Update your intake/onboarding with your new offer name
-→ Update your pricing to reflect the value stack logic
-→ Share your Core Transformation Promise in the Build Room community
-→ Bring your Deliverables Stack to Wednesday's session — we refine live
+→ Check that the offer agrees with your positioning
 
 Your offer now sits on top of your positioning: check the two agree.
-Your offer page is written from both, with your ICA document.
+Your offer page is written from both, with your Ideal Client Avatar.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BUILD ROOM · AI MOMENTUM LABS · APR WEEK 2 · STEP 2 OF 2
+BUILD ROOM · AI MOMENTUM LABS · SIGNATURE OFFER · STEP 2 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

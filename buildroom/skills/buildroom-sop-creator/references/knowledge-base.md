@@ -3,7 +3,7 @@ KNOWLEDGE BASE: SOP CREATION & SYSTEMS DOCUMENTATION
 World-Class Frameworks, Research & Best Practices
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Build Room — September, Week 1 | Step 1 of 2
+Build Room · SOP Creator session | Step 1 of 2
 AI Momentum Labs
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -374,7 +374,7 @@ Variance is scored but NOT multiplied in — it selects the format:
 THE PARETO RULE FOR SOPs
 In most service businesses, three to five processes generate the
 large majority of recurring errors and owner interruptions. Those
-are the month's work. Everything else waits.
+come first. Everything else waits.
 
 THE FOUR USUAL SUSPECTS in service businesses — start here unless
 the member's own triage says otherwise:
@@ -409,7 +409,7 @@ A franchise sells its operations manual. That is literally the
 product. The same logic applies to a service business at exit:
 a business whose processes live in the owner's head is a job for
 sale, and priced like one. A business with a working operations
-manual is an asset. Members should understand that this month's
+manual is an asset. Members should understand that this
 work compounds into enterprise value, not just convenience.
 
 THE MICHIGAN ICU PATTERN — simple beats sophisticated
@@ -461,10 +461,10 @@ cannot be scheduled, quoted, staffed, or delegated with confidence.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: SEPT_W1_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BUILD ROOM · AI MOMENTUM LABS · SEP WEEK 1 · STEP 1 OF 2
+BUILD ROOM · AI MOMENTUM LABS · SOP CREATOR · STEP 1 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

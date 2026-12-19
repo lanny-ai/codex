@@ -1,6 +1,6 @@
 # The Complete Gary Halbert Writing System
 
-> **Structure only.** Every figure, name, guarantee, deadline and count of places in this reference is an example of a pattern from someone else's copy. Never reuse one, and never invent one to fill the pattern. A member's copy uses only their own numbers, their own clients' stories with permission, the guarantee their offer really carries and deadlines that are true. Where they have nothing real for a slot, leave a visible `[PROOF NEEDED: …]` note and say so.
+> **Structure only.** Every figure, name, guarantee, deadline and count of places in this reference is an example of a pattern from someone else's copy, and a `[bracketed]` slot is a placeholder for the member's real detail. Never reuse one, and never invent one to fill the pattern. A member's copy uses only their own numbers, their own clients' stories with permission, the guarantee their offer really carries and deadlines that are true. No composites: a testimonial or a client story comes from one real person who had that experience. Where they have nothing real for a slot, leave a visible `[PROOF NEEDED: …]` note and say so.
 
 This reference contains the deep tactical knowledge behind Gary Halbert's copywriting method. Read this when you need the full detail behind any principle referenced in the main SKILL.md.
 
@@ -19,19 +19,20 @@ This reference contains the deep tactical knowledge behind Gary Halbert's copywr
 12. The P.S. System
 13. Visual Formatting for Readability
 14. The Halbert Sales Funnel
-15. Adapting Halbert to the 45-65 Business Owner Demographic
+15. Adapting Halbert to Established Business Owners
 16. Common Mistakes and How to Fix Them
+17. Sources
 
 ---
 
 ## 1. Research and Preparation
 
-Halbert's copywriting process was 80% research, 20% writing. He created what he called a "fact sheet" before writing any copy. This document contained every possible selling angle, benefit, feature, proof element, objection, and competitive advantage.
+Halbert's copywriting process was mostly research, then writing. He created what he called a "fact sheet" before writing any copy. This document contained every possible selling angle, benefit, feature, proof element, objection, and competitive advantage.
 
 **The Fact Sheet includes:**
 - Every feature of the product/service and its corresponding benefit chain
 - The #1 transformation or result customers experience
-- All available proof: testimonials (with names, locations, specific results), case studies, before/after data, credentials, media mentions, awards
+- All available proof: testimonials (real people, with their permission: names, locations, specific results), case studies, before/after data, credentials, media mentions, awards
 - Competitive landscape: what alternatives exist, why this is different/better
 - Target audience profile: demographics, psychographics, specific language they use, forums they visit, complaints they voice, dreams they express
 - Objections: every reason someone might say "no" and the counter-argument
@@ -120,17 +121,17 @@ Halbert considered the headline the single most important element of any piece o
 - Promises a benefit OR triggers intense curiosity (ideally both)
 - Feels like news, a personal message, or a fascinating discovery (NOT like advertising)
 
-**The 4 U's Framework for Headlines:**
-1. **Urgency** - Is there a time-sensitive element?
+**The 4 U's checklist for headlines and bullets** (not Halbert's own: it comes from Michael Masterson and Bill Bonner, and is taught by AWAI, the American Writers & Artists Institute):
+1. **Urgency** - Is there a real reason to want it now?
 2. **Usefulness** - Does it promise something the reader can use?
 3. **Uniqueness** - Is it saying something they haven't heard before?
-4. **Ultra-specificity** - Does it include concrete details (numbers, timeframes, names)?
+4. **Ultra-specificity** - Does it include concrete, true details (numbers, timeframes, names)?
 
-The more U's your headline hits, the stronger it performs.
+A headline that hits more of the four is usually stronger; use it as a checklist, not a score.
 
 **Halbert's headline creation process:**
 1. Write at least 20-30 headline variations
-2. Test them against the 4 U's
+2. Check them against the 4 U's
 3. Read each one imagining you're the prospect scanning a newspaper or inbox
 4. The winner should create an almost involuntary need to read the next line
 
@@ -138,8 +139,8 @@ The more U's your headline hits, the stronger it performs.
 - **The "Amazing Secret" structure**: "The Amazing [Thing] Secret of a [Character] from [Place]" - combines curiosity with specificity and story
 - **The "Desperate Nerd" technique**: Use an underdog character to prove accessibility ("If this person can do it, surely I can too")
 - **The "How To" with a kicker**: "How to [Benefit] Without [Sacrifice/Pain]"
-- **The call-out**: Start by identifying the exact reader ("Attention: Business owners over 45 who are tired of chasing leads")
-- **The question hook**: "Did you know that [Surprising Fact]?"
+- **The call-out**: Start by identifying the exact reader by their situation ("Attention: owners of established service businesses who are tired of chasing leads"). Never call out the reader's age or another personal attribute: in an ad, Meta's policy does not allow content that asserts or implies them, and in any piece it reads as presumptuous.
+- **The question hook**: "Did you know that [a surprising fact the member can source]?"
 
 ---
 
@@ -151,7 +152,7 @@ The opening paragraph must continue the momentum of the headline. If the headlin
 
 **The Story Lead:**
 Jump into a story immediately. No throat-clearing, no "Dear Friend, I'm writing to tell you about..." Just drop the reader into a scene.
-Example: "Three years ago, I was sitting in my car in a Walmart parking lot, $47,000 in debt, wondering how I was going to make rent..."
+Shape: "[When it happened], I was [where the member really was], [the real problem, in one concrete detail], wondering [the question they really asked themselves]..." The story is the member's own and true. Never a made-up hardship or a borrowed one.
 
 **The Direct Address:**
 Speak directly to the reader's situation with empathy and specificity.
@@ -159,26 +160,26 @@ Example: "You try everything. You watch the YouTube videos. You buy the courses.
 
 **The Startling Fact:**
 Open with something surprising that reframes the reader's understanding.
-Example: "97% of businesses that invest in AI this year will see zero ROI. Not because AI doesn't work. Because they're doing it completely wrong."
+Shape: "[A real figure, from a source the member can name]. Not because [the thing] doesn't work. Because [the real reason]." Only a figure the member can source; never an invented statistic. With no real figure, use a surprising true observation from the member's own work instead.
 
 **The Question Hook:**
 Ask a question the reader cannot help but answer internally.
-Example: "What would your business look like if you woke up every single morning to 10 new qualified prospects already on your calendar?"
+Shape: "What would your [week, business, evenings] look like if [the outcome the member's clients really get]?"
 
 **The "If/Then" Qualifier:**
-Self-select the reader and make a bold promise.
-Example: "If you're a business owner between 45 and 65 who's built something real but feels like you're leaving money on the table, the next 7 minutes could change everything."
+Self-select the reader by their situation, never their age, and make a promise the offer can keep.
+Shape: "If you've built [the reader's real situation] but [the pain in their words], the next [real length] minutes are for you."
 
 ---
 
 ## 6. Story Architecture
 
-Halbert used stories not as decoration but as the primary selling mechanism. About 80% of his best ads were built around stories. The story does the selling so the product reveal feels natural.
+Halbert used stories not as decoration but as the primary selling mechanism. Many of his best-known ads were built around stories. The story does the selling so the product reveal feels natural.
 
 **The Halbert Story Arc for Sales Copy:**
 
 **Act 1 - The Relatable Setup (Identification)**
-Introduce a character the reader can see themselves in. This character has the SAME problem the reader has. The character should be relatable or even an underdog - someone who started with fewer advantages than the reader. This is critical because it says: "If this person could do it, you definitely can."
+Introduce a character the reader can see themselves in: the member, or a real client who gave permission, never an invented or composite person. This character has the SAME problem the reader has. The character should be relatable or even an underdog - someone who started with fewer advantages than the reader. This is critical because it says: "If this person could do it, you definitely can."
 
 **Act 2 - The Struggle (Agitation)**
 Show the character trying and failing with the common solutions. This mirrors the reader's own experience and builds empathy. Raise the stakes: what happens if this problem isn't solved? What gets worse?
@@ -187,7 +188,7 @@ Show the character trying and failing with the common solutions. This mirrors th
 The character stumbles upon, is introduced to, or discovers an unusual solution. This is where the unique mechanism of the product enters the story. The discovery should feel serendipitous or surprising, not planned.
 
 **Act 4 - The Transformation (Proof)**
-Show the character's life AFTER the discovery. Paint it vividly. Use specific details. This is future pacing - helping the reader see and FEEL what their life could be like. Include specific numbers, timeframes, and measurable results.
+Show the character's life AFTER the discovery. Paint it vividly. Use specific details. This is future pacing - helping the reader see and FEEL what their life could be like. Include the specific numbers, timeframes, and measurable results the character really got, and say what most clients get if this result is better than typical.
 
 **Act 5 - The Invitation (The Bridge)**
 Transition from the story to the offer. The product or service is revealed as the vehicle for the same transformation. The reader is invited (not pressured) to experience the same result. "And that's exactly why I'm writing to you today..."
@@ -209,7 +210,7 @@ Halbert sometimes structured entire ads as if they were news articles or editori
 1. Write a headline that reads like a news headline (not an ad headline)
 2. Open with a journalistic lead (who, what, where, when, why)
 3. Tell the story in third-person or as reported fact
-4. Include "quotes" from the subject, experts, or satisfied customers
+4. Include real quotes from the subject, experts, or satisfied customers (with permission; never a made-up quote)
 5. Provide specific data and evidence throughout
 6. Build to the revelation of the product/service as the newsworthy element
 7. End with how the reader can learn more or take action
@@ -220,7 +221,7 @@ This works because:
 - It allows heavy use of proof and specifics without feeling salesy
 - Readers engage more deeply with "articles" than with "ads"
 
-This is the blueprint for modern advertorials, native ads, and content marketing.
+This is the blueprint for modern advertorials, native ads, and content marketing. One rule comes with it: a promotional piece in editorial format must still be identifiable as advertising (label it, for example "Advertisement" or "Sponsored"). The FTC treats an ad that misleads people about its commercial nature as deceptive.
 
 ---
 
@@ -235,7 +236,7 @@ Halbert's #1 tool. Create information gaps the reader must close. Tease, don't t
 Use characters, scenarios, and language that mirror the reader's own experience. The "Desperate Nerd" works because the reader thinks "if HE can do it, I definitely can." Write to the reader's specific fears, frustrations, and aspirations using their own language.
 
 ### Social Proof and Bandwagon
-Show that others like the reader have already succeeded. Specific testimonials with names, locations, and measurable results. "2,347 business owners have already..." Humans follow the behavior of similar others.
+Show that others like the reader have already succeeded. Real testimonials, with permission, with names, locations, and measurable results. "[The real number] [people like the reader] have already..." Humans follow the behavior of similar others.
 
 ### Authority
 Establish expertise through credentials, experience, results, and teaching history. Mention specific accomplishments with numbers. Reference other authorities who endorse or use the same approach. Position yourself as a knowledgeable guide, not a distant expert.
@@ -250,10 +251,10 @@ Create genuine reasons to act now. Limited quantities, limited-time pricing, upc
 People are more motivated to avoid losing something than to gain something new. Frame inaction as a loss: "Every day you wait is another day of [negative outcome]." Paint the cost of the status quo.
 
 ### Future Pacing
-Help the reader vividly imagine their life AFTER using the product. Use present tense and sensory language: "Picture yourself waking up Monday morning. You check your phone. 12 new qualified appointments are already on your calendar. You pour your coffee slowly because you know the business is handling itself..."
+Help the reader vividly imagine their life AFTER using the product. Use present tense and sensory language: "Picture yourself waking up Monday morning. You check your phone. [A result the member's clients really get] is already there. You pour your coffee slowly because you know the business is handling itself..." Future pacing paints a result the offer really delivers, never a bigger one.
 
 ### Price Anchoring
-Before revealing the price, establish the VALUE at a much higher number. Compare to alternatives that cost more. Show the cost of NOT having the solution. Then when the price is revealed, it feels like a steal.
+Before revealing the price, establish the VALUE. Compare to the alternatives the reader would really pay for, at their real prices. Show the cost of NOT having the solution, using the reader's own numbers or the member's. Then when the price is revealed, it feels like a good decision. Never invent a "regular price" or a dollar value the member has not really charged.
 
 ### The "Us vs. Them" Frame
 Position you and the reader on the same side against a common enemy. The enemy could be big corporations, the status quo, misleading gurus, outdated methods, etc. This creates bonding and makes your solution feel like rebellion against the forces holding the reader back.
@@ -292,10 +293,10 @@ Fascinations are mini-headlines inside your copy, each one creating a standalone
 "Why everything you've been told about [topic] is flat-out wrong... and the counterintuitive approach that actually works"
 
 **The Specific Number:**
-"How one [type of person] generated $127,843 in [timeframe] using nothing but [simple tool/method]"
+"How one [type of person] generated [their real result, exact figure] in [timeframe] using nothing but [simple tool/method]" (a real client, with permission)
 
 **The Fear-Based:**
-"The silent killer lurking in 90% of small business marketing plans (and the 5-minute fix that eliminates it)"
+"The silent killer lurking in [a problem the member can show is common] (and the [real length] fix that eliminates it)"
 
 **The Celebrity/Authority:**
 "The little-known technique [respected authority] uses every morning that gives him an unfair advantage over competitors"
@@ -304,7 +305,7 @@ Fascinations are mini-headlines inside your copy, each one creating a standalone
 "What NEVER to say in a sales conversation if you want to close the deal (almost everyone gets this wrong)"
 
 **The Time-Compressed Result:**
-"A 15-minute morning routine that generates more qualified leads than most businesses get in a month"
+"A [real length] morning routine that [a result the member can back with their own numbers]"
 
 **Rules for fascination sections:**
 - Minimum 10 bullets for a sales letter (20-30 is strong)
@@ -324,22 +325,22 @@ The offer is 40% of your success. A weak offer with brilliant copy will underper
 
 **Core product/service** - What they're buying
 **Value stack** - Bonuses that increase perceived value without increasing cost
-**Price anchoring** - Show the value at a higher price before revealing the actual price
+**Price anchoring** - Compare the price with real alternatives and the cost of the problem before revealing it
 **Payment options** - Single pay vs. payment plan (always offer both when possible)
-**Risk reversal** - The guarantee that removes all barriers
+**Risk reversal** - The guarantee the member really offers and can honor
 **Scarcity/Urgency** - Genuine reason to act now
 **Reason why** - Why is this deal so good? (Explaining "why" makes it believable)
 
 **Halbert's value presentation structure:**
 1. Present the core offer and its benefits
-2. Add Bonus #1 (with standalone value and price)
+2. Add Bonus #1 (what it does for the reader)
 3. Add Bonus #2 (increasing the perceived value gap)
 4. Add Bonus #3 (making it feel almost absurd not to buy)
-5. Total the value: "That's a total value of $X,XXX"
-6. Reveal the price: "But you're not going to pay anywhere near that..."
-7. State the actual price with a "reason why" it's so low
-8. Add the guarantee: "And to make this a complete no-brainer..."
-9. Urgency: "But I need to hear from you by [deadline] because..."
+5. Sum up what they get, in benefits. A dollar value for a piece, or a total, is written only when the member has actually sold that piece on its own at that price; otherwise leave the figures out.
+6. Reveal the price against the real alternatives and the cost of the problem
+7. State the actual price with a true "reason why"
+8. Add the guarantee the member really offers: "And to make this an easy decision..."
+9. Urgency, only when it is real: "But I need to hear from you by [the real deadline] because [the real reason]..."
 
 ---
 
@@ -368,13 +369,13 @@ Rather than "Buy now," Halbert framed the close as a choice between two futures:
 Halbert used 1-3 postscripts strategically. Each serves a different function:
 
 **P.S. #1 - Restate the #1 benefit or the core promise**
-"P.S. Remember, this is the exact same system that generated $2.3M for [client name] in just 90 days. And with our guarantee, you risk nothing."
+"P.S. Remember, this is the same system that [a real client's result, with their permission]. And with [the guarantee the member really offers], you risk [what the reader really risks]."
 
-**P.P.S. - Add urgency or scarcity**
-"P.P.S. I can only take on 7 new clients this quarter. As of today, 4 spots are already spoken for. If this page is still live, there's still room. But I honestly don't know how long that will last."
+**P.P.S. - Add urgency or scarcity, only when it is true**
+"P.P.S. I can only take on [the member's real limit] new clients [in the real period]. As of today, [the real number] are spoken for." Leave this P.S. out when there is no real limit.
 
 **P.P.P.S. - Introduce new proof or address a final objection**
-"P.P.P.S. Still on the fence? Here's what [Name], who was in your exact situation 6 months ago, has to say: '[testimonial]'"
+"P.P.P.S. Still on the fence? Here's what [a real client, with permission], who was in your situation [real time] ago, has to say: '[their real words]'"
 
 ---
 
@@ -425,18 +426,18 @@ Every step has its own piece of Halbert-style copy optimized for that stage of t
 
 ---
 
-## 15. Adapting Halbert to the 45-65 Business Owner Demographic
+## 15. Adapting Halbert to Established Business Owners
 
-This audience has specific characteristics that influence how Halbert's techniques should be applied:
+Many members sell to owners who have run a business for years. Write to their situation (what they have built, how long, what they have tried), never to their age: no age call-outs, and in an ad no line that asserts or implies the reader's age or another personal attribute. How this audience tends to read copy:
 
 **What to amplify:**
 - Credibility and proof (this audience is skeptical of hype; they've been marketed to for decades)
 - Respect for their experience (acknowledge what they've built, don't talk down to them)
-- Stories featuring protagonists in their age range and life stage
+- Stories featuring protagonists at their stage of business
 - Concrete ROI language (they think in business terms: revenue, margins, time savings)
 - The "legacy" angle (building something sustainable, not chasing trends)
 - Simplicity of implementation (they're busy; don't make it sound like more work)
-- Risk reversal (they're more risk-aware than younger buyers)
+- Risk reversal (they have more to lose, and know it)
 
 **What to tone down:**
 - Excessive internet slang or Gen-Z language
@@ -463,7 +464,7 @@ Fix: Open with the reader's problem, desire, or story. The product doesn't appea
 Fix: For every feature, ask "So what?" three times until you reach the emotional payoff.
 
 **Mistake: Vague claims without proof**
-Fix: Replace every instance of "many," "significant," "great," or "amazing" with specific numbers, names, and verifiable facts.
+Fix: Replace every instance of "many," "significant," "great," or "amazing" with the member's own specific numbers, names (with permission), and verifiable facts. Where they have none, say less: never fill the gap with an invented figure.
 
 **Mistake: Sounding like an ad**
 Fix: Read your copy aloud. Does it sound like you're talking to a friend? If it sounds like a press release or brochure, rewrite it in the voice of a letter to one specific person.
@@ -475,13 +476,26 @@ Fix: Tell the reader exactly what to do, exactly how to do it, and exactly what 
 Fix: Build desire first. Story. Benefits. Proof. Objection handling. THEN the offer. If you ask before they want it, you're pushing. If you ask after they want it, you're helping.
 
 **Mistake: Weak or missing guarantee**
-Fix: Every offer needs risk reversal. If you can't guarantee the product, guarantee the experience: "If you don't feel this was worth 10x what you paid within 30 days, I'll refund every penny."
+Fix: Every offer benefits from risk reversal, and the guarantee is the one the member chooses and can honor. If they can't guarantee the result, they can guarantee the experience: "If you don't feel this was worth what you paid within [the period they choose], I'll refund [what they will really refund]."
 
 **Mistake: Copy that's too short**
-Fix: Long copy outsells short copy when the reader is interested. As Brian Kurtz says: "Sales copy can't be too long, only too boring." If someone is considering a $997+ purchase, they want every question answered. Don't cut copy to be "concise." Cut copy that's boring.
+Fix: Long copy outsells short copy when the reader is interested. As the direct-response saying goes, copy can't be too long, only too boring. If someone is considering a $997+ purchase, they want every question answered. Don't cut copy to be "concise." Cut copy that's boring.
 
 **Mistake: Not using the P.S.**
 Fix: Always include at least one P.S. It's the second most-read element after the headline.
 
 **Mistake: Generic "Click here" CTAs**
 Fix: Make the CTA describe the benefit: "Click here to reserve your spot and get instant access to the complete system" beats "Click here to learn more."
+
+---
+
+## 17. Sources
+
+For whoever maintains this file; never cite these in a member's copy. Checked 2026-12-19.
+
+- The 4 U's: AWAI credits Michael Masterson and Bill Bonner with the four U's (urgency, uniqueness, ultra-specificity, usefulness). AWAI, *A Review of the 4 U's*, https://www.awai.com/2001/06/a-review-of-the-4-us/ and *The Ultra-Curious Way to Write an Attention-Getting Headline*, https://www.awai.com/2024/04/write-an-attention-getting-headline/
+- Age and other personal attributes in ads: Meta's Advertising Standards say ads "must not contain content that asserts or implies personal attributes", with age on the list. Meta, *Privacy violations and personal attributes*, https://transparency.meta.com/policies/ad-standards/objectionable-content/privacy-violations-personal-attributes/
+- Testimonials read as typical: an ad that relates consumers' experience is likely to be read as representing what consumers will generally achieve; without substantiation, it should clearly disclose the generally expected performance. 16 CFR 255.2(b), https://www.law.cornell.edu/cfr/text/16/255.2
+- Invented testimonialists: a business may not write or create a testimonial that misrepresents that the testimonialist exists or had the experience described. 16 CFR 465.2, in effect from October 21, 2024, https://www.law.cornell.edu/cfr/text/16/465.2
+- Former and comparable prices: 16 CFR 233.1 and 233.2, FTC Guides Against Deceptive Pricing, https://www.law.cornell.edu/cfr/text/16/233.1
+- Ads in editorial format: advertising must be identifiable as advertising; an ad that misleads people about its commercial nature is deceptive. FTC, *Native Advertising: A Guide for Businesses*, https://www.ftc.gov/business-guidance/resources/native-advertising-guide-businesses

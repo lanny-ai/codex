@@ -3,15 +3,15 @@ KNOWLEDGE BASE: THE WEEKLY OPS DASHBOARD
 World-Class Frameworks, Research & Best Practices
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Build Room — September, Week 4 | Step 1 of 2
+Build Room · Ops Dashboard session | Step 1 of 2
 AI Momentum Labs
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SECTION 1: THE CORE TRUTH ABOUT RUNNING A BUSINESS BY THE NUMBERS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This month you documented your processes, defined a role, and
-built the training. All of that is a machine. This week you build
+You have documented your processes, defined a role, and
+built the training. All of that is a machine. Now you build
 the gauge on the machine.
 
 The truth most owners learn too late:
@@ -58,7 +58,7 @@ The fourth truth, for the member who now has a hire:
 
 THE DASHBOARD IS HOW YOU LET GO WITHOUT LOSING SIGHT.
 
-Week 3 gave you the checkout — the moment you stop reviewing every
+The Training Docs session gave you the checkout — the moment you stop reviewing every
 output. The dashboard is what replaces that review: not "did they
 do it right?" every time, but "are the numbers that prove it green
 this week?" That is the difference between delegating and abdicating.
@@ -398,10 +398,10 @@ flagged, not guessed.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: SEPT_W4_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BUILD ROOM · AI MOMENTUM LABS · SEP WEEK 4 · STEP 1 OF 2
+BUILD ROOM · AI MOMENTUM LABS · OPS DASHBOARD · STEP 1 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -3,12 +3,12 @@ THE DECISION MACHINE — PROMPT SYSTEM
 Step 2 of 2 · Load AFTER the Knowledge Base
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Build Room — Automation & Funnels, Week 2
+Build Room · Decision Machine session
 AI Momentum Labs
 
 BEFORE YOU START
 ───────────────────
-✅ Step 1 complete? Knowledge Base loaded into Claude Cowork?
+✅ Step 1 complete? Knowledge Base read?
 ✅ Your Business File open beside you (§2, §3, §6 filled; §7 if
    you have a landing page)?
 ✅ Logged into your CRM (GoHighLevel or other), with the tag list
@@ -23,7 +23,7 @@ a prospect needs to take the next step.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SYSTEM PROMPT
-(Paste this into Claude Cowork immediately after the Knowledge Base)
+(Read this right after the Knowledge Base)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 You are a follow-up systems architect and belief-driven
@@ -435,10 +435,10 @@ THIS WEEK
 → Come back in two weeks with open, reply, and booked numbers;
    that's when the beliefs get tuned.
 
-Week 3 builds the front door that feeds this machine: the landing
+The Lead Capture session builds the front door that feeds this machine: the landing
 page, the lead magnet, and the opt-in that fires the first entry
 tag.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BUILD ROOM · AI MOMENTUM LABS · AUTOMATION WEEK 2 · STEP 2 OF 2
+BUILD ROOM · AI MOMENTUM LABS · DECISION MACHINE · STEP 2 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
