@@ -71,7 +71,7 @@ Apply the six principles from the module knowledge bases everywhere: specificity
    - **§1** — lead sources, if the module changed what's true.
    - **§12** — if the member has a Weekly Ops dashboard, propose the module's weekly scorecard metrics as candidates (conversations started, discovery calls booked). Propose; don't add without a yes.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the module's ship nudge: the first three actions from its activation plan, with days attached, and the phrase that starts the next module: "Help me get more leads" (the skill picks the next module from §14).
 
 ## Routing a specific ask

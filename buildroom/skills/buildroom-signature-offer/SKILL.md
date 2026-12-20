@@ -63,7 +63,7 @@ Run PROMPT 7: three to five conversations with people who fit §2, the one-page 
    - **§3 Signature Offer**: offer name, transformation promise, structure, phases + outcomes, named deliverables, value stack total (only when every piece has a real basis; otherwise leave it empty), investment (one price: if tiers were built, ask the member which is the main offer and record that one; the others stay in the document), full guarantee wording, 60-second pitch, link to the document. Status `provisional` until the buyer test is done, then `complete`; built on a provisional §2, it stays `provisional` either way.
    - **§1**: update price fields if they changed today.
    - **§8 Session Log**: append the row, with "untested with buyers" in the notes while it is; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the buyer conversations to book this week, then the next session, by what the file holds:
    - §4 built (the normal case): the foundation is in place. "Next session: **Offer Page Copy**. Your ideal client, your positioning and your offer become one page. Bring this file." Mention once that **Build my compass** and **Set up my brand kit** are the other two baseline pieces, if §11 or §17 is still empty.
    - §4 not built: "Next session: **Positioning & Messaging**. Bring this file."

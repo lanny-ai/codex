@@ -126,7 +126,7 @@ Set the comment settings and show one reply (`references/comments.md`). Pick the
 
 ### Phase 7: The Business File
 
-`yt_log.py file-lines` prints the three §14 YouTube lines and the §8 row from confirmed values only. Add one §13 `captured` row for each missing asset. Where files can be written, update the Business File in place; otherwise emit the whole file. Ask for the rating only here and at the review. Video, Shorts, Comments and Log change nothing in the Business File.
+`yt_log.py file-lines` prints the three §14 YouTube lines and the §8 row from confirmed values only. Add one §13 `captured` row for each missing asset. Update the Business File in place if you can write files; in a chat, show only what changed. Ask for the rating only here and at the review. Video, Shorts, Comments and Log change nothing in the Business File.
 
 **The loops after Build:** each video ("Plan my YouTube video"); the monthly batch (four packs, one film day); the review every four weeks (the scorecard, at most one change, the §14 *YouTube last 4 weeks* line).
 

@@ -49,7 +49,7 @@ Quality bar: every outcome measurable with a timeframe; every interview question
    - **§10 Team & Hiring** — the role (title, hours, contractor/employee, pay range), its mission and outcomes, the SOPs it bundles, the 90-day standard, ad status and where posted, funnel stage, and a link to the full Hiring Kit. Status per the inheritance rule.
    - **§1** — update team size once a hire is made (note it for the member's next session).
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the ship nudge: "Send the network message to 10 people today, before the ad goes up. Post it this week. Block 8–12 hours over three weeks for the funnel now. Next session: **Team Training Doc Builder** — it turns these SOPs into the training for the person you hire."
 
 ## Voice & Style Rules

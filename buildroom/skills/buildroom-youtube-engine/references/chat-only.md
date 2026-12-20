@@ -6,7 +6,7 @@ When no script can run (the Claude app, or claude.ai through the connector), the
 
 - The channel page, the pillars, the questions, the calendar and each video's pack are written in the chat, one element per message, each in a block the member can copy.
 - Suggest a Claude Project once: "Put your Business File in a Claude Project as project knowledge, and start each YouTube chat in that project. Then nothing needs pasting." Where there is no project, the member pastes the Business File at Build and at the review.
-- The Business File is updated the protocol's way for a chat: emit the whole updated file in one code block, with what changed.
+- The Business File is updated the protocol's way for a chat: only the changed sections, in one code block, with one line on how to add them.
 - There is no built page and no calendar file. Offer the upload pack as a page (an artifact) only where the chat can show one, labeled "draft, edit before publishing". The YouTube Studio steps are read from `publish-steps.md`, in screen order.
 - **Where the chat cannot show a page, end every pack with one message that holds the whole pack in upload order,** each part in its own copy block (the title, the description with the chapters and the link, the tags, the pinned comment), then the steps from `publish-steps.md`. The member should not scroll back through the chat at upload time.
 

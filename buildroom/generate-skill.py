@@ -160,7 +160,7 @@ Run the {n} prompts from `references/prompt-system.md` in order, one at a time, 
 2. Update the Business File per the protocol:
    - **§{a.writes} {wl}** — distilled decisions and key facts, link to the full document, status set (`complete`, or `provisional` per the inheritance rule).
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close by naming the next session in the sequence. <!-- TODO-REVIEW: which session follows this one? -->
 
 ## Voice & Style Rules

@@ -196,6 +196,30 @@ class Store:
             self.save(d)
             return True
 
+    def set_test(self, email, on):
+        """Mark an account as a test account, or count it again. A signed-up member's entry carries "test": true. An
+        account on the host's own list (whose entry this file does not hold) is kept by email in "test_accounts"."""
+        with self.lock:
+            d = self.load()
+            m = next((x for x in d.get("members", []) if x["email"] == email), None)
+            if m is not None:
+                if on:
+                    m["test"] = True
+                else:
+                    m.pop("test", None)
+            rest = [e for e in d.get("test_accounts", []) if e != email] + ([email] if on and m is None else [])
+            if rest:
+                d["test_accounts"] = sorted(rest)
+            else:
+                d.pop("test_accounts", None)
+            self.save(d)
+            return True
+
+    def test_emails(self):
+        """Every account marked as a test account."""
+        d = self.load()
+        return {m["email"] for m in d.get("members", []) if m.get("test")} | set(d.get("test_accounts", []))
+
 
 class Join:
     def __init__(self, store, existing_emails):
@@ -273,8 +297,16 @@ class Join:
             d = self.store.load()
             return 200, {"open": self.open_now(), "until": os.environ.get("BUILDROOM_JOIN_UNTIL"),
                          "requests": d.get("requests", []),
-                         "members": [{k: m.get(k) for k in ("email", "name", "status", "added", "via")} for m in d.get("members", [])]}
+                         "members": [{**{k: m.get(k) for k in ("email", "name", "status", "added", "via")}, "test": bool(m.get("test"))}
+                                     for m in d.get("members", [])],
+                         "test_accounts": sorted(self.store.test_emails())}
         email, decision = norm_email(body.get("email")), body.get("decision")
+        if decision in ("test", "untest"):
+            # A test account (the host's own, a demo) is left out of every count on the dashboard and in the digest.
+            if not EMAIL.match(email):
+                return 400, {"error": "Give the email of the account to mark."}
+            self.store.set_test(email, decision == "test")
+            return 200, {"ok": True, "test": decision == "test"}
         if decision == "link":
             name = next((r["name"] for r in self.store.load().get("requests", []) if r["email"] == email), "")
             self.store.decide(email, "approve")
