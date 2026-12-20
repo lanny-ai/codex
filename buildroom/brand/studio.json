@@ -61,7 +61,7 @@
       "why": "The names of the email templates inside the shared GoHighLevel snapshot (BR 01 Delivery and so on)."
     },
     {
-      "pattern": "\\bBUILDROOM_(DATA_DIR|JOIN_CODE|JOIN_UNTIL|PREAPPROVED|ADMIN_KEY_SHA256|MEMBERS_JSON|MEMBER_SOURCE|USAGE_LOG|SKILLS|MEMBERS|BILLING_MODE|BILLING_PROVISION|BILLING_URL|STRIPE_PRODUCTS|CHARGE_MATCH|ANNUAL_MIN_CENTS|CHECKOUT_SKUS|WELCOME_HOOK_URL|WELCOME_FROM|PUBLIC_URL|PLAN_TRIAL_URL|PROMO_ENDS|PLAN_MONTH_URL|PLAN_YEAR_URL|DOWNLOAD_SECRET|ONE_FILE|SUPPORT_EMAIL)\\b",
+      "pattern": "\\bBUILDROOM_(DATA_DIR|JOIN_CODE|JOIN_UNTIL|PREAPPROVED|ADMIN_KEY_SHA256|MEMBERS_JSON|MEMBER_SOURCE|USAGE_LOG|SKILLS|MEMBERS|BILLING_MODE|BILLING_PROVISION|BILLING_URL|STRIPE_PRODUCTS|CHARGE_MATCH|ANNUAL_MIN_CENTS|CHECKOUT_SKUS|WELCOME_HOOK_URL|WELCOME_FROM|PUBLIC_URL|PLAN_TRIAL_URL|PROMO_ENDS|PLAN_MONTH_URL|PLAN_YEAR_URL|DOWNLOAD_SECRET|ONE_FILE|SUPPORT_EMAIL|UPGRADE)\\b",
       "why": "Settings on the server that only the owner ever sees. Studio runs as its own service with its own settings, so the names cannot clash, and keeping them means one set of operator instructions for both products."
     },
     {
@@ -103,6 +103,10 @@
     {
       "pattern": "\\b[Cc]heckout session\\b|\\bsession_id\\b|\\bsession id\\b|\\bsession ID\\b|\\bpaid session\\b|\\bsession_hash\\b",
       "why": "A Stripe Checkout session, in comments and messages about payments. It is Stripe's word, not a tool run."
+    },
+    {
+      "pattern": "\\bcheckout/sessions\\b",
+      "why": "The path of Stripe's Checkout Sessions API (POST /v1/checkout/sessions). Reworded, every call the upgrade makes to Stripe would go to an address that does not exist."
     }
   ],
   "rules": [
@@ -922,7 +926,8 @@
     },
     {
       "pattern": "guide\\.aimomentumlabs\\.com|buildroom\\.ai|up\\.railway\\.app",
-      "why": "Build Room address"
+      "why": "Build Room address",
+      "verbatim": true
     },
     {
       "pattern": "\\bbusiness file\\b",
@@ -1034,6 +1039,16 @@
   },
   "overlay": {
     "folder": "buildroom/brand/studio-overlay",
-    "why": "Payment to access is for Studio only. The owner does not want it in Build Room, where access is given by hand. Everything it needs lives in this folder: the payments module as a file, and its changes to the connector, the sign-up pages, the image and the connector tests as one patch. Build Room's own files do not contain any of it."
+    "why": "Payment to access is for Studio only. The owner does not want it in Build Room, where access is given by hand. Everything it needs lives in this folder: the payments module as a file, and its changes to the connector, the sign-up pages, the image and the connector tests as one patch. Build Room's own files do not contain any of it.",
+    "verbatim": [
+      {
+        "path": "buildroom/connector/upgrade.html",
+        "why": "The one-time upgrade page a trial buyer sees before their welcome page. It sells the upgrade to Build Room OS by name, with its live support, at the owner's request (2026-12-19), so the renames and the live-program rules must not touch it."
+      },
+      {
+        "path": "buildroom/connector/upgrade.json",
+        "why": "The upgrade's name, price and which purchases it follows. The name is what the buyer sees on their card statement and receipt, so it must say Build Room OS."
+      }
+    ]
   }
 }
