@@ -1,0 +1,14 @@
+{
+ "id": "HL-demo",
+ "fps": 30,
+ "brand": {"name": "Harbor Lane Bookkeeping", "logo": "",
+           "display_font": "Fraunces", "body_font": "Source Sans 3",
+           "bg": "#0e2a3b", "fg": "#f6f1e7", "accent": "#f0a93b", "muted": "#9fb6c3"},
+ "end_card": {"hook": "Get your books *caught up* before tax season",
+              "url": "harborlanebooks.example",
+              "cta": "Book a free 20-minute call",
+              "inset": {"src": "inset.svg", "caption": "Your photo here"},
+              "dur": 4.0},
+ "lower_third": {"name": "Alex Sample", "title": "Owner, Harbor Lane Bookkeeping", "dur": 4.5},
+ "captions": {"transcript": "transcript.json", "size": 64, "max_chars": 26}
+}

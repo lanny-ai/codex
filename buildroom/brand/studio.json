@@ -47,6 +47,10 @@
       "why": "The check that builds Studio. It belongs to the Build Room source, not to the Studio output."
     },
     {
+      "path": "buildroom/shared/remotion",
+      "why": "A Remotion prototype that is not part of any skill yet, and whose local renders (videos, node_modules) are not text. It joins Studio, reworded, if it ships."
+    },
+    {
       "path": "buildroom/connector/README.md",
       "why": "The operator notes for the live Build Room service on Railway (its project name and address). Studio's own service gets its own notes when it is set up."
     }
