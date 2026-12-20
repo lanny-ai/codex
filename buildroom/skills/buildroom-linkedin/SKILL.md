@@ -108,7 +108,7 @@ Headline (two versions, in the words the buyer searches: from §2 sourced langua
    - **§13 Build Plan** — one `captured` row per missing asset the plan needs (a lead magnet for Featured, a case study to collect with consent, the booking calendar, a privacy line, a newsletter later). If a row for the same asset exists, update it instead of adding another.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
    - **Size check:** count the file's words. Over about 2,500, say so and offer to distil the longest sections into their linked documents (protocol, size discipline).
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close: "Post on [day], do the 20 minutes every weekday, and on [scorecard day] say **'Plan my LinkedIn week'**. In four weeks we'll look at what your numbers say and change one thing."
 
 ### The weekly loop ("Plan my LinkedIn week")

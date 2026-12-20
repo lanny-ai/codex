@@ -50,7 +50,7 @@ Quality bar: nothing in a record that isn't in the source or the member's answer
    - **The sections decisions change** (§3, §4, §6, …) — one dated line each, only after the member confirmed the exact wording. These sections belong to other sessions; you annotate, you don't restructure.
    - **§12** — if an experiment produced a candidate metric, add it to the metrics list marked *candidate*.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the nudge: "Do the first step of the first of the three before anything else — today if it fits. Send the proto-SOPs into your next SOP Creator session. And next time, capture within the hour — the reasons are the first thing you'll forget."
 
 ## Voice & Style Rules

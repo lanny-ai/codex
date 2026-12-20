@@ -80,7 +80,7 @@ Warn once, at the end of Phase 0 and before the board first speaks, if the file 
    - **§13 Build Plan** — one row: the decision as the idea · source `Boardroom [date]` · status `scheduled` (or `parked` with the reason and a revisit date) · owner · next step (the first action). The flip condition goes into "Open questions carried forward" as "Reconvene if: …".
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
    - Nothing else. If the board's debate exposed a gap in another section (a missing price, a hypothesis-only avatar), name the session that fills it; don't write it.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the founder's next move, offered not imposed: "The roles on this board came from deep research on five world-class operators each. When you want advisors specific to your business, the same method builds them: research who is world class at your exact problem, put what you learn in a knowledge base, write the instructions, test and tweak. Keep the chairperson."
 
 ## Voice & Style Rules

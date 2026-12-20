@@ -72,8 +72,15 @@ Project **buildroom-connector**, service **connector**, in the lanny-ai workspac
 - **Anyone else**: a request waits on `/admin`. Once approved, they come back to `/join`, enter the same email and get their link. "Approve and get link" gives you a link to send by hand.
 - Someone already on the host's member list is told to use the link they were given. A member who signs up again is told their link still works and is asked before it is replaced; only "I lost it. Give me a new link" makes a new one and stops the old one. Someone whose access was stopped on `/admin` cannot get it back by signing up again.
 - Sign-up closes after `BUILDROOM_JOIN_UNTIL` (UTC) or when `BUILDROOM_JOIN_CODE` is removed. Approvals and links keep working after it closes.
+- The join page, the page a link opens in a browser, the sign-up messages and the connector's refusals follow `?lang=es` (or the browser's Accept-Language) and end with where to get help: "Reply to any email from Lanny, or ask in the Build Room community." **`BUILDROOM_SUPPORT_EMAIL`**, when set to an address, adds an "Or email" line with that address there and on the Start Here page and the guide; when not set, nothing extra shows. No address is kept in the code.
+- A key the connector does not recognise (an old link after a new one was made, or one typed wrong) can still connect, and every tool call answers with what to do: get a new link at `/join`, or the help line. No session content is served to it, and nothing about any member is said.
 - `/admin` takes the admin key (only its sha256 is stored, in `BUILDROOM_ADMIN_KEY_SHA256`). It lists requests and sign-ups, and can approve, decline, or stop someone's access.
 - Sign-ups and requests live in `signups.json` in `BUILDROOM_DATA_DIR`, a Railway volume mounted at `/data` (with `RAILWAY_RUN_UID=0` so the service can write to it). It holds emails and names of people who signed up, and key fingerprints, never keys.
+- **Test accounts.** Your own accounts and demo accounts can be marked as test accounts with the "Mark as test" button on the host dashboard, or `POST /admin/api` with `{"email": ..., "decision": "test"}` (`"untest"` counts it again). The mark is kept in `signups.json`: on the member's entry for a sign-up, or in its `test_accounts` list for someone on the host's own list. A test account is left out of every count on the dashboard and in the digest, and out of the combined results members see; the dashboard says how many are left out.
+
+## How sessions are counted
+
+`buildroom_start_session` hands each run of a session a run id (eight random hex characters) and the step ids that session reports; `buildroom_report` takes the run id back with the event (`finished`, `paused`, `handed-off` or `stopped`) and the step id. Both usage lines carry the run id, and a short sha256 tag of the client's `Mcp-Session-Id` when the client sends one, so lines from one conversation can be tied together. The step ids live in one table, `STEPS` in `usage.py`; any other label is accepted and counted as `other`. The dashboard's "How sessions end" view rebuilds runs from the lines (`usage.runs()`): a start of the same session within 48 hours with no report since is a resume, and so is one within 14 days of a pause; a session that starts another one in the same conversation hands over; a run with no report whose last start is under 24 hours old is in progress, not a drop-off. Older lines with no run id are matched by member, session and time.
 
 ## How members connect
 
@@ -86,8 +93,10 @@ https://YOUR-HOST/mcp/<their key>
 **Claude Code:**
 
 ```
-claude mcp add --transport http buildroom https://YOUR-HOST/mcp --header "Authorization: Bearer <their key>"
+claude mcp add --transport http --scope user buildroom https://YOUR-HOST/mcp --header "Authorization: Bearer <their key>"
 ```
+
+`--scope user` makes it work in every folder. Without it, `claude mcp add` adds the server only for the folder it was typed in.
 
 **Codex:** add it as a remote MCP server in Codex's settings with the same URL and header. Not yet tried; confirm it with one pilot member before promising it.
 

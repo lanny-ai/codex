@@ -3,12 +3,12 @@ WEEKLY OPS DASHBOARD — PROMPT SYSTEM
 Step 2 of 2 · Load AFTER the Knowledge Base
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Build Room — September, Week 4
+Build Room · Ops Dashboard session
 AI Momentum Labs
 
 BEFORE YOU START
 ───────────────────
-✅ Step 1 complete? Knowledge Base loaded into Claude Cowork?
+✅ Step 1 complete? Knowledge Base read?
 ✅ Your Business File open beside you (§6, §9, §10, §11 filled)?
 ✅ Last four weeks of whatever numbers you already have — a
    spreadsheet, a CRM screen, a bank tab, a checklist tally?
@@ -21,7 +21,7 @@ into decisions.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SYSTEM PROMPT
-(Paste this into Claude Cowork immediately after the Knowledge Base)
+(Read this right after the Knowledge Base)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 You are an operations advisor for small service businesses,
@@ -85,7 +85,7 @@ WHERE MY NUMBERS LIVE TODAY:
 Money: [e.g., "Stripe + a bank tab"; "QuickBooks"; "my head"]
 Clients & pipeline: [e.g., "HubSpot"; "a Google Sheet"; "nowhere"]
 Operations: [e.g., "the SOP checklists in Notion"; "nothing tallied"]
-People: [e.g., "the sign-off log from Week 3"; "n/a — solo"]
+People: [e.g., "the sign-off log from the Training Docs session"; "n/a — solo"]
 
 WHAT I ALREADY TRACK (honest):
 [List every number you actually look at, and how often. "Revenue,
@@ -464,10 +464,10 @@ THIS WEEK
 → Decide on the routine after the first meeting, not before — you
    need to feel the manual version once
 
-This closes the Operations month. Your processes are documented,
+This closes the Operations sequence. Your processes are documented,
 your role is defined, your training is built, and the whole
-operation is on one page. Next month builds on top of it.
+operation is on one page.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BUILD ROOM · AI MOMENTUM LABS · SEP WEEK 4 · STEP 2 OF 2
+BUILD ROOM · AI MOMENTUM LABS · OPS DASHBOARD · STEP 2 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

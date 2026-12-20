@@ -3,11 +3,11 @@ THE LEAD CAPTURE SYSTEM — PROMPT SYSTEM
 Step 2 of 2 · Load AFTER the Knowledge Base
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Automation & Funnels Month | Week 3
+Build Room · Lead Capture session
 
 BEFORE YOU START
 ───────────────────
-✅ Knowledge Base loaded into Claude Cowork?
+✅ Knowledge Base read?
 ✅ Your Magic Wand Compass and/or Blueprint ready to paste?
    (No Magic Wand output? Use the manual inputs at the bottom)
 
@@ -405,11 +405,11 @@ THE COMPLETE SYSTEM IS NOW CONNECTED:
 Lead Capture Page → Opt-in → Delivery Email →
 Decision Machine → SOS1 → Promo1 → Discovery Call
 
-You built the funnel (Week 1).
-You built the follow-up automation (Week 2).
+You built the funnel (the Funnel Map session).
+You built the follow-up automation (the Decision Machine session).
 Today you built the front door.
 It's all one system now.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AUTOMATION & FUNNELS MONTH · WEEK 3 · STEP 2 OF 2
+BUILD ROOM · AI MOMENTUM LABS · LEAD CAPTURE · STEP 2 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

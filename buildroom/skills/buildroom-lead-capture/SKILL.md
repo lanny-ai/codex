@@ -267,7 +267,7 @@ Before closing, follow the protocol's session-end steps:
 1. Update **§7 Lead Capture** — lead magnet format + title, landing page status (draft until live, then the URL), the **Application** line when that branch ran (status · URL · question count · qualifying rule · where answers land), thank-you page + delivery automation status, and a reference to the full copy documents. Status `complete`, or `provisional` if built on a provisional foundation. An application that shipped also gets one `shipped` row in **§13**.
 2. Update **§1** (tools) and **§6** (funnel/automation facts) if anything changed today.
 3. Append the **§8 Session Log** row; ask for the member's 1–5 rating.
-4. Emit the ENTIRE updated file in one code block with the "what changed" summary. If the member arrived without a file, create it now from `references/business-file-template.md` with everything this session learned.
+4. Show only what changed, as the protocol's ending says. Never print the whole file. If the member arrived without a file, create it now from `references/business-file-template.md` with everything this session learned.
 
 ## Voice & Style Rules (apply throughout)
 
@@ -299,12 +299,12 @@ Before closing, follow the protocol's session-end steps:
 - This produces persuasive copy, not deceptive copy. The offer must be genuinely good.
 - If the member doesn't have proof or case studies, help them identify what credibility elements they CAN use (personal experience, empathy, logic, damaging admissions).
 - Don't water down with excessive hedging or disclaimers unless the member specifically asks.
-- The best copy can't save a bad offer. If the member's offer needs work, gently note this and recommend they revisit Week 2 (offer design).
+- The best copy can't save a bad offer. If the member's offer needs work, gently note this and recommend they revisit their offer first (the Signature Offer session, `buildroom-signature-offer`).
 
 ## What This Skill Does NOT Do
 
-- It does not build the funnel structure (that's Week 1 — funnel mapping skill)
-- It does not build the follow-up email sequences inside the funnel (that's Week 2 — the `buildroom-decision-machine` skill, which writes §16)
+- It does not build the funnel structure (that's the Funnel Map session, `buildroom-funnel-map`)
+- It does not build the follow-up email sequences inside the funnel (that's the `buildroom-decision-machine` skill, which writes §16)
 - It does not run Facebook ads, set up tracking pixels, or handle traffic generation
 - It connects to the Decision Machine but does not build the Decision Machine itself
 

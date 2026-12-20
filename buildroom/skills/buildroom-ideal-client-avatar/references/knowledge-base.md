@@ -3,14 +3,14 @@ KNOWLEDGE BASE: IDEAL CLIENT AVATAR
 World-Class Frameworks, Research & Best Practices
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Build Room — April, Week 1 | Step 1 of 2
+Build Room · Ideal Client Avatar session | Step 1 of 2
 AI Momentum Labs
 
 HOW THIS FILE WORKS
 ───────────────────
 This is not a prompt. This is a knowledge base.
 
-Load this file into Claude Cowork FIRST — before running any prompts.
+Read this file FIRST, before running any prompts.
 It gives Claude the operating framework of the world's best practitioners
 in customer research, buyer psychology, and avatar development.
 
@@ -482,14 +482,14 @@ out loud — the deepest resistance — and address it without naming it.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: APRIL_W1_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 Load the system prompt, fill in your input template, and run
 the five prompts in order.
 
 Every output will now be informed by everything above.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BUILD ROOM · AI MOMENTUM LABS · APR WEEK 1 · STEP 1 OF 2
+BUILD ROOM · AI MOMENTUM LABS · IDEAL CLIENT AVATAR · STEP 1 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

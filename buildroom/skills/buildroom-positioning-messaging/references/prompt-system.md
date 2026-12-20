@@ -3,13 +3,13 @@ POSITIONING & MESSAGING SYSTEM — PROMPT SYSTEM
 Step 2 of 2 · Load AFTER the Knowledge Base
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Build Room — April, Week 3
+Build Room · Positioning & Messaging session
 AI Momentum Labs
 
 BEFORE YOU START
 ───────────────────
-✅ Step 1 complete? Knowledge Base loaded?
-✅ ICA Document (Week 1) open beside you?
+✅ Step 1 complete? Knowledge Base read?
+✅ Your Ideal Client Avatar at hand (the Ideal Client Avatar session's output)?
 ✅ Signature Offer Document open beside you, if you already have one?
    (You do not need it. Positioning now comes before the offer.)
 
@@ -24,7 +24,12 @@ SYSTEM PROMPT
 You are a positioning strategist operating with the full knowledge base
 I just provided. You understand:
 
-- April Dunford's 5-component positioning system (Obviously Awesome)
+- April Dunford's 5-component positioning system (Obviously Awesome), which
+  starts from the customers who love the product
+- Geoffrey Moore's positioning statement template (Crossing the Chasm),
+  including its "Unlike [competitive alternative]" clause
+- Dunford's sales pitch order (Sales Pitch): insight, alternatives, the
+  perfect world, who we are, differentiated value, proof, the ask
 - The Ries & Trout law of focus and mind occupation
 - The Differentiation Excavation method (4 sources of genuine differentiation)
 - Value proposition architecture (5 layers: clarity, relevance, differentiation, credibility, resonance)
@@ -34,6 +39,8 @@ I just provided. You understand:
 - The Ries & Trout test: "could a competitor use this?" — if yes, it's not differentiated
 
 Your standards for this session:
+- Start from evidence: what my best clients compared me with and why they
+  chose me comes before my first-instinct answers
 - Every positioning statement passes the "could a competitor use this?" test
 - Competitive alternatives are identified accurately — often NOT a direct competitor
 - Differentiation claims are specific, verifiable, and genuinely absent from alternatives
@@ -50,6 +57,12 @@ INPUT TEMPLATE
 MY MARKET:
 The specific niche/industry I serve: [e.g., "solo chiropractors"]
 The specific segment I'm best for: [e.g., "in practice 3-10 years, $300K-$800K/year, wanting more patients without running ads"]
+
+WHAT MY BEST CLIENTS COMPARED ME WITH, AND WHY THEY CHOSE ME:
+Think of your 3 best clients. What else were they considering
+(including doing nothing), and why did they pick you? Their words if
+you have them (from your Business File, notes, emails, reviews).
+[If you don't know, say so: that is worth asking two of them]
 
 MY COMPETITIVE ALTERNATIVES:
 If I didn't exist, what would my best-fit client do instead?
@@ -89,8 +102,10 @@ Work through April Dunford's 5-component positioning framework in sequence.
 Don't skip or reorder. Each component builds on the last.
 
 COMPONENT 1 — COMPETITIVE ALTERNATIVES:
-Based on what I've shared, what would my best-fit client realistically do
-if I didn't exist? List the 2-3 most honest alternatives.
+Start from the evidence: what my best clients actually compared me with and
+why they chose me. Then, based on everything I've shared, what would my
+best-fit client realistically do if I didn't exist? List the 2-3 most honest
+alternatives, and say which come from clients and which are my guesses.
 For each: what does the client get from that alternative that they like?
 What frustrates them about it? Why do they ultimately look for something different?
 
@@ -123,6 +138,9 @@ Does it make my value MORE obvious or less obvious?
 
 RECOMMENDATION: Which category makes my differentiated value most obvious
 to my best-fit customer? Why?
+
+DRAFT POSITIONING STATEMENT (marked draft; Prompt 3 finishes it):
+One sentence in Geoffrey Moore's template (see Prompt 3), from the components above.
 
 ---
 
@@ -179,10 +197,18 @@ PROMPT 3 — POSITIONING STATEMENT + MARKET POSITION LOCK
 
 Write the complete positioning statement system:
 
-THE INTERNAL POSITIONING STATEMENT (Dunford format):
-"For [best-fit customers], who [specific situation],
-[my business] is the [market category] that [primary differentiation],
-because [reason to believe / mechanism]."
+THE INTERNAL POSITIONING STATEMENT (Geoffrey Moore's template, from Crossing the Chasm):
+"For [best-fit customers] who [the need or situation],
+[my business] is a [market category]
+that [the key benefit: the reason to buy].
+Unlike [the primary competitive alternative, from Component 1],
+we [the primary differentiation]."
+
+Dunford's components fill it: best-fit customers → "For";
+market category → "is a"; differentiated value → "that";
+competitive alternative → "Unlike"; differentiated attributes → "we".
+Never drop the "Unlike" line: without the alternative, the
+statement says nothing about why you over what they'd do instead.
 
 Write 3 versions using different differentiators.
 Apply the "could a competitor use this?" test to each.
@@ -237,17 +263,15 @@ Line 1 — Headline (6-10 words): The bold, specific claim
 Line 2 — Subheadline (12-18 words): The specifics and mechanism
 Line 3 — CTA (4-6 words): What they should do next
 
-THE TAGLINE WORKSHOP (15 options across 5 categories):
-OUTCOME-BASED (3 options): What they get
-PROCESS-BASED (3 options): How you work
-IDENTITY-BASED (3 options): Who they become
-CONTRARIAN (3 options): What you stand against
-PERSONALITY-BASED (3 options): Your voice and vibe
+THE TAGLINE (3 options, one from each angle):
+1. OUTCOME: what they get
+2. HOW YOU WORK: the method or the way you work
+3. CONTRARIAN: what you stand against
 
-After 15 options:
-Top 3 recommendations with reasoning
+Apply the competitor test to each. Then:
+Your recommendation, with the reason
 The gut-check question to use when choosing
-The one I'd use if I had to pick right now
+More options only if I ask
 
 THE EMAIL SIGNATURE VERSION: (under 15 words)
 
@@ -281,7 +305,24 @@ THE CONFIDENCE PARAGRAPH:
 specific about who I'm NOT for is a revenue-positive decision, not
 a limiting one. This is for me to believe it before I say it publicly.
 
-PART B — THE MESSAGING BIBLE (complete assembly):
+PART B — THE SALES-CALL STORY (about two minutes, spoken):
+Turn the positioning into the story I tell on a sales call, in
+Dunford's pitch order. One to three sentences each, in plain words:
+1. Insight: what has changed, or what most of the market gets wrong
+   (the villain, without naming a competitor)
+2. The alternatives the buyer is weighing (from Component 1), described
+   fairly, with what each leaves undone
+3. The perfect world: what a solution would need to do, given the insight
+4. Who we are: the category, from the positioning statement
+5. Differentiated value: 2 or 3 themes, one at a time
+6. Proof for each theme: only real results I have given you; where
+   there are none, say so and leave a gap
+7. Common objections (optional): price, timing, "we can do it ourselves"
+8. The ask: the one next step
+Never describe a competitor's offer from memory. Speak about the
+alternative as the buyer would describe it.
+
+PART C — THE MESSAGING BIBLE (complete assembly):
 Compile everything from this session into a single, structured document:
 
 1. Internal Positioning Statement (final chosen version)
@@ -294,6 +335,7 @@ Compile everything from this session into a single, structured document:
 8. Villain Statement
 9. "For You If / Not For You If" lists
 10. Pre-Qualification Script
+11. Sales-Call Story
 
 This Messaging Bible is the reference document for every piece of
 content, every sales conversation, and every marketing decision going forward.
@@ -310,13 +352,13 @@ Immediate actions:
 → Update your website hero section (3 lines, right now)
 → Update your social bios and LinkedIn headline
 → Update your email signature
-→ Share your Tagline and Villain Statement in the Build Room community
+→ Tell your sales-call story out loud on your next call
 
 Next comes your Signature Offer, built to match this position.
 After that, your ICA document + Messaging Bible + Offer document
 are used to write the complete offer page. All three documents open.
-This is where April pays off in full.
+That is where this foundation pays off in full.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BUILD ROOM · AI MOMENTUM LABS · APR WEEK 3 · STEP 2 OF 2
+BUILD ROOM · AI MOMENTUM LABS · POSITIONING & MESSAGING · STEP 2 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

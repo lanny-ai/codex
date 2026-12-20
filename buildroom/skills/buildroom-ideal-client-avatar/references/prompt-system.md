@@ -3,13 +3,13 @@ IDEAL CLIENT AVATAR MACHINE — PROMPT SYSTEM
 Step 2 of 2 · Load AFTER the Knowledge Base
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Build Room — April, Week 1
+Build Room · Ideal Client Avatar session
 AI Momentum Labs
 
 BEFORE YOU START
 ───────────────────
-✅ Step 1 complete? Knowledge Base loaded into Claude Cowork?
-   (If not — open APRIL_W1_STEP1_Knowledge_Base.txt first)
+✅ Step 1 complete? Knowledge Base read?
+   (If not, read references/knowledge-base.md first)
 
 Once the Knowledge Base is loaded, paste the SYSTEM PROMPT below
 into the same session. Then fill in the Input Template and run
@@ -17,7 +17,7 @@ each prompt in order.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SYSTEM PROMPT
-(Paste this into Claude Cowork immediately after the Knowledge Base)
+(Read this right after the Knowledge Base)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 You are an expert market research strategist and buyer psychology
@@ -386,9 +386,9 @@ Immediate uses:
 → Use the objection bank on your next sales call
 → Update your bio and website with the "for you if / not for you if" list
 
-Bring your completed ICA to Wednesday's Build Session.
-Week 2 builds directly on top of what you just created.
+Next comes the Positioning & Messaging session.
+It builds directly on top of what you just created.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BUILD ROOM · AI MOMENTUM LABS · APR WEEK 1 · STEP 2 OF 2
+BUILD ROOM · AI MOMENTUM LABS · IDEAL CLIENT AVATAR · STEP 2 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

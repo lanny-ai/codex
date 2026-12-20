@@ -52,7 +52,7 @@ def new_key():
 def show_key(email, key, base_url):
     print(f"\nAccess key for {email} (shown once, not stored):\n  {key}\n")
     print("Claude Code:")
-    print(f'  claude mcp add --transport http buildroom {base_url}/mcp --header "Authorization: Bearer {key}"')
+    print(f'  claude mcp add --transport http --scope user buildroom {base_url}/mcp --header "Authorization: Bearer {key}"')
     print("Claude desktop or claude.ai: Settings > Connectors > Add custom connector, URL:")
     print(f"  {base_url}/mcp/{key}")
 

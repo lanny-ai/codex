@@ -38,7 +38,7 @@ Run the five prompts from `references/prompt-system.md` in order:
 2. **The Hiring Ad** — the seven-part filter ad from the scorecard, the screening question with its strong-answer and cut criteria, the posting plan (network message first), and the self-audit for duties and mini-founder language.
 3. **Screening Call + Paid Work Sample** — the 2-minute application screen, the four-question call script with the Topgrading prediction line, and a work sample drawn from a real SOP with a deliberate gap to test escalation, plus its rubric.
 4. **The Structured Interview Kit** — Adler's accomplishment deep-dive with the probe ladder, the chronological walk, behavioral questions per competency with 1/3/5 rubrics, a one-page scoring sheet marked SCORE BEFORE YOU DISCUSS, role-specific red flags, and the bias check.
-5. **References, Decision, Offer + First Week** — the reference script built around "what would have made it a 10," the decision matrix with the gut-versus-numbers rule, the offer in the member's voice, the first week mapped onto Week 1's four-run ramp per SOP, the 30/60/90, and the hours-coming-back math.
+5. **References, Decision, Offer + First Week** — the reference script built around "what would have made it a 10," the decision matrix with the gut-versus-numbers rule, the offer in the member's voice, the first week mapped onto the SOP Creator's four-run ramp per SOP, the 30/60/90, and the hours-coming-back math.
 
 Quality bar: every outcome measurable with a timeframe; every interview question tied to a named competency with an observable rubric; the work sample real and paid; nothing that asks for initiative, vision, or "wearing many hats" in an operator role. Where the member's local employment rules matter (classification, agreements), say so and point them to a local professional — never guess.
 
@@ -49,8 +49,8 @@ Quality bar: every outcome measurable with a timeframe; every interview question
    - **§10 Team & Hiring** — the role (title, hours, contractor/employee, pay range), its mission and outcomes, the SOPs it bundles, the 90-day standard, ad status and where posted, funnel stage, and a link to the full Hiring Kit. Status per the inheritance rule.
    - **§1** — update team size once a hire is made (note it for the member's next session).
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
-4. Close with the ship nudge: "Send the network message to 10 people today, before the ad goes up. Post by Wednesday. Block 8–12 hours over three weeks for the funnel now. Next session: **Team Training Doc Builder** — it turns these SOPs into the training for the person you hire."
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
+4. Close with the ship nudge: "Send the network message to 10 people today, before the ad goes up. Post it this week. Block 8–12 hours over three weeks for the funnel now. Next session: **Team Training Doc Builder** — it turns these SOPs into the training for the person you hire."
 
 ## Voice & Style Rules
 

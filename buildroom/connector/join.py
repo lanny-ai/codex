@@ -9,13 +9,17 @@ Settings (host variables):
     BUILDROOM_JOIN_UNTIL          last day sign-up is open (YYYY-MM-DD, UTC); closed after it
     BUILDROOM_PREAPPROVED         JSON list of sha256(lowercase email) for instant access; no emails are stored
     BUILDROOM_ADMIN_KEY_SHA256    sha256 of the owner's admin key
+    BUILDROOM_SUPPORT_EMAIL       optional address for help. When set, the pages, the sign-up messages and the
+                                  connector's refusals add an "Or email" line; when not set, nothing extra shows.
+Every page and message here speaks English or Spanish: ?lang=es or ?lang=en first, then the browser's Accept-Language.
 Standard library only.
 """
-import hashlib, hmac, json, os, re, secrets, threading, time
+import hashlib, hmac, html, json, os, re, secrets, threading, time
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[A-Za-z]{2,24}$")
+SUPPORT = re.compile(r"[^@\s<>\"'&]{1,64}@[^@\s<>\"'&]{1,190}\.[A-Za-z]{2,24}")
 
 
 def sha(s):
@@ -28,6 +32,100 @@ def norm_email(e):
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+# ---------------------------------------------------------------------------- language and help
+def pick_lang(query="", accept=""):
+    """"es" or "en": ?lang= wins, then the browser's Accept-Language (the most wanted of the two), else English."""
+    m = re.search(r"(?:^|[?&])lang=(en|es)\b", query or "")
+    if m:
+        return m.group(1)
+    best, lang = 0.0, "en"
+    for part in (accept or "").split(",")[:20]:
+        tag, _, rest = part.strip().partition(";")
+        q = re.search(r"q=([0-9.]+)", rest)
+        try:
+            weight = float(q.group(1)) if q else 1.0
+        except ValueError:
+            weight = 0.0
+        prim = tag.strip().lower().split("-")[0]
+        if prim in ("en", "es") and weight > best:
+            best, lang = weight, prim
+    return lang
+
+
+def support_address():
+    """The host's help address (BUILDROOM_SUPPORT_EMAIL), or "" when it is not set or is not an address."""
+    a = os.environ.get("BUILDROOM_SUPPORT_EMAIL", "").strip()
+    return a if SUPPORT.fullmatch(a) else ""
+
+
+HELP = {"en": "Need help? Reply to any email from Lanny, or ask in the Build Room community.",
+        "es": "¿Necesitas ayuda? Responde a cualquier correo de Lanny o pregunta en la comunidad de Build Room."}
+HELP_MAIL = {"en": "Or email {a}.", "es": "O escribe a {a}."}
+
+
+def help_text(lang="en"):
+    """The help line as plain text, for messages."""
+    lang = "es" if lang == "es" else "en"
+    a = support_address()
+    return HELP[lang] + (" " + HELP_MAIL[lang].format(a=a) if a else "")
+
+
+def help_mail_html(lang="en"):
+    """Only the "Or email" part, as HTML, or "" when no address is set."""
+    a = support_address()
+    if not a:
+        return ""
+    e = html.escape(a)
+    return HELP_MAIL["es" if lang == "es" else "en"].format(a=f'<a href="mailto:{e}">{e}</a>')
+
+
+def help_html(lang="en"):
+    lang = "es" if lang == "es" else "en"
+    mail = help_mail_html(lang)
+    return html.escape(HELP[lang]) + (" " + mail if mail else "")
+
+
+# What the sign-up page says back. The help line is added where someone may be stuck.
+MESSAGES = {
+    "en": {
+        "slow_down": "Too many tries. Wait ten minutes and try again.",
+        "closed": "Sign-up is closed right now, so this page cannot give out a link.",
+        "bad_code": "That room code is not right. Check it with the host and try again.",
+        "bad_email": "Please enter the email you use for the Build Room.",
+        "already": "Your email is already on the Build Room team's own list, so your personal link comes from the team, not from this page. "
+                   "Search your email for \"Build Room OS link\". If you cannot find it, ask for a new one.",
+        "stopped": "Your Build Room access is not current.",
+        "declined": "We couldn't match this email to a current membership.",
+        "have_link": "You already have a Build Room OS link, and it is still working. If you set it up in Claude, you do not need to do "
+                     "anything. A new link will switch your old one off, and you would have to add the new one to Claude again.",
+        "approved": "You're in. Here is your personal link.",
+        "replaced": "Here is your new personal link. Your old one no longer works.",
+        "approved_later": "You're approved. Here is your personal link.",
+        "pending": "Thanks. Your request is waiting for the Build Room team, who check each one by hand, so it can take a while. "
+                   "Come back to this page later and enter the same email: once you are approved, your link appears here. "
+                   "The team may also email it to you, with the subject \"Your Build Room OS link\".",
+    },
+    "es": {
+        "slow_down": "Demasiados intentos. Espera diez minutos y vuelve a intentarlo.",
+        "closed": "El registro está cerrado por ahora, así que esta página no puede dar un enlace.",
+        "bad_code": "Ese código de sala no es correcto. Revísalo con tu anfitrión y vuelve a intentarlo.",
+        "bad_email": "Escribe el correo que usas para Build Room.",
+        "already": "Tu correo ya está en la lista del equipo de Build Room, así que tu enlace personal te lo da el equipo, no esta página. "
+                   "Busca en tu correo \"Build Room OS link\". Si no lo encuentras, pide uno nuevo.",
+        "stopped": "Tu acceso a Build Room no está vigente.",
+        "declined": "No pudimos relacionar este correo con una membresía vigente.",
+        "have_link": "Ya tienes un enlace de Build Room OS, y sigue funcionando. Si ya lo configuraste en Claude, no tienes que hacer nada. "
+                     "Un enlace nuevo desactiva el anterior, y tendrías que volver a agregar el nuevo a Claude.",
+        "approved": "Ya estás dentro. Aquí está tu enlace personal.",
+        "replaced": "Aquí está tu enlace personal nuevo. El anterior ya no funciona.",
+        "approved_later": "Ya te aprobaron. Aquí está tu enlace personal.",
+        "pending": "Gracias. Tu solicitud está esperando al equipo de Build Room, que revisa cada una a mano, así que puede tardar. "
+                   "Vuelve a esta página más tarde y escribe el mismo correo: cuando te aprueben, tu enlace aparecerá aquí. "
+                   "El equipo también puede enviártelo por correo, con el asunto \"Your Build Room OS link\".",
+    },
+}
 
 
 class Store:
@@ -98,6 +196,30 @@ class Store:
             self.save(d)
             return True
 
+    def set_test(self, email, on):
+        """Mark an account as a test account, or count it again. A signed-up member's entry carries "test": true. An
+        account on the host's own list (whose entry this file does not hold) is kept by email in "test_accounts"."""
+        with self.lock:
+            d = self.load()
+            m = next((x for x in d.get("members", []) if x["email"] == email), None)
+            if m is not None:
+                if on:
+                    m["test"] = True
+                else:
+                    m.pop("test", None)
+            rest = [e for e in d.get("test_accounts", []) if e != email] + ([email] if on and m is None else [])
+            if rest:
+                d["test_accounts"] = sorted(rest)
+            else:
+                d.pop("test_accounts", None)
+            self.save(d)
+            return True
+
+    def test_emails(self):
+        """Every account marked as a test account."""
+        d = self.load()
+        return {m["email"] for m in d.get("members", []) if m.get("test")} | set(d.get("test_accounts", []))
+
 
 class Join:
     def __init__(self, store, existing_emails):
@@ -132,41 +254,41 @@ class Join:
         self.hits[ip] = q
         return len(q) > limit
 
-    def submit(self, ip, body):
-        """Returns (http_status, json)."""
+    def submit(self, ip, body, lang="en"):
+        """Returns (http_status, json). The message is in the member's language (lang: "en" or "es")."""
+        m = MESSAGES["es" if lang == "es" else "en"]
+        say = lambda state, **x: {"state": state, "message": m[state], **x}  # noqa: E731
+        helped = lambda state, **x: {"state": state, "message": m[state] + " " + help_text(lang), **x}  # noqa: E731
         if self.limited(ip):
-            return 429, {"state": "slow_down", "message": "Too many tries. Wait ten minutes and try again."}
+            return 429, helped("slow_down")
         if not self.open_now():
-            return 403, {"state": "closed", "message": "Sign-up is closed. Ask the Build Room team for your link."}
+            return 403, helped("closed")
         name = (body.get("name") or "").strip()[:80]
         email = norm_email(body.get("email"))
         code = (body.get("code") or "").strip().upper()
         if not hmac.compare_digest(code, self.code().upper()):
-            return 400, {"state": "bad_code", "message": "That room code is not right. Check it with the host and try again."}
+            return 400, say("bad_code")
         if not EMAIL.match(email):
-            return 400, {"state": "bad_email", "message": "Please enter the email you use for the Build Room."}
+            return 400, say("bad_email")
         if email in self.existing_emails():
-            return 200, {"state": "already", "message": "You already have a personal link from the Build Room team. Use that one, or ask the team for a new one."}
-        mine = next((m for m in self.store.members() if m["email"] == email), None)
+            return 200, helped("already")
+        mine = next((m_ for m_ in self.store.members() if m_["email"] == email), None)
         if mine and mine.get("status") != "active":
             # access the team stopped does not come back by signing up again
-            return 200, {"state": "declined", "message": "Your Build Room access is not current. Please contact the Build Room team."}
+            return 200, {"state": "declined", "message": m["stopped"] + " " + help_text(lang)}
         if mine and body.get("replace") is not True:
             # A link is shown once and only its fingerprint is kept, so it cannot be shown again. Making a new
             # one stops the old one, which may already be set up in Claude: ask before doing that.
-            return 200, {"state": "have_link", "message": "You already have a Build Room OS link, and it is still working. "
-                         "If you set it up in Claude, you do not need to do anything. A new link will switch your old one off, "
-                         "and you would have to add the new one to Claude again."}
+            return 200, say("have_link")
         if mine or self.preapproved(email):
             return 200, {"state": "approved", "key": self.store.issue_key(email, name, "instant"),
-                         "message": "Here is your new personal link. Your old one no longer works." if mine else "You're in. Here is your personal link."}
+                         "message": m["replaced"] if mine else m["approved"]}
         r = self.store.request(email, name)
         if r["status"] == "approved":
-            return 200, {"state": "approved", "key": self.store.issue_key(email, name, "approved"),
-                         "message": "You're approved. Here is your personal link."}
+            return 200, {"state": "approved", "key": self.store.issue_key(email, name, "approved"), "message": m["approved_later"]}
         if r["status"] == "declined":
-            return 200, {"state": "declined", "message": "We couldn't match this email to a current membership. Please contact the Build Room team."}
-        return 200, {"state": "pending", "message": "Thanks. The Build Room team will check your membership. Come back to this page in a little while and enter the same email to get your link."}
+            return 200, helped("declined")
+        return 200, helped("pending")
 
     def admin(self, method, path, key, body):
         if not self.admin_ok(key):
@@ -175,8 +297,16 @@ class Join:
             d = self.store.load()
             return 200, {"open": self.open_now(), "until": os.environ.get("BUILDROOM_JOIN_UNTIL"),
                          "requests": d.get("requests", []),
-                         "members": [{k: m.get(k) for k in ("email", "name", "status", "added", "via")} for m in d.get("members", [])]}
+                         "members": [{**{k: m.get(k) for k in ("email", "name", "status", "added", "via")}, "test": bool(m.get("test"))}
+                                     for m in d.get("members", [])],
+                         "test_accounts": sorted(self.store.test_emails())}
         email, decision = norm_email(body.get("email")), body.get("decision")
+        if decision in ("test", "untest"):
+            # A test account (the host's own, a demo) is left out of every count on the dashboard and in the digest.
+            if not EMAIL.match(email):
+                return 400, {"error": "Give the email of the account to mark."}
+            self.store.set_test(email, decision == "test")
+            return 200, {"ok": True, "test": decision == "test"}
         if decision == "link":
             name = next((r["name"] for r in self.store.load().get("requests", []) if r["email"] == email), "")
             self.store.decide(email, "approve")
@@ -200,53 +330,200 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line
 .link{word-break:break-all;font:16px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
 ol li{margin:6px 0}table{width:100%;border-collapse:collapse;font-size:16px}td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
 .small{font-size:15px;color:var(--soft)}
+.need h2{margin:0 0 4px;font-size:21px}.need ul{margin:6px 0 0;padding-left:22px}.need li{margin:6px 0}
+.warn{background:var(--waitbg);color:var(--wait);border-radius:10px;padding:12px 14px;margin:12px 0 4px}.warn b{color:inherit}
+.code{display:flex;align-items:stretch;margin:10px 0 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0f1424}
+.code code{flex:1 1 auto;min-width:0;display:block;font:15px/1.45 ui-monospace,Menlo,monospace;color:#e6eaf6;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.code button{flex:none;margin:0;border-radius:0;min-height:0;padding:0 16px;font-size:16px;background:#1c2440;color:#fff}
+.langs{display:flex;justify-content:flex-end;margin:0 0 4px;font-size:16px}.langs a{color:inherit;font-weight:600}
+.phone{display:none}.touch .phone{display:block}
+h2{line-height:1.25}
 </style>"""
+TOUCH = "<script>try{if(matchMedia('(hover: none) and (pointer: coarse)').matches)document.documentElement.classList.add('touch')}catch(e){}</script>"
 
-JOIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Build Room OS: get your link</title>""" + STYLE + """</head><body><main>
-<h1>Get your Build Room OS link</h1><p class="lede">One personal link connects Claude to every Build Room session.</p>
+
+def _fill(tpl, words):
+    """Put a language's words into a page: [[key]] becomes words[key]."""
+    return re.sub(r"\[\[([a-z0-9_]+)\]\]", lambda m: words[m.group(1)], tpl)
+
+
+# Steps shared by the sign-up page and the page a link opens in a browser. App menu names stay in English: that is what the apps show.
+STEPS = {
+    "en": {"c1": "Open Claude, then <b>Customize</b>, then <b>Connectors</b>. On some versions this is under <b>Settings</b>, then <b>Connectors</b>.",
+           "c2": "Click <b>Add custom connector</b>.",
+           "c3": "Name it <b>Build Room OS</b> and paste your link. Paste it into Claude, not into your browser.",
+           "c4": "If Claude asks how to sign in, choose <b>No sign in</b>. Then click <b>Add</b> or <b>Connect</b>, and allow it when Claude asks.",
+           "c5": "Start a new chat, open the tools menu under the message box, and switch <b>Build Room OS</b> on.",
+           "c6": "Type: <b>I'm new here. Help me get started.</b> You should see a short welcome and one question about your website. That means it works.",
+           "x2": "In the Codex IDE extension or the ChatGPT desktop app: open the gear menu or <b>Settings</b>, then <b>MCP servers</b>, then <b>Add server</b>. "
+                 "Name it <b>buildroom</b>, choose <b>Streamable HTTP</b>, and paste your link as the URL.",
+           "new": "I'm new here. Help me get started.", "copy": "Copy", "copied": "Copied"},
+    "es": {"c1": "Abre Claude y elige <b>Customize</b> y luego <b>Connectors</b>. En algunas versiones está en <b>Settings</b> y luego <b>Connectors</b>.",
+           "c2": "Haz clic en <b>Add custom connector</b>.",
+           "c3": "Ponle de nombre <b>Build Room OS</b> y pega tu enlace. Pégalo en Claude, no en tu navegador.",
+           "c4": "Si Claude pregunta cómo iniciar sesión, elige <b>No sign in</b> (sin inicio de sesión). Luego haz clic en <b>Add</b> o <b>Connect</b>, y permítelo cuando Claude lo pida.",
+           "c5": "Empieza un chat nuevo, abre el menú de herramientas debajo de la casilla de mensajes y activa <b>Build Room OS</b>.",
+           "c6": "Escribe: <b>Soy nuevo aquí. Ayúdame a empezar.</b> Deberías ver una breve bienvenida y una pregunta sobre tu sitio web. Eso significa que funciona.",
+           "x2": "En la extensión de Codex para el editor (IDE) o en la app de escritorio de ChatGPT: abre el menú del engranaje o <b>Settings</b>, luego <b>MCP servers</b> "
+                 "y luego <b>Add server</b>. Ponle de nombre <b>buildroom</b>, elige <b>Streamable HTTP</b> y pega tu enlace como URL.",
+           "new": "Soy nuevo aquí. Ayúdame a empezar.", "copy": "Copiar", "copied": "Copiado"},
+}
+
+JOIN_WORDS = {
+    "en": {"lang": "en", "title": "Build Room OS: get your link", "switch": '<a href="?lang=es" lang="es" hreflang="es">Español</a>',
+           "h1": "Get your Build Room OS link",
+           "lede": "One personal link connects Claude to every Build Room session. Setup is three steps and about ten minutes, on a computer.",
+           "phone": "Do the setup on your computer. You can read along here.",
+           "need_h": "Before you start",
+           "need1": "<b>A computer.</b> The setup is done on a computer, not on a phone.",
+           "need2": "<b>Claude on a paid plan, or Codex.</b> Claude needs a paid plan to add a connector.",
+           "need3": "<b>The email you use for the Build Room,</b> and the room code from your host.",
+           "l_name": "Your name", "l_email": "The email you use for the Build Room", "l_code": "Room code (from the host)", "go": "Get my link",
+           "s_h": "Your personal link",
+           "s_warn": "<b>Copy it now and keep it somewhere safe.</b> This page shows it once. If you close or refresh this page, you will need a new link, "
+                     "and a new link switches this one off.",
+           "copy_link": "Copy link", "s_private": "It is yours alone. It goes into Claude or Codex, not into your web browser.",
+           "c_h": "Add it to the Claude app", "c_sub": "The Claude desktop app or claude.ai.",
+           "x_h": "Using Codex instead", "x1": "In a terminal, run this line:",
+           "x3": "Then start a new chat in Codex and type: <b>I'm new here. Help me get started.</b>",
+           "k_h": "Using Claude Code instead", "k1": "Paste this into your terminal and press Enter. It adds Build Room OS for every folder on this computer.",
+           "k2": "Then start Claude Code in the folder for your business and type: <b>I'm new here. Help me get started.</b>",
+           "more": 'Every step, with more detail: <a href="/start">Start here</a>.'},
+    "es": {"lang": "es", "title": "Build Room OS: obtén tu enlace", "switch": '<a href="?lang=en" lang="en" hreflang="en">English</a>',
+           "h1": "Obtén tu enlace de Build Room OS",
+           "lede": "Un solo enlace personal conecta Claude con cada sesión de Build Room. La configuración son tres pasos y unos diez minutos, en una computadora.",
+           "phone": "Haz la configuración en tu computadora. Aquí puedes ir leyendo.",
+           "need_h": "Antes de empezar",
+           "need1": "<b>Una computadora.</b> La configuración se hace en una computadora, no en un teléfono.",
+           "need2": "<b>Claude con un plan de pago, o Codex.</b> Claude necesita un plan de pago para agregar un conector.",
+           "need3": "<b>El correo que usas para Build Room,</b> y el código de sala que te da tu anfitrión.",
+           "l_name": "Tu nombre", "l_email": "El correo que usas para Build Room", "l_code": "Código de sala (te lo da tu anfitrión)", "go": "Obtener mi enlace",
+           "s_h": "Tu enlace personal",
+           "s_warn": "<b>Cópialo ahora y guárdalo en un lugar seguro.</b> Esta página lo muestra una sola vez. Si cierras o actualizas esta página, necesitarás "
+                     "un enlace nuevo, y un enlace nuevo desactiva este.",
+           "copy_link": "Copiar enlace", "s_private": "Es solo tuyo. Va en Claude o en Codex, no en tu navegador web.",
+           "c_h": "Agrégalo a la app de Claude", "c_sub": "La app de escritorio de Claude o claude.ai.",
+           "x_h": "Si usas Codex", "x1": "En una terminal, ejecuta esta línea:",
+           "x3": "Luego empieza un chat nuevo en Codex y escribe: <b>Soy nuevo aquí. Ayúdame a empezar.</b>",
+           "k_h": "Si usas Claude Code", "k1": "Pega esto en tu terminal y presiona Enter. Agrega Build Room OS para todas las carpetas de esta computadora.",
+           "k2": "Luego abre Claude Code en la carpeta de tu negocio y escribe: <b>Soy nuevo aquí. Ayúdame a empezar.</b>",
+           "more": 'Cada paso, con más detalle: <a href="/start?lang=es">Empieza aquí</a>.'},
+}
+JOIN_JS = {
+    "en": {"checking": "Checking...", "wrong": "Something went wrong.", "lost": "I lost it. Give me a new link", "copied": "Copied",
+           "unreachable": "Could not reach the Build Room server. Try again in a moment."},
+    "es": {"checking": "Revisando...", "wrong": "Algo salió mal.", "lost": "Lo perdí. Dame un enlace nuevo", "copied": "Copiado",
+           "unreachable": "No se pudo conectar con el servidor de Build Room. Vuelve a intentarlo en un momento."},
+}
+
+JOIN_TEMPLATE = """<!doctype html><html lang="[[lang]]"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[[title]]</title>""" + STYLE + TOUCH + """</head><body><main>
+<div class="langs">[[switch]]</div>
+<h1>[[h1]]</h1><p class="lede">[[lede]]</p><p class="msg wait phone">[[phone]]</p>
+<div class="card need" id="need"><h2>[[need_h]]</h2><ul><li>[[need1]]</li><li>[[need2]]</li><li>[[need3]]</li></ul></div>
 <div class="card" id="formcard"><form id="f">
-<label for="name">Your name</label><input id="name" autocomplete="name" required>
-<label for="email">The email you use for the Build Room</label><input id="email" type="email" autocomplete="email" required>
-<label for="code">Room code (from the host)</label><input id="code" autocapitalize="characters" required>
-<button type="submit">Get my link</button></form><div id="out" role="status" aria-live="polite"></div></div>
-<div class="card" id="steps" hidden><h2 style="margin-top:0">Your personal link</h2><p class="small">Keep it to yourself: it is yours alone.</p>
-<div class="link" id="link"></div><button class="ghost" id="copy" type="button">Copy link</button>
-<h2>Set it up in Claude desktop</h2><ol><li>Open Claude, then <b>Customize</b>, then <b>Connectors</b>. On some versions this is under <b>Settings</b>, then <b>Connectors</b>.</li><li>Click <b>Add custom connector</b>.</li>
-<li>Name it <b>Build Room OS</b> and paste your link. Paste it into Claude, not into your browser.</li><li>If Claude asks how to sign in, choose <b>No sign in</b>. Then click <b>Add</b> or <b>Connect</b>, and allow it when Claude asks.</li><li>Start a new chat, open the tools menu under the message box, and switch <b>Build Room OS</b> on.</li>
-<li>Type: <b>What Build Room sessions do I have?</b></li></ol>
-<p class="small">Claude Code instead: <span class="link" id="cc"></span></p></div>
+<label for="name">[[l_name]]</label><input id="name" autocomplete="name" required>
+<label for="email">[[l_email]]</label><input id="email" type="email" autocomplete="email" required>
+<label for="code">[[l_code]]</label><input id="code" autocapitalize="characters" required>
+<button type="submit">[[go]]</button></form><div id="out" role="status" aria-live="polite"></div></div>
+<div class="card" id="steps" hidden><h2 style="margin-top:0">[[s_h]]</h2><p class="warn" id="once">[[s_warn]]</p>
+<div class="link" id="link"></div><button class="ghost" id="copy" type="button" data-copy="link">[[copy_link]]</button>
+<p class="small">[[s_private]]</p>
+<h2>[[c_h]]</h2><p class="small">[[c_sub]]</p><ol id="claude-steps"><li>[[c1]]</li><li>[[c2]]</li><li>[[c3]]</li><li>[[c4]]</li><li>[[c5]]</li><li>[[c6]]</li></ol>
+<h2>[[x_h]]</h2><p>[[x1]]</p><div class="code"><code id="cx"></code><button type="button" data-copy="cx">[[copy]]</button></div>
+<p>[[x2]]</p><p>[[x3]]</p>
+<h2>[[k_h]]</h2><p>[[k1]]</p><div class="code"><code id="cc"></code><button type="button" id="cccopy" data-copy="cc">[[copy]]</button></div>
+<p>[[k2]]</p><p class="small">[[more]]</p></div>
+<p class="small" id="help">[[help]]</p>
 <script>
-const $=id=>document.getElementById(id);
-async function go(replace){const out=$('out');out.className='msg';out.textContent='Checking...';
-try{const r=await fetch('/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('name').value,email:$('email').value,code:$('code').value,replace:replace===true})});
-const j=await r.json();out.textContent=j.message||'Something went wrong.';out.className='msg '+(j.state==='approved'?'ok':'wait');
-if(j.state==='have_link'){const b=document.createElement('button');b.type='button';b.className='ghost';b.style.marginTop='12px';b.textContent='I lost it. Give me a new link';
+const T=[[js]];const $=id=>document.getElementById(id);const LANG=document.documentElement.lang;
+async function go(replace){const out=$('out');out.className='msg';out.textContent=T.checking;
+try{const r=await fetch('/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('name').value,email:$('email').value,code:$('code').value,replace:replace===true,lang:LANG})});
+const j=await r.json();out.textContent=j.message||T.wrong;out.className='msg '+(j.state==='approved'?'ok':'wait');
+if(j.state==='have_link'){const b=document.createElement('button');b.type='button';b.className='ghost';b.style.marginTop='12px';b.textContent=T.lost;
 b.addEventListener('click',()=>go(true));out.appendChild(document.createElement('br'));out.appendChild(b);}
-if(j.key){const url=location.origin+'/mcp/'+j.key;$('link').textContent=url;$('cc').textContent='claude mcp add --transport http buildroom '+location.origin+'/mcp --header "Authorization: Bearer '+j.key+'"';$('steps').hidden=false;$('steps').scrollIntoView({behavior:'smooth'});}}
-catch(err){out.textContent='Could not reach the Build Room server. Try again in a moment.';out.className='msg wait';}}
+if(j.key){const url=location.origin+'/mcp/'+j.key;$('link').textContent=url;$('cx').textContent='codex mcp add buildroom --url "'+url+'"';
+$('cc').textContent='claude mcp add --transport http --scope user buildroom '+location.origin+'/mcp --header "Authorization: Bearer '+j.key+'"';
+$('steps').hidden=false;$('steps').scrollIntoView({behavior:'smooth'});}}
+catch(err){out.textContent=T.unreachable;out.className='msg wait';}}
 $('f').addEventListener('submit',e=>{e.preventDefault();go(false);});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').textContent);$('copy').textContent='Copied';}catch(e){}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent=T.copied;}catch(err){}});
 </script></main></body></html>"""
 
-LINK_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Build Room OS: this link goes into Claude</title>""" + STYLE + """</head><body><main>
-<h1>This link goes into Claude, not your browser</h1>
-<p class="lede">Nothing is wrong. Your Build Room OS link is not a web page, so there is nothing to see here. Copy it and paste it into Claude like this.</p>
-<div class="card"><h2>Set it up in Claude</h2><ol>
-<li><b>Copy your link.</b> It is in the address bar at the top of this window. Click it once so it is all selected, then copy it.</li>
-<li>Open <b>Claude</b> (the desktop app, or claude.ai).</li>
-<li>Click <b>Customize</b>, then <b>Connectors</b>. On some versions this is under <b>Settings</b>, then <b>Connectors</b>.</li>
-<li>Click <b>Add custom connector</b>.</li>
-<li>Name it <b>Build Room OS</b> and paste your link.</li>
-<li>If Claude asks how to sign in, choose <b>No sign in</b>. Then click <b>Add</b> or <b>Connect</b>, and allow it when Claude asks.</li>
-<li>Start a new chat. Open the tools menu under the message box and switch <b>Build Room OS</b> on.</li>
-<li>Type: <b>What Build Room sessions do I have?</b></li>
-</ol></div>
-<div class="card"><h2>Good to know</h2>
-<p>Your link is yours alone. Do not post it or share your screen with it showing. If someone else has seen it, ask the Build Room team for a new one.</p>
-<p class="small">No link yet? <a href="/join">Get your link here</a>. Still stuck? Bring it to the next Build Room session.</p></div>
-</main></body></html>"""
+
+def join_page(lang="en"):
+    """The sign-up page in English or Spanish. The help line follows BUILDROOM_SUPPORT_EMAIL, read each time."""
+    lang = "es" if lang == "es" else "en"
+    words = {**STEPS[lang], **JOIN_WORDS[lang], "help": help_html(lang), "js": json.dumps({**JOIN_JS[lang]}, ensure_ascii=False)}
+    return _fill(JOIN_TEMPLATE, words)
+
+
+JOIN_PAGE = join_page("en")
+
+LINK_WORDS = {
+    "en": {"lang": "en", "title": "Build Room OS: this link goes into Claude", "switch": '<a href="?lang=es" lang="es" hreflang="es">Español</a>',
+           "h1": "This link goes into Claude, not your web browser",
+           "lede": "Nothing is wrong. Your Build Room OS link is not a web page, so there is nothing to see here. Copy it, then add it to Claude like this.",
+           "phone": "Do the setup on your computer. You can read along here.",
+           "copy_h": "1. Copy your link", "copy_p": "Your link is the address of this page, and it is yours alone.", "copy_btn": "Copy my link",
+           "copy_alt": "If the button does not work, click the address bar at the top of this window once so it is all selected, then copy it.",
+           "c_h": "2. Add it to the Claude app", "c_sub": "The Claude desktop app or claude.ai.",
+           "o_h": "Using Codex or Claude Code instead?", "x1": "Codex, in a terminal:",
+           "k1": "Claude Code, in a terminal. It adds Build Room OS for every folder on this computer:",
+           "o3": "Then start a new chat and type: <b>I'm new here. Help me get started.</b>",
+           "good_h": "Good to know",
+           "good1": "Your link is yours alone. Do not post it or share your screen with it showing. If someone else has seen it, get a new one on the "
+                    "join page: a new link switches the old one off.",
+           "good2": 'No link yet? <a href="/join">Get your link here</a>.', "selectit": "Select the address bar and copy it"},
+    "es": {"lang": "es", "title": "Build Room OS: este enlace va en Claude", "switch": '<a href="?lang=en" lang="en" hreflang="en">English</a>',
+           "h1": "Este enlace va en Claude, no en tu navegador web",
+           "lede": "No pasa nada malo. Tu enlace de Build Room OS no es una página web, así que aquí no hay nada que ver. Cópialo y agrégalo a Claude así.",
+           "phone": "Haz la configuración en tu computadora. Aquí puedes ir leyendo.",
+           "copy_h": "1. Copia tu enlace", "copy_p": "Tu enlace es la dirección de esta página, y es solo tuyo.", "copy_btn": "Copiar mi enlace",
+           "copy_alt": "Si el botón no funciona, haz clic una vez en la barra de direcciones arriba de esta ventana para seleccionarla toda, y cópiala.",
+           "c_h": "2. Agrégalo a la app de Claude", "c_sub": "La app de escritorio de Claude o claude.ai.",
+           "o_h": "¿Usas Codex o Claude Code?", "x1": "Codex, en una terminal:",
+           "k1": "Claude Code, en una terminal. Agrega Build Room OS para todas las carpetas de esta computadora:",
+           "o3": "Luego empieza un chat nuevo y escribe: <b>Soy nuevo aquí. Ayúdame a empezar.</b>",
+           "good_h": "Bueno saberlo",
+           "good1": "Tu enlace es solo tuyo. No lo publiques ni compartas tu pantalla mientras se ve. Si alguien más lo vio, pide uno nuevo en la "
+                    "página de registro: un enlace nuevo desactiva el anterior.",
+           "good2": '¿Todavía no tienes enlace? <a href="/join?lang=es">Obtén tu enlace aquí</a>.', "selectit": "Selecciona la barra de direcciones y cópiala"},
+}
+
+LINK_TEMPLATE = """<!doctype html><html lang="[[lang]]"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[[title]]</title>""" + STYLE + TOUCH + """</head><body><main>
+<div class="langs">[[switch]]</div>
+<h1>[[h1]]</h1>
+<p class="lede">[[lede]]</p><p class="msg wait phone">[[phone]]</p>
+<div class="card haskey" id="copycard"><h2 style="margin-top:0">[[copy_h]]</h2><p>[[copy_p]]</p>
+<button type="button" id="copylink">[[copy_btn]]</button><p class="small">[[copy_alt]]</p></div>
+<div class="card"><h2 style="margin-top:0">[[c_h]]</h2><p class="small">[[c_sub]]</p><ol><li>[[c1]]</li><li>[[c2]]</li><li>[[c3]]</li><li>[[c4]]</li><li>[[c5]]</li><li>[[c6]]</li></ol></div>
+<div class="card haskey"><h2 style="margin-top:0">[[o_h]]</h2><p>[[x1]]</p><div class="code"><code id="cx"></code><button type="button" data-copy="cx">[[copy]]</button></div>
+<p>[[k1]]</p><div class="code"><code id="cc"></code><button type="button" data-copy="cc">[[copy]]</button></div><p>[[o3]]</p></div>
+<div class="card"><h2 style="margin-top:0">[[good_h]]</h2>
+<p>[[good1]]</p>
+<p class="small">[[good2]]</p><p class="small" id="help">[[help]]</p></div>
+<script>
+const T=[[js]];const $=id=>document.getElementById(id);
+const parts=location.pathname.split('/').filter(Boolean),key=parts[0]==='mcp'&&parts[1]?parts[1]:'',link=location.origin+'/mcp/'+key;
+if(key){$('cx').textContent='codex mcp add buildroom --url "'+link+'"';$('cc').textContent='claude mcp add --transport http --scope user buildroom '+location.origin+'/mcp --header "Authorization: Bearer '+key+'"';}
+else{document.querySelectorAll('.haskey').forEach(e=>{e.hidden=true;});}
+$('copylink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(link);$('copylink').textContent=T.copied;}catch(e){$('copylink').textContent=T.selectit;}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent=T.copied;}catch(err){}});
+</script></main></body></html>"""
+
+
+def link_page(lang="en"):
+    """What a member sees when they open their link in a browser. The same for every key: the page never names one,
+    and the copy button reads the link from the address bar, so nothing about any member is revealed."""
+    lang = "es" if lang == "es" else "en"
+    words = {**STEPS[lang], **LINK_WORDS[lang], "help": help_html(lang),
+             "js": json.dumps({"copied": STEPS[lang]["copied"], "selectit": LINK_WORDS[lang]["selectit"]}, ensure_ascii=False)}
+    return _fill(LINK_TEMPLATE, words)
+
+
+LINK_PAGE = link_page("en")
 
 ADMIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Build Room OS: approvals</title>""" + STYLE + """</head><body><main style="max-width:900px">

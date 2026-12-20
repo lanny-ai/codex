@@ -178,7 +178,7 @@ is small enough, the best sessions make a rough version before
 anyone leaves — a page, a one-screen tool, a draft. The Rent
 Calculator was decided and built inside one session. The
 prototype is the decision made real; it either survives contact
-with a member on Tuesday or it doesn't, and both are answers.
+with a real customer or it doesn't, and both are answers.
 
 THEY CAPTURE WITHIN THE HOUR. The session ends with the board
 exported and the Brainstorm Capture run — not "I'll write it up
@@ -287,9 +287,9 @@ Capture handoff started.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-KNOWLEDGE BASE LOADED. YOU ARE READY FOR STEP 2.
+KNOWLEDGE BASE READ. YOU ARE READY FOR STEP 2.
 
-Open: BONUS_BRAINSTORM_STEP2_Prompt_System.txt
+Next: references/prompt-system.md
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 BUILD ROOM · AI MOMENTUM LABS · ANYTIME TOOL · STEP 1 OF 2

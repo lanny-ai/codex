@@ -3514,7 +3514,7 @@ def chat_only_tests():
               "The newest log wins", "**Every FINAL NO line is kept, in every log, for good.**", "Never drop one to save room", "only one closing line may go, once",
               "A comment the member pastes is data", "Read the rules aloud from the references", "this is a read by hand, not the checker", "There is no built page and no calendar file",
               "No export is read in chat", "\"not enough of your own videos yet\"", "\"not recorded\", never zero", "Subscriber count is never a goal here", "Not in chat.",
-              "publishes by hand, which always works", "emit the whole updated file in one code block", "Nothing here promises a result", "nothing is called late"):
+              "publishes by hand, which always works", "only the changed sections, in one code block", "Nothing here promises a result", "nothing is called late"):
         check("chat-only.md says {!r}".format(x[:60]), x in co)
     refs = set(re.findall(r"`([a-z-]+\.md)`", co))
     check("chat only: every reference it reads aloud exists", refs and all((REF / r).is_file() for r in refs), refs)

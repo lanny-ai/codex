@@ -3,17 +3,17 @@ OFFER PAGE COPY GENERATOR — PROMPT SYSTEM
 Step 2 of 2 · Load AFTER the Knowledge Base
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Build Room — April, Week 4
+Build Room · Offer Page Copy session
 AI Momentum Labs
 
-THIS IS THE MONTH'S PAYOFF
-───────────────────────────
-Everything you built in April feeds into this session.
+THIS IS THE PAYOFF
+──────────────────
+Everything you built in the three foundation sessions feeds into this one.
 
 Have all three documents open BEFORE you start:
-✅ ICA Document + Verbatim Language Bank (Week 1)
-✅ Signature Offer Document (Week 2)
-✅ Messaging Bible (Week 3)
+✅ ICA Document + Verbatim Language Bank (Ideal Client Avatar)
+✅ Messaging Bible (Positioning & Messaging)
+✅ Signature Offer Document (Signature Offer)
 
 Today these three documents become one complete offer page.
 
@@ -35,7 +35,7 @@ EMOTIONAL SEQUENCE: Logic after emotion — emotional sections create the decisi
                     logical sections give permission to act
 LOSS AVERSION: Kahneman — frame inaction as loss before presenting the solution
 ONE PERSON: Halbert — write to the ICA by name, private conversation, not broadcast
-RESEARCH FIRST: Bencivenga — the ICA language bank from Week 1 is your source material
+RESEARCH FIRST: Bencivenga — the ICA language bank is your source material
 
 Your output is publication-ready copy. Not outlines. Not placeholders.
 Real sentences. Real structure. Every section written.
@@ -52,12 +52,12 @@ Standards you hold yourself to:
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 INPUT TEMPLATE
-(Pull directly from your three April documents)
+(Pull directly from your three foundation documents)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ---
 
-FROM WEEK 1 — ICA DOCUMENT:
+FROM YOUR ICA DOCUMENT:
 ICA name (fictional): [e.g., "Marcus"]
 ICA's #1 verbatim phrase for their surface pain:
 ICA's identity pain (the inner monologue): [pull from 3-layer pain stack]
@@ -66,7 +66,7 @@ ICA's buying trigger: [pull from trigger section]
 ICA's unspoken objection: [pull from objection bank]
 3 verbatim phrases from the language bank that feel most real:
 
-FROM WEEK 2 — OFFER DOCUMENT:
+FROM YOUR OFFER DOCUMENT:
 Offer name: [your MAGIC-formula name]
 Core transformation promise: [your chosen one-sentence version]
 Engagement structure: [length, format]
@@ -76,7 +76,7 @@ Value stack total: $
 Investment: $
 Guarantee: [your chosen version, fully written]
 
-FROM WEEK 3 — MESSAGING BIBLE:
+FROM YOUR MESSAGING BIBLE:
 Tagline:
 Core differentiator (most ownable):
 Villain statement:
@@ -85,8 +85,9 @@ Villain statement:
 
 SOCIAL PROOF YOU HAVE:
 Client result(s): [specific — numbers, timeframe, before/after]
-If no testimonials yet: describe a realistic, representative result
-and mark it as [composite result based on typical client outcomes]
+Only real clients, in their own words, with their permission to use them.
+If you have none yet: write NONE. The page then carries the placeholder
+[Client result goes here: get permission first], never a made-up, "typical" or composite result.
 
 YOUR CREDIBILITY ANCHOR:
 The one fact about your experience that makes you the right person
@@ -195,12 +196,12 @@ Show the investment amount.
 Write 2-3 sentences doing the value math explicitly for the reader.
 
 [SECTION: INVESTMENT + GUARANTEE]
-Write the complete price reveal sequence using the 3 anchors from Week 2:
+Write the complete price reveal sequence using the 3 anchors from your Signature Offer document:
 Anchor 1 (cost of problem): 2-3 sentences
 Anchor 2 (cost of alternative): 1-2 sentences
 Anchor 3 (transformation ROI): 1-2 sentences
 The price reveal: 1 sentence
-The guarantee: Written exactly as it appeared in Week 2 offer document,
+The guarantee: Written exactly as it appeared in your Signature Offer document,
                preceded by 2 sentences of setup that make it feel like
                a statement of confidence, not a risk management clause.
 
@@ -215,24 +216,24 @@ PROMPT 4 — SOCIAL PROOF + CREDIBILITY SECTION
 Write the complete proof and credibility sections.
 
 [SECTION: PROOF INTRODUCTION]
-2-3 sentences. Frame the results below as typical, not exceptional.
-Explain WHY these results happen — the mechanism, not just the outcome.
+2-3 sentences. Explain WHY these results happened: the mechanism, not just
+the outcome. Never call a result typical unless I have the numbers to show it.
 This section makes the upcoming testimonials feel inevitable, not lucky.
 
 [SECTION: TRANSFORMATION PROOF BLOCKS]
-Using the client results I provided, write 2-3 structured proof blocks.
-Each block format:
+Write one structured proof block for each client result I provided,
+two or three at most. Each block format:
 
-━━ [CLIENT TYPE — not their name unless you have permission]
-BEFORE: [Specific situation when they started — 1-2 sentences]
-THE RESULT: [Bold, specific — numbers, timeframe, clear before/after]
-WHAT THEY SAID: [Paraphrase their experience in their own voice — 2-3 sentences.
-                 If this is a composite: there is no client to quote. Leave this line out
-                 and keep the label [composite result based on typical client outcomes]
-                 on the block. Never write a composite as something a client said.]
+━━ [CLIENT TYPE: not their name unless you have permission]
+BEFORE: [Specific situation when they started: 1-2 sentences]
+THE RESULT: [Bold, specific: their numbers, timeframe, clear before/after]
+WHAT THEY SAID: [Their own words, exactly as they said or wrote them, with
+                 their permission recorded. Never written or improved for them.]
 
-If I haven't provided real testimonials: write 2 template blocks with
-[BRACKETS] showing exactly what to fill in, then give me:
+Never write a composite, a "typical client" or an invented result, quote
+or case, even with a label. For each result I have not provided, the block
+is this placeholder, exactly: [Client result goes here: get permission first]
+Then give me:
 3 specific questions to ask a current client to generate a powerful
 transformation testimonial in 10 minutes.
 
@@ -240,8 +241,8 @@ transformation testimonial in 10 minutes.
 3 sentences. The single most credibility-building fact about you
 for this specific offer — experience, niche track record, unique background.
 Written as social proof, not biography.
-Not "I've been in business for 10 years" — but "I've helped 47 [specific type]
-businesses [specific result] in the last [timeframe]."
+Not "I've been in business for [years]" but "I've helped [number] [specific type]
+businesses [specific result] in the last [timeframe]", with my real numbers only.
 Apply the Hopkins reason-why: give the mechanism, not just the claim.
 
 ---
@@ -253,7 +254,7 @@ PROMPT 5 — FAQ + CTA + FULL PAGE ASSEMBLY
 ---
 
 PART A — FAQ SECTION:
-Write 6 FAQ entries using the objection bank from Week 1.
+Write 6 FAQ entries using the objection bank from your ICA document.
 Each FAQ answer: 2-4 sentences. Direct, confident, honest.
 Each answer should reinforce the offer's value while dissolving the concern.
 
@@ -297,35 +298,32 @@ and the one change you'd make first if conversion is lower than expected.
 ---
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-APRIL IS COMPLETE
+THE FOUNDATION IS COMPLETE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-In four weeks, informed by world-class research, you built:
+Across four sessions, informed by world-class research, you built:
 
-✅ WEEK 1: An ICA grounded in JTBD theory, three-layer pain psychology,
-           Hormozi's avatar criteria, Cialdini's influence principles,
-           and Schwartz's 5 Stages of Awareness
+✅ An ICA grounded in JTBD theory, three-layer pain psychology,
+   Hormozi's avatar criteria, Cialdini's influence principles,
+   and Schwartz's 5 Stages of Awareness
 
-✅ WEEK 2: A Signature Offer engineered using the Value Equation,
-           the Grand Slam Offer methodology, pricing psychology
-           (anchoring, loss aversion, decoy effect), and
-           transformation-based outcome promises
+✅ A market position built on Dunford's 5-component framework,
+   Ries & Trout's law of focus, and genuine differentiation
+   excavation, with a Messaging Bible that passes the
+   "could a competitor use this?" test
 
-✅ WEEK 3: A market position built on Dunford's 5-component framework,
-           Ries & Trout's law of focus, and genuine differentiation
-           excavation — with a Messaging Bible that passes the
-           "could a competitor use this?" test
+✅ A Signature Offer engineered using the Value Equation,
+   the Grand Slam Offer methodology, pricing psychology
+   (anchoring and loss aversion), and transformation-based
+   outcome promises
 
-✅ WEEK 4: A complete offer page using direct response copy architecture
-           (PAS → AIDA), 100 years of copywriting wisdom from Hopkins,
-           Ogilvy, Schwartz, Sugarman, Caples, Bencivenga and Kennedy —
-           informed entirely by the three documents built in Weeks 1-3
+✅ A complete offer page using direct response copy architecture
+   (PAS → AIDA), 100 years of copywriting wisdom from Hopkins,
+   Ogilvy, Schwartz, Sugarman, Caples, Bencivenga and Kennedy,
+   informed entirely by the three documents built before it
 
-This is the foundation. Everything in the rest of the year builds on it.
-
-Post your completed offer page in the Build Room community.
-May's theme drops next week: Lead Generation Engine.
+This is the foundation. Everything you build next stands on it.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BUILD ROOM · AI MOMENTUM LABS · APR WEEK 4 · STEP 2 OF 2 · MONTH COMPLETE
+BUILD ROOM · AI MOMENTUM LABS · OFFER PAGE COPY · STEP 2 OF 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

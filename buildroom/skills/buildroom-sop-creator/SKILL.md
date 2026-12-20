@@ -56,7 +56,7 @@ Quality bar throughout: no vague verbs survive; every step names its tool and fi
    - **§9 Operations & SOPs** — processes documented (names and owners), the top-priority processes still undocumented, where the SOP library lives, the naming convention, the review cadence, the maintenance trigger, the automation candidates line (process · go / no-go / partial · current stage: mapped / evals / shadow / approve-each / autonomous), and a link to the full Operations Pack. Status per the inheritance rule.
    - **§1** — update team size or tools if anything surfaced today.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the ship nudge: "These are done when someone *runs* one. Record your 📹 steps in one sitting this week, install the checklists, then run one process yourself using only the SOP — where you improvise is where it's still incomplete. Next session: **Hiring Ad + Interview Kit**, which uses these SOPs to define the role."
 
 ## Voice & Style Rules
