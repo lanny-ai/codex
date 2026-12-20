@@ -1,0 +1,11 @@
+{
+  "about": "The upgrade a buyer is offered once, right after paying for one of the offers in 'after'. Shown only when BUILDROOM_UPGRADE=on. The page is upgrade.html beside this file; its price wording must match 'cents'. This file and upgrade.html are copied into the Studio build as they are (see 'verbatim' in brand/studio.json), because they name the upgraded program on purpose.",
+  "name": "Build Room OS, 12 months (upgrade from AI Momentum Studio)",
+  "cents": 199700,
+  "currency": "usd",
+  "after": ["studio_trial"],
+  "offer_sku": "buildroom_year_upgrade",
+  "hours": 72,
+  "end_trial": true,
+  "price_rise_until": "2027-01-01T00:00:00-08:00"
+}

@@ -35,7 +35,8 @@ PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 GRACE_DAYS_DEFAULT = 7
 MAX_BODY = 1_000_000
 # Media for the public pages (the setup video and its poster). Kept on the data volume, never in the repository.
-MEDIA_TYPES = {"setup.mp4": "video/mp4", "setup.jpg": "image/jpeg", "welcome.mp4": "video/mp4", "welcome.jpg": "image/jpeg"}
+MEDIA_TYPES = {"setup.mp4": "video/mp4", "setup.jpg": "image/jpeg", "welcome.mp4": "video/mp4", "welcome.jpg": "image/jpeg",
+               "upgrade.mp4": "video/mp4", "upgrade.jpg": "image/jpeg"}
 MAX_MEDIA = 80_000_000
 
 
@@ -587,6 +588,33 @@ def welcome_page(tools):
     return page.replace("{{SUPPORT}}", addr[6:].replace("&", "&amp;") if on else "").replace("{{TOOLS}}", str(tools))
 
 
+def upgrade_page(offer):
+    """The one-time upgrade a buyer sees before their welcome page (upgrade.html), or None when it is off. The video
+    shows once one has been uploaded (PUT /admin/media/upgrade.mp4). The price-rise line goes away on its date, and
+    the line about the trial ending shows only when upgrade.json ends it."""
+    if not offer:
+        return None
+    try:
+        page = (HERE / "upgrade.html").read_text(encoding="utf-8")
+    except OSError:
+        return None
+    mp4, jpg = media_path("upgrade.mp4"), media_path("upgrade.jpg")
+    if not (mp4 and mp4.is_file()):
+        page = re.sub(r"<!--video-->.*?<!--/video-->", "", page, flags=re.S)
+    elif not (jpg and jpg.is_file()):
+        page = page.replace(' poster="/media/upgrade.jpg"', "")
+    try:
+        rise = datetime.fromisoformat(offer.get("price_rise_until") or "")
+        rise_on = datetime.now(timezone.utc) < (rise if rise.tzinfo else rise.replace(tzinfo=timezone.utc))
+    except (TypeError, ValueError):
+        rise_on = False
+    if not rise_on:
+        page = re.sub(r"<!--rise-->.*?<!--/rise-->", "", page, flags=re.S)
+    if not offer.get("end_trial"):
+        page = re.sub(r"<!--endtrial-->.*?<!--/endtrial-->", "", page, flags=re.S)
+    return page
+
+
 def refusal(reason, lang="en"):
     """refusal_text, with the card link for a payment that did not go through."""
     table = REFUSALS_ES if lang == "es" else REFUSALS
@@ -1063,6 +1091,22 @@ def make_handler(app):
                     return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                 except OSError:
                     return self._send(404, {"error": "not found"})
+            if route == "/welcome" and "next=1" not in self.path.split("?", 1)[-1].split("&") and billing.upgrade_offer():
+                # A buyer sees the one-time upgrade first. The upgrade page sends them straight on when it is not for them.
+                sid = billing.query_param(self.path, "session_id") or ""
+                if sid.startswith("cs_") and re.fullmatch(r"[A-Za-z0-9_]{10,220}", sid):
+                    return self._send(302, None, {"Location": "/upgrade?session_id=" + sid})
+            if route == "/upgrade":
+                page = upgrade_page(billing.upgrade_offer())
+                if not page:
+                    qs = self.path.split("?", 1)[1] if "?" in self.path else ""
+                    return self._send(302, None, {"Location": "/welcome?" + ("&".join(x for x in qs.split("&") if x.startswith("session_id=")) + "&next=1").lstrip("&")})
+                return self._page(page)
+            if route == "/upgrade/offer":
+                if app.join.limited(self._ip(), 120):
+                    return self._send(429, {"state": "slow_down"})
+                state, info = app.billing.upgrade_look(billing.query_param(self.path, "session_id"), billing.query_param(self.path, "paid"))
+                return self._send(200, {"state": state, **info}, {"Cache-Control": "no-store"})
             if route == "/welcome":
                 # The welcome video shows only once one has been uploaded (PUT /admin/media/welcome.mp4), and its poster likewise.
                 html, mp4, jpg = welcome_page(len(app.content.skills())), media_path("welcome.mp4"), media_path("welcome.jpg")
@@ -1296,6 +1340,16 @@ def make_handler(app):
                 return self._stripe()
             if route == "/welcome/claim":
                 return self._claim()
+            if route in ("/upgrade/buy", "/upgrade/decline"):
+                if app.join.limited(self._ip()):
+                    return self._send(429, {"state": "error", "message": "Too many tries. Wait ten minutes and try again."})
+                body = self._json_body()
+                sid = body.get("session_id") if isinstance(body, dict) else None
+                if route == "/upgrade/decline":
+                    app.billing.upgrade_decline(sid)
+                    return self._send(200, {"ok": True})
+                state, info = app.billing.upgrade_buy(sid, self._base())
+                return self._send(200, {"state": state, **info}, {"Cache-Control": "no-store"})
             if not self._is_mcp_path():
                 return self._send(404, {"error": "not found"})
             key = self._key()

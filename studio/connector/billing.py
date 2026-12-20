@@ -35,6 +35,10 @@ Settings (host variables, read each time so a change applies at once):
     STRIPE_API_KEY              optional restricted key with read access to customers and charges. Used only to
                                 look up an email or a disputed charge an event does not carry, and by `sync`.
     BUILDROOM_DATA_DIR          billing.json is kept here, next to signups.json.
+    BUILDROOM_UPGRADE           on: a buyer of one of the offers named in upgrade.json is shown the upgrade in
+                                upgrade.json before their welcome page (see "The upgrade offer" below). Needs
+                                STRIPE_API_KEY with write access to PaymentIntents, Checkout Builds and
+                                Subscriptions. Default off.
 
 billing.json holds emails, Stripe customer IDs, dates and event types. Never card details or amounts beyond
 what an event says, and never a builder's key.
@@ -45,6 +49,14 @@ New buyers (BUILDROOM_BILLING_PROVISION=on). The buyer gets their link in one of
      /welcome?session_id={CHECKOUT_SESSION_ID}. The page shows the link once the paid session has arrived
      here from Stripe. Only a fingerprint of the session ID is kept.
 A key is shown or sent once and never stored. Making a new one stops the old one.
+
+The upgrade offer (BUILDROOM_UPGRADE=on). upgrade.json, beside this file, holds the offer: its name, its price
+in cents, which offers it follows (offer_sku) and for how many hours. The page a buyer lands on after paying first
+shows the upgrade (/upgrade). One click charges the card the buyer just used, through Stripe, with no second
+checkout. Stripe keeps that card on the subscription the buyer started. When the bank asks the buyer to confirm, or
+there is no card to use, the buyer goes to a Stripe Checkout page for the same price instead. Paid upgrades are
+listed for the owner, who gives access to the upgraded program by hand. With "end_trial" in upgrade.json, the
+trial the buyer came from is set to end without charging them (cancel at period end); they keep it until then.
 
 One business per subscription (BUILDROOM_ONE_FILE=on):
     Each builder's Studio File carries a File ID that this server makes once (the studio_file_id tool) and
@@ -264,6 +276,89 @@ def stripe_get(path, params=None):
         return None
 
 
+def stripe_form(params, prefix=""):
+    """Stripe's form encoding of nested parameters: {"metadata": {"a": "b"}} becomes metadata[a]=b."""
+    out = []
+    for k, v in params.items():
+        name = f"{prefix}[{k}]" if prefix else str(k)
+        if isinstance(v, dict):
+            out += stripe_form(v, name)
+        elif isinstance(v, (list, tuple)):
+            for i, x in enumerate(v):
+                out += stripe_form(x, f"{name}[{i}]") if isinstance(x, dict) else [(f"{name}[{i}]", str(x))]
+        elif isinstance(v, bool):
+            out.append((name, "true" if v else "false"))
+        elif v is not None:
+            out.append((name, str(v)))
+    return out
+
+
+def stripe_post(path, params, idempotency=None):
+    """POST to the Stripe API with STRIPE_API_KEY. Returns (HTTP status, parsed body); (0, {}) when no key is set or
+    Stripe could not be reached. A refusal comes back as Stripe's own error body, so the caller can read its code."""
+    key = os.environ.get("STRIPE_API_KEY", "").strip()
+    if not key:
+        return 0, {}
+    headers = {"Authorization": "Bearer " + key, "Content-Type": "application/x-www-form-urlencoded"}
+    if idempotency:
+        headers["Idempotency-Key"] = idempotency
+    req = urllib.request.Request("https://api.stripe.com/v1/" + path, data=urllib.parse.urlencode(stripe_form(params)).encode(),
+                                 method="POST", headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status, json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read() or b"{}")
+        except ValueError:
+            return e.code, {}
+    except Exception:
+        return 0, {}
+
+
+UPGRADE_FILE = Path(__file__).resolve().parent / "upgrade.json"
+
+
+def upgrade_offer(path=None):
+    """The upgrade in upgrade.json, or None when it is switched off, not set up, or not complete."""
+    if os.environ.get("BUILDROOM_UPGRADE", "").strip().lower() not in ("on", "1", "true", "yes"):
+        return None
+    if not os.environ.get("STRIPE_API_KEY", "").strip():
+        return None
+    try:
+        c = json.loads(Path(path or UPGRADE_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    ok = (isinstance(c, dict) and isinstance(c.get("name"), str) and c["name"].strip() and isinstance(c.get("cents"), int)
+          and c["cents"] > 0 and isinstance(c.get("after"), list) and c["after"] and isinstance(c.get("offer_sku"), str)
+          and re.fullmatch(r"[a-z0-9_]{1,40}", c["offer_sku"]) and isinstance(c.get("hours", 72), int))
+    if not ok:
+        return None
+    return {"name": c["name"].strip()[:120], "cents": c["cents"], "currency": str(c.get("currency") or "usd").lower()[:3],
+            "after": [str(x) for x in c["after"]], "offer_sku": c["offer_sku"], "hours": max(1, int(c.get("hours", 72))),
+            "end_trial": c.get("end_trial") is True, "price_rise_until": c.get("price_rise_until")}
+
+
+def card_words(pm):
+    """'Mastercard ending 1078' for a saved card, or None when the payment method is not a card."""
+    card = (pm or {}).get("card") if isinstance(pm, dict) else None
+    if not card or not card.get("last4"):
+        return None
+    brand = {"amex": "American Express", "mastercard": "Mastercard", "visa": "Visa", "discover": "Discover",
+             "diners": "Diners Club", "jcb": "JCB", "unionpay": "UnionPay"}.get(card.get("brand"), "Card")
+    return f"{brand} ending {card['last4']}"
+
+
+def query_param(path, name):
+    """One value from a request path's query string, or None."""
+    vals = urllib.parse.parse_qs(path.split("?", 1)[1] if "?" in path else "").get(name)
+    return vals[0] if vals else None
+
+
+def mask_email(email):
+    return (email[:2] + "***" + email[email.index("@"):]) if email and "@" in email else ""
+
+
 def line_product(line):
     return ((line.get("price") or {}).get("product") or ((line.get("pricing") or {}).get("price_details") or {}).get("product")
             or (line.get("plan") or {}).get("product"))
@@ -272,20 +367,21 @@ def line_product(line):
 class Billing:
     """billing.json: what payments say about each builder, and the switches the host controls."""
 
-    def __init__(self, data_dir, member_emails, fetch=stripe_get, issue=None, send=post_hook, mail=ghl_send):
+    def __init__(self, data_dir, member_emails, fetch=stripe_get, issue=None, send=post_hook, mail=ghl_send, post=stripe_post):
         self.path = Path(data_dir) / "billing.json" if data_dir else None
         self.member_emails = member_emails  # callable: every email on the host list or signed up
         self.fetch = fetch
         self.issue = issue  # callable (email, name) -> a new personal key; set by the server. None: no new buyers.
         self.send = send    # callable (url, payload) -> bool: the welcome hook
         self.mail = mail    # callable (email, link, start_url) -> (sent, why not): the email through GoHighLevel
+        self.post = post    # callable (path, params, idempotency key) -> (status, body): writes to Stripe, for the upgrade
         self.lock = threading.Lock()
         self._mem = None
 
     # -- storage
     @staticmethod
     def empty():
-        return {"builders": {}, "customers": {}, "manual": [], "review": [], "seen": [], "log": [], "claims": {}, "files": {}}
+        return {"builders": {}, "customers": {}, "manual": [], "review": [], "seen": [], "log": [], "claims": {}, "files": {}, "upgrades": {}}
 
     def load(self):
         if not self.path:
@@ -575,6 +671,159 @@ class Billing:
         print("billing " + json.dumps({"at": now_iso(), "email": email, "welcome": "shown on the welcome page"}), flush=True)
         return "ok", key, email
 
+    # -- the upgrade offer (BUILDROOM_UPGRADE=on, upgrade.json)
+    UPGRADE_REVISIT_MINUTES = 30  # a reload or a slow connection within this time still shows the offer
+
+    def _upgrade_source(self, offer, session_id):
+        """The paid Checkout session a buyer came from, if it may be shown the upgrade. Returns (state, the Checkout session)."""
+        if not isinstance(session_id, str) or not re.fullmatch(r"cs_(live|test)_[A-Za-z0-9]{10,200}", session_id):
+            return "unknown", None
+        s = self.fetch(f"checkout/sessions/{session_id}", {"expand[]": ["subscription.default_payment_method"]})
+        if not s or s.get("payment_status") != "paid" or s.get("status") != "complete":
+            return "unknown", None
+        if (s.get("metadata") or {}).get("offer_sku") not in offer["after"]:
+            return "not_offered", None
+        if time.time() - int(s.get("created") or 0) > offer["hours"] * 3600:
+            return "gone", None
+        return "ok", s
+
+    @staticmethod
+    def _source_email(s):
+        return norm((s.get("customer_details") or {}).get("email") or s.get("customer_email"))
+
+    @staticmethod
+    def _source_card(s):
+        sub = s.get("subscription") if isinstance(s.get("subscription"), dict) else {}
+        pm = sub.get("default_payment_method")
+        return pm if isinstance(pm, dict) and pm.get("id") else None
+
+    def upgrade_look(self, session_id, paid=None, offer=None):
+        """What the upgrade page shows. Returns (state, info). States: off, unknown (not a paid session yet),
+        not_offered, gone (already seen, or too long ago: on to the welcome page), offer (show it), done (bought).
+        paid is the Checkout session a buyer comes back from after paying on Stripe's page."""
+        offer = offer or upgrade_offer()
+        if not offer:
+            return "off", {}
+        state, s = self._upgrade_source(offer, session_id)
+        if state != "ok":
+            return state, {}
+        sh, email = session_hash(session_id), self._source_email(s)
+        if paid:
+            self._upgrade_return(offer, s, session_id, paid)
+        with self.lock:
+            d = self.load()
+            if sh in d["upgrades"] or any(u.get("email") == email for u in d["upgrades"].values()):
+                return "done", {"email": mask_email(email)}
+            seen = d.setdefault("upgrade_seen", {})
+            first = seen.get(sh)
+            if first and (datetime.now(timezone.utc) - datetime.fromisoformat(first)).total_seconds() > self.UPGRADE_REVISIT_MINUTES * 60:
+                return "gone", {}
+            if not first:  # the offer is shown one time: this visit is it
+                seen[sh] = now_iso()
+                d["upgrade_seen"] = dict(list(seen.items())[-KEEP_SEEN:])
+                self.save(d)
+        card = self._source_card(s)
+        return "offer", {"card": card_words(card) or "", "cents": offer["cents"], "currency": offer["currency"]}
+
+    def upgrade_decline(self, session_id):
+        """The buyer said no thanks: the offer does not come back for this purchase."""
+        if not isinstance(session_id, str) or not session_id.startswith("cs_"):
+            return
+        with self.lock:
+            d = self.load()
+            d.setdefault("upgrade_seen", {})[session_hash(session_id)] = "2000-01-01T00:00:00+00:00"
+            self.save(d)
+
+    def upgrade_buy(self, session_id, base, offer=None):
+        """One click: charge the card the buyer just used. Returns (state, info). States as upgrade_look, plus
+        paid (done now), checkout (go to info["url"], Stripe's page, because the bank wants the buyer to confirm or
+        there is no saved card) and error (nothing was charged; info["message"] says why)."""
+        offer = offer or upgrade_offer()
+        if not offer:
+            return "off", {}
+        state, s = self._upgrade_source(offer, session_id)
+        if state != "ok":
+            return state, {}
+        sh, email = session_hash(session_id), self._source_email(s)
+        with self.lock:
+            d = self.load()
+            if sh in d["upgrades"] or any(u.get("email") == email for u in d["upgrades"].values()):
+                return "done", {"email": mask_email(email)}
+            seen = d.get("upgrade_seen", {}).get(sh)
+            if seen and (datetime.now(timezone.utc) - datetime.fromisoformat(seen)).total_seconds() > (self.UPGRADE_REVISIT_MINUTES + 30) * 60:
+                return "gone", {}
+        cust = s.get("customer") if isinstance(s.get("customer"), str) else (s.get("customer") or {}).get("id")
+        card = self._source_card(s)
+        meta = {"offer_sku": offer["offer_sku"], "after_session": sh[:32]}
+        if cust and card:
+            # The same key for every click on this purchase: Stripe makes one payment however often it is pressed.
+            st, pi = self.post("payment_intents", {
+                "amount": offer["cents"], "currency": offer["currency"], "customer": cust, "payment_method": card["id"],
+                "off_session": True, "confirm": True, "description": offer["name"], "metadata": meta},
+                "upgrade-" + sh[:40])
+            if st == 200 and pi.get("status") == "succeeded":
+                self._upgrade_record(offer, s, session_id, email, "one click", pi.get("id"))
+                return "paid", {"email": mask_email(email)}
+            err = (pi.get("error") or {}) if isinstance(pi, dict) else {}
+            if st == 0 or (st >= 500):
+                return "error", {"message": "We could not reach the payment system. Nothing was charged. Please try again."}
+            if st in (401, 403) or err.get("type") == "invalid_request_error" and err.get("code") not in (None, "authentication_required"):
+                print("billing " + json.dumps({"at": now_iso(), "upgrade": "refused by Stripe", "status": st, "code": err.get("code")}), flush=True)
+                return "error", {"message": "The upgrade could not be taken right now. Nothing was charged."}
+            # authentication_required, card_declined, requires_action and the like: let the buyer pay on Stripe's page.
+        if not base:
+            return "error", {"message": "The upgrade could not be taken right now. Nothing was charged."}
+        back = f"{base}/upgrade?session_id={session_id}"
+        params = {"mode": "payment", "line_items": [{"quantity": 1, "price_data": {
+            "currency": offer["currency"], "unit_amount": offer["cents"], "product_data": {"name": offer["name"]}}}],
+            "success_url": back + "&paid={CHECKOUT_SESSION_ID}", "cancel_url": back, "metadata": meta,
+            "payment_intent_data": {"description": offer["name"], "metadata": meta}}
+        if cust:
+            params["customer"] = cust
+        else:
+            params["customer_email"] = email
+        st, cs = self.post("checkout/sessions", params, None)
+        if st == 200 and str(cs.get("url", "")).startswith("https://"):
+            return "checkout", {"url": cs["url"]}
+        print("billing " + json.dumps({"at": now_iso(), "upgrade": "checkout not made", "status": st}), flush=True)
+        return "error", {"message": "The upgrade could not be taken right now. Nothing was charged."}
+
+    def _upgrade_return(self, offer, s, session_id, paid):
+        """The buyer came back from Stripe's page: record the upgrade if that Checkout session really paid for it."""
+        if not isinstance(paid, str) or not re.fullmatch(r"cs_(live|test)_[A-Za-z0-9]{10,200}", paid):
+            return
+        c = self.fetch(f"checkout/sessions/{paid}")
+        meta = (c or {}).get("metadata") or {}
+        if (c and c.get("payment_status") == "paid" and meta.get("offer_sku") == offer["offer_sku"]
+                and meta.get("after_session") == session_hash(session_id)[:32]):
+            self._upgrade_record(offer, s, session_id, self._source_email(s), "checkout", c.get("payment_intent"))
+
+    def _upgrade_record(self, offer, s, session_id, email, via, payment):
+        sh = session_hash(session_id)
+        with self.lock:
+            d = self.load()
+            if sh in d["upgrades"]:
+                return
+            d["upgrades"][sh] = {"email": email, "at": now_iso(), "via": via, "payment": payment, "name": offer["name"],
+                                 "cents": offer["cents"], "trial": "kept"}
+            d["log"].append({"at": now_iso(), "email": email, "change": "upgrade paid", "via": via})
+            self.save(d)
+        print("billing " + json.dumps({"at": now_iso(), "email": email, "upgrade": "paid", "via": via}), flush=True)
+        sub = s.get("subscription")
+        sub = sub.get("id") if isinstance(sub, dict) else sub
+        if offer["end_trial"] and sub:
+            # The trial ends on its own date without charging them; they keep it until then.
+            st, out = self.post(f"subscriptions/{sub}", {"cancel_at_period_end": True}, "upgrade-trial-" + sh[:40])
+            with self.lock:
+                d = self.load()
+                if sh in d["upgrades"]:
+                    d["upgrades"][sh]["trial"] = "ends without charge" if st == 200 else "still on: end it in Stripe"
+                    self.save(d)
+        url = os.environ.get("BUILDROOM_WELCOME_HOOK_URL", "").strip()
+        if url:
+            threading.Thread(target=self.send, args=(url, {"event": "upgrade_paid", "email": email, "offer": offer["name"]}),
+                             daemon=True).start()
+
     # -- the host's view and switches (/admin)
     def view(self, grace_days, host_members, today=None):
         """Every builder payments have spoken about, what they would get, and the review list."""
@@ -596,7 +845,9 @@ class Billing:
                              "payments_say": "nothing yet", "list_says": (host_members.get(email) or {}).get("status", "not on list"),
                              "file": f.get("issued")})
         return {"mode": mode(), "one_file": one_file_on(), "builders": rows, "manual": d["manual"], "review": list(reversed(d["review"]))[:50],
-                "log": list(reversed(d["log"]))[:50]}
+                "log": list(reversed(d["log"]))[:50],
+                "upgrades": sorted(({"email": u.get("email"), "at": u.get("at"), "via": u.get("via"), "name": u.get("name"),
+                                     "trial": u.get("trial")} for u in d["upgrades"].values()), key=lambda u: u["at"] or "", reverse=True)[:100]}
 
     def admin(self, body):
         action, email = body.get("action"), norm(body.get("email"))

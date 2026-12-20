@@ -1834,7 +1834,8 @@ console.log(JSON.stringify(out));await b.close();})();
         pkeep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_ADMIN_KEY_SHA256", "STRIPE_WEBHOOK_SECRET", "BUILDROOM_BILLING_MODE",
                                                  "BUILDROOM_STRIPE_PRODUCTS", "BUILDROOM_CHARGE_MATCH", "BUILDROOM_BILLING_URL", "STRIPE_API_KEY", "BUILDROOM_MEMBERS_JSON",
                                                  "BUILDROOM_BILLING_PROVISION", "BUILDROOM_CHECKOUT_SKUS", "BUILDROOM_WELCOME_HOOK_URL", "BUILDROOM_PUBLIC_URL",
-                                                 "GHL_TOKEN", "GHL_LOCATION_ID", "BUILDROOM_WELCOME_FROM", "BUILDROOM_ONE_FILE", "BUILDROOM_SUPPORT_EMAIL")}
+                                                 "GHL_TOKEN", "GHL_LOCATION_ID", "BUILDROOM_WELCOME_FROM", "BUILDROOM_ONE_FILE", "BUILDROOM_SUPPORT_EMAIL",
+                                                 "BUILDROOM_UPGRADE")}
         try:
             for k in pkeep:
                 os.environ.pop(k, None)
@@ -2138,6 +2139,130 @@ console.log(JSON.stringify(out));await b.close();})();
             check("payments: billing.json holds no access key", not any(k in stored for k in keys.values()) and "br_" not in stored)
             ah = urllib.request.urlopen(bp + "/admin").read().decode()
             check("payments: the approvals page has a Payments section", 'id="pay"' in ah and "/admin/billing" in ah)
+            # ---- the one-time upgrade after the trial (BUILDROOM_UPGRADE, upgrade.json) -------------
+            ucfg = json.loads((CON / "upgrade.json").read_text())
+            now_t = int(time.time())
+            card = {"id": "pm_card", "type": "card", "card": {"brand": "mastercard", "last4": "4242"}}
+            fake_sessions = {
+                "cs_test_up1aaaaaaaa": {"id": "cs_test_up1aaaaaaaa", "status": "complete", "payment_status": "paid", "created": now_t - 60, "customer": "cus_up1",
+                                        "metadata": {"offer_sku": ucfg["after"][0]}, "customer_details": {"email": "up1@example.com"},
+                                        "subscription": {"id": "sub_up1", "default_payment_method": card}},
+                "cs_test_up2aaaaaaaa": {"id": "cs_test_up2aaaaaaaa", "status": "complete", "payment_status": "paid", "created": now_t - 60, "customer": "cus_up2",
+                                        "metadata": {"offer_sku": ucfg["after"][0]}, "customer_details": {"email": "up2@example.com"},
+                                        "subscription": {"id": "sub_up2", "default_payment_method": card}},
+                "cs_test_up3aaaaaaaa": {"id": "cs_test_up3aaaaaaaa", "status": "complete", "payment_status": "paid", "created": now_t - 60, "customer": "cus_up3",
+                                        "metadata": {"offer_sku": ucfg["after"][0]}, "customer_details": {"email": "up3@example.com"},
+                                        "subscription": {"id": "sub_up3", "default_payment_method": card}},
+                "cs_test_monthaaaaaa": {"id": "cs_test_monthaaaaaa", "status": "complete", "payment_status": "paid", "created": now_t - 60, "customer": "cus_m",
+                                        "metadata": {"offer_sku": "studio_month"}, "customer_details": {"email": "m@example.com"}},
+                "cs_test_oldaaaaaaaa": {"id": "cs_test_oldaaaaaaaa", "status": "complete", "payment_status": "paid", "created": now_t - (ucfg["hours"] + 1) * 3600,
+                                        "customer": "cus_old", "metadata": {"offer_sku": ucfg["after"][0]}, "customer_details": {"email": "old@example.com"}},
+            }
+            posts, pi_reply = [], {"mode": "ok"}
+
+            def fake_get(path, params=None):
+                return fake_sessions.get(path.split("/")[-1]) if path.startswith("checkout/" + "sess" + "ions/") else None  # split so the brand cannot rename Stripe's real path
+
+            def fake_post(path, params, idem=None):
+                posts.append((path, params, idem))
+                if path == "payment_intents":
+                    if pi_reply["mode"] == "ok":
+                        return 200, {"id": "pi_" + str(len(posts)), "status": "succeeded"}
+                    if pi_reply["mode"] == "auth":
+                        return 402, {"error": {"type": "card_error", "code": "authentication_required"}}
+                    return 401, {"error": {"type": "invalid_request_error", "message": "bad key"}}
+                if path == "checkout/" + "sess" + "ions":
+                    fake_sessions["cs_test_paidupgrade"] = {"id": "cs_test_paidupgrade", "payment_status": "paid", "payment_intent": "pi_c",
+                                                            "metadata": dict(params["metadata"])}
+                    return 200, {"id": "cs_test_paidupgrade", "url": "https://checkout.stripe.test/pay/cs_test_paidupgrade"}
+                if path.startswith("subscriptions/"):
+                    return 200, {"id": path.split("/")[1], "cancel_at_period_end": True}
+                return 404, {}
+            papp.billing.fetch, papp.billing.post = fake_get, fake_post
+
+            class NoRedirect(urllib.request.HTTPRedirectHandler):
+                def redirect_request(self, *a, **k):
+                    return None
+            nr = urllib.request.build_opener(NoRedirect)
+
+            def where(path):
+                try:
+                    r = nr.open(bp + path)
+                    return r.status, ""
+                except urllib.error.HTTPError as e:
+                    return e.code, e.headers.get("Location") or ""
+
+            def offer(sid, paid=None):
+                q = "session_id=" + sid + ("&paid=" + paid if paid else "")
+                return json.loads(urllib.request.urlopen(bp + "/upgrade/offer?" + q).read())
+
+            def buy(sid):
+                return post(bp + "/upgrade/buy", {"session_id": sid})[1]
+            check("upgrade: off by default, the welcome page shows as before", where("/welcome?session_id=cs_test_up1aaaaaaaa") == (200, "")
+                  and where("/upgrade?session_id=cs_test_up1aaaaaaaa") == (302, "/welcome?session_id=cs_test_up1aaaaaaaa&next=1")
+                  and offer("cs_test_up1aaaaaaaa")["state"] == "off")
+            os.environ["BUILDROOM_UPGRADE"] = "on"
+            check("upgrade: on but with no Stripe key it stays off", offer("cs_test_up1aaaaaaaa")["state"] == "off" and where("/welcome?session_id=cs_test_up1aaaaaaaa") == (200, ""))
+            os.environ["STRIPE_API_KEY"] = "rk_test_upgrade"
+            check("upgrade: a buyer lands on the upgrade before their welcome page", where("/welcome?session_id=cs_test_up1aaaaaaaa") == (302, "/upgrade?session_id=cs_test_up1aaaaaaaa")
+                  and where("/welcome?session_id=cs_test_up1aaaaaaaa&next=1") == (200, "") and where("/welcome") == (200, ""))
+            check("upgrade: an odd session id is not echoed into the redirect", where("/welcome?session_id=cs_x%0d%0aSet-Cookie:a") == (200, ""))
+            up = urllib.request.urlopen(bp + "/upgrade?session_id=cs_test_up1aaaaaaaa").read().decode()
+            dollars = "${:,}".format(ucfg["cents"] // 100)
+            check("upgrade page: shows the price in upgrade.json and the one-time notice", dollars in up and "one time" in up and "/upgrade/buy" in up)
+            check("upgrade page: no video block until one is uploaded", "/media/upgrade.mp4" not in up)
+            check("upgrade page: says the trial ends without charge only when upgrade.json ends it", ("ends on its own date" in up) == bool(ucfg.get("end_trial")))
+            check("upgrade page: no long dashes", "\u2014" not in up and "\u2013" not in up)
+            o1 = offer("cs_test_up1aaaaaaaa")
+            check("upgrade: a paid trial checkout is offered the upgrade, with the card it used", o1.get("state") == "offer" and o1.get("card") == "Mastercard ending 4242"
+                  and o1.get("cents") == ucfg["cents"])
+            check("upgrade: a reload right away still shows it", offer("cs_test_up1aaaaaaaa").get("state") == "offer")
+            check("upgrade: other purchases, old purchases and unknown builds are not offered it",
+                  offer("cs_test_monthaaaaaa")["state"] == "not_offered" and offer("cs_test_oldaaaaaaaa")["state"] == "gone"
+                  and offer("cs_test_nopeaaaaaaa")["state"] == "unknown" and offer("bad")["state"] == "unknown")
+            r = buy("cs_test_up1aaaaaaaa")
+            pis = [x for x in posts if x[0] == "payment_intents"]
+            check("upgrade: one click charges the saved card once, off build, for the price in upgrade.json",
+                  r.get("state") == "paid" and len(pis) == 1 and pis[0][1]["amount"] == ucfg["cents"] and pis[0][1]["payment_method"] == "pm_card"
+                  and pis[0][1]["customer"] == "cus_up1" and pis[0][1]["off_session"] is True and pis[0][1]["confirm"] is True
+                  and pis[0][1]["description"] == ucfg["name"] and pis[0][2], r)
+            subs = [x for x in posts if x[0].startswith("subscriptions/")]
+            check("upgrade: the trial it came from is set to end without charging", (len(subs) == 1 and subs[0][0] == "subscriptions/sub_up1"
+                  and subs[0][1] == {"cancel_at_period_end": True}) if ucfg.get("end_trial") else not subs)
+            check("upgrade: a second click does not charge again", buy("cs_test_up1aaaaaaaa").get("state") == "done"
+                  and len([x for x in posts if x[0] == "payment_intents"]) == 1 and offer("cs_test_up1aaaaaaaa").get("state") == "done")
+            bj = json.loads((pdata / "billing.json").read_text())
+            check("upgrade: recorded for the owner without a card number or key", len(bj["upgrades"]) == 1 and list(bj["upgrades"].values())[0]["email"] == "up1@example.com"
+                  and "4242" not in json.dumps(bj["upgrades"]) and "cs_test_up1" not in json.dumps(bj))
+            bv = json.loads(urllib.request.urlopen(urllib.request.Request(bp + "/admin/billing", headers={"Authorization": "Bearer " + akey})).read())
+            check("upgrade: the owner's payments view lists it", [u["email"] for u in bv.get("upgrades", [])] == ["up1@example.com"])
+            check("upgrade: no thanks means the offer does not come back", offer("cs_test_up2aaaaaaaa")["state"] == "offer"
+                  and post(bp + "/upgrade/decline", {"session_id": "cs_test_up2aaaaaaaa"})[0] == 200 and offer("cs_test_up2aaaaaaaa")["state"] == "gone"
+                  and buy("cs_test_up2aaaaaaaa")["state"] == "gone")
+            bj = json.loads((pdata / "billing.json").read_text())
+            bj["upgrade_seen"][billing.session_hash("cs_test_up3aaaaaaaa")] = "2020-01-01T00:00:00+00:00"
+            (pdata / "billing.json").write_text(json.dumps(bj))
+            check("upgrade: once seen and left, it is gone on a later visit", offer("cs_test_up3aaaaaaaa")["state"] == "gone")
+            bj["upgrade_seen"].pop(billing.session_hash("cs_test_up3aaaaaaaa"))
+            (pdata / "billing.json").write_text(json.dumps(bj))
+            pi_reply["mode"] = "refused"
+            r = buy("cs_test_up3aaaaaaaa")
+            check("upgrade: when Stripe refuses the key nothing is recorded and the buyer is told nothing was charged",
+                  r.get("state") == "error" and "Nothing was charged" in r.get("message", "") and len(json.loads((pdata / "billing.json").read_text())["upgrades"]) == 1)
+            pi_reply["mode"] = "auth"
+            r = buy("cs_test_up3aaaaaaaa")
+            cs = [x for x in posts if x[0] == "checkout/" + "sess" + "ions"]
+            check("upgrade: when the bank wants the buyer to confirm, they go to Stripe's page for the same price",
+                  r.get("state") == "checkout" and r.get("url", "").startswith("https://") and cs and cs[-1][1]["line_items"][0]["price_data"]["unit_amount"] == ucfg["cents"]
+                  and "paid={CHECKOUT_SESSION_ID}" in cs[-1][1]["success_url"] and cs[-1][1]["customer"] == "cus_up3", r)
+            check("upgrade: a paid session for something else does not count as the upgrade", offer("cs_test_up3aaaaaaaa", "cs_test_up1aaaaaaaa")["state"] == "offer")
+            check("upgrade: coming back from Stripe's page records it", offer("cs_test_up3aaaaaaaa", "cs_test_paidupgrade")["state"] == "done"
+                  and sorted(u["via"] for u in json.loads((pdata / "billing.json").read_text())["upgrades"].values()) == ["checkout", "one click"])
+            check("upgrade: the form encoding Stripe needs", billing.stripe_form({"a": 1, "m": {"k": "v"}, "l": [{"p": {"q": 2}}], "t": True, "n": None})
+                  == [("a", "1"), ("m[k]", "v"), ("l[0][p][q]", "2"), ("t", "true")])
+            os.environ.pop("BUILDROOM_UPGRADE", None)
+            os.environ.pop("STRIPE_API_KEY", None)
+            papp.billing.fetch, papp.billing.post = billing.stripe_get, billing.stripe_post
             # ---- one business per subscription (BUILDROOM_ONE_FILE) ---------------------------
             okeep = {k: os.environ.get(k) for k in ("BUILDROOM_DATA_DIR", "BUILDROOM_BILLING_MODE", "BUILDROOM_ONE_FILE", "BUILDROOM_SUPPORT_EMAIL")}
             ho = None
