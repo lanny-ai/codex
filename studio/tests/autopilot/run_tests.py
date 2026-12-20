@@ -624,7 +624,11 @@ def main():
           and "call `studio_start_build` for `studio-discovery-engine`" in sk and "Do not copy its method here and do not shorten it." in sk
           and '"Research my business first"' in sk and '"Interview me about my business"' in sk and "36 questions" not in sk and "discover.py inventory" not in sk
           and "Start that session, follow its own instructions to the end, and come back." in me)
-    check("skill: a builder with no Studio File gets the navigator's first session, then comes back", "**No Studio File at all:**" in sk and '"The first session"' in sk and "Then come back here." in sk)
+    check("skill: a builder with no Studio File gets the navigator's first session, then comes back", "**No Studio File at all:**" in sk and "Then come back here." in sk)
+    nofile = (sk.split("**No Studio File at all:**")[1:] or [""])[0].split("\n")[0]
+    check("skill: the first session it points a new builder to is the Discovery Engine's short file, references/first-session.md, not a section of deep-discovery.md",
+          "start the Discovery Engine session and follow its `references/first-session.md`." in nofile and "deep-discovery.md" not in nofile and '"The first session"' not in sk
+          and (ROOT / "skills/studio-discovery-engine/references/first-session.md").is_file(), nofile[:200])
     check("skill: the order is research, gap questions, foundation, one review", sk.index("**Research first.**") < sk.index("These are the gap questions.") < sk.index("### Phase 2: The foundation") < sk.index("### Phase 3: The review"))
     check("skill: a foundation run stops after the review, with the baseline extras and what starts the rest", "**A foundation run stops here.**" in sk
           and '**"Build my compass"** and **"Set up my brand kit"**' in sk and '**"Run autopilot"** will now draft the rest' in sk and "Then it stops." in me)

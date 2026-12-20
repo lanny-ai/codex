@@ -103,7 +103,7 @@ _Built by: Offer Page Copy session · Requires: §2, §3, §4_
 
 - **Chosen headline:**
 - **Page status:** draft / live · **URL:** —
-- **Proof assets used (results, testimonials, composites — labeled):**
+- **Proof assets used (real results and testimonials, with permission; placeholders marked):**
 - **Credibility anchor:**
 - **Full page copy document:** [filename or link]
 

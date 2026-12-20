@@ -278,7 +278,7 @@ End the session with steady confidence.
    - **§1** — tools line: add "watchers: [source] → [vault folder]" (names only, never keys).
    - **§13 Build Plan** — one row: "[Source] watcher" · source `Source Watcher [date]` · status `building` (flip to `shipped` when the builder reports the first notes landed) · owner · next step (first run, then the schedule).
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-2. Emit the entire updated file in one code block with the "what changed" summary.
+2. Show only what changed, as the protocol's ending says. Never print the whole file.
 3. Close with the pattern, not the product: "If you have a source, regardless of that source, you can build a tool to grab the knowledge from that source. Point your target wherever you want." Then the founder's next moves, offered not imposed: schedule it ("run this every Monday at seven"), and once a hundred notes have landed, ask Claude Code to distil them into topic notes with a gaps-to-fill section.
 
 ## Voice & Style Rules

@@ -132,7 +132,7 @@ Bio (two versions; a landing page: who you help, the change, proof, one next ste
 
 1. Deliver the `social/` folder with a one-screen summary.
 2. Update per the protocol: `social_log.py file-lines --file STUDIO_FILE.md --status complete|provisional` prints the §14 Social lines (§14 is shared), the §19 *Content series* line (only with an agreed Reel series) and the §8 row, real numbers only; paste them. One §13 `captured` row per missing asset; ask for the 1 to 5 rating; over about 2,500 words, offer to distill.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close: "Post on [days], reply to every message within a day, and on [scorecard day] say **'Plan my Instagram week'**. In four weeks we will look at what your numbers say and change one thing."
 
 ### The weekly loop ("Plan my Instagram week")

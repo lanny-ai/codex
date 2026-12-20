@@ -235,7 +235,7 @@ A section with nothing written into it keeps its old status. Do not mark an empt
 
 §2, §3 and §4 stay `provisional` because their own sessions own them. Deep Discovery gives those sessions a running start. It does not replace them.
 
-Where you can write files, update the Studio File in place and tell the builder what changed. Emit the whole file in a code block only in a chat with no folder.
+Where you can write files, update the Studio File in place and tell the builder what changed. In a chat with no folder, give only the changed sections in one code block, as the protocol's ending says.
 
 **Not written into the file:** the voice samples and the proof list. Save them as `discovery/Voice_Samples.md` and `discovery/Proof_Found.md`, each item with its source, who said it and its permission, and name both in the §8 note. The Compass session owns §17 and the Proof Engine session owns consent.
 

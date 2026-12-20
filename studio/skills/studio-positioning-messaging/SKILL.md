@@ -68,7 +68,7 @@ Quality bar: every claim specific, verifiable, and genuinely absent from the alt
 2. Update the Studio File per the protocol:
    - **§4 Positioning & Messaging** — competitive alternative, category, core differentiator, positioning statement, value prop, tagline, villain statement, for/not-for top 3s, unfair advantage, market sophistication (stage and evidence), the belief to move, link to the Bible (which holds the sales-call story). Status per the inheritance rule.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the next build, by what the file holds:
    - §3 not built yet (the normal case): "Next build: **Signature Offer**. Your offer gets built to match the position you just locked. Bring this file."
    - §3 already built: check that its promise and pitch still agree with the position locked today, and name any line that does not. Then: "Next build: **Offer Page Copy**. Everything you've built so far becomes one page. Bring this file."

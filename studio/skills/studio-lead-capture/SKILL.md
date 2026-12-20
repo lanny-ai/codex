@@ -267,7 +267,7 @@ Before closing, follow the protocol's session-end steps:
 1. Update **§7 Lead Capture** — lead magnet format + title, landing page status (draft until live, then the URL), the **Application** line when that branch ran (status · URL · question count · qualifying rule · where answers land), thank-you page + delivery automation status, and a reference to the full copy documents. Status `complete`, or `provisional` if built on a provisional foundation. An application that shipped also gets one `shipped` row in **§13**.
 2. Update **§1** (tools) and **§6** (funnel/automation facts) if anything changed today.
 3. Append the **§8 Build Log** row; ask for the builder's 1–5 rating.
-4. Emit the ENTIRE updated file in one code block with the "what changed" summary. If the builder arrived without a file, create it now from `references/business-file-template.md` with everything this session learned.
+4. Show only what changed, as the protocol's ending says. Never print the whole file. If the builder arrived without a file, create it now from `references/business-file-template.md` with everything this session learned.
 
 ## Voice & Style Rules (apply throughout)
 

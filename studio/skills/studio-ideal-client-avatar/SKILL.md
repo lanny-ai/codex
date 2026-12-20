@@ -50,7 +50,7 @@ Quality bar throughout: specific over general, verbatim over paraphrased, psycho
    - **§2 Ideal Client Avatar** — every field, distilled; language split into **Sourced language** (only phrases from real client material the builder provided, each tagged `[client]`) and **Hypothesis language** (everything generated in this session, each tagged `[hypothesis]`), 5–10 lines each at most; never write a generated phrase into the sourced bank; link to the full ICA Document by filename. Status `complete` (or `provisional` if built on thin, unconfirmed input — say so).
    - **§1 Business Snapshot** — fill any fields that surfaced during intake.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary, per the protocol.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close by naming the next step: "Next build in the sequence: **Positioning & Messaging**. Bring this file." (Positioning now comes before Signature Offer. If §4 is already built and §3 is not, name **Signature Offer** instead.)
 
 ## Voice & Style Rules

@@ -31,7 +31,7 @@ If any are missing, follow the protocol's two-path fallback. Be direct about the
 
 ### Phase 0 — Studio File intake
 
-Follow the protocol. Pre-fill the full input template from the file: ICA name, verbatim pain phrase, identity pain, dream state, buying trigger, unspoken objection, 3 strongest language-bank verbatims (§2); offer name, transformation promise, structure, phases, deliverables, value stack, investment, guarantee (§3); tagline, core differentiator, villain statement, for/not-for lists (§4). Then ask only the two fields the file may not carry: **social proof** (specific results — if none exist yet, build a representative composite and label it `[composite result based on typical client outcomes]`, never a fabricated testimonial) and the **credibility anchor**.
+Follow the protocol. Pre-fill the full input template from the file: ICA name, verbatim pain phrase, identity pain, dream state, buying trigger, unspoken objection, 3 strongest language-bank verbatims (§2); offer name, transformation promise, structure, phases, deliverables, value stack, investment, guarantee (§3); tagline, core differentiator, villain statement, for/not-for lists (§4). Then ask only the two fields the file may not carry: **social proof** (specific results from real clients, with their permission; if none exist yet, the page carries the placeholder `[Client result goes here: get permission first]`, never a composite or an invented testimonial, quote, result or case) and the **credibility anchor**.
 
 ### Phases 1–5 — the build
 
@@ -40,7 +40,7 @@ Run the five prompts from `references/prompt-system.md` in order, one at a time,
 1. **Headline System + Opening Section** — 10 headline candidates across Caples' structures; builder picks; opening enters the conversation already in the ICA's head.
 2. **Problem-Agitation-Solution Section** — the emotional core, written in language-bank verbatims, loss framed before solution.
 3. **Offer Presentation Section** — the offer introduced with reason-why mechanics, deliverables formatted for clarity, value stack then investment.
-4. **Social Proof + Credibility Section** — the five proof types deployed in conversion order; composites labeled as composites.
+4. **Social Proof + Credibility Section**: the five proof types deployed in conversion order, from real clients with permission only. Where a result is missing, the block is the placeholder `[Client result goes here: get permission first]`, never a composite or an invented one.
 5. **FAQ + CTA + Full Page Assembly** — objections from the §2 objection bank dissolved in FAQ, one clear CTA, then the complete page assembled top to bottom as one flowing piece.
 
 Quality bar: written to one person (the ICA, by name, private conversation), every sentence earning the next, every claim carrying its mechanism, every vague line made specific or cut.
@@ -49,9 +49,9 @@ Quality bar: written to one person (the ICA, by name, private conversation), eve
 
 1. Deliver the **complete assembled offer page** as its own document — headline through CTA, ready to paste into their site or proposal.
 2. Update the Studio File per the protocol:
-   - **§5 Offer Page** — chosen headline, page status (draft), proof assets used with composite labels noted, credibility anchor, link to the copy document. Status per the inheritance rule.
+   - **§5 Offer Page**: chosen headline, page status (draft), proof assets used (each with its permission) and any placeholder still to fill, credibility anchor, link to the copy document. Status per the inheritance rule.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the ship nudge: "This page is done when it's *live*. Publish it, put the URL in §5, and the next natural session is **Funnel Map** — turning this page into a system." If the builder asks how to publish, follow `references/deploy-pages.md`: a branded subdomain on their own domain, never a tool's URL. If they are in Claude Code with the pages skill installed, offer to publish the page now and record the URL in §5.
 
 ## Voice & Style Rules
@@ -62,7 +62,7 @@ Quality bar: written to one person (the ICA, by name, private conversation), eve
 
 ## What This Skill Does NOT Do
 
-- Fabricate testimonials or results. Composites exist and are always labeled.
+- Invent or combine a testimonial, quote, result or case, labeled or not. A missing one stays the placeholder `[Client result goes here: get permission first]` until the builder has a real one with the client's permission.
 - Deliver outlines, frameworks, or "you could say something like…" — output is finished copy.
 - Design the page visually or build it in a page builder (copy only; the Lead Capture session covers build steps for opt-in pages).
 

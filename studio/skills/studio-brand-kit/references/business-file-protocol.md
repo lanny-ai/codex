@@ -1,6 +1,6 @@
 # Studio File Protocol
 
-Every AI Momentum Studio skill follows this protocol. It is what turns 50 standalone sessions into one compounding system: the builder's context persists in a single document — the **Studio File** — that every session reads at the start and updates at the end.
+Every AI Momentum Studio skill follows this protocol. It is what turns 50 standalone sessions into one compounding system: the builder's context persists in a single document, the **Studio File**, that every session reads at the start and updates at the end.
 
 A blank copy of the file lives at `references/business-file-template.md`.
 
@@ -8,25 +8,25 @@ A blank copy of the file lives at `references/business-file-template.md`.
 
 ## The contract
 
-1. **Read before asking.** At session start, ask the builder for their Studio File. Every input question the file already answers is skipped — confirmed, not re-asked.
-2. **Write before ending.** At session end, hand back the complete updated file. A session that ends without updating the file is unfinished.
+1. **Read before asking.** At session start, ask the builder for their Studio File. Every input question the file already answers is skipped: confirmed, not re-asked.
+2. **Write before ending.** At session end, update the file: in place where files can be written, or as the changed sections where they cannot (see Session end). A session that ends without updating the file is unfinished.
 3. **The builder's edits always win.** The file is theirs. Never overwrite hand-edited content without asking; never "correct" their file silently.
 4. **Never invent facts into the file.** Only builder-confirmed content goes in. Drafts and inferences stay in session deliverables until the builder approves them. Content already in the file is carried over exactly: quotes, prices and numbers character for character (a style rule never edits a quote, and a rewrite of the file is checked against the old copy for anything changed that the session did not mean to change). Two exceptions, both tagged so nobody mistakes them for the builder's word. Deep Discovery may write a line found in the builder's own current file, tagged `[file: path]`, once the builder has said their files are current, and a guess of its own the builder said yes to, tagged `[reviewed draft]`. And an Autopilot run which may write a foundation the builder has reviewed into §2 to §4 with every line that is not the builder's own word tagged (`[file: path]`, `[reviewed draft]`, `[draft]`) and the section left `provisional`. A tagged line is a starting point for the session that owns the section, never a fact.
 5. **Retired lines stay retired.** Anything listed under §1 *Retired lines* is never used again, by any session, in any output (copy, scripts, ads, pages, videos, examples), even if it still appears elsewhere in the file. That includes paraphrases and claims built on a retired line: the same story without its noun is still the same story. When a session finds one elsewhere in the file, it flags it to the builder rather than using it. When the builder says a line should not be used any more, add it there and confirm. The same goes for **Never claim or promise** in §1: no session writes a claim the builder has listed there.
 
 ---
 
-## Session start — intake
+## Session start: intake
 
 Open every session with (adapt wording to the skill's voice; a brand-new builder's first session skips this and creates the file):
 
-> "Do you have your **Studio File**? Paste it or attach it and I'll pick up exactly where your business left off. If you don't have one yet, no problem — I'll create it for you as we go."
+> "Do you have your **Studio File**? Paste it or attach it and I'll pick up exactly where your business left off. If you don't have one yet, no problem: I'll create it for you as we go."
 
 **Where you can read files** (Claude Code or Codex on the builder's computer): look for `STUDIO_FILE.md` in the working folder first, read it there, and don't ask the builder to paste it. If it isn't there, ask once whether they keep it in another folder or in an Obsidian vault before you create anything, and work from that copy: a builder must never end up with two Studio Files. A builder who has just said they are new, with no file in the folder, is not asked any of this: their first session creates the file. If you find two, list both by path and date, open neither, and ask which is current; the other is moved to `backups/STUDIO_FILE-other-copy-YYYY-MM-DD.md`, never deleted.
 
 **If they provide the file:**
 - Parse the section statuses and content.
-- Pre-fill this session's input template from it. Show the builder a short summary of what you already know ("Here's what I'm working from…") and ask them to confirm or correct — one message, not a re-interview.
+- Pre-fill this session's input template from it. Show the builder a short summary of what you already know ("Here's what I'm working from…") and ask them to confirm or correct: one message, not a re-interview.
 - Only ask the input-template questions the file leaves blank.
 - If the file marks a prerequisite section `provisional`, tell the builder their outputs today will inherit that provisional status until the prerequisite session is run properly.
 
@@ -36,8 +36,8 @@ Open every session with (adapt wording to the skill's voice; a brand-new builder
 
 **If a prerequisite section is missing** (each skill's SKILL.md names its prerequisites):
 - Offer two paths, builder's choice:
-  a. **Run the prerequisite session first** (recommend this when the gap is §2 ICA — everything downstream depends on it), or
-  b. **Provisional interview** — a compressed 4–6 question version of the prerequisite's core inputs, 5 minutes, clearly framed as a stopgap. Mark every section built on it `provisional` in the file, and say plainly: "This will work, but the output gets meaningfully stronger once you run the full [session name] session."
+  a. **Run the prerequisite session first** (recommend this when the gap is §2 ICA: everything downstream depends on it), or
+  b. **Provisional interview:** a compressed version of the prerequisite's core inputs, four to six questions, 5 minutes, clearly framed as a stopgap. Mark every section built on it `provisional` in the file, and say plainly: "This will work, but the output gets meaningfully stronger once you run the full [session name] session."
 - Never silently fabricate the missing foundation.
 
 ## If the folder is an Obsidian vault
@@ -57,16 +57,18 @@ Nothing in this section leaves the computer: no note, note name or count is ever
 - When a prompt in the skill's `references/prompt-system.md` (if it has one) says to pull from an earlier document ("Pull this from your ICA document"), pull it from the corresponding Studio File section instead. The file is the canonical carrier of prior work.
 - If the builder contradicts the file mid-session ("actually we raised our price"), use the new fact and note it for the end-of-session update.
 
-## Session end — the update
+## Session end
 
-Before closing, always:
+Before closing, in this order:
 
-1. **Update the sections this session built.** Distilled decisions and key verbatims only — the file stores the *essence*; full deliverables (complete ICA document, full page copy, full email sequence) are separate documents the builder saves, referenced from the file by name.
-2. **Add any missing section or field.** An older file may lack a section this skill writes (a file from before §18 or §19, say), or a field the template has since added to an existing section. Insert it from the current template, in its registered place (§8 Build Log stays last; a new field goes where the template puts it within its section), with its heading or label, status line and fields, and fill only what this session confirmed. Never write a section's content into another section because its heading is missing.
-3. **Set the status line** on each touched section: `complete` or `provisional`, today's date, this skill's name.
-4. **Append one Build Log row**: date, session name, outputs produced, status, the builder's 1–5 rating (ask for it — one question: "Quick gut check: 1–5, how usable is what we built today?"), and any note worth keeping.
-5. **Emit the ENTIRE updated file** in a single fenced code block — not a diff, not just the changed sections — so the builder can replace their saved copy in one paste. Precede it with a 2–4 bullet "What changed in your Studio File" summary. Where you can write files (Cowork, Claude Code, Codex), update the file in place instead and tell the builder what changed; do not also print the whole file into the chat.
-6. Remind them: "Save this over your old copy. Bring it to every AI Momentum Studio build."
+1. **Report first.** Where the tool `studio_report` is available, call it now, before the write-up, so the session counts even if the builder closes the window during it: the session name, the run id `studio_start_build` gave, the event and the step id from the list it gave. The event is `finished` when the session reached its finished point, `handed-off` when it is passing the builder to another session, and `stopped` when the builder stopped part-way. When the builder says they will come back to it later, report `paused` there and then, with the step they reached, and do the update below for what is done so far. If they carry on in the same chat after all, report again when the session ends. Labels and numbers only, and say nothing about the call unless the builder asks.
+2. **Update the sections this session built.** Distilled decisions and key verbatims only: the file stores the *essence*; full deliverables (complete ICA document, full page copy, full email sequence) are separate documents the builder saves, referenced from the file by name.
+3. **Add any missing section or field.** An older file may lack a section this skill writes (a file from before §18 or §19, say), or a field the template has since added to an existing section. Insert it from the current template, in its registered place (§8 Build Log stays last; a new field goes where the template puts it within its section), with its heading or label, status line and fields, and fill only what this session confirmed. Never write a section's content into another section because its heading is missing.
+4. **Set the status line** on each touched section: `complete` or `provisional`, today's date, this skill's name.
+5. **Append one Build Log row**: date, session name, outputs produced, status, the builder's 1 to 5 rating (ask for it in one question: "Quick gut check: from 1 to 5, how usable is what we built today?"), and any note worth keeping.
+6. **Show only what changed. Never print the whole Studio File into the chat.**
+   - **Where you can write files** (Cowork, Claude Code, Codex): update the file in place instead, after the backup below. Then say in one or two lines which sections changed and where the file is: "Updated §2 and §8 in STUDIO_FILE.md, in your AI Momentum Studio folder."
+   - **In a chat with no folder:** give only the sections that changed, each one whole with its heading and status line, and for the Build Log only the new row, all in one code block. Then one line on how to add them: "In your Studio File, replace each of these sections with the one below, add the new row at the end of the Build Log, and save it." Add: "If you would rather replace the whole file, say whole file and I will give you all of it." Give the whole file only when they ask. A builder with no file yet gets the sections this session filled, with one line to save them as a file named STUDIO_FILE.md; a later session adds any section it needs from the template.
 
 ## Never lose what is there
 
@@ -84,4 +86,4 @@ The file must stay light enough to paste into any session. Target **under ~2,500
 
 - File content vs. builder's live statement → the live statement wins; update the file.
 - File content vs. this skill's generated draft → the file wins until the builder approves the draft.
-- Two file sections that contradict each other → surface it to the builder ("your §3 price says $5K but §1 says $3.5K — which is current?"), fix per their answer.
+- Two file sections that contradict each other → surface it to the builder ("your §3 price says $5K but §1 says $3.5K: which is current?"), fix per their answer.

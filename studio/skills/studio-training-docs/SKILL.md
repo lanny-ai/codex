@@ -54,7 +54,7 @@ Quality bar: nothing taught that a practice task doesn't require; every module e
    - **§11 Training & Onboarding** — handbook location, the module list with each SOP's checkout status, the onboarding calendar start date, the sign-off owner, FAQ location, the maintenance trigger, and a link to the full handbook. Status per the inheritance rule.
    - **§9** — note any SOP sent back for completion.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the ship nudge: "Finish the flagged recordings in one sitting, annotate one worked example per SOP, and build Start Here plus Module 1 before anything else. If nobody's starting yet, run Module 1 on yourself from the doc alone — where you improvise is where it's still incomplete. Next build: **Weekly Ops Dashboard** — the whole operation on one page."
 
 ## Voice & Style Rules

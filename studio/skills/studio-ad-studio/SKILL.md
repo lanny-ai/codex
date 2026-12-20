@@ -119,7 +119,7 @@ Show the contact sheet. The builder approves each ad, or sends it back with a no
    - **§18 Advertising** — every gap answered in Phase 0, the brand kit, the generation provider and cap, likeness consent, the current cycle (month · concepts · hooks · status "kit ready"), learning library and kit locations. Status `complete` when G0–G4 passed and the builder approved; `provisional` if §2/§3 were provisional or any concept left as a blueprint.
    - **§13 Build Plan** — one `captured` row per landing-page variant the angles need (angle-matched headline), and one per missing proof asset (with what to collect).
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close: "Upload the kit, run the test for 10–14 days, then come back and say **'How did my ads do?'** The **Funnel Scorecard** reads the numbers; the next cycle starts from what they say."
 
 ## Voice & Style Rules

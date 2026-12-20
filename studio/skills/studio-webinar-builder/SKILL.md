@@ -117,7 +117,7 @@ Then `webinar_plan.py render --spec launches/<slug>/webinar/webinar.json --runsh
    - **§13 Build Plan** — one `captured` row per missing asset (a consented proof story for block 2, a moderator, a checkout to test), updating an existing row for the same asset.
    - **§8 Build Log** — one row per working session (build, rehearsal review, run review), with the 1–5 rating.
    - **Size check:** over about 2,500 words, say so and offer to distil.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with what happens next: "Rehearse my webinar" before it goes live; "Is my launch ready?" the day before; "How did my webinar go?" after.
 
 ## Voice & Style Rules

@@ -125,7 +125,7 @@ Then **the plan on one screen**: the deliverable, the copy you'll use, the audie
    - **§13 Build Plan:** one `captured` row per missing asset (founder photos, a consented testimonial with a photo, the self-hosted fonts, the page deployed), updating an existing row for the same asset.
    - **§8 Build Log:** one row, with the 1–5 rating.
    - **Size check:** if the file is over about 2,500 words, say so and offer to distil it.
-3. Emit the entire updated file in one code block, with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with what happens next:
    - "Help me build my opt-in page" (Lead Capture) to publish it.
    - "Make my webinar slides" uses the new `slides.json`.

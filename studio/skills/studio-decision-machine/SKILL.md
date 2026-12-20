@@ -58,7 +58,7 @@ Quality bar: every campaign traces to a conversion point; every campaign has ent
    - **§7** — if a landing page exists, the delivery automation line names the first entry tag.
    - **§12** — if a dashboard exists, propose open, reply, and booked per campaign as candidate metrics. Propose only.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the ship nudge: "Verification pass first, tags first. Send to the engaged bucket only for four days. Answer every human reply yourself. Come back in two weeks with opens, replies, and bookings; that's when we tune the beliefs. Next: **Lead Capture** builds the front door that fires your first entry tag."
 
 ## Voice & Style Rules

@@ -151,7 +151,7 @@ Follow `test-readers.md`:
    - **§13 Build Plan:** one `captured` row per missing asset (real test readers to recruit, a client's permission, a specialist review, typesetting and the cover), updating an existing row for the same asset.
    - **§8 Build Log:** one row per working session, with the 1–5 rating.
    - **Size check:** if the file is over about 2,500 words, say so and offer to distil it.
-3. Emit the entire updated file in one code block, with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with what happens next: the next chapter or stage, in the builder's words to say.
 
 ## Voice & Style Rules

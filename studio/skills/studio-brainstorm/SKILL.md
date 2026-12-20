@@ -53,7 +53,7 @@ If the top outcome is a **build** whose smallest worthwhile version is under abo
 2. Update the Studio File per the protocol — narrowly:
    - **§8 Build Log** — append the row (date · Brainstorm Session · framing question · outcomes decided · 1–5 rating).
    - **§13 Build Plan** — update only the "Last brainstorm" line (date · framing question). The rows are Brainstorm Capture's to write.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with: "Run Brainstorm Capture on that export within the hour — say **'Capture what we decided'** and paste it. The reasons are the first thing you'll forget." If the builder wants Capture run now, start the Brainstorm Capture session with the export block rather than imitating it here: this skill never writes Build Plan rows, records or briefs, and Capture's own rules and write scope apply there.
 
 ## Voice & Style Rules

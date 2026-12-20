@@ -53,7 +53,7 @@ Build `[Niche]_Audience_Playbook.md` in the exact format from the source: method
    - **§2 · Audience Playbook** — the document name.
    - Status: if §2 existed, keep its status but note "language sourced [date]"; if you created it, `provisional`.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Offer the natural next steps from the source, one or two only: turn the content ideas into a calendar (the Lead Gen Machine's Module 4 reads them), or analyze real threads the builder pastes.
 
 ## Voice & Style Rules

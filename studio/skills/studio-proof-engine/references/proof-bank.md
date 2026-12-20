@@ -30,7 +30,7 @@ id: P-01
 title: From guessing to a 13-week cash view
 date_captured: 2026-10-24
 source: interview by email, 2026-10-22 (proof/consents/P-01-2026-10-23.eml)
-origin: D                  # A B D E H X R U
+origin: D                  # A B D E H R U
 kind: result               # money | result | transformation | freedom
 permission: named          # named | anonymous | pending | no answer | declined | withdrawn
 scope: site, emails, social, events   # site emails social ads video events
@@ -67,6 +67,6 @@ Ads (scope), a photo (scope), any free-event claim (origin D).
 - A story with `permission: pending`, `no answer`, `declined` or `withdrawn` is never copied out of this folder.
 - `id`, `origin`, `permission`, `scope` and `material_connection` travel with the words whenever another tool uses them.
 - Consents (the client's reply, or the dated note of a spoken yes plus its same-day email) are kept in `proof/consents/`, named by ID and date. The Video Director's signed consent forms are referenced here by path.
-- A composite (origin X) is its own entry with the label in the verbatim block, so it is never mistaken for a person.
+- Only real stories are filed. There is no composite entry (origin X is not used): an asset with no story yet carries the placeholder `[Client result goes here: get permission first]`, never an entry.
 - A withdrawal: set `withdrawn` with the date, remove every placement under `placed` within 10 business days, note anything that cannot be recalled, tell the client when it is done.
 - When Place mode hands a story to another tool, it appends the placement to `placed` the same day; the weekly check confirms each placement is live and still consented.

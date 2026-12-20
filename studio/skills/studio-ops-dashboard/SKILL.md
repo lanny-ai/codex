@@ -66,7 +66,7 @@ The routine prepares; the builder decides. Never create, modify, or schedule any
    - **§12 Weekly Ops** — the metric table (name · owner · goal · source), meeting day and time and attendees, dashboard location, routine status, current constraint, decision log location, and a link to the full Ops Pack. Status per the inheritance rule.
    - **§9 / §11** — note any SOP or checkout the dashboard exposed as missing a tally.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the ship nudge: "Build the page in your tool today and backfill what you can. Put the meeting on the calendar, recurring, before you close this. Hold the first one this week even if half the cells are blank. This closes the Operations sequence — your processes, your role, your training, and your numbers are now one system."
 
 ## Voice & Style Rules

@@ -59,7 +59,7 @@ Only after every email is approved and the trigger map is confirmed. Follow `ref
    - **§13 Build Plan** — one `captured` row per confirmed channel that a Lead Gen Machine module must execute, with that module as the next step.
    - **§1** — update tool fields if they changed.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Emit the entire updated file in one code block with the "what changed" summary.
+3. Show only what changed, as the protocol's ending says. Never print the whole file.
 4. Close with the sequence: "Next: **Decision Machine** puts a follow-up campaign on every yes/no in this map, and **Lead Capture** builds the front door. Once real traffic has flowed for a week, run the **Funnel Scorecard**: it measures every failure point on this map and finds the leaks every week. Bring this file."
 
 ## Voice & Style Rules

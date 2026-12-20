@@ -206,6 +206,30 @@ def quality_pass(rd):
     hits = [f"{p.relative_to(skills)}: {m.group(0)}" for p in sorted(skills.rglob("*.md")) if p.parts[len(skills.parts)] not in skip and p.name not in shared
             and p.relative_to(skills).as_posix() not in real for m in [cal.search(p.read_text(encoding="utf-8"))] if m]
     check("calendar: no prompt, knowledge base or session in any other tool still runs on program weeks", not hits, hits[:6])
+    # ---- proof: Offer Page Copy and the Proof Engine never write a composite or invented testimonial, quote, result or case
+    PH = "[Client result goes here: get permission first]"
+    opc, opp = rd("skills/studio-offer-page-copy/SKILL.md"), rd("skills/studio-offer-page-copy/references/prompt-system.md")
+    pe, pep, peb = rd("skills/studio-proof-engine/SKILL.md"), rd("skills/studio-proof-engine/references/proof-playbook.md"), rd("skills/studio-proof-engine/references/proof-bank.md")
+    offer_proof = opc + opp
+    check("offer page: no composite or labeled illustration is allowed anywhere in the session or its prompts",
+          "composite result based on typical client outcomes" not in offer_proof and "Composites exist" not in offer_proof and "composites labeled" not in offer_proof
+          and "describe a realistic, representative result" not in offer_proof and "Paraphrase their experience" not in offer_proof)
+    check("offer page: a missing result is the marked placeholder, in the session, the input template and the proof prompt",
+          PH in opc.split("### Phases 1")[1].split("### Phase 6")[0] and PH in opc.split("## What This Skill Does NOT Do")[1]
+          and PH in opp.split("SOCIAL PROOF YOU HAVE:")[1].split("YOUR CREDIBILITY ANCHOR:")[0] and PH in opp.split("PROMPT 4")[1].split("PROMPT 5")[0])
+    p4 = opp.split("PROMPT 4")[1].split("PROMPT 5")[0]
+    check("offer page: what a client said is their own words with permission, results are never called typical without numbers, and no invented figure models the credibility line",
+          "Their own words, exactly as they said or wrote them" in p4 and "Never call a result typical unless I have the numbers to show it." in p4
+          and "Frame the results below as typical" not in p4 and "47" not in p4 and "with my real numbers only" in p4)
+    check("proof engine: no composite origin, no labeled composite, and the placeholder where a story is missing",
+          "**X** not used." in pep and "No composites, labelled or not." in pep and "Composites (X)" not in pep and "Composites are always labelled" not in pep
+          and "composite result based on typical client outcomes" not in pe + pep + peb and PH in pep and PH in peb and PH in pe
+          and "(A, B, D, E, H, R, U; never X)" in pe and "# A B D E H R U" in peb and "generic or composite proof block" not in pe + pep)
+    check("proof engine: it never writes a testimonial, quote, result or case nobody gave",
+          "any testimonial, quote, result or case nobody gave, labeled or not" in pe.split("## What This Skill Does NOT Do")[1])
+    tpl_proof = [l for l in rd("templates/STUDIO_FILE.md").splitlines() if "Proof assets used" in l]
+    check("template: the offer page's proof line no longer invites composites", tpl_proof == ["- **Proof assets used (real results and testimonials, with permission; placeholders marked):**"], tpl_proof)
+    check("proof: no long dashes in the lines that changed", not re.search("[\u2013\u2014]", PH + "".join(tpl_proof) + p4.split("[SECTION: TRANSFORMATION PROOF BLOCKS]")[1].split("[SECTION: YOUR CREDIBILITY]")[0]))
     lc = rd("skills/studio-lead-capture/references/prompt-system.md")
     check("calendar: Lead Capture names the sessions it builds on", "You built the funnel (the Funnel Map session)." in lc
           and "You built the follow-up automation (the Decision Machine session)." in lc and "AI MOMENTUM STUDIO · AI MOMENTUM LABS · LEAD CAPTURE · STEP 2 OF 2" in lc)

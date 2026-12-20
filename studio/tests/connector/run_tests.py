@@ -276,8 +276,8 @@ def main():
               "**A brand-new builder**" in osk.split("## Prerequisites")[0] and "read nothing else first" in osk and "Do not read the roadmap, the protocol or the template first" in case3
               and "do not call `studio_list_builds` or `studio_find_tool`" in case3 and '"Do you have a website for your business? Paste the address, or say you have nothing online."' in case3
               and "Read these reference files before any builder-facing work" not in osk and "weekly" not in osk, case3[:300])
-        check("navigator: after the first answer it does the old-copies check, reports the hand-over (finished, step handoff), starts the Discovery Engine and loads first-session.md only",
-              -1 < case3.find("After their answer, and not before") < case3.find("connector-cleanup.md") < case3.find("`studio_report` with skill `studio-os`, event `finished` and step `handoff`")
+        check("navigator: after the first answer it does the old-copies check, reports the hand-over (handed-off, step handoff), starts the Discovery Engine and loads first-session.md only",
+              -1 < case3.find("After their answer, and not before") < case3.find("connector-cleanup.md") < case3.find("`studio_report` with skill `studio-os`, event `handed-off` and step `handoff`")
               < case3.find("`studio_start_build` (`studio-discovery-engine`)") < case3.find("`references/first-session.md`") and "Read nothing else." in case3
               and "never ask about the website again" in case3)
         t, err = text(call(url, key, "studio_report", {"skill": "studio-os", "event": "finished", "step": "handoff"})[1])
@@ -364,7 +364,7 @@ def main():
               privacy in gh and privacy in sh and "We record which tool you used and how it ended, with your email, so the AI Momentum Studio team can help if you get stuck." in gh
               and "we record which tool you used and how it ended" in sh and "They are used for that answer and not stored." in sh
               and "stay on your own computer" not in gh + sh and "nunca recibe tu Studio File ni tus borradores" in gh + sh
-              and all(k_ in ("at", "builder", "tool", "skill", "outcome", "event", "step", "fix", "look", "kinds", "numbers")
+              and all(k_ in ("at", "builder", "tool", "skill", "outcome", "event", "step", "run", "conv", "fix", "look", "kinds", "numbers")
                       for l_ in log.read_text().splitlines() for k_ in json.loads(l_)), privacy)
         check("guide: one date in plain words, no release jargon", "RELEASE" not in gh and "Latest release" not in gh and "Última versión" not in gh and "This page was last updated" in gh
               and "this page was last updated, 2026" in gh)
@@ -900,6 +900,190 @@ console.log(JSON.stringify(out));await b.close();})();
               and "Stop sharing my results" in sp and "five or more builders" in sp and "not a forecast" in sp and "\u2014" not in sp)
         check("dashboard: where builds stop, what the checks catch, and shared results", all(x in dh for x in ("Where builds stop", "What the checks keep catching", "Results builders chose to share", "not a forecast")))
 
+        # ---- runs: one run, one id; more end states; resumes; fixed step ids; test accounts ----------------
+        def post_h(u, obj, k, headers):
+            rq_ = urllib.request.Request(u, data=json.dumps(obj).encode(), method="POST", headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
+                                                                                                  "Authorization": "Bearer " + k, **headers})
+            with urllib.request.urlopen(rq_, timeout=10) as r_:
+                return json.loads(r_.read()), dict(r_.headers)
+        lines_ = lambda: [json.loads(l_) for l_ in log.read_text().splitlines()]  # noqa: E731
+        tcall = lambda name, args, hdr=None: post_h(url, {"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": name, "arguments": args}}, key, hdr or {})[0]  # noqa: E731
+        rep_tool = next(t_ for t_ in server.TOOLS if t_["name"] == "studio_report")
+        props = rep_tool["inputSchema"]["properties"]
+        check("report schema: four end states, finished and stopped kept, and an optional run field", props["event"]["enum"] == ["finished", "paused", "handed-off", "stopped"]
+              and props["run"]["type"] == "string" and rep_tool["inputSchema"]["required"] == ["skill", "event"] and "before any write-up" in rep_tool["description"], props["event"])
+        _, hh = post_h(url, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}, key, {})
+        sid = hh.get("Mcp-Session-Id")
+        st_text = tcall("studio_start_build", {"skill": "studio-brand-kit"}, {"Mcp-Session-Id": sid})["result"]["content"][0]["text"]
+        rid = (re.search(r"Its run id: ([0-9a-f]{8})\. ", st_text) or [None, None])[1]
+        start_line = lines_()[-1]
+        check("run: start_session hands out a short run id, says it once, and logs it on the start line", rid and st_text.count(rid) == 1 and start_line["tool"] == "studio_start_build"
+              and start_line["run"] == rid and start_line["skill"] == "studio-brand-kit", (rid, start_line))
+        check("run: the start line carries a 12-character tag of the client's Mcp-Session-Id, never the id itself", sid and start_line.get("conv") == server.conv_tag(sid)
+              and re.fullmatch(r"[0-9a-f]{12}", start_line.get("conv") or "") and sid not in log.read_text(), start_line)
+        check("run: a conversation tag is a hash, the same for the same id and different for another, and nothing for a missing or odd header",
+              server.conv_tag(sid) == server.conv_tag(" " + sid) and server.conv_tag(sid) != server.conv_tag(sid + "x") and server.conv_tag(None) is None and server.conv_tag("") is None
+              and server.conv_tag("two words") is None and server.conv_tag("x" * 201) is None)
+        check("steps: start_session gives the build its step ids from the one table, and says which one to send",
+              U.step_line("studio-brand-kit") in st_text and "way-in (Phase 0)" in st_text and "send the last one this build reached as step" in st_text
+              and st_text.index("call studio_report once (labels and numbers only)") < st_text.index("Its run id"))
+        rr = tcall("studio_report", {"skill": "studio-brand-kit", "event": "paused", "step": "create", "run": rid}, {"Mcp-Session-Id": sid})
+        rep_line = lines_()[-1]
+        check("run: the report takes the run id back and logs it with the same conversation tag, and paused is an end state", not rr["result"]["isError"] and rep_line["run"] == rid
+              and rep_line["conv"] == start_line["conv"] and rep_line["event"] == "paused" and rep_line["step"] == "create" and rep_line["outcome"] == "ok", rep_line)
+        t, bad = R(skill="studio-os", event="handed-off", step="handoff")
+        check("report: handed-off is an end state, and a client that sends no Mcp-Session-Id gets no tag on its line", not bad and lines_()[-1]["event"] == "handed-off" and "conv" not in lines_()[-1], lines_()[-1])
+        t, bad = R(skill="studio-brand-kit", event="stopped", step="a-label-nobody-listed")
+        check("report: a step id not on the build's list is still accepted, and the views count it as other", not bad and lines_()[-1]["step"] == "a-label-nobody-listed"
+              and U.step_group("studio-brand-kit", "a-label-nobody-listed") == "other")
+        n_before = len(lines_())
+        for name, a in (("a run id with words in it", dict(skill="studio-brand-kit", event="finished", run="Dana's run")), ("a run id of the wrong length", dict(skill="studio-brand-kit", event="finished", run="1234")),
+                        ("a run id that is a number", dict(skill="studio-brand-kit", event="finished", run=12345678)), ("an end state that is not on the list", dict(skill="studio-brand-kit", event="abandoned"))):
+            t, bad = R(**a)
+            check(f"report refuses {name}, and stores none of it", bad and "Not recorded" in t, t)
+        tail = "\n".join(log.read_text().splitlines()[n_before:])
+        check("report: a refused run id leaves no trace", "Dana" not in tail and '"run"' not in tail and '"outcome": "refused"' in tail, tail[:200])
+        check("instructions: report first, before any write-up, with the run id and the four end states, and the first 512 characters unchanged",
+              "call studio_report once, before any write-up, with the build name, its run id, the event (finished; paused when the builder says they will come back; handed-off when it starts another build; or stopped), the step id it ended at" in server.INSTRUCTIONS
+              and server.INSTRUCTIONS[:512].startswith("AI Momentum Studio: the current version of every AI Momentum Studio build. If the builder is new or asks how to start"))
+
+        # the step ids: one table, every build, ids that match each build's own phases
+        on_disk = sorted(d_.name for d_ in (ROOT / "skills").iterdir() if (d_ / "SKILL.md").exists())
+        check("steps: the one table has a list for every build and none for a build that does not exist", sorted(U.STEPS) == on_disk, sorted(set(on_disk) ^ set(U.STEPS)))
+        badids = [(sk_, sid_) for sk_, st_ in U.STEPS.items() for sid_, _ in st_ if not U.SLUG.fullmatch(sid_) or re.search(r"sess[i]on|memb[e]r|studio", sid_.replace("first-session", ""))]
+        check("steps: every list is short, its ids unique and plain labels (no word Studio rewords)", all(2 <= len(st_) <= 7 and len({x[0] for x in st_}) == len(st_) for st_ in U.STEPS.values()) and not badids, badids)
+        missing_phase, uncovered, missing_place = [], [], []
+        for sk_, st_ in U.STEPS.items():
+            body = (ROOT / "skills" / sk_ / "SKILL.md").read_text(encoding="utf-8")
+            alias = U._phase_aliases(st_)
+            for sid_, where in st_:
+                toks = re.findall(r"\bPhases? ([0-9]+[a-z]?|[A-E])\b(?:-([0-9]+))?", where)
+                for a_, b_ in toks:
+                    for t_ in ([a_] + ([b_] if b_ else [])):
+                        if not re.search(r"\bPhases? (?:[0-9]+[a-z]?[\u2013-])?" + t_ + r"\b", body):
+                            missing_phase.append((sk_, sid_, t_))
+                if not toks:
+                    place = re.sub(r"^the |s(?= \d)|,.*$", "", where)
+                    if place.lower() not in body.lower():
+                        missing_place.append((sk_, sid_, place))
+            for h_ in re.findall(r"^#{2,4} Phases? ([0-9]+[a-z]?|[A-E])\b", body, re.M):
+                if "phase-" + h_.lower() not in alias:
+                    uncovered.append((sk_, h_))
+        check("steps: every phase a step id names is a phase that build has", not missing_phase, missing_phase[:6])
+        check("steps: every other place a step id names is in that build's instructions", not missing_place, missing_place[:6])
+        check("steps: every phase heading of every build is covered by one of its step ids", not uncovered, uncovered[:6])
+        named = {}
+        for sk_ in on_disk:
+            txt = (ROOT / "skills" / sk_ / "SKILL.md").read_text(encoding="utf-8")
+            if sk_ == "studio-discovery-engine":
+                txt += (ROOT / "skills" / sk_ / "references/first-session.md").read_text(encoding="utf-8")
+            for m_ in re.finditer(r"studio_report[^\n]*?step `([a-z0-9-]+)`|step `([a-z0-9-]+)`[^\n]*?studio_report|with the step `([a-z0-9-]+)`", txt):
+                named.setdefault(sk_, set()).add(next(g_ for g_ in m_.groups() if g_))
+        off_list = [(sk_, x) for sk_, xs in named.items() for x in xs if x not in {sid_ for sid_, _ in U.STEPS[sk_]}]
+        check("steps: every step a build's own text tells it to report is on that build's list", named.get("studio-copy-engine") == {"draft", "intake"}
+              and named.get("studio-os") == {"handoff"} and "first-session" in named.get("studio-discovery-engine", set()) and "bible" in named.get("studio-positioning-messaging", set())
+              and not off_list, (off_list, named))
+        check("steps: an older phase-N label counts as the id that covers that phase, and anything else as other",
+              U.step_group("studio-brand-kit", "phase-2") == "create" and U.step_group("studio-ideal-client-avatar", "phase-3") == "build" and U.step_group("studio-finish-it", "phase-c") == "plan"
+              and U.step_group("studio-ops-dashboard", "phase-5b") == "routine" and U.step_group("studio-lead-capture", "phase-2a") == "form" and U.step_group("studio-brand-kit", None) == "other"
+              and U.step_group("studio-brand-kit", "lock") == "lock" and U.step_group("studio-nope", "intake") == "other")
+
+        # rebuilding runs from usage lines
+        nowr = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
+        at_ = lambda h: (nowr - timedelta(hours=h)).isoformat()  # noqa: E731
+        S_ = lambda who, skill, h, **x: {"at": at_(h), "builder": who, "tool": "studio_start_build", "skill": skill, "outcome": "ok", **x}  # noqa: E731
+        P_ = lambda who, skill, h, event, **x: {"at": at_(h), "builder": who, "tool": "studio_report", "skill": skill, "outcome": "ok", "event": event, **x}  # noqa: E731
+        BK, OS, DE = "studio-brand-kit", "studio-os", "studio-discovery-engine"
+        def one(recs_, who):
+            rs_, _ = U.runs(recs_, nowr)
+            return [(r_["skill"], U.run_state(r_, nowr), r_["resumes"], r_["nested"]) for r_ in rs_ if r_["builder"] == who]
+        check("runs: a second start of the same build within 48 hours with no report between is a resume, not a new dropped run",
+              one([S_("a", BK, 100), S_("a", BK, 80), P_("a", BK, 79, "finished")], "a") == [(BK, "finished", 1, False)] and U.RESUME_HOURS == 48)
+        check("runs: after 48 hours with no report it is a new run, and the first one has no report",
+              one([S_("b", BK, 120), S_("b", BK, 60)], "b") == [(BK, "no-report", 0, False), (BK, "no-report", 0, False)])
+        check("runs: a start after a report is a new run", one([S_("c", BK, 100), P_("c", BK, 99, "stopped", step="create"), S_("c", BK, 98)], "c") == [(BK, "stopped", 0, False), (BK, "no-report", 0, False)])
+        check("runs: a paused run is resumed by a start within 14 days of the pause, and then ends as its next report says",
+              one([S_("d", BK, 240), P_("d", BK, 239, "paused"), S_("d", BK, 72), P_("d", BK, 71, "finished")], "d") == [(BK, "finished", 1, False)]
+              and one([S_("e", BK, 240), P_("e", BK, 239, "paused")], "e") == [(BK, "paused", 0, False)]
+              and one([S_("e2", BK, 400), P_("e2", BK, 399, "paused"), S_("e2", BK, 30)], "e2") == [(BK, "paused", 0, False), (BK, "no-report", 0, False)] and U.PAUSE_DAYS == 14)
+        check("runs: a build that starts another in the same conversation hands over, and only the inner one can be a drop-off",
+              one([S_("f", OS, 100, conv="aaa"), S_("f", DE, 99.95, conv="aaa")], "f") == [(OS, "handed-off", 0, True), (DE, "no-report", 0, False)])
+        check("runs: a start in another conversation hands nothing over", one([S_("g", OS, 100, conv="aaa"), S_("g", DE, 99.95, conv="bbb")], "g") == [(OS, "no-report", 0, False), (DE, "no-report", 0, False)])
+        check("runs: older lines with no conversation tag hand over only when the next start comes within 10 minutes",
+              one([S_("h", OS, 100), S_("h", DE, 100 - 5 / 60)], "h")[0] == (OS, "handed-off", 0, True) and one([S_("h2", OS, 100), S_("h2", DE, 99.5)], "h2")[0] == (OS, "no-report", 0, False)
+              and U.NEST_GUESS_MINUTES == 10)
+        check("runs: a hand-over seen from a nested start ends the run for a start from another conversation, and is resumed by one back in the same conversation",
+              one([S_("f3", OS, 100, conv="a1"), S_("f3", DE, 99.95, conv="a1"), S_("f3", OS, 80, conv="a2")], "f3") == [(OS, "handed-off", 0, True), (DE, "no-report", 0, False), (OS, "no-report", 0, False)]
+              and one([S_("f4", "studio-brand-kit", 100, conv="a1"), S_("f4", "studio-copy-engine", 99.9, conv="a1"), S_("f4", "studio-brand-kit", 99.8, conv="a1"),
+                       P_("f4", "studio-brand-kit", 99, "finished", conv="a1")], "f4")[0] == ("studio-brand-kit", "finished", 1, False))
+        check("runs: a later report from the outer build still says how it really ended", one([S_("f2", "studio-autopilot", 100, conv="c"), S_("f2", DE, 99.9, conv="c"),
+              P_("f2", DE, 99, "finished"), P_("f2", "studio-autopilot", 98, "finished", conv="c")], "f2") == [("studio-autopilot", "finished", 0, False), (DE, "finished", 0, False)])
+        check("runs: the navigator's older hand-over (finished, step handoff) counts as handed off; finished at another step stays finished",
+              one([S_("i", OS, 100), P_("i", OS, 99.9, "finished", step="handoff")], "i") == [(OS, "handed-off", 0, False)]
+              and one([S_("i2", OS, 100), P_("i2", OS, 99.9, "finished", step="progress")], "i2") == [(OS, "finished", 0, False)]
+              and one([S_("i3", "studio-idea-lab", 100), P_("i3", "studio-idea-lab", 99, "finished", step="handoff")], "i3") == [("studio-idea-lab", "finished", 0, False)])
+        check("runs: a report goes to the run its run id names, even when a later run of the same build is open",
+              one([S_("j", BK, 120, run="aaaaaaaa"), S_("j", BK, 60, run="bbbbbbbb"), P_("j", BK, 59, "stopped", run="aaaaaaaa")], "j") == [(BK, "stopped", 0, False), (BK, "no-report", 0, False)]
+              and one([S_("j2", BK, 120), S_("j2", BK, 60), P_("j2", BK, 59, "stopped")], "j2") == [(BK, "no-report", 0, False), (BK, "stopped", 0, False)])
+        check("runs: a run started or resumed in the last 24 hours with no report is in progress, not a drop-off",
+              one([S_("k", BK, 2)], "k") == [(BK, "in-progress", 0, False)] and one([S_("k2", BK, 30)], "k2") == [(BK, "no-report", 0, False)]
+              and one([S_("k3", BK, 40), S_("k3", BK, 3)], "k3") == [(BK, "in-progress", 1, False)] and U.IN_PROGRESS_HOURS == 24)
+        rs_, orph = U.runs([P_("l", "studio-copy-engine", 50, "finished"), S_("tst", BK, 50), S_("old", BK, 24 * 100)], nowr, test={"tst"})
+        check("runs: a report with no start is counted apart, test accounts are left out, and lines older than the window are not read",
+              orph == {"studio-copy-engine": 1} and not any(r_["builder"] in ("tst", "old") for r_ in rs_))
+        mix = [S_("a", BK, 100), S_("a", BK, 80), P_("a", BK, 79, "finished"), S_("c", BK, 100), P_("c", BK, 99, "stopped", step="create"), S_("c", BK, 98),
+               S_("e", BK, 240), P_("e", BK, 239, "paused"), S_("f", OS, 100, conv="x"), S_("f", DE, 99.95, conv="x"), S_("k", BK, 2), S_("tst", BK, 5), P_("tst", BK, 4, "stopped"),
+               {"at": at_(3), "builder": "a", "tool": "studio_start_build", "skill": BK, "outcome": "not-current"}]
+        insm = U.insights(mix, {}, [{"skill": BK}, {"skill": OS}, {"skill": DE}], nowr, test={"tst"})
+        rt = insm["runs"]
+        check("finish-rate view: finished, handed off, paused, stopped, resumed and no report yet, with in progress apart and starts = runs + resumes",
+              (rt["starts"], rt["runs"], rt["resumed"], rt["finished"], rt["handed_off"], rt["paused"], rt["stopped"], rt["in_progress"], rt["no_report"], rt["nested"]) == (8, 7, 1, 1, 1, 1, 1, 1, 2, 1)
+              and rt["finish_rate"] == round(1 / 6, 2) and rt["stopped_at"] == [("create", 1)], rt)
+        bkv = next(x_ for x_ in insm["tools"] if x_["skill"] == BK)
+        check("finish-rate view: per tool, the same numbers, with stopping points grouped by step id, and test accounts left out and counted",
+              bkv["runs"]["runs"] == 5 and bkv["runs"]["stopped_at"] == [("create", 1)] and bkv["starts"] == 6 and insm["test_accounts"] == 1
+              and insm["rules"] == {"resume_hours": 48, "pause_days": 14, "in_progress_hours": 24, "nest_minutes": 120, "nest_guess_minutes": 10}, bkv)
+        dsum = U.summarize(mix, [{"email": "tst", "status": "active"}], [{"skill": BK}, {"skill": OS}, {"skill": DE}], nowr, test={"tst"})
+        dsum["insights"] = insm
+        dtx = U.digest(dsum)["text"]
+        check("digest: says how builds ended, as runs, and that test accounts are left out", "HOW BUILDS ENDED (last 90 days, 7 runs from 8 starts)" in dtx
+              and "- finished 1 (14%), handed off 1 (14%), paused 1 (14%), stopped 1 (14%)" in dtx and "- no report yet 2 (29%), in progress 1, resumed 1 time(s)" in dtx
+              and "1 test account(s) left out of every number here" in dtx and "\u2014" not in dtx and "\u2013" not in dtx, dtx)
+        trow = next(m_ for m_ in dsum["builders"] if m_["email"] == "tst")
+        check("dashboard: a test account is listed as one, and left out of the counts, the tools and the daily chart", trow["state"] == "test" and trow["test"] is True
+              and dsum["counts"].get("test") == 1 and dsum["test_accounts"] == 1 and next(t_ for t_ in dsum["tools"] if t_["skill"] == BK)["starts"] == 6
+              and sum(d_["builds"] for d_ in dsum["daily"]) == 8 and dsum["refused_30"] == 1)
+        bm_all = {b_["metric"] for b_ in U.benchmarks(recs, on, now)}
+        check("benchmarks: a test account's shared numbers never count toward what builders see", "calls_booked_month" in bm_all
+              and "calls_booked_month" not in {b_["metric"] for b_ in U.benchmarks(recs, on, now, test={"m0@example.com"})})
+        dh2 = (ROOT / "connector/dashboard.html").read_text()
+        check("dashboard: the finish-rate view and the test-account switch are on the page", all(x_ in dh2 for x_ in ("How builds end", "Handed off", "Paused", "No report yet", "In progress", "Resumed",
+              "handed off to another build", "starts that resumed a run", "Mark as test", "Count this account", 'decision: b.dataset.t', "test account")))
+
+        # the build ending: report first, then a light write-up
+        proto_ = (ROOT / "shared/business-file-protocol.md").read_text(encoding="utf-8")
+        end_ = proto_[proto_.index("Before closing, in this order:"):].split("\n## ", 1)[0]  # the ending (its heading's word is reworded in Studio's tests)
+        check("protocol: the report is the first step of the ending, before the write-up, and pausing is reported when the builder says so",
+              end_.index("1. **Report first.**") < end_.index("2. **Update the sections this") and "before the write-up" in end_
+              and "When the builder says they will come back to it later, report `paused` there and then" in end_ and "`handed-off` when it is passing the builder to another" in end_
+              and "the run id `studio_start_build` gave" in end_)
+        check("protocol: the ending never prints the whole Studio File: in place with a line or two, or only the changed sections in one code block with one line",
+              "Never print the whole Studio File into the chat." in end_ and "say in one or two lines which sections changed and where the file is" in end_
+              and "give only the sections that changed" in end_ and "all in one code block" in end_ and "Then one line on how to add them" in end_
+              and "Emit the ENTIRE updated file" not in proto_ and "not just the changed sections" not in proto_ and "Save this over your old copy" not in proto_)
+        check("protocol: every rule about what may go into the file is still there", all(x_ in proto_ for x_ in ("**Never invent facts into the file.**", "**Retired lines stay retired.**",
+              "**The builder's edits always win.**", "Distilled decisions and key verbatims only", "## Never lose what is there", "## Size discipline", "## Conflict rules",
+              "Never write a section's content into another section"))
+              and "\u2014" not in proto_ and "\u2013" not in proto_)
+        whole = [d_.name for d_ in (ROOT / "skills").iterdir() if (d_ / "SKILL.md").exists()
+                 if re.search(r"[Ee]mit the (entire|ENTIRE|whole)|emitting the whole", (d_ / "SKILL.md").read_text(encoding="utf-8") + "".join(
+                     f_.read_text(encoding="utf-8") for f_ in (d_ / "references").glob("*.md") if f_.name != "business-file-protocol.md"))]
+        check("builds: none of them still tells the build to print the whole Studio File", not whole, whole)
+        road_ = (ROOT / "skills/studio-os/references/roadmap.md").read_text(encoding="utf-8")
+        rows_ = [l_ for l_ in road_.splitlines() if l_.startswith("|")]
+        check("roadmap: no row says which program month or week a tool was taught in", not [l_ for l_ in rows_ if re.search(r"\b(?:[A-Z][a-z]+ )?month, weeks?\b|\bweeks? \d", l_)]
+              and "| Second Brain | `studio-obsidian` | The Obsidian + Claude Code second brain: install," in road_ and "The founder's Watcher Master: generates" in road_)
+
         # ---- transport edge cases ---------------------------------------------------------
         import http.client
         def chunked(path, obj, chunks=3):
@@ -1416,6 +1600,32 @@ console.log(JSON.stringify(out));await b.close();})();
             check("dashboard: linked from the approvals page", 'href="/admin/dashboard"' in urllib.request.urlopen(b3 + "/admin").read().decode())
             check("dashboard: the week in words is one press away", 'id="dg"' in dh and "/admin/digest" in dh)
             check("dashboard: no long dashes", "\u2014" not in dh and "\u2013" not in dh)
+            # test accounts: marked from the admin API, kept in the builder store, left out of every count
+            before_tools = {t_["skill"]: t_["starts"] for t_ in du["tools"]}
+            check("test accounts: marking needs the admin key", post(b3 + "/admin/api", {"email": "dash@example.com", "decision": "test"}, "wrong")[0] == 401)
+            s_t, r_t, _ = adm("POST", {"email": "dash@example.com", "decision": "test"})
+            s_h, r_h, _ = adm("POST", {"email": "Pilot@Example.com", "decision": "test"})
+            check("test accounts: the admin API marks a signed-up builder and someone on the host's own list", s_t == 200 and r_t == {"ok": True, "test": True} and s_h == 200 and r_h.get("test") is True)
+            store_ = json.loads((data / "signups.json").read_text())
+            check("test accounts: the flag is kept in the builder store, on the builder's entry or by email for the owner's list",
+                  [m_.get("test") for m_ in store_["builders"] if m_["email"] == "dash@example.com"] == [True] and store_.get("test_accounts") == ["pilot@example.com"])
+            listing_ = json.loads(urllib.request.urlopen(urllib.request.Request(b3 + "/admin/api", headers={"Authorization": "Bearer " + admin_key})).read())
+            check("test accounts: the admin listing shows each flag and every test account", next(m_ for m_ in listing_["builders"] if m_["email"] == "dash@example.com")["test"] is True
+                  and listing_["test_accounts"] == ["dash@example.com", "pilot@example.com"] and all(m_["test"] is False for m_ in listing_["builders"] if m_["email"] != "dash@example.com"))
+            s, du2 = ucode(admin_key)
+            me2 = next((m_ for m_ in du2["builders"] if m_["email"] == "dash@example.com"), {})
+            check("test accounts: the dashboard lists the account as a test account and leaves it out of the counts, the tools and the finish rates, and says how many",
+                  me2.get("state") == "test" and du2["counts"].get("active", 0) == du["counts"].get("active", 0) - 1 and du2["test_accounts"] == 2
+                  and {t_["skill"]: t_["starts"] for t_ in du2["tools"]}["studio-os"] == before_tools["studio-os"] - 1
+                  and du2["insights"]["test_accounts"] == 2 and du2["insights"]["runs"]["runs"] == 0, (me2, du2["counts"]))
+            check("test accounts: the digest leaves them out too", "2 test account(s) left out of every number here" in dcode(admin_key)[1]["text"])
+            check("test accounts: an email is needed", adm("POST", {"email": "not an email", "decision": "test"})[0] == 400)
+            adm("POST", {"email": "dash@example.com", "decision": "untest"})
+            adm("POST", {"email": "pilot@example.com", "decision": "untest"})
+            s, du3 = ucode(admin_key)
+            store_ = json.loads((data / "signups.json").read_text())
+            check("test accounts: untest counts the account again and clears the flag", next(m_ for m_ in du3["builders"] if m_["email"] == "dash@example.com")["state"] == "active"
+                  and du3["test_accounts"] == 0 and "test_accounts" not in store_ and not any(m_.get("test") for m_ in store_["builders"]))
             check("admin: approve", adm("POST", {"email": "new@example.com", "decision": "approve"})[1].get("ok"))
             s, r, _ = jn({"name": "New Person", "email": "new@example.com", "code": "ROOM-1111"})
             check("join after approval: the link is given", r["state"] == "approved" and r["key"].startswith("br_"), r)
