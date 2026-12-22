@@ -208,7 +208,7 @@ def wired(w):
     s.write_text("# BEGIN page look\n# END page look\ndef page(x):\n    return x\n")
     c = go()
     check("a script takes the look between two markers and runs alone; a name it defines twice is refused by name", a.returncode == 0 and b.stdout == "<!doctype\n" and c.returncode != 0 and "defines page" in c.stderr, a.stderr + b.stderr + c.stderr)
-    check("the build copies it, and Studio takes the same files", "python3 sync-look.py" in rd("build-skills.sh") and '"buildroom/sync-look.py"' in rd("brand/studio.json"))
+    check("the build copies it, and Studio takes the same files", "python3 sync-look.py" in rd("build-skills.sh") and (not (ROOT / "brand/studio.json").is_file() or '"buildroom/sync-look.py"' in rd("brand/studio.json")))          # another brand's tree has no brand folder
     guide = rd("shared/look/PAGE-GUIDE.md")
     bits = [json.loads(x) for x in re.findall(r"`(\{\"block\".*?\})`", guide)]
     ok = [b["block"] for b in bits if not sp.check(base(**({"picture": b} if b["block"] in sp.PICTURES else {"sections": [b]})))[0]]
