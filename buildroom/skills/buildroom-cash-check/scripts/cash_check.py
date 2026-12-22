@@ -358,29 +358,118 @@ def problems(plan):
 
 
 # ------------------------------------------------------------------------------------------------ the page
-def chart(sim, low_case, lang):
-    """Bars: the lowest cash you can use each week. A dark tick on each: the same week if sales drop and land late."""
-    a, b = [w["use"] for w in sim["weeks"]], [w["use"] for w in low_case["weeks"]]
-    top, bot = max(a + b + [0]), min(a + b + [0])
+def scene(sim, low_case, lang, W, H, cls):
+    """The picture: every day's usable cash for 13 weeks as one lit horizon, over or under the zero line."""
+    es = lang == "es"
+    ds, k = sim["days"], cls
+    v, hard = [d["use"] for d in ds], [d["use"] for d in low_case["days"]]
+    top, bot, small = max(v + [0]), min(v + hard + [0]), W < 600
+    T, B = (56, 34) if not small else (50, 30)
     span = (top - bot) or 1
-    W, H, L, R, T, B = 430, 158, 4, 4, 17, 18
-    y = lambda v: T + (top - v) / span * (H - T - B)
-    step = (W - L - R) / WEEKS
-    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{E("Efectivo que puedes usar, semana por semana" if lang == "es" else "Cash you can use, week by week")}">']
-    worst = min(range(WEEKS), key=lambda i: a[i])
-    for i, w in enumerate(sim["weeks"]):
-        x = L + i * step
-        y0, y1 = sorted((y(a[i]), y(0)))
-        h = max(1.5, y1 - y0)
-        o.append(f'<rect x="{x + 4:.1f}" y="{y0:.1f}" width="{step - 8:.1f}" height="{h:.1f}" rx="2.5" fill="{"#b42318" if a[i] < 0 else "#2a78d6"}"><title>{E(say_date(w["start"], lang, short=True))}: {dollars(a[i])}</title></rect>')
-        o.append(f'<rect x="{x + 1.5:.1f}" y="{y(b[i]) - 1.7:.1f}" width="{step - 3:.1f}" height="3.4" fill="#111827" stroke="#fff" stroke-width=".6"/>')
-        if i % 2 == 0:
-            o.append(f'<text x="{x + step / 2:.1f}" y="{H - 4}" font-size="11" text-anchor="middle" fill="#5b6475">{E(say_date(w["start"], lang, short=True))}</text>')
-        if i in (0, worst):
-            ty = y0 - 4 if a[i] >= 0 else min(y1 + 11, H - B - 1)
-            o.append(f'<text x="{x + 4 if i == 0 else x + step - 2 if i > 11 else x + step / 2:.1f}" y="{ty:.1f}" font-size="12" font-weight="700" text-anchor="{"start" if i == 0 else "end" if i > 11 else "middle"}" fill="#111827" stroke="#fff" stroke-width="3" paint-order="stroke">{dollars(a[i])}</text>')
-    o.append(f'<line x1="{L}" x2="{W - R}" y1="{y(0):.1f}" y2="{y(0):.1f}" stroke="#374151" stroke-width="1"/></svg>')
+    y = lambda c: T + (top - c) / span * (H - T - B)
+    x = lambda i: i / (len(ds) - 1) * W
+    line = lambda a: "M" + "L".join(f"{x(i):.1f} {y(c):.1f}" for i, c in enumerate(a))
+    z, li = y(0), v.index(min(v))
+    lx, ly, neg = x(li), y(v[li]), v[li] < 0
+    f = 'font-family="Inter,-apple-system,Segoe UI,system-ui,Arial,sans-serif"'
+    o = [f'<svg class="{cls}" viewBox="0 0 {W} {H}" data-t="{T}" data-b="{B}" data-top="{top}" data-bot="{bot}" role="img" aria-label="{E("Efectivo que puedes usar, día por día" if es else "Cash you can use, day by day")}">'
+         f'<defs><linearGradient id="g{k}" x1="0" x2="0" y1="{T}" y2="{z:.1f}" gradientUnits="userSpaceOnUse"><stop stop-color="#5ce1ff" stop-opacity=".72"/><stop offset="1" stop-color="#4a5dff" stop-opacity=".10"/></linearGradient>'
+         f'<linearGradient id="r{k}" x1="0" x2="0" y1="{z:.1f}" y2="{max(z + 1, y(min(v + [0]))):.1f}" gradientUnits="userSpaceOnUse"><stop stop-color="#ff6b61" stop-opacity=".25"/><stop offset="1" stop-color="#ff4d6d" stop-opacity=".85"/></linearGradient>'
+         f'<clipPath id="u{k}"><rect width="{W}" height="{z:.1f}"/></clipPath><clipPath id="d{k}"><rect y="{z:.1f}" width="{W}" height="{H - z:.1f}"/></clipPath></defs>']
+    for i, d in enumerate(ds):
+        if d["date"].day == 1 or i == 0:
+            if i == 0 and any(q["date"].day == 1 for q in ds[1:16]):
+                continue
+            o.append(f'<line x1="{x(i):.1f}" x2="{x(i):.1f}" y1="{T}" y2="{H - B}" stroke="#a9bcf0" stroke-opacity=".16"/><text x="{x(i) + 6:.1f}" y="{H - 10}" {f} font-size="15" fill="#9fb0d8">{mf.MONTHS[lang][d["date"].month - 1].capitalize() if not small else mf.MONTHS[lang][d["date"].month - 1][:3].capitalize()}</text>')
+    area = line(v) + f"L{W} {z:.1f}L0 {z:.1f}Z"
+    o.append(f'<path class="area" clip-path="url(#u{k})" fill="url(#g{k})" d="{area}"/><path class="area" clip-path="url(#d{k})" fill="url(#r{k})" d="{area}"/>'
+             f'<path d="{line(hard)}" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>'
+             f'<line x1="0" x2="{W}" y1="{z:.1f}" y2="{z:.1f}" stroke="#fff" stroke-opacity=".5"/>'
+             f'<path class="edge" pathLength="1" clip-path="url(#u{k})" d="{line(v)}" fill="none" stroke="#a5f0ff" stroke-width="{3 if not small else 2.4}" stroke-linejoin="round"/><path class="edge" pathLength="1" clip-path="url(#d{k})" d="{line(v)}" fill="none" stroke="#ff8f86" stroke-width="{3 if not small else 2.4}" stroke-linejoin="round"/>')
+    c = "#ff6b61" if neg else "#5ce1ff"
+    end = "end" if lx > W * .72 else "start" if lx < W * .2 else "middle"
+    ty = (z + 30 if z + 44 < H - B else ly + 38) if not neg else min(ly + 32, H - B - 4)
+    if neg and ly + 40 > H - B:
+        ty, lx2, end = ly - 2, lx + (-22 if lx > W / 2 else 22), "end" if lx > W / 2 else "start"
+    else:
+        lx2 = lx
+    day_ = say_date(ds[li]["date"], lang, short=True)
+    o.append(f'<g class="low"><circle class="glow" cx="{lx:.1f}" cy="{ly:.1f}" r="17" fill="{c}" opacity=".3"/><circle cx="{lx:.1f}" cy="{ly:.1f}" r="6.5" fill="#fff" stroke="{c}" stroke-width="3"/>'
+             f'<text x="{lx2:.1f}" y="{ty:.1f}" text-anchor="{end}" {f} font-size="{25 if not small else 20}" font-weight="700" fill="#fff" stroke="#0b1020" stroke-width="5" paint-order="stroke">{dollars(v[li])}<tspan font-size="15" font-weight="500" fill="#d5dcf0"> {E(day_)}</tspan></text></g>')
+    hy = max(16, min(H - B - 6, y(hard[-1]) - 9))
+    o.append(f'<text x="{W - 6}" y="{y(0) - 9:.1f}" text-anchor="end" {f} font-size="14" fill="#d5dcf0" stroke="#0b1020" stroke-width="4" paint-order="stroke">{"Cero" if es else "Zero"}</text>'
+             + ("" if small else f'<text x="{W - 6}" y="{hy:.1f}" text-anchor="end" {f} font-size="14" fill="#d5dcf0" stroke="#0b1020" stroke-width="4" paint-order="stroke">{E("Prueba difícil" if es else "Hard test")}</text>') + "</svg>")
     return "".join(o)
+
+
+def bill_map(plan, sim, lang):
+    """Every dated bill by week: a bigger dot is a bigger bill. It shows which weeks pile up."""
+    es, tot = lang == "es", {}
+    for n, w in enumerate(sim["weeks"]):
+        for _, a, i in w["bills"]:
+            tot.setdefault(i, [0] * WEEKS)[n] += a
+    rows = sorted(tot.items(), key=lambda t: -sum(t[1]))[:9]
+    if not rows:
+        return ""
+    big = max(max(r) for _, r in rows) or 1
+    red = ["bad" if w["use"] < 0 else "" for w in sim["weeks"]]
+    o = [f'<section class="noprint"><h2>{"Cuándo se juntan tus cuentas" if es else "When your bills pile up"}</h2><div class="dots"><span></span>'
+         + "".join(f'<span class="d {red[n]}{"" if n % 3 == 0 else " skip"}">{w["start"].month}/{w["start"].day}</span>' if not es else f'<span class="d {red[n]}{"" if n % 3 == 0 else " skip"}">{w["start"].day}/{w["start"].month}</span>' for n, w in enumerate(sim["weeks"]))]
+    for i, r in rows:
+        b = plan["bills"][i]
+        name = bill_label(b, lang)
+        o.append(f"<span>{E(name[:1].upper() + name[1:])}</span>" + "".join(f'<span class="d {red[n]}{" a" if b["kind"] == "advance" else ""}">' + (f'<i style="width:calc(min(100%,36px)*{max(.2, (a / big) ** .5):.2f});aspect-ratio:1" title="{dollars(a)}"></i>' if a else "") + "</span>" for n, a in enumerate(r)))
+    x = ("Punto más grande: cuenta más grande." + (" Columna roja: semana en la que falta dinero." if any(red) else "")) if es else ("Bigger dot: bigger bill." + (" Red column: a week you run short." if any(red) else ""))
+    return "".join(o) + f'</div><p class="note">{x}</p></section>'
+
+
+LIVE = """
+const D=%s,$=q=>document.querySelector(q),A=[...document.querySelectorAll('.stage svg:not(.p)')],s=$('#sales'),h=$('#hold');
+const m=c=>(c<0?'-':'')+'$'+Math.abs(Math.round(c/100)).toLocaleString('en-US');
+function go(){const p=+s.value,k=h?+h.value*100:0,v=D.use.map((c,i)=>c+D.pct[i]*p+k*(i+1)/7);
+$('#so').textContent=(p>0?'+':'')+p+'%%';if(h)$('#ho').textContent=m(k);
+for(const g of A){const[, ,W,H]=g.getAttribute('viewBox').split(' ').map(Number),e=g.dataset,t=+e.t,b=+e.b,u=+e.top,l=+e.bot,y=c=>t+(u-c)/((u-l)||1)*(H-t-b),n=v.length-1;
+const L='M'+v.map((c,i)=>(i/n*W).toFixed(1)+' '+y(c).toFixed(1)).join('L');g.querySelectorAll('.edge').forEach(x=>{x.classList.remove('go');x.setAttribute('d',L)});
+g.querySelectorAll('.area').forEach(x=>x.setAttribute('d',L+'L'+W+' '+y(0)+'L0 '+y(0)+'Z'));g.querySelector('.low').style.display=p||k?'none':''}
+const w=Math.min(...v),i=v.indexOf(w),f=v.findIndex(c=>c<0);const L=$('#rl');L.textContent=m(w);L.className=w<0?'neg':'';$('#rd').textContent=D.day[i];
+$('#rf').textContent=f<0?D.never:D.day[f];$('#rf').className=f<0?'':'neg'}
+s.oninput=go;if(h)h.oninput=go;$('#lab').hidden=false;go();A.forEach(g=>g.querySelectorAll('.edge').forEach(x=>{x.classList.add('go');x.onanimationend=()=>x.classList.remove('go');setTimeout(()=>x.classList.remove('go'),1700)}));
+"""
+
+
+def live(plan, sim, lang):
+    """The sliders. The page holds two lists made by simulate(): each day's cash, and what one percent of sales is worth by then."""
+    es = lang == "es"
+    ten = simulate(plan, .1)["days"]
+    ew = (cents(plan["everyday"]["weekly"]) or 0) // 100
+    data = {"use": [d["use"] for d in sim["days"]], "pct": [round((d["use"] - t["use"]) / 10, 2) for d, t in zip(sim["days"], ten)],
+            "day": [say_date(d["date"], lang, weekday=True) for d in sim["days"]], "never": "Nunca" if es else "Never"}
+    top = max(50, round(ew * .5 / 50) * 50) if ew >= 100 else 0
+    hold = (f'<label for="hold">{"Compra menos cada semana" if es else "Buy less each week"} <b id="ho"></b><input type="range" id="hold" min="0" max="{top}" step="{max(10, round(top / 50 / 10) * 10)}" value="0"></label>') if top else ""
+    h = (f'<div class="lab noprint" id="lab" hidden><h2>{"Prueba un cambio" if es else "Try a change"}</h2><p>{"Mueve un control y mira cómo responde tu efectivo." if es else "Move a slider and watch your cash respond."}</p><div class="dials">'
+         f'<label for="sales">{"Ventas" if es else "Sales"} <b id="so"></b><input type="range" id="sales" min="-20" max="20" step="1" value="0"></label>{hold}</div>'
+         f'<div class="res" aria-live="polite"><div><span>{"Tu día más bajo sería" if es else "Your lowest day would be"}</span><b id="rl"></b><span id="rd"></span></div><div><span>{"Primer día sin dinero" if es else "First day you run short"}</span><b id="rf"></b></div></div></div>')
+    return h, LIVE % json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+
+
+def advance_blame(plan, sim, avg_in, avg_out, lang):
+    """How much of the gap is the cash advance: the same forecast run again without its payments. "" with no advance."""
+    es = lang == "es"
+    n = {i for i, b in enumerate(plan["bills"]) if b["kind"] == "advance"}
+    tot = sum(a for w in sim["weeks"] for _, a, i in w["bills"] if i in n)
+    if not tot:
+        return ""
+    wk = dollars(round(sum(a for _, a, i in sim["weeks"][0]["bills"] if i in n)) or round(tot / WEEKS))
+    low = lowest(simulate({**plan, "bills": [b for b in plan["bills"] if b["kind"] != "advance"]}))
+    if low["use"] >= 0:
+        s = (f"La causa principal es tu adelanto de efectivo: se lleva unos {wk} por semana. Sin esos pagos, no te faltaría dinero en estas 13 semanas." if es
+             else f"The main cause is your cash advance: it takes about {wk} a week. Without those payments, you would not run short in these 13 weeks.")
+        return s
+    s = f"Tu adelanto de efectivo es parte de la causa: se lleva unos {wk} por semana." if es else f"Your cash advance is part of the cause: it takes about {wk} a week."
+    rest = avg_out - tot / WEEKS
+    if rest <= avg_in < avg_out:
+        return s + (" Sin él, entraría más de lo que sale." if es else " Without it, more would come in than goes out.")
+    return s + (f" Aun sin él, faltarían {dollars(-low['use'])} el {say_date(low['date'], lang)}." if es else f" Even without it, you would be {dollars(-low['use'])} short on {say_date(low['date'])}.")
 
 
 def headline(plan, sim, lang):
@@ -400,12 +489,14 @@ def headline(plan, sim, lang):
             h = f"Te faltaría dinero a partir del {fd}." if es else f"You would run short starting {fd}."
         else:
             h = f"Desde el {fd} estarías usando dinero que no es tuyo." if es else f"Starting {fd}, you would be spending money that is not yours."
-        p = (f"El peor día es el {when}: faltan {dollars(-low['use'])}. Qué lo causa: {why}." if es else f"The worst day is {when}: {dollars(-low['use'])} short. What causes it: {why}.")
+        blame = advance_blame(plan, sim, avg_in, avg_out, lang)
+        p = f"El peor día es el {when}: faltan {dollars(-low['use'])}. " if es else f"The worst day is {when}: {dollars(-low['use'])} short. "
+        p += blame or (f"Qué lo causa: {why}." if es else f"What causes it: {why}.")
         if not bank:
             p += " Lo que falta saldría de los impuestos y propinas que guardas para otros." if es else " The gap would come out of the taxes and tips you are holding for others."
         if n > 1:
             p += f" {n} de las 13 semanas quedan en rojo." if es else f" {n} of the 13 weeks are short."
-        if avg_out - avg_in > 0.02 * avg_in:
+        if not blame and avg_out - avg_in > 0.02 * avg_in:
             p += (f" Y no es solo cuestión de fechas: en promedio salen {dollars(avg_out)} por semana y entran {dollars(avg_in)}." if es else f" This is more than timing: on average {dollars(avg_out)} goes out each week and {dollars(avg_in)} comes in.")
         return "bad", h, p
     if low["use"] < avg_out:
@@ -425,19 +516,23 @@ def build_page(plan, sim, low_case, last=None):
     today = mf.day(plan["start"]["date"])
     lo2, use_low = lowest(low_case), lowest(sim)
     known = all(plan["set_aside"].get(k) is not None for k in ("sales_tax", "payroll_tax", "tips"))
-    o = [f'<div class="top"><span><b>{E(name)}</b> · {"Revisión de efectivo" if es else "Cash Check"}</span><span>{say_date(today, lang, year=True)} {"a" if es else "to"} {say_date(sim["days"][-1]["date"], lang, year=True)}</span></div>']
+    o = [f'<header class="hero {tone}"><div class="in"><div class="top"><span><b>{E(name)}</b> · {"Revisión de efectivo" if es else "Cash Check"}</span><span>{say_date(today, lang, year=True)} {"a" if es else "to"} {say_date(sim["days"][-1]["date"], lang, year=True)}</span></div>']
     if plan.get("rough", True):
         o.append(f'<div class="rough">{"Cálculo aproximado, hecho con tus respuestas y no con tus registros" if es else "Rough estimate, from your answers and not your records"}</div>')
-    o.append(f'<div class="answer {tone}"><h1>{E(h)}</h1><p>{E(p)}</p></div>')
+    o.append(f'<div class="answer {tone}"><h1>{E(h)}</h1><p>{E(p)}</p></div></div><figure class="stage">{scene(sim, low_case, lang, 1120, 400, "w")}{scene(sim, low_case, lang, 390, 330, "n")}{scene(sim, low_case, lang, 1120, 235, "p")}</figure><div class="in">')
     aside = sim["start"] - sim["use_now"]
     note1 = (f"{dollars(sim['start'])} en el banco, menos {dollars(aside)} que guardas para impuestos y propinas" if es else f"{dollars(sim['start'])} in the bank, minus {dollars(aside)} you hold for taxes and tips") if aside else (f"{dollars(sim['start'])} en el banco" if es else f"{dollars(sim['start'])} in the bank")
     if not known:
         note1 += ". Falta saber lo de impuestos o propinas" if es else ". Taxes or tips held are not known yet"
     pct = f"{t['sales_down_pct']:g}"
-    o.append('<div class="tiles">'
-             f'<div class="tile"><span>{"Efectivo que puedes usar hoy" if es else "Cash you can use today"}</span><b>{dollars(sim["use_now"])}</b><span>{E(note1)}</span></div>'
-             f'<div class="tile"><span>{"Día más bajo" if es else "Lowest day"}</span><b>{dollars(use_low["use"])}</b><span>{E(say_date(use_low["date"], lang, weekday=True))}</span></div>'
-             f'<div class="tile"><span>{f"Si las ventas bajan {pct}% y llegan una semana tarde" if es else f"If sales drop {pct}% and land a week late"}</span><b>{dollars(lo2["use"])}</b><span>{E(say_date(lo2["date"], lang, weekday=True))}</span></div></div>')
+    o.append('<p class="key">' + (f"Efectivo que puedes usar cada día. Línea de puntos: la prueba difícil, con ventas {pct}% más bajas y una semana tarde." if es else f"Cash you can use, every day. Dotted line: the hard test, with sales down {pct}% and a week late.") + "</p>")
+    neg = lambda c: ' class="neg"' if c < 0 else ""
+    o.append('<div class="figs">'
+             f'<div class="fig"><span>{"Efectivo que puedes usar hoy" if es else "Cash you can use today"}</span><b>{dollars(sim["use_now"])}</b><span>{E(note1)}</span></div>'
+             f'<div class="fig"><span>{"Día más bajo" if es else "Lowest day"}</span><b{neg(use_low["use"])}>{dollars(use_low["use"])}</b><span>{E(say_date(use_low["date"], lang, weekday=True))}</span></div>'
+             f'<div class="fig"><span>{f"Si las ventas bajan {pct}% y llegan una semana tarde" if es else f"If sales drop {pct}% and land a week late"}</span><b{neg(lo2["use"])}>{dollars(lo2["use"])}</b><span>{E(say_date(lo2["date"], lang, weekday=True))}</span></div></div></div></header><main class="in">')
+    lab, script = live(plan, sim, lang)
+    o.append(lab)
     if last:
         o.append(last_block(last, lang))
     todo, after, gap = fixes(plan, sim, lang)
@@ -470,17 +565,17 @@ def build_page(plan, sim, low_case, last=None):
     adv = advance_block(plan, sim, lang)
     if adv:
         o.append(adv)
-    o.append(f'<h2>{"Semana por semana" if es else "Week by week"}</h2><div class="chart">{chart(sim, low_case, lang)}<p class="note">' +
-             (f"Barras: el efectivo que puedes usar en el día más bajo de cada semana. Raya negra: la prueba difícil (ventas {pct}% más bajas, una semana tarde)." if es else f"Bars: cash you can use on each week's lowest day. Black line: the hard test (sales down {pct}%, a week late).") + "</p></div>")
+    o.append(bill_map(plan, sim, lang))
+    o.append(f'<h2>{"Semana por semana" if es else "Week by week"}</h2>')
     heads = (("Semana del", "Al inicio", "Entra", "Sale", "Al final", "Lo más bajo que puedes usar") if es else ("Week of", "Start", "In", "Out", "End", "Lowest you can use"))
-    o.append('<table style="margin-top:10px"><tr>' + "".join(f'<th{" class=wide" if i == 1 else ""}>{x}</th>' for i, x in enumerate(heads)) + "</tr>")
+    o.append('<table><tr>' + "".join(f'<th{" class=wide" if i == 1 else ""}>{x}</th>' for i, x in enumerate(heads)) + "</tr>")
     for w in sim["weeks"]:
         c = "bad" if w["use"] < 0 else ""
         o.append(f'<tr class="{c}"><td>{E(say_date(w["start"], lang, short=True))}</td><td class="wide">{dollars(w["open"])}</td><td>{dollars(w["in"])}</td><td>{dollars(w["out"])}</td><td>{dollars(w["close"])}</td><td>{dollars(w["use"])}</td></tr>')
     o.append("</table>")
     o.append(f'<h2>{"Con qué se calculó" if es else "What this is built on"}</h2><ul class="plain">' + "".join(f"<li>{E(x)}</li>" for x in basis(plan, lang)) + "</ul>")
-    o.append(f'<footer>{"Un pronóstico no es una promesa. No es consejo fiscal, legal ni de préstamos: para eso, habla con tu contador, abogado o asesor de SBDC. Redondeado al dólar. Hecho con Build Room OS." if es else "A forecast, not a promise. Not tax, legal or lending advice: ask your CPA, attorney or SBDC adviser. Rounded to the dollar. Made with Build Room OS."}</footer>')
-    return mf.page(("Revisión de efectivo: " if es else "Cash Check: ") + name, "".join(o), lang)
+    o.append(f'<footer>{"Un pronóstico no es una promesa. No es consejo fiscal, legal ni de préstamos: para eso, habla con tu contador, abogado o asesor de SBDC. Redondeado al dólar. Hecho con Build Room OS." if es else "A forecast, not a promise. Not tax, legal or lending advice: ask your CPA, attorney or SBDC adviser. Rounded to the dollar. Made with Build Room OS."}</footer></main>')
+    return mf.page(("Revisión de efectivo: " if es else "Cash Check: ") + name, "".join(o), lang, script)
 
 
 def basis(plan, lang):
@@ -581,9 +676,9 @@ def stop_page(plan):
         do.append(("Bring this with you.", "The notices you received, which periods are unpaid, today's bank balance, your payroll, and a list of bills due this month."))
         foot = "Not tax or legal advice. Once you have a plan with them, run your Cash Check again with those payments in it."
     b = cents(plan["start"].get("balance"))
-    body = (f'<div class="top"><span><b>{E(name)}</b> · {"Revisión de efectivo" if es else "Cash Check"}</span><span>{say_date(mf.day(plan["start"]["date"]) or date.today(), lang, year=True)}</span></div>'
-            f'<div class="answer bad"><h1>{E(h)}</h1><p>{E(p)}</p></div>' + (f'<p class="sum" style="margin-top:12px">{"En el banco hoy" if es else "In the bank today"}: <b>{dollars(b)}</b></p>' if b is not None else "")
-            + f'<h2>{"Qué hacer" if es else "What to do"}</h2><ol class="do">' + "".join(f"<li><b>{E(a)}</b>{E(c)}</li>" for a, c in do) + f"</ol><footer>{E(foot)}</footer>")
+    body = (f'<header class="hero bad"><div class="in"><div class="top"><span><b>{E(name)}</b> · {"Revisión de efectivo" if es else "Cash Check"}</span><span>{say_date(mf.day(plan["start"]["date"]) or date.today(), lang, year=True)}</span></div>'
+            f'<div class="answer bad"><h1>{E(h)}</h1><p>{E(p)}</p></div><p class="key"></p></div></header><main class="in">' + (f'<p class="sum">{"En el banco hoy" if es else "In the bank today"}: <b>{dollars(b)}</b></p>' if b is not None else "")
+            + f'<h2>{"Qué hacer" if es else "What to do"}</h2><ol class="do">' + "".join(f"<li><b>{E(a)}</b>{E(c)}</li>" for a, c in do) + f"</ol><footer>{E(foot)}</footer></main>")
     return mf.page(h, body, lang)
 
 

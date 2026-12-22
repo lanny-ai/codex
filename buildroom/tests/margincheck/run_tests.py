@@ -224,13 +224,13 @@ def pages(w):
     write(d, p)
     rc, out = run(d, "page")
     pg = (d / "MarginCheck/Margin_Check.html").read_text(encoding="utf-8")
-    txt = re.sub(r"<style>.*?</style>|<[^>]+>", " ", pg, flags=re.S)
+    txt = re.sub(r"<style>.*?</style>|<script.*?</script>|<[^>]+>", " ", pg, flags=re.S)
     check("page: a losing item is the headline, with a posted price that covers it", rc == 0 and "1 of these 2 costs you money every time it sells" in txt and re.search(r"Gift box: raise the posted price from \$9 to \$\d+", txt), out)
     check("page: margin and markup side by side, and what is assumed is starred and explained", "(margin / markup)" in txt and "23% / 29%" in txt and "* = assumed, not your number. ? = not known. Everything else is yours." in txt, txt[:1500])
     check("page: an unknown cost is named and not ranked", "Cost not known, so not ranked: Card holder" in re.sub(r"\s+", " ", txt))
     check("page: other sales are an assumption and say so; the shop is shown before and after owner pay", "assumed" in txt and "After fixed bills, before you are paid" in txt and "After you are paid" in txt)
     check("page: a price change comes with the reminder and is called arithmetic, not a forecast", "Change the tag, the menu, the website and the register on the same day" in txt and "not a forecast" in txt)
-    check("page: names are shown as text, and the page stands alone", "<b>soap" not in pg and "&lt;b&gt;soap" in pg and not re.search(r'(?:src|href)="|@import|url\(', pg))
+    check("page: names are shown as text, and the page stands alone", "<b>soap" not in pg and "&lt;b&gt;soap" in pg and not re.search(r'(?:src|href)="|@import|url\((?!#)', pg))
     check("page: prints the Business File's margin lines", all(x in out for x in ("- **Margins checked**", "- **Best earners**", "- **Costs more than it brings in:** Gift box", "- **Shop before and after owner pay**")))
     rc, out = run(d, "whatif", "--item", "bar", "--price", "11", "--keep")
     run(d, "page")
@@ -241,7 +241,7 @@ def pages(w):
     check("nothing costed: it says nobody can say yet", "Nobody can say yet what makes you money" in mc.build_page(q))
     p["lang"] = "es"
     es = mc.build_page(p)
-    txt = re.sub(r"<style>.*?</style>|<[^>]+>", " ", es, flags=re.S)
+    txt = re.sub(r"<style>.*?</style>|<script.*?</script>|<[^>]+>", " ", es, flags=re.S)
     check("Spanish: the whole page is in Spanish", '<html lang="es">' in es and "Lo que dejan estos artículos al mes" in txt and not re.search(r"\b(price|cost|costs|month|You|fixed|assumed|Work|Goods|keep)\b", txt), re.findall(r"\b(?:price|cost|costs|month|You|fixed|assumed|Work|Goods|keep)\b", txt))
     for n, h in (("English", pg), ("Spanish", es)):
         check(f"{n} page: no em or en dash, no promise", not re.search("[\u2012-\u2015]", h) and not re.search(r"(?i)guarantee|garantiza|you will (get|make|earn)", h))
@@ -276,6 +276,16 @@ await p.goto('file://'+f);out.push([w,await p.evaluate(()=>document.documentElem
         print("SKIP  browser checks: no Playwright")
         return
     o = json.loads(r.stdout) if r.returncode == 0 else []
+    # the price slider is break_even(): same answer for the same price
+    p["lang"] = "en"
+    rows = mc.cost_up(p)
+    one = next(x for x in rows if x["name"].endswith(" 3"))
+    b = mc.break_even(p, one, 130000)
+    js.write_text("""const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));await p.goto('file://'+process.argv[2]);
+const r=await p.evaluate(()=>{const s=document.querySelector('#item'),r=document.querySelector('#price');s.value=[...s.options].find(o=>o.text.endsWith(' 3')).value;s.onchange();r.min=0;r.step=1;r.value=130000;r.oninput();return ['#rk','#rl'].map(q=>document.querySelector(q).textContent)});console.log(JSON.stringify([r,e]));await b.close()})()""")
+    s = subprocess.run(["node", str(js), fs[0]], capture_output=True, text=True, timeout=60, env=dict(os.environ, NODE_PATH=subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()))
+    r2 = json.loads(s.stdout) if s.returncode == 0 else [["", ""], [s.stderr[-300:]]]
+    check("browser: the price slider gives break_even's own answer", not r2[1] and r2[0] == [mc.dollars(one["keep"] + b["extra"], True), f"{int(b['lose'] * 100 + 1e-9)} in 100"], (r2, one["keep"] + b["extra"], b["lose"]))
     check("browser: the fullest page never scrolls sideways at phone or desktop width, in either language", o and not any(x[1] is True for x in o), o or r.stderr[-300:])
     check("browser: even the fullest page prints on one Letter sheet", o and [x[1] for x in o if x[0] == "pages"] == [1, 1], o)
 

@@ -13,7 +13,7 @@
 Run it from the folder that holds the Business File. Money in margin.json is in dollars; the arithmetic is in whole cents.
 A missing cost is unknown, never zero. Standard library only; nothing goes online. No tax, legal or lending advice.
 """
-import argparse, csv, re, sys
+import argparse, csv, json, re, sys
 from collections import Counter, OrderedDict, defaultdict
 from pathlib import Path
 
@@ -551,8 +551,9 @@ def moves(plan, rows, es):
                         f"Deja {dollars(h[0]['per_hour'])} por hora de trabajo, antes de pagar a quien lo hace. {h[-1]['name']} deja {dollars(h[-1]['per_hour'])}." if es
                         else f"It leaves {dollars(h[0]['per_hour'])} for each hour of work, before paying whoever does it. {h[-1]['name']} leaves {dollars(h[-1]['per_hour'])}."))
     if good:
-        mid = sorted(r["margin"] for r in good)[len(good) // 2]
-        for thin in sorted((r for r in good if r["margin"] <= mid), key=lambda r: -r["net"])[:2]:
+        # Only the thinnest third, so "among the lowest on your list" is always true. Of those, the biggest sellers first.
+        thinnest = sorted(good, key=lambda r: r["margin"])[:max(1, -(-len(good) // 3))]
+        for thin in sorted(thinnest, key=lambda r: -r["net"])[:2]:
             new = step_up(thin["posted"], thin["posted"] * 1.04)
             b = break_even(plan, thin, new if new > thin["posted"] else thin["posted"] + 25)
             wi.append(b)
@@ -582,6 +583,125 @@ def lose_words(b, es):
     return f"Tendrías que vender {n} más por cada 100 para quedar igual." if es else f"You would have to sell {n} more for every 100 to be no worse off."
 
 
+PARTS = (("goods", "Goods", "Mercancía", "#7c8cff"), ("waste", "Waste", "Merma", "#b06bff"), ("supplies", "Supplies", "Suministros", "#4f6bd8"), ("labor", "Work", "Trabajo", "#ff9d5c"), ("card", "Card fee", "Tarjeta", "#8f9bbb"), ("discount", "Discount", "Descuento", "#56618a"))
+KEEP = "#4df0b4"
+
+
+def tint(m):
+    """The deeper blue keeps less of each sale, the bright one keeps more. White text reads on all of them."""
+    k = max(0.0, min(1.0, m / 0.75))
+    a, b = (38, 44, 98), (4, 122, 150)
+    c = [round(x + (y - x) * k) for x, y in zip(a, b)]
+    return f"linear-gradient(155deg,rgb({min(255, c[0] + 26)},{min(255, c[1] + 30)},{min(255, c[2] + 40)}),rgb({c[0]},{c[1]},{c[2]}))"
+
+
+def squares(vals, w, h):
+    """Split a w by h box into one tile per value, each tile's area its share, as close to square as it goes."""
+    tot, out, x, y, W, H = sum(vals), [], 0.0, 0.0, w, h
+    vals = [v * w * h / tot for v in vals]
+    while vals:
+        side, n, best = min(W, H), 1, None
+        while n <= len(vals):
+            s = sum(vals[:n])
+            worst = max(max(side * side * v / (s * s), s * s / (side * side * v)) for v in vals[:n])
+            if best is not None and worst > best:
+                break
+            best, n = worst, n + 1
+        row, vals = vals[:n - 1], vals[n - 1:]
+        t = sum(row) / side
+        pos = 0.0
+        for v in row:
+            out.append((x, y + pos, t, v / t) if W >= H else (x + pos, y, v / t, t))
+            pos += v / t
+        if W >= H:
+            x, W = x + t, W - t
+        else:
+            y, H = y + t, H - t
+    return out
+
+
+def money_map(order, f, es):
+    """The picture: every item as a tile. Bigger leaves more dollars a month, brighter keeps more of each sale, red loses."""
+    rows = sorted((r for r in order if round(r["total"] * f)), key=lambda r: -abs(r["total"]))
+    if not rows:
+        return ""
+    o = []
+    for cls, w, h in (("w", 1120, 440), ("n", 360, 480)):
+        o.append(f'<div class="map {cls}">')
+        for n, (r, (x, y, a, b)) in enumerate(zip(rows, squares([max(abs(r["total"]), .012 * sum(abs(q["total"]) for q in rows)) for r in rows], w, h))):
+            m, lost = dollars(round(r["total"] * f)), r["total"] < 0
+            small = a < 128 or b < (86 if cls == "w" else 92)
+            tiny = a < (74 if cls == "w" else 56) or b < 46
+            size = " big" if n == 0 and a * b > .16 * w * h and a > .3 * h else " s" if a < 96 or b < 62 else ""
+            keeps = (f"pierdes {pct(-r['margin'])}" if es else f"you lose {pct(-r['margin'])}") if lost else (f"te queda {pct(r['margin'])}" if es else f"you keep {pct(r['margin'])}")
+            bg = "linear-gradient(155deg,#e0463f,#8e1d3a)" if lost else tint(r["margin"])
+            last = f'<div><b>{m}</b>' + ("" if small else f'<i>{keeps}</i>') + "</div>"
+            o.append(f'<div class="t{size}" style="left:{100 * x / w:.2f}%;top:{100 * y / h:.2f}%;width:{100 * a / w:.2f}%;height:{100 * b / h:.2f}%" title="{E(r["name"])}: {m}"><div style="background:{bg}">'
+                     + (f'<span class="one">{E(r["name"])} {m}</span>' if tiny and a > 110 and b > 22 else "" if tiny else f'<span>{E(r["name"])}</span>{last}') + "</div></div>")
+        o.append("</div>")
+    return "".join(o)
+
+
+def steps(s, es):
+    """From what the items leave to what is left once the owner is paid, one bar at a time."""
+    have = s["items"] + s["rest"]
+    if s["before"] is None:
+        return ""
+    seq = [("Lo que dejan tus ventas" if es else "Your sales leave", 0, have, "#5ce1ff"), ("Gastos fijos" if es else "Fixed bills", have, s["before"], "#7c8cff")]
+    if s["pay"] is not None:
+        seq.append(("Tu sueldo de reemplazo" if es else "Your own pay", s["before"], s["after"], "#ffc46b"))
+        end = s["after"]
+    else:
+        end = s["before"]
+    seq.append((("Lo que falta" if end < 0 else "Lo que queda") if es else ("What is missing" if end < 0 else "What is left"), 0, end, "#ff6b61" if end < 0 else KEEP))
+    lo, hi = min(0, *(min(a, b) for _, a, b, _ in seq)), max(a if a > b else b for _, a, b, _ in seq)
+    X = lambda v: 100 * (v - lo) / ((hi - lo) or 1)
+    o = [f'<section class="flow"><h2>{"De tus ventas a tu bolsillo, en un mes" if es else "From your sales to your pocket, in a month"}</h2><div class="tl">']
+    for n, (name, a, b, c) in enumerate(seq):
+        l, r = X(min(a, b)), X(max(a, b))
+        v = b if n in (0, len(seq) - 1) else b - a
+        inside = r - l > 24
+        place = f"left:calc({l:.2f}% + 14px);color:#070a14" if inside else f"left:calc({r:.2f}% + 12px)" if r < 72 else f"right:calc({100 - l:.2f}% + 12px)"
+        o.append(f'<div class="r"><span>{E(name)}</span><div class="bar"><i style="left:{l:.2f}%;width:{max(.6, r - l):.2f}%;background:linear-gradient(90deg,{c},color-mix(in srgb,{c} 72%,#fff));box-shadow:0 0 34px -8px {c}"></i><b style="{place}">{dollars(v)}</b></div></div>')
+    return "".join(o) + "</div></section>"
+
+
+def mix_row(r, cols):
+    """One item's posted price, cut into where it goes."""
+    parts = [(r[k] or 0, c) for k, _, _, c in PARTS] + [(max(0, r["keep"]), KEEP)]
+    tot = sum(v for v, _ in parts) or 1
+    return f'<tr class="mix"><td colspan="{cols}"><div class="mixbar">' + "".join(f'<i style="width:{100 * v / tot:.2f}%;background:{c}"></i>' for v, c in parts if v > 0) + "</div></td></tr>"
+
+
+LIVE = """
+const D=%s,$=q=>document.querySelector(q),s=$('#item'),r=$('#price'),W=D.words;
+const m=(c,d)=>(c<0?'-':'')+'$'+(Math.abs(c)/100).toLocaleString('en-US',d?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0});
+function pick(){const i=D.items[+s.value];r.min=Math.max(i.step,Math.round(i.p*.8/i.step)*i.step);r.max=Math.round(i.p*1.4/i.step)*i.step;r.step=i.step;r.value=Math.min(+r.max,i.go);$('#pn').textContent=m(i.p,1);go()}
+function go(){const i=D.items[+s.value],p=+r.value,x=Math.abs(p-i.p)<i.step/2?0:(p-i.p)*i.k,k=i.keep+x,then=i.now+x,q=x?p:i.p;
+$('#po').textContent=m(q,1);$('#rk').textContent=m(k,1);$('#rk').className=k<0?'neg':'';
+$('#rm').textContent=m(i.tot+x*i.n);$('#rm').className=k<0?'neg':'';
+const L=$('#rl'),T=$('#rt');if(!x){L.textContent=W[0];T.textContent=''}else if(then<=0||i.now<=0){L.textContent=W[1];T.textContent=''}else if(x>0){L.textContent=Math.floor(100*(1-i.now/then)+1e-9)+' '+W[2];T.textContent=W[3]}else{L.textContent=Math.ceil(100*(i.now/then-1)-1e-9)+' '+W[4];T.textContent=W[5]}}
+s.onchange=pick;r.oninput=go;$('#lab').hidden=false;pick();
+"""
+
+
+def live(plan, order, f, es):
+    """The price slider. The same arithmetic as break_even(): the page never guesses how many customers stay."""
+    its = [r for r in sorted(order, key=lambda r: -abs(r["total"])) if r["posted"]]
+    if not its:
+        return "", ""
+    first = next((n for n, r in enumerate(its) if r["keep"] < 0), min(range(len(its)), key=lambda n: its[n]["margin"]))
+    data = {"items": [{"p": r["posted"], "k": round(r["got"] / r["posted"] * (1 - fee_on_more(plan)), 5), "keep": r["keep"], "now": r["before_work"], "n": round(r["sold"] * f, 3), "tot": round(r["total"] * f), "go": step_up(r["posted"], r["posted"] * 1.04) if r["keep"] >= 0 else step_up(r["posted"], r["posted"] * (r["cost"] - fee_on_more(plan) * r["got"]) / (1 - fee_on_more(plan)) / r["got"]), "step": 5 if r["posted"] < 1000 else 25 if r["posted"] < 5000 else 100} for r in its],
+            "words": (["Igual que hoy", "No cubre lo que cuesta", "de cada 100", "ventas que podrías perder y quedar igual", "más por cada 100", "ventas que necesitas para quedar igual"] if es
+                      else ["Same as today", "Does not cover its cost", "in 100", "sales you could lose and be no worse off", "more per 100", "sales you would need to be no worse off"])}
+    opts = "".join(f'<option value="{n}"{" selected" if n == first else ""}>{E(r["name"])}</option>' for n, r in enumerate(its))
+    h = (f'<div class="lab noprint" id="lab" hidden><h2>{"Prueba un precio" if es else "Try a price"}</h2><p>{"Elige un artículo, mueve el precio y mira qué cambia." if es else "Pick an item, move its price and see what changes."}</p><div class="dials">'
+         f'<label for="item">{"Artículo" if es else "Item"}<select id="item">{opts}</select></label><label for="price">{"Precio publicado, hoy" if es else "Posted price, now"} <span id="pn"></span> <b id="po"></b><input type="range" id="price"></label></div>'
+         f'<div class="res" aria-live="polite"><div><span>{"Te quedaría de cada venta" if es else "You would keep from each sale"}</span><b id="rk"></b></div><div><span>{"Al mes, si vendes lo mismo" if es else "A month, if you sell the same number"}</span><b id="rm"></b></div>'
+         f'<div><span>{"Margen de seguridad" if es else "Room for error"}</span><b id="rl"></b><span id="rt"></span></div></div></div>')
+    return h, LIVE % json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+
+
 def build_page(plan):
     es = plan.get("lang") == "es"
     rows = cost_up(plan)
@@ -607,47 +727,58 @@ def build_page(plan):
         if s["after"] is not None and s["after"] < 0:
             tone = "bad" if s["before"] < 0 else "warn" if tone == "ok" else tone
             p += (f" Pero después de pagarte por tus horas, faltan {dollars(-s['after'])} al mes." if es else f" But once you are paid for your hours, the shop is {dollars(-s['after'])} a month short.")
-    o = [f'<div class="top"><span><b>{E(name)}</b> · {"Revisión de márgenes" if es else "Margin Check"}</span><span>{"Ventas de" if es else "Sales over"} {plan["days"]} {"días, llevadas a un mes" if es else "days, shown as a month"}</span></div>', f'<div class="answer {tone}"><h1>{E(h)}</h1><p>{E(p)}</p></div>']
+    red_en = "Each tile is one item. Bigger: it leaves more dollars a month. Brighter: you keep more of each sale." + (" Red: it loses money." if lose else "")
+    red_es = "Cada cuadro es un artículo. Más grande: deja más dólares al mes. Más brillante: te queda más de cada venta." + (" Rojo: pierde dinero." if lose else "")
+    o = [f'<header class="hero {tone}"><div class="in"><div class="top"><span><b>{E(name)}</b> · {"Revisión de márgenes" if es else "Margin Check"}</span><span>{"Ventas de" if es else "Sales over"} {plan["days"]} {"días, llevadas a un mes" if es else "days, shown as a month"}</span></div>', f'<div class="answer {tone}"><h1>{E(h)}</h1><p>{E(p)}</p></div><figure class="stage" style="padding-top:18px">{money_map(order, f, es)}</figure>'
+         + (f'<p class="key">{red_es if es else red_en}</p>' if order else "")]
+    neg = lambda c: ' class="neg"' if c is not None and c < 0 else ""
     na = "Falta" if es else "Not given"
     rest = (f" (incluye {dollars(s['rest'])} supuestos por tus otras ventas)" if es else f" (includes an assumed {dollars(s['rest'])} from your other sales)") if s["rest"] else ""
-    o.append('<div class="tiles">'
-             f'<div class="tile"><span>{"Lo que dejan estos artículos al mes" if es else "What these items leave a month"}</span><b>{dollars(s["items"])}</b><span>{"después de mercancía, comisiones y trabajo del personal" if es else "after goods, fees and staff work"}</span></div>'
-             f'<div class="tile"><span>{"Menos gastos fijos, antes de pagarte" if es else "After fixed bills, before you are paid"}</span><b>{dollars(s["before"]) if s["before"] is not None else na}</b><span>{(("gastos fijos " if es else "fixed bills ") + dollars(s["overhead"]) + rest) if s["overhead"] is not None else ("dime tus gastos fijos" if es else "tell me your fixed bills")}</span></div>'
-             f'<div class="tile"><span>{"Después de pagarte" if es else "After you are paid"}</span><b>{dollars(s["after"]) if s["after"] is not None else na}</b><span>{(("tu sueldo de reemplazo: " if es else "your replacement pay: ") + dollars(s["pay"])) if s["pay"] is not None else ""}</span></div></div>')
+    o.append('<div class="figs">'
+             f'<div class="fig"><span>{"Lo que dejan estos artículos al mes" if es else "What these items leave a month"}</span><b>{dollars(s["items"])}</b><span>{"después de mercancía, comisiones y trabajo del personal" if es else "after goods, fees and staff work"}</span></div>'
+             f'<div class="fig"><span>{"Menos gastos fijos, antes de pagarte" if es else "After fixed bills, before you are paid"}</span><b{neg(s["before"])}>{dollars(s["before"]) if s["before"] is not None else na}</b><span>{(("gastos fijos " if es else "fixed bills ") + dollars(s["overhead"]) + rest) if s["overhead"] is not None else ("dime tus gastos fijos" if es else "tell me your fixed bills")}</span></div>'
+             f'<div class="fig"><span>{"Después de pagarte" if es else "After you are paid"}</span><b{neg(s["after"])}>{dollars(s["after"]) if s["after"] is not None else na}</b><span>{(("tu sueldo de reemplazo: " if es else "your replacement pay: ") + dollars(s["pay"])) if s["pay"] is not None else ""}</span></div></div></div></header><main class="in">')
+    lab, script = live(plan, order, f, es)
+    o.append(lab)
     if todo:
         o.append(f'<h2>{"Qué hacer, máximo tres cosas" if es else "What to do, three things at most"}</h2><ol class="do">' + "".join(f"<li><b>{E(a)}</b>{E(b)}</li>" for a, b in todo) + "</ol>")
         o.append(f'<p class="sum">{"¿Cambias un precio? Cambia el mismo día la etiqueta, el menú, el sitio web y la caja. El precio publicado es el que tienes que cobrar." if es else "Changing a price? Change the tag, the menu, the website and the register on the same day, so every customer pays the price they saw."}</p>')
     if order:
+        o.append(steps(s, es))
         o.append(f'<h2>{("Del que más deja por hora al que menos" if by_hour else "Del que más deja al que menos") if es else ("Ranked by what each hour of work brings in" if by_hour else "Ranked by the dollars each one leaves you")}</h2>')
         hd = ["Artículo", "Recibes", "Te cuesta", "Te deja c/u", "Te deja al mes"] if es else ["Item", "You get", "It costs you", "You keep each", "You keep a month"]
         hd[3] += " (margen / recargo)" if es else " (margin / markup)"
         if by_hour:
             hd.insert(4, "Por hora" if es else "Per hour of work")
-        o.append("<table><tr>" + "".join(f"<th>{x}</th>" for x in hd) + "</tr>")
+        used = [(a if not es else b, c) for k, a, b, c in PARTS if any(r[k] for r in order)] + [("Te queda" if es else "You keep", KEEP)]
+        o.append('<div class="chips">' + "".join(f'<span><i style="background:{c}"></i>{a}</span>' for a, c in used) + "</div>")
+        o.append("<table><tr>" + "".join(f"<th{' class=wide' if by_hour and n == 1 else ''}>{x}</th>" for n, x in enumerate(hd)) + "</tr>")
         for r in order:
             mk = "-" if r["markup"] is None else pct(r['markup'])
-            cells = [f'<td style="white-space:normal">{E(r["name"])}</td>', f"<td>{table_money(r['got'])}</td>", f"<td>{table_money(r['cost'])}{'*' if 'assumed' in r['src'].values() else ''}</td>", f'<td>{table_money(r["keep"])} <small>{pct(r["margin"])} / {mk}</small></td>', f"<td>{dollars(round(r['total'] * f))}</td>"]
+            cells = [f'<td style="white-space:normal">{E(r["name"])}</td>', f"<td{' class=wide' if by_hour else ''}>{table_money(r['got'])}</td>", f"<td>{table_money(r['cost'])}{'*' if 'assumed' in r['src'].values() else ''}</td>", f'<td>{table_money(r["keep"])} <small>{pct(r["margin"])} / {mk}</small></td>', f"<td>{dollars(round(r['total'] * f))}</td>"]
             if by_hour:
                 cells.insert(4, f"<td>{dollars(r['per_hour']) if r['per_hour'] is not None else '-'}</td>")
-            o.append(f'<tr class="{"bad" if r["keep"] < 0 else ""}">' + "".join(cells) + "</tr>")
+            o.append(f'<tr class="has{" bad" if r["keep"] < 0 else ""}">' + "".join(cells) + "</tr>" + mix_row(r, len(cells)))
         o.append("</table>")
     if unknown:
         x = ", ".join(r["name"] for r in unknown)
         o.append(f'<p class="note"><b>{"Costo desconocido, no están en la lista:" if es else "Cost not known, so not ranked:"}</b> {E(x)}.</p>')
     if wi:
-        o.append(f'<h2>{"Si cambias el precio" if es else "If you change the price"}</h2><table><tr>' + "".join(f"<th>{x}</th>" for x in (("Artículo", "De, a", "Más por venta", "Hasta dónde aguanta") if es else ("Item", "From, to", "More per sale", "What it can take"))) + "</tr>")
+        o.append(f'<section class="noprint"><h2>{"Si cambias el precio" if es else "If you change the price"}</h2><table><tr>' + "".join(f"<th>{x}</th>" for x in (("Artículo", "De, a", "Más por venta", "Hasta dónde aguanta") if es else ("Item", "From, to", "More per sale", "What it can take"))) + "</tr>")
         for b in wi:
             n = "-" if b["lose"] is None else (f"{'puedes perder' if es else 'can lose'} {int(b['lose'] * 100 + 1e-9)} {'de cada 100 ventas' if es else 'in 100 sales'}" if b["to"] >= b["from"] else f"{'necesitas' if es else 'needs'} {-int(-b['need'] * 100 // 1)} {'más por cada 100' if es else 'more per 100 sales'}")
             o.append(f'<tr><td style="white-space:normal">{E(b["item"])}</td><td>{price_words(b["from"])}, {price_words(b["to"])}</td><td>{dollars(b["extra"], abs(b["extra"]) < 100_000, True)}</td><td style="white-space:normal">{n}</td></tr>')
-        o.append(f'</table><p class="note">{"Es una cuenta, no un pronóstico: nadie sabe cuántos clientes se quedarán." if es else "This is arithmetic, not a forecast: nobody knows how many customers will stay. Wages are left out here, since staff are usually paid either way."}</p>')
-    o.append(f'<h2>{"Qué hay dentro de cada costo" if es else "What is inside each cost"}</h2><table><tr>' + "".join(f'<th{" class=wide" if n == 1 else ""}>{x}</th>' for n, x in enumerate(("Artículo", "Descuento", "Mercancía", "Merma", "Suministros", "Tarjeta", "Trabajo") if es else ("Item", "Discount", "Goods", "Waste", "Supplies", "Card fee", "Work"))) + "</tr>")
+        o.append(f'</table><p class="note">{"Es una cuenta, no un pronóstico: nadie sabe cuántos clientes se quedarán." if es else "This is arithmetic, not a forecast: nobody knows how many customers will stay. Wages are left out here, since staff are usually paid either way."}</p></section>')
+    heads = ("Descuento", "Mercancía", "Merma", "Suministros", "Tarjeta", "Trabajo") if es else ("Discount", "Goods", "Waste", "Supplies", "Card fee", "Work")
+    o.append(f'<h2>{"Qué hay dentro de cada costo" if es else "What is inside each cost"}</h2><table class="inside"><tr><th>{"Artículo" if es else "Item"}</th>' + "".join(f"<th>{x}</th>" for x in heads) + "</tr>")
     star = lambda r, k: ("?" if r[k] is None else table_money(r[k])) + ("*" if r["src"].get(k) == "assumed" and r[k] is not None else "")
     for r in order + unknown:
-        w = "-" if r["minutes"] is None or not r["minutes"] else star(r, "labor")
-        o.append(f'<tr><td style="white-space:normal">{E(r["name"])}</td><td class="wide">{table_money(r["discount"]) if r["discount"] else "-"}</td><td>{star(r, "goods")}</td><td>{"-" if r["kind"] == "service" and not r["waste"] else star(r, "waste") if r["known"] else "?"}</td><td>{star(r, "supplies")}</td><td>{star(r, "card")}</td><td>{w}</td></tr>')
+        cells = [table_money(r["discount"]) if r["discount"] else "-", star(r, "goods"), "-" if r["kind"] == "service" and not r["waste"] else star(r, "waste") if r["known"] else "?",
+                 star(r, "supplies"), star(r, "card"), "-" if not r["minutes"] else star(r, "labor")]
+        o.append(f'<tr><td style="white-space:normal">{E(r["name"])}</td>' + "".join(f'<td data-l="{h}">{c}</td>' for h, c in zip(heads, cells)) + "</tr>")
     o.append(f'</table><p class="note"><b>{"* = supuesto, no es un número tuyo. ? = no se sabe. Lo demás es tuyo." if es else "* = assumed, not your number. ? = not known. Everything else is yours."}</b> {E(" ".join(basis(plan, rows, es)))}</p>')
-    o.append(f'<footer>{"No es consejo fiscal ni legal: pregunta a tu contador. Hecho con Build Room OS." if es else "Not tax or legal advice: ask your CPA. Made with Build Room OS."}</footer>')
-    return mf.page(("Revisión de márgenes: " if es else "Margin Check: ") + name, "".join(o), "es" if es else "en")
+    o.append(f'<footer>{"No es consejo fiscal ni legal: pregunta a tu contador. Hecho con Build Room OS." if es else "Not tax or legal advice: ask your CPA. Made with Build Room OS."}</footer></main>')
+    return mf.page(("Revisión de márgenes: " if es else "Margin Check: ") + name, "".join(o), "es" if es else "en", script)
 
 
 def basis(plan, rows, es):

@@ -317,7 +317,7 @@ def pages(w):
     # By hand, May 14, day 75: 1000 + 75 x 50 - 6 payrolls (1,800) - 3 rents (3,000) - 2 tax payments (620) = -670. Tax held: 200 + 75 x 10.18 - 620 = 343.50. So 1,013.50 short
     check("page: the first short day, the worst day by hand and the cause are at the top", rc == 0 and "You would run short starting Wednesday, March 10" in pg and "Friday, May 14: $1,014 short" in pg and "rent ($1,000)" in pg, out)
     check("page: 13 weeks in the table", pg.count("<tr") == 14, pg.count("<tr"))
-    check("page: it says it is not advice, keeps payroll and taxes on their dates, and stands alone", "Not tax, legal or lending advice" in pg and "Keep payroll, payroll tax and sales tax on their dates" in pg and not re.search(r'(?:src|href)="|@import|url\(', pg))
+    check("page: it says it is not advice, keeps payroll and taxes on their dates, and stands alone", "Not tax, legal or lending advice" in pg and "Keep payroll, payroll tax and sales tax on their dates" in pg and not re.search(r'(?:src|href)="|@import|url\((?!#)', pg))
     check("forecast: it is saved, with the weeks and the bills", json.loads((w / "CashCheck/forecasts/2027-03-01.json").read_text())["weeks"][1]["close"] == 400)
     check("forecast: prints the Business File's cash lines", "- **Cash checked**" in out and "- **Average week**" in out)
     p = simple()
@@ -362,7 +362,7 @@ def pages(w):
     check("rough and unknown are said on the page", "Rough estimate" in pg and "Taxes or tips held are not known yet" in pg and "Find out how much tax you are holding" in pg)
     es = dict(simple(), lang="es")
     pg = cc.build_page(es, cc.simulate(es), cc.simulate(es, .1, 7))
-    txt = re.sub(r"<style>.*?</style>|<[^>]+>", " ", pg, flags=re.S)
+    txt = re.sub(r"<style>.*?</style>|<script.*?</script>|<[^>]+>", " ", pg, flags=re.S)
     check("Spanish: the whole page is in Spanish", '<html lang="es">' in pg and "Efectivo que puedes usar hoy" in txt and not re.search(r"\b(week|cash|short|Lowest|payroll|rent|sales|bank)\b", txt), re.findall(r"\b(?:week|cash|short|Lowest|payroll|rent|sales|bank)\b", txt))
     es["late"]["sales_tax"] = True
     check("Spanish: the stop page too", "Alto. Primero resuelve" in cc.stop_page(es) and "Llama a un contador" in cc.stop_page(es))
@@ -427,6 +427,16 @@ await p.goto('file://'+f);out.push([w,await p.evaluate(()=>document.documentElem
         print("SKIP  browser checks: no Playwright")
         return
     o = json.loads(r.stdout) if r.returncode == 0 else []
+    # the sliders are the same arithmetic: moved to 10% down, the page has to say what the forecast itself says
+    p["lang"] = "en"
+    q = cc.simulate(p, .1)
+    js.write_text("""const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));await p.goto('file://'+process.argv[2]);
+const r=await p.evaluate(()=>{const s=document.querySelector('#sales');s.value=-10;s.oninput();return [document.querySelector('#rl').textContent,document.querySelector('#rf').textContent]});console.log(JSON.stringify([r,e]));await b.close()})()""")
+    s = subprocess.run(["node", str(js), files[0]], capture_output=True, text=True, timeout=60, env=env)
+    r2 = json.loads(s.stdout) if s.returncode == 0 else [[None, None], [s.stderr[-300:]]]
+    first = next((d for d in q["days"] if d["use"] < 0), None)
+    check("browser: the sales slider at 10% down shows the forecast's own lowest day and first short day", not r2[1] and abs(int(re.sub(r"[^0-9-]", "", r2[0][0] or "0")) - round(cc.lowest(q)["use"] / 100)) <= 1
+          and r2[0][1] == (cc.say_date(first["date"], "en", weekday=True) if first else "Never"), (r2, cc.lowest(q)["use"], first and first["date"]))
     check("browser: the fullest page never scrolls sideways at phone or desktop width, in either language", o and not any(x[1] is True for x in o), o or r.stderr[-300:])
     check("browser: even the fullest page prints on one Letter sheet", o and [x[1] for x in o if x[0] == "pages"] == [1, 1], o)
 
