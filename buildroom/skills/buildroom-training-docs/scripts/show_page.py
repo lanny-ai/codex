@@ -432,7 +432,7 @@ SIDE, TONE = one("for", "against", "unsure"), one("good", "warn", "bad", "calm")
 STEP = {"do!": S(180), "who": S(60), "auto": BOOL, "wait": S(60)}
 BLOCKS = {      # a "!" marks what must be there
     "ladder": {"offers!": L(2, 8, {"name!": S(80), "price": VAL, "what": S(260), "leads_up": S(160), "missing": BOOL, "next": BOOL})},
-    "funnel": {"stages!": L(2, 8, {"name!": S(80), "count": NUM, "note": S(160), "leak": BOOL}), "try": BOOL},
+    "funnel": {"stages!": L(2, 8, {"name!": S(80), "count": NUM, "exact": NUM, "note": S(160), "leak": BOOL}), "try": BOOL},
     "seats": {"seats!": L(1, 40, {"name!": S(80), "who": S(80), "does": L(0, 8, S(160)), "under": S(80)}), "one": S(30), "many": S(30)},
     "scores": {"scores!": L(1, 15, {"name!": S(90), "now": NUM, "goal": NUM, "better": one("higher", "lower"), "unit": S(30), "history": L(0, 53, NUM), "owner": S(60), "note": S(200)})},
     "path": {"steps!": L(2, 30, {"name!": S(120), "on": DAY, "to": DAY, "when": S(40), "note": S(240), "done": BOOL, "now": BOOL})},
@@ -595,6 +595,8 @@ def more_funnel(b, w, c):
         if last is not None and n > last[1]:
             c.add(f"{w} > stages {i + 1} > count", f"{n:g} is more than the {last[1]:g} at stage {last[0]}. Count the same people over the same weeks, or leave this count out")
         last = (i + 1, n)
+        if x.get("exact") is not None and abs(x["exact"] - n) > .5:
+            c.add(f"{w} > stages {i + 1} > exact", "is the same number before rounding, so it stays within half of count")
     if b.get("try") and any(x.get("count") is None for x in b["stages"]) or b.get("try") and not b["stages"][-1].get("count"):
         c.add(f"{w} > try", "the control needs a count above 0 at every stage. Leave it out until there is one")
 
@@ -816,7 +818,8 @@ def funnel(b, lang, today, i):
     for n, v in enumerate(c):
         last = (1 - .72 * n / max(1, k - 1)) if not known else max(.022, (v / top) ** .5) if v is not None else last
         size.append(last)
-    rate = [c[n + 1] / c[n] if c[n] and c[n + 1] is not None else None for n in range(k - 1)]
+    x_ = [x.get("exact", v) if v else v for x, v in zip(st, c)]          # an estimate keeps its decimals for the rates, so they agree with the plan the counts came from
+    rate = [x_[n + 1] / x_[n] if c[n] and c[n + 1] is not None else None for n in range(k - 1)]
     worst = min((r for r in rate if r is not None), default=None)
     worst = rate.index(worst) if worst is not None and worst < 1 and sum(r is not None for r in rate) > 1 else None
     leak = next((n for n, x in enumerate(st[:-1]) if x.get("leak") and rate[n] is not None), None)      # the step this page is about, when it is not simply the lowest
@@ -873,9 +876,9 @@ def funnel(b, lang, today, i):
         lab = (f'<div class="lab noprint" id="l{i}" hidden><h2>{w["tryf"]}</h2><p>{w["tryfp"]}</p><div class="dials"><label for="s{i}">{w["step"]}<select id="s{i}">{opts}</select></label><label for="r{i}">{w["rate"]} <b id="o{i}"></b><input type="range" id="r{i}" min="0" max="100" step="1"></label></div>'
                f'<div class="res" aria-live="polite"><div><span>{w["end"]}: {E(st[-1]["name"])}</span><b id="e{i}"></b><span>{w["now"]}: {num(c[-1])}</span></div><div><span>{w["more"]}</span><b id="d{i}"></b></div></div></div>')
         js = """{const C=%s,q=x=>document.getElementById(x+'%s'),f=n=>Math.round(n).toLocaleString('en-US'),R=n=>C[n+1]/C[n];
-const go=()=>{const n=+q('s').value,r=+q('r').value/100,a=Math.abs(r-R(n))<.005?C.at(-1):C.at(-1)*r/R(n),d=Math.round(a)-C.at(-1);q('o').textContent=Math.round(r*100)+'%%';q('e').textContent=f(a);q('d').textContent=(d>0?'+':'')+f(d);q('d').className=d<0?'neg':''};
+const go=()=>{const n=+q('s').value,r=+q('r').value/100,a=Math.abs(r-R(n))<.005?C.at(-1):C.at(-1)*r/R(n),d=Math.round(a)-Math.round(C.at(-1));q('o').textContent=Math.round(r*100)+'%%';q('e').textContent=f(a);q('d').textContent=(d>0?'+':'')+f(d);q('d').className=d<0?'neg':''};
 const pick=()=>{q('r').value=Math.round(R(+q('s').value)*100);go()};q('s').onchange=pick;q('r').oninput=go;q('l').hidden=false;pick()}
-""" % (script_json(c), i)
+""" % (script_json(x_), i)
     return pic, w["funnel"] if known else w["funnel0"], js, lab
 
 

@@ -22,11 +22,11 @@ import manuscript as ms  # noqa: E402
 import issues as iss  # noqa: E402
 
 DONE = ("ready", "approved", "done", "passed", "waived", "go")
-T = {"en": dict(tool="Book Builder", h_none="The book has a shape. Now it needs its first chapter.", h_plan="The book needs its outline before it needs a chapter.", h_part="{a} of {b} chapters are written. Next is {c}.", h_thin="Every chapter is written. {c} is the thinnest.", h_all="Every chapter is written. Now it gets better.",
+T = {"en": dict(tool="Book Builder", h_none="The book has a shape. Now it needs its first chapter.", h_plan="The book needs its outline before it needs a chapter.", h_part="{a} of {b} chapters are written. Next is {c}.", h_short="{a} of {b} chapters are written, {s} started. Next is {c}.", begun="{s} more started", h_thin="Every chapter is started. {c} is the thinnest.", h_all="Every chapter is written. Now it gets better.",
                 h_go="Your book passed every check.", so="{a} words so far, of about {b} planned.", words="Words written", of="of about {b}", chapters="Chapters", open_="Problems still open", block="{n} have to be fixed first", key="Each book is one part of yours. Its height is how long you plan it to be. The light is how much is written, counted from your files.",
                 parts="What each chapter is for", col=("Chapter", "The one idea", "Words"), stages="Where the book is", now="Now", promise="The promise", asks="Only you can answer these", none="Not written yet", short="Short so far", stage={"intake": "Your answers", "outline": "The outline", "draft": "The draft", "memo": "The big-picture memo", "sample": "Your sample chapter", "edit": "The line edit", "review": "Independent review", "facts": "Fact check", "readers": "Test readers", "copyedit": "Copyedit", "regression": "Final check of the fixes", "gate": "Ready or not"},
                 waived="You went ahead with few real readers", untitled="Your book", bigger="Larger", smaller="Smaller", night="Night", day="Day", minutes="About {n} minutes", contents="Contents", no="There is no section called \"{s}\" in the manuscript. It has: {l}", empty="There is nothing to read yet. Write a chapter first.", by="By"),
-     "es": dict(tool="Creador de libros", h_none="El libro ya tiene forma. Le falta su primer capítulo.", h_plan="El libro necesita su esquema antes que un capítulo.", h_part="{a} de {b} capítulos están escritos. Sigue {c}.", h_thin="Todos los capítulos están escritos. {c} es el más corto.", h_all="Todos los capítulos están escritos. Ahora toca mejorarlo.",
+     "es": dict(tool="Creador de libros", h_none="El libro ya tiene forma. Le falta su primer capítulo.", h_plan="El libro necesita su esquema antes que un capítulo.", h_part="{a} de {b} capítulos están escritos. Sigue {c}.", h_short="{a} de {b} capítulos escritos, {s} en marcha. Sigue {c}.", begun="{s} más en marcha", h_thin="Todos los capítulos están en marcha. {c} es el más corto.", h_all="Todos los capítulos están escritos. Ahora toca mejorarlo.",
                 h_go="Tu libro pasó todas las revisiones.", so="{a} palabras hasta hoy, de unas {b} planeadas.", words="Palabras escritas", of="de unas {b}", chapters="Capítulos", open_="Problemas abiertos", block="{n} van primero", key="Cada libro es una parte del tuyo. La altura es lo largo que planeas que sea. La luz es cuánto está escrito, contado en tus archivos.",
                 parts="Para qué sirve cada capítulo", col=("Capítulo", "La idea", "Palabras"), stages="En qué etapa está", now="Ahora", promise="La promesa", asks="Solo tú puedes responder esto", none="Sin escribir", short="Corto por ahora", stage={"intake": "Tus respuestas", "outline": "El esquema", "draft": "El borrador", "memo": "La nota general", "sample": "Tu capítulo de muestra", "edit": "La edición", "review": "Revisión independiente", "facts": "Revisión de datos", "readers": "Lectores de prueba", "copyedit": "Corrección", "regression": "Revisión de los arreglos", "gate": "Listo o no"},
                 waived="Seguiste con pocos lectores reales", untitled="Tu libro", bigger="Más grande", smaller="Más chico", night="Noche", day="Día", minutes="Unos {n} minutos", contents="Contenido", no="No hay una sección llamada \"{s}\" en el manuscrito. Tiene: {l}", empty="Todavía no hay nada que leer. Escribe un capítulo primero.", by="De")}
@@ -92,6 +92,7 @@ def shape(book, lang, today):
     rows = [dict(r) for r in st["sections"] if r["section"] != "Title Page"]
     chs = [r for r in rows if bl.CHAPTER_RE.match(bl.section_key(r["section"]))]
     wrote = [r for r in chs if r["state"] in ("written", "thin")]
+    short = sum(r["state"] == "thin" for r in chs)          # started, and well under its planned length: never counted as written
     nxt = next((r for r in chs if r["state"] in ("missing", "empty")), None)
     thin = min((r for r in chs if r["state"] == "thin"), key=lambda r: r["words"] / (r["target"] or 1), default=None)
     name = lambda r: split(r["section"])[1] and f'{split(r["section"])[0].replace("Chapter", "capítulo" if lang == "es" else "chapter")}, {split(r["section"])[1]}' or split(r["section"])[0].replace("Chapter", "Capítulo" if lang == "es" else "Chapter")
@@ -102,13 +103,13 @@ def shape(book, lang, today):
     elif not wrote:
         head, tone = t["h_none"], "calm"
     elif nxt:
-        head, tone = t["h_part"].format(a=len(wrote), b=len(chs), c=name(nxt)), "calm"
+        head, tone = t["h_short" if short else "h_part"].format(a=len(wrote) - short, b=len(chs), s=short, c=name(nxt)), "calm"
     elif thin:
         head, tone = t["h_thin"].format(c=name(thin)[0].upper() + name(thin)[1:]), "warn"
     else:
         head, tone = t["h_all"], "good"
     goal = sum(r["target"] or 0 for r in rows)
-    figs = [{"label": t["words"], "value": f'{st["total_words"]:,}', "note": t["of"].format(b=f"{goal:,}")}, {"label": t["chapters"], "value": f"{len(wrote)} / {len(chs)}"}]
+    figs = [{"label": t["words"], "value": f'{st["total_words"]:,}', "note": t["of"].format(b=f"{goal:,}")}, dict({"label": t["chapters"], "value": f"{len(wrote) - short} / {len(chs)}"}, **({"note": t["begun"].format(s=short)} if short else {}))]
     asks = []
     if (Path(book) / "edit/issues.json").is_file():
         q = iss.summary(iss.load(book))

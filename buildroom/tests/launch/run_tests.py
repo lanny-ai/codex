@@ -1745,6 +1745,8 @@ def page_tests(work):
     t = text(w / "Launch Plan.html") if ok else ""
     got, goal = round(m["typical"]["expected_from_list"]["buyers"]), m["goal"]["buyers"]
     check("page: when the list falls short, the headline says by how much, from the math", ok and f"This list usually brings about {got} buyers. Your goal is {goal}." in t and "not a promise" in t, out + t[:300])
+    ex = m["typical"]["expected_from_list"]
+    check("page: the last rate is the plan's own, not one worked out from rounded people", f'{ex["buyers"] / ex["present_at_close"] * 100:.0f}% go on' in re.sub(r"(%)(?=go)", r"\1 ", t), re.findall(r"\d+% ?go on", t))
     check("page: what holds the gate is listed, a failed item says so, and nothing passes by itself", "0 of 14 are passed" in t and "Failed." in t and "14 open before the first email goes out" in t)
     check("page: codes and long dates are put in words", not re.search(r"\b(?:invite|cart|belief|day1|gate)_\w+|20\d\d-\d\d-\d\d|pre_invite", t), re.findall(r".{15}(?:invite_|cart_|20\d\d-).{15}", t))
     p = json.loads((w / "plan.json").read_text())

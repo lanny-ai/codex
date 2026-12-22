@@ -107,7 +107,7 @@ def plan(a, lt, sp, today):
     if all(isinstance(x, (int, float)) for x in chain):
         c = [round(x) for x in chain]
         c = [min(c[:i + 1]) for i in range(len(c))]
-        b = {"block": "funnel", "title": t["fun"], "intro": t["fun_i"].format(r=sp.num(need.get("registrants", 0))), "stages": [{"name": n, "count": v} for n, v in zip(t["st"], c)]}
+        b = {"block": "funnel", "title": t["fun"], "intro": t["fun_i"].format(r=sp.num(need.get("registrants", 0))), "stages": [dict({"name": n, "count": v}, **({"exact": round(x, 3)} if v == round(x) != x else {})) for n, v, x in zip(t["st"], c, chain)]}
         if c[-1] > 0:
             b["try"] = True
         fun = b
