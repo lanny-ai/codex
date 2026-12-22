@@ -116,6 +116,34 @@ class Consent(unittest.TestCase):
             self.rules.write_text(line)
             self.assertTrue(vault_notes.vault_blocked(self.good), line)
 
+    def test_the_members_own_work(self):
+        """work=True opens the member's own drafts when only their notes are off limits, and nothing else."""
+        blocked = vault_notes.vault_blocked
+        self.rules.write_text("- Sessions may read my notes: never\n- Session notes: off\n- Never read: Finance")
+        self.assertTrue(blocked(self.good))
+        self.assertTrue(blocked(self.good, writing=True))
+        self.assertFalse(blocked(self.good, work=True))
+        self.assertFalse(blocked(self.good, writing=True, work=True))
+        self.assertTrue(blocked(self.bad, work=True))
+        self.assertTrue(blocked(self.root / "Sales alias.md", work=True))
+        for line in ("- Never read Finance", "- Never read: ../x", "- Never read: Fin*"):
+            self.rules.write_text(line)
+            self.assertTrue(blocked(self.good, work=True), line)
+        self.rules.write_bytes(b"\xff\xfe\x00bad")
+        self.assertTrue(blocked(self.good, work=True))
+        self.rules.write_text("- Never read: Finance")
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        synced = Path(tmp.name) / "synced"
+        synced.symlink_to(self.root, target_is_directory=True)
+        self.assertFalse(blocked(synced / "Sales call.md", work=True))
+        self.assertTrue(blocked(synced / "Finance" / "Sales call.md", work=True))
+
+    def test_who_uses_it(self):
+        """Only the two helpers that touch the member's own drafts, never one that looks through notes."""
+        users = sorted(p.name for p in (ROOT / "skills").glob("*/scripts/*.py") if "work=True)" in p.read_text().split("# END vault policy")[-1])
+        self.assertEqual(users, ["answer.py", "my_work.py"])
+
     def test_shared_source(self):
         for module in (book_plan.bl, discover, vault_notes, launch_tracker, taste_vault):
             self.assertIn((ROOT / "shared/vault_policy.py").read_text(), Path(module.__file__).read_text())

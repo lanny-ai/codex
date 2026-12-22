@@ -441,10 +441,11 @@ LIST_FIRST = ("Before anything else: if the member has not named a goal yet (the
 
 # Some clients (Codex among them) lean on the opening of this text, so the first 512 characters stand on their own.
 INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session. If the member is new or asks how to "
-                "start, call buildroom_start_session for buildroom-os at once, no list. For a goal or a Build Room phrase, "
-                "call buildroom_list_sessions, pick the one session that fits, call buildroom_start_session and follow it. "
+                "start, call buildroom_start_session for buildroom-os at once, no list. Same for a call today, a quote to follow up, "
+                "what to say about my business, continue my work. Else call buildroom_list_sessions, pick one, start it and follow it. "
                 "Use these instead of any local skill named buildroom-*, an older copy. The member's Business File "
-                "(BUILDROOM_BUSINESS_FILE.md) stays on their computer: read and update it there, never send it here. "
+                "(BUILDROOM_BUSINESS_FILE.md) stays on their computer: never send it here, read and update it there. "
+                "'Review my week' goes straight to buildroom-os too. "
                 "Load reference files with buildroom_get_file only when the instructions say to. "
                 "When the member describes what they need without naming a session, or asks for a tool for something, call "
                 "buildroom_find_tool with their words: they never have to use an exact phrase. "
@@ -590,20 +591,18 @@ class App:
             run = new_run_id()
             note += f" Its run id: {run}. " + usage.step_line(d.name)
             self._pending = {"run": run}
-            setup = ""
-            if key and "set up on this computer" in body.lower():
-                setup = setup_command(base, mint_pass(key_hash(key), d.name), d.name, files)
-            if setup:
-                note += ("\n\nSet up on this computer: run this one command from the member's Build Room folder (the folder that holds "
-                         "their Business File). It saves this session's scripts there in one step. On Windows, start it with py in place "
-                         f"of python3. It carries a download pass for this session that works for {PASS_MINUTES} minutes, so run it soon "
-                         "and exactly as it is. If it stops with an error after that, start the session again for a new command:\n" + setup)
+            if "set up on this computer" in body.lower():
+                note += setup_note(key, base, d.name, files)
             return text_result(body + note)
         if name == "buildroom_get_file":
             d = c.skill_dir(args.get("skill"))
             text = c.read_file(d, args.get("path")) if d else None
             if text is None:
                 return text_result("No such file for that session. Use a path listed by buildroom_start_session.", True)
+            # A reference that asks for one script by name gets the command that saves it, so nobody copies a script out by hand.
+            wants = re.search(r"^Set up on this computer: `(scripts/[a-z0-9_]+\.py)`$", text, re.M) if args.get("path", "").startswith("references/") else None
+            if wants:
+                text += setup_note(key, base, d.name, [f for f in c.files(d) if f == wants.group(1)], "load this page again")
             return text_result(text)
         if name == "buildroom_whats_new":
             return text_result(c.whats_new())
@@ -765,6 +764,17 @@ def setup_command(base, token, skill, files):
             'd.mkdir(parents=True,exist_ok=True);n=\'{f}\'.split();'
             '[(d/f).write_bytes(u.urlopen(b+f,timeout=60).read()) for f in n];print(\'Saved\',len(n),\'scripts in\',d)"').format(
                 b=base, k=token, s=skill, f=" ".join(scripts), cert=SETUP_CERT, auth=SETUP_AUTH, other=SETUP_OTHER)
+
+
+def setup_note(key, base, skill, files, again="start the session again"):
+    """The one command that saves these scripts on the member's computer, with how to run it. "" when there is none to give."""
+    setup = setup_command(base, mint_pass(key_hash(key), skill), skill, files) if key else ""
+    if not setup:
+        return ""
+    return ("\n\nSet up on this computer: run this one command from the member's Build Room folder (the folder that holds "
+            "their Business File). It saves this session's scripts there in one step. On Windows, start it with py in place "
+            f"of python3. It carries a download pass for this session that works for {PASS_MINUTES} minutes, so run it soon "
+            f"and exactly as it is. If it stops with an error after that, {again} for a new command:\n" + setup)
 
 
 # On the Start Here page and the guide, the optional help address (BUILDROOM_SUPPORT_EMAIL) goes where the page marks it.

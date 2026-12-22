@@ -109,7 +109,11 @@ Headline (two versions, in the words the buyer searches: from §2 sourced langua
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
    - **Size check:** count the file's words. Over about 2,500, say so and offer to distil the longest sections into their linked documents (protocol, size discipline).
 3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close: "Post on [day], do the 20 minutes every weekday, and on [scorecard day] say **'Plan my LinkedIn week'**. In four weeks we'll look at what your numbers say and change one thing."
+4. **One thing today, by hand.** Before the close, offer one and put the words right there to copy. They can skip it.
+   - Someone they already know is on the list from Phase 4 with a first message written: name the person and give that message. "Open LinkedIn, find [name], read it once so it sounds like you, and send it."
+   - Nobody yet: the new headline. "Open your profile, press the pencil, and paste this over your headline."
+   The member opens LinkedIn and does it. Nothing here opens, reads or acts on LinkedIn, and you ask how it went only when they come back. Log a message as sent only when they say they sent it.
+5. Close: "Post on [day], do the 20 minutes every weekday, and on [scorecard day] say **'Plan my LinkedIn week'**. In four weeks we'll look at what your numbers say and change one thing."
 
 ### The weekly loop ("Plan my LinkedIn week")
 

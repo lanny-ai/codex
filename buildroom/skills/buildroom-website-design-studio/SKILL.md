@@ -126,10 +126,10 @@ Then **the plan on one screen**: the deliverable, the copy you'll use, the audie
    - **§8 Session Log:** one row, with the 1–5 rating.
    - **Size check:** if the file is over about 2,500 words, say so and offer to distil it.
 3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with what happens next:
-   - "Help me build my opt-in page" (Lead Capture) to publish it.
-   - "Make my webinar slides" uses the new `slides.json`.
-   - "Add three references to my taste vault" whenever something catches the member's eye.
+4. **Try it on one person, before it goes live.** Offer this once; they can skip it. "Open the page on your phone, hand it to someone who does not know your business, count to five, and take it back. Ask them two things: what does this business do, and what would you press?" Give the file to open and how to get it on a phone (send it to yourself, or the address if it is already up). If they have a page live now, have the same person look at that one too, second.
+   - They get both right: say **"Help me build my opt-in page"** (Lead Capture) to publish it.
+   - They miss one: tell me what they said, and we change the top of the page first. One person's answer is a hint, not proof.
+   Nothing else in the close. If they ask what else the system is for: "Make my webinar slides" uses the new `slides.json`, and "Add three references to my taste vault" is there whenever something catches their eye.
 
 ## Voice & Style Rules
 

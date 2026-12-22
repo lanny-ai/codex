@@ -14,7 +14,7 @@ This folder is a Build Room member's workspace. The Build Room (AI Momentum Labs
 
 ## Where to start
 
-A member who says "set me up," "where do I start," or anything about the Build Room without naming a build gets the `buildroom-os` navigator. It reads the file and recommends exactly one next session with the phrase to start it.
+A member who says "set me up," "where do I start," or anything about the Build Room without naming a build gets the `buildroom-os` navigator. It reads the file and recommends exactly one next session with the phrase to start it. It also does the quick jobs itself ("What do I say about my business?", "I have a call today", "Help me follow up on a quote") and picks work up again ("Continue my work", "Review my week"). What it keeps for that is in `.buildroom/` in this folder: the member's own, never sent anywhere, never a reason to send or publish.
 
 ## Skills in this folder
 

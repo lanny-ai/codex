@@ -78,7 +78,8 @@ STEPS = {
     "buildroom-offer-deep-dive": (("intake", "Phase 0"), ("interview", "Phase 1"), ("synthesis", "Phase 2"), ("wrap-up", "Phase 3")),
     "buildroom-offer-page-copy": (("intake", "Phase 0"), ("build", "Phases 1-5"), ("wrap-up", "Phase 6")),
     "buildroom-ops-dashboard": (("intake", "Phase 0"), ("build", "Phases 1-5"), ("routine", "Phase 5b"), ("wrap-up", "Phase 6")),
-    "buildroom-os": (("progress", "Case 1"), ("route", "Cases 2, 2b and 4"), ("welcome", "Case 3, step 1"), ("handoff", "Case 3, step 2"), ("keys", "Case 5")),
+    "buildroom-os": (("progress", "Case 1"), ("route", "Cases 2, 2b and 4"), ("welcome", "Case 3, step 1"), ("handoff", "Case 3, step 2"), ("keys", "Case 5"),
+                     ("quick-win", "references/quick-wins.md"), ("continue", "references/continue-my-work.md")),
     "buildroom-positioning-messaging": (("intake", "Phase 0"), ("build", "Phases 1-5"), ("sophistication", "Phase 5b"), ("bible", "Phase 6")),
     "buildroom-proof-engine": (("intake", "Phase 0"), ("trigger", "Phase 1"), ("capture", "Phase 2"), ("filing", "Phase 3"), ("deploy", "Phase 4"), ("wrap-up", "Phase 5")),
     "buildroom-sales-script": (("intake", "Phase 0"), ("script", "Phase 1"), ("objections", "Phase 2"), ("role-play", "Phase 3"), ("refine", "Phase 4"), ("wrap-up", "Phase 5")),
@@ -129,6 +130,7 @@ def step_group(skill, step):
     return _phase_aliases(steps).get(step or "", "other")
 # The only results a member can share: name -> (lowest, highest, what it is). Whole numbers or one decimal; no text.
 METRICS = {
+    "work_used_week": (0, 200, "pieces of finished work a member says they used in a week"),
     "linkedin_posts_week": (0, 30, "LinkedIn posts published in a week"),
     "linkedin_comments_week": (0, 500, "comments left on other people's LinkedIn posts in a week"),
     "linkedin_conversations_week": (0, 300, "LinkedIn conversations started in a week"),
