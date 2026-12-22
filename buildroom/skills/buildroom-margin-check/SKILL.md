@@ -17,7 +17,7 @@ Four rules hold the session up.
 
 ## Start here: one question, before reading anything else
 
-If the folder holds `BUILDROOM_BUSINESS_FILE.md`, read §1 and §27 first. If they asked about one item ("what should I charge for a balayage"), start with that item in the chat, then offer the other nine. Otherwise ask, in the member's language:
+If the folder holds `BUILDROOM_BUSINESS_FILE.md`, read §1 and §27 first. If they asked about one item ("what should I charge for a balayage"), answer that one first: ask only for its cost, its minutes and what the person is paid, one at a time, and give the answer in the chat as soon as you can. Then offer the other nine. If the reports are already in the folder, skip the question below and read them. Otherwise ask, in the member's language:
 
 > "Let's start with your ten best sellers, not everything you sell. How do you ring up sales: Square, Shopify, Clover, Lightspeed, or something else? If you can download last month's item sales report, I will read it. If not, just tell me your top sellers and I will do the rest."
 
@@ -42,7 +42,7 @@ Run every command from the folder that holds the Business File. Each prints FIX,
 
 `margin_check.py check` says what is missing. Ask one thing at a time, for all the items together, in this order. Stop when they are tired: unknowns are allowed, guesses in their name are not.
 1. **What they pay for it.** The latest supplier invoice. Watch for the price of a case. For a service: the product used each time (0 is fine).
-2. **Work.** For services, the minutes from start to finish, who does it, and what that person is paid. Then: of the hours you pay for, how many are billed to customers?
+2. **Work.** For things made to order (a latte, a sandwich), the minutes each takes, and 0 for what is only handed over. For services, the minutes from start to finish, who does it, and what that person is paid. Then: of the hours you pay for, how many are billed to customers?
 3. **The owner.** Hours a week in the shop, and what they would pay someone else to do it.
 4. **Fixed bills for a month,** with the wages that do not belong to one item.
 5. **The small ones.** Bags and cups, what gets thrown out, and card fees: last month's fees divided by last month's sales.

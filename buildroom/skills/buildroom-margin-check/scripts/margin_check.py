@@ -464,6 +464,12 @@ def shop(plan, rows):
     return {"items": items, "sales": sales, "rest": rest, "rest_sales": rest_sales if rest else 0, "overhead": over, "before": before, "pay": pay, "pay_src": src, "after": before - pay if before is not None and pay is not None else None}
 
 
+def no_time(items):
+    """Products nobody gave a work time for, when others have one. Left out in silence, they would look better than they are."""
+    get = lambda i: i.get("minutes")
+    return [i for i in items if i.get("kind") == "product" and get(i) is None] if any(i.get("kind") == "product" and get(i) is not None for i in items) else []
+
+
 def problems(plan):
     fix, look = [], []
     if not plan["items"]:
@@ -515,6 +521,8 @@ def problems(plan):
         look.append(f"card: using {CARD['rate_pct']}% + {round(CARD['per_sale'] * 100)} cents ({CARD['from']}), marked assumed. Best is the owner's own: last month's card fees divided by last month's sales")
     if plan["labor"].get("employer_extra_pct") is None and (o.get("wage") is not None or plan["labor"].get("wage") is not None):
         look.append(f"employer-costs: adding {EMPLOYER['pct']}% on top of wages for payroll taxes and required insurance, marked assumed. Best is the owner's payroll report")
+    if no_time(plan["items"]):
+        look.append(f"work: {', '.join(i['name'] for i in no_time(plan['items']))}: no work time yet, so they look better than they are and the page says so. Ask, and write 0 minutes where there is none")
     if plan.get("time_is_the_limit") is None and any(i.get("minutes") for i in plan["items"]):
         look.append("limit: ask \"Are you turning work away because there are not enough hours?\" If yes, set time_is_the_limit to true and the list ranks by what each hour brings in")
     return fix, look
@@ -706,7 +714,7 @@ def build_page(plan):
     es = plan.get("lang") == "es"
     rows = cost_up(plan)
     order, by_hour = ranked(plan, rows)
-    unknown = [r for r in rows if not r["known"]]
+    unknown, blind = [r for r in rows if not r["known"]], no_time(rows)
     s, f = shop(plan, rows), MONTH / plan["days"]
     todo, wi = moves(plan, rows, es)
     name = plan["business"].get("name") or ("Tu negocio" if es else "Your shop")
@@ -763,6 +771,9 @@ def build_page(plan):
     if unknown:
         x = ", ".join(r["name"] for r in unknown)
         o.append(f'<p class="note"><b>{"Costo desconocido, no están en la lista:" if es else "Cost not known, so not ranked:"}</b> {E(x)}.</p>')
+    if blind:
+        x = ", ".join(r["name"] for r in blind)
+        o.append(f'<p class="note"><b>{"Falta el tiempo de trabajo, así que se ven mejor de lo que son:" if es else "Work time not known, so these look better than they are:"}</b> {E(x)}.</p>')
     if wi:
         o.append(f'<section class="noprint"><h2>{"Si cambias el precio" if es else "If you change the price"}</h2><table><tr>' + "".join(f"<th>{x}</th>" for x in (("Artículo", "De, a", "Más por venta", "Hasta dónde aguanta") if es else ("Item", "From, to", "More per sale", "What it can take"))) + "</tr>")
         for b in wi:
@@ -774,7 +785,7 @@ def build_page(plan):
     star = lambda r, k: ("?" if r[k] is None else table_money(r[k])) + ("*" if r["src"].get(k) == "assumed" and r[k] is not None else "")
     for r in order + unknown:
         cells = [table_money(r["discount"]) if r["discount"] else "-", star(r, "goods"), "-" if r["kind"] == "service" and not r["waste"] else star(r, "waste") if r["known"] else "?",
-                 star(r, "supplies"), star(r, "card"), "-" if not r["minutes"] else star(r, "labor")]
+                 star(r, "supplies"), star(r, "card"), "?" if r in blind else "-" if not r["minutes"] else star(r, "labor")]
         o.append(f'<tr><td style="white-space:normal">{E(r["name"])}</td>' + "".join(f'<td data-l="{h}">{c}</td>' for h, c in zip(heads, cells)) + "</tr>")
     o.append(f'</table><p class="note"><b>{"* = supuesto, no es un número tuyo. ? = no se sabe. Lo demás es tuyo." if es else "* = assumed, not your number. ? = not known. Everything else is yours."}</b> {E(" ".join(basis(plan, rows, es)))}</p>')
     o.append(f'<footer>{"No es consejo fiscal ni legal: pregunta a tu contador. Hecho con Build Room OS." if es else "Not tax or legal advice: ask your CPA. Made with Build Room OS."}</footer></main>')

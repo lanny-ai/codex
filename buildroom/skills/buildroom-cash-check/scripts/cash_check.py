@@ -351,6 +351,10 @@ def problems(plan):
         look.append("bills: ask once about bills an export may miss: insurance, licenses, quarterly taxes, yearly renewals, loan payments, the owner's own draw. Then set missing_bills_asked to true")
     if not any(b.get("kind") == "rent" for b in plan["bills"]):
         look.append("rent: there is no rent or mortgage in the bills. Ask")
+    if (plan.get("owed_to_you") or {}).get("total") is None:
+        look.append("owed: ask whether customers owe them anything, and how much is over 30 days late. Write it in owed_to_you, 0 if nobody does")
+    if plan.get("owner_draw") != "none" and not any(b.get("kind") == "owner" for b in plan["bills"]):
+        look.append("owner: nothing is set for what the owner takes out. Ask. If it is nothing, set owner_draw to none")
     n = [b for b in plan["bills"] if b.get("kind") == "advance"]
     if (n or plan.get("advance")) and not (plan.get("advance") or {}).get("left_to_pay") and not any(b.get("left_to_pay") for b in n):
         look.append("advance: ask how much is left to pay on the advance (left_to_pay)")
@@ -400,6 +404,28 @@ def scene(sim, low_case, lang, W, H, cls):
     o.append(f'<text x="{W - 6}" y="{y(0) - 9:.1f}" text-anchor="end" {f} font-size="14" fill="#d5dcf0" stroke="#0b1020" stroke-width="4" paint-order="stroke">{"Cero" if es else "Zero"}</text>'
              + ("" if small else f'<text x="{W - 6}" y="{hy:.1f}" text-anchor="end" {f} font-size="14" fill="#d5dcf0" stroke="#0b1020" stroke-width="4" paint-order="stroke">{E("Prueba difícil" if es else "Hard test")}</text>') + "</svg>")
     return "".join(o)
+
+
+def paydays(plan, sim, low_case, lang):
+    """Can they make payroll? Every payday in the forecast, checked by where that day ends, as planned and in the hard test."""
+    es = lang == "es"
+    pay = lambda s: [(d["date"], d["use"]) for d in s["days"] if any(plan["bills"][i]["kind"] == "payroll" for _, i in d["bills"])]
+    a, b = pay(sim), pay(low_case)
+    if not a:
+        return ""
+    miss, hard = next((d for d, u in a if u < 0), None), next((d for d, u in b if u < 0), None)
+    say = lambda d: say_date(d, lang, weekday=True)
+    if miss is None:
+        t = f"Las {len(a)} nóminas de estas 13 semanas quedan cubiertas." if es else f"All {len(a)} paydays in these 13 weeks are covered."
+    elif miss == a[0][0]:
+        t = f"La primera nómina, el {say(miss)}, ya no queda cubierta." if es else f"The first payday, {say(miss)}, is already short."
+    else:
+        t = f"Las nóminas quedan cubiertas hasta la del {say(miss)}, la primera que no." if es else f"Paydays are covered until {say(miss)}, the first one that is not."
+    if hard is None:
+        t += " En la prueba difícil, también." if es and miss is None else " In the hard test, too." if miss is None else ""
+    elif hard != miss:
+        t += f" En la prueba difícil, la primera que no alcanza es la del {say(hard)}." if es else f" In the hard test, the first one you cannot cover is {say(hard)}."
+    return t
 
 
 def bill_map(plan, sim, lang):
@@ -521,9 +547,15 @@ def build_page(plan, sim, low_case, last=None):
         o.append(f'<div class="rough">{"Cálculo aproximado, hecho con tus respuestas y no con tus registros" if es else "Rough estimate, from your answers and not your records"}</div>')
     o.append(f'<div class="answer {tone}"><h1>{E(h)}</h1><p>{E(p)}</p></div></div><figure class="stage">{scene(sim, low_case, lang, 1120, 400, "w")}{scene(sim, low_case, lang, 390, 330, "n")}{scene(sim, low_case, lang, 1120, 235, "p")}</figure><div class="in">')
     aside = sim["start"] - sim["use_now"]
-    note1 = (f"{dollars(sim['start'])} en el banco, menos {dollars(aside)} que guardas para impuestos y propinas" if es else f"{dollars(sim['start'])} in the bank, minus {dollars(aside)} you hold for taxes and tips") if aside else (f"{dollars(sim['start'])} en el banco" if es else f"{dollars(sim['start'])} in the bank")
-    if not known:
-        note1 += ". Falta saber lo de impuestos o propinas" if es else ". Taxes or tips held are not known yet"
+    names = {"sales_tax": ("sales tax", "impuesto sobre ventas"), "payroll_tax": ("payroll tax", "impuesto de nómina"), "tips": ("tips", "propinas")}
+    join = lambda x: (" y " if es else " and ").join([", ".join(x[:-1]), x[-1]] if len(x) > 1 else x)
+    held = [w[es] for k, w in names.items() if cents(plan["set_aside"].get(k))]
+    lost = [w[es] for k, w in names.items() if plan["set_aside"].get(k) is None]
+    note1 = f"{dollars(sim['start'])} en el banco" if es else f"{dollars(sim['start'])} in the bank"
+    if aside:
+        note1 += f", menos {dollars(aside)} que guardas ({join(held)})" if es else f", minus {dollars(aside)} you hold for others ({join(held)})"
+    if lost:
+        note1 += f". Falta saber cuánto guardas de {join(lost)}" if es else f". Not known yet: the {join(lost)} you hold"
     pct = f"{t['sales_down_pct']:g}"
     o.append('<p class="key">' + (f"Efectivo que puedes usar cada día. Línea de puntos: la prueba difícil, con ventas {pct}% más bajas y una semana tarde." if es else f"Cash you can use, every day. Dotted line: the hard test, with sales down {pct}% and a week late.") + "</p>")
     neg = lambda c: ' class="neg"' if c < 0 else ""
@@ -531,6 +563,9 @@ def build_page(plan, sim, low_case, last=None):
              f'<div class="fig"><span>{"Efectivo que puedes usar hoy" if es else "Cash you can use today"}</span><b>{dollars(sim["use_now"])}</b><span>{E(note1)}</span></div>'
              f'<div class="fig"><span>{"Día más bajo" if es else "Lowest day"}</span><b{neg(use_low["use"])}>{dollars(use_low["use"])}</b><span>{E(say_date(use_low["date"], lang, weekday=True))}</span></div>'
              f'<div class="fig"><span>{f"Si las ventas bajan {pct}% y llegan una semana tarde" if es else f"If sales drop {pct}% and land a week late"}</span><b{neg(lo2["use"])}>{dollars(lo2["use"])}</b><span>{E(say_date(lo2["date"], lang, weekday=True))}</span></div></div></div></header><main class="in">')
+    due = paydays(plan, sim, low_case, lang)
+    if due:
+        o.append(f'<p class="sum"><b>{"¿Alcanza para la nómina?" if es else "Can you make payroll?"}</b> {E(due)}</p>')
     lab, script = live(plan, sim, lang)
     o.append(lab)
     if last:
@@ -557,6 +592,8 @@ def build_page(plan, sim, low_case, last=None):
         do = []
         if plan["set_aside"].get("sales_tax") is None or plan["set_aside"].get("payroll_tax") is None:
             do.append(("Averigua cuánto impuesto estás guardando.", "Resta ese dinero de lo que puedes usar.") if es else ("Find out how much tax you are holding.", "Take it off the cash you can use."))
+        if plan.get("payroll") == "yes" and not plan.get("payroll_tax_in_payroll") and not any(b["kind"] == "payroll tax" for b in plan["bills"]):
+            do.append(("Pregunta si tu nómina ya incluye los impuestos de nómina.", "Si no, falta contar esa cuenta y este resultado se ve mejor de lo que es.") if es else ("Ask whether your payroll amount includes the payroll taxes.", "If it does not, that bill is missing here and this looks better than it is."))
         if lo2["use"] < 0:
             do.append((f"Guarda un colchón antes del {say_date(lo2['date'], lang)}.", f"En la prueba difícil faltarían {dollars(-lo2['use'])}. Empieza por tomar menos para ti y esperar con las compras grandes.") if es
                       else (f"Build a cushion before {say_date(lo2['date'])}.", f"In the hard test you would be {dollars(-lo2['use'])} short. Start by taking less out for yourself and waiting on big purchases."))
@@ -916,6 +953,8 @@ def cmd_forecast(a):
     mf.save_json(fp, save)
     print(f"{h} {p}")
     print(f"Cash you can use today: {dollars(sim['use_now'])}. Hard test (sales down {t['sales_down_pct']:g}%, {t['days_late']} days late): {dollars(l2['use'])} on {l2['date']}.")
+    if paydays(plan, sim, low_case, "en"):
+        print("PAYROLL " + paydays(plan, sim, low_case, "en"))
     todo, after, _ = fixes(plan, sim, "en")
     for n, (x, y) in enumerate(todo, 1):
         print(f"  {n}. {x} {y}")

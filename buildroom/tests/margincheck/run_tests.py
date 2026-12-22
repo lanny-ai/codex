@@ -245,6 +245,13 @@ def pages(w):
     check("Spanish: the whole page is in Spanish", '<html lang="es">' in es and "Lo que dejan estos artículos al mes" in txt and not re.search(r"\b(price|cost|costs|month|You|fixed|assumed|Work|Goods|keep)\b", txt), re.findall(r"\b(?:price|cost|costs|month|You|fixed|assumed|Work|Goods|keep)\b", txt))
     for n, h in (("English", pg), ("Spanish", es)):
         check(f"{n} page: no em or en dash, no promise", not re.search("[\u2012-\u2015]", h) and not re.search(r"(?i)guarantee|garantiza|you will (get|make|earn)", h))
+    # an item nobody gave a work time for must not pass as free to make
+    q = simple(item("Latte", minutes=2.5), item("Panini", minutes=None), item("Muffin", minutes=0))
+    q["labor"]["wage"] = 15
+    q["items"][0]["who"] = "staff"
+    h = mc.build_page(q)
+    check("work time missing on some products: named on the page and in LOOK, and 0 minutes is an answer", "these look better than they are:</b> Panini." in h and any(x.startswith("work: Panini:") for x in mc.problems(q)[1])
+          and mc.no_time(simple(item("A", minutes=None))["items"]) == [], [x[:80] for x in mc.problems(q)[1]])
     # what has to be asked
     fix = lambda q: [x.split(":")[0] for x in mc.problems(q)[0]]
     q = simple()
@@ -308,7 +315,7 @@ def wired():
     sys.path.insert(0, str(ROOT / "connector"))
     import server
     c = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md").skills()
-    find = lambda q: [x["skill"][10:] for x in server.find_sessions(q, c, server.alike_groups(), server.need_rules(), skips=server.skip_rules())]
+    find = lambda q: [x["skill"].split("-", 1)[1] for x in server.find_sessions(q, c, server.alike_groups(), server.need_rules(), skips=server.skip_rules())]
     for q in ("am I making money on this", "what should I charge for", "what should I charge for this haircut", "which items make money", "should I raise my prices", "what does this cost me", "check my margins", "food cost for my menu", "revisa mis márgenes", "¿Debería subir mis precios?"):
         check(f"finder: {q!r} leads to Margin Check", find(q)[:1] == ["margin-check"], find(q))
     for q, want in (("what should I charge", "signature-offer"), ("how much should I charge for coaching", "signature-offer"), ("should I raise my coaching prices", "signature-offer"), ("¿cuánto debo cobrar?", "signature-offer"), ("help me with pricing", "signature-offer")):

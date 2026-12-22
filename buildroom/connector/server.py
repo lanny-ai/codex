@@ -607,7 +607,7 @@ class App:
                       "\n\nWhen this session finishes, or the member stops part-way, call buildroom_report once (labels and numbers only).")
             # One run, one id: the start line and the report that ends this run both carry it.
             run = new_run_id()
-            note += f" Its run id: {run}. " + usage.step_line(d.name)
+            note += f" Its run id: {run}. Send it as run. " + usage.step_line(d.name)
             self._pending = {"run": run}
             if "set up on this computer" in body.lower():
                 note += setup_note(key, base, d.name, files)

@@ -343,6 +343,18 @@ def pages(w):
         check(f"late {flag}: it stops, with who to call and what to bring, and no forecast, fix or loan", rc == 0 and out.startswith("STOP") and "Call a CPA" in pg and "Bring this with you" in pg and not re.search(r"Week by week|line of credit|Hold your own|Buy less", pg), out)
     p = simple()
     p["late"]["sales_tax"] = None
+    # payroll, in the owner's own words: every payday, checked by where that day ends
+    q = simple()
+    q["bills"] = [{"name": "Payroll", "kind": "payroll", "amount": 900, "every": "2 weeks", "next": q["start"]["date"]}]
+    a, b = cc.simulate(q), cc.simulate(q, .1, 7)
+    short = [d["date"] for d in a["days"] if d["bills"] and d["use"] < 0]
+    say = cc.paydays(q, a, b, "en")
+    check("payroll: it says whether every payday is covered, or names the first that is not", (f"All {sum(1 for d in a['days'] if d['bills'])} paydays" in say) if not short else cc.say_date(short[0], "en", weekday=True) in say, say)
+    q["payroll"], q["payroll_tax_in_payroll"] = "yes", None
+    q["start"]["balance"] = 500000
+    h = cc.build_page(q, cc.simulate(q), cc.simulate(q, .1, 7))
+    check("payroll: not knowing if the taxes are inside is on the page, next to the good news", "Ask whether your payroll amount includes the payroll taxes." in h and "Can you make payroll?" in h)
+    check("the owner's draw and what customers owe are asked when nobody said", all(any(x.startswith(k) for x in cc.problems(q)[1]) for k in ("owner:", "owed:")))
     check("late taxes not asked yet: no page", any(x.startswith("late-taxes") for x in cc.problems(p)[0]))
     # an advance
     p = simple()
@@ -359,7 +371,7 @@ def pages(w):
     check("no gap: it says so, with when to run it again and no fixes", "You do not run out of cash in the next 13 weeks" in pg and "Run this again on March 29" in pg and "Hold your own draw" not in pg)
     p["set_aside"]["sales_tax"], p["rough"] = None, True
     pg = cc.build_page(p, cc.simulate(p), cc.simulate(p, .1, 7))
-    check("rough and unknown are said on the page", "Rough estimate" in pg and "Taxes or tips held are not known yet" in pg and "Find out how much tax you are holding" in pg)
+    check("rough and unknown are said on the page", "Rough estimate" in pg and "Not known yet: the " in pg and " you hold<" in pg and "Find out how much tax you are holding" in pg)
     es = dict(simple(), lang="es")
     pg = cc.build_page(es, cc.simulate(es), cc.simulate(es, .1, 7))
     txt = re.sub(r"<style>.*?</style>|<script.*?</script>|<[^>]+>", " ", pg, flags=re.S)
@@ -461,7 +473,7 @@ def wired():
     sys.path.insert(0, str(ROOT / "connector"))
     import server
     c = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md").skills()
-    find = lambda q: [x["skill"][10:] for x in server.find_sessions(q, c, server.alike_groups(), server.need_rules(), skips=server.skip_rules())]
+    find = lambda q: [x["skill"].split("-", 1)[1] for x in server.find_sessions(q, c, server.alike_groups(), server.need_rules(), skips=server.skip_rules())]
     for q in ("will I run out of cash", "check my cash", "can I make payroll", "13-week cash forecast", "money is tight", "we are running short on cash", "¿Me voy a quedar sin efectivo?", "revisa mi efectivo"):
         check(f"finder: {q!r} leads to Cash Check", find(q)[:1] == ["cash-check"], find(q))
     for q in ("Build my proof bank", "get more customers", "what should I charge", "short on time", "short on cash", "my electric bill marketing", "facebook ads"):
@@ -473,12 +485,12 @@ def wired():
     for q in ("I own a salon and need more reviews", "I own a cafe and money is tight", "I own an online store", "my shop website is ugly", "tools for my client's restaurant", "I run facebook ads for my shop", "my restaurant needs more customers", "I run a coaching business", "I'm new here. Help me get started.", "help me hire a barista for my cafe", "I have an idea for a shop app"):
         check(f"local path: {q!r} is answered as its own need", server.local_path(q) == [], server.local_path(q))
     nav, road, lp = rd("skills/buildroom-os/SKILL.md"), rd("skills/buildroom-os/references/roadmap.md"), rd("skills/buildroom-os/references/local-path.md")
-    check("navigator and roadmap: a physical shop is sent to the local path, whose detail is read only for shops", "**A physical shop** (\"I run a shop\"): follow `references/local-path.md` instead" in nav
+    check("navigator and roadmap: a physical shop is sent to the local path, whose detail is read only for shops", "**A physical shop:** follow `references/local-path.md` instead" in nav
           and "**Local Presence Audit → Never Miss a Lead → Cash Check → Margin Check → Bring Them Back → SOP Creator.**" in road and "`references/local-path.md`" in road)
     said = [lp.index(x) for x in ("| 1 | Local Presence Audit", "| 2 | Never Miss a Lead", "| 3 | Cash Check", "| 4 | Margin Check", "| 5 | Bring Them Back", "| 6 | SOP Creator")]
     check("local path: the order, one next step, a named need wins, no avatars or funnels first, no dashes", said == sorted(said) and "**Name one next step:** the first one not done" in lp and "**A need they name wins.**" in lp and "Never start them on avatars, offers or funnels" in lp and not re.search("[\u2012-\u2015]", lp))
     fs = rd("skills/buildroom-discovery-engine/references/first-session.md")
-    check("first run: the same first question and the same next step, except for a physical shop", "Do you have a website for your business? Paste the address, or say you have nothing online." in nav and '--next "Build my foundation"' in fs and "**A physical shop** (customers walk in) gets a different next step" in fs and '--next "Audit my own shop"' in lp)
+    check("first run: the same first question and the same next step, except for a physical shop", "Do you have a website for your business? Paste the address, or say you have nothing online." in nav and '--next "Build my foundation"' in fs and "**A physical shop:** `references/local-path.md` in `buildroom-os` gives the next step, here and in the close." in fs and '--next "Audit my own shop"' in lp)
     for f in sorted((SK / "scripts").glob("*.py")):
         src = f.read_text(encoding="utf-8")
         tree = ast.parse(src, feature_version=(3, 9))
