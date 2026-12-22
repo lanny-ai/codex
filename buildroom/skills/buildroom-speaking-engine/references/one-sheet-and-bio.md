@@ -31,7 +31,7 @@ Nothing in a bio is invented or rounded up. "Fourteen years as a bookkeeper" sta
 
 **Testimonials.** Only stories the Proof Engine recorded, with permission that covers a speaker sheet (`events` or `site` in its scope). A pending, unanswered, declined or withdrawn story is refused. An anonymous one is attributed as "a roofing contractor", never by name. With none, the page simply has no testimonial section; that is normal for a first one-sheet. After the first talk, ask the host for a line (`from-stage-to-clients.md`).
 
-**The look.** When the member has a locked look (§22, `Design/System/tokens.css`), the page uses its colours and fonts. Otherwise it is plain and readable. Text is 18 pixels and up.
+**The look.** When the member has a locked look (§22, `Design/System/tokens.json`), the page wears it: their logo, colors and typefaces. Otherwise it is plain and readable. The photo travels inside the file, so the page can be sent as it is. Text is 18 pixels and up.
 
 **To make the PDF:** open `one-sheet.html` in a browser, print, choose Save as PDF, Letter, no headers or footers. Read it once on a phone before sending.
 
