@@ -53,6 +53,8 @@ From `references/vault-starter.md` §5: the morning briefing (scheduled; confirm
 ### Phase 5 — Business File update
 
 1. Deliver the **Vault Setup note**: where the vault is, what was installed, the `VAULT.md` rules, the sources filed, the routines and their schedules, the one thing it crushed. Tell the member to save it in the vault as `Vault_Setup.md`.
+   - **Show them their vault.** `python3 <this skill's folder>/scripts/vault_page.py <vault folder> --business "Name"` writes `Your Second Brain.html` in the vault: every note as a light, grouped by folder, the ones changed lately brighter. It counts notes and opens none, it leaves out every folder under "Never read", and it stops when `VAULT.md` keeps notes closed. Add `--links` to draw the links between notes only when `VAULT.md` says always, or after they say yes to "May I open the notes to find their links? None of the words go on the page." It never changes a note. It needs `show_page.py` beside it (`references/page-guide.md` has the set-up).
+   - `--with extra.json` adds the session's own sections, in the format of the guide: `moves` for the one thing it crushed, `table` for the routines and when they run, `shift` for what stays out and what comes in.
 2. Update the Business File per the protocol, narrowly:
    - **§1** — tools line: add "knowledge base: Obsidian vault at [path] (Claude Code)".
    - **§13 Build Plan** — one row: "Second brain" · source `Obsidian session [date]` · status `shipped` when the first fill and one routine are live, else `building` · owner · next step. Any watcher or persona the member wants next gets its own `captured` row.

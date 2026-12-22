@@ -94,7 +94,8 @@ Offer starter ideas from `measures.md` as ideas, never as benchmarks, and never 
 2. `blueprint.py handoff`. Read the ranking and the first step for the top one. Say that it ranks and does not predict.
 3. `blueprint.py maturity`. One sentence on where they are and the next step. Say it is our own five-step read, not a standard.
 4. `blueprint.py render`. Give the paths: the chart, a contract per position, the definitions, the scorecard. They are written from `blueprint.json` each time; to change one, change the position or the measure and render again. If the member edited a file by hand, `render` stops and says which, and writes over it only with `--replace`.
-5. Point to what comes next: the **SOP Creator** for a procedure a contract names and §9 lacks, the **Hiring Kit** when a seat is to be filled, **Training Docs** to teach it, the **Ops Dashboard** for the weekly view.
+5. `blueprint.py page --business "Name"` (`--language es` for Spanish). It draws the whole blueprint as one page, `blueprint/Company Blueprint.html`: who sits in which seat with the empty ones lit, what to hand off first and the hours behind it, and each measure against its target. Open it with the member; it is what they show a partner, or a person about to take a seat. It needs `show_page.py` beside `blueprint.py` (`references/page-guide.md` has the set-up). It is drawn from `blueprint.json`: to change it, change the position or the measure and make it again.
+6. Point to what comes next: the **SOP Creator** for a procedure a contract names and §9 lacks, the **Hiring Kit** when a seat is to be filled, **Training Docs** to teach it, the **Ops Dashboard** for the weekly view.
 
 ### Phase 6 — The review
 

@@ -1,0 +1,799 @@
+{
+ "schema": "buildroom-event-launcher/plan-1",
+ "math": {
+  "inputs": {
+   "goal_buyers": 12,
+   "goal_cash": null,
+   "price": 480.0,
+   "tiers": null,
+   "list_size": 900,
+   "format": "workshop",
+   "days": 2,
+   "paid_event": false,
+   "close": "checkout",
+   "replay_uplift": null,
+   "history": {}
+  },
+  "goal": {
+   "buyers": 12,
+   "binding": "goal-buyers",
+   "average_price": 480.0,
+   "booked_at_goal": 5760.0
+  },
+  "price_band": "under $500",
+  "tiers": [
+   {
+    "name": "Offer",
+    "price": 480.0,
+    "share": 1.0,
+    "channel": "checkout",
+    "band": "under $500",
+    "typical_rate_of_viewers": 0.115,
+    "needed_buyers": 12.0,
+    "expected_buyers": 2.35
+   }
+  ],
+  "rates": {
+   "registration": {
+    "cautious": 0.1,
+    "typical": 0.2,
+    "strong": 0.3,
+    "source": "Build Room assumption",
+    "note": "share of the member's own list that registers; the research planning band is 10–30% for a warm list. A large partner-sent, mostly cold list registers far lower (founder's experience)"
+   },
+   "show_up": {
+    "cautious": 0.15,
+    "typical": 0.25,
+    "strong": 0.35,
+    "source": "Build Room planning range 2026",
+    "note": "registrants who come live on Day 1 (unique attendees)"
+   },
+   "retention": {
+    "cautious": 0.5,
+    "typical": 0.7,
+    "strong": 0.8,
+    "source": {
+     "cautious": "Build Room founder audit 2026",
+     "typical": "Build Room assumption",
+     "strong": "Build Room founder rule of thumb"
+    },
+    "note": "each day's live share of the day before, applied 1 times"
+   },
+   "stay_to_close": {
+    "cautious": 0.5,
+    "typical": 0.65,
+    "strong": 0.8,
+    "source": {
+     "cautious": "Build Room founder run Jul 2026",
+     "typical": "Build Room assumption",
+     "strong": "Build Room assumption"
+    },
+    "note": "final-day live attendees still there when the offer is made"
+   },
+   "saw_price": {
+    "cautious": 1.0,
+    "typical": 1.0,
+    "strong": 1.0,
+    "source": "Build Room assumption",
+    "note": "saw the price = present at the close × this. Off (×1.0) unless --replay-uplift: the conversion bands apply to those who saw the price, and replay or cart-email viewers are only counted when the member says the follow-up that shows them the offer will run (founder Jul 2026: some $1 buyers never saw the offer because the follow-up stayed in draft)"
+   },
+   "conversion": {
+    "cautious": 0.08,
+    "typical": 0.115,
+    "strong": 0.15,
+    "source": "Scale For Impact 2026",
+    "note": "applies to those who saw the price. under $500: Scale For Impact's lowest band is $97–497; offers under $97 use it too (Build Room assumption)",
+    "band": "under $500"
+   }
+  },
+  "typical": {
+   "rates": {
+    "registration": 0.2,
+    "show_up": 0.25,
+    "retention": 0.7,
+    "stay_to_close": 0.65,
+    "saw_price": 1.0,
+    "conversion": 0.115
+   },
+   "per_viewer": {
+    "buy": 0.115,
+    "checkout": 0.115,
+    "booked": 0
+   },
+   "needed_for_goal": {
+    "list": 4587,
+    "registrants": 918,
+    "day_live": [
+     230,
+     161
+    ],
+    "present_at_close": 105,
+    "saw_price": 105,
+    "buyers": 12,
+    "buyers_by_tier": {
+     "Offer": 12
+    },
+    "booked_value": 5760
+   },
+   "needed_exact": {
+    "list": 4586.72,
+    "registrants": 917.34,
+    "day_live": [
+     229.34,
+     160.54
+    ],
+    "present_at_close": 104.35,
+    "saw_price": 104.35,
+    "buyers": 12,
+    "buyers_by_tier": {
+     "Offer": 12.0
+    },
+    "booked_value": 5760.0
+   },
+   "expected_from_list": {
+    "registrants": 180.0,
+    "day_live": [
+     45.0,
+     31.5
+    ],
+    "present_at_close": 20.47,
+    "saw_price": 20.47,
+    "buyers": 2.35,
+    "buyers_by_tier": {
+     "Offer": 2.35
+    },
+    "booked_value": 1130.22
+   },
+   "expected_registrants_range": {
+    "cautious": 90.0,
+    "typical": 180.0,
+    "strong": 270.0
+   }
+  },
+  "sensitivity": {
+   "registration": {
+    "cautious": {
+     "rate": 0.1,
+     "expected_buyers": 1.18,
+     "list_needed": 9174
+    },
+    "strong": {
+     "rate": 0.3,
+     "expected_buyers": 3.53,
+     "list_needed": 3058
+    },
+    "buyer_swing": 2.35,
+    "assumption_only": true
+   },
+   "show_up": {
+    "cautious": {
+     "rate": 0.15,
+     "expected_buyers": 1.41,
+     "list_needed": 7645
+    },
+    "strong": {
+     "rate": 0.35,
+     "expected_buyers": 3.3,
+     "list_needed": 3277
+    },
+    "buyer_swing": 1.89,
+    "assumption_only": false
+   },
+   "retention": {
+    "cautious": {
+     "rate": 0.5,
+     "expected_buyers": 1.68,
+     "list_needed": 6422
+    },
+    "strong": {
+     "rate": 0.8,
+     "expected_buyers": 2.69,
+     "list_needed": 4014
+    },
+    "buyer_swing": 1.01,
+    "assumption_only": false
+   },
+   "stay_to_close": {
+    "cautious": {
+     "rate": 0.5,
+     "expected_buyers": 1.81,
+     "list_needed": 5963
+    },
+    "strong": {
+     "rate": 0.8,
+     "expected_buyers": 2.9,
+     "list_needed": 3727
+    },
+    "buyer_swing": 1.09,
+    "assumption_only": false
+   },
+   "conversion": {
+    "cautious": {
+     "rate": 0.08,
+     "expected_buyers": 1.64,
+     "list_needed": 6594
+    },
+    "strong": {
+     "rate": 0.15,
+     "expected_buyers": 3.07,
+     "list_needed": 3517
+    },
+    "buyer_swing": 1.43,
+    "assumption_only": false
+   }
+  },
+  "sensitivity_note": "each stage alone at its cautious and strong value, every other stage typical; expected buyers from --list-size",
+  "verdict": "not from this list alone: add partners/ads or lower the goal",
+  "verdict_detail": {
+   "expected_buyers_typical": 2.35,
+   "goal_buyers": 12,
+   "share_of_goal": 0.196,
+   "rule": "typical expected buyers ÷ goal: 100% and up reachable, 60–99% stretch, under 60% not from this list alone"
+  },
+  "lever": {
+   "stage": "show_up",
+   "buyer_swing": 1.89,
+   "how": "Day-1 show-up: calendar file on the thank-you page, reminders the day before, the morning of and 15 minutes before (email; SMS only with consent), pre-work that makes being live worth it",
+   "all_swings": {
+    "show_up": 1.89,
+    "conversion": 1.43,
+    "stay_to_close": 1.09,
+    "retention": 1.01
+   },
+   "close": "checkout",
+   "note": "the stage whose real range (cautious to strong, others typical) moves expected buyers the most; stages resting only on a Build Room assumption are left out (their range is uncertainty, not leverage): registration"
+  },
+  "notes": [
+   "conversion (and booking) rates apply to those who saw the price; saw the price is present at the close × 1.0 (no replay uplift assumed)",
+   "money is booked revenue at each tier's price; payment plans collect less cash up front"
+  ],
+  "founder_reference": {
+   "program_buyers": {
+    "value": 21,
+    "what": "21 program buyers after a $1 first step",
+    "source": "Build Room founder run Jul 2026"
+   },
+   "saw_price_conversion": {
+    "value": 0.56,
+    "counts": "23 of 41",
+    "what": "of 41 people who saw the price after a $1 first step (follow-up analysis)",
+    "source": "Build Room founder follow-up analysis Jul 2026"
+   },
+   "show_up": {
+    "value": 0.392,
+    "what": "Day-1 show-up of registrants",
+    "source": "Build Room founder run Jul 2026"
+   },
+   "retention": {
+    "value": [
+     0.676,
+     0.518
+    ],
+    "what": "Day 1→2 and Day 2→3 live retention",
+    "source": "Build Room founder run Jul 2026"
+   },
+   "note": "a reference, not a benchmark: the 56% follows a $1 first step and is not a live-close rate; the run's registration rate is not given (his list came through a partner)"
+  },
+  "warnings": [
+   "the registration rate of the list has no published benchmark: it is a Build Room assumption. Give --history-reg-rate from a past event if you have one"
+  ],
+  "sources": {
+   "Build Room assumption": "No published benchmark exists for this step: a labelled Build Room planning assumption. Replace it with your own numbers after one run",
+   "Build Room founder audit 2026": "Founder's 2026 audit of his earlier free bootcamps: about 50% of Day-1 attendees came back live on Day 2",
+   "Build Room founder rule of thumb": "Founder, Aug 2026 debrief: Day 2 is about 80% of Day 1 and Day 3 about 80% of Day 2 (his July data ran lower; the audit says earlier camps ran about 50% Day 1 to Day 2)",
+   "Build Room founder run Jul 2026": "Founder's free 3-day bootcamp, Jul 2026: 380 / 257 / 133 live on Days 1–3 (Day 1→2 67.6%, Day 2→3 51.8%), 67 at the very end (stay to the close about 50%); Day-1 show-up 39.2% of registrants; 21 program buyers after a $1 first step",
+   "Build Room planning range 2026": "Derived planning range in the Build Room research (best practices 2026): free challenge Day 1 15–35% of registrants, free webinar to a warm list 30–45%, paid $27–97 event 50–70%; buyers about 15–20% of paid-event participants",
+   "Scale For Impact 2026": "Scale For Impact webinar benchmarks (agency data, 114 webinars, $100M+ sales, course creators): about 25% live show-up; attendee-to-buyer 8–15% at $97–497, 5–10% at $500–1,500, 1–4% at $2,000+",
+   "Build Room founder follow-up analysis Jul 2026": "Founder's follow-up analysis of the same run: 56% of 41 people who saw the price after a $1 first step bought (23 of 41, follow-up analysis). A different count from the 21 program buyers, and not a live-close conversion"
+  },
+  "folder": "launches/2027-02-sew"
+ },
+ "timeline": {
+  "event_date": "2027-02-18",
+  "days": 2,
+  "tz": "America/New_York",
+  "final_day": "2027-02-19",
+  "deadline": true,
+  "cart_close": "2027-02-23",
+  "deadline_date": "2027-02-23",
+  "cart_days": 4,
+  "invites": 7,
+  "close": "checkout",
+  "format": null,
+  "sms": false,
+  "waitlist": false,
+  "country": "US",
+  "today": "2026-12-22",
+  "lead_days": 58,
+  "minimum_lead_days": 21,
+  "rush": false,
+  "partners": false,
+  "paid_event": false,
+  "milestones": [
+   {
+    "id": "sending_domain",
+    "date": "2026-12-31",
+    "weekday": "Thu",
+    "days_from_day1": -49,
+    "kind": "task",
+    "title": "Sending domain set up and warming",
+    "detail": "Set up and verify a sending subdomain (SPF, DKIM and DMARC aligned, one-click unsubscribe) at least 28 days before the first launch email, and warm it up for 2–4 weeks with your most engaged contacts. Skip if the list already sends well from a warmed domain",
+    "source": "Bulk-sender rules 2024"
+   },
+   {
+    "id": "decide",
+    "date": "2027-01-07",
+    "weekday": "Thu",
+    "days_from_day1": -42,
+    "kind": "task",
+    "title": "Decide and test the offer",
+    "detail": "Decide the offer, the one belief, the format, the close (checkout or call) and the deadline (a real one, or none on purpose); test the offer with a pilot, past clients or a small paid beta before anyone promotes it",
+    "source": "Launch practice: partners"
+   },
+   {
+    "id": "first_win_build",
+    "date": "2027-01-14",
+    "weekday": "Thu",
+    "days_from_day1": -35,
+    "kind": "task",
+    "title": "First-win tool built",
+    "detail": "The free tool or pre-work that gives a first win before the event (and fills the invitation sequence)",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "first_win_timed",
+    "date": "2027-01-21",
+    "weekday": "Thu",
+    "days_from_day1": -28,
+    "kind": "task",
+    "title": "First-win tool timed",
+    "detail": "Three people use it while you time them; the emails state the measured time, not a guess",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "proof_bank",
+    "date": "2027-01-21",
+    "weekday": "Thu",
+    "days_from_day1": -28,
+    "kind": "task",
+    "title": "Proof bank classified",
+    "detail": "Classify every story (free-event result / paid-program / outside), get consents, typical results only",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "pages_built",
+    "date": "2027-01-24",
+    "weekday": "Sun",
+    "days_from_day1": -25,
+    "kind": "task",
+    "title": "Pages and money path built",
+    "detail": "Registration and thank-you page with the calendar file, the checkout with its terms, replay page, follow-up workflows drafted",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "gate_pre_invite",
+    "date": "2027-01-26",
+    "weekday": "Tue",
+    "days_from_day1": -23,
+    "kind": "task",
+    "title": "Gate: pre_invite (before the first belief email)",
+    "detail": "launch_tracker.py gate --stage pre_invite shows GO before the first email of any kind: sending, truth, one source of truth, partners, terms, the registration path tested",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "belief_1",
+    "date": "2027-01-28",
+    "weekday": "Thu",
+    "days_from_day1": -21,
+    "kind": "send",
+    "title": "Belief email 1 of 3",
+    "detail": "opportunity belief; no offer yet",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "belief_2",
+    "date": "2027-01-29",
+    "weekday": "Fri",
+    "days_from_day1": -20,
+    "kind": "send",
+    "title": "Belief email 2 of 3",
+    "detail": "identity belief; no offer yet",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "belief_3",
+    "date": "2027-01-30",
+    "weekday": "Sat",
+    "days_from_day1": -19,
+    "kind": "send",
+    "title": "Belief email 3 of 3",
+    "detail": "mechanism belief; no offer yet",
+    "source": "Build Room founder method",
+    "weekend": true
+   },
+   {
+    "id": "first_win_emails",
+    "date": "2027-01-31",
+    "weekday": "Sun",
+    "days_from_day1": -18,
+    "kind": "send",
+    "title": "First-win tool emails start",
+    "detail": "The tool phase: one email a day from 18 to 15 days out, the tool as the only call to action",
+    "source": "Build Room founder method",
+    "weekend": true
+   },
+   {
+    "id": "confirmation",
+    "date": "2027-02-04",
+    "weekday": "Thu",
+    "days_from_day1": -14,
+    "kind": "send",
+    "title": "Confirmation email live",
+    "detail": "Sent on registration from the first invitation: the calendar file, the date in a few zones, the pre-work",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "invite_1",
+    "date": "2027-02-04",
+    "weekday": "Thu",
+    "days_from_day1": -14,
+    "kind": "send",
+    "title": "Invitation 1 of 7",
+    "detail": "About 14 days out (21 for a paid event); keep promoting through Day 1: about half of registrations arrive in the final week and 15% on the day",
+    "source": "Livestorm 2026"
+   },
+   {
+    "id": "invite_2",
+    "date": "2027-02-07",
+    "weekday": "Sun",
+    "days_from_day1": -11,
+    "kind": "send",
+    "title": "Invitation 2 of 7",
+    "detail": "keep promoting through Day 1: about half of registrations arrive in the final week and 15% on the day",
+    "source": "Livestorm 2026",
+    "weekend": true
+   },
+   {
+    "id": "invite_3",
+    "date": "2027-02-10",
+    "weekday": "Wed",
+    "days_from_day1": -8,
+    "kind": "send",
+    "title": "Invitation 3 of 7",
+    "detail": "keep promoting through Day 1: about half of registrations arrive in the final week and 15% on the day",
+    "source": "Livestorm 2026"
+   },
+   {
+    "id": "invite_4",
+    "date": "2027-02-13",
+    "weekday": "Sat",
+    "days_from_day1": -5,
+    "kind": "send",
+    "title": "Invitation 4 of 7",
+    "detail": "keep promoting through Day 1: about half of registrations arrive in the final week and 15% on the day",
+    "source": "Livestorm 2026",
+    "weekend": true
+   },
+   {
+    "id": "invite_5",
+    "date": "2027-02-15",
+    "weekday": "Mon",
+    "days_from_day1": -3,
+    "kind": "send",
+    "title": "Invitation 5 of 7",
+    "detail": "keep promoting through Day 1: about half of registrations arrive in the final week and 15% on the day",
+    "source": "Livestorm 2026",
+    "holiday": "Presidents' Day"
+   },
+   {
+    "id": "prework",
+    "date": "2027-02-15",
+    "weekday": "Mon",
+    "days_from_day1": -3,
+    "kind": "send",
+    "title": "Pre-work nudge",
+    "detail": "To registrants: the one pre-work action and why being live matters",
+    "source": "Build Room founder method",
+    "holiday": "Presidents' Day"
+   },
+   {
+    "id": "invite_6",
+    "date": "2027-02-16",
+    "weekday": "Tue",
+    "days_from_day1": -2,
+    "kind": "send",
+    "title": "Invitation 6 of 7",
+    "detail": "keep promoting through Day 1: about half of registrations arrive in the final week and 15% on the day",
+    "source": "Livestorm 2026"
+   },
+   {
+    "id": "reminder_dry_run",
+    "date": "2027-02-17",
+    "weekday": "Wed",
+    "days_from_day1": -1,
+    "kind": "task",
+    "title": "Reminder dry run",
+    "detail": "Send every reminder to a test contact in the recipient's time zone (event_ics.py reminders) and check the times; reminders fired hours early in the founder's July run",
+    "source": "Build Room founder run Jul 2026"
+   },
+   {
+    "id": "gate_day_before",
+    "date": "2027-02-17",
+    "weekday": "Wed",
+    "days_from_day1": -1,
+    "kind": "task",
+    "title": "Gate: day_before (24 hours before Day 1)",
+    "detail": "launch_tracker.py gate --stage day_before: the reminder dry run done, every night email pre-written and scheduled, the moderator's links, the live tech, the checkout or booking path tested end to end, the replay release",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "invite_7",
+    "date": "2027-02-17",
+    "weekday": "Wed",
+    "days_from_day1": -1,
+    "kind": "send",
+    "title": "Invitation 7 of 7",
+    "detail": "keep promoting through Day 1: about half of registrations arrive in the final week and 15% on the day",
+    "source": "Livestorm 2026"
+   },
+   {
+    "id": "day_before",
+    "date": "2027-02-17",
+    "weekday": "Wed",
+    "days_from_day1": -1,
+    "kind": "send",
+    "title": "Day-before email",
+    "detail": "How to prepare, the calendar file again, the one pre-work action",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "day1_morning",
+    "date": "2027-02-18",
+    "weekday": "Thu",
+    "days_from_day1": 0,
+    "kind": "send",
+    "title": "Day 1 morning email",
+    "detail": "Today's promise, the start time in a few zones, the link",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "day1",
+    "date": "2027-02-18",
+    "weekday": "Thu",
+    "days_from_day1": 0,
+    "kind": "event",
+    "title": "Day 1 live",
+    "detail": "15-minute and 'we're live' reminders; recording notice at the start",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "day1_night",
+    "date": "2027-02-18",
+    "weekday": "Thu",
+    "days_from_day1": 0,
+    "kind": "send",
+    "title": "Day-1-night recap",
+    "detail": "Recap of Day 1 plus the Day-2 payoff, pre-written before Day 1 (at most a two-line edit on the night); the founder's July run had none and lost people",
+    "source": "Build Room founder run Jul 2026"
+   },
+   {
+    "id": "day1_replay",
+    "date": "2027-02-18",
+    "weekday": "Thu",
+    "days_from_day1": 0,
+    "kind": "send",
+    "title": "Day 1 replay out",
+    "detail": "Replay within 1–3 hours of the end",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "followup_noshow",
+    "date": "2027-02-18",
+    "weekday": "Thu",
+    "days_from_day1": 0,
+    "kind": "send",
+    "title": "No-show follow-up starts (night of Day 1)",
+    "detail": "Registrants who missed Day 1: the Day-1 replay or the tool, and why to come live tomorrow",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "day2_morning",
+    "date": "2027-02-19",
+    "weekday": "Fri",
+    "days_from_day1": 1,
+    "kind": "send",
+    "title": "Close-morning email",
+    "detail": "Today's promise, the start time in a few zones, the link; the offer is today",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "gate_close_morning",
+    "date": "2027-02-19",
+    "weekday": "Fri",
+    "days_from_day1": 1,
+    "kind": "task",
+    "title": "Gate: close_morning",
+    "detail": "launch_tracker.py gate --stage close_morning: the checkout, backup link, terms and follow-up re-tested today on a phone",
+    "source": "Build Room founder run Jul 2026"
+   },
+   {
+    "id": "day2",
+    "date": "2027-02-19",
+    "weekday": "Fri",
+    "days_from_day1": 1,
+    "kind": "event",
+    "title": "Day 2 live (close day)",
+    "detail": "15-minute and 'we're live' reminders; recording notice at the start",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "day2_replay",
+    "date": "2027-02-19",
+    "weekday": "Fri",
+    "days_from_day1": 1,
+    "kind": "send",
+    "title": "Day 2 replay out",
+    "detail": "Replay within 1–3 hours of the end; buyers get access and a welcome within 24 hours",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "followup_failed",
+    "date": "2027-02-19",
+    "weekday": "Fri",
+    "days_from_day1": 1,
+    "kind": "send",
+    "title": "Failed-checkout / unbooked follow-up (same day)",
+    "detail": "Anyone who started the checkout or booking and did not finish: a personal note and the backup link",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "gate_cart",
+    "date": "2027-02-20",
+    "weekday": "Sat",
+    "days_from_day1": 2,
+    "kind": "task",
+    "title": "Gate: cart (before the cart and follow-up emails)",
+    "detail": "launch_tracker.py gate --stage cart: proof and chat-quote consents re-checked for the cart and follow-up emails, claims typical, the deadline real (or none)",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "cart_1",
+    "date": "2027-02-20",
+    "weekday": "Sat",
+    "days_from_day1": 2,
+    "kind": "send",
+    "title": "Cart email 1 of 4",
+    "detail": "The offer, the real deadline, answers to the main objections",
+    "source": "Build Room founder method",
+    "weekend": true
+   },
+   {
+    "id": "cart_2",
+    "date": "2027-02-21",
+    "weekday": "Sun",
+    "days_from_day1": 3,
+    "kind": "send",
+    "title": "Cart email 2 of 4",
+    "detail": "The offer, the real deadline, answers to the main objections",
+    "source": "Build Room founder method",
+    "weekend": true
+   },
+   {
+    "id": "cart_live_qa",
+    "date": "2027-02-21",
+    "weekday": "Sun",
+    "days_from_day1": 3,
+    "kind": "event",
+    "title": "Mid-cart live Q&A",
+    "detail": "A live Q&A or office hour for people deciding, with the close replay cut to the offer section",
+    "source": "Build Room founder method",
+    "weekend": true
+   },
+   {
+    "id": "cart_3",
+    "date": "2027-02-22",
+    "weekday": "Mon",
+    "days_from_day1": 4,
+    "kind": "send",
+    "title": "Cart email 3 of 4",
+    "detail": "The offer, the real deadline, answers to the main objections",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "cart_4",
+    "date": "2027-02-23",
+    "weekday": "Tue",
+    "days_from_day1": 5,
+    "kind": "send",
+    "title": "Cart email 4 of 4 (three sends on the final day)",
+    "detail": "The offer, the real deadline, answers to the main objections",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "cart_close",
+    "date": "2027-02-23",
+    "weekday": "Tue",
+    "days_from_day1": 5,
+    "kind": "task",
+    "title": "Cart closes",
+    "detail": "A real deadline, the same for everyone (or honest per-person timers); no reopen",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "replay_closes",
+    "date": "2027-02-23",
+    "weekday": "Tue",
+    "days_from_day1": 5,
+    "kind": "task",
+    "title": "Replay window closes",
+    "detail": "Replays run about 7 days and never past the deadline (or the replay page says the offer has closed)",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "followup_nonbuyers",
+    "date": "2027-02-24",
+    "weekday": "Wed",
+    "days_from_day1": 6,
+    "kind": "send",
+    "title": "Non-buyer follow-up starts (after the cart closes)",
+    "detail": "Attended and didn't buy, by segment, after the last cart email: five emails over ten days, then stop",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "followup_end",
+    "date": "2027-03-05",
+    "weekday": "Fri",
+    "days_from_day1": 15,
+    "kind": "send",
+    "title": "Follow-up ends",
+    "detail": "The last email says so ('I'll stop asking about this'), then stop",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "nurture_resume",
+    "date": "2027-03-06",
+    "weekday": "Sat",
+    "days_from_day1": 16,
+    "kind": "task",
+    "title": "Non-buyers back into regular nurture",
+    "detail": "Non-buyers return to the regular newsletter, not silence; the people who said 'not now' get the next cohort date",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "debrief",
+    "date": "2027-03-07",
+    "weekday": "Sun",
+    "days_from_day1": 17,
+    "kind": "task",
+    "title": "Debrief",
+    "detail": "launch_tracker.py report --md (debrief-numbers.md), the member's debrief.md, then launch_tracker.py obsidian to file the lessons",
+    "source": "Build Room founder method"
+   },
+   {
+    "id": "next_cohort_or_evergreen_decision",
+    "date": "2027-03-09",
+    "weekday": "Tue",
+    "days_from_day1": 19,
+    "kind": "task",
+    "title": "Decide: next cohort, evergreen or pause",
+    "detail": "Two weeks after the close: run it again as a next live cohort, turn it into an evergreen version only once a live run converted well (expect about half the live rate), or pause",
+    "source": "Build Room founder method"
+   }
+  ],
+  "warnings": [
+   "Mid-cart live Q&A falls on a Sun: check your audience can make a weekend session",
+   "Invitation 5 of 7 (2027-02-15) falls on Presidents' Day: inboxes are full and people are away; move it or expect less",
+   "other sends on a holiday: prework 2027-02-15 (Presidents' Day)",
+   "sends on a weekend (opens are usually lower; fine if your audience reads then): belief_3 Sat 2027-01-30, first_win_emails Sun 2027-01-31, invite_2 Sun 2027-02-07, invite_4 Sat 2027-02-13, cart_1 Sat 2027-02-20, cart_2 Sun 2027-02-21"
+  ],
+  "sources": {
+   "Build Room founder method": "Founder's method (vault notes): belief before the invite, a first-win tool before the event, proof on Day 2, a night-before email for every day after Day 1, test the money path on the close morning, replays about 7 days, follow-up by segment from the night of Day 1, a written debrief",
+   "Build Room founder run Jul 2026": "Founder's free 3-day bootcamp, Jul 2026: 380 / 257 / 133 live on Days 1–3 (Day 1→2 67.6%, Day 2→3 51.8%), 67 at the very end (stay to the close about 50%); Day-1 show-up 39.2% of registrants; 21 program buyers after a $1 first step",
+   "Bulk-sender rules 2024": "Gmail, Yahoo and Microsoft bulk-sender rules: SPF, DKIM and DMARC aligned, one-click unsubscribe; a new sending domain is warmed up gradually over 2–4 weeks (deliverability practice) before a large send",
+   "Launch practice: partners": "Partner-launch practice: big partners book their promotion calendars months ahead, so plan 12 weeks (8 minimum); never launch an untested offer; recruit in waves, biggest first",
+   "Livestorm 2026": "Livestorm 2026 Webinar Benchmark (2025 data, 33,786 sessions): 51.3% show-up; 49.6% of registrations arrive in the final week and 15.3% on the day",
+   "US federal holidays": "US federal holidays (5 U.S.C. 6103; observed on the Friday or Monday when they fall on a weekend), plus Thanksgiving week and Black Friday–Cyber Monday, when inboxes are full"
+  },
+  "folder": "launches/2027-02-sew"
+ }
+}

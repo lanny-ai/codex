@@ -68,6 +68,8 @@ Pick the one that shows the headline. It opens the page. Any of them can also be
 | Who someone is | `{"block":"compass","toward":"...","statement":"...","values":["..."],"spark":["..."],"drain":["..."]}` |
 | People you know, warmest first | `{"block":"circle","rings":[{"name":"Past clients","people":[{"name":"..."}]},{"name":"Friends"}]}` |
 
+Seven more belong to one kind of tool: `cut`, `screens`, `shots`, `steps`, `ramp`, `clock`, `board`. That tool's own instructions show an example.
+
 `"try": true` adds one control. Two on a page at most.
 
 ## Sections that do work

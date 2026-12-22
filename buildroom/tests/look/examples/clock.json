@@ -1,0 +1,28 @@
+{
+ "tool": "Event Launcher",
+ "business": "Second Act Sewing School",
+ "language": "en",
+ "date": "2027-02-18",
+ "status": "Day 1 of 2",
+ "headline": "Everyone sews one straight seam before 10:35.",
+ "lede": "That seam is the whole day. If you run late, cut the story, not the seam.",
+ "tone": "calm",
+ "picture": {
+  "block": "clock", "start": "10:00", "date": "2027-02-18", "tz": "America/New_York",
+  "parts": [
+   {"min": 5, "name": "Doors open, music on", "kind": "lobby", "who": "Pilar", "note": "Say hello by name in the chat. Ask what is on their table."},
+   {"min": 10, "name": "What you will wear home", "kind": "welcome", "who": "Joan", "note": "Hold up the finished apron. No history of the school."},
+   {"min": 20, "name": "The first seam, together", "kind": "build", "who": "Joan", "note": "Cameras on hands. Wait for everyone.", "links": [{"label": "The seam guide", "url": "https://example.com/seam"}]},
+   {"min": 25, "name": "Why your thread keeps breaking", "kind": "teach", "who": "Joan"},
+   {"min": 10, "name": "Break", "kind": "break", "note": "Leave the timer on screen."},
+   {"min": 30, "name": "Pockets", "kind": "build", "who": "Joan", "note": "Pilar watches for anyone who has gone quiet."},
+   {"min": 15, "name": "Questions", "kind": "qa", "who": "Joan and Pilar"},
+   {"min": 5, "name": "Tonight, and what to bring tomorrow", "kind": "recap", "who": "Joan", "note": "Hard stop. The night email goes at 8."}
+  ]
+ },
+ "sections": [
+  {"block": "checklist", "title": "Before the doors", "items": [{"do": "Second phone on the hot spot, signed in as a guest"}, {"do": "Close every other window"}, {"do": "Pilar has the seam guide link and the backup room link"}]},
+  {"block": "table", "title": "If something breaks", "columns": ["What", "Who", "Do this"], "rows": [["Joan's video freezes", "Pilar", "Say it out loud, start the pocket clip, call Joan's phone"], ["The chat goes quiet", "Pilar", "Ask who has thread on the needle"]]}
+ ],
+ "foot": "An invented business, made up to show this page."
+}

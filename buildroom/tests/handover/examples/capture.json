@@ -1,0 +1,22 @@
+{
+ "tool": "Brainstorm Capture", "business": "Larkspur Dog Training", "language": "en", "date": "2026-12-22",
+ "status": "From the December 21 recording",
+ "headline": "You left with three jobs. Only two of them have a name on them.",
+ "lede": "You remembered four decisions. The recording has three. Raising the puppy class price was talked about twice and never agreed.",
+ "tone": "warn",
+ "picture": {
+  "block": "seats", "one": "job", "many": "jobs",
+  "seats": [
+   {"name": "Film the \"first night home\" video", "who": "Keiko", "does": ["Two minutes, in her own kitchen", "First step: borrow the puppy, Saturday, December 26"]},
+   {"name": "Move Tuesday class to 6:30", "who": "Dale", "does": ["Because four of nine families arrive late", "First step: text the nine families, December 23"]},
+   {"name": "Send the vet a one-page handout", "does": ["Everyone said \"we should\"", "First step: decide who writes it"]}]
+ },
+ "sections": [
+  {"block": "table", "title": "Decided, and why", "columns": ["What", "Because", "What it beat"], "rows": [
+   ["Tuesday class moves to 6:30", "\"Half of them walk in during the sit-stay\"", "A ten-minute buffer at 6:00"], ["No board-and-train this winter", "\"I do not want dogs at my house in February\"", "Alternatives not discussed"], ["The video is Keiko's", "\"She is the one people ask for\"", "Hiring someone to film"]]},
+  {"block": "answers", "title": "Nobody settled these", "answers": [
+   {"q": "Does the puppy class go up to $180?", "a": "Dale: \"we probably should.\" Keiko did not answer. It blocks the January sign-up page."}, {"q": "Who watches the phone during class?", "a": "Raised once, at the end. Dale can answer it."}]},
+  {"block": "table", "title": "Parked", "columns": ["Idea", "Why not now", "Look again"], "rows": [["Puppy yoga", "No insurance answer yet", "March 1"], ["Branded leashes", "Nobody asked for one", "April 1"], ["An app", "The text thread works", "June 1"]]}
+ ],
+ "foot": "Quotes are from the recording. An invented business, made up to show this page."
+}

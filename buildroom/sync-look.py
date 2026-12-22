@@ -32,9 +32,15 @@ BASE = Path(__file__).resolve().parent
 START, END = "# BEGIN page look", "# END page look"
 # The skills that carry show_page.py. Add a skill here and rebuild; nothing else hands it over.
 SHOW = ["buildroom-ops-dashboard",
-        "buildroom-boardroom", "buildroom-copy-engine", "buildroom-signature-offer", "buildroom-leadgen", "buildroom-ideal-client-avatar", "buildroom-offer-page-copy", "buildroom-funnel-map",
+        "buildroom-boardroom",
+        # the tools that help a member sell
+        "buildroom-copy-engine", "buildroom-signature-offer", "buildroom-leadgen", "buildroom-ideal-client-avatar", "buildroom-offer-page-copy", "buildroom-funnel-map",
         "buildroom-audience-insight", "buildroom-positioning-messaging", "buildroom-decision-machine", "buildroom-lead-capture", "buildroom-offer-deep-dive", "buildroom-sales-script",
-        "buildroom-funnel-scorecard", "buildroom-compass", "buildroom-proof-engine"]
+        "buildroom-funnel-scorecard", "buildroom-compass", "buildroom-proof-engine",
+        # the tools that hand over text
+        "buildroom-continuity", "buildroom-finish-it", "buildroom-book-builder", "buildroom-build-it", "buildroom-video-director", "buildroom-triage", "buildroom-sop-creator",
+        "buildroom-company-blueprint", "buildroom-hiring-kit", "buildroom-training-docs", "buildroom-event-launcher", "buildroom-webinar-builder", "buildroom-brainstorm",
+        "buildroom-brainstorm-capture", "buildroom-agent-forge", "buildroom-obsidian", "buildroom-source-watcher"]
 
 
 def names(src):

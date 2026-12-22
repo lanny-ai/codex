@@ -1,0 +1,126 @@
+{
+ "tool": "Source Watcher",
+ "business": "Blue Heron Bookkeeping",
+ "language": "en",
+ "date": "2026-12-22",
+ "status": "Not running yet",
+ "headline": "Only what helps a bookkeeper with contractor clients gets in.",
+ "lede": "It checks three podcasts every morning. The rest stays out, and your own notes stay shut.",
+ "tone": "calm",
+ "picture": {
+  "block": "shift",
+  "before": "Stays out",
+  "after": "Gets in",
+  "rows": [
+   {
+    "about": "Pricing",
+    "before": "\"Know your worth and charge it\"",
+    "after": "How one firm moved 22 clients to a monthly price, with the letter"
+   },
+   {
+    "about": "Tools",
+    "before": "A new app, in an ad",
+    "after": "What broke when a firm switched payroll in December"
+   },
+   {
+    "about": "Taxes",
+    "before": "Predictions about next year",
+    "after": "A deadline that changed, with the date and the form"
+   },
+   {
+    "about": "People",
+    "before": "A founder's morning routine",
+    "after": "How to tell a client their books are two years behind"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "flow",
+   "title": "What happens every morning",
+   "steps": [
+    {
+     "do": "Checks the three feeds",
+     "who": "Watcher",
+     "auto": true,
+     "wait": "6 am"
+    },
+    {
+     "do": "Gets the words from the audio",
+     "who": "Watcher",
+     "auto": true
+    },
+    {
+     "do": "Scores it, 1 to 10",
+     "who": "Watcher",
+     "auto": true,
+     "branch": [
+      {
+       "if": "7 or more",
+       "steps": [
+        {
+         "do": "Writes a note in External",
+         "who": "Watcher",
+         "auto": true
+        }
+       ]
+      },
+      {
+       "if": "Under 7",
+       "ends": true
+      }
+     ]
+    },
+    {
+     "do": "You move the good ones into your own notes",
+     "who": "You"
+    }
+   ]
+  },
+  {
+   "block": "checklist",
+   "title": "Seven days to trust it",
+   "groups": [
+    {
+     "name": "Set it up",
+     "items": [
+      {
+       "do": "Open the podcasts-watcher folder"
+      },
+      {
+       "do": "Install what it needs"
+      },
+      {
+       "do": "Put your key and your vault folder in the .env file",
+       "note": "Never in a chat."
+      }
+     ]
+    },
+    {
+     "name": "Try it",
+     "items": [
+      {
+       "do": "Run it once",
+       "note": "At least one episode has to come back with words."
+      },
+      {
+       "do": "Read the first notes"
+      },
+      {
+       "do": "Move the bar if too much gets in"
+      },
+      {
+       "do": "Set it to run every morning"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "What it can touch",
+   "text": "One folder: **External/Podcasts**. It never opens, changes or links to the notes you wrote. When one is worth keeping, you drag it out, and it is yours."
+  }
+ ],
+ "foot": "The examples are the ones you agreed. An invented business, made up to show this page."
+}

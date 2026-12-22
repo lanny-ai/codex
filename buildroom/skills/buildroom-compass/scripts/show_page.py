@@ -434,8 +434,8 @@ SIDE, TONE = one("for", "against", "unsure"), one("good", "warn", "bad", "calm")
 STEP = {"do!": S(180), "who": S(60), "auto": BOOL, "wait": S(60)}
 BLOCKS = {      # a "!" marks what must be there
     "ladder": {"offers!": L(2, 8, {"name!": S(80), "price": VAL, "what": S(260), "leads_up": S(160), "missing": BOOL, "next": BOOL})},
-    "funnel": {"stages!": L(2, 8, {"name!": S(80), "count": NUM, "note": S(160), "leak": BOOL}), "try": BOOL},
-    "seats": {"seats!": L(1, 40, {"name!": S(80), "who": S(80), "does": L(0, 8, S(160)), "under": S(80)})},
+    "funnel": {"stages!": L(2, 8, {"name!": S(80), "count": NUM, "exact": NUM, "note": S(160), "leak": BOOL}), "try": BOOL},
+    "seats": {"seats!": L(1, 40, {"name!": S(80), "who": S(80), "does": L(0, 8, S(160)), "under": S(80)}), "one": S(30), "many": S(30)},
     "scores": {"scores!": L(1, 15, {"name!": S(90), "now": NUM, "goal": NUM, "better": one("higher", "lower"), "unit": S(30), "history": L(0, 53, NUM), "owner": S(60), "note": S(200)})},
     "path": {"steps!": L(2, 30, {"name!": S(120), "on": DAY, "to": DAY, "when": S(40), "note": S(240), "done": BOOL, "now": BOOL})},
     "debate": {"question": S(240), "voices!": L(2, 12, {"who!": S(80), "side!": SIDE, "says!": S(1500), "was": SIDE, "moved": S(400)}), "agree": S(500), "disagree": S(500), "verdict": {"by": S(60), "call!": S(700), "because": S(1200), "unless": S(600)}, "decision": {"agrees": BOOL, "call": S(700), "because": S(1200)}},
@@ -445,7 +445,7 @@ BLOCKS = {      # a "!" marks what must be there
     "stack": {"layers!": L(2, 10, {"obstacle!": S(200), "name!": S(100), "what": S(300), "worth": VAL}), "price": VAL},
     "portrait": {"name!": S(80), "situation!": S(400), "facts": L(0, 6, {"label!": S(50), "value!": S(80)}), "pains!": L(1, 7, S(240)), "triggers!": L(1, 7, S(240)), "wants!": L(1, 7, S(240)), "words": S(500), "source": S(120), "not_for": S(300)},
     "flow": {"steps!": L(2, 24, dict(STEP, **{"branch": L(2, 3, {"if!": S(80), "steps": L(0, 8, STEP), "ends": BOOL})}))},
-    "spread": {"questions!": L(1, 7, S(60)), "ideas!": L(2, 24, {"name!": S(100), "note": S(240), "scores!": L(1, 7, NUM), "pick": BOOL}), "try": BOOL},
+    "spread": {"questions!": L(1, 7, S(60)), "ideas!": L(2, 24, {"name!": S(100), "note": S(240), "scores!": L(1, 7, NUM), "pick": BOOL}), "most": NUM, "try": BOOL},
     "bars": {"bars!": L(2, 16, {"name!": S(90), "value": NUM, "note": S(160), "tone": TONE}), "unit": S(30)},
     "moves": {"moves!": L(1, 12, {"do!": S(200), "why": S(500), "who": S(60), "by": S(60)})},
     "checklist": {"items": L(1, 60, {"do!": S(240), "note": S(300), "done": BOOL}), "groups": L(1, 12, {"name!": S(100), "items!": L(1, 60, {"do!": S(240), "note": S(300), "done": BOOL})})},
@@ -597,6 +597,8 @@ def more_funnel(b, w, c):
         if last is not None and n > last[1]:
             c.add(f"{w} > stages {i + 1} > count", f"{n:g} is more than the {last[1]:g} at stage {last[0]}. Count the same people over the same weeks, or leave this count out")
         last = (i + 1, n)
+        if x.get("exact") is not None and abs(x["exact"] - n) > .5:
+            c.add(f"{w} > stages {i + 1} > exact", "is the same number before rounding, so it stays within half of count")
     if b.get("try") and any(x.get("count") is None for x in b["stages"]) or b.get("try") and not b["stages"][-1].get("count"):
         c.add(f"{w} > try", "the control needs a count above 0 at every stage. Leave it out until there is one")
 
@@ -683,11 +685,14 @@ def more_flow(b, w, c):
 
 
 def more_spread(b, w, c):
+    top = b.get("most") or 5
+    if top not in (3, 4, 5, 10):
+        return c.add(f"{w} > most", "the best score is 3, 4, 5 or 10. Leave it out for 5")
     for i, x in enumerate(b["ideas"]):
         if len(x["scores"]) != len(b["questions"]):
             c.add(f"{w} > ideas {i + 1} > scores", f"it has {len(x['scores'])}, and there are {len(b['questions'])} questions. Use null for one that is not scored")
-        if any(v is not None and not (1 <= v <= 5 and v == int(v)) for v in x["scores"]):
-            c.add(f"{w} > ideas {i + 1} > scores", "use whole numbers from 1 to 5")
+        if any(v is not None and not (1 <= v <= top and v == int(v)) for v in x["scores"]):
+            c.add(f"{w} > ideas {i + 1} > scores", f"use whole numbers from 1 to {top:g}")
     if b.get("try") and len(b["questions"]) < 2:
         c.add(f"{w} > try", "the control needs at least two questions")
 
@@ -815,7 +820,8 @@ def funnel(b, lang, today, i):
     for n, v in enumerate(c):
         last = (1 - .72 * n / max(1, k - 1)) if not known else max(.022, (v / top) ** .5) if v is not None else last
         size.append(last)
-    rate = [c[n + 1] / c[n] if c[n] and c[n + 1] is not None else None for n in range(k - 1)]
+    x_ = [x.get("exact", v) if v else v for x, v in zip(st, c)]          # an estimate keeps its decimals for the rates, so they agree with the plan the counts came from
+    rate = [x_[n + 1] / x_[n] if c[n] and c[n + 1] is not None else None for n in range(k - 1)]
     worst = min((r for r in rate if r is not None), default=None)
     worst = rate.index(worst) if worst is not None and worst < 1 and sum(r is not None for r in rate) > 1 else None
     leak = next((n for n, x in enumerate(st[:-1]) if x.get("leak") and rate[n] is not None), None)      # the step this page is about, when it is not simply the lowest
@@ -872,9 +878,9 @@ def funnel(b, lang, today, i):
         lab = (f'<div class="lab noprint" id="l{i}" hidden><h2>{w["tryf"]}</h2><p>{w["tryfp"]}</p><div class="dials"><label for="s{i}">{w["step"]}<select id="s{i}">{opts}</select></label><label for="r{i}">{w["rate"]} <b id="o{i}"></b><input type="range" id="r{i}" min="0" max="100" step="1"></label></div>'
                f'<div class="res" aria-live="polite"><div><span>{w["end"]}: {E(st[-1]["name"])}</span><b id="e{i}"></b><span>{w["now"]}: {num(c[-1])}</span></div><div><span>{w["more"]}</span><b id="d{i}"></b></div></div></div>')
         js = """{const C=%s,q=x=>document.getElementById(x+'%s'),f=n=>Math.round(n).toLocaleString('en-US'),R=n=>C[n+1]/C[n];
-const go=()=>{const n=+q('s').value,r=+q('r').value/100,a=Math.abs(r-R(n))<.005?C.at(-1):C.at(-1)*r/R(n),d=Math.round(a)-C.at(-1);q('o').textContent=Math.round(r*100)+'%%';q('e').textContent=f(a);q('d').textContent=(d>0?'+':'')+f(d);q('d').className=d<0?'neg':''};
+const go=()=>{const n=+q('s').value,r=+q('r').value/100,a=Math.abs(r-R(n))<.005?C.at(-1):C.at(-1)*r/R(n),d=Math.round(a)-Math.round(C.at(-1));q('o').textContent=Math.round(r*100)+'%%';q('e').textContent=f(a);q('d').textContent=(d>0?'+':'')+f(d);q('d').className=d<0?'neg':''};
 const pick=()=>{q('r').value=Math.round(R(+q('s').value)*100);go()};q('s').onchange=pick;q('r').oninput=go;q('l').hidden=false;pick()}
-""" % (script_json(c), i)
+""" % (script_json(x_), i)
     return pic, w["funnel"] if known else w["funnel0"], js, lab
 
 
@@ -882,7 +888,7 @@ const pick=()=>{q('r').value=Math.round(R(+q('s').value)*100);go()};q('s').oncha
 .se{padding-top:22px}.se ul{list-style:none;margin:0;padding:0}.seat{--c:var(--c1);position:relative;border-radius:var(--r2);padding:15px 16px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 5%,transparent) 75%);border-top:4px solid var(--c);box-shadow:0 -18px 44px -22px color-mix(in srgb,var(--c) var(--gl),transparent);overflow-wrap:break-word;height:100%}
 .seat .fu{display:block;color:var(--ink);font-size:15px;line-height:1.3}.seat .wh{display:block;font-family:var(--fh);font-size:clamp(22px,2.3vw,29px);font-weight:670;letter-spacing:-.025em;line-height:1.1;margin:2px 0 8px;overflow-wrap:anywhere}.seat .du{color:var(--ink2);font-size:14.5px;line-height:1.4}.seat .du li{padding:3px 0 3px 14px;position:relative}.seat .du li:before{content:"";position:absolute;left:0;top:.72em;width:6px;height:2px;background:var(--c)}
 .seat.open{--c:var(--gold);border:2px dashed var(--gold);background:radial-gradient(90% 90% at 50% 0,color-mix(in srgb,var(--gold) 24%,transparent),transparent)}.seat.open .wh{color:var(--gold)}
-.se .topr{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.se .topr>li{flex:0 1 420px}.se .topr .du{columns:2;column-gap:20px}.se .topr .du li{break-inside:avoid}
+.se .topr{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.se .topr>li{flex:1 1 300px;max-width:420px}.se .topr .du{columns:2 150px;column-gap:20px}.se .topr .du li{break-inside:avoid}
 .se .ln{display:block;width:2px;height:26px;margin:0 auto;background:var(--mute);opacity:.6}.se .cols{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:0 14px;margin-bottom:22px}.se .cols>li{position:relative;padding-top:24px;display:flex;flex-direction:column}.se .cols>li>.seat{height:auto;flex:none}.se .cols>li:before{content:"";position:absolute;top:0;left:-7px;right:-7px;height:2px;background:var(--mute);opacity:.6}.se .cols>li:first-child:before{left:50%}.se .cols>li:last-child:before{right:50%}.se .cols>li:only-child:before{display:none}.se .cols>li:after{content:"";position:absolute;top:0;left:calc(50% - 1px);width:2px;height:24px;background:var(--mute);opacity:.6}
 .se .kids{padding-left:16px!important;margin-left:10px!important}.se .kids>li{padding-top:14px;position:relative}.se .kids>li:before{content:"";position:absolute;left:-18px;top:40px;width:18px;height:2px;background:color-mix(in srgb,var(--mute) 60%,transparent)}.se .kids>li:after{content:"";position:absolute;left:-18px;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--mute) 60%,transparent)}.se .kids>li:last-child:after{bottom:auto;height:42px}.se .kids .wh{font-size:21px}
 .held{display:flex;flex-wrap:wrap;gap:12px 34px;margin:4px 0 0!important;padding:18px 0 0!important;border-top:1px solid var(--line)}.held li{font-size:15px;color:var(--ink2);overflow-wrap:anywhere}.held b{color:var(--ink);font-size:18px;margin-right:8px}.held i{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--c);margin-right:4px;vertical-align:-1px;box-shadow:0 0 14px color-mix(in srgb,var(--c) var(--gl),transparent)}.held .op i{background:none;border:2px dashed var(--gold)}
@@ -920,7 +926,8 @@ def seats(b, lang, today, i):
             row = under[r:r + k]
             o.append((f'<i class="ln"></i>' if g else "") + f'<ul class="cols" style="--k:{len(row)}">' + "".join(f"<li>{seat(x)}{tree(kids(x['name'])) if kids(x['name']) else ''}</li>" for x in row) + "</ul>")
     n_open = sum(1 for x in ss if not low(x.get("who")))
-    say = lambda n: f'{n} {w["of"]} {len(ss)} {w["seats"] if len(ss) != 1 else w["seat"]}'
+    word = E(b.get("many") or w["seats"]) if len(ss) != 1 else E(b.get("one") or w["seat"])
+    say = lambda n: f'{n} {w["of"]} {len(ss)} {word}'
     o.append(f'<ul class="held" aria-label="{w["held"]}">' + "".join(f'<li style="--c:var({hue[n]})"><b>{E(count[n][0])}</b><span aria-hidden="true">{"<i></i>" * count[n][1]}</span> {say(count[n][1])}</li>' for n in order)
              + (f'<li class="op"><b>{w["open"]}</b><span aria-hidden="true">{"<i></i>" * n_open}</span> {say(n_open)}</li>' if n_open else "") + "</ul></div>")
     return "".join(o), "", ""
@@ -1395,16 +1402,16 @@ def flow(b, lang, today, i):
 
 @draws("spread", """
 .sd1{list-style:none;margin:0;padding:0}.sph,.sd1 li{display:grid;grid-template-columns:minmax(0,2.5fr) repeat(var(--k),minmax(0,1fr)) minmax(0,.95fr);gap:4px 18px}.sph{padding:22px 0 10px;color:var(--ink2);font-size:15px;line-height:1.25;align-items:end;overflow-wrap:break-word}.sph span:last-child{text-align:right}.sd1 li{padding:14px 0;border-top:1px solid var(--line);align-items:center;position:relative}
-.sd1 .nm{overflow-wrap:break-word}.sd1 .nm b{display:block;font-family:var(--fh);font-size:19px;font-weight:640;letter-spacing:-.018em;line-height:1.2}.sd1 .nm small{display:block;color:var(--mute);font-size:14.5px;line-height:1.4;margin-top:2px}.sd1 .ce{font-size:20px;font-weight:640;line-height:1.1;letter-spacing:-.02em}.sd1 .ce em{display:none}.sd1 .ce i{display:block;height:13px;margin-top:6px;background:color-mix(in srgb,var(--mute) 26%,transparent);--m:repeating-linear-gradient(90deg,#000 0 calc(20% - 4px),transparent calc(20% - 4px) 20%);-webkit-mask:var(--m);mask:var(--m)}.sd1 .ce i:before{content:"";display:block;height:100%;width:max(0px,calc(var(--s) * 20% - 4px));background:linear-gradient(90deg,var(--fill2),var(--fill));background-size:calc(100% * 5 / var(--s)) 100%}.sd1 .ce.no{color:var(--mute)}
+.sd1 .nm{overflow-wrap:break-word}.sd1 .nm b{display:block;font-family:var(--fh);font-size:19px;font-weight:640;letter-spacing:-.018em;line-height:1.2}.sd1 .nm small{display:block;color:var(--mute);font-size:14.5px;line-height:1.4;margin-top:2px}.sd1 .ce{font-size:20px;font-weight:640;line-height:1.1;letter-spacing:-.02em}.sd1 .ce em{display:none}.sd1 .ce i{display:block;height:13px;margin-top:6px;background:color-mix(in srgb,var(--mute) 26%,transparent);--m:repeating-linear-gradient(90deg,#000 0 calc(100% / var(--n) - 4px),transparent calc(100% / var(--n) - 4px) calc(100% / var(--n)));-webkit-mask:var(--m);mask:var(--m)}.sd1 .ce i:before{content:"";display:block;height:100%;width:max(0px,calc(var(--s) * 100% / var(--n) - 4px));background:linear-gradient(90deg,var(--fill2),var(--fill));background-size:calc(100% * var(--n) / var(--s)) 100%}.sd1 .ce.no{color:var(--mute)}
 .sd1 .to{white-space:nowrap;text-align:right;font-family:var(--fh);font-size:clamp(28px,3.3vw,40px);font-weight:690;letter-spacing:-.04em;line-height:1}.sd1 .to small{font-size:14px;font-weight:450;color:var(--mute);letter-spacing:0;font-family:var(--fb)}.sd1.mn .to small{display:block}.sd1 li.pk{border-top-color:transparent}.sd1 li.pk:before{content:"";position:absolute;inset:0 -22px;border-radius:var(--r2);background:linear-gradient(100deg,color-mix(in srgb,var(--fill) 26%,transparent),color-mix(in srgb,var(--blue) 14%,transparent));z-index:-1}.sd1{isolation:isolate}.sd1 .pk .nm b{font-size:clamp(23px,2.6vw,31px);letter-spacing:-.03em}.sd1 .pk .nm small,.sd1 .pk .to small{color:var(--ink)}.sd1 .pk+li{border-top-color:transparent}
 @media screen and (max-width:700px){.sph{display:none}.sd1{margin-top:12px}.sd1 li{grid-template-columns:repeat(var(--m2),minmax(0,1fr));gap:12px 12px;padding:18px 0}.sd1 .nm{grid-column:1/-1;padding-right:92px}.sd1 .nm b{font-size:20px}.sd1 .to{position:absolute;right:0;top:18px;font-size:34px}.sd1 .pk .to{right:0}.sd1 li.pk:before{inset:0 -10px}.sd1 .ce{font-size:18px;align-self:end}.sd1 .ce em{display:block;font:400 13px/1.2 var(--fb);letter-spacing:0;color:var(--ink2);margin-bottom:3px;overflow-wrap:break-word;hyphens:auto}.sd1 .ce i{height:9px}}
 @media print{.sph{padding:4px 0 3px;font-size:7.8pt}.sd1 li{padding:3.5px 0;break-inside:avoid;gap:2px 11px}.sd1 .nm b,.sd1 .pk .nm b{font-size:9.4pt}.sd1 .nm small{font-size:7.6pt;margin:0}.sd1 .ce{font-size:8.8pt}.sd1 .ce i{height:5px;margin-top:1px}.sd1 .to{font-size:13pt}.sd1 .to small{font-size:7.4pt}.sd1 li.pk:before{inset:0 -8px}}
 """)
 def spread(b, lang, today, i):
-    w, qs, ideas = SAY[lang], b["questions"], []
+    w, qs, ideas, best_ = SAY[lang], b["questions"], [], int(b.get("most") or 5)
     for x in b["ideas"]:
         got = [v for v in x["scores"] if v is not None]
-        ideas.append((x, int(sum(got)), 5 * len(got)))
+        ideas.append((x, int(sum(got)), best_ * len(got)))
     ideas.sort(key=lambda t: -(t[1] / t[2] if t[2] else 0))
     if any(x.get("pick") for x in b["ideas"]):
         top = [x for x in b["ideas"] if x.get("pick")]
@@ -1413,7 +1420,7 @@ def spread(b, lang, today, i):
         top = [x for x, s, m in ideas if m and s / m == best]
         top = top if len(top) < 3 else []
     k = len(qs)
-    o = [f'<div class="sph" style="--k:{k}" aria-hidden="true"><span></span>' + "".join(f"<span>{E(q)}</span>" for q in qs) + f'<span>{w["total"]}</span></div><ol class="sd1{" mn" if k > 5 else ""}" id="i{i}" style="--k:{k};--m2:{k if k < 4 else 3 if k in (5, 6) else 4}">']
+    o = [f'<div class="sph" style="--k:{k}" aria-hidden="true"><span></span>' + "".join(f"<span>{E(q)}</span>" for q in qs) + f'<span>{w["total"]}</span></div><ol class="sd1{" mn" if k > 5 else ""}" id="i{i}" style="--k:{k};--n:{best_};--m2:{k if k < 4 else 3 if k in (5, 6) else 4}">']
     for x, s, m in ideas:
         cells = "".join(f'<div class="ce"><em>{E(q)}</em><span class="vh">{E(q)}: </span>{int(v)}<i style="--s:{int(v)}"></i></div>' if v is not None else f'<div class="ce no"><em>{E(q)}</em>?<i style="--s:.0001"></i></div>' for q, v in zip(qs, x["scores"]))
         o.append(f'<li class="{"pk" if x in top else ""}" data-s="{E(json.dumps(x["scores"]))}"><div class="nm"><b>{E(x["name"])}</b>' + (f'<small>{E(x["note"])}</small>' if x.get("note") else "") + f'</div>{cells}<div class="to">{s}<small> {w["of"]} {m}</small></div></li>')
@@ -1421,10 +1428,10 @@ def spread(b, lang, today, i):
     if b.get("try"):
         lab = f'<div class="lab noprint" id="l{i}" hidden><h2>{w["weigh"]}</h2><p>{w["weighp"]}</p><div class="dials"><label for="s{i}">{w["double"]}<select id="s{i}"><option value="-1">{w["even"]}</option>' + "".join(f'<option value="{n}">{E(q)}</option>' for n, q in enumerate(qs)) + f'</select></label></div><div class="res" aria-live="polite"><div><span>{w["w1"]}</span><b id="a{i}"></b></div><div><span>{w["w2"]}</span><b id="b{i}"></b></div></div></div>'
         js = """{const q=x=>document.getElementById(x+'%s'),U=q('i'),R=[...U.children].map((e,n)=>({e,n,s:JSON.parse(e.dataset.s)}));
-const go=()=>{const d=+q('s').value;R.forEach(r=>{let a=0,m=0;r.s.forEach((v,n)=>{if(v!=null){const k=n===d?2:1;a+=v*k;m+=5*k}});r.v=m?a/m:0;const t=r.e.querySelector('.to');t.firstChild.data=a;t.lastChild.textContent=' %s '+m});const O=[...R].sort((a,b)=>b.v-a.v||a.n-b.n);O.forEach(r=>U.append(r.e));
+const go=()=>{const d=+q('s').value;R.forEach(r=>{let a=0,m=0;r.s.forEach((v,n)=>{if(v!=null){const k=n===d?2:1;a+=v*k;m+=%d*k}});r.v=m?a/m:0;const t=r.e.querySelector('.to');t.firstChild.data=a;t.lastChild.textContent=' %s '+m});const O=[...R].sort((a,b)=>b.v-a.v||a.n-b.n);O.forEach(r=>U.append(r.e));
 q('a').textContent=O[0].e.querySelector('.nm b').textContent;q('b').textContent=O[1].e.querySelector('.nm b').textContent};q('s').onchange=go;q('l').hidden=false;go()}
-""" % (i, w["of"])
-    return "".join(o) + "</ol>", w["spread"], js, lab
+""" % (i, best_, w["of"])
+    return "".join(o) + "</ol>", w["spread"].replace("5", str(best_)), js, lab
 
 
 @draws("bars", """
@@ -1455,6 +1462,348 @@ def bars(b, lang, today, i):
     return "".join(o) + "</ol>", "", ""
 
 
+# ------------------------------------------------------------------------------------------------ pictures made for one kind of tool
+# Kept together so they can change without touching the ones above. page-guide.md names them; the skill that uses one says when, with an example.
+SPECIAL = ("cut", "screens", "shots", "steps", "ramp", "clock", "board")
+PICTURES += SPECIAL
+KINDS_OF = ("lobby", "welcome", "teach", "build", "proof", "break", "qa", "pitch", "close", "recap")
+BLOCKS.update({
+    "cut": {"items!": L(1, 40, {"name!": S(180), "note": S(260), "done": BOOL, "ship": BOOL}), "later": L(0, 60, {"name!": S(180), "note": S(200)})},
+    "screens": {"screens!": L(1, 7, {"file!": S(300), "name!": S(90), "note": S(240), "device": one("computer", "phone")})},
+    "shots": {"shots!": L(1, 40, {"framing!": one("close", "shoulders", "waist", "wide", "detail", "screen", "scene", "card"), "time": S(40), "do": S(240), "line": S(900), "words": S(120), "over": S(200), "takes": NUM, "file": S(80)}), "shape": one("tall", "wide", "square"), "film": BOOL},
+    "steps": {"phases!": L(1, 10, {"name!": S(100), "time": S(40), "steps!": L(1, 30, {"do!": S(300), "tool": S(60), "done": S(260), "who": S(60), "warn": S(300), "record": BOOL})}), "before": L(0, 20, S(200)), "finish": L(0, 12, S(240))},
+    "ramp": {"rows!": L(1, 16, {"name!": S(100), "watch": NUM, "help": NUM, "check": NUM, "alone": NUM, "signed": BOOL, "note": S(200)}), "days": NUM, "start": DAY, "who": S(60), "with": S(60)},
+    "clock": {"start!": S(5), "date": DAY, "tz": S(60), "parts!": L(1, 80, {"min!": NUM, "name!": S(140), "kind": one(*KINDS_OF), "who": S(80), "note": S(500), "links": L(0, 8, {"label!": S(80), "url!": S(600)})})},
+    "board": {"groups!": L(1, 9, {"name!": S(80), "ideas!": L(1, 60, {"name!": S(160), "votes": NUM, "pick": BOOL})})},
+})
+SAY["en"].update(left="Left to ship", works="Works today", later="Later, on purpose", shipit="This one ships it", none_left="Nothing. It is ready to ship.", cut="The bright part of the line is how much of version one works today. Everything under it waits.",
+                 of_done="{a} of {b} work", framed="Each figure is framed the way the shot is.", cutto="Cut to", onscreen="On screen", takes="Take", film="Film one line at a time", back="Back", next_="Next", leave="Close", saveas="Save as", nofilm="Nothing to say in this shot",
+                 before_="Before you start", finish_="It is finished when", donewhen="Done when", rec="Record this step", again="Start a new run", stepn="{a} of {b} steps done", allsteps="Finished. All {b} steps are done.",
+                 day="Day", ramp="{who} watches first, then does it with {with_}, passes a checkout (the ring), and from then on it is hers or his alone (the solid light).", r_watch="Watch", r_help="Together", r_check="Checkout", r_alone="Alone", noday="No day set yet", passed="Passed", late_="Not signed yet", learner="The new person", owner_="you",
+                 clock="Each block is as wide as it is long. Tap a start time when you begin that part and the rest moves with you.", now_="Now", then_="Next", minleft="{a} min left", over_="{a} min over", ontime="On time", lateby="{a} min behind the plan", early="{a} min ahead of the plan", reset="Back to the planned times", endsat="Ends", startsin="Starts in {a}", minutes="min", starthere="Start this part now",
+                 board="Bigger means more votes. One dot is one vote. Lit is what you chose.", board0="Lit is what you chose.")
+SAY["es"].update(left="Falta para publicar", works="Ya funciona", later="Después, a propósito", shipit="Con esto se publica", none_left="Nada. Está listo para publicar.", cut="La parte brillante de la línea es cuánto de la primera versión ya funciona. Lo que está debajo espera.",
+                 of_done="{a} de {b} funcionan", framed="Cada figura está encuadrada como la toma.", cutto="Corte a", onscreen="En pantalla", takes="Toma", film="Graba una línea a la vez", back="Atrás", next_="Siguiente", leave="Cerrar", saveas="Guárdala como", nofilm="No se dice nada en esta toma",
+                 before_="Antes de empezar", finish_="Está terminado cuando", donewhen="Listo cuando", rec="Graba este paso", again="Empezar otra vez", stepn="{a} de {b} pasos listos", allsteps="Terminado. Los {b} pasos están listos.",
+                 day="Día", ramp="{who} primero mira, luego lo hace con {with_}, pasa una prueba (el anillo) y desde ahí lo hace por su cuenta (la luz sólida).", r_watch="Mirar", r_help="Juntos", r_check="Prueba", r_alone="Por su cuenta", noday="Sin día todavía", passed="Aprobado", late_="Sin firmar", learner="La persona nueva", owner_="contigo",
+                 clock="Cada bloque es tan ancho como largo es. Toca una hora cuando empieces esa parte y lo demás se mueve contigo.", now_="Ahora", then_="Sigue", minleft="quedan {a} min", over_="{a} min de más", ontime="A tiempo", lateby="{a} min de atraso", early="{a} min de adelanto", reset="Volver a las horas del plan", endsat="Termina", startsin="Empieza en {a}", minutes="min", starthere="Empezar esta parte ahora",
+                 board="Más grande es más votos. Un punto es un voto. Lo iluminado es lo que elegiste.", board0="Lo iluminado es lo que elegiste.")
+HERE = Path(".")          # where the page file is: pictures of a finished build are named from there
+
+
+def shot_file(name):
+    """A picture beside the page file, never one reached through a shortcut or outside that folder. "" when it cannot be used."""
+    p = HERE / name
+    try:
+        inside_ = p.resolve().is_relative_to(HERE.resolve())
+    except (OSError, ValueError):
+        return ""
+    return inside(p, 2_500_000) if inside_ and not p.is_symlink() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") else ""
+
+
+def more_cut(b, w, c):
+    if sum(1 for x in b["items"] if x.get("ship")) > 1:
+        c.add(f"{w} > items", 'mark one item at most with "ship": true')
+
+
+def more_screens(b, w, c):
+    for i, x in enumerate(b["screens"]):
+        if not shot_file(x["file"]):
+            c.add(f"{w} > screens {i + 1} > file", f'"{x["file"]}" cannot be used. Name a .png, .jpg or .webp under 2.5 MB in the same folder as this file, or in a folder inside it')
+
+
+def more_steps(b, w, c):
+    if sum(len(p["steps"]) for p in b["phases"]) > 80:
+        c.add(f"{w} > phases", "that is over 80 steps. Split it into two procedures")
+
+
+def more_ramp(b, w, c):
+    most = b.get("days") or 30
+    if not 5 <= most <= 120:
+        c.add(f"{w} > days", "use 5 to 120")
+    for i, x in enumerate(b["rows"]):
+        got = [(k, x[k]) for k in ("watch", "help", "check", "alone") if x.get(k) is not None]
+        if any(not 1 <= v <= most for _, v in got):
+            c.add(f"{w} > rows {i + 1}", f"every day is from 1 to {most:g}")
+        elif [v for _, v in got] != sorted(v for _, v in got):
+            c.add(f"{w} > rows {i + 1}", "the days go in this order: watch, help, check, alone")
+
+
+def more_clock(b, w, c):
+    if not re.fullmatch(r"([01]?\d|2[0-3]):[0-5]\d", b["start"]):
+        c.add(f"{w} > start", 'write the time as "09:00" or "13:30"')
+    for i, x in enumerate(b["parts"]):
+        if not 0 < x["min"] <= 600:
+            c.add(f"{w} > parts {i + 1} > min", "use minutes, from 1 to 600")
+        for j, q in enumerate(x.get("links") or []):
+            if not re.match(r"(?i)(https?://|mailto:|tel:)", q["url"]):
+                c.add(f"{w} > parts {i + 1} > links {j + 1} > url", "start it with https://, mailto: or tel:")
+
+
+def more_board(b, w, c):
+    for i, g in enumerate(b["groups"]):
+        for j, x in enumerate(g["ideas"]):
+            v = x.get("votes")
+            if v is not None and (v < 0 or v != int(v) or v > 99):
+                c.add(f"{w} > groups {i + 1} > ideas {j + 1} > votes", "use a whole number of votes, 0 to 99")
+
+
+MORE.update({k: globals()["more_" + k] for k in SPECIAL if "more_" + k in globals()})
+
+
+@draws("cut", """
+.cu{padding-top:22px;overflow-wrap:break-word}.cu h3{margin:0 0 6px;font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--c)}.cu h3 small{font-size:1em;font-weight:500;color:var(--mute);margin-left:6px}.cu ul,.cu ol{list-style:none;margin:0;padding:0}
+.cu .ab{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0 clamp(30px,6vw,84px);align-items:end}.cu .lf{--c:var(--gold)}.cu .wk{--c:var(--mint)}
+.cu .lf li{position:relative;padding:13px 0 13px 44px;border-top:1px solid var(--line)}.cu .lf li:before{content:"";position:absolute;left:0;top:19px;width:24px;height:24px;border-radius:50%;border:3px solid var(--gold);background:radial-gradient(circle,color-mix(in srgb,var(--gold) 26%,transparent),transparent 70%)}.cu .lf b{display:block;font-family:var(--fh);font-size:clamp(22px,2.7vw,33px);font-weight:660;letter-spacing:-.028em;line-height:1.14}.cu .lf span{display:block;color:var(--ink2);font-size:16px;line-height:1.42;margin-top:4px}.cu .lf em{font-style:normal;color:var(--gold);font-weight:600;font-size:15px;display:block;margin-bottom:1px}.cu .lf .nil{font-family:var(--fh);font-size:clamp(24px,3vw,36px);font-weight:660;letter-spacing:-.03em;color:var(--mint);margin:0}
+.cu .wk li{position:relative;padding:6px 0 6px 26px;font-size:16.5px;line-height:1.35;color:var(--ink)}.cu .wk li:before{content:"";position:absolute;left:2px;top:12px;width:11px;height:11px;border-radius:50%;background:var(--mint);box-shadow:0 0 16px 1px color-mix(in srgb,var(--mint) var(--gl),transparent)}.cu .wk li small{display:block;color:var(--mute);font-size:14.5px}
+.cu .cl2{position:relative;height:10px;margin:34px 0 0;border-radius:9px;background:linear-gradient(90deg,transparent var(--p),color-mix(in srgb,var(--gold) 38%,transparent) var(--p))}.cu .cl2 i{position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--mint) 40%,transparent),var(--mint));box-shadow:0 0 44px 4px color-mix(in srgb,color-mix(in srgb,var(--mint) var(--gl),transparent) 70%,transparent)}.hero .cu .cl2 i{margin-left:calc(50% - 50vw);width:calc(var(--p) + 50vw - 50%)}
+.cu .cn{display:block;font-family:var(--fh);font-size:clamp(20px,2.4vw,28px);font-weight:660;letter-spacing:-.025em;margin:12px 0 0;color:var(--ink)}
+.cu .un{--c:var(--mute);margin-top:26px;padding-bottom:6px}.cu .un ul{columns:3 260px;column-gap:clamp(24px,4vw,54px)}.cu .un li{break-inside:avoid;padding:5px 0;color:var(--mute);font-size:16px;line-height:1.35}.cu .un li small{display:block;font-size:14.5px}
+@media screen and (max-width:700px){.cu .ab{grid-template-columns:minmax(0,1fr);gap:28px}.cu .cl2{margin-top:26px}}
+@media print{.cu{padding-top:4px}.cu h3{font-size:9pt;margin:0 0 2px}.cu .ab{gap:0 26px}.cu .lf li{padding:4px 0 4px 20px;break-inside:avoid}.cu .lf li:before{width:9px;height:9px;top:7px;border-width:1.6px}.cu .lf b,.cu .lf .nil{font-size:11.5pt}.cu .lf span,.cu .lf em{font-size:7.8pt;margin:0}.cu .wk li{font-size:8.4pt;padding:1.5px 0 1.5px 13px}.cu .wk li:before{width:5px;height:5px;top:6px}.cu .wk li small,.cu .un li small{font-size:7.4pt}.cu .cl2{height:5px;margin-top:9px}.hero .cu .cl2 i{margin-left:0;width:var(--p)}.cu .cn{font-size:10.5pt;margin-top:3px}.cu .un{margin-top:6px}.cu .un ul{columns:3}.cu .un li{font-size:8pt;padding:1px 0}}
+""")
+def cut(b, lang, today, i):
+    w, it, later = SAY[lang], b["items"], b.get("later") or []
+    left, ok = sorted((x for x in it if not x.get("done")), key=lambda x: bool(x.get("ship"))), [x for x in it if x.get("done")]
+    head = lambda t, n: f"<h3>{t} <small>{n}</small></h3>"
+    o = [f'<div class="cu"><div class="ab"><section class="lf">{head(w["left"], len(left))}']
+    o.append("<ol>" + "".join("<li>" + (f'<em>{w["shipit"]}</em>' if x.get("ship") else "") + f'<b>{E(x["name"])}</b>' + (f'<span>{E(x["note"])}</span>' if x.get("note") else "") + "</li>" for x in left) + "</ol></section>" if left else f'<p class="nil">{w["none_left"]}</p></section>')
+    small = lambda xs: "<ul>" + "".join(f'<li>{E(x["name"])}' + (f'<small>{E(x["note"])}</small>' if x.get("note") else "") + "</li>" for x in xs) + "</ul>"
+    o.append((f'<section class="wk">{head(w["works"], len(ok))}{small(ok)}</section>' if ok else "") + f'</div><div class="cl2" style="--p:{100 * len(ok) / len(it):.1f}%"><i></i></div><b class="cn">{w["of_done"].format(a=len(ok), b=len(it))}</b>')
+    return "".join(o) + (f'<section class="un">{head(w["later"], len(later))}{small(later)}</section>' if later else "") + "</div>", w["cut"], ""
+
+
+@draws("screens", """
+.sn{padding-top:26px;container-type:inline-size}.sn figure{margin:0}.sn figcaption{padding:14px 0 0;color:var(--ink2);font-size:15.5px;line-height:1.42;overflow-wrap:break-word}.sn figcaption b{display:block;color:var(--ink);font-family:var(--fh);font-size:19px;font-weight:640;letter-spacing:-.018em;line-height:1.25}
+.sn .co{border-radius:14px;overflow:hidden;background:#dfe4ee;border:1px solid color-mix(in srgb,var(--mute) 45%,transparent);box-shadow:0 0 70px -30px color-mix(in srgb,var(--cyan) var(--gl),transparent)}.sn .co:before{content:"";display:block;height:30px;background:radial-gradient(circle at 18px 50%,#a9b2c6 0 5px,transparent 5.6px),radial-gradient(circle at 36px 50%,#a9b2c6 0 5px,transparent 5.6px),radial-gradient(circle at 54px 50%,#a9b2c6 0 5px,transparent 5.6px),#e9edf5}
+.sn img{display:block;width:100%;object-fit:cover;object-position:top;background:#fff}.sn .co img{aspect-ratio:16/10}.sn .ph1{border-radius:34px;padding:9px;background:#05070d;border:1.5px solid color-mix(in srgb,var(--mute) 70%,transparent);box-shadow:-14px 0 44px -22px #000}.sn .ph1 img{aspect-ratio:9/18.4;border-radius:26px}
+.sn .big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,270px);gap:0;align-items:start}.sn .big .one1{grid-area:1/1/2/3;width:86%}.sn .big .two1{grid-area:1/2/2/3;position:relative;z-index:1;margin-top:max(24px,calc(53.8cqw + 44px - 525px))}.sn .big.solo .one1{width:100%}.sn .big.only{grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:0 46px}
+.sn .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:34px 30px;margin-top:40px;align-items:start}.sn .gal .ph1{max-width:240px}.sn .gal.k1{grid-template-columns:minmax(0,1fr)}.sn .gal.k1 figure{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 clamp(22px,4vw,48px);align-items:center}.sn .gal.k1 figcaption{font-size:17px}.sn .gal.k1 figcaption b{font-size:clamp(23px,2.7vw,32px);letter-spacing:-.028em;margin-bottom:6px}
+@media screen and (max-width:700px){.sn .big{display:block}.sn .big .one1{width:100%}.sn .big .two1{width:62%;margin:26px auto 0}.sn .big.only>figure{width:72%;margin:0 auto}.sn .gal .ph1{margin:0 auto}.sn .gal.k1 figure{display:block}}
+@media print{.sn{padding-top:5px}.sn .big .one1{width:88%}.sn .big{grid-template-columns:minmax(0,1fr) 1.35in}.sn .co img{aspect-ratio:16/8.4}.sn .co:before{height:12px;background:#e9edf5}.sn .ph1{border-radius:14px;padding:4px}.sn .ph1 img{border-radius:11px}.sn figcaption{font-size:7.6pt;padding-top:3px}.sn figcaption b{font-size:8.8pt}.sn .big .two1{margin-top:.62in}.sn .gal.k1{grid-template-columns:3.2in}.sn .gal.k1 figure{display:block}.sn .gal.k1 figcaption{font-size:7.6pt}.sn .gal.k1 figcaption b{font-size:8.8pt;margin:0}.sn .gal{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin-top:9px}.sn figure{break-inside:avoid}}
+""")
+def screens(b, lang, today, i):
+    xs = b["screens"]
+
+    def shot(x, cls=""):
+        phone = x.get("device") == "phone"
+        return f'<figure class="{cls}"><div class="{"ph1" if phone else "co"}"><img src="{shot_file(x["file"])}" alt="{E(x["name"])}"></div><figcaption><b>{E(x["name"])}</b>{E(x.get("note"))}</figcaption></figure>'
+    a = next((x for x in xs if x.get("device") != "phone"), None)
+    p = next((x for x in xs if x.get("device") == "phone"), None)
+    top = [x for x in (a, p) if x]
+    if a:
+        o = f'<div class="big{"" if p else " solo"}">{shot(a, "one1")}{shot(p, "two1") if p else ""}</div>'
+    else:
+        o = f'<div class="big only">{shot(p)}</div>' if len(xs) == 1 else ""
+        top = top if o else []
+    rest = [x for x in xs if not any(x is t for t in top)]
+    return f'<div class="sn">{o}' + (f'<div class="gal{" k1" if len(rest) == 1 else ""}">{"".join(shot(x) for x in rest)}</div>' if rest else "") + "</div>", "", ""
+
+
+def framed(kind, W, H, i):
+    """One frame of the storyboard: a person the size the camera sees them, or the thing in the shot, lit from a window on the left."""
+    cx, base = W / 2, min(W, H * 1.05)
+    body = 'style="fill:color-mix(in srgb,var(--fill) 62%,var(--bg2))"'
+    face = 'style="fill:color-mix(in srgb,var(--fill) 88%,var(--hi))"'
+    o = [f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="{W}" height="{H}" fill="url(#w{i})"/>']
+    r = {"close": .3, "shoulders": .185, "waist": .115}.get(kind)
+    if kind == "waist":            # shoulders, a waist and two arms, so it does not read as a closer shot
+        r *= base
+        cy = H * .3
+        y = cy + 1.45 * r
+        o.append(f'<path d="M{cx - 1.9 * r:.1f} {y + .5 * r:.1f}Q{cx - .4 * r:.1f} {y:.1f} {cx - .38 * r:.1f} {cy + .6 * r:.1f}H{cx + .38 * r:.1f}Q{cx + .4 * r:.1f} {y:.1f} {cx + 1.9 * r:.1f} {y + .5 * r:.1f}L{cx + 1.35 * r:.1f} {H + 2}H{cx - 1.35 * r:.1f}Z" {body}/>' + "".join(f'<path d="M{cx + a * 1.75 * r:.1f} {y + .95 * r:.1f}L{cx + a * 2.35 * r:.1f} {y + 4 * r:.1f}L{cx + a * 1.1 * r:.1f} {y + 5.6 * r:.1f}" fill="none" style="stroke:color-mix(in srgb,var(--fill) 74%,var(--bg2))" stroke-width="{.78 * r:.1f}" stroke-linecap="round" stroke-linejoin="round"/>' for a in (-1, 1)) + f'<ellipse cx="{cx}" cy="{cy:.1f}" rx="{.8 * r:.1f}" ry="{r:.1f}" {face}/>')
+    elif r:
+        r *= base
+        cy = H * {"close": .47, "shoulders": .42}[kind]
+        s, y = 2.5 * r, cy + 1.3 * r
+        o.append(f'<path d="M{cx - s:.1f} {H + 2}C{cx - s:.1f} {y + 1.1 * r:.1f} {cx - s * .82:.1f} {y + .5 * r:.1f} {cx - .95 * r:.1f} {y + .1 * r:.1f}Q{cx - .42 * r:.1f} {y - .1 * r:.1f} {cx - .4 * r:.1f} {cy + .6 * r:.1f}H{cx + .4 * r:.1f}Q{cx + .42 * r:.1f} {y - .1 * r:.1f} {cx + .95 * r:.1f} {y + .1 * r:.1f}C{cx + s * .82:.1f} {y + .5 * r:.1f} {cx + s:.1f} {y + 1.1 * r:.1f} {cx + s:.1f} {H + 2}Z" {body}/><ellipse cx="{cx}" cy="{cy:.1f}" rx="{.8 * r:.1f}" ry="{r:.1f}" {face}/>')
+    elif kind == "wide":
+        r, g = .05 * base, H * .76
+        t = g - 7.4 * r
+        o.append(f'<path d="M0 {g:.1f}H{W}" stroke="var(--fill)" stroke-opacity=".55" stroke-width="1"/><path d="M{W * .1:.1f} {g:.1f}V{H * .3:.1f}H{W * .36:.1f}V{g:.1f}" fill="none" stroke="var(--fill)" stroke-opacity=".4" stroke-width="1.2"/><ellipse cx="{cx + W * .1:.1f}" cy="{t:.1f}" rx="{.8 * r:.1f}" ry="{r:.1f}" {face}/><path d="M{cx + W * .1 - 1.5 * r:.1f} {t + 1.6 * r:.1f}q{1.5 * r:.1f} {-.8 * r:.1f} {3 * r:.1f} 0l{-.5 * r:.1f} {3 * r:.1f}l{-.1 * r:.1f} {2.8 * r:.1f}h{-.8 * r:.1f}l{-.1 * r:.1f} {-2.4 * r:.1f}l{-.1 * r:.1f} {2.4 * r:.1f}h{-.8 * r:.1f}l{-.1 * r:.1f} {-2.8 * r:.1f}Z" {body}/>')
+    elif kind == "detail":
+        k, cy, q = base * .34, H / 2, base * .13
+        o.append(f'<circle cx="{cx}" cy="{cy}" r="{base * .2:.1f}" {body}/><circle cx="{cx}" cy="{cy}" r="{base * .1:.1f}" {face}/>' + "".join(f'<path d="M{cx + a * k:.1f} {cy + z * (k - q):.1f}V{cy + z * k:.1f}H{cx + a * (k - q):.1f}" fill="none" style="stroke:var(--hi)" stroke-width="2" stroke-linecap="round"/>' for a in (-1, 1) for z in (-1, 1)))
+    elif kind == "screen":
+        a, z, h = W * .12, H / 2 - base * .26, base * .52
+        o.append(f'<rect x="{a:.1f}" y="{z:.1f}" width="{W - 2 * a:.1f}" height="{h:.1f}" rx="4" {body}/><path d="M{a:.1f} {z + 9:.1f}h{W - 2 * a:.1f}" stroke="var(--bg2)" stroke-width="1.5"/>' + "".join(f'<rect x="{a + 7 + k * (W - 2 * a - 12) / 4:.1f}" y="{z + h - 6 - q * h:.1f}" width="{(W - 2 * a) / 7:.1f}" height="{q * h:.1f}" {face}/>' for k, q in enumerate((.2, .34, .3, .56))))
+    elif kind == "scene":
+        o.append(f'<circle cx="{W * .7:.1f}" cy="{H * .34:.1f}" r="{base * .13:.1f}" {face}/><path d="M0 {H * .66:.1f}Q{W * .3:.1f} {H * .5:.1f} {W * .55:.1f} {H * .62:.1f}T{W} {H * .56:.1f}V{H}H0Z" {body}/>')
+    return "".join(o) + "</svg>"
+
+
+@draws("shots", """
+.sb{list-style:none;margin:0;padding:22px 0 6px;display:grid;grid-template-columns:repeat(var(--k),minmax(0,210px));gap:30px clamp(10px,1.4vw,18px)}.sb.wide1{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.sb li{overflow-wrap:break-word}.sb .fr{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;border:1px solid color-mix(in srgb,var(--fill) 42%,transparent);box-shadow:0 26px 60px -34px color-mix(in srgb,var(--cyan) var(--gl),transparent);background:var(--bg2)}.wide1 .fr{aspect-ratio:16/9}.square1 .fr{aspect-ratio:1}.stage .sb .fr svg,.sb .fr svg{width:100%;height:100%;display:block}
+.sb .ws{position:absolute;left:8px;right:8px;bottom:12%;text-align:center;font-size:14.5px;font-weight:700;line-height:1.22;color:#fff}.sb .ws span{background:rgba(4,7,16,.86);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 7px;border-radius:4px}.sb .cardf .ws{bottom:auto;top:50%;transform:translateY(-50%);font-size:19px;font-family:var(--fh);letter-spacing:-.02em}.sb .cardf .ws span{background:none;color:var(--ink)}
+.sb .no2{display:flex;align-items:baseline;gap:8px;margin:12px 0 2px}.sb .no2 b{font-family:var(--fh);font-size:27px;font-weight:700;letter-spacing:-.04em;line-height:1}.sb .no2 span{color:var(--cyan);font-size:15px;font-weight:600}.sb .li1{margin:4px 0 0;font-size:17px;line-height:1.38;color:var(--ink);font-weight:520}.sb .dr{margin:5px 0 0;color:var(--ink2);font-size:15px;line-height:1.4}.sb .dr b{color:var(--gold);font-weight:600}
+.fi{margin-top:6px}.fi ol{list-style:none;margin:0;padding:0}.fi li{border-top:1px solid var(--line);padding:26px 0 28px;display:grid;grid-template-columns:74px minmax(0,1fr);gap:0 18px;overflow-wrap:break-word}.fi .n3{font-family:var(--fh);font-size:46px;font-weight:700;letter-spacing:-.05em;line-height:1;color:var(--cyan)}.fi .dr{color:var(--gold);font-size:18px;line-height:1.42;margin:0 0 12px}.fi .sy1{margin:0;font-family:var(--fh);font-size:clamp(25px,3.6vw,42px);line-height:1.24;letter-spacing:-.022em;font-weight:600;color:var(--ink);max-width:26em;text-wrap:pretty}.fi .sy1.q0{font-size:19px;color:var(--mute);font-weight:450;letter-spacing:0}.fi .tk1{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}.fi .tk1 label{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px 0 12px;border:1px solid var(--line);border-radius:99px;font-weight:600;font-size:16px;color:var(--ink2);cursor:pointer}.fi .tk1 label:has(:checked){border-color:var(--mint);color:var(--mint)}.fi .tk1 input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border:2px solid var(--mute);border-radius:50%;cursor:pointer}.fi .tk1 input:checked{background:var(--mint);border-color:var(--mint);box-shadow:inset 0 0 0 4px var(--bg)}.fi .fn1{color:var(--mute);font-size:15px;margin:12px 0 0;overflow-wrap:anywhere}
+.fi .open1{margin-bottom:20px}.fi .btn{min-height:52px;font-size:17px;padding:0 24px}.fi dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:var(--bg);color:var(--ink)}.fi dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}.fi dialog .bar4{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;color:var(--ink2);font-weight:600}.fi dialog ol{overflow:auto;padding:0 20px}.fi dialog li{border:0;display:none;min-height:100%;align-content:center;grid-template-columns:minmax(0,1fr);max-width:1000px;margin:0 auto;padding:10px 0}.fi dialog li.cur{display:grid}.fi dialog .n3{display:none}.fi dialog .sy1{font-size:clamp(33px,7.4vw,68px);line-height:1.18}.fi dialog .nav1{display:grid;grid-template-columns:1fr 2fr;gap:12px;padding:14px 18px max(18px,env(safe-area-inset-bottom))}.fi dialog .nav1 .btn{min-height:64px;font-size:19px}.fi dialog .nav1 .go1{background:var(--fill);color:var(--onfill);border-color:var(--fill)}
+@media screen and (max-width:700px){.sb,.sb.wide1{grid-template-columns:minmax(0,1fr);gap:0}.sb li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 18px;padding:18px 0;border-top:1px solid var(--line);align-items:start}.sb li:first-child{border-top:0}.sb.wide1 li{grid-template-columns:minmax(0,1fr)}.sb .no2{margin-top:0}.sb.wide1 .no2{margin-top:12px}.sb .ws{font-size:12.5px;left:5px;right:5px}.fi li{grid-template-columns:minmax(0,1fr);gap:8px}.fi .n3{font-size:34px}}
+@media print{.sb{padding:5px 0 2px;grid-template-columns:repeat(var(--k),minmax(0,1.1in));gap:9px 8px}.sb.wide1{grid-template-columns:repeat(4,minmax(0,1fr))}.sb li{break-inside:avoid}.sb .fr{border-radius:6px}.sb .ws{font-size:6.6pt;left:3px;right:3px}.sb .cardf .ws{font-size:8pt}.sb .no2{margin:3px 0 0;gap:4px}.sb .no2 b{font-size:11pt}.sb .no2 span,.sb .dr{font-size:7pt;line-height:1.25;margin:0}.sb .li1{font-size:7.8pt;line-height:1.25;margin:1px 0 0}.fi li{padding:6px 0;grid-template-columns:24px minmax(0,1fr);gap:0 8px;break-inside:avoid}.fi .n3{font-size:14pt}.fi .dr{font-size:8.4pt;margin:0 0 1px}.fi ol{columns:2;column-gap:24px}.fi .sy1{font-size:10.5pt;max-width:none}.fi .sy1.q0{font-size:8.4pt}.fi .tk1{margin:4px 0 0;gap:14px}.fi .tk1 label{min-height:0;border:0;padding:0;font-size:8pt;gap:4px}.fi .tk1 input{width:10px;height:10px;border:1.2px solid #0b1020}.fi .fn1{font-size:7.4pt;margin:2px 0 0}}
+""")
+def shots(b, lang, today, i):
+    w, xs = SAY[lang], b["shots"]
+    shape = b.get("shape") or "tall"
+    if b.get("film"):
+        li = []
+        for n, x in enumerate(xs):
+            t = int(x.get("takes") or 1)
+            name = re.sub(r"\.(mp4|mov)$", "", x.get("file") or "")
+            li.append(f'<li><span class="n3">{n + 1}</span><div>' + (f'<p class="dr">{E(x["do"])}</p>' if x.get("do") else "") + (f'<p class="sy1">{E(x["line"])}</p>' if x.get("line") else f'<p class="sy1 q0">{w["nofilm"]}</p>')
+                      + '<div class="tk1">' + "".join(f'<label><input type="checkbox" data-k="{n}.{k}">{w["takes"]} {k + 1}</label>' for k in range(max(1, min(t, 9)))) + "</div>" + (f'<p class="fn1">{w["saveas"]} {E(", ".join(f"{name}{k + 1}" for k in range(t)) if t < 4 else f"{name}1 ... {name}{t}")}</p>' if name else "") + "</div></li>")
+        js = """{const R=document.getElementById('f%s'),L=R.querySelector('ol'),D=R.querySelector('dialog'),q=s=>R.querySelector(s),I=[...L.children],K='film:'+document.title;let n=0,S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+R.querySelectorAll('input').forEach(b=>{b.checked=!!S[b.dataset.k];b.onchange=()=>{S[b.dataset.k]=b.checked;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}});
+const show=()=>{I.forEach((e,k)=>e.classList.toggle('cur',k===n));q('.at1').textContent=(n+1)+' / '+I.length;q('.bk1').disabled=!n;L.scrollTop=0;q('.go1').textContent=n===I.length-1?q('.go1').dataset.end:q('.go1').dataset.next};
+q('.open1').hidden=false;q('.open1').onclick=()=>{n=Math.max(0,I.findIndex(e=>[...e.querySelectorAll('input')].some(b=>!b.checked)));D.insertBefore(L,q('.nav1'));D.showModal();show()};D.onclose=()=>{I.forEach(e=>e.classList.remove('cur'));R.append(L)};
+q('.shut1').onclick=()=>D.close();q('.bk1').onclick=()=>{n--;show()};q('.go1').onclick=()=>{if(n<I.length-1){n++;show()}else D.close()};D.onkeydown=e=>{if(e.key==='ArrowRight'&&n<I.length-1){n++;show()}if(e.key==='ArrowLeft'&&n){n--;show()}}}
+""" % i
+        return (f'<div class="fi" id="f{i}"><button type="button" class="btn open1" hidden>{w["film"]}</button><dialog aria-label="{w["film"]}"><div class="bar4"><span class="at1" aria-live="polite"></span><button type="button" class="btn shut1">{w["leave"]}</button></div>'
+                f'<div class="nav1"><button type="button" class="btn bk1">{w["back"]}</button><button type="button" class="btn go1" data-next="{w["next_"]}" data-end="{w["leave"]}">{w["next_"]}</button></div></dialog><ol>{"".join(li)}</ol></div>'), "", js
+    W, H = {"tall": (90, 160), "wide": (160, 90), "square": (100, 100)}[shape]
+    o = [f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="w{i}" x1="0" y1="0" x2="1" y2=".7"><stop style="stop-color:var(--fill)" stop-opacity=".42"/><stop offset=".6" style="stop-color:var(--blue)" stop-opacity=".16"/><stop offset="1" style="stop-color:var(--blue)" stop-opacity=".05"/></linearGradient></defs></svg><ol class="sb {shape}1" style="--k:{len(xs) if len(xs) < 9 else min(8, -(-len(xs) // 2))}">']
+    for n, x in enumerate(xs):
+        words = f'<div class="ws"><span>{E(x["words"])}</span></div>' if x.get("words") else ""
+        o.append(f'<li><div class="fr{" cardf" if x["framing"] == "card" else ""}">{framed(x["framing"], W, H, i)}{words}</div><div><div class="no2"><b>{n + 1}</b>' + (f'<span>{E(x["time"])}</span>' if x.get("time") else "") + "</div>"
+                 + (f'<p class="li1">{E(x["line"])}</p>' if x.get("line") else "") + (f'<p class="dr">{E(x["do"])}</p>' if x.get("do") else "") + (f'<p class="dr"><b>{w["cutto"]}:</b> {E(x["over"])}</p>' if x.get("over") else "") + "</div></li>")
+    return "".join(o) + "</ol>", w["framed"], ""
+
+
+@draws("steps", """
+.hero:has(.sp2){overflow:clip}.sp2{padding-top:14px;overflow-wrap:break-word}.sp2 .run1{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:12px 0;margin:0 0 6px}.sp2 .run1 .tr1{flex:1 1 180px;height:10px;border-radius:9px;background:color-mix(in srgb,var(--mute) 26%,transparent);overflow:hidden}.sp2 .run1 i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--fill2),var(--fill));transition:width .25s}.sp2 .run1 b{font-size:16px;font-weight:620}.sp2 .run1.few{display:none}
+.sp2 .sd2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(26px,5vw,70px)}.sp2 .sd2>section:only-child{grid-column:1/-1}.sp2 h3{overflow-wrap:anywhere;margin:26px 0 4px;font-size:clamp(23px,2.7vw,32px);letter-spacing:-.028em;font-weight:var(--wh);line-height:1.15;display:flex;justify-content:space-between;gap:16px;align-items:baseline}.sp2 h3 small{flex:0 0 auto;max-width:45%;text-align:right;overflow-wrap:anywhere;font:500 16px/1.3 var(--fb);letter-spacing:0;color:var(--mute)}
+.sp2 ul,.sp2 ol{list-style:none;margin:0;padding:0}.sp2 .bf li{padding:8px 0 8px 22px;color:var(--ink2);font-size:16.5px;line-height:1.4;position:relative;border-top:1px solid var(--line)}.sp2 .bf li:before{content:"";position:absolute;left:0;top:17px;width:10px;height:3px;border-radius:3px;background:var(--cyan)}
+.sp2 .do2>li{border-top:1px solid var(--line)}.sp2 .do2>li:last-child{border-bottom:1px solid var(--line)}.sp2 .do2 label{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,170px);gap:0 18px;padding:18px 0;cursor:pointer;align-items:start}.sp2 .do2 input{appearance:none;-webkit-appearance:none;width:44px;height:44px;margin:0;border:2px solid color-mix(in srgb,var(--cyan) 70%,var(--mute));border-radius:50%;cursor:pointer;display:grid;place-items:center;font:680 18px/1 var(--fh);color:var(--ink);background:none}.sp2 .do2 input:before{content:attr(data-n)}.sp2 .do2 input:checked{background:var(--fill);border-color:var(--fill)}.sp2 .do2 input:checked:before{content:"";width:18px;height:9px;border:solid var(--onfill);border-width:0 0 3.5px 3.5px;transform:translateY(-3px) rotate(-45deg)}
+.sp2 .do2 b{display:block;font-family:var(--fh);font-size:clamp(19px,2vw,23px);font-weight:620;letter-spacing:-.018em;line-height:1.28;color:var(--ink)}.sp2 .do2 .dn{display:block;margin-top:5px;color:var(--ink2);font-size:16px;line-height:1.45}.sp2 .do2 .dn em{font-style:normal;color:var(--mute)}.sp2 .do2 .wa{display:block;margin-top:9px;padding:9px 14px;border-radius:var(--r2);background:color-mix(in srgb,var(--gold) 13%,transparent);color:var(--ink);font-size:16px;line-height:1.42}.sp2 .do2 .sd3{color:var(--mute);font-size:15px;line-height:1.4;padding-top:4px;text-align:right}.sp2 .do2 .sd3 strong{display:block;color:var(--ink2);font-weight:600}.sp2 .do2 .sd3 u{text-decoration:none;color:var(--red);font-weight:600}
+.sp2 li:has(>label>:checked) b{color:var(--mute);font-weight:520}.sp2 li:has(>label>:checked) .dn,.sp2 li:has(>label>:checked) .wa{display:none}
+@media screen and (max-width:700px){.sp2 .run1{position:sticky;top:0;z-index:5;margin:0 -18px 6px;padding:10px 18px;background:color-mix(in srgb,var(--bg2) 94%,transparent)}.sp2 .run1 .tr1{order:3;flex-basis:100%}.sp2 .run1 b{flex:1}.sp2 .sd2{grid-template-columns:minmax(0,1fr)}.sp2 .do2 label{grid-template-columns:44px minmax(0,1fr);gap:0 14px;padding:16px 0}.sp2 .do2 .sd3{grid-column:2;text-align:left;padding-top:6px}.sp2 .do2 .sd3 strong{display:inline;margin-right:8px}.sp2 .do2 b{font-size:20px}}
+@media print{.sp2{padding-top:2px}.sp2 .run1{display:none}.sp2 h3{font-size:10.6pt;margin:7px 0 1px;break-after:avoid}.sp2 h3 small{font-size:8pt}.sp2 .bf li{font-size:8.4pt;padding:1.5px 0 1.5px 11px}.sp2 .bf li:before{top:7px;width:5px;height:1.5px}.sp2 .do2>li{break-inside:avoid}.sp2 .do2 label{grid-template-columns:19px minmax(0,1fr) 1.3in;gap:0 9px;padding:4px 0}.sp2 .do2 input{width:17px;height:17px;border:1.3px solid var(--ink);border-radius:4px;font-size:7.6pt;background:none!important}.sp2 .do2 input:checked:before{width:8px;height:4px;border-width:0 0 1.6px 1.6px;border-color:var(--ink)}.sp2 .do2 b,.sp2 li:has(>label>:checked) b{font-size:9.6pt;color:var(--ink)}.sp2 .do2 .dn,.sp2 .do2 .wa,.sp2 .do2 .sd3{font-size:7.9pt;margin-top:0;line-height:1.3}.sp2 li:has(>label>:checked) .dn,.sp2 li:has(>label>:checked) .wa{display:block}.sp2 .do2 .wa{padding:2px 7px;margin-top:2px;border-radius:4px}.sp2 .do2 .sd3{padding:1px 0 0}}
+""")
+def steps(b, lang, today, i):
+    w, n, total = SAY[lang], 0, sum(len(p["steps"]) for p in b["phases"])
+    plain = lambda t, xs: f'<section><h3>{t}</h3><ul class="bf">' + "".join(f"<li>{E(x)}</li>" for x in xs) + "</ul></section>" if xs else ""
+    o = [f'<div class="sp2" id="p{i}"><div class="run1 noprint{" few" if total < 5 else ""}" hidden><b aria-live="polite"></b><div class="tr1"><i></i></div><button type="button" class="btn">{w["again"]}</button></div>']
+    if b.get("before"):
+        o.append('<div class="sd2">' + plain(w["before_"], b["before"]) + plain(w["finish_"], b.get("finish")) + "</div>")
+    for p in b["phases"]:
+        o.append(f'<h3>{E(p["name"])}' + (f'<small>{E(p["time"])}</small>' if p.get("time") else "") + '</h3><ol class="do2">')
+        for x in p["steps"]:
+            n += 1
+            side = (f'<strong>{E(x["tool"])}</strong>' if x.get("tool") else "") + (f'<span>{E(x["who"])}</span>' if x.get("who") else "") + (f' <u>{w["rec"]}</u>' if x.get("record") else "")
+            o.append(f'<li><label><input type="checkbox" data-n="{n}"><span><b>{E(x["do"])}</b>' + (f'<span class="dn"><em>{w["donewhen"]}:</em> {E(x["done"])}</span>' if x.get("done") else "") + (f'<span class="wa">{E(x["warn"])}</span>' if x.get("warn") else "") + "</span>" + (f'<span class="sd3">{side}</span>' if side else "") + "</label></li>")
+        o.append("</ol>")
+    if not b.get("before"):
+        o.append(plain(w["finish_"], b.get("finish")))
+    js = """{const R=document.getElementById('p%s'),B=[...R.querySelectorAll('input')],t=R.querySelector('.run1'),K='run:'+document.title,T=%s;let S=[];try{S=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+const go=()=>{const n=B.filter(b=>b.checked).length;t.querySelector('b').textContent=(n===B.length?T[1]:T[0]).replace('{a}',n).replace('{b}',B.length);t.querySelector('i').style.width=100*n/B.length+'%%'},keep=()=>{try{localStorage.setItem(K,JSON.stringify(B.map(b=>b.checked)))}catch(e){}go()};
+B.forEach((b,n)=>{b.checked=!!S[n];b.onchange=keep});t.querySelector('button').onclick=()=>{B.forEach(b=>b.checked=false);keep();R.scrollIntoView({block:'start'})};t.hidden=false;go()}
+""" % (i, script_json([w["stepn"], w["allsteps"]]))
+    return "".join(o) + "</div>", "", js
+
+
+@draws("ramp", """
+.rm{padding-top:20px}.rm .ax1{position:relative;height:26px;margin-left:clamp(150px,24%,270px);color:var(--mute);font-size:15px}.rm .ax1 span{position:absolute;white-space:nowrap}.rm ol{list-style:none;margin:0;padding:0;position:relative}.rm li{display:grid;grid-template-columns:clamp(150px,24%,270px) minmax(0,1fr);align-items:center;padding:9px 0;border-top:1px solid var(--line)}.rm .nm2{padding-right:22px;font-weight:600;font-size:17.5px;line-height:1.28;overflow-wrap:break-word}.rm .nm2 small{display:block;color:var(--mute);font-weight:400;font-size:14.5px}
+.rm .la{position:relative;height:54px}.rm .la:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px var(--wk))}.rm .la>i{position:absolute;top:50%}.rm .a1{height:2px;margin-top:-1px;background:repeating-linear-gradient(90deg,var(--mute) 0 4px,transparent 4px 10px)}.rm .a2{height:14px;margin-top:-7px;background:color-mix(in srgb,var(--c2) 50%,transparent);border-radius:9px 0 0 9px}.rm .a3{height:30px;margin-top:-15px;border-radius:0 6px 6px 0;background:linear-gradient(90deg,color-mix(in srgb,var(--fill2) 70%,transparent),var(--fill));box-shadow:0 0 46px -4px color-mix(in srgb,color-mix(in srgb,var(--cyan) var(--gl),transparent) 80%,transparent)}.rm .a3.un1{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--fill) 58%,transparent) 0 8px,color-mix(in srgb,var(--fill) 24%,transparent) 8px 16px);box-shadow:none}
+.rm .w1{width:9px;height:9px;margin:-4.5px 0 0;border-radius:50%;background:var(--mute)}.rm .ck1{width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--bg2);border:5px solid var(--hi);z-index:1}.rm .ck1.ok1{background:var(--mint);border-color:var(--mint)}.rm .ck1.lt{border-color:var(--gold)}.rm .no3{color:var(--gold);font-weight:600;line-height:54px}.rm .la>.td1{top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:9px;background:var(--hi);opacity:.85}
+.rm .kn{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 0;color:var(--ink2);font-size:15.5px}.rm .kn span{display:flex;align-items:center;gap:9px}.rm .kn i{position:static;display:inline-block;margin:0;width:30px}.rm .kn .w2{width:26px}.rm .kn .ck1{width:20px;height:20px;border-width:4px}.rm .kn .a3{height:16px;border-radius:4px;box-shadow:none}.rm .kn .a2{border-radius:6px;height:11px}
+@media screen and (max-width:700px){.rm .ax1{margin-left:0}.rm .ax1 span.r{transform:translateX(-100%)}.rm li{grid-template-columns:minmax(0,1fr);padding:13px 0 11px}.rm .nm2{padding:0 0 4px}.rm .la{height:40px}.rm .no3{line-height:40px}}
+@media print{.rm{padding-top:3px}.rm .ax1{height:12px;font-size:7.4pt;margin-left:1.8in}.rm li{grid-template-columns:1.8in minmax(0,1fr);padding:2px 0;break-inside:avoid}.rm .nm2{font-size:8.8pt}.rm .nm2 small{font-size:7.2pt}.rm .la{height:20px}.rm .no3{line-height:20px}.rm .a3{height:12px;margin-top:-6px;box-shadow:none}.rm .a2{height:6px;margin-top:-3px}.rm .ck1{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-width:2.5px}.rm .kn{font-size:7.8pt;margin-top:4px;gap:2px 16px}.rm .kn i{width:18px}.rm .kn .a3,.rm .kn .a2{height:7px}.rm .kn .ck1{width:9px;height:9px;border-width:2px}}
+""")
+def ramp(b, lang, today, i):
+    w, days = SAY[lang], int(b.get("days") or 30)
+    X = lambda d: 100 * (d - 1) / days
+    start = to_day(b["start"]) if b.get("start") else None
+    at = (today - start).days + 1 if start else None
+    say = lambda d: f'{w["day"]} {d}' if not start else short(date.fromordinal(start.toordinal() + d - 1), lang)
+    marks = [d for d in range(1, days + 1, 7)]
+    o = [f'<div class="rm" style="--wk:{700 / days:.3f}%"><div class="ax1" aria-hidden="true">' + "".join(f'<span class="{"r" if X(d) > 88 else ""}" style="left:{X(d):.2f}%">{E(say(d))}</span>' for d in marks[::1 if len(marks) < 6 else 2 if len(marks) < 11 else 4]) + "</div><ol>"]
+    for x in b["rows"]:
+        d = {k: x.get(k) for k in ("watch", "help", "check", "alone")}
+        bar = []
+        if not any(v is not None for v in d.values()):
+            bar.append(f'<span class="no3">{w["noday"]}</span>')
+        else:
+            if d["watch"] is not None:
+                bar.append(f'<i class="w1" style="left:{X(d["watch"]):.2f}%"></i>')
+                if d["help"]:
+                    bar.append(f'<i class="a1" style="left:{X(d["watch"]):.2f}%;width:{X(d["help"]) - X(d["watch"]):.2f}%"></i>')
+            end = d["check"] or d["alone"]
+            if d["help"] is not None and end:
+                bar.append(f'<i class="a2" style="left:{X(d["help"]):.2f}%;width:{X(end) - X(d["help"]):.2f}%"></i>')
+            if d["alone"] is not None:
+                bar.append(f'<i class="a3{"" if x.get("signed") else " un1"}" style="left:{X(d["alone"]):.2f}%;width:{100 - X(d["alone"]):.2f}%"></i>')
+                if d["check"] is not None and d["alone"] > d["check"]:
+                    bar.append(f'<i class="a1" style="left:{X(d["check"]):.2f}%;width:{X(d["alone"]) - X(d["check"]):.2f}%"></i>')
+            if d["check"] is not None:
+                bar.append(f'<i class="ck1{" ok1" if x.get("signed") else " lt" if at and at > d["check"] else ""}" style="left:{X(d["check"]):.2f}%"></i>')
+        if at and 1 <= at <= days and any(v is not None for v in d.values()):
+            bar.append(f'<i class="td1" style="left:{X(at):.2f}%"></i>')
+        told = "; ".join(f'{w["r_" + k]}: {say(int(v))}' for k, v in d.items() if v is not None)
+        state = w["passed"] if x.get("signed") else w["late_"] if at and d["check"] is not None and at > d["check"] else ""
+        note = " · ".join(q for q in (state, x.get("note") or "") if q)
+        o.append(f'<li><div class="nm2">{E(x["name"])}' + (f"<small>{E(note)}</small>" if note else "") + f'<span class="vh">. {E(told)}</span></div><div class="la" aria-hidden="true">{"".join(bar)}</div></li>')
+    o.append(f'</ol><div class="kn" aria-hidden="true"><span><i class="a1"></i>{w["r_watch"]}</span><span><i class="a2"></i>{w["r_help"]}</span><span><i class="ck1"></i>{w["r_check"]}</span><span><i class="a3"></i>{w["r_alone"]}</span></div></div>')
+    return "".join(o), "", ""
+
+
+HOUR = lambda m: f"{(m // 60 - 1) % 12 + 1}:{m % 60:02d} {'am' if m // 60 % 24 < 12 else 'pm'}"
+KIND_HUE = {"lobby": "--mute", "break": "--mute", "welcome": "--c6", "recap": "--c6", "teach": "--c1", "build": "--c1", "proof": "--c3", "qa": "--c2", "pitch": "--gold", "close": "--gold"}
+
+
+@draws("clock", """
+.cq{padding-top:20px;overflow-wrap:break-word}.cq .str{display:flex;gap:3px;height:clamp(46px,6vw,72px)}.cq .str i{flex:var(--m) 1 0;border-radius:5px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,transparent),color-mix(in srgb,var(--c) 34%,transparent));min-width:3px}.cq .str i.on{background:var(--hi);box-shadow:0 0 40px 4px color-mix(in srgb,var(--cyan) var(--gl),transparent)}.cq .str i.past{opacity:.3}
+.cq .nw1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 30px;align-items:end;margin:26px 0 8px;padding:0 0 20px;border-bottom:1px solid var(--line)}.cq .nw1 .lab1{color:var(--mint);font-weight:650;font-size:18px}.cq .nw1 .big1{font-family:var(--fh);font-size:clamp(34px,6vw,72px);font-weight:700;letter-spacing:-.04em;line-height:1.03;grid-column:1}.cq .nw1 .cnt{font-family:var(--fh);font-size:clamp(30px,5vw,60px);font-weight:700;letter-spacing:-.04em;line-height:1.03;white-space:nowrap;color:var(--mint)}.cq .nw1 .cnt.ov1{color:var(--red)}.cq .nw1 .nx1{grid-column:1/-1;color:var(--ink2);font-size:19px;margin-top:8px}.cq .nw1 .st2{color:var(--gold);font-weight:600;font-size:17px}.cq .nw1 .bt1{grid-column:1/-1;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.cq ol{list-style:none;margin:14px 0 0;padding:0}.cq li{display:grid;grid-template-columns:132px minmax(0,1fr) minmax(0,150px) 74px;gap:2px 20px;padding:13px 0;border-top:1px solid var(--line);align-items:start;position:relative}.cq li:before{content:"";position:absolute;left:-14px;top:14px;bottom:14px;width:5px;border-radius:9px;background:var(--c)}.cq .tm{font:680 23px/1.25 var(--fh);letter-spacing:-.03em;color:var(--ink);background:none;border:0;padding:0;margin:0;text-align:left;white-space:nowrap}.cq button.tm{cursor:pointer;min-height:44px;margin:-8px 0;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--cyan) 55%,transparent);text-decoration-thickness:2px;text-underline-offset:5px}.cq .nm3 b{display:block;font-family:var(--fh);font-size:21px;font-weight:640;letter-spacing:-.02em;line-height:1.28}.cq .nm3 p{margin:3px 0 0;color:var(--ink2);font-size:16px;line-height:1.45;white-space:pre-line}.cq .nm3 a{display:inline-block;margin:6px 18px 0 0;padding:6px 0;font-weight:600;overflow-wrap:anywhere}.cq .wh2{color:var(--ink2);font-size:16px;padding-top:3px}.cq .mn{color:var(--mute);font-size:16px;text-align:right;padding-top:3px;white-space:nowrap}
+.cq li.past{opacity:.8}.cq li.on{background:linear-gradient(90deg,color-mix(in srgb,var(--mint) 20%,transparent),transparent)}.cq li.on:before{background:var(--mint)}.cq li.end1{border-bottom:1px solid var(--line)}.cq li.end1:before{display:none}
+@media screen and (max-width:700px){.cq .nw1{grid-template-columns:minmax(0,1fr)}.cq li{grid-template-columns:minmax(0,1fr) auto;padding:14px 0 15px 14px}.cq li:before{left:0}.cq .nm3{grid-column:1/-1;grid-row:2}.cq .wh2{grid-column:1/-1;grid-row:3}.cq .mn{grid-row:1;grid-column:2}.cq .str{gap:2px}}
+@media print{.cq{padding-top:4px}.cq .str{height:20px}.cq .nw1{display:none}.cq ol{margin-top:5px}.cq li{grid-template-columns:.75in minmax(0,1fr) 1.1in .5in;padding:3px 0 3px 8px;break-inside:avoid;gap:0 9px;opacity:1!important;background:none!important}.cq li:before{left:0;top:4px;bottom:4px;width:2.5px}.cq .tm,.cq button.tm{font-size:9.6pt;margin:0;min-height:0;text-decoration:none}.cq .nm3 b{font-size:9.6pt}.cq .nm3 p,.cq .wh2,.cq .mn,.cq .nm3 a{font-size:7.9pt;margin:0;padding:0;line-height:1.3}.cq .nm3 a{margin-right:10px}}
+""")
+def clock(b, lang, today, i):
+    w, m = SAY[lang], int(b["start"].split(":")[0]) * 60 + int(b["start"].split(":")[1])
+    o, strip, at = [], [], m
+    for x in b["parts"]:
+        c = f"--c:var({KIND_HUE.get(x.get('kind'), '--c1')})"
+        strip.append(f'<i style="--m:{x["min"]:g};{c}"></i>')
+        links = "".join(f'<a href="{E(q["url"])}" rel="noopener">{E(q["label"])}</a>' for q in x.get("links") or [])
+        o.append(f'<li style="{c}"><span class="tm">{HOUR(round(at))}</span><div class="nm3"><b>{E(x["name"])}</b>' + (f'<p>{E(x["note"])}</p>' if x.get("note") else "") + links + f'</div><span class="wh2">{E(x.get("who"))}</span><span class="mn">{num(x["min"])} {w["minutes"]}</span></li>')
+        at += x["min"]
+    o.append(f'<li class="end1"><span class="tm">{HOUR(round(at))}</span><div class="nm3"><b>{w["endsat"]}</b></div></li>')
+    js = """{const R=document.getElementById('c%s'),P=%s,T=%s,L=[...R.querySelectorAll('ol li')],Z=[...R.querySelectorAll('.str i')],N=R.querySelector('.nw1'),q=s=>N.querySelector(s),K='clock:'+document.title+P.date;let at=null,sh=0;
+const start=P.m.map((_,k)=>P.start+P.m.slice(0,k).reduce((a,b)=>a+b,0));start.push(P.start+P.m.reduce((a,b)=>a+b,0));
+const say=m=>{m=((Math.round(m)%%1440)+1440)%%1440;const h=Math.floor(m/60);return ((h+11)%%12+1)+':'+String(m%%60).padStart(2,'0')+(h<12?' am':' pm')};
+const now=()=>{let f;const o={year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'};try{f=new Intl.DateTimeFormat('en-US',P.tz?{...o,timeZone:P.tz}:o)}catch(e){f=new Intl.DateTimeFormat('en-US',o)}const v={};f.formatToParts(new Date()).forEach(p=>v[p.type]=p.value);return{d:v.year+'-'+v.month+'-'+v.day,m:+v.hour*60+ +v.minute+v.second/60}};
+try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.d===now().d){at=s.at;sh=s.sh}}catch(e){}
+const go=()=>{const t=now(),live=at!==null||t.d===P.date;let k=at;if(live&&k===null){k=start.findIndex((s,n)=>n<P.m.length&&t.m>=s&&t.m<start[n+1]);}
+L.forEach((e,n)=>{e.querySelector('.tm').textContent=say(start[n]+(at!==null&&n>=at?sh:0));e.classList.toggle('on',live&&n===k);e.classList.toggle('past',live&&k>=0&&n<k)});Z.forEach((e,n)=>{e.classList.toggle('on',live&&n===k);e.classList.toggle('past',live&&k>=0&&n<k)});
+const soon=live&&k<0&&t.m<start[0];N.hidden=!live||(k<0&&!soon);if(N.hidden)return;
+if(soon){const d=Math.ceil(start[0]-t.m);q('.lab1').textContent=T.then_;q('.big1').textContent=P.n[0];q('.cnt').className='cnt';q('.cnt').textContent=T.startsin.replace('{a}',d>90?Math.floor(d/60)+' h '+d%%60+' min':d+' min');q('.nx1').textContent='';q('.st2').textContent='';q('.btn').hidden=true;return}
+const left=Math.ceil(start[k+1]+sh-t.m),c=q('.cnt');q('.lab1').textContent=T.now_;q('.big1').textContent=P.n[k];c.textContent=(left>=0?T.minleft:T.over_).replace('{a}',Math.abs(left));c.className='cnt'+(left<0?' ov1':'');q('.nx1').textContent=k+1<P.n.length?T.then_+': '+P.n[k+1]+', '+say(start[k+1]+sh):T.endsat+': '+say(start[k+1]+sh);
+const s=Math.round(sh);q('.st2').textContent=at===null?'':t.d!==P.date&&P.date?'':!s?T.ontime:(s>0?T.lateby:T.early).replace('{a}',Math.abs(s));q('.btn').hidden=at===null};
+const keep=()=>{try{localStorage.setItem(K,JSON.stringify({d:now().d,at,sh}))}catch(e){}go()};
+L.slice(0,-1).forEach((e,n)=>{const s=e.querySelector('.tm'),b=document.createElement('button');b.type='button';b.className='tm';b.title=T.starthere;b.setAttribute('aria-describedby','h%s');b.textContent=s.textContent;s.replaceWith(b);b.onclick=()=>{at=n;sh=now().m-start[n];keep();N.scrollIntoView({block:'nearest'})}});
+q('.btn').onclick=()=>{at=null;sh=0;keep()};go();setInterval(go,5000);if(!N.hidden&&innerWidth<701)R.scrollIntoView()}
+""" % (i, script_json({"m": [x["min"] for x in b["parts"]], "n": [x["name"] for x in b["parts"]], "start": m, "date": b.get("date") or "", "tz": b.get("tz") or ""}), script_json({k: w[k] for k in ("now_", "then_", "minleft", "over_", "ontime", "lateby", "early", "endsat", "startsin", "starthere")}), i)
+    return (f'<div class="cq" id="c{i}"><span class="vh" id="h{i}">{w["starthere"]}</span><div class="str" aria-hidden="true">{"".join(strip)}</div><div class="nw1" hidden><span class="lab1"></span><b class="big1"></b><b class="cnt"></b><span class="nx1"></span><div class="bt1"><span class="st2"></span><button type="button" class="btn">{w["reset"]}</button></div></div><ol>{"".join(o)}</ol></div>'), w["clock"], js
+
+
+@draws("board", """
+.bo{padding-top:24px;columns:3 290px;column-gap:clamp(26px,4vw,56px);overflow-wrap:break-word}.bo section{break-inside:avoid;margin:0 0 30px}.bo h3{margin:0 0 6px;font-size:16px;font-weight:600;letter-spacing:-.005em;color:var(--ink2);padding-bottom:7px;border-bottom:1px solid var(--line)}.bo ul{list-style:none;margin:0;padding:0}.bo li{padding:6px 0;color:var(--ink2);font-size:16px;line-height:1.3}.bo li b{display:block;font-family:var(--fh);font-weight:620;letter-spacing:-.022em;line-height:1.14;color:var(--ink);font-size:calc(17px + var(--v) * 17px)}
+.bo i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:7px 5px 0 0;background:var(--mute)}.bo li.pk1{position:relative;isolation:isolate;padding:14px 0 15px}.bo li.pk1:before{content:"";position:absolute;inset:0 -14px;border-radius:var(--r2);z-index:-1;background:linear-gradient(110deg,color-mix(in srgb,var(--fill) 34%,transparent),color-mix(in srgb,var(--blue) 18%,transparent));box-shadow:0 0 70px -18px color-mix(in srgb,var(--cyan) var(--gl),transparent)}.bo li.pk1 b{font-size:calc(22px + var(--v) * 16px);font-weight:690;letter-spacing:-.032em}.bo li.pk1 i{background:var(--fill);box-shadow:0 0 14px color-mix(in srgb,var(--cyan) var(--gl),transparent)}
+@media screen and (max-width:700px){.bo{columns:1}.bo li.pk1:before{inset:0 -10px}}
+@media print{.bo{padding-top:5px;columns:3;column-gap:20px}.bo section{margin-bottom:9px}.bo h3{font-size:8pt;margin:0 0 1px;padding-bottom:1px}.bo li{font-size:8.2pt;padding:1.5px 0}.bo li b{font-size:calc(8.6pt + var(--v) * 4pt)}.bo li.pk1{padding:3px 0}.bo li.pk1 b{font-size:calc(9.6pt + var(--v) * 5pt)}.bo li.pk1:before{inset:0 -6px;border-radius:5px;box-shadow:none}.bo i{width:5px;height:5px;margin:2px 3px 0 0}}
+""")
+def board(b, lang, today, i):
+    w, every = SAY[lang], [x for g in b["groups"] for x in g["ideas"]]
+    most = max([x.get("votes") or 0 for x in every] or [0])
+    heat = lambda g: (max(bool(x.get("pick")) for x in g["ideas"]), max(x.get("votes") or 0 for x in g["ideas"]))
+    o = ['<div class="bo">']
+    for g in sorted(b["groups"], key=heat, reverse=True):
+        o.append(f'<section><h3>{E(g["name"])}</h3><ul>')
+        for x in sorted(g["ideas"], key=lambda x: (not x.get("pick"), -(x.get("votes") or 0))):
+            v = int(x.get("votes") or 0)
+            dots = f'<span aria-hidden="true">{"<i></i>" * v}</span><span class="vh">{v}</span>' if v else ""
+            o.append(f'<li class="{"pk1" if x.get("pick") else ""}" style="--v:{v / most if most else 0:.2f}">' + (f'<b>{E(x["name"])}</b>' if v or x.get("pick") else E(x["name"])) + dots + "</li>")
+        o.append("</ul></section>")
+    return "".join(o) + "</div>", w["board"] if most else w["board0"], ""
 # ------------------------------------------------------------------------------------------------ what customers will read, and six pictures for the selling tools
 # Self-contained: its fields, its words, its checks and its drawings are all here.
 PLACES = ("site", "emails", "social", "ads", "video", "events")
@@ -1472,13 +1821,13 @@ BLOCKS.update({
 PICTURES += ("preview", "campaigns", "call", "proof", "compass", "circle")
 SAY["en"].update(st_page="Draft. Not published", st_email="Draft. Not sent", st_text="Draft. Not sent", st_post="Draft. Not posted", st_ad="Draft. Not running", st_letter="Draft", gap1="One thing is still to fill in. It is marked in the text.", gapn="{} things are still to fill in. They are marked in the text.", nokit="Shown plain, because there is no Brand Kit yet.",
     whole="Copy it all", orpart="or one part:", headl="Headline", inbox="What they see before they open it", opened="What they read", onphone="On a phone", oncomp="On a computer", fold="A phone shows about this much first", mail="Name and email", soon="Not written yet",
-    yesl="Yes", nol="No", mapped="Planned. No messages yet", written="Written. Not built", built="Built. Not tested", verified="Tested. Not sending yet", live="Sending now", bel="What they come to believe", day="Day {}", email="Email", text="Text", calls="Call", task="To do", ends2="Still a no", camp="Down the middle is a yes. Each branch is what happens after a no. A dashed branch is not running yet.", tagin="Starts on", tagout="Stops on", from0="They come in",
+    yesl="Yes", nol="No", mapped="Planned. No messages yet", written="Written. Not built", built="Built. Not tested", verified="Tested. Not sending yet", live="Sending now", bel="What they come to believe", dayn="Day {}", email="Email", text="Text", calls="Call", task="To do", ends2="Still a no", camp="Down the middle is a yes. Each branch is what happens after a no. A dashed branch is not running yet.", tagin="Starts on", tagout="Stops on", from0="They come in",
     startc="Start the call", endc="End the call", nextc="Next", backc="Back", ifsay="If they say", stagen="Stage {} of {}", goalc="What this part is for", keysc="On a keyboard, the arrow keys move between stages.",
     named="Use with their name", anonymous="Use without their name", pending="Asked. No answer yet", noanswer="No reply. Do not use", declined="They said no. Never use", withdrawn="They took it back. Never use", site="Website", emails="Emails", social="Social", ads="Ads", video="Video", events="Events", okuse="yes", nouse="no", typical="Say beside it", typ0="The number stays out until you know what most clients get", disc="Say so when you use it", placed="Used in", proofk="A light means the client said yes to that place. No light means it is not allowed there.", norep="Not used anywhere yet",
     drain="What drains you", spark="What lights you up", values="What you will not trade", genius="What you do best", blind="What to watch for", compassk="The light points where you said you are going.", none1="Nobody here yet", sent="Done", circlek="The people who know you best are nearest the light. Start there.")
 SAY["es"].update(st_page="Borrador. Sin publicar", st_email="Borrador. Sin enviar", st_text="Borrador. Sin enviar", st_post="Borrador. Sin publicar", st_ad="Borrador. Sin activar", st_letter="Borrador", gap1="Falta completar una cosa. Está marcada en el texto.", gapn="Faltan {} cosas por completar. Están marcadas en el texto.", nokit="Se muestra sin estilo porque todavía no hay un Brand Kit.",
     whole="Copiar todo", orpart="o una parte:", headl="Título", inbox="Lo que ven antes de abrirlo", opened="Lo que leen", onphone="En un teléfono", oncomp="En una computadora", fold="Un teléfono muestra más o menos hasta aquí", mail="Nombre y correo", soon="Sin escribir todavía",
-    yesl="Sí", nol="No", mapped="Planeada. Sin mensajes todavía", written="Escrita. Sin armar", built="Armada. Sin probar", verified="Probada. Sin enviar todavía", live="Enviando ahora", bel="Lo que llegan a creer", day="Día {}", email="Correo", text="Mensaje", calls="Llamada", task="Tarea", ends2="Si sigue el no", camp="Por el centro va el sí. Cada rama es lo que pasa después de un no. Una rama punteada todavía no está activa.", tagin="Empieza con", tagout="Termina con", from0="Por aquí entran",
+    yesl="Sí", nol="No", mapped="Planeada. Sin mensajes todavía", written="Escrita. Sin armar", built="Armada. Sin probar", verified="Probada. Sin enviar todavía", live="Enviando ahora", bel="Lo que llegan a creer", dayn="Día {}", email="Correo", text="Mensaje", calls="Llamada", task="Tarea", ends2="Si sigue el no", camp="Por el centro va el sí. Cada rama es lo que pasa después de un no. Una rama punteada todavía no está activa.", tagin="Empieza con", tagout="Termina con", from0="Por aquí entran",
     startc="Empezar la llamada", endc="Terminar la llamada", nextc="Siguiente", backc="Atrás", ifsay="Si te dicen", stagen="Etapa {} de {}", goalc="Para qué sirve esta parte", keysc="En un teclado, las flechas cambian de etapa.",
     named="Úsalo con su nombre", anonymous="Úsalo sin su nombre", pending="Pedido. Sin respuesta", noanswer="No respondió. No lo uses", declined="Dijo que no. Nunca lo uses", withdrawn="Lo retiró. Nunca lo uses", site="Sitio web", emails="Correos", social="Redes", ads="Anuncios", video="Video", events="Eventos", okuse="sí", nouse="no", typical="Dilo al lado", typ0="El número se queda fuera hasta saber qué logra la mayoría", disc="Dilo cuando lo uses", placed="Usado en", proofk="Una luz significa que el cliente dijo que sí a ese lugar. Sin luz, ahí no se permite.", norep="Todavía no se usa en ningún lugar",
     drain="Lo que te agota", spark="Lo que te enciende", values="Lo que no negocias", genius="Lo que mejor haces", blind="Con qué tener cuidado", compassk="La luz apunta hacia donde dijiste que vas.", none1="Nadie aquí todavía", sent="Hecho", circlek="Quienes mejor te conocen están más cerca de la luz. Empieza por ahí.")
@@ -1642,7 +1991,7 @@ def campaigns(b, lang, today, i):
     w, o = SAY[lang], [f'<ol class="cg"><li class="in0">{E(b.get("start") or SAY[lang]["from0"])}</li>']
     for x in b["campaigns"]:
         ms = x.get("messages") or []
-        li = "".join(f'<li class="{m["kind"]}"><i></i><span>{w["day"].format(num(m["day"])) + ", " if m.get("day") is not None else ""}{(w["calls"] if m["kind"] == "call" else w[m["kind"]]).lower() if m.get("day") is not None else w["calls"] if m["kind"] == "call" else w[m["kind"]]}</span>{E(m["name"])}' + (f'<small>{E(m["note"])}</small>' if m.get("note") else "") + "</li>" for m in ms)
+        li = "".join(f'<li class="{m["kind"]}"><i></i><span>{w["dayn"].format(num(m["day"])) + ", " if m.get("day") is not None else ""}{(w["calls"] if m["kind"] == "call" else w[m["kind"]]).lower() if m.get("day") is not None else w["calls"] if m["kind"] == "call" else w[m["kind"]]}</span>{E(m["name"])}' + (f'<small>{E(m["note"])}</small>' if m.get("note") else "") + "</li>" for m in ms)
         li += f'<li class="zz"><i></i><span>{w["ends2"]}</span>{E(x["no"])}</li>' if x.get("no") else ""
         tg = " &middot; ".join(f"{w[k]} <code>{E(x[v])}</code>" for k, v in (("tagin", "in"), ("tagout", "out")) if x.get(v))
         o.append(f'<li class="cp {x["status"]}"><i class="dm"></i><div class="sw1"><b>{E(x["point"])}</b><span>{E(x["name"])}</span><em>{w[x["status"]]}</em></div><div class="bn"><span class="nn">{w["nol"]}</span>' + (f'<p class="bl"><small>{w["bel"]}</small>{E(x["belief"])}</p>' if x.get("belief") else "") + (f'<ol class="ms">{li}</ol>' if li else "") + (f'<p class="tg">{tg}</p>' if tg else "") + f'</div><span class="yy">{w["yesl"]}</span></li>')
@@ -1872,6 +2221,8 @@ def main(argv=None):
     if a.cmd == "fields":
         print("\n".join([a.block] + fields_of(dict(FRAME, **BLOCKS[a.block])) if a.block else ["page"] + fields_of(PAGE) + ["  picture: needed, one of: " + ", ".join(PICTURES), "  sections: optional, a list of up to 20 blocks, each with a title: " + ", ".join(BLOCKS)]))
         return 0
+    global HERE
+    HERE = Path(a.file).resolve().parent
     d, fix = read(a.file)
     look, theme, kit = [], None, None
     if not fix:
