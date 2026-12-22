@@ -402,7 +402,8 @@ SAY = {"en": dict(gap="Missing", next="Build this next", up="Moves them up", lad
                   open="Open", seat="seat", seats="seats", held="Who sits where", of="of",
                   goal="Goal", none="No number yet", nogoal="No goal set", first="First week: a trend needs two", scores="Each line runs from the oldest week to the latest. The dashed line is the goal. Red is the wrong side of it.", scores0="Red is the wrong side of the goal.",
                   today="Today", late="Not marked done", done="Done", to="to", pathd="Spaced by date.", pathg="In date order. A wider gap is a longer wait.", patho="In order, spaced evenly.", pathl="In date order.",
-                  for_="For", against="Against", unsure="Not decided", call="The call", unless="What would change it", debate="Each light is one voice. The beam leans toward the side with more of them.",
+                  for_="For", against="Against", unsure="It depends", still="undecided", call="The call", unless="What would change it", debate="Each light is one voice. The beam leans toward the side with more of them.", level="Each light is one voice. The beam is level: as many for it as against it.", mid="A light over the middle has not picked a side.",
+                  was="Started {}. Now {}.", callof="{}'s call", over="Overruled", yours="Your decision. This is the one that stands.", took="You agreed, so this one stands.", nodec="No decision recorded yet.", agree="Where they agree", split="Where they split", guess="A guess, not something anyone said",
                   all="All", showq="Show what people said about", before="Before", after="After", you="You", ring="The dashed ring is the open space around you, out to the nearest alternative.", map="Placed by judgment in this session, not measured.",
                   gets="What gets in the way", removes="What takes care of it", one="Bought one at a time", price="Price", hurts="What hurts now", trig="What makes them act", wants="What they want", nofor="Not a fit", words="In their words",
                   person="Round stop: a person does it.", auto="Square stop: it runs by itself.", ends="Ends here", spread="Each question is scored 1 to 5. More light is a better score.", total="Total", weigh="What matters most to you?", weighp="Count one question double and the order changes.", even="All the same", double="Count double", w1="First", w2="Second",
@@ -414,7 +415,8 @@ SAY = {"en": dict(gap="Missing", next="Build this next", up="Moves them up", lad
                   open="Vacante", seat="puesto", seats="puestos", held="Quién ocupa cada puesto", of="de",
                   goal="Meta", none="Sin número todavía", nogoal="Sin meta", first="Primera semana: una tendencia necesita dos", scores="Cada línea va de la semana más antigua a la última. La línea punteada es la meta. Rojo es el lado equivocado.", scores0="Rojo es el lado equivocado de la meta.",
                   today="Hoy", late="Sin marcar como hecho", done="Hecho", to="a", pathd="Espaciado por fecha.", pathg="En orden de fecha. Un espacio más ancho es una espera más larga.", patho="En orden, con espacios iguales.", pathl="En orden de fecha.",
-                  for_="A favor", against="En contra", unsure="Sin decidir", call="La decisión", unless="Qué la cambiaría", debate="Cada luz es una voz. La barra se inclina hacia el lado que tiene más.",
+                  for_="A favor", against="En contra", unsure="Depende", still="sin decidir", call="La decisión", unless="Qué la cambiaría", debate="Cada luz es una voz. La barra se inclina hacia el lado que tiene más.", level="Cada luz es una voz. La barra está pareja: tantas a favor como en contra.", mid="Una luz sobre el centro no eligió lado.",
+                  was="Empezó {}. Ahora está {}.", callof="La decisión de {}", over="No se siguió", yours="Tu decisión. Esta es la que vale.", took="Estuviste de acuerdo, así que esta es la que vale.", nodec="Todavía no hay una decisión anotada.", agree="En qué coinciden", split="En qué chocan", guess="Una suposición, no algo que alguien dijo",
                   all="Todo", showq="Muestra lo que dijeron sobre", before="Antes", after="Después", you="Tú", ring="El anillo punteado es el espacio libre a tu alrededor, hasta la alternativa más cercana.", map="Ubicados según el criterio de esta sesión, no medidos.",
                   gets="Lo que estorba", removes="Lo que lo resuelve", one="Comprado por separado", price="Precio", hurts="Lo que le duele hoy", trig="Lo que lo hace actuar", wants="Lo que quiere", nofor="No es para", words="En sus palabras",
                   person="Parada redonda: lo hace una persona.", auto="Parada cuadrada: funciona solo.", ends="Termina aquí", spread="Cada pregunta tiene una nota de 1 a 5. Más luz es mejor nota.", total="Total", weigh="¿Qué te importa más?", weighp="Cuenta una pregunta doble y el orden cambia.", even="Todas igual", double="Cuenta doble", w1="Primero", w2="Segundo",
@@ -434,8 +436,8 @@ BLOCKS = {      # a "!" marks what must be there
     "seats": {"seats!": L(1, 40, {"name!": S(80), "who": S(80), "does": L(0, 8, S(160)), "under": S(80)})},
     "scores": {"scores!": L(1, 15, {"name!": S(90), "now": NUM, "goal": NUM, "better": one("higher", "lower"), "unit": S(30), "history": L(0, 53, NUM), "owner": S(60), "note": S(200)})},
     "path": {"steps!": L(2, 30, {"name!": S(120), "on": DAY, "to": DAY, "when": S(40), "note": S(240), "done": BOOL, "now": BOOL})},
-    "debate": {"question": S(240), "voices!": L(2, 12, {"who!": S(80), "side!": SIDE, "says!": S(600)}), "verdict": {"call!": S(240), "because": S(600), "unless": S(400)}},
-    "voices": {"quotes!": L(1, 60, {"words!": S(900), "who": S(90), "source": S(120), "mark": S(200), "theme": S(40)}), "try": BOOL},
+    "debate": {"question": S(240), "voices!": L(2, 12, {"who!": S(80), "side!": SIDE, "says!": S(1500), "was": SIDE, "moved": S(400)}), "agree": S(500), "disagree": S(500), "verdict": {"by": S(60), "call!": S(700), "because": S(1200), "unless": S(600)}, "decision": {"agrees": BOOL, "call": S(700), "because": S(1200)}},
+    "voices": {"quotes!": L(1, 60, {"words!": S(900), "who": S(90), "source": S(120), "mark": S(200), "theme": S(40), "guess": BOOL}), "try": BOOL},
     "shift": {"rows!": L(1, 10, {"about": S(80), "before!": S(260), "after!": S(260)}), "before": S(60), "after": S(60)},
     "map": {"across!": {"low!": S(50), "high!": S(50)}, "up!": {"low!": S(50), "high!": S(50)}, "points!": L(2, 14, {"name!": S(60), "x!": NUM, "y!": NUM, "you": BOOL, "note": S(200)}), "basis": S(260)},
     "stack": {"layers!": L(2, 10, {"obstacle!": S(200), "name!": S(100), "what": S(300), "worth": VAL}), "price": VAL},
@@ -640,11 +642,24 @@ def more_path(b, w, c):
         c.add(f"{w} > steps", 'mark one step at most with "now": true')
 
 
+def more_debate(b, w, c):
+    d = b.get("decision")
+    if d and not d.get("agrees") and not d.get("call"):
+        c.add(f"{w} > decision", 'say what was decided ("call"), or "agrees": true when the call above stands')
+    if d and d.get("agrees") and not b.get("verdict"):
+        c.add(f"{w} > decision > agrees", 'there is no "verdict" to agree with')
+
+
+def more_portrait(b, w, c):
+    if b.get("words") and not b.get("source"):
+        c.look.append(f"{w} > words: no source. Only words a real client said go here. Say where they were said, or leave them out")
+
+
 def more_voices(b, w, c):
     for i, x in enumerate(b["quotes"]):
         if x.get("mark") and x["mark"] not in x["words"]:
             c.add(f"{w} > quotes {i + 1} > mark", "these exact words are not in the quote. Copy them from it")
-        if not x.get("source"):
+        if not x.get("source") and not x.get("guess"):
             c.look.append(f"{w} > quotes {i + 1}: no source. Say where it was said, or leave the quote out")
     if b.get("try") and len({x.get("theme") for x in b["quotes"] if x.get("theme")}) < 2:
         c.add(f"{w} > try", 'the control needs quotes with at least two different "theme" values')
@@ -1076,50 +1091,87 @@ def path(b, lang, today, i):
 
 @draws("debate", """
 .db{padding-top:10px}.db .q{font-family:var(--fh);font-size:clamp(20px,2.4vw,28px);font-weight:600;letter-spacing:-.02em;line-height:1.25;margin:10px 0 0;max-width:34ch;color:var(--ink);overflow-wrap:break-word}.db svg text{font:650 17px/1 var(--fb);fill:var(--ink)}.db svg.w text{font-size:21px}.db svg{overflow:visible}.db .sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,72px)}.db .sd{--c:var(--mint)}.db .sd.no{--c:var(--red)}.db .sd.un{--c:var(--gold);grid-column:1/-1;margin-top:20px}
-.db h3{margin:0;padding:12px 0 12px;font-size:clamp(24px,3vw,36px);letter-spacing:-.03em;font-weight:690;color:var(--c);border-top:3px solid var(--c)}.db .sd h3 small{font-size:.55em;font-weight:500;color:var(--ink2);letter-spacing:0;margin-left:8px}.db .v{padding:0 0 22px;overflow-wrap:break-word}.db .v b{display:block;font-size:15.5px;font-weight:600;color:var(--ink2)}.db .v p{margin:2px 0 0;font-size:clamp(18px,1.7vw,20px);line-height:1.42;color:var(--ink);text-wrap:pretty}.db .un .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 clamp(28px,5vw,72px)}
-.db .ver{margin:14px 0 24px;border-radius:var(--r);padding:clamp(20px,3vw,34px);background:linear-gradient(120deg,color-mix(in srgb,var(--cyan) 20%,transparent),color-mix(in srgb,var(--blue) 14%,transparent));overflow-wrap:break-word}.db .ver span{color:var(--ink2);font-size:16px}.db .ver b{display:block;font-family:var(--fh);font-size:clamp(25px,3.6vw,42px);line-height:1.1;letter-spacing:-.03em;font-weight:690;margin:4px 0 10px;text-wrap:balance}.db .ver p{margin:0;color:var(--ink2);max-width:74ch;font-size:18px}.db .ver p+p{margin-top:12px}.db .ver strong{color:var(--ink)}
-@media screen and (max-width:700px){.db .sides{grid-template-columns:minmax(0,1fr)}.db .sd.no{margin-top:10px}.db svg text{font-size:16px}}
-@media print{.db{padding-top:0}.db .q{font-size:11pt;max-width:none;margin:3px 0 0}.db svg.w{display:block!important;height:86px}.db h3{font-size:12pt;padding:3px 0}.db .v{padding-bottom:6px;break-inside:avoid}.db .v b{font-size:7.8pt}.db .v p{font-size:8.8pt;line-height:1.3;margin:0}.db .ver{padding:8px 12px;margin:4px 0 8px;break-inside:avoid}.db .ver span{font-size:7.8pt}.db .ver b{font-size:13.5pt;margin:0 0 2px}.db .ver p{font-size:8.6pt}.db .ver p+p{margin-top:3px}.db .sd.un{margin-top:4px}}
+.db h3{margin:0;padding:12px 0 12px;font-size:clamp(24px,3vw,36px);letter-spacing:-.03em;font-weight:690;color:var(--c);border-top:3px solid var(--c)}.db .sd h3 small{font-size:.55em;font-weight:500;color:var(--ink2);letter-spacing:0;margin-left:8px}.db .v{padding:0 0 22px;overflow-wrap:break-word}.db .v b{display:block;font-size:15.5px;font-weight:600;color:var(--ink2)}.db .v p{margin:2px 0 0;font-size:clamp(18px,1.7vw,20px);line-height:1.42;color:var(--ink);text-wrap:pretty}.db svg{margin-top:26px}.db .solo{grid-template-columns:minmax(0,1fr)}.db .solo .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 clamp(28px,5vw,72px)}.db .un .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 clamp(28px,5vw,72px)}
+.db .ver{margin:14px 0 24px;border-radius:var(--r);padding:clamp(20px,3vw,34px);background:linear-gradient(120deg,color-mix(in srgb,var(--cyan) 20%,transparent),color-mix(in srgb,var(--blue) 14%,transparent));overflow-wrap:break-word}.db .ver span{color:var(--ink2);font-size:16px}.db .ver b{display:block;font-family:var(--fh);font-size:clamp(25px,3.6vw,42px);line-height:1.1;letter-spacing:-.03em;font-weight:690;margin:4px 0 10px;text-wrap:balance}.db .ver b.lg{font-size:clamp(20px,2.3vw,26px);line-height:1.28;letter-spacing:-.018em;font-weight:620;text-wrap:pretty}.db .ver p{margin:0;color:var(--ink2);max-width:74ch;font-size:18px}.db .ver p+p{margin-top:12px}.db .ver strong{color:var(--ink)}
+.db .ver em{font-style:normal;font-weight:620;color:var(--ink);margin-left:12px;padding-left:12px;border-left:1px solid var(--mute)}.db .ver.was{background:none;border:1px dashed var(--mute);padding-top:18px;padding-bottom:18px}.db .ver.was>b{font-size:clamp(20px,2.4vw,27px);color:var(--ink2)}.db .ver.was p{font-size:16.5px}.db .ver.was em{color:var(--gold)}
+.db .v .mv{color:var(--ink2);font-size:16px;margin-top:8px;padding-left:14px;border-left:3px solid var(--cyan)}.db .v .mv strong{color:var(--ink)}
+.db .bt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px clamp(28px,5vw,72px);margin:8px 0 26px}.db .bt p{margin:0;color:var(--ink2);line-height:1.45;overflow-wrap:break-word}.db .bt b{display:block;font-family:var(--fh);font-size:20px;letter-spacing:-.018em;color:var(--ink);margin-bottom:3px}
+@media screen and (max-width:700px){.db .sides,.db .bt{grid-template-columns:minmax(0,1fr)}.db .sd.no{margin-top:10px}.db svg text{font-size:16px}}
+@media print{.db{padding-top:0}.db .q{font-size:11pt;max-width:none;margin:3px 0 0}.db svg.w{display:block!important;height:86px;margin-top:4px}.db h3{font-size:12pt;padding:3px 0}.db .v{padding-bottom:6px;break-inside:avoid}.db .v b{font-size:7.8pt}.db .v p{font-size:8.8pt;line-height:1.3;margin:0}.db .v .mv{font-size:8pt;margin-top:2px;padding-left:7px}.db .bt{gap:3px 20px;margin:2px 0 6px}.db .bt b{font-size:9pt;margin:0}.db .bt p{font-size:8.6pt}.db .ver{padding:8px 12px!important;margin:4px 0 8px;break-inside:avoid}.db .ver.was>b{font-size:10.5pt}.db .ver.was p{font-size:8.2pt}.db .ver span{font-size:7.8pt}.db .ver b{font-size:13.5pt;margin:0 0 2px}.db .ver p{font-size:8.6pt}.db .ver p+p{margin-top:3px}.db .sd.un{margin-top:4px}}
 """)
 def debate(b, lang, today, i):
     w, vs = SAY[lang], b["voices"]
     side = {k: [x for x in vs if x["side"] == k] for k in ("for", "against", "unsure")}
     lean = len(side["against"]) - len(side["for"])
-    small = {"the", "a", "an", "your", "our", "el", "la", "los", "las", "tu", "un", "una"}
-    init = lambda s: next((q[:2].capitalize() for q in re.findall(r"\w+", s) if q.lower() not in small), "?")
+    little = {"the", "a", "an", "your", "our", "el", "la", "los", "las", "tu", "un", "una"}
+    init = lambda s: (re.match(r"[A-Z]{2,4}\b", s) or [None])[0] or next((q[:2].capitalize() for q in re.findall(r"\w+", s) if q.lower() not in little), "?")      # "CFO, The Scorekeeper" is CFO
 
     def beam(cls, W, H, R):
+        n = max(len(side["for"]), len(side["against"]))
+        small, R = W < 600 and n > 3, min(R, (W / 2 - 14) / (n + .5) / 2.12)          # four on one side of a phone still stand apart
         cx, cy, half = W / 2, H * .62, W / 2 - R - 8
-        a = math.radians(max(-13, min(13, lean * 5)) * (1 if W > 600 else 1.15))
+        a = math.radians(max(-9, min(9, lean * 5)) * (1 if W > 600 else 1.15))
         P = lambda t: (cx + t * math.cos(a), cy + t * math.sin(a))
         (x0, y0), (x1, y1) = P(-half), P(half)
         glows = "".join(f'<radialGradient id="{q}{i}{cls}"><stop offset=".3" style="stop-color:var({col})" stop-opacity=".55"/><stop offset="1" style="stop-color:var({col})" stop-opacity="0"/></radialGradient>' for q, col in (("hf", "--mint"), ("ha", "--red")))
         o = [f'<svg class="{cls}" viewBox="0 0 {W} {H}" aria-hidden="true"><defs><linearGradient id="m{i}{cls}" gradientUnits="userSpaceOnUse" x1="{x0:.0f}" y1="0" x2="{x1:.0f}" y2="0"><stop style="stop-color:var(--mint)"/><stop offset=".46" style="stop-color:var(--mint)"/><stop offset=".54" style="stop-color:var(--red)"/><stop offset="1" style="stop-color:var(--red)"/></linearGradient>{glows}</defs>'
              f'<path d="M{cx} {cy + 5}L{cx + H * .26:.0f} {H}L{cx - H * .26:.0f} {H}Z" style="fill:var(--ink2)" fill-opacity=".22"/><path d="M{x0:.1f} {y0:.1f}L{x1:.1f} {y1:.1f}" stroke="url(#m{i}{cls})" stroke-width="8" stroke-linecap="round"/><circle cx="{cx}" cy="{cy}" r="10" style="fill:var(--hi)"/>']
+        under = len(o)
+        spots = {}
         for k, sg, col in (("for", -1, "--mint"), ("against", 1, "--red")):
             n = len(side[k])
             gap = min(R * 2 + 14, (half - R) / max(1, n))
             for j, x in enumerate(side[k]):
                 px, py = P(sg * (half - j * gap))
                 py -= R + 7
+                spots[id(x)] = px, py
                 o.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{R * 1.75:.0f}" fill="url(#h{k[0]}{i}{cls})" style="opacity:var(--gl)"/><circle cx="{px:.1f}" cy="{py:.1f}" r="{R}" style="fill:color-mix(in srgb,var({col}) 24%,var(--bg2));stroke:var({col})" stroke-width="3"/><text x="{px:.1f}" y="{py + 6:.1f}" text-anchor="middle">{E(init(x["who"]))}</text>')
-        return "".join(o) + "</svg>"
-    voice = lambda x: f'<div class="v"><b>{E(x["who"])}</b><p>{E(x["says"])}</p></div>'
-    o = ['<div class="db">' + (f'<p class="q">{E(b["question"])}</p>' if b.get("question") else "") + beam("w", 1120, 250, 34) + beam("n", 390, 176, 21) + '<div class="sides">']
+        n = len(side["unsure"])                 # nobody is put on a side they did not take: these stand over the middle
+        for j, x in enumerate(side["unsure"]):
+            px, py = cx + (j - (n - 1) / 2) * min(R * 2 + 12, (W - 40) / n), R + 5
+            o.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{R}" style="fill:color-mix(in srgb,var(--gold) 20%,var(--bg2));stroke:var(--gold)" stroke-width="3" stroke-dasharray="5 5"/><text x="{px:.1f}" y="{py + 6:.1f}" text-anchor="middle">{E(init(x["who"]))}</text>')
+            spots[id(x)] = px, py
+        slot = {"for": len(side["for"]), "against": len(side["against"])}
+        for x in vs:                            # a voice that changed its mind: the empty place it left, and the way it went
+            if x.get("was") and x["was"] != x["side"]:
+                ex, ey = spots[id(x)]
+                if x["was"] == "unsure":
+                    qx, qy = cx, R + 5
+                else:
+                    sg = -1 if x["was"] == "for" else 1
+                    qx, qy = P(sg * (half - slot[x["was"]] * (R * 2 + 14)))
+                    qy, slot[x["was"]] = qy - R - 7, slot[x["was"]] + 1
+                top, d = max(4, min(qy, ey) - H * .34), 1 if ex > qx else -1
+                a0, a1 = qx + d * R * .75, ex - d * R * .75
+                z1 = ey - R * .95
+                turn = math.atan2(z1 - top, (a1 - a0) * .25)
+                tip = "M" + "L".join(f"{u:.1f} {v:.1f}" for u, v in ((a1 - 13 * math.cos(turn - .5), z1 - 13 * math.sin(turn - .5)), (a1, z1), (a1 - 13 * math.cos(turn + .5), z1 - 13 * math.sin(turn + .5))))
+                o.insert(under, f'<g style="stroke:var(--ink2);fill:none" stroke-width="2.5"><circle cx="{qx:.1f}" cy="{qy:.1f}" r="{R}" stroke-dasharray="3 6"/><path d="M{a0:.1f} {qy - R * .8:.1f}C{a0 + (a1 - a0) * .25:.1f} {top:.1f} {a0 + (a1 - a0) * .75:.1f} {top:.1f} {a1:.1f} {ey - R * .95:.1f}" stroke-dasharray="3 6"/><path d="{tip}" stroke-linecap="round" stroke-linejoin="round"/></g>')
+        return "".join(o).replace("<text ", '<text style="font-size:13px" ') + "</svg>" if small else "".join(o) + "</svg>"
+    stand = {"for": w["for_"].lower(), "against": w["against"].lower(), "unsure": w["still"]}
+    voice = lambda x: f'<div class="v"><b>{E(x["who"])}</b><p>{E(x["says"])}</p>' + (f'<p class="mv"><strong>{w["was"].format(stand[x["was"]], stand[x["side"]])}</strong> {E(x.get("moved"))}</p>' if x.get("was") and x["was"] != x["side"] else "") + "</div>"
+    o = ['<div class="db">' + (f'<p class="q">{E(b["question"])}</p>' if b.get("question") else "") + beam("w", 1120, 250, 34) + beam("n", 390, 176, 21) + '<div class="sides' + ("" if side["for"] and side["against"] else " solo") + '">']
     for k, cls, t in (("for", "", w["for_"]), ("against", "no", w["against"]), ("unsure", "un", w["unsure"])):
         if side[k] or k != "unsure":
             o.append(f'<section class="sd {cls}"><h3>{t} <small>{len(side[k])}</small></h3><div class="vs">{"".join(voice(x) for x in side[k])}</div></section>')
     o.append("</div>")
-    v = b.get("verdict")
+    if b.get("agree") or b.get("disagree"):
+        o.append('<div class="bt">' + "".join(f"<p><b>{w[t]}</b>{E(b[k])}</p>" for k, t in (("agree", "agree"), ("disagree", "split")) if b.get(k)) + "</div>")
+    v, d, long = b.get("verdict"), b.get("decision") or {}, lambda t: ' class="lg"' if len(t) > 110 else ""
     if v:
-        o.append(f'<div class="ver"><span>{w["call"]}</span><b>{E(v["call"])}</b>' + (f'<p>{E(v["because"])}</p>' if v.get("because") else "") + (f'<p><strong>{w["unless"]}:</strong> {E(v["unless"])}</p>' if v.get("unless") else "") + "</div>")
-    return "".join(o) + "</div>", w["debate"], ""
+        who, mine = w["callof"].format(v["by"]) if v.get("by") else w["call"], d.get("call") and not d.get("agrees")
+        state = w["over"] if mine else w["took"] if d.get("agrees") else w["nodec"] if v.get("by") else ""
+        o.append(f'<div class="ver{" was" if mine else ""}"><span>{E(who)}' + (f'<em>{state}</em>' if state else "") + f'</span><b{long(v["call"])}>{E(v["call"])}</b>' + (f'<p>{E(v["because"])}</p>' if v.get("because") else "") + (f'<p><strong>{w["unless"]}:</strong> {E(v["unless"])}</p>' if v.get("unless") else "") + "</div>")
+    if d.get("call") and not (v and d.get("agrees")):
+        o.append(f'<div class="ver"><span>{w["yours"]}</span><b{long(d["call"])}>{E(d["call"])}</b>' + (f'<p>{E(d["because"])}</p>' if d.get("because") else "") + "</div>")
+    return "".join(o) + "</div>", (w["debate"] if lean else w["level"]) + (" " + w["mid"] if side["unsure"] else ""), ""
 
 
 @draws("voices", """
 .vo{padding-top:12px}.vo figure{margin:0;break-inside:avoid;overflow-wrap:break-word}.vo blockquote{margin:0;font-family:var(--fh);letter-spacing:-.022em;font-weight:560;line-height:1.24;color:var(--ink);text-wrap:pretty}.vo figcaption{color:var(--mute);font-size:15px;margin-top:9px;line-height:1.4}.vo figcaption b{color:var(--ink2);font-weight:600}
 .vo .one{padding:8px 0 clamp(26px,4vw,46px)}.vo .one blockquote{font-size:clamp(27px,4.5vw,50px);line-height:1.14;letter-spacing:-.032em;font-weight:620;max-width:24em}.vo .one blockquote.m{font-size:clamp(23px,3.1vw,34px);line-height:1.22}.vo .one blockquote.xl{font-size:clamp(19px,2.1vw,24px);line-height:1.38;letter-spacing:-.015em;font-weight:520;max-width:40em}.vo .rest{columns:3 290px;column-gap:clamp(28px,4vw,54px)}.vo .rest figure{padding:20px 0 22px;border-top:1px solid var(--line)}.vo .s blockquote{font-size:27px}.vo .m blockquote{font-size:22px}.vo .l blockquote{font-size:18.5px;letter-spacing:-.01em;line-height:1.4;font-weight:480}
 .vo mark{color:var(--ink);background:linear-gradient(transparent 58%,color-mix(in srgb,var(--tone) 31%,transparent) 58% 92%,transparent 92%);padding:0 .06em;margin:0 -.06em}
+.vo .rest .gs{border:1.5px dashed var(--gold);border-radius:var(--r2);padding:14px 18px 16px;margin:0 0 16px}.vo>.gs{border:1.5px dashed var(--gold);border-radius:var(--r2);padding:14px 18px 16px;margin:0 0 16px}.vo .gs blockquote{font-family:var(--fb);font-weight:450;font-size:18.5px!important;letter-spacing:0;line-height:1.4;color:var(--ink2)}.vo .gs figcaption{color:var(--gold)}
 .pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 20px;color:var(--ink2);font-size:16px}.pick .btn[aria-pressed=true]{background:var(--fill);color:var(--onfill);border-color:var(--fill)}.pick small{opacity:.8;font-size:14px;margin-left:5px}
 @media screen and (max-width:700px){.vo .s blockquote{font-size:24px}.vo .m blockquote{font-size:20px}.vo .l blockquote{font-size:17.5px}}
 @media print{.vo{padding-top:2px}.vo .one{padding:2px 0 9px}.vo .one blockquote,.vo .one blockquote.m{font-size:15pt;max-width:none}.vo .rest{columns:3;column-gap:18px}.vo .rest figure{padding:5px 0 7px}.vo .s blockquote,.vo .m blockquote{font-size:10pt}.vo .l blockquote{font-size:8.6pt;line-height:1.3}.vo figcaption{font-size:7.4pt;margin-top:2px}.vo figure[hidden]{display:block!important}}
@@ -1133,6 +1185,8 @@ def voices(b, lang, today, i):
         if x.get("mark"):
             t = t.replace(E(x["mark"]), f'<mark>{E(x["mark"])}</mark>', 1)
         n = len(x["words"])
+        if x.get("guess"):
+            return f'<figure class="gs {"s" if n < 80 else "m" if n < 190 else "l"}" data-th="{E(x.get("theme") or "")}"><blockquote>{t}</blockquote><figcaption>{w["guess"]}</figcaption></figure>'
         by = ", ".join(q for q in (f'<b>{E(x["who"])}</b>' if x.get("who") else "", E(x.get("source") or "")) if q)
         return f'<figure class="{"one" if first else "s" if n < 80 else "m" if n < 190 else "l"}" data-th="{E(x.get("theme") or "")}"><blockquote class="{"xl" if first and n > 380 else "m" if first and n > 170 else ""}">{lq}{t}{rq}</blockquote>' + (f"<figcaption>{by}</figcaption>" if by else "") + "</figure>"
     chips = js = ""

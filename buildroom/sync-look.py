@@ -31,7 +31,8 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 START, END = "# BEGIN page look", "# END page look"
 # The skills that carry show_page.py. Add a skill here and rebuild; nothing else hands it over.
-SHOW = ["buildroom-ops-dashboard"]
+SHOW = ["buildroom-ops-dashboard",
+        "buildroom-boardroom"]
 
 
 def names(src):
