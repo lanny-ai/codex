@@ -138,6 +138,8 @@ def house_rule_tests():
     for p in own_files():
         t = rd(p)
         name = str(p.relative_to(SK))
+        # The page look is copied in whole from shared/look and tested there; a page's style sheet is not prose.
+        t = re.sub(r"<style>.*?</style>", "", re.sub(r"# BEGIN page look\n.*?\n# END page look", "", t, flags=re.S), flags=re.S)
         dashes = sorted(set(DASH_CHARS.findall(t)))
         check("no Unicode dash of any kind: {}".format(name), not dashes, [hex(ord(c)) for c in dashes])
         if p.suffix != ".py":
@@ -1104,6 +1106,12 @@ def today_tests():
         check("today: the one thing with why it pays, its source, first step and start", all(x in page for x in (
             "Call the three people", "Why it pays", "$1,500 a seat (from your Business File, prices).", "First step", "9:00 am", "at my desk"))
               and "(§3)" not in page)
+        band = page.split('<div class="band"')[1].split('<div class="hrs"')[0] if '<div class="band"' in page else ""
+        d0 = json.loads((w / dayf).read_text(encoding="utf-8"))
+        timed = [e for e in d0["events"] if not e.get("all_day")]
+        check("today: the picture is the day to scale: one bar for every block and timed event, the one thing marked, and nothing else drawn",
+              band.count('class="top1"') == sum(b["task"] == d0["top"]["id"] for b in d0["blocks"]) and band.count('class="fo"') + band.count('class="ev"') + band.count('class="top1"') == len(d0["blocks"]) + len(timed)
+              and re.search(r"<h1[^>]*>Call the three people", page) is not None, band[:600])
         check("today: calendar titles are escaped (no script from a title, quotes kept as text)",
               "&lt;script&gt;alert(&#x27;x&#x27;)&lt;/script&gt;" in page and "<script>alert" not in page and "&quot;Board&quot;" in page)
         check("today: a meeting with others says it is not changed by Command Day",
@@ -1118,7 +1126,7 @@ def today_tests():
               and "Copy the prep words for meeting 2, at 2pm" in page and "Lunch&quot;" not in page.split('id="meetings"')[1].split("</section>")[0]
               and page.split('id="meetings"')[1].count('<li class="prep">') == len(re.findall(r"With others, not changed", page)), txt)
         later = page.split('id="later"')[1].split("</section>")[0] if 'id="later"' in page else ""
-        check("today: later is collapsed with a neutral count", "<details>" in later and "<details open" not in later
+        check("today: later is collapsed with a neutral count", later.count("<details") == 1 and not re.search(r"<details[^>]* open", later)
               and "2 things, out of sight until you want them" in later)
         page_static(page, "today")
         page_browser(out, "today")
@@ -1158,6 +1166,7 @@ def today_tests():
         mo = (w / "command-day/CEO-Day-2027-01.html").read_text(encoding="utf-8") if code == 0 else ""
         check("CEO Day page: the priority with its lock dates, the boundary and the kill list", code == 0 and all(x in mo for x in (
             "Launch the spring workshop", "Locked on Jan 20 until Feb 19", "No new podcasts", "Stop:", "Cut:", "Copy your 30-day priority")), txt)
+        check("CEO Day page: the picture draws every day from the lock to its end, and only those", mo.split('<ol class="lockd"')[1].split("</ol>")[0].count("<li") == 31)
         page_static(mo, "CEO Day")
         page_browser(w / "command-day/CEO-Day-2027-01.html", "CEO Day")
         rec = json.loads((w / "command-day/months/2027-01.json").read_text(encoding="utf-8"))
@@ -2370,7 +2379,7 @@ def fb_page_tests():
     phone_next = re.findall(r"^- ([^\n]+?) at ", words.split("NEXT:")[1].split("\n\n")[0], re.M) if "NEXT:" in words else []
     check("UX-7: the words for the phone list Next in the same order as the card", card_next and [html_unescape(x) for x in card_next] == [html_unescape(x) for x in phone_next],
           (card_next, phone_next))
-    check("UX-7: the copy blocks use the page's sans font, and pre has a font", ".words{font:18px/1.55 var(--sans)" in page and "pre,code{font-family:var(--sans)}" in page)
+    check("UX-7: the copy blocks use the page's sans font, and pre has a font", ".words{font:18px/1.55 var(--fb)" in page and "pre,code{font-family:var(--fb)}" in page)
     check("UX-5: buttons say what they copy, never an inside id", "Copy the brief for Agent Forge" in page and "Copy the words to start the draft" in page
           and not re.search(r"Copy the (?:brief|phrase) for [WH]\d", page))
     check("UX-6: the demo page reads in plain words", not re.search(r"§\d|\b[WHB]\d\b|\bshadow\b|approve-each|\bai-now\b", text),
@@ -2883,7 +2892,7 @@ def fd_polish_tests():
         target = re.search(r'data-copy="([^"]+)" aria-label="Copy your 30-day priority"', ceo)
         check("note 6: the CEO Day copy button copies only the priority text (its own id, used once)",
               target and ceo.count('id="{}"'.format(target.group(1))) == 1
-              and re.search(r'<p class="words" id="{}">Fill the January group</p>'.format(target.group(1)), ceo), target and target.group(1))
+              and re.search(r'<p hidden id="{}">Fill the January group</p>'.format(target.group(1)), ceo), target and target.group(1))
     finally:
         shutil.rmtree(str(w), ignore_errors=True)
     # note 6: START-HERE has the Command Day phrase row; note 7: clearly made-up names everywhere in the demo, example and tests

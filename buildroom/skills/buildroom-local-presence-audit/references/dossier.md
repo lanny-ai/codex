@@ -4,18 +4,20 @@
 
 ## Two styles
 
-- **`--style classified`** (default): the dark "dossier" look, with a confidential header and a stamp. It is theater, and it works when the member is opening a conversation: it makes an owner feel researched. The content is the same.
-- **`--style plain`**: a clean report in the member's colors. Fill `prepared_by.accent`, `.ink` and `.paper` with six-digit color codes from the member's brand kit (`Design/System/tokens.json`); anything left empty uses a neutral default. Choose this for an owner who would find the spy look silly, and for regulated trades.
+Both wear the member's own brand and neither names Build Room: `prepared_by.accent`, `.ink`, `.paper` and the logos, plus the typefaces when their brand kit (`Design/System/tokens.json`) is in the folder.
+
+- **`--style classified`** (default): the member's brand after dark, titled a dossier and marked "Eyes only". It is theater, and it works when the member is opening a conversation: it makes an owner feel researched. The content is the same.
+- **`--style plain`**: the same page in daylight, on the member's own background. Anything left empty uses a neutral default. Choose this for an owner who would find the spy look silly, and for regulated trades.
 
 Ask the member which they want. Do not choose for them.
 
 ## Two views
 
-- **`--view client`** (default) is for the owner. From the top: a ring showing how many of the checks made are in place, the count of gaps, and the one fix to start with; the customer's path as five tiles with a dot for every check; what is working (strengths come first, because an owner is reading about their life's work); the four fixes worth making first, each with what was seen and an impact marker; review counts side by side with nearby rivals as bars; a tile for each AI answer; every check, folded away by area; and the twelve-month plan. It never names a Build Room tool.
-- **The headline is the business's own name.** People look for their own name first; the report's title sits under it.
-- **The twelve-month plan** is a grid of twelve month cards from `audit.py plan`, each with what will be done that month. Under it, if the member gave them, two price cards: month by month, and the full year. The prices are the member's own words; the tool never works out a discount or a saving.
+- **`--view client`** (default) is for the owner. From the top: the business's name with what is working and what is worth fixing; the street, five shops for the five questions a nearby customer asks, with one window for every check; the numbers a customer sees first; what is working (strengths come first, because an owner is reading about their life's work), beside their own website on a phone; the four fixes worth making first, each with what was seen and its impact; review counts side by side with nearby rivals; the question put to the AI tools and who each one named; every check, folded away by area; and the twelve-month plan. It never names a Build Room tool.
+- **The headline starts with the business's own name,** then what is right, then what is wrong. People look for their own name first.
+- **The twelve-month plan** runs along one line, month by month, from `audit.py plan`, each with what will be done that month. Under it, if the member gave them, two prices: month by month, and the full year. The prices are the member's own words; the tool never works out a discount or a saving.
 - For the bars, record the business's own `business.rating` and `business.reviews` with `rating_source` and `rating_on`, and each rival's figures the same way. A rival with no review count gets no bar: nothing is drawn from a guess.
-- Every graphic is drawn from the counts in the audit. The ring is checks in place out of checks made. It is not a score and must never be described as one.
+- Every picture is drawn from the counts in the audit. In the street a lit window is a check in place, a broken red one needs work, and a dark one was not checked. It is a count, not a score, and must never be described as one.
 - **`--view member`** is the member's worksheet, saved beside the audit as `worksheet.html`. Each opportunity adds "Fix it with: say ..." and the tool, or "No Build Room tool yet" for a gap. It is never published and never sent to the owner. `publish.py` refuses a folder that contains one.
 
 ## Making it personal
@@ -27,7 +29,7 @@ All optional. The page is complete without any of them, and `audit.py check` ref
 | `business.screenshot` | The business's own home page inside a phone frame, beside the numbers that were seen. Take it with `site_shot.mjs`; the file sits in the audit's folder. |
 | `prepared_by.video` | A recorded message near the top, embedded from YouTube, Loom or Vimeo. Only those three are embedded. |
 | `prepared_by.cta_label`, `prepared_by.cta_url` | One button at the end. The address starts with `https://`, `mailto:` or `tel:`. |
-| `prepared_by.logo`, `prepared_by.logo_dark` | The member's logo in the footer: the dark-background version is used on the classified style. Filled in from the brand kit by `new` and `preparer`, which copy the files into the audit's folder. |
+| `prepared_by.logo`, `prepared_by.logo_dark` | The member's logo, at the top and the foot: the dark-background version is used on the classified style. Filled in from the brand kit by `new` and `preparer`, which copy the files into the audit's folder. |
 | `prepared_by.name`, `.contact`, `.accent`, `.ink`, `.paper` | Filled in from the member's Business File and brand kit when those are in the working folder. Anything the member typed by hand is kept. |
 | `business.photo`, `business.photo_credit` | A wide photo of the place above the name. The credit is required: a photo the member took, or one the owner supplied. A picture lifted from a Google profile, a review site or the business's own website is somebody else's work; do not use one without the owner's say-so. |
 | `published_url` | The page's full address once it is live. `publish.py --domain` fills it in. With it, a printed copy of the page and the one-page sheet carry a QR code back to the live page. |
@@ -36,7 +38,7 @@ Pictures are stored inside the page itself, so it is still one file that can be 
 
 ## The one-page sheet
 
-`audit.py leave AUDIT` writes `leave-behind.html` beside the audit: one Letter page on white, in the member's accent color, made to be printed and left on a counter. It never goes in the published folder. `leave_pdf.mjs` makes the PDF and reports `fits_one_page`; if it says false, shorten what was seen on the first three fixes. The QR code is drawn by `qr.py` on the member's computer: no outside service sees the address.
+`audit.py leave AUDIT` writes `leave-behind.html` beside the audit: one Letter page in the member's brand, with the same street, made to be printed and left on a counter. It never goes in the published folder. `leave_pdf.mjs` makes the PDF and reports `fits_one_page`; if it says false, shorten what was seen on the first three fixes. The QR code is drawn by `qr.py` on the member's computer: no outside service sees the address.
 
 ## Many at once, and the member's own list
 
@@ -44,7 +46,7 @@ Pictures are stored inside the page itself, so it is still one file that can be 
 
 ## What changed since last time
 
-`audit.py dossier NEW.json --since OLD.json` adds a section at the top: gaps closed, new gaps, and the review count and AI answers then and now. It compares only checks made in both audits, and refuses two audits whose business names differ. Use it for the re-audits the twelve-month plan sets at months 6 and 12.
+`audit.py dossier NEW.json --since OLD.json` puts the gaps closed in the headline and adds a section below the street: gaps closed, new gaps, and the review count and AI answers then and now. It compares only checks made in both audits, and refuses two audits whose business names differ. Use it for the re-audits the twelve-month plan sets at months 6 and 12.
 
 ## What is on the owner's page, and what is not
 

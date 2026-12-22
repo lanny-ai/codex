@@ -219,11 +219,20 @@ def main():
     code, out = op("build", led, page, "--words", wf, "--next", "Help me build my ideal client avatar")
     ph = page.read_text() if page.exists() else ""
     check("onepage: one self-contained page in the member's own words", code == 0 and ph.startswith("<!doctype html>") and "in your own words." in ph and "Owner-dentists &lt;with&gt; one or two locations" in ph
-          and not re.search(r'(src|href)="https?:', ph) and "@import" not in ph and "url(" not in ph, out)
+          and not re.search(r'(src|href)="https?:', ph) and "@import" not in ph and not re.search(r"url\((?!#)", ph), out)
     check("onepage: what a page or a guess said is never shown as theirs", "$9,999" not in ph and "fear of audits" not in ph)
     check("onepage: the three ways to say it are marked as drafted, each with a copy button", ph.count("Drafted for you") == 3 and ph.count('data-copy="w-') == 3 and "They are drafts" in ph)
     check("onepage: plain labels, what is open, one next step, and no promise", "What a client receives" in ph and "What comes next" in ph and "Help me build my ideal client avatar" in ph and "What they get" in ph
           and "out of 100" not in ph and "Still open" not in ph and "The next session works out who your best client is" in ph and "\u2014" not in ph and "\u2013" not in ph)
+    check("onepage: the picture holds who it is for and what they get, and nothing is dashed when both were said", "Who it is for" in ph and "stroke-dasharray" not in ph.split("<header")[1] and "You have not said yet." not in ph
+          and "You have told me 5 things" in ph)
+    write([dict(F(1, "1.what_i_do", "I walk dogs", "member", "said in session", "confirmed"))])
+    p1 = (op("build", led, page), page.read_text())[1]
+    check("onepage: a side nobody has spoken for is drawn dashed and says so, and one thing is called one thing", p1.count("You have not said yet.") == 2 and p1.split("<header")[1].count("stroke-dasharray") > 2
+          and "<h1>I walk dogs</h1>" in p1 and "one thing about your business" in p1 and "3 things" not in p1)
+    write([F(1, "1.what_i_do", "I " + "sand and refinish old floors, " * 6, "member", "said in session", "confirmed")])
+    check("onepage: a line too long to be a headline is kept whole in the picture, under the business's own name", (op("build", led, page), "<h1>Harbor Coaching, in your own words.</h1>" in page.read_text() and page.read_text().count("sand and refinish") == 6)[1])
+    write(mine)
     def wbad(change, expect):
         wf.write_text(json.dumps({**W, **change}))
         c, o = op("check", led, "--words", wf)
@@ -286,7 +295,7 @@ def main():
     pes = led.parent / "uno.html"
     ec, eo = op("build", led, pes, "--words", wf, "--next", "Construye mi base", "--why", "Esto llena el resto de tu Business File.", "--lang", "es")
     ph_es = pes.read_text() if pes.exists() else ""
-    check("onepage --lang es: the page is in Spanish, with the member's own words as they gave them", ec == 0 and '<html lang="es">' in ph_es and "Tu negocio en una página" in ph_es
+    check("onepage --lang es: the page is in Spanish, with the member's own words as they gave them", ec == 0 and '<html lang="es"' in ph_es and "Tu negocio en una página" in ph_es
           and "con tus propias palabras." in ph_es and ph_es.count("Redactado para ti") == 2 and "Qué hacer ahora" in ph_es and "Lo que sigue" in ph_es and "Construye mi base" in ph_es
           and "Dentistas dueños de su consultorio" in ph_es and "<p>Ninguna</p>" in ph_es and "Dos formas de decir a qué te dedicas" in ph_es, eo)
     check("onepage --lang es: none of the page's own English is left", not any(x in ph_es for x in ("Your business on one page", "in your own words", "Drafted for you", "What to do next",

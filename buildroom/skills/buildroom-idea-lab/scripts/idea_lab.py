@@ -24,6 +24,386 @@ import argparse, functools, html, json, os, re, stat, sys
 from datetime import date
 from pathlib import Path
 
+# BEGIN page look
+"""Page look: one look for every page the tools make. This file is the only place it is written.
+
+sync-look.py copies everything here between "# BEGIN page look" and "# END page look" in each script that makes a page.
+Change it here, never in a copy. Standard library only; a page fetches nothing and stands alone as one file.
+
+    page(title, body, lang, script, css, theme)   the finished file
+    brand("Design/System/tokens.json")            a theme from the owner's own Brand Kit, for pages their customers will see
+    brand("plain")                                a quiet neutral theme, for the same pages when there is no kit
+    hero, figs, moves, checklist, pieces, talk, answers, table, prose, footer   ready-made parts; each escapes what it is given
+"""
+import base64, colorsys, html, json, re
+from pathlib import Path
+
+E = lambda s: html.escape(str(s if s is not None else ""), quote=True)
+
+# ---- color: every value a page uses is a token, so one page can wear another brand and still read
+HUES = ("--c1", "--c2", "--c3", "--c4", "--c5", "--c6")      # people, lanes, series
+NIGHT = {"--bg": "#070a14", "--bg2": "#0b1020", "--ink": "#f3f6ff", "--ink2": "#c3cce4", "--mute": "#8f9bbb", "--line": "rgba(160,180,230,.16)", "--glass": "rgba(150,175,240,.065)",
+         "--cyan": "#5ce1ff", "--gold": "#ffc46b", "--red": "#ff6b61", "--mint": "#4df0b4", "--blue": "#5b6cff", "--field": "#121a33", "--hi": "#fff", "--onfill": "#070a14",
+         "--fill": "#5ce1ff", "--fill2": "#8b9bff", "--wash": "rgba(92,120,255,.24)", "--gl": "100%", "--halo": "30%",
+         "--c1": "#5ce1ff", "--c2": "#a99bff", "--c3": "#4df0b4", "--c4": "#ff9ac8", "--c5": "#ffa56b", "--c6": "#7fb0ff"}
+PAPER = {"--bg": "#fff", "--bg2": "#f6f8fd", "--ink": "#0b1020", "--ink2": "#2b3550", "--mute": "#566180", "--line": "#dbe1ef", "--glass": "#f1f4fb", "--red": "#c22a1f", "--cyan": "#1769c4",
+         "--gold": "#8a5a00", "--mint": "#08734f", "--blue": "#3546c9", "--field": "#fff", "--hi": "#0b1020", "--onfill": "#070a14", "--gl": "0%",
+         "--c1": "#1769c4", "--c2": "#6046c8", "--c3": "#08734f", "--c4": "#b02a72", "--c5": "#a4520e", "--c6": "#3a5fae"}
+INKED = dict(NIGHT, **{"--ink": "#fff", "--ink2": "#d5dcf0", "--mute": "#aab5d3", "--red": "#ff8a80", "--line": "rgba(160,180,230,.2)"})   # the hero, printed: dark on light paper
+SYSTEM = '-apple-system,"Segoe UI Variable Text","Segoe UI",system-ui,Roboto,Arial,sans-serif'
+HOUSE = {"screen": NIGHT, "paper": PAPER, "inked": INKED, "body": '"Inter","SF Pro Text",' + SYSTEM, "head": '"Inter Display","Inter Tight","SF Pro Display",' + SYSTEM.replace("Variable Text", "Variable Display"),
+              "weight": 700, "tight": "-.035em", "radius": "22px", "radius2": "14px", "scheme": "dark", "faces": "", "logo": "", "name": "", "kit": False}
+
+CSS = """
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--fb);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,.fig b,.res b,.do b,.tl b,.fh{font-family:var(--fh)}
+.bad{--tone:var(--red)}.warn{--tone:var(--gold)}.ok{--tone:var(--mint)}.calm{--tone:var(--cyan)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(70% 90% at 82% -10%,color-mix(in srgb,var(--tone) var(--halo),transparent),transparent 70%),radial-gradient(60% 80% at 0% 0%,var(--wash),transparent 70%),var(--bg2)}
+.in{max-width:1120px;margin:0 auto;padding:0 max(4vw,18px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px 16px;flex-wrap:wrap;color:var(--ink2);font-size:15px;padding:22px 0 0;overflow-wrap:anywhere}.top b{color:var(--ink)}
+.top .logo{display:block;max-height:56px;max-width:min(260px,62vw);width:auto;height:auto}.top .typed{font:var(--wh) 21px/1.2 var(--fh);color:var(--ink)}
+.rough{display:inline-block;border:1px solid var(--gold);color:var(--gold);font-weight:600;border-radius:99px;padding:5px 14px;margin:18px 0 0;font-size:15px}
+.answer{padding:clamp(26px,5vw,54px) 0 6px;max-width:900px;position:relative;z-index:1}
+.answer h1{font-size:clamp(34px,6.4vw,68px);font-weight:var(--wh);line-height:1.02;letter-spacing:var(--tight);margin:0 0 16px;text-wrap:balance;overflow-wrap:anywhere}.answer h1.long{font-size:clamp(30px,4.8vw,52px);line-height:1.06}
+.answer p{margin:0;font-size:clamp(17px,2vw,20px);line-height:1.5;color:var(--ink2);max-width:66ch;overflow-wrap:break-word}
+.stage{margin:0;position:relative}.stage svg{display:block;width:100%;height:auto}.n{display:none!important}
+.stage .area,.stage .edge{transition:d .25s}.key{color:var(--mute);font-size:14.5px;margin:0;padding:10px 0 18px}.stage:last-child{padding-bottom:30px}
+.figs{display:grid;grid-template-columns:repeat(var(--k,3),1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fig{padding:20px 22px 20px 0}.fig+.fig{border-left:1px solid var(--line);padding-left:22px}
+.fig span{color:var(--mute);font-size:14.5px;line-height:1.4;display:block;overflow-wrap:break-word}.fig b{overflow-wrap:anywhere;display:block;font-size:clamp(28px,4.2vw,46px);font-weight:650;line-height:1.1;letter-spacing:-.03em;margin:4px 0}.fig b.neg{color:var(--red)}.fig b.pos{color:var(--mint)}.fig b.mid{color:var(--gold)}.fig b.words{font-size:clamp(20px,2.4vw,27px);line-height:1.2;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3.2vw,34px);font-weight:680;letter-spacing:-.025em;line-height:1.12;margin:clamp(38px,5vw,60px) 0 16px;text-wrap:balance;overflow-wrap:anywhere}.sub{color:var(--ink2);margin:-6px 0 18px;max-width:68ch}
+.lab{border:1px solid color-mix(in srgb,var(--cyan) 32%,transparent);border-radius:var(--r);padding:clamp(18px,2.6vw,28px);margin-top:30px;background:linear-gradient(140deg,color-mix(in srgb,var(--cyan) 12%,transparent),color-mix(in srgb,var(--blue) 9%,transparent) 55%,transparent),var(--bg2);box-shadow:0 24px 70px -30px color-mix(in srgb,color-mix(in srgb,var(--cyan) var(--gl),transparent) 45%,transparent)}
+.lab h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,27px)}.lab>p{color:var(--ink2);margin:0 0 16px}
+.dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px 34px}
+.dials label{display:block;font-size:16px;color:var(--ink2)}.dials label b{float:right;color:var(--cyan);font-weight:650}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--blue),var(--cyan))}input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--cyan) 25%,transparent),0 0 22px var(--cyan)}input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--cyan) 25%,transparent)}
+select{font:600 17px/1.2 var(--fb);width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:0 14px;margin-top:8px}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:8px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px 28px;border-top:1px solid var(--line);margin-top:14px;padding-top:16px}.res span{display:block;color:var(--mute);font-size:14.5px}.res b{overflow-wrap:anywhere;font-size:30px;font-weight:650;letter-spacing:-.025em;line-height:1.15}.res b.neg{color:var(--red)}
+ol.do{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}@media(min-width:960px){ol.do:has(>li:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}}
+ol.do li{counter-increment:n;background:linear-gradient(160deg,color-mix(in srgb,var(--glass) 100%,transparent),transparent),var(--glass);border:1px solid var(--line);border-radius:calc(var(--r) - 2px);padding:20px 22px 20px 74px;position:relative;color:var(--ink2);overflow-wrap:break-word}
+ol.do b{display:block;color:var(--ink);font-size:21px;font-weight:660;line-height:1.2;letter-spacing:-.015em;margin-bottom:6px}ol.do small{display:block;color:var(--mute);font-size:14.5px;margin-top:8px}
+ol.do li:before{content:counter(n);position:absolute;left:22px;top:14px;font-family:var(--fh);font-size:44px;font-weight:700;line-height:1;letter-spacing:-.05em;color:transparent;background:linear-gradient(180deg,var(--hi),var(--cyan));-webkit-background-clip:text;background-clip:text}
+.sum{border-left:0;background:var(--glass);border-radius:16px;padding:16px 20px;margin:14px 0 0;color:var(--ink2)}.sum b{color:var(--ink)}
+.wrapx{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15.5px}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:500;font-size:14px;white-space:normal;vertical-align:bottom}th:first-child,td:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+tr.bad td{color:color-mix(in srgb,var(--red) 50%,var(--ink))}tr.bad td:last-child{color:var(--red);font-weight:700}td small{color:var(--mute);font-size:13.5px;margin-left:6px}
+.note{color:var(--mute);font-size:15px;margin:10px 0 0}ul.plain{margin:0;padding:0;list-style:none;columns:2 380px;column-gap:40px;color:var(--ink2);font-size:15.5px}ul.plain li{break-inside:avoid;padding:8px 0;border-bottom:1px solid var(--line)}
+footer{color:var(--mute);font-size:14.5px;padding:34px 0 48px;overflow-wrap:anywhere}footer b{color:var(--ink2);font-weight:600}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}[hidden]{display:none!important}a{color:var(--cyan)}
+.btn{font:600 15px/1.2 var(--fb);color:var(--ink);background:var(--glass);border:1px solid color-mix(in srgb,var(--cyan) 45%,transparent);border-radius:99px;min-height:44px;padding:0 18px;cursor:pointer}.btn:hover{background:color-mix(in srgb,var(--cyan) 16%,transparent)}.btn.done{border-color:var(--mint);color:var(--mint)}
+@media screen{html{color-scheme:var(--scheme)}}.p{display:none!important}
+@media(prefers-reduced-motion:no-preference){.edge.go{stroke-dasharray:1;animation:go 1.6s ease-out}.glow{animation:gl 3s ease-in-out infinite}@keyframes go{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes gl{50%{opacity:.35}}}
+@media screen and (max-width:700px){body{font-size:16.5px}.w{display:none!important}.n{display:block!important}svg.n{display:block!important}.figs{grid-template-columns:minmax(0,1fr)}.fig,.fig+.fig{border-left:0;padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);column-gap:14px;align-items:center}.fig+.fig{border-top:1px solid var(--line)}.fig b{grid-row:1/3;grid-column:2;font-size:29px;max-width:58vw}.fig b.words{font-size:18px;text-align:right}.wide{display:none}th,td{padding:9px 4px;font-size:13.5px}th{font-size:12.5px}td small{display:block;margin:0;font-size:12.5px}ol.do li{padding:18px 18px 18px 62px}ol.do li:before{left:18px;font-size:38px}}
+@page{size:letter;margin:.32in .42in}
+@media print{html{color-scheme:light}html,body{background:#fff}body{font-size:8.6pt;line-height:1.28;-webkit-print-color-adjust:exact;print-color-adjust:exact;zoom:.875}.in{max-width:none;padding:0}
+.hero{color:var(--ink);border-radius:14px}.hero .in{padding:0 18px}.top{padding:9px 0 0;font-size:8.5pt}.top .logo{max-height:30px}.top .typed{font-size:12pt}.answer{padding:9px 0 2px;max-width:none}.answer h1,.answer h1.long{font-size:21pt;margin-bottom:4px}.answer p{font-size:9.6pt;max-width:none}.rough{margin-top:5px;font-size:8.5pt;padding:1px 10px}
+.stage:last-child{padding-bottom:9px}.p{display:block!important}svg.w,.n{display:none!important}.key{padding:3px 0 6px;font-size:8pt}.figs{grid-template-columns:repeat(var(--k,3),1fr)}.fig,.fig+.fig{display:block;padding:5px 10px 5px 0;border-top:0}.fig+.fig{border-left:1px solid var(--line);padding-left:10px}.fig b{font-size:16pt;margin:0}.fig b.words{font-size:11pt}.fig span{font-size:8pt}
+.noprint,.lab,.btn{display:none!important}h2{font-size:12pt;margin:8px 0 4px;break-after:avoid}.sub{margin:0 0 5px;break-after:avoid}ol.do{grid-template-columns:1fr 1fr;gap:5px}ol.do li{padding:5px 9px 5px 32px;border-radius:9px;background:#f6f8fd;break-inside:avoid}ol.do b{font-size:9.4pt;margin:0}ol.do small{font-size:7.8pt;margin:0}ol.do li:before{left:10px;top:6px;font-size:15pt;background:none;color:var(--cyan)}.sum{padding:5px 10px;margin-top:5px;border-radius:8px}
+table{font-size:8.2pt}th,td{padding:1.5px 6px}th{font-size:7.8pt}tr{break-inside:avoid}tr.bad td{color:#7d1d16}td small{display:inline;font-size:7.8pt}.wide{display:table-cell}.note,ul.plain{font-size:7.8pt;margin-top:3px}ul.plain{columns:auto}ul.plain li{display:inline;border:0;padding:0;margin-right:4px}footer{font-size:7.8pt;padding:5px 0 0}}
+"""
+
+# The two money pages: a treemap, bars in steps, a price cut into its parts, and dots by week.
+CSS_MONEY = """
+.map{position:relative;width:100%;overflow:hidden;border-radius:22px}.map.w{aspect-ratio:1120/440}.map.n{aspect-ratio:360/480}
+.t{position:absolute;padding:3px}.t>div{height:100%;border-radius:14px;padding:12px 14px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.t span{font-size:15px;line-height:1.2;font-weight:560}.t b{display:block;font-size:clamp(19px,2.3vw,30px);letter-spacing:-.03em;line-height:1.05;font-weight:680}.t.big b{font-size:clamp(34px,5vw,62px)}.t.big span{font-size:19px}.t i{font-style:normal;white-space:nowrap;font-size:14px}
+.t.s>div{padding:7px 8px;border-radius:10px}.t.s span{font-size:12.5px;overflow-wrap:anywhere}.t.s b{font-size:17px}.t .one{font-size:12px;white-space:nowrap;margin:auto 0}.tl{display:grid;gap:10px}.tl div.r{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:4px 20px;align-items:center;color:var(--ink2)}.tl .bar{height:58px;position:relative}.tl .bar i{position:absolute;top:0;bottom:0;border-radius:12px}.tl .bar b{position:absolute;top:50%;transform:translateY(-50%);font-size:25px;font-weight:660;letter-spacing:-.025em;white-space:nowrap}
+.mix td{padding:0 0 14px!important}.mixbar{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden}.mixbar i{display:block}tr.has td{border-bottom:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink2);font-size:14.5px;margin:0 0 10px}.chips i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px;vertical-align:-1px}
+.dots{display:grid;grid-template-columns:minmax(84px,190px) repeat(13,minmax(0,1fr));align-items:stretch;font-size:15px;color:var(--ink2)}.dots>*{min-height:46px;display:flex;align-items:center;border-bottom:1px solid var(--line)}.dots .d{justify-content:center;font-size:12.5px;color:var(--mute);min-height:30px}.dots i{border-radius:50%;display:block;background:radial-gradient(circle at 35% 30%,#fff,var(--cyan) 45%,#4a62ff);flex:none}.dots .a i{background:radial-gradient(circle at 35% 30%,#ffe3e0,var(--red) 50%,#a11f3a)}.dots .bad{background:rgba(255,107,97,.13)}
+@media screen and (max-width:700px){.inside,.inside tbody{display:block}.inside tr{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.inside tr:first-child{display:none}.inside td{border:0;padding:3px 0;text-align:left;font-size:15px}.inside td:first-child{grid-column:1/-1;font-weight:600;font-size:16px}.inside td:before{content:attr(data-l);display:block;color:var(--mute);font-size:12.5px}.tl div.r{grid-template-columns:minmax(0,1fr)}.tl .bar{height:46px}.tl .bar b{font-size:21px}.dots{font-size:13px}.dots .skip{font-size:0}.dots .d{overflow:visible;white-space:nowrap}.t>div{padding:9px 10px;border-radius:11px}.t span{font-size:13.5px}.t i{font-size:12.5px}.t.big span{font-size:16px}}
+@media print{.map.w{display:block!important;aspect-ratio:auto;height:1.5in}.t{padding:1.5px}.t>div{padding:5px 8px;border-radius:7px}.t span,.t i,.t.big span{font-size:8pt}.t b{font-size:12pt}.t.big b{font-size:20pt}.flow,.mix,.chips,.t.s i{display:none!important}.t.s b{font-size:10pt}tr.has td{border-bottom:1px solid var(--line)}}
+"""
+
+# Working parts: things the owner does something with.
+CSS_WORK = """
+.ck{list-style:none;margin:0;padding:0}.ck li{border-bottom:1px solid var(--line)}.ck label{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 16px;padding:15px 0;cursor:pointer;color:var(--ink2);overflow-wrap:break-word}.ck b{color:var(--ink);font-weight:600;font-size:18px;line-height:1.35}.ck small{display:block;font-size:15px;color:var(--mute);margin-top:2px}
+.ck input{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--mute);border-radius:9px;display:grid;place-items:center;cursor:pointer}.ck input:checked{background:var(--mint);border-color:var(--mint)}.ck input:checked:before{content:"";width:15px;height:8px;border:solid var(--bg);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.ck li:has(:checked) b{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}.ckn{color:var(--ink2);font-weight:600;margin:0 0 6px;font-size:16px}.ck+h3{margin-top:28px}h3{font-size:20px;font-weight:650;letter-spacing:-.015em;margin:26px 0 6px;overflow-wrap:anywhere}
+.pcs{display:grid;gap:clamp(34px,4vw,52px)}.pc{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:16px 40px;align-items:start}.pc h3{margin:0 0 4px;font-size:23px;line-height:1.18}.pc .wh{color:var(--ink2);margin:0 0 14px;font-size:16px}.pc .bs{display:flex;flex-wrap:wrap;gap:10px}
+.sheet{background:#fff;color:#1b1f2a;border-radius:var(--r2);font:400 16.5px/1.55 -apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif;box-shadow:0 30px 80px -40px color-mix(in srgb,var(--cyan) var(--gl),#000);overflow:hidden;overflow-wrap:anywhere;border:1px solid rgba(20,30,60,.14)}.sheet .raw{white-space:pre-wrap;margin:0}
+.sheet .hd{padding:16px 24px 14px;border-bottom:1px solid #e3e7f0;color:#525c73;font-size:15px}.sheet .hd strong{display:block;color:#0f1420;font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em;margin-bottom:4px}.sheet .bd{padding:22px 24px 26px;max-width:70ch}.sheet>.bd>strong:first-child{display:block;font-size:22px;line-height:1.25;letter-spacing:-.015em;color:#0f1420;margin-bottom:8px}
+.tx{background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}.tx .raw{display:inline-block;max-width:min(100%,420px);background:#0b63ce;color:#fff;border-radius:22px 22px 22px 6px;padding:13px 18px;font-size:17px;line-height:1.42;box-shadow:0 20px 50px -26px color-mix(in srgb,var(--cyan) var(--gl),#000)}
+.po{max-width:560px}.po .wm{display:flex;gap:12px;align-items:center;padding:16px 20px 0;font-weight:650;color:#0f1420}.po .wm i{flex:none;width:44px;height:44px;border-radius:50%;background:#1f3a8a;color:#fff;display:grid;place-items:center;font:650 19px/1 inherit;font-style:normal}.po .wm small{display:block;font-weight:400;color:#525c73;font-size:14px}.po .bd{padding:12px 20px 18px}
+.pic{background:repeating-linear-gradient(135deg,#eef1f8 0 14px,#e6eaf4 14px 28px);color:#46506a;padding:44px 24px;font-size:15px;text-align:center}.adb{display:flex;gap:14px;align-items:center;justify-content:space-between;background:#f2f4f9;padding:14px 20px}.adb strong{font-size:17px;line-height:1.3;color:#0f1420}.adb u{flex:none;text-decoration:none;background:#1b1f2a;color:#fff;border-radius:8px;padding:9px 14px;font-weight:600;font-size:15px;max-width:45%}
+.pg .bar3{display:flex;gap:7px;padding:12px 16px;background:#eef1f7;border-bottom:1px solid #dfe4ee}.pg .bar3 i{width:11px;height:11px;border-radius:50%;background:#c3cad9}.pg .bd{padding:30px clamp(20px,4vw,44px) 36px}.pg .bd>strong:first-child{display:block;font-size:clamp(25px,3.2vw,36px);line-height:1.12;letter-spacing:-.025em;margin-bottom:12px;color:#0f1420}.pg u{display:inline-block;text-decoration:none;background:#1b1f2a;color:#fff;border-radius:10px;padding:13px 22px;font-weight:600;margin-top:20px}
+.said{color:var(--gold);font-size:15px;margin:10px 0 0}
+.tk{display:grid;gap:14px;max-width:900px}.tk .st{font:680 22px/1.2 var(--fh);letter-spacing:-.02em;margin:26px 0 2px;color:var(--ink);padding-top:22px;border-top:1px solid var(--line)}.tk .st:first-child{margin-top:0;padding-top:0;border-top:0}.tk p{margin:0;overflow-wrap:break-word}.tk .me{font-size:clamp(19px,2.2vw,23px);line-height:1.42;color:var(--ink);padding-left:22px;position:relative;max-width:46ch;text-wrap:pretty}.tk .me:before{content:"";position:absolute;left:0;top:.35em;bottom:.35em;width:5px;border-radius:9px;background:linear-gradient(var(--cyan),var(--blue))}
+.tk .th{justify-self:end;max-width:min(88%,44ch);background:var(--glass);border:1px solid var(--line);border-radius:22px 22px 6px 22px;padding:12px 18px;color:var(--ink2)}.tk .nt{color:var(--gold);font-size:15.5px;padding-left:22px;max-width:62ch}.tk .wo{font-size:14px;color:var(--mute);display:block;font-family:var(--fb);line-height:1.3;margin-bottom:3px}
+.qa{border-bottom:1px solid var(--line)}.qa:first-of-type{border-top:1px solid var(--line)}.qa summary{list-style:none;cursor:pointer;padding:20px 48px 20px 0;font:640 clamp(18px,2.1vw,22px)/1.3 var(--fh);letter-spacing:-.015em;position:relative;overflow-wrap:break-word}.qa summary::-webkit-details-marker{display:none}.qa summary:after,.qa summary:before{content:"";position:absolute;right:8px;top:50%;width:18px;height:3px;border-radius:9px;background:var(--cyan)}.qa summary:after{transform:rotate(90deg);transition:transform .2s}.qa[open] summary:after{transform:none}.qa div{color:var(--ink2);padding:0 48px 24px 0;max-width:74ch;overflow-wrap:break-word}.qa div p{margin:0 0 10px}.qa div .say{color:var(--ink);font-size:19px;line-height:1.45}
+ol.do.first,ol.do.first:has(>li:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}ol.do.first>li:first-child{grid-column:1/-1;padding:26px 30px 28px 112px;background:linear-gradient(105deg,color-mix(in srgb,var(--cyan) 20%,transparent),color-mix(in srgb,var(--blue) 13%,transparent) 60%,transparent),var(--glass)}ol.do.first>li:first-child:before{font-size:76px;left:30px;top:20px}ol.do.first>li:first-child b{font-size:clamp(23px,2.9vw,32px);letter-spacing:-.028em;line-height:1.12;max-width:26em}ol.do.first>li:first-child{font-size:18px}ol.do.first>li:first-child small{color:var(--ink2)}ol.do.first>li:nth-child(2):last-child{grid-column:1/-1}@media(min-width:901px){ol.do.first:has(>li:nth-child(4):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tb td,.tb th{padding-left:14px;padding-right:14px}.tb td{white-space:normal;vertical-align:top;overflow-wrap:break-word}.tb .l{text-align:left}.tb .brk{overflow-wrap:anywhere;min-width:7em}.tb td:first-child{color:var(--ink);font-weight:560}.tb td{color:var(--ink2)}
+.pr{max-width:70ch;color:var(--ink2);overflow-wrap:break-word}.pr p,.pr ul{margin:0 0 14px}.pr ul{padding-left:1.2em}.pr li{margin-bottom:5px}.pr li::marker{color:var(--cyan)}.pr strong{color:var(--ink);font-weight:640}.lk{display:flex;flex-wrap:wrap;gap:8px 24px;padding:0;margin:14px 0 0;list-style:none}.lk a{overflow-wrap:anywhere;display:inline-block;padding:10px 0;font-weight:600}
+@media screen and (max-width:700px){ol.do.first{grid-template-columns:minmax(0,1fr)!important}ol.do.first>li:first-child{padding:20px 18px 20px 70px}ol.do.first>li:first-child:before{font-size:52px;left:18px;top:16px}.pc{grid-template-columns:minmax(0,1fr)}.pc h3{font-size:20px}.sheet .hd,.sheet .bd{padding-left:18px;padding-right:18px}.adb{flex-wrap:wrap}.adb u{max-width:100%}.tb.many,.tb.many tbody{display:block}.tb.many thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.tb.many tr{display:grid;gap:7px;padding:16px 0;border-bottom:1px solid var(--line)}.tb.many td,.tb.many td.l{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:12px;border:0;padding:0;text-align:left;font-size:16px}.tb.many td:first-child{font-size:18px;grid-template-columns:minmax(0,1fr)}.tb.many td:first-child:before{display:none}.tb.many td:before{content:attr(data-l);color:var(--mute);font-size:14px;line-height:1.7}.tb:not(.many) td{font-size:15.5px}}
+@media print{ol.do.first>li:first-child{padding:7px 12px 7px 42px;font-size:8.8pt;background:#e9f2fd}ol.do.first>li:first-child b{font-size:11.5pt;margin:0}ol.do.first>li:first-child:before{font-size:22pt;left:12px;top:7px}.ck{columns:2;column-gap:26px}.ck li{break-inside:avoid}.ck label{padding:3px 0;grid-template-columns:14px minmax(0,1fr);gap:0 7px}.ck b{font-size:8.8pt}.ck small{font-size:7.8pt;margin:0}.ck input{width:12px;height:12px;border:1.2px solid #0b1020;border-radius:2px;background:#fff!important}.ck input:checked:before{width:7px;height:3px;border-color:#0b1020;border-width:0 0 1.6px 1.6px}.ckn{display:none}h3{font-size:10pt;margin:7px 0 2px;break-after:avoid}
+.pc{break-inside:avoid}.tb tr:nth-child(-n+3){break-after:avoid}.pcs{gap:11px}.pc{grid-template-columns:1.5in minmax(0,1fr);gap:4px 14px}.pc h3{font-size:9.8pt}.pc .wh{font-size:8pt;margin:0}.sheet{font-size:8.6pt;line-height:1.38;box-shadow:none;border-color:#c9d1e3}.sheet .hd{padding:5px 11px;font-size:8pt}.sheet .hd strong{font-size:9.6pt;margin:0}.sheet .bd{padding:6px 11px 8px;max-width:none}.tx .raw{font-size:8.6pt;padding:5px 10px;border-radius:10px 10px 10px 3px;box-shadow:none}.po .wm{padding:6px 11px 0}.po .wm i{width:22px;height:22px;font-size:10pt}.po .wm small{font-size:7.6pt}.pic{padding:9px;font-size:8pt}.adb{padding:5px 11px}.adb strong{font-size:9pt}.adb u{padding:3px 8px;font-size:8pt}.pg .bar3{display:none}.pg .bd{padding:9px 12px}.pg .bd strong{font-size:13pt;margin-bottom:3px}.pg u{padding:3px 10px;margin-top:6px}
+.tk{gap:4px;max-width:none}.tk .st{font-size:10pt;margin:6px 0 0;padding-top:5px;break-after:avoid}.tk .me{font-size:9.4pt;padding-left:9px;max-width:none}.tk .me:before{width:2.5px}.tk .th{padding:2px 9px;border-radius:9px}.tk .nt{font-size:8pt;padding-left:9px}.tk .wo{font-size:7.4pt;margin:0}.tk p{break-inside:avoid}
+.qa{break-inside:avoid}.qa summary{padding:4px 0 1px;font-size:9.4pt}.qa summary:before,.qa summary:after{display:none}.qa div{padding:0 0 5px;max-width:none}.qa div p{margin:0 0 2px}.qa div .say{font-size:8.8pt}.qa::details-content{content-visibility:visible;height:auto}.tb td:first-child{min-width:1in}.pr{max-width:none}.pr p,.pr ul{margin:0 0 4px}.pr li{margin:0}.lk{margin:2px 0}.lk a{padding:0}}
+"""
+
+# Copy buttons (with a way out when the browser will not hand over the clipboard), ticks that stay ticked, answers that open in print.
+SCRIPT = """
+{const T=JSON.parse(document.documentElement.dataset.words||'{}'),all=(q,e=document)=>[...e.querySelectorAll(q)];
+all('[data-copy]').forEach(b=>{b.hidden=false;const say=b.textContent;b.onclick=async()=>{const t=document.getElementById(b.dataset.copy),x=t.dataset.raw||t.textContent;let ok=false;
+try{await navigator.clipboard.writeText(x);ok=true}catch(e){const a=document.createElement('textarea');a.value=x;a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove();b.focus({preventScroll:true})}
+const n=b.closest('.pc').querySelector('.said');if(ok){b.textContent=T.copied;b.classList.add('done');n.textContent='';setTimeout(()=>{b.textContent=say;b.classList.remove('done')},2200)}
+else{const r=document.createRange();r.selectNodeContents(t);const s=getSelection();s.removeAllRanges();s.addRange(r);n.textContent=T.select}}});
+const K='ticks:'+(document.title||'page');let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+all('.cks').forEach(c=>{const B=all('input',c),n=c.querySelector('.ckn'),go=()=>{n.textContent=T.ticked.replace('{a}',B.filter(b=>b.checked).length).replace('{b}',B.length)};n.hidden=false;
+B.forEach(b=>{if(b.dataset.k in S)b.checked=S[b.dataset.k];b.onchange=()=>{S[b.dataset.k]=b.checked;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}go()}});go()});
+const Q=all('details.qa');Q.forEach(d=>d.open=false);let was=[];addEventListener('beforeprint',()=>{was=Q.map(d=>d.open);Q.forEach(d=>d.open=true)});addEventListener('afterprint',()=>Q.forEach((d,i)=>d.open=was[i]))}
+"""
+WORDS = {"en": {"copied": "Copied", "select": "Your browser would not copy it. The text is selected: press Ctrl+C, or Cmd+C on a Mac.", "ticked": "{a} of {b} done", "copy": "Copy", "head": "Copy headline", "subject": "Copy subject", "message": "Copy text",
+                "from": "From", "preview": "Preview", "picture": "Picture", "sponsored": "Sponsored", "you": "You", "them": "Them", "made": "Made with Build Room OS."},
+         "es": {"copied": "Copiado", "select": "Tu navegador no lo copió. El texto ya está seleccionado: presiona Ctrl+C, o Cmd+C en una Mac.", "ticked": "{a} de {b} listos", "copy": "Copiar", "head": "Copiar título", "subject": "Copiar asunto", "message": "Copiar texto",
+                "from": "De", "preview": "Vista previa", "picture": "Imagen", "sponsored": "Publicidad", "you": "Tú", "them": "Cliente", "made": "Hecho con Build Room OS."}}
+
+
+# ---- brands
+def rgb_of(h):
+    h = str(h).strip().lstrip("#")
+    h = "".join(c * 2 for c in h) if len(h) == 3 else h[:6]
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", h):
+        raise ValueError(f"{h!r} is not a color like #1a2b3c")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def hex_of(c):
+    return "#" + "".join(f"{max(0, min(255, round(v))):02x}" for v in c)
+
+
+def light_of(h):
+    a = [v / 255 for v in rgb_of(h)]
+    a = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in a]
+    return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]
+
+
+def contrast(a, b):
+    x, y = sorted((light_of(a), light_of(b)), reverse=True)
+    return (x + .05) / (y + .05)
+
+
+def blend(a, b, t):
+    return hex_of([x + (y - x) * t for x, y in zip(rgb_of(a), rgb_of(b))])
+
+
+def readable(color, *grounds, least=4.6):
+    """The nearest shade of a color that reads on every one of these grounds."""
+    dark = sum(light_of(g) for g in grounds) / len(grounds) < .22
+    h, l, s = colorsys.rgb_to_hls(*(v / 255 for v in rgb_of(color)))
+    for _ in range(101):
+        c = hex_of([v * 255 for v in colorsys.hls_to_rgb(h, l, s)])
+        if all(contrast(c, g) >= least for g in grounds):
+            return c
+        l = min(1, l + .01) if dark else max(0, l - .01)
+    return "#ffffff" if dark else "#000000"
+
+
+def turned(color, deg):
+    h, l, s = colorsys.rgb_to_hls(*(v / 255 for v in rgb_of(color)))
+    return hex_of([v * 255 for v in colorsys.hls_to_rgb((h + deg / 360) % 1, l, s)])
+
+
+def wear(c, palette=()):
+    """Every token from a brand's seven working colors, each one checked against the ground it sits on."""
+    bg, ends = c["bg"], ("#ffffff", "#000000")
+    best = max(ends, key=lambda x: contrast(x, c["bg"]))
+    while contrast(best, bg) < 7.5:                    # a middle gray holds neither light nor dark text: move it just far enough
+        bg = blend(bg, ends[best == ends[0]], .05)
+    sf = c.get("surface") or blend(bg, c["ink"], .05)
+    sf = sf if (light_of(sf) < .2) == (light_of(bg) < .2) else blend(bg, c["ink"], .05)          # one ground, light or dark, never half of each
+    dark, ac = light_of(bg) < .2, c["accent"]
+    wash = [bg, sf, blend(sf, ac, .13), blend(bg, ac, .13)]
+    wash += [blend(sf, readable(ac, *wash), .17)]
+    ink, on = readable(c["ink"], *wash, least=7), c.get("accent_ink") or "#ffffff"
+    if contrast(on, ac) < 4.5:
+        on = max((bg, c["ink"], "#ffffff", "#101418"), key=lambda x: contrast(x, ac))
+    go, fill = readable(ac, *wash), ac if contrast(on, ac) >= 4.5 else readable(ac, on)
+    own = [readable(p, *wash) for p in palette if max(rgb_of(p)) - min(rgb_of(p)) > 40]
+    calm = [readable(blend(turned(ac, d), c.get("muted") or ink, .55), *wash) for d in (35, -45, 160)]       # past the brand's own colors, quiet relatives of them
+    hues = list(dict.fromkeys([go, *own, ink, readable(c.get("muted") or ink, *wash), *calm]))
+    hues = (hues + [go] * 6)[:6]
+    st = {k: readable(v, *wash, *(blend(g, v, .13) for g in wash)) for k, v in (dict(zip(("--red", "--gold", "--mint"), ("#ff8a80", "#ffc46b", "#4df0b4") if dark else ("#b3261e", "#8a5a00", "#0b7350")))).items()}
+    return {"--bg": bg, "--bg2": sf, "--ink": ink, "--ink2": readable(blend(ink, bg, .2), *wash), "--mute": readable(c.get("muted") or blend(ink, bg, .35), *wash), "--line": c.get("line") or blend(bg, ink, .16),
+            "--glass": blend(bg, sf, .7) if sf.lower() != bg.lower() else blend(bg, ink, .045), "--cyan": go, **st, "--blue": blend(go, bg, .28), "--field": bg, "--hi": go, "--onfill": on, "--fill": fill,
+            "--fill2": blend(fill, "#000000" if light_of(on) > .4 else "#ffffff", .14), "--wash": f"color-mix(in srgb,{ac} {'22' if dark else '10'}%,transparent)", "--gl": "0%", "--halo": "26%" if dark else "16%", **dict(zip(HUES, hues))}
+
+
+KINDS = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".ttf": "font/ttf", ".otf": "font/otf", ".woff": "font/woff", ".woff2": "font/woff2"}
+
+
+def inside(path, most):
+    """A file from the kit as part of the page itself, so the page still fetches nothing."""
+    p = Path(path)
+    if p.suffix.lower() in KINDS and p.is_file() and p.stat().st_size <= most:
+        return f"data:{KINDS[p.suffix.lower()]};base64," + base64.b64encode(p.read_bytes()).decode()
+    return ""
+
+
+def brand(path="plain", ground="own", name=""):
+    """A theme for pages a customer, prospect or audience will see: the owner's Brand Kit, or a plain one when there is none.
+    ground "reverse" uses the kit's other ground. Raises ValueError, in words the owner can act on, when the kit cannot be read."""
+    if str(path) == "plain":
+        t = {"color": {"bg": "#ffffff", "surface": "#f4f5f6", "ink": "#171a1f", "muted": "#59616b", "accent": "#2c4358", "accent_ink": "#ffffff", "line": "#d9dde1"}, "radius_px": 8}
+    else:
+        try:
+            t = json.loads(Path(path).read_text(encoding="utf-8"))
+            t["color"]["bg"], t["color"]["ink"], t["color"]["accent"]
+        except (OSError, ValueError, KeyError, TypeError):
+            raise ValueError(f"{path} is not a Brand Kit file. It is Design/System/tokens.json, written when the kit is locked") from None
+    b, f = t.get("brand") or {}, t.get("font") or {}
+    c = dict(t["color"])
+    if ground == "reverse" and (b.get("reverse") or {}).get("bg"):
+        c = dict({"accent": c["accent"], "accent_ink": c.get("accent_ink"), "ink": c["bg"]}, **b["reverse"])
+    screen, dark = wear(c, [p.get("hex", "") for p in b.get("palette") or [] if re.fullmatch(r"#[0-9a-fA-F]{6}", str(p.get("hex", "")))]), light_of(c["bg"]) < .2
+    white = {"bg": "#ffffff", "surface": "#f6f6f6", "ink": c["ink"] if not dark else c["bg"], "muted": "#555b63", "accent": c["accent"], "accent_ink": c.get("accent_ink"), "line": "#d9dce1"}
+    here, faces = Path(path).parent, []
+    safe = lambda s: re.sub(r"[^\w ,.'\"-]", "", str(s or ""))
+    for role in ("head", "body"):
+        fam = safe((f.get(role) or {}).get("family")).replace('"', "").replace("'", "")
+        free = re.search(re.escape(fam) + r":\s*(google|ofl|apache)", str(f.get("licence", "")), re.I)      # a bought typeface is named, never handed out inside a page
+        for x in ((b.get("font_files") or {}).get(role) or [])[:4] if fam and free else []:
+            u = inside(here / x.get("src", ""), 500_000)
+            if u:
+                faces.append(f'@font-face{{font-family:"{fam}";font-weight:{int(x.get("weight") or 400)};font-display:swap;src:url({u})}}')
+    stack = lambda role: ", ".join(x for x in ((f'"{safe(f[role]["family"]).replace(chr(34), "")}"' if (f.get(role) or {}).get("family") else ""), safe((f.get(role) or {}).get("fallback")), SYSTEM) if x)
+    lg, side = b.get("logo") or {}, "on_dark" if dark else "on_light"
+    uri = inside(here / lg[side], 1_500_000) if isinstance(lg.get(side), str) else ""
+    trim = (lg.get("trim") or {}).get(side)
+    crop = f' style="object-view-box:inset({" ".join(f"{float(x):g}%" for x in trim)})"' if isinstance(trim, list) and len(trim) == 4 else ""
+    r = float(t.get("radius_px") or 0)
+    serif = "serif" in str((f.get("head") or {}).get("fallback", "")).replace("sans-serif", "")
+    return {"screen": screen, "paper": wear(white) if dark else screen, "inked": screen, "body": stack("body"), "head": stack("head"), "weight": int((f.get("head") or {}).get("weight") or 700), "tight": "-.02em" if serif else "-.03em",
+            "radius": f"{min(24, r * 1.6):g}px", "radius2": f"{min(16, r):g}px", "scheme": "dark" if dark else "light", "faces": "".join(dict.fromkeys(faces)), "name": b.get("name") or name, "kit": True,
+            "logo": f'<img class="logo" src="{uri}" alt="{E(b.get("name") or name)}"{crop}>' if uri else ""}
+
+
+def tokens_css(t):
+    v = lambda d: ";".join(f"{k}:{x}" for k, x in d.items())
+    return (f'{t["faces"]}:root{{{v(t["screen"])};--tone:var({"--mint" if not t["kit"] else "--cyan"});--fb:{t["body"]};--fh:{t["head"]};--wh:{t["weight"]};--tight:{t["tight"]};--r:{t["radius"]};--r2:{t["radius2"]};--scheme:{t["scheme"]}}}{"*{font-synthesis-weight:none}" if t["kit"] else ""}'
+            f'@media print{{:root{{{v(t["paper"])}}}.hero{{{v(t["inked"])}}}}}')
+
+
+# ---- the page and its parts
+def page(title, body, lang="en", script="", css="", theme=None):
+    """One file that stands alone: nothing is fetched, and with scripts off everything but the controls still reads."""
+    words = {k: WORDS[lang if lang in WORDS else "en"][k] for k in ("copied", "select", "ticked")}
+    work = re.search(r'class="(ck|pc|tk|qa|tb|pr|lk|do first)\b', body)
+    live = re.search(r'data-copy=|class="cks"|class="qa"', body)
+    return (f'<!doctype html>\n<html lang="{E(lang)}"' + (f' data-words="{E(json.dumps(words, ensure_ascii=False))}"' if live else "") + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{E(title)}</title><style>{tokens_css(theme or HOUSE)}{CSS}{CSS_WORK if work else ""}{css}</style></head><body>{body}' + (f'<script type="module">{(SCRIPT if live else "") + script}</script>' if live or script else "") + '</body></html>\n')
+
+
+def hero(business, tool, right, headline, lede="", tone="", chip="", picture="", key="", after="", theme=None, wide=False):
+    """The opening: who and what, the answer as a headline, one large picture. picture and after are finished HTML; the rest is escaped."""
+    who = ((theme.get("logo") or f'<span class="typed">{E(business)}</span>') if theme and theme.get("kit") else f"<span><b>{E(business)}</b>{' · ' + E(tool) if tool else ''}</span>")
+    head = f'<div class="top">{who}<span>{E(right)}</span></div>' + (f'<div class="rough">{E(chip)}</div>' if chip else "") + f'<div class="answer"><h1{" class=long" if len(headline) > 62 else ""}>{E(headline)}</h1>' + (f"<p>{E(lede)}</p>" if lede else "") + "</div>"
+    fig = f'<figure class="stage">{picture}</figure>' if picture else ""
+    k = f'<p class="key">{E(key)}</p>' if key else ""
+    return f'<header class="hero {E(tone)}"><div class="in">{head}' + (f'</div>{fig}<div class="in">{k}' if wide else fig + k) + after + "</div></header>"
+
+
+def figs(items):
+    """One to four key figures: {"label", "value", "note", "tone"}."""
+    if not items:
+        return ""
+    look = {"bad": "neg", "good": "pos", "warn": "mid"}
+    return f'<div class="figs" style="--k:{len(items)}">' + "".join(
+        f'<div class="fig"><span>{E(x["label"])}</span><b class="{look.get(x.get("tone"), "")}{" words" if len(str(x["value"])) > (13 if len(items) < 3 else 10) else ""}">{E(x["value"])}</b>' + (f'<span>{E(x["note"])}</span>' if x.get("note") else "") + "</div>" for x in items) + "</div>"
+
+
+def moves(items):
+    """Numbered next actions: {"do", "why", "who", "by"}. The first one leads, across the page."""
+    return '<ol class="do first">' + "".join(f'<li><b>{E(x["do"])}</b>{E(x.get("why"))}' + (f'<small>{E(" · ".join(str(x[k]) for k in ("who", "by") if x.get(k)))}</small>' if x.get("who") or x.get("by") else "") + "</li>" for x in items) + "</ol>"
+
+
+def checklist(groups, key="c"):
+    """Boxes that stay ticked in this browser and print as boxes: [{"name", "items": [{"do", "note", "done"}]}]."""
+    o, n = ['<div class="cks"><p class="ckn" aria-live="polite" hidden></p>'], 0
+    for g in groups:
+        o.append((f'<h3>{E(g["name"])}</h3>' if g.get("name") else "") + '<ul class="ck">')
+        for x in g["items"]:
+            o.append(f'<li><label><input type="checkbox" data-k="{E(key)}.{n}.{E(str(x["do"])[:40])}"{" checked" if x.get("done") else ""}><span><b>{E(x["do"])}</b>' + (f'<small>{E(x["note"])}</small>' if x.get("note") else "") + "</span></label></li>")
+            n += 1
+        o.append("</ul>")
+    return "".join(o) + "</div>"
+
+
+def pieces(items, lang="en", key="p"):
+    """Words to send or post, shown the way they will appear, each with a Copy button. kind: email, text, post, ad, page or plain."""
+    w, o = WORDS[lang], ['<div class="pcs">']
+    for n, x in enumerate(items):
+        i, kind, who = f"{key}{n}", x.get("kind") or "plain", x.get("from") or ""
+        btn = lambda t, label: f'<button type="button" class="btn" data-copy="{t}" aria-label="{E(label)}: {E(x.get("name") or "")}" hidden>{E(label)}</button>'
+        raw = f'<p class="raw" id="{i}">{E(x["body"])}</p>'
+        pic = f'<div class="pic">{E(w["picture"])}: {E(x["picture"])}</div>' if x.get("picture") else ""
+        head, bs = x.get("subject") or x.get("headline") or "", btn(i, w["message"] if x.get("subject") or x.get("headline") else w["copy"])
+        strong = f'<strong id="{i}s">{E(head)}</strong>' if head else ""
+        if head:
+            bs = btn(i + "s", w["subject"] if x.get("subject") else w["head"]) + bs
+        by = f'<div class="wm"><i aria-hidden="true">{E(who[:1].upper())}</i><span>{E(who)}' + (f'<small>{E(w["sponsored"])}</small>' if kind == "ad" else "") + "</span></div>" if who else ""
+        if kind == "email":
+            sheet = f'<div class="sheet"><div class="hd">{strong}' + (f'<div>{E(w["from"])}: {E(who)}</div>' if who else "") + (f'<div>{E(w["preview"])}: {E(x["preview"])}</div>' if x.get("preview") else "") + f'</div><div class="bd">{raw}</div></div>'
+        elif kind == "text":
+            sheet = f'<div class="sheet tx">{raw}</div>'
+        elif kind in ("post", "ad"):
+            foot = f'<div class="adb">{strong}' + (f'<u>{E(x["button"])}</u>' if x.get("button") else "") + "</div>" if strong or x.get("button") else ""
+            sheet = f'<div class="sheet po">{by}<div class="bd">{raw}</div>{pic}{foot}</div>'
+        elif kind == "page":
+            sheet = f'<div class="sheet pg"><div class="bar3" aria-hidden="true"><i></i><i></i><i></i></div><div class="bd">{strong}{raw}' + (f'<u>{E(x["button"])}</u>' if x.get("button") else "") + f"</div>{pic}</div>"
+        else:
+            sheet = f'<div class="sheet"><div class="bd">{strong}{raw}</div></div>'
+        o.append(f'<article class="pc"><div>' + (f'<h3>{E(x["name"])}</h3>' if x.get("name") else "") + (f'<p class="wh">{E(x["when"])}</p>' if x.get("when") else "") + f'<div class="bs">{bs}</div><p class="said" role="status"></p></div>{sheet}</article>')
+    return "".join(o) + "</div>"
+
+
+def talk(lines, lang="en", you="", them=""):
+    """A conversation to read aloud: [{"stage"} or {"you"} or {"them"} or {"note"}]. The speaker is named when it changes."""
+    w, o, last = WORDS[lang], ['<div class="tk">'], ""
+    for x in lines:
+        k = next(k for k in ("stage", "you", "them", "note") if x.get(k))
+        name = {"you": you or w["you"], "them": them or w["them"]}.get(k)
+        tag = f'<span class="wo">{E(name)}</span>' if name and k != last else f'<span class="vh">{E(name)}: </span>' if name else ""
+        o.append(f'<h3 class="st">{E(x[k])}</h3>' if k == "stage" else f'<p class="{ {"you": "me", "them": "th", "note": "nt"}[k]}">{tag}{E(x[k])}</p>')
+        last = k if k != "note" else last
+    return "".join(o) + "</div>"
+
+
+def answers(items):
+    """Questions or objections, tap to open: {"q", "a", "say"}. All open in print and with scripts off."""
+    return "".join(f'<details class="qa" open><summary>{E(x["q"])}</summary><div>' + (f'<p class="say">{E(x["say"])}</p>' if x.get("say") else "") + "".join(f"<p>{E(p)}</p>" for p in re.split(r"\n\s*\n", str(x.get("a") or "")) if p.strip()) + "</div></details>" for x in items)
+
+
+def table(columns, rows):
+    """A plain table. Columns of numbers line up on the right; on a phone a table with many columns or long cells becomes a list."""
+    num = [all(re.fullmatch(r"[-+(]?[$€£]?[\d,.]+\s?[%x)kKmM]?|-?|", str(r[i] if r[i] is not None else "").strip()) for r in rows) for i in range(len(columns))]
+    cl = lambda i, v: (lambda k: f' class="{k}"' if k else "")(" ".join(x for x in ("" if num[i] and i else "l", "brk" if max(map(len, str(v or "").split()), default=0) > 20 else "") if x))
+    many = len(columns) > 3 or sum(max(len(str(r[i] or "")) for r in rows) for i in range(len(columns))) > 64
+    return (f'<table class="tb{" many" if many else ""}"><thead><tr>' + "".join(f"<th{cl(i, c)} scope=col>{E(c)}</th>" for i, c in enumerate(columns)) + "</tr></thead><tbody>"
+            + "".join("<tr>" + "".join(f'<td{cl(i, c)} data-l="{E(columns[i])}">{E(c)}</td>' for i, c in enumerate(r)) + "</tr>" for r in rows) + "</tbody></table>")
+
+
+def prose(text, links=()):
+    """Plain writing: blank lines make paragraphs, lines that start with "- " make a list, **words** are strong. links: [{"label", "url"}]."""
+    bold, o = lambda s: re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", E(s)), []
+    for part in re.split(r"\n\s*\n", str(text or "").strip()):
+        run = []
+        for ln in part.splitlines():
+            (run.append(ln[2:]) if ln.startswith("- ") else (o.append("<ul>" + "".join(f"<li>{bold(x)}</li>" for x in run) + "</ul>") if run else None, run.clear(), o.append(f"<p>{bold(ln)}</p>")))
+        if run:
+            o.append("<ul>" + "".join(f"<li>{bold(x)}</li>" for x in run) + "</ul>")
+    ok = [x for x in links or () if re.match(r"(?i)(https?://|mailto:|tel:)", str(x.get("url", "")))]
+    return f'<div class="pr">{"".join(o)}</div>' + (f'<ul class="lk">' + "".join(f'<li><a href="{E(x["url"])}" rel="noopener">{E(x["label"])}</a></li>' for x in ok) + "</ul>" if ok else "")
+
+
+def footer(text="", lang="en", theme=None):
+    """The last line. A page for customers carries the business's name and never Build Room's."""
+    return f'<footer>{E(" ".join(x for x in (text, theme["name"] if theme and theme.get("kit") else WORDS[lang]["made"]) if x))}</footer>'
+# END page look
+
 VERSION = "2.5"
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / "assets" / "lab.json"
@@ -255,7 +635,7 @@ ROLE = (r"(?:owner|manager|client|customer|accountant|bookkeeper|sister|brother|
 # One person, by role or as he or she.
 PERSON = re.compile(rf"\b(?:the|a|an|my|our|one|his|her|their)\b(?: [\w'-]+){{0,3}}? {ROLE}\b(?!s\b)|\b(?:she|he)\b", re.I)
 # A record: something written down or kept that could be looked at again.
-PAPER = re.compile(r"\b(?:lists?|logs?|spreadsheets?|invoices?|notes|notebook|e-?mails?|calls?|booking (?:system|log|sheet|software)|receipts?|counts?|counted|records?|diar(?:y|ies)|sheets?|files?|calendars?|ledgers?|cards?|forms?|tickets?|reviews?|threads?"
+SHEET_PAPER = re.compile(r"\b(?:lists?|logs?|spreadsheets?|invoices?|notes|notebook|e-?mails?|calls?|booking (?:system|log|sheet|software)|receipts?|counts?|counted|records?|diar(?:y|ies)|sheets?|files?|calendars?|ledgers?|cards?|forms?|tickets?|reviews?|threads?"
                    r"|forums?|pages?|posts?|letters?|transcripts?|recordings?|photos?|screenshots?|statements?|orders?|registers?|inbox|database|crm|till|books|texts? from|messages? from|survey of|conversations? with|interviews? with|talked? (?:to|with)|spoke (?:to|with)|watched|visited|sat with)\b", re.I)
 # A place, said with a word that makes it one place: at the meetup, from the van, in my shop. Not a place: in my opinion, in the industry, on the internet.
 PLACE = re.compile(r"\b(?:my|our|her|his|their) own (?!opinion|view|experience|feeling|gut|mind|guess|estimate|hunch|instinct|judgment)[a-z]\w+|\b(?:at|in|from|on|outside|behind|near) (?:the|my|our|a|her|his|their) (?!opinion|mind|experience|view|head|gut|heart|world|industry|market|internet|web|news|media|air|end|past|future|case|way|trade|business|field|sector|long|short|whole)[a-z]\w+", re.I)
@@ -1150,7 +1530,7 @@ def from_notes(i):
 
 def names_one(v):
     """True when a source names at least one of: a person by name or by role, a place or a business, a record, a page or a link, a date, a year or a count."""
-    return bool(v.strip() in KNOWN or LINK.search(v) or NAME.search(v) or PERSON.search(v) or PAPER.search(v) or PLACE.search(v) or WHEN_OR_COUNT.search(v))
+    return bool(v.strip() in KNOWN or LINK.search(v) or NAME.search(v) or PERSON.search(v) or SHEET_PAPER.search(v) or PLACE.search(v) or WHEN_OR_COUNT.search(v))
 
 
 def weak_source(v):
@@ -1166,7 +1546,7 @@ def weak_source(v):
 def own_years(v):
     """True when a source is only the founder's own years of work: 'Twenty years on shop floors'."""
     v = v[:2000].translate(STRAIGHT)
-    return bool(OWN_YEARS.match(v)) and not (NAME.search(v) or PAPER.search(v) or LINK.search(v) or re.search(r"\b(?:19|20)\d\d\b", v))  # a year
+    return bool(OWN_YEARS.match(v)) and not (NAME.search(v) or SHEET_PAPER.search(v) or LINK.search(v) or re.search(r"\b(?:19|20)\d\d\b", v))  # a year
 
 
 def link_ok(v):
@@ -1625,7 +2005,7 @@ def kit_faults(kit, chosen):
 
 low = lambda s: s[:1].lower() + s[1:]
 # The page's own words for each field, by the kind of line it is reported in. A line leads with these words; the field's place in the file follows in brackets.
-KINDS = ("founder", "idea", "research", "chosen", "parked", "kits", "tests", "interview", "decision", "brief", "file")  # the only labels a FIX or LOOK line starts with
+LINE_KINDS = ("founder", "idea", "research", "chosen", "parked", "kits", "tests", "interview", "decision", "brief", "file")  # the only labels a FIX or LOOK line starts with
 CLAIM_WORDS, CRIT_WORDS = {k: low(v) for k, v in SPEC["claims"]}, {c["id"]: low(c["label"]) for c in CRIT}
 COST_WORDS = {"per_use": "cost of one use", "uses_per_month": "uses per customer per month", "other_per_month": "other monthly cost per customer", "price_per_month": "price per customer per month",
               "your_hours_per_customer_per_month": "your own hours per customer per month"}
@@ -1926,7 +2306,7 @@ def problems(kit):
         words("chosen", [v for k, v in ch.items() if k not in ("stop_if", "idea_id")], results=True, plans=True)  # the reason, the belief and its test may name the plan of a test or a pass mark
         why = txt(ch.get("reason")).translate(STRAIGHT)
         felt = GUESS.search(why) or CROWD.search(why) or re.search(r"\b(?:I|we) (?:just |simply |really )?(?:know|feel|believe|sense)\b|\b(?:my|a|our) (?:gut|instinct|hunch|feeling)\b|\bpeople (?:want|need|love)\b", why, re.I)  # a feeling, with nobody named
-        if felt and not (NAME.search(why) or PAPER.search(why) or WHEN_OR_COUNT.search(why)):
+        if felt and not (NAME.search(why) or SHEET_PAPER.search(why) or WHEN_OR_COUNT.search(why)):
             look.append(f"chosen.reason rests on a feeling ('{felt.group(0)[:40]}'), not on something seen or said. Ask: who is one person who said it, and what did they do?")
         words("chosen", [ch.get("stop_if")], forecasts=False)  # a stopping point has to name a count and a time: it is a line drawn, not a forecast
         if txt(ch.get("stop_if")) and not COUNTED.search(txt(ch.get("stop_if"))) and not DATED.search(txt(ch.get("stop_if"))):
@@ -2750,7 +3130,7 @@ def cmd_ready(a):
 def cmd_catalog(a):
     print(json.dumps({"labels": LABELS, "scoring": [{"id": c["id"], "question": c["ask"], "0": c["anchors"][0], "1": c["anchors"][1], "2": c["anchors"][2]} for c in CRIT],
                       "tests": [{"id": g["id"], "label": TEST_NAME[g["id"]], "bar": g["need"]} for g in GATES], "brief": [b[1] for b in BRIEF], "note": SPEC["note"],
-                      "line_kinds": list(KINDS)}, indent=1))
+                      "line_kinds": list(LINE_KINDS)}, indent=1))
 
 
 def cmd_selfcheck(a):
@@ -2758,71 +3138,73 @@ def cmd_selfcheck(a):
 
 
 # ---------------------------------------------------------------- the page
-E = lambda s: html.escape(str(s if s is not None else "").translate(HIDDEN), quote=True)  # letters nobody can see never reach a page
-CSS = """
-:root{--ink:#0b1020;--mute:#4d566a;--line:#e3e6ee;--bg:#f5f6fa;--card:#fff;--accent:#f97316;--good:#0a6e4b;--warn:#9a4708;--bad:#b42318;--soft:#fff7ed}
-*{box-sizing:border-box}body{margin:0;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header.top{background:var(--ink);color:#fff;padding:44px 0 36px}
-.kicker{font-weight:700;font-size:14px;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:12px 0 10px;letter-spacing:-.02em}
-header.top p{color:#c7cbe0;max-width:680px;margin:0}
-h2{font-size:24px;letter-spacing:-.01em;margin:44px 0 6px}h2+p.sub{color:var(--mute);margin:0 0 18px;max-width:720px}
-small{font-size:16px}a{color:var(--ink)}
+safe = lambda s: html.escape(str(s if s is not None else "").translate(HIDDEN), quote=True)  # letters nobody can see never reach a page
+PAGE_CSS = """
+:root{--card:var(--glass);--accent:var(--cyan);--good:var(--mint);--warn:var(--gold);--bad:var(--red)}
+body{margin:0;overflow-wrap:anywhere;background:var(--bg);color:var(--ink)}.top,.rough,footer{font-size:16px}.rough{border-color:var(--cyan);color:var(--cyan)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-.next{background:var(--soft);border:1px solid #fed7aa;border-left:6px solid var(--accent);border-radius:14px;padding:18px 20px;margin-top:-22px;position:relative;box-shadow:0 8px 24px rgba(11,16,32,.08)}
-.next b{display:block;font-weight:700;font-size:14px;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;color:var(--warn);margin-bottom:6px}.next span{font-size:18px;font-weight:600}
-.go{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px 12px}.go a{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;text-decoration:none}
-nav.jump{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:14px 0 0}nav.jump b{color:var(--mute);font-weight:400}nav.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+.beams{margin:34px 0 0;display:grid;gap:11px}.bm{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) 104px;gap:5px 22px;align-items:center}.bm b{font-size:18px;font-weight:600;line-height:1.25;color:var(--ink2)}.bm i{display:block;height:26px;border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--c2) 42%,var(--bg2));min-width:4px}.bm .blank{height:26px;border:1.5px dashed var(--mute);background:none;border-radius:8px}.bm em{text-align:right;font-style:normal;font-weight:700;font-size:24px;letter-spacing:-.03em;color:var(--ink2);white-space:nowrap}.bm em small{font-weight:400;letter-spacing:0;color:var(--mute)}
+.bm.on b{color:var(--ink);font-weight:700;font-size:21px}.bm.on i{height:42px;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 60px -8px color-mix(in srgb,var(--cyan) 75%,transparent)}.bm.on em{color:var(--cyan);font-size:38px}
+.way{list-style:none;margin:46px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}.way li{position:relative;padding:50px 14px 0 0;color:var(--mute);line-height:1.35}.way li:before{content:"";position:absolute;left:0;right:0;top:15px;height:4px;background:color-mix(in srgb,var(--mute) 35%,transparent)}.way li:last-child:before{display:none}.way li.got:before{background:linear-gradient(90deg,var(--mint),var(--mint))}.way li.at:before{background:linear-gradient(90deg,var(--cyan),color-mix(in srgb,var(--mute) 35%,transparent))}
+.way i{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--bg2);border:3px solid var(--mute);display:grid;place-items:center;font:700 16px/1 var(--fh);color:var(--ink2);box-shadow:0 0 0 6px var(--bg2)}.way .got i{background:var(--mint);border-color:var(--mint);color:var(--bg)}.way .at i{background:var(--cyan);border-color:var(--cyan);color:var(--onfill);box-shadow:0 0 0 6px var(--bg2),0 0 54px 10px color-mix(in srgb,var(--cyan) 70%,transparent)}.way .short i{border-color:var(--red);color:var(--red)}.way b{display:block;color:var(--ink);font-weight:650;font-size:17px;line-height:1.24}
+.beams+.key2{margin-top:16px}.key2{color:var(--mute);font-size:16px;margin:26px 0 34px}.for{margin:0 0 30px;color:var(--ink2)}
+.next{margin-top:clamp(34px,4vw,52px);border-radius:var(--r);padding:clamp(22px,3.4vw,38px);border:1px solid color-mix(in srgb,var(--cyan) 38%,transparent);background:radial-gradient(90% 150% at 100% 0%,color-mix(in srgb,var(--cyan) 22%,transparent),transparent 62%),var(--bg2)}
+.next b{display:block;font-weight:700;font-size:14px;line-height:1.2;color:var(--cyan);margin-bottom:8px}.next span{font:660 clamp(21px,2.9vw,32px)/1.22 var(--fh);letter-spacing:-.025em;display:block}
+.go{margin:20px 0 0;display:flex;flex-wrap:wrap;gap:8px 12px}.go a{display:inline-flex;align-items:center;min-height:44px;padding:8px 24px;border-radius:99px;background:var(--fill);color:var(--onfill);font-weight:700;text-decoration:none}.go a+a{background:none;color:var(--ink);border:1.5px solid var(--cyan)}
+nav.jump{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:20px 0 0}nav.jump b{color:var(--mute);font-weight:400}nav.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+h2{font-size:clamp(26px,3.6vw,38px)}h2+p.sub{color:var(--ink2);margin:-8px 0 20px;max-width:760px}p.sub+p.sub{color:var(--mute);margin:-10px 0 18px;max-width:760px}small{font-size:16px}
 .ideas{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
-.idea{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0;display:flex;flex-direction:column;gap:10px}
-.idea.pick{border:2px solid var(--accent);box-shadow:0 10px 28px rgba(249,115,22,.14)}
-.idea h3{margin:0;font-size:19px}.badge{align-self:flex-start;background:var(--accent);color:#1a0f00;font-weight:700;font-size:14px;line-height:1.2;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:999px}
-.score{display:flex;align-items:baseline;gap:8px}.score b{font-size:34px;letter-spacing:-.02em}.score small,.unscored{color:var(--mute)}.unscored{margin:0}
-.meter{height:10px;border-radius:999px;background:var(--line);overflow:hidden;border:1px solid transparent}.meter i{display:block;height:100%;background:var(--accent)}
-dl{margin:0;display:grid;gap:10px}dt{font-weight:700;font-size:14px;line-height:1.3;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}dd{margin:2px 0 0}
-.src{display:block;color:var(--mute);margin-top:2px}
-.chip{display:inline-block;font-weight:700;font-size:14px;line-height:1.2;padding:3px 8px;border-radius:999px;margin-left:6px;vertical-align:middle;border:1px solid var(--line);color:var(--mute);background:#fff;text-transform:none;letter-spacing:0}
-.chip.observed{color:var(--good);border-color:#a7dcc8;background:#effaf5}.chip.reported{color:#1d4ed8;border-color:#bfd3fb;background:#f1f6ff}.chip.hypothesis,.chip.unknown{color:var(--warn);border-color:#fcd9a8;background:#fffaf0}
-details.fold{margin-top:12px}details.fold summary{cursor:pointer;font-weight:600;padding:11px 0;line-height:22px}details.fold[open] summary{margin-bottom:8px}.paper-only{display:none}.foldhead{font-weight:700;margin:14px 0 8px}
-.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}.scroll:focus{outline:3px solid var(--ink);outline-offset:2px}
-table{width:100%;overflow-wrap:normal;border-collapse:collapse}caption{text-align:left;color:var(--mute);padding:12px 12px 8px}
-th,td{padding:9px 12px;text-align:center;border-top:1px solid var(--line)}thead th{background:#fafbfe;font-size:14px;font-weight:700;color:var(--mute);vertical-align:bottom}thead th:first-child{text-align:left}
-thead th span{display:block;color:var(--warn);font-weight:700}
-tbody th{text-align:left;font-weight:400;position:sticky;left:0;background:var(--card);min-width:210px}tbody th small{display:block;color:var(--mute)}
-td span{display:inline-flex;flex-direction:column;align-items:center}td small{color:var(--mute);font-weight:400}
-td.s0 b{color:var(--bad)}td.s2 b{color:var(--good)}td.none{color:var(--mute)}tr.tot th,tr.tot td{font-weight:700;background:#fafbfe}col.pick{background:#fff7ed}
+.idea{background:linear-gradient(160deg,var(--card),transparent),var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;min-width:0;display:flex;flex-direction:column;gap:14px}.idea.pick{border-color:color-mix(in srgb,var(--cyan) 60%,transparent);box-shadow:0 30px 90px -46px color-mix(in srgb,var(--cyan) 70%,transparent)}
+.idea h3{margin:0;font-size:25px;line-height:1.14;letter-spacing:-.025em}.idea.pick h3{font-size:clamp(28px,3.8vw,42px);letter-spacing:-.035em;line-height:1.06}.badge{align-self:flex-start;background:var(--fill);color:var(--onfill);font-weight:700;font-size:14px;line-height:1.2;padding:6px 13px;border-radius:99px}
+.score{display:flex;align-items:baseline;gap:9px}.score b{font:700 44px/1 var(--fh);letter-spacing:-.045em}.score small,.unscored{color:var(--mute)}.unscored{margin:0}
+.meter{height:10px;border-radius:999px;background:var(--line);overflow:hidden;border:1px solid transparent}.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+dl{margin:0;display:grid;gap:16px}dt{font-weight:700;font-size:14px;line-height:1.3;color:var(--mute)}dd{margin:3px 0 0;font-size:17.5px;line-height:1.48}
+.src{display:block;color:var(--mute);margin-top:3px}
+.chip{display:inline-block;font-weight:700;font-size:14px;line-height:1.2;padding:4px 10px;border-radius:999px;margin-left:8px;vertical-align:middle;border:1px solid var(--mute);color:var(--ink2)}
+.chip.observed{color:var(--good);border-color:var(--good)}.chip.reported{color:var(--c6);border-color:var(--c6)}.chip.hypothesis,.chip.unknown{color:var(--warn);border-color:var(--warn)}
+details.fold{margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0}details.fold summary{cursor:pointer;font-weight:600;padding:11px 0;line-height:22px}details.fold summary::marker{color:var(--cyan)}details.fold[open] summary{margin-bottom:8px}.paper-only{display:none}.foldhead{font-weight:700;margin:14px 0 8px}
+.scroll{overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.scroll:focus{outline:3px solid var(--cyan);outline-offset:2px}
+table{width:100%;overflow-wrap:normal;border-collapse:collapse;font-size:16.5px}caption{text-align:left;color:var(--mute);padding:14px 0 10px;font-size:16px}
+th,td,td:last-child,th:last-child{padding:13px 12px;text-align:center;border-bottom:0;border-top:1px solid var(--line);white-space:normal;vertical-align:middle}thead th{font-size:14px;font-weight:700;color:var(--ink2);vertical-align:bottom}thead th,thead th:last-child{border-top:0;padding-top:16px}thead th:first-child{text-align:left}
+thead th span{display:block;color:var(--cyan);font-weight:700}
+tbody th,tbody th:first-child{text-align:left;font-weight:400;font-size:16.5px;color:var(--ink);position:sticky;left:0;background:var(--bg);min-width:210px;padding-left:0}tbody th small{display:block;color:var(--mute)}
+td span{display:inline-flex;flex-direction:column;align-items:center}td b{font:700 23px/1.15 var(--fh)}td small{color:var(--mute);font-weight:400;margin:0;font-size:16px}
+td.s0 b{color:var(--bad)}td.s2 b{color:var(--good)}td.none{color:var(--mute)}tr.tot th,tr.tot td{font-weight:700;border-top:2px solid var(--mute)}tr.tot td b{font-size:32px}col.pick{background:color-mix(in srgb,var(--cyan) 9%,transparent)}
 @media (max-width:600px){.scroll{overflow-x:visible;background:none;border:0}table,tbody,tbody tr,tbody th,td{display:block}table{overflow-wrap:anywhere}colgroup{display:none}
 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}caption{display:block;width:100%;padding:0 0 8px}
-tbody tr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-tbody th{position:static;min-width:0;padding:0 0 8px;border:0;background:none}
-td{display:flex;justify-content:space-between;gap:14px;text-align:right;padding:7px 0}td::before{content:attr(data-label);min-width:0;text-align:left;font-weight:400;color:var(--ink)}td span{align-items:flex-end;flex:0 0 46%}tr.tot th,tr.tot td{background:none}}
-.ladder{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.ladder li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:start}
-.ladder .n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line);color:var(--ink);border:1px solid transparent}
-.ladder li.done .n{background:var(--good);color:#fff}.ladder li.now{border-color:var(--accent);box-shadow:0 6px 18px rgba(249,115,22,.12)}.ladder li.now .n{background:var(--accent);color:#1a0f00}
-.ladder b{display:block}.ladder small{color:var(--mute);display:block}.ladder em{font-style:normal;display:block;margin-top:4px}.ladder em.runs{color:var(--mute)}
-.ladder p{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px}.ladder p a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-.state{display:inline-block;font-weight:700;font-size:14px;line-height:1.2;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:#fff;margin-bottom:5px}
-.done .state{color:var(--good);border-color:#a7dcc8;background:#effaf5}.now .state{color:var(--warn);border-color:#fcd9a8;background:#fffaf0}.state.fell{color:var(--bad);border-color:#f3c0b8;background:#fff5f3}
-.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
-.box+.box,.box+.risknote,.risknote+.risknote{margin-top:10px}
-.badge.quick{display:inline-block;margin-left:10px;background:#fff;color:var(--ink);letter-spacing:.08em}
-.risknote{background:#fffaf0;border:1px solid #fcd9a8;border-radius:10px;padding:12px 14px;margin-bottom:12px}.risknote span{display:block;color:var(--mute)}
-.timeline{list-style:none;margin:0;padding:0;display:grid;gap:6px}.timeline li{padding-left:14px;border-left:3px solid var(--line)}.timeline li.more{color:var(--mute);border-left-color:transparent}
+tbody tr{border-top:1px solid var(--line);padding:18px 0 12px}
+tbody th,tbody th:first-child{position:static;min-width:0;padding:0 0 8px;border:0;background:none;font-size:18px}
+td,td:last-child{display:flex;justify-content:space-between;gap:14px;text-align:right;padding:9px 0;font-size:16px}td::before{content:attr(data-label);min-width:0;text-align:left;font-weight:400;color:var(--ink2)}td span{align-items:flex-end;flex:0 0 46%}}
+.ladder{list-style:none;margin:0;padding:0}
+.ladder li{padding:22px 0 26px;display:grid;grid-template-columns:38px minmax(0,1fr);gap:20px;align-items:start;position:relative;border-top:1px solid var(--line)}
+.ladder .n{width:38px;height:38px;border-radius:50%;display:grid!important;place-items:center;font-weight:700;background:var(--bg2);color:var(--ink);border:2px solid var(--mute)}
+.ladder li.done .n{background:var(--good);border-color:var(--good);color:var(--bg)}.ladder li.now .n{background:var(--cyan);border-color:var(--cyan);color:var(--onfill);box-shadow:0 0 44px 4px color-mix(in srgb,var(--cyan) 65%,transparent)}
+.ladder b{display:block;font:650 23px/1.2 var(--fh);letter-spacing:-.022em}.ladder li.now b{font-size:clamp(25px,3.3vw,34px);letter-spacing:-.03em}.ladder small{color:var(--mute);display:block;margin-top:3px}.ladder em{font-style:normal;display:block;margin-top:8px;font-size:18px}.ladder em.runs{color:var(--mute);font-size:16px}
+.ladder p{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px}.ladder p a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.state{display:inline-block;font-weight:700;font-size:14px;line-height:1.2;color:var(--mute);margin-bottom:5px}
+.done .state{color:var(--good)}.now .state{color:var(--cyan)}.state.fell{color:var(--bad)}
+.box{border-top:1px solid var(--line);padding:20px 0}.box dl{gap:0}.box dl>div{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:4px 40px;padding:14px 0;border-top:1px solid var(--line)}.box dl>div:first-child{border-top:0;padding-top:0}.box dd{margin:0;font-size:19px;line-height:1.42}.box dt{padding-top:4px}.box dt .chip{margin:6px 0 0;display:table}
+.idea.pick dl{gap:0}.idea.pick dl>div{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:4px 40px;padding:15px 0;border-top:1px solid var(--line)}.idea.pick dt{padding-top:4px}.idea.pick dt .chip{margin:6px 0 0;display:table}
+#choice .box dl>div:first-child dd{font:650 clamp(23px,3.2vw,35px)/1.2 var(--fh);letter-spacing:-.028em}
+.risknote{border:1px solid color-mix(in srgb,var(--gold) 60%,transparent);background:color-mix(in srgb,var(--gold) 9%,transparent);border-radius:16px;padding:16px 20px;margin-bottom:12px}.box+.risknote,.risknote+.risknote{margin-top:10px}.risknote span{display:block;color:var(--ink2)}
+.timeline{list-style:none;margin:0;padding:0}.timeline li{padding:0 0 18px 26px;border-left:3px solid color-mix(in srgb,var(--cyan) 55%,transparent);position:relative;margin-left:7px}.timeline li:before{content:"";position:absolute;left:-9px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 4px var(--bg)}.timeline li.more{color:var(--mute);border-left-color:transparent}.timeline li.more:before{display:none}
+.ln{display:block;position:relative;padding-left:20px}.ln+.ln{margin-top:5px}.ln:before{content:"";position:absolute;left:2px;top:.58em;width:7px;height:7px;border-radius:50%;background:var(--cyan)}
 .box ul{margin:0 0 10px;padding-left:20px}
-p.sub+p.sub{color:var(--mute);margin:-10px 0 18px;max-width:720px}
 ul.found{margin:0;padding-left:18px}ul.found li{margin:0 0 8px}ul.found small{color:var(--mute);display:block}ul.found a{color:var(--mute);display:inline-block;padding:10px 0}
-blockquote{margin:6px 0 0;padding-left:12px;border-left:3px solid var(--line);font-style:italic;color:var(--mute)}.hint{margin:6px 0 0;color:var(--warn)}
-.talk h3{margin:0 0 6px;font-size:17px}.talk .chip{margin:0 0 8px}.talk p.gap{margin:8px 0 0;color:var(--mute)}
-.note{background:#0b1020;color:#c7cbe0;border-radius:14px;padding:18px 20px;margin:36px 0 0}.note b{color:#fff}
-footer{color:var(--mute);padding:26px 0 44px}.for{margin:6px 0 0}.how{display:block;color:var(--mute);margin:0 0 8px}
+blockquote{margin:9px 0 0;padding-left:16px;border-left:3px solid var(--cyan);font-style:italic;color:var(--ink2)}.hint{margin:8px 0 0;color:var(--warn)}
+.talk h3{margin:0 0 4px;font-size:23px;line-height:1.22;letter-spacing:-.02em}.talk .chip{margin:0 0 10px}.talk p.gap{margin:10px 0 0;color:var(--mute)}
+.note{border-top:1px solid var(--line);color:var(--ink2);padding:24px 0 0;margin:clamp(44px,5vw,64px) 0 0;font-size:17px;max-width:84ch}.note b{color:var(--ink)}
+footer{color:var(--mute);padding:20px 0 48px}.how{display:block;color:var(--mute);margin:0 0 10px}
+@media screen and (max-width:700px){.bm{grid-template-columns:minmax(0,1fr) auto}.bm i,.bm .blank{grid-column:1/-1;grid-row:2;height:18px}.bm.on i{height:28px}.bm.on em{font-size:32px}.way{grid-template-columns:minmax(0,1fr);gap:0}.way li{padding:4px 0 26px 54px}.way li:before{left:15px;right:auto;top:0;bottom:0;width:4px;height:auto}.way li.at:before{background:linear-gradient(var(--cyan),color-mix(in srgb,var(--mute) 35%,transparent))}.box dl>div,.idea.pick dl>div{grid-template-columns:minmax(0,1fr)}.idea{padding:20px}}
 @media (forced-colors:active){.meter{border:1px solid CanvasText}.meter i{background:Highlight;forced-color-adjust:none}.chip,.state,.badge,.ladder .n,.next,.box,.idea,.risknote{border:1px solid CanvasText}
 .idea.pick,.ladder li.now{border:3px solid Highlight}}
-@media print{ul.found a[href]::after{content:" (" attr(href) ")";word-break:break-all}header.top{background:#fff;color:#000;padding:0 0 12px}header.top p{color:#333}.kicker{color:#000}.next{box-shadow:none;margin-top:0}nav.jump,.ladder p,.go,details.fold{display:none}.paper-only{display:block}
-.ideas{display:block}.idea{margin-bottom:12px}.idea,.ladder li,.box,.risknote,.timeline li,tr{break-inside:avoid}h2,h2+p.sub,h3,.foldhead{break-after:avoid}
-a{color:#000}.badge.quick{border:1px solid #000}body{background:#fff}.scroll{overflow:visible}tbody th{position:static;min-width:0}
-.note{background:#fff;color:#000;border:1px solid #000}.note b{color:#000}footer{break-before:avoid;color:#000}}
+@media print{ul.found a[href]::after{content:" (" attr(href) ")";word-break:break-all}nav.jump,.ladder p,.go,details.fold{display:none}.paper-only{display:block}
+.ideas{display:block}.idea{margin-bottom:12px}.idea,.ladder li,.box,.risknote,.timeline li,.box dl>div,.note,tr{break-inside:avoid}.idea.pick,.box:has(dl){break-inside:auto}.idea.pick dl>div{break-inside:avoid}h2,h2+p.sub,h3,.foldhead{break-after:avoid}
+a{color:#000}.scroll{overflow:visible}tbody th,tbody th:first-child{position:static;min-width:0;background:none}
+.note{background:#fff;color:#000;border:1px solid #000}ul.found a{padding:0}ul.found li{margin:0 0 3px}.note b{color:#000}footer{break-before:avoid;color:#000}
+.top,.rough,footer,small,caption,.key2,td small,.src,.ladder em.runs,.hint,.how{font-size:8pt}h2{font-size:14pt;margin-top:14px}h2+p.sub{font-size:9pt;margin:0 0 6px}.beams{margin-top:7px;gap:3px}.bm{grid-template-columns:1.9in minmax(0,1fr) .7in}.bm b,.bm.on b{font-size:9pt}.bm i,.bm .blank{height:10px}.bm.on i{height:15px;box-shadow:none}.bm em,.bm.on em{font-size:11pt}.way{margin-top:11px}.way li{padding:22px 8px 0 0;font-size:7.6pt}.way li:before{top:7px;height:2px}.way i{width:16px;height:16px;font-size:7.6pt;border-width:1.5px;box-shadow:none!important}.way b{font-size:8.4pt}.key2,.for{margin:5px 0 8px}
+.next{margin-top:9px;padding:7px 12px;border-radius:9px;background:#e9f2fd}.next b{font-size:8pt;margin:0}.next span{font-size:12pt}.idea{padding:9px 12px;gap:4px;border-radius:9px;box-shadow:none!important}.idea h3,.idea.pick h3{font-size:12pt}.badge,.chip,.state,dt{font-size:7.8pt}.badge{padding:1px 7px}.score b{font-size:14pt}.meter{height:5px}dl{gap:4px}dd,.box dd,.ladder em,.note{font-size:9pt;line-height:1.35;margin:0}.box,.box dl>div,.idea.pick dl>div{padding:4px 0}#choice .box dl>div:first-child dd{font-size:11.5pt}
+table{font-size:8.6pt}th,td,td:last-child,th:last-child{padding:3px 6px}thead th,tbody th,tbody th:first-child{font-size:8.6pt}td b{font-size:10pt}tr.tot td b{font-size:12pt}.ladder li{padding:6px 0;gap:9px;grid-template-columns:20px minmax(0,1fr)}.ladder .n{width:18px;height:18px;font-size:8pt;border-width:1px;box-shadow:none!important}.ladder b,.ladder li.now b{font-size:10.4pt}.ladder small{margin:0}.risknote{padding:5px 9px;border-radius:7px}.timeline li{padding:0 0 1px 12px;line-height:1.3}.timeline li:before{width:7px;height:7px;left:-5px;top:4px;box-shadow:none}.talk h3{font-size:10.4pt}blockquote{margin:2px 0 0;padding-left:8px}.note{padding:5px 9px;margin-top:7px;max-width:none}footer{padding:5px 0 0}}
 """
 
 
@@ -2964,7 +3346,7 @@ def render(kit):
     is_pick = lambda i: i is mine
 
     def chip(label, lead="how well this is known: "):
-        return '<span class="chip %s"><span class="vh">%s</span>%s</span>' % (E(label), lead, E(SAY.get(label, label)))
+        return '<span class="chip %s"><span class="vh">%s</span>%s</span>' % (safe(label), lead, safe(SAY.get(label, label)))
 
     def card(i):
         basis, src = i.get("basis") or {}, i.get("sources") or {}
@@ -2974,33 +3356,33 @@ def render(kit):
             where = txt(src.get(c)) if isinstance(src.get(c), str) else ""
             if not where and lab in ("observed", "reported") and backed(i, c):
                 where = "what was found, listed below"
-            source = '<small class="src">%s: %s</small>' % (E(SEEN_AS[lab]), E(where)) if where else ""  # where the label comes from, right under it
-            rows += "<div><dt>%s%s</dt><dd>%s%s</dd></div>" % (E(claim_label[c]), chip(lab), E(i.get(c)), source)
+            source = '<small class="src">%s: %s</small>' % (safe(SEEN_AS[lab]), safe(where)) if where else ""  # where the label comes from, right under it
+            rows += "<div><dt>%s%s</dt><dd>%s%s</dd></div>" % (safe(claim_label[c]), chip(lab), safe(i.get(c)), source)
         found = ""
         for row in rows_of(i):
-            source = E(txt(row.get("source")))
+            source = safe(txt(row.get("source")))
             if link_ok(row.get("url")):  # the name of the source is the link: it says where the link goes
-                source = '<a href="%s" rel="noopener nofollow">%s</a>' % (E(row["url"].strip()), source or "the page")
-            found += "<li><b>%s.</b> %s<small>%s, %s.</small></li>" % (E(FOUND_LABEL.get(txt(row.get("claim")), "Found")), E(txt(row.get("finding"))), source, E(nice(row.get("date"))))
+                source = '<a href="%s" rel="noopener nofollow">%s</a>' % (safe(row["url"].strip()), source or "the page")
+            found += "<li><b>%s.</b> %s<small>%s, %s.</small></li>" % (safe(FOUND_LABEL.get(txt(row.get("claim")), "Found")), safe(txt(row.get("finding"))), source, safe(nice(row.get("date"))))
         if found:
             rows += '<div><dt>What was found</dt><dd><ul class="found">%s</ul></dd></div>' % found
-        rows += "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (lab, E(i.get(k))) for lab, k in (("What AI adds", "why_ai"), ("Cheapest test", "cheapest_test"), ("What could go wrong", "risks")))
+        rows += "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (lab, safe(i.get(k))) for lab, k in (("What AI adds", "why_ai"), ("Cheapest test", "cheapest_test"), ("What could go wrong", "risks")))
         badge = '<span class="badge">%s</span>' % ("Stopped" if stopped else "Chosen") if is_pick(i) else ""
         score = ('<div class="score"><b>%d</b><small>out of 20, by your own scores</small></div><div class="meter"><i style="width:%d%%"></i></div>' % (total(i), total(i) * 5) if scored(i)
                  else '<p class="unscored">Not scored yet</p>')
-        return '<article class="idea%s">%s<h3>%s</h3>%s<dl>%s</dl></article>' % (" pick" if is_pick(i) else "", badge, E(i.get("name")), score, rows)
+        return '<article class="idea%s">%s<h3>%s</h3>%s<dl>%s</dl></article>' % (" pick" if is_pick(i) else "", badge, safe(i.get("name")), score, rows)
 
     # one note for each kind of care the ideas on this page need, said once, with the ideas it is about
     care = ""
     for x in SENSITIVE:
         about = [txt(i.get("name")) for i in ranked if x in (sensitive_of(i) or [])]
         if about:
-            care += '<div class="risknote"><b>Take care: %s.</b> %s <span>This is about: %s.</span></div>' % (E(x), E(SENSITIVE[x]), E(", ".join(about)))
+            care += '<div class="risknote"><b>Take care: %s.</b> %s <span>This is about: %s.</span></div>' % (safe(x), safe(SENSITIVE[x]), safe(", ".join(about)))
 
     care_here = any(x in SENSITIVE for x in sensitive_of(mine or {}) or [])  # under the choice when the chosen idea needs it, with the ideas otherwise
     # the ten questions. Before anything is scored the table lists the questions alone; a score not given yet says so, and a total shows only for an idea scored on all ten
     cols = ranked if any(total(i) or (i.get("scores") or {}) for i in ranked) else []
-    head = "".join('<th scope="col">%s%s</th>' % (E(i.get("name")), "<span>%s</span>" % ("stopped" if stopped else "chosen") if is_pick(i) else "") for i in cols)
+    head = "".join('<th scope="col">%s%s</th>' % (safe(i.get("name")), "<span>%s</span>" % ("stopped" if stopped else "chosen") if is_pick(i) else "") for i in cols)
     body = ""
     for c in CRIT:
         cells = ""
@@ -3008,13 +3390,13 @@ def render(kit):
             v = (i.get("scores") or {}).get(c["id"])  # only 0, 1 or 2 ever names a style, and each one says what it means beside the number
             ok = isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 2
             if v is None:
-                cells += '<td class="none" data-label="%s">not scored yet</td>' % E(i.get("name"))
+                cells += '<td class="none" data-label="%s">not scored yet</td>' % safe(i.get("name"))
             else:
-                cells += '<td class="s%d" data-label="%s"><span><b>%s</b>%s</span></td>' % (v if ok else 0, E(i.get("name")), E(v), "<small>%s</small>" % E(c["anchors"][v]) if ok else "")
-        body += '<tr><th scope="row"><b>%s</b><small>%s</small></th>%s</tr>' % (E(c["label"]), E(c["ask"]), cells)
+                cells += '<td class="s%d" data-label="%s"><span><b>%s</b>%s</span></td>' % (v if ok else 0, safe(i.get("name")), safe(v), "<small>%s</small>" % safe(c["anchors"][v]) if ok else "")
+        body += '<tr><th scope="row"><b>%s</b><small>%s</small></th>%s</tr>' % (safe(c["label"]), safe(c["ask"]), cells)
     if any(scored(i) for i in cols):
         body += '<tr class="tot"><th scope="row">Total out of 20</th>%s</tr>' % "".join(
-            '<td data-label="%s"><span><b>%s</b></span></td>' % (E(i.get("name")), total(i)) if scored(i) else '<td class="none" data-label="%s">not scored yet</td>' % E(i.get("name")) for i in cols)
+            '<td data-label="%s"><span><b>%s</b></span></td>' % (safe(i.get("name")), total(i)) if scored(i) else '<td class="none" data-label="%s">not scored yet</td>' % safe(i.get("name")) for i in cols)
     table = ('<div class="scroll" tabindex="0" role="region" aria-label="The scores side by side"><table><caption>%s</caption><colgroup><col>%s</colgroup>'
              '<thead><tr><th scope="col">Question</th>%s</tr></thead><tbody>%s</tbody></table></div>'
              % ("Each idea on each of the ten questions." if cols else "The ten questions. No idea is scored yet.", "".join('<col class="pick">' if is_pick(i) else "<col>" for i in cols), head, body))
@@ -3037,17 +3419,17 @@ def render(kit):
         here, fell = gid == first_open and bool(pick) and not stopped, failed(kit, gid, own)
         state = "Passed" if ok else fell_word(kit, gid) if fell else "You are here" if here else "Not started"
         shown = seen[gid].split(": ", 1)[1] if fell else seen[gid]
-        note = "<em>%s</em>" % E(shown[:1].upper() + shown[1:]) if shown and (ok or (gid == "interviews" and n_int) or fell) else ""
+        note = "<em>%s</em>" % safe(shown[:1].upper() + shown[1:]) if shown and (ok or (gid == "interviews" and n_int) or fell) else ""
         if runs_line(kit, gid, True):
-            note += '<em class="runs">%s</em>' % E(runs_line(kit, gid, True))
+            note += '<em class="runs">%s</em>' % safe(runs_line(kit, gid, True))
         links = []
         if kits_here and prepared(kit, gid) and live(BASE / "kits" / f"{gid}.html"):
-            links.append('<a href="kits/%s.html">%s<span class="vh"> for %s</span></a>' % (gid, "Open the kit: your sheet for this step" if first_kit else "Open the kit", E(TEST_NAME[gid])))
+            links.append('<a href="kits/%s.html">%s<span class="vh"> for %s</span></a>' % (gid, "Open the kit: your sheet for this step" if first_kit else "Open the kit", safe(TEST_NAME[gid])))
             first_kit = False
         if links and gid == "demand" and live(BASE / "promise" / "index.html"):
             links.append('<a href="promise/index.html">Open your promise page</a>')
         ladder += '<li class="%s"%s><span class="n">%s</span><div><span class="state%s">%s</span><b>%s</b><small>%s</small>%s%s</div></li>' % (
-            "done" if ok else "now" if here else "", ' aria-current="step"' if here else "", "&#10003;" if ok else n, " fell" if fell else "", state, E(TEST_NAME[gid]), E(g["need"]), note,
+            "done" if ok else "now" if here else "", ' aria-current="step"' if here else "", "&#10003;" if ok else n, " fell" if fell else "", state, safe(TEST_NAME[gid]), safe(g["need"]), note,
             "<p>%s</p>" % "".join(links) if links else "")
     boxes, count = [], talks(kit)[0]
     for n, i in enumerate(t.get("interviews") or [], 1):
@@ -3057,17 +3439,17 @@ def render(kit):
         rows = ""
         for k, label in FOUR:
             if txt(i.get(k)):
-                quotes = "".join("<blockquote>%s</blockquote>" % E(x.strip()) for x in s["quotes"][k]) if s else ""
+                quotes = "".join("<blockquote>%s</blockquote>" % safe(x.strip()) for x in s["quotes"][k]) if s else ""
                 kind, word = ("opinion", s["opinion"][k]) if s and s["opinion"][k] else ("", "") if s or k != "recent_behavior" else opinion(txt(i.get(k)))
-                guess = '<p class="hint">This reads as a guess (%s). Next time, ask what happened the last time.</p>' % E("'%s'" % word) if kind == "opinion" else ""
-                rows += "<div><dt>%s</dt><dd>%s%s%s</dd></div>" % (label, E(txt(i.get(k))), quotes, guess)
+                guess = '<p class="hint">This reads as a guess (%s). Next time, ask what happened the last time.</p>' % safe("'%s'" % word) if kind == "opinion" else ""
+                rows += "<div><dt>%s</dt><dd>%s%s%s</dd></div>" % (label, safe(txt(i.get(k))), quotes, guess)
         none = [k for k in (i["asked_no_answer"] if isinstance(i.get("asked_no_answer"), list) else []) if isinstance(k, str)]
         gaps = ", ".join(label.lower() for k, label in FOUR if not txt(i.get(k)) and k not in none) if s else ""
         asked = ", ".join(label.lower() for k, label in FOUR if not txt(i.get(k)) and k in none)
         boxes.append('<div class="box talk"><h3>%s</h3><small class="how">%s</small>%s<dl>%s</dl>%s%s</div>' % (
-            E(txt(i.get("who")) or "Someone"), "From notes: the words in italics are copied from them" if s else "Typed from memory: no notes were kept",
+            safe(txt(i.get("who")) or "Someone"), "From notes: the words in italics are copied from them" if s else "Typed from memory: no notes were kept",
             "" if n in count else '<span class="chip unknown">%s</span>' % ("Recorded twice, counts once" if good_interview(i) else "Does not count yet"), rows,
-            '<p class="gap">Not answered, ask next time: %s.</p>' % E(gaps) if gaps else "", '<p class="gap">Asked, and they had no answer: %s.</p>' % E(asked) if asked else ""))
+            '<p class="gap">Not answered, ask next time: %s.</p>' % safe(gaps) if gaps else "", '<p class="gap">Asked, and they had no answer: %s.</p>' % safe(asked) if asked else ""))
     part = lambda name, inner: '<section id="%s">%s</section>' % (name, inner) if inner else ""
     talk_box = ""
     if boxes:  # the first three stand open; the rest fold away on screen and print in full
@@ -3077,30 +3459,29 @@ def render(kit):
     chosen_box = ""
     if pick:
         left_out = lambda k: "Skipped in the quick pass" if FAST(kit) and not txt(ch.get(k)) else ch.get(k)
-        rows = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (lab, E(left_out(k))) for lab, k in (
+        rows = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (lab, safe(left_out(k))) for lab, k in (
             ("Why this one", "reason"), ("What would have to be true", "riskiest_assumption"), ("The smallest test of that", "cheapest_test"), ("Stop or change course if", "stop_if")))
         chosen_box = '<h2>The choice</h2><p class="sub">Why this one, and what would change your mind.</p><div class="box"><dl>%s</dl></div>%s' % (rows, care if care_here else "")
     dec = kit.get("decision") or {}
     dec_box = ""
     if dec.get("call") in ("continue", "revise", "stop"):
-        line = '<p style="margin:10px 0 0"><b>Your stop line, set before the tests:</b> %s</p>' % E(ch.get("stop_if")) if txt(ch.get("stop_if")) else ""
-        dec_box = '<h2>The call</h2><div class="box"><b>%s.</b> %s%s</div>' % (E(dec.get("call")).capitalize(), E(dec.get("reason")), line)
+        line = '<p style="margin:10px 0 0"><b>Your stop line, set before the tests:</b> %s</p>' % safe(ch.get("stop_if")) if txt(ch.get("stop_if")) else ""
+        dec_box = '<h2>The call</h2><div class="box"><b>%s.</b> %s%s</div>' % (safe(dec.get("call")).capitalize(), safe(dec.get("reason")), line)
     b = kit.get("brief") or {}
-    brief_rows = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (E(label), "<br>".join(E(x) for x in b[k]) if isinstance(b[k], list) else E(b[k])) for k, label, kind in BRIEF if b.get(k))
+    brief_rows = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (safe(label), "".join('<span class="ln">%s</span>' % safe(x) for x in b[k]) if isinstance(b[k], list) else safe(b[k])) for k, label, kind in BRIEF if b.get(k))
     brief_box = ""
     if brief_rows and chain["prototype"]:
         brief_box = '<h2>The build brief</h2><p class="sub">The smallest version worth building, and nothing more.</p><div class="box"><dl>%s</dl></div>' % brief_rows
-    dl = lambda pairs: '<div class="box"><dl>%s</dl></div>' % "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (E(k), E(v)) for k, v in pairs)
+    dl = lambda pairs: '<div class="box"><dl>%s</dl></div>' % "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (safe(k), safe(v)) for k, v in pairs)
     business = [(label, f.get(k)) for k, label in EXISTING_FIELDS if txt(f.get(k))] if EXISTING(kit) else []
     business_box = '<h2>Your business today</h2><p class="sub">The ideas below are new things to offer the customers you already have.</p>' + dl(business) if business else ""
     yours = [(label, f.get(k)) for k, label in PLAIN["founder"] if isinstance(f.get(k), str) and f[k].strip()]
     you_box = '<h2>You</h2><p class="sub">What you told your assistant about yourself, in your words. The ideas were drawn from this.</p>' + fold("Show your answers", dl(yours)) if yours else ""
-    quick = '<span class="badge quick">Quick pass</span>' if FAST(kit) else ""
     skip_box = ""
     if FAST(kit):
         left_out = skipped(kit)
         skip_box = ('<h2>Skipped in this quick pass</h2><div class="box">%s<p style="margin:0">%sA quick pass is a first look, not a decision.</p></div>'
-                    % ("<ul>%s</ul><p>You can carry on without these. To fill them in, which takes about ten minutes, tell your assistant: Make my Idea Lab a full run.</p>" % "".join("<li>%s</li>" % E(x) for x in left_out) if left_out
+                    % ("<ul>%s</ul><p>You can carry on without these. To fill them in, which takes about ten minutes, tell your assistant: Make my Idea Lab a full run.</p>" % "".join("<li>%s</li>" % safe(x) for x in left_out) if left_out
                        else "<p>Nothing was skipped. To make this a full run, tell your assistant: Make my Idea Lab a full run.</p>", "" if any(chain.values()) else "Nothing here was tested. "))
     sums = cost_sums(mine or {})
     cost_box = ""
@@ -3118,7 +3499,7 @@ def render(kit):
     park_box = ""
     if parked:
         park_box = '<h2>Parking lot</h2><p class="sub">Set aside, not thrown away.</p>' + "".join(
-            '<div class="box"><b>%s</b><br>%s<br><small style="color:var(--mute)">%s</small></div>' % (E(e.get("name")), E(e.get("reason")), E(nice(e.get("date")))) for e in parked)
+            '<div class="box"><b>%s</b><br>%s<br><small style="color:var(--mute)">%s</small></div>' % (safe(e.get("name")), safe(e.get("reason")), safe(nice(e.get("date")))) for e in parked)
     events = {"checkin": "Check-in", "park": "Set aside", "unpark": "Brought back", "deepen": "Made a full run", "quick": "Made a quick pass again", "handoff": "Handoff written", "switch": "Switched to",
               "kit": "Sheets made for a test", "sheet": "Page made", "check": "Record checked", "ready": "Record checked", "text": "Summary made"}
     hist = []  # one line each; a check-in that repeats the line before it is not listed twice
@@ -3126,8 +3507,8 @@ def render(kit):
         if isinstance(e, dict) and not faults("\n".join(strings(e))):  # an entry the word checks refuse stays in the file and off the page
             done = e.get("tests_passed")
             line = "<li>%s: %s%s. %s. %s</li>" % (
-                E(nice(e.get("date"))), E(events.get(txt(e.get("event")), txt(e.get("event")))), " (%s)" % E(e.get("note")) if txt(e.get("note")) else "",
-                E(STOOD.get(e.get("stage") if isinstance(e.get("stage"), str) else "", txt(e.get("stage")))), "%s of 6 tests passed." % E(done) if done else "No tests passed yet.")
+                safe(nice(e.get("date"))), safe(events.get(txt(e.get("event")), txt(e.get("event")))), " (%s)" % safe(e.get("note")) if txt(e.get("note")) else "",
+                safe(STOOD.get(e.get("stage") if isinstance(e.get("stage"), str) else "", txt(e.get("stage")))), "%s of 6 tests passed." % safe(done) if done else "No tests passed yet.")
             if not hist or line != hist[-1]:
                 hist.append(line)
     time_box = ""
@@ -3136,10 +3517,10 @@ def render(kit):
         if len(hist) > 8:
             rows += '<li class="more">and %d earlier %s in the record</li>' % (len(hist) - 8, "entry" if len(hist) == 9 else "entries")
         time_box = '<h2>Timeline</h2><ol class="timeline">%s</ol>' % rows
-    after = '<div class="risknote"><b>Changed after tests were recorded.</b> %s</div>' % E(said_after(kit)) if said_after(kit) and pick else ""
+    after = '<div class="risknote"><b>Changed after tests were recorded.</b> %s</div>' % safe(said_after(kit)) if said_after(kit) and pick else ""
     if drift_line(kit):  # the customer or the job was changed and nobody has said the tests still apply: the page says so beside them
-        after = '<div class="risknote"><b>%s</b></div>' % E(drift_line(kit))
-    legend = " ".join("%s %s" % (chip(k, "label: "), E(v)) for k, v in LABELS.items())
+        after = '<div class="risknote"><b>%s</b></div>' % safe(drift_line(kit))
+    legend = " ".join("%s %s" % (chip(k, "label: "), safe(v)) for k, v in LABELS.items())
     others = [i for i in ranked if not is_pick(i)]
     cards = '<div class="ideas">%s</div>' % "".join(card(i) for i in ranked)
     if pick and others:  # once one is chosen, the others fold away: they are a click off, and the tests come first. On paper they are all there
@@ -3155,17 +3536,27 @@ def render(kit):
     order = ("choice", "tests", "talks", "call", "brief", "cost", "ideas", "scores", "you", "parked", "timeline") if pick else ("ideas", "scores", "tests", "talks", "call", "brief", "you", "parked", "timeline")
     order = [k for k in order if sections[k][1]]
     jump = '<nav class="jump" aria-label="On this page"><b>On this page:</b>%s</nav>' % "".join('<a href="#%s">%s</a>' % (k, sections[k][0]) for k in order)
-    lead = (f"{len(ideas)} ideas compared on the same ten questions, one chosen, and the tests it has to pass before anything is built." if pick
+    lead = (f"{len(ideas)} ideas compared on the same ten questions, one chosen, and {'what its tests found' if stopped or all(chain[g['id']] for g in GATES) else 'the tests it has to pass before anything is built'}." if pick
             else f"{len(ideas)} ideas side by side on the same ten questions. One gets chosen, and then it is tested before anything is built.")
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Idea Lab: {E(f.get('name'))}</title><style>{CSS}</style></head><body>
-<header class="top"><div class="wrap"><div class="kicker">Idea Lab{quick}</div><h1>{E(f.get('name'))}</h1>
-<p>{lead}</p>{'<p class="for">Prepared for %s</p>' % E(for_whom(kit)) if for_whom(kit) else ''}</div></header>
-<main class="wrap"><div class="next"><b>Your next step</b><span>{E(next_step(kit))}</span>{go}</div>{jump}
+    # the picture: every idea as a bar of its own score, the chosen one brightest, and under it the six tests it has to pass
+    beams = "".join('<div class="bm%s"><b>%s</b>%s<em>%s</em></div>' % (" on" if is_pick(i) else "", safe(i.get("name")), '<i style="width:%d%%"></i>' % max(1, total(i) * 5) if scored(i) else '<i class="blank"></i>',
+                                                                       "%d<small> of 20</small>" % total(i) if scored(i) else "<small>no score</small>") for i in ranked)
+    way = "".join('<li class="%s"><i>%s</i><b>%s</b>%s</li>' % ("got" if chain[g["id"]] else "short" if failed(kit, g["id"], own) else "at" if g["id"] == first_open and not stopped else "", "&#10003;" if chain[g["id"]] else n, safe(TEST_NAME[g["id"]]),
+                                                                  "passed" if chain[g["id"]] else "not passed" if failed(kit, g["id"], own) else "now" if g["id"] == first_open and not stopped else "") for n, g in enumerate(GATES, 1)) if pick else ""
+    picture = ('<div class="beams">%s</div>' % beams + ('<ol class="way" aria-label="The six tests for %s">%s</ol>' % (safe(mine.get("name")), way) if pick else "")
+               + '<p class="key2">%s</p>' % ("Scores are your own. They compare these ideas with each other and forecast nothing." if any(scored(i) for i in ranked) else "No idea has a score yet."))
+    who, name, won = (str(x if x is not None else "").translate(HIDDEN) for x in (f.get("name"), (mine or {}).get("name"), sum(1 for g in GATES if chain[g["id"]])))
+    won = int(won)
+    head = (f"{len(ideas)} ideas on the table. None is chosen yet." if not pick else f"{name} is stopped." if stopped else f"{name} passed all six small tests." if won == 6
+            else f"{name} has passed {won} of 6 small tests." if won else f"{name} is chosen. Now it gets tested.")
+    top = hero(who, "Idea Lab", "Updated " + nice(date.today().isoformat()), head, lead, "calm", "Quick pass" if FAST(kit) else "", picture=picture,
+               after='<p class="for">Prepared for %s</p>' % safe(for_whom(kit)) if for_whom(kit) else "")
+    main = f"""<main class="in"><div class="next"><b>Your next step</b><span>{safe(next_step(kit))}</span>{go}</div>{jump}
 {part('skipped', skip_box)}{part('business', business_box)}
 {''.join(part(k, sections[k][1]) for k in order)}
 <div class="note"><b>What this page is.</b> A way to choose between ideas and to find out cheaply whether one is worth building. Scores are your own judgment and the tests are small, so nothing here predicts sales, income or what the business will be worth. Nobody can promise those.</div>
-<footer>Started {E(nice(kit.get('started')))}. Updated {nice(date.today().isoformat())}. {HELP_LINE}</footer></main></body></html>"""
+<footer>Started {safe(nice(kit.get('started')))}. Updated {nice(date.today().isoformat())}. {HELP_LINE}</footer></main>"""
+    return page("Idea Lab: " + who, top + main, css=PAGE_CSS).replace("<title>", '<meta name="robots" content="noindex,nofollow"><title>', 1)
 
 
 def cmd_sheet(a):
@@ -3189,44 +3580,58 @@ def cmd_sheet(a):
 
 # ---------------------------------------------------------------- the test kits
 KIT_CSS = """
-*{box-sizing:border-box}body{margin:0;overflow-wrap:anywhere;background:#fff;color:#0b1020;font:18px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:28px 20px 48px}a{color:#0b1020}
-.kicker{font-weight:700;font-size:14px;line-height:1.3;letter-spacing:.1em;text-transform:uppercase;color:#9a4708}
-.back{margin:0 0 16px}.back a,a.open{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;overflow-wrap:anywhere;background:radial-gradient(70% 520px at 86% 0,color-mix(in srgb,var(--cyan) 22%,transparent),transparent 70%),radial-gradient(60% 460px at 0 0,var(--wash),transparent 70%),var(--bg);color:var(--ink);font:18px/1.55 var(--fb);-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:28px max(4vw,20px) 56px}a{color:var(--cyan)}:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:6px}
+.kicker{font-weight:700;font-size:14px;line-height:1.3;color:var(--ink2)}
+.back{margin:0 0 20px}.back a,a.open{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-h1{font-size:clamp(26px,6vw,38px);line-height:1.12;margin:10px 0 14px;letter-spacing:-.02em}h2{font-size:22px;margin:34px 0 8px}h3{font-size:18px;margin:0 0 4px}
-.bar{background:#fff7ed;border:1px solid #fed7aa;border-left:6px solid #f97316;border-radius:12px;padding:14px 16px;margin:0}.bar b{display:block;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#9a4708;margin-bottom:4px}
-.say{white-space:pre-wrap;font-size:20px;border-left:4px solid #0b1020;padding-left:14px;margin:10px 0}
-.block{border:1px solid #c9cedb;border-radius:12px;padding:16px;margin:14px 0}.tip{margin:0 0 6px;color:#4d566a}
+h1,h2,h3{font-family:var(--fh)}h1{font-size:clamp(32px,6vw,58px);line-height:1.04;margin:16px 0 24px;letter-spacing:-.035em;text-wrap:balance}h2{font-size:clamp(25px,3.6vw,34px);line-height:1.12;letter-spacing:-.025em;margin:54px 0 12px}h3{font-size:21px;letter-spacing:-.015em;margin:0 0 4px}
+.bar{border:1px solid color-mix(in srgb,var(--cyan) 42%,transparent);background:linear-gradient(110deg,color-mix(in srgb,var(--cyan) 18%,transparent),transparent 75%),var(--bg2);border-radius:22px;padding:20px 26px;margin:0;font-size:20px}.bar b{display:block;font-size:14px;color:var(--cyan);margin-bottom:3px}
+.say{white-space:pre-wrap;font-size:clamp(20px,2.6vw,26px);line-height:1.42;letter-spacing:-.01em;border-left:5px solid var(--cyan);padding-left:22px;margin:12px 0}
+.block{background:#fff;color:#0b1020;border:1px solid #c9cedb;border-radius:16px;padding:22px;margin:16px 0}.tip{margin:0 0 6px;color:#4d566a}
 .rule{border-bottom:1px solid #4d566a;height:9.5mm}
-.field{margin-top:12px}.field b{display:block;font-size:14px;letter-spacing:.04em;color:#4d566a}.pair{display:flex;gap:8mm}.pair>div{flex:1;min-width:0}
+.field{margin-top:12px}.field b{display:block;font-size:14px;color:#4d566a}.pair{display:flex;gap:8mm}.pair>div{flex:1;min-width:0}
 table.who{width:100%;border-collapse:collapse;margin-top:10px;font-size:16px}table.who th,table.who td{border:1px solid #4d566a;padding:6px 8px;text-align:left;height:10mm}
 table.who th{font-size:14px;font-weight:700;color:#4d566a;height:auto}table.who td:first-child,table.who th:first-child{width:2.4em;text-align:center}
-pre.copy{white-space:pre-wrap;font-family:inherit;font-size:16px;line-height:1.55;background:#f5f6fa;border:1px solid #c9cedb;border-radius:12px;padding:14px 16px;margin:12px 0}
-ol,ul{margin:8px 0;padding-left:26px}li{margin:8px 0}
-ul.tick{list-style:none;padding-left:0}ul.tick li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px}ul.tick i{width:22px;height:22px;border:2px solid #0b1020;border-radius:4px;margin-top:4px}
-.phone{display:none;font-size:16px;color:#4d566a}
-footer{color:#4d566a;font-size:16px;margin-top:36px}
+pre.copy{white-space:pre-wrap;font-family:inherit;font-size:17px;line-height:1.55;background:#fff;color:#0b1020;border:1px solid #c9cedb;border-radius:16px;padding:22px 24px;margin:16px 0}
+ol,ul{margin:8px 0;padding-left:0;list-style:none}ol{counter-reset:q}.wrap>ol>li{counter-increment:q;position:relative;padding:15px 0 15px 58px;border-top:1px solid var(--line);font-size:19px;line-height:1.45}.wrap>ol>li:before{content:counter(q);position:absolute;left:0;top:10px;font:700 32px/1.2 var(--fh);color:var(--cyan)}.wrap>ul:not(.tick)>li{position:relative;padding:10px 0 10px 30px}.wrap>ul:not(.tick)>li:before{content:"";position:absolute;left:2px;top:21px;width:12px;height:3px;border-radius:9px;background:var(--gold)}
+ul.tick{padding-left:0}ul.tick li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:19px}ul.tick i{width:28px;height:28px;border:2px solid var(--mute);border-radius:9px}
+.phone{display:none;font-size:16px;color:var(--mute)}
+footer{color:var(--mute);font-size:16px;margin-top:44px}
 @media screen and (max-width:600px){.paper,.rule{display:none}.phone{display:block}}
-@media print{body{font-size:13pt}.wrap{max-width:none;padding:0}h1{font-size:20pt}h2{font-size:15pt;margin-top:14pt}h3{font-size:13pt}.say{font-size:13pt}table.who{font-size:13pt}
-.kicker,.bar b,.field b,table.who th{font-size:11.5pt;color:#000}.tip{color:#000}.back,footer,.phone{display:none}
+@media print{body{font-size:13pt}html,body{background:#fff}.wrap{max-width:none;padding:0}h1{font-size:20pt}h2{font-size:15pt;margin-top:14pt}h3{font-size:13pt}.say,.bar,.wrap>ol>li,ul.tick li{font-size:13pt}table.who,pre.copy{font-size:13pt}
+.kicker,.bar b,.field b,table.who th{font-size:11.5pt;color:#000}.tip{color:#000}.back,footer,.phone{display:none}.bar{background:#fff;border-color:#000}.wrap>ol>li,ul.tick li,.wrap>ul:not(.tick)>li{padding-top:2pt;padding-bottom:2pt}.wrap>ol>li{padding-left:24pt}.wrap>ol>li:before{font-size:13pt;top:2pt}.wrap>ul:not(.tick)>li:before{top:10pt;background:#000}
 .block,.bar,.say,li,tr,.field{break-inside:avoid}.sheet{break-before:page;border:0;padding:0;margin:0}.lead{display:none}h1,h2,h3{break-after:avoid}.field{margin-top:3mm}a{color:#000}}
 """
 PROMISE_CSS = """
-*{box-sizing:border-box}body{margin:0;overflow-wrap:anywhere;background:#f5f6fa;color:#0b1020;font:18px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
-main{max-width:680px;margin:0 auto;padding:48px 20px 56px}
-.who{font-weight:700;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#9a4708;margin:0}
-h1{font-size:clamp(30px,7vw,48px);line-height:1.08;letter-spacing:-.02em;margin:12px 0 26px}h2{font-size:20px;margin:0 0 8px}
-ul{margin:0 0 30px;padding-left:24px}li{margin:8px 0}li,.pilot p{white-space:pre-line}
-.cta{display:inline-block;max-width:100%;background:#f97316;color:#1a0f00;font-weight:700;font-size:20px;text-decoration:none;padding:16px 26px;border-radius:12px}
-.cta:focus,.cta:hover{outline:3px solid #0b1020;outline-offset:2px}
-.target{margin:10px 0 0;font-size:16px}.onpaper{display:none}
-.pilot{background:#fff;border:1px solid #e3e6ee;border-left:6px solid #0b1020;border-radius:12px;padding:18px 20px;margin-top:36px}.pilot p{margin:0}
-footer{color:#4d566a;font-size:16px;margin-top:28px}
-@media print{body{background:#fff}main{padding:0}.cta{border:2px solid #000;background:#fff;color:#000}.onpaper{display:block}footer{color:#000}}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;overflow-wrap:anywhere;background:radial-gradient(80% 620px at 88% 0,color-mix(in srgb,var(--cyan) 14%,transparent),transparent 70%),var(--bg);color:var(--ink);font:19px/1.6 var(--fb);-webkit-font-smoothing:antialiased}
+main{max-width:820px;margin:0 auto;padding:clamp(40px,8vw,92px) max(5vw,20px) 64px}.logo{display:block;max-height:58px;max-width:min(260px,70vw);margin:0 0 44px}
+.who{font-weight:600;font-size:clamp(17px,2.2vw,21px);line-height:1.35;color:var(--cyan);margin:0}
+h1,h2{font-family:var(--fh)}h1{font-weight:var(--wh);font-size:clamp(36px,7.4vw,72px);line-height:1.03;letter-spacing:var(--tight);margin:14px 0 clamp(36px,6vw,58px);text-wrap:balance}h2{font-size:24px;letter-spacing:-.02em;margin:0 0 10px}
+ul{margin:0 0 38px;padding:0;list-style:none}li{position:relative;padding:15px 0 15px 42px;border-top:1px solid var(--line);font-size:clamp(19px,2.4vw,23px);line-height:1.4}li:before{content:"";position:absolute;left:3px;top:24px;width:19px;height:9px;border:solid var(--cyan);border-width:0 0 3px 3px;transform:rotate(-45deg)}li,.pilot p{white-space:pre-line}
+.cta{display:inline-block;max-width:100%;background:var(--fill);color:var(--onfill);font-weight:700;font-size:21px;line-height:1.3;text-decoration:none;padding:19px 36px;border-radius:99px;box-shadow:0 22px 50px -22px var(--fill)}
+.cta:focus,.cta:hover{outline:3px solid var(--ink);outline-offset:3px}
+.target{margin:12px 0 0;font-size:16px}.onpaper{display:none}
+.pilot{background:var(--bg2);border:1px solid var(--line);border-radius:max(var(--r),16px);padding:26px 30px;margin-top:clamp(44px,7vw,68px)}.pilot p{margin:0;color:var(--ink2)}
+footer{color:var(--mute);font-size:16px;margin-top:34px}
+@media print{html,body{background:#fff}main{padding:0;max-width:none}h1{font-size:30pt;margin-bottom:18pt}.cta{border:2px solid #000;background:#fff;color:#000;box-shadow:none}.onpaper{display:block}footer{color:#000}li{font-size:13pt;padding:6pt 0 6pt 24pt}li:before{top:10pt;width:9pt;height:4pt}}
 """
+
+
+def promise_theme(kit):
+    """What the promise page wears. Customers see it, so it is the founder's own Brand Kit when one is locked, and plain when there is none.
+    A record prepared for a client never borrows the brand of the person running it."""
+    f = BASE.parent / "Design" / "System" / "tokens.json"
+    if not for_whom(kit) and f.is_file() and not f.is_symlink():
+        try:
+            return brand(f)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            pass
+    return brand("plain")
+
+
 SET_ASIDE = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="idea-lab-page" content="set-aside"><meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex,nofollow">'
-             '<title>Set aside on %s</title></head><body style="margin:0;font:18px/1.55 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0b1020"><main style="max-width:680px;margin:0 auto;padding:40px 20px"><h1>Set aside on %s</h1>'
+             '<title>Set aside on %s</title></head><body style="margin:0;background:#070a14;font:18px/1.55 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#f3f6ff"><main style="max-width:680px;margin:0 auto;padding:40px 20px"><h1>Set aside on %s</h1>'
              "<p>This page was written for an idea that is not being tested now. It is no longer in use, and nothing on it is current.</p></main></body></html>\n")
 
 
@@ -3237,8 +3642,8 @@ LINES = {"Who": 2, "Date": 2, "Customer": 2, "Minutes": 1, "Hours it took": 1, "
 
 def sheet(title, fields, cls="block sheet", lines=3, tip=""):
     """A sheet to fill in by hand: each field a label over ruled lines. Who and the date get two lines, a count gets one, and what takes the most writing gets the most."""
-    rows = "".join('<div class="field"><b>%s</b>%s</div>' % (E(x), '<div class="rule"></div>' * LINES.get(x, lines)) for x in fields)
-    return '<div class="%s"><h3>%s</h3>%s%s</div>' % (cls, E(title), '<p class="tip">%s</p>' % tip if tip else "", rows)
+    rows = "".join('<div class="field"><b>%s</b>%s</div>' % (safe(x), '<div class="rule"></div>' * LINES.get(x, lines)) for x in fields)
+    return '<div class="%s"><h3>%s</h3>%s%s</div>' % (cls, safe(title), '<p class="tip">%s</p>' % tip if tip else "", rows)
 
 
 def sheets(heading, tip, name, fields, count, lines=3):
@@ -3252,9 +3657,9 @@ def notes_sheets(questions):
     who, when, exact = KIT_FIXED["notes_sheet"][0], KIT_FIXED["notes_sheet"][1], KIT_FIXED["notes_sheet"][-1]
     n = len(questions)
     each, extra = divmod(max(n, int((233 - 9 * (n + 2)) / 9.5) - 3), n) if n else (0, 0)  # a line is 9.5 mm, a label about 9 mm, and a printed page has about 233 mm for both
-    box = lambda label, lines: '<div class="field"><b>%s</b>%s</div>' % (E(label), '<div class="rule"></div>' * lines)
+    box = lambda label, lines: '<div class="field"><b>%s</b>%s</div>' % (safe(label), '<div class="rule"></div>' * lines)
     short = lambda q: q if len(q) <= 70 else q[:67].rsplit(" ", 1)[0] + "..."
-    rows = ('<div class="field pair"><div><b>%s</b><div class="rule"></div></div><div><b>%s</b><div class="rule"></div></div></div>' % (E(who), E(when))
+    rows = ('<div class="field pair"><div><b>%s</b><div class="rule"></div></div><div><b>%s</b><div class="rule"></div></div></div>' % (safe(who), safe(when))
             + "".join(box("%d. %s" % (at, short(q)), each + (1 if at <= extra else 0)) for at, q in enumerate(questions, 1)) + box(exact, 2))
     tip = '<p class="tip">Write what they did, not what they think. Copy their exact words where you can.</p>'
     return ('<section class="paper"><h2 class="lead">Notes, one sheet for each conversation</h2>'
@@ -3268,7 +3673,7 @@ def who_sheet(title, last):
 
 
 def bullets(items, tag="ul"):
-    return "<%s>%s</%s>" % (tag, "".join("<li>%s</li>" % E(x) for x in items), tag)
+    return "<%s>%s</%s>" % (tag, "".join("<li>%s</li>" % safe(x) for x in items), tag)
 
 
 def promise_text(kit):
@@ -3282,27 +3687,27 @@ def promise_text(kit):
 def kit_page(kit, g):
     """The printable page for one test: what was prepared for this customer, the fixed rules, and sheets to fill in."""
     k, gate = kit_of(kit, g), next(x for x in GATES if x["id"] == g)
-    say = lambda label, v: '<h2>%s</h2><p class="say">%s</p>' % (label, E(v)) if v else ""
+    say = lambda label, v: '<h2>%s</h2><p class="say">%s</p>' % (label, safe(v)) if v else ""
     if g == "access":
-        body = ("<h2>Names, place by place</h2><p>Write down who you know in each place. You need five you can reach without paying for ads.</p>" + ('<p class="say">%s</p>' % E(k["note"]) if k["note"] else "")
-                + "".join('<div class="block"><h3>%s</h3>%s</div>' % (E(x), '<div class="rule"></div>' * 5) for x in k["places"]))
+        body = ("<h2>Names, place by place</h2><p>Write down who you know in each place. You need five you can reach without paying for ads.</p>" + ('<p class="say">%s</p>' % safe(k["note"]) if k["note"] else "")
+                + "".join('<div class="block"><h3>%s</h3>%s</div>' % (safe(x), '<div class="rule"></div>' * 5) for x in k["places"]))
     elif g == "interviews":
         body = (say("The message that asks for the conversation", k["outreach"]) + "<h2>The questions</h2>" + bullets(k["questions"], "ol") + "<h2>Never ask</h2>" + bullets(KIT_FIXED["never_ask"])
                 + notes_sheets(k["questions"]))
     elif g == "demand":
         body = ('<h2>The page</h2><p>Your promise page is the file <b>promise/index.html</b>, in the promise folder beside the kits folder.</p><p><a class="open" href="../promise/index.html">Open your promise page</a></p>'
                 "<p>It opens in your web browser. It collects nothing and counts nothing, so the counting is yours.</p>"
-                "<p>The one thing to do on it is <b>%s</b>, which goes to <b>%s</b>. Check that it reaches you before you show the page to anyone.</p>" % (E(k["cta_label"]), E(k["cta_target"]))
+                "<p>The one thing to do on it is <b>%s</b>, which goes to <b>%s</b>. Check that it reaches you before you show the page to anyone.</p>" % (safe(k["cta_label"]), safe(k["cta_target"]))
                 + "<h2>Two ways to show it to people</h2>"
                 "<ol><li><b>Print it, or save it as a PDF.</b> Open the page and choose Print. Print it on paper and hand it over, or choose Save as PDF and send the PDF.</li>"
                 "<li><b>Paste it as plain text.</b> Copy the words in the box below into an email or a message. They are the same words, with the same one thing to do.</li></ol>"
-                + '<pre class="copy">%s</pre>' % E(promise_text(kit))
+                + '<pre class="copy">%s</pre>' % safe(promise_text(kit))
                 + "<p>Share only that one page. The rest of the IdeaLab folder holds your notes and other people's words: never upload or send the folder.</p>"
                 "<p>If you would rather have it online as a web page, ask your assistant for the Lead Capture session.</p>"
                 "<h2>How to count</h2><p>Count each person you showed it to, and each person who did the one thing. Compliments do not count.</p>" + sheet("Count sheet", KIT_FIXED["count_sheet"], "block paper", 2)
                 + who_sheet("Who you showed it to", "Did the one thing? Yes, no, or what they said"))
     elif g == "delivered":
-        body = ("<h2>The steps, by hand</h2>" + '<ul class="tick">%s</ul>' % "".join("<li><i></i><span>%s</span></li>" % E(x) for x in k["steps"]) + say("What a good result looks like", k["good_looks_like"])
+        body = ("<h2>The steps, by hand</h2>" + '<ul class="tick">%s</ul>' % "".join("<li><i></i><span>%s</span></li>" % safe(x) for x in k["steps"]) + say("What a good result looks like", k["good_looks_like"])
                 + sheets("The record, one sheet for each customer", "Write the time it took and what went wrong, as it happened.", "Customer", KIT_FIXED["delivery_sheet"], 3))
     elif g == "price":
         body = (say("The price", k["price"]) + say("Say this", k["say"]) + say("After you have named the price", k["after"]) + "<h2>The rules</h2>" + bullets(KIT_FIXED["price_rules"])
@@ -3310,28 +3715,28 @@ def kit_page(kit, g):
     else:
         body = (say("The one task", k["task"]) + say("Say this before they start", k["say_before"]) + "<h2>Watch, do not coach</h2>" + bullets(KIT_FIXED["watch_rules"])
                 + ("<h2>Watch for</h2>" + bullets(k["watch_for"]) if k["watch_for"] else "") + sheets("The record, one sheet for each customer", "Write where they stopped, and do not help.", "Customer", KIT_FIXED["first_use_sheet"], 3))
-    title = E("%s: kit for %s" % (TEST_NAME[g], txt((kit.get("founder") or {}).get("name"))))
+    title = safe("%s: kit for %s" % (TEST_NAME[g], txt((kit.get("founder") or {}).get("name"))))
     back = '<p class="back"><a href="../Idea_Lab.html">Back to your Idea Lab page</a></p>' if live(BASE / "Idea_Lab.html") else ""
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex,nofollow"><title>%s</title><style>%s</style></head><body>\n'
             '<main class="wrap">%s<div class="kicker">Your sheet for this step, called a kit. Made %s%s</div><h1>%s</h1><p class="bar"><b>This test passes when:</b> %s</p>%s\n'
             '<p class="phone">On a small screen the sheets to write on are left out. Print this page to get them, or type your notes in your notes app and paste them to your assistant.</p>\n%s\n'
             "<footer>To print this page, open it in your web browser and choose Print. On a phone, read it here and type your notes in your notes app, then paste them to your assistant. %s</footer></main></body></html>\n"
-            % (title, KIT_CSS, back, nice(date.today().isoformat()), ". Prepared for %s" % E(for_whom(kit)) if for_whom(kit) else "", title, E(gate["bar"]),
-               '<p class="bar" style="margin-top:10px">%s</p>' % E(drift_line(kit, True)) if drift_line(kit) else "", body, HELP_LINE))
+            % (title, tokens_css(HOUSE) + KIT_CSS, back, nice(date.today().isoformat()), ". Prepared for %s" % safe(for_whom(kit)) if for_whom(kit) else "", title, safe(gate["bar"]),
+               '<p class="bar" style="margin-top:10px">%s</p>' % safe(drift_line(kit, True)) if drift_line(kit) else "", body, HELP_LINE))
 
 
 def promise_page(kit):
     """The one-page promise for the demand test. It stands alone: one thing to do, nothing collected, nothing loaded from anywhere else.
     The target of the button is also printed as plain text under it, so the page still works on paper and where no mail app opens."""
-    k = kit_of(kit, "demand")
+    k, theme = kit_of(kit, "demand"), promise_theme(kit)
     href = cta_href(k["cta_target"])
     mail = href.startswith("mailto:")
     if mail:  # the email opens with the headline as its subject. Every letter that is not a plain letter or digit is written as a percent code
         href += "?subject=" + "".join(c if c.isascii() and c.isalnum() else "".join("%%%02X" % b for b in c.encode("utf-8", "replace")) for c in one_line(k["promise"])[:120])
-    cta = '<p><a class="cta" href="%s">%s</a></p><p class="target%s">%s</p>' % (E(href), E(k["cta_label"]), "" if mail else " onpaper", E(k["cta_target"])) if href else ""
+    cta = '<p><a class="cta" href="%s">%s</a></p><p class="target%s">%s</p>' % (safe(href), safe(k["cta_label"]), "" if mail else " onpaper", safe(k["cta_target"])) if href else ""
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex,nofollow"><title>%s</title><style>%s</style></head><body>\n'
-            '<main><p class="who">%s</p><h1>%s</h1><h2>What you get</h2>%s%s<section class="pilot"><h2>This is a pilot</h2><p>%s</p></section>%s</main></body></html>\n'
-            % (E(k["promise"]), PROMISE_CSS, E(k["for_who"]), E(k["promise"]), bullets(k["what_they_get"]), cta, E(k["pilot_note"]), "<footer>%s</footer>" % E(k["from"]) if k["from"] else ""))
+            '<main>%s<p class="who">%s</p><h1>%s</h1><h2>What you get</h2>%s%s<section class="pilot"><h2>This is a pilot</h2><p>%s</p></section>%s</main></body></html>\n'
+            % (safe(k["promise"]), tokens_css(theme) + PROMISE_CSS, theme["logo"], safe(k["for_who"]), safe(k["promise"]), bullets(k["what_they_get"]), cta, safe(k["pilot_note"]), "<footer>%s</footer>" % safe(k["from"]) if k["from"] else ""))
 
 
 def put(files):
