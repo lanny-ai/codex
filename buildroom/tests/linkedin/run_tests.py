@@ -796,10 +796,12 @@ def main():
             return lt("build", tj, th, *extra)
         code, out = tb([IT(), IT(name="Hannah <Cole>", url="https://www.linkedin.com/in/hannahcole", do="request", text="", why="")])
         page = th.read_text() if th.exists() else ""
-        check("today: one self-contained page, a card per person, with a button to open and the words to copy", code == 0 and page.startswith("<!doctype html>") and page.count('class="card"') == 2
+        check("today: one self-contained page, a card per person, with a button to open and the words to copy", code == 0 and page.startswith("<!doctype html>") and page.count('data-do="') == 2
               and 'href="https://www.linkedin.com/in/danaruiz"' in page and "Copy the words" in page and "Hannah &lt;Cole&gt;" in page and "@import" not in page and "<script src" not in page, out)
         check("today: says the member does every step, and promises nothing", "You do every step yourself" in page and "It sends nothing and opens nothing by itself" in page and "nothing on it promises replies, calls or clients" in page
               and "\u2014" not in page and "\u2013" not in page)
+        check("today: the blocks at the top are the day's work in order, each leading to its own card, and nothing on the page is a leftover of the old look", re.findall(r'data-for="(c\d+)"', page) == ["c1", "c2"] == re.findall(r'<article class="pc job[^"]*" id="(c\d+)"', page)
+              and "Two people today." in page and "eyebrow" not in page and "--gold2" not in page)
         th.unlink()
         code, out = tb([IT(text="Hi Dana, I help dentists like you. Book a call: example.com")])
         check("today: the page will not build while a line would be refused", code == 1 and "pitches" in out and not th.exists(), out)
@@ -820,8 +822,8 @@ def main():
                           "text": BODY, "image": "renders/post.png", "alt": "A card reading: Production is not profit.", **k}
         code, out = tb([PO(), IT()])
         page = th.read_text() if th.exists() else ""
-        check("post: today's post is the first card, with the words, the picture, the alt text and how to publish it", code == 0 and "Today's post</b>" in page and page.index("Today's post</b>") < page.index("Dana Ruiz"), out)
-        check("post: copy buttons for the post and the alt text, a link to save the picture, and it is marked a draft", all(x in page for x in ("Copy the post", "Copy the alt text", "Save the image", 'src="renders/post.png"', "This is a draft", "one post and 1 person")))
+        check("post: today's post is the first card, with the words, the picture, the alt text and how to publish it", code == 0 and "Today's post</h2>" in page and page.index("Today's post</h2>") < page.index("Dana Ruiz</h2>"), out)
+        check("post: copy buttons for the post and the alt text, a link to save the picture, and it is marked a draft", all(x in page for x in ("Copy the post", "Copy the alt text", "Save the image", 'src="renders/post.png"', "This is a draft", "One post and one person today.")))
         check("post: it says what the post is built on, and the member publishes it", "Built on: Her own rule" in page and "Open LinkedIn, press Start a post" in page)
         pr = lambda **k: tb([PO(**k)])[1]  # noqa: E731
         check("post: a post with no basis in the member's own material is refused", "say what it is built on" in pr(based_on=""))
