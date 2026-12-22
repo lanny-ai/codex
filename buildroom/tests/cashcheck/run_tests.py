@@ -451,7 +451,7 @@ def wired():
     sys.path.insert(0, str(ROOT / "connector"))
     import server
     c = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md").skills()
-    find = lambda q: [x["skill"][10:] for x in server.find_sessions(q, c, server.alike_groups(), server.need_rules(), skips=server.skip_rules())]
+    find = lambda q: [x["skill"].split("-", 1)[1] for x in server.find_sessions(q, c, server.alike_groups(), server.need_rules(), skips=server.skip_rules())]
     for q in ("will I run out of cash", "check my cash", "can I make payroll", "13-week cash forecast", "money is tight", "we are running short on cash", "¿Me voy a quedar sin efectivo?", "revisa mi efectivo"):
         check(f"finder: {q!r} leads to Cash Check", find(q)[:1] == ["cash-check"], find(q))
     for q in ("Build my proof bank", "get more customers", "what should I charge", "short on time", "short on cash", "my electric bill marketing", "facebook ads"):
