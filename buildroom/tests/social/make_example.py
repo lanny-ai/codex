@@ -359,16 +359,16 @@ cards in their brand kit's colors and fonts: 1080x1350 (4:5) for a member who sc
 
 # Demo mode ships text only (the connector serves only text files): each picture is described in words.
 DEMO_IMAGES = []
-LEFT_OUT = ('<p class="file">Demo, text only: no picture here. On a member\'s own page the finished image is here, a card in '
-            'their brand colors with these words on it: {}</p>')
-DEMO_BANNER = ('<p class="draft">Example only. Rowan Hale, Second Act Coaching, every person and every number here are made up. '
-               'Do not post this.</p>')
+LEFT_OUT = ('<p class="file">Demo, text only: no picture here. On a member\'s own page the finished image is here, a card in their brand colors.</p>')
+DEMO_BANNER = ('<div class="rough" style="border-radius:16px">Example only. Rowan Hale, Second Act Coaching, every person and every number here are made up. '
+               'Do not post this.</div>')
 
 
 def demo_page(html):
     """A today page as Demo mode ships it: a made-up banner at the top, and every image replaced by its words."""
-    html = re.sub(r'<img src="renders/[^"]+" alt="([^"]*)">', lambda m: LEFT_OUT.format(m.group(1)), html)
-    return html.replace('<header class="top"><div class="wrap">', '<header class="top"><div class="wrap">' + DEMO_BANNER, 1)
+    html = re.sub(r'<div class="shot" data-say="([^"]*)" style="[^"]*"></div>', r'<div class="shot"><span>\1</span></div>', html)
+    html = re.sub(r'<img src="renders/[^"]+" alt="[^"]*">', LEFT_OUT, html)
+    return re.sub(r'(<header class="hero[^"]*"><div class="in">)', lambda m: m.group(1) + DEMO_BANNER, html, count=1)
 
 PROOF_JS_PDF = "const pdf = await p.pdf({ format: 'Letter', path: outDir + '/today.pdf' });"
 

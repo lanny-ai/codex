@@ -194,7 +194,8 @@ def house_rule_tests():
         check("no daily DM or follow number outside the never and does-not sections: {}".format(p.name), not limits, limits[:3])
     for py in sorted((SK / "scripts").glob("*.py")):
         if "scripts/" + py.name not in SHARED:
-            bad = sorted(set(m.group(0) for m in BRITISH.finditer(rd(py))))
+            own = re.sub(r"(?s)# BEGIN page look\n.*# END page look", "", rd(py))          # the copied page look has its own tests, and reads the kit's "licence" field
+            bad = sorted(set(m.group(0) for m in BRITISH.finditer(own)))
             check("American spelling: {}".format(py.name), not bad, bad)
 
 
@@ -3061,10 +3062,10 @@ def m4fix_tests():
         check("today: a 'Getting the images onto your phone' box near the top names the folder (M7)",
               "Getting the images onto your phone" in top and "<b>renders</b> folder" in top and "AirDrop" in top
               and "Nearby Share" in top and "email them to yourself" in top and "cloud folder" in top and "Photos" in top)
-        check("today: the header label is plain text, not a bordered pill (L13)", re.search(r"\.draft\{[^}]*border", pg) is None)
+        check("today: the header label is plain text, not a bordered pill (L13)", re.search(r"\.rough\{border:0;padding:0", pg) is not None)
         check("today: the checklist is in a details block with a visible open and close arrow, never folded; copy items are not (L14, UX-4)",
               re.search(r"<details open><summary>Posting checklist", pg) is not None and 'id="caption"' in pg
-              and 'details>summary::before{content:"\\25B6"' in pg and 'details[open]>summary::before{content:"\\25BC"}' in pg
+              and 'summary::before{content:"";flex:none;width:11px' in pg and "details[open]>summary::before{transform:rotate(45deg)" in pg
               and "matchMedia" in js and "beforeprint" in js and not re.search(r"<details[^>]*>(?:(?!</details>).)*id=\"caption\"", pg, re.S))
         check("today: print lets the slides card break across pages (L9)", ".card:not(.pics){break-inside:avoid}" not in pg
               and re.search(r"@media print\{[^@]*\.card\{[^}]*break-inside:avoid", pg) is None)

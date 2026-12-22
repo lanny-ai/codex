@@ -228,6 +228,7 @@ def house_rule_tests():
         name = str(p.relative_to(SK))
         dashes = sorted(set(DASH_CHARS.findall(t)))
         check("no Unicode dash of any kind: {}".format(name), not dashes, [hex(ord(c)) for c in dashes])
+        t = re.sub(r"(?s)# BEGIN page look\n.*# END page look|<style>.*?</style>", "", t)          # the shared page look has its own tests; it reads the Brand Kit's "licence" field, and a style sheet subtracts
         bad = sorted(set(m.group(0) for m in BRITISH.finditer(t)))
         check("American spelling: {}".format(name), not bad, bad)
         leak = sorted(set(m.group(0) for m in STUDIO.finditer(t)))
@@ -1700,10 +1701,11 @@ def page_static(page, what):
     check("page ({}): every copy button has its own label and points at words that are on the page".format(what),
           len(labels) == len(re.findall(r"<button\b", page)) and len({l for _, l in labels}) == len(labels) and all(page.count('id="{}"'.format(i)) == 1 for i, _ in labels), labels)
     check("page ({}): the copied announcement is there once".format(what), page.count('role="status" id="copied"') == 1)
-    check("page ({}): no Unicode dash, no shame word, no red".format(what), not DASH_CHARS.search(page) and not re.search(r"\b(?:overdue|missed|failed|late)\b", visible(page), re.I) and not RED.search(page))
+    check("page ({}): no Unicode dash, no shame word, and nothing on it is shown in red".format(what), not DASH_CHARS.search(page) and not re.search(r"\b(?:overdue|missed|failed|late)\b", visible(page), re.I)
+          and not RED.search(page.split("</style>")[-1]) and not re.search(r'class="[^"]*\b(?:bad|neg)\b', page) and "var(--red)" not in page_mod().CSS_TUBE)
     check("page ({}): phone-friendly: a viewport, one column, large tap targets".format(what),
-          '<meta name="viewport" content="width=device-width,initial-scale=1">' in page and "min-height:48px" in page and "max-width:820px" in page
-          and "@media (max-width:560px)" in page and not re.search(r"\bfloat:|column-count|position:fixed[^}]*\}", page.split("<script>")[0]))
+          '<meta name="viewport" content="width=device-width,initial-scale=1">' in page and "min-height:48px" in page
+          and ".card,.cutpic,.months{grid-template-columns:minmax(0,1fr)}" in page.split("@media screen and (max-width:700px)")[-1] and not re.search(r"\bfloat:|column-count|position:fixed", page_mod().CSS_TUBE))
     check("page ({}): print styles hide the buttons".format(what), re.search(r"@media print\{[^@]*\.btn[^}]*display:none", page) is not None)
     check("page ({}): the house footer, once".format(what),
           page.count("This page is a file on your own computer. It sends nothing and changes nothing. Nothing on it promises results.") == 1)
@@ -1778,7 +1780,7 @@ def page_static_tests():
         seen = visible(page)
         page_static(page, "long video")
         pack = load(tmp, PACK)
-        check("page: labeled 'Draft, edit before publishing', once", page.count('<p class="draft">Draft, edit before publishing.</p>') == 1)
+        check("page: labeled 'Draft, edit before publishing', once", page.count('<div class="rough">Draft, edit before publishing.</div>') == 1)
         ids = dict(re.findall(r'<p class="words" id="([a-z0-9-]+)">(.*?)</p>', page, re.S))
         yc = checker()
         check("page: a copy button for each title option, with the picked one marked", [_html.unescape(ids.get("title-{}".format(i + 1), "")) for i in range(3)]
@@ -1813,7 +1815,7 @@ def page_static_tests():
         edit(tmp, PLAN, lambda d: d["rhythm"].update(publish_time="14:30"))
         page_run(tmp, "build", PACK, "youtube/Afternoon.html")
         late = visible((tmp / "youtube/Afternoon.html").read_text(encoding="utf-8"))
-        check("page: an afternoon publish time reads 2:30 pm, never 14:30", late.count("Tue Jan 5 at 2:30 pm") == 2 and "14:30" not in late, late[:300])
+        check("page: an afternoon publish time reads 2:30 pm, never 14:30", late.count("Tue Jan 5 at 2:30 pm") == 3 and "14:30" not in late, late[:300])
         edit(tmp, PLAN, lambda d: d["rhythm"].update(publish_time="09:00"))
         check("page: the last line", seen.count('Then tell your assistant: "I published it on YouTube".') == 1 and page.index('id="last"') > page.index('id="after"'))
         check("page: a clean pack shows no read-again card", 'id="read-again"' not in page)

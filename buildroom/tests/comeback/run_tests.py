@@ -149,8 +149,11 @@ def main():
     # ---- the page
     rc, out, _ = run(w, KIT, "sheet", kf)
     page = (w / "ComeBack/Bring_Them_Back.html").read_text()
-    check("sheet: the business's name is the headline, with the list size as the owner counted it", rc == 0 and "<h1>Rosa&#x27;s Bakery</h1>" in page and "<b>1,840</b>" in page and "As the owner counted them" in page)
-    check("sheet: the year shows each seasonal message in its month", page.count('class="mo') == 12 and page.count('class="mo has"') == 1 and "<b>Apr</b><span>Mother&#x27;s Day cakes</span>" in page)
+    check("sheet: the business's name leads, with the list size as the owner counted it at the center of the year", rc == 0 and page.index("Rosa&#x27;s Bakery</span>") < page.index("<h1") and ">1,840</text>" in page and "1,840 past customers, as the owner counted them" in page)
+    check("sheet: the year shows each seasonal message in its month", page.count('<g class="mo') == 12 and re.findall(r'<g class="mo has">.*?<text[^>]*>(\w+)</text>', page) == ["Apr"] and "<b>Mother&#x27;s Day cakes</b><span>Sent in April</span>" in page
+          and page.count("<circle") == 2)
+    check("sheet: every message in the year leads to its own words", re.findall(r'href="#(g-\w+)"', page) == ["g-seasonal_1", "g-thank_you", "g-win_back"] and all(f'id="{x}"' in page for x in ("g-seasonal_1", "g-thank_you", "g-win_back")))
+    check("sheet: prepared for a client, it is light and in the color of the person who prepared it", "--scheme:light" in page and "#0b6e4f" in page and "#5ce1ff" not in page)
     check("sheet: always-running messages are listed with when they go", "Sent when someone has not been back for 180 days" in page and "After a visit or a finished job" in page)
     check("sheet: every email shows its footer, and the offer the owner will honor", page.count('class="mail"') == 3 and page.count("Unsubscribe any time by replying STOP.") == 3 and "The offer you will honor" in page and "One per customer." in page)
     check("sheet: who gets them and why is on the page, with the plain rules", "They ordered from us and ticked the box" in page and "never used" in page and "This page is not legal advice" in page)
@@ -224,7 +227,7 @@ def main():
     check("setup notes: unconfirmed menu names are said to be unconfirmed", "None of this has been confirmed against a live account" in setup and "Never tell the owner what number to expect" in setup)
     tree = ast.parse(KIT.read_text())
     used = {n.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for n in node.names} | {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
-    check("comeback.py: standard library only, and it never goes online", used <= {"argparse", "html", "json", "re", "sys", "datetime", "pathlib"} and "urllib" not in KIT.read_text())
+    check("comeback.py: standard library only, and it never goes online", used <= {"base64", "colorsys", "math", "argparse", "html", "json", "re", "sys", "datetime", "pathlib"} and "urllib" not in KIT.read_text())
     text = skill + (SK / "references/comeback-method.md").read_text() + setup
     check("what the member reads: no dashes, no promised results", "—" not in text and "–" not in text and not re.search(r"will (?:double|triple|increase)", text))
 

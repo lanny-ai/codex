@@ -554,7 +554,7 @@ TELL = {"comment": "Commented on", "request": "Sent a request to", "note": "Sent
 COUNT = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 
 CSS_DAY = """
-.run{display:flex;flex-wrap:wrap;gap:6px;margin:26px 0 8px;padding:0;list-style:none}.run li{flex:var(--m) 1 0;min-width:148px}
+body{overflow-wrap:anywhere}.run{display:flex;flex-wrap:wrap;gap:6px;margin:26px 0 8px;padding:0;list-style:none}.run li{flex:var(--m) 1 0;min-width:148px}
 .run a{--k:var(--cyan);display:flex;flex-direction:column;justify-content:space-between;gap:26px;height:100%;min-height:142px;padding:14px 16px;border-radius:18px;text-decoration:none;color:var(--ink);background:linear-gradient(165deg,color-mix(in srgb,var(--k) 34%,transparent),color-mix(in srgb,var(--k) 8%,transparent) 70%),var(--glass);box-shadow:inset 0 3px 0 var(--k);transition:background .2s,opacity .2s}
 .run a>span{display:flex;justify-content:space-between;gap:8px;font-size:15px;color:var(--ink2)}.run b{display:block;font:680 20px/1.15 var(--fh);letter-spacing:-.02em;overflow-wrap:anywhere}.run .i{display:none}
 .run.many li{min-width:58px;flex-grow:1}.run.many a{min-height:64px;padding:10px 6px;gap:4px;align-items:center;justify-content:center}.run.many a>span,.run.many b{display:none}.run.many .i{display:block;font:680 18px/1 var(--fh)}
