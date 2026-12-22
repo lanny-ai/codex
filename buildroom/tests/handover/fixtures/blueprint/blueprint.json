@@ -1,0 +1,381 @@
+{
+  "schema": 1,
+  "aim": {
+    "objective": {
+      "text": "In two years the shop runs four days a week without me, and I am back at the bench on the hard repairs.",
+      "from": "member",
+      "draft": false,
+      "date": "2026-12-22"
+    },
+    "primary_aim": {
+      "text": "Home for dinner every night and one month off in summer",
+      "from": "member",
+      "draft": false,
+      "date": "2026-12-22"
+    },
+    "owner_role": {
+      "text": "Keep the vintage restorations. Hand off the counter, the parts orders and the books.",
+      "from": "member",
+      "draft": false,
+      "date": "2026-12-22"
+    }
+  },
+  "functions": [
+    {
+      "key": "direction",
+      "name": "Direction",
+      "covered_by": "owner",
+      "hours": 3.0,
+      "teachable": 1,
+      "documented": 2,
+      "note": "",
+      "date": "2026-12-22"
+    },
+    {
+      "key": "counter",
+      "name": "Front counter",
+      "covered_by": "Bea",
+      "hours": null,
+      "teachable": null,
+      "documented": null,
+      "note": "",
+      "date": "2026-12-22"
+    },
+    {
+      "key": "repairs",
+      "name": "Repairs",
+      "covered_by": "owner",
+      "hours": 22.0,
+      "teachable": 2,
+      "documented": 3,
+      "note": "",
+      "date": "2026-12-22"
+    },
+    {
+      "key": "parts",
+      "name": "Parts and ordering",
+      "covered_by": "owner",
+      "hours": 7.0,
+      "teachable": 5,
+      "documented": 4,
+      "note": "",
+      "date": "2026-12-22"
+    },
+    {
+      "key": "marketing",
+      "name": "Bringing people in",
+      "covered_by": "owner",
+      "hours": 3.0,
+      "teachable": 3,
+      "documented": 1,
+      "note": "",
+      "date": "2026-12-22"
+    },
+    {
+      "key": "money",
+      "name": "Money",
+      "covered_by": "owner",
+      "hours": 5.0,
+      "teachable": 4,
+      "documented": 1,
+      "note": "",
+      "date": "2026-12-22"
+    },
+    {
+      "key": "people",
+      "name": "Hiring and training",
+      "covered_by": "nobody",
+      "hours": null,
+      "teachable": null,
+      "documented": null,
+      "note": "",
+      "date": "2026-12-22"
+    }
+  ],
+  "positions": [
+    {
+      "id": "POS-01",
+      "function": "direction",
+      "reports_to": "",
+      "title": "Shop owner",
+      "mission": "Decide where the shop is going and make sure every seat has what it needs",
+      "accountabilities": [
+        "The three goals for the quarter are written by the first Friday",
+        "Prices are reviewed twice a year",
+        "Every seat gets a review each month"
+      ],
+      "may": [
+        "Set prices and goals"
+      ],
+      "needs_approval": [],
+      "sops": [],
+      "gets_from": [],
+      "gives_to": [],
+      "daily": [],
+      "weekly": [],
+      "monthly": [],
+      "held_by": "owner",
+      "review": "monthly",
+      "version": 1,
+      "added": "2026-12-22"
+    },
+    {
+      "id": "POS-02",
+      "function": "counter",
+      "reports_to": "POS-01",
+      "title": "Front counter lead",
+      "mission": "Make sure every person who walks in leaves knowing what happens next",
+      "accountabilities": [
+        "Every repair ticket has a price and a date before the owner leaves",
+        "Every customer hears from us the day a repair is late",
+        "The phone is answered by the third ring in shop hours"
+      ],
+      "may": [
+        "Quote anything under $250"
+      ],
+      "needs_approval": [
+        "Any discount over 10 percent"
+      ],
+      "sops": [],
+      "gets_from": [],
+      "gives_to": [],
+      "daily": [],
+      "weekly": [],
+      "monthly": [],
+      "held_by": "Bea",
+      "review": "monthly",
+      "version": 1,
+      "added": "2026-12-22"
+    },
+    {
+      "id": "POS-03",
+      "function": "repairs",
+      "reports_to": "POS-01",
+      "title": "Head mechanic",
+      "mission": "Every bicycle leaves safer and quieter than it came in",
+      "accountabilities": [
+        "Every repair is test ridden before it is called done",
+        "Ninety repairs a month leave by the promised date",
+        "No bicycle comes back for the same problem inside 30 days"
+      ],
+      "may": [
+        "Choose the parts for any repair"
+      ],
+      "needs_approval": [
+        "A repair that costs more than the bicycle is worth"
+      ],
+      "sops": [],
+      "gets_from": [],
+      "gives_to": [],
+      "daily": [],
+      "weekly": [],
+      "monthly": [],
+      "held_by": "owner",
+      "review": "monthly",
+      "version": 1,
+      "added": "2026-12-22"
+    },
+    {
+      "id": "POS-04",
+      "function": "parts",
+      "reports_to": "POS-01",
+      "title": "Parts lead",
+      "mission": "The part is on the shelf before the bicycle is on the stand",
+      "accountabilities": [
+        "The twenty most used parts never run out",
+        "Every special order has a tracking number the same day",
+        "The parts count is right every Monday"
+      ],
+      "may": [
+        "Order anything on the standard list"
+      ],
+      "needs_approval": [
+        "Any single order over $600"
+      ],
+      "sops": [],
+      "gets_from": [],
+      "gives_to": [],
+      "daily": [],
+      "weekly": [],
+      "monthly": [],
+      "held_by": "owner",
+      "review": "monthly",
+      "version": 1,
+      "added": "2026-12-22"
+    },
+    {
+      "id": "POS-05",
+      "function": "money",
+      "reports_to": "POS-01",
+      "title": "Bookkeeper",
+      "mission": "The owner knows on the first of the month what is in the bank and what is owed",
+      "accountabilities": [
+        "Every bill is paid by its due date",
+        "Every deposit matches the register",
+        "The month is closed by the fifth"
+      ],
+      "may": [
+        "Pay any bill on the regular list"
+      ],
+      "needs_approval": [
+        "Any new vendor"
+      ],
+      "sops": [],
+      "gets_from": [],
+      "gives_to": [],
+      "daily": [],
+      "weekly": [],
+      "monthly": [],
+      "held_by": "owner",
+      "review": "monthly",
+      "version": 1,
+      "added": "2026-12-22"
+    }
+  ],
+  "kpis": [
+    {
+      "id": "KPI-01",
+      "position": "POS-02",
+      "name": "Tickets with a price and a date",
+      "purpose": "Shows whether the seat does what it promised",
+      "kind": "lagging",
+      "formula": "count of tickets with both filled in each week",
+      "numerator": "",
+      "denominator": "",
+      "source": "the shop ticket system",
+      "period": "week",
+      "baseline": 31.0,
+      "baseline_basis": "ticket system, October to November",
+      "target": 45.0,
+      "target_basis": "member decision",
+      "direction": "up",
+      "trigger_below": null,
+      "trigger_above": null,
+      "sops": [],
+      "version": 1,
+      "added": "2026-12-22"
+    },
+    {
+      "id": "KPI-02",
+      "position": "POS-03",
+      "name": "Repairs that came back",
+      "purpose": "Shows whether the seat does what it promised",
+      "kind": "lagging",
+      "formula": "count of repairs returned for the same problem within 30 days",
+      "numerator": "",
+      "denominator": "",
+      "source": "the shop ticket system",
+      "period": "month",
+      "baseline": 6.0,
+      "baseline_basis": "ticket system, October to November",
+      "target": 3.0,
+      "target_basis": "member decision",
+      "direction": "down",
+      "trigger_below": null,
+      "trigger_above": null,
+      "sops": [],
+      "version": 1,
+      "added": "2026-12-22"
+    },
+    {
+      "id": "KPI-03",
+      "position": "POS-04",
+      "name": "Top parts that ran out",
+      "purpose": "Shows whether the seat does what it promised",
+      "kind": "lagging",
+      "formula": "count of the twenty standard parts at zero on Monday",
+      "numerator": "",
+      "denominator": "",
+      "source": "the shop ticket system",
+      "period": "week",
+      "baseline": null,
+      "baseline_basis": "",
+      "target": null,
+      "target_basis": "",
+      "direction": "",
+      "trigger_below": null,
+      "trigger_above": null,
+      "sops": [],
+      "version": 1,
+      "added": "2026-12-22"
+    }
+  ],
+  "reviews": [
+    {
+      "date": "2026-11-09",
+      "kpi": "KPI-01",
+      "value": 33.0,
+      "breach": false,
+      "cause": "",
+      "ruled_out": "",
+      "note": ""
+    },
+    {
+      "date": "2026-11-16",
+      "kpi": "KPI-01",
+      "value": 36.0,
+      "breach": false,
+      "cause": "",
+      "ruled_out": "",
+      "note": ""
+    },
+    {
+      "date": "2026-11-23",
+      "kpi": "KPI-01",
+      "value": 35.0,
+      "breach": false,
+      "cause": "",
+      "ruled_out": "",
+      "note": ""
+    },
+    {
+      "date": "2026-12-01",
+      "kpi": "KPI-01",
+      "value": 41.0,
+      "breach": false,
+      "cause": "",
+      "ruled_out": "",
+      "note": ""
+    },
+    {
+      "date": "2026-12-08",
+      "kpi": "KPI-01",
+      "value": 44.0,
+      "breach": false,
+      "cause": "",
+      "ruled_out": "",
+      "note": ""
+    },
+    {
+      "date": "2026-12-15",
+      "kpi": "KPI-01",
+      "value": 47.0,
+      "breach": false,
+      "cause": "",
+      "ruled_out": "",
+      "note": ""
+    },
+    {
+      "date": "2026-10-31",
+      "kpi": "KPI-02",
+      "value": 7.0,
+      "breach": false,
+      "cause": "training",
+      "ruled_out": "the count and the target were checked first",
+      "note": ""
+    },
+    {
+      "date": "2026-11-30",
+      "kpi": "KPI-02",
+      "value": 5.0,
+      "breach": false,
+      "cause": "training",
+      "ruled_out": "the count and the target were checked first",
+      "note": ""
+    }
+  ],
+  "handed": [],
+  "last_pos": 5,
+  "last_kpi": 3,
+  "updated": "2026-12-22"
+}

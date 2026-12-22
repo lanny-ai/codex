@@ -6,7 +6,7 @@ Everything runs offline. Every business in examples/ is made up. Without Node an
 """
 import sys
 sys.dont_write_bytecode = True
-import json, os, re, shutil, subprocess, tempfile, threading  # noqa: E402
+import atexit, base64, json, os, re, shutil, subprocess, tempfile, threading  # noqa: E402
 from http.server import ThreadingHTTPServer  # noqa: E402
 from pathlib import Path  # noqa: E402
 from urllib import request  # noqa: E402
@@ -17,6 +17,12 @@ sys.path[:0] = [str(ROOT / "shared/look"), str(ROOT)]
 import look as lk  # noqa: E402
 import show_page as sp  # noqa: E402
 EX = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((HERE / "examples").glob("*.json"))}
+SHOTS = Path(tempfile.mkdtemp(prefix="br-shots-"))          # the made-up screenshots, kept as text in shots.json, as files beside the page
+atexit.register(shutil.rmtree, SHOTS, True)
+(SHOTS / "shots").mkdir()
+for _n, _b in json.loads((HERE / "shots.json").read_text(encoding="utf-8")).items():
+    (SHOTS / "shots" / _n).write_bytes(base64.b64decode(_b))
+sp.HERE = SHOTS
 RESULTS = []
 BAD = '<script>alert(1)</script>"\'&'
 
@@ -37,7 +43,7 @@ def base(**k):
 
 def poison(v, key=""):
     """The same page with every free word replaced by markup that must never run."""
-    keep = {"block", "kind", "side", "tone", "better", "date", "on", "to", "language", "for", "ground", "mark", "words", "url", "under", "theme"}
+    keep = {"block", "kind", "side", "tone", "better", "date", "on", "to", "language", "for", "ground", "mark", "words", "url", "under", "theme", "file", "framing", "device", "shape", "start", "tz"}
     if isinstance(v, dict):
         out = {k: poison(x, k) for k, x in v.items()}
         if out.get("mark"):
@@ -94,6 +100,15 @@ def data():
             ("a link that is not a web address", base(sections=[{"block": "text", "title": "t", "text": "x", "links": [{"label": "a", "url": "javascript:alert(1)"}]}]), ["start it with https://"]),
             ("a section with no title", base(sections=[{"block": "text", "text": "x"}]), ["sections 1 > title: this is needed"]),
             ("a row with too few cells", base(sections=[{"block": "table", "title": "t", "columns": ["a", "b"], "rows": [["x"]]}]), ["it has 1 cells, and there are 2 columns"]),
+            ("two items that ship it", pic(block="cut", items=[{"name": "a", "ship": True}, {"name": "b", "ship": True}]), ['mark one item at most with "ship": true']),
+            ("a picture file that is not there", pic(block="screens", screens=[{"file": "nope.png", "name": "x"}]), ['"nope.png" cannot be used']),
+            ("a picture file from another folder", pic(block="screens", screens=[{"file": "../look.cjs", "name": "x"}]), ['"../look.cjs" cannot be used']),
+            ("training days out of order", pic(block="ramp", rows=[{"name": "a", "watch": 9, "check": 4}]), ["the days go in this order"]),
+            ("a training day past the end", pic(block="ramp", days=30, rows=[{"name": "a", "watch": 31}]), ["every day is from 1 to 30"]),
+            ("a start time in words", pic(block="clock", start="noon", parts=[{"min": 5, "name": "a"}]), ['write the time as "09:00"']),
+            ("a link in a run sheet that is not a web address", pic(block="clock", start="9:00", parts=[{"min": 5, "name": "a", "links": [{"label": "x", "url": "javascript:x"}]}]), ["start it with https://"]),
+            ("half a vote", pic(block="board", groups=[{"name": "g", "ideas": [{"name": "a", "votes": 1.5}]}]), ["a whole number of votes"]),
+            ("a score above the scale", pic(block="spread", most=3, questions=["q"], ideas=[{"name": "a", "scores": [4]}, {"name": "b", "scores": [1]}]), ["whole numbers from 1 to 3"]),
             ("too many controls", base(picture=EX["funnel"]["picture"], sections=[dict(EX["spread"]["picture"], title="a"), dict(EX["voices"]["picture"], title="b")]), ["3 controls on one page"])):
         got = fixes(d)
         check(f"FIX: {name}", all(w in got for w in want), got)
@@ -102,9 +117,19 @@ def data():
     check("no rate is worked out across a step nobody counted", "% " not in h[h.index("<main"):] and "20%" not in h)
     h = sp.build(pic(block="stack", layers=[{"obstacle": "a", "name": "b", "worth": 100}, {"obstacle": "a", "name": "c"}], price=50))
     check("a total is added up only when every layer has a number", "Bought one at a time" not in h and "$915" in sp.build(EX["stack"]))
+    h = sp.build(pic(block="cut", items=[{"name": "a", "done": True}, {"name": "b"}, {"name": "c"}, {"name": "d"}], later=[{"name": "z"}]))
+    check("cut: the line is lit as far as the work is true, counted from the list", "--p:25.0%" in h and "1 of 4 work" in h and "Nothing. It is ready" not in h and "Nothing. It is ready to ship." in sp.build(pic(block="cut", items=[{"name": "a", "done": True}])))
+    h = sp.build(pic(block="ramp", start="2027-01-11", rows=[{"name": "a", "watch": 1, "help": 2, "check": 4, "alone": 5}, {"name": "b"}]))
+    check("ramp: a row with no days says so, and nobody is shown as passed until they are signed off", "No day set yet" in h and "Passed" not in h and "a3 un1" in h and "Checkout: Jan 14" in h)
+    h = sp.build(pic(block="board", groups=[{"name": "g", "ideas": [{"name": "a", "pick": True}, {"name": "b"}]}]))
+    check("board: with no votes, none are drawn or claimed", "One dot is one vote" not in h and "Lit is what you chose." in h and "<i></i>" not in h.split("<main")[0])
+    h = sp.build(pic(block="spread", most=3, questions=["q", "r"], ideas=[{"name": "a", "scores": [3, None]}, {"name": "b", "scores": [1, 2]}]))
+    check("spread: a scale of 3 counts out of 3, and a blank is left out of the total", "of 3<" in h and "of 6<" in h and "scored 1 to 3" in h)
+    h = sp.build(EX["clock"])
+    check("clock: start times are worked out from the minutes", all(x in h for x in ("10:35 am", "11:10 am", "12:00 pm")))
     check("a trend is drawn only from two weeks or more", "<path d=\"M" not in sp.build(pic(block="scores", scores=[{"name": "a", "now": 3, "goal": 2, "better": "higher"}])).split("<main")[0])
     check("LOOK: a headline that is only a label, a very long one, and a long dash", any("label" in x for x in sp.check(base(headline="Summary."))[1]) and any("Under 95" in x for x in sp.check(base(headline="x" * 120))[1]) and any("long dash" in x for x in sp.check(base(lede="a \u2014 b"))[1]))
-    es = dict(EX["ayuda"], picture=EX["scores"]["picture"], sections=[dict(EX[k]["picture"], title="x", **({"try": False} if "try" in EX[k]["picture"] else {})) for k in ("ladder", "funnel", "seats", "path", "debate", "stack", "portrait", "flow", "spread", "bars", "map", "shift")])
+    es = dict(EX["ayuda"], picture=EX["scores"]["picture"], sections=[dict(EX[k]["picture"], title="x", **({"try": False} if "try" in EX[k]["picture"] else {})) for k in ("ladder", "funnel", "seats", "path", "debate", "stack", "portrait", "flow", "spread", "bars", "map", "shift", *sp.SPECIAL)] + [dict(EX["shots"]["sections"][0])])
     h = re.sub(r"<style>.*?</style>", "", sp.build(es), flags=re.S)
     left = [v for k, v in sp.SAY["en"].items() if len(v) > 6 and v != sp.SAY["es"][k] and f">{v}" in h]
     check("Spanish: none of the page's own words are left in English", not left and 'lang="es"' in h and set(sp.SAY["en"]) == set(sp.SAY["es"]) and set(lk.WORDS["en"]) == set(lk.WORDS["es"]), left)
@@ -114,6 +139,10 @@ def data():
 def commands(w):
     (w / "a.json").write_text(json.dumps(EX["scores"]), encoding="utf-8")
     rc, out = run("build", w / "a.json", w / "new/Page.html")
+    shutil.copytree(SHOTS / "shots", w / "shots")
+    (w / "s.json").write_text(json.dumps(EX["screens"]), encoding="utf-8")
+    rc2, out2 = run("build", w / "s.json", w / "s.html", cwd=w.parent)
+    check("build: pictures are found beside the page file from any folder, and go inside the page", rc2 == 0 and (w / "s.html").read_text("utf-8").count("data:image/png;base64,") == 3 and "shots/" not in (w / "s.html").read_text("utf-8"), out2)
     check("build: makes the page and says where", rc == 0 and "Page made" in out and (w / "new/Page.html").read_text("utf-8").startswith("<!doctype html>"), out)
     before = (w / "new/Page.html").read_bytes()
     (w / "b.json").write_text(json.dumps(base(headline="")), encoding="utf-8")
@@ -212,8 +241,9 @@ def wired(w):
     guide = rd("shared/look/PAGE-GUIDE.md")
     bits = [json.loads(x) for x in re.findall(r"`(\{\"block\".*?\})`", guide)]
     ok = [b["block"] for b in bits if not sp.check(base(**({"picture": b} if b["block"] in sp.PICTURES else {"sections": [b]})))[0]]
-    check("guide: under 900 words, an example of every picture, and every example is right", len(guide.split()) < 900 and set(sp.PICTURES) <= set(ok) and len(ok) == len(bits), (len(guide.split()), [b["block"] for b in bits if b["block"] not in ok], set(sp.PICTURES) - set(ok)))
+    check("guide: under 900 words, an example of every picture, and every example is right", len(guide.split()) < 900 and set(sp.PICTURES) - set(sp.SPECIAL) <= set(ok) and len(ok) == len(bits), (len(guide.split()), [b["block"] for b in bits if b["block"] not in ok], set(sp.PICTURES) - set(ok)))
     check("guide: every working part is named, and a chat with no folder is covered", all(f"- `{k}`" in guide for k in set(sp.BLOCKS) - set(sp.PICTURES)) and "A chat with no folder gets the content in chat" in guide)
+    check("guide: the pictures made for one tool are named, and that tool shows a right example", all(f"`{k}`" in guide for k in sp.SPECIAL) and "That tool's own instructions show an example" in guide)
     ops = rd("skills/buildroom-ops-dashboard/SKILL.md")
     check("Ops Dashboard: reads the guide and makes the page at the end, only there", ops.count("references/page-guide.md") == 1 and ops.index("Phase 6") < ops.index("references/page-guide.md") < ops.index("Update the Business File per the protocol") and "never estimated" in ops and "`scores`" in ops)
     blank = dict(EX["scores"], picture={"block": "scores", "scores": [{"name": "Quotes sent", "goal": 10, "better": "higher", "owner": "Tess"}, {"name": "Redo visits", "goal": 2, "better": "lower", "history": [1, None, 3], "owner": "Marco"}]})
@@ -270,14 +300,25 @@ def ugly():
                     {"block": "script", "lines": [{"you": W}, {"them": W}, {"note": W}]}, {"block": "answers", "answers": [{"q": W, "say": W}]}, {"block": "table", "columns": ["Name", word, "C", "D"], "rows": [[word, W, 1, None]]}, {"block": "checklist", "items": [{"do": W, "note": W}]})])
 
 
+def ugly2():
+    """The same for the pictures made for one tool."""
+    W, word, T = "W" * 60, "Donaudampfschifffahrtsgesellschaftskapit\u00e4nswitwe", "Every single thing that a long answer could possibly say about it, " * 4
+    own = [
+                    {"block": "cut", "items": [{"name": W, "note": T[:250]}, {"name": word, "done": True}, {"name": T[:170], "ship": True}], "later": [{"name": W}] * 9}, {"block": "screens", "screens": [{"file": "shots/phone.png", "name": word, "note": W, "device": "phone"}] * 3},
+                    {"block": "shots", "shape": "wide", "shots": [{"framing": k, "time": "0 to 2.5 s", "do": W, "line": T, "words": word, "over": W} for k in ("close", "shoulders", "waist", "wide", "detail", "screen", "scene", "card", "card")]}, {"block": "shots", "film": True, "shots": [{"framing": "close", "line": W, "do": W, "takes": 9, "file": W}, {"framing": "close"}]},
+                    {"block": "steps", "before": [W], "finish": [W], "phases": [{"name": word, "time": W[:30], "steps": [{"do": W, "tool": W, "who": W, "done": W, "warn": W, "record": True}] * 5}]}, {"block": "ramp", "days": 90, "rows": [{"name": word, "watch": 1, "alone": 90, "note": W}, {"name": W}]},
+                    {"block": "clock", "start": "23:50", "parts": [{"min": 1, "name": W, "who": W, "note": W, "links": [{"label": W, "url": "https://example.com/" + "x" * 90}]}, {"min": 300, "name": "b"}] * 9}, {"block": "board", "groups": [{"name": W, "ideas": [{"name": W, "votes": 40, "pick": True}, {"name": word, "votes": 1}, {"name": W}]}] * 3}]
+    return dict(ugly(), picture=own[0], sections=[dict(x, title=word) for x in own])
+
+
 def browser(w):
     if not shutil.which("node"):
         print("SKIP  browser checks: no node")
         return
-    files, d = {}, ugly()
-    f = sp.check(d)[0]
+    files, d, d2 = {}, ugly(), ugly2()
+    f = sp.check(d)[0] + sp.check(d2)[0]
     check("the ugliest page is a valid one", not f, f)
-    for n, x in {**EX, "ugly": d, "ugly-en": dict(d, language="en")}.items():
+    for n, x in {**EX, "ugly": d, "ugly-en": dict(d, language="en"), "ugly-own": d2}.items():
         files[n] = str(w / f"{n}.html")
         Path(files[n]).write_text(sp.build(x, lk.brand("plain", name=x["business"]) if x.get("for") == "customer" else None), encoding="utf-8")
     everything = dict(EX["path"], **{"for": "customer", "picture": EX["scores"]["picture"], "sections": [dict({k: v for k, v in EX[n]["picture"].items() if k != "try"}, title=EX[n]["headline"][:120]) for n in EX if not EX[n].get("for") and n != "ayuda"]})
@@ -286,7 +327,7 @@ def browser(w):
             files[f"brand-{k}-{ground}"] = str(w / f"brand-{k}-{ground}.html")
             Path(files[f"brand-{k}-{ground}"]).write_text(sp.build(everything, lk.brand(w / k / "Design/System/tokens.json", ground)), encoding="utf-8")
     job = {"pages": [v for k, v in files.items() if not k.startswith("brand-")] + [files["brand-fern-own"]], "widths": [360, 390, 700, 701, 900, 1200, 1600], "contrast": [v for k, v in files.items() if not k.startswith("ugly")],
-           "controls": {"funnel": files["funnel"], "spread": files["spread"], "voices": files["voices"], "copy": files["path"], "ticks": files["seats"], "answers": files["ladder"], "scores": files["scores"]}}
+           "controls": {"funnel": files["funnel"], "spread": files["spread"], "voices": files["voices"], "copy": files["path"], "ticks": files["seats"], "answers": files["ladder"], "scores": files["scores"], "film": files["shots"], "steps": files["steps"], "clock": files["clock"]}}
     (w / "job.json").write_text(json.dumps(job))
     env = dict(os.environ, NODE_PATH=subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip())
     r = subprocess.run(["node", str(HERE / "look.cjs"), str(w / "job.json")], capture_output=True, text=True, timeout=500, env=env)
@@ -318,6 +359,9 @@ def browser(w):
     check("answers: closed on screen, all open for paper, then back as they were", c["answers"] == [[False, False], [True, True], [False, False]], c["answers"])
     check("keyboard: an answer opens with Enter, and the focus ring shows", c["key"][0] is True and c["key"][1] == "solid 3px", c["key"])
     check("scripts off: the controls are gone and everything else reads", c["off"] == [False, True, True, False], c["off"])
+    check("film mode: one line at a time, it opens at the first line with takes left, a tick stays, and Escape puts the list back", c["film"] == [1, "1 / 6", "2 / 6", "Take 1", True, 6, 1], c["film"])
+    check("a procedure: ticks are counted and kept, and a new run clears them", c["steps"] == ["2 of 9 steps done", "2 of 9 steps done", "0 of 9 steps done", 0], c["steps"])
+    check("the run sheet: before the day it is a plan, on the day it says what is on now by the room's clock, and it moves when the room runs late", c["clock"] == [True, "Why your thread keeps breaking", "18 min left", "Next: Break, 11:00 am", "Break", "11:07 am", "7 min behind the plan", "11:00 am"], c["clock"])
     check("reduced motion: nothing moves", c["still"] == 0, c["still"])
 
 

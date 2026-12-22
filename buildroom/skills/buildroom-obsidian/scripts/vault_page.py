@@ -111,7 +111,7 @@ T = {"en": dict(tool="Second Brain", head="{n} notes, and Claude looks there bef
                 key="Cada luz es una nota. Las más brillantes cambiaron en los últimos 30 días.", keyl="Cada luz es una nota. Las más brillantes cambiaron en los últimos 30 días. Una línea es un enlace entre dos notas.", top="Notas sueltas", other="{n} carpetas más", notes="Notas", fresh="Cambiaron en 30 días", links="Enlaces entre ellas", alone="{n} notas sin enlace todavía", foot="No se abrió ninguna nota para hacer esta página.", footl="Las notas se abrieron solo para buscar sus enlaces. Aquí no hay ninguna de sus palabras.")}
 SKIP = {"backups", "node_modules", ".git", ".obsidian", ".trash", "templates", "buildroom-toolkit"}
 CSS = """
-.sky{position:relative}.sky svg{overflow:visible}.sky text{font:640 17px/1 var(--fh);fill:var(--ink);letter-spacing:-.015em}.sky text tspan{fill:var(--mute);font-weight:500}.sky svg.n text{font-size:13.5px}.sky .dim{fill:var(--c);opacity:.5}.sky .lit{fill:color-mix(in srgb,var(--c) 45%,var(--hi))}.sky .ln3{fill:none;stroke:var(--ink2);stroke-width:.8;opacity:.2}.sky .has{overflow:visible}
+.sky{position:relative}.sky svg{overflow:visible}.sky text{font:640 17px/1 var(--fh);fill:var(--ink);letter-spacing:-.015em}.sky text tspan{font-weight:400}.sky svg.n text{font-size:13.5px}.sky .dim{fill:var(--c);opacity:.5}.sky .lit{fill:color-mix(in srgb,var(--c) 45%,var(--hi))}.sky .ln3{fill:none;stroke:var(--ink2);stroke-width:.8;opacity:.2}.sky .has{overflow:visible}
 @media print{.sky svg.w{display:block!important;height:260px}.sky text{font-size:20px}}
 """
 
@@ -161,8 +161,10 @@ def sky(notes, t, sp, W, H, cls, most):
     label, per = 34 if cls == "w" else 26, 4.8 if cls == "w" else 3.9
     text = {k: t["top"] if k == "" else t["other"].format(n=len(rest)) if k == "\0" else k.replace("-", " ").replace("_", " ") for k in names}
     text = {k: v if len(v) < 25 else v[:23] + "..." for k, v in text.items()}
-    spots = sorted(((x, y) for x in range(20, W, 14) for y in range(20, H, 14)), key=lambda q: math.hypot((q[0] - W / 2) / W, (q[1] - H / 2) / H))
-    while True:                                                                            # every folder has to fit; when one does not, all draw closer
+    floor = 3.4 if cls == "w" else 2.6
+    where = lambda: sorted(((x, y) for x in range(20, W, 14) for y in range(20, H, 14)), key=lambda q: math.hypot((q[0] - W / 2) / W, (q[1] - H / 2) / H))
+    unit, spots = max(unit, floor), where()
+    while True:                                                                            # every folder has to fit: all draw closer, and past that the sky grows
         put = {}
         for k in names:
             r = max(unit * math.sqrt(len(by[k])) + 6, 18)
@@ -171,13 +173,15 @@ def sky(notes, t, sp, W, H, cls, most):
                            and all(abs(x - X) > half + F + 10 or y + r + label < Y - R - 6 or y - r > Y + R + label + 6 for X, Y, R, F in put.values())), None)
             if not put[k]:
                 break
-        if all(put.values()) or unit < 1:
+        if all(put.values()):
             break
-        unit *= .9
+        if unit > floor:
+            unit = max(floor, unit * .9)
+        else:
+            H = round(H * 1.15)
+            spots = where()
     o, at = [], {}
     for j, k in enumerate(names):
-        if not put.get(k):
-            continue
         x, y, r, _ = put[k]
         g = [f'<g style="--c:var({sp.HUES[j % 6]})">']
         for i, n in enumerate(sorted(by[k], key=lambda n: n[1])):
@@ -185,7 +189,7 @@ def sky(notes, t, sp, W, H, cls, most):
             px, py, new = x + d * math.cos(a), y + d * math.sin(a), n[1] <= 30
             at.setdefault(n[2], (px, py))
             size = min(unit * .4, 6) * (1 if new else .72)
-            if new:
+            if new and unit > 5:
                 g.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{size * 2.5:.1f}" fill="url(#hz{j % 6}{cls})" style="opacity:var(--gl)"/>')
             g.append(f'<circle class="{"lit" if new else "dim"}" cx="{px:.1f}" cy="{py:.1f}" r="{size:.1f}"/>')
         o.append("".join(g) + f'<text x="{x:.0f}" y="{y + r + (22 if cls == "w" else 18):.0f}" text-anchor="middle">{sp.E(text[k])} <tspan>{len(by[k])}</tspan></text></g>')
@@ -245,8 +249,8 @@ def main(argv=None):
     if fix:
         stop("; ".join(fix))
     out = Path(a.out) if a.out else root / NAME
-    if vault_blocked(out, writing=True, work=True):
-        stop(f"{out} is in a place VAULT.md keeps closed. Nothing was written.")
+    if vault_blocked(out, writing=True):
+        stop(f"VAULT.md does not let a session write {out}. Nothing was written. To keep the page somewhere else, add --out.")
     if out.exists() and f"<title>{t['tool']}: " not in out.read_text(encoding="utf-8", errors="replace")[:4000]:
         stop(f"{out} is already there and this page did not make it. Give another name with --out.")
     out.write_text(sp.build(d), encoding="utf-8")

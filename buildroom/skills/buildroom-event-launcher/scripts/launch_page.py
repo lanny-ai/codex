@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Event Launcher pages: the launch at a glance, and the run sheet to host from.
 
+Usage
     launch_page.py plan --launch launches/<slug> [--business "Name"] [--headline "..."] [--lede "..."] [--date YYYY-MM-DD] [--out FILE.html]
         The dates that matter with today marked, what this list usually brings against the goal, what holds the gate, and what
         goes out next. Read from plan.json and, when it is there, tracker.json. Writes Launch Plan.html in the launch folder.
@@ -12,10 +13,11 @@ Both take --language en|es. They read the launch's own files and change none of 
 better than the one worked out here; pass it with --headline. Needs launch_plan.py, launch_tracker.py, run_sheet.py and
 show_page.py beside it. Standard library only; Python 3.9 or later.
 """
-import argparse, datetime as dt, json, re, sys
-from pathlib import Path
+import sys
+sys.dont_write_bytecode = True  # noqa: E402
+import argparse, datetime as dt, json, re  # noqa: E402
+from pathlib import Path  # noqa: E402
 
-sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 T = {"en": dict(tool="Event Launcher", h_far="{t} is {d}. Next: {n}, {when}.", h_reach="Your list can carry this. Day 1 is {d}.", h_not="This list usually brings {a}. Your goal is {b}.", h_after="The event is over. Next: {n}, {when}.", h_end="Every date on this plan has passed.", buyer="one buyer", buyers="about {n} buyers", nobody="no buyers", goal1="one", l_not="A typical list of {l} does not reach {b} by itself. Bring in partners, add ads, take more time, or lower the goal.",

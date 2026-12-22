@@ -117,7 +117,7 @@ def stop(msg):
 def real(s):
     """The words, or "" when the line is empty, a <placeholder> or "none"."""
     s = re.sub(r"\s+", " ", re.sub(r"\*\*|`", "", s or "")).strip(" -")
-    return "" if not s or re.fullmatch(r"<[^>]*>\.?", s) or s.lower().strip(".") in ("none", "ninguno", "n/a", "tbd", "<...>") else s
+    return "" if not s or "§<n>" in s or re.fullmatch(r"<[^>]*>\.?", s) or s.lower().strip(".") in ("none", "ninguno", "n/a", "tbd", "<...>") else s
 
 
 def parts(text):

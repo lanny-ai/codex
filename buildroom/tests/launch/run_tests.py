@@ -9,7 +9,7 @@ Exit code 0 when every check passes.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402  (no __pycache__ in the skill folder or here)
-import hashlib, json, re, shutil, subprocess, tempfile  # noqa: E402
+import hashlib, html, json, re, shutil, subprocess, tempfile  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -77,7 +77,7 @@ def confidentiality_tests():
             split_hits += [f"{name}: {m}" for m in FOUNDER_SPLIT.findall(text)]
         if f in code and any(hashlib.sha256(t.encode()).hexdigest()[:16] == FOUNDER_REG for t in toks):
             reg_hits.append(name)
-        if f.parent == S:
+        if f.parent == S and f.name != "show_page.py":          # the page kit is the same file in every tool, and its large numbers are colors and size limits
             for n in re.findall(r"(?<![\d.])\d{1,3}(?:,\d{3})+(?![\d,])|(?<![\d.])\d{5,}(?![\d.])", text):
                 if int(n.replace(",", "")) >= 10000 and n not in BIG_OK:
                     big.append(f"{f.name}: {n}")
@@ -1733,10 +1733,51 @@ def review_fix_tests(work):
           "day 2 start" not in em["detail"] and "day 2 end 12:00 vs 11:00" in em["detail"], em)
 
 
+def page_tests(work):
+    """The launch at a glance and the run sheet to host from, drawn from the launch's own files."""
+    w, page = work / "pages", S / "launch_page.py"
+    fx = ROOT / "tests/handover/fixtures/launch"
+    shutil.copytree(fx, w)
+    before = {p.name: p.read_bytes() for p in w.iterdir()}
+    text = lambda p: html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<(style|script).*?</\1>", " ", p.read_text(encoding="utf-8"), flags=re.S))))
+    ok, out, _ = run([PY, page, "plan", "--launch", w, "--business", "Second Act", "--date", "2026-12-22"], work)
+    m = json.loads((w / "plan.json").read_text())["math"]
+    t = text(w / "Launch Plan.html") if ok else ""
+    got, goal = round(m["typical"]["expected_from_list"]["buyers"]), m["goal"]["buyers"]
+    check("page: when the list falls short, the headline says by how much, from the math", ok and f"This list usually brings about {got} buyers. Your goal is {goal}." in t and "not a promise" in t, out + t[:300])
+    check("page: what holds the gate is listed, a failed item says so, and nothing passes by itself", "0 of 14 are passed" in t and "Failed." in t and "14 open before the first email goes out" in t)
+    check("page: codes and long dates are put in words", not re.search(r"\b(?:invite|cart|belief|day1|gate)_\w+|20\d\d-\d\d-\d\d|pre_invite", t), re.findall(r".{15}(?:invite_|cart_|20\d\d-).{15}", t))
+    p = json.loads((w / "plan.json").read_text())
+    p["math"]["goal"]["buyers"] = 1
+    (w / "plan.json").write_text(json.dumps(p))
+    ok, out, _ = run([PY, page, "plan", "--launch", w, "--date", "2026-12-22", "--language", "es"], work)
+    check("page: a goal the list can carry, in Spanish", ok and "Tu lista alcanza." in text(w / "Launch Plan.html"), out)
+    ok, out, _ = run([PY, page, "plan", "--launch", w, "--date", "2027-06-01"], work)
+    check("page: after the last date it says the plan is over", ok and "Every date on this plan has passed." in text(w / "Launch Plan.html"), out)
+    del p["math"]
+    (w / "plan.json").write_text(json.dumps(p))
+    (w / "tracker.json").unlink()
+    ok, out, _ = run([PY, page, "plan", "--launch", w, "--date", "2026-12-22"], work)
+    t = text(w / "Launch Plan.html") if ok else ""
+    check("page: with no math and no tracker it still shows the dates, and claims no numbers", ok and "Day 1 is February 18. Next: Decide and test the offer, January 7." in t and "buyers" not in t, out + t[:300])
+    ok, out, _ = run([PY, page, "room", "--launch", w, "--day", "1", "--headline", "Everyone sews one seam."], work)
+    t = text(w / "Run Sheet Day 1.html") if ok else ""
+    check("page: a day's times count from the lobby, with names for roles, and a missing link is said", ok and "Everyone sews one seam." in t and "10:00 am Doors open, music on" in t and "12:00 pm Ends" in t and "Joan" in t and "No link yet: pocket pattern" in t.replace(" :", ":"), out + t[:500])
+    check("page: another day's trouble stays on that day", "eight-week class" not in t)
+    ok, out, _ = run([PY, page, "room", "--launch", w, "--day", "2"], work)
+    t = text(w / "Run Sheet Day 2.html") if ok else ""
+    check("page: what the run sheet fails is on top of the day it fails", ok and "2 checks to fix" in t and "Fix before the doors open" in t and "10:50 am drop checkout" in t, out + t[:500])
+    ok, out, _ = run([PY, page, "room", "--launch", w, "--day", "7"], work, ok_codes=(1,))
+    check("page: a day that is not there is said plainly", ok and "there is no day 7" in out and "Traceback" not in out, out)
+    ok, out, _ = run([PY, page, "plan", "--launch", work / "nowhere"], work, ok_codes=(1,))
+    check("page: with no plan it says what comes first", ok and "there is no plan.json" in out and "Traceback" not in out, out)
+    check("page: the run sheet's own file is not changed", (w / "runsheet.json").read_bytes() == before["runsheet.json"])
+
+
 def main():
     keep = "--keep" in sys.argv
     work = Path(tempfile.mkdtemp(prefix="buildroom-launch-tests-"))
-    for f in ("launch_plan.py", "event_ics.py", "run_sheet.py", "launch_tracker.py"):
+    for f in ("launch_plan.py", "event_ics.py", "run_sheet.py", "launch_tracker.py", "launch_page.py"):
         src = (S / f).read_text(encoding="utf-8")
         head = src.split('"""', 2)[2]
         first_import = re.search(r"^import (?!sys\b).*$", head, re.M)
@@ -1754,6 +1795,7 @@ def main():
     obsidian_tests(work, w, w2)
     vault_fixture_tests(work)
     review_fix_tests(work)
+    page_tests(work)
 
     caches = [str(x) for x in list(ROOT.rglob("__pycache__"))]
     check("no __pycache__ anywhere under buildroom/", not caches, caches)

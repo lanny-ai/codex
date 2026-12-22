@@ -65,6 +65,10 @@ Read these before member-facing work, in this order:
 - **Status** ("how is my book coming along"): `book_plan.py status` and `manuscript.py status`. Stages done, words measured, and the next step.
 - **Demo** ("show me how the book builder works"): a labelled walkthrough on an obviously made-up author. A two-chapter book of about 2,000 words through every stage, with simulated readers only and the reader round waived. Files go in `book/demo/`, nothing is written to the Business File, and say once that it was a demo.
 
+**Two pages the member looks at.** Both come from `book_page.py`, which needs `show_page.py` beside it (`references/page-guide.md` has the set-up) and changes nothing in the book. `--language es` for Spanish.
+- `book_page.py shape` writes `book/<slug>/pages/shape.html`: every section as a book on a shelf, as tall as it is planned to be and lit as far as it is written, then each chapter's one idea, the stage the book is at, and the questions only the author can answer. Make it when the outline is approved, after each chapter, and in Status mode. Counts are measured, never typed in.
+- `book_page.py read --section "Chapter 4"` writes one chapter set like a printed page, with larger type and a night setting, for the member to read before they answer you (Phase 3 step 4 and the sample chapter in Phase 4). Without `--section` it is the whole manuscript; `--edition v2` reads a frozen one, which is what a real test reader can be sent. The manuscript stays in `manuscript/`; nobody edits the page.
+
 ## Session Flow
 
 ### Phase 0 — Where things stand
