@@ -1455,7 +1455,7 @@ console.log(JSON.stringify(out));await b.close();})();
             check("example: the review page tags its lines and the drafts show their blanks", "Drafted, approved by you" in ex["review"] and "From your files" in ex["review"] and "Needs you:" in ex["offer-page"])
             rvx, bdx = ex["review"], ex["build"]
             check("example: the review page shows the ideal client, then the positioning, then the offer, in its parts, its open list and its review form",
-                  rvx.index('id="avatar"') < rvx.index('id="positioning"') < rvx.index('id="offer"') and "Part two</div><h2>Where you stand" in rvx and "Part three</div><h2>Your offer" in rvx
+                  rvx.index('id="avatar"') < rvx.index('id="positioning"') < rvx.index('id="offer"') and rvx.index("<h2>Your ideal client") < rvx.index("<h2>Where you stand") < rvx.index("<h2>Your offer")
                   and rvx.index('<fieldset data-part="Where you stand">') < rvx.index('<fieldset data-part="Your offer">') and rvx.index("Where you stand: Your unfair advantage") < rvx.index("Your offer: Value of everything included")
                   and "who you serve, where you stand, what you sell" in rvx and "what you sell, where you stand" not in rvx + bdx)
             check("example: the build page lists the positioning before the offer, as a run now drafts them",
