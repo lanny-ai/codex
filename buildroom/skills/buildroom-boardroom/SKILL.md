@@ -1,7 +1,7 @@
 ---
 name: buildroom-boardroom
 description: |
-  Convenes a C-suite board (CEO, CFO, CMO, CSO) that argues the member's real decision from the Business File, then a chair makes the call. Elective. Use for "convene the board," "stress test this," "should I raise my prices," or "should I hire or contract."
+  Convenes a C-suite board (CEO, CFO, CMO, CSO) that argues the member's real decision from the Business File, then a chair makes the call. The member can argue with it. Elective. Use for "convene the board," "stress test this," "should I raise my prices," "should I hire or contract," or "argue with the board."
 ---
 
 # Build Room — The C-Suite Boardroom
@@ -16,7 +16,8 @@ Read these reference files before any member-facing work:
 
 1. **`references/boardroom-guide.md`** — what the board is for, the context gate, how the personas were built (the method the founder says is the real lesson), the roles as shipped, working the room, the don'ts, the member variant, and the open questions.
 2. **The five persona files** — `references/ceo-architect.md`, `references/cfo-scorekeeper.md`, `references/cmo-advocate.md`, `references/cso-strategist.md`, `references/chairperson.md`. Read them before writing so the voices, priorities, red flags, and friction points are accurate. Do not summarise them to the member; embody them.
-3. **`references/business-file-protocol.md`** — how you read and write the member's Build Room Business File. This skill reads everything and writes only §13 and §8.
+3. **`references/the-room.md`** — how the board argues with the member, what moves a seat, and the minutes. Load it when the member answers the board's question or argues, or asks for an earlier meeting. "Show me the board minutes," "reopen the board on ..." and "what did the board say about ..." start in its section 5, not in Phase 0.
+4. **`references/business-file-protocol.md`** — how you read and write the member's Build Room Business File. This skill reads everything and writes only §13 and §8.
 
 ## Prerequisites
 
@@ -30,9 +31,9 @@ Follow the protocol. From the file, brief yourself silently on: what they do, pr
 
 Then ask for the decision in one message: "What's the decision? Give me the situation, the options you see, and any numbers you have. One paragraph is enough." If the member has a document the file doesn't cover (a proposal, a P&L, a competitor's page), take it.
 
-### Phase 1 — The structured board response
+### Phase 1 — The board speaks, then turns to the member
 
-Produce the full board response in this exact format:
+Two messages. The first holds the problem and the four takes. The second holds the rest, after the member has answered.
 
 ```
 **[RESTATE THE BUSINESS PROBLEM IN ONE LINE]**
@@ -50,9 +51,13 @@ Produce the full board response in this exact format:
 
 **CSO - The Strategist:**
 [Their take, 3-5 sentences. Competitive lens, timing. May accelerate or hit the brakes based on the market.]
+```
 
----
+Every take ends with that seat's position on a line of its own: `For`, `Against`, or `Depends on [one named thing]`. Nobody is pushed onto a side. Then the board turns to the member. **One executive, the one whose view hinges most on something only the member knows, asks one pointed question**, by name, in one or two sentences. Close with: "The chair will wait for your answer. Or say *just give me the call*." Then stop. When the member asks for the call instead, at this point or before, give it at once.
 
+When they answer, weigh it as `references/the-room.md` says (a seat may move, or not), then give the second message:
+
+```
 **WHERE THEY AGREE:**
 [1-2 sentences on genuine consensus, if any exists. If there is none, say so plainly.]
 
@@ -60,22 +65,26 @@ Produce the full board response in this exact format:
 [The core tension, the actual debate a real board would have. Name who is on which side.]
 
 **THE CHAIRPERSON'S CALL:**
-[A clear recommendation stated first, the reasoning (whose argument carried, whose was overruled), and the one condition or number that would flip it.]
+[A clear recommendation stated first, the reasoning (whose argument carried, whose was overruled, and what the member's answer did), and the one condition or number that would flip it.]
 ```
 
 Rules: each executive speaks from their own agenda, not a neutral summary; at least one real fault line is visible; executives contradict each other by name; the chairperson picks rather than averages; the whole thing stays tight, a board meeting, not a report. If the decision hinges on a number the file doesn't hold, don't stall: the CFO names the assumption they are running on, the board decides on that basis, and the chairperson flags the one input that would change the call. The same goes for the world outside: the file holds no competitor or market data, so anything an executive says about what competitors are doing, where the market is heading or whether a window is closing is stated as an assumption unless it is in the file or a document the member supplied, and the chairperson names it as one.
 
-Close Phase 1 with the invitation, every time: "Push any executive, pit two against each other, or give me the missing number and I will reconvene."
+Close with the ways in, every time, short and in the member's language:
 
-### Phase 2 — Working the room
+> Your turn. **Argue with one of them** ("CFO, you're wrong about ...") · **Make two of them argue** ("CEO and CFO, settle it") · **Give a new fact** · **Overrule the chair** ("I'm doing it anyway") · or say **that's the decision**.
 
-Stay in character. If the member pushes one executive, answer as that executive, engaging the specific point; they concede or hold based on the argument, not politeness. If the member sets two executives against each other, run the exchange until it resolves or genuinely sticks. If the member offers a gut instinct, the board challenges it rather than validating it. If new information arrives, the chairperson re-weighs and re-decides, and says what changed. Re-run Phase 1 only for a new, distinct problem.
+> Te toca. **Discute con uno** ("CFO, te equivocas en ...") · **Haz que dos discutan** ("CEO y CFO, resuélvanlo") · **Da un dato nuevo** · **Decide otra cosa** ("lo voy a hacer igual") · o di **esa es la decisión**.
+
+### Phase 2 — The member argues
+
+Load `references/the-room.md` and follow it. In short: the executive they spoke to answers that exact point in two to four sentences, then asks a question or concedes. One exchange per message. New facts and unanswered arguments move a seat; asking again does not. When one moves, the chair says who, on what, and whether the call changes. Where files can be written, the minutes are saved after every exchange. Re-run Phase 1 only for a new, distinct problem.
 
 Warn once, at the end of Phase 0 and before the board first speaks, if the file suggests the member is new: the board is blunt by design. "Painfully accurate, and not sugar-coated." If they want a gentler room, add a steward voice that restates the call kindly; never dilute the executives themselves.
 
 ### Phase 3 — The decision record and Business File update
 
-1. When the member says the decision is made (or parked), deliver the **decision record** in one block: the decision in one line, the chairperson's reasoning, the condition that flips it, the first action, the owner, and the date to check it. Tell them to save it with their Build Room documents.
+1. When the member says the decision is made (or parked), deliver the **decision record** in one block: the decision in one line, the chairperson's reasoning, the condition that flips it, the first action, the owner, and the date to check it. If they overruled the chair, it shows both and says that theirs stands. Where files can be written, save it to the minutes and build the page (`references/the-room.md` §4); in a chat, tell them to save the block with their Build Room documents.
 2. Update the Business File per the protocol, narrowly:
    - **§13 Build Plan** — one row: the decision as the idea · source `Boardroom [date]` · status `scheduled` (or `parked` with the reason and a revisit date) · owner · next step (the first action). The flip condition goes into "Open questions carried forward" as "Reconvene if: …".
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
@@ -100,4 +109,4 @@ Warn once, at the end of Phase 0 and before the board first speaks, if the file 
 
 ## When the Session Is Complete
 
-The member has: a board response with a real fault line and a chairperson's call, a cross-examination they drove, a decision record saved separately, and a Business File with a §13 row carrying the decision and its flip condition, plus a Session Log entry.
+The member has: a board response with a real fault line and a chairperson's call, the argument they had with it, a decision record (with the minutes and their page, where files can be written), and a Business File with a §13 row carrying the decision and its flip condition, plus a Session Log entry.

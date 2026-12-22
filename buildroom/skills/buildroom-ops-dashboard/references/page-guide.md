@@ -52,7 +52,7 @@ Pick the one that shows the headline. It opens the page. Any of them can also be
 | Who owns what | `{"block":"seats","seats":[{"name":"Runs it","who":"Dana"},{"name":"Hiring","under":"Runs it","does":["..."]}]}` No `who` lights the seat as open. |
 | Weekly numbers | `{"block":"scores","scores":[{"name":"On time","now":81,"goal":95,"better":"higher","unit":"%","owner":"Marco","history":[95,null,81]}]}` Oldest week first. |
 | A plan or launch | `{"block":"path","steps":[{"name":"Email the list","on":"2027-02-12","done":true},{"name":"Order clay","on":"2027-02-23","to":"2027-02-26"}]}` Or `"when":"Day 1"` with no date. |
-| A decision | `{"block":"debate","question":"...","voices":[{"who":"The money side","side":"for","says":"..."},{"who":"The team","side":"against","says":"..."}],"verdict":{"call":"...","because":"...","unless":"..."}}` |
+| A decision | `{"block":"debate","question":"...","voices":[{"who":"The money side","side":"for","says":"..."},{"who":"The team","side":"against","says":"..."}],"verdict":{"call":"...","because":"...","unless":"..."}}` Side `unsure` stands in the middle. Overruled? Add `"decision":{"call":"..."}`. |
 | What customers say | `{"block":"voices","quotes":[{"words":"My stomach drops.","who":"Stylist","source":"call notes, May 3","mark":"stomach drops","theme":"The letter"}]}` Real words only. |
 | What changes | `{"block":"shift","rows":[{"about":"First line","before":"...","after":"..."}]}` |
 | Where you stand | `{"block":"map","across":{"low":"Slow","high":"Fast"},"up":{"low":"Hourly","high":"Fixed"},"points":[{"name":"You","x":8,"y":9,"you":true},{"name":"Big firm","x":2,"y":1}]}` 0 to 10. |
