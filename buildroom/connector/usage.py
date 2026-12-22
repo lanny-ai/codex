@@ -95,7 +95,7 @@ STEPS = {
     "buildroom-triage": (("gather", "Gather the list"), ("score", "Score each one"), ("decide", "Decide"), ("write-down", "Write it down")),
     "buildroom-video-director": (("brief", "Phases 0-1"), ("script", "Phases 2-3"), ("shoot", "Phases 4-5"), ("edit", "Phases 6-8"), ("review", "Phase 9"), ("wrap-up", "Phase 10")),
     "buildroom-webinar-builder": (("decide", "Phases 0-1"), ("talk", "Phase 2"), ("slides", "Phases 3-4"), ("rehearse", "Phase 5"), ("after-run", "Phase 6"), ("wrap-up", "Phase 7")),
-    "buildroom-website-design-studio": (("taste", "Phases 0-1"), ("guardrails", "Phase 2"), ("directions", "Phase 3"), ("tweak", "Phase 4"), ("lock", "Phase 5"), ("wrap-up", "Phase 6")),
+    "buildroom-website-design-studio": (("fast-start", "the Fast start, a homepage in one sitting"), ("taste", "Phases 0-1"), ("guardrails", "Phase 2"), ("directions", "Phase 3"), ("tweak", "Phase 4"), ("lock", "Phase 5"), ("wrap-up", "Phase 6")),
     "buildroom-youtube-engine": (("channel", "Phases 0-1"), ("topics", "Phases 2-3"), ("video-pack", "Phase 4"), ("shorts", "Phase 5"), ("comments", "Phase 6"), ("wrap-up", "Phase 7")),
 }
 

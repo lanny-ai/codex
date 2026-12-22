@@ -250,10 +250,14 @@ def tells(page_html, page_dir=None):
     if pill:
         found.append({"id": "pill_buttons", "name": "fully rounded pill buttons", "where": "button styles"})
 
-    # 5. three equal cards
+    # 5. three equal cards: only when they are dressed as cards. A plain list, or columns with a rule between them, is not a tell
+    dressed = set()
+    for sel, props, _ in rules:
+        if any(k in props and str(props[k]).strip() not in ("0", "none", "transparent", "0px") for k in ("box-shadow", "border-radius", "background", "background-color", "border")):
+            dressed.update(re.split(r"[.\s>:+~]", sel.strip())[-1:] + [c.strip(".") for c in re.findall(r"\.[\w-]+$", sel.strip())])
     for n in tree.root.walk():
         kids = n.elements()
-        if len(kids) == 3 and len({(k.tag, k.cls()) for k in kids}) == 1 and all(
+        if len(kids) == 3 and len({(k.tag, k.cls()) for k in kids}) == 1 and ({kids[0].tag, *kids[0].cls().split()} & dressed or re.search(r"card|tile|panel|feature|\bbox", kids[0].cls()) or any(d.tag in ("svg", "img") for d in kids[0].walk())) and all(
                 any(d.tag in ("h3", "h4") for d in k.walk()) and any(d.tag == "p" for d in k.walk()) for k in kids):
             found.append({"id": "three_cards", "name": "three equal feature cards in a row",
                           "where": (kids[0].cls() or kids[0].tag)})

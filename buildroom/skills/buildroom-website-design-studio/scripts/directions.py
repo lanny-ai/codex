@@ -10,7 +10,7 @@ of three rounds so the session never turns into a slot machine.
 Usage
   directions.py init   --project Design/landing-page [--deliverable "landing page"] [--audience 50plus|general]
                        [--copy path/to/approved-copy.md]
-  directions.py new    --project P --name "Field Guide" --idea "…" --for "…" [--refs T-001,T-004,T-009] [--vault V]
+  directions.py new    --project P --name "Field Guide" --idea "…" --for "…" [--refs T-001,T-004,T-009] [--vault V] [--design sign-painter]
                        [--round N]   a full round is refused: start the next one on purpose with --round N
                        writes directions/r<N>-<slug>/index.html as a starter on the token contract
   directions.py board  --project P [--round N] [--inline] [--out directions.html]
@@ -144,7 +144,15 @@ def cmd_new(a):
     page = proj(a.project) / d["dir"] / "index.html"
     if not page.exists():
         base = dslib.MIN_BODY_PX_50PLUS if data.get("audience") == "50plus" else dslib.MIN_BODY_PX
-        dslib.write_atomic(page, STARTER.format(title=html.escape(a.name), name=html.escape(a.name),
+        if a.design:
+            import homepage
+            pages = homepage.library()[1]
+            if a.design not in pages:
+                dslib.emit({"ok": False, "error": f"no design called {a.design}. The designs are: " + ", ".join(sorted(pages))}, 1)
+            dslib.write_atomic(page, pages[a.design])
+            (page.parent / "img").mkdir(exist_ok=True)
+        else:
+            dslib.write_atomic(page, STARTER.format(title=html.escape(a.name), name=html.escape(a.name),
                                                 idea=html.escape(a.idea), base=base))
     r["directions"].append(d)
     save(a.project, data)
@@ -372,7 +380,7 @@ def main():
     p.add_argument("--copy")
     p = sub.add_parser("new"); p.add_argument("--project", required=True); p.add_argument("--name", required=True)
     p.add_argument("--idea", required=True); p.add_argument("--for", dest="for_", required=True)
-    p.add_argument("--refs"); p.add_argument("--round", type=int); p.add_argument("--vault")
+    p.add_argument("--refs"); p.add_argument("--round", type=int); p.add_argument("--vault"); p.add_argument("--design")
     p = sub.add_parser("remove"); p.add_argument("--project", required=True); p.add_argument("--name", required=True)
     p.add_argument("--round", type=int)
     p = sub.add_parser("board"); p.add_argument("--project", required=True); p.add_argument("--round", type=int)

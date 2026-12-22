@@ -818,6 +818,143 @@ def t_regress(tmp):
                                   "main { max-width: 1100px; margin: 0 auto; padding: calc(var(--space) * 4) 0; }"), "--render")
         check("render: text touching the phone's edge is a WATCH", "phone_gutter" in items(d), d.get("items"))
 
+HOME = S / "homepage.py"
+PIC = ("<svg viewBox='0 0 900 500' style='width:100%;display:block' role='img' aria-label='The gate at the end of the lane'>"
+       "<rect width='900' height='500' fill='#0b5d4e'/><circle cx='450' cy='250' r='150' fill='#f2b632'/></svg>")
+
+
+def own_page(extra="", css="", first=None):
+    """A small page that is nobody's sample: one voice, a big jump in size, a drawing edge to edge."""
+    first = first or "<h1 style='font-size:clamp(60px,12vw,150px)'>Gates that shut</h1>"
+    return ("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'>"
+            "<title>Tamsin Gate Works</title><meta name='description' content='Farm and yard gates made and hung near Ludlow Creek.'><style>"
+            ":root{--c-bg:#e9f0dc;--c-surface:#d5e2bd;--c-ink:#10231c;--c-muted:#33483f;--c-accent:#0b5d4e;--c-accent-ink:#ffffff;--c-line:#9db08a;--font-head:'Bitter',serif;--font-body:'Bitter',serif;--size-base:19px;--measure:62ch;--radius:0px;--space:16px}"
+            "*{box-sizing:border-box}body{margin:0;background:var(--c-bg);color:var(--c-ink);font:var(--size-base)/1.6 var(--font-body)}h1{line-height:1;margin:0;padding:24px}p{max-width:var(--measure);padding:0 24px}"
+            "a{display:inline-block;background:var(--c-accent);color:var(--c-accent-ink);padding:16px 24px;margin:24px}" + css + "</style></head><body><header>" + first + PIC + "</header>"
+            "<main><section><p>We weld the frame in the yard and hang it the same week, on your own posts.</p><a href='tel:5555550142'>Call the yard</a></section>" + extra + "</main></body></html>")
+
+
+def t_homepage(tmp):
+    print("\n=== The fast start: eight designs, two honest looks, SHOW IT or NOT YET ===")
+    idx = json.loads((A / "designs/designs.json").read_text())["designs"]
+    code, out = run([PY, ROOT / "pack-designs.py", "--check"], tmp)
+    check("the packed designs match assets/designs", code == 0, out)
+    check("eight designs, at least two of them needing no photographs", len(idx) == 8 and sum(d["photos"] == 0 for d in idx) >= 2, [(d["id"], d["photos"]) for d in idx])
+    for d in idx:
+        src = (A / f"designs/{d['id']}.html").read_text()
+        shots = re.findall(r"<img[^>]*>", src)
+        check(f"{d['id']}: on the token contract, every picture described, no em dash, nothing fetched but fonts",
+              all(k in src for k in ("--c-bg", "--c-surface", "--c-ink", "--c-accent", "--font-head", "--font-body")) and all("data-shot=" in x and "alt=" in x for x in shots)
+              and not re.search("[\u2013\u2014]", src) and not re.search(r"(?:src|href)=\"https?://(?!fonts\.)", src), src[:200])
+        check(f"{d['id']}: names its own sample names, so a leftover is caught", d["names"] and all(n in src for n in d["names"]), d["names"])
+    w = tmp / "home"; w.mkdir()
+    # the script works from an empty folder with only the scripts beside it, as the set-up command leaves it
+    alone = w / "scripts"; alone.mkdir()
+    for f in S.glob("*.py"):
+        shutil.copy(f, alone / f.name)
+    H, O = alone / "homepage.py", w / "Design/website"
+    code, out = run([PY, H, "designs"], w)
+    check("designs: works with only the saved scripts", code == 0 and len(pj(out)["designs"]) == 8, out)
+    code, out = run([PY, H, "start", "--design", "nope", "--out", O], w)
+    check("start: an unknown design names the real ones", code == 2 and "sign-painter" in out, out)
+    code, out = run([PY, H, "start", "--design", "sign-painter", "--out", O], w)
+    page = O / "page/index.html"
+    check("start: writes the page and lists the photos it needs", code == 0 and page.is_file() and len(pj(out)["pictures"]) == 2, out)
+    code, out = run([PY, H, "start", "--design", "paperback", "--out", O], w)
+    check("start: never writes over a page without --again", code == 1 and "--again" in out, out)
+    before = page.read_text()
+    code, out = run([PY, H, "start", "--design", "paperback", "--out", O, "--again"], w)
+    check("start --again: keeps the old page beside the new one", code == 0 and (page.parent / "index-before-1.html").read_text() == before, out)
+    code, out = run([PY, H, "done", "--out", O], w)
+    check("done: a page never looked at is NOT YET", code == 1 and pj(out)["verdict"] == "NOT YET", out)
+    judge = w / "judge.json"
+    good = {"is": "the gate at the end of the lane", "only_theirs": ["the gate drawn at the top", "hung the same week on your posts", "the yard near Ludlow Creek"],
+            "scores": {k: 4 for k in ("stops", "theirs", "pictures", "type", "rhythm", "words", "phone", "finish")},
+            "weakest": ["the lower half is thin", "only one picture on it", "the button sits alone there", "no hours are given yet", "the drawing is very flat"],
+            "fixed": ["the headline is larger now", "the drawing runs edge to edge", "the button says who answers"], "eyes": "only me"}
+
+    def look():
+        return pj(run([PY, H, "look", "--out", O], w)[1])
+
+    def judged(**ch):
+        judge.write_text(json.dumps({**good, **ch}))
+        return run([PY, H, "judge", "--out", O, "--file", judge], w)
+    d = look()
+    check("look: the untouched sample is caught by its words, its names and its colors", all(any(x.startswith(k) for x in d["must_change"]) for k in ("sample_words", "sample_names", "sample_colors")), d["must_change"])
+    page.write_text(own_page())
+    code, out = judged()
+    check("judge: refused when the page changed since the last look", code == 1 and "changed" in out, out)
+    d = look()
+    check("look: a page of their own has nothing left over from the sample", not [x for x in d["must_change"] if x.startswith("sample")], d["must_change"])
+    code, out = judged(weakest=["fine"], only_theirs=[], **{"is": "nice"})
+    check("judge: lazy judging is sent back with what is missing", code == 1 and all(k in out for k in ("weakest", "only_theirs", "is:")), out)
+    code, out = judged(scores={**good["scores"], "finish": 9})
+    check("judge: a score outside 1 to 5 is refused", code == 1 and "finish" in out, out)
+    code, out = judged()
+    check("judge: a full one is recorded", code == 0, out)
+    code, out = run([PY, H, "done", "--out", O], w)
+    check("done: one look is not enough", code == 1 and any("two at least" in x for x in pj(out)["left"]), out)
+    look(); judged()
+    code, out = run([PY, H, "done", "--out", O], w)
+    check("done: looking twice at the same page does not count as two", code == 1 and any("two at least" in x for x in pj(out)["left"]), out)
+    page.write_text(own_page("<section><p>Ask for Tamsin before noon, or leave the size of the gap and we ring back.</p></section>"))
+    look()
+    code, out = judged(fixed=[])
+    check("judge: the second look says what changed", code == 1 and "fixed" in out, out)
+    judged(scores={**good["scores"], "rhythm": 3})
+    code, out = run([PY, H, "done", "--out", O], w)
+    check("done: a 3 holds the page back", code == 1 and any(x.startswith("rhythm scored 3") for x in pj(out)["left"]), out)
+    judged()
+    code, out = run([PY, H, "done", "--out", O], w)
+    check("done: two real looks, every score 4, nothing left: SHOW IT", code == 0 and pj(out)["verdict"] == "SHOW IT", out)
+    page.write_text(page.read_text().replace("before noon", "before ten"))
+    look()
+    code, out = run([PY, H, "done", "--out", O], w)
+    check("done: a last look nobody judged is NOT YET", code == 1 and any("never judged" in x for x in pj(out)["left"]), out)
+    code, out = judged(fixed=["the hour is right now"])
+    code2, out2 = run([PY, H, "done", "--out", O], w)
+    check("judge: after two real rounds, one small change is enough", code == 0 and code2 == 0, out + out2)
+    page.write_text(page.read_text().replace("before ten", "before one"))
+    code, out = run([PY, H, "done", "--out", O], w)
+    check("done: any change after that needs another look", code == 1 and any("changed" in x for x in pj(out)["left"]), out)
+    # one page at a time, and what the measuring catches
+    if not (shutil.which("node") and subprocess.run(["node", "-e", "require('playwright')"], capture_output=True).returncode == 0):
+        print("SKIP  no Playwright here: the measured checks were not run")
+        return
+    one = w / "one"; one.mkdir()
+
+    def catches(name, src, kind):
+        (one / "index.html").write_text(src)
+        code, out = run([PY, H, "look", "--page", one / "index.html"], w)
+        d = pj(out)
+        check(name, any(x.startswith(kind) for x in d.get("must_change", [])) if kind else code == 0 and d["pictures"], d.get("must_change"))
+    catches("look --page: a strong small page passes with pictures taken", own_page(), "")
+    catches("look: timid type", own_page(first="<h1 style='font-size:44px'>Gates that shut</h1>"), "timid")
+    catches("look: a row of matching cards", own_page("<section style='display:grid;grid-template-columns:repeat(3,1fr);gap:20px'>" + "<div style='background:#ffffff;border-radius:14px;padding:20px'><h3>Yard</h3><p>We hang it for you.</p></div>" * 3 + "</section>"), "cards")
+    catches("look: three sections in a row built the same way", own_page("<section style='display:grid;grid-template-columns:1fr 2fr;min-height:200px'><h2>Gates</h2><p>We weld it and hang it on your own posts.</p></section>" * 3), "same_section")
+    catches("look: a picture that does not load", own_page("<img src='gone.jpg' alt='A gate' width='600' height='300'>".replace("'", '"')), "missing_pictures")
+    catches("look: a page that slides sideways on a phone", own_page("<div style='width:900px;height:20px;background:#0b5d4e'></div>"), "sideways")
+    catches("look: a phone number cut off at the edge of a phone", own_page("<section style='overflow:hidden'><p style='white-space:nowrap;font-size:70px;max-width:none'>(555) 555-0142</p></section>"), "cut_words")
+    catches("look: words too faint to read, measured from the page itself", own_page("<section><p style='color:#a9b89a'>We ring you back the same day we get it.</p></section>"), "faint_words")
+    catches("look: no picture and no drawing at all", own_page().replace(PIC, ""), "no_pictures")
+    catches("look: the typeface everyone uses", own_page().replace("'Bitter'", "'Poppins'"), "everywhere_font")
+    check("look leaves no copy of the page behind", not list(one.glob(".look-copy*")) and not list(page.parent.glob(".look-copy*")))
+
+
+def t_fast_start():
+    sk, gp = (SK / "SKILL.md").read_text(), (R / "great-pages.md").read_text()
+    fast = sk[sk.index("## Fast start"):sk.index("## The thesis")]
+    check("fast start: the default, two messages, no homework", "This is the default" in fast and "Two messages, then build" in fast and "Never ask for screenshots" in fast)
+    check("fast start: comes before everything else in the instructions", sk.index("## Fast start") < sk.index("## The thesis") < sk.index("## Your Foundation"))
+    check("the one set-up command is offered (the connector looks for these words)", "set up on this computer" in sk.lower())
+    for word in ("designs", "start", "look", "judge", "done"):
+        check(f"fast start: names homepage.py {word}", f"homepage.py {word}" in fast)
+    check("great-pages.md stays short enough to be read", len(gp.split()) < 1400, len(gp.split()))
+    check("great-pages.md and the fast start have no em or en dash", not re.search("[\u2013\u2014]", gp + fast.replace("Phases 0 to 3", "")), re.findall(".{20}[\u2013\u2014].{20}", gp + fast)[:3])
+    import homepage
+    check("the eight scores in great-pages.md are the eight the gate asks for", all(k in gp for k in homepage.SCORES), [k for k in homepage.SCORES if k not in gp])
+
+
 def main():
     keep = "--keep" in sys.argv
     tmp = Path(tempfile.mkdtemp(prefix="design-tests-"))
@@ -831,6 +968,8 @@ def main():
         t_check(tmp, vault, sysdir)
         t_regress(tmp)
         t_consistency()
+        t_homepage(tmp)
+        t_fast_start()
     finally:
         if keep:
             print("kept", tmp)

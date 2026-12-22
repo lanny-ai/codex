@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-eyebrows="off" data-head-italic="off" data-buttons="solid" data-photo="natural" data-hero="stacked" data-texture="none" data-density="regular" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Long Sunday, a class for people who cannot sleep</title>
+<meta name="description" content="Six Sunday evenings on the telephone with Harriet Bell, for people who lie awake.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{
+  --c-bg:#ffffff;--c-surface:#e9572b;--c-ink:#141414;--c-muted:#4b4b4b;--c-accent:#141414;--c-accent-ink:#ffffff;--c-line:#141414;
+  --font-head:"Jost","Futura","Century Gothic",sans-serif;--font-body:"Literata",Georgia,serif;--w-head:500;
+  --size-base:20px;--scale:1.3;--measure:34em;--leading:1.6;--space:8px;--radius:0px;--shadow:none;--motion:1;--gut:clamp(20px,5vw,84px)}
+@media (prefers-reduced-motion:reduce){:root{--motion:0}}
+*{box-sizing:border-box}body{margin:0;background:var(--c-bg);color:var(--c-ink);font:var(--size-base)/var(--leading) var(--font-body);overflow-x:clip}
+h1,h2,h3,.t{font-family:var(--font-head);font-weight:var(--w-head);letter-spacing:-.02em;line-height:1.02;margin:0;text-wrap:balance}p{margin:0;max-width:var(--measure)}p+p{margin-top:1.05em}a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:4px solid currentColor;outline-offset:4px}.btn{display:inline-flex;align-items:center;min-height:58px;padding:0 30px;background:var(--c-accent);color:var(--c-accent-ink);text-decoration:none;font:600 20px/1 var(--font-head);border-radius:var(--radius)}
+/* the cover: a paperback, open on the screen. The drawing is the subject, made of plain shapes */
+.cover{min-height:min(100svh,960px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--c-surface);color:var(--c-ink)}
+.cover .art{position:relative;overflow:hidden;background:var(--c-ink);min-height:420px}.cover svg{position:absolute;inset:0;width:100%;height:100%}
+.cover .w{display:flex;flex-direction:column;justify-content:space-between;padding:34px var(--gut) 44px;gap:60px}.cover .by{display:flex;justify-content:space-between;gap:20px;font:500 20px/1.3 var(--font-head)}
+.cover h1{font-size:clamp(58px,8.1vw,138px);line-height:.9;letter-spacing:-.038em}.cover .sub{font-size:clamp(21px,1.7vw,27px);line-height:1.42;margin-top:30px;max-width:24em}.cover .btn{margin-top:32px}
+/* the first page of the book */
+.open{padding:clamp(80px,11vw,180px) var(--gut);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}.open div{grid-column:5/12;font-size:clamp(23px,2vw,31px);line-height:1.52}.open div p:first-child:first-letter{font:500 5.15em/.74 var(--font-head);float:left;padding:.07em .1em 0 0;color:var(--c-surface)}.open h2{grid-column:1/5;font-size:clamp(28px,2.5vw,40px)}
+/* the contents page: what happens, in order, because it is an order */
+.contents{border-top:3px solid var(--c-line);margin:0 var(--gut);padding:clamp(50px,6vw,96px) 0 clamp(80px,10vw,160px)}.contents h2{font-size:clamp(46px,6.2vw,104px);margin-bottom:.6em}
+.contents ol{list-style:none;margin:0;padding:0}.contents li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 18px;padding:15px 0}.contents li b{font:500 clamp(26px,2.9vw,46px)/1.14 var(--font-head);letter-spacing:-.02em;display:flex;align-items:baseline;gap:14px}.contents li b:after{content:"";flex:1;border-bottom:3px dotted currentColor;transform:translateY(-.16em);min-width:30px}.contents li i{font:500 clamp(22px,2vw,32px)/1 var(--font-head)}.contents li p{grid-column:1/-1;color:var(--c-muted)}
+/* the back cover: praise, price, and how to get it */
+.back{background:var(--c-ink);color:#fff;padding:clamp(70px,9vw,150px) var(--gut);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:60px 20px}
+.back blockquote{margin:0;grid-column:1/8;font:500 clamp(36px,4.9vw,84px)/1.03 var(--font-head);letter-spacing:-.03em;text-wrap:balance}.back cite{display:block;font:400 19px/1.5 var(--font-body);letter-spacing:0;margin-top:26px}
+.back .slip{grid-column:9/13;background:var(--c-surface);color:var(--c-ink);padding:30px 30px 34px;align-self:end}.slip .t{font-size:clamp(60px,6vw,96px)}.slip a{display:block;font:600 clamp(26px,2.2vw,34px)/1.2 var(--font-head);margin-top:22px}
+.end{padding:26px var(--gut) 30px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 40px;font-size:17px}
+@media (max-width:760px){.cover{grid-template-columns:minmax(0,1fr);min-height:0}.cover .w{order:1;padding:24px var(--gut) 40px;gap:44px}.cover .art{order:2;min-height:78vw}.open h2,.open div,.back blockquote,.back .slip{grid-column:1/-1}.contents li b:after{display:none}.contents li b{display:block}}
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="w"><div class="by"><span>Harriet Bell</span><a href="tel:+16175550133">(617) 555-0133</a></div>
+    <div><h1>The Long Sunday</h1><p class="sub">Six Sunday evenings on the telephone, for people who lie awake doing arithmetic about tomorrow.</p><a class="btn" href="tel:+16175550133">Call Harriet</a></div></div>
+  <div class="art"><svg viewBox="0 0 700 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A lit window and a moon over a dark row of houses">
+    <rect width="700" height="900" fill="#141414"/><circle cx="470" cy="250" r="150" fill="#fff"/><circle cx="420" cy="215" r="150" fill="#141414"/>
+    <path d="M0 640 140 540 280 640V900H0Z" fill="#e9572b"/><path d="M280 700 450 575 620 700V900H280Z" fill="#fff"/><path d="M620 660 700 600V900H620Z" fill="#e9572b"/>
+    <rect x="405" y="720" width="90" height="110" fill="#e9572b"/><path d="M450 720v110M405 775h90" stroke="#fff" stroke-width="7"/><rect x="90" y="690" width="60" height="74" fill="#141414"/></svg></div>
+</header>
+<main>
+<section class="open"><h2>From Harriet</h2><div><p>I was a night nurse for twenty-six years. I know what people say at four in the morning, and I know that almost none of it is true by breakfast.</p><p>This is not a sleep program. I will not ask about your phone or your mattress. We talk, on six Sundays, about the thing you keep counting.</p></div></section>
+<section class="contents"><h2>Six Sundays, at seven</h2><ol>
+  <li><b>The four o'clock list</b><i>Feb 7</i><p>You read it to me. We cross out what belongs to somebody else.</p></li>
+  <li><b>Whose voice is that?</b><i>Feb 14</i><p>It is rarely yours.</p></li>
+  <li><b>The worst that happened</b><i>Feb 21</i><p>As opposed to the worst that might.</p></li>
+  <li><b>What the body is for</b><i>Feb 28</i><p>A short one. You will be told to go for a walk.</p></li>
+  <li><b>One true sentence</b><i>Mar 7</i><p>To keep by the bed.</p></li>
+  <li><b>Monday</b><i>Mar 14</i><p>We plan an ordinary one.</p></li></ol></section>
+<section class="back"><blockquote>I still wake up. I just do not get out the calculator.<cite>Tom, who said I could tell you</cite></blockquote>
+  <div class="slip"><p class="t">$420</p><p>All six evenings. Eight people at a time, never more. The next Sundays start February 7.</p><a href="tel:+16175550133">(617) 555-0133</a></div></section>
+</main>
+<footer class="end"><span>The Long Sunday</span><span>Harriet is not a doctor and this is not treatment. If nights feel dangerous, call 988.</span></footer>
+</body></html>
