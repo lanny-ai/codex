@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 OUT="${1:-dist}"
 mkdir -p "$OUT"
+python3 sync-vault.py
 
 # Skills that carry the shared media toolkit (ledger, generation adapter, provider sign-up).
 MEDIA_SKILLS="buildroom-ad-studio buildroom-video-director buildroom-website-design-studio buildroom-linkedin buildroom-social-engine"

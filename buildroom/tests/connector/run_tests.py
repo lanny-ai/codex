@@ -248,6 +248,13 @@ def main():
         nav = (ROOT / "skills/buildroom-os/SKILL.md").read_text()
         check("navigator: has the tool finder, matches by meaning and never asks the member to rephrase", "Tool finder" in nav and "Match by meaning, not by words" in nav and "never ask them to rephrase" in nav
               and "find me a tool for" in nav.split("---")[1])
+        cat = lambda n: json.loads((ROOT / "connector/guide.html").read_text(encoding="utf-8").split(f"const {n} = ", 1)[1].split(";\n", 1)[0])  # noqa: E731
+        es, miss = cat("TOOLS_ES"), []
+        for row in cat("TOOLS"):
+            for phrase in (row[3], es[row[1]][0]):
+                if f"best first:\n- buildroom-{row[1]}:" not in text(call(url, key, "buildroom_find_tool", {"need": phrase})[1])[0]:
+                    miss.append((phrase, row[1]))
+        check("find_tool: the phrase on every card in the guide, in English and Spanish, leads to that card's tool", not miss, miss)
         check("instructions: the assistant is told the member never needs an exact phrase", "buildroom_find_tool" in server.INSTRUCTIONS and server.INSTRUCTIONS[:512].startswith("Build Room OS: the current version"))
         # ---- a new member: the first sentence is the check, the fast path, and only a little reading before the first question ----
         # (what an older connector lacks reads as empty, so against it these checks fail one by one instead of stopping the run)
@@ -1827,7 +1834,7 @@ console.log(JSON.stringify(out));await b.close();})();
         check("usage: standard library only", all(l.split()[1].split(".")[0] in {"json", "re", "datetime", "pathlib"}
               for l in (CON / "usage.py").read_text().splitlines() if l.startswith(("import ", "from "))))
         check("server: no third-party imports (runs on any Python host)",
-              all(m.strip().split(".")[0] in {"argparse", "base64", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
+              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
                   for l in src.splitlines() if l.startswith(("import ", "from "))
                   for m in (l.split()[1:2] if l.startswith("from ") else l.split("#")[0][7:].split(","))))
         check("server: the request log is silenced (paths can carry keys)", "def log_message" in src)
