@@ -4,7 +4,7 @@
   homepage.py designs                                   the eight designs to start from: what each one is, who it suits, the photos it needs
   homepage.py start --design sign-painter --out Design/website [--facts Design/website/facts.md]
                                                     writes page/index.html from that design, and look.json to keep the record
-  homepage.py look  --out Design/website                (or --page some.html, which keeps no record)  takes pictures of the page (computer and phone) and measures it. LOOK AT THE PICTURES.
+  homepage.py look  --out Design/website                (or --page some.html, which keeps no record)  takes pictures of the page (computer, tablet and phone) and measures it. LOOK AT THE PICTURES.
   homepage.py judge --out Design/website --file judge.json
                                                     records what you saw. judge.json:
       {"is": "the door of the work truck", "only_theirs": ["three things no competitor could put on their page"],
@@ -12,7 +12,7 @@
        "weakest": ["five things, worst first"], "fixed": ["from the last look, what changed"], "eyes": "who looked: a helper who had not seen it, or only you"}
   homepage.py done  --out Design/website [--business-file F]
                                                     SHOW IT or NOT YET, with what is left. Nothing goes to the member before SHOW IT.
-      --chosen cream_background="the walls of their shop"   a look the member's own world really has; say why
+      --chosen everywhere_font="their brand kit"   on look or done: something the member's own brand or world really has. Say why, once; it is remembered
 
 Two looks at least, with real changes between them, and every score 4 or 5 on the last one. Prints JSON; exit 1 for NOT YET.
 Pictures need Playwright, or Chrome, Edge or Chromium installed. With neither, it says so and the look is done with the member.
@@ -103,10 +103,10 @@ MEASURE = r"""() => {
 SHOOT = r"""
 const {chromium} = require('playwright'); const [url, dir, fn] = process.argv.slice(2);
 (async () => { const b = await chromium.launch(), out = {};
-  for (const [name, w, h] of [['computer', 1440, 900], ['phone', 390, 844]]) { const p = await b.newPage({viewport: {width: w, height: h}, reducedMotion: 'reduce'});
+  for (const [name, w, h] of [['computer', 1440, 900], ['phone', 390, 844], ['tablet', 900, 1100]]) { const p = await b.newPage({viewport: {width: w, height: h}, reducedMotion: 'reduce'});
     await p.goto(url, {waitUntil: 'load', timeout: 40000}); await p.waitForLoadState('networkidle', {timeout: 8000}).catch(() => {}); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250);
     out[name] = await p.evaluate('(' + fn + ')()'); await p.screenshot({path: dir + '/' + name + '-1-first-screen.png'});
-    const full = out[name].height, step = name === 'phone' ? 2400 : 2000; let n = 2; for (let y = 0; y < full && n < 9; y += step, n++) await p.screenshot({path: dir + '/' + name + '-' + n + '.png', fullPage: true, clip: {x: 0, y, width: w, height: Math.min(step, full - y)}});
+    if (name === 'tablet') { await p.close(); continue } const full = out[name].height, step = name === 'phone' ? 2400 : 2000; let n = 2; for (let y = 0; y < full && n < 9; y += step, n++) await p.screenshot({path: dir + '/' + name + '-' + n + '.png', fullPage: true, clip: {x: 0, y, width: w, height: Math.min(step, full - y)}});
     await p.close(); }
   console.log(JSON.stringify(out)); await b.close(); })().catch(e => console.log(JSON.stringify({error: String(e).slice(0, 300)})));
 """
@@ -150,13 +150,13 @@ def with_browser(page, into):
             return subprocess.run([exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-prefers-reduced-motion", *root, f"--user-data-dir={prof}", f"--window-size={w},{h}", "--virtual-time-budget=6000", *more, tmp.as_uri()],
                                   capture_output=True, text=True, timeout=90)
     try:
-        for name, w, h in (("computer", 1440, 900), ("phone", 500, 900)):          # an installed browser will not open narrower than about 500
+        for name, w, h in (("computer", 1440, 900), ("phone", 500, 900), ("tablet", 900, 1100)):          # an installed browser will not open narrower than about 500
             r = go("<script>addEventListener('load',()=>setTimeout(()=>{const p=document.createElement('pre');p.id='br-look';p.textContent=JSON.stringify((" + MEASURE.replace("</", "<\\/") + ")());document.documentElement.append(p)},900))</script>", ["--dump-dom"], w, h)
             m = re.search(r'<pre id="br-look">(.*?)</pre>', r.stdout or "", re.S)
             if not m:
                 return None
             out[name] = json.loads(html.unescape(m[1]))
-            for n in range(min(7, 1 + (int(out[name]["height"]) - 1) // h)):
+            for n in range(1 if name == "tablet" else min(7, 1 + (int(out[name]["height"]) - 1) // h)):
                 go(f"<style>html{{overflow:hidden!important}}body{{position:relative!important;top:-{n * h}px!important}}</style>" if n else "", [f"--screenshot={into / f'{name}-{n + 1}' }.png"], w, h)
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
@@ -193,10 +193,11 @@ def findings(src, page, m, design, sample):
         fix.append(("broken_pictures", "pictures that do not load: " + ", ".join(map(str, c["broken"][:4]))))
     if c["bent"] or p["bent"]:
         fix.append(("bent_pictures", "pictures squashed or stretched: " + ", ".join(map(str, (c["bent"] or p["bent"])[:4])) + ". Give them object-fit: cover"))
-    for name, k in (("computer", c), ("phone", p)):
+    t = m.get("tablet") or c
+    for name, k in (("computer", c), ("tablet", t), ("phone", p)):
         if k["cut"]:
             fix.append(("cut_words", f"words run off the edge on the {name}: " + "; ".join(k["cut"][:3])))
-    faint = list(dict.fromkeys(c["faint"] + p["faint"]))
+    faint = list(dict.fromkeys(c["faint"] + t["faint"] + p["faint"]))
     if faint:
         fix.append(("faint_words", "words too close in color to what is behind them: " + "; ".join(faint[:4])))
     if c["firstBig"] < 64:
@@ -222,6 +223,8 @@ def findings(src, page, m, design, sample):
         fix.append(("no_pictures", "not one picture or drawing. With no photos, draw one thing from their world in a few plain shapes (paperback and daybook show how)"))
     if c["soft"]:
         look.append(("soft_pictures", "pictures shown larger than they are, so they may look soft: " + ", ".join(map(str, c["soft"][:3]))))
+    if t["over"] > 1:
+        fix.append(("sideways_tablet", f"the page slides sideways on a tablet by {t['over']:.0f}px"))
     if p["over"] > 1:
         fix.append(("sideways", f"the page slides sideways on a phone by {p['over']:.0f}px"))
     if p["small"] < 14:
@@ -240,6 +243,16 @@ def record(out):
     if not page.is_file():
         dslib.emit({"ok": False, "error": f"no {page}"}, 2)
     return p, r, page, page.read_text(encoding="utf-8", errors="replace")
+
+
+def plain(k):
+    return k.replace("tell_", "")
+
+
+def keep_chosen(r, a):
+    """What the member's own brand really has, with the reason, kept in look.json so it is said once."""
+    r["chosen"] = {**r.get("chosen", {}), **{plain(k): v.strip() for k, v in (x.split("=", 1) for x in a.chosen or [] if "=" in x) if v.strip()}}
+    return r["chosen"]
 
 
 def mark(page, src):
@@ -303,6 +316,9 @@ def cmd_look(a):
     m = with_playwright(page, into.resolve()) or with_browser(page, into.resolve())
     fix, look = findings(src, page, m, d, pages.get(r["design"], ""))
     fix += [("tell_" + t["id"], f"{t['name']} ({t['where']})") for t in design_check.tells(src, page.parent) if t["id"] != "three_cards"]
+    ok = keep_chosen(r, a)
+    look += [(k, t + " (kept: " + ok[plain(k)] + ")") for k, t in fix if plain(k) in ok]
+    fix = [(k, t) for k, t in fix if plain(k) not in ok]
     r["looks"].append({"n": n, "mark": mark(page, src), "seen": bool(m), "fix": [list(x) for x in fix], "measured": {k: {q: m[k][q] for q in ("h1", "firstBig", "pic", "field", "wide", "pair")} for k in m} if m else {}})
     dslib.write_json(p, r)
     dslib.emit({"ok": True, "look": n, "pictures": sorted(str(x) for x in into.glob("*.png")), "must_change": [f"{k}: {t}" for k, t in fix], "look_twice": [f"{k}: {t}" for k, t in look],
@@ -350,10 +366,10 @@ def cmd_done(a):
         left.append(f"{len(judged)} look judged. It takes two at least, with real changes between them")
     last = judged[-1]["judge"]["scores"] if judged else {}
     left += [f"{k} scored {last[k]}: {SCORES[k]}" for k in SCORES if k in last and last[k] < 4]
-    chosen = dict(x.split("=", 1) for x in a.chosen or [] if "=" in x)
+    chosen = keep_chosen(r, a)
     if r["looks"]:
         for k, t in r["looks"][-1]["fix"]:
-            (watch if chosen.get(k.replace("tell_", ""), "").strip() else left).append(t)
+            (watch if plain(k) in chosen else left).append(t)
     facts = a.business_file or r.get("facts")
     ns = argparse.Namespace(page=str(page), business_file=facts if facts and Path(facts).is_file() else None, copy=r.get("facts") if r.get("facts") and Path(r["facts"]).is_file() else None, images=None, tokens=None, vault=None,
                             audience=a.audience, render=False, out=None)
@@ -378,7 +394,7 @@ def main():
     s = sub.add_parser("start")
     s.add_argument("--design", required=True); s.add_argument("--out", required=True); s.add_argument("--facts"); s.add_argument("--again", action="store_true"); s.set_defaults(go=cmd_start)
     s = sub.add_parser("look")
-    s.add_argument("--out"); s.add_argument("--page"); s.set_defaults(go=cmd_look)
+    s.add_argument("--out"); s.add_argument("--page"); s.add_argument("--chosen", action="append"); s.set_defaults(go=cmd_look)
     s = sub.add_parser("judge")
     s.add_argument("--out", required=True); s.add_argument("--file", required=True); s.set_defaults(go=cmd_judge)
     s = sub.add_parser("done")

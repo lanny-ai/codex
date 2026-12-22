@@ -917,6 +917,14 @@ def t_homepage(tmp):
     page.write_text(page.read_text().replace("before ten", "before one"))
     code, out = run([PY, H, "done", "--out", O], w)
     check("done: any change after that needs another look", code == 1 and any("changed" in x for x in pj(out)["left"]), out)
+    code, out = run([PY, H, "start", "--design", "paperback", "--out", w / "brand"], w)
+    (w / "brand/page/index.html").write_text(own_page().replace("'Bitter'", "'Montserrat'"))
+    first = pj(run([PY, H, "look", "--out", w / "brand"], w)[1])["must_change"]
+    code, out = run([PY, H, "look", "--out", w / "brand", "--chosen", "everywhere_font=their brand kit"], w)
+    again = pj(run([PY, H, "look", "--out", w / "brand"], w)[1])
+    said = lambda x: any(y.startswith("everywhere_font") for y in x)      # noqa: E731
+    if first or pj(out).get("pictures"):
+        check("look --chosen: the member's own brand font is accepted once and remembered", said(first) and not said(pj(out)["must_change"]) and not said(again["must_change"]) and said(again["look_twice"]), (first, again["must_change"]))
     # one page at a time, and what the measuring catches
     if not (shutil.which("node") and subprocess.run(["node", "-e", "require('playwright')"], capture_output=True).returncode == 0):
         print("SKIP  no Playwright here: the measured checks were not run")
@@ -935,6 +943,7 @@ def t_homepage(tmp):
     catches("look: a picture that does not load", own_page("<img src='gone.jpg' alt='A gate' width='600' height='300'>".replace("'", '"')), "missing_pictures")
     catches("look: a page that slides sideways on a phone", own_page("<div style='width:900px;height:20px;background:#0b5d4e'></div>"), "sideways")
     catches("look: a phone number cut off at the edge of a phone", own_page("<section style='overflow:hidden'><p style='white-space:nowrap;font-size:70px;max-width:none'>(555) 555-0142</p></section>"), "cut_words")
+    catches("look: a page that slides sideways only on a tablet", own_page("<div class='wide'></div>", css=".wide{height:20px;background:#0b5d4e}@media(min-width:700px) and (max-width:1000px){.wide{width:1100px}}"), "sideways_tablet")
     catches("look: words too faint to read, measured from the page itself", own_page("<section><p style='color:#a9b89a'>We ring you back the same day we get it.</p></section>"), "faint_words")
     catches("look: no picture and no drawing at all", own_page().replace(PIC, ""), "no_pictures")
     catches("look: the typeface everyone uses", own_page().replace("'Bitter'", "'Poppins'"), "everywhere_font")

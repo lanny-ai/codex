@@ -23,7 +23,7 @@ Then find **the one part only they could have**: their real price list, a day in
 - **The typeface,** unless it is exactly right. Choose one with a voice. Never Inter, Roboto, Poppins, Montserrat, Playfair Display, Fraunces, Space Grotesk, Instrument Serif or DM Sans: half the internet wears them.
 - **At least one part.** Take one out, and build one the sample does not have.
 
-**They already have a logo, colors or typefaces** (from them, §22, or a Brand Kit): those are settled. Use them exactly as they are, whatever the lists above say, and let the idea, the layout, the sizes and the pictures make the page. If the gate objects to one, tell it why: `--chosen everywhere_font="their brand kit"`.
+**They already have a logo, colors or typefaces** (from them, §22, or a Brand Kit): those are settled. Use them exactly as they are, whatever the lists above say, and let the idea, the layout, the sizes and the pictures make the page. If the gate objects to one, tell it why, once: `homepage.py look --chosen everywhere_font="their brand kit"`. Put an SVG logo in the page itself, so it keeps its own lettering.
 
 Two members with the same design should never recognize each other's page.
 
@@ -54,11 +54,12 @@ You may write them here, from what the member told you and nothing else. Keep `f
 - The headline is a thing a person could say out loud, or simply the name, set huge.
 - Cut anything a competitor could also say: quality, passion, solutions, tailored, trusted, elevate, seamless, journey, "we pride ourselves".
 - A customer's words only with their yes, exactly as said.
+- Nothing that goes stale: not "next month" or "two spots left". Name the month, or leave it out.
 - Ask for one thing on the page, once at the top and once at the end.
 
 ## 6. Look, judge, fix. Twice
 
-`homepage.py look` takes pictures of the page on a computer and a phone. **Open every one.** You cannot judge a page from its code.
+`homepage.py look` takes pictures of the page on a computer, a tablet and a phone. **Open every one.** You cannot judge a page from its code.
 
 Be a friend with great taste who wants the member to be proud of this. Find the five weakest things, worst first: too small, too even, crowded, empty, a photo cropped badly, a line anyone could have written, a phone screen that is only the desktop squeezed. Score eight things from 1 to 5: `stops`, `theirs`, `pictures`, `type`, `rhythm`, `words`, `phone`, `finish` (`homepage.py --help` says what each means and shows the file to write). Be honest: a 3 is a page you would scroll past. Fix, look again, judge again. Your own scores flatter you. If you can start a helper that has not seen the work (Claude Code and Codex can), do it for the last look: give it only the pictures and ask: "Studio or template? What gives it away?"
 
