@@ -1,0 +1,12 @@
+Description,,Summary Amt.
+Beginning balance as of 11/01/2026,,"1,000.00"
+Total credits,,900.00
+Total debits,,-450.25
+Ending balance as of 11/30/2026,,"1,449.75"
+
+Date,Description,Amount,Running Bal.
+11/01/2026,Beginning balance as of 11/01/2026,,"1,000.00"
+11/03/2026,SQUARE INC DES:SQ261103 ID:T2098,500.00,"1,500.00"
+11/05/2026,CITY WATER 00912,-50.25,"1,449.75"
+11/12/2026,SQUARE INC DES:SQ261112 ID:T2099,400.00,"1,849.75"
+11/20/2026,CHECK 1187,-400.00,"1,449.75"

@@ -7,7 +7,7 @@ note after. It runs on the member's computer, reads nothing aloud and sends noth
         [--max N] [--exclude NAME ...] [--names-only] [--today YYYY-MM-DD] [--json]
   vault_notes.py note   [FOLDER] --session SLUG --summary "one line" [--made FILE ...] [--drew-on NOTE ...]
         [--sections "§5" ...] [--title "..."] [--date YYYY-MM-DD]      write one session note in memory/
-  vault_notes.py topics [--markdown]                   what each of the 50 sessions looks for
+  vault_notes.py topics [--markdown]                   what each of the 52 sessions looks for
 
 What `list` touches: every folder VAULT.md or --exclude puts off limits is never entered. For the notes that are
 left it reads the file name, the folder, the date, the front matter at the top (tags, type, title, date) and the
@@ -76,7 +76,7 @@ KINDS = {
     "local": ("services, hours, seasons and customer notes", r"services?\b|hours|season|holiday|customer|regulars?\b|visit|appointment"),
 }
 
-# What each of the 50 sessions looks for, from the inputs its own instructions name. Most useful kind first.
+# What each of the 52 sessions looks for, from the inputs its own instructions name. Most useful kind first.
 TOPICS = {
     "ad-studio": ["ads", "proof", "offers", "clients"],
     "agent-forge": ["sops", "ideas"],
@@ -89,6 +89,7 @@ TOPICS = {
     "brand-kit": ["brand", "positioning"],
     "bring-them-back": ["local", "emails", "offers"],
     "build-it": ["ideas", "sops"],
+    "cash-check": ["numbers", "local"],
     "command-day": ["tasks", "decisions"],
     "company-blueprint": ["sops", "team", "numbers"],
     "compass": ["values", "voice", "decisions"],
@@ -107,6 +108,7 @@ TOPICS = {
     "leadgen": ["outreach", "clients", "proof", "content"],
     "linkedin": ["content", "voice", "proof", "clients"],
     "local-presence-audit": ["search", "local"],
+    "margin-check": ["numbers", "offers", "local"],
     "never-miss-a-lead": ["faq", "local", "sops"],
     "obsidian": ["sops", "voice", "calls"],
     "offer-deep-dive": ["offers", "objections", "proof", "calls"],

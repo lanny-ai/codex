@@ -188,6 +188,7 @@ const REG={
   24:{t:"Speaking",skill:"Speaking Engine",say:"Get me speaking gigs",req:[1,2],soft:[3,4,6,17,18,22]},
   25:{t:"Company Blueprint",skill:"Company Blueprint",say:"Build my company blueprint",req:[1,3],soft:[9,10,11,12,17]},
   26:{t:"Daily Operating Rhythm",skill:"Command Day",say:"Plan my day",req:[1],soft:[3,12,17,25]},
+  27:{t:"Cash & Margins",skill:"Cash Check and Margin Check",say:"Check my cash",req:[1]},
   8:{t:"Session Log",skill:"",say:"",req:[]}
 };
 const SEQ=[
@@ -196,10 +197,11 @@ const SEQ=[
   {name:"Lead Generation",secs:[14,21]},
   {name:"Sales · Launches",secs:[15,20]},
   {name:"Advertising · Video",secs:[18,19]},
+  {name:"Money · Cash & Margins",secs:[27]},
   {name:"Operations · SOPs",secs:[9,10,11,12]},
   {name:"Anytime",secs:[1,13,17,23]}
 ];
-const GOALS={"5":"a sales page","14":"more leads","15":"a sales call script","7":"an opt-in page","16":"automated follow-up","6":"a funnel","9":"to delegate a process","11":"a trained hire","12":"my numbers on one page","18":"ads that work","19":"videos for my business","20":"a launch event that sells","22":"a website that looks like me","23":"a book of my own"};
+const GOALS={"5":"a sales page","14":"more leads","15":"a sales call script","7":"an opt-in page","16":"automated follow-up","6":"a funnel","9":"to delegate a process","11":"a trained hire","12":"my numbers on one page","18":"ads that work","19":"videos for my business","20":"a launch event that sells","22":"a website that looks like me","23":"a book of my own","27":"to know if my shop makes money"};
 
 /* ---- parser ---- */
 const PLACEHOLDER=/^(—|-|–|\[.*\]|n\/a|tbd|todo|\$\s*—|)$/i;

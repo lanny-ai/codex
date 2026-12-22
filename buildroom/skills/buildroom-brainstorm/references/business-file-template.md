@@ -4,7 +4,7 @@ _One file. Every Build Room session reads it before asking you anything, and upd
 
 **Owner:** [your name]
 **Business:** [business name]
-**File version:** 1.16
+**File version:** 1.17
 **Last updated:** [YYYY-MM-DD] by [session name]
 
 > **How to use this file:** Leave it in your Build Room folder. Each session reads it, skips every question it already answers, saves its changes here and tells you what changed. You can edit anything by hand at any time — your edits win.
@@ -465,6 +465,25 @@ _Built by: Command Day · Requires: §1; best with §3, §12, §17, §25_
 - **Last 4 weeks** (plans made · top task done · focus hours · handed off; real numbers from the log):
 - **Last 7 days** (chat only, updated at each evening close in the carry-forward note, saved here at the weekly review: each day's one thing · done or carried · tomorrow's one thing):
 - **Command Day folder:** [command-day/]
+
+---
+
+## 27. Cash & Margins
+
+**Status:** not started · **Updated:** — · **By:** —
+_Built by: Cash Check (cash lines) · Margin Check (margin lines) · Requires: §1_
+
+- **Cash checked** (date · rough or from records · lowest day and amount · weeks short):
+- **Average week** (sales reaching the bank · everyday spending):
+- **Set aside for others** (sales tax, payroll tax, tips: how it is kept apart):
+- **Busy and slow months** (the owner's words, or the pattern used):
+- **Agreed on cash** (the one thing to do · by when · next check):
+- **Margins checked** (date · items costed · share of sales with a known cost):
+- **Best earners** (item · kept each · kept a month):
+- **Costs more than it brings in:**
+- **Shop before and after owner pay** (a month):
+- **Price decisions** (item · from, to · date · break-even said):
+- **Money folders:** [CashCheck/] · [MarginCheck/]
 
 ---
 

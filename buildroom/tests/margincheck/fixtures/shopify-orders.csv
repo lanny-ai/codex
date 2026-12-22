@@ -1,0 +1,6 @@
+Name,Email,Financial Status,Paid at,Subtotal,Shipping,Taxes,Total,Discount Code,Discount Amount,Created at,Lineitem quantity,Lineitem name,Lineitem price,Lineitem sku,Lineitem discount,Refunded Amount,Phone,Phone
+#1001,pat@example.com,paid,2026-11-02 10:00:00 -0600,36.00,0.00,0.00,36.00,TEN,4.00,2026-11-02 10:00:00 -0600,2,Candle,20.00,00042,0.00,0.00,,
+#1002,alex@example.com,partially_refunded,2026-11-03 10:00:00 -0600,46.00,0.00,0.00,46.00,,0.00,2026-11-03 10:00:00 -0600,1,Mug - Small,14.00,MUG-S,0.00,23.00,,
+#1002,alex@example.com,,,,,,,,,,1,Mug - Large,18.00,MUG-L,0.00,,,
+#1002,alex@example.com,,,,,,,,,,1,Mug - Small,14.00,MUG-S,0.00,,,
+#1003,,voided,,20.00,0.00,0.00,20.00,,0.00,2026-11-04 10:00:00 -0600,1,Candle,20.00,00042,0.00,0.00,,

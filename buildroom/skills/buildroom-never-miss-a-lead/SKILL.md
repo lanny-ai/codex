@@ -55,7 +55,7 @@ If the folder is connected to GoHighLevel (`ghl_push.py ready` from `buildroom-a
 
 1. The owner runs the test list on the page with their own phone before anything is switched on. Offer to stay while they do.
 2. One §8 Session Log row in the member's Business File.
-3. One next step: the next fix from the business's Local Presence Audit, or "Run a local presence audit" if there has not been one.
+3. One next step: the next fix from the business's Local Presence Audit, or "Run a local presence audit" if there has not been one. If this is the member's own shop and nothing on the audit is waiting, it is **"Check my cash"**, the next step of the local path.
 
 ## Voice & Style Rules
 

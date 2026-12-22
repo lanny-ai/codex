@@ -115,6 +115,7 @@ From each session's own inputs. The helper holds the same table (`vault_notes.py
 | `brand-kit` | brand guides, colors and fonts; positioning, competitors and messaging | shared step |
 | `bring-them-back` | services, hours, seasons and customer notes; emails and sequences you have sent; past offers, proposals and pricing | shared step |
 | `build-it` | ideas, brainstorms and project notes; processes, checklists and how you do things | shared step |
+| `cash-check` | funnel numbers, metrics and reports; services, hours, seasons and customer notes | shared step |
 | `command-day` | tasks, open loops and weekly reviews; decisions, plans and goals | shared step |
 | `company-blueprint` | processes, checklists and how you do things; roles, hiring and training notes; funnel numbers, metrics and reports | shared step |
 | `compass` | values, vision and what matters to you; your own stories, talks and writing; decisions, plans and goals | shared step |
@@ -133,6 +134,7 @@ From each session's own inputs. The helper holds the same table (`vault_notes.py
 | `leadgen` | outreach messages, referral asks and partner notes; client notes, intake forms and client stories; testimonials, client wins and results; posts, content ideas and drafts | shared step |
 | `linkedin` | posts, content ideas and drafts; your own stories, talks and writing; testimonials, client wins and results; client notes, intake forms and client stories | shared step |
 | `local-presence-audit` | reviews, search questions and listings; services, hours, seasons and customer notes | shared step |
+| `margin-check` | funnel numbers, metrics and reports; past offers, proposals and pricing; services, hours, seasons and customer notes | shared step |
 | `never-miss-a-lead` | FAQs and the questions people ask; services, hours, seasons and customer notes; processes, checklists and how you do things | shared step |
 | `obsidian` | processes, checklists and how you do things; your own stories, talks and writing; call notes and transcripts | own steps: the set-up itself: the first fill, one source at a time, through the quality gate |
 | `offer-deep-dive` | past offers, proposals and pricing; objections and lost deals; testimonials, client wins and results; call notes and transcripts | shared step |

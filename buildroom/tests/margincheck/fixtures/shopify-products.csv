@@ -1,0 +1,5 @@
+Title,URL handle,Vendor,Status,SKU,Option1 name,Option1 value,Price,Cost per item
+Candle,candle,Example Wax,active,00042,Title,Default Title,20.00,7.50
+Mug,mug,Example Clay,active,MUG-S,Size,Small,14.00,5.00
+,mug,,,MUG-L,Size,Large,18.00,6.50
+Greeting card,greeting-card,,active,00007,Title,Default Title,5.00,0.00

@@ -482,17 +482,17 @@ def wiring_tests():
     check("viewer: §25 is in the section map", '25:{t:"Company Blueprint"' in rd("rollout/Business_File_Viewer.html"))
     road = rd("skills/buildroom-os/references/roadmap.md")
     check("roadmap: a section and trigger phrases", "### Systems — Company Blueprint" in road and '- Company Blueprint → "Build my company blueprint"' in road)
-    check("navigator: the progress view runs to §26", "§14–§26" in rd("skills/buildroom-os/SKILL.md"))
+    check("navigator: the progress view runs to §27", "§14–§27" in rd("skills/buildroom-os/SKILL.md"))
     cl, sh = rd("rollout/universal/CLAUDE.md"), rd("rollout/universal/START-HERE.md")
-    check("CLAUDE.md: the skill, the range and the rule", "`buildroom-company-blueprint` (§25" in cl and "§1–§26" in cl
-          and "- **Company blueprint:**" in cl and "Fifty skills" in cl)
-    check("START-HERE: fifty skills, twenty-six sections", "fifty skills" in sh and "twenty-six sections" in sh)
+    check("CLAUDE.md: the skill, the range and the rule", "`buildroom-company-blueprint` (§25" in cl and "§1–§27" in cl
+          and "- **Company blueprint:**" in cl and "Fifty-two skills" in cl)
+    check("START-HERE: fifty-two skills, twenty-seven sections", "fifty-two skills" in sh and "twenty-seven sections" in sh)
     for doc in ("README.md", "rollout/MEMBER-README.md"):
         check(f"{doc}: lists the skill", "`buildroom-company-blueprint`" in rd(doc))
     check("Quick Start: the phrase is there", "Build my company blueprint" in rd("rollout/BuildRoom_OS_Quick_Start.html"))
-    check("protocol: fifty sessions", "50 standalone sessions" in rd("shared/business-file-protocol.md"))
+    check("protocol: fifty-two sessions", "52 standalone sessions" in rd("shared/business-file-protocol.md"))
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("there are fifty skills on disk", len(skills) == 50, len(skills))
+    check("there are fifty-two skills on disk", len(skills) == 52, len(skills))
     check("no __pycache__ written into the skill folder", not list(SK.rglob("__pycache__")))
 
 

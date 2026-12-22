@@ -9,6 +9,9 @@ mkdir -p "$OUT"
 # Skills that carry the shared media toolkit (ledger, generation adapter, provider sign-up).
 MEDIA_SKILLS="buildroom-ad-studio buildroom-video-director buildroom-website-design-studio buildroom-linkedin buildroom-social-engine"
 
+# Skills that carry the shared money-file reader (bank, card and sales exports).
+MONEY_SKILLS="buildroom-cash-check buildroom-margin-check"
+
 # A shared file edited inside a skill (newer than the shared source and different from it)
 # would be silently overwritten below. Refuse instead, and say where the edit belongs.
 for s in $MEDIA_SKILLS; do
@@ -21,6 +24,14 @@ for s in $MEDIA_SKILLS; do
       exit 1
     fi
   done
+done
+
+for s in $MONEY_SKILLS; do
+  dest="skills/$s/scripts/money_files.py"
+  if [ -f "$dest" ] && ! cmp -s shared/money/money_files.py "$dest" && [ "$dest" -nt shared/money/money_files.py ]; then
+    echo "ERROR $dest was edited in the skill. Move the change into shared/money/money_files.py (the shared source), then rebuild." >&2
+    exit 1
+  fi
 done
 
 find skills -name __pycache__ -type d -prune -exec rm -rf {} +
@@ -36,6 +47,7 @@ for dir in skills/*/; do
   # so every installer carries the canonical copies.
   cp shared/business-file-protocol.md "$dir/references/business-file-protocol.md"
   cp templates/BUILDROOM_BUSINESS_FILE.md "$dir/references/business-file-template.md"
+  case " $MONEY_SKILLS " in *" $name "*) mkdir -p "$dir/scripts"; cp shared/money/money_files.py "$dir/scripts/money_files.py" ;; esac
   case " $MEDIA_SKILLS " in
     *" $name "*)
       mkdir -p "$dir/scripts" "$dir/references"

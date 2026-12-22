@@ -302,6 +302,16 @@ def skip_rules():
         return []
 
 
+def local_path(need):
+    """The sessions for someone who has said only that they run a shop, in order, or []. Kept on the guide page (PATHS).
+    A shop owner who names a need of their own is not on this path: the finder answers that need."""
+    try:
+        text = re.sub("[\u2019']", "", _fold(need).strip())
+        return next((["buildroom-" + s for s in slugs] for rx, slugs in _guide_list("PATHS") if re.search(rx, text)), [])
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def find_sessions(need, skills, groups, rules=(), limit=6, skips=()):
     """Rank sessions against a need said in the member's own words: same word, start of a word, a word that means the
     same, or a slip of the keyboard. Nothing leaves the server and nothing is stored."""
@@ -535,6 +545,12 @@ class App:
             need = args.get("need")
             if not isinstance(need, str) or not need.strip():
                 return text_result("Say what the member needs in a few words, as they said it.", True)
+            path = [x for s in local_path(need[:400]) for x in c.skills() if x["skill"] == s]
+            if path:
+                return text_result("This member runs a physical shop. The local path, in this order:\n" + "\n".join(f"- {x['skill']}: {x['description']}" for x in path)
+                                   + "\n\nName one next step, not a menu: the first of these they have not done yet (their Business File's Session Log shows which). "
+                                     "Say in a line what they will have at the end and offer to start it now. If they name a need of their own, such as money running short, "
+                                     "answer that need instead. Do not send them to avatars or funnels first.")
             found = find_sessions(need[:400], c.skills(), alike_groups(), need_rules(), skips=skip_rules())
             if not found:
                 return text_result("No session matched those words. That does not mean none fits: call buildroom_list_sessions, read the "
