@@ -291,7 +291,7 @@ def main():
     spec.loader.exec_module(om)
     tidy = om.tidy
     check("page: their words print with capitals and apostrophes, and no word changed", tidy("mobile dog grooming. one van, just me") == "Mobile dog grooming. One van, just me." and tidy("theres a page but i never post") == "There's a page but I never post"
-          and tidy("acme.com is my site") == "acme.com is my site" and tidy("iPhone repair") == "iPhone repair" and tidy("$95 a visit") == "$95 a visit" and tidy("paseo perros. solo yo", "es") == "Paseo perros. Solo yo.")
+          and tidy("acme.com is my site") == "acme.com is my site" and tidy("tuesdays and wednesdays are half empty") == "Tuesdays and Wednesdays are half empty" and tidy("iPhone repair") == "iPhone repair" and tidy("$95 a visit") == "$95 a visit" and tidy("paseo perros. solo yo", "es") == "Paseo perros. Solo yo.")
     check("first session: Spanish speakers get the session and the page in Spanish", "the whole session is in Spanish" in FREF and "add `--lang es` to both commands" in FREF
           and '--next "Construye mi base"' in FREF)
     check("first session: the website only, and LinkedIn is never opened", "Never open LinkedIn" in FREF and "LinkedIn page" not in FREF)

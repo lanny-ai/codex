@@ -117,7 +117,7 @@ def behaviour_tests(work, py, L, SC, li_scorecard):
         i = add(f"Noted{k}", "sig:viewed-profile", "2026-10-20")
         outs.append(touch(i, "C2", "2026-10-20", "--text", "Hi, enjoyed your comment."))
     check("touch warns at the 4th personalised note of the month (free account)",
-          not any("personalised notes" in x for x in outs[2].get("warnings", [])) and any("4 personalised notes" in x for x in outs[3].get("warnings", [])),
+          not any("personalized notes" in x for x in outs[2].get("warnings", [])) and any("4 personalized notes" in x for x in outs[3].get("warnings", [])),
           json.dumps(outs[3]))
 
     # today lists a person once
@@ -457,7 +457,7 @@ def main():
     pace = json.loads(out)
     w = " ".join(pace.get("warnings", []))
     check("pace warns above 20 requests a day and 80 a week", "today" in w and "7 days" in w, w)
-    check("pace warns above the free monthly note allowance", "personalised notes" in w, w)
+    check("pace warns above the free monthly note allowance", "personalized notes" in w, w)
     ok, out = run([py, L, "pace", P, "--date", "2026-11-06"], work)
     check("pace flags invitations pending three weeks", "pending 3+ weeks" in out, out[-300:])
 
@@ -714,7 +714,7 @@ def main():
         check("check: a fit that rests on nothing the profile shows is refused", "does not rest on their role, company or what you noticed" in pc([P(why=["Seems like a great person to know"])])[1])
         check("check: a first message to someone not connected is refused", "can only go to someone already connected" in pc([P(connected=False)])[1]
               and pc([P(connected=False, opener={"kind": "DM", "text": good, "after_accept": True})])[0] == 0)
-        check("check: nothing noticed means a blank request and no opener", "nothing to personalise" in pc([P(hook={"kind": "none"})])[1] and pc([P(hook={"kind": "none"}, opener=None)])[0] == 0)
+        check("check: nothing noticed means a blank request and no opener", "nothing to personalize" in pc([P(hook={"kind": "none"})])[1] and pc([P(hook={"kind": "none"}, opener=None)])[0] == 0)
         check("check: a post hook needs its link, and copied profile text is refused as a hook", "needs the link" in pc([P(hook={"kind": "post", "note": HOOK})])[1]
               and "not copied profile text" in pc([P(hook={"kind": "about", "note": "hygienist " + "x" * 220})])[1])
         check("check: more than twenty at a time is refused", "at most 20 at a time" in pc([P(url=f"https://www.linkedin.com/in/p{i}") for i in range(21)])[1])
@@ -857,7 +857,7 @@ def main():
     lsk = (SK / "SKILL.md").read_text()
     check("prospector: it never searches, reads or sends on LinkedIn, and says why", "It does not search LinkedIn, read search results, or read profiles through a browser" in pref and "no \"at human speed\" exception" in pref
           and "This includes reading." in (SK / "references/account-safety.md").read_text())
-    check("prospector: the opener is about them, from one real thing, and never a pitch", "It says nothing about what the member sells." in pref and "Never invent something to personalise." in pref)
+    check("prospector: the opener is about them, from one real thing, and never a pitch", "It says nothing about what the member sells." in pref and "Never invent something to personalize." in pref)
     check("prospector: the conversation is one question at a time and promises nothing", "**One question.**" in pref and "Never name the problem for them." in pref and "nothing here promises replies, calls or clients" in pref
           and "\u2014" not in pref and "\u2013" not in pref and "NEPQ" not in pref and "NEPQ" not in lsrc)
     check("skill: the Prospector is a mode with its own phrases", "find me leads on LinkedIn" in lsk.split("---")[1] and "**Prospector**" in lsk and "sig:fit" in lsk)

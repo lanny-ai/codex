@@ -494,6 +494,7 @@ def tidy(text, lang="en"):
     s = " ".join(str(text).split())
     if lang != "es":
         s = re.sub(r"(?<![\w.'’/@-])(?:i|" + "|".join(SLIPS) + r")(?![\w'’/@-]|\.\w)", lambda m: SLIPS.get(m[0], "I"), s)
+        s = re.sub(r"\b(mon|tues|wednes|thurs|fri|satur|sun)days?\b", lambda m: m[0].capitalize(), s)
     s = re.sub(r"(^|(?<![\s.]\w)[.!?]\s+)([a-záéíóúñü])(?=[a-záéíóúñü'’]*(?:[\s,;:!?-]|\.?$|\.\s))", lambda m: m[1] + m[2].upper(), s)
     return s + "." if re.search(r"[.!?]\s", s) and s[-1].isalnum() else s
 

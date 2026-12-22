@@ -319,7 +319,7 @@ def sheet_tests(work):
     html = out.read_text(encoding="utf-8") if out else ""
     check("one-sheet: the talk and its takeaways are on the page", "Stop Billing By The Hour" in html and "the three price anchors" in html)
     check("one-sheet: the speaker's name is the headline, booking is a link, and with no kit it is plain, with nobody else's name on it", "<h1>Pat Rivers</h1>" in html and '<a href="https://example.com/book">' in html
-          and "--fill:#2c4358" in html and "Build Room" not in html and "eyebrow" not in html and d.get("uses_design_system") is False, d)
+          and "--fill:#17456b" in html and "Build Room" not in html and "eyebrow" not in html and d.get("uses_design_system") is False, d)
     (w / "Design/System").mkdir(parents=True)
     (w / "Design/System/tokens.json").write_text(json.dumps({"color": {"bg": "#fbf6ef", "surface": "#f2e8db", "ink": "#2a1a24", "muted": "#6d5964", "accent": "#8a1f4b", "accent_ink": "#ffffff", "line": "#e0d3c6"}, "brand": {"name": "Rivers & Co"}}), encoding="utf-8")
     (w / "speaking/one-sheet/pat.png").write_bytes(b"\x89PNG\r\n\x1a\n0000")
