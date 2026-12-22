@@ -38,7 +38,7 @@ Each refusal tells the member their Business File and work stay on their compute
 | `buildroom_status` | Their access and the connector version |
 | `buildroom_list_sessions` | All sessions with the words that start them |
 | `buildroom_start_session` | One session's full instructions, plus its file list |
-| `buildroom_get_file` | One reference or script file of a session (listed files only) |
+| `buildroom_get_file` | One reference or script file of a session (listed files only). A reference with a line `` Set up on this computer: `scripts/name.py` `` comes with the one command that saves that script |
 | `buildroom_whats_new` | The latest release notes |
 
 The member just talks as they do today ("Get found on Google"); Claude picks the session through these tools.

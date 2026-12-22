@@ -97,7 +97,7 @@ For each step `autopilot.py next` gives:
    - `--status partial` when a real part of it could not be drafted. Say what was and was not, in `--note`;
    - `--status blocked` when nothing honest could be produced. Say what is missing.
    - `--note` is printed on the member's own pages. Write it to them ("you skipped this"), not about them.
-   - List what the draft still needs in `--gaps`, each as a short plain line. Word the same gap the same way every time (`A booking link`), so the report can add them up.
+   - List what the draft still needs in `--gaps`, each as a short plain line. Word the same gap the same way every time (`A booking link`), and use those same words in the marker in the draft (`[needs you: A booking link]`), so the report can add them up and one answer can fill them all in later.
 
 ## When something is not known
 

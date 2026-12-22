@@ -18,7 +18,7 @@ SETTING = re.compile(r"^\s*(?:[-*]\s*)?\**\s*(sessions may read my notes|never r
 def settings(root):
     out = {"read": "ask", "never": [], "notes": None}
     rules = root / "VAULT.md"
-    closed = {"read": "never", "never": [], "notes": "off"}
+    closed = {"read": "never", "never": [], "notes": "off", "broken": True}  # rules nobody can read: open nothing
     if rules.is_symlink():
         return closed
     try:
@@ -61,10 +61,13 @@ def settings(root):
     return out
 
 
-def vault_blocked(path, writing=False):
+def vault_blocked(path, writing=False, work=False):
     """Is this file or folder off limits? Every VAULT.md above it counts, so choosing a subfolder never skips a rule.
     A shortcut (symlink) inside a vault is never followed. A shortcut above the vault is normal (a synced folder such
-    as Dropbox can be one), so the rules are read at the real place it leads to."""
+    as Dropbox can be one), so the rules are read at the real place it leads to.
+    work=True is for the member's own Business File, drafts and saved place, named by them or made by a session, never
+    for looking through notes: "Sessions may read my notes" and "Session notes" are about notes, so they do not count
+    there. A folder under "Never read", a shortcut, and rules that cannot be read still block it."""
     import os
     p = Path(os.path.abspath(path))
     inside = False
@@ -80,7 +83,7 @@ def vault_blocked(path, writing=False):
         if not rule.exists() and not rule.is_symlink():
             continue
         policy = settings(parent)
-        if (writing and policy["notes"] == "off") or (not writing and policy["read"] == "never"):
+        if policy.get("broken") or not work and ((writing and policy["notes"] == "off") or (not writing and policy["read"] == "never")):
             return True
         rel = p.relative_to(parent).as_posix().casefold()
         for item in policy["never"]:
