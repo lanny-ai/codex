@@ -29,6 +29,7 @@ Where no command follows this page, load that script with `buildroom_get_file` a
    - **Ready, and they used it:** `used`, then ask what happened. **Not used:** ask what got in the way, and offer the smallest fix.
    - **A project:** start the Continuity System and follow its "Pick up". **An Autopilot run:** start Autopilot.
    - **Drafts waiting for the same thing:** if it is something to write in (a link, a phone number, a price), load `references/one-answer.md` from `buildroom-autopilot` and follow it. If it is a photo or a client's permission, help them get it.
+   - **They ask what now:** one action, never two. An open next step on this piece comes first. Only when it has none, give the one next session as the navigator does.
    - **The plan changed:** save the old piece as `parked` and go with what they want now. Nothing is deleted.
 4. "Continue" is a yes to working on it, never to sending, publishing or spending.
 

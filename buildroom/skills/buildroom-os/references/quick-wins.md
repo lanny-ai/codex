@@ -1,6 +1,6 @@
 # Quick wins: one useful thing in about five minutes
 
-The member wants something they can use right now. **Read nothing else and start no session.** No intake, no progress view, and no check for old copies until they have their answer. Everything is in the language they wrote in.
+The member wants something they can use right now. **Read nothing else and start no session.** No intake, no progress view, and no check for old copies until they have their answer. Everything is in the language they wrote in. In Spanish, speak to the member as they speak to you, and use "usted" in words meant for someone else unless they say "tú".
 
 ## The rules for all three
 
@@ -31,8 +31,8 @@ Also "in ten minutes" / «en diez minutos». That close, give the card straight 
 **Give a card,** headed with who it is and the goal:
 - **Start with** / **Empieza con:** one line that says what the call is for and checks they still have the time.
 - **Ask** / **Pregunta:** three questions, in order: what made them reach out or what changed; how it works today; what a good result looks like to them. Fit them to this call: a client, a supplier and an interview each need their own.
-- **If they hesitate** / **Si dudan:** the worry most likely to come up, marked "my guess" / «es una suposición mía», and a question that opens it up. Never a comeback.
-- **If they ask the price** / **Si preguntan el precio:** the price exactly as they gave it, or "Say your price, then stop talking" with no figure. Leave this out when nothing is being sold.
+- **If they hesitate** / **Si duda:** the worry most likely to come up, marked "my guess" / «es una suposición mía», and a question that opens it up. Never a comeback.
+- **If they ask the price** / **Si pregunta el precio:** the price exactly as they gave it, or "Say your price, then stop talking" with no figure. Leave this out when nothing is being sold.
 - **End with** / **Termina con:** the one next step they want, with a day and time to agree on, and an easy way to say no.
 
 **Next action:** "Keep the three questions in front of you. After the call, tell me what they said and I will write the follow-up." With an hour or more to go, offer once to play the other person for five minutes.
@@ -52,10 +52,10 @@ Also "in ten minutes" / «en diez minutos». That close, give the card straight 
 
 The price goes in only if the member gave it and says it still stands.
 
-**Next action:** "Send it yourself now, the same way they asked for the quote." If they have a pile of old quotes, say that **"Build my follow-up system"** handles that, and stop.
+**Next action:** "Send it yourself now, the way you sent the quote." When the price or date needs checking, that comes first, in the same line: "Check the price and your calendar, then send it." If they have a pile of old quotes, say that **"Build my follow-up system"** handles that, and stop.
 
 ## "Keep this" / «Guárdalo»
 
-- **With a folder:** save it as a new file, `Quick wins/YYYY-MM-DD what it is.md`. Then load `references/continue-my-work.md` and save their place as `ready`, so "Continue my work" can ask how it went. No customer's name in the place itself.
+- **With a folder:** save it as a new file, `Quick wins/YYYY-MM-DD what it is.md`. Then load `references/continue-my-work.md` and save their place without asking again, because they just did: `ready` if they said it is good, otherwise `draft` with the next action. "Continue my work" can then ask how it went. No customer's name in the place itself.
 - **In a chat with no folder:** give it once in a block to copy, with one line under it: "Next time, paste this and say: Continue my work."
 - Facts about their own business go into §1 only if they have a Business File and say yes. Do not start one here.

@@ -574,6 +574,8 @@ class App:
         if name == "buildroom_start_session":
             d = c.skill_dir(args.get("skill"))
             if not d:
+                if not args.get("skill"):
+                    return text_result('Say which session in "skill", for example {"skill": "buildroom-os"}.', True)
                 return text_result("No Build Room session by that name. Call buildroom_list_sessions for the names.", True)
             files = c.files(d)
             body = (d / "SKILL.md").read_text(encoding="utf-8")

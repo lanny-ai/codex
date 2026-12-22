@@ -134,7 +134,8 @@ SAY = {
            "nothing": "Nothing is marked unfinished. What would you like to finish?",
            "unknown": "I have nothing written down for these seven days. That means I do not know, not that nothing happened. What did you finish or use?",
            "week_used": "Which of these did you actually use this week, if any?",
-           "week_done": "What got in the way, if anything?"},
+           "week_done": "What got in the way of the rest?",
+           "week_clear": "What is the one thing you want to put to use next week?"},
     "es": {"draft": "¿Quieres terminar ese siguiente paso ahora, o cambió el plan?",
            "ready": "Esto quedó listo para usarse. ¿Ya lo usaste?",
            "used": "Ya usaste esto. ¿Qué pasó?",
@@ -149,7 +150,8 @@ SAY = {
            "nothing": "No hay nada marcado como pendiente. ¿Qué te gustaría terminar?",
            "unknown": "No tengo nada anotado de estos siete días. Eso quiere decir que no lo sé, no que no pasó nada. ¿Qué terminaste o usaste?",
            "week_used": "¿Cuáles de estos usaste de verdad esta semana, si usaste alguno?",
-           "week_done": "¿Qué se interpuso, si algo se interpuso?"}}
+           "week_done": "¿Qué se interpuso con lo demás?",
+           "week_clear": "¿Qué es lo que quieres poner en uso la próxima semana?"}}
 
 
 def day(text):
@@ -375,7 +377,8 @@ def cmd_show(root, a):
         return
     x = all_[0]
     kind = {"work": x.get("stage", ""), "project": "project", "autopilot": "Autopilot run", "gap": f"{x.get('n')} drafts wait for the same thing", "log": "session"}[x["kind"]]
-    print(f"LAST  {x['name']} ({kind}), {x['date'] or 'no date'}")
+    when = next((u["date"] for u in reversed(state["uses"]) if u["file"] == x["name"]), x["date"]) if x.get("stage") == "used" else x["date"]
+    print(f"LAST  {x['name']} ({kind}), {when or 'no date'}")
     if x.get("decided"):
         print("DECIDED  " + x["decided"])
     if x.get("result"):
@@ -507,7 +510,7 @@ def cmd_week(root, a):
         print("ASK  " + say["unknown"])
         return
     print("USED COUNT  " + (str(len(w["uses"])) + ", as the member confirmed" if w["uses"] else "unknown until the member says"))
-    print("ASK  " + say["week_done" if w["uses"] else "week_used"])
+    print("ASK  " + say["week_used" if not w["uses"] else "week_done" if w["ready"] or w["blocked"] else "week_clear"])
 
 
 def cmd_page(root, a):
