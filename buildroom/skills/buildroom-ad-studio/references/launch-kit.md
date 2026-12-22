@@ -59,6 +59,7 @@ The single record of approved words. The renderer's specs must match it exactly;
 
 Built by `review_pack.py kit`, only when the ledger says every ad passed G3 and G4 and was approved:
 
+- `launch-kit.html` — the page the member uploads from: each ad as it will look in a feed, with its text, headline, description, link and ad name to copy, then the landing headlines and the test. Open it with them. It reads the pictures from `ads/` beside it.
 - `ads/` — every approved static ad in every ratio, named as above.
 - `ads.csv` — per ad: name, files, primary text, headline, description, CTA button, and the URL with UTM parameters (`utm_source=meta`, `utm_medium=paid_social`, `utm_campaign=YYMM_<concept>`, `utm_content=<ad name>`).
 - `landing-headlines.md` — one angle-matched headline per concept for the landing page (message match). Each one that needs a page change becomes a §13 row.
