@@ -17,7 +17,7 @@ Four rules hold the session up.
 
 ## Start here: one question, before reading anything else
 
-If the folder holds `BUILDROOM_BUSINESS_FILE.md`, read §1 and §27 first. If `CashCheck/forecasts/` has a file, go to "Coming back". Otherwise ask, in the member's language:
+If the folder holds `BUILDROOM_BUSINESS_FILE.md`, read §1 and §27 first. If `CashCheck/forecasts/` has a file, go to "Coming back". If a bank or sales export is already in the folder, name it and ask only whether you may use it. Otherwise ask, in the member's language:
 
 > "I will show you the next 13 weeks on one page: if money gets tight, when, and what to do first. Can you download your bank activity as a CSV or Excel file? Three months is best, and it stays with you and your AI app. If that is a pain, say no and I will ask you six quick questions instead."
 
@@ -58,13 +58,14 @@ The page then says "Rough estimate" at the top. Say so too, and say that a bank 
 3. **Payroll.** None in the file does not mean none.
 4. **Money that is not theirs:** sales tax, payroll tax, tips.
 5. **Bills a file can miss:** insurance, licenses, quarterly taxes, yearly renewals, their own draw.
-6. **Busy and slow months,** only when the script asks. For most stores it uses the Census pattern; salons, repair shops and trades are not in it.
+6. **What customers owe them,** and how much of it is late.
+7. **Busy and slow months,** only when the script asks. For most stores it uses the Census pattern; salons, repair shops and trades are not in it.
 
 Write their answers in `CashCheck/cash.json`. "I don't know" stays empty, and the page says so. Do not press for more than they have: a rough page today beats a perfect one never.
 
 ## Phase 3: The page
 
-`cash_check.py forecast` makes `CashCheck/Cash_Check.html` and saves the forecast. Tell them in three sentences: the day, the gap, the first thing to do. Then open the page with them. Do not read the table out.
+`cash_check.py forecast` makes `CashCheck/Cash_Check.html` and saves the forecast. Tell them in three sentences: the day, the gap, the first thing to do. If they asked about payroll, answer that first, from the PAYROLL line. Give the hard test's number in the same breath as good news. Then open the page with them. Do not read the table out.
 
 The order of the fixes is from safest: their own draw and purchases, what they are owed, asking a vendor or landlord early, then a bank or credit union. Offer to write the message to the landlord, the vendor or the customer who owes them. If they have an advance, explain the box about it, once, without blame.
 

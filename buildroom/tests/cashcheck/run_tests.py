@@ -343,6 +343,18 @@ def pages(w):
         check(f"late {flag}: it stops, with who to call and what to bring, and no forecast, fix or loan", rc == 0 and out.startswith("STOP") and "Call a CPA" in pg and "Bring this with you" in pg and not re.search(r"Week by week|line of credit|Hold your own|Buy less", pg), out)
     p = simple()
     p["late"]["sales_tax"] = None
+    # payroll, in the owner's own words: every payday, checked by where that day ends
+    q = simple()
+    q["bills"] = [{"name": "Payroll", "kind": "payroll", "amount": 900, "every": "2 weeks", "next": q["start"]["date"]}]
+    a, b = cc.simulate(q), cc.simulate(q, .1, 7)
+    short = [d["date"] for d in a["days"] if d["bills"] and d["use"] < 0]
+    say = cc.paydays(q, a, b, "en")
+    check("payroll: it says whether every payday is covered, or names the first that is not", (f"All {sum(1 for d in a['days'] if d['bills'])} paydays" in say) if not short else cc.say_date(short[0], "en", weekday=True) in say, say)
+    q["payroll"], q["payroll_tax_in_payroll"] = "yes", None
+    q["start"]["balance"] = 500000
+    h = cc.build_page(q, cc.simulate(q), cc.simulate(q, .1, 7))
+    check("payroll: not knowing if the taxes are inside is on the page, next to the good news", "Ask whether your payroll amount includes the payroll taxes." in h and "Can you make payroll?" in h)
+    check("the owner's draw and what customers owe are asked when nobody said", all(any(x.startswith(k) for x in cc.problems(q)[1]) for k in ("owner:", "owed:")))
     check("late taxes not asked yet: no page", any(x.startswith("late-taxes") for x in cc.problems(p)[0]))
     # an advance
     p = simple()
@@ -359,7 +371,7 @@ def pages(w):
     check("no gap: it says so, with when to run it again and no fixes", "You do not run out of cash in the next 13 weeks" in pg and "Run this again on March 29" in pg and "Hold your own draw" not in pg)
     p["set_aside"]["sales_tax"], p["rough"] = None, True
     pg = cc.build_page(p, cc.simulate(p), cc.simulate(p, .1, 7))
-    check("rough and unknown are said on the page", "Rough estimate" in pg and "Taxes or tips held are not known yet" in pg and "Find out how much tax you are holding" in pg)
+    check("rough and unknown are said on the page", "Rough estimate" in pg and "Not known yet: the " in pg and " you hold<" in pg and "Find out how much tax you are holding" in pg)
     es = dict(simple(), lang="es")
     pg = cc.build_page(es, cc.simulate(es), cc.simulate(es, .1, 7))
     txt = re.sub(r"<style>.*?</style>|<script.*?</script>|<[^>]+>", " ", pg, flags=re.S)
