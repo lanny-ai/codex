@@ -600,7 +600,7 @@ index 843956d..c403ff3 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index 1d546c2..fd6a2fe 100644
+index d97251e..08d2ad6 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -1407,6 +1407,11 @@ console.log(JSON.stringify(out));await b.close();})();
