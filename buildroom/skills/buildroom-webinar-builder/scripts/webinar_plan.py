@@ -34,6 +34,10 @@ Usage
       next line, or a two-column table). Refuses (exit 1) when close.md would not be read correctly, while it
       still has a PENDING element (case does not matter; HTML comments are ignored), when a line mixes internal
       and attendee wording so it cannot tell what is safe to show, or when a price would be missing from the page.
+  webinar_plan.py page --spec webinar.json [--business "Name"] [--headline "…"] [--language en|es] [--out FILE.html]
+      The talk as one page to look at and host from: what the room believes and what it leaves with, the minutes with
+      what is on now, every chat prompt and link ready to paste, the loops and the Q&A. Anything still marked [write: …]
+      shows as not written. Needs show_page.py beside this file. Changes nothing else.
 
 Standard library only.
 """
@@ -564,6 +568,72 @@ def cmd_offer_summary(a):
                               "offer_summary so the moderator can post it."}))
 
 
+PAGE_WORDS = {"en": dict(tool="Webinar Builder", room="What they walk in believing", leave="What they leave with", block="Block {n}, {t}", sel="Draft", miss="{n} parts still to write", miss1="One part still to write", hour="The talk, minute by minute", hour_i="Tap a start time when you begin that part. The rest moves with you.", chat="For the moderator: paste these into the chat", chat_i="In order. Each one says when.",
+                          at="At {t}", ask="Ask the room", link="Drop the link: {x}", backup="Only if the main link fails: {x}", qa="Questions they will ask", loops="Ask it, then answer it out loud", loop_i="Every block opens with a question. If you skip the answer, the block did not land.", notc="What you are leaving out, and saying so", blank="Not written yet", begins="{d}. Starts at {s}, ends at {e}.", nolink="no link yet"),
+              "es": dict(tool="Creador de webinars", room="Lo que creen al llegar", leave="Con lo que se van", block="Bloque {n}, {t}", sel="Borrador", miss="Faltan {n} partes por escribir", miss1="Falta una parte por escribir", hour="La charla, minuto a minuto", hour_i="Toca la hora cuando empieces cada parte. Lo demás se mueve contigo.", chat="Para el moderador: pega esto en el chat", chat_i="En orden. Cada uno dice cuándo.",
+                          at="A las {t}", ask="Pregunta a la sala", link="Comparte el enlace: {x}", backup="Solo si falla el enlace principal: {x}", qa="Lo que te van a preguntar", loops="Haz la pregunta y contéstala en voz alta", loop_i="Cada bloque abre con una pregunta. Si te saltas la respuesta, el bloque no llegó.", notc="Lo que dejas fuera, y lo dices", blank="Sin escribir", begins="{d}. Empieza a las {s} y termina a las {e}.", nolink="sin enlace")}
+
+
+def cmd_page(a):
+    """The talk as one page: the beliefs it changes, the minutes, and everything the moderator pastes. Drawn from webinar.json."""
+    try:
+        import show_page as sp
+    except ImportError:
+        refuse("show_page.py has to be in the same folder as this script. Save it there from this session's files, then run this again")
+    spec = load_spec(a.spec)
+    segs, t0 = timed(spec)
+    lang, t = a.language, PAGE_WORDS[a.language]
+    todo = lambda v: v in (None, "") or "[write:" in str(v)
+    say = lambda v, n: t["blank"] if todo(v) else re.sub(r"\s*[\u2013\u2014]\s*", ", ", str(v))[:n]
+    lobby = sum(s["min"] for s in segs if s["kind"] == "lobby")
+    start = t0 - timedelta(minutes=lobby)
+    at, clock, parts, chat = start, {}, [], []
+    links = {k: link_url(v) for k, v in (spec.get("links") or {}).items()}
+    web = lambda u: bool(re.match(r"(?i)https?://", str(u or "")))
+    for s in segs:
+        when = clock[s.get("id")] = sp.HOUR(at.hour * 60 + at.minute)
+        notes = "\n".join(str(x) for x in lines(s.get("say")) if not todo(x)) or (t["blank"] if s.get("say") else "")
+        parts.append(dict({"min": s["min"], "name": say(s.get("title"), 138), "kind": "pitch" if s["kind"] == "transition" else RUNSHEET_KIND[s["kind"]]}, **({"note": re.sub(r"\s*[\u2013\u2014]\s*", ", ", notes)[:498]} if notes else {})))
+        if s.get("chat_prompt") and not todo(s["chat_prompt"]):
+            chat.append({"kind": "text", "name": t["ask"], "when": t["at"].format(t=when), "body": str(s["chat_prompt"])})
+        for n in s.get("links") or []:
+            url = links.get(n) or (n if web(n) else "")
+            chat.append({"kind": "text", "name": t["link"].format(x=n.replace("_", " "))[:98], "when": t["at"].format(t=when), "body": url if web(url) else f"[{t['nolink']}]"})
+        at += timedelta(minutes=s["min"])
+    chat += [{"kind": "text", "name": t["backup"].format(x=k.replace("_", " "))[:98], "body": u} for k, u in links.items() if "backup" in k and web(u)]
+    rows = []
+    for n, b in enumerate(spec.get("beliefs") or [], 1):
+        s = next((x for x in segs if x.get("belief") == n), None)
+        rows.append(dict({"before": say(b.get("false"), 258), "after": say(b.get("true"), 258)}, **({"about": t["block"].format(n=n, t=clock[s.get("id")])} if s else {})))
+    left = sum(json.dumps(x, ensure_ascii=False).count("[write:") for x in (spec.get("segments"), spec.get("beliefs"), spec.get("big_idea"), spec.get("promise"), spec.get("qa_bank"), spec.get("not_covering")))
+    secs = [{"block": "clock", "title": t["hour"], "intro": t["hour_i"], "start": start.strftime("%H:%M"), "date": start.date().isoformat(), "tz": str(spec.get("tz") or "")[:60] or None, "parts": parts}]
+    secs[0] = {k: v for k, v in secs[0].items() if v}
+    if chat:
+        secs.append({"block": "copy", "title": t["chat"], "intro": t["chat_i"], "pieces": chat[:40]})
+    loops = [{"q": say(s["loop"].get("question"), 298), "say": say(s["loop"].get("answer"), 1498)} for s in segs if isinstance(s.get("loop"), dict)]
+    if loops:
+        secs.append({"block": "answers", "title": t["loops"], "intro": t["loop_i"], "answers": loops})
+    bank = [dict({"q": say(q.get("question"), 298), "say": say(q.get("answer"), 1498)}, **({"a": str(q["door"])[:900]} if q.get("door") and not todo(q["door"]) else {})) for q in spec.get("qa_bank") or []]
+    if bank:
+        secs.append({"block": "answers", "title": t["qa"], "answers": bank[:40]})
+    out_ = [say(x, 400) for x in spec.get("not_covering") or [] if not todo(x)]
+    if out_:
+        secs.append({"block": "text", "title": t["notc"], "text": "\n".join(f"- {x}" for x in out_)})
+    whole = t["begins"].format(d=sp.when(t0.date(), lang), s=sp.HOUR(t0.hour * 60 + t0.minute), e=sp.HOUR(at.hour * 60 + at.minute))
+    idea = say(spec.get("big_idea"), 400)
+    d = {"tool": t["tool"], "business": str(a.business or spec.get("presenter") or t["tool"])[:90], "language": lang, "date": a.date or date.today().isoformat(), "headline": say(a.headline or spec.get("title"), 198), "lede": f"{idea}{'' if idea[-1:] in '.!?' else '.'} {whole}", "tone": "good",
+         "picture": {"block": "shift", "before": t["room"], "after": t["leave"], "rows": rows[:10]} if rows else dict({k: v for k, v in secs.pop(0).items() if k not in ("title", "intro")}), "sections": secs}
+    if left:
+        d["status"] = t["miss1"] if left == 1 else t["miss"].format(n=left)
+    fix, _ = sp.check(d)
+    if fix:
+        refuse("webinar.json holds something this page cannot show: " + "; ".join(fix))
+    out = Path(a.out) if a.out else Path(a.spec).parent / "Talk Page.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(sp.build(d), encoding="utf-8")
+    print(json.dumps({"ok": True, "page": str(out), "headline": d["headline"], "still_to_write": left}, ensure_ascii=False))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Webinar Builder: outline, render, run-sheet day, offer one-pager")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -591,8 +661,13 @@ def main(argv=None):
     s.add_argument("--close", required=True)
     s.add_argument("--out", required=True)
     s.add_argument("--title")
+    g = sub.add_parser("page", help="the talk as one page to look at and host from")
+    g.add_argument("--spec", required=True)
+    for f in ("--business", "--headline", "--date", "--out"):
+        g.add_argument(f)
+    g.add_argument("--language", choices=("en", "es"), default="en")
     a = ap.parse_args(argv)
-    {"formats": cmd_formats, "outline": cmd_outline, "render": cmd_render, "offer-summary": cmd_offer_summary}[a.cmd](a)
+    {"page": cmd_page, "formats": cmd_formats, "outline": cmd_outline, "render": cmd_render, "offer-summary": cmd_offer_summary}[a.cmd](a)
 
 
 if __name__ == "__main__":

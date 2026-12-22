@@ -1,0 +1,43 @@
+{
+ "tool": "Finish It",
+ "business": "Wren Street Music School",
+ "language": "en",
+ "date": "2026-12-22",
+ "status": "Recital sign-up app",
+ "headline": "Three things stand between you and a real recital sign-up.",
+ "lede": "Nine of twelve already work. The app was never far away. It was waiting behind eleven ideas you can add in spring.",
+ "tone": "good",
+ "picture": {
+  "block": "cut",
+  "items": [
+   {"name": "Families pick a slot on their phone", "done": true},
+   {"name": "Two families cannot take the same slot", "done": true},
+   {"name": "Teachers see their own students only", "done": true},
+   {"name": "You can move a student by dragging", "done": true},
+   {"name": "The program prints in playing order", "done": true},
+   {"name": "Song titles are checked for length", "done": true},
+   {"name": "A list of who has not signed up", "done": true},
+   {"name": "Sign-ups close on a date you set", "done": true},
+   {"name": "Works in Spanish", "done": true},
+   {"name": "Families get a confirmation email", "note": "It is written and it sends, but only to your own address."},
+   {"name": "A family can change their song", "note": "The button is there. It saves the old title again."},
+   {"name": "Ms. Okafor's class signs up for January 30", "note": "Fourteen real families, one link. This is the test that counts.", "ship": true}
+  ],
+  "later": [
+   {"name": "Ticket sales"}, {"name": "Seating chart"}, {"name": "Text reminders"}, {"name": "Photo gallery after the show"}, {"name": "Piano tuning log"}, {"name": "Costume notes"},
+   {"name": "Sibling discount"}, {"name": "Teacher pay by the hour"}, {"name": "A second building"}, {"name": "Sheet music library"}, {"name": "Practice streaks"}
+  ]
+ },
+ "sections": [
+  {"block": "moves", "title": "In this order", "moves": [
+   {"do": "Fix the song change.", "why": "It is the only thing families can break by themselves.", "by": "First"},
+   {"do": "Send confirmations from the school's address.", "why": "You sign in to your email account once. Nobody else can do that part.", "who": "You", "by": "Second"},
+   {"do": "Send one link to one class.", "why": "Ms. Okafor said yes. Watch what the first three families do.", "who": "You", "by": "Friday, January 8"}
+  ]},
+  {"block": "answers", "title": "What you decided, and why", "answers": [
+   {"q": "Why not sell tickets in this version?", "a": "The January recital is free. Nobody needs a ticket until the spring show."},
+   {"q": "What if a family has no email?", "a": "The front desk signs them up, the way it does now. That is two families this year."}
+  ]}
+ ],
+ "foot": "An invented business, made up to show this page."
+}

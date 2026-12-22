@@ -30,6 +30,8 @@ Three files in a `continuity/` folder inside the project's own folder:
 | `continuity/STATE.md` | the current focus, the last finished step, the one literal NEXT ACTION, blockers, recent activity | constantly |
 | `continuity/DECISIONS.md` | every real decision with why and what was rejected; added to, never rewritten | per decision |
 
+One more file sits beside them for the member to look at: `continuity/Where It Stands.html`, drawn from the three. It is remade, never edited, and nothing is kept only there.
+
 Blank versions are in `references/`. An optional `continuity/WORKLOG.md` holds the long history when STATE grows.
 
 **Placement rules (safety):**
@@ -66,10 +68,14 @@ No `continuity/` folder here, and none in `projects/`? Then this is not about a 
 2. **Check staleness.** If STATE's date is old or its claims matter, check them against what is really there (the files, git log, the live page) and say so: "STATE says X was done on <date>; checking."
 3. Confirm in one line: "Resuming: <phase>. Next action: <the literal next step>." Then continue. Never re-ask what the files answer.
 
+## Show it ("where does this project stand", and after every set up, pick up or hand off)
+
+Make the page, open it, and say in one line what is on it. `python3 <this skill's folder>/scripts/project_page.py <project folder>` reads PROJECT, STATE and DECISIONS and draws the phases with today's place lit, the NEXT ACTION as the headline, what waits on the member, and every decision with its reason (`--language es` for Spanish). It needs `show_page.py` beside it; `references/page-guide.md` has the set-up. It invents nothing, so a page that looks thin means STATE is thin: fix STATE, then make it again. If it says it cannot tell the phase, name the phase in STATE's Current focus. In a chat with no folder, say the same things in a few lines.
+
 ## Hand off ("hand off cleanly", or before the session runs out of room)
 
 1. STATE fully current, above all the NEXT ACTION. 2. Every decision from this session in DECISIONS. 3. All work saved and committed.
-4. Tell the member: "Safe to continue in a new thread. Say: pick up where we left off."
+4. Make `Where It Stands.html` again. 5. Tell the member: "Safe to continue in a new thread. Say: pick up where we left off."
 
 **Big projects work in phases.** Phases go in PROJECT. Finish one, write its outcomes, commit, and start the next phase in a fresh thread. Each phase starts clean.
 

@@ -1,0 +1,24 @@
+{
+ "tool": "Triage", "business": "Pine and Post Fence Co.", "language": "en", "date": "2026-12-22",
+ "headline": "Finish the quote calculator. Let the other six sleep.",
+ "lede": "It is three evenings from done, and every quote you write by hand tonight is a quote it would have written.",
+ "tone": "good",
+ "picture": {
+  "block": "spread", "most": 3, "questions": ["Close to done", "Worth something", "You still want it", "Costs you to leave it"],
+  "ideas": [
+   {"name": "Quote calculator", "note": "Works for wood. Vinyl prices are missing.", "scores": [3, 3, 2, 3], "pick": true},
+   {"name": "Before-and-after photo wall", "note": "80 photos, no captions.", "scores": [2, 2, 3, 1]},
+   {"name": "Crew schedule board", "scores": [1, 3, 2, 2]},
+   {"name": "Fence care email series", "note": "Two of six written.", "scores": [2, 2, 1, 1]},
+   {"name": "Second location plan", "scores": [1, 2, 2, 1]},
+   {"name": "Customer referral cards", "note": "You were not sure what it costs to leave it.", "scores": [2, 1, 1, null]},
+   {"name": "Podcast about fences", "scores": [1, 1, 1, 1]}]
+ },
+ "sections": [
+  {"block": "moves", "title": "Start here", "moves": [{"do": "Open the quote-calculator folder and say \"finish it.\"", "why": "That is the whole next step. It will ask you for the vinyl prices.", "who": "You", "by": "Tonight"}]},
+  {"block": "path", "title": "When the others wake up", "intro": "Parked is not dead. Each one has a day when you look at it again.", "steps": [
+   {"name": "Photo wall", "on": "2027-01-21", "note": "First in line."}, {"name": "Crew schedule board", "on": "2027-01-22", "note": "Second in line."}, {"name": "Emails, referral cards, second location", "on": "2027-01-25"}]},
+  {"block": "text", "title": "Let go", "text": "The podcast. You said it out loud, and nobody argued."}
+ ],
+ "foot": "Scored 1 to 3 by you, today. An invented business, made up to show this page."
+}

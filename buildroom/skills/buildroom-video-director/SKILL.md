@@ -70,6 +70,8 @@ Build the Copy Engine's fact sheet from the file, show it once. Then write the s
 
 Turn the beats into a storyboard (`storyboard.md`): for each shot, the framing, what the member does, the line, the B-roll plan, the on-screen text. Then the member's shoot list (`shoot-list.md`): one ten-minute phone session, the exact lines on a teleprompter, framing and light, three takes of every hook, room tone, and the consent this video needs. The member films; you do everything else.
 
+**Make the page they film from.** Read `references/page-guide.md` and make `Shoot.html` in the project folder once the script and storyboard are approved. The picture is `shots`, one for each shot in order: `{"block":"shots","shape":"tall","shots":[{"framing":"shoulders","time":"0 to 2.5 s","line":"the exact words","do":"Look up as you start.","words":"on-screen text","over":"what it cuts to"}]}`. `framing` is close (CU), shoulders (MCU), waist (MS), wide, detail (insert), screen, scene (generated, no people) or card; `shape` is tall, wide or square. Then a section `shots` with `"film": true` holding only what the member films, in filming order, with `takes` and the file name in `file` (`hook_take`): on a phone it shows one line at a time, large, with takes to tick. End with a `checklist` from "Before you press record" and any consent to get. Every line is word for word from `script.txt`.
+
 ### Phase 5 — Footage intake
 
 The member drops the files in `footage/`. Probe each one (resolution, frame rate, audio level, length) and look at frames from each take. Choose the best take of each line and say why. Bad audio is the one thing an edit cannot save: if the voice is unclear, say so and ask for a reshoot of that line before anything else.

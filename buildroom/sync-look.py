@@ -31,7 +31,11 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 START, END = "# BEGIN page look", "# END page look"
 # The skills that carry show_page.py. Add a skill here and rebuild; nothing else hands it over.
-SHOW = ["buildroom-ops-dashboard"]
+SHOW = ["buildroom-ops-dashboard",
+        # the tools that hand over text
+        "buildroom-continuity", "buildroom-finish-it", "buildroom-book-builder", "buildroom-build-it", "buildroom-video-director", "buildroom-triage", "buildroom-sop-creator",
+        "buildroom-company-blueprint", "buildroom-hiring-kit", "buildroom-training-docs", "buildroom-event-launcher", "buildroom-webinar-builder", "buildroom-brainstorm",
+        "buildroom-brainstorm-capture", "buildroom-agent-forge", "buildroom-obsidian", "buildroom-source-watcher"]
 
 
 def names(src):

@@ -1,0 +1,36 @@
+{
+ "tool": "The Brainstorm Session",
+ "business": "Juniper Lane Bakery",
+ "language": "en",
+ "date": "2026-12-22",
+ "headline": "Bake one bread on Tuesdays, until it is gone.",
+ "lede": "The question was: what would bring people in before noon on our slowest day, with the ovens and the four people we already have?",
+ "tone": "good",
+ "picture": {
+  "block": "board",
+  "groups": [
+   {"name": "Give them a reason to come today", "ideas": [
+    {"name": "Tuesday loaf: one bread, one day, until it is gone", "votes": 5, "pick": true}, {"name": "The baker's mistake shelf, half price", "votes": 2}, {"name": "Free coffee refill before 10"}, {"name": "Punch card that only works on Tuesdays", "votes": 1}, {"name": "Rainy day buns"}]},
+   {"name": "Sell it before they get here", "ideas": [
+    {"name": "Text list: \"it is out of the oven\"", "votes": 3, "pick": true}, {"name": "Order by Monday night, skip the line", "votes": 1}, {"name": "A photo of the empty shelf at noon"}, {"name": "Hold two loaves for the first caller"}]},
+   {"name": "Borrow someone else's crowd", "ideas": [
+    {"name": "Bread for the yoga studio's 9:30 class", "votes": 2, "pick": true}, {"name": "The hardware store's coffee table"}, {"name": "School drop-off cart"}, {"name": "Swap flyers with the library"}, {"name": "A tray for the dentist's front desk"}]},
+   {"name": "Make the morning worth staying for", "ideas": [
+    {"name": "Watch the shaping through the window", "votes": 1}, {"name": "One big table"}, {"name": "Tuesday baking questions with Ines"}, {"name": "Yesterday's news, today's toast"}]},
+   {"name": "Change the day itself", "ideas": [
+    {"name": "Open at 6 instead of 7"}, {"name": "Close Tuesdays and rest"}, {"name": "Move the wholesale bake to Tuesday", "votes": 1}, {"name": "Tuesday is only bread, no cakes"}, {"name": "Sell dough to take home"}]}
+  ]
+ },
+ "sections": [
+  {"block": "moves", "title": "What leaves this room", "moves": [
+   {"do": "Bake 30 seeded rye loaves on Tuesday, January 5.", "why": "One bread, one day. Count when the last one goes.", "who": "Ines", "by": "Dough by Monday night"},
+   {"do": "Put a sign-up sheet for the text list by the register.", "why": "Twenty names is enough to try it.", "who": "Theo", "by": "Saturday, December 26"},
+   {"do": "Take six loaves to the yoga studio.", "why": "Ask Mara which class stays to talk.", "who": "Ines", "by": "Tuesday, January 12"}
+  ]},
+  {"block": "answers", "title": "Still open", "answers": [
+   {"q": "Can the small oven hold 30 loaves and the wholesale order?", "a": "Theo thinks 24. Nobody has tried since the new racks."},
+   {"q": "Who sends the text when Ines is shaping?", "a": "Not decided. It blocks the text list."}
+  ]}
+ ],
+ "foot": "An invented business, made up to show this page."
+}

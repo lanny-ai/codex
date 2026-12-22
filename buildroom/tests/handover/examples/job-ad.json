@@ -1,0 +1,104 @@
+{
+ "tool": "Hiring Kit",
+ "for": "customer",
+ "business": "Hazel Court Pediatric Dentistry",
+ "language": "en",
+ "date": "2027-01-04",
+ "headline": "Be the reason a nervous kid walks back in.",
+ "lede": "We look after 1,900 kids and we are losing the ones who miss a visit. We need one person who calls their parents, kindly and on time, every week. That is the job.",
+ "figures": [
+  {
+   "label": "Hours",
+   "value": "22 a week",
+   "note": "Monday to Thursday, 9 to 2:30"
+  },
+  {
+   "label": "Pay",
+   "value": "$24 to $27",
+   "note": "an hour, employee"
+  },
+  {
+   "label": "Start",
+   "value": "February 8",
+   "note": "a paid six-week trial first"
+  }
+ ],
+ "picture": {
+  "block": "path",
+  "title": "A week here",
+  "steps": [
+   {
+    "when": "Monday",
+    "name": "Pull the missed list",
+    "note": "About 30 names. The report is one button."
+   },
+   {
+    "when": "Tuesday",
+    "name": "Call before school lets out",
+    "note": "The script is written. Your voice is not."
+   },
+   {
+    "when": "Wednesday",
+    "name": "Text the ones who did not pick up",
+    "note": "Then help at the front desk for an hour."
+   },
+   {
+    "when": "Thursday",
+    "name": "Fill the holes",
+    "note": "Offer Friday's empty chairs. Write down who said yes."
+   }
+  ],
+  "key": "Four days. Fridays are yours."
+ },
+ "sections": [
+  {
+   "block": "table",
+   "title": "What is yours",
+   "columns": [
+    "By your 90th day"
+   ],
+   "rows": [
+    [
+     "Every missed visit gets a call within two working days"
+    ],
+    [
+     "Six of every ten families you reach pick a new time"
+    ],
+    [
+     "The dentist never asks who was called. The list already says"
+    ]
+   ]
+  },
+  {
+   "block": "shift",
+   "title": "Is it you?",
+   "before": "Not for you if",
+   "after": "For you if",
+   "rows": [
+    {
+     "before": "Making the same call 30 times would wear you out",
+     "after": "The 30th parent hears the same warmth as the first"
+    },
+    {
+     "before": "You would rather invent the system than run it",
+     "after": "A written checklist makes you calmer"
+    },
+    {
+     "before": "Being told no ruins your afternoon",
+     "after": "You can hear no and still say see you in spring"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "How to apply",
+   "text": "Send one page to the address below by January 18. No cover letter.\n\nAnswer this: **it is 1:50 on a Tuesday, a mom says \"he screamed last time, I am not putting him through that again.\" What do you say next?** Write it the way you would say it.\n\nWe answer everyone by January 22.",
+   "links": [
+    {
+     "label": "jobs@example.com",
+     "url": "mailto:jobs@example.com"
+    }
+   ]
+  }
+ ]
+}

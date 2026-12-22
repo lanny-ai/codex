@@ -270,6 +270,8 @@ The watcher will only ever write to /External.
 Your existing notes are safe.
 ```
 
+Then make the page: read `references/page-guide.md` and write `How It Works.html` in the watcher's folder, never in the vault. The picture is `shift` with before "Stays out" and after "Gets in", one row for each kind of content, using the reject and accept examples the member confirmed in Phase 3. Sections: `flow` for what happens on a run (checks the source, gets the words, scores it, writes a note in the external folder or stops), `checklist` for the seven days, `text` for the one folder it can write to. `status` says "Not running yet" until the first real run brought back content. The page describes the watcher; the code and its config files stay as they are.
+
 End the session with steady confidence.
 
 ## Phase 7 — Business File update (only if a file is present)
