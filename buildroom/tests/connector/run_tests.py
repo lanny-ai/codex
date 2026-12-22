@@ -248,6 +248,13 @@ def main():
         nav = (ROOT / "skills/buildroom-os/SKILL.md").read_text()
         check("navigator: has the tool finder, matches by meaning and never asks the member to rephrase", "Tool finder" in nav and "Match by meaning, not by words" in nav and "never ask them to rephrase" in nav
               and "find me a tool for" in nav.split("---")[1])
+        cat = lambda n: json.loads((ROOT / "connector/guide.html").read_text(encoding="utf-8").split(f"const {n} = ", 1)[1].split(";\n", 1)[0])  # noqa: E731
+        es, miss = cat("TOOLS_ES"), []
+        for row in cat("TOOLS"):
+            for phrase in (row[3], es[row[1]][0], *(row[7] if len(row) > 7 else []), *(es[row[1]][3] if len(es[row[1]]) > 3 else [])):
+                if f"best first:\n- buildroom-{row[1]}:" not in text(call(url, key, "buildroom_find_tool", {"need": phrase})[1])[0]:
+                    miss.append((phrase, row[1]))
+        check("find_tool: the phrase on every card in the guide, in English and Spanish, leads to that card's tool", not miss, miss)
         check("instructions: the assistant is told the member never needs an exact phrase", "buildroom_find_tool" in server.INSTRUCTIONS and server.INSTRUCTIONS[:512].startswith("Build Room OS: the current version"))
         # ---- a new member: the first sentence is the check, the fast path, and only a little reading before the first question ----
         # (what an older connector lacks reads as empty, so against it these checks fail one by one instead of stopping the run)
@@ -312,6 +319,20 @@ def main():
         check(f"read budget: through the hand-over to the Discovery Engine's first step, {w2} words in all (under 7,500), and first-session.md loads no other reference",
               served and w2 <= 7500 and not re.search(r"load `references/(?!first-session)|business-file-template\.md|genie-source\.md` with", fsr)
               and set(re.findall(r"load `(scripts/[a-z_]+\.py)`", fsr) + re.findall(r"and `(scripts/[a-z_]+\.py)` with `buildroom_get_file`", fsr)) <= {"scripts/onepage.py", "scripts/discover.py"}, w2)
+        # ---- a quick win or a return visit: two calls from the member's sentence to the thing itself, one of them from the navigator
+        for need, want in (("I have a call in 10 minutes", "os"), ("follow up on an estimate I sent last month", "os"), ("they never got back to me about my quote", "os"), ("how do I introduce my business", "os"),
+                           ("where was I", "os"), ("Ayúdame a dar seguimiento a un presupuesto", "os"), ("¿dónde me quedé?", "os"), ("how did my week go", "os"), ("add my booking link to all my drafts", "autopilot"),
+                           ("weekly review", "command-day"), ("plan my week", "command-day"), ("pick up where we left off", "continuity"), ("Prep me for my 2pm meeting", "discovery-engine"),
+                           ("Help me with my sales call", "sales-script"), ("Build my follow-up system", "decision-machine"), ("people call and nobody rings me back", "never-miss-a-lead"), ("how much should I quote for a job", "signature-offer")):
+            got, _, _ = found(need)
+            check(f"find_tool: {need!r} leads to {want}, and its neighbors keep their own", got[:1] == [want], got[:4])
+        check("instructions: a quick win or a return visit goes straight to the navigator, said in the first 512 characters",
+              all(x in ins[:512] for x in ("a call today", "a quote to follow up", "what to say about my business", "continue my work")) and "'Review my week' goes straight to buildroom-os too" in ins)
+        for page, holds in (("references/quick-wins.md", "I have a call today"), ("references/continue-my-work.md", "Continue my work")):
+            t_q, err = text(call(url, key, "buildroom_get_file", {"skill": "buildroom-os", "path": page})[1])
+            wq = nwords(ins) + nwords(got1[0][0]) + nwords(t_q)
+            print(f"INFO  read budget for {holds!r}: 2 tool calls, one of them from the navigator, and {wq} words in all ({nwords(t_q)} of them this page)")
+            check(f"read budget: {holds!r} needs one call from the navigator and at most 4,300 words in all", not err and holds in t_q and f"`{page}`" in got1[0][0] and wq <= 4300, wq)
         tpl_lines = set((ROOT / "templates/BUILDROOM_BUSINESS_FILE.md").read_text(encoding="utf-8").splitlines())
         starter = (fsr.split("```markdown\n")[1:] or [""])[0].split("```")[0].splitlines()
         check("first session: the Business File starter holds only the header, §1, §3 and §8, every line copied from the template",
@@ -1251,6 +1272,20 @@ console.log(JSON.stringify(out));await b.close();})();
                 shutil.rmtree(dest, ignore_errors=True)
         t_os, _ = text(call(url, key, "buildroom_start_session", {"skill": "buildroom-os"})[1])
         check("set up: a session that does not ask for it gets no command (and no key)", "python3 -c" not in t_os and key not in t_os)
+        # a reference that names one script gets the command for that script alone, so nobody copies it out by hand
+        for sk_, page, script in (("buildroom-os", "references/continue-my-work.md", "my_work.py"), ("buildroom-autopilot", "references/one-answer.md", "answer.py")):
+            t_r, _ = text(call(url, key, "buildroom_get_file", {"skill": sk_, "path": page})[1])
+            m_r = re.search(r'^(python3 -c ".*")$', t_r, re.M)
+            dest = Path(tempfile.mkdtemp(prefix="br-one-"))
+            try:
+                r = subprocess.run([sys.executable, "-I", "-c", m_r.group(1)[len('python3 -c "'):-1]], cwd=str(dest), capture_output=True, text=True, timeout=60) if m_r else None
+                got_ = [p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()]
+                check(f"set up: {page} comes with one command that saves {script} and nothing else, byte for byte, with no key in it", r and r.returncode == 0 and got_ == [f"{sk_}/scripts/{script}"]
+                      and (dest / got_[0]).read_bytes() == (ROOT / "skills" / sk_ / "scripts" / script).read_bytes() and key not in t_r and server.key_hash(key) not in t_r and "load this page again" in t_r, (r and r.stderr, got_))
+            finally:
+                shutil.rmtree(dest, ignore_errors=True)
+        check("set up: no other reference of the navigator or Autopilot carries a command", not [f for s_ in ("buildroom-os", "buildroom-autopilot") for f in re.findall(r"^- (references/\S+)$", text(call(url, key, "buildroom_start_session", {"skill": s_})[1])[0], re.M) if f not in ("references/continue-my-work.md", "references/one-answer.md")
+              and "python3 -c" in text(call(url, key, "buildroom_get_file", {"skill": s_, "path": f})[1])[0]])
         check("set up: the command is built only for a safe address and pass", server.setup_command("https://x.test", "a b", "s", ["scripts/a.py"]) == ""
               and server.setup_command("javascript:x", tok, "s", ["scripts/a.py"]) == "" and server.setup_command("https://x.test", tok, "s", []) == "")
         os.environ["BUILDROOM_DOWNLOAD_SECRET"] = "a-host-secret-of-forty-characters-0123456"
@@ -1833,7 +1868,7 @@ console.log(JSON.stringify(out));await b.close();})();
         check("usage: standard library only", all(l.split()[1].split(".")[0] in {"json", "re", "datetime", "pathlib"}
               for l in (CON / "usage.py").read_text().splitlines() if l.startswith(("import ", "from "))))
         check("server: no third-party imports (runs on any Python host)",
-              all(m.strip().split(".")[0] in {"argparse", "base64", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
+              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
                   for l in src.splitlines() if l.startswith(("import ", "from "))
                   for m in (l.split()[1:2] if l.startswith("from ") else l.split("#")[0][7:].split(","))))
         check("server: the request log is silenced (paths can carry keys)", "def log_message" in src)

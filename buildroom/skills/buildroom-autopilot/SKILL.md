@@ -38,6 +38,8 @@ The helpers, all standard library only:
 - **`scripts/drafts.py`** reads every finished draft and refuses what must not be in it.
 - **`scripts/handover.py`** builds the Your Build page at the end. It will not build until the drafts pass.
 
+**One answer across the drafts** ("Fill in one answer across my drafts", "here is my booking link", or a gap several drafts share, after a run): load `references/one-answer.md` and follow that alone.
+
 ## Prerequisites
 
 - **A Business File with §1 filled in:** what they do, who they serve, the core result. `autopilot.py preflight BUILDROOM_BUSINESS_FILE.md` checks. In a foundation run a failed check is not a stop: the research step in Phase 0 creates and fills it. Do not interview them with questions of your own; the Discovery Engine session does that.

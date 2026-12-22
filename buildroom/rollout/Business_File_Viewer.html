@@ -112,6 +112,7 @@ tr:last-child td{border-bottom:0}
   <div class="panel drop" id="drop">
     <h2>Paste your Business File</h2>
     <p class="hint">Open <code>BUILDROOM_BUSINESS_FILE.md</code>, select all, copy, paste here. Or drop the file onto this box.</p>
+    <p><label class="hint" style="cursor:pointer"><input type="checkbox" id="remember"> Remember my file in this browser. Leave this off on a shared computer.</label></p>
     <textarea id="src" placeholder="# Build Room Business File&#10;&#10;**Owner:** …" spellcheck="false"></textarea>
     <div class="row" style="margin-top:10px">
       <button class="btn" id="go">Show my business</button>
@@ -163,15 +164,15 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 
 /* ---- registry: the program map (mirrors buildroom-os/references/roadmap.md) ---- */
 const REG={
-  1:{t:"Business Snapshot",skill:"Build Room OS",say:"I'm new to the Build Room — set me up",req:[]},
+  1:{t:"Business Snapshot",skill:"Build Room OS Navigator",say:"I'm new here. Help me get started.",req:[]},
   2:{t:"Ideal Client Avatar",skill:"Ideal Client Avatar",say:"Help me build my ideal client avatar",req:[]},
   3:{t:"Signature Offer",skill:"Signature Offer",say:"Help me build my signature offer",req:[2]},
-  4:{t:"Positioning & Messaging",skill:"Positioning & Messaging",say:"Help me position my business",req:[2,3]},
+  4:{t:"Positioning & Messaging",skill:"Positioning & Messaging",say:"Help me position my business",req:[2]},
   5:{t:"Offer Page",skill:"Offer Page Copy",say:"Write my offer page",req:[2,3,4]},
   6:{t:"Funnel & Automation",skill:"Funnel Map",say:"Help me map my funnel",req:[1],soft:[2,3]},
   7:{t:"Lead Capture",skill:"Lead Capture",say:"Help me build my opt-in page",req:[6]},
-  9:{t:"Operations & SOPs",skill:"SOP Creator",say:"Help me document my process",req:[1]},
-  10:{t:"Team & Hiring",skill:"Hiring Ad + Interview Kit",say:"Help me hire for this role",req:[9]},
+  9:{t:"Operations & SOPs",skill:"SOP Creator",say:"Help me document my processes",req:[1]},
+  10:{t:"Team & Hiring",skill:"Hiring Ad + Interview Kit",say:"Help me hire someone",req:[9]},
   11:{t:"Training & Onboarding",skill:"Team Training Doc Builder",say:"Help me train my new hire",req:[9,10]},
   12:{t:"Weekly Ops",skill:"Weekly Ops Dashboard",say:"What numbers should I be watching every week?",req:[9,11]},
   13:{t:"Build Plan",skill:"Brainstorm Session",say:"Let's brainstorm",req:[]},
@@ -192,16 +193,16 @@ const REG={
   8:{t:"Session Log",skill:"",say:"",req:[]}
 };
 const SEQ=[
-  {name:"Foundation · Offer Clarity",secs:[2,3,4,5]},
+  {name:"Foundation · Offer Clarity",secs:[2,4,3,5]},
   {name:"Funnel · Automation",secs:[6,16,7,22]},
   {name:"Lead Generation",secs:[14,21]},
   {name:"Sales · Launches",secs:[15,20]},
   {name:"Advertising · Video",secs:[18,19]},
   {name:"Money · Cash & Margins",secs:[27]},
   {name:"Operations · SOPs",secs:[9,10,11,12]},
-  {name:"Anytime",secs:[1,13,17,23]}
+  {name:"Anytime",secs:[1,13,17,23,24,25,26]}
 ];
-const GOALS={"5":"a sales page","14":"more leads","15":"a sales call script","7":"an opt-in page","16":"automated follow-up","6":"a funnel","9":"to delegate a process","11":"a trained hire","12":"my numbers on one page","18":"ads that work","19":"videos for my business","20":"a launch event that sells","22":"a website that looks like me","23":"a book of my own","27":"to know if my shop makes money"};
+const GOALS={"5":"a sales page","14":"more leads","15":"a sales call script","7":"an opt-in page","16":"automated follow-up","6":"a funnel","9":"to delegate a process","11":"a trained hire","12":"my numbers on one page","18":"ads that work","19":"videos for my business","20":"a launch event that sells","22":"a website that looks like me","23":"a book of my own","24":"speaking gigs","25":"to know what to hand off","26":"a calmer day","27":"to know if my shop makes money"};
 
 /* ---- parser ---- */
 const PLACEHOLDER=/^(—|-|–|\[.*\]|n\/a|tbd|todo|\$\s*—|)$/i;
@@ -252,7 +253,8 @@ function parse(md){
 function status(doc,n){const s=doc.map[n];return s?s.status:"notstarted"}
 function met(doc,n){const st=status(doc,n);return st==="complete"||st==="provisional"}
 function nextStep(doc){
-  if(status(doc,1)==="notstarted")return{n:1,why:"Your file has no Business Snapshot yet. The navigator builds it in five minutes and everything else reads from it.",kind:"start"};
+  if(status(doc,1)==="notstarted")return{n:1,why:"Your file has no Business Snapshot yet. Your first session fills it in, and everything else reads from it.",kind:"start"};
+  if([2,3,4].every(n=>status(doc,n)==="notstarted"))return{n:2,why:"Your ideal client comes first: positioning, your offer and every page are written from it. In Cowork, Claude Code or Codex you can say “Build my foundation” instead, and do all three in one go.",kind:"next"};
   for(const seq of SEQ){if(seq.name==="Anytime")continue;
     for(const n of seq.secs){const st=status(doc,n);if(st==="complete")continue;
       const r=REG[n];const missing=r.req.filter(p=>!met(doc,p));
@@ -276,7 +278,7 @@ function render(doc){
   $("biz").textContent=doc.business&&!/\[.*\]/.test(doc.business)?doc.business:"(business name not set)";
   $("own").textContent=doc.owner&&!/\[.*\]/.test(doc.owner)?doc.owner:"";
   $("upd").textContent=doc.updated&&!/\[.*\]/.test(doc.updated)?"Last updated "+doc.updated:"";
-  const build=[1,2,3,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23];
+  const build=Object.keys(REG).map(Number).filter(n=>n!==8);
   const c=build.filter(n=>status(doc,n)==="complete").length,p=build.filter(n=>status(doc,n)==="provisional").length;
   $("prog").innerHTML=`<div class="c" style="width:${c/build.length*100}%"></div><div class="p" style="width:${p/build.length*100}%"></div>`;
   $("legend").innerHTML=`<span><i class="dot c"></i><b>${c}</b> complete</span><span><i class="dot p"></i><b>${p}</b> provisional</span><span><i class="dot n"></i><b>${build.length-c-p}</b> not started</span><span>· ${build.length} sections · ${doc.log.length} session${doc.log.length===1?"":"s"} logged</span>`;
@@ -307,7 +309,7 @@ function render(doc){
   $("log").innerHTML=`<h2>Session Log <span class="hint">· §8</span></h2>`+(doc.log.length?`<div class="tw"><table><tr><th>Date</th><th>Session</th><th>Status</th><th>★</th></tr>${doc.log.slice().reverse().map(c=>`<tr><td>${esc(c[0])}</td><td>${esc(c[1])}<div class="hint">${esc(c[2]||"")}</div></td><td>${esc(c[3]||"")}</td><td>${esc(c[4]||"")}</td></tr>`).join("")}</table></div>`:`<p class="hint">No sessions logged yet.</p>`);
   // extras
   const ex=doc.extras.filter(s=>s.n!==8);
-  $("extras").innerHTML=`<h2>Also in your file</h2>`+(ex.length?ex.map(s=>`<div class="f" style="font-size:13px;color:#d8d8e4;margin:4px 0">§${s.n} ${esc(s.title)} <span class="pill other">${esc(s.statusRaw||"custom")}</span></div>`).join("")+`<p class="hint" style="margin-top:8px">Sections outside the standard nineteen. Skills preserve them untouched.</p>`:`<p class="hint">Nothing outside the standard nineteen sections. Anything you add by hand shows up here.</p>`);
+  $("extras").innerHTML=`<h2>Also in your file</h2>`+(ex.length?ex.map(s=>`<div class="f" style="font-size:13px;color:#d8d8e4;margin:4px 0">§${s.n} ${esc(s.title)} <span class="pill other">${esc(s.statusRaw||"custom")}</span></div>`).join("")+`<p class="hint" style="margin-top:8px">Sections you added yourself. Every session keeps them as they are.</p>`:`<p class="hint">Nothing beyond the standard sections. Anything you add by hand shows up here.</p>`);
   $("dash").classList.add("on");
   $("dash").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -324,7 +326,7 @@ function secCard(doc,n){const r=REG[n];const s=doc.map[n];const st=s?s.status:"n
 /* ---- wiring ---- */
 function run(){const md=$("src").value;$("errmsg").hidden=true;$("msg").hidden=true;
   if(!/##\s+\d+\./.test(md)){$("errmsg").textContent="That doesn't look like a Business File. It should have headings like \"## 1. Business Snapshot\".";$("errmsg").hidden=false;return}
-  try{localStorage.setItem(KEY,md)}catch(e){}
+  if($("remember").checked&&md!==SAMPLE)try{localStorage.setItem(KEY,md)}catch(e){}
   render(parse(md))}
 $("go").addEventListener("click",run);
 $("src").addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key==="Enter")run()});
@@ -336,9 +338,10 @@ dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");co
 $("again").addEventListener("click",()=>{$("dash").classList.remove("on");window.scrollTo({top:0,behavior:"smooth"});$("src").focus()});
 $("print").addEventListener("click",()=>window.print());
 $("copyNext").addEventListener("click",async()=>{if(!NEXT)return;const r=REG[NEXT.n];const t=`Next Build Room session: ${r.skill} (writes §${NEXT.n}). ${NEXT.why} Say: "${r.say}"`;try{await navigator.clipboard.writeText(t);$("msg2").textContent="Copied.";$("msg2").hidden=false;setTimeout(()=>{$("msg2").hidden=true},2000)}catch(e){}});
-$("clear").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(e){}$("src").value="";$("dash").classList.remove("on");$("msg").textContent="Forgotten.";$("msg").hidden=false});
+$("remember").addEventListener("change",()=>{if(!$("remember").checked)try{localStorage.removeItem(KEY)}catch(e){}});
+$("clear").addEventListener("click",()=>{$("remember").checked=false;try{localStorage.removeItem(KEY)}catch(e){}$("src").value="";$("dash").classList.remove("on");$("msg").textContent="Forgotten.";$("msg").hidden=false});
 $("sample").addEventListener("click",()=>{$("src").value=SAMPLE;run()});
-try{const last=localStorage.getItem(KEY);if(last){$("src").value=last;$("msg").textContent="Restored your last paste from this browser.";$("msg").hidden=false}}catch(e){}
+try{const last=localStorage.getItem(KEY);if(last){$("src").value=last;$("remember").checked=true;$("msg").textContent="This browser kept your file from last time. Untick the box above to forget it.";$("msg").hidden=false}}catch(e){}
 
 const SAMPLE=`# Build Room Business File
 

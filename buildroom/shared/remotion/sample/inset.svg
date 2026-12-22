@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- Placeholder for the member's own photo: an open ledger, no person. -->
+  <rect width="400" height="400" fill="#163b52"/>
+  <circle cx="320" cy="80" r="46" fill="#f0a93b" opacity=".9"/>
+  <path d="M60 140 L200 120 L340 140 L340 310 L200 292 L60 310 Z" fill="#f6f1e7"/>
+  <path d="M200 120 L200 292" stroke="#9fb6c3" stroke-width="4"/>
+  <g stroke="#9fb6c3" stroke-width="5" stroke-linecap="round">
+    <path d="M85 170 H175 M85 200 H175 M85 230 H160 M85 260 H170"/>
+    <path d="M225 170 H315 M225 200 H300 M225 230 H315"/>
+  </g>
+  <path d="M232 262 l18 18 l40 -44" fill="none" stroke="#f0a93b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

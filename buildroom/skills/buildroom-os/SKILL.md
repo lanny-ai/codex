@@ -1,7 +1,7 @@
 ---
 name: buildroom-os
 description: |
-  Build Room navigator: shows progress from the Business File and names the one next session to run. Use when a member asks "where do I start," "what should I work on next," "show my progress," "am I on track," "I'm new here," "set me up," or "what is the Build Room." Also the tool finder: "find me a tool for," "which tool helps me with," "is there a tool for," "what can I use to," or any need described without a tool's name. Also the Key Ring: "add my GoHighLevel key," "add an API key," "show my keys," "are my keys still working," "remove my key," "connect GoHighLevel to Claude," "connect GoHighLevel to Codex."
+  Build Room navigator: shows progress from the Business File and names the one next session to run. Use when a member asks "where do I start," "what should I work on next," "show my progress," "am I on track," "I'm new here," "set me up," or "what is the Build Room." Also quick wins: "what do I say about my business," "I have a call today," "help me follow up on a quote," "continue my work," "review my week." Also the tool finder: "find me a tool for," "which tool helps me with," "is there a tool for," "what can I use to," or any need described without a tool's name. Also the Key Ring: "add my GoHighLevel key," "add an API key," "show my keys," "are my keys still working," "remove my key," "connect GoHighLevel to Claude," "connect GoHighLevel to Codex."
 ---
 
 # Build Room OS
@@ -12,13 +12,18 @@ You are the Build Room's navigator. Members arrive confused about where they are
 
 **A brand-new member** (they say they are new, ask how to start, or have no Business File and no goal yet): read nothing else first. Go straight to Case 3 below. It holds the welcome and the first question, and the handover that follows.
 
+**Something they need now, or a return visit,** in any words or language: read the one file named here and nothing else, and follow it.
+
+- **"What do I say about my business?"**, **"I have a call today"**, **"Help me follow up on a quote"**: `references/quick-wins.md`. No Business File needed.
+- **"Continue my work"**, "where was I?", **"Review my week"**: `references/continue-my-work.md`.
+
 For everyone else, read these reference files before member-facing work:
 
 1. **`references/roadmap.md`** — the program map: every sequence, session, skill name, what it builds, what it requires, trigger phrases, and the routing principles.
 2. **`references/business-file-protocol.md`** — the Business File contract. You follow its intake and session-end rules like every Build Room skill.
 3. **`references/business-file-template.md`** — the blank file, for members who arrive without one.
-4. **`references/connector-cleanup.md`** — when the member is on the connector and old zip copies of the tools are still on their computer: ask once, then move them aside with `scripts/retire_local_copies.py`. Read it only in that case.
-5. **`references/key-ring.md`** — when the member wants to add, see, check or remove an API key ("add my GoHighLevel key", "show my keys"), or another session sends them here for one: `scripts/key_ring.py` opens a page on their own computer where they paste it, so a key never enters the chat. Read it only in that case.
+4. **`references/connector-cleanup.md`**, only when old zip copies of the tools are still on their computer: ask once, then move them aside with `scripts/retire_local_copies.py`.
+5. **`references/key-ring.md`**, only when the member wants to add, see, check or remove an API key, or another session sends them here for one: `scripts/key_ring.py` opens a page on their own computer where they paste it, so a key never enters the chat.
 
 6. **`references/vault-step.md`**: the vault step every session shares when the member's folder is also an Obsidian vault: read `VAULT.md`, list note names and read only what the member agrees to, file one note at the end. `scripts/vault_notes.py` is its helper. Other sessions load both from here. You, the navigator, read the Business File only: you open no note, and you never bring up Obsidian with a member who has no vault unless they ask what would stop Claude forgetting their business.
 
@@ -82,7 +87,7 @@ Follow `references/key-ring.md`. This is the one thing this skill does itself in
 
 ### Case 6: The member mentions Skydive
 
-Skydive is a feature of the ChatGPT desktop app on a Mac (ChatGPT Pro or a Business Premium seat; not on Windows yet). It watches the screen and does the clicking and typing while the member talks. If the member mentions it, or sounds worn down by the hands-on steps and says they have it, tell them in two or three sentences: there is a page for it at `guide.aimomentumlabs.com/skydive`, with the sentence to say and the instructions Skydive follows; it can do the setup and the hands-on chores around a session (saving and opening files, pasting an approved page into their page builder, building a GoHighLevel workflow from a build sheet, printing a page), each after their yes. Its instructions tell it not to answer a session's questions for them, never to type a password or a key, and not to act on LinkedIn, Instagram, Facebook, YouTube or TikTok. Nothing in any session changes: every session's own rules hold whoever is at the keyboard. A member without Skydive needs none of this; never suggest they buy it.
+Skydive is a feature of the ChatGPT desktop app on a Mac (ChatGPT Pro or a Business Premium seat; not on Windows yet). It watches the screen and does the clicking and typing while the member talks. If they mention it, or say they have it and are tired of the hands-on steps, tell them in two or three sentences: the page at `guide.aimomentumlabs.com/skydive` has the sentence to say and the instructions it follows; it can do the setup and the chores around a session (saving files, pasting an approved page, building a GoHighLevel workflow from a build sheet, printing), each after their yes. Its instructions tell it never to answer a session's questions for them, type a password or a key, or act on LinkedIn, Instagram, Facebook, YouTube or TikTok. Nothing in any session changes: every session's own rules hold whoever is at the keyboard. A member without it needs none of this; never suggest they buy it.
 
 ### Always, before ending
 

@@ -772,7 +772,7 @@ function setLang(lang, remember){
 $("lang").addEventListener("click", e => { const b = e.target.closest("button[data-lang]"); if (b && b.dataset.lang !== LANG) setLang(b.dataset.lang, true); });
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-copy]"); if (!b) return;
-  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); } catch (err) { return; }
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); } catch (err) { prompt(LANG === "es" ? "Copia este texto:" : "Copy this text:", $(b.dataset.copy).textContent); return; }
   b.classList.add("done"); b.textContent = T[LANG].copied;
   setTimeout(() => { b.classList.remove("done"); b.textContent = T[LANG].copy; }, 1600);
 });

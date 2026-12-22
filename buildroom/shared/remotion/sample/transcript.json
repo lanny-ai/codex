@@ -1,0 +1,160 @@
+{
+ "source": "sample_voice.wav",
+ "created": "2026-12-20T00:00:00+00:00",
+ "approximate": false,
+ "engine": "sample",
+ "note": "Made-up sample in transcribe.py's format, for the prototype only.",
+ "words": [
+  {
+   "w": "Most",
+   "start": 0.35,
+   "end": 0.69
+  },
+  {
+   "w": "owners",
+   "start": 0.72,
+   "end": 1.15
+  },
+  {
+   "w": "I",
+   "start": 1.18,
+   "end": 1.385
+  },
+  {
+   "w": "meet",
+   "start": 1.415,
+   "end": 1.755
+  },
+  {
+   "w": "are",
+   "start": 1.785,
+   "end": 2.08
+  },
+  {
+   "w": "three",
+   "start": 2.11,
+   "end": 2.495
+  },
+  {
+   "w": "months",
+   "start": 2.525,
+   "end": 2.955
+  },
+  {
+   "w": "behind",
+   "start": 2.985,
+   "end": 3.415
+  },
+  {
+   "w": "on",
+   "start": 3.445,
+   "end": 3.695
+  },
+  {
+   "w": "their",
+   "start": 3.725,
+   "end": 4.11
+  },
+  {
+   "w": "books.",
+   "start": 4.14,
+   "end": 4.525
+  },
+  {
+   "w": "That",
+   "start": 4.945,
+   "end": 5.285
+  },
+  {
+   "w": "is",
+   "start": 5.315,
+   "end": 5.565
+  },
+  {
+   "w": "normal.",
+   "start": 5.595,
+   "end": 6.025
+  },
+  {
+   "w": "Here",
+   "start": 6.445,
+   "end": 6.785
+  },
+  {
+   "w": "is",
+   "start": 6.815,
+   "end": 7.065
+  },
+  {
+   "w": "how",
+   "start": 7.095,
+   "end": 7.39
+  },
+  {
+   "w": "we",
+   "start": 7.42,
+   "end": 7.67
+  },
+  {
+   "w": "get",
+   "start": 7.7,
+   "end": 7.995
+  },
+  {
+   "w": "you",
+   "start": 8.025,
+   "end": 8.32
+  },
+  {
+   "w": "caught",
+   "start": 8.35,
+   "end": 8.78
+  },
+  {
+   "w": "up",
+   "start": 8.81,
+   "end": 9.06
+  },
+  {
+   "w": "in",
+   "start": 9.09,
+   "end": 9.34
+  },
+  {
+   "w": "two",
+   "start": 9.37,
+   "end": 9.665
+  },
+  {
+   "w": "weeks,",
+   "start": 9.695,
+   "end": 10.08
+  },
+  {
+   "w": "without",
+   "start": 10.13,
+   "end": 10.605
+  },
+  {
+   "w": "a",
+   "start": 10.635,
+   "end": 10.84
+  },
+  {
+   "w": "shoebox",
+   "start": 10.87,
+   "end": 11.345
+  },
+  {
+   "w": "of",
+   "start": 11.375,
+   "end": 11.625
+  },
+  {
+   "w": "receipts.",
+   "start": 11.655,
+   "end": 12.175
+  }
+ ],
+ "text": "Most owners I meet are three months behind on their books. That is normal. Here is how we get you caught up in two weeks, without a shoebox of receipts."
+}

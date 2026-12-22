@@ -34,6 +34,92 @@ import argparse, json, os, re, sys
 from datetime import date
 from pathlib import Path
 
+# BEGIN vault policy
+"""Embedded in standalone helpers by sync-vault.py. Keep these functions dependency-free."""
+import re
+from pathlib import Path
+
+SETTING = re.compile(r"^\s*(?:[-*]\s*)?\**\s*(sessions may read my notes|never read|session notes)\s*\**\s*:\s*\**\s*(.*?)\s*$", re.I)
+
+
+def settings(root):
+    out = {"read": "ask", "never": [], "notes": None}
+    rules = root / "VAULT.md"
+    closed = {"read": "never", "never": [], "notes": "off", "broken": True}  # rules nobody can read: open nothing
+    if rules.is_symlink():
+        return closed
+    try:
+        text = rules.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return out
+    except (OSError, UnicodeError):
+        return closed
+    in_code = False
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        m = SETTING.match(line)
+        if not m:
+            if re.match(r"^[\s*#-]*never read\b", line, re.I):
+                return closed
+            continue
+        key, val = m.group(1).lower(), m.group(2).strip().strip("`").strip()
+        low = val.lower()
+        if key == "sessions may read my notes":
+            if low in ("never", "no", "off"):
+                out["read"] = "never"
+            elif out["read"] != "never":
+                out["read"] = "always" if low == "always" else "ask"
+        elif key == "never read":
+            if not val:
+                continue
+            for raw in re.split(r"[,;]", val):
+                name = raw.strip().strip("`").replace(chr(92), "/").strip("/")
+                if name.lower() in ("none", "nothing"):
+                    continue
+                if not name or ".." in Path(name).parts or any(c in name for c in "*?[]"):
+                    return closed
+                out["never"].append(Path(name).as_posix())
+        elif key == "session notes":
+            out["notes"] = "off" if low.startswith(("off", "no", "never")) else "on" if low in ("on", "yes") else None
+    return out
+
+
+def vault_blocked(path, writing=False, work=False):
+    """Is this file or folder off limits? Every VAULT.md above it counts, so choosing a subfolder never skips a rule.
+    A shortcut (symlink) inside a vault is never followed. A shortcut above the vault is normal (a synced folder such
+    as Dropbox can be one), so the rules are read at the real place it leads to.
+    work=True is for the member's own Business File, drafts and saved place, named by them or made by a session, never
+    for looking through notes: "Sessions may read my notes" and "Session notes" are about notes, so they do not count
+    there. A folder under "Never read", a shortcut, and rules that cannot be read still block it."""
+    import os
+    p = Path(os.path.abspath(path))
+    inside = False
+    for parent in reversed([p, *p.parents]):
+        if inside and parent.is_symlink():
+            return True
+        inside = inside or parent.is_dir() and any((parent / x).exists() or (parent / x).is_symlink() for x in (".obsidian", "VAULT.md"))
+    p = Path(os.path.realpath(p))
+    for parent in reversed([p, *p.parents]):
+        if not parent.is_dir():
+            continue
+        rule = parent / "VAULT.md"
+        if not rule.exists() and not rule.is_symlink():
+            continue
+        policy = settings(parent)
+        if policy.get("broken") or not work and ((writing and policy["notes"] == "off") or (not writing and policy["read"] == "never")):
+            return True
+        rel = p.relative_to(parent).as_posix().casefold()
+        for item in policy["never"]:
+            name = item.casefold()
+            if name in rel.split("/") or rel == name or rel.startswith(name + "/"):
+                return True
+    return p.is_file() and p.stat().st_nlink > 1
+# END vault policy
+
 # slug, name, the words that start it, mode, why
 #   foundation  drafted first, then shown to the member for review
 #   auto        drafted in the run, after the member approves the foundation
@@ -331,7 +417,7 @@ def plan_rest(a):
         run["steps"] += rest_steps(a.skip)
         save(a.dir, run)
         print(f"The rest of the build is added to {run_path(a.dir)}, on the foundation the member approved on {run['approved']['date']}.\n")
-        show(run)
+        show(run, a.dir)
         ask_thin(run, a.dir)
         return
     r = str(a.readiness if a.readiness is not None else "by hand").strip().lower()
@@ -341,7 +427,7 @@ def plan_rest(a):
            "approved": {"date": date.today().isoformat(), "words": "", "source": BY_HAND}, "decisions": [], "steps": rest_steps(a.skip)}
     save(a.dir, run)
     print(f"Plan saved to {run_path(a.dir)}, on the foundation already built in the Business File.\n")
-    show(run)
+    show(run, a.dir)
     print("\nRecord what the member tells you and what the file already answers with 'decide', then run "
           f"autopilot.py leans --dir {a.dir} before the first step.")
 
@@ -388,14 +474,14 @@ def cmd_plan(a):
     run = {"started": date.today().isoformat(), "readiness": r, "thin_ok": thin_ok or None, "scope": "foundation", "approved": None, "decisions": [], "steps": steps}
     save(a.dir, run)
     print(f"Plan saved to {run_path(a.dir)}.\n")
-    show(run)
+    show(run, a.dir)
 
 
 def hand_built(run):
     return bool(run.get("approved")) and run["approved"].get("source") == BY_HAND
 
 
-def show(run):
+def show(run, d):
     r = run.get("readiness")
     if r != "by hand":
         print("Readiness: " + ("no discovery was run" if r == "none" else f"{r} out of 100")
@@ -411,7 +497,7 @@ def show(run):
         print("Foundation: already built in the Business File (§2, §3 and §4), from the member's own sessions.")
     else:
         print("Review: " + (f"approved {run['approved']['date']}" if run.get("approved") else "not yet"))
-    for line in vault_lines(run):
+    for line in vault_lines(run, d):
         print("Vault: " + line)
     if run.get("scope") == "foundation":
         print("This is a foundation run. It stops after the review. The rest is drafted when the member says “Run autopilot”.")
@@ -420,8 +506,9 @@ def show(run):
 VAULT_CAP = 20  # notes one run may read from the member's vault, under one yes
 
 
-def vault_lines(run):
-    """What every step is told about the member's vault. Nothing at all when the run recorded no vault look."""
+def vault_lines(run, d):
+    """What every step is told about the member's vault. Nothing at all when the run recorded no vault look. The member's
+    rules are read again each time: a note put off limits since the yes is never handed on."""
     v = run.get("vault")
     if not v:
         return []
@@ -430,6 +517,12 @@ def vault_lines(run):
                 "Work from discovery/ledger.json. Open no other note and do not ask again."]
     if not v.get("read"):
         return [f"The member said no to reading their notes ({v['date']}: {said(v['words']).rstrip('.')}). Open no note and do not ask again."]
+    root = Path(d).absolute().parent
+    closed = [n for n in v["read"] if vault_blocked(root / n)]
+    if closed:
+        rest = [n for n in v["read"] if n not in closed]
+        return ["VAULT.md has changed since the member's yes, and these notes are off limits now. Do not open them: " + "; ".join(closed)
+                + (". Use only: " + "; ".join(rest) if rest else ". Open no other note, and work from the Business File")]
     return [f"Read once at the start with the member's yes ({v['date']}: {said(v['words']).rstrip('.')}). Use only these notes, tag what you take "
             "from one [file: path], and do not ask again: " + "; ".join(v["read"])]
 
@@ -438,7 +531,7 @@ def cmd_vault(a):
     run = load(a.dir)
     if run.get("vault"):
         print("Already recorded for this run. Do not ask the member again:")
-        for line in vault_lines(run):
+        for line in vault_lines(run, a.dir):
             print("VAULT  " + line)
         return
     words = (a.words or "").strip()
@@ -450,6 +543,9 @@ def cmd_vault(a):
     bad = [n for n in notes if n.startswith(("/", "~")) or ".." in n.split("/") or re.match(r"^[A-Za-z]:", n)]
     if bad:
         die("Name each note by its path inside the vault folder: " + ", ".join(bad))
+    closed = [n for n in notes if vault_blocked(Path(a.dir).absolute().parent / n)]
+    if closed:
+        die("The member's VAULT.md puts these notes off limits, so they cannot be on the list: " + ", ".join(closed) + ". Record the rest without them.")
     if len(notes) > VAULT_CAP:
         die(f"A run reads {VAULT_CAP} notes at most. {len(notes)} were named. Keep the most useful {VAULT_CAP}.")
     run["vault"] = {"date": date.today().isoformat(), "words": words, "read": notes}
@@ -457,7 +553,7 @@ def cmd_vault(a):
         run["vault"]["scope"] = a.scope
     save(a.dir, run)
     print("Recorded once for the whole run. Every step is handed this, and none asks again:")
-    for line in vault_lines(run):
+    for line in vault_lines(run, a.dir):
         print("VAULT  " + line)
 
 
@@ -523,7 +619,7 @@ def cmd_next(a):
             print("RULE  " + line)
         for line in known(run):
             print("KNOWN  " + line)
-        for line in vault_lines(run):
+        for line in vault_lines(run, a.dir):
             print("VAULT  " + line)
 
     f = pending(run, "foundation")
@@ -623,7 +719,7 @@ def cmd_leave_out(a):
 
 
 def cmd_status(a):
-    show(load(a.dir))
+    show(load(a.dir), a.dir)
 
 
 def rollup(run):

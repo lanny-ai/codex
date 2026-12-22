@@ -181,7 +181,9 @@ def build(run, folder, page_dir, business):
              '<div class="card"><span class="n">3</span><h3>Publish what you have checked</h3><p class="why">Only you can put a page live or send an email. Do it one piece at a time.</p></div></div>')
     if top:
         o.append('<div class="card hero" style="margin-top:18px"><h3>Answer these first</h3><p>They are asked for in more than one draft, so each answer improves several at once.</p><ul style="margin-top:12px;list-style:disc;padding-left:22px">'
-                 + "".join(f'<li style="margin:6px 0">{E(e["text"])} <span style="color:#aab3cf">({E(", ".join(e["in"]))})</span></li>' for e in top) + '</ul></div>')
+                 + "".join(f'<li style="margin:6px 0">{E(e["text"])} <span style="color:#aab3cf">({E(", ".join(e["in"]))})</span></li>' for e in top) + '</ul>'
+                 + '<p style="margin-top:14px">If it is something to write in, such as a link or a price, you answer once. You see every place it would go before anything changes, and you can take it back.</p>'
+                 + say("Fill in one answer across my drafts") + '</div>')
     if gaps:
         o.append('<div class="card" style="margin-top:18px"><span id="left"></span><div class="bar"><i id="fill" style="width:0"></i></div></div>')
     o.append('</section>')

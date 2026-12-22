@@ -112,7 +112,7 @@ index 555a9a3..4a172a3 100644
  const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
  $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
 diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
-index f58fdea..c24069c 100644
+index 87d95d0..a443f12 100644
 --- a/buildroom/connector/server.py
 +++ b/buildroom/connector/server.py
 @@ -27,6 +27,7 @@ from pathlib import Path
@@ -196,7 +196,7 @@ index f58fdea..c24069c 100644
      if kind in ("gohighlevel", "mightynetworks"):
          return NotBuiltYet(kind)
      raise SystemExit(f"Unknown BUILDROOM_MEMBER_SOURCE: {kind}")
-@@ -441,6 +459,37 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
+@@ -479,6 +497,37 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
                  "shared only if the member has said yes: ask once, at a natural moment after they have a real number, "
                  "tell them exactly what is shared, and record their answer with buildroom_sharing.")
  
@@ -234,7 +234,7 @@ index f58fdea..c24069c 100644
  REFUSALS = {
      "unknown": "This Build Room OS link is not working. It may be an old link, because each new link switches the one before it off. "
                 "Get a new link at guide.aimomentumlabs.com/join and add it to your AI app in place of this one.",
-@@ -448,6 +497,8 @@ REFUSALS = {
+@@ -486,6 +535,8 @@ REFUSALS = {
                     "To reactivate it, ask the Build Room team.",
      "expired": "Your Build Room access has expired, so new sessions are paused. Your Business File and everything you made stay with you. "
                 "To renew it, ask the Build Room team.",
@@ -243,7 +243,7 @@ index f58fdea..c24069c 100644
  }
  REFUSALS_ES = {
      "unknown": "Este enlace de Build Room OS no funciona. Puede ser un enlace antiguo, porque cada enlace nuevo desactiva el anterior. "
-@@ -456,6 +507,8 @@ REFUSALS_ES = {
+@@ -494,6 +545,8 @@ REFUSALS_ES = {
                     "se quedan contigo. Para reactivarla, pídeselo al equipo de Build Room.",
      "expired": "Tu acceso a Build Room venció, así que las sesiones nuevas están en pausa. Tu Business File y todo lo que creaste se quedan contigo. "
                 "Para renovarlo, pídeselo al equipo de Build Room.",
@@ -252,7 +252,7 @@ index f58fdea..c24069c 100644
  }
  
  
-@@ -466,6 +519,110 @@ def refusal_text(reason, lang="en"):
+@@ -504,6 +557,110 @@ def refusal_text(reason, lang="en"):
      return table.get(reason, table["unknown"]) + " " + join.help_text(lang)
  
  
@@ -363,7 +363,7 @@ index f58fdea..c24069c 100644
  def text_result(text, is_error=False):
      return {"content": [{"type": "text", "text": text}], "isError": is_error}
  
-@@ -543,10 +700,39 @@ class App:
+@@ -587,12 +744,41 @@ class App:
                                 + "\n\nThis ranking only compares words, so judge by meaning. Tell the member, in a line each, the one that fits best "
                                   "and up to two others worth knowing about, then start the one they choose with buildroom_start_session. "
                                   "If one clearly fits, name it and offer to start it now. If none of these fits, call buildroom_list_sessions before saying so.")
@@ -383,6 +383,8 @@ index f58fdea..c24069c 100644
          if name == "buildroom_start_session":
              d = c.skill_dir(args.get("skill"))
              if not d:
+                 if not args.get("skill"):
+                     return text_result('Say which session in "skill", for example {"skill": "buildroom-os"}.', True)
                  return text_result("No Build Room session by that name. Call buildroom_list_sessions for the names.", True)
 +            if billing.one_file_on():
 +                got = self.billing.file_check(member.get("email", ""), args.get("file_id"))
@@ -403,16 +405,16 @@ index f58fdea..c24069c 100644
              files = c.files(d)
              body = (d / "SKILL.md").read_text(encoding="utf-8")
              note = ("\n\n---\nFiles for this session (load with buildroom_get_file when the instructions say to):\n"
-@@ -571,6 +757,8 @@ class App:
-                          "their Business File). It saves this session's scripts there in one step. On Windows, start it with py in place "
-                          f"of python3. It carries a download pass for this session that works for {PASS_MINUTES} minutes, so run it soon "
-                          "and exactly as it is. If it stops with an error after that, start the session again for a new command:\n" + setup)
+@@ -611,6 +797,8 @@ class App:
+             self._pending = {"run": run}
+             if "set up on this computer" in body.lower():
+                 note += setup_note(key, base, d.name, files)
 +            if billing.one_file_on():
 +                note += ONE_FILE_NOTE
              return text_result(body + note)
          if name == "buildroom_get_file":
              d = c.skill_dir(args.get("skill"))
-@@ -629,20 +817,20 @@ class App:
+@@ -673,20 +861,20 @@ class App:
              ver = want if want in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
              return ok({"protocolVersion": ver, "capabilities": {"tools": {"listChanged": False}},
                         "serverInfo": {"name": SERVER_NAME, "title": "Build Room OS", "version": SERVER_VERSION},
@@ -437,7 +439,7 @@ index f58fdea..c24069c 100644
              with self.lock:
                  self._pending = None
                  result = self.call_tool(member, name, params.get("arguments"), key, base)
-@@ -901,6 +1089,30 @@ def make_handler(app):
+@@ -956,6 +1144,30 @@ def make_handler(app):
                      return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                  except OSError:
                      return self._send(404, {"error": "not found"})
@@ -468,7 +470,7 @@ index f58fdea..c24069c 100644
              if route == "/start":
                  # Step-by-step setup for a new member. The video block shows only once a video has been uploaded.
                  try:
-@@ -919,6 +1131,26 @@ def make_handler(app):
+@@ -974,6 +1186,26 @@ def make_handler(app):
                      return self._send(404, {"error": "not found"})
              if route.startswith("/media/"):
                  return self._media(route[len("/media/"):])
@@ -495,7 +497,7 @@ index f58fdea..c24069c 100644
              if route in ("", "/guide"):
                  # The public Quick Start Guide: one file, so it is current the moment a release merges.
                  try:
-@@ -930,6 +1162,11 @@ def make_handler(app):
+@@ -985,6 +1217,11 @@ def make_handler(app):
              if route == "/admin/api":
                  status, obj = app.join.admin("GET", route, self._admin_key(), {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -507,7 +509,7 @@ index f58fdea..c24069c 100644
              if route == "/admin/dashboard":
                  try:
                      return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
-@@ -1036,6 +1273,41 @@ def make_handler(app):
+@@ -1091,6 +1328,41 @@ def make_handler(app):
              tmp.replace(f)
              return self._send(200, {"ok": True, "name": name, "bytes": n})
  
@@ -549,7 +551,7 @@ index f58fdea..c24069c 100644
          def do_DELETE(self):
              self._send(405, extra={"Allow": "POST"})
  
-@@ -1051,6 +1323,31 @@ def make_handler(app):
+@@ -1106,6 +1378,31 @@ def make_handler(app):
                  body = self._json_body()
                  status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -581,7 +583,7 @@ index f58fdea..c24069c 100644
              if not self._is_mcp_path():
                  return self._send(404, {"error": "not found"})
              key = self._key()
-@@ -1078,9 +1375,14 @@ def make_handler(app):
+@@ -1133,9 +1430,14 @@ def make_handler(app):
  
  def build_app(members, skills, releases, log):
      store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
@@ -598,10 +600,10 @@ index f58fdea..c24069c 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index 31993a2..a7ed7f2 100644
+index a679f13..242f8db 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
-@@ -1361,6 +1361,11 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1402,6 +1402,11 @@ console.log(JSON.stringify(out));await b.close();})();
                df.count("COPY ") == 3 and "join.py" in df and "guide.html" in df and "start.html" in df and "skydive.html" in df and "usage.py" in df and "dashboard.html" in df and all(f"example-{n}.html" in df for n in ("review", "build", "onepage", "offer-page", "sales-script", "referrals")) and "USER connector" in df and "members.json" not in df)
          di = (ROOT.parent / ".dockerignore").read_text()
          check(".dockerignore: everything excluded except what the image needs", di.splitlines()[1] == "*" and "!buildroom/skills/**" in di and "!buildroom/connector/guide.html" in di)
@@ -613,7 +615,7 @@ index 31993a2..a7ed7f2 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -1823,18 +1828,690 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1864,18 +1869,690 @@ console.log(JSON.stringify(out));await b.close();})();
                  else:
                      os.environ[k] = v
  
@@ -1291,8 +1293,8 @@ index 31993a2..a7ed7f2 100644
          check("usage: standard library only", all(l.split()[1].split(".")[0] in {"json", "re", "datetime", "pathlib"}
                for l in (CON / "usage.py").read_text().splitlines() if l.startswith(("import ", "from "))))
          check("server: no third-party imports (runs on any Python host)",
--              all(m.strip().split(".")[0] in {"argparse", "base64", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
-+              all(m.strip().split(".")[0] in {"argparse", "base64", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage", "billing"}
+-              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
++              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage", "billing"}
                    for l in src.splitlines() if l.startswith(("import ", "from "))
                    for m in (l.split()[1:2] if l.startswith("from ") else l.split("#")[0][7:].split(","))))
          check("server: the request log is silenced (paths can carry keys)", "def log_message" in src)

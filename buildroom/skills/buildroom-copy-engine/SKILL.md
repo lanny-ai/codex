@@ -72,7 +72,12 @@ In the same reply as the draft, after the notes:
    - **§8 Session Log**: append the row naming the piece and where it's going.
    - **§5 or §7**: only if the piece *is* the offer page or the landing page: the headline, page status, and the document name. Ask first; those sections belong to their own sessions.
    - Nothing else. This skill does not write facts into the file.
-3. Close with the one thing to ship this week, the metric in §6 or §12 that will show whether it worked, and one line: "Want changes? Tell me what misses."
+3. Close by putting it to use. Give the one action for where this piece goes, with the exact part to paste, not the whole draft again:
+   - **Email:** paste the subject line, preview text and body into your email tool, send it to yourself, and read it on your phone. If you would open it, send it.
+   - **Page or section:** paste it in, then open the page on your phone. Everything above `[first phone screen ends here]` should show without scrolling.
+   - **Post or single ad:** paste it in and check that the first line stands on its own before "see more".
+   - **Letter or script:** read the first half page out loud. Fix any line you trip on, then use it.
+   While a `[PROOF NEEDED]` slot is open, filling or cutting it is the action instead. Then the metric in §6 or §12 that will show whether it worked, and one line: "Want changes? Tell me what misses." They do the step themselves, now or later, or not at all: never press it. Put it after `Next:` in the Session Log row.
 
 ### Phase 3 — Optional revisions (a follow-on)
 

@@ -26,6 +26,7 @@
     "buildroom/README.md",
     "buildroom/BUSINESS-FILE-SPEC.md",
     "buildroom/build-skills.sh",
+    "buildroom/sync-vault.py",
     "buildroom/build-universal-bundle.sh",
     "buildroom/skills",
     "buildroom/shared",
@@ -45,6 +46,10 @@
     {
       "path": "buildroom/tests/studio",
       "why": "The check that builds Studio. It belongs to the Build Room source, not to the Studio output."
+    },
+    {
+      "path": "buildroom/shared/remotion",
+      "why": "A Remotion prototype that is not part of any skill yet, and whose local renders (videos, node_modules) are not text. It joins Studio, reworded, if it ships."
     },
     {
       "path": "buildroom/connector/README.md",

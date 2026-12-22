@@ -875,6 +875,7 @@ def t_review(tmp):
     # ---- the Obsidian vault as a source of sources
     vault = tmp / "vault"
     (vault / ".obsidian").mkdir(parents=True)
+    (vault / "VAULT.md").write_text("- Sessions may read my notes: always")
     (vault / "My Talks").mkdir()
     (vault / "My Talks" / "second chapter talk.md").write_text("# The talk\n\n" + "My answer about method and transformation for the reader I coached. " * 40)
     (vault / "soup.md").write_text("# Soup\n\n" + "Chop onions and carrots and simmer gently for an hour. " * 40)

@@ -144,6 +144,92 @@ sys.dont_write_bytecode = True  # noqa: E402  (keeps __pycache__ out of the inst
 import argparse, csv, datetime as dt, json, math, os, re, tempfile  # noqa: E402
 from pathlib import Path  # noqa: E402
 
+# BEGIN vault policy
+"""Embedded in standalone helpers by sync-vault.py. Keep these functions dependency-free."""
+import re
+from pathlib import Path
+
+SETTING = re.compile(r"^\s*(?:[-*]\s*)?\**\s*(sessions may read my notes|never read|session notes)\s*\**\s*:\s*\**\s*(.*?)\s*$", re.I)
+
+
+def settings(root):
+    out = {"read": "ask", "never": [], "notes": None}
+    rules = root / "VAULT.md"
+    closed = {"read": "never", "never": [], "notes": "off", "broken": True}  # rules nobody can read: open nothing
+    if rules.is_symlink():
+        return closed
+    try:
+        text = rules.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return out
+    except (OSError, UnicodeError):
+        return closed
+    in_code = False
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        m = SETTING.match(line)
+        if not m:
+            if re.match(r"^[\s*#-]*never read\b", line, re.I):
+                return closed
+            continue
+        key, val = m.group(1).lower(), m.group(2).strip().strip("`").strip()
+        low = val.lower()
+        if key == "sessions may read my notes":
+            if low in ("never", "no", "off"):
+                out["read"] = "never"
+            elif out["read"] != "never":
+                out["read"] = "always" if low == "always" else "ask"
+        elif key == "never read":
+            if not val:
+                continue
+            for raw in re.split(r"[,;]", val):
+                name = raw.strip().strip("`").replace(chr(92), "/").strip("/")
+                if name.lower() in ("none", "nothing"):
+                    continue
+                if not name or ".." in Path(name).parts or any(c in name for c in "*?[]"):
+                    return closed
+                out["never"].append(Path(name).as_posix())
+        elif key == "session notes":
+            out["notes"] = "off" if low.startswith(("off", "no", "never")) else "on" if low in ("on", "yes") else None
+    return out
+
+
+def vault_blocked(path, writing=False, work=False):
+    """Is this file or folder off limits? Every VAULT.md above it counts, so choosing a subfolder never skips a rule.
+    A shortcut (symlink) inside a vault is never followed. A shortcut above the vault is normal (a synced folder such
+    as Dropbox can be one), so the rules are read at the real place it leads to.
+    work=True is for the member's own Business File, drafts and saved place, named by them or made by a session, never
+    for looking through notes: "Sessions may read my notes" and "Session notes" are about notes, so they do not count
+    there. A folder under "Never read", a shortcut, and rules that cannot be read still block it."""
+    import os
+    p = Path(os.path.abspath(path))
+    inside = False
+    for parent in reversed([p, *p.parents]):
+        if inside and parent.is_symlink():
+            return True
+        inside = inside or parent.is_dir() and any((parent / x).exists() or (parent / x).is_symlink() for x in (".obsidian", "VAULT.md"))
+    p = Path(os.path.realpath(p))
+    for parent in reversed([p, *p.parents]):
+        if not parent.is_dir():
+            continue
+        rule = parent / "VAULT.md"
+        if not rule.exists() and not rule.is_symlink():
+            continue
+        policy = settings(parent)
+        if policy.get("broken") or not work and ((writing and policy["notes"] == "off") or (not writing and policy["read"] == "never")):
+            return True
+        rel = p.relative_to(parent).as_posix().casefold()
+        for item in policy["never"]:
+            name = item.casefold()
+            if name in rel.split("/") or rel == name or rel.startswith(name + "/"):
+                return True
+    return p.is_file() and p.stat().st_nlink > 1
+# END vault policy
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import launch_plan  # noqa: E402
 
@@ -1532,6 +1618,8 @@ def cmd_obsidian(data, a):
     test = bool(data.get("test"))
     stem = data["slug"] if re.match(r"\d{4}-\d{2}-", data["slug"]) else f"{data['event_date'][:7]}-{data['slug']}"
     note = v / ROOT / f"{stem}.md"
+    if any(vault_blocked(p, writing=True) or vault_blocked(p) for p in (note,v / ROOT / "_index.md")):
+        refuse("Vault permissions prevent writing launch notes. Keep the report in the project.")
     if note.exists() and not a.force:
         refuse(f"{note} already exists; pass --force to overwrite it")
     existed = note.exists()
@@ -1571,7 +1659,8 @@ def cmd_obsidian(data, a):
         lines[hit[0]] = marked                       # only a line this script wrote is updated, in place
         lines = [x for i, x in enumerate(lines) if i not in hit[1:]]
     backfilled, new_lines = [], []
-    for n in find_launch_notes(v, include_test=True)[0]:
+    earlier = find_launch_notes(v, include_test=True)[0] if settings(v)["read"]=="always" else []
+    for n in earlier:
         s_ = Path(n["file"]).stem
         if n["found_in"] != "launches":
             continue
@@ -1777,7 +1866,31 @@ def note_date(fm, p):
     return m.group(1) if m else None
 
 
-def find_launch_notes(v, include_test=False, authors=()):
+def launch_paths(v):
+    """Prune first. In ask mode even headings must wait for explicit consent."""
+    if vault_blocked(v):
+        return
+    for folder, dirs, files in os.walk(v):
+        here = Path(folder)
+        dirs[:] = sorted(n for n in dirs if not n.startswith(".") and n.lower() not in SKIP_DIRS
+                         and not TEMPLATE_DIR.match(n) and not vault_blocked(here / n)
+                         and not (here / n / "VAULT.md").exists())
+        if here != v and ("tracker.json" in files or "plan.json" in files):
+            dirs.clear()
+            continue
+        for name in sorted(files):
+            if name.startswith((".", "_")) or not name.lower().endswith(".md"):
+                continue
+            p = here / name
+            if name.lower() in ("vault.md", "agents.md", "claude.md","buildroom_business_file.md"):
+                continue
+            if re.search(r"(?i)password|secret|credential|api[-_ ]?key|private|personal|passport|bank statement|medical record",p.relative_to(v).as_posix()):
+                continue
+            if not vault_blocked(p):
+                yield p
+
+
+def find_launch_notes(v, include_test=False, authors=(), approved=()):
     """(notes, looked_in, skipped) — the member's own launch notes: launches/ first, then the whole vault."""
     looked, notes, seen, skipped = [], [], set(), []
     def add(p, where):
@@ -1805,29 +1918,41 @@ def find_launch_notes(v, include_test=False, authors=()):
         notes.append({"file": str(p), "found_in": where, "frontmatter": fm, "body": body, "title": title,
                       "date": note_date(fm, p)})
     ld = v / ROOT
-    if ld.is_dir():
-        looked.append(f"{ld}/ (frontmatter type or tags, a debrief-like or launch-like file name)")
-        work = {d.resolve() for d in ld.rglob("*") if d.is_dir() and ((d / "tracker.json").exists() or (d / "plan.json").exists())}
-        for p in sorted(ld.rglob("*.md")):
-            if p.name.startswith("_") or any(w in p.resolve().parents for w in work):
-                continue
-            add(p, "launches")
-    else:
-        looked.append(f"{ld}/ (missing)")
-    looked.append(f"{v}/ (every other note: frontmatter type or tags, or a debrief, retro, post-mortem, launch review "
-                  "or audit file name or title; skipped: templates, External, Sources, Readwise, Clippings, "
-                  "transcripts, clients and other imported material)")
-    for p in sorted(v.rglob("*.md")):
-        rel = p.relative_to(v)
-        if rel.parts[0] == ROOT or p.resolve() in seen:
+    looked.append(f"{ld}/" + (" (missing)" if not ld.is_dir() else " (permitted launches)"))
+    looked.append(f"{v}/ (permitted notes only)")
+    allowed = {Path(n).absolute() for n in approved}
+    if len(allowed)>8:
+        refuse("Choose at most eight notes.")
+    if not allowed and settings(v)["read"] != "always":
+        return notes, looked, skipped
+    candidates = []
+    for p in launch_paths(v):
+        if allowed and p.absolute() not in allowed:
             continue
-        add(p, "vault")
+        if re.search(r"(?i)\btemplate\b", p.stem):
+            skipped.append({"file": str(p), "why": "template in file name"})
+            continue
+        if allowed or ld in p.parents or NAME_RE.search(p.stem) or DEBRIEF_NAME_RE.search(p.stem):
+            candidates.append(p)
+    # Prefer dated debriefs and launch folders. Cap the reads, including rejected notes.
+    candidates.sort(key=lambda p: (ld in p.parents, bool(note_date({}, p)),
+                                   bool(DEBRIEF_NAME_RE.search(p.stem)), note_date({}, p) or ""), reverse=True)
+    for p in candidates[:8]:
+        add(p, "launches" if ld in p.parents else "vault")
+    notes.sort(key=lambda n: (n["date"] or "", n["file"]), reverse=True)
+    notes = notes[:8]
     return notes, looked, skipped
 
 
 def cmd_obsidian_read(a):
     v, warn = vault_check(a)
-    found, looked, skipped = find_launch_notes(v, a.include_test, a.author or ())
+    if vault_blocked(v):
+        return {"count": 0, "launches": [], "next": "Open no notes. Continue without the vault."}
+    if not a.approved and settings(v)["read"] != "always":
+        candidates = [str(p) for p in launch_paths(v) if NAME_RE.search(p.stem) or DEBRIEF_NAME_RE.search(p.stem)]
+        return {"count": 0, "launches": [], "candidates": sorted(candidates,reverse=True)[:8],
+                "next": "Ask once. Repeat obsidian-read with --approved and only the selected paths."}
+    found, looked, skipped = find_launch_notes(v, a.include_test, a.author or (), a.approved or ())
     notes = []
     for n in found:
         s = {k: redact(x) for k, x in sections(n["body"]).items()}
@@ -1908,7 +2033,7 @@ def main(argv=None):
     s = mk("obsidian"); s.add_argument("--vault", required=True); s.add_argument("--force", action="store_true")
     s.add_argument("--no-obsidian-check", action="store_true"); s.add_argument("--status", default="debriefed")
     s.add_argument("--lesson", action="append")
-    s = mk("obsidian-read"); s.add_argument("--vault", required=True); s.add_argument("--no-obsidian-check", action="store_true")
+    s = mk("obsidian-read"); s.add_argument("--approved", nargs="+"); s.add_argument("--vault", required=True); s.add_argument("--no-obsidian-check", action="store_true")
     s.add_argument("--include-test", action="store_true")
     s.add_argument("--author", action="append", help="the member's own name, so notes with author: NAME count")
     a = ap.parse_args(argv)

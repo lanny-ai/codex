@@ -14,7 +14,7 @@ Three short rituals that close the loop. Each one ends on purpose and records on
 
 ## 2. Weekly review ("plan my week"), about 15 minutes
 
-1. **Wins first:** every item marked done this week, from the day plans (in chat only, from the *Last 7 days* line).
+1. **Wins first:** every item marked done this week, from the day plans (in chat only, from the *Last 7 days* line). When `.buildroom/work.json` is in the folder, add each piece of work the member said they used this week (its `uses`), and change nothing in it: the navigator's "Review my week" keeps that. If they did that review in this conversation, do not ask about the same work again.
 2. **Real numbers, each with its source, after the wins:** from the log (the days the one thing got done, focus time in hours and minutes, focus blocks, handoffs), §12 metrics, or numbers the member types, labeled "typed". No estimates, and no count of days planned beside them: it reads like a score.
 3. **Three big goals for next week,** each tied to a §26 goal or the 30-day priority.
 4. **Time reserved for each goal** as proposed focus blocks across next week. Read next week's calendar (normalize with `--week`), propose a time for each goal with the member, write them to `command-day/inbox/week-blocks-<week>.json` (`{"blocks": [{"goal", "date", "start", "minutes"}]}`) and run `day_plan.py week --week <week> --blocks-file ...`. Then the same preview and yes as a day: `day_log.py day --week <week>`, `approve --week <week> ... --items`, add only what was approved, `wrote --week <week>`. When the calendar cannot take blocks, they are the member's to add by hand.

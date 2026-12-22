@@ -69,7 +69,9 @@ Write `business.summary` (two or three sentences on what this business is) and `
 2. For each, the tool that fixes it and the exact words to start it. For a gap, say there is no Build Room tool for it yet and what to do by hand.
 3. `audit.py gaps Audits/SLUG/audit.json` and pass its `kinds` to `buildroom_report` with this session's name. It carries labels and counts only.
 4. Add one §8 Session Log row to the member's Business File: the date, "Local Presence Audit", and the audit's folder. Nothing about the audited business goes in the member's file.
-5. One next step: the first fix on the list, with its words.
+5. One next step, ready to do now. They can skip it.
+   - **Their own business, or a client who agreed:** the first fix on the list, seen the way a customer sees it. Say what to open on a phone, what they will find there today (the line you saw, with its date), and the one change to make. If a Build Room tool does it, give its words. Then how to check it: open the same thing again and look.
+   - **A prospect:** the note that goes with the page. Write it out: three sentences at most, the one thing they do well, the one thing you saw, and the link or the printed sheet. No promise and no price. The member sends it or takes it in person, and never says the business asked for the audit.
 
 ### The one-page sheet
 

@@ -739,6 +739,10 @@ def main():
           and "**In an Obsidian vault**" in me and "--scope discovery" in me and "vault_notes.py list . --session autopilot" in me and "one session note for the whole run" in me
           and "ask about their vault a second time in one run" in me)
 
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import answer_checks
+    answer_checks.checks(check)
+
     # ---- wired in -----------------------------------------------------------------------------
     rd = lambda p: (ROOT / p).read_text()  # noqa: E731
     check("wired: the guide lists Autopilot with its start phrase", '"autopilot","Autopilot","Run autopilot"' in guide)
