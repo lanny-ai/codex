@@ -6,7 +6,7 @@ Only after a live run has converted. `webinar_review.py evergreen-ready --spec w
 
 ## What changes
 
-- **Labelled as recorded, everywhere**: the registration page, the confirmation, the first slide ("Recorded"), the opening line ("This is a recording of a session I ran live"). `webinar.json` gets `"recorded": true`, and the check fails any "live" claim (`live_claim`).
+- **Labeled as recorded, everywhere**: the registration page, the confirmation, the first slide ("Recorded"), the opening line ("This is a recording of a session I ran live"). `webinar.json` gets `"recorded": true`, and the check fails any "live" claim (`live_claim`).
 - **The Q&A**: either a real live Q&A block on a schedule (a weekly 30-minute live Q&A people can join, said so on the page), or a segment titled "The questions people most often ask", answered from the bank. Never questions read as if they were live.
 - **The schedule is honest**: on-demand ("watch now") or a real schedule; never "starting soon" on a recording that starts whenever someone clicks.
 - **The replay page has a real expiry**: a per-person window from a tool that tracks it, stated on the page ("available for 72 hours after you register"), and kept. No countdown that resets on reload.

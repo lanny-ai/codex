@@ -28,7 +28,7 @@ Read before member-facing work, in this order:
 4. **`references/shoot-list.md`** — the ten-minute phone shoot: framing, light, sound, takes, teleprompter, and the consent the shoot needs.
 5. **`references/video-direction.md`** and **`references/video-router.md`** — how to direct generated B-roll that doesn't look like slop, which model for which job, the providers, live prices, the ledger sequence. With **`references/provider-signup.md`** for the first-time setup, sign-up links and the affiliate disclosure.
 6. **`references/editing.md`** and **`references/captions.md`** — the edit decision list, cutaways as L and J cuts, pacing, music, loudness, end cards, ratios and safe zones; SubMagic as the caption polish and the director's own captions as the fallback.
-7. **`references/review.md`** and **`references/video-compliance.md`** — G3 and G4 for video, the separate reviewer, what cannot be verified by a machine, consent, AI labels, music licences, claims.
+7. **`references/review.md`** and **`references/video-compliance.md`** — G3 and G4 for video, the separate reviewer, what cannot be verified by a machine, consent, AI labels, music licenses, claims.
 8. **`references/delivery.md`** — the videos manifest, naming, the kit, the publish sheet and the Business File lines.
 9. **`references/volume-mode.md`** — only for content series on a schedule and for members bringing the Video Engine zip.
 10. **`references/business-file-protocol.md`** — how you read and write the Business File. Follow it exactly.
@@ -70,7 +70,7 @@ Build the Copy Engine's fact sheet from the file, show it once. Then write the s
 
 Turn the beats into a storyboard (`storyboard.md`): for each shot, the framing, what the member does, the line, the B-roll plan, the on-screen text. Then the member's shoot list (`shoot-list.md`): one ten-minute phone session, the exact lines on a teleprompter, framing and light, three takes of every hook, room tone, and the consent this video needs. The member films; you do everything else.
 
-**Make the page they film from.** Read `references/page-guide.md` and make `Shoot.html` in the project folder once the script and storyboard are approved. The picture is `shots`, one for each shot in order: `{"block":"shots","shape":"tall","shots":[{"framing":"shoulders","time":"0 to 2.5 s","line":"the exact words","do":"Look up as you start.","words":"on-screen text","over":"what it cuts to"}]}`. `framing` is close (CU), shoulders (MCU), waist (MS), wide, detail (insert), screen, scene (generated, no people) or card; `shape` is tall, wide or square. Then a section `shots` with `"film": true` holding only what the member films, in filming order, with `takes` and the file name in `file` (`hook_take`): on a phone it shows one line at a time, large, with takes to tick. End with a `checklist` from "Before you press record" and any consent to get. Every line is word for word from `script.txt`.
+**Make the page they film from.** Read `references/page-guide.md` and make `Shoot.html` in the project folder once the script and storyboard are approved. The picture is `shots`, one per shot in order: `{"block":"shots","shape":"tall","shots":[{"framing":"shoulders","time":"0 to 2.5 s","line":"the exact words","do":"Look up as you start.","words":"on-screen text","over":"what it cuts to"}]}`. `framing` is close (CU), shoulders (MCU), waist (MS), wide, detail (insert), screen, scene (generated, no people) or card; `shape` is tall, wide or square. Then a section `shots` with `"film": true` holding only what the member films, in order, with `takes` and the file name in `file` (`hook_take`): a phone shows one large line at a time. End with a `checklist` from "Before you press record" and any consent needed. Every line is word for word from `script.txt`.
 
 ### Phase 5 — Footage intake
 
@@ -90,7 +90,7 @@ Transcribe the voice stem (`scripts/transcribe.py renders/<id>.voice.wav --out t
 
 ### Phase 9 — Review (Gates G3 and G4)
 
-Run `scripts/review_video.py check` on every final. Then a **separate reviewer** (a subagent with a fresh brief, or a labelled fresh-context pass where there are none) gets the finals, contact sheets, safe-zone frames, script, transcript, proof references, `review.md` and `video-compliance.md`, and returns pass, revise or unverified per video with timestamps and the smallest fix. Repair the smallest layer (captions, then the edit, then a shot), at most two passes per video. Record verdicts in the ledger. Then **the member watches every final, full length, with sound.** No gate is skipped by a "looks good."
+Run `scripts/review_video.py check` on every final. Then a **separate reviewer** (a subagent with a fresh brief, or a labeled fresh-context pass where there are none) gets the finals, contact sheets, safe-zone frames, script, transcript, proof references, `review.md` and `video-compliance.md`, and returns pass, revise or unverified per video with timestamps and the smallest fix. Repair the smallest layer (captions, then the edit, then a shot), at most two passes per video. Record verdicts in the ledger. Then **the member watches every final, full length, with sound.** No gate is skipped by a "looks good."
 
 ### Phase 10 — The kit and the Business File
 

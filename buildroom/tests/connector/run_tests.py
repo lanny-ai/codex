@@ -170,7 +170,7 @@ def main():
             return [l[2:].split(":")[0].replace("buildroom-", "") for l in t.splitlines() if l.startswith("- buildroom-")], t, err
         for need, want in (("I need to get more customers", "leadgen"), ("people call and nobody rings them back", "never-miss-a-lead"),
                            ("my old customers stopped coming in", "bring-them-back"), ("what should I charge", "signature-offer"),
-                           ("I have too many half done projects", "triage"), ("check a local business for a client", "local-presence-audit"),
+                           ("I have too many half done projects", "triage"), ("I need to write down how we close the shop at night so my new guy can do it without calling me", "sop-creator"), ("write down how I open the store", "sop-creator"), ("how do I close a sale", "sales-script"), ("check a local business for a client", "local-presence-audit"),
                            ("I do not know where to start", "os"), ("my website looks bad", "website-design-studio"),
                            ("here are my interview notes", "idea-lab"), ("prepare my interview questions", "idea-lab"), ("new product for my existing customers", "idea-lab"),
                            ("interview questions for a new hire", "hiring-kit"), ("I am hiring an assistant", "hiring-kit"), ("get more customers", "leadgen"),
@@ -194,7 +194,7 @@ def main():
         for need, want in (("hirng someone", "hiring-kit"), ("make a vidoe", "video-director"), ("webnar", "webinar-builder"), ("posisioning", "positioning-messaging")):
             got, _, _ = found(need)
             check(f"find_tool: a typo still finds it ({need!r})", want in got[:2], got[:4])
-        for need, want in (("quiero conseguir más clientes", "leadgen"), ("escribir mi libro", "book-builder"), ("guion de ventas", "sales-script"),
+        for need, want in (("quiero conseguir más clientes", "leadgen"), ("escribir mi libro", "book-builder"), ("guion de ventas", "sales-script"), ("quiero anotar como cerramos la tienda", "sop-creator"),
                            ("página de ventas", "offer-page-copy"), ("¿cuánto debo cobrar?", "signature-offer"), ("contratar a alguien", "hiring-kit"),
                            ("construye mi base", "autopilot"), ("quiero llenar mi business file", "autopilot"), ("¿dónde empiezo?", "os"),
                            ("Soy nuevo aquí. Ayúdame a empezar.", "os")):

@@ -42,7 +42,7 @@ Usage
   launch_tracker.py log-sale --tier NAME --price P --count N [--payment full|plan --booked TOTAL] [--via checkout|call]
                              [--source SOURCE] [--date]
       full: cash and booked are price × count. plan: --price is what each buyer has paid so far (the
-      first instalment) and --booked is the total contract value of these N sales (required).
+      first installment) and --booked is the total contract value of these N sales (required).
       --via call: cash collected on deals closed on a call; it adds cash only (buyers and booked value of
       call deals come from log-calls). --source partner:NAME attributes the sale to a partner.
   launch_tracker.py log-calls --booked N --held N --closed N --value X [--tier NAME] [--source SOURCE] [--date]
@@ -50,7 +50,7 @@ Usage
       the deals closed. Totals must keep closed ≤ held ≤ booked.
   launch_tracker.py log-refund --tier NAME --count N --amount TOTAL [--booked-cancelled X] [--source SOURCE] [--date]
       amount: cash refunded (never more than the cash collected for that tier, less earlier refunds);
-      --booked-cancelled: unpaid instalments cancelled with the refund
+      --booked-cancelled: unpaid installments canceled with the refund
   launch_tracker.py log-tickets --count N --price T [--vip-count N --vip-price V] [--source SOURCE] [--date]
       a paid event's tickets (tier "Tickets") and VIP upgrades (tier "VIP upgrade"): cash and booked, never
       counted as buyers of the offer; log-refund --tier Tickets refunds them.
@@ -252,12 +252,12 @@ SOURCES.update({
                           "results, speed) need a reasonable basis before they are made",
     "FTC dark patterns 2022": "FTC staff report 'Bringing Dark Patterns to Light': baseless countdown timers are "
                               "deceptive; the UK DMCC Act bans false time limits",
-    "CAN-SPAM and bulk-sender rules": "CAN-SPAM: postal address, working opt-out honoured within 10 business days; "
+    "CAN-SPAM and bulk-sender rules": "CAN-SPAM: postal address, working opt-out honored within 10 business days; "
                                       "Gmail/Yahoo/Microsoft: SPF, DKIM, DMARC aligned, one-click unsubscribe",
     "TCPA and A2P 10DLC": "Marketing texts need prior express written consent and 8 a.m.–9 p.m. local sends; "
                           "GoHighLevel will not send US SMS without an approved A2P 10DLC brand and campaign",
     "Recording consent": "Several US states need everyone's consent to record; announce it and keep Zoom's notice on",
-    "Refund disclosure": "FTC: disclose refund terms before payment and honour them; Stripe Checkout can require "
+    "Refund disclosure": "FTC: disclose refund terms before payment and honor them; Stripe Checkout can require "
                          "terms acceptance",
     "Payment plan rules": "ROSCA and state auto-renewal laws: show all terms before billing; Stripe subscription "
                           "schedules end a fixed plan (end_behavior: cancel)",
@@ -662,7 +662,7 @@ def cmd_init(path, a):
            "plan": {"needed_for_goal": show(plan["needed"], lambda x: math.ceil(round(x, 6))),
                     "expected_from_list": show(plan.get("expected"), lambda x: round(x, 1))}}
     if a.test:
-        out["note"] = "TEST ledger: report and the Obsidian note are labelled TEST, and obsidian-read skips it"
+        out["note"] = "TEST ledger: report and the Obsidian note are labeled TEST, and obsidian-read skips it"
     if warnings:
         out["warnings"] = warnings
     return data, out
@@ -1962,7 +1962,7 @@ def cmd_obsidian_read(a):
         if not any(s.values()):
             row["body_excerpt"] = redact(n["body"].strip()[:1500])
             warn.append(f"{n['file']}: no Results / Lessons / What to protect heading (or a variant such as Numbers, "
-                        "Key lessons, What broke, Wins, Keep): read body_excerpt and summarise it with the member")
+                        "Key lessons, What broke, Wins, Keep): read body_excerpt and summarize it with the member")
         else:
             miss = [k for k, x in s.items() if not x]
             if miss:

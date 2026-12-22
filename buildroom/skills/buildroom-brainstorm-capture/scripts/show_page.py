@@ -237,7 +237,7 @@ def brand(path="plain", ground="own", name=""):
     """A theme for pages a customer, prospect or audience will see: the owner's Brand Kit, or a plain one when there is none.
     ground "reverse" uses the kit's other ground. Raises ValueError, in words the owner can act on, when the kit cannot be read."""
     if str(path) == "plain":
-        t = {"color": {"bg": "#ffffff", "surface": "#f4f5f6", "ink": "#171a1f", "muted": "#59616b", "accent": "#2c4358", "accent_ink": "#ffffff", "line": "#d9dde1"}, "radius_px": 8}
+        t = {"color": {"bg": "#ffffff", "surface": "#f4f5f6", "ink": "#171a1f", "muted": "#59616b", "accent": "#17456b", "accent_ink": "#ffffff", "line": "#d9dde1"}, "radius_px": 8}
     else:
         try:
             t = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -273,7 +273,10 @@ def brand(path="plain", ground="own", name=""):
 
 def tokens_css(t):
     v = lambda d: ";".join(f"{k}:{x}" for k, x in d.items())
-    return (f'{t["faces"]}:root{{{v(t["screen"])};--tone:var({"--mint" if not t["kit"] else "--cyan"});--fb:{t["body"]};--fh:{t["head"]};--wh:{t["weight"]};--tight:{t["tight"]};--r:{t["radius"]};--r2:{t["radius2"]};--scheme:{t["scheme"]}}}{"*{font-synthesis-weight:none}" if t["kit"] else ""}'
+    solid = ""
+    if t["kit"] and t["scheme"] == "light":          # on a light page a tinted block looks washed out: blocks are the brand's own color, with the text color that reads on it
+        solid = f';--slab:linear-gradient(100deg,var(--fill),color-mix(in srgb,var(--fill) 84%,{"#000" if light_of(t["screen"]["--onfill"]) > .4 else "#fff"}));--slabt:var(--onfill)'
+    return (f'{t["faces"]}:root{{{v(t["screen"])};--tone:var({"--mint" if not t["kit"] else "--cyan"});--fb:{t["body"]};--fh:{t["head"]};--wh:{t["weight"]};--tight:{t["tight"]};--r:{t["radius"]};--r2:{t["radius2"]};--scheme:{t["scheme"]}{solid}}}{"*{font-synthesis-weight:none}" if t["kit"] else ""}'
             f'@media print{{:root{{{v(t["paper"])}}}.hero{{{v(t["inked"])}}}}}')
 
 
@@ -403,7 +406,7 @@ SAY = {"en": dict(gap="Missing", next="Build this next", up="Moves them up", lad
                   tryf="What if one step worked better?", tryfp="Pick a step and change how many go on. Every other step keeps its own rate.", step="Step", rate="Go on to the next step", end="Would reach the end", now="Now", more="Difference",
                   open="Open", seat="seat", seats="seats", held="Who sits where", of="of",
                   goal="Goal", none="No number yet", nogoal="No goal set", first="First week: a trend needs two", scores="Each line runs from the oldest week to the latest. The dashed line is the goal. Red is the wrong side of it.", scores0="Red is the wrong side of the goal.",
-                  today="Today", late="Not marked done", done="Done", to="to", pathd="Spaced by date.", pathg="In date order. A wider gap is a longer wait.", patho="In order, spaced evenly.", pathl="In date order.",
+                  today="Today", late="Not marked done", done="Done", to="to", pathd="Spaced by date.", pathg="In date order. A wider gap is a longer wait.", patho="", pathl="In date order.",
                   for_="For", against="Against", unsure="It depends", still="undecided", call="The call", unless="What would change it", debate="Each light is one voice. The beam leans toward the side with more of them.", level="Each light is one voice. The beam is level: as many for it as against it.", mid="A light over the middle has not picked a side.",
                   was="Started {}. Now {}.", callof="{}'s call", over="Overruled", yours="Your decision. This is the one that stands.", took="You agreed, so this one stands.", nodec="No decision recorded yet.", agree="Where they agree", split="Where they split", guess="A guess, not something anyone said",
                   all="All", showq="Show what people said about", before="Before", after="After", you="You", ring="The dashed ring is the open space around you, out to the nearest alternative.", map="Placed by judgment in this session, not measured.",
@@ -416,7 +419,7 @@ SAY = {"en": dict(gap="Missing", next="Build this next", up="Moves them up", lad
                   tryf="¿Y si un paso funcionara mejor?", tryfp="Elige un paso y cambia cuántos siguen. Los demás pasos quedan igual.", step="Paso", rate="Siguen al próximo paso", end="Llegarían al final", now="Ahora", more="Diferencia",
                   open="Vacante", seat="puesto", seats="puestos", held="Quién ocupa cada puesto", of="de",
                   goal="Meta", none="Sin número todavía", nogoal="Sin meta", first="Primera semana: una tendencia necesita dos", scores="Cada línea va de la semana más antigua a la última. La línea punteada es la meta. Rojo es el lado equivocado.", scores0="Rojo es el lado equivocado de la meta.",
-                  today="Hoy", late="Sin marcar como hecho", done="Hecho", to="a", pathd="Espaciado por fecha.", pathg="En orden de fecha. Un espacio más ancho es una espera más larga.", patho="En orden, con espacios iguales.", pathl="En orden de fecha.",
+                  today="Hoy", late="Sin marcar como hecho", done="Hecho", to="a", pathd="Espaciado por fecha.", pathg="En orden de fecha. Un espacio más ancho es una espera más larga.", patho="", pathl="En orden de fecha.",
                   for_="A favor", against="En contra", unsure="Depende", still="sin decidir", call="La decisión", unless="Qué la cambiaría", debate="Cada luz es una voz. La barra se inclina hacia el lado que tiene más.", level="Cada luz es una voz. La barra está pareja: tantas a favor como en contra.", mid="Una luz sobre el centro no eligió lado.",
                   was="Empezó {}. Ahora está {}.", callof="La decisión de {}", over="No se siguió", yours="Tu decisión. Esta es la que vale.", took="Estuviste de acuerdo, así que esta es la que vale.", nodec="Todavía no hay una decisión anotada.", agree="En qué coinciden", split="En qué chocan", guess="Una suposición, no algo que alguien dijo",
                   all="Todo", showq="Muestra lo que dijeron sobre", before="Antes", after="Después", you="Tú", ring="El anillo punteado es el espacio libre a tu alrededor, hasta la alternativa más cercana.", map="Ubicados según el criterio de esta sesión, no medidos.",
@@ -569,6 +572,8 @@ def check(d):
             c.look.append(f"headline: {len(h)} characters. Under 95 reads better this large")
         if isinstance(d.get("tool"), str) and h.strip().lower().rstrip(".") in (d["tool"].lower(), "summary", "report", "overview", "results"):
             c.look.append("headline: this is a label. Write what you found, as one plain sentence")
+    if d.get("for") == "customer" and '"price"' in json.dumps(d) and not re.search(r"@\w|https?://|\bwww\.|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}|\+\d[\d ]{7,}", json.dumps(d)):
+        c.look.append("sections: a price, and no way to say yes. Add a text section with the phone, email or link the owner gives you")
     return c.fix, c.look
 
 
@@ -1058,7 +1063,7 @@ def path(b, lang, today, i):
     if n_ > 14 or most > 2:
         return f'<ol class="pav all">{listed}</ol>', w["pathl"] if dated else key, ""
     if dated and max(abs(p - q) for p, q in zip(real, xs)) > 12:
-        key = w["pathg"]
+        key = w["pathl"] if len({x["on"] for x in st}) < n_ else w["pathg"]          # two steps on one day sit apart so both can be read, so a gap no longer means a wait
 
     def at(d):
         v = (d - a).days / days * span * W
@@ -1275,9 +1280,9 @@ def map_(b, lang, today, i):
 
 @draws("stack", """
 .sk{padding-top:14px}.sk .hd2,.sk .ly{display:grid;grid-template-columns:minmax(0,3fr) 54px minmax(0,7fr);align-items:center}.sk .hd2{color:var(--mute);font-size:15px;padding-bottom:16px}.sk .hd2 span:last-child{padding-left:18px}.sk .ob{color:var(--ink2);font-size:17px;line-height:1.35;text-align:right;overflow-wrap:break-word;text-wrap:balance}.sk .ar{height:2px;margin:0 0 0 14px;background:linear-gradient(90deg,transparent,var(--red) 60%,var(--cyan));position:relative}
-.sk ol{list-style:none;margin:0;padding:0}.sk .sl{position:relative;margin:0 26px 7px 0;padding:15px 22px 16px;background:linear-gradient(100deg,color-mix(in srgb,var(--fill) calc(15% + var(--t) * 19%),var(--bg2)),color-mix(in srgb,var(--blue) 20%,var(--bg2)));display:flex;gap:4px 22px;justify-content:space-between;align-items:center;overflow-wrap:break-word;min-height:82px}
+.sk ol{list-style:none;margin:0;padding:0}.sk .sl{position:relative;margin:0 26px 7px 0;padding:15px 22px 16px;background:var(--slab,linear-gradient(100deg,color-mix(in srgb,var(--fill) calc(15% + var(--t) * 19%),var(--bg2)),color-mix(in srgb,var(--blue) 20%,var(--bg2))));color:var(--slabt,var(--ink));display:flex;gap:4px 22px;justify-content:space-between;align-items:center;overflow-wrap:break-word;min-height:82px}
 .sk .sl:before{content:"";position:absolute;left:0;right:-1px;bottom:100%;height:16px;background:color-mix(in srgb,var(--fill) calc(38% + var(--t) * 40%),var(--bg2));transform:skewX(-52deg);transform-origin:bottom left;opacity:.95}.sk .sl:after{content:"";position:absolute;left:100%;top:0;bottom:0;width:20.5px;background:color-mix(in srgb,var(--blue) 40%,var(--bg2));transform:skewY(-38deg);transform-origin:top left}
-.sk .ly{padding-top:16px;margin-top:-7px}.sk .sl b{display:block;font-family:var(--fh);font-size:clamp(20px,2.1vw,26px);font-weight:660;letter-spacing:-.022em;line-height:1.15}.sk .sl p{margin:3px 0 0;color:var(--ink);font-size:15.5px;line-height:1.4}.sk .wo1{flex:none;max-width:34%;text-align:right;font-family:var(--fh);font-size:clamp(19px,2vw,25px);font-weight:640;letter-spacing:-.025em}
+.sk .ly{padding-top:16px;margin-top:-7px}.sk .sl b{display:block;font-family:var(--fh);font-size:clamp(20px,2.1vw,26px);font-weight:660;letter-spacing:-.022em;line-height:1.15}.sk .sl p{margin:3px 0 0;color:var(--slabt,var(--ink));font-size:15.5px;line-height:1.4}.sk .wo1{flex:none;max-width:34%;text-align:right;font-family:var(--fh);font-size:clamp(19px,2vw,25px);font-weight:640;letter-spacing:-.025em}
 .sk .base{display:flex;flex-wrap:wrap;gap:8px 56px;justify-content:flex-end;padding:20px 26px 8px 0;align-items:flex-end}.sk .base span{color:var(--ink2);font-size:16px;text-align:right}.sk .base b{display:block;font-family:var(--fh);color:var(--ink2);font-size:clamp(24px,3vw,34px);font-weight:640;letter-spacing:-.03em;line-height:1.1}.sk .base .pz b{font-size:clamp(40px,6vw,68px);color:var(--ink);font-weight:700;letter-spacing:-.045em}
 @media screen and (max-width:700px){.sk .hd2{display:none}.sk .ly{grid-template-columns:minmax(0,1fr);margin-top:6px}.sk .ob{text-align:left;font-size:16px;padding:0 0 22px 14px;border-left:3px solid var(--red);margin-left:2px}.sk .ar{display:none}.sk .sl{padding:14px 16px;margin-right:20px;margin-bottom:12px;min-height:0;flex-wrap:wrap}.sk .wo1{max-width:100%;text-align:left}.sk .sl:before{height:13px}.sk .sl:after{width:16.6px}.sk .base{justify-content:flex-start;padding-right:0}.sk .base span{text-align:left}}
 @media print{.sk{padding-top:2px}.sk .hd2{font-size:7.6pt;padding-bottom:2px}.sk .ob{font-size:8.4pt}.sk .ly{padding-top:8px;margin-top:-3px;break-inside:avoid}.sk .sl{padding:5px 10px;min-height:32px;margin-bottom:3px;margin-right:14px}.sk .sl b{font-size:10.4pt}.sk .sl p{font-size:7.8pt;margin:0;line-height:1.25}.sk .wo1{font-size:10pt}.sk .sl:before{height:8px}.sk .sl:after{width:10.2px}.sk .base{padding:4px 14px 2px 0;gap:4px 26px}.sk .base span{font-size:7.8pt}.sk .base b{font-size:12pt}.sk .base .pz b{font-size:19pt}}
@@ -1670,12 +1675,12 @@ q('.shut1').onclick=()=>D.close();q('.bk1').onclick=()=>{n--;show()};q('.go1').o
 
 @draws("steps", """
 .hero:has(.sp2){overflow:clip}.sp2{padding-top:14px;overflow-wrap:break-word}.sp2 .run1{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:12px 0;margin:0 0 6px}.sp2 .run1 .tr1{flex:1 1 180px;height:10px;border-radius:9px;background:color-mix(in srgb,var(--mute) 26%,transparent);overflow:hidden}.sp2 .run1 i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--fill2),var(--fill));transition:width .25s}.sp2 .run1 b{font-size:16px;font-weight:620}.sp2 .run1.few{display:none}
-.sp2 .sd2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(26px,5vw,70px)}.sp2 .sd2>section:only-child{grid-column:1/-1}.sp2 h3{overflow-wrap:anywhere;margin:26px 0 4px;font-size:clamp(23px,2.7vw,32px);letter-spacing:-.028em;font-weight:var(--wh);line-height:1.15;display:flex;justify-content:space-between;gap:16px;align-items:baseline}.sp2 h3 small{flex:0 0 auto;max-width:45%;text-align:right;overflow-wrap:anywhere;font:500 16px/1.3 var(--fb);letter-spacing:0;color:var(--mute)}
+.sp2 h3{overflow-wrap:anywhere;margin:26px 0 4px;font-size:clamp(23px,2.7vw,32px);letter-spacing:-.028em;font-weight:var(--wh);line-height:1.15;display:flex;justify-content:space-between;gap:16px;align-items:baseline}.sp2 h3 small{flex:0 0 auto;max-width:45%;text-align:right;overflow-wrap:anywhere;font:500 16px/1.3 var(--fb);letter-spacing:0;color:var(--mute)}
 .sp2 ul,.sp2 ol{list-style:none;margin:0;padding:0}.sp2 .bf li{padding:8px 0 8px 22px;color:var(--ink2);font-size:16.5px;line-height:1.4;position:relative;border-top:1px solid var(--line)}.sp2 .bf li:before{content:"";position:absolute;left:0;top:17px;width:10px;height:3px;border-radius:3px;background:var(--cyan)}
 .sp2 .do2>li{border-top:1px solid var(--line)}.sp2 .do2>li:last-child{border-bottom:1px solid var(--line)}.sp2 .do2 label{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,170px);gap:0 18px;padding:18px 0;cursor:pointer;align-items:start}.sp2 .do2 input{appearance:none;-webkit-appearance:none;width:44px;height:44px;margin:0;border:2px solid color-mix(in srgb,var(--cyan) 70%,var(--mute));border-radius:50%;cursor:pointer;display:grid;place-items:center;font:680 18px/1 var(--fh);color:var(--ink);background:none}.sp2 .do2 input:before{content:attr(data-n)}.sp2 .do2 input:checked{background:var(--fill);border-color:var(--fill)}.sp2 .do2 input:checked:before{content:"";width:18px;height:9px;border:solid var(--onfill);border-width:0 0 3.5px 3.5px;transform:translateY(-3px) rotate(-45deg)}
 .sp2 .do2 b{display:block;font-family:var(--fh);font-size:clamp(19px,2vw,23px);font-weight:620;letter-spacing:-.018em;line-height:1.28;color:var(--ink)}.sp2 .do2 .dn{display:block;margin-top:5px;color:var(--ink2);font-size:16px;line-height:1.45}.sp2 .do2 .dn em{font-style:normal;color:var(--mute)}.sp2 .do2 .wa{display:block;margin-top:9px;padding:9px 14px;border-radius:var(--r2);background:color-mix(in srgb,var(--gold) 13%,transparent);color:var(--ink);font-size:16px;line-height:1.42}.sp2 .do2 .sd3{color:var(--mute);font-size:15px;line-height:1.4;padding-top:4px;text-align:right}.sp2 .do2 .sd3 strong{display:block;color:var(--ink2);font-weight:600}.sp2 .do2 .sd3 u{text-decoration:none;color:var(--red);font-weight:600}
 .sp2 li:has(>label>:checked) b{color:var(--mute);font-weight:520}.sp2 li:has(>label>:checked) .dn,.sp2 li:has(>label>:checked) .wa{display:none}
-@media screen and (max-width:700px){.sp2 .run1{position:sticky;top:0;z-index:5;margin:0 -18px 6px;padding:10px 18px;background:color-mix(in srgb,var(--bg2) 94%,transparent)}.sp2 .run1 .tr1{order:3;flex-basis:100%}.sp2 .run1 b{flex:1}.sp2 .sd2{grid-template-columns:minmax(0,1fr)}.sp2 .do2 label{grid-template-columns:44px minmax(0,1fr);gap:0 14px;padding:16px 0}.sp2 .do2 .sd3{grid-column:2;text-align:left;padding-top:6px}.sp2 .do2 .sd3 strong{display:inline;margin-right:8px}.sp2 .do2 b{font-size:20px}}
+@media screen and (max-width:700px){.sp2 .run1{position:sticky;top:0;z-index:5;margin:0 -18px 6px;padding:10px 18px;background:color-mix(in srgb,var(--bg2) 94%,transparent)}.sp2 .run1 .tr1{order:3;flex-basis:100%}.sp2 .run1 b{flex:1}.sp2 .do2 label{grid-template-columns:44px minmax(0,1fr);gap:0 14px;padding:16px 0}.sp2 .do2 .sd3{grid-column:2;text-align:left;padding-top:6px}.sp2 .do2 .sd3 strong{display:inline;margin-right:8px}.sp2 .do2 b{font-size:20px}}
 @media print{.sp2{padding-top:2px}.sp2 .run1{display:none}.sp2 h3{font-size:10.6pt;margin:7px 0 1px;break-after:avoid}.sp2 h3 small{font-size:8pt}.sp2 .bf li{font-size:8.4pt;padding:1.5px 0 1.5px 11px}.sp2 .bf li:before{top:7px;width:5px;height:1.5px}.sp2 .do2>li{break-inside:avoid}.sp2 .do2 label{grid-template-columns:19px minmax(0,1fr) 1.3in;gap:0 9px;padding:4px 0}.sp2 .do2 input{width:17px;height:17px;border:1.3px solid var(--ink);border-radius:4px;font-size:7.6pt;background:none!important}.sp2 .do2 input:checked:before{width:8px;height:4px;border-width:0 0 1.6px 1.6px;border-color:var(--ink)}.sp2 .do2 b,.sp2 li:has(>label>:checked) b{font-size:9.6pt;color:var(--ink)}.sp2 .do2 .dn,.sp2 .do2 .wa,.sp2 .do2 .sd3{font-size:7.9pt;margin-top:0;line-height:1.3}.sp2 li:has(>label>:checked) .dn,.sp2 li:has(>label>:checked) .wa{display:block}.sp2 .do2 .wa{padding:2px 7px;margin-top:2px;border-radius:4px}.sp2 .do2 .sd3{padding:1px 0 0}}
 """)
 def steps(b, lang, today, i):
@@ -1683,7 +1688,7 @@ def steps(b, lang, today, i):
     plain = lambda t, xs: f'<section><h3>{t}</h3><ul class="bf">' + "".join(f"<li>{E(x)}</li>" for x in xs) + "</ul></section>" if xs else ""
     o = [f'<div class="sp2" id="p{i}"><div class="run1 noprint{" few" if total < 5 else ""}" hidden><b aria-live="polite"></b><div class="tr1"><i></i></div><button type="button" class="btn">{w["again"]}</button></div>']
     if b.get("before"):
-        o.append('<div class="sd2">' + plain(w["before_"], b["before"]) + plain(w["finish_"], b.get("finish")) + "</div>")
+        o.append(plain(w["before_"], b["before"]))
     for p in b["phases"]:
         o.append(f'<h3>{E(p["name"])}' + (f'<small>{E(p["time"])}</small>' if p.get("time") else "") + '</h3><ol class="do2">')
         for x in p["steps"]:
@@ -1691,8 +1696,7 @@ def steps(b, lang, today, i):
             side = (f'<strong>{E(x["tool"])}</strong>' if x.get("tool") else "") + (f'<span>{E(x["who"])}</span>' if x.get("who") else "") + (f' <u>{w["rec"]}</u>' if x.get("record") else "")
             o.append(f'<li><label><input type="checkbox" data-n="{n}"><span><b>{E(x["do"])}</b>' + (f'<span class="dn"><em>{w["donewhen"]}:</em> {E(x["done"])}</span>' if x.get("done") else "") + (f'<span class="wa">{E(x["warn"])}</span>' if x.get("warn") else "") + "</span>" + (f'<span class="sd3">{side}</span>' if side else "") + "</label></li>")
         o.append("</ol>")
-    if not b.get("before"):
-        o.append(plain(w["finish_"], b.get("finish")))
+    o.append(plain(w["finish_"], b.get("finish")))          # last, where the person is when they need it
     js = """{const R=document.getElementById('p%s'),B=[...R.querySelectorAll('input')],t=R.querySelector('.run1'),K='run:'+document.title,T=%s;let S=[];try{S=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
 const go=()=>{const n=B.filter(b=>b.checked).length;t.querySelector('b').textContent=(n===B.length?T[1]:T[0]).replace('{a}',n).replace('{b}',B.length);t.querySelector('i').style.width=100*n/B.length+'%%'},keep=()=>{try{localStorage.setItem(K,JSON.stringify(B.map(b=>b.checked)))}catch(e){}go()};
 B.forEach((b,n)=>{b.checked=!!S[n];b.onchange=keep});t.querySelector('button').onclick=()=>{B.forEach(b=>b.checked=false);keep();R.scrollIntoView({block:'start'})};t.hidden=false;go()}

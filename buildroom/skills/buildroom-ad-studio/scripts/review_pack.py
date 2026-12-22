@@ -5,7 +5,7 @@
       Contact sheet (HTML, every ad in every ratio, safe-zone overlays beside them) and a
       reviewer checklist pre-filled with the automated results: renderer checks, exact match
       between each spec's words and the approved copy manifest, real PNG dimensions, and an
-      OCR read-back when tesseract is installed. The G3/G4 judgement is left to the reviewer.
+      OCR read-back when tesseract is installed. The G3/G4 judgment is left to the reviewer.
 
   review_pack.py kit --project project.json --renders renders/ --manifest copy-manifest.json --out kit/ [--preview] [--force]
       Refuses unless the ledger says every ad passed G3 and G4 and the member approved it, and
@@ -247,7 +247,7 @@ def brand(path="plain", ground="own", name=""):
     """A theme for pages a customer, prospect or audience will see: the owner's Brand Kit, or a plain one when there is none.
     ground "reverse" uses the kit's other ground. Raises ValueError, in words the owner can act on, when the kit cannot be read."""
     if str(path) == "plain":
-        t = {"color": {"bg": "#ffffff", "surface": "#f4f5f6", "ink": "#171a1f", "muted": "#59616b", "accent": "#2c4358", "accent_ink": "#ffffff", "line": "#d9dde1"}, "radius_px": 8}
+        t = {"color": {"bg": "#ffffff", "surface": "#f4f5f6", "ink": "#171a1f", "muted": "#59616b", "accent": "#17456b", "accent_ink": "#ffffff", "line": "#d9dde1"}, "radius_px": 8}
     else:
         try:
             t = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -283,7 +283,10 @@ def brand(path="plain", ground="own", name=""):
 
 def tokens_css(t):
     v = lambda d: ";".join(f"{k}:{x}" for k, x in d.items())
-    return (f'{t["faces"]}:root{{{v(t["screen"])};--tone:var({"--mint" if not t["kit"] else "--cyan"});--fb:{t["body"]};--fh:{t["head"]};--wh:{t["weight"]};--tight:{t["tight"]};--r:{t["radius"]};--r2:{t["radius2"]};--scheme:{t["scheme"]}}}{"*{font-synthesis-weight:none}" if t["kit"] else ""}'
+    solid = ""
+    if t["kit"] and t["scheme"] == "light":          # on a light page a tinted block looks washed out: blocks are the brand's own color, with the text color that reads on it
+        solid = f';--slab:linear-gradient(100deg,var(--fill),color-mix(in srgb,var(--fill) 84%,{"#000" if light_of(t["screen"]["--onfill"]) > .4 else "#fff"}));--slabt:var(--onfill)'
+    return (f'{t["faces"]}:root{{{v(t["screen"])};--tone:var({"--mint" if not t["kit"] else "--cyan"});--fb:{t["body"]};--fh:{t["head"]};--wh:{t["weight"]};--tight:{t["tight"]};--r:{t["radius"]};--r2:{t["radius2"]};--scheme:{t["scheme"]}{solid}}}{"*{font-synthesis-weight:none}" if t["kit"] else ""}'
             f'@media print{{:root{{{v(t["paper"])}}}.hero{{{v(t["inked"])}}}}}')
 
 
@@ -558,7 +561,7 @@ def cmd_sheet(a):
     if not reps:
         raise SystemExit("no *.report.json in renders/: run render_static.mjs first")
     rows, tiles, needs, md = [], [], 0, [f"# Review checklist · cycle {manifest.get('cycle', '')}\n",
-                    "Automated results first; the G3 and G4 judgement is the reviewer's, on the actual files. "
+                    "Automated results first; the G3 and G4 judgment is the reviewer's, on the actual files. "
                     "Verdicts: pass / revise / unverified, with file, region, defect and smallest fix.\n"]
     for ad_id, rep in reps.items():
         spec = json.loads(Path(rep["spec"]).read_text(encoding="utf-8"))
@@ -724,7 +727,7 @@ def cmd_kit(a):
         tp.append(f"| {cid} | {c.get('angle', '')} | {c.get('hypothesis', '')} | {hooks} | {'yes' if c.get('value_first') else 'no'} |")
     tp += ["\n**Diagnose by layer:** weak CTR with good engagement → the offer or CTA; good CTR, weak conversion → the landing page (check message match); "
            "leads but few qualified → the angle is attracting the wrong-fit reader. Kill an angle only after two or three differently hooked executions of it fail.",
-           "**Fatigue:** watch frequency against audience size; refresh with a new hook or concept on the same brand platform, never a colour swap.",
+           "**Fatigue:** watch frequency against audience size; refresh with a new hook or concept on the same brand platform, never a color swap.",
            "**Come back:** after the window, say \"How did my ads do?\" and bring the numbers per ad name."]
     (out / "test-plan.md").write_text("\n".join(tp) + "\n", encoding="utf-8")
     ds = [f"# Disclosure sheet · cycle {cycle}\n",
@@ -773,7 +776,7 @@ def main():
     k = sub.add_parser("kit"); k.add_argument("--project", required=True); k.add_argument("--renders", required=True)
     k.add_argument("--manifest", required=True); k.add_argument("--out", required=True)
     k.add_argument("--utm-source", default="meta"); k.add_argument("--force", action="store_true")
-    k.add_argument("--preview", action="store_true", help="build a labelled preview even if gates are open (never for upload)")
+    k.add_argument("--preview", action="store_true", help="build a labeled preview even if gates are open (never for upload)")
     a = ap.parse_args()
     (cmd_sheet if a.cmd == "sheet" else cmd_kit)(a)
 

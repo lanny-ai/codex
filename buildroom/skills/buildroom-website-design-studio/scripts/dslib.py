@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Shared helpers for the Website Design Studio scripts: colour maths, WCAG contrast,
-the page token contract, a small CSS reader, a PNG reader for dominant colours, and
+"""Shared helpers for the Website Design Studio scripts: color maths, WCAG contrast,
+the page token contract, a small CSS reader, a PNG reader for dominant colors, and
 safe file writes. Standard library only. Imported by the other scripts; not run directly.
 """
 import colorsys, json, os, re, struct, subprocess, sys, tempfile, zlib
@@ -30,7 +30,7 @@ AA_TEXT = 4.5
 AA_LARGE = 3.0
 
 
-# ---------------------------------------------------------------- colour
+# ---------------------------------------------------------------- color
 HEX_RE = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b")
 RGB_RE = re.compile(r"rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})(?:[\s,/]+([\d.]+%?))?\s*\)")
 NAMED = {"white": "#ffffff", "black": "#000000", "red": "#ff0000", "green": "#008000", "blue": "#0000ff",
@@ -55,7 +55,7 @@ def _alpha(a):
 
 
 def parse_colour(v):
-    """(hex, None) for an opaque colour; (None, reason) when it is translucent or cannot be read."""
+    """(hex, None) for an opaque color; (None, reason) when it is translucent or cannot be read."""
     if not v:
         return None, "empty"
     s = v.strip().lower()
@@ -86,7 +86,7 @@ def parse_colour(v):
 
 
 def norm_hex(h):
-    """'#abc' -> '#aabbcc'; '#aabbccdd' -> '#aabbcc' (alpha dropped). None if not a colour."""
+    """'#abc' -> '#aabbcc'; '#aabbccdd' -> '#aabbcc' (alpha dropped). None if not a color."""
     if not isinstance(h, str):
         return None
     h = h.strip().lower()
@@ -101,7 +101,7 @@ def norm_hex(h):
 def rgb(h):
     h = norm_hex(h)
     if not h:
-        raise ValueError(f"not a hex colour: {h!r}")
+        raise ValueError(f"not a hex color: {h!r}")
     return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 
 
@@ -163,7 +163,7 @@ def shade_to_contrast(fg, bg, target=AA_TEXT):
 
 
 def family(h):
-    """A plain-words colour name for the taste read."""
+    """A plain-words color name for the taste read."""
     try:
         hue, light, sat = hls(h)
     except ValueError:
@@ -392,7 +392,7 @@ GENERIC_FAMILIES = {"serif", "sans-serif", "monospace", "system-ui", "cursive", 
                     "ui-serif", "ui-monospace", "inherit", "initial", "unset", "-apple-system", "blinkmacsystemfont"}
 
 
-# ---------------------------------------------------------------- PNG (dominant colours)
+# ---------------------------------------------------------------- PNG (dominant colors)
 def _png_pixels(data, max_pixels=1_500_000):
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         return None
@@ -499,9 +499,9 @@ def _downscaled_copy(path):
 
 
 def dominant_colours(path, k=5):
-    """Up to k dominant colours as hex, most common first. Small PNGs are read directly; anything else
+    """Up to k dominant colors as hex, most common first. Small PNGs are read directly; anything else
     (a JPEG, a retina screenshot) is shrunk first with a tool the computer has. [] if neither works:
-    the session then names the colours by eye (taste_vault.py react --colours)."""
+    the session then names the colors by eye (taste_vault.py react --colours)."""
     path = Path(path)
     pixels = None
     try:

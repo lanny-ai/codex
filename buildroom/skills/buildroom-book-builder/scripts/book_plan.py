@@ -330,7 +330,7 @@ def check_plan(book, data):
             elif srcs[s].get("kind") == "client" and not str(srcs[s].get("permission", "")).lower().startswith(
                     ("documented", "anonymised", "anonymized")):
                 warnings.append(f"chapter {i} draws on {s}, a client story with no documented permission yet: get it "
-                                "(or anonymise the story) before the chapter is drafted; the gate will block it")
+                                "(or anonymize the story) before the chapter is drafted; the gate will block it")
     dash = [k for k in ("title", "subtitle", "promise") if bl.dash_count(str(plan.get(k, "")))]
     dash += [f"chapter {i} title" for i, t in enumerate(titles, 1) if bl.dash_count(t)]
     if dash:

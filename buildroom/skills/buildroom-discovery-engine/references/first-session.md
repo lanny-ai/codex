@@ -26,14 +26,14 @@ This runs when a brand-new member says **"I'm new here. Help me get started."** 
    3. "What is the main thing they get out of it?"
    4. "What is your name, and what do you call the business?" (This becomes the ledger's `subject` and the Business File header.)
    5. "What do you charge today? A price or a range is fine."
-   6. "What does someone actually get when they hire you?"
+   6. "What is included when someone hires you, start to finish?"
    7. "How do people find you today?"
    8. "When someone is ready, how do they book or buy?"
    9. "What should someone know about your background? Training, experience, how long you have done this."
-   10. Only if they have something online: "What do you use to run things: email, website, calendar?"
+   10. "What would you most like to be different in your business three months from now?"
    Stop there. This is a first session, not the interview.
-   **A first draft after three answers.** As soon as what they do, who it is for and the main result are their own words, show one sentence built only from those words, headed **First draft**, and say: "Here is a first try at saying what you do in one sentence. I will sharpen it as you answer the rest. Change anything that does not sound like you." It adds no number, no result, no credential and no claim of its own. A correction they make replaces it. Then carry on.
-5. **Write up to three ways to say what they do,** from their words only, as `discovery/first_words.json`: one sentence (the first draft, sharpened), one paragraph, and a short bio (only if they gave their background or story). Use their nouns and phrasing; yours are only joining words. Put their own name in the ledger's top-level `owner`. Nothing they did not say or confirm: no number, result, credential or claim. These are drafts and the page says so.
+   **A first draft after three answers.** As soon as what they do, who it is for and the main result are their own words, show one sentence built only from those words, headed **First draft**, and say: "Here is a first try at saying what you do in one sentence. Change anything that does not sound like you." It adds no number, no result, no credential and no claim of its own. A correction they make replaces it. Then carry on.
+5. **Write up to three ways to say what they do,** from their words only, as `discovery/first_words.json`, with the keys `sentence` (the first draft, better now if it can be), `paragraph` and `bio` (only if they gave their background or story). Use their nouns and phrasing; yours are only joining words. Put their own name in the ledger's top-level `owner`. Nothing they did not say or confirm: no number, result, credential or claim. These are drafts and the page says so.
 6. **Build the page.** Where scripts can run, load `references/page-scripts.md` with `buildroom_get_file` now and run its one command, which saves `scripts/onepage.py` and the script it reads. Run `onepage.py check discovery/ledger.json --words discovery/first_words.json` and fix every `FIX`. For every `LOOK` (a word the member never used), keep it only if it adds no fact of its own. A clean check is not proof: read the drafts once more against what they said. Then `onepage.py build discovery/ledger.json Your_Business_On_One_Page.html --words discovery/first_words.json --next "Build my foundation" --why "This fills in the rest of your Business File in one go: a few questions, then your ideal client, your positioning and your offer on one page for you to review."` Tell them to open the page by double-clicking the file.
    **In Spanish,** add `--lang es` to both commands, with `--next "Construye mi base" --why "Esto llena el resto de tu Business File de una sola vez: unas preguntas y luego tu cliente ideal, tu posicionamiento y tu oferta en una página para que los revises."` The page is then in Spanish, and the check also reads Spanish numbers, claims and promises.
    **A physical shop:** `references/local-path.md` in `buildroom-os` gives the next step, here and in the close.
@@ -57,7 +57,7 @@ Keep it to about fifteen minutes. The page is the payoff: get to it. When it is 
  "skipped": ["1.tools"]}
 ```
 
-Source kinds: `member` (said or confirmed now; always `confirmed`) and `web` (from their page; `likely`). Fields: `1.what_i_do`, `1.who_i_serve`, `1.core_result`, `1.price`, `1.lead_sources`, `1.tools`, `1.booking`, `3.offer_name`, `3.structure`, `3.deliverables`, `3.guarantee`, `x.credentials`, `x.story`. Other keys: `stale`, `retired`, `absent` (only the member can say there is none), `guess_ok` (your wording they said yes to), top-level `skipped` (never asked again).
+Source kinds: `member` (said or confirmed now; always `confirmed`) and `web` (from their page; `likely`). Fields: `1.what_i_do`, `1.who_i_serve`, `1.core_result`, `1.price`, `1.lead_sources`, `1.tools`, `1.booking`, `3.offer_name`, `3.structure`, `3.deliverables`, `3.guarantee`, `x.credentials`, `x.story`, `x.goal` (question 10). Other keys: `stale`, `retired`, `absent` (only the member can say there is none), `guess_ok` (your wording they said yes to), top-level `skipped` (never asked again).
 
 ## The start of the Business File
 
@@ -83,6 +83,7 @@ Copy these lines exactly, then fill them in as step 7 says.
 - **Tools:** email platform: — · CRM: — · website/page builder: — · automation: —
 - **How someone books or buys (link if there is one):**
 - **Background and credentials:**
+- **What I want first** (the change they want in the next three months, in their words):
 - **A typical client result (the honest middle case, or "none yet"):**
 - **Never claim or promise:**
 - **Retired lines** (never used again in any output, by any session — e.g. a credibility story, a claim, an old offer; each one in quotation marks, separated by semicolons):

@@ -11,7 +11,7 @@ The research's production taxonomy (Motion's stack, Schwartz, Ehrenberg-Bass) tu
 | **Hook** | The angle's execution in the first glance or line | "I lost $14,000 to no-shows last year. Then I changed one email." |
 | **Format** | The vehicle | `photo-hook` static · `us-vs-them` · `quote-card` · founder video (later) |
 
-A **concept** is an angle plus a mechanic plus a format, as one picture-and-words idea. A **variant** keeps the concept and changes one execution element (hook, picture, ratio, colour, CTA wording). Give each concept a family ID (`C1`, `C2`, `C3`) and each variant an ID inside it (`C1-H2`). Never sell a variant as a new concept.
+A **concept** is an angle plus a mechanic plus a format, as one picture-and-words idea. A **variant** keeps the concept and changes one execution element (hook, picture, ratio, color, CTA wording). Give each concept a family ID (`C1`, `C2`, `C3`) and each variant an ID inside it (`C1-H2`). Never sell a variant as a new concept.
 
 ## The matrix (Phase 1)
 
@@ -35,7 +35,7 @@ How awareness sets the ad:
 
 | Stage | Lead with | Length | Typical hook tactic |
 |---|---|---|---|
-| Unaware | A situation they recognise | Short, story-led | Curiosity, problem call-out |
+| Unaware | A situation they recognize | Short, story-led | Curiosity, problem call-out |
 | Problem-aware | The problem in their words, and that it is solvable | Short to medium | Problem call-out, confession |
 | Solution-aware | Why this mechanism, not the others they tried | Medium; proof | Bold claim with proof, comparison |
 | Product-aware | Proof and the offer | Short; specifics | Offer, case result |
@@ -43,7 +43,7 @@ How awareness sets the ad:
 
 Cold paid traffic is mostly unaware to problem-aware. Retargeting is solution- to most aware.
 
-**Category entry points.** List two to four buying situations (why, when, where, with whom they go looking). These become settings and opening lines: "The Sunday night you realise Monday has no calls booked." Situations beat generic quality claims.
+**Category entry points.** List two to four buying situations (why, when, where, with whom they go looking). These become settings and opening lines: "The Sunday night you realize Monday has no calls booked." Situations beat generic quality claims.
 
 Mark the cells this cycle covers. The open cells are next month's brief.
 
@@ -79,7 +79,7 @@ Below the table, two lines: which concept you would put the most budget behind a
 ## Diversity check before showing the table
 
 - Do any two concepts share angle **and** mechanic? Merge or replace one.
-- Would the three ads look alike in the feed (same layout, same picture, same colour block)? Change one format or setting.
+- Would the three ads look alike in the feed (same layout, same picture, same color block)? Change one format or setting.
 - Have any of these angles already been tested (§18 learning library)? Then it is an iteration; say so.
 
 ## Meta and the matrix

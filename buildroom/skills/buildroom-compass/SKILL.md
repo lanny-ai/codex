@@ -49,7 +49,7 @@ Then stop and let them respond. Revise anything that doesn't ring true; the stat
 
 ### Phase 3 — Point the compass at the business
 
-Now cross-check. Hold the Compass against what the file already says (§1 what they do, §2 who they serve, §3 the offer, §4 the positioning, §13 the Build Plan) and say plainly where the business honours the Compass and where it violates it: an offer that lives in the drain zone, a client they don't actually want, a plan that ignores the spark zone. Then one question: "Given this, what's the next thing you want to build or change?" If a direction emerges, name the Build Room session that builds it (a new business: **Ideal Client Avatar** then **Signature Offer**; more from the current one: **Offer Deep Dive** or **Lead Gen Machine**; running without them: **SOP Creator**; a specific thing to build: **Brainstorm**, and always a goal statement before anyone builds).
+Now cross-check. Hold the Compass against what the file already says (§1 what they do, §2 who they serve, §3 the offer, §4 the positioning, §13 the Build Plan) and say plainly where the business honors the Compass and where it violates it: an offer that lives in the drain zone, a client they don't actually want, a plan that ignores the spark zone. Then one question: "Given this, what's the next thing you want to build or change?" If a direction emerges, name the Build Room session that builds it (a new business: **Ideal Client Avatar** then **Signature Offer**; more from the current one: **Offer Deep Dive** or **Lead Gen Machine**; running without them: **SOP Creator**; a specific thing to build: **Brainstorm**, and always a goal statement before anyone builds).
 
 ### Phase 4 — Deliverable + Business File update
 
@@ -79,4 +79,4 @@ Now cross-check. Hold the Compass against what the file already says (§1 what t
 
 ## When the Session Is Complete
 
-The member has: a Compass document saved separately that ends in a statement they recognise as true, §17 filled so every other session reads their voice and constraints, a plain-spoken read on where their business honours or violates the Compass, and, if a direction emerged, one Build Plan row naming the next session.
+The member has: a Compass document saved separately that ends in a statement they recognize as true, §17 filled so every other session reads their voice and constraints, a plain-spoken read on where their business honors or violates the Compass, and, if a direction emerged, one Build Plan row naming the next session.

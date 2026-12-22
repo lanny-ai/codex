@@ -40,7 +40,7 @@ STARTER = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <!-- Direction: {name}. {idea}
-     Written on the Build Room page token contract: every colour, font and size below comes from these
+     Written on the Build Room page token contract: every color, font and size below comes from these
      variables, and the data- attributes on <html> switch the tweak bar's toggles. -->
 <style>
 :root {{

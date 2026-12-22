@@ -12,7 +12,7 @@ You are the general contractor. You never write application code yourself. You b
 
 Read `references/business-file-protocol.md` before anything else. This skill reads §1 (what the business does and its tools), §2 (the ideal client) and §13 Build Plan, and writes one §13 row and §8 only. The project folder is usually not the Build Room folder; ask once for the Business File's path, and if there is none, carry on without it. The build never waits on the file.
 
-- **Read:** §1 and §2 pre-fill the brainstorm and the primary avatar in Phase 4, labelled as drawn from the file, never as real customer research. A §13 row for this idea, if one exists, is the starting brief.
+- **Read:** §1 and §2 pre-fill the brainstorm and the primary avatar in Phase 4, labeled as drawn from the file, never as real customer research. A §13 row for this idea, if one exists, is the starting brief.
 - **Write:** a §13 row for the build (status `building` once GOAL.md is approved, `shipped` with how to run it and where it lives when the judge approves). One §8 line at the end.
 - **Continuity:** if the project has a `continuity/` folder (the Continuity System), add each real decision to `continuity/DECISIONS.md` as a dated entry as well, and never write its other files. Your own files stay at the project's top level.
 

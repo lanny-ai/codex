@@ -230,6 +230,9 @@ def main():
     p1 = (op("build", led, page), page.read_text())[1]
     check("onepage: a side nobody has spoken for is drawn dashed and says so, and one thing is called one thing", p1.count("You have not said yet.") == 2 and p1.split("<header")[1].count("stroke-dasharray") > 2
           and "<h1>I walk dogs</h1>" in p1 and "one thing about your business" in p1 and "3 things" not in p1)
+    write([F(1, "1.what_i_do", "dog grooming. just me", "member", "said in session", "confirmed"), F(2, "x.goal", "8 more regulars by spring", "member", "said in session", "confirmed")])
+    p2 = (op("build", led, page), page.read_text())[1]
+    check("onepage: what they want first sits with what comes next, once, and counts as something they said", p2.count("8 more regulars by spring") == 1 and p2.index("What comes next") < p2.index("8 more regulars") and "<h1>Dog grooming. Just me.</h1>" in p2 and "2 things" in p2)
     write([F(1, "1.what_i_do", "I " + "sand and refinish old floors, " * 6, "member", "said in session", "confirmed")])
     check("onepage: a line too long to be a headline is kept whole in the picture, under the business's own name", (op("build", led, page), "<h1>Harbor Coaching, in your own words.</h1>" in page.read_text() and page.read_text().count("sand and refinish") == 6)[1])
     write(mine)
@@ -272,7 +275,7 @@ def main():
     FREF = (SCRIPT.parent.parent / "references/first-session.md").read_text() if (SCRIPT.parent.parent / "references/first-session.md").is_file() else ""
     check("skill: a new member's first session has its own file, reads their site first and ends with the page", FREF.startswith("# The first session: a new member's first fifteen minutes")
           and "Here is what I learned about your business" in FREF and "Never guess what a page does not say." in FREF and "Then ask once about the lines they did not mention" in FREF
-          and "No questions about a Business File." in FREF and "Only if they have something online:" in FREF and "never the empty template" in FREF and "No Compass, no second phrase" in FREF
+          and "No questions about a Business File." in FREF and "three months from now?" in FREF and "**What I want first**" in FREF and "never the empty template" in FREF and "No Compass, no second phrase" in FREF
           and "onepage.py build" in FREF and "`references/first-session.md`" in osk and "`references/first-session.md`" in QSK and "onepage.py" in QSK
           and "## The first session: a new member" not in QREF and "`references/first-session.md`" in QREF)
     check("first session: reads nothing else, and says so in the skill, the navigator and the file", "**Read nothing else.**" in FREF and "Read nothing else." in osk
@@ -281,7 +284,14 @@ def main():
           and "skip Phase 0" in QSK.split("You are the Magic Business Genie")[0] and "Never mention the Magic Business Genie, its 36 questions" in FREF
           and not any(re.search(r"genie|36", q, re.I) for q in re.findall(r'"([^"<>{}]{8,})"', FREF.split("## The ledger")[0])))
     check("first session: a first draft of the one-sentence description after three answers, from their words only, then refined",
-          "**A first draft after three answers.**" in FREF and "It adds no number, no result, no credential and no claim of its own." in FREF and "(the first draft, sharpened)" in FREF)
+          "**A first draft after three answers.**" in FREF and "It adds no number, no result, no credential and no claim of its own." in FREF and "`sentence` (the first draft, better now if it can be)" in FREF)
+    import importlib.util as iu
+    spec = iu.spec_from_file_location("onepage_words", OP)
+    om = iu.module_from_spec(spec)
+    spec.loader.exec_module(om)
+    tidy = om.tidy
+    check("page: their words print with capitals and apostrophes, and no word changed", tidy("mobile dog grooming. one van, just me") == "Mobile dog grooming. One van, just me." and tidy("theres a page but i never post") == "There's a page but I never post"
+          and tidy("acme.com is my site") == "acme.com is my site" and tidy("iPhone repair") == "iPhone repair" and tidy("$95 a visit") == "$95 a visit" and tidy("paseo perros. solo yo", "es") == "Paseo perros. Solo yo.")
     check("first session: Spanish speakers get the session and the page in Spanish", "the whole session is in Spanish" in FREF and "add `--lang es` to both commands" in FREF
           and '--next "Construye mi base"' in FREF)
     check("first session: the website only, and LinkedIn is never opened", "Never open LinkedIn" in FREF and "LinkedIn page" not in FREF)

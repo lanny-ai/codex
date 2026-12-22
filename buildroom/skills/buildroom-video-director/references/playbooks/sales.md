@@ -1,6 +1,6 @@
 # Playbook: sales
 
-**The job:** a video that moves a warm prospect to the decision: the sales video on an offer page, the offer explainer before a call, or a personalised video to one prospect. Judged on booked calls and closed deals, not views.
+**The job:** a video that moves a warm prospect to the decision: the sales video on an offer page, the offer explainer before a call, or a personalized video to one prospect. Judged on booked calls and closed deals, not views.
 
 ## Three formats
 
@@ -8,7 +8,7 @@
 |---|---|---|---|
 | **Sales video** | 3–15 min · 16:9 | Halbert: situation → the founder's real story → the problem behind the problem → the mechanism → the proof stack → the offer → the guarantee (exact) → real scarcity or none → the ask, twice | Top of the §5 offer page; the email after the opt-in |
 | **Offer explainer** | 60–120 s · 16:9 and 9:16 | Who it is for → what we do, step by step → what you get → the price if §3 shows it → the guarantee (exact) → the ask | The booking page, the confirmation email, the reminder sequence (§16) |
-| **Personalised prospect video** | 60–90 s · 16:9 (screen + face) | Their name and one specific public fact about their business → the gap noticed → what you'd do first → the ask (reply or book) | One prospect, sent in outreach (§14) or before a call (§15) |
+| **Personalized prospect video** | 60–90 s · 16:9 (screen + face) | Their name and one specific public fact about their business → the gap noticed → what you'd do first → the ask (reply or book) | One prospect, sent in outreach (§14) or before a call (§15) |
 
 ## Script rules
 
@@ -21,12 +21,12 @@
 - **One ask per placement.** The same explainer often goes to the booking page, the 9:16 feed and the confirmation email; the person in the email has already booked. Cut a placement version (a different last line and end card: "See you on the call" with what to prepare) rather than asking them to book again. List each placement in `videos.json` so the kit writes a row and UTM for each.
 - **Your part, in plain words.** Say the member's time cost as the offer states it ("one 90-minute call, then about 30 minutes a week"), never softened.
 
-## The personalised prospect video
+## The personalized prospect video
 
 - Public facts only: their website, their public posts, their reviews. Never anything private, scraped from a login, or guessed about their finances or health.
 - Screen recording of their site or their public page with the member's face in a corner (record with a free screen recorder), or the member to camera with one insert.
 - One specific observation, one suggestion, one ask. Under 90 s.
-- Personalised at scale only with real personalisation; never a generated face or voice pretending to be live.
+- Personalized at scale only with real personalization; never a generated face or voice pretending to be live.
 
 ## Shoot
 

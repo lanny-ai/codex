@@ -10,13 +10,13 @@ Usage
                          [--font "Arial"] [--body-pt 32] [--title-pt 44]
       One slide per entry in each segment's "slides" ({"title", "lines", "kind", "notes"}); a segment with no
       slides gets one title slide with its name. kinds: title, statement, list, quote, offer, chat, link.
-      The lower right quarter of every slide is kept clear for the presenter's video. --accent colours titles
+      The lower right quarter of every slide is kept clear for the presenter's video. --accent colors titles
       only, and is refused (exit 2) unless it reaches 4.5:1 against the background. --body-pt below 28 or
       --title-pt below 40 is refused. Prints a JSON summary.
   slide_builder.py inspect DECK.pptx [--json]
-      Per slide: the smallest type, the lowest text-to-background contrast (when both colours are set in the
+      Per slide: the smallest type, the lowest text-to-background contrast (when both colors are set in the
       slide), the words, and the problems: type under 24pt (must), under 28pt body or 40pt title (should),
-      contrast under 4.5:1 (must) or 7:1 (should), more than 25 words (should). Text whose size or colour is
+      contrast under 4.5:1 (must) or 7:1 (should), more than 25 words (should). Text whose size or color is
       not set in the slide itself (inherited from a theme or layout) is listed as "not set: check by eye".
       Exit 0 when no must-level problem, 1 when there is one, 2 when the file cannot be read.
 
@@ -36,7 +36,7 @@ MIN_PT, BODY_PT, TITLE_PT = 24, 28, 40
 MIN_CONTRAST, TARGET_CONTRAST, MAX_WORDS = 4.5, 7.0, 25
 
 
-# ---------------------------------------------------------------- colour
+# ---------------------------------------------------------------- color
 
 def lum(hexc):
     r, g, b = (int(hexc[i:i + 2], 16) / 255 for i in (0, 2, 4))
@@ -376,7 +376,7 @@ def inspect(path):
                 probs.append(("should", f"{words} words (aim for {MAX_WORDS} or fewer: one idea a slide)"))
             if unset_size or unset_colour:
                 probs.append(("note", f"not set in the slide: {unset_size} text run(s) without a size, "
-                                      f"{unset_colour} without a colour or background; check by eye"))
+                                      f"{unset_colour} without a color or background; check by eye"))
             must += sum(1 for l, _ in probs if l == "must")
             should += sum(1 for l, _ in probs if l == "should")
             all_pt += [p for p, _ in sizes]

@@ -55,7 +55,7 @@ Read these before member-facing work, in this order:
 - **Live** ("we start tomorrow", "it's day 1 tonight", "it's day 2"): the day's run sheet, the night-before email, today's moderator links, the numbers to log tonight.
 - **Partners** ("launch partners", "get people to promote my launch"): `launch-partners.md`, from the partner list to the deals in writing.
 - **Debrief** ("how did my launch do"): the tracker report, the ranked leaks, what to protect, the Obsidian write-back and §20.
-- **Demo** ("show me how the event launcher works"): a short labelled walkthrough on the member's file or an obviously hypothetical business: the math, one belief, one invitation email, one run-sheet hour, the gate. Nothing written to the Business File; any tracker made for it uses `init --test` so its numbers never count as history; say once it was a demo.
+- **Demo** ("show me how the event launcher works"): a short labeled walkthrough on the member's file or an obviously hypothetical business: the math, one belief, one invitation email, one run-sheet hour, the gate. Nothing written to the Business File; any tracker made for it uses `init --test` so its numbers never count as history; say once it was a demo.
 
 ## Session Flow
 

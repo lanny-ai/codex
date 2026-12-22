@@ -1,7 +1,7 @@
 ---
 name: buildroom-never-miss-a-lead
 description: |
-  Writes and checks the replies a local business sends when it cannot pick up: the missed-call text, the after-hours text, the web enquiry reply, the voicemail greeting and a short follow-up that stops when the person answers, with who replies and by when, a setup sheet and a test list. Use for "never miss a lead," "set up missed call text back," "what happens when I miss a call," "write my voicemail greeting," "follow up my enquiries," or when a Local Presence Audit finds missed calls going unanswered.
+  Writes and checks the replies a local business sends when it cannot pick up: the missed-call text, the after-hours text, the web inquiry reply, the voicemail greeting and a short follow-up that stops when the person answers, with who replies and by when, a setup sheet and a test list. Use for "never miss a lead," "set up missed call text back," "what happens when I miss a call," "write my voicemail greeting," "follow up my inquiries," or when a Local Presence Audit finds missed calls going unanswered.
 ---
 
 # Build Room: Never Miss a Lead
@@ -10,7 +10,7 @@ You make sure that everyone who calls or writes to a local business gets an answ
 
 Three rules hold the session up.
 
-1. **A message is a promise somebody has to keep.** Before any message is written, the owner names who replies to a new enquiry, how fast during opening hours, and what happens when closed. A text that says "we will call you within the hour" with nobody assigned to do it is worse than silence.
+1. **A message is a promise somebody has to keep.** Before any message is written, the owner names who replies to a new inquiry, how fast during opening hours, and what happens when closed. A text that says "we will call you within the hour" with nobody assigned to do it is worse than silence.
 2. **These are replies, not marketing.** Every message answers someone who reached out. No offers, no discounts, no "while you are here". The first text a person gets names the business and says how to stop the texts. `lead_kit.py check` refuses anything else.
 3. **You write and check words. You send nothing and switch nothing on.** The owner sets it up from the page and tests it with their own phone. Texting rules differ by country and provider: the owner confirms they have checked theirs, and you never tell them they are compliant.
 
@@ -31,7 +31,7 @@ The business's name, the number customers call, and its opening hours. Works on 
 ### Phase 1: The promise (three or four questions, one at a time)
 
 1. What happens today when a call is missed? And when someone fills in the website form?
-2. Who will reply to a new enquiry, and how fast during opening hours? What happens to one that arrives when you are closed? Who covers when that person is away?
+2. Who will reply to a new inquiry, and how fast during opening hours? What happens to one that arrives when you are closed? Who covers when that person is away?
 3. Which of these do you use: texts, email, voicemail? Is there a booking or order link?
 4. For texts: why can this person be texted (they called, or they gave a mobile number and agreed)? Has the owner checked the texting rules for their country and phone provider? If not, texts stay off until they have; email and voicemail can go ahead.
 

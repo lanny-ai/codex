@@ -10,7 +10,7 @@ Reconstructed from the Build Room session of 2026-07-08 (host Lanny Morton, AI M
 
 "Just know that this is a one-time setup. And then once you've done this one time, you essentially have a little magic wand." [00:24:06] "Once you do this once, you'll never have to do it again, unless you get a new domain." [02:22:46]
 
-The proof story: seventy-five personalised dossier pages plus an index page and a QR code, generated and published from a phone in about five minutes [00:04:22–00:06:22].
+The proof story: seventy-five personalized dossier pages plus an index page and a QR code, generated and published from a phone in about five minutes [00:04:22–00:06:22].
 
 ## What worked on the call
 

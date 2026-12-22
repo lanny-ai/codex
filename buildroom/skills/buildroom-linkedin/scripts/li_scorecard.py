@@ -326,7 +326,7 @@ def problems(c, li, manual, prev):
 
 
 def diagnose(c, li, manual, prev):
-    """The top 3 problems, the first labelled as the one change for the week; "On track" only when every target is met."""
+    """The top 3 problems, the first labeled as the one change for the week; "On track" only when every target is met."""
     notes = problems(c, li, manual, prev)
     if not notes:
         return ["On track this week: every starter target met. Keep the routine; review the four-week trend before changing anything."]

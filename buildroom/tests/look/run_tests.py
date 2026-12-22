@@ -250,6 +250,10 @@ def wired(w):
     check("Ops Dashboard: reads the guide and makes the page at the end, only there", ops.count("references/page-guide.md") == 1 and ops.index("Phase 6") < ops.index("references/page-guide.md") < ops.index("Update the Business File per the protocol") and "never estimated" in ops and "`scores`" in ops)
     blank = dict(EX["scores"], picture={"block": "scores", "scores": [{"name": "Quotes sent", "goal": 10, "better": "higher", "owner": "Tess"}, {"name": "Redo visits", "goal": 2, "better": "lower", "history": [1, None, 3], "owner": "Marco"}]})
     h = sp.build(blank)
+    sell = dict(blank, **{"for": "customer"}, picture={"block": "stack", "price": 3000, "layers": [{"obstacle": "No one to ask", "name": "A weekly call"}, {"obstacle": "Email", "name": "An inbox routine"}]}, sections=[{"block": "text", "title": "How to start", "text": "Call me."}])
+    check("a priced page for buyers with no way to say yes is pointed out, and a phone, email or link settles it", any("no way to say yes" in x for x in sp.check(sell)[1])
+          and not any("no way to say yes" in x for t in ("Call (614) 555-0148.", "Write to me@example.com.") for x in sp.check(dict(sell, sections=[{"block": "text", "title": "How to start", "text": t}]))[1]))
+    check("a buyer's page draws its blocks in the brand's own color, and the owner's page does not", "--slab:" in sp.build(sell, sp.brand()) and "--slab:" not in h)
     check("Ops Dashboard: a first week with blanks is a page too, and the blank stays blank", not sp.check(blank)[0] and h.count("No number yet") == 1 and "10" in h)
 
 

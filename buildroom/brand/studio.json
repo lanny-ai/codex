@@ -765,7 +765,7 @@
     },
     {
       "file": "buildroom/skills/buildroom-agent-forge/references/agent-forge-guide.md",
-      "find": "- Whether \"refine an existing\" and the community catalogue were ever built: no evidence after 08-03.\n",
+      "find": "- Whether \"refine an existing\" and the community catalog were ever built: no evidence after 08-03.\n",
       "to": "",
       "count": 1,
       "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."

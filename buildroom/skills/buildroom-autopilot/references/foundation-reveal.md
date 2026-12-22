@@ -49,7 +49,7 @@ Leave out any field you cannot fill honestly. The page shows it under "Still ope
 
 A decision of "none" is shown as itself: `guarantee` with the value `None`, tagged confirmed.
 
-An avatar name, a tagline, a pitch and a positioning statement are judgement and may be drafted. `belief` and `urgency` come from a session the member runs later, so they are normally left open.
+An avatar name, a tagline, a pitch and a positioning statement are judgment and may be drafted. `belief` and `urgency` come from a session the member runs later, so they are normally left open.
 
 ## Build it
 
@@ -70,7 +70,7 @@ Say very little. Something like:
 >
 > At the bottom, mark each part "Looks right" or "Change this", tick **Go ahead** when you are ready for me to save it to your Business File, press **Copy my review**, and paste it here. I will not go further until you say go.
 
-Do not summarise the page in the chat, do not tell them it is good, and do not ask a question. Let them read it.
+Do not summarize the page in the chat, do not tell them it is good, and do not ask a question. Let them read it.
 
 ## After the review
 

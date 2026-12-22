@@ -206,7 +206,7 @@ def caption_lines(words, max_chars=26, max_lines=2, max_dur=3.4, min_dur=0.7, en
             sid.append(n_s)
     dur = lambda g: g[-1]["end"] - g[0]["start"]
     fits = lambda g: _fits([w["w"] for w in g], max_chars)
-    # a cue shorter than min_dur cannot be read. Merge it into a neighbour from the same sentence when
+    # a cue shorter than min_dur cannot be read. Merge it into a neighbor from the same sentence when
     # the pair fits two lines; otherwise move the break between them so both last min_dur. A cue never
     # takes words from another sentence ("leak. It's free," reads as one thought); a short cue that
     # cannot be fixed is held on screen a little longer below.

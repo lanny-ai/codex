@@ -270,7 +270,7 @@ def brand(path="plain", ground="own", name=""):
     """A theme for pages a customer, prospect or audience will see: the owner's Brand Kit, or a plain one when there is none.
     ground "reverse" uses the kit's other ground. Raises ValueError, in words the owner can act on, when the kit cannot be read."""
     if str(path) == "plain":
-        t = {"color": {"bg": "#ffffff", "surface": "#f4f5f6", "ink": "#171a1f", "muted": "#59616b", "accent": "#2c4358", "accent_ink": "#ffffff", "line": "#d9dde1"}, "radius_px": 8}
+        t = {"color": {"bg": "#ffffff", "surface": "#f4f5f6", "ink": "#171a1f", "muted": "#59616b", "accent": "#17456b", "accent_ink": "#ffffff", "line": "#d9dde1"}, "radius_px": 8}
     else:
         try:
             t = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -306,7 +306,10 @@ def brand(path="plain", ground="own", name=""):
 
 def tokens_css(t):
     v = lambda d: ";".join(f"{k}:{x}" for k, x in d.items())
-    return (f'{t["faces"]}:root{{{v(t["screen"])};--tone:var({"--mint" if not t["kit"] else "--cyan"});--fb:{t["body"]};--fh:{t["head"]};--wh:{t["weight"]};--tight:{t["tight"]};--r:{t["radius"]};--r2:{t["radius2"]};--scheme:{t["scheme"]}}}{"*{font-synthesis-weight:none}" if t["kit"] else ""}'
+    solid = ""
+    if t["kit"] and t["scheme"] == "light":          # on a light page a tinted block looks washed out: blocks are the brand's own color, with the text color that reads on it
+        solid = f';--slab:linear-gradient(100deg,var(--fill),color-mix(in srgb,var(--fill) 84%,{"#000" if light_of(t["screen"]["--onfill"]) > .4 else "#fff"}));--slabt:var(--onfill)'
+    return (f'{t["faces"]}:root{{{v(t["screen"])};--tone:var({"--mint" if not t["kit"] else "--cyan"});--fb:{t["body"]};--fh:{t["head"]};--wh:{t["weight"]};--tight:{t["tight"]};--r:{t["radius"]};--r2:{t["radius2"]};--scheme:{t["scheme"]}{solid}}}{"*{font-synthesis-weight:none}" if t["kit"] else ""}'
             f'@media print{{:root{{{v(t["paper"])}}}.hero{{{v(t["inked"])}}}}}')
 
 

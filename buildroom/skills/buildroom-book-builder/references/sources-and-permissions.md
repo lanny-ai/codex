@@ -23,14 +23,14 @@ Three cautions:
 |---|---|---|
 | `own` | the author's own stories, talks, articles, frameworks | not needed |
 | `transcript` | a recording of the author teaching or being interviewed | not needed for the author's own words; other people on the recording are third parties |
-| `client` | a client's story or result | **must be documented**, or the story is anonymised so the person can't be recognised |
+| `client` | a client's story or result | **must be documented**, or the story is anonymized so the person can't be recognized |
 | `public` | a published study, book, article or quotation | cite it; see quoting below |
 
 Put text files in `book/<slug>/sources/` so the checks can read them. For a client story, prefer one already in the Proof Engine's proof bank, with its class and permission.
 
 ## Permissions, in plain words (not legal advice; US basics only)
-- **Client stories and identifiable people.** Get written permission. Changing a name doesn't protect the author if the person is still recognisable from the details. Being true isn't a defence against a privacy claim.
-- **Record it:** `--permission "documented: signed release 2026-10-02"`, or `--permission "anonymised: trade, town and figures changed"` when the person can't be recognised. The gate blocks every client source in the packet whose permission starts with neither word, whether or not a chapter plans to use it. Change one with `book_plan.py source set --id S-003 --permission "documented: …"`, and take out a source the book won't use with `book_plan.py source remove --id S-003`. IDs are never reused.
+- **Client stories and identifiable people.** Get written permission. Changing a name doesn't protect the author if the person is still recognizable from the details. Being true isn't a defense against a privacy claim.
+- **Record it:** `--permission "documented: signed release 2026-10-02"`, or `--permission "anonymized: trade, town and figures changed"` when the person can't be recognized. The gate blocks every client source in the packet whose permission starts with neither word, whether or not a chapter plans to use it. Change one with `book_plan.py source set --id S-003 --permission "documented: …"`, and take out a source the book won't use with `book_plan.py source remove --id S-003`. IDs are never reused.
 - **Quoting other authors.** There's no safe word count. Short quotations for comment are usually fine; song lyrics and poetry need clearance even for a line; an epigraph is a quotation like any other. Every quotation needs its exact wording and source in the packet.
 - **Criticism of a named person or company** can be defamation if it states something false as fact. Stick to what the author can document, or leave the name out.
 - **Health, money and legal claims.** State them as the author's experience, not as advice or a promise. "Results may vary" doesn't cure an income claim. These chapters go to a qualified specialist for review; the skill never gives legal or medical clearance.

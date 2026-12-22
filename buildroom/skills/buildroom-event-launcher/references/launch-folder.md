@@ -21,4 +21,4 @@
 | `debrief.md` | You, with the member | The two-pass debrief, the three leaks and fixes, what to protect, lessons; then `launch_tracker.py obsidian --vault …` |
 | `webinar/` | The **Webinar Builder** | The talk (`webinar.json`, `script.md`, `speaker-notes.md`, `moderator-sheet.md`, `qa-bank.md`), `slides.pptx`, `registration-page.md`, `offer-summary.md`, `check.md`, `rehearsals/`, `runs/`; a bootcamp keeps `webinar/day-N/` per day. It reads `close.md`, `belief.md` and `proof-bank.md` and adds its day to `runsheet.json` |
 
-A tracker made for a demo or a practice run uses `init --test`, so its numbers are labelled TEST and never read as history.
+A tracker made for a demo or a practice run uses `init --test`, so its numbers are labeled TEST and never read as history.

@@ -6,7 +6,7 @@
 
 > hours a week × how teachable it is (1 only the owner can, 5 anyone trained could) × how written down it is (1 in the owner's head, 5 someone could follow it today)
 
-It favours work that takes real time, that someone else could do, and that is already written down. It prints a first step for each:
+It favors work that takes real time, that someone else could do, and that is already written down. It prints a first step for each:
 
 | What the numbers say | First step |
 |---|---|

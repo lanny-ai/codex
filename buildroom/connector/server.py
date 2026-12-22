@@ -655,7 +655,7 @@ class App:
 
     def handle(self, key, msg, base=None, lang="en", conv=None):
         """Handle one JSON-RPC message. Returns (http_status, response_or_None). lang ("en" or "es") is for refusals.
-        A key that is not recognised (an old link, or one typed wrong) can connect and list the tools, and every tool call
+        A key that is not recognized (an old link, or one typed wrong) can connect and list the tools, and every tool call
         says what to do, so the member hears it from their assistant in plain words instead of a bare error.
         conv is the conversation tag from conv_tag(), written on this message's usage line when there is one."""
         self._ctx.conv = conv
@@ -1121,7 +1121,7 @@ def make_handler(app):
                 return self._send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
             if isinstance(msg, list):
                 return self._send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Batches are not supported"}})
-            # A key that is not recognised (an old link after a new one was made, or one typed wrong) can still connect,
+            # A key that is not recognized (an old link after a new one was made, or one typed wrong) can still connect,
             # and every tool call says what to do, so the member hears it in plain words from their assistant. A bare 401
             # here made apps show a sign-in error the member could not act on. Nothing is served to such a key.
             status, resp = app.handle(key, msg, self._base(), self._lang(), conv_tag(self.headers.get("Mcp-Session-Id")))

@@ -9,10 +9,10 @@ Not legal advice; the director reviews for these checks and says so. Regulated o
 | **FTC Consumer Review and Testimonial Rule (16 CFR 465)** | No fake or AI-generated testimonials, no reviews from people without real experience; civil penalties up to about $53,088 per violation † | Testimonials only from real, consented clients, edited without changing meaning |
 | **FTC Endorsement Guides** | Material connections disclosed; typical results not misrepresented | A paid or comped client says so on screen; best-case results carry their context |
 | **New York synthetic performer law** (effective June 2026 †) | Conspicuous disclosure when an ad features an AI-created human not based on a real person | No generated person as the hero; any generated person → on-screen "Includes AI-generated imagery" in every ratio |
-| **EU AI Act Article 50** (from August 2026 †) | Deepfakes labelled at first exposure | The same label; provenance metadata kept |
+| **EU AI Act Article 50** (from August 2026 †) | Deepfakes labeled at first exposure | The same label; provenance metadata kept |
 | **Platforms** (Meta, YouTube, TikTok) | Disclosure of realistic synthetic content; TikTok reads C2PA; political and social-issue ads have their own rules | Answer each platform's AI questions truthfully at upload; never strip metadata; refuse political and issue videos |
 | **Likeness and voice** (state digital-replica and voice laws †) | A face or voice clone needs permission | Written consent before any avatar twin or voice clone, with scope and how to revoke |
-| **Music copyright** | A track needs a licence for this use (ads and commercial content often need more than a personal licence) | Licensed library, the platform's commercial library, or generated music with commercial terms; the licence noted in the disclosure sheet |
+| **Music copyright** | A track needs a license for this use (ads and commercial content often need more than a personal license) | Licensed library, the platform's commercial library, or generated music with commercial terms; the license noted in the disclosure sheet |
 
 ## G4 checklist (per video)
 
@@ -20,10 +20,10 @@ Not legal advice; the director reviews for these checks and says so. Regulated o
 2. **Guarantees word for word** from §3, including when the clock starts and what it covers, signed off by the member.
 3. **Approximations keep their qualifier** ("about 30 minutes a week").
 4. **No synthetic customer, testimonial, rating or result.** A generated scene is never presented as a client's office, work or outcome.
-5. **Testimonials verbatim and in context:** cut for length, never for meaning; atypical results labelled; the client's consent covers ads, the name and role shown, and the platforms.
-6. **Consent on file** for every recognisable person and for the member's likeness and voice (§19), and for any avatar twin (scope, date, revocation).
+5. **Testimonials verbatim and in context:** cut for length, never for meaning; atypical results labeled; the client's consent covers ads, the name and role shown, and the platforms.
+6. **Consent on file** for every recognizable person and for the member's likeness and voice (§19), and for any avatar twin (scope, date, revocation).
 7. **AI label** on screen in every ratio whenever a generated person appears; listed in the disclosure sheet for every video with generated footage.
-8. **Music licensed** for this use; the licence named.
+8. **Music licensed** for this use; the license named.
 9. **No deceptive interface:** fake notifications, play buttons, DMs or system alerts.
 10. **The destination keeps the promise:** the CTA's offer and terms match the page.
 11. **Not political, election or social-issue.**
@@ -40,4 +40,4 @@ Scope (which videos, which platforms), the provider, that the voice and face may
 
 ## The disclosure sheet
 
-Built by `review_video.py kit`: per video, the generated footage (asset, provider, model), real people and their consent, the AI label, the music and its licence, the claims and their proof, the review verdicts. When uploading: answer the platform's AI-content questions truthfully and keep the original generated files.
+Built by `review_video.py kit`: per video, the generated footage (asset, provider, model), real people and their consent, the AI label, the music and its license, the claims and their proof, the review verdicts. When uploading: answer the platform's AI-content questions truthfully and keep the original generated files.

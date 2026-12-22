@@ -18,8 +18,8 @@ Each concept passes only when:
 - The **angle fits in one phrase** and is reused, not reinvented, across its hooks.
 - It **survives a change of format** (it would work as a quote card, a notes list or a founder video).
 - A reviewer would call the **insight non-obvious** for this market.
-- It **differs from the other concepts this cycle, and from the last ten tested** (from §18 / the learning library), on at least one of persona, angle, mechanic, format, setting. Same angle with a new colour or headline is a variant, not a concept.
-- Its **proof exists in the vault** by ID, or it is labelled a blueprint.
+- It **differs from the other concepts this cycle, and from the last ten tested** (from §18 / the learning library), on at least one of persona, angle, mechanic, format, setting. Same angle with a new color or headline is a variant, not a concept.
+- Its **proof exists in the vault** by ID, or it is labeled a blueprint.
 
 Then score the survivors on the Cannes Direct weights: **idea 30, strategy 20, execution 20, predicted impact 30**, each with one sentence of reasoning. The score ranks; it does not certify.
 
@@ -47,7 +47,7 @@ Every line passes:
 - **Legible at phone size in every ratio,** 9:16 included: no body text below the renderer's 30 px floor; if a slot sits at the floor, cut words.
 - **No model-rendered price, URL, terms or headline.** Every word matches the copy manifest exactly.
 - People: the face is the member's real photo, identity intact; no generated person as the hero; any generated background figure is clearly secondary and disclosed.
-- Plates: plausible light, contact, scale and materials; no waxy surfaces, impossible geometry, phantom text, warped hands, stray logos; local colour kept (no orange/teal wash).
+- Plates: plausible light, contact, scale and materials; no waxy surfaces, impossible geometry, phantom text, warped hands, stray logos; local color kept (no orange/teal wash).
 - Hierarchy: one dominant message, one proof focus, one CTA; contrast at least 4.5:1 for body text and 3:1 for large text.
 - The three ratios are **recomposed**, not cropped blindly.
 
@@ -68,7 +68,7 @@ Required for G3 and G4. Give the reviewer, in a fresh context: the brief, the co
 
 The reviewer returns, per ad: G3 verdict, G4 verdict, and for each issue the file, region, defect, consequence, severity and smallest repair; plus what it could not inspect. A reviewer that saw only prompts or thumbnails cannot pass anything.
 
-Where the host has no subagents, run a labelled fresh-context review pass: re-read only the inputs above, review, and say in the record that the review was not independent.
+Where the host has no subagents, run a labeled fresh-context review pass: re-read only the inputs above, review, and say in the record that the review was not independent.
 
 ## Repairs
 

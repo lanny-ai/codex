@@ -23,6 +23,7 @@ _One file. Every Build Room session reads it before asking you anything, and upd
 - **Tools:** email platform: — · CRM: — · website/page builder: — · automation: —
 - **How someone books or buys (link if there is one):**
 - **Background and credentials:**
+- **What I want first** (the change they want in the next three months, in their words):
 - **A typical client result (the honest middle case, or "none yet"):**
 - **Never claim or promise:**
 - **Retired lines** (never used again in any output, by any session — e.g. a credibility story, a claim, an old offer; each one in quotation marks, separated by semicolons):

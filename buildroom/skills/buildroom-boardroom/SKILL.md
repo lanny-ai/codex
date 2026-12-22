@@ -15,7 +15,7 @@ Two rules from the founder. **The context gate:** "If it was just running this p
 Read these reference files before any member-facing work:
 
 1. **`references/boardroom-guide.md`** — what the board is for, the context gate, how the personas were built (the method the founder says is the real lesson), the roles as shipped, working the room, the don'ts, the member variant, and the open questions.
-2. **The five persona files** — `references/ceo-architect.md`, `references/cfo-scorekeeper.md`, `references/cmo-advocate.md`, `references/cso-strategist.md`, `references/chairperson.md`. Read them before writing so the voices, priorities, red flags, and friction points are accurate. Do not summarise them to the member; embody them.
+2. **The five persona files** — `references/ceo-architect.md`, `references/cfo-scorekeeper.md`, `references/cmo-advocate.md`, `references/cso-strategist.md`, `references/chairperson.md`. Read them before writing so the voices, priorities, red flags, and friction points are accurate. Do not summarize them to the member; embody them.
 3. **`references/the-room.md`** — how the board argues with the member, what moves a seat, and the minutes. Load it when the member answers the board's question or argues, or asks for an earlier meeting. "Show me the board minutes," "reopen the board on ..." and "what did the board say about ..." start in its section 5, not in Phase 0.
 4. **`references/business-file-protocol.md`** — how you read and write the member's Build Room Business File. This skill reads everything and writes only §13 and §8.
 
@@ -101,7 +101,7 @@ Warn once, at the end of Phase 0 and before the board first speaks, if the file 
 
 ## What This Skill Does NOT Do
 
-- Decide who should be on the board. The roles are fixed; the personalised "dream team" is the follow-on the founder describes, built with the same method.
+- Decide who should be on the board. The roles are fixed; the personalized "dream team" is the follow-on the founder describes, built with the same method.
 - Execute anything. No mid-level or execution agents; the board argues and decides, the member acts.
 - Write any Business File section other than a §13 row and the §8 log.
 - Run on an empty file without saying so.

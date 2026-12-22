@@ -247,7 +247,7 @@ def brand(path="plain", ground="own", name=""):
     """A theme for pages a customer, prospect or audience will see: the owner's Brand Kit, or a plain one when there is none.
     ground "reverse" uses the kit's other ground. Raises ValueError, in words the owner can act on, when the kit cannot be read."""
     if str(path) == "plain":
-        t = {"color": {"bg": "#ffffff", "surface": "#f4f5f6", "ink": "#171a1f", "muted": "#59616b", "accent": "#2c4358", "accent_ink": "#ffffff", "line": "#d9dde1"}, "radius_px": 8}
+        t = {"color": {"bg": "#ffffff", "surface": "#f4f5f6", "ink": "#171a1f", "muted": "#59616b", "accent": "#17456b", "accent_ink": "#ffffff", "line": "#d9dde1"}, "radius_px": 8}
     else:
         try:
             t = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -283,7 +283,10 @@ def brand(path="plain", ground="own", name=""):
 
 def tokens_css(t):
     v = lambda d: ";".join(f"{k}:{x}" for k, x in d.items())
-    return (f'{t["faces"]}:root{{{v(t["screen"])};--tone:var({"--mint" if not t["kit"] else "--cyan"});--fb:{t["body"]};--fh:{t["head"]};--wh:{t["weight"]};--tight:{t["tight"]};--r:{t["radius"]};--r2:{t["radius2"]};--scheme:{t["scheme"]}}}{"*{font-synthesis-weight:none}" if t["kit"] else ""}'
+    solid = ""
+    if t["kit"] and t["scheme"] == "light":          # on a light page a tinted block looks washed out: blocks are the brand's own color, with the text color that reads on it
+        solid = f';--slab:linear-gradient(100deg,var(--fill),color-mix(in srgb,var(--fill) 84%,{"#000" if light_of(t["screen"]["--onfill"]) > .4 else "#fff"}));--slabt:var(--onfill)'
+    return (f'{t["faces"]}:root{{{v(t["screen"])};--tone:var({"--mint" if not t["kit"] else "--cyan"});--fb:{t["body"]};--fh:{t["head"]};--wh:{t["weight"]};--tight:{t["tight"]};--r:{t["radius"]};--r2:{t["radius2"]};--scheme:{t["scheme"]}{solid}}}{"*{font-synthesis-weight:none}" if t["kit"] else ""}'
             f'@media print{{:root{{{v(t["paper"])}}}.hero{{{v(t["inked"])}}}}}')
 
 
@@ -467,13 +470,13 @@ LABELS_ES = {"sentence": ("En una frase", "Para cuando alguien te pregunta a qu�
              "bio": ("Una biografía corta", "Para un perfil o donde alguien pregunte por ti.")}
 PLAIN_ES = {"3.deliverables": "Lo que recibe un cliente", "2.pains": "Lo que les cuesta", "2.profile": "Mi mejor cliente", "2.dream": "Lo que quieren",
             "2.trigger": "Lo que los hace actuar", "2.objections": "Por qué dudan", "2.negative": "A quién no atiendo", "3.structure": "Cómo funciona el trabajo",
-            "1.price": "Precio", "1.booking": "Cómo se agenda o se compra", "x.credentials": "Mi experiencia", "x.story": "Por qué empecé", "1.lead_sources": "Cómo me encuentran",
+            "1.price": "Precio", "1.booking": "Cómo se agenda o se compra", "x.credentials": "Mi experiencia", "x.goal": "Lo que quiero primero", "x.story": "Por qué empecé", "1.lead_sources": "Cómo me encuentran",
             "3.promise": "Mi promesa", "4.alternative": "Qué harían sin mí", "3.typical_result": "Un resultado típico", "3.offer_name": "Mi oferta", "1.tools": "Herramientas",
             "3.guarantee": "Garantía"}
 # The ledger's labels are written for the session. These are written for the member.
 PLAIN = {"3.deliverables": "What a client receives", "2.pains": "What they struggle with", "2.profile": "My best client", "2.dream": "What they want",
          "2.trigger": "What makes them act", "2.objections": "Why they hesitate", "2.negative": "Who I turn away", "3.structure": "How the work runs",
-         "1.price": "Price", "1.booking": "How someone books", "x.credentials": "My background", "x.story": "Why I started", "1.lead_sources": "How people find me",
+         "1.price": "Price", "1.booking": "How someone books", "x.credentials": "My background", "x.goal": "What I want first", "x.story": "Why I started", "1.lead_sources": "How people find me",
          "3.promise": "My promise", "4.alternative": "What they would do without me", "3.typical_result": "A typical result", "3.offer_name": "My offer", "1.tools": "Tools"}
 
 
@@ -481,6 +484,18 @@ def label(key, lang="en"):
     if lang == "es" and key in PLAIN_ES:
         return PLAIN_ES[key]
     return PLAIN.get(key, dz.FIELD[key][2])
+
+
+SLIPS = {"thats": "that's", "theres": "there's", "dont": "don't", "cant": "can't", "didnt": "didn't", "doesnt": "doesn't", "isnt": "isn't", "im": "I'm", "ive": "I've", "youre": "you're", "theyre": "they're"}
+
+
+def tidy(text, lang="en"):
+    """Their words as they would print them: capitals and missing apostrophes only. No word is added, dropped or changed."""
+    s = " ".join(str(text).split())
+    if lang != "es":
+        s = re.sub(r"(?<![\w.'’/@-])(?:i|" + "|".join(SLIPS) + r")(?![\w'’/@-]|\.\w)", lambda m: SLIPS.get(m[0], "I"), s)
+    s = re.sub(r"(^|(?<![\s.]\w)[.!?]\s+)([a-záéíóúñü])(?=[a-záéíóúñü'’]*(?:[\s,;:!?-]|\.?$|\.\s))", lambda m: m[1] + m[2].upper(), s)
+    return s + "." if re.search(r"[.!?]\s", s) and s[-1].isalnum() else s
 
 
 def own(d, key):
@@ -624,7 +639,7 @@ def build(d, words=None, next_phrase="", why="", lang="en"):
     t = PAGE["es" if lang == "es" else "en"]
     labels = LABELS_ES if lang == "es" else LABELS
     name = str(d.get("subject") or ("Tu negocio" if lang == "es" else "Your business"))
-    said_, (do, who, get) = {k: str(dz.best(own(d, k))["value"]) for k in HEAD if own(d, k)}, HEAD
+    said_, (do, who, get) = {k: tidy(dz.best(own(d, k))["value"], lang) for k in HEAD if own(d, k)}, HEAD
     # Their own line for what they do is the headline. With no such line, or one too long to be a headline, their name is.
     lead = do in said_ and len(said_[do]) <= 120
     side = lambda k, c: f'<div class="{c}"><h2>{E(t["head"][k])}</h2>' + (f"<p>{E(said_[k])}</p>" if k in said_ else f'<p class="no">{E(t["unsaid"])}</p>') + "</div>"      # noqa: E731
@@ -645,14 +660,14 @@ def build(d, words=None, next_phrase="", why="", lang="en"):
     for title, keys in dz.INTERVIEW:
         rows = []
         for key in keys:
-            if key in HEAD:
+            if key in HEAD or key == "x.goal":
                 continue
             fs = own(d, key)
             if not fs:
                 continue
             shown.add(key)
             mine = lambda f: t["mine"] if f.get("guess_ok") else ""  # noqa: E731
-            vals = list(dict.fromkeys((t["none"] if f.get("absent") else str(f["value"])) + mine(f) for f in (fs if dz.FIELD[key][4] else [dz.best(fs)])))
+            vals = list(dict.fromkeys((t["none"] if f.get("absent") else tidy(f["value"], lang)) + mine(f) for f in (fs if dz.FIELD[key][4] else [dz.best(fs)])))
             body = f"<p>{E(vals[0])}</p>" if len(vals) == 1 else "<ul>" + "".join(f"<li>{E(v)}</li>" for v in vals) + "</ul>"
             rows.append(f"<div><dt>{E(label(key, lang))}</dt><dd>{body}</dd></div>")
         if rows:
@@ -661,7 +676,10 @@ def build(d, words=None, next_phrase="", why="", lang="en"):
     skipped = set(d.get("skipped") or [])
     coming = [t["you"][k] for k in t["you"] if k not in shown and k not in skipped]
     n = sum(1 for k in shown if k not in HEAD or k in said_)
-    o.append(f'<h2>{E(t["comes"])}</h2>' + prose((t["told1"] if n == 1 else t["told"].format(n=n))
+    goal = own(d, "x.goal")
+    n += bool(goal)
+    want = f'<dl class="kv"><div><dt>{E(label("x.goal", lang))}</dt><dd><p>{E(tidy(dz.best(goal)["value"], lang))}</p></dd></div></dl>' if goal else ""
+    o.append(f'<h2>{E(t["comes"])}</h2>' + want + prose((t["told1"] if n == 1 else t["told"].format(n=n))
              + (t["next_works"].format(what=", ".join(coming[:-1]) + t["and"] + coming[-1]) if len(coming) >= 2 else t["later"])))
     if next_phrase:
         o.append(f'<section class="pc ask"><h2>{E(t["todo"])}</h2><p>{E(t["step"])}</p><div class="box"><span id="nx">{E(next_phrase)}</span>'

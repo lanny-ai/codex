@@ -238,7 +238,7 @@ clients, current clients, past no's, referrals, and only then the
 problem-aware strangers.
 
 THE GRID. The founder draws it as conversion steps across and the
-five levels down, one marker colour per level, and asks the belief
+five levels down, one marker color per level, and asks the belief
 question in every cell: "What do they need to believe that's
 different than this group in order to open?" — 2025-07-25. Nothing
 clears a column like proof: "Testimonials take care of five or eight

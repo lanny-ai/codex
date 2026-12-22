@@ -73,7 +73,7 @@ Each kit builder marks the folder it makes with a small `.kit-type` file (`stati
 
 The kit also checks that each file it ships is the file that was reviewed. The ledger keeps a checksum of every recorded render (`ledger.md`, rule 7). If a file changed since then, the kit refuses that ad and says so: record it again with `ledger.py ad`, review it again, and ask the member to approve it again. For a ledger from before checksums, the kit still builds and lists those ads under "Before upload" in the disclosure sheet.
 
-A `--preview` kit (gates open) is labelled `NOT-READY.txt` and never enters the learning library. Never hand a preview to a member as upload-ready.
+A `--preview` kit (gates open) is labeled `NOT-READY.txt` and never enters the learning library. Never hand a preview to a member as upload-ready.
 
 ## The small-budget test plan
 
@@ -84,7 +84,7 @@ At $300–$3,000 a month, statistics are mostly out of reach, so the plan is hon
 - **Judge on the account's own baseline** (the first cycle sets it), not internet benchmarks: click-through rate, cost per lead and **cost per qualified lead from the CRM**, using §18's counting rule. Instant forms produce more leads of lower quality; judge them on qualified rate.
 - **Diagnose by layer.** Weak CTR with good engagement → the offer or CTA. Good CTR, weak conversion → the landing page (message match). Leads but few qualified → the angle attracts the wrong reader. Kill an angle only after two or three differently hooked executions of it fail.
 - **Mix.** About 60–70% new concepts and 30–40% iteration at this volume (an inference, not a sourced figure), and 20–40% value-first ads with no ask over a quarter.
-- **Fatigue by frequency against audience size,** not spend: a small local audience saturates fast. Refresh with a new hook or concept on the same brand platform, never a colour swap.
+- **Fatigue by frequency against audience size,** not spend: a small local audience saturates fast. Refresh with a new hook or concept on the same brand platform, never a color swap.
 
 ## The learning library
 

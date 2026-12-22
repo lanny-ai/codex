@@ -39,7 +39,7 @@ PROSPECTS.json: at most 20 at a time, each one a person the member looked at the
      "fit": "A", "why": ["Owner of a two-location dental practice"], "connected": false,
      "hook": {"kind": "post", "note": "Posted on Nov 18 about hiring a second hygienist", "link": "https://www.linkedin.com/posts/..."},
      "opener": {"kind": "C2", "text": "..."}}]}
-  hook kinds: post, comment, new-role, launch, about, shared, none. With "none" there is nothing to personalise:
+  hook kinds: post, comment, new-role, launch, about, shared, none. With "none" there is nothing to personalize:
   the approach is a blank request (C1) and no opener is written.
 
 Standard library only. Exit code 1 when something must be fixed.
@@ -397,7 +397,7 @@ def prospect_problems(d, premium=False, pipeline=None, business_file=None):
         op = p.get("opener")
         if kind == "none":
             if op:
-                out.append(f"{tag}: nothing was noticed, so there is nothing to personalise. Send a blank request and write no opener")
+                out.append(f"{tag}: nothing was noticed, so there is nothing to personalize. Send a blank request and write no opener")
         elif op is not None:
             if not isinstance(op, dict):
                 out.append(f"{tag}: opener must be {{\"kind\": \"C2\" or \"DM\", \"text\": \"...\"}}")
@@ -416,7 +416,7 @@ def cmd_check(a):
     ps = d.get("prospects") if isinstance(d, dict) and isinstance(d.get("prospects"), list) else []
     notes = sum(1 for p in ps if isinstance(p, dict) and isinstance(p.get("opener"), dict) and p["opener"].get("kind") == "C2")
     if notes > 3 and not a.premium:
-        print(f"LOOK  {notes} connection notes. A free account gets only a few personalised notes a month: keep them for the best three and send the rest blank")
+        print(f"LOOK  {notes} connection notes. A free account gets only a few personalized notes a month: keep them for the best three and send the rest blank")
     fits = {f: sum(1 for p in ps if isinstance(p, dict) and p.get("fit") == f) for f in "ABC"}
     print(f"{len(ps)} prospects (A {fits['A']}, B {fits['B']}, C {fits['C']}). {len(probs)} to fix."
           + ("" if probs else " The check reads for pitches, promises and invented details. It cannot judge tone or truth: the member reads every line before sending."))

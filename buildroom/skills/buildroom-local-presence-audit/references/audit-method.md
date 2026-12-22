@@ -6,7 +6,7 @@ The audit answers five questions. A nearby customer settles the first four in a 
 |---|---|
 | Found | Can a nearby customer find this business? |
 | Trusted | Does what they find make them believe it? |
-| Reachable | Can they act on it straight away? |
+| Reachable | Can they act on it right away? |
 | Follow-up | Does the business stay in touch? |
 | Runs well | Does it run without everything living in the owner's head? |
 

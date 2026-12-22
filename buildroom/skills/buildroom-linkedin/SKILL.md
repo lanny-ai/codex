@@ -51,7 +51,7 @@ Read these before any member-facing work, in this order:
 - **Prospector** ("find me leads on LinkedIn", "who should I reach out to on LinkedIn", "write my LinkedIn opening lines", "what do I say next to this person"): `references/prospector.md` and `scripts/li_prospect.py`. From the ideal client it writes the searches the member runs themselves, starting with their own connections; the member brings back up to twenty people they looked at, each with one real thing they noticed; it scores the fit, writes one opening line per person from that and nothing else (a cold prospect is usually unaware or problem-aware, so the opener leads with their situation, never the offer), and then guides each conversation one question at a time (open, situation, problem, cost, want, invite). A stranger gets a drafted comment before a request; `scripts/li_today.py` builds the day's page (a card per person with a button to open their profile and the words to copy); `li_prospect.py reply` handles the replies that are not a neat answer (the price, "send me info", "not now", "stop"); and `li_prospect.py brief` writes a one-page brief in the person's own words before a booked call. It never searches or reads LinkedIn, never sends, and never pitches in a first message. People are logged to the pipeline as `sig:fit`.
 - **Log** ("I posted it: [link]", "log my comments"): `li_pipeline.py log-post` or `log-comments`, mark the calendar row posted, nothing else.
 - **Review** ("how is my LinkedIn doing"): the scorecard and diagnosis only.
-- **Demo** ("show me how the LinkedIn engine works"): a short labelled walkthrough on the member's file or an obviously hypothetical example: one headline, one post, one DM, one scorecard. Nothing written to the file; say once that it was a demo.
+- **Demo** ("show me how the LinkedIn engine works"): a short labeled walkthrough on the member's file or an obviously hypothetical example: one headline, one post, one DM, one scorecard. Nothing written to the file; say once that it was a demo.
 
 ## Session Flow
 
@@ -98,7 +98,7 @@ Headline (two versions, in the words the buyer searches: from §2 sourced langua
 
 1. `li_pipeline.py ghl-build --pipeline existing --pipeline-name "<the member's sales pipeline>" --stages "<its stages, in order>" > linkedin/ghl-build.json` (ask the member, or read §6's CRM build line; show the stage map the script prints and have the member confirm it) (`pipeline-and-scorecard.md` §3; `--pipeline separate` only if the member wants LinkedIn tracked apart); if the member uses GoHighLevel and has the Decision Machine's `ghl_push.py`, push the tags and fields (`--dry-run` first) and list the pipeline stages to create in the browser.
 2. Agree the scorecard day. Show how to export LinkedIn analytics on the scorecard day (`pipeline-and-scorecard.md` §4: a custom date range, Monday to Sunday of the week just ended, saved in `linkedin/exports/`) and the few numbers to type by hand (`pipeline-and-scorecard.md` §4). If an export exists already, run `li_scorecard.py week` now for a baseline.
-3. Starter targets, labelled as a starting point to recalibrate after four weeks.
+3. Starter targets, labeled as a starting point to recalibrate after four weeks.
 
 ### Phase 6 — Business File update
 

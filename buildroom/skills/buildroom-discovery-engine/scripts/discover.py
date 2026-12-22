@@ -129,6 +129,7 @@ FIELDS = [
     ("4.alternative", 4, "What clients would do without me", 6, False, "If you did not exist, what would your best client do instead?"),
     ("4.category", 4, "Market category", 5, False, "What would a client call the kind of thing you sell?"),
     ("4.differentiator", 4, "What makes me different", 8, False, "What do you do differently from the others your clients could choose?"),
+    ("x.goal", 0, "What I want first", 0, False, "What would you most like to be different in your business three months from now?"),
     ("x.story", 0, "Origin story", 5, False, "Why did you start this business?"),
     ("x.credentials", 0, "Background and credentials", 6, True, "What training, experience or track record should a client know about?"),
     ("x.voice", 0, "Voice samples (my own writing or talking)", 7, True, "Can you point me to something you wrote or said that sounds most like you?"),
@@ -159,7 +160,7 @@ READY_AT = 70
 INTERVIEW = [
     ("Your offer", ("1.what_i_do", "1.who_i_serve", "1.core_result", "3.offer_name", "3.deliverables", "3.structure", "1.price", "3.guarantee", "1.booking")),
     ("Your client", ("2.profile", "2.pains", "2.dream", "2.trigger", "2.objections", "2.negative")),
-    ("You and your business", ("x.credentials", "x.story", "1.lead_sources", "1.tools", "3.promise", "4.alternative", "3.typical_result")),
+    ("You and your business", ("x.goal", "x.credentials", "x.story", "1.lead_sources", "1.tools", "3.promise", "4.alternative", "3.typical_result")),
 ]
 
 READABLE = {".md", ".markdown", ".txt", ".docx", ".doc", ".pdf", ".rtf", ".csv", ".html", ".htm", ".pptx", ".vtt", ".srt"}

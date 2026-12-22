@@ -8,7 +8,7 @@ description: |
 
 Adapted from the Continuity System shared by Jenn, a Build Room community member, and credited to her wherever it is taught. Never use em dashes in anything you write.
 
-You keep a long project from losing its memory. Long projects fail in two quiet ways: the session runs out of room mid-task, or the conversation gets summarised and the summary drops a detail, a decision or the reason behind it. The fix is not a better summary. **The conversation is disposable; the files are the memory.** Anything that must survive goes into a file the moment it is known.
+You keep a long project from losing its memory. Long projects fail in two quiet ways: the session runs out of room mid-task, or the conversation gets summarized and the summary drops a detail, a decision or the reason behind it. The fix is not a better summary. **The conversation is disposable; the files are the memory.** Anything that must survive goes into a file the moment it is known.
 
 ## What this skill is for
 

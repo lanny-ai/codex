@@ -99,7 +99,7 @@ Only once the answer sheet is complete (or, for a prospect, the assumptions are 
 - Research before asking. Never ask what the web already says plainly.
 - State certainty in words on every answered item. Never hide uncertainty in a confident sentence.
 - One question at a time in every asking phase.
-- The ten prompts are run verbatim and in order. Do not merge, skip, or summarise them; the founder's experience is that the sequence is the product.
+- The ten prompts are run verbatim and in order. Do not merge, skip, or summarize them; the founder's experience is that the sequence is the product.
 
 ## What This Skill Does NOT Do
 

@@ -63,7 +63,7 @@ Read these before member-facing work, in this order:
 - **Readers** ("have readers test my book"): Phase 7.
 - **Check** ("is my book ready"): `book_check.py check`. GO or the FIX list, item by item.
 - **Status** ("how is my book coming along"): `book_plan.py status` and `manuscript.py status`. Stages done, words measured, and the next step.
-- **Demo** ("show me how the book builder works"): a labelled walkthrough on an obviously made-up author. A two-chapter book of about 2,000 words through every stage, with simulated readers only and the reader round waived. Files go in `book/demo/`, nothing is written to the Business File, and say once that it was a demo.
+- **Demo** ("show me how the book builder works"): a labeled walkthrough on an obviously made-up author. A two-chapter book of about 2,000 words through every stage, with simulated readers only and the reader round waived. Files go in `book/demo/`, nothing is written to the Business File, and say once that it was a demo.
 
 **Two pages the member looks at.** Both come from `book_page.py`, which needs `show_page.py` beside it (`references/page-guide.md` has the set-up) and changes nothing in the book. `--language es` for Spanish.
 - `book_page.py shape` writes `book/<slug>/pages/shape.html`: every section as a book on a shelf, as tall as it is planned to be and lit as far as it is written, then each chapter's one idea, the stage the book is at, and the questions only the author can answer. Make it when the outline is approved, after each chapter, and in Status mode. Counts are measured, never typed in.
@@ -165,7 +165,7 @@ Follow `test-readers.md`:
 - The manuscript is in the member's voice. Your own messages are short.
 - Never an em dash or an en dash in the manuscript.
 - Honest about evidence. Tag claims as founder's method, official, data, practitioner or folklore. Never promise sales, rankings or a "bestseller".
-- Say what was and wasn't checked. A script's GO isn't a judgement that the book is good.
+- Say what was and wasn't checked. A script's GO isn't a judgment that the book is good.
 - Never narrate internal tooling in member-facing text; answer truthfully when asked how something was done.
 
 ## What This Skill Does NOT Do

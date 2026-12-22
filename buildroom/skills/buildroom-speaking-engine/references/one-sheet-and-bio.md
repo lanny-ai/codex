@@ -1,12 +1,12 @@
 # The one-sheet and the bio
 
-Hosts ask for two things: something to print in the programme (the bio) and one page that tells them who this is and what they'd be booking (the one-sheet). Both are drafted from the Business File and confirmed by the member.
+Hosts ask for two things: something to print in the program (the bio) and one page that tells them who this is and what they'd be booking (the one-sheet). Both are drafted from the Business File and confirmed by the member.
 
 ## The bio
 Three lengths, all in the third person, because hosts paste them as they are:
 - **25 words** for an introduction read aloud.
 - **50 words** for a flyer.
-- **100 words** for a programme or the one-sheet (120 at most).
+- **100 words** for a program or the one-sheet (120 at most).
 
 Each says what the member does and for whom, how long they have done it, one true thing that earns the room's trust, and one human detail in their own words. Draft from §1 (what they do), §17 (their story and voice) and §18 (proof they may use). Save all three in `speaking/bio.md`. Check each: `pitch_check.py check --file … --kind bio`.
 

@@ -6,11 +6,11 @@ Engines, tried in this order with --engine auto:
   whisper          local, free     pip install openai-whisper
   openai           API, paid       OPENAI_API_KEY in .env (whisper-1, word timestamps)
   align            no speech model: spreads the approved script's words over the detected speech in
-                   the audio. Timings are approximate and labelled so; never the default.
+                   the audio. Timings are approximate and labeled so; never the default.
 
---snap-to-script script.txt keeps the engine's timings but replaces the recognised words with the
+--snap-to-script script.txt keeps the engine's timings but replaces the recognized words with the
 approved script's words wherever the two line up, so captions carry the approved wording (curly
-quotes, numbers, brand names) instead of the recogniser's guesses. Words the speaker said that are not
+quotes, numbers, brand names) instead of the recognizer's guesses. Words the speaker said that are not
 in the script are kept and listed, so the reviewer sees every departure.
 
 Usage
@@ -118,7 +118,7 @@ def eng_align(src, script_text):
 
 
 def snap(words, script_text):
-    """Keep timings, take the approved wording where recognised and approved words line up."""
+    """Keep timings, take the approved wording where recognized and approved words line up."""
     script_words = script_text.split()
     a = [norm_words(w["w"])[0] if norm_words(w["w"]) else "" for w in words]
     b = [norm_words(w)[0] if norm_words(w) else "" for w in script_words]
@@ -133,7 +133,7 @@ def snap(words, script_text):
                 out.append({**words[i1 + k], "w": script_words[j1 + k], "snapped_from": words[i1 + k]["w"]})
         elif tag == "replace" and "".join(a[i1:i2]) == "".join(b[j1:j2]):
             # same letters, split differently ("baby sitting" / "babysitting", "a i" / "AI"): spread the
-            # approved words over the recognised span
+            # approved words over the recognized span
             t0, t1 = words[i1]["start"], words[i2 - 1]["end"]
             n = j2 - j1
             for k in range(n):
@@ -166,7 +166,7 @@ def main():
         result["engine"] = "align"
         result["approximate"] = True
         result["words"] = eng_align(src, Path(a.script).read_text(encoding="utf-8"))
-        result["note"] = "Timings spread over detected speech, not recognised. Check the captions by eye; use a speech engine for exact timing."
+        result["note"] = "Timings spread over detected speech, not recognized. Check the captions by eye; use a speech engine for exact timing."
     else:
         engines = ["faster-whisper", "whisper", "openai"] if a.engine == "auto" else [a.engine]
         fns = {"faster-whisper": eng_faster_whisper, "whisper": eng_whisper, "openai": eng_openai}

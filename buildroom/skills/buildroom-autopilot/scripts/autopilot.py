@@ -142,7 +142,7 @@ TOOLS = [
     ("youtube-engine", "YouTube Engine", "Build my YouTube engine", "needs_you", "it starts from the questions your buyers ask you and videos only you can record"),
     ("search-answer-engine", "Search & Answer Engine", "Get found on Google", "needs_you", "it starts from questions only you can answer about where and how you work, and a typical client result"),
     ("local-presence-audit", "Local Presence Audit", "Audit a local business", "needs_you", "it starts from a business that you choose, and what only its owner can tell you"),
-    ("never-miss-a-lead", "Never Miss a Lead", "Never miss a lead", "needs_you", "it starts from who replies to a new enquiry and by when, which only the owner can say"),
+    ("never-miss-a-lead", "Never Miss a Lead", "Never miss a lead", "needs_you", "it starts from who replies to a new inquiry and by when, which only the owner can say"),
     ("bring-them-back", "Bring Them Back", "Bring them back", "needs_you", "it starts from a customer list only you hold, and why those people can be contacted"),
     ("cash-check", "Cash Check", "Check my cash", "needs_you", "it needs your bank balance and your bills, which only you can give"),
     ("margin-check", "Margin Check", "Check my margins", "needs_you", "it needs what you pay for what you sell, which only you know"),

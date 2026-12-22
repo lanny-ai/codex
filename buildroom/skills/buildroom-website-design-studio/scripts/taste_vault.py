@@ -3,7 +3,7 @@
 
 The member drops screenshots of designs they like into Design/Taste Vault/inbox/ (a sub-folder
 of the inbox becomes a collection). This script files them, numbers them T-001, T-002 …, reads
-the dominant colours where it can, keeps the member's one-word reactions, writes an Obsidian note
+the dominant colors where it can, keeps the member's one-word reactions, writes an Obsidian note
 and an HTML contact sheet, and reports the patterns for the "what you keep choosing" read.
 References are for mood only: nothing in the vault is ever used on a page (design_check.py
 refuses a page that does).
@@ -15,9 +15,9 @@ Usage
   taste_vault.py react    --vault V --id T-003 [--word calm] [--likes "big photo"] [--dislikes "busy"]
                           [--kind niche] [--collection heroes] [--colours "#1f3b2d,#f4efe6"] [--source URL]
   taste_vault.py feedback --vault V --direction "Field Guide" --text "too clean" [--round 1]
-  taste_vault.py confirm  --vault V --read "big real photos" --read "one bold colour" ...
+  taste_vault.py confirm  --vault V --read "big real photos" --read "one bold color" ...
   taste_vault.py sheet    --vault V            writes "Taste Vault.md" and contact-sheet.html
-  taste_vault.py read     --vault V            JSON: counts, words, colours, the gate, the confirmed read
+  taste_vault.py read     --vault V            JSON: counts, words, colors, the gate, the confirmed read
 
 Kinds: gallery (Pinterest, Dribbble, a design gallery), niche (a business in the member's own field
 or a competitor), own (the member's own past material), other.
@@ -175,7 +175,7 @@ def cmd_init(a):
     readme = root / "inbox" / "README.md"
     if not readme.exists():
         dslib.write_atomic(readme, "# Drop screenshots here\n\nAny design you like: a whole page, a section, a "
-                           "colour, a photo style. Put them in a sub-folder (heroes, colours, pages) if you like; "
+                           "color, a photo style. Put them in a sub-folder (heroes, colors, pages) if you like; "
                            "the sub-folder becomes a collection. Then say \"sort my taste vault\".\n")
     return {"ok": True, "taste_vault": str(root), "created": created, "inbox": str(root / "inbox")}
 
@@ -266,7 +266,7 @@ def cmd_react(a):
     if a.colours:
         cols = [dslib.norm_hex(c) for c in a.colours.split(",")]
         if not all(cols):
-            dslib.emit({"ok": False, "error": "colours must be hex, e.g. #1f3b2d,#f4efe6"}, 1)
+            dslib.emit({"ok": False, "error": "colors must be hex, e.g. #1f3b2d,#f4efe6"}, 1)
         r["colours"] = cols
     if a.collection:
         new = dslib.slugify(a.collection)
@@ -401,7 +401,7 @@ def cmd_sheet(a):
             if r.get("source"):
                 md += [f"Source: {r['source']}", ""]
             if r.get("colours"):
-                md += ["Colours: " + " ".join(f"`{c}`" for c in r["colours"]), ""]
+                md += ["Colors: " + " ".join(f"`{c}`" for c in r["colours"]), ""]
     dslib.write_atomic(root / "Taste Vault.md", "\n".join(md) + "\n")
 
     cards = []

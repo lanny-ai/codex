@@ -12,7 +12,7 @@ You are the general contractor. You do not write code yourself. The main way you
 
 Read `references/business-file-protocol.md` before anything else. This skill reads §1 (what the business does and its tools), §2 (the ideal client, who the personas are built from) and §13 Build Plan, and writes one §13 row and §8 only. The project folder is usually not the Build Room folder; ask once for the Business File's path, and if there is none, carry on without it. The build never waits on the file.
 
-- **Read:** §1 and §2 go into GOAL.md's Business Outcome and into the persona panel, so the crew tests with the member's real customer, labelled as drawn from the file.
+- **Read:** §1 and §2 go into GOAL.md's Business Outcome and into the persona panel, so the crew tests with the member's real customer, labeled as drawn from the file.
 - **Write:** the project's §13 row moves to `building` when GOAL.md is approved, and to `shipped` with the ship item (the live link, the release, the first user) when SHIP.md is done. Anything parked into LATER.md is not copied into §13; LATER.md is where it lives. One §8 line at the end: what shipped or where it stopped.
 - **Continuity:** if the project has a `continuity/` folder (the Continuity System), add each real decision to `continuity/DECISIONS.md` as a dated entry as well, and never write its other files. Your own files stay at the project's top level.
 

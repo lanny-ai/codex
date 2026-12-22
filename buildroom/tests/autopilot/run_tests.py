@@ -460,7 +460,7 @@ def main():
     check("handover: every drafted tool has a plain line saying what it is for", all(t[0] in mod(HV, "handover").FOR for t in am.TOOLS if t[3] in ("foundation", "auto")))
     check("handover: output must be an .html file, and a missing run is refused", run(HV, "build", "--dir", HA, tmp / "x.txt")[0] != 0 and run(HV, "build", "--dir", tmp / "none", tmp / "x.html")[0] != 0)
     hsrc = HV.read_text()
-    # ---- the draft check: the last line of defence before the handover ---------------------------
+    # ---- the draft check: the last line of defense before the handover ---------------------------
     DC = SK / "scripts/drafts.py"
     C = tmp / "dc"
     (C / "autopilot/drafts").mkdir(parents=True)
@@ -538,7 +538,7 @@ def main():
     dsrc = DC.read_text()
     check("drafts: standard library only, no network, writes nothing", not any(x in dsrc for x in ("requests", "urllib", "socket", "http.client", "subprocess", "write_text", "open(")))
     check("skill: the drafts are checked before the handover, and the rule is never deleted to pass", "drafts.py check --dir autopilot" in (SK / "SKILL.md").read_text() and "Never get past it by deleting the rule." in (SK / "SKILL.md").read_text()
-          and "last line of defence" in (SK / "references/autopilot-method.md").read_text())
+          and "last line of defense" in (SK / "references/autopilot-method.md").read_text())
 
     check("handover: standard library only, no network", not any(x in hsrc for x in ("requests", "urllib", "socket", "http.client", "subprocess")))
 
@@ -657,7 +657,7 @@ def main():
     check("skill: the questions asked are the ones that unblock the most", all(x in sk for x in ("A typical client result", "How someone books a call or buys", "The tools they use", "Ask this even when a file mentions one"))
           and "Eleven at most" in sk and "What a client actually receives" in sk and "the next 90 days" in sk and "Record what is already known too." in sk)
     check("skill: the member is not asked to choose steps by name", "Do not ask the member to choose steps by name" in sk)
-    check("skill: one stop, and only the member's own go-ahead passes it", "Never record a go-ahead they did not give." in sk and "Silence, or your own judgement that it is good, is not." in me
+    check("skill: one stop, and only the member's own go-ahead passes it", "Never record a go-ahead they did not give." in sk and "Silence, or your own judgment that it is good, is not." in me
           and "means show them the page again" in me)
     check("skill: an approved draft is reviewed, never confirmed", "becomes reviewed, not confirmed" in sk and "it never becomes confirmed" in me and "Nothing becomes `confirmed` because it was glanced at." in ref)
     check("skill: never invents a fact to fill a blank", "A blank stays a marked blank." in sk and "A page with three invented facts is harmful." in me)
@@ -681,8 +681,8 @@ def main():
     for grp, mode in (("**Run**", "auto"), ("**Needs you**", "needs_you")):
         row = next(l for l in me.splitlines() if l.startswith(f"| {grp}"))
         check(f"skill: the {mode} row of the method names exactly that group", all((t[1] in row) == (t[3] == mode) for t in am.TOOLS if t[3] in ("auto", "needs_you")))
-    check("skill: the handover is the report and the Your Build page, given as they are", "handover.py build --dir autopilot autopilot/Your_Build.html" in sk and "Do not summarise them into something more flattering." in me)
-    check("skill: the presentation says little and does not praise itself", "Do not summarise the page in the chat, do not tell them it is good, and do not ask a question." in ref)
+    check("skill: the handover is the report and the Your Build page, given as they are", "handover.py build --dir autopilot autopilot/Your_Build.html" in sk and "Do not summarize them into something more flattering." in me)
+    check("skill: the presentation says little and does not praise itself", "Do not summarize the page in the chat, do not tell them it is good, and do not ask a question." in ref)
     check("skill: no promise of results anywhere in its instructions", "No promise of leads, clients, revenue or results" in sk)
     check("skill: no long dashes in its instructions", all("—" not in t and "–" not in t for t in (sk, me, ref)))
     check("skill: carries the shared protocol and template unchanged", (SK / "references/business-file-template.md").read_text() == tpl

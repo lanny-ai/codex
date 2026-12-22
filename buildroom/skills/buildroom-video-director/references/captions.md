@@ -12,7 +12,7 @@ python3 scripts/transcribe.py renders/V1.voice.wav --out transcript.json --snap-
 
 - Engines, in order: `faster-whisper` (local, free: `pip install faster-whisper`), `whisper` (local), the OpenAI API (`OPENAI_API_KEY` in `.env`, paid, cheap).
 - `--snap-to-script` keeps the real timings and puts the **approved words** in (names, numbers, curly quotes, brand words). Anything said that is not in the script is kept and listed: the reviewer must see every departure.
-- No engine available: `--engine align --script script.txt` spreads the approved words over the detected speech. Timing is approximate and labelled so; the review marks the words and timing "unverified" and the member checks them by eye.
+- No engine available: `--engine align --script script.txt` spreads the approved words over the detected speech. Timing is approximate and labeled so; the review marks the words and timing "unverified" and the member checks them by eye.
 
 ## Step 2a — SubMagic (the polish, when the member has it)
 

@@ -389,7 +389,7 @@ def position_text(a, d, current=None):
         weak = [x for x in acc if VAGUE.search(x) or words(x) < 5 or real_words(x) < 4]
         if weak:
             refuse("these read as tasks or vague help, not results the position owns: " + " | ".join(weak) +
-                   ". Write the outcome and how anyone would know it happened, e.g. \"Every new enquiry gets a reply within one working day\"")
+                   ". Write the outcome and how anyone would know it happened, e.g. \"Every new inquiry gets a reply within one working day\"")
         out["accountabilities"] = acc
     for flag, key in (("may", "may"), ("needs_approval", "needs_approval"), ("sop", "sops"), ("gets_from", "gets_from"),
                       ("gives_to", "gives_to"), ("daily", "daily"), ("weekly", "weekly"), ("monthly", "monthly")):

@@ -51,7 +51,7 @@ Follow the protocol only if the member has a Business File. Note silently: what 
 
 ## Phase 1 — Source Selection
 
-Say this once, before the member chooses: every watcher scores and summarises what it finds with an AI model, so it needs an OpenAI API key and a few dollars of credit, whichever source they pick. The key goes in the project's `.env` file, never in chat.
+Say this once, before the member chooses: every watcher scores and summarizes what it finds with an AI model, so it needs an OpenAI API key and a few dollars of credit, whichever source they pick. The key goes in the project's `.env` file, never in chat.
 
 **Podcasts need a transcript, and the member chooses how to get it.** The templates carry the full podcast watcher: feed checker, transcript fetcher, scorer, extractor and note writer. A podcast feed only gives the audio, so before generating, tell the member the two ways the watcher can get the words and ask which they want:
 

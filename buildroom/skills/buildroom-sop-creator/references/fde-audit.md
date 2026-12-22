@@ -129,7 +129,7 @@ Humans stay in: "The automation of things, or creating the workflow, includes hu
 | 1 · Inventory + triage | The recurrence question first. Then the three scores (value, drag, risk) → Go / No-go / Partial on each queued process, alongside the Frequency × Pain × Owner-Lock score. |
 | 2 · Capture + SIPOC | Capture from the operator, not the manager; from a real run or a screen recording, never from the existing document. Log every hedge word as a hidden rule. Expand each process step to the six fields. Read back one rule at a time. |
 | 3 · SOP build | As-is first. Pinned thresholds in the steps. The exception table gets a disposition column: handle / flag / route to a human. |
-| 4 · Checklist + gate | Each step gets a gate colour and the four safety-question answers. Red steps name their approver (the Owner field). |
+| 4 · Checklist + gate | Each step gets a gate color and the four safety-question answers. Red steps name their approver (the Owner field). |
 | 5 · Delegation pack | The pack can be delegated to a person or to an agent. For Go or Partial: the golden dataset (20 historical cases), the eval bar, the staged rollout per step, the logging requirement, and the feedback rule. For No-go: the improved SOP is the deliverable, and that is a win. |
 
 ## Quote bank

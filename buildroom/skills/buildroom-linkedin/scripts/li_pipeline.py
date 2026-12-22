@@ -170,7 +170,7 @@ def norm_url(u):
 
 
 def old_norm_url(u):
-    """The normalisation used before person_key (kept so suppression lines written then still match)."""
+    """The normalization used before person_key (kept so suppression lines written then still match)."""
     u = (u or "").strip().lower().split("?")[0].rstrip("/")
     return re.sub(r"^https?://(www\.)?", "", u)
 
@@ -592,7 +592,7 @@ def pace(data, on, pending=True):
         warn.append(f"{inv_week} connection requests in 7 days (the reported weekly cap is about 100; stay under {WARN['invites_week']})")
     lim = data["settings"].get("notes_limit", WARN["notes_month_free"])
     if not data["settings"].get("premium") and notes_month > lim:
-        warn.append(f"{notes_month} personalised notes this month (free accounts get about {lim}; LinkedIn's possibly "
+        warn.append(f"{notes_month} personalized notes this month (free accounts get about {lim}; LinkedIn's possibly "
                     "stale Help page says 5); send blank requests (C1)")
     if dm_warning(dms_today):
         warn.append(dm_warning(dms_today))
@@ -791,7 +791,7 @@ def split_stages(values):
 
 def map_stages(stages, style="hyphen"):
     """Each LinkedIn stage from qualified on → a stage of the member's existing pipeline, matched by whole words,
-    in pipeline order, never onto a negative stage (No Show, Closed Lost, Cancelled ...). Returns (map, unmapped)."""
+    in pipeline order, never onto a negative stage (No Show, Closed Lost, Canceled ...). Returns (map, unmapped)."""
     words = [stage_words(s) for s in stages]
     neg = [bool(NEGATIVE.search(w)) for w in words]
     ok = [i for i in range(len(stages)) if not neg[i]] or [0]

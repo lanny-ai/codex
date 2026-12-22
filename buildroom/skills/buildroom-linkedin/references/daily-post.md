@@ -70,5 +70,5 @@ The member pastes the link. `li_pipeline.py log-post --url <link> --pillar "<pil
 - The member's own material is the post. Research is the hook.
 - A source for every figure that is not theirs, with its link, checked by the member.
 - The member publishes by hand. Nothing here posts or schedules.
-- An AI picture is the member's choice, at their cost, labelled, and never of a real person.
+- An AI picture is the member's choice, at their cost, labeled, and never of a real person.
 - Nothing here promises reach, followers, leads or clients.
