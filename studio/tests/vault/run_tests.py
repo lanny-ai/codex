@@ -61,7 +61,7 @@ def build_vault(root, rules=True):
     w(root, "knowledge/meetings/2026-11-04 Discovery call, plumbing owner.md", note("Discovery call", "sales-call, tagsecret", "## TL;DR\nBODYSECRET one\n## Objections headsecret\nBODYSECRET two"))
     w(root, "knowledge/meetings/2026-10-12 Lost deal notes.md", note("Lost deal", "lost-deal", "## Why they said no\nBODYSECRET three", "2026-10-12"))
     w(root, "knowledge/sources/Testimonials collected.md", note("Testimonials", "testimonial", "## From a client\nBODYSECRET four", "2026-08-15"))
-    w(root, "knowledge/sources/Sales page first version.md", note("Sales page", "sales-page", "# Clean books\n## FAQ\n## Pricing\nBODYSECRET five", "2024-05-01"))
+    w(root, "knowledge/sources/2024-05-01 Offer page first version.md", note("Sales page", "sales-page", "# Clean books\n## FAQ\n## Pricing\nBODYSECRET five", "2024-05-01"))
     w(root, "knowledge/sops/Monthly close checklist.md", note("Close checklist", "sop", "## Steps\nBODYSECRET six", "2026-06-02"))
     w(root, "knowledge/entities/Tooling.md", "---\ntitle: Tooling\ntype: entity\ntags: []\n---\nWhich apps we use.\n")
     w(root, "Personal/Sales call with a relative.md", "## Objections\nNEVERSEEN\n")
@@ -130,14 +130,14 @@ def main():
         check("list: the notes a sales script can use come back, most specific first", code == 0 and listed[:2] == ["knowledge/meetings/2026-10-12 Lost deal notes.md", "knowledge/meetings/2026-11-04 Discovery call, plumbing owner.md"]
               and "knowledge/sources/Testimonials collected.md" in listed, listed)
         check("list: names only. Nothing from a note's body, its tags or its headings is printed", not re.search(r"BODYSECRET|tagsecret|headsecret|sk_live", out)
-              and "No note has been read." in out and "file names, dates, tags and headings only" in out, out)
-        check("list: each note says which kind it looks like and where that showed (name, tags, headings)", "looks like: call notes and transcripts (name" in out and "objections and lost deals (headings)" in out)
+              and "No note has been read." in out and "file names and dates only" in out, out)
+        check("list: ask mode uses names only", "looks like: call notes and transcripts (name" in out and "(headings)" not in out)
         check("list: a folder VAULT.md puts off limits is named once and nothing inside it is listed or looked at", "Off limits, not looked at (1): Personal/" in out and "relative" not in out and "NEVERSEEN" not in out
               and "Personal/deep" not in out, out)
         check("list: a file whose name looks like keys or passwords is not offered", "knowledge/api-keys and passwords for sales.md" not in listed and "Looks private, so not offered (1)" in out)
         check("list: never offered: watcher output, backups, discovery output, templates, earlier session notes, images and recordings",
               not any(x in " ".join(listed) for x in ("External/", "backups/", "discovery/", "templates/", "memory/", ".png", ".mp3")), listed)
-        check("list: an old note carries its date and the word old (over twelve months, or an Old folder)", re.search(r"2024-05-01  old .*Sales page first version\.md", out) and re.search(r"  old .*Old/Offer proposal\.md", out)
+        check("list: an old note carries its date and the word old (over twelve months, or an Old folder)", re.search(r"2024-05-01  old .*2024-05-01 Offer page first version\.md", out) and re.search(r"  old .*Old/Offer proposal\.md", out)
               and not re.search(r"2026-11-04  old", out), out)
         check("list: the Studio File is never offered as a note", vm.BUSINESS_FILE not in out and "VAULT.md" not in " ".join(listed))
         check("list: it ends with what to do next: show the names, open only on a yes", "NEXT: show the builder these names" in out and "open only the ones they say yes to" in out)
@@ -211,13 +211,13 @@ def main():
         code, out = run("list", V, "--session", "no-such-session")
         check("an unknown session name is refused plainly", code != 0 and "Unknown session" in out)
 
-        # ---- all fifty sessions have topics, and they match the tools on disk and in the guide ---------
+        # ---- all fifty-two sessions have topics, and they match the tools on disk and in the guide ---------
         on_disk = {p.name.split("-", 1)[1] for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()}
         guide = (ROOT / "connector/guide.html").read_text(encoding="utf-8")
         block = guide.split("const TOOLS = [", 1)[1].split("\n];", 1)[0]
         guide_slugs = set(re.findall(r'^ \["[a-z]+","([a-z0-9-]+)",', block, re.M))
-        check("topics: every one of the fifty sessions is in the table, once, and nothing else", set(vm.TOPICS) == on_disk and len(on_disk) == 50, sorted(set(vm.TOPICS) ^ on_disk))
-        check("topics: the table matches the guide's tool list", set(vm.TOPICS) == guide_slugs and len(guide_slugs) == 50, sorted(set(vm.TOPICS) ^ guide_slugs))
+        check("topics: every one of the fifty-two sessions is in the table, once, and nothing else", set(vm.TOPICS) == on_disk and len(on_disk) == 52, sorted(set(vm.TOPICS) ^ on_disk))
+        check("topics: the table matches the guide's tool list", set(vm.TOPICS) == guide_slugs and len(guide_slugs) == 52, sorted(set(vm.TOPICS) ^ guide_slugs))
         check("topics: every session looks for at least two kinds of note, except the navigator, which looks for none and says why",
               all(len(v) >= 2 and len(v) == len(set(v)) for k, v in vm.TOPICS.items() if k not in vm.NO_LOOK) and vm.TOPICS["os"] == [] and set(vm.NO_LOOK) == {"os"})
         check("topics: every kind named exists, has a plain label and words to look for, and every kind is used", {k for v in vm.TOPICS.values() for k in v} == set(vm.KINDS)
@@ -226,7 +226,7 @@ def main():
               vm.TOPICS["sales-script"][:2] == ["calls", "objections"] and vm.TOPICS["proof-engine"][0] == "proof" and {"clients", "faq", "pages"} <= set(vm.TOPICS["offer-page-copy"])
               and {"calls", "clients"} <= set(vm.TOPICS["ideal-client-avatar"]))
         code, out = run("topics", "--markdown")
-        check("topics: the table in the reference is the script's own table, row for row", code == 0 and out.strip() in ref and out.count("\n| `") == 50, out[:200])
+        check("topics: the table in the reference is the script's own table, row for row", code == 0 and out.strip() in ref and out.count("\n| `") == 52, out[:200])
 
         # ---- the session note -------------------------------------------------------------------------
         N = tmp / "notes-vault"
@@ -292,15 +292,15 @@ def main():
         check("protocol: nothing about the vault leaves the computer", "no note, note name or count is ever sent to the connector" in sec and "carries nothing about the vault" in sec)
         check("protocol: it stays lean and points at the reference for the detail", len(sec) < 3600 and "references/vault-step.md" in sec, len(sec))
         copies = sorted((ROOT / "skills").glob("*/references/business-file-protocol.md"))
-        check("protocol: all fifty skills carry the same copy, with the vault section", len(copies) == 50 and all(c.read_bytes() == PROTO.read_bytes() for c in copies))
+        check("protocol: all fifty-two skills carry the same copy, with the vault section", len(copies) == 52 and all(c.read_bytes() == PROTO.read_bytes() for c in copies))
         check("protocol: the rest of it is as it was (the contract, the intake, the update, never lose what is there)", all(h in proto for h in (
-            "## The contract", "## Session start", "## During the session", "## Session end", "## Never lose what is there", "## Size discipline", "## Conflict rules")) and "50 standalone sessions" in proto)
+            "## The contract", "## Session start", "## During the session", "## Session end", "## Never lose what is there", "## Size discipline", "## Conflict rules")) and "52 standalone sessions" in proto)
 
         # ---- the reference ------------------------------------------------------------------------------
         check("reference: the consent question is written out in English and Spanish, and says exactly what has been looked at",
-              "So far a script on your computer has looked only at file names, tags and headings. I have not read any of these notes." in ref and "Which may I read? Say all, some by number, or none." in ref
-              and "Hasta ahora un programa en tu computadora solo ha mirado los nombres de archivo, las etiquetas y los títulos. No he leído ninguna de estas notas." in ref
-              and "Nothing I read leaves your computer." in ref and "Nada de lo que lea sale de tu computadora." in ref)
+              "So far a script on your computer has looked only at file names and dates. I have not read any of these notes." in ref and "Which may I read? Say all, some by number, or none." in ref
+              and "Hasta ahora un programa en tu computadora solo ha mirado los nombres de archivo y las fechas. No he leído ninguna de estas notas." in ref
+              and "The helper sends nothing to AI Momentum Studio." in ref and "El programa no envía notas an AI Momentum Studio." in ref)
         check("reference: a no is final, and the standing choice is a line the builder approves before it is added", "A \"no\" or \"none\" is final for this session" in ref and "Add the lines only on their yes" in ref
               and "- Sessions may read my notes: always" in ref and "- Never read: [folder]" in ref and "Never overwrite it, and never add a line to it without their yes." in ref)
         check("reference: without Python the same is done by hand, by file name only", "No Python on this computer: do the same by hand. List file names only (never open a note to decide)" in ref)
@@ -331,7 +331,7 @@ def main():
         check("Discovery Engine: its inventory is the vault read, VAULT.md's never-read list goes to --exclude, and it does not ask twice",
               "this step is the vault read" in rd("*-discovery-engine/references/deep-discovery.md") and "do not ask a second time" in rd("*-discovery-engine/references/deep-discovery.md")
               and "`Never read` line to `--exclude`" in rd("*-discovery-engine/references/deep-discovery.md"))
-        check("Book Builder: its scan is the vault read, and a never-read folder is said out loud before a scan that reads every note", "This scan is the vault read for a Book Builder session" in rd("*-book-builder/references/sources-and-permissions.md")
+        check("Book Builder: its scan is the vault read, and forbidden notes are excluded", "This scan is the vault read for a Book Builder session" in rd("*-book-builder/references/sources-and-permissions.md")
               and "never add it as a source and never open it" in rd("*-book-builder/references/sources-and-permissions.md"))
         check("Event Launcher: its own read and write-back stand in for the shared step, and no second note is filed", "These steps are the vault read for an Event Launcher session" in rd("*-event-launcher/references/obsidian-launch-memory.md")
               and "no second session note is filed" in rd("*-event-launcher/references/obsidian-launch-memory.md"))
@@ -339,6 +339,11 @@ def main():
         check("navigator: one short note, and it opens no note itself", "references/vault-step.md" in nav and "scripts/vault_notes.py" in nav and "you open no note" in nav)
         claude = (ROOT / "rollout/universal/CLAUDE.md").read_text(encoding="utf-8")
         check("old local CLAUDE.md: one line keeps it consistent", "every session also follows the vault section of the protocol" in claude and "with no vault, nothing changes" in claude)
+
+        # ---- which files each helper really opens (watched at the operating system) ------------------------
+        r = subprocess.run([sys.executable, "-B", str(ROOT / "tests/vault/test_access.py")], capture_output=True, text=True)
+        check("access: Book Builder, Event Launcher, Discovery, the design studio and the vault helper open no off-limits note, and none before a yes", r.returncode == 0, r.stderr[-1500:])
+        check("access: the one rule file is the same in every helper", all((ROOT / "shared/vault_policy.py").read_text(encoding="utf-8") in f.read_text(encoding="utf-8") for f in (ROOT / "skills").glob("*/scripts/*.py") if "# BEGIN vault policy" in f.read_text(encoding="utf-8")))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

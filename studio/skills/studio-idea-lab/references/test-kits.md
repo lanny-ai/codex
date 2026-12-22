@@ -95,7 +95,7 @@ When the builder comes back with notes, follow `references/notes-to-records.md`.
 | `from` | One line on who is offering this: a name, a business name, a town. Optional. It gets the same word checks as the rest of the page, so no phone number, address or link. |
 | `size_confirmed` | Not printed. When the page states the size of the pilot ("I can take three salons"), the script asks you to confirm it with the builder. Write their answer here ("yes"), and the line to look at goes away. |
 
-`kit` writes two files. `IdeaLab/kits/demand.html` is for the builder: how to share the page, the page's words as plain text to paste, how to count, a count sheet (where it was shown, date, shown to, acted, what counted as acting) and five numbered rows for who they showed it to. `IdeaLab/promise/index.html` is the page itself, for other people.
+`kit` writes two files. `IdeaLab/kits/demand.html` is for the builder: how to share the page, the page's words as plain text to paste, how to count, a count sheet (where it was shown, date, shown to, acted, what counted as acting) and five numbered rows for who they showed it to. `IdeaLab/promise/index.html` is the page itself, for other people. The promise page wears the builder's own Brand Kit when the Design Director has locked one, and is plain when there is none or when the record is prepared for a client.
 
 ### The rules of the page
 

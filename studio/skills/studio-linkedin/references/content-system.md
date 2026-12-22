@@ -49,9 +49,9 @@ Three pillars × five styles = fifteen cells; each cell yields several posts. Fi
 | 1 | Story (SLAY) | Story → lesson → one concrete action → a real question | Lara Acosta |
 | 2 | Problem, agitate, solve | The buyer's problem → its real cost → the builder's approach | Matt Barker |
 | 3 | Step-by-step | "How to [outcome] in [n] steps" + numbered steps | Justin Welsh |
-| 4 | Contrarian, grounded | "Unpopular, but true after [N] years: [claim]. Here's why." | Welsh; data favours contrarian hooks |
+| 4 | Contrarian, grounded | "Unpopular, but true after [N] years: [claim]. Here's why." | Welsh; data favors contrarian hooks |
 | 5 | Observation | "I've noticed something about [buyer group] lately…" | Welsh |
-| 6 | Client case | Situation → change → result in numbers → lesson (consented or anonymised) | practitioner consensus |
+| 6 | Client case | Situation → change → result in numbers → lesson (consented or anonymized) | practitioner consensus |
 | 7 | Behind the scenes | "What actually happens in week one of working with me" | general |
 | 8 | Mistake | "The $40K mistake I made in year 3" + the lesson | general |
 | 9 | Career-arc lesson | "25 years in [field]: 7 things I'd tell my 35-year-old self" | general; the experience moat |
@@ -59,7 +59,7 @@ Three pillars × five styles = fifteen cells; each cell yields several posts. Fi
 | 11 | Myth-buster | "3 myths about [topic] that cost [buyer] money" | general |
 | 12 | Named model | "The [Name] Rule: [one line]" + how to use it + a simple visual | Sahil Bloom |
 | 13 | Give away the method | "Here's the exact process I charge clients for, free" | Alex Hormozi's principle |
-| 14 | Framework carousel | A save-worthy one-page method as a document carousel | Chris Donnelly; data favours documents |
+| 14 | Framework carousel | A save-worthy one-page method as a document carousel | Chris Donnelly; data favors documents |
 | 15 | Question of the week | "A client asked me [real question]. My answer:" | general; strong for services |
 | 16 | News + point of view | A development → what most miss → what to do | general; Edelman's "make buyers rethink" |
 | 17 | Who I'm not for | Define the wrong client to sharpen the right one | general |

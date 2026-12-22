@@ -12,7 +12,7 @@ Every claim carries a tag: **[founder's method]**, **[official]** (a standards b
 
 ## 2. The page token contract
 
-Every page this skill writes, and every page another skill writes from §22, uses these CSS variables on `:root`. Colours, fonts and sizes come only from them:
+Every page this skill writes, and every page another skill writes from §22, uses these CSS variables on `:root`. Colors, fonts and sizes come only from them:
 
 | Variable | What it is |
 |---|---|
@@ -34,19 +34,19 @@ The page also uses these `data-` attributes on `<html>`, which the tweak bar swi
 - **Real photos of real people get looked at; generic stock gets skipped** [data, NN/g]. There's no reliable figure for how much a founder photo lifts sales, so never promise one.
 - **Speed matters** [data, Google/Deloitte]: 0.1s faster on mobile was linked to 8.4% more retail conversions. "53% leave after 3 seconds" couldn't be traced, so it's **folklore**. Keep photos to about 200 KB each.
 - **Most visitors are on phones** [data]: about half to 60% of web traffic. Every direction is checked at phone width.
-- **Older readers need bigger, darker text** [official + data]. GOV.UK uses 19px body text, and NN/g found small grey text a repeated barrier. "18px or more for seniors" is practitioner consensus, not a trial result. The skill's floor is **18px for a 50+ audience** (16px otherwise), with nothing under 14px.
+- **Older readers need bigger, darker text** [official + data]. GOV.UK uses 19px body text, and NN/g found small gray text a repeated barrier. "18px or more for seniors" is practitioner consensus, not a trial result. The skill's floor is **18px for a 50+ audience** (16px otherwise), with nothing under 14px.
 
 ## 4. Things the skill settles
 
 - **Design or copy first?** The approved copy comes first, from Offer Page Copy or Lead Capture, so the directions are judged on the real words. If there's no approved copy, write a short honest draft from §2 and §3 and label it a draft. The design is never judged on lorem ipsum.
 - **How many rounds?** Three rounds of three, at most. After that, pick the closest one and fine-tune it, saying what's still wrong in words. More rounds turn the session back into a slot machine.
 - **Shuffle?** It stays, because builders enjoy it. But it never turns on a generic tell and never drops text below the audience's minimum.
-- **Bold or safe?** Spend the boldness on one memorable thing (a photograph, a typeface, a colour) and keep everything else quiet [practitioner].
+- **Bold or safe?** Spend the boldness on one memorable thing (a photograph, a typeface, a color) and keep everything else quiet [practitioner].
 - **Dark mode?** Offered when the page supports it, and checked for contrast like the light one. It's never forced on.
 
 ## 5. Folklore to correct when a builder repeats it
 
-- "Blue builds trust" and similar colour-psychology rules: **folklore**. Colour should come from the builder's references and their world.
-- "Red buttons convert best": **folklore**. Contrast with the page and being the only button of that colour are what matter.
+- "Blue builds trust" and similar color-psychology rules: **folklore**. Color should come from the builder's references and their world.
+- "Red buttons convert best": **folklore**. Contrast with the page and being the only button of that color are what matter.
 - "Nobody scrolls": **folklore**. People do scroll, but most attention goes to the top (§3).
 - "A page needs a video": not supported. A clear first screen does more.

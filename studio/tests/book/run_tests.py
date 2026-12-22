@@ -11,7 +11,7 @@ Exit code 0 when every check passes.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import json, os, re, shutil, subprocess, tempfile, zipfile  # noqa: E402
+import html, json, os, re, shutil, subprocess, tempfile, zipfile  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -875,6 +875,7 @@ def t_review(tmp):
     # ---- the Obsidian vault as a source of sources
     vault = tmp / "vault"
     (vault / ".obsidian").mkdir(parents=True)
+    (vault / "VAULT.md").write_text("- Sessions may read my notes: always")
     (vault / "My Talks").mkdir()
     (vault / "My Talks" / "second chapter talk.md").write_text("# The talk\n\n" + "My answer about method and transformation for the reader I coached. " * 40)
     (vault / "soup.md").write_text("# Soup\n\n" + "Chop onions and carrots and simmer gently for an hour. " * 40)
@@ -943,6 +944,38 @@ def t_consistency():
     check("the viewer knows §23", '23:{t:"Book"' in (ROOT / "rollout/Business_File_Viewer.html").read_text())
 
 
+def t_pages(tmp, B):
+    page = S / "book_page.py"
+    text = lambda p: html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<(style|script).*?</\1>", " ", p.read_text(encoding="utf-8"), flags=re.S))))
+    X = tmp / "pg/book/small"
+    run([PY, PLAN, "init", "--book", X, "--author", "Ruth Adeyemi", "--working-title", "Small <b>Book</b>", "--chapters", 3, "--words", 3000], tmp)
+    code, out = run([PY, page, "shape", "--book", X], tmp)
+    check("page: with no outline yet, that is what it says", code == 0 and "The book needs its outline before it needs a chapter." in text(X / "pages/shape.html"), out)
+    (X / "plan.json").write_text(json.dumps({"title": "Small Book", "promise": "You will finish.", "chapters": [{"title": "One", "idea": "First idea"}, {"title": "Two", "idea": "Second idea"}, {"title": "Three", "idea": "Third idea"}]}))
+    write_section(X, "ch-01.md", "Chapter 1: One", prose(3, 990))
+    write_section(X, "ch-02.md", "Chapter 2: Two", "A short start & <script>alert(1)</script>.\n\n@@ A subhead\n\nMore of it.")
+    before = {p: p.read_bytes() for p in X.rglob("*") if p.is_file() and "pages" not in p.parts}
+    code, out = run([PY, page, "shape", "--book", X], tmp)
+    h, t = (X / "pages/shape.html").read_text(encoding="utf-8"), text(X / "pages/shape.html")
+    n = pj(run([PY, MS, "status", "--book", X], tmp)[1])["total_words"]
+    check("page: the shelf is counted from the manuscript, and the headline names the next chapter, and a chapter barely started is not called written", code == 0 and "1 of 3 chapters are written, 1 started. Next is chapter 3, Three." in t and f"{n:,}" in t and "Short so far" in t and "Not written yet" in t, out + t[:300])
+    check("page: a chapter nobody has started is not lit", h.count('class="on ') == 2 and "--f:0.0%" in h)
+    run([PY, ISS, "add", "--book", X, "--severity", "P1", "--source", "facts", "--location", "C01-P001", "--issue", "The year is not in a source", "--evidence", "line one", "--author-question", "Was it 2009 or 2010?"], tmp)
+    run([PY, page, "shape", "--book", X, "--language", "es"], tmp)
+    t = text(X / "pages/shape.html")
+    check("page: open problems are counted and the author's question is asked, in Spanish", "Was it 2009 or 2010?" in t and "Problemas abiertos" in t and "1 de 3 capítulos escritos, 1 en marcha" in t, t[:400])
+    code, out = run([PY, page, "read", "--book", X, "--section", "chapter 2"], tmp)
+    r = (X / "pages/read-chapter-2.html").read_text(encoding="utf-8")
+    check("page: a chapter reads word for word, subheads set as subheads, and markup in it is only words", code == 0 and "<h2>A subhead</h2>" in r and "@@" not in r and "&lt;script&gt;alert(1)" in r and "Chapter 1" not in text(X / "pages/read-chapter-2.html"), out)
+    code, out = run([PY, page, "read", "--book", X], tmp)
+    check("page: without a section it is the whole manuscript with a list to jump from", code == 0 and 'href="#s1"' in (X / "pages/read-whole-book.html").read_text(encoding="utf-8"), out)
+    code, out = run([PY, page, "read", "--book", X, "--section", "Chapter 9"], tmp)
+    check("page: a section that is not there is named, with the ones that are", code == 1 and "Chapter 9" in out and "Chapter 1, Chapter 2" in out and "Traceback" not in out, out)
+    check("page: nothing in the book is changed", all(p.read_bytes() == b for p, b in before.items() if "issues" not in p.name))
+    code, out = run([PY, page, "shape", "--book", B], tmp)
+    check("page: the finished book of this suite makes a page too", code == 0, out)
+
+
 def main():
     keep = "--keep" in sys.argv
     tmp = Path(tempfile.mkdtemp(prefix="book-tests-"))
@@ -954,6 +987,7 @@ def main():
         t_readers(tmp, B)
         t_checks(tmp, B)
         t_review(tmp)
+        t_pages(tmp, B)
         t_consistency()
     finally:
         if keep:

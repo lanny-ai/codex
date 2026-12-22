@@ -1,0 +1,27 @@
+{
+ "tool": "Build It",
+ "business": "Fernbank Tool Library",
+ "language": "en",
+ "date": "2026-12-22",
+ "status": "Approved for release",
+ "headline": "Neighbors can borrow a ladder without calling you.",
+ "lede": "It is running on your computer now. Open it, borrow something, and bring it back. You cannot break it.",
+ "tone": "good",
+ "figures": [{"label": "Things you asked for", "value": "14 of 14", "note": "each one tried, not just written", "tone": "good"}, {"label": "Left for later", "value": 3}, {"label": "Costs to run", "value": "$0 today", "note": "about $5 a month once it is online"}],
+ "picture": {
+  "block": "screens",
+  "screens": [
+   {"file": "shots/shelf.png", "name": "The shelf", "note": "Green is here. Gold says who has it and when it is back.", "device": "computer"},
+   {"file": "shots/phone.png", "name": "On a neighbor's phone", "note": "Three taps from the link to the ladder.", "device": "phone"},
+   {"file": "shots/late.png", "name": "Your Monday list", "note": "Only what is late, with the text already written.", "device": "computer"}
+  ]
+ },
+ "sections": [
+  {"block": "steps", "title": "Open it", "phases": [{"name": "On this computer", "time": "2 min", "steps": [
+   {"do": "Open the folder called fernbank and double-click Start.", "done": "a black window says Ready"}, {"do": "Go to localhost:3000 in your browser.", "done": "you see the shelf"}, {"do": "Borrow the 8-foot ladder as Test Neighbor.", "done": "the ladder turns gold"}]}]},
+  {"block": "table", "title": "What was tried, and what happened", "columns": ["You asked for", "How it was tried", "Result"], "rows": [
+   ["Two people cannot borrow the same thing", "Two phones, same second", "The second one is told who has it"], ["Late items show up on Monday", "Clock set forward nine days", "Four late items, right names"], ["It works with a thumb", "Every button, on a small phone", "Two were too small. Fixed and tried again"], ["Nobody sees phone numbers but you", "Signed out, then as a neighbor", "Hidden both times"]]},
+  {"block": "text", "title": "What it does not do yet", "text": "- It does not send the texts. It writes them and you press send.\n- It has only been used by us. **The first real neighbor is the next test.**\n- Photos of tools are not in this version. You said they could wait."}
+ ],
+ "foot": "An invented business, made up to show this page."
+}

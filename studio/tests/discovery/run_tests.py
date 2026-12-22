@@ -219,11 +219,23 @@ def main():
     code, out = op("build", led, page, "--words", wf, "--next", "Help me build my ideal client avatar")
     ph = page.read_text() if page.exists() else ""
     check("onepage: one self-contained page in the builder's own words", code == 0 and ph.startswith("<!doctype html>") and "in your own words." in ph and "Owner-dentists &lt;with&gt; one or two locations" in ph
-          and not re.search(r'(src|href)="https?:', ph) and "@import" not in ph and "url(" not in ph, out)
+          and not re.search(r'(src|href)="https?:', ph) and "@import" not in ph and not re.search(r"url\((?!#)", ph), out)
     check("onepage: what a page or a guess said is never shown as theirs", "$9,999" not in ph and "fear of audits" not in ph)
     check("onepage: the three ways to say it are marked as drafted, each with a copy button", ph.count("Drafted for you") == 3 and ph.count('data-copy="w-') == 3 and "They are drafts" in ph)
     check("onepage: plain labels, what is open, one next step, and no promise", "What a client receives" in ph and "What comes next" in ph and "Help me build my ideal client avatar" in ph and "What they get" in ph
           and "out of 100" not in ph and "Still open" not in ph and "The next build works out who your best client is" in ph and "\u2014" not in ph and "\u2013" not in ph)
+    check("onepage: the picture holds who it is for and what they get, and nothing is dashed when both were said", "Who it is for" in ph and "stroke-dasharray" not in ph.split("<header")[1] and "You have not said yet." not in ph
+          and "You have told me 5 things" in ph)
+    write([dict(F(1, "1.what_i_do", "I walk dogs", "builder", "said in session", "confirmed"))])
+    p1 = (op("build", led, page), page.read_text())[1]
+    check("onepage: a side nobody has spoken for is drawn dashed and says so, and one thing is called one thing", p1.count("You have not said yet.") == 2 and p1.split("<header")[1].count("stroke-dasharray") > 2
+          and "<h1>I walk dogs</h1>" in p1 and "one thing about your business" in p1 and "3 things" not in p1)
+    write([F(1, "1.what_i_do", "dog grooming. just me", "builder", "said in session", "confirmed"), F(2, "x.goal", "8 more regulars by spring", "builder", "said in session", "confirmed")])
+    p2 = (op("build", led, page), page.read_text())[1]
+    check("onepage: what they want first sits with what comes next, once, and counts as something they said", p2.count("8 more regulars by spring") == 1 and p2.index("What comes next") < p2.index("8 more regulars") and "<h1>Dog grooming. Just me.</h1>" in p2 and "2 things" in p2)
+    write([F(1, "1.what_i_do", "I " + "sand and refinish old floors, " * 6, "builder", "said in session", "confirmed")])
+    check("onepage: a line too long to be a headline is kept whole in the picture, under the business's own name", (op("build", led, page), "<h1>Harbor Coaching, in your own words.</h1>" in page.read_text() and page.read_text().count("sand and refinish") == 6)[1])
+    write(mine)
     def wbad(change, expect):
         wf.write_text(json.dumps({**W, **change}))
         c, o = op("check", led, "--words", wf)
@@ -263,7 +275,7 @@ def main():
     FREF = (SCRIPT.parent.parent / "references/first-session.md").read_text() if (SCRIPT.parent.parent / "references/first-session.md").is_file() else ""
     check("skill: a new builder's first session has its own file, reads their site first and ends with the page", FREF.startswith("# The first session: a new builder's first fifteen minutes")
           and "Here is what I learned about your business" in FREF and "Never guess what a page does not say." in FREF and "Then ask once about the lines they did not mention" in FREF
-          and "No questions about a Studio File." in FREF and "Only if they have something online:" in FREF and "never the empty template" in FREF and "No Compass, no second phrase" in FREF
+          and "No questions about a Studio File." in FREF and "three months from now?" in FREF and "**What I want first**" in FREF and "never the empty template" in FREF and "No Compass, no second phrase" in FREF
           and "onepage.py build" in FREF and "`references/first-session.md`" in osk and "`references/first-session.md`" in QSK and "onepage.py" in QSK
           and "## The first session: a new builder" not in QREF and "`references/first-session.md`" in QREF)
     check("first session: reads nothing else, and says so in the skill, the navigator and the file", "**Read nothing else.**" in FREF and "Read nothing else." in osk
@@ -272,7 +284,14 @@ def main():
           and "skip Phase 0" in QSK.split("You are the Magic Business Genie")[0] and "Never mention the Magic Business Genie, its 36 questions" in FREF
           and not any(re.search(r"genie|36", q, re.I) for q in re.findall(r'"([^"<>{}]{8,})"', FREF.split("## The ledger")[0])))
     check("first session: a first draft of the one-sentence description after three answers, from their words only, then refined",
-          "**A first draft after three answers.**" in FREF and "It adds no number, no result, no credential and no claim of its own." in FREF and "(the first draft, sharpened)" in FREF)
+          "**A first draft after three answers.**" in FREF and "It adds no number, no result, no credential and no claim of its own." in FREF and "`sentence` (the first draft, better now if it can be)" in FREF)
+    import importlib.util as iu
+    spec = iu.spec_from_file_location("onepage_words", OP)
+    om = iu.module_from_spec(spec)
+    spec.loader.exec_module(om)
+    tidy = om.tidy
+    check("page: their words print with capitals and apostrophes, and no word changed", tidy("mobile dog grooming. one van, just me") == "Mobile dog grooming. One van, just me." and tidy("theres a page but i never post") == "There's a page but I never post"
+          and tidy("acme.com is my site") == "acme.com is my site" and tidy("tuesdays and wednesdays are half empty") == "Tuesdays and Wednesdays are half empty" and tidy("iPhone repair") == "iPhone repair" and tidy("$95 a visit") == "$95 a visit" and tidy("paseo perros. solo yo", "es") == "Paseo perros. Solo yo.")
     check("first session: Spanish speakers get the session and the page in Spanish", "the whole session is in Spanish" in FREF and "add `--lang es` to both commands" in FREF
           and '--next "Construye mi base"' in FREF)
     check("first session: the website only, and LinkedIn is never opened", "Never open LinkedIn" in FREF and "LinkedIn page" not in FREF)
@@ -286,7 +305,7 @@ def main():
     pes = led.parent / "uno.html"
     ec, eo = op("build", led, pes, "--words", wf, "--next", "Construye mi base", "--why", "Esto llena el resto de tu Studio File.", "--lang", "es")
     ph_es = pes.read_text() if pes.exists() else ""
-    check("onepage --lang es: the page is in Spanish, with the builder's own words as they gave them", ec == 0 and '<html lang="es">' in ph_es and "Tu negocio en una página" in ph_es
+    check("onepage --lang es: the page is in Spanish, with the builder's own words as they gave them", ec == 0 and '<html lang="es"' in ph_es and "Tu negocio en una página" in ph_es
           and "con tus propias palabras." in ph_es and ph_es.count("Redactado para ti") == 2 and "Qué hacer ahora" in ph_es and "Lo que sigue" in ph_es and "Construye mi base" in ph_es
           and "Dentistas dueños de su consultorio" in ph_es and "<p>Ninguna</p>" in ph_es and "Dos formas de decir a qué te dedicas" in ph_es, eo)
     check("onepage --lang es: none of the page's own English is left", not any(x in ph_es for x in ("Your business on one page", "in your own words", "Drafted for you", "What to do next",

@@ -17,7 +17,7 @@ Formulas (pick one, fill from §2 and §3; offer two versions):
 
 Where the words come from: §2 sourced language first (or run **Audience Insight**); then type the candidate phrases into LinkedIn's search bar and see what it suggests and who ranks for them.
 
-Check: would the ideal client recognise themselves in the first line? Is every number true and in the file? **Proof-light form** (no proof number the builder can stand behind yet): use formula 2 or 4 with years or a credential that is plainly true, never a client count or result that is not in the file.
+Check: would the ideal client recognize themselves in the first line? Is every number true and in the file? **Proof-light form** (no proof number the builder can stand behind yet): use formula 2 or 4 with years or a credential that is plainly true, never a client count or result that is not in the file.
 
 ## 2. Banner (1584 × 396 px, 4:1; design at 2x)
 
@@ -25,7 +25,7 @@ One promise, one proof, one call to action, nothing else [practitioner: Welsh; A
 - **Promise line:** the outcome for the buyer, from §3 or §4, under ten words.
 - **Proof element:** "140+ owners advised", a book cover, a rating, years, a client-type list. Only what is true and in the file.
 - **CTA:** matches the Featured item or the custom button ("Free diagnostic in Featured ↓").
-- **Layout:** the round profile photo covers the bottom-left on desktop and moves on mobile. Keep text on the right half and centred vertically. `render_linkedin.mjs` marks the photo zone and checks nothing important sits in it.
+- **Layout:** the round profile photo covers the bottom-left on desktop and moves on mobile. Keep text on the right half and centered vertically. `render_linkedin.mjs` marks the photo zone and checks nothing important sits in it.
 - Logo, colors and typefaces from the builder's brand kit: set `"brand"` in the spec to the path of `Design/System/tokens.json` (§22). If §22 is empty, offer the Brand Kit session once; otherwise use §18's brand kit line, if it exists.
 
 ## 3. About section (up to 2,600 characters; about two lines show before "see more")

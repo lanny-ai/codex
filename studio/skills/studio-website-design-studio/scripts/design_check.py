@@ -13,7 +13,7 @@ FIX items block the page (verdict FIX); WATCH items are advice. GO means no FIX 
         under 4.5:1 (buttons and links included) · no mobile viewport · lorem ipsum or other
         placeholder text · an image with no alt text · an image from the taste vault · an image
         that is a reference, of unknown origin, or a generated person with no consent on file ·
-        with --tokens: a colour or font that is not in the locked system, or core variables that
+        with --tokens: a color or font that is not in the locked system, or core variables that
         drifted from it · with --render: sideways scroll on a 375px phone · with --business-file
         or --copy: a number on the page that is in neither
   WATCH the generic tells (each named) · more than 3 font weights · motion with no reduced-motion
@@ -142,7 +142,7 @@ def local_path(base, ref):
 
 
 def to_hex(value, vars_):
-    """An opaque colour as hex, or None (translucent, a gradient, an image, or unreadable)."""
+    """An opaque color as hex, or None (translucent, a gradient, an image, or unreadable)."""
     if not value:
         return None
     v = dslib.resolve(value, vars_).strip().lower()
@@ -250,10 +250,14 @@ def tells(page_html, page_dir=None):
     if pill:
         found.append({"id": "pill_buttons", "name": "fully rounded pill buttons", "where": "button styles"})
 
-    # 5. three equal cards
+    # 5. three equal cards: only when they are dressed as cards. A plain list, or columns with a rule between them, is not a tell
+    dressed = set()
+    for sel, props, _ in rules:
+        if any(k in props and str(props[k]).strip() not in ("0", "none", "transparent", "0px") for k in ("box-shadow", "border-radius", "background", "background-color", "border")):
+            dressed.update(re.split(r"[.\s>:+~]", sel.strip())[-1:] + [c.strip(".") for c in re.findall(r"\.[\w-]+$", sel.strip())])
     for n in tree.root.walk():
         kids = n.elements()
-        if len(kids) == 3 and len({(k.tag, k.cls()) for k in kids}) == 1 and all(
+        if len(kids) == 3 and len({(k.tag, k.cls()) for k in kids}) == 1 and ({kids[0].tag, *kids[0].cls().split()} & dressed or re.search(r"card|tile|panel|feature|\bbox", kids[0].cls()) or any(d.tag in ("svg", "img") for d in kids[0].walk())) and all(
                 any(d.tag in ("h3", "h4") for d in k.walk()) and any(d.tag == "p" for d in k.walk()) for k in kids):
             found.append({"id": "three_cards", "name": "three equal feature cards in a row",
                           "where": (kids[0].cls() or kids[0].tag)})
@@ -440,7 +444,7 @@ def check(a):
             raw = vs.get(dslib.VAR_OF[k])
             if raw and not c.get(k):
                 add("WATCH", f"colour_unread_{k}{label}", f"{dslib.VAR_OF[k]} ({raw[:30]}) is {colour_problem(raw, vs) or 'unreadable'}, "
-                    "so its contrast was not checked", "use a solid colour (hex, rgb() or hsl()) for the token")
+                    "so its contrast was not checked", "use a solid color (hex, rgb() or hsl()) for the token")
         for fg, bgk, need, what in pairs:
             if c.get(fg) and c.get(bgk):
                 r = dslib.contrast(c[fg], c[bgk])
@@ -451,8 +455,8 @@ def check(a):
         return c
     colours = pair_check(vars_, "")
     if not any(colours.values()) and not any(to_hex(props.get("color"), vars_) for _, props, _ in rules):
-        add("WATCH", "contrast_unchecked", "no colours could be read from the page's styles, so contrast was not checked",
-            "put the colours in the --c- variables in a <style> block or a local stylesheet")
+        add("WATCH", "contrast_unchecked", "no colors could be read from the page's styles, so contrast was not checked",
+            "put the colors in the --c- variables in a <style> block or a local stylesheet")
     dark = {}
     for sel, props, media in rules:
         if dslib.is_dark_selector(sel) or "prefers-color-scheme:dark" in dslib.media_key(media):
@@ -477,7 +481,7 @@ def check(a):
         drift = [f"{dslib.VAR_OF[k]} is {colours.get(k)} (locked {tcol[k]})" for k in dslib.COLOR_KEYS
                  if tcol.get(k) and colours.get(k) and colours[k] != tcol[k]]
         if drift:
-            add("FIX", "token_drift", "the page's colours drifted from the locked system: " + "; ".join(drift),
+            add("FIX", "token_drift", "the page's colors drifted from the locked system: " + "; ".join(drift),
                 "copy the variables from tokens.css")
         stray = set()
         for sel, props, media in rules:
@@ -491,8 +495,8 @@ def check(a):
                     if h and h not in allowed:
                         stray.add(h)
         if stray:
-            add("FIX", "off_system_colours", "colours not in the locked system: " + ", ".join(sorted(stray)[:8]),
-                "use the --c- variables, or add the colour to the system on purpose")
+            add("FIX", "off_system_colours", "colors not in the locked system: " + ", ".join(sorted(stray)[:8]),
+                "use the --c- variables, or add the color to the system on purpose")
         fams = {f.lower() for f in (tokens.get("font", {}).get("head", {}).get("family"),
                                     tokens.get("font", {}).get("body", {}).get("family")) if f}
         mono = tokens.get("font", {}).get("mono", {}).get("family")
@@ -519,8 +523,8 @@ def check(a):
                     hexes |= {dslib.norm_hex(h) for h in dslib.HEX_RE.findall(v) if len(h) not in (5, 9)}
         hexes.discard(None)
         if len(hexes) > 6:
-            add("WATCH", "colours_outside_variables", f"{len(hexes)} colours are written outside the variables",
-                "route colours through --c- variables so the tweak bar and the lock can see them")
+            add("WATCH", "colours_outside_variables", f"{len(hexes)} colors are written outside the variables",
+                "route colors through --c- variables so the tweak bar and the lock can see them")
 
     # ---- mobile
     vp = [n for n in tree.root.walk() if n.tag == "meta" and (n.attrs.get("name") or "").lower() == "viewport"]
@@ -636,7 +640,7 @@ def check(a):
             if source == "kie" and not im.get("ledger_key"):
                 add("WATCH", "image_ledger", f"{s}: generated, but no ledger key recorded", "")
             if source == "stock" and not im.get("licence"):
-                add("WATCH", "image_licence", f"{s}: stock photo with no licence noted", "")
+                add("WATCH", "image_licence", f"{s}: stock photo with no license noted", "")
     for href in tree.links:
         p = page.parent / href
         if href and p.is_file():

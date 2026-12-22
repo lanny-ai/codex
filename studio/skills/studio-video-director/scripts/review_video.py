@@ -355,7 +355,7 @@ def kit(a):
         w.writeheader(); w.writerows(rows)
     (out / "disclosure-sheet.md").write_text("\n".join([
         f"# Disclosure sheet · videos · cycle {cycle}", "",
-        "| Video | Generated footage (asset, provider, model) | Real people (consent) | AI label on screen | Music (licence) | Claims → proof | Review |",
+        "| Video | Generated footage (asset, provider, model) | Real people (consent) | AI label on screen | Music (license) | Claims → proof | Review |",
         "|---|---|---|---|---|---|---|", *disc, "",
         "When uploading: answer each platform's AI-content questions truthfully; never remove an on-screen AI label; keep the original "
         "generated files (their provenance metadata is part of the record). This sheet records the checks made; it is not legal advice "

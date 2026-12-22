@@ -1,0 +1,90 @@
+{
+ "tool": "Positioning and Messaging",
+ "business": "Rowan Strength over 50",
+ "date": "2026-12-22",
+ "tone": "good",
+ "headline": "Stop selling workouts. Sell the stairs.",
+ "lede": "Your members never say they want to be fit. They say they want to get off the floor without a chair.",
+ "picture": {
+  "block": "shift",
+  "before": "How you say it now",
+  "after": "How they would say it",
+  "rows": [
+   {
+    "about": "What you do",
+    "before": "Functional strength training for active adults",
+    "after": "Get up off the floor without holding on to anything"
+   },
+   {
+    "about": "Who it is for",
+    "before": "Men and women of all fitness levels",
+    "after": "People over 50 who have started avoiding the stairs"
+   },
+   {
+    "about": "How it works",
+    "before": "Small-group sessions with certified coaches",
+    "after": "Six people, one coach, the same faces every Tuesday"
+   },
+   {
+    "about": "Why you",
+    "before": "Fifteen years of experience",
+    "after": "We have taught 212 people to carry their own suitcase again"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "portrait",
+   "title": "Who is reading it",
+   "name": "Ray",
+   "situation": "Ray is 63 and still works. Last month he let his grandson carry the cooler.",
+   "pains": [
+    "He plans his day around his knees",
+    "He gave up the boat"
+   ],
+   "triggers": [
+    "A fall, his own or a friend's",
+    "A trip on the calendar"
+   ],
+   "wants": [
+    "To say yes without checking the stairs first",
+    "To not be the oldest person in the room"
+   ]
+  },
+  {
+   "block": "copy",
+   "title": "Use it here first",
+   "pieces": [
+    {
+     "kind": "page",
+     "name": "Home page",
+     "headline": "Get off the floor without a chair.",
+     "body": "Two mornings a week with five other people over 50 and one coach who knows your knees.",
+     "button": "Come and watch a class"
+    },
+    {
+     "kind": "post",
+     "name": "This week's post",
+     "from": "Rowan Strength",
+     "body": "Try this tonight. Sit on the floor. Now stand up without using your hands.\n\nIf you could not, you are not broken. You are out of practice.\n\nThat is the whole class, really."
+    }
+   ]
+  },
+  {
+   "block": "answers",
+   "title": "If someone asks",
+   "answers": [
+    {
+     "q": "Is it safe with a bad back?",
+     "say": "Tell me about the back first. Then come and watch one class before you do anything.",
+     "a": "Ask what their doctor has said. If they have not asked one, that comes first."
+    },
+    {
+     "q": "How is this different from a gym?",
+     "say": "Nobody here is training for a beach. We are training for the garage."
+    }
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

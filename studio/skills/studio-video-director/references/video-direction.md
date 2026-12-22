@@ -22,7 +22,7 @@ Physical events in order: approach → contact → weight or force → consequen
 
 1. References and the single role each plays ("Reference A: room geometry only").
 2. Purpose and the first frame.
-3. Light (source, side, quality), local colour, no wash.
+3. Light (source, side, quality), local color, no wash.
 4. The timed stages: `0–3 s — slow push-in on the closed laptop; end state: laptop centred, steam rising from the mug`.
 5. Sound only if the provider generates it and the edit will use it; usually none (the edit adds music).
 6. A closing "hold" line restating the few invariants: no people, no text, no logos, exactly one laptop.
@@ -34,10 +34,10 @@ Leave out quality filler ("cinematic", "8K", "stunning"), unused references and 
 
 ```text
 Reference A defines the room's desk and window geometry only.
-A calm home office at seven in the morning, vertical frame. Window light from the left falls across a pale oak desk; the wall behind stays evenly lit. A closed silver laptop sits centre-right, a white mug of coffee on the left with a thin line of steam.
+A calm home office at seven in the morning, vertical frame. Window light from the left falls across a pale oak desk; the wall behind stays evenly lit. A closed silver laptop sits center-right, a white mug of coffee on the left with a thin line of steam.
 0–3 s — slow push-in from desk height toward the laptop; nothing else moves except the steam.
 3–5 s — hold; end state: laptop in the upper-middle of the frame (about 20–45% of the height); the band from about half to two-thirds of the height, where the captions sit, is plain oak desk.
-No people, hands, faces or reflections of people. No screens showing content. No writing, logos or brand marks. Exactly one laptop and one mug. No colour cast.
+No people, hands, faces or reflections of people. No screens showing content. No writing, logos or brand marks. Exactly one laptop and one mug. No color cast.
 ```
 
 **Acceptance:** the push-in is smooth and slow; the steam behaves like steam; no object appears, disappears or changes shape; the caption band (about 50–65% of the height in 9:16) stays plain; nothing suggests a client, a result or a real office the builder does not have.

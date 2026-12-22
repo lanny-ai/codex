@@ -46,7 +46,7 @@ The builder opens each promising profile themselves and tells you, for each pers
 Write these to `linkedin/prospects.json`, twenty at most. For each one give:
 
 - **fit** A, B or C, and **why**, resting on what the profile shows (the role, the company, the hook). A fit is something you can see, not a feeling.
-- If nothing real was noticed, the hook kind is `none`. That person gets a blank request and no opener. Never invent something to personalise.
+- If nothing real was noticed, the hook kind is `none`. That person gets a blank request and no opener. Never invent something to personalize.
 
 ## 3. The opening line
 

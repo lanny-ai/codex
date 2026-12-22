@@ -7,10 +7,10 @@ Every owner does three kinds of work, usually in the same hour.
 | Kind | The question it answers | Looks like |
 |---|---|---|
 | Direction | Where is this business going? | Choosing the offer, the market, the next year |
-| Organising | How does it run the same way every time? | Roles, procedures, numbers, reviews |
+| Organizing | How does it run the same way every time? | Roles, procedures, numbers, reviews |
 | Doing | What needs doing today? | Client work, sales calls, invoices |
 
-Most owners of small service businesses spend nearly all their time on doing, because they are good at it and it is urgent. The business then grows only as far as their hours. The blueprint is organising work: a few sittings spent so that some of the doing can move to someone else.
+Most owners of small service businesses spend nearly all their time on doing, because they are good at it and it is urgent. The business then grows only as far as their hours. The blueprint is organizing work: a few sittings spent so that some of the doing can move to someone else.
 
 ## Working on the business
 
@@ -44,4 +44,4 @@ The chart says which seats exist. A position contract says what each seat is for
 
 Borrowed, in our own words: the idea that craft skill is not business-building skill, the three kinds of work, working on the business, and designing the business as if it will be run by others. These are long-standing ideas in small-business writing; `source-credit.md` says where from.
 
-Ours: the builder's-own-numbers rule, the refusal of benchmarks, the hand-off ranking, the five-step read, the cause-before-person review, and the link to the Studio File. None of these is an official part of anyone else's programme, and the skill must not present them as such.
+Ours: the builder's-own-numbers rule, the refusal of benchmarks, the hand-off ranking, the five-step read, the cause-before-person review, and the link to the Studio File. None of these is an official part of anyone else's program, and the skill must not present them as such.

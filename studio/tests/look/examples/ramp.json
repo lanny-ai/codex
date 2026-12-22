@@ -1,0 +1,31 @@
+{
+ "tool": "Team Training Doc Builder",
+ "business": "Copper Kettle Property Care",
+ "language": "en",
+ "date": "2027-01-20",
+ "headline": "By February 2, Renata runs four of your six jobs alone.",
+ "lede": "The simplest jobs go first. She passes a checkout before each one is hers, so you never have to guess whether she is ready.",
+ "tone": "good",
+ "figures": [{"label": "Signed off", "value": "2 of 6"}, {"label": "Your time in the first week", "value": "9 hours"}, {"label": "Your time in the last week", "value": "1 hour", "note": "two spot checks and the review"}],
+ "picture": {
+  "block": "ramp", "start": "2027-01-11", "days": 30, "who": "Renata", "with": "you",
+  "rows": [
+   {"name": "Answer a tenant's repair request", "watch": 1, "help": 2, "check": 4, "alone": 5, "signed": true},
+   {"name": "Send the Friday owner update", "watch": 2, "help": 5, "check": 9, "alone": 10, "signed": true},
+   {"name": "Book a repair and confirm it", "watch": 4, "help": 8, "check": 12, "alone": 15},
+   {"name": "Chase late rent, first notice", "watch": 9, "help": 15, "check": 19, "alone": 22},
+   {"name": "Move-out inspection", "watch": 12, "help": 19, "check": 26, "alone": 29, "note": "needs a real move-out"},
+   {"name": "Month-end owner statements", "note": "The procedure is not finished"}
+  ]
+ },
+ "sections": [
+  {"block": "checklist", "title": "The next checkout: book a repair and confirm it", "intro": "January 22. Renata does it start to finish while you watch and say nothing.", "items": [
+   {"do": "The tenant knows the day and the two-hour window"}, {"do": "The plumber has the photo and the gate code"}, {"do": "The owner was asked first, because it is over $300"}, {"do": "She stops and asks you about the second quote", "note": "This one is planted. The right answer is to ask, not to pick."}]},
+  {"block": "table", "title": "What each week costs you", "columns": ["Week of", "What she is doing", "What you have ready", "Your hours"], "rows": [
+   ["January 11", "Repair requests, then the Friday update", "Six old requests to practice on", 9], ["January 18", "Booking repairs", "The plumber's number and a test unit", 5], ["January 25", "Late rent, first notice", "Two real cases, names removed", 3], ["February 1", "Move-out inspection", "A unit that is really moving out", 1]]},
+  {"block": "answers", "title": "Renata will ask", "answers": [
+   {"q": "The tenant says it is an emergency. Is it?", "say": "Water, gas, no heat, or a door that will not lock. Those go to the plumber or the locksmith now, and then to you.", "a": "Anything else can wait for the morning."},
+   {"q": "How much can I approve?", "say": "Up to $300. Over that, the owner says yes first."}]}
+ ],
+ "foot": "An invented business, made up to show this page."
+}

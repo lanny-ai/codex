@@ -6,8 +6,8 @@ The one stop in a run. The builder sees their ideal client, their positioning an
 
 1. **Their clients' real words, first.** The quote wall is the strongest thing on the page. Fill it with real first-hand phrases from reviews, emails and transcripts, each with where it was found. Up to six. One real quote is worth showing. If there are none, the wall is left off; never fill it with lines you wrote. The page is private to the builder, so a quote from a private call may appear here even when it could never be published.
 2. **Specifics from their own files.** "Owns one clinic and still treats four days a week" beats "busy professional". Every specific that came from their files proves the work was done.
-3. **Honest tags on every line, with the source in plain sight.** The four counts at the top (confirmed, from your files, drafted, left blank) tell the builder how much is theirs and how much is yours. Where a line came from prints beside it, on screen, on a phone and on paper. A high drafted count is not a failure. Hiding it would be. Use the `source` on a drafted line for a caveat the builder should see ("my wording; you skipped this question").
-4. **Their offer in one sentence they would say out loud.** The promise is the largest text on the page. Write it plain. If it would not survive being said to a client across a table, rewrite it.
+3. **Honest tags on every line, with the source in plain sight.** The picture has one mark for every line, colored by where the line came from, and the four counts under it (confirmed, from your files, drafted, left blank) tell the builder how much is theirs and how much is yours. Where a line came from prints beside it, on screen, on a phone and on paper. A high drafted count is not a failure. Hiding it would be. Use the `source` on a drafted line for a caveat the builder should see ("my wording; you skipped this question").
+4. **Their offer in one sentence they would say out loud.** The promise is the headline of the page, when it is 120 characters or fewer. Write it plain. If it would not survive being said to a client across a table, rewrite it.
 5. **Short lines.** One or two sentences per field. The full documents hold the detail.
 6. **Blanks left blank.** The page lists what is still open. That list makes everything else on the page more believable.
 
@@ -49,7 +49,7 @@ Leave out any field you cannot fill honestly. The page shows it under "Still ope
 
 A decision of "none" is shown as itself: `guarantee` with the value `None`, tagged confirmed.
 
-An avatar name, a tagline, a pitch and a positioning statement are judgement and may be drafted. `belief` and `urgency` come from a session the builder runs later, so they are normally left open.
+An avatar name, a tagline, a pitch and a positioning statement are judgment and may be drafted. `belief` and `urgency` come from a session the builder runs later, so they are normally left open.
 
 ## Build it
 
@@ -70,7 +70,7 @@ Say very little. Something like:
 >
 > At the bottom, mark each part "Looks right" or "Change this", tick **Go ahead** when you are ready for me to save it to your Studio File, press **Copy my review**, and paste it here. I will not go further until you say go.
 
-Do not summarise the page in the chat, do not tell them it is good, and do not ask a question. Let them read it.
+Do not summarize the page in the chat, do not tell them it is good, and do not ask a question. Let them read it.
 
 ## After the review
 

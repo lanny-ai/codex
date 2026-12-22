@@ -9,7 +9,7 @@ A caution on all of it: the November 2026 research was done from search summarie
 2. **Clients first, fees second** [AI Momentum Studio decision]. For a service business the room is the prize. A free talk to the builder's own buyers beats a paid one to strangers.
 3. **Depth in, quality out** [founder's method]. Seventeen questions, answered out loud and at length. The Studio File already answers several.
 4. **The right twenty people** [practitioner]. Audience fit counts three times as much as anything else in the ranking.
-5. **Hosts choose relevance** [data]. Organisers pick speakers who fit their audience and teach something; canned talks and a pitch dressed as a talk are what they complain about.
+5. **Hosts choose relevance** [data]. Organizers pick speakers who fit their audience and teach something; canned talks and a pitch dressed as a talk are what they complain about.
 6. **No selling from most stages** [host policy]. Local clubs, chambers and associations forbid it in writing. The honest route is a useful free resource the room asks for, with the host's permission.
 7. **Measure your own** [data]. No independent numbers exist for reply rates, fees or conversion at this level. The builder's own counts are the benchmark.
 
@@ -18,11 +18,11 @@ A caution on all of it: the November 2026 research was done from search summarie
 |---|---|---|---|---|
 | Rotary and service clubs | The program chair | Weeks to a few months | About 20 minutes plus questions, useful to builders, no sales | Unpaid |
 | Chambers of commerce | Staff or a committee | Varies | An educational session; often members only, sometimes one slot every two years | Unpaid; the real cost is membership |
-| Public libraries | A programme librarian, by form | Two to nine months | A public-interest programme, no selling | Unpaid or a small honorarium |
+| Public libraries | A program librarian, by form | Two to nine months | A public-interest program, no selling | Unpaid or a small honorarium |
 | Associations and trade conferences | A volunteer committee scoring a rubric | Calls close about six to eight months before; state and chapter events four to six | A title, a description, learning objectives, a bio, no sales content | Breakouts usually unpaid; free registration is common |
 | Company lunch-and-learns | Whoever runs training or the team | Unknown; ask | Something their staff can use | Sometimes |
 | Podcasts as a guest | The host or a producer | Weeks to months | A pitch that shows you have listened, and a topic their listeners want | Unpaid |
-| Online summits and guest webinars | The organiser | Months | A topic, and often a promise to email your list | Unpaid; read the terms |
+| Online summits and guest webinars | The organizer | Months | A topic, and often a promise to email your list | Unpaid; read the terms |
 | Speakers bureaus | The bureau | n/a | Speakers who already have demand and video | Out of scope here |
 
 All of it [host policy] from individual hosts' pages except where marked unknown. Each host differs: read their page, then ask.
@@ -41,7 +41,7 @@ All of it [host policy] from individual hosts' pages except where marked unknown
 - "Send hundreds of pitches." Podcast producers block senders of templated pitches; a short list, pitched well, does better.
 - "Results not typical covers you." It hasn't since 2023 (see `fees-and-terms.md`).
 - "A paid directory will bring bookings." No independent evidence either way for new speakers.
-- "Being selected for an award or a summit is an honour." If there is a fee, it is a sale.
+- "Being selected for an award or a summit is an honor." If there is a fee, it is a sale.
 - "Words are only 7 percent of the message." A misreading of two small studies about mixed feelings, never about talks. What the builder says matters most.
 - "People fear speaking more than death." An old list, not a finding. Nerves are common and ordinary; that is all that needs saying.
 - "Every club and college pays speakers." Most local stages don't pay at all.

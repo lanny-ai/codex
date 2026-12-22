@@ -17,16 +17,16 @@ Two people working it out must get the same number. `blueprint.py kpi add` asks 
 
 | Field | Flag | Example |
 |---|---|---|
-| Name | `--name` | Enquiry to client rate |
+| Name | `--name` | Inquiry to client rate |
 | Why it matters | `--purpose` | Shows whether calls turn into clients |
 | Kind | `--kind` | lagging |
-| How it is worked out | `--formula` | clients won divided by enquiries qualified |
+| How it is worked out | `--formula` | clients won divided by inquiries qualified |
 | What counts on top | `--numerator` | clients who paid in the month |
-| What counts underneath | `--denominator` | enquiries marked qualified in the month |
+| What counts underneath | `--denominator` | inquiries marked qualified in the month |
 | Where the number comes from | `--source` | the CRM's monthly report |
 | How often | `--period` | month |
 
-The numbers in these examples show the shape of an entry; they are nobody's benchmark. A rate (a formula with "divided by", a spaced slash or a percent) without both halves defined is refused. Settle the awkward cases now: does a client who paid in instalments count once? Does an enquiry from last month that closes this month count here or there?
+The numbers in these examples show the shape of an entry; they are nobody's benchmark. A rate (a formula with "divided by", a spaced slash or a percent) without both halves defined is refused. Settle the awkward cases now: does a client who paid in installments count once? Does an inquiry from last month that closes this month count here or there?
 
 ## Baseline
 
@@ -60,12 +60,12 @@ Ideas to consider. None comes with a number, and none is right for every busines
 |---|---|---|
 | Coaching and consulting | New clients · clients who renew · sessions delivered on the agreed date | Discovery calls held · proposals sent |
 | Agencies and done-for-you services | Projects delivered on time · work sent back for changes · clients kept past a renewal | Briefs received complete · days from signing to start |
-| Local and home services | Jobs finished right first time · estimates that become jobs · return visits | Enquiries answered the same day |
+| Local and home services | Jobs finished right first time · estimates that become jobs · return visits | Inquiries answered the same day |
 | Clinics and practices | Appointments kept · follow-ups completed · patients who return | Reminders sent before appointments |
 | Courses and memberships | Builders who stay · lessons completed · questions answered within the builder's own standard | New trials started |
 | Any business, money side | Invoices paid on time · cash in the bank at month end · gross margin | Invoices sent within the builder's own standard |
 
-For clinics and anything involving care: a number never outranks a professional's judgement or a client's safety, and no measure should reward selling treatment.
+For clinics and anything involving care: a number never outranks a professional's judgment or a client's safety, and no measure should reward selling treatment.
 
 ## Common mistakes
 

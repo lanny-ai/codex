@@ -66,7 +66,7 @@ A calendar file cannot carry a per-person join link; if the link is per-person, 
 
 `event_ics.py reminders --spec event.json --recipient-tz <zones>` prints the schedule in local and UTC time and flags any text outside 8 a.m.–9 p.m. in a recipient's zone. The founder's July camp missed the night-after emails and had reminders fire about four hours early on two days; both are gate items. [founder]
 
-**A reason to come live that does not gate the content.** Live building, personalised help, being named, the timed challenge, the live close bonus. His live-only access code "just created friction" and he removed it on air. [founder]
+**A reason to come live that does not gate the content.** Live building, personalized help, being named, the timed challenge, the live close bonus. His live-only access code "just created friction" and he removed it on air. [founder]
 
 **Reward people for showing up.** Read out, by first name with permission, the people who did the pre-work or came back; on the last day, acknowledge the people still there. [founder]
 

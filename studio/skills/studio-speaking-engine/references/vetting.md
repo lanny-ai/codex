@@ -30,7 +30,7 @@ Score from what the host's page says, and say which scores are guesses. An audie
 | `pressure` | A decision is demanded in days, with a discount for deciding now |
 | `ticket_quota` | The speaker must sell tickets or bring a set number of guests |
 | `rights_grab` | The terms take all rights to the talk or the recording with nothing in return |
-| `contact_unverifiable` | The organiser can't be found anywhere but in their own message |
+| `contact_unverifiable` | The organizer can't be found anywhere but in their own message |
 
 A flagged stage can't be pitched. Tell the builder in plain words what the flag means. Then one of two things:
 - **Drop it** (`speak_pipeline.py drop --id … --reason "…"`), which is right most of the time.
@@ -43,11 +43,11 @@ Seven questions for any offer that arrives unasked:
 2. Who pays whom?
 3. Is the fee stated at the start, or near the end?
 4. Can I find last year's event, its venue and its speakers somewhere other than their own message?
-5. Does the contact match the organisation's own website? (Write to the address on that site, not the one in the email.)
+5. Does the contact match the organization's own website? (Write to the address on that site, not the one in the email.)
 6. Is there pressure to decide today?
 7. Is income or exposure "guaranteed"?
 
-Older professionals are a known target for paid "who's who" directories and vanity awards. A real honour doesn't send an invoice.
+Older professionals are a known target for paid "who's who" directories and vanity awards. A real honor doesn't send an invoice.
 
 ## What you can't do
 You can list the warning signs. You can't declare an offer safe, and you must never say a regulator has warned about a specific event or company unless the builder shows you the page.

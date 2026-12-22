@@ -222,7 +222,7 @@ def quality_pass(rd):
           "Their own words, exactly as they said or wrote them" in p4 and "Never call a result typical unless I have the numbers to show it." in p4
           and "Frame the results below as typical" not in p4 and "47" not in p4 and "with my real numbers only" in p4)
     check("proof engine: no composite origin, no labeled composite, and the placeholder where a story is missing",
-          "**X** not used." in pep and "No composites, labelled or not." in pep and "Composites (X)" not in pep and "Composites are always labelled" not in pep
+          "**X** not used." in pep and "No composites, labeled or not." in pep and "Composites (X)" not in pep and "Composites are always labeled" not in pep
           and "composite result based on typical client outcomes" not in pe + pep + peb and PH in pep and PH in peb and PH in pe
           and "(A, B, D, E, H, R, U; never X)" in pe and "# A B D E H R U" in peb and "generic or composite proof block" not in pe + pep)
     check("proof engine: it never writes a testimonial, quote, result or case nobody gave",

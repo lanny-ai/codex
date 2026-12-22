@@ -5,7 +5,7 @@
   ghl_stats.py --days 30 --env .env
 
 What it reads: how many contacts were added, how many form entries came in, how many appointments were booked and
-how they ended (showed, no-show, cancelled), and how many deals were marked won. It asks GoHighLevel for totals and
+how they ended (showed, no-show, canceled), and how many deals were marked won. It asks GoHighLevel for totals and
 statuses. It never prints, stores or sends a contact's name, email, phone or anything they wrote.
 
 It changes nothing in the account and it writes no file. It sends nothing to AI Momentum Studio: the session shows the builder
@@ -86,7 +86,7 @@ def count_forms(base, token, loc, start, end):
 
 
 def count_appointments(base, token, loc, start, end):
-    """{"booked", "showed", "no_show", "cancelled"} across every calendar. Only the status of each appointment is looked at."""
+    """{"booked", "showed", "no_show", "canceled"} across every calendar. Only the status of each appointment is looked at."""
     cals = call(base, token, "GET", "/calendars/?" + urllib.parse.urlencode({"locationId": loc})).get("calendars") or []
     if not cals:
         return None                                  # no calendar here: bookings happen somewhere else, so zero would be a false number

@@ -6,7 +6,7 @@ A host books a specific talk for a specific room. This skill settles the outline
 Before the title, settle one sentence: **who is in the room, and what is the one thing they should do afterwards?** For most builders that one thing is a conversation: ask for the checklist, book a call, come and talk at the end. Plan the talk backwards from it. A talk with no job is pleasant and brings nobody.
 
 ## One talk that stretches
-The builder needs one talk, not a catalogue. Build it so it stretches like an accordion: the same spine at 20 minutes for a lunch meeting, 45 for a breakout and 90 for a workshop, with more examples and exercises as the slot grows. Start with the short one; hosts who liked it ask for the longer one.
+The builder needs one talk, not a catalog. Build it so it stretches like an accordion: the same spine at 20 minutes for a lunch meeting, 45 for a breakout and 90 for a workshop, with more examples and exercises as the slot grows. Start with the short one; hosts who liked it ask for the longer one.
 
 ## What a talk on file holds
 `speak_pipeline.py talk add --title "…" --promise "…" --takeaway "…" --takeaway "…" --takeaway "…" --for "…" --length 20,45`
@@ -41,7 +41,7 @@ A simple build that works for a first-time speaker. This skill takes it as far a
 ## The description hosts print
 For each talk write two versions, from the talk on file, in the third person:
 - **50 words** for a newsletter or a flyer.
-- **100 words** for a programme or a form.
+- **100 words** for a program or a form.
 
 Each says who it is for, the problem, what they leave with, and one line on why this speaker. No sales language: committees mark it down and many hosts forbid it. Check each with `pitch_check.py check --kind talk`.
 

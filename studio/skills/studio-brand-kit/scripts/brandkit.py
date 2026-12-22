@@ -549,7 +549,7 @@ def cmd_lock(a):
     for role in ("head", "body"):
         for s, _ in bp.font_files(f[role]):
             files.append((s, f"{f[role]['family']}: the font file, for pages and images."))
-    files += [("../System/design-system.md", "The same kit as a plain page of rules. Every AI Momentum Studio build reads it."),
+    files += [("../System/design-system.md", "The same kit as a plain page of rules, for any person or tool that designs for the business."),
               ("../System/tokens.css", "The colors, typefaces and sizes as code, ready to paste into any web page."),
               ("kit.json" if path.name == "kit.json" else path.name, "The kit as data. Change it here, then lock again.")]
     keep = {key: old[key] for key in ("space", "shadow", "motion", "buttons", "photo", "hero", "texture", "density", "eyebrows", "head_italic", "refs", "attrs", "dark")

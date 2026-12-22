@@ -10,7 +10,7 @@ Exit code 0 when every check passes.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402  (no __pycache__ in the skill folders or here)
-import hashlib, json, os, shutil, subprocess, tempfile, threading  # noqa: E402
+import hashlib, json, os, re, shutil, subprocess, tempfile, threading  # noqa: E402
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -443,6 +443,21 @@ def main():
     ok, out, _ = sh(skit, work, env)
     check("static kit built from reviewed files, and marked as the static kit",
           ok and len(list((KIT / "ads").glob("*.png"))) == 2 and (KIT / ".kit-type").read_text().strip() == "static", out[-300:])
+    lk = (KIT / "launch-kit.html").read_text(encoding="utf-8")
+    shown = {x.split('"')[0] for x in lk.split('src="')[1:]}
+    check("static kit: launch-kit.html shows the approved pictures from its own folder, with every field to copy",
+          "1 ad approved and ready to upload." in lk and shown and all((KIT / x).is_file() for x in shown) and lk.count("data-copy=") >= 4
+          and "utm_content=2610_C1-no-shows_H1-confession_photo-hook" in lk and "Book now" in lk and "nothing here was sent or published" in lk and not re.search(r'(src|href)="https?:', lk), lk[-300:])
+    (work / "specs").mkdir(exist_ok=True)
+    (work / "specs/C1-H1.json").write_text(json.dumps({"brand": {"name": "Harbor <Clinic>"}, "copy": {"hook": "h & more"}}))
+    rep = json.loads((CP.parent / "renders/C1-H1.report.json").read_text())
+    for f in rep["files"]:                       # the renderer always writes both lists; the hand-made report above leaves them out
+        f.setdefault("overflow", []), f.setdefault("outside_safe", [])
+    (CP.parent / "renders/C1-H1.report.json").write_text(json.dumps(rep))
+    ok, out, _ = sh([py, RP, "sheet", "--renders", "ads/2026-10/renders", "--manifest", "ads/2026-10/copy-manifest.json", "--out", "ads/2026-10/review"], work, env)
+    cs = (work / "ads/2026-10/review/contact_sheet.html").read_text(encoding="utf-8") if ok else out
+    check("contact sheet: an ad whose words differ from the approved ones is the headline, named, and marked in the picture",
+          ok and "This ad needs a fix first." in cs and "copy differs from approved at `hook`" in cs and 'class="bad"' in cs and "Harbor &lt;Clinic&gt;" in cs and "CHECK" in cs and (work / "ads/2026-10/review/checklist.md").is_file(), out[-300:])
     ok, out, _ = sh(skit, work, env, ok_codes=(1,))
     check("static kit: a non-empty kit folder still needs --force", ok and "--force" in out)
     ok, out, _ = sh(skit + ["--force"], work, env)
@@ -453,6 +468,9 @@ def main():
           ok and "C1-H1_4x5.png changed since it was reviewed; record it again and re-review" in out and (KIT / "ads.csv").exists(), out[-300:])
     ok, out, _ = sh(rec, work)
     ok2, out2, _ = sh(skit + ["--force"], work, env, ok_codes=(1,))
+    okp, outp, _ = sh(skit[:-1] + ["ads/2026-10/kit-look", "--preview"], work, env)
+    pv = (work / "ads/2026-10/kit-look/launch-kit.html").read_text(encoding="utf-8") if okp else ""
+    check("static kit: a preview's page says it is not cleared to upload, and why", okp and "not cleared to upload" in pv and "Do not upload from this page" in pv and "Still open" in pv and "ready to upload" not in pv, outp[-300:])
     check("static kit stays refused after the change is recorded, until review and approval are redone",
           ok and ok2 and "G3 has not passed" in out2 and "not approved" in out2, out2[-300:])
     review_and_approve()

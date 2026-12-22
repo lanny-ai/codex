@@ -68,13 +68,15 @@ Offer it, don't impose it: "Want to run this live? I'll play your prospect." On 
 ### Phase 5 — Deliverable + Studio File update
 
 1. Deliver the **complete script** (all seven stages), the objection set, and a one-paragraph pre-call routine. Tell the builder to save it as `Sales_Script_[scenario]_[business].md`.
-2. Update the Studio File per the protocol:
+2. **Make the page they keep open on the call.** Read `references/page-guide.md` and build `Sales Call Page.html`. The picture is `call`: the seven stages in order, each with its `goal`, `tone` and `lines` (`you`, `them`, `note`), and `objections` with the exact words to say. It shows one stage at a time, large, with the objections always beside it.
+   - Every line of the script goes in, word for word. A client story with no permission stays a visible slot in brackets. The headline is the one thing to do differently on the next call. Sections: `checklist` for the pre-call routine, `table` for the weekly count, left blank. In a chat with no folder, give the text as before.
+3. Update the Studio File per the protocol:
    - **§15 Sales Conversations** — scenario, script location, the weak stage and what changed in it, the top three objections with the one-line response for each, role-play dates, and the call metrics line (booked · held · closed) left for the builder to fill weekly. Status `complete`, or `provisional` if built on a provisional §2 or §3.
    - **§2** — if the calls surfaced an objection the file doesn't have, add it to top objections (builder-confirmed only).
    - **§12** — if the builder has a Weekly Ops dashboard, propose calls held and close rate as candidate metrics. Propose only.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with: "Run the script on your next call exactly as written, then come back and tell me the stage where it got hard. That's the stage we rebuild."
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with: "Run the script on your next call exactly as written, then come back and tell me the stage where it got hard. That's the stage we rebuild."
 
 ## Voice & Style Rules
 

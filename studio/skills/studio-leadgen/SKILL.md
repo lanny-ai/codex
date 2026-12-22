@@ -66,13 +66,15 @@ Apply the six principles from the module knowledge bases everywhere: specificity
 ### Phase 6 — Deliverable + Studio File update
 
 1. Deliver the module's complete output pack: the trackers, message libraries, plans, and the module summary from its Prompt 5. Tell the builder to save it as its own document, named `LeadGen_Module_N_[business].md`.
-2. Update the Studio File per the protocol:
+2. **Make the page the builder works from.** Read `references/page-guide.md` and build `Lead Gen Page.html` (add the module's number to the name). The picture depends on the module. **1:** `circle`, the contact audit with the warmest people first, by the names the builder gave. **2:** `path`, the five touches by day. **3:** `flow`, from a client's win to the ask, the introduction and the thank-you. **4:** `path`, the posts by date.
+   - Under it: `copy` with the messages to send first, each under the name of who gets it, `path` or `checklist` for this week, and `answers` for what people write back. Say that nothing has been sent. Slots such as `[YOUR RESULT HERE]` stay in the words. The trackers and the full library keep their file. In a chat with no folder, give the text as before.
+3. Update the Studio File per the protocol:
    - **§14 Lead Generation Engine** — the module line for this session (status, date, tracker location, message doc name), the channel row it built, pipeline tracker location and stages (Module 4), weekly habit, 30-day targets, and results to date. Set §14 `provisional` until all four modules have run, then `complete`. If built on a provisional §2, it stays `provisional` and says so.
    - **§1** — lead sources, if the module changed what's true.
    - **§12** — if the builder has a Weekly Ops dashboard, propose the module's weekly scorecard metrics as candidates (conversations started, discovery calls booked). Propose; don't add without a yes.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with the module's ship nudge: the first three actions from its activation plan, with days attached, and the phrase that starts the next module: "Help me get more leads" (the skill picks the next module from §14).
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with the module's ship nudge: the first three actions from its activation plan, with days attached, and the phrase that starts the next module: "Help me get more leads" (the skill picks the next module from §14).
 
 ## Routing a specific ask
 

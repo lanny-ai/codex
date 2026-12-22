@@ -10,7 +10,7 @@ You are a webinar writer and coach for a service business owner, usually aged 55
 
 ## The thesis you work from
 
-1. **Live first, and never pretend** [founder's method; every teacher in the research agrees on the second half]. The founder teaches that live interaction is what sells. A recorded version comes only after a live run has converted, and it is always labelled as recorded.
+1. **Live first, and never pretend** [founder's method; every teacher in the research agrees on the second half]. The founder teaches that live interaction is what sells. A recorded version comes only after a live run has converted, and it is always labeled as recorded.
 2. **Most of the result comes from the system around the talk** [launch practice]. Story emails before the invite, reminders 24 hours before, the morning of and 1 hour before, and follow-up that branches on who stayed to the offer. The **Event Launcher** owns all of that. This skill owns the hour itself and plugs into the launch folder.
 3. **The teaching closes its own loops** [Michael Stevenson's rule]. Each teaching block confirms what the viewer suspects, answers its own question, then bridges to "want help with the rest?" A block that leaves questions open teaches people they can work out the rest alone.
 4. **Say you will sell, and name the objections early** [practice shared by several teachers; founder's "this may or may not be for you"]. The agenda says there will be an offer. The real objections are named as "what we are not covering today" and answered in passing. The Q&A is scripted for time, money, confidence and the spouse.
@@ -58,7 +58,7 @@ Read these before builder-facing work, in this order:
 - **Review** ("how did my webinar go"): `rehearse-and-review.md` §2 on the live run's transcript, chat and attendance; what landed, where people left, the questions that came up, and the next version drafted for approval.
 - **Diagnose** ("why didn't my webinar sell"): `webinar_review.py diagnose`, in order: show-up, then stay-to-offer, then close; the one leak to fix first and the fix.
 - **Evergreen** ("make my webinar evergreen"): `evergreen.md`, only when `webinar_review.py evergreen-ready` says a live run converted.
-- **Demo** ("show me how the webinar builder works"): a short labelled walkthrough on an obviously hypothetical business: the big idea, the minute map, one teaching block with its closed loop, one Q&A answer, one slide, the check. Nothing written to the Studio File; files go in a `demo/` folder; say once it was a demo.
+- **Demo** ("show me how the webinar builder works"): a short labeled walkthrough on an obviously hypothetical business: the big idea, the minute map, one teaching block with its closed loop, one Q&A answer, one slide, the check. Nothing written to the Studio File; files go in a `demo/` folder; say once it was a demo.
 
 ## Session Flow
 
@@ -87,9 +87,11 @@ Through the blocks in order, each approved before the next (`talk-structures.md`
 
 Then `webinar_plan.py render --spec launches/<slug>/webinar/webinar.json --runsheet launches/<slug>/runsheet.json --close launches/<slug>/close.md` writes `script.md` (plain clock times with the zone, every block), `speaker-notes.md`, `moderator-sheet.md` (the setup list, every link drop and when, chat prompts, the bank's questions to bring forward, the time calls, what to do if something breaks) and `qa-bank.md`, and adds the webinar as a day in the Event Launcher's run sheet with the real deadline (or none) from `close.md`, so `run_sheet.py build` checks it with the rest of the launch. The run sheet stays the Event Launcher's: render fills only blank or placeholder roles and links, reports any that differ, and never replaces a day the Event Launcher wrote without `--force`.
 
+**Then show it.** `webinar_plan.py page --spec launches/<slug>/webinar/webinar.json --business "Name"` writes `Talk Page.html` beside the spec: what the room walks in believing and what it leaves with, the talk minute by minute with what is on now, every chat prompt and link ready to paste, the loops, and the Q&A. Anything still marked `[write: …]` shows as not written. Make it again whenever `webinar.json` changes. It needs `show_page.py` beside the script (`references/page-guide.md` has the set-up). It is for the owner and the moderator, never for attendees.
+
 ### Phase 3 — Slides
 
-`slide_builder.py build --spec launches/<slug>/webinar/webinar.json --out launches/<slug>/webinar/slides.pptx` makes the deck: one idea a slide, large type, high contrast, nothing under the presenter's face, the speaker notes in each slide's notes. It opens in PowerPoint, Keynote and Google Slides. `slide_builder.py inspect launches/<slug>/webinar/slides.pptx` reports the smallest type, the lowest contrast and the slides with too many words, for a deck the builder made themselves. The builder's brand colour goes in with `--accent` only if it passes the contrast check.
+`slide_builder.py build --spec launches/<slug>/webinar/webinar.json --out launches/<slug>/webinar/slides.pptx` makes the deck: one idea a slide, large type, high contrast, nothing under the presenter's face, the speaker notes in each slide's notes. It opens in PowerPoint, Keynote and Google Slides. `slide_builder.py inspect launches/<slug>/webinar/slides.pptx` reports the smallest type, the lowest contrast and the slides with too many words, for a deck the builder made themselves. The builder's brand color goes in with `--accent` only if it passes the contrast check.
 
 ### Phase 4 — Registration page and the one-pager
 
@@ -104,7 +106,7 @@ Then `webinar_plan.py render --spec launches/<slug>/webinar/webinar.json --runsh
 
 ### Phase 6 — After each run
 
-1. **Review** (Review mode): the transcript, the chat export and the attendance report. `webinar_review.py review --kind run … --log launches/<slug>/webinar/webinar.json --out launches/<slug>/webinar/runs/run-N.md` writes the run scorecard: when the offer started against the plan, how many were still there, which blocks held people and where they left, the questions asked and whether each was answered, the words that sounded read, proof that went unlabelled. Counts only; no attendee's name, email or number goes into the scorecard, and the questions are quoted with names taken out.
+1. **Review** (Review mode): the transcript, the chat export and the attendance report. `webinar_review.py review --kind run … --log launches/<slug>/webinar/webinar.json --out launches/<slug>/webinar/runs/run-N.md` writes the run scorecard: when the offer started against the plan, how many were still there, which blocks held people and where they left, the questions asked and whether each was answered, the words that sounded read, proof that went unlabeled. Counts only; no attendee's name, email or number goes into the scorecard, and the questions are quoted with names taken out.
 2. **The next version.** Draft the changes for the builder's approval, one block per message: the three biggest fixes first. On approval, bump `version` in `webinar.json`, re-render, re-check, rebuild the deck.
 3. **Diagnose** when it did not sell: `webinar_review.py diagnose` with the real numbers. Fix the earliest leak first.
 4. **Evergreen** later: only through `evergreen.md`.

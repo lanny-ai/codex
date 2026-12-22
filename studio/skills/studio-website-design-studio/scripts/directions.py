@@ -10,7 +10,7 @@ of three rounds so the session never turns into a slot machine.
 Usage
   directions.py init   --project Design/landing-page [--deliverable "landing page"] [--audience 50plus|general]
                        [--copy path/to/approved-copy.md]
-  directions.py new    --project P --name "Field Guide" --idea "…" --for "…" [--refs T-001,T-004,T-009] [--vault V]
+  directions.py new    --project P --name "Field Guide" --idea "…" --for "…" [--refs T-001,T-004,T-009] [--vault V] [--design sign-painter]
                        [--round N]   a full round is refused: start the next one on purpose with --round N
                        writes directions/r<N>-<slug>/index.html as a starter on the token contract
   directions.py board  --project P [--round N] [--inline] [--out directions.html]
@@ -40,7 +40,7 @@ STARTER = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <!-- Direction: {name}. {idea}
-     Written on the AI Momentum Studio page token contract: every colour, font and size below comes from these
+     Written on the AI Momentum Studio page token contract: every color, font and size below comes from these
      variables, and the data- attributes on <html> switch the tweak bar's toggles. -->
 <style>
 :root {{
@@ -144,12 +144,52 @@ def cmd_new(a):
     page = proj(a.project) / d["dir"] / "index.html"
     if not page.exists():
         base = dslib.MIN_BODY_PX_50PLUS if data.get("audience") == "50plus" else dslib.MIN_BODY_PX
-        dslib.write_atomic(page, STARTER.format(title=html.escape(a.name), name=html.escape(a.name),
+        if a.design:
+            import homepage
+            pages = homepage.library()[1]
+            if a.design not in pages:
+                dslib.emit({"ok": False, "error": f"no design called {a.design}. The designs are: " + ", ".join(sorted(pages))}, 1)
+            dslib.write_atomic(page, pages[a.design])
+            (page.parent / "img").mkdir(exist_ok=True)
+        else:
+            dslib.write_atomic(page, STARTER.format(title=html.escape(a.name), name=html.escape(a.name),
                                                 idea=html.escape(a.idea), base=base))
     r["directions"].append(d)
     save(a.project, data)
     return {"ok": True, "round": rnd, "direction": d, "page": str(page), "warnings": warnings,
             "rounds_left_after_this": data.get("cap_rounds", CAP_ROUNDS) - rnd}
+
+
+WAYS = {1: "one way", 2: "two ways", 3: "three ways"}
+# White, gray and black only: the pages in the frames are the picture, and nothing around them may color the choice.
+BOARD = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three Directions</title><style>
+:root{{--bg:#ffffff;--ink:#111111;--muted:#5a5a5a;--line:#dcdcdc}}
+@media (prefers-color-scheme:dark){{:root{{--bg:#161616;--ink:#f1f1f1;--muted:#adadad;--line:#3a3a3a}}}}
+*{{box-sizing:border-box;min-width:0}}html{{color-scheme:light dark;background:var(--bg)}}body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Inter",-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}}
+main{{padding:0 clamp(18px,3.4vw,64px) 80px}}.top{{padding:clamp(36px,6vw,88px) 0 clamp(26px,3.6vw,50px)}}h1{{margin:0 0 20px;font-size:clamp(38px,6.6vw,100px);line-height:.98;letter-spacing:-.045em;font-weight:700;text-wrap:balance}}.lead{{color:var(--muted);margin:0;max-width:62ch;font-size:clamp(17px,1.6vw,20px)}}
+.bar{{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:10px 26px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:clamp(26px,3vw,44px)}}.bar p{{margin:0;color:var(--muted)}}.bar .seg{{display:flex;gap:0;border:1px solid var(--ink);border-radius:99px;overflow:hidden}}.seg button{{font:inherit;font-weight:600;font-size:16px;color:var(--ink);background:none;border:0;min-height:44px;padding:0 20px;cursor:pointer}}.seg button[aria-pressed=true]{{background:var(--ink);color:var(--bg)}}
+.grid{{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(40px,4vw,60px) clamp(20px,2.2vw,40px);align-items:start}}.card{{scroll-margin-top:84px}}.card.big{{grid-column:1/-1}}
+.card{{display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0}}.card header{{padding-bottom:18px}}h2{{margin:0 0 6px;font-size:clamp(26px,2.7vw,42px);line-height:1.05;letter-spacing:-.035em;font-weight:700;display:flex;gap:.45em}}.num{{color:var(--muted);font-weight:500}}.idea{{margin:0;color:var(--ink);font-size:18px;line-height:1.4;max-width:46ch}}
+.frame{{position:relative;width:100%;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:4px}}.frame iframe{{display:block;position:absolute;top:0;left:0;border:0;transform-origin:0 0}}.phone .frame{{max-width:390px;border-radius:22px}}
+.actions{{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}}.btn{{font:inherit;font-weight:600;font-size:16px;display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer;text-decoration:none}}.btn:hover{{background:var(--ink);color:var(--bg)}}:focus-visible{{outline:3px solid var(--ink);outline-offset:3px}}
+.meta{{margin:22px 0 0}}.meta div{{border-top:1px solid var(--line);padding:11px 0}}.meta dt{{color:var(--muted);font-size:16px}}.meta dd{{margin:1px 0 0;overflow-wrap:anywhere}}
+@media(max-width:900px){{.grid{{grid-template-columns:minmax(0,1fr)}}.look{{display:none}}}}
+@page{{size:letter landscape;margin:.4in}}@media print{{:root{{--bg:#fff;--ink:#111;--muted:#555;--line:#ccc}}.bar,.actions{{display:none}}main{{padding:0}}.top{{padding:0 0 10px}}h1{{font-size:26pt;margin-bottom:4px}}body{{font-size:9pt}}.lead,.idea{{font-size:9pt}}.grid{{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px}}.card header{{padding-bottom:6px}}h2{{font-size:14pt}}.meta{{margin-top:8px}}.meta div{{padding:3px 0}}.meta dt{{font-size:8pt}}}}
+</style></head><body><main><div class="top"><h1>One {thing}, {ways}.</h1>
+<p class="lead">Say what you like and what you don't about each, in plain words: "love the photo, hate the green". Then pick one, ask for three more like one of them, or mix two.</p></div>
+<div class="bar"><div class="seg" role="group" aria-label="Screen size"><button type="button" data-view="desk" aria-pressed="true">Desktop view</button><button type="button" data-view="phone" aria-pressed="false">Phone view</button></div><p>Round {rnd} of {cap}. Scroll inside a page to see the rest of it.</p></div>
+<div class="grid" style="--n:{n}">{cards}</div></main>
+<script>
+(function(){{var root=document.body,cards=[].slice.call(document.querySelectorAll(".card"));
+function fit(paper){{var ph=root.classList.contains("phone");paper=paper===true;cards.forEach(function(c){{var f=c.querySelector(".frame"),i=f.querySelector("iframe"),w=ph?390:1280,s=(paper&&!ph?(970-14*(cards.length-1))/cards.length:f.clientWidth)/w,tall=ph?844:1700;
+i.style.width=w+"px";if(!ph){{if(innerWidth<=900&&!paper)tall=960;i.style.height="700px";try{{tall=Math.min(tall,Math.max(700,i.contentDocument.documentElement.scrollHeight))}}catch(e){{}}if(c.classList.contains("big"))tall=Math.min(tall,Math.max(700,(innerHeight-130)/s))}}
+i.style.height=tall+"px";i.style.transform="scale("+s+")";f.style.height=tall*s+"px"}})}}
+cards.forEach(function(c){{c.querySelector("iframe").addEventListener("load",fit)}});
+document.querySelectorAll("[data-view]").forEach(function(b){{b.addEventListener("click",function(){{root.classList.toggle("phone",b.getAttribute("data-view")==="phone");document.querySelectorAll("[data-view]").forEach(function(x){{x.setAttribute("aria-pressed",x===b)}});fit()}})}});
+document.querySelectorAll(".look").forEach(function(b){{b.hidden=false;b.addEventListener("click",function(){{var c=b.closest(".card"),on=!c.classList.contains("big");cards.forEach(function(x){{x.classList.remove("big");var k=x.querySelector(".look");k.textContent="See it large";k.setAttribute("aria-pressed","false")}});if(on){{c.classList.add("big");b.textContent="Back to side by side";b.setAttribute("aria-pressed","true")}}fit();c.scrollIntoView({{block:"start"}})}})}});
+if(innerWidth<640)document.querySelector("[data-view=phone]").click();addEventListener("resize",fit);addEventListener("beforeprint",function(){{fit(true)}});addEventListener("afterprint",fit);fit()}})();
+</script></body></html>"""
 
 
 LOCAL = re.compile(r"^(https?:|data:|//|#|mailto:|tel:)", re.I)
@@ -237,39 +277,14 @@ def cmd_board(a):
         t_line = ("no generic tells found" if not tells else
                   f"{len(tells)} generic tell{'s' if len(tells) != 1 else ''}: " + "; ".join(t['name'] for t in tells))
         full = "" if a.inline else f'<a class="btn" href="{html.escape(d["dir"])}/index.html" target="_blank" rel="noopener">Open full size</a>'
-        cards.append(f"""<article class="card">
-<header><span class="num">{i}</span><div><h2>{html.escape(d['name'])}</h2><p class="idea">{html.escape(d['idea'])}</p></div></header>
-<div class="frame" data-w="1280"><iframe title="{html.escape(d['name'])}" loading="lazy" srcdoc="{html.escape(src, quote=True)}"></iframe></div>
-<p class="meta"><b>For:</b> {html.escape(d['for'])}<br><b>Draws on:</b> {html.escape(refs)}<br><span class="tells">{html.escape(t_line)}</span></p>
-<div class="actions"><button type="button" class="btn phone">Phone view</button>{full}</div>
+        cards.append(f"""<article class="card" id="d{i}">
+<header><h2><span class="num">{i}</span>{html.escape(d['name'])}</h2><p class="idea">{html.escape(d['idea'])}</p></header>
+<div class="frame"><iframe title="{html.escape(d['name'])}" loading="lazy" srcdoc="{html.escape(src, quote=True)}"></iframe></div>
+<div class="actions"><button type="button" class="btn look" aria-pressed="false" hidden>See it large</button>{full}</div>
+<dl class="meta"><div><dt>For</dt><dd>{html.escape(d['for'])}</dd></div><div><dt>Draws on</dt><dd>{html.escape(refs)}</dd></div><div><dt>Checked for the generic look</dt><dd>{html.escape(t_line)}</dd></div></dl>
 </article>""")
     out = proj(a.project) / (a.out or f"directions-round-{rnd}.html")
-    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Three Directions</title><style>
-:root{{--bg:#f6f6f4;--card:#ffffff;--ink:#1a1a1a;--muted:#555555;--line:#dddddd;--acc:#1d4ed8}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#141414;--card:#1e1e1e;--ink:#eeeeee;--muted:#aaaaaa;--line:#333333;--acc:#8fb0ff}}}}
-*{{box-sizing:border-box}} body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;padding:24px 16px 64px}}
-main{{max-width:1500px;margin:0 auto}} h1{{margin:0 0 6px;font-size:1.7rem}} .lead{{color:var(--muted);margin:0 0 20px;max-width:70ch}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px}}
-.card{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}}
-.card header{{display:flex;gap:12px;align-items:flex-start}} .num{{font-weight:700;font-size:1.3rem;color:var(--acc)}}
-h2{{margin:0;font-size:1.2rem}} .idea{{margin:2px 0 12px;color:var(--muted)}}
-.frame{{position:relative;width:100%;aspect-ratio:16/11;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:#fff}}
-.frame iframe{{position:absolute;top:0;left:0;width:1280px;height:880px;border:0;transform-origin:0 0}}
-.frame.phone{{aspect-ratio:auto;height:640px}} .frame.phone iframe{{width:390px;height:844px}}
-.meta{{font-size:.93rem;margin:12px 0}} .tells{{color:var(--muted)}}
-.actions{{display:flex;gap:10px;flex-wrap:wrap}} .btn{{font:inherit;font-size:.95rem;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none}}
-.btn:focus-visible{{outline:2px solid var(--acc);outline-offset:2px}}
-</style></head><body><main>
-<h1>Three directions · round {rnd}</h1>
-<p class="lead">The same page, three very different ways. Say what you like and what you don't about each, in plain words: "love the photo, hate the green". Then pick one, ask for three more like one of them, or mix two. Round {rnd} of {data.get('cap_rounds', CAP_ROUNDS)}.</p>
-<div class="grid">{''.join(cards)}</div></main>
-<script>
-function fit(){{document.querySelectorAll('.frame').forEach(function(f){{var i=f.querySelector('iframe');var w=f.classList.contains('phone')?390:1280;var s=Math.min(1,f.clientWidth/w);i.style.transform='scale('+s+')';if(f.classList.contains('phone'))f.style.height=(844*s)+'px';}});}}
-document.querySelectorAll('.phone').forEach(function(b){{b.addEventListener('click',function(){{var f=b.closest('.card').querySelector('.frame');f.classList.toggle('phone');if(!f.classList.contains('phone'))f.style.height='';b.textContent=f.classList.contains('phone')?'Desktop view':'Phone view';fit();}});}});
-if(window.innerWidth<640){{document.querySelectorAll('.phone').forEach(function(b){{b.click();}});}}
-window.addEventListener('resize',fit);fit();
-</script></body></html>"""
+    page = BOARD.format(ways=WAYS.get(len(cards), f"{len(cards)} ways"), thing=html.escape(data["deliverable"] if data["deliverable"] != "other" else "page"), rnd=rnd, cap=data.get("cap_rounds", CAP_ROUNDS), n=len(cards), cards="".join(cards))
     dslib.write_atomic(out, page)
     return {"ok": not problems, "board": str(out), "round": rnd, "directions": [d["name"] for d in r["directions"]],
             "problems": problems, "inline": bool(a.inline), "bytes": len(page.encode())}
@@ -365,7 +380,7 @@ def main():
     p.add_argument("--copy")
     p = sub.add_parser("new"); p.add_argument("--project", required=True); p.add_argument("--name", required=True)
     p.add_argument("--idea", required=True); p.add_argument("--for", dest="for_", required=True)
-    p.add_argument("--refs"); p.add_argument("--round", type=int); p.add_argument("--vault")
+    p.add_argument("--refs"); p.add_argument("--round", type=int); p.add_argument("--vault"); p.add_argument("--design")
     p = sub.add_parser("remove"); p.add_argument("--project", required=True); p.add_argument("--name", required=True)
     p.add_argument("--round", type=int)
     p = sub.add_parser("board"); p.add_argument("--project", required=True); p.add_argument("--round", type=int)

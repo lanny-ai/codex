@@ -40,7 +40,7 @@ What the file really holds: the three funnel rates (§6), the SOP names and owne
 
 Run the five prompts from `references/prompt-system.md` in order:
 
-1. **The Metric Definition Sheet** — the candidate list read off the file, tagged leading/lagging and by perspective; the recommended 5–9 with pairs; confirmation one metric at a time; the definition sheet with goal, owner, source steps, and read time. Goals the builder doesn't know are proposed from their last four weeks and labelled PROVISIONAL, never invented silently. Numbers that live in the builder's head are marked MANUAL. Ends with the first constraint guess. **Do not build the dashboard in this phase.**
+1. **The Metric Definition Sheet** — the candidate list read off the file, tagged leading/lagging and by perspective; the recommended 5–9 with pairs; confirmation one metric at a time; the definition sheet with goal, owner, source steps, and read time. Goals the builder doesn't know are proposed from their last four weeks and labeled PROVISIONAL, never invented silently. Numbers that live in the builder's head are marked MANUAL. Ends with the first constraint guess. **Do not build the dashboard in this phase.**
 2. **The One-Page Dashboard** — the six-block template built for the builder's tool (spreadsheet formulas and conditional formatting, Notion properties and views, or the §12 markdown block); the data-source map with automatable vs. manual and the total weekly read time; the 13-week backfill with blanks left blank; the first-week read.
 3. **The Weekly Ops Meeting** — the 30-minute agenda on the builder's slot with names against each block, adapted honestly for a solo builder; the pinned facilitation rules; the issue-solving script; the decision log; what the first three meetings will feel like so they don't quit at week two.
 4. **The Constraint and the Issues List** — the bottleneck in one line, argued against itself, confirmed by the builder; the five focusing steps applied; 5–8 seeded issues with owners and the top three marked; the owner-hours trajectory tied to §11 checkout dates if there's a hire.
@@ -62,12 +62,15 @@ The routine prepares; the builder decides. Never create, modify, or schedule any
 ### Phase 6 — Deliverable + Studio File update
 
 1. Deliver the **complete Ops Pack** — definition sheet, dashboard template and build instructions, data-source map, meeting agenda with rules and script, decision log, constraint and focusing plan, seeded issues list, maintenance rule, and the routine prompt or the manual checklist. Tell the builder to save it as its own document.
-2. Update the Studio File per the protocol:
+2. **Make the page.** Read `references/page-guide.md`, write `Weekly Ops Page.json` beside the Ops Pack, and build `Weekly Ops Page.html` from it. The picture is `scores`: every number on the definition sheet with its goal, owner, better side and the backfilled weeks, oldest first. A week or a number nobody could read stays out or null, never estimated.
+   - The headline says what is off and why, in the builder's own terms (before any numbers: what will be watched, and from when). Provisional goals go in `status`. Sections: `moves` for the top three issues with owners, `path` for the 30-minute meeting, `table` for where each number is read.
+   - A chat with no folder gets the pack in chat as before. Next week, change the JSON and build again.
+3. Update the Studio File per the protocol:
    - **§12 Weekly Ops** — the metric table (name · owner · goal · source), meeting day and time and attendees, dashboard location, routine status, current constraint, decision log location, and a link to the full Ops Pack. Status per the inheritance rule.
    - **§9 / §11** — note any SOP or checkout the dashboard exposed as missing a tally.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with the ship nudge: "Build the page in your tool today and backfill what you can. Put the meeting on the calendar, recurring, before you close this. Hold the first one this week even if half the cells are blank. This closes the Operations sequence — your processes, your role, your training, and your numbers are now one system."
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with the ship nudge: "Build the page in your tool today and backfill what you can. Put the meeting on the calendar, recurring, before you close this. Hold the first one this week even if half the cells are blank. This closes the Operations sequence — your processes, your role, your training, and your numbers are now one system."
 
 ## Voice & Style Rules
 

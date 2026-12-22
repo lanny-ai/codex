@@ -286,6 +286,7 @@ details.sky .in>p:first-child{margin-top:0}
     <li data-i18n="s4j"><b>One next step.</b> In Cowork, Claude Code or Codex it is "Build my foundation", which fills in the rest of your Studio File in one go. In a regular chat it is "Help me build my ideal client avatar". Either way you get the words to start it.</li>
   </ol>
   <div data-i18n="s4k" class="note"><b>Already have a filled-in Studio File?</b> Skip this sentence. Attach your file to the chat, or open Claude or Codex in the folder that holds it, and ask <b>What should I work on next?</b></div>
+  <p data-i18n="s4n"><b>Need something in the next few minutes?</b> Say <b>What do I say about my business?</b>, <b>I have a call today</b> or <b>Help me follow up on a quote</b>. Each is short, and nothing else has to be done first. When you come back another day, say <b>Continue my work</b>.</p>
 </section>
 
 <section class="card" id="keep">
@@ -442,6 +443,7 @@ const ES = {
  "s4i": "<b>Se crea tu Studio File (el archivo de tu negocio).</b> Es un solo documento que cada sesión posterior lee y amplía, así nunca tienes que explicar tu negocio dos veces.",
  "s4j": "<b>Un siguiente paso.</b> En Cowork, Claude Code o Codex es “Construye mi base”, que llena el resto de tu Studio File de una sola vez. En un chat normal es “Ayúdame a crear el perfil de mi cliente ideal”. En ambos casos recibes las palabras para empezar.",
  "s4k": "<b>¿Ya tienes un Studio File lleno?</b> Sáltate esta frase. Adjunta tu archivo al chat, o abre Claude o Codex en la carpeta que lo contiene, y pregunta <b>¿En qué debería trabajar ahora?</b>",
+ "s4n": "<b>¿Necesitas algo en los próximos minutos?</b> Di <b>¿Qué digo sobre mi negocio?</b>, <b>Tengo una llamada hoy</b> o <b>Ayúdame a dar seguimiento a una cotización</b>. Son cortas, y no hace falta haber hecho nada antes. Cuando vuelvas otro día, di <b>Continúa mi trabajo</b>.",
  "s5h": "Después de tu primera sesión: guarda tu Studio File",
  "s5a": "El archivo se llama <b>STUDIO_FILE.md</b>. AI Momentum Studio nunca lo recibe, así que mantenerlo seguro es la única tarea que te toca a ti.",
  "s5b": "Si usas un chat normal de Claude",
@@ -565,7 +567,7 @@ tabs.forEach(t => t.addEventListener("click", () => tabs.forEach(o => {
   const on = o === t; o.setAttribute("aria-selected", on); $(o.getAttribute("aria-controls")).hidden = !on; })));
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-copy]"); if (!b) return;
-  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); } catch (err) { return; }
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); } catch (err) { prompt(LANG === "es" ? "Copia este texto:" : "Copy this text:", $(b.dataset.copy).textContent); return; }
   b.classList.add("done"); b.textContent = T[LANG].copied;
   setTimeout(() => { b.classList.remove("done"); b.textContent = T[LANG].copy; }, 1600);
 });

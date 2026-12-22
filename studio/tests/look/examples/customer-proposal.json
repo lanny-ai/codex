@@ -1,0 +1,109 @@
+{
+ "tool": "Offer Page Copy",
+ "business": "Fern and Hollow Florals",
+ "date": "2027-01-12",
+ "foot": "An invented business, made up to show this page.",
+ "for": "customer",
+ "tone": "calm",
+ "headline": "Your September wedding, from seeds to the last table.",
+ "lede": "Everything we grow for you is picked the morning before. Here is what happens and when, so you never have to ask.",
+ "picture": {
+  "block": "path",
+  "steps": [
+   {
+    "name": "We meet in the garden",
+    "on": "2027-01-23",
+    "note": "Bring one photo you love and one you do not."
+   },
+   {
+    "name": "You see the plan",
+    "on": "2027-02-06"
+   },
+   {
+    "name": "Seeds go in",
+    "on": "2027-03-20",
+    "note": "Dahlias, zinnias and the white cosmos."
+   },
+   {
+    "name": "A small bunch to try",
+    "on": "2027-07-17",
+    "note": "The real flowers, on your own table."
+   },
+   {
+    "name": "Last changes",
+    "on": "2027-08-14"
+   },
+   {
+    "name": "We pick",
+    "on": "2027-09-17"
+   },
+   {
+    "name": "Your day",
+    "on": "2027-09-18"
+   }
+  ]
+ },
+ "figures": [
+  {
+   "label": "Everything below",
+   "value": "$3,450",
+   "note": "half to hold the date, half in August"
+  },
+  {
+   "label": "Tables",
+   "value": 12
+  }
+ ],
+ "sections": [
+  {
+   "block": "stack",
+   "title": "What you get",
+   "price": 3450,
+   "layers": [
+    {
+     "obstacle": "\"We do not know what grows in September.\"",
+     "name": "A plan drawn for your date",
+     "what": "Only what will be open that week."
+    },
+    {
+     "obstacle": "\"What if it rains all August?\"",
+     "name": "A second bed under cover",
+     "what": "Planted for you, whether or not we need it."
+    },
+    {
+     "obstacle": "\"Who sets it up?\"",
+     "name": "Two of us, from 7 am",
+     "what": "We leave when the last table is done and come back at 10 pm to clear."
+    }
+   ]
+  },
+  {
+   "block": "answers",
+   "title": "Before you say yes",
+   "answers": [
+    {
+     "q": "Can we change the colors?",
+     "a": "Until March 20. After that the seeds have opinions of their own."
+    },
+    {
+     "q": "What if our numbers change?",
+     "a": "Each table is $140. Tell us by August 14."
+    }
+   ]
+  },
+  {
+   "block": "moves",
+   "title": "To hold September 18",
+   "moves": [
+    {
+     "do": "Reply with yes and we will send the agreement.",
+     "why": "The date is held for ten days while you read it."
+    },
+    {
+     "do": "Pick a time for January 23.",
+     "why": "Any time from 10 to 2. Wear boots."
+    }
+   ]
+  }
+ ]
+}

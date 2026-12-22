@@ -1,0 +1,231 @@
+{
+ "tool": "Weekly Ops Dashboard",
+ "business": "Bright Side Cleaning",
+ "date": "2026-12-21",
+ "status": "Goals marked for review on January 25",
+ "tone": "bad",
+ "headline": "Two numbers are off, and late starts are behind both.",
+ "lede": "On-time starts fell for five weeks. Redo visits began to climb two weeks later. New work is healthy, so fix the mornings first.",
+ "picture": {
+  "block": "scores",
+  "scores": [
+   {
+    "name": "Jobs started on time",
+    "now": 81,
+    "goal": 95,
+    "better": "higher",
+    "unit": "%",
+    "owner": "Marco",
+    "history": [
+     96,
+     97,
+     95,
+     96,
+     94,
+     96,
+     95,
+     96,
+     93,
+     90,
+     88,
+     84,
+     81
+    ]
+   },
+   {
+    "name": "Redo visits",
+    "now": 6,
+    "goal": 2,
+    "better": "lower",
+    "unit": "",
+    "owner": "Marco",
+    "history": [
+     1,
+     2,
+     1,
+     1,
+     2,
+     0,
+     1,
+     2,
+     1,
+     2,
+     3,
+     5,
+     6
+    ]
+   },
+   {
+    "name": "Quotes sent",
+    "now": 14,
+    "goal": 10,
+    "better": "higher",
+    "owner": "Tess",
+    "history": [
+     8,
+     9,
+     11,
+     7,
+     10,
+     12,
+     11,
+     null,
+     12,
+     13,
+     12,
+     15,
+     14
+    ]
+   },
+   {
+    "name": "Answered calls",
+    "now": 93,
+    "goal": 90,
+    "better": "higher",
+    "unit": "%",
+    "owner": "Tess",
+    "history": [
+     84,
+     86,
+     88,
+     87,
+     91,
+     90,
+     92,
+     null,
+     94,
+     92,
+     93,
+     95,
+     93
+    ]
+   },
+   {
+    "name": "Money owed over 30 days",
+    "now": 1840,
+    "goal": 2500,
+    "better": "lower",
+    "unit": "$",
+    "owner": "Ines",
+    "history": [
+     4100,
+     3900,
+     3950,
+     3300,
+     3100,
+     2900,
+     2600,
+     2700,
+     2300,
+     2100,
+     2250,
+     1900,
+     1840
+    ]
+   },
+   {
+    "name": "Team hours lost to driving",
+    "goal": 12,
+    "better": "lower",
+    "unit": "hours",
+    "owner": "Marco",
+    "note": "The van app export stopped on November 30. Marco turns it back on this week."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "moves",
+   "title": "Take these to Monday's meeting",
+   "moves": [
+    {
+     "do": "Why do the two early crews leave the yard late?",
+     "why": "All of the late starts since November 16 are before 8 am.",
+     "who": "Marco",
+     "by": "Monday"
+    },
+    {
+     "do": "Stop booking redo visits into the first slot.",
+     "why": "They push the next job back and make the first number worse.",
+     "who": "Tess",
+     "by": "This week"
+    }
+   ]
+  },
+  {
+   "block": "path",
+   "title": "Thirty minutes, every Monday at 8:30",
+   "steps": [
+    {
+     "when": "5 minutes",
+     "name": "Read the numbers",
+     "note": "On or off. No stories yet."
+    },
+    {
+     "when": "5 minutes",
+     "name": "Goals for the quarter",
+     "note": "On track or not."
+    },
+    {
+     "when": "15 minutes",
+     "name": "Solve the top two",
+     "note": "Pick, talk, decide who does what."
+    },
+    {
+     "when": "5 minutes",
+     "name": "Say the decisions out loud",
+     "note": "Owner and day for each."
+    }
+   ]
+  },
+  {
+   "block": "table",
+   "title": "Where each number comes from",
+   "columns": [
+    "Number",
+    "Owner",
+    "Where to look",
+    "Time"
+   ],
+   "rows": [
+    [
+     "Jobs started on time",
+     "Marco",
+     "Crew app, Today view",
+     "1 min"
+    ],
+    [
+     "Redo visits",
+     "Marco",
+     "Crew app, tag Redo",
+     "1 min"
+    ],
+    [
+     "Quotes sent",
+     "Tess",
+     "Quote tool, last 7 days",
+     "1 min"
+    ],
+    [
+     "Answered calls",
+     "Tess",
+     "Phone report, Sunday email",
+     "1 min"
+    ],
+    [
+     "Money owed over 30 days",
+     "Ines",
+     "Invoices, Overdue",
+     "2 min"
+    ],
+    [
+     "Team hours lost to driving",
+     "Marco",
+     "Van app export",
+     "2 min"
+    ]
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

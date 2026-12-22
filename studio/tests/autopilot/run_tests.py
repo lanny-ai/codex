@@ -250,16 +250,19 @@ def main():
     page = tmp / "Foundation_Reveal.html"
     code, out = run(RV, "build", fj, page)
     html = page.read_text()
-    check("reveal: builds one self-contained page", code == 0 and html.startswith("<!doctype html>") and not re.search(r'(src|href)="https?:', html) and "@import" not in html and "url(" not in html)
-    check("reveal: shows four counts, including what was left blank", all(x in html for x in ("<b>8</b><span>lines confirmed by you", "<b>4</b><span>lines from your own files",
-          "<b>4</b><span>lines drafted for you to check", "</b><span>things left blank instead of guessed")))
+    check("reveal: builds one self-contained page", code == 0 and html.startswith("<!doctype html>") and not re.search(r'(src|href)="https?:', html) and "@import" not in html and not re.search(r"url\((?!#)", html))
+    check("reveal: shows four counts, including what was left blank", all(x in html for x in ('<b>8</b><span><i class="cell confirmed"></i>lines confirmed by you', '<b>4</b><span><i class="cell files"></i>lines from your own files',
+          '<b>4</b><span><i class="cell drafted"></i>lines drafted for you to check', '</b><span><i class="cell "></i>things left blank instead of guessed')))
+    marks = html.split('<div class="base">')[1].split('<div class="figs"')[0]
+    check("reveal: the picture has one mark for every line, in the color of where it came from, and a hollow one for every blank", [marks.count(f'"cell {b}"') for b in ("confirmed", "files", "drafted", "reviewed", "open")]
+          == [8, 4, 4, 0, int(re.search(r'<b>(\d+)</b><span><i class="cell "></i>things left blank', html)[1])] and marks.index("Your offer") < marks.index("Where you stand") < marks.index("Your ideal client"))
     check("reveal: where a line came from is printed beside it, not hidden behind a hover", '<span class="src">Clients/intake.md</span>' in html
           and '<span class="src">my wording; you skipped this question</span>' in html and 'title="' not in html)
     check("reveal: every line carries its tag", html.count('class="b drafted"') >= 4 and html.count('class="b files"') >= 4)
     check("reveal: client quotes show where they were found, once", html.count("Call transcript, 2026-09-14") == 1 and "<blockquote>" in html)
     check("reveal: everything is escaped", "Harbor &lt;Coaching&gt;" in html and "&lt;guessing&gt;" in html and "<guessing>" not in html and "<Coaching>" not in html)
     check("reveal: the page shows the ideal client, then the positioning, then the offer", html.index('id="avatar"') < html.index('id="positioning"') < html.index('id="offer"')
-          and html.index("Part two</div><h2>Where you stand") < html.index("Part three</div><h2>Your offer")
+          and html.index("<h2>Your ideal client") < html.index("<h2>Where you stand") < html.index("<h2>Your offer")
           and html.index('<fieldset data-part="Your ideal client">') < html.index('<fieldset data-part="Where you stand">') < html.index('<fieldset data-part="Your offer">')
           and "who you serve, where you stand, what you sell" in html and [p[0] for p in rm.PARTS] == ["avatar", "positioning", "offer"])
     tx = run(RV, "text", fj)[1]
@@ -269,7 +272,7 @@ def main():
     check("reveal: says nothing goes further without the builder, and promises no results", "Nothing goes further until you say so." in html and "It does not promise results." in html)
     check("reveal: blanks are listed as still open, not filled", "Still open" in html and "Your offer: The 60-second pitch" in html and "left blank instead of guessed" in html)
     check("reveal: labels fit a person as well as a business", "What they want first" in html or "What they want first" in RV.read_text())
-    check("reveal: prints cleanly and works on a phone", "@media print" in html and "@media (max-width:760px)" in html)
+    check("reveal: prints cleanly and works on a phone", "@media print" in html and "@media screen and (max-width:700px)" in html)
     check("reveal: no long dashes on the page", "—" not in html and "–" not in html)
     code, out = run(RV, "text", fj)
     check("reveal: the chat version carries the same tags, the sources and the same review ask", code == 0 and "[draft] (my wording; you skipped this question)" in out
@@ -283,7 +286,7 @@ def main():
     run(RV, "build", fj, page)
     h2 = page.read_text()
     check("reveal: an approved draft is tagged as an approved draft, never as confirmed", code == 0 and "2 approved drafts" in out and 'class="b reviewed"' in h2
-          and "Drafted, approved by you" in h2 and "<b>8</b><span>lines confirmed by you" in h2 and "<b>4</b><span>lines drafted for you, 2 of them approved by you" in h2)
+          and "Drafted, approved by you" in h2 and '<b>8</b><span><i class="cell confirmed"></i>lines confirmed by you' in h2 and '<b>4</b><span><i class="cell drafted"></i><i class="cell reviewed"></i>lines drafted for you, 2 of them approved by you' in h2)
     g = copy.deepcopy(GOOD)
     g["positioning"] = {"alternative": c("Hire a general agency.")}
     write(g)
@@ -431,30 +434,33 @@ def main():
     code, out = run(HV, "build", "--dir", HA, hp)
     hh = hp.read_text()
     check("handover: one self-contained page, named for the business from the Studio File", code == 0 and hh.startswith("<!doctype html>") and "<title>Your Build · Harbor &lt;Coaching&gt;</title>" in hh
-          and not re.search(r'(src|href)="https?:', hh) and "@import" not in hh and "url(" not in hh)
-    check("handover: counts drafted pieces, open items and waiting sessions", "<b>3</b><span>pieces drafted for you, and 1 more only in part" in hh and "<span>different things they still need from you" in hh
-          and f"<b>{sum(1 for t in am.TOOLS if t[3] == 'needs_you')}</b><span>sessions waiting" in hh)
-    check("handover: leads with the answers that unlock more than one draft", "Answer these first" in hh and "A booking link" in hh.split("Answer these first")[1].split("</div>")[0]
-          and "Two real client" not in hh.split("Answer these first")[1].split("</div>")[0])
-    check("handover: a partly drafted piece says so, and what was and was not done", "· Partly drafted" in hh and "What was and was not drafted" in hh and "Name, promise and price only" in hh)
+          and not re.search(r'(src|href)="https?:', hh) and "@import" not in hh and not re.search(r"url\((?!#)", hh))
+    check("handover: counts drafted pieces, open items and waiting sessions", '<span>pieces drafted for you, and 1 more only in part</span><b class="pos">3</b>' in hh and '<span>different things they still need from you</span><b class="mid">3</b>' in hh and "3 things still need you." in hh
+          and f"<span>sessions waiting for you to start</span><b class=\"\">{sum(1 for t in am.TOOLS if t[3] == 'needs_you')}</b>" in hh)
+    check("handover: leads with the answers that unlock more than one draft", "Answer these first" in hh and "A booking link" in hh.split("<h2>Answer these first")[1].split("</section>")[0]
+          and "Two real client" not in hh.split("<h2>Answer these first")[1].split("</section>")[0])
+    check("handover: a partly drafted piece says so, and what was and was not done", ">Partly drafted</span>" in hh and "What was and was not drafted" in hh and "Name, promise and price only" in hh)
     check("handover: each drafted document that exists is a link, relative to the page", 'href="drafts/01_ICA.md"' in hh and 'href="drafts/04_Page.md"' in hh)
     check("handover: a missing file is named, not linked", "Gone.md <span" in hh and 'href="drafts/Gone.md"' not in hh and "not found where it was saved" in hh)
     check("handover: what still needs the builder is a checklist, escaped", hh.count('type="checkbox"') == 4 and "Two real client &lt;quotes&gt;" in hh and "<quotes>" not in hh)
-    check("handover: says what could not be drafted and gives the sentence to run it", "No tools known" in hh and "Could not be drafted" in hh and 'data-say="Help me map my funnel"' in hh)
+    check("handover: says what could not be drafted and gives the sentence to run it", "No tools known" in hh and "Could not be drafted" in hh and 'data-raw="Help me map my funnel"' in hh)
     check("handover: lists what was left out and what was not reached", "Left out" in hh and "left out at the builder&#x27;s request" in hh and "Not reached yet" in hh and "The run stopped before this step." in hh)
     check("handover: every session that needs the builder, with its reason and a copy button, and says to pick what fits",
-          all(f"Not run because {html_escape(t[4])}." in hh and f'data-say="{html_escape(t[2])}"' in hh for t in am.TOOLS if t[3] == "needs_you") and "Not all of them will fit your business" in hh)
+          all(f"Not run because {html_escape(t[4])}." in hh and f'data-raw="{html_escape(t[2])}"' in hh for t in am.TOOLS if t[3] == "needs_you") and "Not all of them will fit your business" in hh)
+    sheets = hh.split('<ul class="wall"')[1].split("</ul>")[0]
+    check("handover: the picture is one sheet for every step of the run, white when drafted, half filled in part, dashed when it was not", sheets.count("<li") == len(json.loads((HA / "run.json").read_text())["steps"])
+          and sheets.count('class="half"') == 1 and sheets.count('<li class="">') == 3 and "Could not be drafted" in sheets and all(f'id="{x}"' in hh for x in re.findall(r'href="#([^"]+)"', sheets)))
     check("handover: shows the builder's own approval words", "“go ahead”" in hh)
     check("handover: links to the foundation page only when it exists", "Open your foundation page" not in hh)
     (HA / "Foundation_Reveal.html").write_text("<html></html>")
     run(HV, "build", "--dir", HA, hp)
     check("handover: and does link it once it is there", 'href="Foundation_Reveal.html">Open your foundation page' in hp.read_text())
     check("handover: says nothing was published and promises no results", "Nothing was published, sent or paid for." in hh and "nothing on it promises results" in hh)
-    check("handover: prints cleanly, works on a phone, no long dashes", "@media print" in hh and "@media (max-width:760px)" in hh and "—" not in hh and "–" not in hh)
+    check("handover: prints cleanly, works on a phone, no long dashes", "@media print" in hh and "@media screen and (max-width:700px)" in hh and "—" not in hh and "–" not in hh)
     check("handover: every drafted tool has a plain line saying what it is for", all(t[0] in mod(HV, "handover").FOR for t in am.TOOLS if t[3] in ("foundation", "auto")))
     check("handover: output must be an .html file, and a missing run is refused", run(HV, "build", "--dir", HA, tmp / "x.txt")[0] != 0 and run(HV, "build", "--dir", tmp / "none", tmp / "x.html")[0] != 0)
     hsrc = HV.read_text()
-    # ---- the draft check: the last line of defence before the handover ---------------------------
+    # ---- the draft check: the last line of defense before the handover ---------------------------
     DC = SK / "scripts/drafts.py"
     C = tmp / "dc"
     (C / "autopilot/drafts").mkdir(parents=True)
@@ -532,7 +538,7 @@ def main():
     dsrc = DC.read_text()
     check("drafts: standard library only, no network, writes nothing", not any(x in dsrc for x in ("requests", "urllib", "socket", "http.client", "subprocess", "write_text", "open(")))
     check("skill: the drafts are checked before the handover, and the rule is never deleted to pass", "drafts.py check --dir autopilot" in (SK / "SKILL.md").read_text() and "Never get past it by deleting the rule." in (SK / "SKILL.md").read_text()
-          and "last line of defence" in (SK / "references/autopilot-method.md").read_text())
+          and "last line of defense" in (SK / "references/autopilot-method.md").read_text())
 
     check("handover: standard library only, no network", not any(x in hsrc for x in ("requests", "urllib", "socket", "http.client", "subprocess")))
 
@@ -651,7 +657,7 @@ def main():
     check("skill: the questions asked are the ones that unblock the most", all(x in sk for x in ("A typical client result", "How someone books a call or buys", "The tools they use", "Ask this even when a file mentions one"))
           and "Eleven at most" in sk and "What a client actually receives" in sk and "the next 90 days" in sk and "Record what is already known too." in sk)
     check("skill: the builder is not asked to choose steps by name", "Do not ask the builder to choose steps by name" in sk)
-    check("skill: one stop, and only the builder's own go-ahead passes it", "Never record a go-ahead they did not give." in sk and "Silence, or your own judgement that it is good, is not." in me
+    check("skill: one stop, and only the builder's own go-ahead passes it", "Never record a go-ahead they did not give." in sk and "Silence, or your own judgment that it is good, is not." in me
           and "means show them the page again" in me)
     check("skill: an approved draft is reviewed, never confirmed", "becomes reviewed, not confirmed" in sk and "it never becomes confirmed" in me and "Nothing becomes `confirmed` because it was glanced at." in ref)
     check("skill: never invents a fact to fill a blank", "A blank stays a marked blank." in sk and "A page with three invented facts is harmful." in me)
@@ -675,8 +681,8 @@ def main():
     for grp, mode in (("**Run**", "auto"), ("**Needs you**", "needs_you")):
         row = next(l for l in me.splitlines() if l.startswith(f"| {grp}"))
         check(f"skill: the {mode} row of the method names exactly that group", all((t[1] in row) == (t[3] == mode) for t in am.TOOLS if t[3] in ("auto", "needs_you")))
-    check("skill: the handover is the report and the Your Build page, given as they are", "handover.py build --dir autopilot autopilot/Your_Build.html" in sk and "Do not summarise them into something more flattering." in me)
-    check("skill: the presentation says little and does not praise itself", "Do not summarise the page in the chat, do not tell them it is good, and do not ask a question." in ref)
+    check("skill: the handover is the report and the Your Build page, given as they are", "handover.py build --dir autopilot autopilot/Your_Build.html" in sk and "Do not summarize them into something more flattering." in me)
+    check("skill: the presentation says little and does not praise itself", "Do not summarize the page in the chat, do not tell them it is good, and do not ask a question." in ref)
     check("skill: no promise of results anywhere in its instructions", "No promise of leads, clients, revenue or results" in sk)
     check("skill: no long dashes in its instructions", all("—" not in t and "–" not in t for t in (sk, me, ref)))
     check("skill: carries the shared protocol and template unchanged", (SK / "references/business-file-template.md").read_text() == tpl
@@ -739,6 +745,10 @@ def main():
           and "**In an Obsidian vault**" in me and "--scope discovery" in me and "vault_notes.py list . --session autopilot" in me and "one session note for the whole run" in me
           and "ask about their vault a second time in one run" in me)
 
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import answer_checks
+    answer_checks.checks(check)
+
     # ---- wired in -----------------------------------------------------------------------------
     rd = lambda p: (ROOT / p).read_text()  # noqa: E731
     check("wired: the guide lists Autopilot with its start phrase", '"autopilot","Autopilot","Run autopilot"' in guide)
@@ -746,8 +756,8 @@ def main():
           not any("LinkedIn and search work" in rd(p) for p in ("connector/guide.html", "connector/start.html", "rollout/BUILDER-README.md", "rollout/releases/README.md", "README.md",
                                                                 "skills/studio-os/references/roadmap.md")))
     check("wired: the roadmap names it and its phrases", "studio-autopilot" in rd("skills/studio-os/references/roadmap.md") and '"Run autopilot"' in rd("skills/studio-os/references/roadmap.md"))
-    check("wired: the protocol counts fifty sessions", "50 standalone sessions" in proto)
-    check("wired: there are fifty skills on disk", len(on_disk) == 50, len(on_disk))
+    check("wired: the protocol counts fifty-two sessions", "52 standalone sessions" in proto)
+    check("wired: there are fifty-two skills on disk", len(on_disk) == 52, len(on_disk))
     check("wired: the builder README and the repo README list it", "studio-autopilot" in rd("rollout/BUILDER-README.md") and "studio-autopilot" in rd("README.md"))
 
     print(f"\n{sum(RESULTS)}/{len(RESULTS)} checks passed")

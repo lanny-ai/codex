@@ -49,7 +49,7 @@ If the top outcome is a **build** whose smallest worthwhile version is under abo
 
 ### Phase 6 — Close + Studio File update
 
-1. Deliver the **export block** and the five-line summary.
+1. Deliver the **export block** and the five-line summary. Then make the page: read `references/page-guide.md` and write `Brainstorm <date>.html`. The picture is `board`: every idea as it was said, in its cluster, with its votes, and `"pick": true` on what the owner chose: `{"block":"board","groups":[{"name":"Sell it before they come","ideas":[{"name":"Text list","votes":3,"pick":true},{"name":"Hold two loaves"}]}]}`. Leave no idea out, and leave out `votes` when nobody voted. The headline is what was decided, and the question goes in the lede. Sections: `moves` for the outcomes with owner and date, `answers` for what stayed open. It is a picture of the room, not a record: the export block still goes to Brainstorm Capture.
 2. Update the Studio File per the protocol — narrowly:
    - **§8 Build Log** — append the row (date · Brainstorm Session · framing question · outcomes decided · 1–5 rating).
    - **§13 Build Plan** — update only the "Last brainstorm" line (date · framing question). The rows are Brainstorm Capture's to write.

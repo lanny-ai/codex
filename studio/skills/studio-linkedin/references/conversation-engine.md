@@ -47,7 +47,7 @@ LinkedIn has said commenting regularly can triple profile views (reported second
 5. Event and community co-builders
 6. Cold ideal-client profiles (last)
 
-**Note or no note:** five datasets agree a note does not raise acceptance; two show it lifts replies (8.2% versus 5.3%, Belkins 2026). Free accounts get a handful of personalised notes a month (LinkedIn's page says 5; builders in 2026 report 3), 200 characters each; the pipeline warns from the fourth. So: **blank requests by default; save notes for tiers 1 and 2, citing the signal.**
+**Note or no note:** five datasets agree a note does not raise acceptance; two show it lifts replies (8.2% versus 5.3%, Belkins 2026). Free accounts get a handful of personalized notes a month (LinkedIn's page says 5; builders in 2026 report 3), 200 characters each; the pipeline warns from the fourth. So: **blank requests by default; save notes for tiers 1 and 2, citing the signal.**
 - **C1, blank request:** the default for everyone else; no text.
 - **C2, signal note** (≤200 characters): "Hi [Name], enjoyed your comment on [Person]'s post about [topic], especially [specific]. I work on the same problem with [client type]. Good to be connected."
 - **C3, welcoming an inbound request that fits** (as a DM after accepting, only with a real reason): "Thanks for connecting, [Name]. Saw you're [role] at [company]. What's taking most of your attention right now on [area]? No agenda, I like knowing who's here."

@@ -21,7 +21,7 @@ to keep consistent across chapters (names, numbers, framework labels). Never use
 
 Save them as `edit/memo.md` and `edit/styleguide.md`.
 
-**A memo that names a problem is not a fix.** Add each of the memo's changes to the issue register straight away:
+**A memo that names a problem is not a fix.** Add each of the memo's changes to the issue register right away:
 
 `issues.py add --source memo --severity P1|P2 --location "<section or paragraph>" --issue "…" --evidence "…" --fix "…"`
 

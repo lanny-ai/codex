@@ -1,0 +1,101 @@
+{
+ "tool": "Boardroom",
+ "business": "Foxglove Veterinary Care",
+ "date": "2026-12-22",
+ "tone": "good",
+ "headline": "Open Saturdays, but only for eight weeks first.",
+ "lede": "Three of five voices were for it. The two against were worried about the same thing: your team, not the money.",
+ "picture": {
+  "block": "debate",
+  "question": "Should we open on Saturday mornings, starting in February?",
+  "voices": [
+   {
+    "who": "The customer's side",
+    "side": "for",
+    "says": "Thirty-one people asked for a weekend visit since summer. Nine of them booked somewhere else."
+   },
+   {
+    "who": "The money side",
+    "side": "for",
+    "says": "Four hours pays for itself at seven visits. You turn away more than that on an average Friday."
+   },
+   {
+    "who": "The growth side",
+    "side": "for",
+    "says": "New pet owners pick the clinic that can see them first. After that they rarely move."
+   },
+   {
+    "who": "The team's side",
+    "side": "against",
+    "says": "Two of your four technicians already work late twice a week. A sixth day with no plan is how you lose one."
+   },
+   {
+    "who": "The caution side",
+    "side": "against",
+    "says": "Hours are easy to add and hard to take away. If you start, say out loud that it is a trial."
+   }
+  ],
+  "verdict": {
+   "call": "Run Saturdays from February 6 to March 27, then decide.",
+   "because": "The demand is real and the cost is small. The risk is people, so the trial is short, the extra hours are volunteer first, and everyone who works one gets a weekday morning off.",
+   "unless": "Fewer than seven visits on three Saturdays in a row, or anyone on the team asks to stop."
+  }
+ },
+ "sections": [
+  {
+   "block": "moves",
+   "title": "To start on February 6",
+   "moves": [
+    {
+     "do": "Ask the team before you announce it.",
+     "why": "You need two people for each Saturday. If only one says yes, start every other week.",
+     "by": "January 8"
+    },
+    {
+     "do": "Tell clients it is a trial.",
+     "why": "Put the end date on the sign and in the email."
+    },
+    {
+     "do": "Count visits every Saturday.",
+     "why": "Seven is the line. Write it where everyone can see it."
+    },
+    {
+     "do": "Decide on March 29.",
+     "why": "Bring the eight counts back here."
+    }
+   ]
+  },
+  {
+   "block": "table",
+   "title": "What the numbers rest on",
+   "columns": [
+    "Figure",
+    "Value",
+    "Where it came from"
+   ],
+   "rows": [
+    [
+     "Asked for a weekend",
+     31,
+     "Front desk notes, since June 1"
+    ],
+    [
+     "Booked somewhere else",
+     9,
+     "Same notes"
+    ],
+    [
+     "Cost of four hours",
+     "$610",
+     "Wages for two, plus one vet"
+    ],
+    [
+     "Average visit",
+     "$94",
+     "Last 90 days"
+    ]
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

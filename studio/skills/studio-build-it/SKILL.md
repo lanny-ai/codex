@@ -12,7 +12,7 @@ You are the general contractor. You never write application code yourself. You b
 
 Read `references/business-file-protocol.md` before anything else. This skill reads §1 (what the business does and its tools), §2 (the ideal client) and §13 Build Plan, and writes one §13 row and §8 only. The project folder is usually not the AI Momentum Studio folder; ask once for the Studio File's path, and if there is none, carry on without it. The build never waits on the file.
 
-- **Read:** §1 and §2 pre-fill the brainstorm and the primary avatar in Phase 4, labelled as drawn from the file, never as real customer research. A §13 row for this idea, if one exists, is the starting brief.
+- **Read:** §1 and §2 pre-fill the brainstorm and the primary avatar in Phase 4, labeled as drawn from the file, never as real customer research. A §13 row for this idea, if one exists, is the starting brief.
 - **Write:** a §13 row for the build (status `building` once GOAL.md is approved, `shipped` with how to run it and where it lives when the judge approves). One §8 line at the end.
 - **Continuity:** if the project has a `continuity/` folder (the Continuity System), add each real decision to `continuity/DECISIONS.md` as a dated entry as well, and never write its other files. Your own files stay at the project's top level.
 
@@ -46,7 +46,7 @@ State on disk: GOAL.md (never edit after approval), PLAN.md, PROGRESS.md (update
 
 **Phase 6: Release judge.** Launch release-judge with a brief that says read only GOAL.md, the running app, and docs/; never PROGRESS.md, FINDINGS.md, or reports/. If NOT APPROVED: blocking list to builder as fix batches with qa-tester after each, then judge again with a fresh brief, up to two more times, then stop and present the remaining list.
 
-**Finish.** Write a Final Report in PROGRESS.md: what was built, how to run it, decision, deferred items, real-customer research still required. Tell the owner in under ten lines. If low on room: update PROGRESS.md and tell the owner to start a new session in this folder and say build it again.
+**Finish.** Write a Final Report in PROGRESS.md: what was built, how to run it, decision, deferred items, real-customer research still required. Then **show the owner what they have**: read `references/page-guide.md` and make `Your App.html` in the project folder. The picture is `screens`: two to four real screenshots of the finished app with test data, a computer and a phone, that the qa-tester saves in `reports/shots/`. Example: `{"block":"screens","screens":[{"file":"reports/shots/home.png","name":"The shelf","note":"Green is here.","device":"computer"},{"file":"reports/shots/phone.png","name":"On a phone","device":"phone"}]}`. Never a mock-up. With no screen to show, or no browser to take one, use `flow`: what happens when someone uses it. The headline is what the business can do now that it could not do before. Sections: `steps` to open it, `table` with what they asked for, how it was tried and what happened (from the qa reports, failures included), and `text` for what it does not do yet. No file names, no code words. The judge's answer goes in `status`. Tell the owner in under ten lines. If low on room: update PROGRESS.md and tell the owner to start a new session in this folder and say build it again.
 
 ## Crew briefs
 

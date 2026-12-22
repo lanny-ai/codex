@@ -2,11 +2,11 @@
 
 ## What "very different" means
 
-Three directions that differ only in colour are one direction three times. Make each one differ on **at least three** of these:
+Three directions that differ only in color are one direction three times. Make each one differ on **at least three** of these:
 
 1. **Structure of the first screen:** photo beside the words · words over a full photo · words alone, very large · a quote first · the founder first.
 2. **Type:** a different vetted pairing from `type-and-colour.md` for each.
-3. **Colour logic:** light and airy · one strong colour field · dark and rich · black and white with one accent.
+3. **Color logic:** light and airy · one strong color field · dark and rich · black and white with one accent.
 4. **Density:** airy and slow · regular · compact and information-rich.
 5. **Imagery:** big photography · small framed photos · texture or illustration · no images, all type.
 6. **Shape:** sharp corners and rules · soft corners · no boxes at all.
@@ -23,12 +23,12 @@ Pick three that fit the builder's references and audience. Then change them so e
 | **Kitchen Table** | warm, personal; the founder's photo large; a letter-like opening | relationship-led coaching, retirement, wellness |
 | **Front Page** | editorial; big type; a strong standfirst; no photo above the fold | authors, speakers, thought leaders |
 | **Quiet Studio** | lots of white; one accent; small framed photos | premium advisors, designers, therapists |
-| **Bold Field** | one strong colour field behind the words (use `--c-surface` or `--c-accent` for the field, with `--c-ink` or `--c-accent-ink` on it, checked) | energetic offers, workshops, events |
+| **Bold Field** | one strong color field behind the words (use `--c-surface` or `--c-accent` for the field, with `--c-ink` or `--c-accent-ink` on it, checked) | energetic offers, workshops, events |
 | **Evening** | dark and rich; light text; one warm accent | high-end retreats, masterminds |
 | **The Plan** | a clear numbered sequence early; the method shown | process-led services, consultants |
 | **Portrait** | the founder full-height; the words in a column beside | personal brands |
 | **Place** | a landscape or location photo across the top | local or place-based services, retreats |
-| **Plainspoken** | type only; very large, very clear; almost no decoration | sceptical buyers, finance, legal |
+| **Plainspoken** | type only; very large, very clear; almost no decoration | skeptical buyers, finance, legal |
 | **Scrapbook** | layered photos, notes and textures, tidy underneath | creative and craft businesses |
 | **Clinic** | calm, very clear; generous spacing; strong contrast | health-adjacent, older audiences who want reassurance |
 
@@ -50,8 +50,8 @@ Pick three that fit the builder's references and audience. Then change them so e
 - Log each reaction: `taste_vault.py feedback --vault <vault> --direction "Field Guide" --text "love the photo, hate the green"`. The next round reads these.
 - Then offer the three paths:
   - **Pick one:** `directions.py pick --name …`, then on to the tweak bar.
-  - **Three more like #2:** the next round (`--round 2`, started on purpose: it's one of three), each a different variation of the winner. Change structure and type, not just colour.
-  - **Mix:** "the hero of #1 with the colours of #3". Write one new direction that does exactly that, then pick it with `--mix "…"`.
+  - **Three more like #2:** the next round (`--round 2`, started on purpose: it's one of three), each a different variation of the winner. Change structure and type, not just color.
+  - **Mix:** "the hero of #1 with the colors of #3". Write one new direction that does exactly that, then pick it with `--mix "…"`.
 - After round 3, the cap: "We've got as far as rounds can take us. Let's pick the closest one and fine-tune it with the sliders."
 
 ## Deliverables other than a landing page

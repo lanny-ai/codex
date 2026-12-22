@@ -162,7 +162,7 @@ METRIC DEFINITIONS — [business] — v1, [date]
 
 Rules for the GOAL column: ask me for the threshold, one at a time,
 and if I don't know one, propose a starting line from the last
-four weeks of data I have — labelled PROVISIONAL, to be reset after
+four weeks of data I have — labeled PROVISIONAL, to be reset after
 four weeks of readings. Never invent a goal silently.
 
 Rules for the SOURCE column: name the exact place and the exact

@@ -25,7 +25,7 @@ For every run except a brand-new builder's first session (above), read these ref
 
 ## Prerequisites
 
-**For the builder's own business:** requires §1 (Business Snapshot), even a thin one. If §1 is empty, the builder is new: run `references/first-session.md`, which creates it. That file is the only one a new builder's first session reads: it carries the protocol rules it needs and the start of the Studio File, so none of the references listed above, the protocol or the template are loaded first.
+**For the builder's own business:** requires §1 (Business Snapshot), even a thin one. If §1 is empty, the builder is new: run `references/first-session.md`, which creates it. That file is the only one a new builder's first session reads, and `scripts/onepage.py` makes its page.
 
 **For a client or prospect:** requires nothing from the builder's file beyond knowing who the builder is. Requires a subject that passes Phase 0.
 
@@ -50,8 +50,6 @@ When the subject is the builder's own business, Phases 1 to 4 are replaced by `r
 4. **Show "What I found"** (`discover.py page`, saved as `discovery/What_I_Found.md`) before asking anything about the business. Ask one thing with it: are any of the lines from their own files out of date? Corrections become builder findings; "my files are current", or their naming the ones that are not, is recorded in `files_current`.
 5. **Ask the gaps** from `discover.py gaps`: at most ten, one at a time. Record a skip in `skipped`; it is not asked again, and neither is a question answered with "none". A guess the builder only says yes to is recorded with `guess_ok`: their approval of your wording, not their words.
 6. **Say how ready the file is** with `discover.py ready`, as a guide and not a measurement. When it says not ready, say so plainly, recommend answering the named questions, and do not recommend Autopilot.
-
-**A brand-new builder** (handed over by the navigator after "I'm new here. Help me get started.") gets **the first session** in `references/first-session.md`: carry on from their website answer, show what you learned from it for them to correct, ask only what is missing, and end with `scripts/onepage.py`: their business on one page in their own words, with three drafted ways to say what they do.
 
 **Little written down?** When the builder says "Interview me about my business", or there is almost nothing to read, run the Quick Start in `deep-discovery.md` instead of steps 2 to 5: `discover.py interview` prints a short interview in three blocks, easy facts first; record each answer in their words; `discover.py onepage` gives them their business on one page, in their own words; then `ready`.
 
@@ -93,14 +91,15 @@ Only once the answer sheet is complete (or, for a prospect, the assumptions are 
    - **Client:** the client's own Studio File §1–§4 seeded from the sheet, in the client's folder. The builder's file gets §8 and, on request, one §13 row.
    - **Prospect:** one line in §14's pipeline tracker if §14 exists; §8. Nothing else.
 3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close by naming the next build. Own business: the one the navigator would name. Where the builder has a folder and §2 to §4 are not built yet, that is **"Build my foundation"**; otherwise the first foundation session still to do, in the foundation order: **Ideal Client Avatar** to harden §2, then **Positioning & Messaging** (§4), then **Signature Offer** (§3). Name **Signature Offer** ahead of its turn only when `discover.py ready` does, because what is known about the offer is thin. If a foundation run started this session, name nothing and hand back to it. Client: the two or three friction points, each routed to the AI Momentum Studio build that would fix it, as the level-one build to propose. Prospect: "book the call; bring the transcript back here."
+4. **One use for it today,** to do or skip (none inside a foundation run). Own business: the line on their site they said is wrong: the page, the old line, their new words to paste. No such line, no step. Client: a two-sentence invitation to the call, asking to record it. Prospect: a three-sentence note asking for the call, from one thing you saw.
+5. Close by naming the next build. Own business: the one the navigator would name. Where the builder has a folder and §2 to §4 are not built yet, that is **"Build my foundation"**; otherwise the first foundation session still to do, in the foundation order: **Ideal Client Avatar** to harden §2, then **Positioning & Messaging** (§4), then **Signature Offer** (§3). Name **Signature Offer** ahead of its turn only when `discover.py ready` does, because what is known about the offer is thin. If a foundation run started this session, name nothing and hand back to it. Client: the two or three friction points, each routed to the AI Momentum Studio build that would fix it, as the level-one build to propose. Prospect: "book the call; bring the transcript back here."
 
 ## Voice & Style Rules
 
 - Research before asking. Never ask what the web already says plainly.
 - State certainty in words on every answered item. Never hide uncertainty in a confident sentence.
 - One question at a time in every asking phase.
-- The ten prompts are run verbatim and in order. Do not merge, skip, or summarise them; the founder's experience is that the sequence is the product.
+- The ten prompts are run verbatim and in order. Do not merge, skip, or summarize them; the founder's experience is that the sequence is the product.
 
 ## What This Skill Does NOT Do
 

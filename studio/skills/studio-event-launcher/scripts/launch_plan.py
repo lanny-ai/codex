@@ -2,7 +2,7 @@
 """Event Launcher plan: the reverse funnel (how many people a goal needs) and the backward timeline.
 
 Local only. It never contacts Zoom, GoHighLevel, Stripe or anything else: it does arithmetic on the
-numbers the builder gives and on labelled benchmark ranges, and it writes dates. Every benchmark it uses
+numbers the builder gives and on labeled benchmark ranges, and it writes dates. Every benchmark it uses
 carries a source key (for example "Scale For Impact 2026" or "AI Momentum Studio assumption") that is printed
 with the result, with a one-line description under "sources".
 
@@ -22,14 +22,14 @@ Usage
       One definition for the last step: the conversion bands (and the booking rate) apply to the people
       who SAW THE PRICE (the offer). "Saw the price" is present at the close × 1.0 unless --replay-uplift X
       (an optional AI Momentum Studio assumption, for example 1.25, counting replay and cart-email viewers).
-      --close call uses labelled ranges: 10–20% of those who saw the offer book (vendor/agency, weak),
+      --close call uses labeled ranges: 10–20% of those who saw the offer book (vendor/agency, weak),
       about 70–80% of booked calls are held (AI Momentum Studio assumption), 10–25% of held calls close
       (vendor/agency, weak). --close both: tiers of $2,000 and up close on a call, the rest at checkout
       (or say so per tier with :checkout / :call).
       --format roundtable: an invite-only session (one day) for a few hand-picked people from a small warm
       list, closing on individual calls. --list-size is the number of people invited personally. Every rate
       is an AI Momentum Studio assumption for personal invitations (not cold webinar rates), said as one.
-      --tiers: each door is modelled on its own. share is the share of those who saw the offer who weigh
+      --tiers: each door is modeled on its own. share is the share of those who saw the offer who weigh
       that door (0.7, 70 or 70%; shares add up to 100%, which catches a slip); each tier converts at the
       band for ITS price (or the call chain), and buyers and money are summed. A cash goal is turned into
       buyers at the typical mix's average price (less the event's own ticket and VIP cash, below).
@@ -39,7 +39,7 @@ Usage
       history rate (registration over 60%, show-up over 90%, conversion over 40%) is warned.
       Builder history (--history-*) replaces a benchmark stage; its cautious and strong are 80% and 120%.
       Paid event: --ticket-price T counts ticket cash (every registrant bought a ticket); --vip-price V
-      counts a VIP upgrade bought by a share of registrants (--vip-rate R; default the labelled practitioner
+      counts a VIP upgrade bought by a share of registrants (--vip-rate R; default the labeled practitioner
       range 4–15%, typical 8%). Ticket and VIP cash are reported under "event_revenue" and count toward a
       --goal-cash goal.
       Prints the typical path (needed for the goal and expected from --list-size), a single-stage
@@ -136,7 +136,7 @@ SOURCES = {
                                       "paid $27–97 event 50–70%; buyers about 15–20% of paid-event participants",
     "Webinar call rates (vendor, weak)": "Vendor and agency blogs (best practices 2026, weak evidence): 10–20% of "
                                          "webinar attendees book a call; 10–25% of held calls close",
-    "AI Momentum Studio assumption": "No published benchmark exists for this step: a labelled AI Momentum Studio planning "
+    "AI Momentum Studio assumption": "No published benchmark exists for this step: a labeled AI Momentum Studio planning "
                              "assumption. Replace it with your own numbers after one run",
     "Builder history": "The builder's own number from a past event (--history-*); cautious and strong are 80% and "
                       "120% of it",
@@ -260,7 +260,7 @@ STAGE_LABELS = [("registration", "Registration rate of list"), ("show_up", "Day-
                 ("saw_price", "Saw the price (× present)"), ("conversion", "Conversion of those who saw the price"),
                 ("booked", "Booked a call (of those who saw the offer)"), ("held", "Calls held (of booked)"),
                 ("closed", "Calls closed (of held)")]
-# --format roundtable: personal invitations to a few hand-picked people; every rate is a labelled assumption
+# --format roundtable: personal invitations to a few hand-picked people; every rate is a labeled assumption
 ROUNDTABLE = {
     "registration": rng(.20, .35, .50, "AI Momentum Studio assumption",
                         "roundtable: share of the people invited personally who accept (personal-invitation rate, not "
@@ -756,7 +756,7 @@ def compute_math(goal_buyers=None, goal_cash=None, price=None, tiers=None, list_
                                   "1.0 (no replay uplift assumed)"),
                     "money is booked revenue at each tier's price; payment plans collect less cash up front"]
     if len(tiers) > 1:
-        out["notes"].append("tiers are modelled one door at a time: each converts at its own band (or the call chain) "
+        out["notes"].append("tiers are modeled one door at a time: each converts at its own band (or the call chain) "
                             "on its share of those who saw the offer; a cash goal uses the typical mix's average price")
     out["founder_reference"] = FOUNDER_REFERENCE
     if warnings:
@@ -999,7 +999,7 @@ def ca_holidays(year):
     h = {dt.date(year, 1, 1): "New Year's Day", nth_weekday(year, 2, 0, 3): "Family Day (most provinces)",
          easter(year) - dt.timedelta(days=2): "Good Friday", v: "Victoria Day",
          (jul1 + dt.timedelta(days=1) if jul1.weekday() == 6 else jul1): "Canada Day",
-         nth_weekday(year, 8, 0, 1): "Civic Holiday (most provinces)", nth_weekday(year, 9, 0, 1): "Labour Day",
+         nth_weekday(year, 8, 0, 1): "Civic Holiday (most provinces)", nth_weekday(year, 9, 0, 1): "Labor Day",
          dt.date(year, 9, 30): "National Day for Truth and Reconciliation (federal)",
          nth_weekday(year, 10, 0, 2): "Thanksgiving (Canada)", dt.date(year, 11, 11): "Remembrance Day (most provinces)",
          dt.date(year, 12, 25): "Christmas Day", dt.date(year, 12, 26): "Boxing Day"}

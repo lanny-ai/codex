@@ -119,7 +119,7 @@ One source is never "confirmed", and two parts of the same file are one source. 
 - `skipped` (top level): the fields whose question the builder skipped. They are not asked again.
 - `files_current` (top level): filled in step 4, see below.
 
-**Fields.** The field keys are fixed, so the script can rank and score them: `1.what_i_do`, `1.who_i_serve`, `1.core_result`, `1.price`, `1.lead_sources`, `1.tools`, `1.booking`, `2.profile`, `2.pains`, `2.dream`, `2.trigger`, `2.objections`, `2.negative`, `2.language`, `3.offer_name`, `3.promise`, `3.structure`, `3.deliverables`, `3.guarantee`, `3.typical_result`, `4.alternative`, `4.category`, `4.differentiator`, `x.story`, `x.credentials`, `x.voice`, `x.proof`. A sentence that speaks to two fields is recorded once under each, with one exception: a §1 line of the Studio File is recorded under its §1 field only, not reused to fill a §2 to §4 field.
+**Fields.** The field keys are fixed, so the script can rank and score them: `1.what_i_do`, `1.who_i_serve`, `1.core_result`, `1.price`, `1.lead_sources`, `1.tools`, `1.booking`, `2.profile`, `2.pains`, `2.dream`, `2.trigger`, `2.objections`, `2.negative`, `2.language`, `3.offer_name`, `3.promise`, `3.structure`, `3.deliverables`, `3.guarantee`, `3.typical_result`, `4.alternative`, `4.category`, `4.differentiator`, `x.goal`, `x.story`, `x.credentials`, `x.voice`, `x.proof`. A sentence that speaks to two fields is recorded once under each, with one exception: a §1 line of the Studio File is recorded under its §1 field only, not reused to fill a §2 to §4 field.
 
 Something that fits no field (an idea for a future offer, a to-do) is not a finding. Put it in §13 as a `captured` row if the builder would want it kept.
 

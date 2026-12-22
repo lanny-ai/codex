@@ -31,7 +31,7 @@ Usage
       zone (default: the event's own); a session outside 07:00–22:00 in a recipient zone is warned.
       Email only by default. SMS rows only when the spec sets "sms": true (day_before, morning, 15 min,
       live) or lists the sends; it then prints the consent and A2P 10DLC caveat. SMS quiet hours are
-      labelled by the recipient's zone: US zones outside 08:00–21:00 (TCPA, 47 CFR 64.1200; 08–09 and
+      labeled by the recipient's zone: US zones outside 08:00–21:00 (TCPA, 47 CFR 64.1200; 08–09 and
       20–21 caution, some states are stricter); UK zones "UK PECR/ICO guidance; no statutory hours";
       other zones a neutral "check local rules" note.
   event_ics.py check event.ics

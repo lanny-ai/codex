@@ -25,6 +25,7 @@ book/<slug>/
               sim/<persona>.brief.md  sim/<persona>.md
               human/R-01.md …
   check.md             the last gate
+  pages/               shape.html and read-*.html: made by book_page.py to look at and read. Never the source
   manuscript.docx      the export for the builder
 ```
 

@@ -6,7 +6,7 @@ The storyboard turns the approved beats into shots the builder can film and the 
 
 | # | Time | Shot (framing · angle) | Who does what | Line (exact) | B-roll / cutaway | On-screen text | Sound | End state |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0–2.5 s | MCU, eye level, builder centred | Looks up from the laptop to camera, starts speaking on the first frame | "How many hours a week do you spend babysitting your AI?" | — | captions | voice | facing camera |
+| 1 | 0–2.5 s | MCU, eye level, builder centered | Looks up from the laptop to camera, starts speaking on the first frame | "How many hours a week do you spend babysitting your AI?" | — | captions | voice | facing camera |
 | 2 | 2.5–6 s | same | continues | "…" | cutaway at 3.5–5.5 s: generated desk scene, slow push-in | captions | voice + music under | — |
 
 Rules:

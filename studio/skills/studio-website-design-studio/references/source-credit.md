@@ -17,7 +17,7 @@ AI Momentum Studio adds:
 
 The video's own scripts, prompts and screens are not reproduced.
 
-**Anti-generic rules.** `anti-generic.md` is AI Momentum Studio's own wording. It draws on what these public, open-source design skills and write-ups agree on, summarised and not copied:
+**Anti-generic rules.** `anti-generic.md` is AI Momentum Studio's own wording. It draws on what these public, open-source design skills and write-ups agree on, summarized and not copied:
 - Anthropic's frontend-design skill
 - Impeccable (pbakaus)
 - taste-skill (Leonxlnx, MIT)

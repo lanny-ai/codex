@@ -8,7 +8,7 @@ A function is a kind of work the business must do, whoever does it. Start from t
 |---|---|---|
 | `leadership` | Leadership and direction | Deciding where the business goes and what it will not do |
 | `marketing` | Marketing | Being found by the right people |
-| `sales` | Sales | Turning an enquiry into a client |
+| `sales` | Sales | Turning an inquiry into a client |
 | `delivery` | Delivery | Doing what was sold, to the standard promised |
 | `client-care` | Client care | Onboarding, questions, renewals, referrals |
 | `finance` | Finance and admin | Invoices, bills, the books, the calendar |

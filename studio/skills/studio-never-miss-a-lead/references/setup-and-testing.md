@@ -23,7 +23,7 @@ These are the places as last known. Menu names move; if one is not where this sa
 
 - **Missed-call text:** Settings, Business Profile, Missed Call Text Back. Paste the message, or use the custom value.
 - **After-hours text:** the business-hours setting, so the after-hours message goes out only when closed.
-- **Web enquiry reply:** a workflow that starts on Form Submitted and sends the email and the text.
+- **Web inquiry reply:** a workflow that starts on Form Submitted and sends the email and the text.
 - **Follow-ups:** one workflow: wait until the day, check whether they replied, send the next message; end with the closing message. It must stop the moment the person replies.
 - **Voicemail greeting:** recorded by the owner in the phone settings.
 

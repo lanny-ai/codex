@@ -3,7 +3,7 @@
 
 The builder drops screenshots of designs they like into Design/Taste Vault/inbox/ (a sub-folder
 of the inbox becomes a collection). This script files them, numbers them T-001, T-002 …, reads
-the dominant colours where it can, keeps the builder's one-word reactions, writes an Obsidian note
+the dominant colors where it can, keeps the builder's one-word reactions, writes an Obsidian note
 and an HTML contact sheet, and reports the patterns for the "what you keep choosing" read.
 References are for mood only: nothing in the vault is ever used on a page (design_check.py
 refuses a page that does).
@@ -15,9 +15,9 @@ Usage
   taste_vault.py react    --vault V --id T-003 [--word calm] [--likes "big photo"] [--dislikes "busy"]
                           [--kind niche] [--collection heroes] [--colours "#1f3b2d,#f4efe6"] [--source URL]
   taste_vault.py feedback --vault V --direction "Field Guide" --text "too clean" [--round 1]
-  taste_vault.py confirm  --vault V --read "big real photos" --read "one bold colour" ...
+  taste_vault.py confirm  --vault V --read "big real photos" --read "one bold color" ...
   taste_vault.py sheet    --vault V            writes "Taste Vault.md" and contact-sheet.html
-  taste_vault.py read     --vault V            JSON: counts, words, colours, the gate, the confirmed read
+  taste_vault.py read     --vault V            JSON: counts, words, colors, the gate, the confirmed read
 
 Kinds: gallery (Pinterest, Dribbble, a design gallery), niche (a business in the builder's own field
 or a competitor), own (the builder's own past material), other.
@@ -27,6 +27,93 @@ import argparse, hashlib, html, re, shutil, sys
 from collections import Counter
 from datetime import date
 from pathlib import Path
+import os
+
+# BEGIN vault policy
+"""Embedded in standalone helpers by sync-vault.py. Keep these functions dependency-free."""
+import re
+from pathlib import Path
+
+SETTING = re.compile(r"^\s*(?:[-*]\s*)?\**\s*(sessions may read my notes|never read|session notes)\s*\**\s*:\s*\**\s*(.*?)\s*$", re.I)
+
+
+def settings(root):
+    out = {"read": "ask", "never": [], "notes": None}
+    rules = root / "VAULT.md"
+    closed = {"read": "never", "never": [], "notes": "off", "broken": True}  # rules nobody can read: open nothing
+    if rules.is_symlink():
+        return closed
+    try:
+        text = rules.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return out
+    except (OSError, UnicodeError):
+        return closed
+    in_code = False
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        m = SETTING.match(line)
+        if not m:
+            if re.match(r"^[\s*#-]*never read\b", line, re.I):
+                return closed
+            continue
+        key, val = m.group(1).lower(), m.group(2).strip().strip("`").strip()
+        low = val.lower()
+        if key == "sessions may read my notes":
+            if low in ("never", "no", "off"):
+                out["read"] = "never"
+            elif out["read"] != "never":
+                out["read"] = "always" if low == "always" else "ask"
+        elif key == "never read":
+            if not val:
+                continue
+            for raw in re.split(r"[,;]", val):
+                name = raw.strip().strip("`").replace(chr(92), "/").strip("/")
+                if name.lower() in ("none", "nothing"):
+                    continue
+                if not name or ".." in Path(name).parts or any(c in name for c in "*?[]"):
+                    return closed
+                out["never"].append(Path(name).as_posix())
+        elif key == "session notes":
+            out["notes"] = "off" if low.startswith(("off", "no", "never")) else "on" if low in ("on", "yes") else None
+    return out
+
+
+def vault_blocked(path, writing=False, work=False):
+    """Is this file or folder off limits? Every VAULT.md above it counts, so choosing a subfolder never skips a rule.
+    A shortcut (symlink) inside a vault is never followed. A shortcut above the vault is normal (a synced folder such
+    as Dropbox can be one), so the rules are read at the real place it leads to.
+    work=True is for the builder's own Studio File, drafts and saved place, named by them or made by a session, never
+    for looking through notes: "Sessions may read my notes" and "Session notes" are about notes, so they do not count
+    there. A folder under "Never read", a shortcut, and rules that cannot be read still block it."""
+    import os
+    p = Path(os.path.abspath(path))
+    inside = False
+    for parent in reversed([p, *p.parents]):
+        if inside and parent.is_symlink():
+            return True
+        inside = inside or parent.is_dir() and any((parent / x).exists() or (parent / x).is_symlink() for x in (".obsidian", "VAULT.md"))
+    p = Path(os.path.realpath(p))
+    for parent in reversed([p, *p.parents]):
+        if not parent.is_dir():
+            continue
+        rule = parent / "VAULT.md"
+        if not rule.exists() and not rule.is_symlink():
+            continue
+        policy = settings(parent)
+        if policy.get("broken") or not work and ((writing and policy["notes"] == "off") or (not writing and policy["read"] == "never")):
+            return True
+        rel = p.relative_to(parent).as_posix().casefold()
+        for item in policy["never"]:
+            name = item.casefold()
+            if name in rel.split("/") or rel == name or rel.startswith(name + "/"):
+                return True
+    return p.is_file() and p.stat().st_nlink > 1
+# END vault policy
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -40,7 +127,10 @@ STOP = set("a an the and or of to in on with for is it this that very too so my 
 
 
 def tv(vault):
-    return Path(vault) / "Design" / "Taste Vault"
+    folder = Path(vault) / "Design" / "Taste Vault"
+    if vault_blocked(folder / "taste.json"):
+        dslib.emit({"ok":False,"error":"Vault rules prevent access to the taste collection."},1)
+    return folder
 
 
 def load(vault):
@@ -85,12 +175,14 @@ def cmd_init(a):
     readme = root / "inbox" / "README.md"
     if not readme.exists():
         dslib.write_atomic(readme, "# Drop screenshots here\n\nAny design you like: a whole page, a section, a "
-                           "colour, a photo style. Put them in a sub-folder (heroes, colours, pages) if you like; "
+                           "color, a photo style. Put them in a sub-folder (heroes, colors, pages) if you like; "
                            "the sub-folder becomes a collection. Then say \"sort my taste vault\".\n")
     return {"ok": True, "taste_vault": str(root), "created": created, "inbox": str(root / "inbox")}
 
 
 def _file(a, data, src, collection, kind, source, word):
+    if vault_blocked(src):
+        dslib.emit({"ok":False,"error":"Excluded reference. Leave it in place."},1)
     h = sha(src)
     for r in data["refs"]:
         if r["sha256"] == h:
@@ -98,6 +190,8 @@ def _file(a, data, src, collection, kind, source, word):
     rid = next_id(data)
     coll = dslib.slugify(collection or "unsorted")
     dest_dir = tv(a.vault) / "collections" / coll
+    if vault_blocked(dest_dir / f"{rid}{Path(src).suffix.lower()}"):
+        dslib.emit({"ok":False,"error":"The destination is off limits."},1)
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / f"{rid}{Path(src).suffix.lower()}"
     shutil.copy2(src, dest)
@@ -114,7 +208,15 @@ def cmd_sort(a):
     inbox = tv(a.vault) / "inbox"
     added, dupes = [], []
     # deepest first, so a screenshot the builder filed in a sub-folder keeps that collection over a loose copy
-    for f in sorted(inbox.rglob("*"), key=lambda x: (-len(x.relative_to(inbox).parts), str(x))):
+    def references():
+        if vault_blocked(inbox):
+            return
+        for folder, dirs, files in os.walk(inbox):
+            dirs[:] = [n for n in dirs if not vault_blocked(Path(folder)/n)]
+            for name in files:
+                if not vault_blocked(Path(folder)/name):
+                    yield Path(folder)/name
+    for f in sorted(references(), key=lambda x: (-len(x.relative_to(inbox).parts), str(x))):
         if not f.is_file() or f.suffix.lower() not in IMG:
             continue
         rel = f.relative_to(inbox)
@@ -164,7 +266,7 @@ def cmd_react(a):
     if a.colours:
         cols = [dslib.norm_hex(c) for c in a.colours.split(",")]
         if not all(cols):
-            dslib.emit({"ok": False, "error": "colours must be hex, e.g. #1f3b2d,#f4efe6"}, 1)
+            dslib.emit({"ok": False, "error": "colors must be hex, e.g. #1f3b2d,#f4efe6"}, 1)
         r["colours"] = cols
     if a.collection:
         new = dslib.slugify(a.collection)
@@ -265,6 +367,20 @@ def cmd_read(a):
     return {"ok": True, **summary(load(a.vault))}
 
 
+# White, gray and black only, so nothing on the wall but the references has a color. No scripts.
+SHEET_CSS = """
+:root{--bg:#ffffff;--ink:#111111;--muted:#5a5a5a;--line:#dcdcdc}
+@media (prefers-color-scheme:dark){:root{--bg:#161616;--ink:#f1f1f1;--muted:#adadad;--line:#3a3a3a}}
+*{box-sizing:border-box;min-width:0}html{color-scheme:light dark;background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Inter",-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+main{padding:0 clamp(18px,3.4vw,64px) 80px}header{padding:clamp(36px,6vw,88px) 0 0}h1{margin:0 0 22px;font-size:clamp(38px,6.6vw,100px);line-height:.98;letter-spacing:-.045em;font-weight:700;max-width:12em;text-wrap:balance}header p{color:var(--muted);margin:20px 0 0;max-width:62ch}
+.read{list-style:none;margin:0;padding:0;font-size:clamp(23px,2.9vw,42px);line-height:1.18;letter-spacing:-.025em;font-weight:600}.read li{padding:.42em 0;border-top:1px solid var(--line)}.read li:last-child{border-bottom:1px solid var(--line)}
+h2{margin:clamp(52px,6.5vw,92px) 0 22px;font-size:clamp(26px,2.9vw,42px);letter-spacing:-.035em;line-height:1.05}
+.wall{columns:3 340px;column-gap:clamp(18px,2vw,34px)}figure{margin:0 0 clamp(30px,3.2vw,52px);break-inside:avoid}figure img{width:100%;height:auto;display:block;box-shadow:0 0 0 1px var(--line)}.sw{display:flex;height:22px}.sw i{flex:1}
+figcaption{padding-top:12px}figcaption b{display:block;font-size:25px;line-height:1.15;letter-spacing:-.025em}figcaption p{margin:3px 0 0}figcaption small{display:block;color:var(--muted);font-size:15px;margin-top:4px}
+@page{size:letter;margin:.45in}@media print{:root{--bg:#fff;--ink:#111;--muted:#555;--line:#ccc}html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-size:9pt}main{padding:0}header{padding:0}h1{font-size:26pt;margin-bottom:8px}.read{font-size:13pt}header p{margin-top:8px}h2{font-size:15pt;margin:16px 0 8px;break-after:avoid}.wall{columns:3;column-gap:14px}figure{margin-bottom:14px}.sw{height:10px}figcaption{padding-top:4px}figcaption b{font-size:11pt}figcaption small{font-size:7.6pt}}
+"""
+
+
 def cmd_sheet(a):
     data = load(a.vault)
     root = tv(a.vault)
@@ -285,32 +401,24 @@ def cmd_sheet(a):
             if r.get("source"):
                 md += [f"Source: {r['source']}", ""]
             if r.get("colours"):
-                md += ["Colours: " + " ".join(f"`{c}`" for c in r["colours"]), ""]
+                md += ["Colors: " + " ".join(f"`{c}`" for c in r["colours"]), ""]
     dslib.write_atomic(root / "Taste Vault.md", "\n".join(md) + "\n")
 
     cards = []
     for coll, rs in sorted(by.items()):
         items = []
         for r in rs:
-            sw = "".join(f'<span class="sw" style="background:{c}" title="{c}"></span>' for c in r.get("colours", []))
-            note = " · ".join(html.escape(b) for b in (r.get("word"), r.get("likes"), r.get("dislikes") and "dislikes: " + r["dislikes"]) if b)
-            items.append(f'<figure><img src="{html.escape(r["file"])}" alt="Reference {r["id"]}" loading="lazy">'
-                         f'<figcaption><b>{r["id"]}</b> <span class="k">{html.escape(r["kind"])}</span><br>{note}'
-                         f'<div>{sw}</div></figcaption></figure>')
-        cards.append(f"<h2>{html.escape(coll.replace('-', ' ').title())}</h2><div class=grid>{''.join(items)}</div>")
+            sw = "".join(f'<i style="background:{c}" title="{c}"></i>' for c in r.get("colours", []))
+            said = "".join(f"<p>{html.escape(k)}{html.escape(r[f])}</p>" for f, k in (("likes", "Likes: "), ("dislikes", "Dislikes: ")) if r.get(f))
+            items.append(f'<figure><img src="{html.escape(r["file"])}" alt="Reference {r["id"]}" loading="lazy">' + (f'<div class="sw" aria-hidden="true">{sw}</div>' if sw else "")
+                         + f'<figcaption>{f"""<b>{html.escape(r["word"])}</b>""" if r.get("word") else ""}{said}<small>{r["id"]} · {html.escape(r["kind"])}</small></figcaption></figure>')
+        cards.append(f"<h2>{html.escape(coll.replace('-', ' ').title())}</h2><div class=wall>{''.join(items)}</div>")
+    n = s["refs"]
     read = "".join(f"<li>{html.escape(x)}</li>" for x in data.get("read", []))
-    page = f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Taste Vault</title><style>
-:root{{--bg:#fafafa;--ink:#1b1b1b;--muted:#5b5b5b;--line:#dddddd}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#151515;--ink:#eeeeee;--muted:#a8a8a8;--line:#333333}}}}
-body{{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}}
-main{{max-width:1200px;margin:0 auto}} h1{{margin:0 0 4px}} h2{{margin:36px 0 12px;font-size:1.2rem}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}}
-figure{{margin:0}} img{{width:100%;border:1px solid var(--line);border-radius:6px;display:block}}
-figcaption{{font-size:.9rem;color:var(--muted);margin-top:6px}} .k{{font-size:.75rem;border:1px solid var(--line);border-radius:4px;padding:0 5px}}
-.sw{{display:inline-block;width:18px;height:18px;border-radius:3px;margin:4px 4px 0 0;border:1px solid var(--line)}}
-</style><main><h1>Taste Vault</h1><p>{s['refs']} references.</p>{'<h2>What I keep choosing</h2><ul>' + read + '</ul>' if read else ''}
-{''.join(cards)}</main></html>"""
+    head = "This is what you keep choosing." if read else "Your references, side by side." if n else "Nothing here yet."
+    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taste Vault</title><style>{SHEET_CSS}</style></head><body><main><header><h1>{head}</h1>{f'<ul class="read">{read}</ul>' if read else ''}<p>Taste Vault. {n} reference{'' if n == 1 else 's'}, for mood only: none of them goes on a page.</p></header>
+{''.join(cards)}</main></body></html>"""
     dslib.write_atomic(root / "contact-sheet.html", page)
     return {"ok": True, "note": str(root / "Taste Vault.md"), "sheet": str(root / "contact-sheet.html"),
             "refs": s["refs"]}

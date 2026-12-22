@@ -4,7 +4,7 @@ GoHighLevel is played by a stand-in; nothing here goes online.
 
 Usage:  python3 studio/tests/leadkit/run_tests.py
 """
-import ast, http.server, json, os, re, subprocess, sys, tempfile, threading
+import ast, html, http.server, json, os, re, subprocess, sys, tempfile, threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -140,9 +140,13 @@ def main():
     # ---- the page
     rc, out, _ = run(w, KIT, "sheet", kf)
     page = (w / "LeadKit/Never_Miss_a_Lead.html").read_text()
-    check("sheet: the business's name is the headline and the promise leads", rc == 0 and "<h1>Rosa&#x27;s Bakery</h1>" in page and "A person replies within one working hour." in page)
-    check("sheet: every message is shown as the customer sees it", page.count('class="bubble"') == 7 and page.count('class="mail"') == 1 and page.count('class="voice"') == 1 and json.loads(out)["messages"] == 9)
+    check("sheet: the promise is the headline, under the business's name", rc == 0 and "<h1>A person replies within one working hour.</h1>" in page and 0 < page.index("Rosa&#x27;s Bakery</span>") < page.index("<h1>"))
+    check("sheet: every message is shown as the customer sees it", len(re.findall(r'<span class="bubble" id="m\d+">', page)) == 7 and len(re.findall(r'<div class="mail"><b>[^<]*</b><span id="m\d+">', page)) == 1 and page.count('class="voice"') == 1 and json.loads(out)["messages"] == 9)
     check("sheet: the timeline runs from the missed call to the close", all(s in page for s in ("60 seconds", "Day 1", "Day 3", "Day 7", "Day 10", "The request is closed, politely")))
+    moments = re.findall(r'<button class="stop" type="button" aria-pressed="(true|false)"><i aria-hidden="true"></i><span><b>([^<]+)</b>', page)
+    check("sheet: each moment in the picture has its own message, and the first one is showing", [m[0] for m in moments] == ["true"] + ["false"] * 6 and moments[1][1] == "When you are closed"
+          and page.count('<div class="pane"') == 7 and page.count('<div class="pane" hidden>') == 6 and html.unescape(re.search(r'<div class="pane"><p class="t0">60 seconds</p><span class="bubble live">([^<]+)', page).group(1)) == GOOD["missed_call_text"])
+    check("sheet: prepared for a client, it is light, in the color of the person who prepared it, with their name", "Prepared by Northside Local" in page and "--scheme:light" in page and "#0b6e4f" in page and "#5ce1ff" not in page)
     check("sheet: who replies and by when is on the page", "Rosa, or Mia at the counter" in page and "First thing next morning, by 7am" in page)
     check("sheet: it says nothing sends until it is switched on, and gives a test list", "Nothing sends until you switch it on." in page and "Reply STOP to a text. Did the messages stop?" in page and page.count("<li>") >= 12)
     check("sheet: it is not legal advice and promises no outcome", "This page is not legal advice" in page and "nobody can promise how many calls they will save" in page and "The owner has confirmed" in page)
@@ -227,7 +231,7 @@ def main():
     check("setup notes: unconfirmed menu names are said to be unconfirmed", "None of this has been confirmed against a live account" in setup and "do not guess" in setup)
     tree = ast.parse(KIT.read_text())
     used = {n.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for n in node.names} | {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
-    check("lead_kit.py: standard library only, and it never goes online", used <= {"argparse", "html", "json", "re", "sys", "datetime", "pathlib"} and "urllib" not in KIT.read_text())
+    check("lead_kit.py: standard library only, and it never goes online", used <= {"base64", "colorsys", "argparse", "html", "json", "re", "sys", "datetime", "pathlib"} and "urllib" not in KIT.read_text())
     text = skill + (SK / "references/reply-method.md").read_text() + setup
     check("what the builder reads: no dashes, no promised results", "—" not in text and "–" not in text and not re.search(r"will (?:double|triple|increase)", text))
 

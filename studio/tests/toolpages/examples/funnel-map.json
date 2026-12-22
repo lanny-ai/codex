@@ -1,0 +1,16 @@
+{"tool": "Funnel Map", "business": "Harbor & Pine Bookkeeping", "date": "2027-01-12", "tone": "warn", "status": "Mapped. Not built yet",
+ "headline": "People find you. Then nothing asks them to do anything.",
+ "lede": "One path, one thing to say yes to: a 20-minute call. Build the part after the checklist first. That is where they vanish today.",
+ "picture": {"block": "flow", "steps": [
+  {"do": "Their tax preparer mentions you", "who": "Gwen and two others"},
+  {"do": "They get the Shoebox Checklist", "who": "Your page", "auto": true},
+  {"do": "The checklist arrives, with one question", "who": "Email", "auto": true, "wait": "In 2 minutes", "branch": [
+   {"if": "They book the call", "steps": [{"do": "You look at the mess together", "who": "Nell", "wait": "20 minutes"}]},
+   {"if": "They don't", "steps": [{"do": "Four short emails, one idea each", "who": "Email", "auto": true, "wait": "Over 12 days"}]}]},
+  {"do": "They start, or you say who else could help", "who": "Nell"}]},
+ "sections": [
+  {"block": "ladder", "title": "What you can offer them", "offers": [{"name": "Shoebox Checklist", "price": "Free", "what": "What to gather, on one page.", "leads_up": "They see it's possible."}, {"name": "The straight answer", "missing": true, "what": "One page on where they stand.", "leads_up": "They stop being scared of it."}, {"name": "Quiet Books", "price": 1850, "what": "A year clean in six weeks.", "leads_up": "They want it to stay that way."}, {"name": "Monthly", "price": "$380 a month", "what": "You keep it clean."}]},
+  {"block": "moves", "title": "Build it in this order", "moves": [{"do": "The email that brings the checklist.", "why": "Today they download it and hear nothing. This is the leak.", "who": "Nell", "by": "January 15"}, {"do": "The booking page.", "why": "One calendar, 20 minutes, three times a week.", "by": "January 16"}, {"do": "The four emails.", "why": "Written one at a time, approved one at a time.", "by": "January 22"}]},
+  {"block": "table", "title": "Where they come from", "columns": ["Order", "Channel", "Why this one", "First lead"], "rows": [["First", "Tax preparers", "Three already send people", "About two weeks"], ["Second", "Past clients", "Five would vouch for you", "This month"], ["Test", "One post a week", "Costs an hour", "Not known yet"], ["Not now", "Paid ads", "Nothing is measured yet", ""]]},
+  {"block": "table", "title": "The before picture", "intro": "Write today's numbers down so you can see what changed.", "columns": ["What", "Today"], "rows": [["Checklist downloads", "31 since October"], ["Calls booked from it", "2"], ["Emails opened", "Not known"]]}],
+ "foot": "An invented business, made up to show this page."}

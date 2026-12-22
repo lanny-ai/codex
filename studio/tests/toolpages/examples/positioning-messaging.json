@@ -1,0 +1,15 @@
+{"tool": "Positioning and Messaging", "business": "Harbor & Pine Bookkeeping", "date": "2027-01-12", "tone": "good",
+ "headline": "Everyone else sells clean books. You sell the answer they're afraid of.",
+ "lede": "Nobody your clients considered will sit down and tell them what the numbers mean, in words they'd use.",
+ "picture": {"block": "map", "across": {"low": "Sends a report", "high": "Tells you what it means"}, "up": {"low": "You do the sorting", "high": "They take the whole mess"},
+  "points": [{"name": "You", "x": 8.8, "y": 8.6, "you": true, "note": "Takes the shoebox, then talks you through one page."}, {"name": "Bookkeeping software", "x": 1.5, "y": 1.2, "note": "Two of your three best clients had tried it."}, {"name": "The big online service", "x": 2.4, "y": 6.6, "note": "\"I never spoke to the same person twice.\""}, {"name": "Their tax preparer", "x": 6.2, "y": 3, "note": "Trusted. Only looks once a year."}, {"name": "Doing nothing", "x": 0.6, "y": 4.2, "note": "The one you lose to most often."}],
+  "basis": "Placed from what your three best clients said they considered. A judgment, not a measurement."},
+ "sections": [
+  {"block": "copy", "title": "Your words, ready to paste", "pieces": [
+   {"kind": "plain", "name": "Say what you do", "when": "Site, profile, first line of a talk", "body": "I take a year of messy books off shop owners' kitchen tables and tell them, in plain English, what they really made."},
+   {"kind": "plain", "name": "Tagline", "when": "Picked from three", "body": "Bring the shoebox."},
+   {"kind": "plain", "name": "Positioning statement", "when": "For you and anyone who writes for you", "body": "For owners of shops with two to eight people who are afraid to look at their numbers, Harbor & Pine is the bookkeeper that takes the whole mess and explains it on one page. Unlike software or an online service, you sit down with the person who did the work."}]},
+  {"block": "shift", "title": "Who it's for", "before": "Not for you if", "after": "For you if", "rows": [{"before": "You want the number to be smaller", "after": "You want the real number"}, {"before": "You like doing it yourself", "after": "You'd pay to never see the shoebox again"}, {"before": "You have a finance team", "after": "You are the finance team"}]},
+  {"block": "table", "title": "Could someone else say it?", "columns": ["Claim", "Could they say it too?", "So"], "rows": [["\"Accurate and reliable\"", "Yes, all of them", "Cut"], ["\"Friendly service\"", "Yes", "Cut"], ["\"I take it as it is, in the box\"", "No. The others ask you to sort it first", "Lead with this"], ["\"One page you can read\"", "Not one of the four", "Keep"]]},
+  {"block": "text", "title": "What they must believe first", "text": "**\"Someone can look at this mess without thinking less of me.\"**\n\nSay that before anything about price or time. It's the step between knowing they have a problem and calling you.\n\nThey have heard promises like yours before, so open with how it works, not how good it is. This reading rests on two clients. Ask a third before you lean on it."}],
+ "foot": "An invented business, made up to show this page."}

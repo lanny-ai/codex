@@ -5,7 +5,7 @@ The map is the one list of questions customers ask that the builder will answer,
 ## 1. Where questions come from (in this order)
 
 1. **The Studio File.** §2's verbatim language bank, pain stack and buying trigger; §3's objections and FAQ; §4's "what makes you different"; §15's objection list; §16's follow-up questions. These are the builder's buyers in their own words, already collected.
-2. **The builder's inbox, calls and notes.** "What do people ask you before they buy? What do they ask in the first week? What did the last three enquiries ask?" The questions answered repeatedly are the top of the map. (Audience Insight, if it has run, has mined the same thing from forums and reviews.)
+2. **The builder's inbox, calls and notes.** "What do people ask you before they buy? What do they ask in the first week? What did the last three inquiries ask?" The questions answered repeatedly are the top of the map. (Audience Insight, if it has run, has mined the same thing from forums and reviews.)
 3. **Reviews.** The builder's own and their competitors' Google and Yelp reviews: the recurring phrases, the "I wish I'd known", the objections.
 4. **Google itself.** Type the service and the town with "how to", "what is", "how much", "best", "is it worth", "vs"; read People Also Ask two levels down and the autocomplete list. Google Search Console, once verified: queries with impressions and few clicks at positions 5 to 20 are the cheapest wins.
 5. **Where the engines look.** Reddit and local Facebook groups: search "[service] [town]" and "is it worth"; the language there is what Perplexity and ChatGPT weigh.

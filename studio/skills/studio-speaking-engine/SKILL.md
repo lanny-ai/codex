@@ -64,7 +64,7 @@ Read these before builder-facing work, in this order:
 - **Vet** ("is this speaking offer legit"): `vetting.md` on one offer. The seven checks, the flags that apply, and a plain recommendation. Never "it is safe".
 - **After a talk** ("how did my talk go", "I gave my talk"): Phase 7 steps 3 to 5.
 - **Review** ("how is my speaking going"): `speak_pipeline.py report`, read in plain words, with the one thing to change.
-- **Demo** ("show me how the speaking engine works"): a labelled walkthrough on an obviously made-up coach: a drafted profile, one talk, one stage with a made-up source marked as such, one pitch through the check, the scorecard. Use `--folder speaking-demo`. Nothing is written to the Studio File; say once that it was a demo.
+- **Demo** ("show me how the speaking engine works"): a labeled walkthrough on an obviously made-up coach: a drafted profile, one talk, one stage with a made-up source marked as such, one pitch through the check, the scorecard. Use `--folder speaking-demo`. Nothing is written to the Studio File; say once that it was a demo.
 
 ## Session Flow
 

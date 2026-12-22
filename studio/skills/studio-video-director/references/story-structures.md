@@ -5,7 +5,7 @@ Pick one structure per video from the playbook's list. A structure is a sequence
 The rules under every structure:
 
 - **Open on the situation, the question or the face** in the first two seconds. Never on a logo animation, a slow reveal or "Hi, I'm…".
-- **Brand on screen by two seconds:** the builder's face, name, colour or logo.
+- **Brand on screen by two seconds:** the builder's face, name, color or logo.
 - **Emotion opens, reason closes:** the felt situation first, then the specific proof and mechanism.
 - **One ask,** held at least 2.5 s on an end card that matches the destination.
 - **Length follows awareness** (Schwartz): colder audiences get shorter, situation-led videos; warmer audiences can take more proof.
@@ -38,7 +38,7 @@ Content is value-first: the ask is soft ("save", "follow", "comment the word X")
 |---|---|
 | **Sales video (Halbert)** | the starving crowd's situation · the story (the founder's real one) · the problem behind the problem · the mechanism · proof stack (real) · the offer and what's included · the guarantee (exact §3 wording) · the scarcity that is real, or none · the ask, twice |
 | **Offer explainer** | who it's for and the situation · what we do, step by step · what you get · what it costs (if §3 shows it) · the guarantee (exact) · the ask |
-| **Personalised prospect video** | their name and one specific, public fact about their business · the gap you noticed · what you'd do first · the ask (a reply or a call) — public facts only, never anything private |
+| **Personalized prospect video** | their name and one specific, public fact about their business · the gap you noticed · what you'd do first · the ask (a reply or a call) — public facts only, never anything private |
 
 ## For proof (2–5 min testimonial; 30–60 s cut-downs)
 

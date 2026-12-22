@@ -194,7 +194,8 @@ def house_rule_tests():
         check("no daily DM or follow number outside the never and does-not sections: {}".format(p.name), not limits, limits[:3])
     for py in sorted((SK / "scripts").glob("*.py")):
         if "scripts/" + py.name not in SHARED:
-            bad = sorted(set(m.group(0) for m in BRITISH.finditer(rd(py))))
+            own = re.sub(r"(?s)# BEGIN page look\n.*# END page look", "", rd(py))          # the copied page look has its own tests, and reads the kit's "licence" field
+            bad = sorted(set(m.group(0) for m in BRITISH.finditer(own)))
             check("American spelling: {}".format(py.name), not bad, bad)
 
 
@@ -2185,6 +2186,9 @@ def today_tests():
             check("today: slide {} image by relative path, in order".format(n), "renders/2026-12-08-ig_{:02d}.png".format(n) in srcs)
         order = [x for x in srcs if x.startswith("renders/2026-12-08-ig_")]
         check("today: slides appear in order", order == sorted(order) and len(order) == 6, order)
+        feed = page.split('<div class="feed" aria-hidden="true">')[-1].split("</header>")[0]
+        check("today: the picture at the top is the post itself: its own six slides in order, with the caption's own first words", re.findall(r"background-image:url\(renders/2026-12-08-ig_(\d\d)\.png\)", feed) == ["01", "02", "03", "04", "05", "06"]
+              and html_escape(post["caption"].strip()[:60]) in feed and "<h1" in page and "is ready. Make it sound like you." in page)
         for it in post["slides"] + post["stories"]:
             check("today: alt text on the page: {}".format(it["alt"][:40]), page.count(html_escape(it["alt"])) >= 1)
         check("today: the caption is on the page", html_escape(post["caption"].strip()) in page)
@@ -3061,10 +3065,10 @@ def m4fix_tests():
         check("today: a 'Getting the images onto your phone' box near the top names the folder (M7)",
               "Getting the images onto your phone" in top and "<b>renders</b> folder" in top and "AirDrop" in top
               and "Nearby Share" in top and "email them to yourself" in top and "cloud folder" in top and "Photos" in top)
-        check("today: the header label is plain text, not a bordered pill (L13)", re.search(r"\.draft\{[^}]*border", pg) is None)
+        check("today: the header label is plain text, not a bordered pill (L13)", re.search(r"\.rough\{border:0;padding:0", pg) is not None)
         check("today: the checklist is in a details block with a visible open and close arrow, never folded; copy items are not (L14, UX-4)",
               re.search(r"<details open><summary>Posting checklist", pg) is not None and 'id="caption"' in pg
-              and 'details>summary::before{content:"\\25B6"' in pg and 'details[open]>summary::before{content:"\\25BC"}' in pg
+              and 'summary::before{content:"";flex:none;width:11px' in pg and "details[open]>summary::before{transform:rotate(45deg)" in pg
               and "matchMedia" in js and "beforeprint" in js and not re.search(r"<details[^>]*>(?:(?!</details>).)*id=\"caption\"", pg, re.S))
         check("today: print lets the slides card break across pages (L9)", ".card:not(.pics){break-inside:avoid}" not in pg
               and re.search(r"@media print\{[^@]*\.card\{[^}]*break-inside:avoid", pg) is None)
@@ -4639,13 +4643,13 @@ def finder():
 
 def registration_tests():
     on_disk = [p for p in (REPO / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("registration: the skill is in the repo and there are 50 skills", (REPO / "skills" / SLUG / "SKILL.md").is_file() and len(on_disk) == 50, len(on_disk))
+    check("registration: the skill is in the repo and there are 52 skills", (REPO / "skills" / SLUG / "SKILL.md").is_file() and len(on_disk) == 52, len(on_disk))
     guide = rd(REPO / "connector/guide.html")
     row = re.search(r'^ \["clients","social-engine",.*?\]\],$', guide, re.S | re.M)
     entry = json.loads(row.group(0).strip().rstrip(",")) if row else []
-    check("guide: the Social Engine card in Get Clients, marked new, with its phrase and the count 50",
-          entry[:4] == ["clients", "social-engine", "Social Engine", PHRASE] and entry[6] == 1 and '<span id="n1">50</span>' in guide
-          and '<b id="n2">50</b>' in guide, entry[:4])
+    check("guide: the Social Engine card in Get Clients, marked new, with its phrase and the count 52",
+          entry[:4] == ["clients", "social-engine", "Social Engine", PHRASE] and entry[6] == 1 and '<span id="n1">52</span>' in guide
+          and '<b id="n2">52</b>' in guide, entry[:4])
     more = entry[7] if len(entry) > 7 else []
     check("guide: the card's more things to say", all(x in more for x in ("Help me with my Instagram", "What should I post on Facebook?", "Write today's Instagram post",
                                                                           "Fix my Instagram bio", "What do I say to this DM?", "Help me in Facebook groups")), more)
@@ -4680,10 +4684,10 @@ def registration_tests():
     for doc in ("README.md", "rollout/BUILDER-README.md", "rollout/universal/CLAUDE.md"):
         check("{}: lists the skill".format(doc), "`{}`".format(SLUG) in rd(REPO / doc))
     cl = rd(REPO / "rollout/universal/CLAUDE.md")
-    check("universal CLAUDE.md: fifty skills and the Instagram and Facebook rule", "Fifty skills live in this folder" in cl
+    check("universal CLAUDE.md: fifty-two skills and the Instagram and Facebook rule", "Fifty-two skills live in this folder" in cl
           and "- **Instagram and Facebook:**" in cl and "ads go to `studio-ad-studio`" in cl)
     sh = rd(REPO / "rollout/universal/START-HERE.md")
-    check("START-HERE: fifty skills and the phrase", sh.count("fifty skills") == 2 and "forty-three" not in sh and '"{}"'.format(PHRASE) in sh)
+    check("START-HERE: fifty-two skills and the phrase", sh.count("fifty-two skills") == 2 and "forty-three" not in sh and '"{}"'.format(PHRASE) in sh)
     check("Quick Start: the phrase", '<span class="say">{}</span>'.format(PHRASE) in rd(REPO / "rollout/AI_Momentum_Studio_Quick_Start.html"))
     check("Brand Kit kit file: a Social Engine row", "| **Social Engine** |" in rd(REPO / "skills/studio-brand-kit/references/kit-file.md"))
     rel = next((x for x in rd(REPO / "rollout/releases/README.md").splitlines() if x.startswith("| `AI_Momentum_Studio_2026-11-21.zip`")), "")
@@ -4705,7 +4709,7 @@ def registration_tests():
           and "Version 1.14 adds three lines to §14" in spec and "Social Engine (the three Social lines)" in spec
           and re.search(r"`File version: 1\.1[4-9]`", spec) is not None and "Version 1.13 adds one field to §22" in spec)
     proto = rd(REPO / "shared/business-file-protocol.md")
-    check("protocol: 50 standalone sessions, and every copy matches", "50 standalone sessions" in proto
+    check("protocol: 52 standalone sessions, and every copy matches", "52 standalone sessions" in proto
           and all(rd(p / "references/business-file-protocol.md") == proto for p in on_disk))
     media = re.search(r'^MEDIA_SKILLS="([^"]*)"', rd(REPO / "build-skills.sh"), re.M)
     check("build-skills.sh: the skill carries the shared media files", media and SLUG in media.group(1).split())
@@ -5164,6 +5168,11 @@ def rc_tests():
         check("R-C PROD-2: --no-images builds the page with each slide's words and alt text, one LOOK, and Canva or the phone",
               code == 0 and "<img" not in page and "No picture yet" in page and "Canva" in page and "No pictures on this page" in out
               and first.get("alt", "") in page and out.count("LOOK: image") == 1, out[-400:])
+        p["slides"][0]["headline"] = "One *plain* line"
+        (work / "social/posts/p.json").write_text(json.dumps(p), encoding="utf-8")
+        run_py(TODAY, ["build", "social/posts/p.json", "social/Today-p.html", "--no-images"], work)
+        page = rd(work / "social/Today-p.html")
+        check("today: the stars that mark an accented word for the image maker never reach the words a builder pastes", "One plain line" in page and "*plain*" not in page)
         src = rd(SK / "scripts/render_social.mjs")
         check("R-C PROD-2: the renderer's Playwright message names --no-images", "--no-images" in src)
     finally:

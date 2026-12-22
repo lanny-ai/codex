@@ -1,0 +1,35 @@
+{
+ "tool": "SOP Creator",
+ "for": "customer",
+ "business": "Tidewater Boat Detailing",
+ "language": "en",
+ "date": "2026-12-22",
+ "status": "Version 1.0. Answers to: Marcus",
+ "headline": "Hand a boat back",
+ "lede": "Start this when the last coat is dry and the owner is on the way. It takes about 35 minutes.",
+ "tone": "calm",
+ "picture": {
+  "block": "steps",
+  "before": ["The work order, printed or on your phone", "The shop phone, charged", "Two clean microfiber towels", "The owner's keys from the lockbox. The code is on the board"],
+  "finish": ["Six photos are in the job folder", "The owner has walked around the boat with you", "The invoice says Sent, not Draft"],
+  "phases": [
+   {"name": "Look at it the way the owner will", "time": "12 min", "steps": [
+    {"do": "Walk around the boat once, from the dock side.", "done": "you have looked at every side in daylight", "tool": "Nothing in your hands"},
+    {"do": "Wipe the water spots from the windshield and the chrome.", "done": "you see your face in the horn", "tool": "Dry towel"},
+    {"do": "Open every hatch and look for tools.", "done": "nothing of ours is on board", "tool": "Work order", "warn": "Last March a polisher went to sea. Check the engine hatch twice."},
+    {"do": "Take six photos: bow, stern, both sides, helm, cabin.", "done": "all six are in the job folder", "tool": "Shop phone, job folder", "record": true}]},
+   {"name": "Walk it with the owner", "time": "15 min", "steps": [
+    {"do": "Start at the thing they complained about.", "done": "they have touched it", "tool": "Work order, line 1"},
+    {"do": "Show them the one spot we could not fix.", "done": "they have said they saw it", "warn": "If they are upset, call Marcus before you offer anything."},
+    {"do": "Tell them no wax and no pressure washer until the date on the card.", "done": "the card is in their hand", "tool": "Aftercare card"}]},
+   {"name": "Close the job", "time": "8 min", "steps": [
+    {"do": "Send the invoice from the work order.", "done": "it says Sent, with today's date", "tool": "Jobs app"},
+    {"do": "Give back the keys and write the time.", "done": "the lockbox line is signed", "tool": "Lockbox sheet"}]}
+  ]
+ },
+ "sections": [
+  {"block": "table", "title": "When it does not go to plan", "columns": ["If this happens", "Do this", "Can you decide?"], "rows": [
+   ["It is raining when they arrive", "Do the walk under the awning and take the photos dry", "Yes"], ["They want something added", "Write it on a new work order. Do not start it", "Yes"], ["They say something is damaged", "Take a photo, say you will call today, then call Marcus", "No. Marcus, within an hour"], ["They will not pay until it is redone", "Keep the keys in the lockbox and call Marcus", "No. Marcus, right away"]]}
+ ],
+ "foot": "An invented business, made up to show this page."
+}

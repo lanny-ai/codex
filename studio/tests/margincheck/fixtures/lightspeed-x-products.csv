@@ -1,0 +1,3 @@
+id,handle,sku,name,variant_option_one_value,supply_price,retail_price,active,inventory_Main
+x1,candle,00042,Candle,,7.50,20.00,1,12
+x2,card,00007,Greeting card,,,5.00,1,80

@@ -25,7 +25,7 @@ The two are never pooled. `reader_panel.py consolidate` reports them in separate
    These are editorial lenses, not demographic stereotypes.
 2. `reader_panel.py brief --persona <id> --edition v2` writes each brief, with the simulation prompt.
 3. Run **one fresh session or subagent per persona**, given only its brief. A persona never sees another's report, or the drafting conversation.
-4. Each report is headed "SIMULATED READER, not a real person", cites paragraph IDs, and separates what the text shows from predictions about behaviour.
+4. Each report is headed "SIMULATED READER, not a real person", cites paragraph IDs, and separates what the text shows from predictions about behavior.
 5. `reader_panel.py record-sim …`, then add each credible problem to the issue register with `--source simulated`.
 
 ## C. Real readers

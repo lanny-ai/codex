@@ -15,7 +15,7 @@ cd AI_Momentum_Studio
 claude
 ```
 
-The fifty skills are picked up automatically from `.claude/skills/`. Say:
+The fifty-two skills are picked up automatically from `.claude/skills/`. Say:
 
 > I'm new to AI Momentum Studio — set me up.
 
@@ -55,14 +55,14 @@ The skills read and write `STUDIO_FILE.md` in this folder automatically. You nev
 
 | Path | What it is |
 |---|---|
-| `STUDIO_FILE.md` | **Your** Studio File. One file, twenty-six sections, every session builds on it. Your first session creates it from `templates/`. |
+| `STUDIO_FILE.md` | **Your** Studio File. One file, twenty-seven sections, every session builds on it. Your first session creates it from `templates/`. |
 | `templates/STUDIO_FILE_TEMPLATE.md` | The blank Studio File the first session copies. Releases carry only this blank copy, never a file named like yours, so an update cannot replace your file. |
 | `update.sh`, `update.ps1` | Install a new release into this folder safely (see Updating below). |
 | `tools/AI_Momentum_Studio_Quick_Start.html` | Open in a browser: the visual guide to the program and every session's trigger phrase. |
 | `tools/Rent_Calculator.html` | Open in a browser: what your undocumented processes cost you. Copies a §9 block into your file. |
 | `tools/Business_File_Viewer.html` | Open in a browser: paste your Studio File, see every section's status, your progress, the one session to run next, and your Build Plan. |
 | `tools/Brainstorm_Board.html` | Open in a browser: frame, diverge, cluster, dot-vote, decide, then "Copy for Claude." |
-| `skills/` | The fifty skills, readable. `.claude/skills/` and `.codex/skills/` are identical copies the tools discover on their own. |
+| `skills/` | The fifty-two skills, readable. `.claude/skills/` and `.codex/skills/` are identical copies the tools discover on their own. |
 | `CLAUDE.md`, `AGENTS.md` | Tell Claude Code and Codex what this folder is. Don't delete them. |
 
 ## Updating to a new release
@@ -97,6 +97,8 @@ Or open Claude Code in this folder and say: "Update AI Momentum Studio from my D
 | "Help me hire for this role" | Scorecard, job ad, structured interview kit |
 | "Help me train my new hire" | Training handbook with checkouts and a 30-day calendar |
 | "What numbers should I be watching every week?" | One-page dashboard, 30-minute weekly meeting, optional Monday routine |
+| "Check my cash" (or "will I run out of cash?", "can I make payroll?") | The next 13 weeks of your shop's cash on one page: the tight day, the gap, the cause and what to do first |
+| "Check my margins" (or "which items make money?", "should I raise my prices?") | What your ten best sellers really cost, ranked by the dollars they leave you, with your own pay counted |
 | "Let's brainstorm" | A framed question, a voted board, outcomes with owners |
 | "Capture what we decided" | Decision records, proto-SOPs, build briefs, Build Plan rows |
 | "Make me ads" | Three different ad concepts from your file, copy one ad at a time, finished image ads in three sizes, reviewed, with a kit ready to upload |
@@ -107,7 +109,7 @@ Or open Claude Code in this folder and say: "Update AI Momentum Studio from my D
 | "Build my YouTube engine" (or "what should I make a video about?", "plan my YouTube video", "plan my Shorts", "how is my YouTube doing?") | Your channel set up like a landing page, topics from the questions your buyers really ask, and for each video an upload pack on one page with the YouTube Studio steps. The Video Director makes the video; you upload it yourself. Plan on 6 to 12 months of steady publishing before you judge it |
 | "Plan my launch" (or "help me run a challenge", "I want to do a 3-day bootcamp", "is my launch ready", "how did my launch do") | A live event that sells: the launch math, the format, the one belief, invitation and reminder emails, the calendar file, the run-of-show, the close, a launch gate that catches a broken checkout before your audience does, follow-up by where each person stopped, and a debrief saved to your Obsidian vault |
 | "Build my webinar" (or "rehearse my webinar", "how did my webinar go", "why didn't my webinar sell") | The webinar itself, live and in your own voice: a 60-minute talk minute by minute that says up front there will be an offer, slides you can read from across the room with your notes in them, the sheet for whoever runs the chat, the registration page words, a one-page "what's on offer", a check before you go live, and a scorecard after every rehearsal and every run |
-| "Make my website look like me" (or "design my landing page", "set up my taste vault", "is my page ready to go live") | A look that is yours, not the generic AI look: screenshots you like filed in your Obsidian vault and read back to you in plain words, three very different versions of your landing page side by side, sliders to fine-tune the one you pick, images made with Kie.ai where your own photos run out, a check before it goes live, and your colours, fonts and sizes locked so every page, deck and ad after it matches |
+| "Build me a website" (or "make my website look like me", "design my landing page", "set up my taste vault", "is my page ready to go live") | A finished homepage in one sitting, built around one idea that belongs to your business, in your words and with your photos. When you want to go further: screenshots you like filed in your Obsidian vault and read back to you in plain words, three very different versions of your landing page side by side, sliders to fine-tune the one you pick, images made with Kie.ai where your own photos run out, a check before it goes live, and your colours, fonts and sizes locked so every page, deck and ad after it matches |
 | "Write my book" (or "plan my book", "write the next chapter", "edit my book", "have readers test my book", "is my book ready") | Your own non-fiction book, in your voice, to a tested manuscript: a few questions (most already answered in your Studio File), an outline you approve, chapters written one at a time from your stories and method, an edit you sign off on, an independent review, a fact check, and test readers before it is called ready. Twelve chapters unless you want a different shape. Nothing is ever made up |
 | "Capture this win" (or "ask for a testimonial", "build my proof bank", "what proof can I use") | Client wins turned into proof you're allowed to use: a 3-question interview, permission recorded for every story, and one placement at a time into your page, emails, ads, posts and launches |
 | "Get found on Google" (or "fix my Google Business Profile", "get more Google reviews", "answer this question on my website", "am I showing up in ChatGPT") | Found and cited without ads: your Google Business Profile scored and fixed, one honest answer page a week on your own website through a gate, a review ask you send the same way to everyone, five free listings, and a monthly check of whether Google's AI, ChatGPT, Perplexity, Gemini and Copilot name you |

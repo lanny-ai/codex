@@ -501,7 +501,7 @@ def evergreen(a):
         why = [f"no logged live run reached {a.min_rate:.0%} buying" if spec.get("close") != "call" else
                f"no logged live run reached {a.min_calls_per_100} calls per 100 attendees"]
     print(json.dumps({"result": "READY" if ok else "NOT YET", "why": why,
-                      "say": "A live run converted; a recorded version may be built, labelled as recorded." if ok else
+                      "say": "A live run converted; a recorded version may be built, labeled as recorded." if ok else
                       "Run it live again first: a recording of a talk that did not convert live will not convert recorded."}))
     sys.exit(0 if ok else 1)
 

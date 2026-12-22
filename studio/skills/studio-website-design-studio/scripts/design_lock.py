@@ -14,7 +14,7 @@ lock writes, in --out:
   tokens.json        the system, machine-readable (other skills read this)
   tokens.css         the same as CSS variables, ready to paste into any page
   slides.json        the Webinar Builder's slide_builder.py flags (theme, accent, font)
-  design-system.md   one page for humans: colours, fonts, sizes, shapes, photos, do and don't,
+  design-system.md   one page for humans: colors, fonts, sizes, shapes, photos, do and don't,
                      and how to brief a designer or VA
   fonts.md           which font files to self-host and where to get them
 A previous tokens.json is kept as tokens-v<N>.json. The lock refuses a look that fails contrast or
@@ -126,7 +126,7 @@ def cmd_lock(a):
                  "body": {"family": body_f, "fallback": body_fb,
                           "weights": (pair or {}).get("body", {}).get("weights", [400, 700])},
                  "pair": (pair or {}).get("name", "custom"),
-                 "licence": "check each family's licence tab on fonts.google.com before going live; self-host"},
+                 "licence": "check each family's license tab on fonts.google.com before going live; self-host"},
         "type": {"base_px": base_px, "scale": num(vars_.get("--scale"), 1.25),
                  "measure_ch": num(vars_.get("--measure"), 66), "line_height": num(vars_.get("--leading"), 1.6)},
         "space": {"unit_px": dslib.px(vars_.get("--space", "")) or 8},
@@ -167,7 +167,7 @@ def cmd_lock(a):
 
 def tokens_css(t):
     lines = ["/* AI Momentum Studio Design System: " + t["name"] + f", version {t['version']}, locked {t['locked']}.",
-             "   Paste into any page. Every colour, font and size on the page should come from these. */", ":root {"]
+             "   Paste into any page. Every color, font and size on the page should come from these. */", ":root {"]
     for k in dslib.COLOR_KEYS:
         lines.append(f"  {dslib.VAR_OF[k]}: {t['color'][k]};")
     f = t["font"]
@@ -207,7 +207,7 @@ def system_md(t, slides):
     sizes = [ty["base_px"] * ty["scale"] ** n for n in (4, 3, 2, 1, 0)]
     dark = ("\n**Dark mode:** " + ", ".join(f"{LABELS[k].lower()} `{v}`" for k, v in t["dark"].items()) + "\n") if t["dark"] else ""
     dos = "\n".join(f"- {x}" for x in t["dos"]) or "- Use the accent for one thing per screen: the main button."
-    donts = "\n".join(f"- {x}" for x in t["donts"]) or "- No colours or fonts outside this sheet."
+    donts = "\n".join(f"- {x}" for x in t["donts"]) or "- No colors or fonts outside this sheet."
     generic = ["- No small uppercase labels over every heading." if not t["eyebrows"] else "",
                "- No italic last word in headlines." if not t["head_italic"] else "",
                "- Never a photo or logo taken from a reference: references are for mood only."]
@@ -220,9 +220,9 @@ _Version {t['version']} · locked {t['locked']} · for a {'50+' if t['audience']
 
 This is how everything you publish looks: your pages, slides, ads, one-pagers and lead magnets. Every AI Momentum Studio build reads it before it designs anything.
 
-## Colours
+## Colors
 
-| Use | Colour | Variable |
+| Use | Color | Variable |
 |---|---|---|
 {rows}
 {dark}
@@ -265,7 +265,7 @@ This is how everything you publish looks: your pages, slides, ads, one-pagers an
 
 ## Briefing a designer or VA
 
-Send them this page, `tokens.css` and the logo. Say: "Use only these colours and fonts, at these sizes. Body text never under {ty['base_px']:g}px. One main button per screen, in the accent colour. Photos: {img}. Check contrast before you send anything back."
+Send them this page, `tokens.css` and the logo. Say: "Use only these colors and fonts, at these sizes. Body text never under {ty['base_px']:g}px. One main button per screen, in the accent color. Photos: {img}. Check contrast before you send anything back."
 """
 
 
@@ -277,7 +277,7 @@ def fonts_md(t, pair):
     for fam in dict.fromkeys(fams):
         slug = fam.lower().replace(" ", "")
         lines += [f"## {fam}", "",
-                  f"- Licence: check https://fonts.google.com/specimen/{fam.replace(' ', '+')} (the licence tab). "
+                  f"- License: check https://fonts.google.com/specimen/{fam.replace(' ', '+')} (the license tab). "
                   "Most are SIL Open Font License: free for commercial use; keep OFL.txt with the files.",
                   f"- Files: https://github.com/google/fonts (search for `{slug}`), or download the family from its "
                   "Google Fonts page. Use the .woff2 files.", ""]

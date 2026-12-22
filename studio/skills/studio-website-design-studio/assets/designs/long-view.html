@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-eyebrows="off" data-head-italic="off" data-buttons="solid" data-photo="natural" data-hero="full-photo" data-texture="none" data-density="airy" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marrow Creek House, a four-room inn above the river</title>
+<meta name="description" content="Four rooms, one long table and a river you can hear from bed. Marrow Creek House, Oregon.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=Hanken+Grotesk:wght@400;600&display=swap">
+<style>
+:root{
+  --c-bg:#fbfbf9;--c-surface:#e6eae5;--c-ink:#18211d;--c-muted:#4d5a53;--c-accent:#1f4a3a;--c-accent-ink:#f4f7f2;--c-line:#c5cec7;
+  --font-head:"Newsreader",Georgia,serif;--font-body:"Hanken Grotesk",system-ui,sans-serif;--w-head:300;
+  --size-base:18px;--scale:1.3;--measure:58ch;--leading:1.6;--space:8px;--radius:0px;--shadow:none;--motion:1;
+  --gut:clamp(20px,4.6vw,76px);--col:calc((100vw - 2*var(--gut))/12)}
+@media (prefers-reduced-motion:reduce){:root{--motion:0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--c-bg);color:var(--c-ink);font:var(--size-base)/var(--leading) var(--font-body);overflow-x:clip}
+h1,h2,h3{font-family:var(--font-head);font-weight:var(--w-head);letter-spacing:-.022em;line-height:1.02;margin:0;text-wrap:balance}
+p{margin:0;max-width:var(--measure)}img{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid var(--c-accent);outline-offset:4px}
+.btn{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;background:var(--c-accent);color:var(--c-accent-ink);text-decoration:none;font-weight:600;border-radius:var(--radius)}
+/* the first screen: one photograph, the promise low and large */
+.hero{position:relative;min-height:min(100svh,980px);display:flex;flex-direction:column;justify-content:space-between;color:#fff;padding:26px var(--gut) 40px;isolation:isolate}
+.hero>.shot{position:absolute;inset:0;z-index:-1}
+.hero>.shot:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,12,.5) 0,rgba(8,16,12,.06) 26%,rgba(8,16,12,.1) 45%,rgba(8,16,12,.78) 100%)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:24px;font-weight:600}.top b{white-space:nowrap;font:400 clamp(21px,2vw,27px)/1 var(--font-head);letter-spacing:-.01em}.top nav{display:flex;gap:30px}.top a{text-decoration:none;white-space:nowrap}.top a:hover{text-decoration:underline}
+.hero h1{font-size:clamp(46px,7.5vw,126px);line-height:.94;font-weight:400;max-width:11em}
+.low{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px 20px;align-items:end}.low h1{grid-column:1/10}.low div{grid-column:10/13;font-size:17px;line-height:1.5}.low .btn{margin-top:18px;background:#fff;color:#14201a}
+/* the statement: set in from the left, so the eye has to travel */
+.say{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;padding:clamp(84px,12vw,190px) var(--gut) clamp(70px,9vw,140px)}
+.say p:first-child{grid-column:1/4;color:var(--c-muted);padding-top:.6em}.say h2{grid-column:4/13;font-size:clamp(31px,4.15vw,66px);line-height:1.12;max-width:21em}
+/* the photo essay: three sizes, nothing lined up by accident */
+.essay{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 20px;padding:0 0 clamp(80px,11vw,170px)}
+.essay figure{margin:0}.essay figcaption{padding:14px 0 0;color:var(--c-muted);font-size:16px;max-width:30em}
+.e1{grid-column:1/8}.e1 .shot{aspect-ratio:5/6}.e1 figcaption{padding-left:var(--gut)}
+.e2{grid-column:9/13;align-self:end;padding-right:var(--gut)}.e2 .shot{aspect-ratio:3/4}
+.e3{grid-column:4/13;margin-top:clamp(64px,9vw,140px)!important}.e3 .shot{aspect-ratio:16/8}
+/* what they can have: an index, not boxes */
+.rooms{padding:0 var(--gut) clamp(80px,11vw,170px)}.rooms h2{font-size:clamp(38px,5.4vw,86px);margin-bottom:.55em}
+.rooms ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-ink)}
+.rooms li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,2fr);gap:20px;align-items:baseline;padding:30px 0 32px;border-bottom:1px solid var(--c-line)}
+.rooms h3{font-size:clamp(29px,3.1vw,48px)}.rooms li b{font:400 clamp(22px,1.9vw,30px)/1.2 var(--font-head);text-align:right}
+/* one voice, on the brand's color, edge to edge */
+.voice{background:var(--c-accent);color:var(--c-accent-ink);padding:clamp(80px,11vw,180px) var(--gut);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+.voice blockquote{margin:0;grid-column:1/11;font:300 clamp(34px,5.5vw,92px)/1.04 var(--font-head);letter-spacing:-.025em;text-wrap:pretty}.voice cite{grid-column:1/11;font-style:normal;margin-top:18px}
+/* the plain facts */
+.facts{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:40px 20px;padding:clamp(80px,10vw,160px) var(--gut)}
+.facts h2{grid-column:1/5;font-size:clamp(34px,3.7vw,58px)}.facts dl{grid-column:6/13;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:0 20px}
+.facts dt,.facts dd{margin:0;padding:18px 0;border-top:1px solid var(--c-line)}.facts dt{font-weight:600}
+/* the ask, as large as the promise */
+.ask{padding:0 var(--gut) 34px}.ask a.big{display:block;font:300 clamp(42px,9.4vw,156px)/.95 var(--font-head);letter-spacing:-.04em;text-decoration-thickness:2px;text-underline-offset:.1em;margin:.14em 0 .35em}
+.ask small{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30px;border-top:1px solid var(--c-line);padding-top:20px;font-size:16px;color:var(--c-muted)}
+[data-photo="mono"] img{filter:grayscale(1)}[data-photo="warm"] img{filter:sepia(.16) saturate(1.08)}
+@media (max-width:760px){
+  .top nav a:not(:last-child){display:none}.hero{min-height:92svh;padding-bottom:28px}.low h1,.low div,.say p:first-child,.say h2,.voice blockquote,.voice cite,.facts h2,.facts dl{grid-column:1/-1}
+  .e1{grid-column:1/12}.e2{grid-column:5/13;margin-top:44px!important}.e3{grid-column:1/-1}.e3 figcaption{padding-left:var(--gut)}.e3 .shot{aspect-ratio:4/3}
+  .rooms li{grid-template-columns:minmax(0,1fr) auto;gap:8px 18px}.rooms li p{grid-column:1/-1;grid-row:2}
+  .facts dl{grid-template-columns:minmax(0,1fr)}.facts dt{padding-bottom:0}.facts dd{border:0;padding-top:4px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="shot"><img src="img/long-view-hero.jpg" alt="The house at dusk, lit from inside, under a large tree" data-shot="The place itself at dusk with the lights on, from across the lawn. Wide. Leave the lower third dark and quiet for the words."></div>
+  <div class="top"><b>Marrow Creek House</b><nav><a href="#rooms">Rooms</a><a href="#facts">Getting here</a><a href="tel:+15415550126">(541) 555-0126</a></nav></div>
+  <div class="low"><h1>Four rooms, one long table, and a river you can hear from bed.</h1>
+    <div><p>Forty minutes past the last traffic light. Open March to November.</p><a class="btn" href="tel:+15415550126">Call to book a room</a></div></div>
+</header>
+<main>
+<section class="say"><p>Run by Ines and Walt Marrow since 2011</p><h2>We bought a house nobody wanted because of the sound outside it. There is no television, no lobby and no check-in time. There is breakfast when you come down, and dinner at seven if you tell us by noon.</h2></section>
+<section class="essay" aria-label="The house">
+  <figure class="e1"><div class="shot"><img src="img/long-view-a.jpg" alt="The timber front of the house in morning light" data-shot="The front, straight on, in plain morning light. A person walking through it, small."></div><figcaption>The front was cedar in 1931 and is cedar again. Walt did it over two winters.</figcaption></figure>
+  <figure class="e2"><div class="shot"><img src="img/long-view-b.jpg" alt="A sunny sitting room full of plants" data-shot="One corner people really use. Window light, nothing tidied away."></div><figcaption>The reading room. The chair by the window is always taken by nine.</figcaption></figure>
+  <figure class="e3"><div class="shot"><img src="img/long-view-c.jpg" alt="The long living room opening to the garden" data-shot="The biggest room, wide, from the doorway a guest first stands in."></div><figcaption>Nobody has ever asked where to put their boots. By the door, with ours.</figcaption></figure>
+</section>
+<section class="rooms" id="rooms"><h2>The rooms</h2><ul>
+  <li><h3>River</h3><p>The big one, over the water. A bath under the window, and the loudest night's sleep in the county.</p><b>$240</b></li>
+  <li><h3>Orchard</h3><p>Morning sun, two beds, and the short walk to coffee. Best with a friend.</p><b>$210</b></li>
+  <li><h3>Loft</h3><p>Up the ladder stairs. You will hit your head once. Everyone does.</p><b>$180</b></li>
+  <li><h3>Workshop</h3><p>Across the yard with its own stove and its own door. Dogs sleep here free.</p><b>$225</b></li></ul></section>
+<section class="voice"><blockquote>We came for two nights and rearranged the rest of the week by breakfast.</blockquote><cite>Colette, the River room, last October</cite></section>
+<section class="facts" id="facts"><h2>The plain facts</h2><dl>
+  <dt>Dinner</dt><dd>$38 a person at the long table. One menu. Tell us what you cannot eat.</dd>
+  <dt>Children</dt><dd>Welcome, and there is a creek, so please bring your eyes.</dd>
+  <dt>Phones</dt><dd>One bar, by the mailbox. The landline is in the hall.</dd>
+  <dt>Cancel</dt><dd>A week ahead costs nothing. After that we keep one night.</dd></dl></section>
+</main>
+<footer class="ask"><p>Ines answers. If she is in the garden, leave a number and she will call you back by supper.</p><a class="big" href="tel:+15415550126">(541) 555-0126</a><small><span>Marrow Creek House, Oregon</span><span>Four rooms, open March to November</span></small></footer>
+</body></html>

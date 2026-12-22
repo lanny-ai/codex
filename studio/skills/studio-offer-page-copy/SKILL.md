@@ -48,11 +48,13 @@ Quality bar: written to one person (the ICA, by name, private conversation), eve
 ### Phase 6 — Deliverable + Studio File update
 
 1. Deliver the **complete assembled offer page** as its own document — headline through CTA, ready to paste into their site or proposal.
-2. Update the Studio File per the protocol:
+2. **Show it as a page.** Read `references/page-guide.md` and build `Offer Page Preview.html`. The picture is `preview` with one `page` screen and `"try": true`, so the builder sees it on a computer and on a phone, in their Brand Kit. The headline, the line under it and the button come first, then one entry in `parts` for each section, in the assembled order, word for word.
+   - It is a preview, not a published page: leave `live` out until the page is public at an address of its own. `[Client result goes here: get permission first]` stays in the words, and the page marks and counts it. Sections: `moves` for what is left before it goes live, `table` for the other headlines and when to use them. In a chat with no folder, give the text as before.
+3. Update the Studio File per the protocol:
    - **§5 Offer Page**: chosen headline, page status (draft), proof assets used (each with its permission) and any placeholder still to fill, credibility anchor, link to the copy document. Status per the inheritance rule.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with the ship nudge: "This page is done when it's *live*. Publish it, put the URL in §5, and the next natural session is **Funnel Map** — turning this page into a system." If the builder asks how to publish, follow `references/deploy-pages.md`: a branded subdomain on their own domain, never a tool's URL. If they are in Claude Code with the pages skill installed, offer to publish the page now and record the URL in §5.
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with the ship nudge: "This page is done when it's *live*. Publish it, put the URL in §5, and the next natural session is **Funnel Map** — turning this page into a system." If the builder asks how to publish, follow `references/deploy-pages.md`: a branded subdomain on their own domain, never a tool's URL. If they are in Claude Code with the pages skill installed, offer to publish the page now and record the URL in §5.
 
 ## Voice & Style Rules
 

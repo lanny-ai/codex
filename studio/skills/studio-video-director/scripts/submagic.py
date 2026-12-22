@@ -10,7 +10,7 @@ Sign-up: https://submagic.co/?via=harrison22
   This is my affiliate link. If you sign up through it, I earn a commission, at no extra cost to you.
   (Or go to submagic.co directly.) Key: SUBMAGIC_API_KEY in .env (starts with sk-), never in chat.
 
-Schema status (2026-10-14). From SubMagic's public API reference as summarised in search results
+Schema status (2026-10-14). From SubMagic's public API reference as summarized in search results
 (the docs host was unreachable from the build environment): POST {base}/v1/projects with an
 x-api-key header and {title, language, videoUrl (public, no auth), templateName}. The template
 is the builder's choice (recorded in §19) and is required for a job; --probe lists them. The local-file upload path (/v1/projects/upload, multipart), the status

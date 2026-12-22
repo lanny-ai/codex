@@ -8,11 +8,11 @@ Give the builder this card in Phase 1, in plain words. They need 5–15 screensh
 |---|---|---|---|
 | **One Page Love** (onepagelove.com) | free | whole one-page sites, landing pages | no sign-in needed |
 | **Lapa Ninja** (lapa.ninja) | free | landing pages by category | |
-| **Land-book** (land-book.com) | free | landing pages, by style and colour | |
+| **Land-book** (land-book.com) | free | landing pages, by style and color | |
 | **Godly** (godly.website) | free | bolder, award-style pages | may lean showy; take one idea, not the whole look |
 | **Behance** (behance.net) | free | brand work, photography styles | |
 | **Awwwards** (awwwards.com) | free | ambitious sites | often far more complex than a builder needs |
-| **Pinterest** | free (sign-in may be needed) | mood: colours, photo styles, textures | search broad, then narrow (below) |
+| **Pinterest** | free (sign-in may be needed) | mood: colors, photo styles, textures | search broad, then narrow (below) |
 | **Dribbble** | free to browse; paid tiers for creators | sections, buttons, small details | many shots are concepts, not real sites |
 | **Design accounts on X** | free (sign-in may be needed) | what's fresh this month | follow a few web designers; save what makes you stop |
 | **Mobbin** | paid, sign-in | app screens | rarely needed for a coaching business |
@@ -28,7 +28,7 @@ Start broad, then narrow to the builder's world:
 1. `landing page design` · `coaching website` · `service business website`
 2. `[their field] website`, such as `retirement coach website`, `bookkeeper website`, `wellness practice website`
 3. `[a feeling] website`, such as `calm website`, `warm editorial website`, `bold minimal website`
-4. A colour or photo style they mentioned: `sage green website`, `black and white photography website`
+4. A color or photo style they mentioned: `sage green website`, `black and white photography website`
 
 ## How to save them
 
@@ -36,7 +36,7 @@ Start broad, then narrow to the builder's world:
 - **Windows:** Windows+Shift+S, then drag. Paste into Paint and save as PNG, or use the Snipping Tool's save button.
 - **Phone:** take a screenshot and AirDrop or email it to yourself.
 - Drop them into `Design/Taste Vault/inbox/` in your Obsidian vault. A sub-folder (`inbox/heroes/`, `inbox/colours/`) becomes a collection.
-- A whole page, one section, a photo, a colour you like: all count.
+- A whole page, one section, a photo, a color you like: all count.
 
 ## Inspiration, not copying (plain words, not legal advice)
 

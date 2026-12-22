@@ -1,0 +1,199 @@
+{
+ "schema": "studio-event-launcher/1",
+ "created": "2026-12-22",
+ "name": "Sew",
+ "slug": "2027-02-sew",
+ "format": "workshop",
+ "days": 2,
+ "tz": "America/New_York",
+ "event_date": "2027-02-18",
+ "paid_event": false,
+ "close_mode": "checkout",
+ "test": false,
+ "live_definition": "unique",
+ "sms": false,
+ "partners": {},
+ "goal": {
+  "buyers": 12,
+  "cash": 5760.0
+ },
+ "plan": {
+  "close": "checkout",
+  "goal_buyers": 12,
+  "needed": {
+   "list": 4587,
+   "registrants": 918,
+   "day_live": [
+    230,
+    161
+   ],
+   "present_at_close": 105,
+   "saw_price": 105,
+   "buyers": 12,
+   "buyers_by_tier": {
+    "Offer": 12
+   },
+   "booked_value": 5760
+  },
+  "expected": {
+   "registrants": 180.0,
+   "day_live": [
+    45.0,
+    31.5
+   ],
+   "present_at_close": 20.47,
+   "saw_price": 20.47,
+   "buyers": 2.35,
+   "buyers_by_tier": {
+    "Offer": 2.35
+   },
+   "booked_value": 1130.22
+  },
+  "expected_registrants_range": {
+   "cautious": 90.0,
+   "typical": 180.0,
+   "strong": 270.0
+  },
+  "list_size": 900,
+  "rates": {
+   "registration": 0.2,
+   "show_up": 0.25,
+   "retention": 0.7,
+   "stay_to_close": 0.65,
+   "saw_price": 1.0,
+   "conversion": 0.115
+  },
+  "per_viewer": {
+   "buy": 0.115,
+   "checkout": 0.115,
+   "booked": 0
+  },
+  "history": {},
+  "assumption_only": [
+   "registration",
+   "saw_price"
+  ],
+  "tiers": [
+   {
+    "name": "Offer",
+    "price": 480.0,
+    "share": 1.0,
+    "channel": "checkout",
+    "band": "under $500",
+    "typical_rate_of_viewers": 0.115,
+    "needed_buyers": 12.0,
+    "expected_buyers": 2.35
+   }
+  ],
+  "source_keys": [
+   "AI Momentum Studio assumption",
+   "AI Momentum Labs founder audit 2026",
+   "AI Momentum Labs founder rule of thumb",
+   "AI Momentum Labs founder run Jul 2026",
+   "AI Momentum Studio planning range 2026",
+   "Scale For Impact 2026"
+  ],
+  "invites_start": "2027-02-04"
+ },
+ "plan_source": "launches/2027-02-sew (typical path)",
+ "registrations": [],
+ "days_live": {},
+ "close": null,
+ "sales": [],
+ "calls": [],
+ "refunds": [],
+ "imports": [],
+ "gate": {
+  "registration_path_tested": {
+   "status": "open"
+  },
+  "email_compliance": {
+   "status": "open"
+  },
+  "partner_disclosure": {
+   "status": "open"
+  },
+  "partner_copy_true": {
+   "status": "open"
+  },
+  "single_source": {
+   "status": "open"
+  },
+  "proof_classified": {
+   "status": "open"
+  },
+  "earnings_claims": {
+   "status": "open"
+  },
+  "claims_substantiated": {
+   "status": "open"
+  },
+  "retired_lines": {
+   "status": "open"
+  },
+  "real_deadlines": {
+   "status": "open"
+  },
+  "refund_policy": {
+   "status": "fail",
+   "date": "2026-12-22",
+   "stage": "pre_invite",
+   "tested_at": "2026-12-22"
+  },
+  "payment_plan_terms": {
+   "status": "open"
+  },
+  "renewal_terms": {
+   "status": "open"
+  },
+  "recording_notice": {
+   "status": "open"
+  },
+  "sms_compliance": {
+   "status": "na",
+   "note": "email only: no SMS planned",
+   "auto": true,
+   "date": "2026-12-22",
+   "stage": "pre_invite"
+  },
+  "privacy_notice": {
+   "status": "open"
+  },
+  "first_win_timed": {
+   "status": "open"
+  },
+  "reminder_tz": {
+   "status": "open"
+  },
+  "night_emails": {
+   "status": "open"
+  },
+  "followup_on": {
+   "status": "open"
+  },
+  "replay_release": {
+   "status": "open"
+  },
+  "checkout_tested": {
+   "status": "open"
+  },
+  "backup_checkout": {
+   "status": "open"
+  },
+  "moderator_links": {
+   "status": "open"
+  },
+  "live_tech_rehearsed": {
+   "status": "open"
+  },
+  "chargeback_ready": {
+   "status": "open"
+  },
+  "testimonial_permission": {
+   "status": "open"
+  },
+  "refund_commissions": {
+   "status": "open"
+  }
+ }
+}

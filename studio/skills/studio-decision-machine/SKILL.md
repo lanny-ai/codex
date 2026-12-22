@@ -52,14 +52,16 @@ Quality bar: every campaign traces to a conversion point; every campaign has ent
 ### Phase 6 — Deliverable + Studio File update
 
 1. Deliver the **complete Decision Machine Pack**: inventory and campaign map, belief map and story bank, tag architecture, controller and tracker specs, every message, the build map, the verification checklist, the launch plan, the maintenance rule. Tell the builder to save it as `Decision_Machine_Pack_[business].md`. If an agent is building it, hand the builder the build instruction as its own block.
-2. Update the Studio File per the protocol:
+2. **Make the page.** Read `references/page-guide.md` and build `Follow-Up Page.html`. The picture is `campaigns`: one for each yes/no point in funnel order, with its belief, its messages by day, its entry and exit tags, and where a person goes when it is still a no. `status` is the true one: `mapped`, `written`, `built`, `verified` or `live`, and `live` only after the launch test passed and the sends began.
+   - Sections: `copy` for the approved messages of the next campaign to build, `checklist` for the verification pass. A message waiting for the builder's yes is counted as waiting, not shown as ready. Build it again as each campaign moves. In a chat with no folder, give the text as before.
+3. Update the Studio File per the protocol:
    - **§16 Follow-Up Engine** — the core belief, the five beliefs, the campaign map with status per campaign (mapped · written · built · verified · live), the awareness entry level, the tag doc name and count, build status, tracker and stagger status, the reactivation line, the deliverability line, the metrics to watch, the Pack name. Status `provisional` until the verification pass is done and the first sends have gone; then `complete`. Provisional inputs propagate.
    - **§6** — the email sequence and automation trigger map lines now point at §16; the first build priority updates if it changed.
    - **§7** — if a landing page exists, the delivery automation line names the first entry tag.
    - **§12** — if a dashboard exists, propose open, reply, and booked per campaign as candidate metrics. Propose only.
    - **§8 Build Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with the ship nudge: "Verification pass first, tags first. Send to the engaged bucket only for four days. Answer every human reply yourself. Come back in two weeks with opens, replies, and bookings; that's when we tune the beliefs. Next: **Lead Capture** builds the front door that fires your first entry tag."
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with the ship nudge: "Verification pass first, tags first. Send to the engaged bucket only for four days. Answer every human reply yourself. Come back in two weeks with opens, replies, and bookings; that's when we tune the beliefs. Next: **Lead Capture** builds the front door that fires your first entry tag."
 
 ## Voice & Style Rules
 

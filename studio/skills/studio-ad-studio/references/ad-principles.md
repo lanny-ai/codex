@@ -14,13 +14,13 @@ Distilled from the AI Momentum Studio advertising research (October 2026, five r
 
 - Vendor sales-effect studies put creative at about 47–49% of advertising-driven sales lift †, more than reach, targeting and recency combined. Marketers guess 19% †.
 - The creative advantage **compounds only when one platform runs long.** Peter Field's IPA work shows the creativity multiplier collapsing (from about 12x to below 4x †) when ideas are burned in short activation bursts. An AI studio can produce endless novelty; endless unrelated novelty does not compound.
-- **Rule:** hold the brand platform (face, colour, name, line, promise) fixed for months. Rotate executions (hooks, formats, settings) as frequency climbs.
+- **Rule:** hold the brand platform (face, color, name, line, promise) fixed for months. Rotate executions (hooks, formats, settings) as frequency climbs.
 
 ## 3. Brand and response in one ad
 
 A business spending $1,500 a month cannot fund a separate brand budget. It does not need one: **every response ad carries the brand** (Binet's "false dichotomy" point).
 
-- Pick one to three **distinctive brand assets** (face, colour, name, line, shape) that are unique to the builder, and put at least one in the first glance of every ad. Small brands should choose high-uniqueness assets and repeat them, not change them (Romaniuk). Shape-based assets score strongest in recent benchmarks †.
+- Pick one to three **distinctive brand assets** (face, color, name, line, shape) that are unique to the builder, and put at least one in the first glance of every ad. Small brands should choose high-uniqueness assets and repeat them, not change them (Romaniuk). Shape-based assets score strongest in recent benchmarks †.
 - Write around **category entry points**: the situations that send someone looking ("burst pipe at 10pm," "the month after a launch flopped"), not generic quality claims.
 - Only about 5% of B2B buyers are in market at any moment † (Dawes's 95:5). Most people who see the ad are not ready. Memorable beats clever; a share of value-first ads with no ask builds the pool that buys later.
 

@@ -1,0 +1,13 @@
+{"tool": "Compass", "business": "Nell Harbor", "date": "2027-01-12", "tone": "calm",
+ "headline": "You're not a numbers person. You're the one who isn't scared of the envelope.",
+ "lede": "Hold any decision up to this page and ask: is this right for me?",
+ "picture": {"block": "compass", "toward": "A small practice where people stop being afraid of their own business",
+  "values": ["Plain truth", "No shame", "Evenings at home"],
+  "spark": ["Finding the one line that explains the year", "Sitting beside someone when they see it", "Teaching a habit that sticks"],
+  "drain": ["Selling to a room", "Chasing people for documents", "Rushing work you'd be proud of"],
+  "statement": "You thrive when you honor plain truth and kindness, lead with your calm in other people's mess, stay close to the moment they finally understand, and pursue teaching what you now only do one at a time. Avoid the rooms where you have to perform. Your compass points toward a practice where nobody is afraid of their own business."},
+ "sections": [
+  {"block": "shift", "title": "Where your business fits you, and where it doesn't", "before": "Pulls against you", "after": "What would fit", "rows": [{"about": "The networking breakfast", "before": "Forty people, one minute each", "after": "Coffee with one tax preparer"}, {"about": "Collecting documents", "before": "You chase, they avoid you", "after": "The shoebox day: they bring it once"}, {"about": "The monthly plan", "before": "Twenty clients, no evenings", "after": "Twelve, and a waiting list"}]},
+  {"block": "text", "title": "How you're wired", "text": "You go quiet when other people panic, and they borrow it from you. You decide slowly and then don't move. You'd rather be asked than sell.\n\n**What you do best:** you make a frightening thing small enough to look at.\n\n**The cost of that strength:** you wait to be sure. People who needed you in October hear from you in January. When you feel ready, you're usually two weeks late.\n\n**The thing you hadn't said out loud:** you didn't start this for the bookkeeping. You started it because nobody sat down with your mother."},
+  {"block": "moves", "title": "What this points to", "moves": [{"do": "Turn the ten-minute Friday into a small class.", "why": "It's the part you light up about, and it's the only part that doesn't need you one at a time. Next build: Brainstorm."}]}],
+ "foot": "From your own answers on January 12. An invented person, made up to show this page."}

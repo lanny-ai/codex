@@ -8,7 +8,7 @@ Per final file: size, codec, frame rate, audio format; duration within 0.1 s of 
 
 ## Step 2 — the separate reviewer
 
-Give a fresh reviewer (a subagent with a clean brief; where the host has none, a labelled fresh-context pass): the finals, the contact sheets and safe-zone frames, the approved script, the transcript, the copy and claims list, the proof vault references, this file and `video-compliance.md`. Do not say what verdict you hope for.
+Give a fresh reviewer (a subagent with a clean brief; where the host has none, a labeled fresh-context pass): the finals, the contact sheets and safe-zone frames, the approved script, the transcript, the copy and claims list, the proof vault references, this file and `video-compliance.md`. Do not say what verdict you hope for.
 
 **G3 craft:**
 - The first two seconds: a clear situation, question or face; the brand on screen.
@@ -21,7 +21,7 @@ Give a fresh reviewer (a subagent with a clean brief; where the host has none, a
 - Sound: the voice is clear over music; no clipping, hum or room echo that hurts understanding.
 - The ask is clear, matches the destination, and holds long enough to act on; it is right for **each placement** (a booking ask is wrong in an email sent to someone who already booked; a "tap below" is wrong on a sales page).
 
-**G4 compliance:** see `video-compliance.md`. Every claim and number traced to proof; guarantees word for word; no synthetic testimonial, customer or result; consent on file for every recognisable person and every cloned voice or face; the AI label where a generated person appears; music licensed; the destination keeps the promise.
+**G4 compliance:** see `video-compliance.md`. Every claim and number traced to proof; guarantees word for word; no synthetic testimonial, customer or result; consent on file for every recognizable person and every cloned voice or face; the AI label where a generated person appears; music licensed; the destination keeps the promise.
 
 ## What a machine and a reviewer cannot verify
 

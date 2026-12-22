@@ -4,7 +4,7 @@
 
 1. **The builder's own photos**: the founder, their place, their work, their real clients (with consent on file in §18). Real people get looked at; generic stock gets skipped [data, NN/g].
 2. **Kie.ai-generated images** for what's missing: scenes, places, objects, textures, backgrounds and hands at work. Kie.ai is the provider AI Momentum Studio already recommends (Ad Studio, Video Director).
-3. **Licensed stock** only when the builder already pays for it, with the licence noted.
+3. **Licensed stock** only when the builder already pays for it, with the license noted.
 4. **Never:** a taste-vault reference, a photo from someone else's site, or an image of unknown origin.
 
 **Never generate a real person.** Don't generate the builder, a client or any identifiable person as if photographed. Likeness law applies whatever a tool's terms say, and Kie's terms don't address likeness (unconfirmed). The only exception is a consented avatar or likeness on file in §18/§19, used the way those skills allow. Anonymous figures (seen from behind, hands, far away) are fine.
@@ -46,7 +46,7 @@ The shared media toolkit does the paid work (`gen.py` and `ledger.py`, the same 
    - Use one `plan` per image, and `--kind plate` for every still image.
    - **G0** is the design brief. **G1** is your review of the prompts: no real person, no reference copied, no text in the image.
    - **G2** is the builder's yes, and only the builder can give it. The ledger's wording for G2 talks about approved ad words; here it means the approved image list and quote.
-5. **Save each image into the vault straight away.** Kie keeps files for about 14 days and download links expire in about 20 minutes (from the 4o Image docs; unconfirmed for every model). `gen.py` downloads to each job's `out` path at once.
+5. **Save each image into the vault right away.** Kie keeps files for about 14 days and download links expire in about 20 minutes (from the 4o Image docs; unconfirmed for every model). `gen.py` downloads to each job's `out` path at once.
 6. Compress for the web: about 200 KB per photo, WebP or JPEG, at most 2400px wide for a full-width hero.
 
 ## images.json: where every picture came from

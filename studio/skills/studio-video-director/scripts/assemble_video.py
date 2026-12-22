@@ -6,7 +6,7 @@ For each ratio in the EDL:
      frame rate, with stereo 48 kHz audio (silence where a clip has none or is muted);
   2. the clips are joined; cutaways (B-roll laid over continuous voice, which is how the director
      makes L and J cuts) and the brand cue are overlaid; music is mixed under the voice and ducked;
-  3. loudness is normalised in two passes to -14 LUFS integrated, -1 dBTP true peak;
+  3. loudness is normalized in two passes to -14 LUFS integrated, -1 dBTP true peak;
   4. captions: "burn" sets them from the transcript in the brand font inside the safe zone;
      "submagic" leaves a clean cut for scripts/submagic.py; "none" ships the clean cut.
 
@@ -65,7 +65,7 @@ def focus_xy(focus):
 
 def cover(W, H, focus, zoom=1.0, fit="cover", pad="#0f1424"):
     """cover: fill the frame (crop at the focus point; zoom > 1 crops tighter, e.g. a close-up from a
-    medium shot). pad: fit the whole source inside the frame on the brand colour (a horizontal screen
+    medium shot). pad: fit the whole source inside the frame on the brand color (a horizontal screen
     recording in a vertical frame)."""
     if fit == "pad":
         return (f"scale={W}:{H}:force_original_aspect_ratio=decrease,"
@@ -99,7 +99,7 @@ def clip_duration(c):
 
 
 def segment(c, src, W, H, fps, out, log, pad="#0f1424", warnings=None):
-    """One clip → one normalised segment with audio."""
+    """One clip → one normalized segment with audio."""
     ff = ffmpeg_bin()
     dur = clip_duration(c)
     vf = cover(W, H, c.get("focus"), c.get("zoom", 1.0), c.get("fit", "cover"), pad)
@@ -339,14 +339,14 @@ def build_ratio(edl, base, ratio, out_dir, report, plan_only=False):
         cmd += [*maps, "-t", f"{expected:.3f}", "-r", str(fps), *V_ENC, *A_ENC, str(raw)]
         run(cmd, log)
 
-        # two-pass loudness normalisation; video stream copied
+        # two-pass loudness normalization; video stream copied
         target = float(edl.get("loudness", LOUDNESS_TARGET))
         p1 = run([ff, "-hide_banner", "-nostats", "-i", str(raw), "-vn", "-af",
                   f"loudnorm=I={target}:TP={TRUE_PEAK - 0.5}:LRA=11:print_format=json", "-f", "null", "-"], log)
         meas = json.loads(p1.stderr[p1.stderr.rfind("{"):p1.stderr.rfind("}") + 1])
         silent = float(meas.get("input_i", "-70")) < -60
         cut = out_dir / f"{eid}_{ratio}.cut.mp4"
-        if silent:  # nothing to normalise (no speech, no music)
+        if silent:  # nothing to normalize (no speech, no music)
             run([ff, "-y", "-i", str(raw), "-c", "copy", "-movflags", "+faststart", str(cut)], log)
         else:
             af = (f"loudnorm=I={target}:TP={TRUE_PEAK - 0.5}:LRA=11:measured_I={meas['input_i']}:measured_TP={meas['input_tp']}:"

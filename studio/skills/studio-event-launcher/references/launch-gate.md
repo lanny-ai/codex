@@ -19,7 +19,7 @@ The gate runs in four stages, each with its own items (`launch_tracker.py gate -
 - **[night_emails] Night-before emails scheduled for every day after Day 1.** [founder: their absence was named as the cheapest fix]
 
 **Truth**
-- **[proof_classified] Proof classified and consented**: every story, number and quote in any email, page or slide is labelled (free-event result, paid-program result, outside example) and the person's permission is on file. A paid-program result is never presented as what the free event produces. [founder's proof classes; FTC Consumer Reviews and Testimonials Rule, 16 CFR 465, in force since 21 October 2024]
+- **[proof_classified] Proof classified and consented**: every story, number and quote in any email, page or slide is labeled (free-event result, paid-program result, outside example) and the person's permission is on file. A paid-program result is never presented as what the free event produces. [founder's proof classes; FTC Consumer Reviews and Testimonials Rule, 16 CFR 465, in force since 21 October 2024]
 - **[earnings_claims] Earnings claims are typical or absent.** No "make $X" unless the builder holds data on what a typical buyer achieves; "results not typical" does not cure a misleading claim. [FTC; the 2025 Business Opportunity Rule proposal for coaching is not final, but the existing law already applies]
 - **[partner_copy_true] Who teaches live is named in every invitation**, and partner or guest copy never implies someone will appear who will not. [founder: "I thought [the partner] was presenting this"]
 - **[real_deadlines] Deadlines are real.** The deadline closes when it says it does, for everyone, or each person has an honest individual deadline from a tool that tracks it; no countdown that resets on reload, no fake "doors close", no "live" label on a recording. [FTC dark-patterns report; UK DMCC Act 2024, in force April 2025; EU and Australian enforcement]
@@ -27,7 +27,7 @@ The gate runs in four stages, each with its own items (`launch_tracker.py gate -
 
 **Consent and sending**
 - **[email_compliance] Email sending is compliant**: a sending subdomain with SPF, DKIM and DMARC aligned, one-click unsubscribe plus a visible link, a postal address in the footer, spam complaints watched. [CAN-SPAM; Gmail and Yahoo bulk-sender rules since 2024, Gmail enforcement ramping from November 2025; Microsoft Outlook since May 2025]
-- **[renewal_terms] Anything that renews is disclosed and easy to cancel**: a subscription, membership or annual plan shows its renewal terms before payment, takes express consent (no pre-ticked box), and can be cancelled online as easily as it was bought. `na` with a note when nothing renews. [ROSCA; state auto-renewal laws such as California's, amended July 2025]
+- **[renewal_terms] Anything that renews is disclosed and easy to cancel**: a subscription, membership or annual plan shows its renewal terms before payment, takes express consent (no pre-ticked box), and can be canceled online as easily as it was bought. `na` with a note when nothing renews. [ROSCA; state auto-renewal laws such as California's, amended July 2025]
 - **[retired_lines] Every email, page and slide checked against the Studio File**: nothing from §1 *Retired lines* (or a paraphrase of one) and nothing on §18's *Never-say* list. [Studio File protocol rule 5]
 - **[claims_substantiated] Other performance claims are typical and backed**: "save 20 hours a week", "launch in a weekend" and the like are what a typical buyer gets, with evidence, or they come out. [FTC substantiation]
 - **[partner_disclosure] Partners disclose their commission** in every promotion that pays them. [FTC Endorsement Guides, 2023 revision]
@@ -36,7 +36,7 @@ The gate runs in four stages, each with its own items (`launch_tracker.py gate -
 - **[testimonial_permission] (cart stage) Written permission before reusing anyone's chat comment or live words** as a testimonial.
 
 **Consent on the day** (`sms_compliance` is critical only when texts are planned; `replay_release` is `na` when there is no replay)
-- **[sms_compliance] SMS only with written consent and an approved A2P 10DLC brand and campaign**, sent between 9 a.m. and 8 p.m. in the contact's time zone, STOP honoured at once. If either is missing, use email only. [TCPA; carrier rules; GoHighLevel requirements]
+- **[sms_compliance] SMS only with written consent and an approved A2P 10DLC brand and campaign**, sent between 9 a.m. and 8 p.m. in the contact's time zone, STOP honored at once. If either is missing, use email only. [TCPA; carrier rules; GoHighLevel requirements]
 - **[recording_notice] Recording announced** on the registration page and at the start of each day; Zoom's recording notice on. Some US states require every party's consent. [state law; Zoom]
 - **[replay_release] People shown or named in the replay agreed**, or are cut, blurred or unnamed before the replay goes out.
 

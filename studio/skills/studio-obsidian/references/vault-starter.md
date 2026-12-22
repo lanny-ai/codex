@@ -21,7 +21,7 @@ AI_Momentum_Studio/                   the builder's AI Momentum Studio folder, o
     prompts/                    reusable prompts and routines
   search/                       the question map, answer-page drafts, the Business Profile record and the monthly citation checks (the Search & Answer Engine)
   launches/                     one folder per launch event, plus a debrief note each and _index.md (the Event Launcher reads these before planning the next one; a webinar's talk, deck and scorecards sit in its webinar/ subfolder)
-  Design/                       the Website Design Studio: Taste Vault/ (screenshots you like, filed and read), one folder per page designed, and System/ (your locked colours, fonts and sizes, read by every skill that designs)
+  Design/                       the Website Design Studio: Taste Vault/ (screenshots you like, filed and read), one folder per page designed, and System/ (your locked colors, fonts and sizes, read by every skill that designs)
   External/                     what watchers write; never edited by hand until promoted
   memory/                       build logs (one short note per finished AI Momentum Studio build lands here), tasks/open, tasks/done
   templates/                    the note templates below

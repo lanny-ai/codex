@@ -55,7 +55,7 @@ Read these before builder-facing work, in this order:
 - **Live** ("we start tomorrow", "it's day 1 tonight", "it's day 2"): the day's run sheet, the night-before email, today's moderator links, the numbers to log tonight.
 - **Partners** ("launch partners", "get people to promote my launch"): `launch-partners.md`, from the partner list to the deals in writing.
 - **Debrief** ("how did my launch do"): the tracker report, the ranked leaks, what to protect, the Obsidian write-back and §20.
-- **Demo** ("show me how the event launcher works"): a short labelled walkthrough on the builder's file or an obviously hypothetical business: the math, one belief, one invitation email, one run-sheet hour, the gate. Nothing written to the Studio File; any tracker made for it uses `init --test` so its numbers never count as history; say once it was a demo.
+- **Demo** ("show me how the event launcher works"): a short labeled walkthrough on the builder's file or an obviously hypothetical business: the math, one belief, one invitation email, one run-sheet hour, the gate. Nothing written to the Studio File; any tracker made for it uses `init --test` so its numbers never count as history; say once it was a demo.
 
 ## Session Flow
 
@@ -79,6 +79,8 @@ Then the **plan on one screen**: the goal, the math (`launch_plan.py math`: the 
 5. **The first-win tool** registrants finish before Day 1: what it is, how long it takes (measure it, do not guess), where it lives. The first question must be easy.
 6. **The timeline.** `launch_plan.py timeline --event-date … --days … --tz … --cart-days N` (or `--deadline-date …`, or `--no-deadline`, matching the deadline decision; add `--partners`, `--waitlist`, `--sms` as they apply; `--country` if the holidays are not the host time zone's). Write `plan.md`, `plan.json`, `calendar.md`.
 
+7. **Show the plan.** `launch_page.py plan --launch launches/<slug> --business "Name"` writes `Launch Plan.html`: what this list usually brings against the goal, with a control for each step, the dates that decide it, what holds the gate, and what goes out next. Make it again after `gate`, `log-reg` or a changed date. It reads `plan.json` and `tracker.json` and needs `show_page.py` beside it (`references/page-guide.md` has the set-up).
+
 ### Phase 2 — Build (one asset per message)
 
 **Before anything else in this phase, if the list is not already sending well:** the sending domain (SPF, DKIM, DMARC) set up at least four weeks out, and SMS registration started weeks ahead if texts are planned (`timeline` adds both). Then: registration page (Kern; or hand to **Offer Page Copy** / **Lead Capture** for the page build) → confirmation page and email (join link, add-to-calendar, time-zone table, the one pre-work action) → `event.json` and the calendar file (`event_ics.py build`, then `event_ics.py check`) → the reminder schedule (`event_ics.py reminders --recipient-tz …`) → the proof bank, classified (`run-the-room.md` §4) → checkout for every tier and the payment plan → follow-up workflows in the CRM (**Decision Machine** builds them in GoHighLevel; this skill writes the words and the branches). Open the tracker (from the second launch on, pass `--slug <folder>` to every tracker command, or the tracker picks the launch whose date is nearest and says which):
@@ -98,7 +100,7 @@ Confirmation → pre-work nudges → the day-before "how to prepare" email → t
 
 ### Phase 5 — Run (each live day)
 
-1. The day's run-of-show (`run_sheet.py build`), with the moderator's link drops and the tech checks (`run-the-room.md`).
+1. The day's run-of-show (`run_sheet.py build`), with the moderator's link drops and the tech checks (`run-the-room.md`). Then the page to host from: `launch_page.py room --launch launches/<slug> --day N --headline "the one thing that has to happen today"` writes `Run Sheet Day N.html`, dark and large for a dim room or a phone. On the day it shows what is on now, how long is left and what is next, and tapping a start time moves the rest when the room runs late. The host and the moderator each open it.
 2. The first hour: everyone builds or decides something.
 3. Day 2: proof, classified and consented, and the economics or the method in action.
 4. Each night, with the energy a 3–4-hour live day leaves: the moderator logs the day (`launch_tracker.py log-day --day N --live <unique attendees> --peak <peak at once>`); the pre-written night email goes out as scheduled, with at most a two-line edit for what happened; the host fixes one thing and stops. Plan a hard stop each day and a rest block before the close day.

@@ -61,4 +61,4 @@ Each claim carries its kind. Say which kind when you use one with a builder.
 
 ## 8. What the vault does not cover
 
-Nothing in the research addresses an audience aged 55 to 75 directly. The choices in `older-audience.md` are the skill's own, built on WCAG 2.2 and the W3C's notes on older users, and labelled that way.
+Nothing in the research addresses an audience aged 55 to 75 directly. The choices in `older-audience.md` are the skill's own, built on WCAG 2.2 and the W3C's notes on older users, and labeled that way.

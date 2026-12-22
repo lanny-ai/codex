@@ -10,7 +10,7 @@ The close is planned in Phase 1 and written down in `launches/<slug>/close.md`, 
 - **The guarantee as signed off**, one guarantee only, said the same way on the page, at checkout and on air. If the guarantee is open in §3 or §13, it is not used.
 - **Checkout or application.** Under about $2,000, checkout; above it, an application or a call booked at the event. For calls: the application on screen, a closer or concierge booking from the chat, and calls held within 48 hours.
 - **VIP or upgrade as a checkbox after the main sale is locked**, never a second pitch that confuses the first. [founder's seminar rule]
-- **A small first step, or not.** The founder's best mechanic: a $1 personalised brief that 102 people bought, which made the main offer a one-click upgrade. **Everyone who takes the small step must see the main offer**: 51 of his never did. [founder] For a call close, the analogue is an application finished during the event, or a short paid or free pre-call brief, so the call starts warm.
+- **A small first step, or not.** The founder's best mechanic: a $1 personalized brief that 102 people bought, which made the main offer a one-click upgrade. **Everyone who takes the small step must see the main offer**: 51 of his never did. [founder] For a call close, the analogue is an application finished during the event, or a short paid or free pre-call brief, so the call starts warm.
 - **The deadline decision, made now.** Choose an honest deadline (for a call-closed service, the next install or cohort start date is usually the true one) or choose the no-deadline window (§4) on purpose. Never leave it open into the gate.
 
 ## 2. The offer shape on the day

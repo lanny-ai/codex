@@ -20,7 +20,7 @@ A stage found on an aggregator is a lead to check on the host's own site, not a 
    - then the state or regional chapter, which decides later and is easier to get into.
 4. **Podcasts their buyers listen to**, when `formats` includes it. Check the show is still publishing and has guests before anything else; many are dormant or never take guests.
 5. **Companies**, for a lunch-and-learn, when the builder already has a client there who can introduce them.
-6. **Online summits and guest webinars**, with care: read what the organiser asks of speakers (often an email to the builder's list).
+6. **Online summits and guest webinars**, with care: read what the organizer asks of speakers (often an email to the builder's list).
 
 Speakers bureaus are out of scope. They take speakers who already have demand.
 

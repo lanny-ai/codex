@@ -8,7 +8,7 @@
 | `question-map.md` | `question_map.py md` | the readable map: next to answer, the ranked table, clusters and hub readiness, retired questions |
 | `answers/<slug>.md` | the session, through `answer_check.py new` and `check` | one answer page per question, front matter plus body (`answer-standard.md`) |
 | `answers/<slug>.jsonld` | `answer_check.py schema --out` | the optional Article and breadcrumb markup to paste into the builder |
-| `answers/<slug>.html`, `answers/<slug>-paste.md` | `publish.py render` or `publish --builder manual` | the rendered page and the ten-minute paste checklist for builders with no API |
+| `answers/<slug>.html`, `answers/<slug>-body.html`, `answers/<slug>-paste.md` | `publish.py render` or `publish --builder manual` | the finished page in the builder's brand (for a site that takes a whole HTML page, and to look at), the same words with no styling to copy from, and the ten-minute paste checklist for builders with no API |
 | `<key>.txt` | `publish.py indexnow-key` | the IndexNow key file the builder uploads to the site root |
 | `../.env` | the builder | the builder and IndexNow keys, read by `publish.py`, never printed, never copied anywhere |
 | `site.md` | the session (Phase 0, then as things change) | builder, domain, editors, verification dates, sitemap, crawler settings, Cloudflare, About page, service pages, workarounds |

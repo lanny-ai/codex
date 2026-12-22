@@ -24,7 +24,7 @@ A position contract says why a seat exists, what results it owns, what it may de
 
 | Weak | Strong |
 |---|---|
-| Help with sales. | Turn qualified enquiries into clients who are a good fit for the programme. |
+| Help with sales. | Turn qualified inquiries into clients who are a good fit for the program. |
 | Responsible for operations. | Make sure every client gets what was sold, on the date agreed, without the owner stepping in. |
 | Manage the money. | Keep the business paid on time and its books ready for the accountant each month. |
 
@@ -36,7 +36,7 @@ An accountability is something that is true when the seat is doing its job. Writ
 
 | Task (refused or weak) | Result |
 |---|---|
-| Follow up with leads as needed. | Every new enquiry gets a reply within one working day. |
+| Follow up with leads as needed. | Every new inquiry gets a reply within one working day. |
 | Handle onboarding. | Every new client has their first session booked within a week of paying. |
 | Do the invoicing. | Every invoice goes out within two working days of the work being done. |
 | Various admin tasks. | (not an accountability; name the results) |

@@ -26,7 +26,7 @@ The builder's real face and voice carry the video. The shoot list makes the ten 
 ## Consent the shoot needs
 
 - **The builder:** their likeness and voice in this video, recorded once in §19 (yes/no, date, where).
-- **Anyone else on camera** (a client, staff, a passer-by who is recognisable): written consent before the video ships. Proof interviews use the consent form in `video-compliance.md`.
+- **Anyone else on camera** (a client, staff, a passer-by who is recognizable): written consent before the video ships. Proof interviews use the consent form in `video-compliance.md`.
 - **An avatar twin** (phase 2 of the builder's video habit, not the first video): separate written consent for likeness and voice cloning, scope and how to revoke it.
 
 ## After the shoot

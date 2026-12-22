@@ -3,7 +3,7 @@
 ## Capture it
 - The intake's `voice` answer, and §17 of the Studio File when it exists.
 - **A sample of the author's real words** is worth more than their description of them: a transcript of them teaching, a talk, emails they wrote themselves. Add it to the source packet and read it before drafting.
-- The outline's VOICE line records pace, humour, favourite words, and what they refuse to say.
+- The outline's VOICE line records pace, humor, favorite words, and what they refuse to say.
 - The style guide (from the memo step) lists the voice markers to preserve, recurring phrases to keep, tics to trim, and what must stay consistent.
 
 ## Hold it

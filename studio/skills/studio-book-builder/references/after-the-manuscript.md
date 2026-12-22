@@ -10,7 +10,7 @@ This skill stops at a tested, publish-ready manuscript. It doesn't typeset, desi
 
 ## What's still to do, outside this skill
 - **Typesetting** the print interior and the ebook, and **validating** the ebook file.
-- **The cover**, checked for exact wording and at thumbnail size. The Website Design Studio's locked colours and fonts (§22) are the starting point.
+- **The cover**, checked for exact wording and at thumbnail size. The Website Design Studio's locked colors and fonts (§22) are the starting point.
 - **A proofread of the formatted files** (the final-proof prompt P10 in `review-prompts.md`), and a printed proof copy before a print release. A proofreader doesn't replace a subject expert.
 - **The listing:** description, keywords, categories, price, author biography.
 - **Publishing**, through the builder's own account.

@@ -17,7 +17,7 @@ The scorecard (each line PASS, WATCH or FIX):
 - **Total length** against the planned length; FIX when it runs over.
 - **Block timings**: each block's actual minutes against planned, found by the block's cue words (its first prompt and slide titles); WATCH when a block runs 50% over.
 - **Loops left open**: phrases that defer the answer ("we'll get to that", "I cover that in the program", "that's for another day") inside a teaching block.
-- **Unlabelled proof**: money or percentage figures said without "typical" or "most clients" nearby.
+- **Unlabeled proof**: money or percentage figures said without "typical" or "most clients" nearby.
 - **Sounds read**: long runs of the script's own sentences word for word, and very long sentences without a pause.
 - **Interaction**: how many times the presenter asked the room something; WATCH under one per block.
 - **The offer said three times**: mentions of the door names or the link in the offer and Q&A blocks.

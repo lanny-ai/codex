@@ -33,7 +33,7 @@ The builder asks, then stays quiet. The best lines come after the pause.
 - **Structures:** Before · during · after; The objection answered (`story-structures.md`).
 - **Cuts:** one 2–3 min story (16:9 for pages and YouTube), three 20–40 s clips (9:16 for ads and social), each built around one specific line.
 - Lower-third with the name as consented. Light music or none. Captions burned in.
-- A best-case result labelled as such if it is not typical.
+- A best-case result labeled as such if it is not typical.
 
 ## Into the proof vault
 

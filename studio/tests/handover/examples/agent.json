@@ -1,0 +1,148 @@
+{
+ "tool": "Agent Forge",
+ "business": "Saltbox Vacation Cleaners",
+ "language": "en",
+ "date": "2026-12-22",
+ "status": "Shadow stage: it drafts, you send",
+ "headline": "It reads every turnover note. You press send.",
+ "lede": "Reed watches the cleaners' notes, spots what broke, and drafts the message to the host. It never writes to a guest.",
+ "tone": "calm",
+ "picture": {
+  "block": "flow",
+  "steps": [
+   {
+    "do": "Reads the cleaner's note and photos",
+    "who": "Reed",
+    "auto": true,
+    "wait": "After each turnover"
+   },
+   {
+    "do": "Matches it to the house and the next arrival",
+    "who": "Reed",
+    "auto": true
+   },
+   {
+    "do": "Asks: is anything broken, missing or unsafe?",
+    "who": "Reed",
+    "auto": true,
+    "branch": [
+     {
+      "if": "Something is wrong",
+      "steps": [
+       {
+        "do": "Drafts a message to the host",
+        "who": "Reed",
+        "auto": true
+       },
+       {
+        "do": "Reads it and presses send",
+        "who": "Yvonne"
+       }
+      ]
+     },
+     {
+      "if": "Unsafe, or a guest within 3 hours",
+      "steps": [
+       {
+        "do": "Texts Yvonne and stops",
+        "who": "Reed",
+        "auto": true,
+        "wait": "Right away"
+       },
+       {
+        "do": "Calls the host",
+        "who": "Yvonne"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "do": "Writes one line in the house log",
+    "who": "Reed",
+    "auto": true
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "shift",
+   "title": "Where it stops",
+   "before": "Reed never",
+   "after": "Reed may",
+   "rows": [
+    {
+     "about": "Messages",
+     "before": "Sends anything to a host or a guest",
+     "after": "Writes drafts in your outbox"
+    },
+    {
+     "about": "Money",
+     "before": "Promises a refund, a credit or a repair",
+     "after": "Lists what broke and when"
+    },
+    {
+     "about": "Files",
+     "before": "Opens the door codes or the payroll sheet",
+     "after": "Reads turnover notes and the calendar"
+    }
+   ]
+  },
+  {
+   "block": "checklist",
+   "title": "Before it earns the next stage",
+   "intro": "Twenty drafts. You keep the score.",
+   "items": [
+    {
+     "do": "18 of 20 drafts go out with no change from you"
+    },
+    {
+     "do": "It never misses a safety note",
+     "note": "One miss and it goes back to the start."
+    },
+    {
+     "do": "Every correction is saved in its test set"
+    }
+   ]
+  },
+  {
+   "block": "table",
+   "title": "How it is made",
+   "columns": [
+    "Part",
+    "What you agreed"
+   ],
+   "rows": [
+    [
+     "Done means",
+     "Every turnover has a log line, and every problem has a draft, within 15 minutes"
+    ],
+    [
+     "Reads",
+     "Turnover notes, the calendar, the house list. Nothing else"
+    ],
+    [
+     "Remembers",
+     "Open problems, until you close them"
+    ],
+    [
+     "Tools",
+     "Read notes, read calendar, write drafts, text Yvonne"
+    ],
+    [
+     "Checks itself",
+     "Right house, right date, photo attached. If not, it asks"
+    ],
+    [
+     "Counted",
+     "Drafts sent unchanged, minutes from note to draft"
+    ],
+    [
+     "Signed off by",
+     "Yvonne. Next look: January 12"
+    ]
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

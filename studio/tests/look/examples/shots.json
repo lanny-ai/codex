@@ -1,0 +1,34 @@
+{
+ "tool": "Video Director",
+ "business": "Halcyon Piano Tuning",
+ "language": "en",
+ "date": "2026-12-22",
+ "status": "Script approved. Not filmed yet",
+ "headline": "Thirty seconds, one sour note, and you.",
+ "lede": "They hear the problem before you say a word. You film four short lines and two close shots of a key. It takes about ten minutes.",
+ "tone": "calm",
+ "picture": {
+  "block": "shots", "shape": "tall",
+  "shots": [
+   {"framing": "detail", "time": "0 to 2.5 s", "do": "Your finger plays middle C three times. It is sour.", "words": "Hear that?", "takes": 3},
+   {"framing": "shoulders", "time": "2.5 to 6 s", "line": "Your piano did not break. It drifted. They all do.", "do": "Look up from the keys to the lens as you start.", "takes": 3},
+   {"framing": "waist", "time": "6 to 12 s", "line": "Every string pulls about 160 pounds. A dry winter moves all 230 of them.", "over": "your lever on a tuning pin", "takes": 2},
+   {"framing": "detail", "time": "12 to 16 s", "do": "The same note, tuned. Let it ring.", "words": "Same note. 90 minutes later.", "takes": 2},
+   {"framing": "close", "time": "16 to 22 s", "line": "If nobody has touched yours in two years, it is not your playing. I promise it is not you.", "do": "Say this one quietly.", "takes": 2},
+   {"framing": "shoulders", "time": "22 to 26 s", "line": "Send me a video of you playing one note. I will tell you if it can wait.", "takes": 2},
+   {"framing": "card", "time": "26 to 30 s", "words": "Play one note. Send it to us.", "do": "We make this one."}
+  ]
+ },
+ "sections": [
+  {"block": "shots", "film": true, "title": "Film these", "intro": "Stand the phone at eye height, facing the window. Leave two seconds of quiet before and after each line.", "shots": [
+   {"framing": "shoulders", "line": "Your piano did not break. It drifted. They all do.", "do": "Hands on the keys. Look up at the lens as you start.", "takes": 3, "file": "hook_take"},
+   {"framing": "waist", "line": "Every string pulls about 160 pounds. A dry winter moves all 230 of them.", "do": "Stand, one hand on the open lid.", "takes": 2, "file": "body_take"},
+   {"framing": "close", "line": "If nobody has touched yours in two years, it is not your playing. I promise it is not you.", "do": "Step closer. Say it quietly, to one person.", "takes": 2, "file": "promise_take"},
+   {"framing": "shoulders", "line": "Send me a video of you playing one note. I will tell you if it can wait.", "do": "Back on the bench. Smile at the end, not at the start.", "takes": 2, "file": "ask_take"},
+   {"framing": "detail", "do": "Your finger plays middle C three times, before you tune it. Hold the phone sideways to the light.", "takes": 3, "file": "sour_take"},
+   {"framing": "detail", "do": "The same key, the same angle, after you tune it. Let it ring out.", "takes": 2, "file": "sweet_take"}]},
+  {"block": "checklist", "title": "Before you press record", "items": [
+   {"do": "Wipe the lens"}, {"do": "Face the window, never with it behind you"}, {"do": "Turn off the heater fan", "note": "The microphone hears it. You stopped hearing it years ago."}, {"do": "Record ten seconds of the empty room", "note": "It hides the cuts."}, {"do": "Ask the owner to say yes in writing if their living room is in the shot"}]}
+ ],
+ "foot": "An invented business, made up to show this page."
+}

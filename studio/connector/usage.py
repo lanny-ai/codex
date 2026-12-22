@@ -54,6 +54,7 @@ STEPS = {
     "studio-brand-kit": (("way-in", "Phase 0"), ("intake", "Phase 1"), ("create", "Phase 2"), ("lock", "Phase 3"), ("wrap-up", "Phase 4")),
     "studio-bring-them-back": (("list", "Phase 1"), ("write", "Phase 2"), ("check", "Phase 3"), ("page", "Phase 4"), ("close", "Phase 5")),
     "studio-build-it": (("goal", "Mode 1"), ("plan", "Phase 1"), ("build", "Phase 2"), ("review", "Phases 3-4"), ("docs", "Phase 5"), ("release", "Phase 6 and Finish")),
+    "studio-cash-check": (("numbers", "Phase 1"), ("questions", "Phase 2"), ("page", "Phase 3"), ("close", "Phase 4"), ("compare", "Coming back")),
     "studio-command-day": (("setup", "Phase 0"), ("morning", "Phase 1"), ("evening", "Phase 2"), ("weekly", "Phase 3"), ("ceo-day", "Phase 4"), ("delegate", "Phase 5"), ("wrap-up", "Phase 6")),
     "studio-company-blueprint": (("intake", "Phase 0"), ("aim", "Phase 1"), ("roles", "Phases 2-3"), ("measures", "Phase 4"), ("documents", "Phases 5-6"), ("wrap-up", "Phase 7")),
     "studio-compass": (("intake", "Phase 0"), ("interview", "Phase 1"), ("reveal", "Phase 2"), ("apply", "Phase 3"), ("wrap-up", "Phase 4")),
@@ -73,12 +74,14 @@ STEPS = {
     "studio-leadgen": (("intake", "Phase 0"), ("module", "Phases 1-5"), ("wrap-up", "Phase 6")),
     "studio-linkedin": (("pillars", "Phases 0-1"), ("profile", "Phase 2"), ("content", "Phase 3"), ("conversations", "Phases 4-5"), ("wrap-up", "Phase 6"), ("weekly", "the weekly loop")),
     "studio-local-presence-audit": (("who", "Phase 1"), ("gather", "Phase 2"), ("check", "Phase 3"), ("plan", "Phase 4"), ("close", "Phase 5")),
+    "studio-margin-check": (("top-ten", "Phase 1"), ("costs", "Phase 2"), ("page", "Phase 3"), ("close", "Phase 4")),
     "studio-never-miss-a-lead": (("promise", "Phase 1"), ("messages", "Phase 2"), ("check", "Phase 3"), ("page", "Phase 4"), ("close", "Phase 5")),
     "studio-obsidian": (("intake", "Phase 0"), ("install", "Phase 1"), ("instructions", "Phase 2"), ("first-fill", "Phase 3"), ("routines", "Phase 4"), ("wrap-up", "Phase 5")),
     "studio-offer-deep-dive": (("intake", "Phase 0"), ("interview", "Phase 1"), ("synthesis", "Phase 2"), ("wrap-up", "Phase 3")),
     "studio-offer-page-copy": (("intake", "Phase 0"), ("build", "Phases 1-5"), ("wrap-up", "Phase 6")),
     "studio-ops-dashboard": (("intake", "Phase 0"), ("build", "Phases 1-5"), ("routine", "Phase 5b"), ("wrap-up", "Phase 6")),
-    "studio-os": (("progress", "Case 1"), ("route", "Cases 2, 2b and 4"), ("welcome", "Case 3, step 1"), ("handoff", "Case 3, step 2"), ("keys", "Case 5")),
+    "studio-os": (("progress", "Case 1"), ("route", "Cases 2, 2b and 4"), ("welcome", "Case 3, step 1"), ("handoff", "Case 3, step 2"), ("keys", "Case 5"),
+                     ("quick-win", "references/quick-wins.md"), ("continue", "references/continue-my-work.md")),
     "studio-positioning-messaging": (("intake", "Phase 0"), ("build", "Phases 1-5"), ("sophistication", "Phase 5b"), ("bible", "Phase 6")),
     "studio-proof-engine": (("intake", "Phase 0"), ("trigger", "Phase 1"), ("capture", "Phase 2"), ("filing", "Phase 3"), ("deploy", "Phase 4"), ("wrap-up", "Phase 5")),
     "studio-sales-script": (("intake", "Phase 0"), ("script", "Phase 1"), ("objections", "Phase 2"), ("role-play", "Phase 3"), ("refine", "Phase 4"), ("wrap-up", "Phase 5")),
@@ -92,7 +95,7 @@ STEPS = {
     "studio-triage": (("gather", "Gather the list"), ("score", "Score each one"), ("decide", "Decide"), ("write-down", "Write it down")),
     "studio-video-director": (("brief", "Phases 0-1"), ("script", "Phases 2-3"), ("shoot", "Phases 4-5"), ("edit", "Phases 6-8"), ("review", "Phase 9"), ("wrap-up", "Phase 10")),
     "studio-webinar-builder": (("decide", "Phases 0-1"), ("talk", "Phase 2"), ("slides", "Phases 3-4"), ("rehearse", "Phase 5"), ("after-run", "Phase 6"), ("wrap-up", "Phase 7")),
-    "studio-website-design-studio": (("taste", "Phases 0-1"), ("guardrails", "Phase 2"), ("directions", "Phase 3"), ("tweak", "Phase 4"), ("lock", "Phase 5"), ("wrap-up", "Phase 6")),
+    "studio-website-design-studio": (("fast-start", "the Fast start, a homepage in one sitting"), ("taste", "Phases 0-1"), ("guardrails", "Phase 2"), ("directions", "Phase 3"), ("tweak", "Phase 4"), ("lock", "Phase 5"), ("wrap-up", "Phase 6")),
     "studio-youtube-engine": (("channel", "Phases 0-1"), ("topics", "Phases 2-3"), ("video-pack", "Phase 4"), ("shorts", "Phase 5"), ("comments", "Phase 6"), ("wrap-up", "Phase 7")),
 }
 
@@ -129,6 +132,7 @@ def step_group(skill, step):
     return _phase_aliases(steps).get(step or "", "other")
 # The only results a builder can share: name -> (lowest, highest, what it is). Whole numbers or one decimal; no text.
 METRICS = {
+    "work_used_week": (0, 200, "pieces of finished work a builder says they used in a week"),
     "linkedin_posts_week": (0, 30, "LinkedIn posts published in a week"),
     "linkedin_comments_week": (0, 500, "comments left on other people's LinkedIn posts in a week"),
     "linkedin_conversations_week": (0, 300, "LinkedIn conversations started in a week"),

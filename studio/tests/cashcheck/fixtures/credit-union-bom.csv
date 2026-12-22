@@ -1,0 +1,6 @@
+﻿Transaction ID,Posting Date,Transaction Type,Amount Debit,Amount Credit,Description,Balance,Memo
+9001,3-Nov-2026,Credit,,"$1,200.00",MERCHANT DEP 5541,"$2,200.00",
+9002,"Nov 5, 2026",Debit,$75.10,,GAS CO 112233,"$2,124.90",
+9003,2026-11-09T14:22:00-06:00,Debit,(24.90),,CARD FEE,"$2,100.00",
+9004,11/30/2026,Credit,0.00,0.00,ADVICE OF ZERO ITEM,"$2,100.00",
+9005,11/30/2026,Debit,,,NOTE WITH NO AMOUNT,"$2,100.00",

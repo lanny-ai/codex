@@ -708,6 +708,16 @@ def publish_tests(tmp):
           and "application/ld+json" in h and "<h1>How much does a bookkeeping clean-up cost" in h and '<h2 id="what-doubles-it">' in h, h[:400])
     check("pb render strips [own]/[method], turns [S1] into a footnote link, and keeps the list and the next-step link", "[own]" not in h and "[method]" not in h
           and '<li id="source-1">' in h and "<ul><li>A second company" in h and '<a href="/contact">Book a 20-minute call</a>' in h, h[-600:])
+    body = (cwd / "search/answers/bookkeeping-clean-up-cost-body.html").read_text()
+    check("pb render keeps the page plain for a search engine: one H1, the short answer right under it, no script but the schema, nothing fetched, no noindex", h.count("<h1") == 1 and re.search(r"</h1>\s*<p><strong>Short answer:</strong>", h) and h.count("<script") == 1
+          and not re.search(r"@import|url\(https?:|<link rel=.stylesheet|<img[^>]+src=.http", h) and "noindex" not in h and h.index("What decides the price?") < h.index("What doubles it?") < h.index('class="next"') and "AI Momentum Studio" not in h)
+    check("pb render gives a copy of the body with no styling to paste, kept out of search", "style" not in body and "<h2 id=" in body and "Short answer:" in body and 'content="noindex"' in body and "Book a 20-minute call" in body)
+    (cwd / "Design/System").mkdir(parents=True)
+    (cwd / "Design/System/tokens.json").write_text(json.dumps({"color": {"bg": "#fbf8f2", "surface": "#f1ece1", "ink": "#23291f", "muted": "#626a5b", "accent": "#2f5d43", "accent_ink": "#ffffff", "line": "#dcd5c6"}, "brand": {"name": "Ruiz <Books>"}}))
+    ok, out, _ = run([PY, PB, "render", "search/answers/bookkeeping-clean-up-cost.md", "--site", "https://example.com"], cwd)
+    b = (cwd / "search/answers/bookkeeping-clean-up-cost.html").read_text()
+    check("pb render wears the builder's Brand Kit when there is one, and links the name to their home page", ok and "tokens.json" in pj(out)["brand"] and "--fill:#2f5d43" in b and '<a href="https://example.com/">Ruiz &lt;Books&gt;</a>' in b and "--fill:#2f5d43" not in h, out)
+    shutil.rmtree(cwd / "Design")
     pc = (cwd / "search/answers/bookkeeping-clean-up-cost-paste.md").read_text()
     check("pb render writes the paste checklist with the address, title, H1 and the Search Console step", "answers/bookkeeping-clean-up-cost" in pc and "Request indexing" in pc and "H1" in pc, pc[:300])
     ok, out, _ = run([PY, PB, "render", FX / "bad-page.md"], cwd, ok_codes=(2,))
@@ -869,7 +879,7 @@ def consistency_tests():
     check("the Proof Engine's placement table has a row for answer pages", "Answer pages" in pp_ and "Search & Answer Engine" in pp_)
     cl = (ROOT / "rollout/universal/CLAUDE.md").read_text()
     sh = (ROOT / "rollout/universal/START-HERE.md").read_text()
-    check("CLAUDE.md and START-HERE count the sections as §1–§26 / twenty-six", "§1–§26" in cl and "twenty-six sections" in sh)
+    check("CLAUDE.md and START-HERE count the sections as §1–§27 / twenty-seven", "§1–§27" in cl and "twenty-seven sections" in sh)
     hits = []
     for p in list(SK.rglob("*")) + list(HERE.rglob("*")):
         if p.is_file() and p.suffix in (".md", ".py", ".txt", ".json"):
