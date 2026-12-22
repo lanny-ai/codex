@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-eyebrows="off" data-head-italic="off" data-buttons="solid" data-photo="natural" data-hero="stacked" data-texture="none" data-density="regular" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odile's Bread, Portland, Maine</title><meta name="description" content="Bread from six in the morning until it is gone. Odile's, Portland, Maine.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{--c-bg:#f7c6cf;--c-surface:#ffffff;--c-ink:#1b2350;--c-muted:#343c68;--c-accent:#1b2350;--c-accent-ink:#ffffff;--c-line:#1b2350;
+--font-head:"Abril Fatface","Didot","Bodoni 72",serif;--font-body:"Figtree",system-ui,sans-serif;--w-head:400;--size-base:19px;--scale:1.35;--measure:40em;--leading:1.5;--space:8px;--radius:0px;--shadow:none;--motion:1;--gut:clamp(18px,4vw,66px)}
+@media (prefers-reduced-motion:reduce){:root{--motion:0}}*{box-sizing:border-box} body{margin:0;background:var(--c-bg);color:var(--c-ink);font:var(--size-base)/var(--leading) var(--font-body);overflow-x:clip}
+h1,h2,h3{font-family:var(--font-head);font-weight:var(--w-head);line-height:.92;letter-spacing:-.015em;margin:0}p{margin:0;max-width:var(--measure)}img{display:block;width:100%;height:100%;object-fit:cover}a{color:inherit;text-underline-offset:.2em}:focus-visible{outline:4px solid var(--c-ink);outline-offset:4px}
+/* the window: the thing itself, cut out as a plate, over a name too big to miss */
+.win{position:relative;padding:24px var(--gut) 0;min-height:min(100svh,1000px);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.win .bar{display:flex;justify-content:space-between;gap:20px;font-weight:700}.win h1{font-size:clamp(96px,29.5vw,470px);line-height:.72;letter-spacing:-.045em;align-self:start;padding-top:.2em;margin-left:-.03em;white-space:nowrap}
+.win .plate{position:absolute;width:min(39vw,560px);aspect-ratio:1;border-radius:50%;overflow:hidden;right:calc(var(--gut) + 1vw);bottom:-7vw;border:clamp(10px,1.4vw,22px) solid #fff;transform:rotate(calc(-7deg*var(--motion)))}
+.win .hi{max-width:23em;font-size:clamp(21px,1.75vw,27px);line-height:1.38;font-weight:600;padding-bottom:46px}
+/* today: a real menu, set in columns, prices on the line */
+.menu{background:var(--c-surface);padding:clamp(80px,9vw,150px) var(--gut) clamp(70px,8vw,130px)}.menu>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 60px;margin-bottom:clamp(36px,4vw,66px)}.menu h2{font-size:clamp(60px,9.2vw,156px)}
+.menu ul{list-style:none;margin:0;padding:0;columns:2;column-gap:clamp(40px,6vw,110px)}.menu li{break-inside:avoid;padding:0 0 26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px}.menu li b{font:400 clamp(26px,2.5vw,40px)/1.15 var(--font-head)}.menu li i{font:400 clamp(26px,2.5vw,40px)/1.15 var(--font-head)}.menu li p{grid-column:1/-1;color:var(--c-muted)}.menu li.gone b,.menu li.gone i{text-decoration:line-through;text-decoration-thickness:3px;opacity:.55}
+/* the room, edge to edge, and one line set into it */
+.room{position:relative;height:min(86vh,860px)}.room p{position:absolute;left:0;bottom:0;background:var(--c-bg);padding:30px 40px 30px var(--gut);font:400 clamp(28px,3.4vw,56px)/1.08 var(--font-head);max-width:15em}
+/* hours as big as a door sign: most people came for this */
+.hours{padding:clamp(80px,9vw,150px) var(--gut);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:50px 20px}.hours table{grid-column:1/8;border-collapse:collapse;width:100%;font:400 clamp(30px,3.8vw,62px)/1.1 var(--font-head)}.hours td{padding:.2em 0;border-bottom:2px solid var(--c-line)}.hours td+td{text-align:right}.hours div{grid-column:9/13;align-self:end}.hours div p+p{margin-top:1em}.hours a{font-weight:700}
+.end{padding:0 var(--gut) 34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 40px;font-weight:600;font-size:17px}
+@media (max-width:760px){.win{min-height:88svh}.win .bar span:last-child{display:none}.win h1{font-size:31vw;align-self:start;padding-top:44px}.win .plate{width:78vw;right:-14vw;bottom:14vh}.win .hi{padding-bottom:30px;background:var(--c-bg);position:relative;padding-top:16px;margin:0 calc(-1*var(--gut));padding-inline:var(--gut);max-width:none}.menu ul{columns:1}.hours table,.hours div{grid-column:1/-1}}
+</style></head><body>
+<header class="win"><div class="bar"><span>41 Pleasant Street, Portland, Maine</span><span>Open at six</span></div><h1>Odile's</h1><div class="plate"><img src="img/counter-hero.jpg" alt="A sliced dark loaf" data-shot="The one thing you are known for, close, on a plain light background, filling the frame."></div><p class="hi">Bread from six in the morning until it is gone. On Saturdays it is gone by ten.</p></header>
+<main><section class="menu"><div><h2>Today</h2><p>We bake what we feel like eating. The list changes when the flour does.</p></div><ul>
+<li><b>Country loaf</b><i>9</i><p>Two days old before it meets the oven. Ask for a dark one.</p></li><li><b>Seeded rye</b><i>10</i><p>Dense. Good on Thursday, better on Saturday.</p></li><li><b>Baguette</b><i>4</i><p>At six, at nine and at noon. Eat it on the way home.</p></li><li class="gone"><b>Croissant</b><i>5</i><p>Gone. Sorry. Tomorrow.</p></li><li><b>Cardamom bun</b><i>5</i><p>Knotted, sticky, and not for sharing.</p></li><li><b>Yesterday's bread</b><i>3</i><p>For soup, for toast, for the birds.</p></li></ul></section>
+<section class="room"><img src="img/counter-a.jpg" alt="The counter piled with loaves" data-shot="The counter or the room at its busiest. Warm light. Wide enough to crop."><p>Nine stools, no laptops, and butter from up the road.</p></section>
+<section class="hours"><table><tr><td>Tuesday to Friday</td><td>6 to 2</td></tr><tr><td>Saturday</td><td>6 to 12</td></tr><tr><td>Sunday, Monday</td><td>Asleep</td></tr></table><div><p>Ring before nine the day before and we will keep a loaf with your name on it.</p><p><a href="tel:+12075550117">(207) 555-0117</a></p></div></section></main>
+<footer class="end"><span>Odile's Bread</span><span>Everything here has wheat in it. Nearly everything has butter.</span></footer></body></html>

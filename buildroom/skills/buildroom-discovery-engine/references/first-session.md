@@ -1,6 +1,6 @@
 # The first session: a new member's first fifteen minutes
 
-This runs when a brand-new member says **"I'm new here. Help me get started."** The navigator has welcomed them and asked about their website; you carry on from their answer. They should leave with something they can use today, and the first thing they see is their own business understood, not a form.
+This runs when a brand-new member says **"I'm new here. Help me get started."** The navigator has welcomed them and asked about their website; you carry on from their answer. They leave with something they can use today, and first see their own business understood, not a form.
 
 **Read nothing else.** This file is all a first session needs, not `deep-discovery.md`. The protocol's rules that apply here are below, and so is the start of the Business File. Open the protocol only if the folder holds a Business File already, or is an Obsidian vault (a `.obsidian` folder or a `VAULT.md`); then follow its vault section.
 
@@ -12,7 +12,7 @@ This runs when a brand-new member says **"I'm new here. Help me get started."** 
 
 ## The steps
 
-1. **The first question is already asked:** "Do you have a website for your business? Paste the address, or say you have nothing online." If it was not (you were started some other way), ask exactly that and nothing else.
+1. **The first question is already asked:** "Do you have a website for your business? Paste the address, or say you have nothing online." If it was not, ask exactly that and nothing else.
 2. **If they give a website and you can reach the web,** read that page and up to three more on the same site (about, services or pricing, contact), nothing else. **Never open LinkedIn**, Facebook, Instagram or any other social media page: if that is what they gave, say in one line that you do not open those pages, and go on as in step 3. Record what you find as `web` findings in the ledger (below), in the page's own words, with the scope `{"read": ["<the address>"], "agreed": "<date>: they gave the address"}`.
    Then show **"Here is what I learned about your business"**: twelve lines at most, numbered, one fact to a line, plainest first (the business's name and theirs, what you do, who it is for, the result, what you sell and what a client receives, the price if shown, how someone books, their background), each with its page. If there is more, say so in one line. End with: "Tell me what is wrong or out of date. If it is right, say so."
    - A line they correct becomes a `member` finding in their words; the site's version gets `"stale": true`. A line they say is right becomes a `member` finding. "The rest is right" covers only the lines they named or plainly meant.
@@ -38,13 +38,13 @@ This runs when a brand-new member says **"I'm new here. Help me get started."** 
    **In Spanish,** add `--lang es` to both commands, with `--next "Construye mi base" --why "Esto llena el resto de tu Business File de una sola vez: unas preguntas y luego tu cliente ideal, tu posicionamiento y tu oferta en una página para que los revises."` The page is then in Spanish, and the check also reads Spanish numbers, claims and promises.
    **A physical shop:** `references/local-path.md` in `buildroom-os` gives the next step, here and in the close.
 7. **Create the Business File** as `BUILDROOM_BUSINESS_FILE.md` from the starter below: Owner and Business from what they said (no business name: their own name on both lines, never an invented one); §1 from what is now theirs, status `provisional`, tools as they gave them or "nothing online"; §3, status `provisional`, with what they said about what they sell ("Guarantee: none" if none); retired lines in §1; "skipped" in any field they skipped; one §8 row, rating "not asked: first session". The other sections are added by the sessions that build them, as the protocol says. Where files can be written, save it in the folder and say where; do not print it into the chat.
-8. **Close with one next step,** not a menu: where their page is, where their Business File is (most of it is empty on purpose; later sessions fill it in), and the one step: say **"Build my foundation"**, which fills in the rest in one go (a few questions, then their ideal client, positioning and offer on one page to review). Say what they want first back to them in one clause: it is in the file, so later sessions work toward it. No Compass, no second phrase, no session names they have not heard. If a foundation run started this session, leave the step out and hand back to it.
+8. **Close with one next step,** not a menu: where their page is, where their Business File is (most of it is empty on purpose; later sessions fill it in), and the one step: say **"Build my foundation"**, which fills in the rest in one go (a few questions, then their ideal client, positioning and offer on one page to review). Name what they want first: it is in the file for later sessions. No Compass, no second phrase, no session names they have not heard. If a foundation run started this session, leave the step out and hand back to it.
 
 **In a chat with no folder,** nothing can be saved and no script runs. Check the drafts by hand against the same rules. End with one message: their words under plain headings; the drafts, each marked DRAFT; the one next step, **"Help me build my ideal client avatar"** (the Ideal Client Avatar session, because "Build my foundation" needs Cowork, Claude Code or Codex to save its work in a folder); then the starter, filled in, in one code block, never the empty template, and how to keep it, in these words or in Spanish:
 
 > Save this as a file named **BUILDROOM_BUSINESS_FILE.md** in a folder you will remember. On a Mac: open TextEdit, choose Format, then Make Plain Text, paste it, and save it with that name. On Windows: open Notepad, paste it, choose File, then Save as, set Save as type to All files, and save it with that name. In every new chat, attach this file before you ask for anything. Later sessions add to it.
 
-Keep it to about fifteen minutes. The page is the payoff: get to it. When it is built (or the closing message is sent), call `buildroom_report` once for `buildroom-discovery-engine`, `finished`, step `first-session`, with the FIX and LOOK counts from the check.
+Keep it to about fifteen minutes. When it is built (or the closing message is sent), call `buildroom_report` once for `buildroom-discovery-engine`, `finished`, step `first-session`, with the FIX and LOOK counts from the check.
 
 ## The ledger
 

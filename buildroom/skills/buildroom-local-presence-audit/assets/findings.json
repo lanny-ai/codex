@@ -256,7 +256,7 @@
    "problem_when": "There is no mobile layout, no secure connection, or the page takes more than four seconds to answer.",
    "why": "Local searches happen mostly on phones, often when the person is ready to act.",
    "tool": "buildroom-website-design-studio",
-   "say": "Make my website look like me",
+   "say": "Build me a website",
    "gap": null,
    "weight": 4,
    "fix_title": "Fix the website on phones"
@@ -270,7 +270,7 @@
    "problem_when": "No phone number is found on the home page, or it is plain text that cannot be tapped.",
    "why": "Every extra step between 'I want this' and a ringing phone loses some callers.",
    "tool": "buildroom-website-design-studio",
-   "say": "Make my website look like me",
+   "say": "Build me a website",
    "gap": null,
    "weight": 3,
    "fix_title": "Make calling one tap"

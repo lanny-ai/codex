@@ -183,6 +183,7 @@ def main():
                            ("build my foundation", "autopilot"), ("fill in my business file", "autopilot"), ("set up my foundation", "autopilot"), ("run the foundation", "autopilot"),
                            ("build my business file", "autopilot"), ("where do I start", "os"),
                            ("get started", "os"), ("help me get started", "os"), ("I'm new here. Help me get started.", "os"), ("how do I start", "os"),
+                           ("build me a website", "website-design-studio"), ("make a web page for my bakery", "website-design-studio"), ("my website looks like AI made it", "website-design-studio"), ("Hazme un sitio web", "website-design-studio"),
                            ("I just need a better email to send to people who asked about my coaching", "copy-engine"), ("I want to get clients from YouTube videos", "youtube-engine")):
             got, _, err = found(need)
             check(f"find_tool: {need!r} leads to {want}", not err and got[:1] == [want], got[:4])
