@@ -9,6 +9,7 @@
 | `speaker-notes.md` | `webinar_plan.py render` | Per block: start time, minutes, prompts, chat prompt, proof, the loop, the time call |
 | `moderator-sheet.md` | `webinar_plan.py render` | Lobby welcome, chat prompts with times, every link drop and when, questions to bring forward, time calls, the setup list, what to do if the host drops |
 | `qa-bank.md` | `webinar_plan.py render` | The scripted Q&A by objection, each answer with its door |
+| `Talk Page.html` | `webinar_plan.py page` | The talk on one page for the host and the moderator: beliefs, minutes, everything to paste, the Q&A. Remade from `webinar.json`, never edited |
 | `slides.pptx` | `slide_builder.py build` | The deck, with the speaker notes in each slide's notes |
 | `registration-page.md` | You, through Kern | The page words (`registration-page.md`) |
 | `offer-summary.md` | `webinar_plan.py offer-summary --close launches/<slug>/close.md --out launches/<slug>/webinar/offer-summary.md` | The "what's on offer" one-pager, copied from `close.md` |

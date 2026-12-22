@@ -9,7 +9,7 @@ Exit code 0 when every check passes.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import json, re, shutil, subprocess, tempfile  # noqa: E402
+import html, json, re, shutil, subprocess, tempfile  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -496,6 +496,27 @@ def wiring_tests():
     check("no __pycache__ written into the skill folder", not list(SK.rglob("__pycache__")))
 
 
+def page_tests(work):
+    w = full(work, "page")
+    fn(w, "people", "Hiring", by="nobody")
+    src = (w / "blueprint/blueprint.json").read_bytes()
+    code, d = run(["page", "--business", "Ledger Lane"], w)
+    page = w / "blueprint/Company Blueprint.html"
+    h = page.read_text(encoding="utf-8") if page.exists() else ""
+    t = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(style|script).*?</\1>", " ", h, flags=re.S)))
+    check("page: the headline counts the seats the owner holds and the empty ones", code == 0 and d.get("headline") == "You sit in 3 of 4 seats. One is empty.", d)
+    check("page: an empty seat is open, and one with no contract says so", "Open" in t and "Not written up yet" in t and "nobody" not in t.split("Before this is complete")[0])
+    top = run(["handoff"], w)[1]["rank"][0]["function"]
+    check("page: what to hand off first is what the ranking says", f"Hand this off first: {top}" in t, top)
+    check("page: a measure nobody has taken has no number, and a baseline is shown as it was read", "No number yet" in t and "0.2" in t and "0.3" in t)
+    check("page: codes and jargon stay off it", "POS-" not in t and "KPI" not in t, re.findall(r".{20}(?:POS-|KPI).{20}", t))
+    check("page: blueprint.json is not changed, and it is made again over itself", (w / "blueprint/blueprint.json").read_bytes() == src and run(["page", "--language", "es"], w)[0] == 0 and "Ocupas 3 de 4 puestos. Uno está vacante." in page.read_text(encoding="utf-8"))
+    e = work / "nothing"
+    e.mkdir()
+    run(["init"], e)
+    check("page: with nothing listed yet it is refused, with what to do", run(["page"], e)[0] == 1)
+
+
 def main():
     keep = "--keep" in sys.argv
     work = Path(tempfile.mkdtemp(prefix="blueprint-tests-"))
@@ -504,6 +525,7 @@ def main():
     kpi_tests(work)
     whole_tests(work)
     review_tests(work)
+    page_tests(work)
     wiring_tests()
     passed = sum(1 for _, ok in RESULTS if ok)
     print(f"\n{passed}/{len(RESULTS)} checks passed" + (f" · work dir kept: {work}" if keep else ""))

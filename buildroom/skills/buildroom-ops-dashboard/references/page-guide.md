@@ -62,6 +62,8 @@ Pick the one that shows the headline. It opens the page. Any of them can also be
 | Ideas compared | `{"block":"spread","try":true,"questions":["Quick","Cheap"],"ideas":[{"name":"...","scores":[4,5]},{"name":"...","scores":[2,null]}]}` 1 to 5, always higher is better, null if unscored. |
 | Amounts side by side | `{"block":"bars","unit":"hours","bars":[{"name":"Billing","value":7.5,"tone":"bad"},{"name":"Texts","value":5.5}]}` |
 
+Seven more belong to one kind of tool: `cut`, `screens`, `shots`, `steps`, `ramp`, `clock`, `board`. That tool's own instructions show an example.
+
 `"try": true` adds one control. Two on a page at most.
 
 ## Sections that do work

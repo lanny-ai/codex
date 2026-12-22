@@ -1,0 +1,122 @@
+{
+ "tool": "Hiring Kit",
+ "business": "Hazel Court Pediatric Dentistry",
+ "language": "en",
+ "date": "2027-01-04",
+ "status": "Private. Never show a candidate",
+ "headline": "Hire the one who does the work, not the one who talks about it.",
+ "lede": "Five gates, each one here because of a way hiring goes wrong. Nobody skips one, however much you like them.",
+ "tone": "calm",
+ "picture": {
+  "block": "stack",
+  "layers": [
+   {
+    "obstacle": "They never read the ad",
+    "name": "The question in the ad",
+    "what": "2 minutes each. Did they answer the screaming kid?"
+   },
+   {
+    "obstacle": "They want a different job",
+    "name": "A call with four questions",
+    "what": "15 minutes. Ask what call 25 feels like."
+   },
+   {
+    "obstacle": "They talk better than they work",
+    "name": "A paid work sample",
+    "what": "90 minutes on a real missed list, with one thing missing.",
+    "worth": "$45"
+   },
+   {
+    "obstacle": "You like them too much",
+    "name": "An interview you score alone",
+    "what": "75 minutes. Numbers first, talking after."
+   },
+   {
+    "obstacle": "The story leaves something out",
+    "name": "Two references",
+    "what": "15 minutes each. What would have made it a 10?"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "table",
+   "title": "Score before you discuss",
+   "intro": "Print one for each person. Write the number before you talk to each other.",
+   "columns": [
+    "What",
+    "1",
+    "3",
+    "5",
+    "Score"
+   ],
+   "rows": [
+    [
+     "Runs a written process",
+     "Skips steps and does not notice",
+     "Follows it, asks when stuck",
+     "Follows it and points at the gap",
+     null
+    ],
+    [
+     "Knows when to stop and ask",
+     "Guesses at the insurance question",
+     "Asks late",
+     "Asks before promising anything",
+     null
+    ],
+    [
+     "Kind on the tenth call",
+     "Reads the script flat",
+     "Warm at first",
+     "The same on the tenth as the first",
+     null
+    ]
+   ]
+  },
+  {
+   "block": "script",
+   "title": "The call",
+   "you": "You",
+   "them": "Candidate",
+   "lines": [
+    {
+     "stage": "Open"
+    },
+    {
+     "you": "Fifteen minutes, four questions. Then you ask me anything."
+    },
+    {
+     "stage": "The question that predicts"
+    },
+    {
+     "you": "When I call your last manager, and I will, what will they say you were great at? And what will they say to watch for?"
+    },
+    {
+     "note": "Write down the exact words. You will ask the manager the same thing."
+    },
+    {
+     "you": "Thirty calls, same script, every Tuesday. What is that like for you at call 25?"
+    }
+   ]
+  },
+  {
+   "block": "checklist",
+   "title": "Today",
+   "items": [
+    {
+     "do": "Text ten people you trust",
+     "note": "Before the ad goes up."
+    },
+    {
+     "do": "Block ten hours over the next three weeks"
+    },
+    {
+     "do": "Ask your accountant about employee or contractor",
+     "note": "That is their call, not this page's."
+    }
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

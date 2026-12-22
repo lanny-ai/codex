@@ -59,6 +59,16 @@ const job = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), url = f => 'fi
     // answers: closed on screen, open for paper, back again
     p = await open(k.answers); const o = () => p.evaluate(() => [...document.querySelectorAll('.qa')].map(d => d.open)); const a = await o(); await p.evaluate(() => dispatchEvent(new Event('beforeprint'))); const c1 = await o(); await p.evaluate(() => dispatchEvent(new Event('afterprint'))); out.c.answers = [a, c1, await o()];
     await p.keyboard.press('Tab'); await p.focus('.qa summary'); await p.keyboard.press('Enter'); out.c.key = [(await o())[0], await p.evaluate(() => getComputedStyle(document.activeElement).outlineStyle + ' ' + getComputedStyle(document.activeElement).outlineWidth)];
+    // film mode: one line fills the screen
+    p = await open(k.film, {viewport: {width: 390, height: 844}}); const seen = () => p.evaluate(() => [...document.querySelectorAll('.fi li')].filter(e => e.checkVisibility()).length);
+    await p.click('.open1'); out.c.film = [await seen(), await p.textContent('.at1')]; await p.click('.go1'); out.c.film.push(await p.textContent('.at1')); const lab1 = p.locator('.fi li.cur label').first(); out.c.film.push((await lab1.textContent()).trim()); await lab1.click(); out.c.film.push(await p.locator('.fi li.cur input').first().isChecked());
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => document.querySelector('.fi > ol'), null, {timeout: 5000}).catch(() => {}); out.c.film.push(await seen()); await p.reload(); out.c.film.push(await p.evaluate(() => document.querySelectorAll('.fi input:checked').length));
+    // a procedure: ticks, then a new run
+    p = await open(k.steps); await p.locator('.do2 input').nth(0).check(); await p.locator('.do2 input').nth(1).check(); out.c.steps = [await p.textContent('.run1 b')]; await p.reload(); out.c.steps.push(await p.textContent('.run1 b')); await p.click('.run1 button'); out.c.steps.push(await p.textContent('.run1 b'), await p.evaluate(() => document.querySelectorAll('.do2 input:checked').length));
+    // the run sheet, by a clock in another time zone than the room's
+    { const c = await b.newContext({timezoneId: 'Asia/Tokyo'}); p = await c.newPage(); p.on('pageerror', e => out.errors.push(e.message)); await p.clock.install({time: new Date('2027-02-17T15:00:00Z')}); await p.goto(url(k.clock)); const T = s => p.textContent(s); out.c.clock = [await p.evaluate(() => document.querySelector('.nw1').hidden)];
+      await p.clock.setFixedTime(new Date('2027-02-18T15:42:20Z')); await p.reload(); out.c.clock.push(await T('.big1'), await T('.cnt'), await T('.nx1'));
+      await p.clock.setFixedTime(new Date('2027-02-18T16:07:20Z')); await p.click('.cq li:nth-child(5) button'); out.c.clock.push(await T('.big1'), await T('.cq li:nth-child(5) .tm'), await T('.st2')); await p.click('.nw1 .btn'); out.c.clock.push(await T('.cq li:nth-child(5) .tm')); await c.close(); }
     // no scripts: everything but the controls reads
     p = await open(k.funnel, {javaScriptEnabled: false}); out.c.off = [await p.locator('.lab').isVisible(), await p.locator('.fn .ct').first().isVisible()];
     p = await open(k.answers, {javaScriptEnabled: false}); out.c.off.push(await p.locator('.qa div').first().isVisible(), await p.locator('.btn').count() ? await p.locator('.btn').first().isVisible() : false);

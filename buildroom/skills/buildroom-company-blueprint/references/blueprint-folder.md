@@ -10,6 +10,7 @@ blueprint/
     pos-01-owner.md      one position contract per seat                               (render)
   kpis.md                the exact definition of every measure                        (render)
   scorecard.md           the latest number recorded for each measure                  (render)
+  Company Blueprint.html the chart, the hand-off and the numbers as one page          (page)
 ```
 
 - `blueprint.json` is the source. Never edit it by hand; use the commands, so the documents and the record agree.

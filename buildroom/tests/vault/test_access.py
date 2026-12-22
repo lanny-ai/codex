@@ -140,9 +140,9 @@ class Consent(unittest.TestCase):
         self.assertTrue(blocked(synced / "Finance" / "Sales call.md", work=True))
 
     def test_who_uses_it(self):
-        """Only the helpers that touch what a session made for the member: drafts, the saved place, and the board minutes. Never one that looks through notes."""
+        """Only helpers that touch the member's own drafts and the board minutes, book, launch or project they are working on, never one that looks through notes."""
         users = sorted(p.name for p in (ROOT / "skills").glob("*/scripts/*.py") if "work=True)" in p.read_text().split("# END vault policy")[-1])
-        self.assertEqual(users, ["answer.py", "board_minutes.py", "my_work.py"])
+        self.assertEqual(users, ["answer.py", "board_minutes.py", "book_page.py", "launch_page.py", "my_work.py", "project_page.py"])
 
     def test_shared_source(self):
         for module in (book_plan.bl, discover, vault_notes, launch_tracker, taste_vault):

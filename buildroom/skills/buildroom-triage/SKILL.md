@@ -43,6 +43,8 @@ Write PORTFOLIO.md beside the Business File (or in the folder the member names w
 - Parked: everything else, one line each with a revisit date 30 days out. Parked is not killed; it is scheduled to be reconsidered.
 - Killed: anything the owner says is dead. One line, no guilt.
 
+Then make the page: read `references/page-guide.md` and write `Finish This One.html` beside PORTFOLIO.md. The picture is `spread` with `"most": 3`, the four calls as `questions` ("Close to done", "Worth something", "You still want it", "Costs you to leave it"), every project the owner confirmed with its four scores, and `"pick": true` on the one they chose, even when another scored higher. A call they would not make is null. The headline names the one project and lets the others sleep. Sections: `moves` with the single next step, `path` for the revisit dates, `text` for what was killed. PORTFOLIO.md stays the record; the page is only for looking.
+
 ## Rules
 
 - One project leaves this session marked finishing now. Never two.
