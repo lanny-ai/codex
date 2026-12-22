@@ -10,9 +10,9 @@ note after. It runs on the member's computer, reads nothing aloud and sends noth
   vault_notes.py topics [--markdown]                   what each of the 50 sessions looks for
 
 What `list` touches: every folder VAULT.md or --exclude puts off limits is never entered. For the notes that are
-left it reads the file name, the folder, the date, the front matter at the top (tags, type, title, date) and the
+left in standing permission mode it reads the file name, the folder, the date, the front matter at the top (tags, type, title, date) and the
 heading lines, on this computer, to rank them. It keeps and prints nothing from inside a note: only the path, the
-size, the date and which kind of note it looks like. With --names-only it does not open any file at all.
+size, the date and which kind of note it looks like. In ask mode or with --names-only it does not open any file at all.
 A folder is a vault when it holds a .obsidian folder or a VAULT.md. No vault: every command says so in one line,
 changes nothing and exits 0.
 Standard library only. No network.
@@ -20,6 +20,89 @@ Standard library only. No network.
 import argparse, json, os, re, sys, time
 from datetime import date, datetime
 from pathlib import Path
+
+# BEGIN vault policy
+"""Embedded in standalone helpers by sync-vault.py. Keep these functions dependency-free."""
+import re
+from pathlib import Path
+
+SETTING = re.compile(r"^\s*(?:[-*]\s*)?\**\s*(sessions may read my notes|never read|session notes)\s*\**\s*:\s*\**\s*(.*?)\s*$", re.I)
+
+
+def settings(root):
+    out = {"read": "ask", "never": [], "notes": None}
+    rules = root / "VAULT.md"
+    closed = {"read": "never", "never": [], "notes": "off"}
+    if rules.is_symlink():
+        return closed
+    try:
+        text = rules.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return out
+    except (OSError, UnicodeError):
+        return closed
+    in_code = False
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        m = SETTING.match(line)
+        if not m:
+            if re.match(r"^[\s*#-]*never read\b", line, re.I):
+                return closed
+            continue
+        key, val = m.group(1).lower(), m.group(2).strip().strip("`").strip()
+        low = val.lower()
+        if key == "sessions may read my notes":
+            if low in ("never", "no", "off"):
+                out["read"] = "never"
+            elif out["read"] != "never":
+                out["read"] = "always" if low == "always" else "ask"
+        elif key == "never read":
+            if not val:
+                continue
+            for raw in re.split(r"[,;]", val):
+                name = raw.strip().strip("`").replace(chr(92), "/").strip("/")
+                if name.lower() in ("none", "nothing"):
+                    continue
+                if not name or ".." in Path(name).parts or any(c in name for c in "*?[]"):
+                    return closed
+                out["never"].append(Path(name).as_posix())
+        elif key == "session notes":
+            out["notes"] = "off" if low.startswith(("off", "no", "never")) else "on" if low in ("on", "yes") else None
+    return out
+
+
+def vault_blocked(path, writing=False):
+    """Is this file or folder off limits? Every VAULT.md above it counts, so choosing a subfolder never skips a rule.
+    A shortcut (symlink) inside a vault is never followed. A shortcut above the vault is normal (a synced folder such
+    as Dropbox can be one), so the rules are read at the real place it leads to."""
+    import os
+    p = Path(os.path.abspath(path))
+    inside = False
+    for parent in reversed([p, *p.parents]):
+        if inside and parent.is_symlink():
+            return True
+        inside = inside or parent.is_dir() and any((parent / x).exists() or (parent / x).is_symlink() for x in (".obsidian", "VAULT.md"))
+    p = Path(os.path.realpath(p))
+    for parent in reversed([p, *p.parents]):
+        if not parent.is_dir():
+            continue
+        rule = parent / "VAULT.md"
+        if not rule.exists() and not rule.is_symlink():
+            continue
+        policy = settings(parent)
+        if (writing and policy["notes"] == "off") or (not writing and policy["read"] == "never"):
+            return True
+        rel = p.relative_to(parent).as_posix().casefold()
+        for item in policy["never"]:
+            name = item.casefold()
+            if name in rel.split("/") or rel == name or rel.startswith(name + "/"):
+                return True
+    return p.is_file() and p.stat().st_nlink > 1
+# END vault policy
 
 CAP = 8          # notes listed, and so opened, in one session
 RUN_CAP = 20     # one list for a whole Autopilot run (several sessions under one yes)
@@ -32,7 +115,7 @@ NOTES_DIR = "memory"
 NOTE_TYPE = "session"
 # Never offered as notes: what Build Room sessions and the toolkit write, the templates, and what watchers bring in
 # (outside material the member has not promoted yet).
-SKIP_DIRS = {"node_modules", "__pycache__", "venv", "backups", "discovery", "autopilot", "skills", "tools", "templates", "external"}
+SKIP_DIRS = {"node_modules", "__pycache__", "venv", "backups", "discovery", "autopilot", "skills", "tools", "templates", "external", "memory"}
 SKIP_FILES = {BUSINESS_FILE.lower(), RULES_FILE.lower(), "claude.md", "agents.md", "start-here.md"}
 # The same reading of a private file name as the Discovery Engine's inventory.
 SENSITIVE = re.compile(
@@ -141,38 +224,8 @@ OWN_STEPS = {
 # Sessions that read the Business File and nothing else.
 NO_LOOK = {"os": "the navigator reads the Business File only and names the next session"}
 
-SETTING = re.compile(r"^\s*(?:[-*]\s*)?\**\s*(sessions may read my notes|never read|session notes)\s*\**\s*:\s*\**\s*(.*?)\s*$", re.I)
-
-
 def is_vault(root):
     return [m for m in (".obsidian", RULES_FILE) if (root / m).exists()]
-
-
-def settings(root):
-    """The three lines a member can set in VAULT.md. A missing file or a missing line means: ask each time, nothing
-    extra left out, and the session-note question still to ask."""
-    out = {"read": "ask", "never": [], "notes": None}
-    try:
-        text = (root / RULES_FILE).read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return out
-    in_code = False
-    for line in text.splitlines():
-        if line.strip().startswith("```"):
-            in_code = not in_code
-            continue
-        m = None if in_code else SETTING.match(line)
-        if not m:
-            continue
-        key, val = m.group(1).lower(), m.group(2).strip().strip("`").strip()
-        low = val.lower()
-        if key == "sessions may read my notes":
-            out["read"] = "always" if low.startswith("always") else "never" if low.startswith(("never", "no")) else "ask"
-        elif key == "never read":
-            out["never"] += [x.strip().strip("`").strip("/\\") for x in re.split(r"[,;]", val) if x.strip() and x.strip().lower() not in ("none", "nothing")]
-        elif key == "session notes":
-            out["notes"] = "off" if low.startswith(("off", "no", "never")) else "on" if low.startswith(("on", "yes")) else None
-    return out
 
 
 def slug_of(name):
@@ -268,7 +321,12 @@ def cmd_detect(a):
                                None: "not set. Offer once at the end, and add the line to VAULT.md only on the member's yes."}[s["notes"]])
 
 
-def scan(root, kinds, excl, names_only, today):
+def scan(root, kinds, excl, names_only, today, cap=CAP):
+    # Shortlist by name first. Standing permission never expands the read budget.
+    shortlist = None
+    if not names_only:
+        ranked, _, _ = scan(root, kinds, excl, True, today)
+        shortlist = {r["path"] for r in ranked[:cap]}
     rows, private, left_out, matched_any = [], [], [], 0
     pats = [(k, KINDS[k][0], re.compile(KINDS[k][1], re.I)) for k in kinds]
     for dp, dns, fns in os.walk(root):
@@ -276,7 +334,7 @@ def scan(root, kinds, excl, names_only, today):
         keep = []
         for x in sorted(dns):
             rel = (rel_dir / x).as_posix().lower()
-            if x.lower() in excl or rel in excl:
+            if x.lower() in excl or rel in excl or (not (Path(dp) / x).is_symlink() and (vault_blocked(Path(dp) / x) or (Path(dp) / x / "VAULT.md").exists())):
                 left_out.append((rel_dir / x).as_posix() + "/")
             elif not x.startswith((".", "_")) and x.lower() not in SKIP_DIRS and not (Path(dp) / x).is_symlink():
                 keep.append(x)
@@ -296,6 +354,10 @@ def scan(root, kinds, excl, names_only, today):
                 st = p.stat()
             except OSError:
                 continue
+            if st.st_nlink > 1 or vault_blocked(p):
+                continue
+            if shortlist is not None and rel not in shortlist:
+                continue
             meta, heads = ({}, []) if names_only else head_of(p)
             if str(meta.get("type", "")).strip().strip("\"'").lower() == NOTE_TYPE:
                 continue  # a note a session filed: a record of work, never evidence about the business
@@ -310,7 +372,7 @@ def scan(root, kinds, excl, names_only, today):
             if not why:
                 continue
             matched_any += 1
-            d = day_of(meta, st.st_mtime)
+            d = day_of(meta or {"date": fn}, st.st_mtime)
             old = (today - d).days > OLD_DAYS or bool(ARCHIVE.search(rel))
             rows.append({"path": rel, "kb": round(st.st_size / 1024, 1), "date": d.isoformat(), "old": old, "score": score - (3 if old else 0),
                          "why": [{"kind": l, "seen_in": w} for l, w in why]})
@@ -324,13 +386,16 @@ def cmd_list(a):
         return no_vault(root, a.json)
     slugs = [slug_of(s) for s in a.session]
     s = settings(root)
+    if vault_blocked(root):
+        s["read"] = "never"
+    a.names_only = a.names_only or s["read"] != "always"
     own = [x for x in slugs if x in OWN_STEPS]
-    if own and len(slugs) == 1:
+    if own and len(slugs) == 1 and s["read"] != "never":
         msg = f"{own[0]} has vault steps of its own: {OWN_STEPS[own[0]]}. Follow those. They are the vault read for this session, so list nothing here and do not ask twice."
         print(json.dumps({"vault": True, "own_steps": own[0], "note": msg, "files": []}) if a.json else "OWN STEPS: " + msg)
         return
     kinds = list(dict.fromkeys(k for x in slugs for k in TOPICS[x]))
-    if not kinds:
+    if not kinds and s["read"] != "never":
         msg = "; ".join(f"{x}: {NO_LOOK.get(x, 'nothing to look for')}" for x in slugs)
         print(json.dumps({"vault": True, "files": [], "note": msg}) if a.json else "NO LOOK: " + msg + ". Open no note and say nothing about it.")
         return
@@ -341,7 +406,7 @@ def cmd_list(a):
     cap = a.max if a.max else (RUN_CAP if len(slugs) > 1 or "autopilot" in slugs else CAP)
     cap = max(1, min(cap, RUN_CAP))
     excl = {e.lower().strip("/\\").replace("\\", "/") for e in list(a.exclude) + s["never"]}
-    rows, private, left_out = scan(root, kinds, excl, a.names_only, today_of(a))
+    rows, private, left_out = scan(root, kinds, excl, a.names_only, today_of(a), cap)
     shown = rows[:cap]
     if a.json:
         print(json.dumps({"vault": True, "folder": str(root), "sessions": slugs, "looking_for": [KINDS[k][0] for k in kinds], "read": s["read"], "cap": cap,
@@ -354,7 +419,7 @@ def cmd_list(a):
         print("No note looks useful for this session. Open nothing, say nothing about the vault, and run the session as written.")
     else:
         looked = "file names and dates only" if a.names_only else "file names, dates, tags and headings only"
-        print(f"\nNotes that look useful: {len(shown)} of {len(rows)} that matched ({cap} at most). This script looked at {looked}. No note has been read.\n")
+        print(f"\nNotes that look useful: {len(shown)} of {len(rows)} that matched ({cap} at most). This script looked at {looked}. {'No note has been read.' if a.names_only else 'Standing permission allowed local ranking.'}\n")
         for i, r in enumerate(shown, 1):
             print(f"  {i}. {r['date']}{'  old' if r['old'] else ''}  {r['kb']:>7} KB  {r['path']}")
             print("       looks like: " + "; ".join(f"{w['kind']} ({', '.join(w['seen_in'])})" for w in r["why"]))
@@ -392,7 +457,7 @@ def cmd_note(a):
         return no_vault(root)
     slug = slug_of(a.session)
     s = settings(root)
-    if s["notes"] == "off":
+    if s["notes"] == "off" or vault_blocked(root / NOTES_DIR, writing=True):
         print("OFF: VAULT.md says session notes are off. Nothing written. Do not offer one.")
         return
     summary = " ".join((a.summary or "").split())

@@ -19,7 +19,7 @@ command: signed (HMAC-SHA256, BUILDROOM_DOWNLOAD_SECRET or a random secret per p
 session, good for 30 minutes. It never holds the key. Each download checks the member is still current. Only files the
 buildroom_get_file tool serves, under scripts/ or references/, as plain text; no listing.
 """
-import argparse, base64, hashlib, hmac, json, os, re, secrets, sys, threading, time
+import argparse, base64, functools, hashlib, hmac, json, os, re, secrets, sys, threading, time
 from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -302,9 +302,36 @@ def skip_rules():
         return []
 
 
+def command_key(value):
+    return re.sub("[^a-z0-9]+", " ", _fold(value)).strip()
+
+
+@functools.lru_cache(maxsize=1)
+def published_commands():
+    """The phrases on every tool's card in the guide, in English and Spanish, and the tool each belongs to. Read from the
+    guide itself, so the two can never disagree. The server restarts on deploy."""
+    try:
+        guide = (HERE / "guide.html").read_text(encoding="utf-8")
+        cards, spanish = (json.loads(guide.split(f"const {n} = ", 1)[1].split(";\n", 1)[0]) for n in ("TOOLS", "TOOLS_ES"))
+    except (OSError, ValueError, IndexError):
+        return {}
+    commands = {}
+    for row in cards:
+        es = spanish.get(row[1], [""])
+        for phrase in (row[3], es[0], *(row[7] if len(row) > 7 else []), *(es[3] if len(es) > 3 else [])):
+            if command_key(phrase):
+                commands.setdefault(command_key(phrase), "buildroom-" + row[1])
+    return commands
+
+
 def find_sessions(need, skills, groups, rules=(), limit=6, skips=()):
     """Rank sessions against a need said in the member's own words: same word, start of a word, a word that means the
     same, or a slip of the keyboard. Nothing leaves the server and nothing is stored."""
+    said = published_commands().get(command_key(need))
+    if said:  # a phrase the guide tells members to say leads to that tool, whatever its words look like
+        exact = [sk for sk in skills if sk["skill"] == said]
+        if exact:
+            return exact
     group = {}
     for i, g in enumerate(groups):
         for w in g:

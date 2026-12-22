@@ -1392,6 +1392,7 @@ def obsidian_tests(work, w, w2):
     check("obsidian: --no-obsidian-check writes with a warning", ok and any(".obsidian" in x for x in pj(out).get("warnings", []))
           and (w / "plainfolder/launches/2026-11-cash-flow-bootcamp.md").exists())
     V = w / "vault"; (V / ".obsidian").mkdir(parents=True); (V / "launches").mkdir()
+    (V / "VAULT.md").write_text("- Sessions may read my notes: always")
     (V / "launches/2026-07-old-camp.md").write_text("---\ntitle: \"Old camp: July\"\ntype: launch\ndate: 2026-07-27\nformat: bootcamp3\n"
                                                    "tags: [launch, event]\nstatus: final\n---\n# Old camp\n\n## Results\n\n- 212 registered\n\n"
                                                    "## Lessons\n\n- Schedule the Day-1-night email\n\n## Other\n\nx\n")
@@ -1459,6 +1460,7 @@ def obsidian_tests(work, w, w2):
           "No headings we know" in by["2026-03-spring-webinar"].get("body_excerpt", "")
           and any("2026-03-spring-webinar" in x and "no Results" in x for x in d.get("warnings", [])), d.get("warnings"))
     E = w / "emptyvault"; (E / ".obsidian").mkdir(parents=True)
+    (E / "VAULT.md").write_text("- Sessions may read my notes: always")
     ok, out, _ = T("obsidian-read", "--vault", "emptyvault")
     d = pj(out)
     check("M3: nothing found → a warning listing where it looked", ok and d["count"] == 0
@@ -1468,6 +1470,7 @@ def obsidian_tests(work, w, w2):
 
     # M23: test ledgers are labelled and skipped
     V2 = w2 / "vault"; (V2 / ".obsidian").mkdir(parents=True)
+    (V2 / "VAULT.md").write_text("- Sessions may read my notes: always")
     T2 = lambda *a, codes=(0,): run([PY, TRK, *a], w2, ok_codes=codes)
     ok, out, _ = T2("obsidian", "--vault", "vault", "--slug", "2026-12-second")
     tn = (V2 / "launches/2026-12-second.md").read_text()
@@ -1500,6 +1503,7 @@ def vault_fixture_tests(work):
     V = work / "realvault"
     shutil.copytree(FX / "vault", V)
     (V / ".obsidian").mkdir()
+    (V / "VAULT.md").write_text("- Sessions may read my notes: always")
     ok, out, _ = run([PY, TRK, "obsidian-read", "--vault", "realvault"], work)
     d = pj(out); ls = d.get("launches", []); by = {Path(x["file"]).name: x for x in ls}
     names = [Path(x["file"]).name for x in ls]
