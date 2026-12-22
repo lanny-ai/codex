@@ -53,7 +53,7 @@ Pick the one that shows the headline. It opens the page. Any of them can also be
 | Weekly numbers | `{"block":"scores","scores":[{"name":"On time","now":81,"goal":95,"better":"higher","unit":"%","owner":"Marco","history":[95,null,81]}]}` Oldest week first. |
 | A plan or launch | `{"block":"path","steps":[{"name":"Email the list","on":"2027-02-12","done":true},{"name":"Order clay","on":"2027-02-23","to":"2027-02-26"}]}` Or `"when":"Day 1"` with no date. |
 | A decision | `{"block":"debate","question":"...","voices":[{"who":"The money side","side":"for","says":"..."},{"who":"The team","side":"against","says":"..."}],"verdict":{"call":"...","because":"...","unless":"..."}}` Side `unsure` stands in the middle. Overruled? Add `"decision":{"call":"..."}`. |
-| What customers say | `{"block":"voices","quotes":[{"words":"My stomach drops.","who":"Stylist","source":"call notes, May 3","mark":"stomach drops","theme":"The letter"}]}` Real words only. |
+| What customers say | `{"block":"voices","quotes":[{"words":"My stomach drops.","who":"Stylist","source":"call notes, May 3","mark":"stomach drops","theme":"The letter"}]}` Real words only; `"guess":true` marks one that is not. |
 | What changes | `{"block":"shift","rows":[{"about":"First line","before":"...","after":"..."}]}` |
 | Where you stand | `{"block":"map","across":{"low":"Slow","high":"Fast"},"up":{"low":"Hourly","high":"Fixed"},"points":[{"name":"You","x":8,"y":9,"you":true},{"name":"Big firm","x":2,"y":1}]}` 0 to 10. |
 | What is in an offer | `{"block":"stack","price":795,"layers":[{"obstacle":"We will forget it","name":"Videos","what":"...","worth":120},{"obstacle":"No time","name":"Evening lessons"}]}` `worth` only if it is sold at that price. |
@@ -61,6 +61,12 @@ Pick the one that shows the headline. It opens the page. Any of them can also be
 | How work moves | `{"block":"flow","steps":[{"do":"...","who":"Phone","auto":true,"branch":[{"if":"They answer","steps":[{"do":"...","who":"Jo"}]},{"if":"No answer","ends":true}]},{"do":"...","who":"Jo"}]}` |
 | Ideas compared | `{"block":"spread","try":true,"questions":["Quick","Cheap"],"ideas":[{"name":"...","scores":[4,5]},{"name":"...","scores":[2,null]}]}` 1 to 5, always higher is better, null if unscored. |
 | Amounts side by side | `{"block":"bars","unit":"hours","bars":[{"name":"Billing","value":7.5,"tone":"bad"},{"name":"Texts","value":5.5}]}` |
+| Words a customer will read | `{"block":"preview","screens":[{"kind":"email","from":"...","subject":"...","preview":"...","body":"..."},{"kind":"page","headline":"...","button":"...","parts":[{"title":"...","text":"..."}]}]}` Also `text`, `post`, `ad`, `letter`. In their Brand Kit. A draft until `live` holds a public address. |
+| Follow-up after each no | `{"block":"campaigns","campaigns":[{"name":"...","point":"Did they book?","status":"written","belief":"...","messages":[{"day":0,"kind":"email","name":"..."}],"no":"..."}]}` Status: mapped, written, built, verified, live. |
+| A live call | `{"block":"call","stages":[{"name":"Open","lines":[{"you":"..."},{"note":"Wait."}]},{"name":"Decide","lines":[{"you":"..."}]}],"objections":[{"q":"...","say":"..."}]}` |
+| Proof you may use | `{"block":"proof","stories":[{"who":"...","permission":"named","places":["site","emails"],"words":"..."}]}` |
+| Who someone is | `{"block":"compass","toward":"...","statement":"...","values":["..."],"spark":["..."],"drain":["..."]}` |
+| People you know, warmest first | `{"block":"circle","rings":[{"name":"Past clients","people":[{"name":"..."}]},{"name":"Friends"}]}` |
 
 `"try": true` adds one control. Two on a page at most.
 

@@ -17,7 +17,7 @@ TO MOVE A SCRIPT THAT ALREADY MAKES A PAGE TO THIS LOOK
   2. Build the body from hero(), figs(), moves(), checklist(), pieces(), talk(), answers(), table(), prose() and footer(), and
      return page(title, body, lang, script, css). Its own picture goes in hero(picture=...), its own CSS in css, colors only as
      var(--cyan), var(--red) and the other tokens. For a customer's page pass theme=brand(path) to hero, footer and page.
-  3. To reuse one of the 14 pictures, list the skill in SHOW, import show_page beside the script and call
+  3. To reuse one of the pictures, list the skill in SHOW, import show_page beside the script and call
      x = show_page.picture({"block": "ladder", ...}, lang, today): x["html"] and x["key"] go to hero(), x["css"] and x["script"] to page().
 
 A script takes part by holding these two lines, near the top, after its own imports:
@@ -32,7 +32,9 @@ BASE = Path(__file__).resolve().parent
 START, END = "# BEGIN page look", "# END page look"
 # The skills that carry show_page.py. Add a skill here and rebuild; nothing else hands it over.
 SHOW = ["buildroom-ops-dashboard",
-        "buildroom-boardroom"]
+        "buildroom-boardroom", "buildroom-copy-engine", "buildroom-signature-offer", "buildroom-leadgen", "buildroom-ideal-client-avatar", "buildroom-offer-page-copy", "buildroom-funnel-map",
+        "buildroom-audience-insight", "buildroom-positioning-messaging", "buildroom-decision-machine", "buildroom-lead-capture", "buildroom-offer-deep-dive", "buildroom-sales-script",
+        "buildroom-funnel-scorecard", "buildroom-compass", "buildroom-proof-engine"]
 
 
 def names(src):

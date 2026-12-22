@@ -1,0 +1,13 @@
+{"tool": "Proof Engine", "business": "Harbor & Pine Bookkeeping", "date": "2027-01-12", "tone": "warn",
+ "headline": "Two stories are cleared to use. Neither one is cleared for ads.",
+ "lede": "Five people said something good about you. This is who said yes, and to what.",
+ "picture": {"block": "proof", "stories": [
+  {"id": "P-01", "who": "Rosa Delgado, bakery", "permission": "named", "places": ["site", "emails", "social", "events"], "words": "I used to look at the bank balance and hope. In November I hired my fifth person, and I knew I could.", "result": "Twelve months cleaned in 6 weeks.", "typical": "Most clients take five to seven weeks.", "placed": "Offer page, since January 6", "source": "Email, October 22"},
+  {"id": "P-02", "who": "A landscaping company", "permission": "anonymous", "places": ["site", "emails"], "words": "Found $2,300 I'd billed and never collected.", "result": "$2,300 collected in 3 weeks.", "source": "Text, November 9"},
+  {"id": "P-03", "who": "Marcus Lee, bike shop", "permission": "pending", "places": ["site", "social", "video"], "words": "My tax lady didn't sigh this year.", "disclose": "You swapped work for a tune-up", "source": "Asked January 8. Nudge once on January 15"},
+  {"id": "P-04", "who": "The two Kims, salon", "permission": "no answer", "source": "Asked November 30. You can ask again after 90 days"},
+  {"id": "P-05", "who": "Ida Brandt, dog grooming", "permission": "declined", "source": "Said no on December 3"}]},
+ "sections": [
+  {"block": "moves", "title": "This week", "moves": [{"do": "Ask Rosa about ads.", "why": "Hers is the strongest story you have and she already likes how you used it.", "by": "One text"}, {"do": "Find what most clients collect.", "why": "Until you know, the $2,300 stays out of everything.", "by": "Twenty minutes"}, {"do": "Nudge Marcus. Once.", "why": "After that, silence means leave it.", "by": "January 15"}]},
+  {"block": "copy", "title": "Send this to Rosa yourself", "intro": "You press send, not us.", "pieces": [{"kind": "text", "name": "Asking about ads", "when": "Today", "body": "Rosa, people keep telling me your story is the one that made them call. Would you be okay with me using the same words in a small online ad? Yes or no is fine, and you'd see it first. You can change your mind any time."}]}],
+ "foot": "Only what the client agreed to, in writing. An invented business, made up to show this page."}

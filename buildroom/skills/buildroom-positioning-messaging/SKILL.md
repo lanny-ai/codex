@@ -65,11 +65,13 @@ Quality bar: every claim specific, verifiable, and genuinely absent from the alt
 ### Phase 6 — Deliverable + Business File update
 
 1. Assemble the **complete Messaging Bible** and tell the member to save it as its own document.
-2. Update the Business File per the protocol:
+2. **Make the page.** Read `references/page-guide.md` and build `Positioning Page.html`. The picture is `map`: the member and the real alternatives their clients named, "doing nothing" included, on the two differences that decide it. `basis` says what the placing rests on. It is a judgment, never a measurement.
+   - Sections: `copy` for the value proposition, the tagline and the positioning statement; `shift` with `"before": "Not for you if"` and `"after": "For you if"`; `table` for the claims and whether a competitor could say them; `text` for the belief to move, and how sure the market reading is. In a chat with no folder, give the text as before.
+3. Update the Business File per the protocol:
    - **§4 Positioning & Messaging** — competitive alternative, category, core differentiator, positioning statement, value prop, tagline, villain statement, for/not-for top 3s, unfair advantage, market sophistication (stage and evidence), the belief to move, link to the Bible (which holds the sales-call story). Status per the inheritance rule.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with the next session, by what the file holds:
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with the next session, by what the file holds:
    - §3 not built yet (the normal case): "Next session: **Signature Offer**. Your offer gets built to match the position you just locked. Bring this file."
    - §3 already built: check that its promise and pitch still agree with the position locked today, and name any line that does not. Then: "Next session: **Offer Page Copy**. Everything you've built so far becomes one page. Bring this file."
 

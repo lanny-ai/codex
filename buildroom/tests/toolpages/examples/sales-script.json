@@ -1,0 +1,22 @@
+{"tool": "Sales Script", "business": "Harbor & Pine Bookkeeping", "date": "2027-01-12", "tone": "calm", "status": "Warm referral, 20 minutes",
+ "headline": "Stay in the mess longer. You've been rushing to the price.",
+ "lede": "Your last three calls got quiet at stage four. That is where most of the new questions are.",
+ "picture": {"block": "call", "stages": [
+  {"name": "Connect", "goal": "They relax. You find out why today.", "tone": "Warm, unhurried.", "lines": [{"you": "Gwen said you bake the best rye in the county. How long have you been at it?"}, {"them": "Six years in March."}, {"you": "And what made this the week to call?"}, {"note": "Let them finish. The first answer is rarely the real one."}]},
+  {"name": "Where they are", "goal": "The facts, without judging any of them.", "tone": "Curious.", "lines": [{"you": "Walk me through what happens to a receipt after someone hands it to you."}, {"you": "And who looks at it after that?"}, {"note": "They may laugh. Laugh with them."}]},
+  {"name": "What hurts", "goal": "They say it. You don't.", "tone": "Slower.", "lines": [{"you": "When you sit down with it on a Sunday, what's that like?"}, {"them": "Honestly? I put it off till ten and then I'm mad at everyone."}, {"you": "Mad at everyone."}, {"note": "Say their words back and wait. Count to four."}]},
+  {"name": "What it costs", "goal": "They hear themselves say what waiting does.", "tone": "Quiet. This is the stage you skip.", "lines": [{"you": "If nothing changes, what does next January look like?"}, {"note": "Do not fill the silence. This is where the last three calls were lost."}, {"you": "And what have you not done because you weren't sure you could afford it?"}, {"them": "I want to hire. I've wanted to for a year."}, {"you": "What would a fifth person change for you?"}]},
+  {"name": "What good looks like", "goal": "They describe it before you do.", "tone": "Lighter.", "lines": [{"you": "Say it's done. It's a Sunday night in March. What are you doing?"}, {"you": "What would you want to know, on one page, on the first of every month?"}]},
+  {"name": "Is it a fit", "goal": "You both decide if there's a next step.", "tone": "Straight.", "lines": [{"you": "From what you've told me, I can help with this, and I'd like to. Do you want to hear how it works?"}, {"you": "I take the box as it is. In ten days you get one page. In six weeks the year is clean and Gwen has it."}, {"note": "Stop there. Let them ask the price."}]},
+  {"name": "Decide", "goal": "Say the hard thing first. Then the price, once.", "tone": "Calm, level.", "lines": [{"you": "You might be thinking this is a lot for someone you met twenty minutes ago."}, {"you": "It's $1,850. Half to start, half when it's done."}, {"note": "Say nothing after the number."}, {"you": "What would you need to know to feel good about starting?"}, {"you": "[A client story goes here, once one says yes to being named]"}]}],
+  "them": "Rosa",
+  "objections": [
+   {"q": "\"That's a lot of money.\"", "say": "It sounds like it has to be worth it from day one. What would it need to do for you to feel like it was?"},
+   {"q": "\"I need to think about it.\"", "say": "Of course. What's the part you'd be thinking about?"},
+   {"q": "\"I tried someone before.\"", "say": "It sounds like that one stung. What did they do that you'd never want again?"},
+   {"q": "\"It's too far gone.\"", "say": "It feels that way in the box. Would it be crazy to let me look at one month?"},
+   {"q": "\"Can you just do my taxes?\"", "say": "Gwen should do those. I'd make her job a two-hour job. Is that what you were hoping for?"}]},
+ "sections": [
+  {"block": "checklist", "title": "Five minutes before", "items": [{"do": "Read what they wrote when they booked"}, {"do": "Put your price on a sticky note", "note": "So you say it once, the same way."}, {"do": "Close your email"}, {"do": "Decide it's fine if this is a no"}]},
+  {"block": "table", "title": "Keep count", "columns": ["Week of", "Booked", "Held", "Said yes", "Where it got hard"], "rows": [["January 12", null, null, null, ""], ["January 19", null, null, null, ""], ["January 26", null, null, null, ""]]}],
+ "foot": "An invented business, made up to show this page."}

@@ -46,15 +46,17 @@ Build `[Niche]_Audience_Playbook.md` in the exact format from the source: method
 ### Phase 3 — Deliverable + Business File update
 
 1. Deliver the playbook. Tell the member to save it as its own document.
-2. Update the Business File per the protocol. §2's language bank has two parts; write to them separately:
+2. **Make the page.** Read `references/page-guide.md` and build `Audience Insight Page.html`. The picture is `voices` with `"try": true` and a `theme` for each: only words read on the page itself or pasted by the member, exact, each with its `source`. The strongest one goes first. A near-verbatim line is `"guess": true` or stays in the playbook.
+   - Sections: `table` for the ranked pains with how often each came up in what was read, `answers` for the objections and what is underneath, `moves` for what to write first, `text` for where it all came from and what could not be read. In a chat with no folder, give the text as before.
+3. Update the Business File per the protocol. §2's language bank has two parts; write to them separately:
    - **§2 · Sourced language** — up to ten phrases, each with a provenance tag: `[client]` for material from the member's own clients or prospects, `[web: short source name]` for research. Exact words, quotation marks, no polishing. A phrase goes here only if you read those exact words on the page itself or in what the member pasted. A search-result summary, a paraphrase, or a "near-verbatim" swipe-file line you cannot find word for word goes under Hypothesis language instead.
    - **§2 · Hypothesis language** — leave whatever was there and label it `[hypothesis]` if it wasn't already. Never promote a hypothesis to sourced.
    - **§2 · Pain stack and top objections** — add sourced items with tags; ask before replacing anything the member wrote by hand.
    - **§2 · Audience Playbook** — the document name.
    - Status: if §2 existed, keep its status but note "language sourced [date]"; if you created it, `provisional`.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Offer the natural next steps from the source, one or two only: turn the content ideas into a calendar (the Lead Gen Machine's Module 4 reads them), or analyze real threads the member pastes.
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Offer the natural next steps from the source, one or two only: turn the content ideas into a calendar (the Lead Gen Machine's Module 4 reads them), or analyze real threads the member pastes.
 
 ## Voice & Style Rules
 

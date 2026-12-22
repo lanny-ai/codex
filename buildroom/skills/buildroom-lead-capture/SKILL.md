@@ -260,6 +260,10 @@ For each traffic source the member identified, create:
 
 Then provide priority build order and quick-clone instructions.
 
+### Phase 5b: See it the way they will
+
+After the copy is approved, read `references/page-guide.md` and build `Lead Capture Preview.html`. The picture is `preview` with three screens in order: the landing page or application (`page`, with its `form` fields, and "Who This Is NOT For" under `not`), the thank-you page (`page`) and the delivery email (`email`). They appear as three phones, in the member's Brand Kit, each marked as a draft. Leave `live` out until the page is public. Slots in brackets stay in the words. Sections: `moves` for the launch steps with their days, `table` for the three metrics. The full copy, the lead magnet and the GHL steps keep their documents. In a chat with no folder, give the text as before.
+
 ### Phase 6 — Business File update
 
 Before closing, follow the protocol's session-end steps:
