@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SK = ROOT / "skills/buildroom-idea-lab"
 KIT, SPEC = SK / "scripts/idea_lab.py", json.loads((SK / "assets/lab.json").read_text())
 RESULTS = []
+NAMED = '<span><b>Dana Reyes</b> · Idea Lab</span>'  # the founder's name, in the bar above the headline
 CLAIMS = [c[0] for c in SPEC["claims"]]
 IDS = [c["id"] for c in SPEC["criteria"]]
 
@@ -421,7 +422,7 @@ def main():
     kf.write_text(json.dumps(tested(2)[0]))
     rc, out, _ = run(w, "sheet", kf)
     page = (w / "IdeaLab/Idea_Lab.html").read_text()
-    check("page: the founder's name is the headline and one next step is on top", rc == 0 and "<h1>Dana Reyes</h1>" in page and page.count("Your next step") == 1 and "Show your one-page promise to real customers" in page)
+    check("page: the headline is where the chosen idea stands, the founder is named above it, and one next step is on top", rc == 0 and NAMED in page and re.search(r"<h1>Recall Rescue (?:has passed \d of 6 small tests|is chosen\. Now it gets tested)\.</h1>", page) and page.count("<h1") == 1 and page.count("Your next step") == 1 and "Show your one-page promise to real customers" in page)
     check("page: the chosen idea comes first, with its score out of 20", page.index("Recall Rescue") < page.index("First 30 Days") and '<span class="badge">Chosen</span>' in page and "<b>17</b><small>out of 20, by your own scores</small>" in page)
     check("page: every claim carries its label", page.count('class="chip observed"') >= 3 and page.count('class="chip hypothesis"') >= 10)
     check("page: the ten questions side by side with totals", all(c["label"] in page.replace("&#x27;", "'") for c in SPEC["criteria"]) and re.sub(r' data-label="[^"]*"', "", page).count("<td><span><b>17</b></span></td><td><span><b>13</b></span></td><td><span><b>12</b></span></td>") == 1
@@ -508,7 +509,7 @@ def main():
         check(f"v1: a file from the earlier version checks clean (version {ver or 'missing'})", rc == 0 and "0 to fix" in out
               and any(l.startswith("LOOK:") and "the sensitivity setting is not set" in l and "(this file is from an earlier version) [ideas[" in l for l in out.splitlines()), out)
     rc, page, _ = page_of(v1())
-    check("v1: the page is still made from an earlier file", rc == 0 and "<h1>Dana Reyes</h1>" in page and "Quick pass" not in page and "Parking lot" not in page)
+    check("v1: the page is still made from an earlier file", rc == 0 and NAMED in page and "Quick pass" not in page and "Parking lot" not in page)
 
     # ---- how sensitive an idea is
     for unset in (lambda i: i.pop("sensitive"), lambda i: i.update(sensitive=[]), lambda i: i.update(sensitive=None)):
@@ -601,7 +602,7 @@ def main():
     rc, out, _ = run(d, "sheet", f)
     page = (d / "IdeaLab/Idea_Lab.html").read_text()
     PAGES.append(page)
-    check("fast: the page is marked as a quick pass", rc == 0 and '<span class="badge quick">Quick pass</span>' in page and '<span class="badge">Chosen</span>' in page)
+    check("fast: the page is marked as a quick pass", rc == 0 and re.search(r'<div class="rough">\s*Quick pass', page) and '<span class="badge">Chosen</span>' in page)
     check("fast: the page lists what was skipped and says nothing was tested", "<h2>Skipped in this quick pass</h2>" in page and all(f"<li>{x}</li>" in page for x in (
         "The problems you have seen yourself", "What would have to be true for this idea to work", "What would make you stop", "A check on whether a wrong answer could hurt someone: Insurance Answers"))
         and "What you have done for work" not in page.split("<h2>Skipped in this quick pass</h2>")[1].split("</section>")[0] and "Nothing here was tested. A quick pass is a first look, not a decision." in page)
@@ -951,7 +952,7 @@ def main():
     check(f"bad data: every value in a full file ({tried // len(WRONG)} places) swapped for {len(WRONG)} wrong ones, and nothing crashes", tried > 3000 and not crashed, (len(crashed), crashed[:4]))
 
     # ---- the page does not scroll sideways, and small costs are shown
-    css = KIT.read_text().split('CSS = """')[1].split('"""')[0]
+    css = KIT.read_text().split('PAGE_CSS = """')[1].split('"""')[0]
     check("page: long unbroken text wraps everywhere, and cards fit a narrow phone", "body{margin:0;overflow-wrap:anywhere;" in css and "minmax(min(290px,100%),1fr)" in css and "grid-template-columns:38px minmax(0,1fr)" in css and ".scroll{overflow-x:auto;" in css)
     rc, page, out = page_of(cost(per_use=0.004, uses_per_month=1000))
     check("cost: a cost under one cent is shown, not rounded to nothing", rc == 0 and "<dt>Cost of one use</dt><dd>$0.004</dd>" in page and "<dt>Left per customer per month, before your own time</dt><dd>$40.00</dd>" in page, out)
@@ -1734,7 +1735,7 @@ def main():
           and '"Build me an app"' in tests_md)
     tree = ast.parse(KIT.read_text())
     used = {n.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for n in node.names} | {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
-    check("idea_lab.py: standard library only, and it never goes online", used <= {"argparse", "functools", "html", "json", "os", "re", "stat", "sys", "datetime", "pathlib"} and "urllib" not in KIT.read_text() and "socket" not in KIT.read_text())
+    check("idea_lab.py: standard library only, and it never goes online", used <= {"argparse", "base64", "colorsys", "functools", "html", "json", "os", "re", "stat", "sys", "datetime", "pathlib"} and "urllib" not in KIT.read_text() and "socket" not in KIT.read_text())
 
     # ---- the fix batch after the second QA report
     # forecasts never ride in on a research row; a promise someone else makes may be reported
@@ -2246,6 +2247,7 @@ def main():
     refs = {n: (SK / "references" / n).read_text(encoding="utf-8") if (SK / "references" / n).is_file() else "" for n in ("idea-method.md", "tests-and-brief.md") + NEW_REFS}
     told = skill + "".join(refs.values())
     script = KIT.read_text(encoding="utf-8")
+    mine_only = re.sub(r"(?ms)^# BEGIN page look$.*?^# END page look$", "", script)  # the shared page look is held to these rules by its own suite
     check("skill: the five new reference files exist and the session names each one", all(refs[n] and f"`references/{n}`" in skill for n in NEW_REFS), [n for n in NEW_REFS if not refs[n] or f"`references/{n}`" not in skill])
     check("skill: nothing but references, scripts and assets inside it", sorted(x.name for x in SK.iterdir()) == ["SKILL.md", "assets", "references", "scripts"] and not any(x.is_dir() for sub in ("references", "scripts", "assets") for x in (SK / sub).iterdir()))
     commands = sorted(c for c in re.findall(r'\(?"(\w+)", cmd_\w+\)', script) + re.findall(r'add_parser\("(\w+)"\)', script))
@@ -2316,7 +2318,7 @@ def main():
     check("no market size or revenue projection language in the tool, outside the lines that hold the refusal rules", not F11.search(told + json.dumps(SPEC)) and not in_script, (F11.findall(told), in_script))
     check("no em or en dash in the session or any hand-written reference file", not re.search(r"[–—]", told), [n for n, b in refs.items() if re.search(r"[–—]", b)])
     check("the only dashes in the script are in the rule that refuses them", len(re.findall(r"[–—]", script)) == 2 and 'DASH = re.compile("[–—]")' in script)
-    check("American English in what the member reads", not re.search(r"\b(?:full stop|colour|organis|realis|recognis|programme|whilst|favour|behaviour|centre|judgement|learnt|enquir|licence)\w*", told + script + json.dumps(SPEC), re.I))
+    check("American English in what the member reads", not re.search(r"\b(?:full stop|colour|organis|realis|recognis|programme|whilst|favour|behaviour|centre|judgement|learnt|enquir|licence)\w*", told + mine_only + json.dumps(SPEC), re.I))
     check("idea_lab.py: no way to go online or to run another program", not any(x in script for x in ("http.client", "requests", "subprocess", "urllib", "socket")))
     hk = ready_file(kits=kits())
     rc, out, files, d, f, _ = handed(hk)
@@ -2497,7 +2499,7 @@ def main():
         (outside / "page.txt").write_text("victim")
         (home / "Idea_Lab.html").symlink_to(outside / "page.txt")
         rc, out, err = run(d, "sheet", f)
-        check("links: a link standing where the page goes is replaced by the page, and what it pointed at is left alone", rc == 0 and (outside / "page.txt").read_text() == "victim" and not (home / "Idea_Lab.html").is_symlink() and "<h1>Dana Reyes</h1>" in (home / "Idea_Lab.html").read_text(), out + err)
+        check("links: a link standing where the page goes is replaced by the page, and what it pointed at is left alone", rc == 0 and (outside / "page.txt").read_text() == "victim" and not (home / "Idea_Lab.html").is_symlink() and NAMED in (home / "Idea_Lab.html").read_text(), out + err)
         d, f, home, outside = planted()
         (home / "kits").symlink_to(outside, target_is_directory=True)
         rc, out, err = run(d, "kit", f)
@@ -2749,7 +2751,7 @@ def main():
 
     # ---- UX-14 and PROD-6: every line starts with one of a fixed set of labels, and carries its place in the file
     kinds = json.loads(run(w, "catalog")[1])["line_kinds"]
-    check("labels: the catalog lists the labels a line can start with", kinds == ["founder", "idea", "research", "chosen", "parked", "kits", "tests", "interview", "decision", "brief", "file"] and kinds == list(mod.KINDS))
+    check("labels: the catalog lists the labels a line can start with", kinds == ["founder", "idea", "research", "chosen", "parked", "kits", "tests", "interview", "decision", "brief", "file"] and kinds == list(mod.LINE_KINDS))
     NAME = "Zed: the FIX: machine [x]"
     noisy = ready_file(kits=kits(demand__promise="Double your bookings", interviews__outreach="", price__say=7), mode="fast", path="odd",
                        history=[dict(date="2026-01-05", event="checkin", note="Guaranteed income")], parked=[dict(name=NAME, reason="", date=today, idea=idea(NAME, [1] * 10, customer="A market size of 2 billion"), was_chosen=False)])
@@ -2899,15 +2901,15 @@ def main():
 
     # ================================================================ the second fix batch after the four reviews (pages, sharing, set aside, the suite itself)
     # ---- UX-13, UX-12: the label styles are real, and nothing a member has to read is small
-    all_css = {name: src.split(name + ' = """')[1].split('"""')[0] for name in ("CSS", "KIT_CSS", "PROMISE_CSS")}
+    all_css = {name: src.split(name + ' = """')[1].split('"""')[0] for name in ("PAGE_CSS", "KIT_CSS", "PROMISE_CSS")}
     check("css: no font shorthand that a browser throws away", not any(re.search(r"font:[^;}]*inherit", c.replace("font:inherit;", "")) for c in all_css.values()), [re.findall(r"font:[^;}]*inherit", c) for c in all_css.values()])
-    check("css: labels, chips, badges and the kicker are 14px bold", all(re.search(sel + r"\{[^}]*font-weight:700;font-size:14px;line-height:1\.[23]", all_css["CSS"]) for sel in (r"\.kicker", r"\.next b", r"\.badge", r"dt", r"\.chip", r"\.state"))
+    check("css: labels, chips and badges are 14px bold, on the page and on the kits", all(re.search(sel + r"\{[^}]*font-weight:700;font-size:14px;line-height:1\.[23]", all_css["PAGE_CSS"]) for sel in (r"\.next b", r"\.badge", r"dt", r"\.chip", r"\.state"))
           and "font-weight:700;font-size:14px;line-height:1.3" in all_css["KIT_CSS"])
     sizes = [float(x) for c in all_css.values() for x in re.findall(r"font-size:(\d+(?:\.\d+)?)px", c)]
-    check("css: no size under 14px anywhere, and 14px is always a bold label: everything else a member reads is 16px or more", min(sizes) == 14 and "small{font-size:16px}" in all_css["CSS"]
+    check("css: no size under 14px anywhere, and 14px is always a bold label: everything else a member reads is 16px or more", min(sizes) == 14 and "small{font-size:16px}" in all_css["PAGE_CSS"]
           and all(re.search(r"font-weight:700;[^}]*font-size:14px|font-size:14px;[^}]*font-weight:700|\.(?:bar|field) b\{[^}]*font-size:14px|thead th\{[^}]*font-size:14px;font-weight:700", rule)
                   for c in all_css.values() for rule in re.findall(r"[^{}]+\{[^}]*font-size:14px[^}]*\}", c)), sorted(set(sizes)))
-    check("css: every link, summary and jump link is 44px tall or more, with 8px between", all(x in all_css["CSS"] for x in ("nav.jump a{display:inline-flex;align-items:center;min-height:44px", ".ladder p a{display:inline-flex;align-items:center;min-height:44px",
+    check("css: every link, summary and jump link is 44px tall or more, with 8px between", all(x in all_css["PAGE_CSS"] for x in ("nav.jump a{display:inline-flex;align-items:center;min-height:44px", ".ladder p a{display:inline-flex;align-items:center;min-height:44px",
           ".go a{display:inline-flex;align-items:center;min-height:44px", "gap:8px 18px", "details.fold summary{cursor:pointer;font-weight:600;padding:11px 0;line-height:22px}", "ul.found a{color:var(--mute);display:inline-block;padding:10px 0}"))
           and ".back a,a.open{display:inline-flex;align-items:center;min-height:44px" in all_css["KIT_CSS"])
 
@@ -2968,7 +2970,7 @@ def main():
     check("page: once an idea is chosen, the choice and the tests come before the ideas, and the other ideas fold away", page.index('<section id="choice">') < page.index('<section id="tests">') < page.index('<section id="ideas">') < page.index('<section id="scores">')
           and '<details class="fold others"><summary>The 2 other ideas you compared it with</summary>' in page and page.index("Recall Rescue</h3>") < page.index('<details class="fold others">') < page.index("First 30 Days</h3>")
           and '<div class="paper-only"><p class="foldhead">The 2 other ideas you compared it with</p><div class="ideas"><article class="idea">' in page
-          and "details.fold{display:none}.paper-only{display:block}" in page.split("@media print")[1] and ".paper-only{display:none}" in page.split("@media print")[0])
+          and "details.fold{display:none}.paper-only{display:block}" in all_css["PAGE_CSS"].split("@media print")[1] and ".paper-only{display:none}" in all_css["PAGE_CSS"].split("@media print")[0] and all_css["PAGE_CSS"].strip() in page)
     check("page: links under the next step jump to each part", '<nav class="jump" aria-label="On this page">' in page and all(f'<a href="#{x}">' in page and f'<section id="{x}">' in page for x in ("choice", "tests", "ideas", "scores"))
           and page.index("Your next step") < page.index('<nav class="jump"') < page.index("<section"))
     check("page: one main landmark, one h1, and headings in order", page.count("<main") == 1 and page.count("<h1") == 1 and "<h4" not in page and page.index("<h1") < page.index("<h2") < page.index("<h3"))
@@ -2982,7 +2984,7 @@ def main():
     rc, page, _ = page_of(tested(2)[0])
     check("page: no link to a kit that was never made", rc == 0 and "Open the kit" not in page and "Open your promise page" not in page)
     check("page: print keeps headings with what follows, prints the closing note in black on white, and lays the ideas out one under another",
-          all(x in all_css["CSS"] for x in ("h2,h2+p.sub,h3,.foldhead{break-after:avoid}", ".note{background:#fff;color:#000;border:1px solid #000}", ".ideas{display:block}", "footer{break-before:avoid")))
+          all(x in all_css["PAGE_CSS"] for x in ("h2,h2+p.sub,h3,.foldhead{break-after:avoid}", ".note{background:#fff;color:#000;border:1px solid #000}", ".ideas{display:block}", "footer{break-before:avoid")))
     stopped_page = page_of(dict(tested(3)[0], decision=dict(call="stop", reason="Nobody acted.")))[1]
     check("page: a stopped idea is marked stopped in the table too, and no test says you are here", "<span>stopped</span>" in stopped_page and "You are here" not in stopped_page and "aria-current" not in stopped_page)
 
@@ -3010,7 +3012,7 @@ def main():
 
     # ---- UX-7, UX-28: the promise page still works on paper and with no mail app
     check("promise page: the target of the button is printed under it as plain text, and it is exactly the target", '<p class="target onpaper">https://example.com/pilot</p>' in promise and promise.count("<a ") == 1
-          and ".onpaper{display:none}" in promise and "@media print{" in promise and ".onpaper{display:block}" in promise.split("@media print{")[1])
+          and ".onpaper{display:none}" in promise and "@media print{" in promise and ".onpaper{display:block}" in promise.split("@media print{")[-1])
     (rc, out), (rc2, out2), d, made = kitted(demand__cta_target="dana@example.com", demand__promise="Your list, worked: by hand & on time? Yes <b>", **{"demand__from": "Dana Reyes, Reyes Front Desk Help, Tulsa"})
     page = (d / "IdeaLab/promise/index.html").read_text(encoding="utf-8") if rc2 == 0 else ""
     check("promise page: an email target shows the address in plain sight, and the email opens with the headline as its subject, strictly encoded", '<p class="target">dana@example.com</p>' in page and page.count("<a ") == 1
@@ -3090,7 +3092,7 @@ def main():
     check("skill: the voice rule, and no sentence that reads as a verdict", "Never relay a `FIX` or `LOOK` line word for word" in skill and "Say what needs doing kindly, in your own words" in skill
           and "the more detail you give, the better the ideas fit you" in skill and "thin answers give thin ideas" not in told.lower() and "the more detail you give, the better the ideas fit you" in refs["idea-method.md"])
     reading = skill.split("## Reading what the script prints")[1].split("## Which way in")[0] if "## Reading what the script prints" in skill else ""
-    check("skill: explains the line format, the fixed labels, the RUN line and what 'and N more' means", "`FIX:  <label>: <what is wrong> [<place in lab.json>]`" in reading and all(f"`{x}`" in reading for x in mod.KINDS)
+    check("skill: explains the line format, the fixed labels, the RUN line and what 'and N more' means", "`FIX:  <label>: <what is wrong> [<place in lab.json>]`" in reading and all(f"`{x}`" in reading for x in mod.LINE_KINDS)
           and "`RUN:`" in reading and "Never read it to the member" in reading and "and N more to fix. They are listed once these are done." in reading and "Fix the ones shown, run `check` again" in reading and "`line_kinds`" in reading)
     check("skill: says what the exit codes mean", "`check`, `checkin` and `deepen` end with exit code 1 when any `FIX` line remains" in reading and "Exit code 1 is never a crash" in reading
           and "It ends with exit code 1 when something must be fixed: the entry was still written." in skill)
@@ -3106,7 +3108,7 @@ def main():
           and not any("kits_for" in x or "brief_for" in x for x in refs.values()))
     check("skill: selfcheck is the first thing to run after saving the script", "the first thing you run is `idea_lab.py selfcheck`" in skill and "Python 3.8 or later" in skill)
     close = skill.split("### Close")[1].split("## The commands")[0]
-    check("skill: under Close, the only labels to count lines under, and never a name or a member's word", all(f"`{x}`" in close for x in mod.KINDS) and "Send labels and numbers only." in close
+    check("skill: under Close, the only labels to count lines under, and never a name or a member's word", all(f"`{x}`" in close for x in mod.LINE_KINDS) and "Send labels and numbers only." in close
           and "Never send a name, an idea, a quote or any other word the member or anyone else wrote" in close)
     check("skill: the things an assistant had to guess are stated", all(x in skill for x in ("keyed by those ids", "Take the ids from `catalog`", "under the same claim name", "Five brief fields are lists: `first_value_journey`, `smallest_version`, `out_of_scope`, `acceptance_tests`, `stop_conditions`",
                                                                                                "`hours_each` is text", "`customer` is the narrow kind of customer in a few words", "one link (https, or http)", "`customers_reachable` starts empty"))
@@ -3117,7 +3119,7 @@ def main():
     check("tests guide: a test that fell short is recorded, not refused", "A test marked done that does not meet its bar is refused" not in told and "\"0 of 14 acted\" is accepted" in refs["tests-and-brief.md"])
 
     # ---- PROD-13: every pattern says what it is for
-    code = src.split("\n")
+    code = re.sub(r"(?ms)^# BEGIN page look$.*?^# END page look$", "", src).split("\n")  # the shared page look has its own suite
     bare = [l[:50] for n, l in enumerate(code) if re.match(r"[A-Z_]+ = re\.compile\(", l) and "  # " not in l and not code[n - 1].startswith("#")]
     inline = [l.strip()[:60] for l in code if l.startswith(" ") and re.search(r"\bre\.(?:compile|match|search|sub|split|fullmatch|findall)\(r?\"", l) and "  # " not in l and '"""' not in l]
     check("script: every named pattern has a line saying what it is for, and so has every pattern written in place", not bare and not inline, (bare, inline))
