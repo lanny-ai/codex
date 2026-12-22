@@ -8,7 +8,7 @@ videos/2026-10-install-explainer/      (or ads/2026-10/video/ when the Ad Studio
   footage/                 the member's takes and screen recordings
   broll/                   prompts (*.prompt.txt) and generated shots
   cards/                   end and title cards per ratio (render_static.mjs)
-  brand/                   logo, fonts (TTF/OTF for captions), music and its licence
+  brand/                   logo, fonts (TTF/OTF for captions), music and its license
   edit.json · transcript.json · videos.json · prices.json · jobs.json
   project.json             the ledger
   renders/                 cuts, finals, voice stem, SRT, assembly report
@@ -60,11 +60,11 @@ The builder marks the folder it makes with a small `.kit-type` file (`video`). `
 
 The kit also checks that each video it ships is the file that was reviewed. The ledger keeps a checksum of every recorded render. If a file changed since then (a new cut, new captions, even under the same name), the kit refuses that video: record it again with `ledger.py ad --renders …`, review it again, and ask the member to watch and approve it again. For a ledger from before checksums, the kit still builds and lists those videos under "Before upload".
 
-A `--preview` kit is labelled `NOT-READY.txt` and is never handed over as ready.
+A `--preview` kit is labeled `NOT-READY.txt` and is never handed over as ready.
 
 ## The Business File
 
-- **§19 Video** — playbooks run (with dates), footage and video library locations, the video brand kit (intro cue, end card, caption template or style, music source and licence), consent status (likeness, voice, twin), the content series (pillars, cadence, platform, volume mode), last delivered (title, playbook, date), results to watch.
+- **§19 Video** — playbooks run (with dates), footage and video library locations, the video brand kit (intro cue, end card, caption template or style, music source and license), consent status (likeness, voice, twin), the content series (pillars, cadence, platform, volume mode), last delivered (title, playbook, date), results to watch.
 - **Proof playbook** → a §18 proof vault entry per consented testimonial (P-ID, type, verbatim line, name as consented, source, date, consent).
 - **Content playbook** → the §14 content line (platform, cadence, type, calendar location).
 - **Sales playbook** → the §5 page reference (video embedded on the offer page) or §15 (the prospect video in the sales process).

@@ -22,6 +22,7 @@ measured by, and which hat the owner hands off first.
   blueprint.py maturity                                a five-step read of how owner-dependent the business is
   blueprint.py review --kpi KPI-03 --value 0.18 [--cause data|target|system|training|resources|person --ruled-out …] [--note …]
   blueprint.py render [--replace]                      org chart, a contract per position, KPI definitions, scorecard
+  blueprint.py page [--business "Name"] [--language en|es]   the chart, the hand-off and the numbers as one page to look at
   blueprint.py report
 
 Every command takes --folder (default ./blueprint) and --today YYYY-MM-DD. JSON on stdout; exit 0 ok, 1 refused.
@@ -388,7 +389,7 @@ def position_text(a, d, current=None):
         weak = [x for x in acc if VAGUE.search(x) or words(x) < 5 or real_words(x) < 4]
         if weak:
             refuse("these read as tasks or vague help, not results the position owns: " + " | ".join(weak) +
-                   ". Write the outcome and how anyone would know it happened, e.g. \"Every new enquiry gets a reply within one working day\"")
+                   ". Write the outcome and how anyone would know it happened, e.g. \"Every new inquiry gets a reply within one working day\"")
         out["accountabilities"] = acc
     for flag, key in (("may", "may"), ("needs_approval", "needs_approval"), ("sop", "sops"), ("gets_from", "gets_from"),
                       ("gives_to", "gives_to"), ("daily", "daily"), ("weekly", "weekly"), ("monthly", "monthly")):
@@ -861,6 +862,84 @@ def cmd_render(a):
                     "render again; keep your own notes in a separate file. A position contract is not an employment contract"}
 
 
+PAGE_WORDS = {"en": dict(tool="Company Blueprint", you="You", hold="You sit in {a} of {b} seats.", hold1="You sit in one of {b} seats.", none="You do not sit in any of these {b} seats.", open1=" One is empty.", openn=" {n} are empty.", nopos="Not written up yet",
+                          first="Hand this off first: {x}", rank="Your hours, by hat", rank_i="Your own numbers. The one to hand off first is not always the longest: it is the one that is long, easy to teach and already written down.", hours="hours a week", nums="What each seat answers for", nums_i="Only numbers from your own records. Nothing here is an industry figure.",
+                          day="a day", week="a week", month="a month", quarter="a quarter", year="a year", per="Counted once {p}", fix="Before this is complete", left="{n}",
+                          steps={"write it down first": "Write it down first, one procedure at a time.", "say what makes it owner-only": "Say what makes it yours alone: skill, trust or habit.", "ready to hand off": "It is ready: a position contract, its procedures, a scorecard, then training."}, says="Next: say \"write an SOP.\"", bring="Bring this week's numbers and say \"review my numbers.\"", unranked="Not ranked yet", missing="Hours, teachable or written-down is missing for: {x}.",
+                          lv={1: "In your head", 2: "Partly written down", 3: "Defined", 4: "Managed", 5: "Runs without you in one seat"}, level="Where the business is", ofn="{a} of 5", ours="our own five-step read, not a standard"),
+              "es": dict(tool="Plano de la empresa", you="Tú", hold="Ocupas {a} de {b} puestos.", hold1="Ocupas uno de {b} puestos.", none="No ocupas ninguno de estos {b} puestos.", open1=" Uno está vacante.", openn=" {n} están vacantes.", nopos="Todavía sin describir",
+                         first="Delega esto primero: {x}", rank="Tus horas, por función", rank_i="Son tus propios números. Lo primero que conviene delegar no siempre es lo más largo: es lo que toma muchas horas, se enseña fácil y ya está escrito.", hours="horas por semana", nums="Por qué responde cada puesto", nums_i="Solo números de tus registros. Aquí no hay cifras de la industria.",
+                         day="al día", week="a la semana", month="al mes", quarter="al trimestre", year="al año", per="Se cuenta una vez {p}", fix="Antes de darlo por completo", left="Puntos abiertos: {n}. Di \"revisa si mi plano está completo\" y los vemos uno por uno.",
+                         steps={"write it down first": "Primero escríbelo, un procedimiento a la vez.", "say what makes it owner-only": "Di por qué solo lo haces tú: habilidad, confianza o costumbre.", "ready to hand off": "Está listo: contrato del puesto, sus procedimientos, sus números y la capacitación."}, says="Sigue: di \"escribe un procedimiento\".", bring="Trae los números de esta semana y di \"revisa mis números\".", unranked="Sin ordenar todavía", missing="Falta horas, enseñable o escrito en: {x}.",
+                         lv={1: "En tu cabeza", 2: "Escrito en parte", 3: "Definido", 4: "Administrado", 5: "Un puesto funciona sin ti"}, level="Dónde está el negocio", ofn="{a} de 5", ours="una lectura nuestra de cinco pasos, no un estándar")}
+
+
+def cmd_page(a):
+    """The blueprint as one page: the chart, the hand-off ranking and the numbers, drawn from blueprint.json."""
+    d = load(a)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import show_page as sp
+    except ImportError:
+        refuse("show_page.py has to be in the same folder as blueprint.py. Save it there from this session's files, then run this again")
+    lang, t = a.language, PAGE_WORDS[a.language]
+    if not d["functions"] and not d["positions"]:
+        refuse("nothing to draw yet; list the functions first (function add)")
+    who = lambda x: t["you"] if is_owner(x) else str(x or "").strip()                   # an empty seat stays empty
+    gone = lambda x: not x or bool(re.fullmatch(r"(?:open|vacant|nobody|no one|none|empty|unfilled|tbd|vacante|nadie)", x.strip(), re.I))
+    seats, name, used = [], {}, set()
+    for p in d["positions"]:
+        n = p["title"][:76]
+        while n.lower() in used:
+            n = f"{n[:70]} ({p['id'][-2:]})" if not n.endswith(")") else n + "'"
+        used.add(n.lower())
+        name[p["id"]] = n
+    top = next((p for p in d["positions"] if not p.get("reports_to")), None)
+    for p in d["positions"]:
+        h = p.get("held_by", "")
+        seats.append(dict({"name": name[p["id"]], "does": [x[:158] for x in p.get("accountabilities", [])[:4]]}, **({} if gone(h) else {"who": who(h)[:78]}), **({"under": name[p["reports_to"]]} if p.get("reports_to") in name else {})))
+    seated = {p["function"] for p in d["positions"]}
+    for f in d["functions"]:
+        if f["key"] not in seated and f["name"].lower() not in used:
+            used.add(f["name"].lower())
+            seats.append(dict({"name": f["name"][:78], "does": [t["nopos"]]}, **({} if gone(f.get("covered_by")) else {"who": who(f["covered_by"])[:78]}), **({"under": name[top["id"]]} if top else {})))
+    seats = seats[:40]
+    mine, empty = sum(1 for s in seats if s.get("who") == t["you"]), sum(1 for s in seats if not s.get("who"))
+    head = (t["none"] if not mine else t["hold1"] if mine == 1 else t["hold"]).format(a=mine, b=len(seats)) + (t["open1"] if empty == 1 else t["openn"].format(n=empty) if empty else "")
+    fix, _ = checks(d, find_business_file(a))
+    secs = []
+    if any(is_owner(f.get("covered_by")) for f in d["functions"]):
+        ho = cmd_handoff(a)
+        if ho["rank"]:
+            best = ho["rank"][0]
+            secs.append({"block": "moves", "title": t["first"].format(x=best["function"])[:140], "moves": [{"do": next(v for k, v in t["steps"].items() if best["first_step"].startswith(k)), "why": t["says"] if best["documented"] <= 2 else ""}]})
+            if len(ho["rank"]) > 1:
+                secs.append({"block": "bars", "title": t["rank"], "intro": t["rank_i"], "unit": t["hours"], "bars": [dict({"name": r["function"][:88], "value": r["hours_a_week"]}, **({"tone": "good"} if r is best else {})) for r in ho["rank"][:16]]})
+        if ho["not_ranked"]:
+            secs.append({"block": "text", "title": t["unranked"], "text": t["missing"].format(x=", ".join(ho["not_ranked"]))})
+    rows = []
+    for k in d["kpis"][:15]:
+        got = [r["value"] for r in sorted((r for r in d["reviews"] if r["kpi"] == k["id"]), key=lambda r: r["date"])][-26:]
+        got = ([k["baseline"]] if k.get("baseline") is not None else []) + got
+        seat = next((p for p in d["positions"] if p["id"] == k["position"]), None)
+        rows.append(dict({"name": k["name"][:88], "note": t["per"].format(p=t[k["period"]])}, **({"history": got, "now": got[-1]} if got else {}), **({"goal": k["target"], "better": "higher" if k["direction"] == "up" else "lower"} if k.get("target") is not None else {}), **({"owner": name[seat["id"]][:58]} if seat else {})))
+    if rows:
+        secs.append({"block": "scores", "title": t["nums"], "intro": t["nums_i"], "scores": rows})
+    if fix:
+        plain = [re.sub(r"\bPOS-\d+ ", "", x).replace("KPIs", "measures").replace("KPI-", "measure ") for x in fix[:20]]
+        secs.append({"block": "text", "title": t["fix"], "text": "\n".join(f"- {x[0].upper()}{x[1:]}." for x in plain) if lang == "en" else t["left"].format(n=len(fix))})
+    lv = cmd_maturity(a)["level"]
+    page = {"tool": t["tool"], "business": (a.business or t["tool"])[:90], "language": lang, "date": str(day(a)), "headline": head, "tone": "warn" if empty else "calm",
+            "lede": (d["aim"].get("objective") or {}).get("text", "")[:598] if isinstance(d["aim"].get("objective"), dict) else "",
+            "figures": [{"label": t["level"], "value": t["lv"][lv], "note": f'{t["ofn"].format(a=lv)}, {t["ours"]}'}], "picture": {"block": "seats", "seats": seats}, "sections": secs, "foot": t["bring"]}
+    bad, _ = sp.check(page)
+    if bad:
+        refuse("blueprint.json holds something this page cannot show: " + "; ".join(bad))
+    out = folder(a) / "Company Blueprint.html"
+    write_atomic(out, sp.build(page))
+    return {"ok": True, "page": str(out), "headline": head, "note": "drawn from blueprint.json. To change it, change the function, position or measure and make it again"}
+
+
 def cmd_report(a):
     d = load(a)
     fix, watch = checks(d, find_business_file(a))
@@ -893,6 +972,7 @@ def main():
     for n in ("init", "prefill", "check", "handoff", "maturity", "report"):
         p(n)
     p("render").add_argument("--replace", action="store_true")
+    x = p("page"); x.add_argument("--business"); x.add_argument("--language", choices=["en", "es"], default="en")
     x = p("aim"); x.add_argument("--key", required=True); x.add_argument("--text"); x.add_argument("--text-file")
     x.add_argument("--from"); x.add_argument("--draft", action="store_true")
     x = p("confirm"); x.add_argument("--keys"); x.add_argument("--all", action="store_true"); x.add_argument("--by", required=True)

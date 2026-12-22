@@ -1,0 +1,5 @@
+Date,Time,Time Zone,Category,Item,Qty,Price Point Name,SKU,Modifiers Applied,Gross Sales,Discounts,Net Sales,Tax,Transaction ID,Payment ID,Event Type,Customer Name
+2026-11-02,10:00:00,Central Time (US & Canada),Gifts,Candle,2.0,Regular,00042,,$40.00,-$4.00,$36.00,$2.97,FAKE1,P1,Payment,Pat Example
+2026-11-03,10:00:00,Central Time (US & Canada),Gifts,Candle,-1.0,Regular,00042,,-$20.00,$0.00,-$20.00,-$1.65,FAKE2,P2,Refund,
+2026-11-04,10:00:00,Central Time (US & Canada),Gifts,Candle,3.0,Regular,00042,,$60.00,$0.00,$60.00,$4.95,FAKE3,P3,Payment,
+2026-11-04,11:00:00,Central Time (US & Canada),Gifts,Greeting card,5.0,Regular,00007,,$25.00,$0.00,$25.00,$2.06,FAKE4,P4,Payment,

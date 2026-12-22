@@ -242,7 +242,7 @@ footer a{color:var(--gold2)}
   <ol>
     <li>Open <code>guide.aimomentumlabs.com/join</code> in the browser. For a member who reads Spanish, open <code>guide.aimomentumlabs.com/join?lang=es</code>.</li>
     <li>Type the member's name and the email they use for the Build Room, as they say them. Type the code the page asks for as the member reads it to you, with no blank space before or after it.</li>
-    <li>Press <b>Get my link</b>. The link appears farther down the same page with a <b>Copy link</b> button. The page shows it once, so press <b>Copy link</b> straight away.</li>
+    <li>Press <b>Get my link</b>. The link appears farther down the same page with a <b>Copy link</b> button. The page shows it once, so press <b>Copy link</b> right away.</li>
     <li>If the page says the request is waiting for the Build Room team, stop here. Tell the member to come back later and enter the same email. The team may also email the link.</li>
     <li>If the page says they already have a link, their old link still works. Ask where they kept it. Ask for a new one only if the member says the old one is lost and says yes, because a new link switches the old one off.</li>
     <li>If the member says the team emailed their link, open their mail, find only that message (its subject is "Your Build Room OS link") and open no other mail. Select the link text itself and copy it. Do not use <b>Copy link address</b>: it can add a Google address in front, and then the connector will not work.</li>
@@ -435,12 +435,26 @@ const SKY = [
   "Before the dossier is published at its private address, and before its link is sent to anyone.",
   "Never call, message or submit a form to the business to test it. Never post, reply to a review or change a listing. Never copy a picture from a Google profile or a review site. Never send the member's worksheet to the owner."],
  ["never-miss-a-lead","Never Miss a Lead","Never miss a lead",
-  "The owner, their business hours, and how calls and web enquiries reach them today.",
+  "The owner, their business hours, and how calls and web inquiries reach them today.",
   ["Relay. The owner hears each message read back and changes it until they would say it themselves.",
    "Open the setup page it builds. If the session offers to load the messages into GoHighLevel, read the plan and type the member's answer.",
    "After a yes, follow the page's setup steps in GoHighLevel, then run the page's test with the member."],
   "Before anything is switched on, and before the test sends a text.",
   "Never switch on an automation without a yes. Never text a customer. The owner records the voicemail greeting in their own voice."],
+ ["cash-check","Cash Check","Check my cash",
+  "The owner, signed in to their bank's website, and their register or bookkeeping site if they use one.",
+  ["Relay. The owner answers each question about money themselves.",
+   "Once the owner has signed in, help find the account's activity page and download the last three months as CSV or Excel into the Build Room folder.",
+   "Open the page it builds in the browser, and print it if the owner asks."],
+  "Before any file is downloaded from the bank, and before anything is printed.",
+  "Never type a bank password or a code. Never move money, pay a bill, open a card or accept an offer of a loan or an advance. Never read an account number aloud or copy one anywhere."],
+ ["margin-check","Margin Check","Check my margins",
+  "Last month's item sales from the register, and the latest supplier invoices.",
+  ["Relay. The owner says what they pay for each item and who does the work.",
+   "After the owner has signed in, download the item sales report and the item list from Square, Shopify, Clover, Lightspeed or QuickBooks into the Build Room folder.",
+   "Open the page it builds. If the owner decides on a new price, open the item in the register for them to change, one item at a time."],
+  "Before each download, and before every single price is saved in the register or on the website.",
+  "Never change a price the owner has not said out loud. Never add a card fee or a surcharge. Never open a customer's or an employee's record."],
  ["bring-them-back","Bring Them Back","Bring them back",
   "A list of past customers who agreed to hear from the business.",
   ["Relay, and open the page that shows the year of messages.",
@@ -758,7 +772,7 @@ function setLang(lang, remember){
 $("lang").addEventListener("click", e => { const b = e.target.closest("button[data-lang]"); if (b && b.dataset.lang !== LANG) setLang(b.dataset.lang, true); });
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-copy]"); if (!b) return;
-  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); } catch (err) { return; }
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); } catch (err) { prompt(LANG === "es" ? "Copia este texto:" : "Copy this text:", $(b.dataset.copy).textContent); return; }
   b.classList.add("done"); b.textContent = T[LANG].copied;
   setTimeout(() => { b.classList.remove("done"); b.textContent = T[LANG].copy; }, 1600);
 });

@@ -1,6 +1,6 @@
 # Never Miss a Lead: writing the replies
 
-A local business loses enquiries in three places: the phone rings out, the website form goes to an inbox nobody is watching, and the first reply is never followed by a second. This session closes all three with words and a named person, not with software.
+A local business loses inquiries in three places: the phone rings out, the website form goes to an inbox nobody is watching, and the first reply is never followed by a second. This session closes all three with words and a named person, not with software.
 
 A 2026 report by Quo on more than sixteen million calls found most missed business calls are never called back. Use that as the reason to do this, never as a promise of what the business will gain: nobody can say how many callers a text will keep.
 
@@ -8,9 +8,9 @@ A 2026 report by Quo on more than sixteen million calls found most missed busine
 
 Fill `standard` before any message:
 
-- **Who replies** to a new enquiry. A name or a role the owner can point at.
+- **Who replies** to a new inquiry. A name or a role the owner can point at.
 - **During opening hours:** how fast. "Within one working hour" is strong and usually keepable. "Immediately" is not.
-- **When closed:** what happens to an enquiry that arrives overnight. "First thing the next morning we are open, by 9am."
+- **When closed:** what happens to an inquiry that arrives overnight. "First thing the next morning we are open, by 9am."
 - **If that person is away:** who covers.
 
 `business.reply_promise` is the same promise in the words the messages use. Every message that mentions a time must match it.
@@ -23,8 +23,8 @@ Fill `standard` before any message:
 |---|---|---|
 | Missed-call text | Tells a caller they were not ignored, and gives them a way to say what they need without calling again. | Goes within a minute or two. Names the business. Says how to stop texts. |
 | After-hours text | Says the business is closed, when it opens, and that their message will be seen first. | Same rules. Give the opening time in the owner's words. |
-| Web enquiry text | Confirms the form arrived and when a person will reply. | Only to someone who gave a mobile number and agreed to be texted. |
-| Web enquiry email | The same, with room for one useful link. | A subject a person would write: "We got your message". |
+| Web inquiry text | Confirms the form arrived and when a person will reply. | Only to someone who gave a mobile number and agreed to be texted. |
+| Web inquiry email | The same, with room for one useful link. | A subject a person would write: "We got your message". |
 | Voicemail greeting | Says who they reached, asks for a name and what they need, says when they will hear back. | Under 75 words, about half a minute. The owner records it themselves. |
 | Follow-ups (up to three) | A nudge if there has been no reply. | Days in rising order, none past day 14. Each one shorter and lighter than the last. |
 | Closing message | Ends it politely and leaves the door open. | No pressure. Required whenever there are follow-ups. |

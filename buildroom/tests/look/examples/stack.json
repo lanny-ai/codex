@@ -1,0 +1,105 @@
+{
+ "tool": "Signature Offer",
+ "business": "Oak Street Dance",
+ "date": "2026-12-22",
+ "tone": "calm",
+ "headline": "Five weeks to a first dance you will not have to count.",
+ "lede": "Each layer is here because a couple told you what stops them. Nothing is in it just to make it look bigger.",
+ "picture": {
+  "block": "stack",
+  "price": 795,
+  "layers": [
+   {
+    "obstacle": "\"We have never danced. At all.\"",
+    "name": "Five private lessons",
+    "what": "One hour a week. Start from standing still.",
+    "worth": 550
+   },
+   {
+    "obstacle": "\"We will forget it by Tuesday.\"",
+    "name": "Practice videos of you two",
+    "what": "Filmed on your phone at the end of each lesson.",
+    "worth": 120
+   },
+   {
+    "obstacle": "\"The song is six minutes long.\"",
+    "name": "Your song, cut to two minutes",
+    "what": "With a clean ending the DJ can use.",
+    "worth": 75
+   },
+   {
+    "obstacle": "\"I will be in a dress I cannot walk in.\"",
+    "name": "A lesson in your shoes",
+    "what": "Same shoes, a practice skirt, a floor like the venue's.",
+    "worth": 110
+   },
+   {
+    "obstacle": "\"What if one of us freezes?\"",
+    "name": "The way out",
+    "what": "A turn and a sway you can do from anywhere in the song.",
+    "worth": 60
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "script",
+   "title": "How to say it on the call",
+   "them": "The couple",
+   "lines": [
+    {
+     "stage": "Start with the day"
+    },
+    {
+     "you": "Tell me about the room. Is it a real dance floor, or grass, or somebody's barn?"
+    },
+    {
+     "them": "It's a barn. We think it's wood."
+    },
+    {
+     "note": "Write it down. The shoes lesson uses the same kind of floor."
+    },
+    {
+     "you": "And how do you feel about people watching you?"
+    },
+    {
+     "them": "Honestly? He's dreading it."
+    },
+    {
+     "stage": "Say what it is"
+    },
+    {
+     "you": "Then we start with the way out. The first thing you learn is a move you can do when you forget everything else. After that, the rest is easy."
+    },
+    {
+     "you": "It is five weeks, one hour a week, and it is $795 for both of you."
+    },
+    {
+     "note": "Stop talking here. Count to five."
+    },
+    {
+     "them": "Is that for each of us?"
+    },
+    {
+     "you": "For both of you, all of it."
+    }
+   ]
+  },
+  {
+   "block": "answers",
+   "title": "If they hesitate",
+   "answers": [
+    {
+     "q": "\"Can we do three lessons?\"",
+     "say": "You can. Couples who do three know the steps. Couples who do five stop thinking about them.",
+     "a": "Three lessons are $330, without the video or the song."
+    },
+    {
+     "q": "\"We only have two weeks.\"",
+     "say": "Then we do two lessons a week. Same five."
+    }
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

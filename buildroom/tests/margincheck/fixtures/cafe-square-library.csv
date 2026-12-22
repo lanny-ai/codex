@@ -1,0 +1,13 @@
+Token,Item Name,Variation Name,SKU,Description,Category,Price,Default Unit Cost,Default Vendor Name
+TOK000,Latte,Regular,LAT-R,,Coffee,$5.25,$0.62,Example Supply Co
+TOK001,Latte,Large,LAT-L,,Coffee,$6.00,$0.81,Example Supply Co
+TOK002,Drip Coffee,Regular,00123,,Coffee,$3.25,$0.34,Example Supply Co
+TOK003,Breakfast Sandwich,Regular,BSAND,,Food,$8.50,$4.12,Example Supply Co
+TOK004,Avocado Toast,Regular,AVO,,Food,$9.75,$5.05,Example Supply Co
+TOK005,Blueberry Muffin,Regular,MUF-B,,Bakery,$3.95,$1.45,Example Supply Co
+TOK006,Croissant,Regular,CRO,,Bakery,$4.25,$1.88,Example Supply Co
+TOK007,Cold Brew,Regular,CB,,Coffee,$4.95,$0.58,Example Supply Co
+TOK008,Matcha Latte,Regular,MAT,,Coffee,$6.25,,Example Supply Co
+TOK009,Turkey Panini,Regular,PAN-T,,Food,$11.50,$5.20,Example Supply Co
+TOK010,House Granola Bag,12 oz,GRAN,,Retail,$11.00,$0.00,Example Supply Co
+TOK011,Kids Hot Chocolate,Regular,KHC,,Coffee,$3.75,$0.49,Example Supply Co

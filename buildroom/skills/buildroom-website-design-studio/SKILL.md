@@ -1,7 +1,7 @@
 ---
 name: buildroom-website-design-studio
 description: |
-  Gives a member's pages a look that is their own, not the generic AI look, and locks it so everything else matches: a taste vault of screenshots in their Obsidian vault, three very different directions of a landing page side by side, a tweak bar of sliders and toggles, Kie.ai images where their own photos run out, a go-live check, and a Design System (colours, fonts, sizes, do and don't) that every other skill reads (§22). Use for "make my website look like me," "my pages look like AI made them," "design my landing page," "pick my brand look," "website design," "my brand colours and fonts," "make my site look good," "set up my taste vault," or "is my page ready to go live."
+  Gives a member's pages a look that is their own, not the generic AI look, and locks it so everything else matches: a taste vault of screenshots in their Obsidian vault, three very different directions of a landing page side by side, a tweak bar of sliders and toggles, Kie.ai images where their own photos run out, a go-live check, and a Design System (colors, fonts, sizes, do and don't) that every other skill reads (§22). Use for "make my website look like me," "my pages look like AI made them," "design my landing page," "pick my brand look," "website design," "my brand colors and fonts," "make my site look good," "set up my taste vault," or "is my page ready to go live."
 ---
 
 # Build Room — Website Design Studio
@@ -40,8 +40,8 @@ Read these before member-facing work, in this order:
 
 - **No approved copy:** recommend **Offer Page Copy** or **Lead Capture** first, because the directions are judged on the real words. If the member wants to go ahead, write a short honest draft of the headline, sub and three sections from §2 and §3, and label it a draft in `design.json` (`copy`). Never invent proof or numbers.
 - **No Obsidian vault:** offer **Second Brain** first ("say 'set up my second brain'"). If they decline, use a `Design/` folder beside the Business File.
-- **A brand kit in §22** (`Design/System/tokens.json` has a `brand` block, written by the **Brand Kit** session): the member's logo, colours and typefaces are settled. Start every direction from them (use their logo files, their palette and their two typefaces; vary layout, imagery, density and shape instead), and the lock keeps the `brand` block. If the member has no brand kit and no logo, offer **Brand Kit** first ("say: set up my brand kit").
-- **§18 Brand kit already locked:** honour it. Website Design Studio extends it and changes a locked colour or font only when the member says so.
+- **A brand kit in §22** (`Design/System/tokens.json` has a `brand` block, written by the **Brand Kit** session): the member's logo, colors and typefaces are settled. Start every direction from them (use their logo files, their palette and their two typefaces; vary layout, imagery, density and shape instead), and the lock keeps the `brand` block. If the member has no brand kit and no logo, offer **Brand Kit** first ("say: set up my brand kit").
+- **§18 Brand kit already locked:** honor it. Website Design Studio extends it and changes a locked color or font only when the member says so.
 - **§2 missing:** follow the protocol's two-path fallback, and mark §22 `provisional`.
 
 **Environment:** Claude Code or Codex on the member's computer (Mac or Windows), Python 3, a browser. Playwright is optional and makes the phone test exact. For images, a Kie.ai key in `.env` (`imagery.md`). Run scripts from the vault root: `python3 <skill>/scripts/…`.
@@ -53,8 +53,8 @@ Read these before member-facing work, in this order:
 - **Directions only** ("show me some directions"): Phases 0, 1 (gate) and 3.
 - **Tune** ("tweak my page"): Phase 4 on an existing `page/index.html` on the contract.
 - **Check** ("is my page ready to go live"): `design_check.py check` on the page, with `--tokens` when §22 exists. GO or FIX, item by item, each with its fix.
-- **Re-lock** ("change my brand colours"): Phase 4 on the current page, then Phase 5. The previous system is kept as a version, and the change is recorded in §22 and §8.
-- **Demo** ("show me how the design studio works"): a labelled walkthrough on an obviously made-up business. Six placeholder references, three directions, the tweak bar, a lock. `ledger.py init --mode demo` means no paid images. Files go in a `demo/` folder, nothing is written to the Business File, and say once that it was a demo.
+- **Re-lock** ("change my brand colors"): Phase 4 on the current page, then Phase 5. The previous system is kept as a version, and the change is recorded in §22 and §8.
+- **Demo** ("show me how the design studio works"): a labeled walkthrough on an obviously made-up business. Six placeholder references, three directions, the tweak bar, a lock. `ledger.py init --mode demo` means no paid images. Files go in a `demo/` folder, nothing is written to the Business File, and say once that it was a demo.
 
 ## Session Flow
 
@@ -65,7 +65,7 @@ Follow the protocol. Read §1–§5, §7, §8, §13, §17, §18 (proof vault, br
 2. Note what binds the design: §1 *Retired lines*, §18 *Never-say claims*, a locked §18 brand kit, the approved copy.
 3. Ask only what's missing, one question at a time:
    - The deliverable: **a landing page unless the member wants something else** (opt-in, sales page, thank-you page, webinar slides, one-pager).
-   - Must-keeps (a logo, a colour they already own, the founder's photo).
+   - Must-keeps (a logo, a color they already own, the founder's photo).
    - Whether their buyers are mostly 50+. It's the default, and it sets 18px text.
    - Whether they have their own photos.
 
@@ -75,7 +75,7 @@ Then **the plan on one screen**: the deliverable, the copy you'll use, the audie
 
 1. `taste_vault.py init --vault <vault>`. Give the member the references card (`where-to-find-taste.md`): 5–15 screenshots into `Design/Taste Vault/inbox/`, at least one from their own field, and a sub-folder per kind if they like.
 2. When they say they're done: `taste_vault.py sort --vault <vault>` (add `--kind gallery` or `--kind niche` for a batch). Look at every reference yourself.
-3. Get one word per reference, plus what they like and don't like, asking a few at a time: `taste_vault.py react --vault <vault> --id T-003 --word calm --likes "…" --dislikes "…" --kind niche`. Where no colours were read (`no_colours` in the output: the computer had no tool to shrink a JPEG or a large retina screenshot), name 2–4 colours by eye with `--colours`.
+3. Get one word per reference, plus what they like and don't like, asking a few at a time: `taste_vault.py react --vault <vault> --id T-003 --word calm --likes "…" --dislikes "…" --kind niche`. Where no colors were read (`no_colours` in the output: the computer had no tool to shrink a JPEG or a large retina screenshot), name 2–4 colors by eye with `--colours`.
 4. **The read.** From `taste_vault.py read` and your own look at the images, say back 3–5 patterns in plain words: "You keep choosing big real photos, lots of white space, one strong green, and no textures." The member confirms or corrects. Then `taste_vault.py confirm --vault <vault> --read "…" --read "…"`.
 5. `taste_vault.py sheet --vault <vault>` writes the Obsidian note and the contact sheet.
 6. **Gate:** `read` → `gate.ready`. At least 5 references, one from their own field, 3 with a word, and the read confirmed. If it's not ready, say exactly what's missing.
@@ -126,15 +126,15 @@ Then **the plan on one screen**: the deliverable, the copy you'll use, the audie
    - **§8 Session Log:** one row, with the 1–5 rating.
    - **Size check:** if the file is over about 2,500 words, say so and offer to distil it.
 3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with what happens next:
-   - "Help me build my opt-in page" (Lead Capture) to publish it.
-   - "Make my webinar slides" uses the new `slides.json`.
-   - "Add three references to my taste vault" whenever something catches the member's eye.
+4. **Try it on one person, before it goes live.** Offer this once; they can skip it. "Open the page on your phone, hand it to someone who does not know your business, count to five, and take it back. Ask them two things: what does this business do, and what would you press?" Give the file to open and how to get it on a phone (send it to yourself, or the address if it is already up). If they have a page live now, have the same person look at that one too, second.
+   - They get both right: say **"Help me build my opt-in page"** (Lead Capture) to publish it.
+   - They miss one: tell me what they said, and we change the top of the page first. One person's answer is a hint, not proof.
+   Nothing else in the close. If they ask what else the system is for: "Make my webinar slides" uses the new `slides.json`, and "Add three references to my taste vault" is there whenever something catches their eye.
 
 ## Voice & Style Rules
 
 - One question at a time. Recommendations before open questions.
-- Plain words: "the colours", "the fonts", "the top of the page", "the main button". No design jargon ("visual hierarchy", "affordance", "kerning") unless the member uses it first.
+- Plain words: "the colors", "the fonts", "the top of the page", "the main button". No design jargon ("visual hierarchy", "affordance", "kerning") unless the member uses it first.
 - Reactions over adjectives: ask "what do you like about this one?", not "how would you describe your brand?".
 - Honest about evidence. Tag claims as founder's method, official, data, practitioner or folklore. Never promise a conversion lift from a design.
 - Short. One line per direction, one line per look, and the page does the talking.
@@ -145,7 +145,7 @@ Then **the plan on one screen**: the deliverable, the copy you'll use, the audie
 - Write or change the sales words. Copy comes from **Offer Page Copy**, **Lead Capture** or the **Copy Engine**. This skill places approved words and flags a line that won't fit.
 - Copy a reference. Taste-vault images, other sites' photos, logos and copy never go on the member's page (`design_check.py` refuses them). References are for mood only.
 - Generate a real person (the member, a client, anyone identifiable) without likeness consent on file, or generate anything before the member approves the image list and the credits.
-- Use stock photos the member has no licence for, or a "trusted by" row without real logos or proof.
+- Use stock photos the member has no license for, or a "trusted by" row without real logos or proof.
 - Publish the page, build the form or set up the domain: **Lead Capture** does (its deploy route, or GoHighLevel). Build the CRM (**Decision Machine**), ads (**Ad Studio**) or video (**Video Director**): they read the system.
 - Run more than three rounds of directions, or ship a page with text under the audience minimum or contrast under 4.5:1.
 - Require any other design skill, plugin or paid tool beyond Kie.ai credits the member chooses to buy.

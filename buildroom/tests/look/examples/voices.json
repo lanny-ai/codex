@@ -1,0 +1,139 @@
+{
+ "tool": "Audience Insight",
+ "business": "Lantern Tax Prep",
+ "date": "2026-12-22",
+ "tone": "calm",
+ "headline": "They are not afraid of taxes. They are afraid of the envelope.",
+ "lede": "A letter in the mail came up in 4 of these 9 quotes. Price came up in 1. Your home page talks about price first.",
+ "picture": {
+  "block": "voices",
+  "try": true,
+  "quotes": [
+   {
+    "words": "I found the letter in March and I did not open it until June. I just moved it from one pile to another.",
+    "who": "Self-employed cleaner",
+    "source": "your call notes, October 14",
+    "theme": "The letter",
+    "mark": "I did not open it until June"
+   },
+   {
+    "words": "I don't need it cheap. I need somebody to tell me it's handled.",
+    "who": "Food truck owner",
+    "source": "review of another firm",
+    "theme": "Being looked after",
+    "mark": "tell me it's handled"
+   },
+   {
+    "words": "Every time the mail comes my stomach drops.",
+    "who": "Hair stylist",
+    "source": "public forum, November",
+    "theme": "The letter",
+    "mark": "my stomach drops"
+   },
+   {
+    "words": "My last guy was great until I had a question in July. Then he was a voicemail.",
+    "who": "Landscaper",
+    "source": "your call notes, October 20",
+    "theme": "Being looked after",
+    "mark": "Then he was a voicemail"
+   },
+   {
+    "words": "I am three years behind and I am embarrassed to say that to a person's face, so I have been googling at night instead of calling anyone.",
+    "who": "Wedding photographer",
+    "source": "contact form, November 3",
+    "theme": "Shame",
+    "mark": "embarrassed to say that to a person's face"
+   },
+   {
+    "words": "Is it a bad sign if they send a second one?",
+    "who": "Electrician",
+    "source": "public forum, December",
+    "theme": "The letter"
+   },
+   {
+    "words": "What do you charge? The website doesn't say, and that makes me think it's a lot.",
+    "who": "Tile setter",
+    "source": "contact form, November 18",
+    "theme": "Price",
+    "mark": "that makes me think it's a lot"
+   },
+   {
+    "words": "My wife thinks it's done. It is not done.",
+    "who": "Contractor",
+    "source": "your call notes, November 6",
+    "theme": "Shame",
+    "mark": "It is not done"
+   },
+   {
+    "words": "I'd pay double for someone who opens the mail for me.",
+    "who": "Food truck owner",
+    "source": "your call notes, November 12",
+    "theme": "The letter",
+    "mark": "opens the mail for me"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "shift",
+   "title": "What to say instead",
+   "before": "Your home page today",
+   "after": "In their words",
+   "rows": [
+    {
+     "about": "First line",
+     "before": "Affordable, accurate tax preparation for small businesses",
+     "after": "Bring us the envelope. We will open it."
+    },
+    {
+     "about": "The button",
+     "before": "Request a quote",
+     "after": "Send us a photo of the letter"
+    },
+    {
+     "about": "The promise",
+     "before": "Year-round support",
+     "after": "A person answers in July too"
+    }
+   ]
+  },
+  {
+   "block": "copy",
+   "title": "Ready to try",
+   "pieces": [
+    {
+     "kind": "ad",
+     "name": "Ad one",
+     "from": "Lantern Tax Prep",
+     "body": "There is a letter in a pile somewhere in your house.\n\nYou know the one.\n\nSend us a photo of it. A real person reads it and tells you what it says, in plain words, by the next business day.",
+     "picture": "a kitchen counter with a stack of unopened mail, daylight",
+     "headline": "What does the letter say?",
+     "button": "Send a photo"
+    },
+    {
+     "kind": "page",
+     "name": "Top of the home page",
+     "from": "",
+     "headline": "Bring us the envelope.",
+     "body": "We open it, read it, and tell you what happens next. Most letters are smaller than they feel.",
+     "button": "Send us a photo of the letter"
+    }
+   ]
+  },
+  {
+   "block": "moves",
+   "title": "Next",
+   "moves": [
+    {
+     "do": "Change the first line of the home page.",
+     "why": "It is one sentence and you can change it back."
+    },
+    {
+     "do": "Put your prices on the site.",
+     "why": "One person said no price made it sound expensive."
+    }
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

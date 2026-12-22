@@ -17,7 +17,7 @@ each one happened and that nothing they found is still open.
         is in neither the author's intake, the sources, nor the Business File (percentages and
         "million" figures must match as such; spelled-out statistics count) · a quotation credited to
         a full name that is not in the sources · "studies show" with no source · a named client the
-        author did not supply · any client source without documented permission or anonymising · a
+        author did not supply · any client source without documented permission or anonymizing · a
         retired line or never-say claim from the Business File · and, for the gate: a stage not done,
         the outline or sample changed after the member approved it, an open P0 or P1 issue, a fix
         nobody verified, a manuscript that changed after the last edition was frozen, an edition
@@ -115,7 +115,7 @@ def norm_quote(t):
 
 def attributed_names(text, known_norm=None):
     """People a quotation is credited to by full name. A single first name is the author's own dialogue. With
-    known_norm (everything the author supplied, normalised), a quotation passes only when its exact wording is
+    known_norm (everything the author supplied, normalized), a quotation passes only when its exact wording is
     there: a known name with invented words is still an invented quotation."""
     out = []
     for rx in QUOTE_ATTR:
@@ -134,7 +134,7 @@ def attributed_names(text, known_norm=None):
 
 def named_people(text):
     """First names attached to a client, a trade or 'someone I coached'. A stated pseudonym ('a client I'll call
-    Ray') is the documented way to anonymise, so it is left to the fact audit."""
+    Ray') is the documented way to anonymize, so it is left to the fact audit."""
     out = set()
     for rx in (CLIENT_NAME, PERSON_NAMED, PERSON_COACHED):
         for m in rx.finditer(text):
@@ -221,14 +221,20 @@ def known_text(book, business_file):
         parts.append(s.get("title", ""))
         ref = s.get("ref") or ""
         for cand in (Path(book) / ref, Path(book) / "sources" / ref, Path(ref)):
-            if ref and cand.is_file() and cand.suffix.lower() in (".md", ".txt", ".vtt", ".srt", ".json", ".csv"):
+            if ref and not bl.vault_blocked(cand) and cand.is_file() and cand.suffix.lower() in (".md", ".txt", ".vtt", ".srt", ".json", ".csv"):
                 parts.append(bl.read_text(cand))
                 break
     src_dir = Path(book) / "sources"
-    if src_dir.is_dir():
-        for f in src_dir.rglob("*"):
-            if f.is_file() and f.suffix.lower() in (".md", ".txt", ".vtt", ".srt"):
-                parts.append(bl.read_text(f))
+    if not bl.vault_blocked(src_dir) and src_dir.is_dir():
+        import os
+        for folder, dirs, names in os.walk(src_dir):
+            dirs[:] = [n for n in dirs if not bl.vault_blocked(Path(folder) / n)]
+            for name in names:
+                f = Path(folder) / name
+                if bl.vault_blocked(f):
+                    continue
+                if f.is_file() and f.suffix.lower() in (".md", ".txt", ".vtt", ".srt"):
+                    parts.append(bl.read_text(f))
     if business_file:
         parts.append(bl.read_text(business_file))
     plan = bl.read_json(Path(book) / "plan.json", {})
@@ -480,8 +486,8 @@ def run(a, only=None):
             if s.get("kind") == "client" and not str(s.get("permission", "")).lower().startswith(("documented", "anonymised", "anonymized")):
                 add("FIX", "permission", f"{sid} ({s.get('title', '')}) is a client story with no documented permission"
                     + ("" if sid in used else " (not in the plan, but it is in the source packet)"),
-                    "get the client's permission in writing and record it (permission 'documented: …'), anonymise the story "
-                    "so they cannot be recognised ('anonymised: …'), or take the source out")
+                    "get the client's permission in writing and record it (permission 'documented: …'), anonymize the story "
+                    "so they cannot be recognized ('anonymized: …'), or take the source out")
         for cid, msg in bl.manuscript_problems(a.book, int(data["settings"]["chapters"])):
             add("FIX", cid, msg, "one file per section, each starting with its '=== SECTION: Title ===' line; move old "
                 "drafts out of manuscript/")

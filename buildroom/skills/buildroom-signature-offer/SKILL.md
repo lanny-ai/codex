@@ -50,6 +50,8 @@ Recommend the step that matters most for this draft, and run the others only whe
 4. **Promise and language** (PROMPT 5): the before/after bridge and the promise, with three variations; more on request.
 5. **Guarantee and pitch** (PROMPT 6): one guarantee the member can honor, the one-page summary, one pitch; other versions on request.
 
+Before the pages are made, ask these, one at a time, when the file does not say: what they did before that makes a buyer trust them; when the next one starts (a start date can change which phase comes first); and how a buyer says yes (phone, email or a link). If a client said something good, ask whether that client has agreed to be quoted; until they have, the words stay off every page.
+
 Quality bar: no generic language; every element specific to this ICA's situation. Promises the member can't reliably deliver get flagged and recalibrated, not polished.
 
 ### Phase 3 — Test with real buyers
@@ -59,12 +61,15 @@ Run PROMPT 7: three to five conversations with people who fit §2, the one-page 
 ### Phase 4 — Deliverable + Business File update
 
 1. Assemble the **Signature Offer Document** (the one-page offer, the delivery check, whatever refinements were run, and the buyer test plan) and tell the member to save it as its own document.
-2. Update the Business File per the protocol:
+2. **Make the page.** After the member approves the offer, read `references/page-guide.md` and build `Signature Offer Page.html`. The picture is `stack`: each deliverable beside the obstacle it removes, and the price. `worth` only where the member has charged that price for that piece alone. `status` says "Not tested with buyers yet" until PROMPT 7 is done.
+   - Sections: `path` for the phases, `copy` for the 60-second pitch, `checklist` for the buyer conversations, and `table` for what each line rests on, with every `[assumption]` called one. Delivery hours and capacity go in `figures`.
+   - For the buyer conversations, build a second page with `"for": "customer"`: the offer by name, the phases, the guarantee, the price with how it is paid, and a last section on how to say yes. Nothing internal goes on it: no hours, no assumptions, no income goal. In a chat with no folder, give the text as before.
+3. Update the Business File per the protocol:
    - **§3 Signature Offer**: offer name, transformation promise, structure, phases + outcomes, named deliverables, value stack total (only when every piece has a real basis; otherwise leave it empty), investment (one price: if tiers were built, ask the member which is the main offer and record that one; the others stay in the document), full guarantee wording, 60-second pitch, link to the document. Status `provisional` until the buyer test is done, then `complete`; built on a provisional §2, it stays `provisional` either way.
    - **§1**: update price fields if they changed today.
    - **§8 Session Log**: append the row, with "untested with buyers" in the notes while it is; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with the buyer conversations to book this week, then the next session, by what the file holds:
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with the buyer conversations to book this week, then the next session, by what the file holds:
    - §4 built (the normal case): the foundation is in place. "Next session: **Offer Page Copy**. Your ideal client, your positioning and your offer become one page. Bring this file." Mention once that **Build my compass** and **Set up my brand kit** are the other two baseline pieces, if §11 or §17 is still empty.
    - §4 not built: "Next session: **Positioning & Messaging**. Bring this file."
 

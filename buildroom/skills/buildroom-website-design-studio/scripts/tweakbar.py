@@ -57,7 +57,7 @@ def fix_palette(p):
     for k in dslib.COLOR_KEYS:
         h, _ = dslib.parse_colour(str(p.get(k, "")))
         if not h:
-            return None, [f"palette {p['name']}: {k} is missing or not a solid colour"]
+            return None, [f"palette {p['name']}: {k} is missing or not a solid color"]
         out[k] = h
     p, notes = out, []
     order = [("accent", "bg", dslib.AA_LARGE)] + [x for x in PAIRS if x[:2] != ("accent", "bg")]
@@ -82,7 +82,7 @@ def fix_palette(p):
             break
     left = [f"{fg} on {bg}" for fg, bg, need in PAIRS if dslib.contrast(p[fg], p[bg]) < need]
     if left:
-        return None, [f"palette {p['name']}: could not make {', '.join(left)} pass; choose other colours"]
+        return None, [f"palette {p['name']}: could not make {', '.join(left)} pass; choose other colors"]
     return p, notes
 
 
@@ -175,7 +175,7 @@ def valid_preset(p):
         if k not in CONTRACT_VARS:
             errs.append(f"{p['name']}: {k} is not a token variable")
         elif k.startswith("--c-") and not dslib.parse_colour(str(v))[0]:
-            errs.append(f"{p['name']}: {k} = {v} is not a colour")
+            errs.append(f"{p['name']}: {k} = {v} is not a color")
         elif re.search(r"[<>{};]", str(v)):
             errs.append(f"{p['name']}: {k} has characters a CSS value cannot hold")
     for k, v in (p.get("attrs") or {}).items():
@@ -241,7 +241,7 @@ def _set_var(body, k, v):
 
 
 def bake(src, preset):
-    """Write the look into the page: the main :root block (the one with the colour variables) gets each
+    """Write the look into the page: the main :root block (the one with the color variables) gets each
     value; if any other :root block (later, or inside a media query) also sets one of them, a final
     marked :root block at the end of the last <style> makes the look win. Then the <html> toggles.
     Refuses (ValueError) when there is nowhere to write."""

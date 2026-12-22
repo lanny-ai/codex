@@ -57,7 +57,7 @@ Read these before member-facing work, in this order:
 - **Publish** ("publish this page", "put this page on my site", "is my page live yet"): Phase 3 steps 4 and 5 for one gated page: publish by API or the paste checklist, IndexNow, verify, record.
 - **Check** ("am I showing up in ChatGPT", "monthly search check", "am I in Google's AI answers"): Phase 6, the citation check and the two reports.
 - **Weekly** ("search week", "what's my search routine this week"): `profile_tracker.py weekly`, the next question from the map, and once a month one mention and the citation check; about three hours in a normal week (the page is two of them), three and a half in a check month.
-- **Demo** ("show me how the search engine works"): a short labelled walkthrough on the member's file or an obviously hypothetical business: one profile check, three rated questions, one direct answer, one review ask, one prompt logged. Nothing written to the Business File; every script runs with `--folder search-demo`, deleted afterwards; say once it was a demo.
+- **Demo** ("show me how the search engine works"): a short labeled walkthrough on the member's file or an obviously hypothetical business: one profile check, three rated questions, one direct answer, one review ask, one prompt logged. Nothing written to the Business File; every script runs with `--folder search-demo`, deleted afterwards; say once it was a demo.
 
 ## Session Flow
 
@@ -71,7 +71,7 @@ Follow the protocol. Read §1–§7, §13–§19 and §21 (§21 for what this sk
 2. **Is your profession regulated in what it may say about clients or results?** (Adviser, lawyer, clinic, therapist, real estate, insurance; `regulated-professions.md`.)
 3. **The website:** builder, domain, who can edit it. The rest the skill checks rather than asks: open `yourdomain.com/robots.txt`, save it as `robots.txt` and run `answer_check.py robots --check robots.txt`; whether the builder's "block AI bots" switch is on (it usually is, and it blocks the answer engines); whether Search Console and Bing are verified (ask the member to open the console and read what it says); whether the domain is on Cloudflare. Write `search/site.md`.
 4. **The profile today:** does one exist, is it verified, the name as shown and the name on signage and invoices (`--legal-name`), primary category, last reply, last photo, last post, and the **baseline before anything is fixed**: calls and direction requests from the profile's performance page, review count and rating. The baseline goes into §21's results line as the starting point. (`profile_tracker.py init` and `set`.)
-5. **What people ask before they buy:** the last three enquiries, the question answered most often, the objection heard most.
+5. **What people ask before they buy:** the last three inquiries, the question answered most often, the objection heard most.
 6. **Time:** the hours a week the member will give this (the routine is built to about three, the page being two of them; less is fine, slower).
 
 Then **the plan on one screen**: the order of work for this business and why (profile first if eligible; pages; listings and mentions; YouTube; ChatGPT last), what results to expect and when (`measure-and-maintain.md` §1), the retired advice to ignore, and what this session will produce.
@@ -86,7 +86,7 @@ Then **the plan on one screen**: the order of work for this business and why (pr
 ### Phase 2 — The question map
 
 1. `question_map.py init --business "<name>"`.
-2. Gather 15 to 25 questions in the order `question-map.md` §1 gives: the Business File's own language first (§2, §3, §4, §15, §16), then the member's enquiries, reviews, People Also Ask and autocomplete for the service and town, Search Console if it has data. `question_map.py add "…" --intent … --cluster … --source … --rate d,v,g,a,f`, or `import` a pasted list. The skill pre-rates from the file and the member's answers (five marks, 1 to 5, the table in `question-map.md` §2), shows the top ten, and the member confirms or corrects those; a `[hypothesis]` question is capped until a real person has asked it.
+2. Gather 15 to 25 questions in the order `question-map.md` §1 gives: the Business File's own language first (§2, §3, §4, §15, §16), then the member's inquiries, reviews, People Also Ask and autocomplete for the service and town, Search Console if it has data. `question_map.py add "…" --intent … --cluster … --source … --rate d,v,g,a,f`, or `import` a pasted list. The skill pre-rates from the file and the member's answers (five marks, 1 to 5, the table in `question-map.md` §2), shows the top ten, and the member confirms or corrects those; a `[hypothesis]` question is capped until a real person has asked it.
 3. `question_map.py next` names the first page (the service page when none is published, then the highest score: the cost, how-to-choose and versus questions usually win), `md` writes the map. Show the member the top five and the clusters; the first three pages are made together by hand before any routine.
 4. One page per service exists before answer pages, or is the first thing written (the best-supported page type). If a service has no page, `question_map.py add "<service name>" --intent service` now; `answer_check.py new "<service name>" --kind service` gives it its own shape (what it is, who it is for, what it costs, what happens first, our rule).
 

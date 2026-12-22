@@ -10,7 +10,7 @@ Exit code 0 when every check passes.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import copy, json, re, shutil, subprocess, tempfile, zipfile  # noqa: E402
+import copy, html, json, os, re, shutil, subprocess, tempfile, zipfile  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -773,9 +773,34 @@ def consistency_tests():
         src = p.read_text()
         imports = set(re.findall(r"^\s*(?:import|from) ([\w.]+)", src, re.M))
         third = imports - {"sys", "argparse", "json", "re", "zipfile", "csv", "copy", "pathlib", "datetime", "xml.sax.saxutils",
-                           "slide_builder", "webinar_check"}
+                           "slide_builder", "webinar_check", "show_page", "base64", "colorsys", "difflib", "html", "math", "unicodedata"}
         check(f"{p.name}: standard library only", not third, third)
         check(f"{p.name}: no network calls", not re.search(r"urllib|http\.client|socket|requests", src))
+
+
+def page_tests(tmp):
+    """The talk as one page: every minute, link and prompt comes from webinar.json, and what is not written says so."""
+    w = tmp / "talkpage"
+    w.mkdir()
+    spec = json.loads((FX / "webinar.json").read_text())
+    (w / "webinar.json").write_text(json.dumps(spec))
+    go = lambda *a: subprocess.run([sys.executable, str(S / "webinar_plan.py"), "page", "--spec", str(w / "webinar.json"), *a], capture_output=True, text=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    r = go("--business", "Ruiz & Co")
+    h = (w / "Talk Page.html").read_text(encoding="utf-8") if r.returncode == 0 else ""
+    t = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(style|script).*?</\1>", " ", h, flags=re.S)))
+    check("page: the three beliefs are the picture, each with the time of the block that changes it", all(b["false"] in t and b["true"] in t for b in spec["beliefs"]) and "Block 1, 2:12 pm" in t, r.stdout + r.stderr)
+    check("page: every block has its own clock time and the talk ends when it says", all(s["title"] in t for s in spec["segments"]) and "1:55 pm" in t and "Starts at 2:00 pm, ends at 3:00 pm." in t)
+    check("page: every chat prompt and link is there to paste, the backup marked as a last resort", all(s["chat_prompt"] in t for s in spec["segments"] if s.get("chat_prompt")) and "https://example.com/checkout" in t and "Only if the main link fails" in t and h.count("data-copy=") >= 9)
+    check("page: nothing is marked unwritten when nothing is", "Not written yet" not in t and "still to write" not in t)
+    spec["segments"][4]["say"] = ["[write: the trap]"]
+    spec["beliefs"][1]["true"] = "[write: the true one]"
+    spec["segments"][8]["links"] = ["checkout", "worksheet"]
+    (w / "webinar.json").write_text(json.dumps(spec))
+    before = (w / "webinar.json").read_bytes()
+    r = go("--language", "es")
+    t = html.unescape(re.sub(r"<[^>]+>", " ", (w / "Talk Page.html").read_text(encoding="utf-8")))
+    check("page: a part still to write is counted and shown as not written, never as its placeholder; Spanish", r.returncode == 0 and json.loads(r.stdout)["still_to_write"] == 2 and "Faltan 2 partes por escribir" in t and "Sin escribir" in t and "[write:" not in t and "[sin enlace]" in t, r.stdout + r.stderr)
+    check("page: webinar.json is not changed", (w / "webinar.json").read_bytes() == before)
 
 
 def main():
@@ -786,6 +811,7 @@ def main():
         slide_tests(tmp)
         check_tests(tmp)
         review_tests(tmp)
+        page_tests(tmp)
         consistency_tests()
     finally:
         for p in S.glob("__pycache__"):

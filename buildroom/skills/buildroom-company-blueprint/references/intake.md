@@ -1,6 +1,6 @@
 # The aim: three questions
 
-The blueprint is organised around what the owner wants, so it starts there. Three questions, in the member's words.
+The blueprint is organized around what the owner wants, so it starts there. Three questions, in the member's words.
 
 | Key | Question | May already be in |
 |---|---|---|

@@ -28,7 +28,7 @@ The founder's stack: his own app owns the user record and pushes to GoHighLevel,
 
 Minimum data set *(inference)*: stage counts from the CRM pipeline (or the member's app database) and revenue from the payment processor. Email opens, clicks and replies are enrichments. Access is the API first, the browser second: "I'm literally doing everything through the API. I'm not logging into anything." [08-10 02:24:45] "It needs API access, and I would also give it web browser permissions." [09-16 L398]
 
-Cadence: "The only reason I'm doing every 4 hours is because there's literally 600,000 emails going out every day right now. If I had a slower trickle of people, I would not do it that often. But even if you did a once-a-week check-in, like, hey, check all the app users for the last 7 days, and tell me where the funnel is leaking, and then give me recommendations on how we can make it better, would be a really good recurring task." [09-10 00:36:59–00:37:11] The window analysed equals the cadence.
+Cadence: "The only reason I'm doing every 4 hours is because there's literally 600,000 emails going out every day right now. If I had a slower trickle of people, I would not do it that often. But even if you did a once-a-week check-in, like, hey, check all the app users for the last 7 days, and tell me where the funnel is leaking, and then give me recommendations on how we can make it better, would be a really good recurring task." [09-10 00:36:59–00:37:11] The window analyzed equals the cadence.
 
 The rule for making it recurring: "If you catch yourself doing any single thing a second time, just stop and make it recurring. And then establish the rules for how you want it to be done. How would you, as a person, do that task? Then set it up on a recurring basis on whatever cadence you want, and set up notifications. I want notifications if something happens, because it's important, and I need to do a personal reach out." [09-10 00:28:47]
 
@@ -66,7 +66,7 @@ Fail loud. The founder's own vault records the lesson: a scheduled job that stop
 
 ## 8. Open questions
 
-- The founder never states a leak threshold or a ranking rule; this skill's revenue-at-risk ranking is a design choice, labelled as such in every output.
+- The founder never states a leak threshold or a ranking rule; this skill's revenue-at-risk ranking is a design choice, labeled as such in every output.
 - Whether email engagement and ad spend belong in the scorecard depends on the member's funnel; the skill offers them as enrichments after the stage table exists.
 - The founder's version lives partly inside his own app. The member version is a recurring task reading the CRM through its API, with the browser as fallback.
 

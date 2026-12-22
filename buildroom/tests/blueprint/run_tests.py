@@ -9,7 +9,7 @@ Exit code 0 when every check passes.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import json, re, shutil, subprocess, tempfile  # noqa: E402
+import html, json, re, shutil, subprocess, tempfile  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -482,18 +482,39 @@ def wiring_tests():
     check("viewer: §25 is in the section map", '25:{t:"Company Blueprint"' in rd("rollout/Business_File_Viewer.html"))
     road = rd("skills/buildroom-os/references/roadmap.md")
     check("roadmap: a section and trigger phrases", "### Systems — Company Blueprint" in road and '- Company Blueprint → "Build my company blueprint"' in road)
-    check("navigator: the progress view runs to §26", "§14–§26" in rd("skills/buildroom-os/SKILL.md"))
+    check("navigator: the progress view runs to §27", "§14–§27" in rd("skills/buildroom-os/SKILL.md"))
     cl, sh = rd("rollout/universal/CLAUDE.md"), rd("rollout/universal/START-HERE.md")
-    check("CLAUDE.md: the skill, the range and the rule", "`buildroom-company-blueprint` (§25" in cl and "§1–§26" in cl
-          and "- **Company blueprint:**" in cl and "Fifty skills" in cl)
-    check("START-HERE: fifty skills, twenty-six sections", "fifty skills" in sh and "twenty-six sections" in sh)
+    check("CLAUDE.md: the skill, the range and the rule", "`buildroom-company-blueprint` (§25" in cl and "§1–§27" in cl
+          and "- **Company blueprint:**" in cl and "Fifty-two skills" in cl)
+    check("START-HERE: fifty-two skills, twenty-seven sections", "fifty-two skills" in sh and "twenty-seven sections" in sh)
     for doc in ("README.md", "rollout/MEMBER-README.md"):
         check(f"{doc}: lists the skill", "`buildroom-company-blueprint`" in rd(doc))
     check("Quick Start: the phrase is there", "Build my company blueprint" in rd("rollout/BuildRoom_OS_Quick_Start.html"))
-    check("protocol: fifty sessions", "50 standalone sessions" in rd("shared/business-file-protocol.md"))
+    check("protocol: fifty-two sessions", "52 standalone sessions" in rd("shared/business-file-protocol.md"))
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("there are fifty skills on disk", len(skills) == 50, len(skills))
+    check("there are fifty-two skills on disk", len(skills) == 52, len(skills))
     check("no __pycache__ written into the skill folder", not list(SK.rglob("__pycache__")))
+
+
+def page_tests(work):
+    w = full(work, "page")
+    fn(w, "people", "Hiring", by="nobody")
+    src = (w / "blueprint/blueprint.json").read_bytes()
+    code, d = run(["page", "--business", "Ledger Lane"], w)
+    page = w / "blueprint/Company Blueprint.html"
+    h = page.read_text(encoding="utf-8") if page.exists() else ""
+    t = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(style|script).*?</\1>", " ", h, flags=re.S)))
+    check("page: the headline counts the seats the owner holds and the empty ones", code == 0 and d.get("headline") == "You sit in 3 of 4 seats. One is empty.", d)
+    check("page: an empty seat is open, and one with no contract says so", "Open" in t and "Not written up yet" in t and "nobody" not in t.split("Before this is complete")[0])
+    top = run(["handoff"], w)[1]["rank"][0]["function"]
+    check("page: what to hand off first is what the ranking says", f"Hand this off first: {top}" in t, top)
+    check("page: a measure nobody has taken has no number, and a baseline is shown as it was read", "No number yet" in t and "0.2" in t and "0.3" in t)
+    check("page: codes and jargon stay off it", "POS-" not in t and "KPI" not in t, re.findall(r".{20}(?:POS-|KPI).{20}", t))
+    check("page: blueprint.json is not changed, and it is made again over itself", (w / "blueprint/blueprint.json").read_bytes() == src and run(["page", "--language", "es"], w)[0] == 0 and "Ocupas 3 de 4 puestos. Uno está vacante." in page.read_text(encoding="utf-8"))
+    e = work / "nothing"
+    e.mkdir()
+    run(["init"], e)
+    check("page: with nothing listed yet it is refused, with what to do", run(["page"], e)[0] == 1)
 
 
 def main():
@@ -504,6 +525,7 @@ def main():
     kpi_tests(work)
     whole_tests(work)
     review_tests(work)
+    page_tests(work)
     wiring_tests()
     passed = sum(1 for _, ok in RESULTS if ok)
     print(f"\n{passed}/{len(RESULTS)} checks passed" + (f" · work dir kept: {work}" if keep else ""))

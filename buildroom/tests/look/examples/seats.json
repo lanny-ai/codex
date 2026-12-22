@@ -1,0 +1,131 @@
+{
+ "tool": "Company Blueprint",
+ "business": "Halyard Plumbing",
+ "date": "2026-12-22",
+ "tone": "warn",
+ "headline": "Dana sits in five of nine seats, and two are empty.",
+ "lede": "The phones and the trucks are covered. Hiring and follow-up belong to nobody, which is why both keep landing on Dana after dinner.",
+ "picture": {
+  "block": "seats",
+  "seats": [
+   {
+    "name": "Runs the company",
+    "who": "Dana",
+    "does": [
+     "Sets the three goals for the quarter",
+     "Decides prices",
+     "Has the final word"
+    ]
+   },
+   {
+    "name": "Brings in work",
+    "who": "Dana",
+    "under": "Runs the company",
+    "does": [
+     "Quotes over $5,000",
+     "Builder relationships"
+    ]
+   },
+   {
+    "name": "Does the work",
+    "who": "Luis",
+    "under": "Runs the company",
+    "does": [
+     "Every job starts on time",
+     "Trucks stocked by Friday"
+    ]
+   },
+   {
+    "name": "Money",
+    "who": "Dana",
+    "under": "Runs the company",
+    "does": [
+     "Invoices out the same day",
+     "Payroll"
+    ]
+   },
+   {
+    "name": "People",
+    "who": "",
+    "under": "Runs the company",
+    "does": [
+     "Hiring",
+     "First 30 days of a new plumber"
+    ]
+   },
+   {
+    "name": "Answers the phone",
+    "who": "Priya",
+    "under": "Brings in work",
+    "does": [
+     "Live answer 8 to 5"
+    ]
+   },
+   {
+    "name": "Follows up on quotes",
+    "who": "",
+    "under": "Brings in work",
+    "does": [
+     "A call two days after each quote"
+    ]
+   },
+   {
+    "name": "Schedule",
+    "who": "Dana",
+    "under": "Does the work",
+    "does": [
+     "Tomorrow's board by 4 pm"
+    ]
+   },
+   {
+    "name": "Parts and supply",
+    "who": "Dana",
+    "under": "Does the work"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "shift",
+   "title": "The first seat to hand over",
+   "intro": "The schedule. It is daily, it has clear rules, and Priya already talks to every customer.",
+   "rows": [
+    {
+     "about": "Who builds tomorrow's board",
+     "before": "Dana, from the couch, around 9 pm",
+     "after": "Priya, at her desk, by 4 pm"
+    },
+    {
+     "about": "What Dana does instead",
+     "before": "Moves jobs around",
+     "after": "Reads the board and says yes"
+    }
+   ]
+  },
+  {
+   "block": "checklist",
+   "title": "Before Priya takes the board",
+   "items": [
+    {
+     "do": "Write down the four rules you use to order jobs",
+     "note": "Leaks first, then the ones you moved last week."
+    },
+    {
+     "do": "Do two boards side by side"
+    },
+    {
+     "do": "Agree what Priya can change without asking"
+    },
+    {
+     "do": "Tell Luis the board now comes from Priya"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "What we left open",
+   "text": "You are not ready to hire for the **People** seat yet. Until spring it is yours on paper, with one hour a week on the calendar.\n\n- If you make an offer to a plumber before March, bring this page back.\n- Follow-up can start tomorrow. It is ten minutes a day and Priya has offered."
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

@@ -8,7 +8,7 @@ FIX lines stop the handover (handover.py runs this check and will not build the 
   - a client's words used without permission recorded as yes, in copy a stranger reads (the offer page,
     the funnel emails, the opt-in page, outreach, the sales script, follow-up), or a retelling of their result
     with the same numbers. In notes written for the member it is a LOOK line instead
-  - something the research set aside as out of date (an old price, an old programme length, an old claim)
+  - something the research set aside as out of date (an old price, an old program length, an old claim)
   - a sentence in public copy that says outright what the member refuses to claim
   - a price, percentage or multiple that nobody confirmed, or a count of clients, births, years and the like
   - words in quotation marks given to someone ("...," said one mother) that match no real quote on record

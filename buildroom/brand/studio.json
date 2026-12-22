@@ -26,6 +26,8 @@
     "buildroom/README.md",
     "buildroom/BUSINESS-FILE-SPEC.md",
     "buildroom/build-skills.sh",
+    "buildroom/sync-vault.py",
+    "buildroom/sync-look.py",
     "buildroom/build-universal-bundle.sh",
     "buildroom/skills",
     "buildroom/shared",
@@ -45,6 +47,10 @@
     {
       "path": "buildroom/tests/studio",
       "why": "The check that builds Studio. It belongs to the Build Room source, not to the Studio output."
+    },
+    {
+      "path": "buildroom/shared/remotion",
+      "why": "A Remotion prototype that is not part of any skill yet, and whose local renders (videos, node_modules) are not text. It joins Studio, reworded, if it ships."
     },
     {
       "path": "buildroom/connector/README.md",
@@ -759,7 +765,7 @@
     },
     {
       "file": "buildroom/skills/buildroom-agent-forge/references/agent-forge-guide.md",
-      "find": "- Whether \"refine an existing\" and the community catalogue were ever built: no evidence after 08-03.\n",
+      "find": "- Whether \"refine an existing\" and the community catalog were ever built: no evidence after 08-03.\n",
       "to": "",
       "count": 1,
       "why": "Where a method came from: the founder's recorded teaching. The credit stays, the live-program words go."

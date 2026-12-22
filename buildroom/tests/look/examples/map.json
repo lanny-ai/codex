@@ -1,0 +1,109 @@
+{
+ "tool": "Positioning and Messaging",
+ "business": "Kestrel Bookkeeping",
+ "date": "2026-12-22",
+ "tone": "good",
+ "headline": "Nobody else in town is both quick and fixed price.",
+ "lede": "Six other choices came up in your calls. The fast ones bill by the hour. The fixed ones take two weeks to answer.",
+ "picture": {
+  "block": "map",
+  "across": {
+   "low": "Slow to answer",
+   "high": "Same-day answer"
+  },
+  "up": {
+   "low": "Bills by the hour",
+   "high": "One fixed price"
+  },
+  "points": [
+   {
+    "name": "Kestrel",
+    "x": 8.6,
+    "y": 8.8,
+    "you": true,
+    "note": "One price a month. Answers before 5 pm."
+   },
+   {
+    "name": "The big firm downtown",
+    "x": 2.4,
+    "y": 1.4,
+    "note": "Safe choice. Slow and by the hour."
+   },
+   {
+    "name": "Online-only service",
+    "x": 3.2,
+    "y": 8.9,
+    "note": "Fixed price, but answers come by ticket."
+   },
+   {
+    "name": "Solo bookkeeper",
+    "x": 7.4,
+    "y": 2.6,
+    "note": "Quick, until March."
+   },
+   {
+    "name": "The tax preparer who also does books",
+    "x": 4.6,
+    "y": 3.4,
+    "note": "Fine in winter. Hard to reach after April."
+   },
+   {
+    "name": "Their cousin",
+    "x": 6.1,
+    "y": 5.2,
+    "note": "Free, and that is the trouble."
+   },
+   {
+    "name": "Doing it themselves",
+    "x": 1.4,
+    "y": 6.6,
+    "note": "Sunday nights."
+   }
+  ],
+  "basis": "Placed by judgment from 14 call notes. Nobody measured anyone's answer time."
+ },
+ "sections": [
+  {
+   "block": "text",
+   "title": "The line to use everywhere",
+   "text": "**Your books done for one price, and an answer the same day.**\n\nIt names both sides of the map, and none of the other six can say it without changing how they work."
+  },
+  {
+   "block": "answers",
+   "title": "When they bring up someone else",
+   "answers": [
+    {
+     "q": "\"The online one is half your price.\"",
+     "say": "It is. When you have a question in the middle of a job, who picks up?"
+    },
+    {
+     "q": "\"My cousin does it for free.\"",
+     "say": "Keep the cousin. Ask to see last month's profit by Friday, and see how that goes."
+    },
+    {
+     "q": "\"I should go with a real firm.\"",
+     "say": "If you have a board or a bank asking for it, yes. If you want to know whether you can afford a truck, call me."
+    }
+   ]
+  },
+  {
+   "block": "checklist",
+   "title": "Put it in four places",
+   "items": [
+    {
+     "do": "Top of the home page"
+    },
+    {
+     "do": "First line of your quote email"
+    },
+    {
+     "do": "Your voicemail"
+    },
+    {
+     "do": "The back of your card"
+    }
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

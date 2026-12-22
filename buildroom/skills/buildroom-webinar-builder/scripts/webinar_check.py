@@ -827,7 +827,7 @@ def run(a):
     early = "\n".join(spoken(s) for s in body if st.get(s.get("id"), 99) < 5)
     if rec:
         ok = bool(re.search(r"\brecording of\b|\bthis is a recording\b|\brecorded (session|version|earlier)\b", early, re.I))
-        item("recording_notice", ok, "labelled as recorded in the opening" if ok else
+        item("recording_notice", ok, "labeled as recorded in the opening" if ok else
              "a recorded version must say in its opening that it is a recording of a session run live")
     else:
         ok = bool(re.search(r"\brecord", early, re.I))
@@ -875,7 +875,7 @@ def run(a):
         item("deck_font_min", sp is None or sp >= slide_builder.MIN_PT,
              f"smallest type {sp}pt" if sp else "type sizes not set in the slides: check by eye")
         item("deck_contrast_min", lc is None or lc >= slide_builder.MIN_CONTRAST,
-             f"lowest contrast {lc}:1" if lc else "colours not set in the slides: check by eye")
+             f"lowest contrast {lc}:1" if lc else "colors not set in the slides: check by eye")
         sh = [f"slide {s['slide']}: {p['what']}" for s in rep["slides"] for p in s["problems"] if p["level"] == "should"]
         item("deck_font_target", not any("pt" in x for x in sh), "; ".join(x for x in sh if "pt" in x) or "type at target sizes", "advisory")
         item("deck_contrast_target", not any("contrast" in x for x in sh), "; ".join(x for x in sh if "contrast" in x) or "contrast at 7:1 or more", "advisory")

@@ -63,7 +63,11 @@ Read these before member-facing work, in this order:
 - **Readers** ("have readers test my book"): Phase 7.
 - **Check** ("is my book ready"): `book_check.py check`. GO or the FIX list, item by item.
 - **Status** ("how is my book coming along"): `book_plan.py status` and `manuscript.py status`. Stages done, words measured, and the next step.
-- **Demo** ("show me how the book builder works"): a labelled walkthrough on an obviously made-up author. A two-chapter book of about 2,000 words through every stage, with simulated readers only and the reader round waived. Files go in `book/demo/`, nothing is written to the Business File, and say once that it was a demo.
+- **Demo** ("show me how the book builder works"): a labeled walkthrough on an obviously made-up author. A two-chapter book of about 2,000 words through every stage, with simulated readers only and the reader round waived. Files go in `book/demo/`, nothing is written to the Business File, and say once that it was a demo.
+
+**Two pages the member looks at.** Both come from `book_page.py`, which needs `show_page.py` beside it (`references/page-guide.md` has the set-up) and changes nothing in the book. `--language es` for Spanish.
+- `book_page.py shape` writes `book/<slug>/pages/shape.html`: every section as a book on a shelf, as tall as it is planned to be and lit as far as it is written, then each chapter's one idea, the stage the book is at, and the questions only the author can answer. Make it when the outline is approved, after each chapter, and in Status mode. Counts are measured, never typed in.
+- `book_page.py read --section "Chapter 4"` writes one chapter set like a printed page, with larger type and a night setting, for the member to read before they answer you (Phase 3 step 4 and the sample chapter in Phase 4). Without `--section` it is the whole manuscript; `--edition v2` reads a frozen one, which is what a real test reader can be sent. The manuscript stays in `manuscript/`; nobody edits the page.
 
 ## Session Flow
 
@@ -80,7 +84,7 @@ Then **the plan on one screen**: the stages ahead, what the member does at each,
 
 1. Work through `intake.md`: confirm what the Business File already answers, ask the rest one at a time, record each (`book_plan.py answer`).
 2. Build the source packet as you go (`book_plan.py source add`): transcripts of the member teaching, talks, articles, client stories with their permission. Put text files in `book/<slug>/sources/`.
-   - **When the member keeps an Obsidian vault** (or any folder of their own notes), run `book_plan.py source scan --vault <vault folder>` once the first intake answers are in. It reads the notes and lists the ones that share the book's words. Read the list to the member and add the ones they choose with `source add --ref "<path to the note>"`; the note stays where it is and the checks read it there. Nothing is added without their yes. Run it again after the outline is approved, when the chapter titles sharpen the match.
+   - **When the member keeps an Obsidian vault** use `book_plan.py source scan --vault <vault folder>`. Follow references/sources-and-permissions.md. Without standing consent the first pass lists names only, then use --approved only for chosen paths. Never read an excluded file or add a source without approval.
 3. Run **P1** on the intake and sources. HOLD means asking the follow-up questions. `book_plan.py intake-gate --verdict ready` only when the material can carry the book.
 
 ### Phase 2 — The outline
@@ -161,7 +165,7 @@ Follow `test-readers.md`:
 - The manuscript is in the member's voice. Your own messages are short.
 - Never an em dash or an en dash in the manuscript.
 - Honest about evidence. Tag claims as founder's method, official, data, practitioner or folklore. Never promise sales, rankings or a "bestseller".
-- Say what was and wasn't checked. A script's GO isn't a judgement that the book is good.
+- Say what was and wasn't checked. A script's GO isn't a judgment that the book is good.
 - Never narrate internal tooling in member-facing text; answer truthfully when asked how something was done.
 
 ## What This Skill Does NOT Do

@@ -1,6 +1,6 @@
 # Business File Protocol
 
-Every Build Room skill follows this protocol. It is what turns 50 standalone sessions into one compounding system: the member's context persists in a single document, the **Build Room Business File**, that every session reads at the start and updates at the end.
+Every Build Room skill follows this protocol. It is what turns 52 standalone sessions into one compounding system: the member's context persists in a single document, the **Build Room Business File**, that every session reads at the start and updates at the end.
 
 A blank copy of the file lives at `references/business-file-template.md`.
 
@@ -65,7 +65,7 @@ Before closing, in this order:
 2. **Update the sections this session built.** Distilled decisions and key verbatims only: the file stores the *essence*; full deliverables (complete ICA document, full page copy, full email sequence) are separate documents the member saves, referenced from the file by name.
 3. **Add any missing section or field.** An older file may lack a section this skill writes (a file from before §18 or §19, say), or a field the template has since added to an existing section. Insert it from the current template, in its registered place (§8 Session Log stays last; a new field goes where the template puts it within its section), with its heading or label, status line and fields, and fill only what this session confirmed. Never write a section's content into another section because its heading is missing.
 4. **Set the status line** on each touched section: `complete` or `provisional`, today's date, this skill's name.
-5. **Append one Session Log row**: date, session name, outputs produced, status, the member's 1 to 5 rating (ask for it in one question: "Quick gut check: from 1 to 5, how usable is what we built today?"), and any note worth keeping.
+5. **Append one Session Log row**: date, session name, outputs produced, status, the member's 1 to 5 rating (ask for it in one question: "Quick gut check: from 1 to 5, how usable is what we built today?"), and any note worth keeping. When something is unfinished, or made but not used yet, end the note with `Next:` and the one thing to do, in a few words. "Continue my work" finds it there.
 6. **Show only what changed. Never print the whole Business File into the chat.**
    - **Where you can write files** (Cowork, Claude Code, Codex): update the file in place instead, after the backup below. Then say in one or two lines which sections changed and where the file is: "Updated §2 and §8 in BUILDROOM_BUSINESS_FILE.md, in your Build Room folder."
    - **In a chat with no folder:** give only the sections that changed, each one whole with its heading and status line, and for the Session Log only the new row, all in one code block. Then one line on how to add them: "In your Business File, replace each of these sections with the one below, add the new row at the end of the Session Log, and save it." Add: "If you would rather replace the whole file, say whole file and I will give you all of it." Give the whole file only when they ask. A member with no file yet gets the sections this session filled, with one line to save them as a file named BUILDROOM_BUSINESS_FILE.md; a later session adds any section it needs from the template.

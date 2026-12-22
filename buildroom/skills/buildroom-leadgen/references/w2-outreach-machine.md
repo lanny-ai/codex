@@ -10,7 +10,7 @@ Cold outreach isn't dead — it's just done wrong by most people. (Hormozi, $100
 
 **Step 2 — Craft the Message:** Opening: personalized comment specific to THEM. Offer: something free they'd normally pay for. CTA: one low-friction next step. Avoid: starting with "I", listing credentials first, multiple CTAs, long paragraphs.
 
-**Step 3 — Steady, with Variation:** a number of new people each working day that the member can keep up and still personalise (10 to 20 is a sound start; on LinkedIn, stay inside the LinkedIn Engine's daily limits), follow up twice. Work the math with the member's own reply and close rates once they have a few weeks of them; until then, don't promise a number of clients.
+**Step 3 — Steady, with Variation:** a number of new people each working day that the member can keep up and still personalize (10 to 20 is a sound start; on LinkedIn, stay inside the LinkedIn Engine's daily limits), follow up twice. Work the math with the member's own reply and close rates once they have a few weeks of them; until then, don't promise a number of clients.
 
 ### Framework 2: The Personalization Paradox
 **Tier 1 — Category (scalable):** Reference role, industry, situation. "Most [their role] I talk to struggle with [specific problem]..."
@@ -28,7 +28,7 @@ Most sales take several touches, and most people give up after one.
 
 ### Framework 4: Channel Selection
 **LinkedIn (B2B):** mid-week mornings tend to work. Follow the LinkedIn Engine's pacing rules; the member's own acceptance and reply rates are the only benchmark that counts.
-**Email:** Highest scale. The subject line decides whether it is opened. Under 150 words. A cold email to a business address must say who the member is, be relevant to that person's work, and carry a plain way to say "no more"; honour it at once.
+**Email:** Highest scale. The subject line decides whether it is opened. Under 150 words. A cold email to a business address must say who the member is, be relevant to that person's work, and carry a plain way to say "no more"; honor it at once.
 **DM:** Low tolerance for coldness. Best for people who already engage with the member's content or community.
 **Text messages (SMS): only to people who gave the member their number and agreed to be texted.** A cold marketing text is illegal in the US without prior written consent (and restricted almost everywhere else), and the fines are per message. Never text a bought, scraped or guessed number.
 **Multi-channel:** Day 1 LinkedIn → Day 3 Email → Day 7 LinkedIn → Day 12 Email → Day 21 Final.

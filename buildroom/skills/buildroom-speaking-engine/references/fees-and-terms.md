@@ -39,7 +39,7 @@ This is a checklist, not legal advice. For a contract with real money or rights 
 
 ## Claims from the stage, in plain words (not legal advice)
 - A client story is a testimonial. It must be real and used with permission.
-- If the result in a story isn't what clients generally get, the member says what clients generally get. "Results not typical" hasn't been a defence in the United States since 2023.
+- If the result in a story isn't what clients generally get, the member says what clients generally get. "Results not typical" hasn't been a defense in the United States since 2023.
 - No promise of income or results.
 - If the member is paid to recommend something, or earns a commission (a tool, a summit), they say so.
-- Images, video and music on slides need a licence or to be the member's own. "It was on the internet" isn't a licence.
+- Images, video and music on slides need a license or to be the member's own. "It was on the internet" isn't a license.

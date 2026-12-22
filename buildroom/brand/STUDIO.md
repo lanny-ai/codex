@@ -142,6 +142,8 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 
 **2026-12-19, session reporting and lighter endings.** The navigator's program map no longer says which month and weeks the Source Watcher and Second Brain were taught in, so the two edits that removed that wording for Studio are gone. The connector now hands out a run id, takes four end states and leaves test accounts out of the owner's numbers; none of it needs an edit. `payments.patch` was rebuilt by a three-way merge onto the new `server.py`, `join.py` and connector tests: its changes are the same, only their line positions moved.
 
+**2026-12-22, Cash Check, Margin Check and the local path (51st and 52nd tools).** Both ship in Studio with no change to the brand file: `include` takes all of `skills/`, `shared/` and `tests/`, so the two tools, their shared reader (`shared/money/money_files.py`) and the suites `cashcheck` and `margincheck` are picked up by the build. No `edits` entry was needed, and `payments.patch` still applies as it is. Their workbook fixtures are made fresh by each test run, because the build takes text files only.
+
 ## Adding to it later
 
 - **A new Build Room tool** needs nothing. It is picked up by the next build.

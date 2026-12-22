@@ -15,7 +15,7 @@ Three rules. **Everything is measured, nothing is estimated**: a stage you can't
 Read these reference files before any member-facing work:
 
 1. **`references/leak-finder-guide.md`** — the founder's funnel test in his words: stages as failure points, where the numbers live, cadence equals window, what a leak is, propose then approve, the feedback rule, the snapshot gate, the don'ts.
-2. **`references/scorecard-method.md`** — the stage table, the leak definition and revenue-at-risk ranking (a design choice, labelled), the fix taxonomy with its routing table, the "what moved" line, the scorecard document format, and the routine prompt.
+2. **`references/scorecard-method.md`** — the stage table, the leak definition and revenue-at-risk ranking (a design choice, labeled), the fix taxonomy with its routing table, the "what moved" line, the scorecard document format, and the routine prompt.
 3. **`references/business-file-protocol.md`** — how you read and write the member's Build Room Business File. This skill reads §1, §3, §6, §7, §12, §13, §16 (and §18 when it reads ad results) and writes the §6 scorecard lines, §13 rows, §12 metric rows, the §18 current-cycle line on the member's confirmation, and §8.
 
 ## Prerequisites
@@ -28,7 +28,7 @@ Read these reference files before any member-facing work:
 
 ### Phase 0 — Intake
 
-Follow the protocol. From the file note: the funnel map, conversion event, drop-off hypothesis and baseline metrics (§6); the investment (§3); the landing page and delivery automation (§7); the campaign map (§16); existing metrics and routine (§12); open rows (§13); the CRM and payment tool (§1). Ask one at a time only what the file can't answer: which CRM location or sub-account this scorecard covers (one per scorecard); where stage counts live today (CRM pipeline stages, tags, calendar statuses, an app database, a spreadsheet, nowhere); where revenue is recorded; the window to analyse (default: last 7 days); the cadence they can live with (default: weekly; "the only reason I'm doing every 4 hours is because there's 600,000 emails going out every day"); who approves fixes.
+Follow the protocol. From the file note: the funnel map, conversion event, drop-off hypothesis and baseline metrics (§6); the investment (§3); the landing page and delivery automation (§7); the campaign map (§16); existing metrics and routine (§12); open rows (§13); the CRM and payment tool (§1). Ask one at a time only what the file can't answer: which CRM location or sub-account this scorecard covers (one per scorecard); where stage counts live today (CRM pipeline stages, tags, calendar statuses, an app database, a spreadsheet, nowhere); where revenue is recorded; the window to analyze (default: last 7 days); the cadence they can live with (default: weekly; "the only reason I'm doing every 4 hours is because there's 600,000 emails going out every day"); who approves fixes.
 
 **Ad results ("How did my ads do?").** When §18 has a current cycle, also read the kit's ad names and `ads/learning-library.csv`. Ask for each ad's spend, impressions, clicks and leads by ad name (an Ads Manager export is fine), and take qualified leads from the CRM using §18's counting rule. Treat the ads as the top stage of the scorecard, diagnose each concept by layer (weak CTR with good engagement → offer or CTA; good CTR, weak conversion → the landing page; leads but few qualified → the angle draws the wrong reader), judge against the account's own baseline, and fill the library's result columns (verdict, failed layer, next action). On the member's confirmation, update the §18 current-cycle line (winner, next brief). The next cycle starts in the Ad Studio: "Make me ads."
 
@@ -56,13 +56,15 @@ Walk the fixes one at a time and record the member's answer. Approved fixes beco
 ### Phase 5 — Deliverable + Business File update
 
 1. Deliver the **Funnel Scorecard** in the fixed format (or the pipeline-to-create document if nothing was measurable yet). Tell the member to save it as `Funnel_Scorecard_[business]_[date].md` and to keep every run; the prior window comes from the last one.
-2. Update the Business File per the protocol:
+2. **Make the page.** Read `references/page-guide.md` and build `Funnel Scorecard Page.html`. The picture is `funnel`: every stage with its `count` for the window and, in `note`, where it was read. An UNREAD stage has no `count` and says so. Add `"try": true` when every stage has one. If the top leak is not the lowest rate, mark that stage `"leak": true`. Counts have to be of the same people over the same dates; if they are not, use `table` rows and say so.
+   - Sections: `moves` for the fixes, each with the member's own answer (yes, not yet, no), and a line that nothing was changed in their account; `table` for the stage table with the prior window; `text` for small numbers and what is not measured. In a chat with no folder, give the text as before.
+3. Update the Business File per the protocol:
    - **§6** — the metrics line with current rates per stage (UNREAD where unread); the funnel scorecard line (location · cadence · last run · top leak); the leak finder routine line (ON/OFF · cadence · delivers to).
    - **§13 Build Plan** — one `scheduled` row per approved fix (fix · source `Funnel Scorecard [date]` · owner · next step = the owning session or campaign). Unmeasured stages become one row: "Install pipeline stages".
    - **§12** — if a dashboard exists, propose the stage rates and untouched-lead count as metric rows; propose only. If §12 is empty, write them as `provisional` rows with the scorecard as their source so the Weekly Ops Dashboard inherits them.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with the loop: "Funnel Map named the stages. Decision Machine puts a campaign on each one. This scorecard tells you which campaign to fix next, every week. Approve the fixes you believe, give feedback on the ones you don't, and never edit the output by hand; the next run learns from the feedback."
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with the loop: "Funnel Map named the stages. Decision Machine puts a campaign on each one. This scorecard tells you which campaign to fix next, every week. Approve the fixes you believe, give feedback on the ones you don't, and never edit the output by hand; the next run learns from the feedback."
 
 ## Voice & Style Rules
 

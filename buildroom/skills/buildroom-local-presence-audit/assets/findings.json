@@ -14,7 +14,7 @@
   [
    "reachable",
    "Reachable",
-   "Can they act on it straight away?"
+   "Can they act on it right away?"
   ],
   [
    "follow-up",
@@ -321,9 +321,9 @@
    "id": "missed-calls",
    "area": "reachable",
    "title": "A missed call gets an answer",
-   "check": "Ask the owner what happens when a call is missed, and how fast a web enquiry gets a reply. Do not test this by calling the business without the owner's agreement.",
+   "check": "Ask the owner what happens when a call is missed, and how fast a web inquiry gets a reply. Do not test this by calling the business without the owner's agreement.",
    "how": "owner",
-   "problem_when": "Missed calls go to voicemail with no text or callback routine, or web enquiries wait more than an hour.",
+   "problem_when": "Missed calls go to voicemail with no text or callback routine, or web inquiries wait more than an hour.",
    "why": "A 2026 report by Quo on over 16 million calls found most missed business calls are never called back.",
    "tool": "buildroom-never-miss-a-lead",
    "say": "Never miss a lead",
@@ -334,16 +334,16 @@
   {
    "id": "follow-up",
    "area": "follow-up",
-   "title": "New enquiries are followed up more than once",
-   "check": "Ask the owner what a new enquiry receives after the first reply.",
+   "title": "New inquiries are followed up more than once",
+   "check": "Ask the owner what a new inquiry receives after the first reply.",
    "how": "owner",
    "problem_when": "There is no second contact unless the customer chases.",
-   "why": "Many people who ask are not ready the same day. Without a second touch, the enquiry goes to whoever follows up.",
+   "why": "Many people who ask are not ready the same day. Without a second touch, the inquiry goes to whoever follows up.",
    "tool": "buildroom-never-miss-a-lead",
-   "say": "Follow up my enquiries",
+   "say": "Follow up my inquiries",
    "gap": null,
    "weight": 3,
-   "fix_title": "Follow up every enquiry more than once"
+   "fix_title": "Follow up every inquiry more than once"
   },
   {
    "id": "email-signup",
@@ -404,7 +404,7 @@
   {
    "id": "tracking-installed",
    "area": "run",
-   "title": "The website counts its visitors and enquiries",
+   "title": "The website counts its visitors and inquiries",
    "check": "audit.py site: a visitor-counting or ad-tracking tag on the home page.",
    "how": "site",
    "problem_when": "No analytics or tracking tag is found on the home page.",
@@ -490,7 +490,7 @@
   "found": "Post to the Google profile and re-check the main local searches",
   "trusted": "Ask every customer for a review and reply to each new one",
   "reachable": "Test the website, the call link and booking on a phone",
-  "follow-up": "Send the month's message to past customers and follow up open enquiries",
+  "follow-up": "Send the month's message to past customers and follow up open inquiries",
   "run": "Go through the weekly numbers and update one written process"
  }
 }

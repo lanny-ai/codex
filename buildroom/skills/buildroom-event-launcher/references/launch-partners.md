@@ -32,7 +32,7 @@ Partner-sent emails pass the same gate as yours: the founder's July camp went ou
 
 ## 4. Equip them
 
-A partner kit: two emails, two social posts, a graphic, their tracking link, the dates, the who-teaches line, the disclosure. Personalise it for the top three. [launch practice] If there is a leaderboard or prize, keep it small and honest, and reward momentum (registrations they send), not only sales. [launch practice]
+A partner kit: two emails, two social posts, a graphic, their tracking link, the dates, the who-teaches line, the disclosure. Personalize it for the top three. [launch practice] If there is a leaderboard or prize, keep it small and honest, and reward momentum (registrations they send), not only sales. [launch practice]
 
 ## 5. During and after
 

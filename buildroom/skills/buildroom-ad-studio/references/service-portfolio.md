@@ -18,7 +18,7 @@ A static carries QUEST across the picture, the words on it, the primary text and
 
 | Route | What it is | Proof it needs | If the proof is missing |
 |---|---|---|---|
-| **Case study** | A real client's starting point, what was done, the result, with context | A consented client story with a real number and timeframe, by vault ID | **Blueprint — awaiting real proof**: the layout and the exact evidence to collect; never a placeholder quote. Or a clearly labelled process walkthrough |
+| **Case study** | A real client's starting point, what was done, the result, with context | A consented client story with a real number and timeframe, by vault ID | **Blueprint — awaiting real proof**: the layout and the exact evidence to collect; never a placeholder quote. Or a clearly labeled process walkthrough |
 | **Quiz / self-assessment** | "Which of these is you?" leading to a real quiz, scorecard or application | A real destination that delivers the assessment | Do not run it until the destination exists; route to Lead Capture |
 | **Direct offer** | Scope, what is included, price if shown, terms, CTA | The real offer from §3 | Never invent a discount, deadline, bonus or guarantee |
 
@@ -45,7 +45,7 @@ Every static is one of these layouts in `scripts/render_static.mjs`. Each render
 | `offer-card` | Direct offer | Optional photo or plate | offer name, included bullets, price (only if §3 allows showing it), terms line, cta |
 | `quiz` | Self-assessment invitation | Optional plate | question, 3–4 lettered options, cta to the real quiz |
 
-Every layout carries the brand kit: the locked colour, the type pair, the name or logo, and the founder's face where the layout has a picture slot and the brief calls for it.
+Every layout carries the brand kit: the locked color, the type pair, the name or logo, and the founder's face where the layout has a picture slot and the brief calls for it.
 
 ## Value-first variants
 

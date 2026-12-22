@@ -228,6 +228,7 @@ def house_rule_tests():
         name = str(p.relative_to(SK))
         dashes = sorted(set(DASH_CHARS.findall(t)))
         check("no Unicode dash of any kind: {}".format(name), not dashes, [hex(ord(c)) for c in dashes])
+        t = re.sub(r"(?s)# BEGIN page look\n.*# END page look|<style>.*?</style>", "", t)          # the shared page look has its own tests; it reads the Brand Kit's "licence" field, and a style sheet subtracts
         bad = sorted(set(m.group(0) for m in BRITISH.finditer(t)))
         check("American spelling: {}".format(name), not bad, bad)
         leak = sorted(set(m.group(0) for m in STUDIO.finditer(t)))
@@ -311,7 +312,7 @@ def business_file_tests():
           after.startswith("\n".join(LINES) + "\n- **Full Lead Gen Pack:**"), after[:200])
     check("template: the built-by line names the YouTube Engine", "Social Engine (the social lines); YouTube Engine (the YouTube lines) · Requires: §1; best with §2, §3_" in s14)
     check("template: no subscriber field in the YouTube lines", not any("subscri" in l.lower() for l in LINES) and "subscri" not in s14.lower())
-    check("template: still twenty-six sections", len(re.findall(r"^## \d+\. ", tpl, re.M)) == 26, len(re.findall(r"^## \d+\. ", tpl, re.M)))
+    check("template: twenty-seven sections", len(re.findall(r"^## \d+\. ", tpl, re.M)) == 27, len(re.findall(r"^## \d+\. ", tpl, re.M)))
     spec = rd(ROOT / "BUSINESS-FILE-SPEC.md")
     check("spec: version 1.16 or later with the history kept", re.search(r"\*\*Version 1\.(1[6-9]|[2-9]\d) · ", spec) is not None
           and "1.15 · 2026-12-10; 1.14 · 2026-12-07;" in spec)
@@ -335,10 +336,10 @@ def guide_row(guide, start, flags=re.S | re.M):
 
 def counted_tests():
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("counted: 50 skills on disk, the YouTube Engine among them", len(skills) == 50 and SK in skills, len(skills))
+    check("counted: 52 skills on disk, the YouTube Engine among them", len(skills) == 52 and SK in skills, len(skills))
     guide = rd(ROOT / "connector/guide.html")
-    check("guide: n1 and n2 are 50, and the sections stat stays 26", '<span id="n1">50</span>' in guide and '<b id="n2">50</b>' in guide
-          and '<div class="stat"><b>26</b>' in guide)
+    check("guide: n1 and n2 are 52, and the sections stat is 27", '<span id="n1">52</span>' in guide and '<b id="n2">52</b>' in guide
+          and '<div class="stat"><b>27</b>' in guide)
     raw = guide_row(guide, r'\["clients","youtube-engine",')
     entry = json.loads(raw) if raw else []
     check("guide: the YouTube Engine card in Get Clients, marked new, with its phrase",
@@ -372,11 +373,11 @@ def counted_tests():
     check("autopilot: the Needs you row names the YouTube Engine", "YouTube Engine" in row, row[-120:])
     proto = rd(ROOT / "shared/business-file-protocol.md")
     badp = [p.name for p in skills if not (p / "references/business-file-protocol.md").exists() or rd(p / "references/business-file-protocol.md") != proto]
-    check("protocol: 50 standalone sessions, and every skill's copy matches", "50 standalone sessions" in proto and not badp, badp[:5])
+    check("protocol: 52 standalone sessions, and every skill's copy matches", "52 standalone sessions" in proto and not badp, badp[:5])
     cl, sh = rd(ROOT / "rollout/universal/CLAUDE.md"), rd(ROOT / "rollout/universal/START-HERE.md")
-    check("CLAUDE.md: fifty skills and the list entry", "Fifty skills live in this folder" in cl
+    check("CLAUDE.md: fifty-two skills and the list entry", "Fifty-two skills live in this folder" in cl
           and "`buildroom-youtube-engine` (§14, §13, §8; folder `youtube/`)" in cl)
-    check("START-HERE: fifty skills, exactly twice", sh.count("fifty skills") == 2, sh.count("fifty skills"))
+    check("START-HERE: fifty-two skills, exactly twice", sh.count("fifty-two skills") == 2, sh.count("fifty-two skills"))
     stale = [str(p.relative_to(ROOT)) for p in (ROOT / "connector/guide.html", ROOT / "rollout/universal/CLAUDE.md", ROOT / "rollout/universal/START-HERE.md",
                                                 ROOT / "shared/business-file-protocol.md")
              if re.search(r"\b49 standalone|\bforty-nine skills\b|>49<", rd(p), re.I)]
@@ -1700,10 +1701,11 @@ def page_static(page, what):
     check("page ({}): every copy button has its own label and points at words that are on the page".format(what),
           len(labels) == len(re.findall(r"<button\b", page)) and len({l for _, l in labels}) == len(labels) and all(page.count('id="{}"'.format(i)) == 1 for i, _ in labels), labels)
     check("page ({}): the copied announcement is there once".format(what), page.count('role="status" id="copied"') == 1)
-    check("page ({}): no Unicode dash, no shame word, no red".format(what), not DASH_CHARS.search(page) and not re.search(r"\b(?:overdue|missed|failed|late)\b", visible(page), re.I) and not RED.search(page))
+    check("page ({}): no Unicode dash, no shame word, and nothing on it is shown in red".format(what), not DASH_CHARS.search(page) and not re.search(r"\b(?:overdue|missed|failed|late)\b", visible(page), re.I)
+          and not RED.search(page.split("</style>")[-1]) and not re.search(r'class="[^"]*\b(?:bad|neg)\b', page) and "var(--red)" not in page_mod().CSS_TUBE)
     check("page ({}): phone-friendly: a viewport, one column, large tap targets".format(what),
-          '<meta name="viewport" content="width=device-width,initial-scale=1">' in page and "min-height:48px" in page and "max-width:820px" in page
-          and "@media (max-width:560px)" in page and not re.search(r"\bfloat:|column-count|position:fixed[^}]*\}", page.split("<script>")[0]))
+          '<meta name="viewport" content="width=device-width,initial-scale=1">' in page and "min-height:48px" in page
+          and ".card,.cutpic,.months{grid-template-columns:minmax(0,1fr)}" in page.split("@media screen and (max-width:700px)")[-1] and not re.search(r"\bfloat:|column-count|position:fixed", page_mod().CSS_TUBE))
     check("page ({}): print styles hide the buttons".format(what), re.search(r"@media print\{[^@]*\.btn[^}]*display:none", page) is not None)
     check("page ({}): the house footer, once".format(what),
           page.count("This page is a file on your own computer. It sends nothing and changes nothing. Nothing on it promises results.") == 1)
@@ -1778,7 +1780,10 @@ def page_static_tests():
         seen = visible(page)
         page_static(page, "long video")
         pack = load(tmp, PACK)
-        check("page: labeled 'Draft, edit before publishing', once", page.count('<p class="draft">Draft, edit before publishing.</p>') == 1)
+        check("page: the picture is this video: the thumbnail words, and each chapter as long as it really is, the last one to the end of 8 minutes",
+              '<div class="screen" aria-hidden="true"><b>Remodel cost, explained</b>' in page and re.findall(r"flex:(\d+) 1 0", page) == ["45", "145", "140", "105", "45"]
+              and re.findall(r'<li><i style="--k:var\(--c\d\)"></i><span>([\d:]+)</span>', page) == [c["at"] for c in pack["chapters"]])
+        check("page: labeled 'Draft, edit before publishing', once", page.count('<div class="rough">Draft, edit before publishing.</div>') == 1)
         ids = dict(re.findall(r'<p class="words" id="([a-z0-9-]+)">(.*?)</p>', page, re.S))
         yc = checker()
         check("page: a copy button for each title option, with the picked one marked", [_html.unescape(ids.get("title-{}".format(i + 1), "")) for i in range(3)]
@@ -1813,7 +1818,7 @@ def page_static_tests():
         edit(tmp, PLAN, lambda d: d["rhythm"].update(publish_time="14:30"))
         page_run(tmp, "build", PACK, "youtube/Afternoon.html")
         late = visible((tmp / "youtube/Afternoon.html").read_text(encoding="utf-8"))
-        check("page: an afternoon publish time reads 2:30 pm, never 14:30", late.count("Tue Jan 5 at 2:30 pm") == 2 and "14:30" not in late, late[:300])
+        check("page: an afternoon publish time reads 2:30 pm, never 14:30", late.count("Tue Jan 5 at 2:30 pm") == 3 and "14:30" not in late, late[:300])
         edit(tmp, PLAN, lambda d: d["rhythm"].update(publish_time="09:00"))
         check("page: the last line", seen.count('Then tell your assistant: "I published it on YouTube".') == 1 and page.index('id="last"') > page.index('id="after"'))
         check("page: a clean pack shows no read-again card", 'id="read-again"' not in page)
@@ -2077,6 +2082,9 @@ def ics_tests():
         seen = visible(page)
         page_static(page, "calendar")
         check("calendar page: by month, with dates a person reads and 12-hour times", '<h2 id="m-2027-01-h">January 2027</h2>' in page and "Tue Jan 12, 9:00 am" in seen and "Sat Jan 2" in seen and "Film day" in seen)
+        jan = page.split("<b>January 2027</b>")[1].split("</div></div>")[0]
+        check("calendar page: the picture is the real month, starting on the right weekday, with every long video, film day and moved day on its own date", jan.count("<span></span>") == 5
+              and re.findall(r'<span class="long">(\d+)', jan) == ["5", "12", "21", "26"] and re.findall(r'<span class="film">(\d+)', jan)[0] == "2" and re.findall(r'<span class="moved">(\d+)', jan) == ["19"], jan[:600])
         check("calendar page: each long video shows its question and who it is for, in plain words", "Long video: Why do kitchen remodels go over budget?" in seen
               and "For viewers who know the problem" in seen and "problem-aware" not in seen and not re.search(r"\bT[1-4]\b|\bP[1-4]\b", seen))
         check("calendar page: a video that moved is shown as moved, with its new day and the plain reason", "Moved to Thu Jan 21: Quartz or granite" in seen and "too big for now" in seen and "published" in seen)
@@ -3662,8 +3670,8 @@ def guide_list(guide, name):
 def registration_tests():
     guide = rd(ROOT / "connector/guide.html")
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("guide: last updated is the date of the newest release (2026-12-17, the vault step), in both places", 'const UPDATED = "2026-12-17"' in guide and '<b id="upd">Dec 17</b>' in guide)
-    check("guide: still 50 tools and 26 sections (no new section in the Business File)", '<b id="n2">50</b>' in guide and '<div class="stat"><b>26</b>' in guide)
+    check("guide: last updated is the date of the newest release (2026-12-22, the money tools), in both places", 'const UPDATED = "2026-12-22"' in guide and '<b id="upd">Dec 22</b>' in guide)
+    check("guide: 52 tools and 27 sections", '<b id="n2">52</b>' in guide and '<div class="stat"><b>27</b>' in guide)
     alike = guide_list(guide, "ALIKE")
     check("finder: the old video word group is unchanged, and one new group holds thumbnail, vlog and the Spanish word (the bare word channel is in none: it is not always YouTube)",
           ["video", "reel", "youtube", "film", "clip", "tiktok", "grabar", "filmar"] in alike and ["youtube", "thumbnail", "vlog", "miniatura"] in alike)
@@ -3740,7 +3748,7 @@ def registration_tests():
           and all("`buildroom-{}`".format(x) in bullet for x in ("youtube-engine", "video-director", "social-engine", "ad-studio")) and "by hand" in bullet
           and not DASH_CHARS.search(bullet) and not PROMISE.search(bullet), bullet[:120])
     srow = next((l for l in sh.splitlines() if l.startswith('| "{}"'.format(PHRASE))), "")
-    check("START-HERE: one row with the phrase, no dash and no promise, and still fifty skills twice", srow and sh.count("fifty skills") == 2
+    check("START-HERE: one row with the phrase, no dash and no promise, and still fifty-two skills twice", srow and sh.count("fifty-two skills") == 2
           and "you upload it yourself" in srow and "6 to 12 months" in srow and not DASH_CHARS.search(srow) and not ASCII_DASH.search(srow) and not PROMISE.search(srow), srow[:120])
     for doc in ("README.md", "rollout/MEMBER-README.md"):
         lines = [l for l in rd(ROOT / doc).splitlines() if l.startswith("| `{}` |".format(SLUG))]
@@ -3754,20 +3762,20 @@ def registration_tests():
     qrow = next((l for l in qs.splitlines() if "<td>YouTube Engine <em>(YouTube and Shorts)</em></td>" in l), "")
     check("Quick Start: one row with the phrase", qrow and '<span class="say">{}</span>'.format(PHRASE) in qrow and not DASH_CHARS.search(qrow) and not PROMISE.search(qrow), qrow[:120])
     rel = [l for l in rd(ROOT / "rollout/releases/README.md").splitlines() if l.startswith("| `BuildRoom_OS_")]
-    top = rel[3] if len(rel) > 3 else ""  # fourth since the vault step (2026-12-17); Skydive mode (2026-12-16) is second and the foundation release (2026-12-15) third
-    check("release: the fourth row is the YouTube Engine: fifty tools, connector only, no download, no zip", top.startswith(RELEASE_ROW) and "YouTube Engine (\"{}\")".format(PHRASE) in top
+    top = rel[4] if len(rel) > 4 else ""  # fifth since the money tools (2026-12-22); the vault step is second, Skydive mode (2026-12-16) third and the foundation release (2026-12-15) fourth
+    check("release: the fifth row is the YouTube Engine: fifty tools, connector only, no download, no zip", top.startswith(RELEASE_ROW) and "YouTube Engine (\"{}\")".format(PHRASE) in top
           and ".zip" not in top and "there is no new download" in top and "the 2026-11-21 download below is unchanged" in top, top[:120])
     check("release: the YouTube Engine row has no dash and no promise", top and not DASH_CHARS.search(top) and not ASCII_DASH.search(top) and not PROMISE.search(top))
     check("release notes: the export reader is tolerant and not confirmed against a real export, said plainly",
           "the export reader is tolerant and its column names are not confirmed against a real YouTube Studio export" in top and "typed numbers always work" in top)
     check("release notes: the GoHighLevel drafts are beta and not tested on a real account, test first, said plainly",
           "GoHighLevel drafts are in beta and were not tested on a real account: test first, with one video." in top)
-    check("release: the Command Day row is fifth, then the 2026-11-21 download", len(rel) > 5 and rel[4].startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
-          and rel[5].startswith("| `BuildRoom_OS_2026-11-21.zip` | 2026-11-21 |"))
+    check("release: the Command Day row is sixth, then the 2026-11-21 download", len(rel) > 6 and rel[5].startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
+          and rel[6].startswith("| `BuildRoom_OS_2026-11-21.zip` | 2026-11-21 |"))
     app = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md")
     new = app.whats_new().splitlines()
-    check("buildroom_whats_new: the newest four rows (the vault step, Skydive mode, the foundation, the YouTube Engine); never more than four", new[:4] == rel[:4] and len(new) == 4 and new[0].startswith("| `BuildRoom_OS_2026-12-17` (connector only, no download)")
-          and new[3] == top, [l[:40] for l in new])
+    check("buildroom_whats_new: the newest four rows (the money tools, the vault step, Skydive mode, the foundation); never more than four", new[:4] == rel[:4] and len(new) == 4 and new[0].startswith("| `BuildRoom_OS_2026-12-22` (connector only, no download)")
+          and new[1].startswith("| `BuildRoom_OS_2026-12-17`") and top not in new, [l[:40] for l in new])
     stale = [str(p.relative_to(ROOT)) for d in ("tests", "connector", "rollout", "shared", "skills/buildroom-os") for p in sorted((ROOT / d).rglob("*"))
              if p.is_file() and p.suffix in (".md", ".html", ".py", ".txt") and "releases" not in p.parts and p.name != "run_tests.py"
              and re.search(r"== 49\b|>49<|49 standalone|\bforty-nine skills\b", p.read_text(encoding="utf-8", errors="replace"), re.I)]
@@ -4895,7 +4903,7 @@ def fix1_docs_tests():
     alike = guide_list(guide, "ALIKE")
     check("fix 1 (UX-6): 'channel' and 'canal' are in no word group any more, so the bare word no longer means YouTube", not any(w in g for g in alike for w in ("channel", "canal")))
     check("fix 1 (UX-6): the guide page's own finder applies the same exclusion list", "for (const [re, slugs] of NOT_FOR) if (slugs.includes(t[1])" in guide
-          and guide_list(guide, "NOT_FOR") == server.skip_rules() and len(server.skip_rules()) == 1 and all(re.compile(pt) for pt, _ in server.skip_rules()))
+          and guide_list(guide, "NOT_FOR") == server.skip_rules() and sum(1 for _, s in server.skip_rules() if "youtube-engine" in s) == 1 and all(re.compile(pt) for pt, _ in server.skip_rules()))
     src = rd(ROOT / "connector/server.py")
     check("fix 1 (UX-6): the connector's find tool passes the exclusion list", "need_rules(), skips=skip_rules())" in src)
     tmp = Path(tempfile.mkdtemp())

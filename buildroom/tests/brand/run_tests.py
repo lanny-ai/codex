@@ -253,6 +253,8 @@ def body(rd, work):
           html.count('class="post"') == 6 and html.count('class="site"') == 3 and html.count('class="sig"') == 3 and html.count("browser-tab size") == 3)
     check("board: the logo is real vector shapes, not live text", html.count("<path d=") >= 12 and "<text" not in html)
     check("board: nothing on it is decoration: no gradient, glow, blur or shadow effect", not re.search(r"gradient|blur\(|text-shadow|drop-shadow|backdrop-filter", html))
+    check("board: everything around the candidates is white, gray or black, so the page does not color the choice", all(len({h[i:i + 2] for i in (0, 2, 4)}) == 1 or max(int(h[i:i + 2], 16) for i in (0, 2, 4)) - min(int(h[i:i + 2], 16) for i in (0, 2, 4)) <= 16
+          for h in re.findall(r"#([0-9a-fA-F]{6})\b", __import__("brandpages").BOARD_CSS)))
     check("board: it says no picture symbol was generated, and why", "No picture symbol was generated" in html and "designer" in html)
     code, out = board([d1, {**d1, "name": "Ledger Two", "colors": {**COL, "accent": "#b3261f"}}])
     check("board: two directions that are the same idea twice are refused", code == 1 and "the same idea twice" in out, out)
@@ -290,6 +292,8 @@ def body(rd, work):
     check("logo: the small mark is a square in the accent with the letter in its text colour", 'viewBox="0 0 100 100"' in mk and 'fill="#b3261e"' in mk and 'fill="#ffffff"' in mk and "<rect" in mk)
     sheet = (c / "Brand Kit.html").read_text()
     check("sheet: logo, color, type, the kit in use, rules and files are all there", all(f"<h2>{h}</h2>" in sheet for h in ("Logo", "Color", "Type", "In use", "Photos and rules", "Files")))
+    check("sheet: the brand opens the page: the logo, then every palette color at full size with a code to press and copy, and no other maker's name", sheet.index('<header class="cover') < sheet.index('class="bleed sws"') < sheet.index("<h2>Logo</h2>")
+          and re.findall(r'class="hx" aria-label="Copy (#[0-9A-F]{6})">\1<', sheet) == ["#16211C", "#B3261E"] and sheet.count("<h1>") == 1 and "Build Room" not in sheet)
     check("sheet: every colour pairing is shown with its measured contrast", sheet.count("needs 4.5:1") == 5 and "Quiet text on a panel" in sheet and "needs 3.0:1" in sheet and "16.56:1" in sheet)
     check("sheet: the member's rules and words are on it, in American spelling", "One red thing per page" in sheet and "Nothing that looks like a bank" in sheet
           and "Dana&#x27;s own photos" not in sheet and "Dana's own photos." in sheet and "colour" not in sheet and "licence" not in sheet)
@@ -458,8 +462,8 @@ def body(rd, work):
           and "Never add glows, gradients, pills, badges" in uni)
     check("member docs: the tool is listed", "`buildroom-brand-kit`" in rd("rollout/MEMBER-README.md") and "`buildroom-brand-kit`" in rd("README.md"))
     guide = rd("connector/guide.html")
-    check("guide page: Brand Kit is a tool, and the count is fifty", '"brand-kit","Brand Kit","Set up my brand kit"' in guide and '<span id="n1">50</span>' in guide)
-    check("there are fifty skills on disk", len([p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]) == 50)
+    check("guide page: Brand Kit is a tool, and the count is fifty-two", '"brand-kit","Brand Kit","Set up my brand kit"' in guide and '<span id="n1">52</span>' in guide)
+    check("there are fifty-two skills on disk", len([p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]) == 52)
     dl = rd("skills/buildroom-website-design-studio/scripts/design_lock.py")
     wds = rd("skills/buildroom-website-design-studio/SKILL.md")
     check("website design studio: a re-lock keeps the brand block, and directions start from the kit", 'tokens["brand"] = old["brand"]' in dl and "A brand kit in §22" in wds)

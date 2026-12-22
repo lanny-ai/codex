@@ -10,7 +10,7 @@ SCHEMA = "buildroom-speaking/1"
 
 # The intake: the seventeen questions, in the order they are asked. (key, question, helper)
 QUESTIONS = [
-    ("expertise", "What is your area of expertise?", "The thing people already come to you for. Say it the way you would to a neighbour."),
+    ("expertise", "What is your area of expertise?", "The thing people already come to you for. Say it the way you would to a neighbor."),
     ("audience", "Who is your ideal audience?", "The people who become your clients. Their work, their stage of life, what they are stuck on."),
     ("experience", "How much speaking have you done?", "Beginner, some, or a lot. A toast, a class, a church talk and a team meeting all count."),
     ("goal", "What do you most want from speaking?", "Clients, visibility, authority, a fee, or to share what you know. Pick the first one."),
@@ -47,7 +47,7 @@ RED_FLAGS = {
     "pressure": "a decision is demanded in days, with a discount for deciding now",
     "ticket_quota": "the speaker must sell tickets or bring a set number of guests",
     "rights_grab": "the terms take all rights to the talk or the recording with nothing in return",
-    "contact_unverifiable": "the organiser cannot be found anywhere but in their own message",
+    "contact_unverifiable": "the organizer cannot be found anywhere but in their own message",
 }
 
 
@@ -224,7 +224,7 @@ def no_contacts(**fields):
     for label, value in fields.items():
         if value and CONTACT_RE.search(str(value)):
             refuse(f"--{label.replace('_', '-')} holds an email address or a phone number. Those stay in the member's own "
-                   "address book or CRM; here, give the role only (\"programme chair\")")
+                   "address book or CRM; here, give the role only (\"program chair\")")
 
 
 def finite(s):

@@ -57,12 +57,14 @@ Premium, not bonus: each stack item should be sellable on its own, and ideally w
 ### Phase 3 — Deliverable + Business File update
 
 1. Deliver the offer document. Tell the member to save it as `Offer_Deep_Dive_[business].md`.
-2. Update the Business File per the protocol:
+2. **Make the page.** Read `references/page-guide.md` and build `Offer Deep Dive Page.html`. The picture is `bars`: the offer math, the price beside what each alternative really costs. Every number is the member's or their client's, and `note` says where it came from. An alternative with no known cost keeps its bar with no `value`.
+   - The headline is the one belief or what the math shows. Sections: `stack` for the value stack (`worth` only where it is sold at that price), `copy` for the ninety-second and sixty-second pitches, `moves` for the leverage points, `table` for the claims and what stands behind each, urgency included. In a chat with no folder, give the text as before.
+3. Update the Business File per the protocol:
    - **§3 Signature Offer** — offer name if it changed; the one belief; the value stack (item · standalone value) and total; investment; the guarantee's full wording; urgency (why now); the 60-second pitch replaced by the sixty-second cut if the member prefers it (never the ninety-second version: the Sales Conversations script and the Video Director read this field as sixty seconds; the ninety-second pitch stays in the deep-dive document); the deep-dive document name. Ask before replacing anything the Signature Offer session wrote that the member liked. Status `complete` if §3 was complete, otherwise `provisional`.
    - **§4** — the common enemy as the villain statement, if §4 has none (confirm first; that section belongs to another session).
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with the leverage point: the one number from the million-dollar math that decides which path is real, and the session that moves it (usually the Lead Gen Machine or Offer Page Copy).
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with the leverage point: the one number from the million-dollar math that decides which path is real, and the session that moves it (usually the Lead Gen Machine or Offer Page Copy).
 
 ## Voice & Style Rules
 

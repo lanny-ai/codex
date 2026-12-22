@@ -1,0 +1,9 @@
+{"tool": "Signature Offer", "business": "Fern and Hollow Florals", "date": "2027-01-12", "for": "customer", "tone": "calm",
+ "headline": "A garden on every table, grown for your date.",
+ "lede": "For couples marrying between June and October who want flowers that belong to the week they marry.",
+ "picture": {"block": "stack", "price": 3450, "layers": [
+  {"obstacle": "\"We don't know what grows in September.\"", "name": "A plan drawn for your date", "what": "Only what will be open that week."},
+  {"obstacle": "\"What if it rains all August?\"", "name": "A second bed under cover", "what": "Planted for you, whether or not we need it."},
+  {"obstacle": "\"Who sets it up?\"", "name": "Two of us, from 7 am", "what": "We come back at 10 pm to clear."}]},
+ "sections": [{"block": "path", "title": "What happens when", "steps": [{"name": "You see the plan", "on": "2027-02-06"}, {"name": "Seeds go in", "on": "2027-03-20"}, {"name": "A small bunch to try", "on": "2027-07-17"}, {"name": "Your day", "on": "2027-09-18"}]},
+  {"block": "answers", "title": "Before you say yes", "answers": [{"q": "What if you can't grow it?", "a": "We tell you by August 14 and you choose: something else from the field, or your money back for that part."}, {"q": "How do we pay?", "a": "Half holds the date. Half is due in August."}]}]}

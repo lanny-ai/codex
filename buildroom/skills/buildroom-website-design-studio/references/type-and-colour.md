@@ -1,4 +1,4 @@
-# Type and colour
+# Type and color
 
 ## The numbers (the quality floor)
 
@@ -18,7 +18,7 @@
 
 ## The ten vetted font pairings
 
-All are on Google Fonts, under the SIL Open Font License or Apache 2.0 [official, Google Fonts FAQ: commercial use and self-hosting allowed]. Check the licence tab on each family's page before locking; only Atkinson Hyperlegible Next was confirmed from source in this research.
+All are on Google Fonts, under the SIL Open Font License or Apache 2.0 [official, Google Fonts FAQ: commercial use and self-hosting allowed]. Check the license tab on each family's page before locking; only Atkinson Hyperlegible Next was confirmed from source in this research.
 
 | Pairing | Heading / body | Character |
 |---|---|---|
@@ -41,11 +41,11 @@ All are on Google Fonts, under the SIL Open Font License or Apache 2.0 [official
 
 ## Building a palette
 
-1. Start from the taste read: `taste_vault.py read` reports the background families, the accent families and the light/dark split of the references. The colours themselves are in each reference's `colours`; for JPEGs, look and name them with `react --colours`.
-2. Pick **one dominant colour** (usually the background or a large colour field) and **one accent**. The accent does one job: the main button and links.
+1. Start from the taste read: `taste_vault.py read` reports the background families, the accent families and the light/dark split of the references. The colors themselves are in each reference's `colours`; for JPEGs, look and name them with `react --colours`.
+2. Pick **one dominant color** (usually the background or a large color field) and **one accent**. The accent does one job: the main button and links.
 3. Fill in the other five: surface (a step off the background), ink (near-black, or near-white on dark), muted (a quieter ink, still 4.5:1), accent ink (the text on the accent), line (a soft border).
 4. Check every pair: ink/bg, muted/bg, ink/surface, accent_ink/accent at 4.5:1, and accent/bg at 3:1. `tweakbar.py add` does this and fixes failures. `dslib.shade_to_contrast` gives the nearest passing shade.
 5. Five palettes for the tweak bar: the chosen direction's own, two close variations, and two braver ones still drawn from the references.
 6. A dark palette is the page's `[data-theme="dark"]` block, checked the same way.
 
-Colour psychology ("blue means trust") is **folklore**. Colour comes from the member's references and their world.
+Color psychology ("blue means trust") is **folklore**. Color comes from the member's references and their world.

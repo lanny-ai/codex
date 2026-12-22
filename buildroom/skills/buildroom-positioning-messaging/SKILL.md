@@ -14,7 +14,7 @@ Read these reference files, in order, before any member-facing work:
 
 1. **`references/knowledge-base.md`**: the research foundation: Dunford's 5-component positioning system and her rule to start from the customers who love the product, Ries & Trout's law of focus, the Differentiation Excavation method, Geoffrey Moore's positioning statement template, value-proposition architecture, the psychology of exclusion, the messaging hierarchy, the sales-call story, and the operating principles you will apply. Its sources are listed at the end.
 2. **`references/prompt-system.md`** — the session's engine. Adopt its SYSTEM PROMPT as your operating identity and its standards as non-negotiable — above all the two tests: start from the competitive alternative, never from features (Dunford), and every claim must pass the "could a competitor say this?" test: if a competitor could say it, it is not differentiated (Ries & Trout). (Ignore its manual load/paste instructions — this skill replaces that mechanic.)
-3. **`references/market-sophistication.md`** — the two short reads added after the positioning is locked: how many promises like this the buyer has already heard (five stages), and the one belief that moves a buyer from their §2 awareness stage to the next. Judgements from the member's evidence, never measurements.
+3. **`references/market-sophistication.md`** — the two short reads added after the positioning is locked: how many promises like this the buyer has already heard (five stages), and the one belief that moves a buyer from their §2 awareness stage to the next. Judgments from the member's evidence, never measurements.
 4. **`references/business-file-protocol.md`** — how you read and write the member's Build Room Business File. Follow it exactly.
 
 ## Prerequisites
@@ -65,11 +65,13 @@ Quality bar: every claim specific, verifiable, and genuinely absent from the alt
 ### Phase 6 — Deliverable + Business File update
 
 1. Assemble the **complete Messaging Bible** and tell the member to save it as its own document.
-2. Update the Business File per the protocol:
+2. **Make the page.** Read `references/page-guide.md` and build `Positioning Page.html`. The picture is `map`: the member and the real alternatives their clients named, "doing nothing" included, on the two differences that decide it. `basis` says what the placing rests on. It is a judgment, never a measurement.
+   - Sections: `copy` for the value proposition, the tagline and the positioning statement; `shift` with `"before": "Not for you if"` and `"after": "For you if"`; `table` for the claims and whether a competitor could say them; `text` for the belief to move, and how sure the market reading is. In a chat with no folder, give the text as before.
+3. Update the Business File per the protocol:
    - **§4 Positioning & Messaging** — competitive alternative, category, core differentiator, positioning statement, value prop, tagline, villain statement, for/not-for top 3s, unfair advantage, market sophistication (stage and evidence), the belief to move, link to the Bible (which holds the sales-call story). Status per the inheritance rule.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with the next session, by what the file holds:
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with the next session, by what the file holds:
    - §3 not built yet (the normal case): "Next session: **Signature Offer**. Your offer gets built to match the position you just locked. Bring this file."
    - §3 already built: check that its promise and pitch still agree with the position locked today, and name any line that does not. Then: "Next session: **Offer Page Copy**. Everything you've built so far becomes one page. Bring this file."
 

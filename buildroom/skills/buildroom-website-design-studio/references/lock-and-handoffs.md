@@ -31,7 +31,7 @@ Each line must be something another skill can follow without asking.
 
 `design_lock.py section --system Design/System --project Design/landing-page --taste-vault "<vault>/Design/Taste Vault"` prints the seven lines. Write them into §22, set the status, and update the header. On a later session, update the **Used by** line when another skill has read the system.
 
-§18's **Brand kit** line points to §22 once §22 is complete: "Brand kit: see §22 (Design System v2)". The Ad Studio's locked assets (face, colour, name, line) stay in §18; colours and fonts come from §22, so there's one source of truth. If §18 already locked a colour or font before this session, Website Design Studio keeps it, unless the member says to change it, and records the change in both sections.
+§18's **Brand kit** line points to §22 once §22 is complete: "Brand kit: see §22 (Design System v2)". The Ad Studio's locked assets (face, color, name, line) stay in §18; colors and fonts come from §22, so there's one source of truth. If §18 already locked a color or font before this session, Website Design Studio keeps it, unless the member says to change it, and records the change in both sections.
 
 ## What each skill does with it
 
@@ -42,7 +42,7 @@ Each of these skills reads §22 before it designs anything. If §22 is `complete
 | **Lead Capture** | `tokens.css` in the landing, opt-in and thank-you pages; the photo rules |
 | **Offer Page Copy** | `tokens.css` in the sales page build; the do/don't list |
 | **Webinar Builder** | `slides.json`: `slide_builder.py build … --theme <theme> --accent <accent> --font "<font>"` |
-| **Ad Studio** | colours, fonts and photo rules for the brand kit; the do/don't list in the brief |
+| **Ad Studio** | colors, fonts and photo rules for the brand kit; the do/don't list in the brief |
 | **Video Director** | the accent and font for captions and end cards |
 | **Proof Engine, Training Docs, One-pagers** | `tokens.css` for anything printed or shared |
 | **Second Brain (Obsidian)** | the taste vault lives in `Design/Taste Vault/`; a weekly "add three references" routine keeps taste growing |

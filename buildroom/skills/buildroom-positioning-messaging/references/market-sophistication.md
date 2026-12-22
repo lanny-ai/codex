@@ -2,7 +2,7 @@
 
 Two short reads that sit beside the positioning. They decide what the first line of any page, email or ad should claim. Both come from Eugene Schwartz's *Breakthrough Advertising*; the wording and the method here are Build Room OS's own.
 
-They are judgements made from evidence the member has. They are not measurements, and a session cannot verify them. Record the evidence beside each one, and say so when there is none.
+They are judgments made from evidence the member has. They are not measurements, and a session cannot verify them. Record the evidence beside each one, and say so when there is none.
 
 ## 1. Market sophistication: how many promises like this has the buyer already heard?
 

@@ -1,0 +1,105 @@
+{
+ "tool": "Nunca pierdas un cliente",
+ "business": "Taller Mecánico El Ñandú",
+ "language": "es",
+ "date": "2026-12-22",
+ "tone": "warn",
+ "foot": "Un negocio inventado, hecho para mostrar esta página.",
+ "headline": "Cada cliente que cotiza y no vuelve recibe una llamada al segundo día.",
+ "lede": "Hoy nadie la hace. De 48 cotizaciones de noviembre, 31 se quedaron sin respuesta.",
+ "picture": {
+  "block": "flow",
+  "steps": [
+   {
+    "do": "Entrega la cotización por escrito",
+    "who": "Mostrador"
+   },
+   {
+    "do": "Recibe un recordatorio",
+    "who": "Calendario",
+    "auto": true,
+    "wait": "Dos días después",
+    "branch": [
+     {
+      "if": "El cliente contesta",
+      "steps": [
+       {
+        "do": "Resuelve la duda y ofrece dos horarios",
+        "who": "Mostrador"
+       }
+      ]
+     },
+     {
+      "if": "No contesta",
+      "steps": [
+       {
+        "do": "Manda un solo mensaje de texto",
+        "who": "Mostrador",
+        "wait": "El mismo día"
+       }
+      ],
+      "ends": true
+     }
+    ]
+   },
+   {
+    "do": "Confirma la cita",
+    "who": "Mostrador"
+   }
+  ]
+ },
+ "figures": [
+  {
+   "label": "Cotizaciones en noviembre",
+   "value": 48
+  },
+  {
+   "label": "Sin respuesta",
+   "value": 31,
+   "tone": "bad"
+  }
+ ],
+ "sections": [
+  {
+   "block": "funnel",
+   "title": "Lo que pasó en noviembre",
+   "stages": [
+    {
+     "name": "Pidieron cotización",
+     "count": 48
+    },
+    {
+     "name": "Contestaron",
+     "count": 17
+    },
+    {
+     "name": "Hicieron cita",
+     "count": 14
+    }
+   ]
+  },
+  {
+   "block": "copy",
+   "title": "El mensaje",
+   "pieces": [
+    {
+     "kind": "text",
+     "name": "Al segundo día",
+     "body": "Hola, le habla el taller El Ñandú. ¿Le quedó alguna duda sobre la cotización de los frenos? Tengo lugar el jueves a las 9 o el viernes a la 1."
+    }
+   ]
+  },
+  {
+   "block": "checklist",
+   "title": "Antes de empezar",
+   "items": [
+    {
+     "do": "Apunta el teléfono en cada cotización"
+    },
+    {
+     "do": "Decide quién llama los sábados"
+    }
+   ]
+  }
+ ]
+}

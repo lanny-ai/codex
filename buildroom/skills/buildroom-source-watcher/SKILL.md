@@ -51,7 +51,7 @@ Follow the protocol only if the member has a Business File. Note silently: what 
 
 ## Phase 1 — Source Selection
 
-Say this once, before the member chooses: every watcher scores and summarises what it finds with an AI model, so it needs an OpenAI API key and a few dollars of credit, whichever source they pick. The key goes in the project's `.env` file, never in chat.
+Say this once, before the member chooses: every watcher scores and summarizes what it finds with an AI model, so it needs an OpenAI API key and a few dollars of credit, whichever source they pick. The key goes in the project's `.env` file, never in chat.
 
 **Podcasts need a transcript, and the member chooses how to get it.** The templates carry the full podcast watcher: feed checker, transcript fetcher, scorer, extractor and note writer. A podcast feed only gives the audio, so before generating, tell the member the two ways the watcher can get the words and ask which they want:
 
@@ -269,6 +269,8 @@ Day 7: Set up daily cron job to run automatically
 The watcher will only ever write to /External.
 Your existing notes are safe.
 ```
+
+Then make the page: read `references/page-guide.md` and write `How It Works.html` in the watcher's folder, never in the vault. The picture is `shift` with before "Stays out" and after "Gets in", one row for each kind of content, using the reject and accept examples the member confirmed in Phase 3. Sections: `flow` for what happens on a run (checks the source, gets the words, scores it, writes a note in the external folder or stops), `checklist` for the seven days, `text` for the one folder it can write to. `status` says "Not running yet" until the first real run brought back content. The page describes the watcher; the code and its config files stay as they are.
 
 End the session with steady confidence.
 

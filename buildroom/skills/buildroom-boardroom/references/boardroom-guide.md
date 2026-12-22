@@ -30,14 +30,14 @@ The formula: "Do some research on what world class looks like in whatever that i
 
 What he would do differently: "There could be an intake process before you actually create the agents. Have that brainstorming process with AI first before you go into execution mode. When I created these agents, I didn't do that." [L130–132] Research hygiene: when it matters, run the deep research "on Grok, on ChatGPT, and Claude, and then I'll compare them." [L185] "Think of it as something you have to train, and you have to tweak. It's not a perfect science by any stretch." [L126–127]
 
-The persona files name no real people; the research was distilled into behaviour. That is why the board can be given away.
+The persona files name no real people; the research was distilled into behavior. That is why the board can be given away.
 
 ## 4. The roles, as shipped
 
 | Role | Lens | Clashes with |
 |---|---|---|
 | CEO, The Architect | vision, positioning, three-to-five-year compounding; trades short-term revenue for positioning | CFO on thesis versus model; CMO when vision outruns customer readiness |
-| CFO, The Scorekeeper | the actual number, cash-flow timing, unit economics, modelled downside | CEO constantly; CSO when speed outruns return math |
+| CFO, The Scorekeeper | the actual number, cash-flow timing, unit economics, modeled downside | CEO constantly; CSO when speed outruns return math |
 | CMO, The Advocate | ideal-customer perception, trust as a balance-sheet item, market readiness | CEO and CFO when the customer pays for their alignment |
 | CSO, The Strategist | offensive versus reactive moves, timing windows, durability, sequencing | CFO on closing windows; CEO on visionary versus merely well-timed |
 | The Chairperson | not a fifth opinion; names the decisive constraint, gives the call plus the one condition that flips it | nobody; speaks last and shortest |
@@ -66,7 +66,7 @@ In the Build Room this skill installs like every other Build Room skill and need
 
 ## 8. The member variant the founder called better
 
-A member wrote a fourteen-question "dream team" prompt: who should be on *your* board specifically, deep research on each, persona files saved into a vault folder, wrapped in a skill. Its extras: guardrails that strip a persona's negative traits, and it picks only the advisors relevant to each question. It had no chairperson, so conflicts stayed unresolved. The founder: "I just want to acknowledge that theirs is better. Like, it really is." [L261] *(inference)* That is the personalisation step this skill offers after the first board: build the member's own advisors with the same method, and keep the chairperson.
+A member wrote a fourteen-question "dream team" prompt: who should be on *your* board specifically, deep research on each, persona files saved into a vault folder, wrapped in a skill. Its extras: guardrails that strip a persona's negative traits, and it picks only the advisors relevant to each question. It had no chairperson, so conflicts stayed unresolved. The founder: "I just want to acknowledge that theirs is better. Like, it really is." [L261] *(inference)* That is the personalization step this skill offers after the first board: build the member's own advisors with the same method, and keep the chairperson.
 
 ## 9. Open questions
 

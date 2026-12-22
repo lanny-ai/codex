@@ -108,7 +108,7 @@ def check(a):
             add("FIX", "banned_line", f"{kind} in the Business File: \"{line[:70]}\"", "take it out")
     pr = sorted({m.group(0).lower() for m in PRESSURE.finditer(text)})
     if pr:
-        add("FIX", "pressure", "pressure wording: " + ", ".join(pr[:4]), "a host is doing the member a favour by reading; ask plainly")
+        add("FIX", "pressure", "pressure wording: " + ", ".join(pr[:4]), "a host is doing the member a favor by reading; ask plainly")
     if a.kind in ("pitch", "followup"):
         if "?" not in text:
             add("FIX", "no_ask", "it asks for nothing", "end on one question the host can answer in a line")

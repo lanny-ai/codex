@@ -62,7 +62,7 @@ Trust is staged, as the FDE audit teaches: shadow mode, then approve-each, then 
 ## 7. Open questions
 
 - The app's own export format was never shown. This skill outputs a markdown agent definition in a fixed shape (`references/agent-definition-template.md`), which installs as a Claude Code or Codex skill or agent, or reads as a spec for any other platform.
-- Whether "refine an existing" and the community catalogue were ever built: no evidence after 08-03.
+- Whether "refine an existing" and the community catalog were ever built: no evidence after 08-03.
 - The deep-research knowledge base behind the app is not in the vault; this skill's foundation is the founder's own words plus the SOP Creator's audit.
 
 ## 8. Quote bank

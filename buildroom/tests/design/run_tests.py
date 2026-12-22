@@ -426,7 +426,7 @@ def t_lock(tmp, P, T, page):
     check("tokens.css has every variable", all(v in css for v in dslib.VAR_OF.values()) and "--size-base" in css)
     check("tokens.css turns motion off for visitors who ask", "prefers-reduced-motion" in css)
     md = (sysdir / "design-system.md").read_text()
-    check("design-system.md is a page for humans", "## Colours" in md and "## Briefing a designer or VA" in md
+    check("design-system.md is a page for humans", "## Colors" in md and "## Briefing a designer or VA" in md
           and "No beach stock photos" in md)
     check("design-system.md keeps the generic-tells rule", "No small uppercase labels" in md)
     check("fonts.md says to self-host", "self-host" in (sysdir / "fonts.md").read_text().lower())

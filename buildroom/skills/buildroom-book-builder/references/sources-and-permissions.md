@@ -10,9 +10,9 @@ No plugin is needed: the vault is a folder of text files, and the session reads 
 
 `book_plan.py source scan --vault <vault folder> [--query "cash flow, trades"]`
 
-It reads every note (skipping hidden folders, the book folder and the Business File), and lists those that share at least three of the book's own words, taken from the intake and the plan, best match first. It adds nothing. Read the list to the member. For each note they choose, `source add --kind … --ref "<path to the note>"`; the note stays in the vault and the checks read it there, so a number or a quotation in that note counts as supplied by the author.
+The initial scan lists filenames only unless the member has explicitly enabled standing access. Ask once. To compare content, repeat the command with `--approved "path from list" ...` for only the selected paths (up to eight). No means stop. Use `source add --kind … --ref "<path>"` only for approved sources. Recheck the rules before every reuse.
 
-This scan is the vault read for a Book Builder session: the protocol's vault section is not run as well, and the member is not asked twice. If the member's `VAULT.md` has a `Never read` line, tell them before the scan that it reads every note to match words, and leave out anything it lists from those folders: never add it as a source and never open it.
+This scan is the vault read for a Book Builder session. Always honor VAULT.md. A forbidden folder is pruned before traversal. If a note is excluded, never add it as a source and never open it.
 
 Three cautions:
 - A word match isn't a judgment. The member decides what is theirs to use.
@@ -23,14 +23,14 @@ Three cautions:
 |---|---|---|
 | `own` | the author's own stories, talks, articles, frameworks | not needed |
 | `transcript` | a recording of the author teaching or being interviewed | not needed for the author's own words; other people on the recording are third parties |
-| `client` | a client's story or result | **must be documented**, or the story is anonymised so the person can't be recognised |
+| `client` | a client's story or result | **must be documented**, or the story is anonymized so the person can't be recognized |
 | `public` | a published study, book, article or quotation | cite it; see quoting below |
 
 Put text files in `book/<slug>/sources/` so the checks can read them. For a client story, prefer one already in the Proof Engine's proof bank, with its class and permission.
 
 ## Permissions, in plain words (not legal advice; US basics only)
-- **Client stories and identifiable people.** Get written permission. Changing a name doesn't protect the author if the person is still recognisable from the details. Being true isn't a defence against a privacy claim.
-- **Record it:** `--permission "documented: signed release 2026-10-02"`, or `--permission "anonymised: trade, town and figures changed"` when the person can't be recognised. The gate blocks every client source in the packet whose permission starts with neither word, whether or not a chapter plans to use it. Change one with `book_plan.py source set --id S-003 --permission "documented: …"`, and take out a source the book won't use with `book_plan.py source remove --id S-003`. IDs are never reused.
+- **Client stories and identifiable people.** Get written permission. Changing a name doesn't protect the author if the person is still recognizable from the details. Being true isn't a defense against a privacy claim.
+- **Record it:** `--permission "documented: signed release 2026-10-02"`, or `--permission "anonymized: trade, town and figures changed"` when the person can't be recognized. The gate blocks every client source in the packet whose permission starts with neither word, whether or not a chapter plans to use it. Change one with `book_plan.py source set --id S-003 --permission "documented: …"`, and take out a source the book won't use with `book_plan.py source remove --id S-003`. IDs are never reused.
 - **Quoting other authors.** There's no safe word count. Short quotations for comment are usually fine; song lyrics and poetry need clearance even for a line; an epigraph is a quotation like any other. Every quotation needs its exact wording and source in the packet.
 - **Criticism of a named person or company** can be defamation if it states something false as fact. Stick to what the author can document, or leave the name out.
 - **Health, money and legal claims.** State them as the author's experience, not as advice or a promise. "Results may vary" doesn't cure an income claim. These chapters go to a qualified specialist for review; the skill never gives legal or medical clearance.

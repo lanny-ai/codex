@@ -19,16 +19,21 @@ Read `references/business-file-protocol.md` before anything else. This skill rea
 
 Ask for the list of unfinished projects, or, if the owner points you at a parent folder or a set of repos, scan it: one line per project with name, last modified date, and whether it has a README, tests, or git history. Do not audit each project in depth; that is finish-it's job.
 
+Then ask these two, one at a time, before you score. Owners rarely bring them up, and they change the answer:
+
+1. "Is anybody waiting on one of these, or has anybody already paid? Does one have a date that cannot move?"
+2. "About how many hours a week can you give this?"
+
 ## Score each one, briefly
 
-One line per project with four quick calls on a 1 to 3 scale, proposed by you and corrected by the owner:
+One line per project with four quick calls on a 1 to 3 scale, proposed by you from what the owner said and corrected by the owner. Say which scores are your guess and ask about those; one they cannot answer stays blank. People who paid and are waiting make the cost of leaving it a 3:
 
 - Closeness: how near to a shippable v1. 3 means a few milestones away.
 - Value: would finishing it produce revenue, an owned asset, or a result to show. 3 means directly.
 - Pull: does the owner still want it. 3 means they lit up talking about it.
 - Cost of leaving it: what breaks or bleeds if it stays unfinished. 3 means actively bleeding.
 
-Sum them. Ties go to closeness.
+Sum them. Ties go to closeness. A project with a fixed date is weighed against the hours left before it: say plainly whether both can be done.
 
 ## Decide
 
@@ -40,8 +45,10 @@ Write PORTFOLIO.md beside the Business File (or in the folder the member names w
 
 - Finishing now: the one project, the date, and the words to start: open the folder and say finish it.
 - Next: at most two.
-- Parked: everything else, one line each with a revisit date 30 days out. Parked is not killed; it is scheduled to be reconsidered.
+- Parked: everything else, one line each with a revisit date 30 days out, or early enough to be ready when it has a date that cannot move (the owner picks the day). Parked is not killed; it is scheduled to be reconsidered.
 - Killed: anything the owner says is dead. One line, no guilt.
+
+Then make the page: read `references/page-guide.md` and write `Finish This One.html` beside PORTFOLIO.md. The picture is `spread` with `"most": 3`, the four calls as `questions` ("Close to done", "Worth something", "You still want it", "Costs you to leave it"), every project the owner confirmed with its four scores, and `"pick": true` on the one they chose, even when another scored higher. A call they would not make is null. Give it `"key": "Each question is scored 1 to 3. More light is a stronger reason to finish it."` `business` at the top is their business name, or their own name. The headline names the one project and lets the others sleep, and says so when one has a date coming. Sections: `moves` with the single next step (no folder yet: making one is the first part of it), `path` for the revisit dates (projects that share a date go in one step), `text` for what was killed. PORTFOLIO.md stays the record; the page is only for looking.
 
 ## Rules
 

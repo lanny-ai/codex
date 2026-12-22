@@ -312,7 +312,7 @@ def main():
     everything = "\n".join(SEEN)
     check("no command and no page answer ever carried a key", not any(s in everything for s in SECRETS), str([s[:8] for s in SECRETS if s in everything]))
     src = SCRIPT.read_text(encoding="utf-8")
-    std = {"shutil", "argparse", "http", "json", "os", "re", "secrets", "subprocess", "sys", "tempfile", "threading", "time", "urllib", "webbrowser", "datetime", "pathlib"}
+    std = {"base64", "colorsys", "html", "shutil", "argparse", "http", "json", "os", "re", "secrets", "subprocess", "sys", "tempfile", "threading", "time", "urllib", "webbrowser", "datetime", "pathlib"}
     used = {n.name.split(".")[0] for node in ast.walk(ast.parse(src)) if isinstance(node, ast.Import) for n in node.names} | \
            {node.module.split(".")[0] for node in ast.walk(ast.parse(src)) if isinstance(node, ast.ImportFrom)}
     check("standard library only", used <= std, str(used - std))

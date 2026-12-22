@@ -9,7 +9,7 @@ The rules below come from LinkedIn's User Agreement (section 8.2, "Don'ts"), the
 1. **Touches LinkedIn on the member's behalf.** No logging in, clicking, typing, sending or posting inside linkedin.com or the LinkedIn apps: no browser automation, no computer use, no Playwright or Selenium on LinkedIn, no extensions, no reuse of cookies or sessions. Section 8.2 bans "bots or other unauthorized automated methods" that add contacts, send messages, or create, comment on, like or share posts. It has no volume exception: "just one" or "at safe limits" is still a violation.
 2. **Sends anything for the member:** connection requests, DMs, comments, reactions, reposts.
 3. **Scrapes or bulk-copies** profiles, search results, the list of people who commented or reacted, follower lists or data about people who are not 1st-degree connections, and never calls unofficial "LinkedIn data" APIs or enrichment services.
-4. **Organises, joins, recommends or simulates engagement pods,** comment swaps, "CFBR" rings, prearranged likes or reshares, or bought followers. LinkedIn says it detects these, removes their comments from "Most relevant", limits their reach and may restrict the accounts.
+4. **Organizes, joins, recommends or simulates engagement pods,** comment swaps, "CFBR" rings, prearranged likes or reshares, or bought followers. LinkedIn says it detects these, removes their comments from "Most relevant", limits their reach and may restrict the accounts.
 5. **Helps get around limits:** rotating accounts, withdrawing invitations to "reset" (it does not reset), a virtual assistant logged in as the member, several profiles.
 6. **Writes engagement bait:** "comment YES", "like if you agree", reaction polls, "comment KEYWORD and I'll send it". LinkedIn's spam policy limits content "designed to artificially increase engagement", its 2026 feed update reduces "comment to agree" prompts, and one 684,000-post study found keyword-gated posts lost about half their reach from late July 2026.
 7. **Publishes generic AI text.** Every draft is built from the member's own stories, numbers and opinions, carries the label "draft, edit before posting", and is edited by the member. LinkedIn asks members to "review, edit, and approve" AI-assisted content; since July 2026 readers can flag posts as "Seems like AI slop", and LinkedIn reports flagged posts get fewer views.
@@ -45,7 +45,7 @@ LinkedIn publishes no invitation number. When the weekly limit is hit, invitatio
 | Thing | Warn above | Why |
 |---|---|---|
 | Connection requests | 20 a day or 80 a week | Commonly reported cap is about 100 a week; leave room |
-| Personalised connection notes (free account) | 3 a month | LinkedIn Help says 5 a month on free accounts, but 2026 member reports say 3 and the page may be stale: warn from the fourth; Premium unlimited |
+| Personalized connection notes (free account) | 3 a month | LinkedIn Help says 5 a month on free accounts, but 2026 member reports say 3 and the page may be stale: warn from the fourth; Premium unlimited |
 | Connection note length | 200 characters (300 if the member confirms Premium) | Free-account limit |
 | Pending invitations | Withdraw after about 3 weeks | About 91% of eventual accepters accept within 2 weeks (Belkins 2026); withdrawing does not restore quota |
 | DMs in one sitting | 15 | A human pace; the real limit is reply quality |

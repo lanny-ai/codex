@@ -170,7 +170,7 @@ def main():
             return [l[2:].split(":")[0].replace("buildroom-", "") for l in t.splitlines() if l.startswith("- buildroom-")], t, err
         for need, want in (("I need to get more customers", "leadgen"), ("people call and nobody rings them back", "never-miss-a-lead"),
                            ("my old customers stopped coming in", "bring-them-back"), ("what should I charge", "signature-offer"),
-                           ("I have too many half done projects", "triage"), ("check a local business for a client", "local-presence-audit"),
+                           ("I have too many half done projects", "triage"), ("I need to write down how we close the shop at night so my new guy can do it without calling me", "sop-creator"), ("write down how I open the store", "sop-creator"), ("how do I close a sale", "sales-script"), ("check a local business for a client", "local-presence-audit"),
                            ("I do not know where to start", "os"), ("my website looks bad", "website-design-studio"),
                            ("here are my interview notes", "idea-lab"), ("prepare my interview questions", "idea-lab"), ("new product for my existing customers", "idea-lab"),
                            ("interview questions for a new hire", "hiring-kit"), ("I am hiring an assistant", "hiring-kit"), ("get more customers", "leadgen"),
@@ -194,7 +194,7 @@ def main():
         for need, want in (("hirng someone", "hiring-kit"), ("make a vidoe", "video-director"), ("webnar", "webinar-builder"), ("posisioning", "positioning-messaging")):
             got, _, _ = found(need)
             check(f"find_tool: a typo still finds it ({need!r})", want in got[:2], got[:4])
-        for need, want in (("quiero conseguir más clientes", "leadgen"), ("escribir mi libro", "book-builder"), ("guion de ventas", "sales-script"),
+        for need, want in (("quiero conseguir más clientes", "leadgen"), ("escribir mi libro", "book-builder"), ("guion de ventas", "sales-script"), ("quiero anotar como cerramos la tienda", "sop-creator"),
                            ("página de ventas", "offer-page-copy"), ("¿cuánto debo cobrar?", "signature-offer"), ("contratar a alguien", "hiring-kit"),
                            ("construye mi base", "autopilot"), ("quiero llenar mi business file", "autopilot"), ("¿dónde empiezo?", "os"),
                            ("Soy nuevo aquí. Ayúdame a empezar.", "os")):
@@ -243,11 +243,18 @@ def main():
         check("guide: the one command and its line are written for both languages, and say it needs a folder", '["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review. It needs Cowork, Claude Code or Codex, because it saves its work in a folder."]' in guide_html
               and 'foundation:["Construye tu base","Estas llenan tu Business File, que todas las demás herramientas leen. Hazlas primero, en este orden.",' in guide_html
               and '["Construye mi base","Hace todo esto de una sola vez: primero investiga,' in guide_html and "Necesita Cowork, Claude Code o Codex, porque guarda su trabajo en una carpeta.\"]]," in guide_html and 'start:["Empieza a construir","Cuando tu base ya está lista."]' in guide_html
-              and 'const UPDATED = "2026-12-17"' in guide_html)
+              and 'const UPDATED = "2026-12-22"' in guide_html)
         check("guide: the search asks for the member's own words and offers the finder phrase", "Describe what you need" in guide_html and '"Find me a tool for"' in guide_html and "It reads what you mean, not the exact words" in guide_html)
         nav = (ROOT / "skills/buildroom-os/SKILL.md").read_text()
         check("navigator: has the tool finder, matches by meaning and never asks the member to rephrase", "Tool finder" in nav and "Match by meaning, not by words" in nav and "never ask them to rephrase" in nav
               and "find me a tool for" in nav.split("---")[1])
+        cat = lambda n: json.loads((ROOT / "connector/guide.html").read_text(encoding="utf-8").split(f"const {n} = ", 1)[1].split(";\n", 1)[0])  # noqa: E731
+        es, miss = cat("TOOLS_ES"), []
+        for row in cat("TOOLS"):
+            for phrase in (row[3], es[row[1]][0], *(row[7] if len(row) > 7 else []), *(es[row[1]][3] if len(es[row[1]]) > 3 else [])):
+                if f"best first:\n- buildroom-{row[1]}:" not in text(call(url, key, "buildroom_find_tool", {"need": phrase})[1])[0]:
+                    miss.append((phrase, row[1]))
+        check("find_tool: the phrase on every card in the guide, in English and Spanish, leads to that card's tool", not miss, miss)
         check("instructions: the assistant is told the member never needs an exact phrase", "buildroom_find_tool" in server.INSTRUCTIONS and server.INSTRUCTIONS[:512].startswith("Build Room OS: the current version"))
         # ---- a new member: the first sentence is the check, the fast path, and only a little reading before the first question ----
         # (what an older connector lacks reads as empty, so against it these checks fail one by one instead of stopping the run)
@@ -310,13 +317,32 @@ def main():
         check(f"read budget: before the first question to a new member, {len(before_q)} tool call and {w1} words (3 calls and about 5,000 words at most), and that answer holds the first question",
               served and len(before_q) <= 3 and w1 <= 5000, w1)
         check(f"read budget: through the hand-over to the Discovery Engine's first step, {w2} words in all (under 7,500), and first-session.md loads no other reference",
-              served and w2 <= 7500 and not re.search(r"load `references/(?!first-session)|business-file-template\.md|genie-source\.md` with", fsr)
+              served and w2 <= 7500 and not re.search(r"load `references/(?!first-session|page-scripts\.md)|business-file-template\.md|genie-source\.md` with", fsr)
               and set(re.findall(r"load `(scripts/[a-z_]+\.py)`", fsr) + re.findall(r"and `(scripts/[a-z_]+\.py)` with `buildroom_get_file`", fsr)) <= {"scripts/onepage.py", "scripts/discover.py"}, w2)
+        # The page's two scripts come in one command when the page is about to be made: a few words, and no script read through the chat.
+        ps_, _ = text(call(url, key, "buildroom_get_file", {"skill": "buildroom-discovery-engine", "path": "references/page-scripts.md"})[1])
+        check("first session: when the page is due, one short file gives one command that saves both of its scripts, so neither is copied out by hand",
+              ps_.count("python3 -c ") == 1 and "discover.py onepage.py" in ps_.split("python3 -c ")[1] and "certainty.py" not in ps_ and "SCRIPT =" not in ps_ and nwords(ps_) < 260
+              and fsr.index("**Build the page.**") < fsr.index("`references/page-scripts.md`") and fsr.count("page-scripts.md") == 1, (nwords(ps_), ps_.count("python3 -c "), ps_[-120:]))
+        # ---- a quick win or a return visit: two calls from the member's sentence to the thing itself, one of them from the navigator
+        for need, want in (("I have a call in 10 minutes", "os"), ("follow up on an estimate I sent last month", "os"), ("they never got back to me about my quote", "os"), ("how do I introduce my business", "os"),
+                           ("where was I", "os"), ("Ayúdame a dar seguimiento a un presupuesto", "os"), ("¿dónde me quedé?", "os"), ("how did my week go", "os"), ("add my booking link to all my drafts", "autopilot"),
+                           ("weekly review", "command-day"), ("plan my week", "command-day"), ("pick up where we left off", "continuity"), ("Prep me for my 2pm meeting", "discovery-engine"),
+                           ("Help me with my sales call", "sales-script"), ("Build my follow-up system", "decision-machine"), ("people call and nobody rings me back", "never-miss-a-lead"), ("how much should I quote for a job", "signature-offer")):
+            got, _, _ = found(need)
+            check(f"find_tool: {need!r} leads to {want}, and its neighbors keep their own", got[:1] == [want], got[:4])
+        check("instructions: a quick win or a return visit goes straight to the navigator, said in the first 512 characters",
+              all(x in ins[:512] for x in ("a call today", "a quote to follow up", "what to say about my business", "continue my work")) and "'Review my week' goes straight to buildroom-os too" in ins)
+        for page, holds in (("references/quick-wins.md", "I have a call today"), ("references/continue-my-work.md", "Continue my work")):
+            t_q, err = text(call(url, key, "buildroom_get_file", {"skill": "buildroom-os", "path": page})[1])
+            wq = nwords(ins) + nwords(got1[0][0]) + nwords(t_q)
+            print(f"INFO  read budget for {holds!r}: 2 tool calls, one of them from the navigator, and {wq} words in all ({nwords(t_q)} of them this page)")
+            check(f"read budget: {holds!r} needs one call from the navigator and at most 4,300 words in all", not err and holds in t_q and f"`{page}`" in got1[0][0] and wq <= 4300, wq)
         tpl_lines = set((ROOT / "templates/BUILDROOM_BUSINESS_FILE.md").read_text(encoding="utf-8").splitlines())
         starter = (fsr.split("```markdown\n")[1:] or [""])[0].split("```")[0].splitlines()
         check("first session: the Business File starter holds only the header, §1, §3 and §8, every line copied from the template",
               [l for l in starter if l.startswith("## ")] == ["## 1. Business Snapshot", "## 3. Signature Offer", "## 8. Session Log"] and all(l in tpl_lines for l in starter)
-              and "**File version:** 1.16" in starter, [l for l in starter if l not in tpl_lines][:3])
+              and "**File version:** 1.17" in starter, [l for l in starter if l not in tpl_lines][:3])
         check("first session: something useful sooner, a first draft of the one-sentence description after three answers, from their words only",
               "**A first draft after three answers.**" in fsr and "It adds no number, no result, no credential and no claim of its own." in fsr
               and fsr.index('1. "In a sentence or two, what do you do for people?"') < fsr.index('2. "Who do you do it for?"') < fsr.index('3. "What is the main thing they get out of it?"') < fsr.index("**A first draft after three answers.**"))
@@ -390,7 +416,7 @@ def main():
         check("get_file: the vault reference and its helper are served from the navigator like any other reference", "references/vault-step.md" in cont.files(os_dir) and "scripts/vault_notes.py" in cont.files(os_dir)
               and (cont.read_file(os_dir, "references/vault-step.md") or "").startswith("# The vault step") and "def cmd_list" in (cont.read_file(os_dir, "scripts/vault_notes.py") or ""))
         every = [cont.read_file(cont.skill_dir(x["skill"]), "references/business-file-protocol.md") or "" for x in cont.skills()]
-        check("get_file: every one of the fifty sessions serves the protocol with the vault section", len(every) == 50 and all("## If the folder is an Obsidian vault" in t and "`references/vault-step.md` from `buildroom-os`" in t for t in every))
+        check("get_file: every one of the fifty-two sessions serves the protocol with the vault section", len(every) == 52 and all("## If the folder is an Obsidian vault" in t and "`references/vault-step.md` from `buildroom-os`" in t for t in every))
         check("report: the tool takes labels and numbers only, with no field a note or a note's name could travel in", not any("vault" in json.dumps(t).lower() or "note" in json.dumps(t.get("inputSchema", {})).lower()
                                                                                                                          for t in server.TOOLS if t["name"] == "buildroom_report"))
         ob = next(r for r in rows if r[1] == "obsidian")
@@ -398,7 +424,7 @@ def main():
               ob[4] == "Sets up Obsidian on your computer with Claude working inside it. With a vault, every tool reads your notes first, only the ones you agree to, and files a note when it finishes."
               and '"obsidian": ["Configura mi segundo cerebro","Configura Obsidian en tu computadora con Claude trabajando dentro. Con una bóveda, cada herramienta lee primero tus notas, solo las que tú apruebas, y guarda una nota al terminar.",' in guide_html
               and guide_html.count("every tool reads your notes first") == 1 and guide_html.count("cada herramienta lee primero tus notas") == 1, ob[4])
-        check("guide: still fifty tools, and no other card mentions a vault or Obsidian that did not before", len(rows) == 50
+        check("guide: fifty-two tools, and no other card mentions a vault or Obsidian that did not before", len(rows) == 52
               and sorted(r[1] for r in rows if re.search(r"\bvault\b|Obsidian", r[4])) == ["obsidian", "source-watcher"], sorted(r[1] for r in rows if re.search(r"\bvault\b|Obsidian", r[4])))
         sth = (ROOT / "connector/start.html").read_text()
         check("start page: one sentence where the folder is discussed, in both languages, and no step added", "If that folder is also your Obsidian vault, each tool can read your notes first, only the ones you agree to.</li>" in sth
@@ -414,14 +440,14 @@ def main():
         sky = sky_path.read_text(encoding="utf-8") if sky_path.is_file() else ""
         sky_rows = re.findall(r'^ \["([a-z0-9-]+)","([^"]+)","([^"]+)",$', sky, re.M)
         sky_slugs = [r[0] for r in sky_rows]
-        check("skydive: the page has one part for every tool in the guide, and none for a tool that is not in it", len(sky_slugs) == len(set(sky_slugs)) == len(slugs) == 50 and set(sky_slugs) == slugs,
+        check("skydive: the page has one part for every tool in the guide, and none for a tool that is not in it", len(sky_slugs) == len(set(sky_slugs)) == len(slugs) == 52 and set(sky_slugs) == slugs,
               f"missing {sorted(slugs - set(sky_slugs))}, extra {sorted(set(sky_slugs) - slugs)}")
         g_named = {r[1]: (r[2], r[3]) for r in rows}
         off = [r[0] for r in sky_rows if g_named.get(r[0]) != (r[1], r[2])]
         check("skydive: each part carries the tool's name and the phrase to type exactly as the guide gives them", sky_rows and not off, off[:6])
         check("skydive: Build my foundation has its own part, Run autopilot is a tool's part, and Skydive is not counted as a tool",
               'const FOUNDATION = ["foundation", "Build my foundation", "Build my foundation",' in sky and ("autopilot", "Autopilot", "Run autopilot") in sky_rows
-              and "foundation" not in sky_slugs and "skydive" not in slugs and n_skills == 50 and not (ROOT / "skills/buildroom-skydive").exists())
+              and "foundation" not in sky_slugs and "skydive" not in slugs and n_skills == 52 and not (ROOT / "skills/buildroom-skydive").exists())
         rule = lambda i: (re.search(r'<li id="rule-%s">(.*?)</li>' % i, sky, re.S) or [None, ""])[1]  # noqa: E731
         check("skydive rules: never a password, a card number, a one-time code or an API key, no account and no purchase without a yes",
               "Never type, read aloud or choose a password, a card number, a one-time code or an API key." in rule("secrets") and "Never create an account and never buy anything" in rule("secrets"))
@@ -743,7 +769,7 @@ console.log(JSON.stringify(out));await b.close();})();
             o = json.loads(r.stdout) if r.returncode == 0 else {}
             check("skydive in the browser: no script error on the guide, the start page or the Skydive page", o.get("errs") == [], (o.get("errs"), r.stderr[-400:]))
             k_ids = set(o.get("ids") or [])
-            check("skydive page: one part on the page for each of the 50 tools, plus Build my foundation, each with its five lines filled in",
+            check("skydive page: one part on the page for each of the 52 tools, plus Build my foundation, each with its five lines filled in",
                   sorted(o.get("tools") or []) == sorted(list(slugs) + ["foundation"]) and all(x[1] == "Type|Have ready|You do|Stop for a yes|Never" and x[2] and x[3] >= 1 for x in o.get("parts") or [[0, "", 0, 0]]), [x for x in (o.get("parts") or []) if not (x[2] and x[3])][:4])
             check("skydive page: every link in the operator's index lands on a part that exists, and every tool is in the index",
                   o.get("index") and all(h.startswith("#") and h[1:] in k_ids for h in o["index"]) and slugs <= {h[1:] for h in o["index"]}
@@ -800,7 +826,13 @@ console.log(JSON.stringify(out));await b.close();})();
             check(f"start_session refuses skill {bad!r}", text(call(url, key, "buildroom_start_session", {"skill": bad})[1])[1])
         t, _ = text(call(url, key, "buildroom_whats_new")[1])
         wn = t.splitlines()
-        check("whats_new: the newest release first (the vault step, connector only, still fifty tools), then Skydive mode, Build my foundation and the YouTube Engine: four rows, never more",
+        check("whats_new: the newest release first: Cash Check, Margin Check and the local path, fifty-two tools, connector only, and what is not confirmed said plainly",
+              wn[0].startswith("| `BuildRoom_OS_2026-12-22` (connector only, no download)") and "Fifty-two tools" in wn[0] and '"Check my cash"' in wn[0] and '"Check my margins"' in wn[0] and '"I run a shop"' in wn[0]
+              and "have not been checked against a real download" in wn[0] and "Neither tool gives tax, legal or lending advice" in wn[0] and "there is no new download" in wn[0] and ".zip" not in wn[0].split("|")[1]
+              and len(wn) == 4 and not re.search("[\u2012-\u2015\u2212]", wn[0]) and not re.search(r"guarantee|you will (get|make|earn)", wn[0], re.I), wn[0][:80])
+        wn = wn[1:] + [l for l in (ROOT / "rollout/releases/README.md").read_text(encoding="utf-8").splitlines() if l.startswith("| `BuildRoom_OS_2026-12-14`")]
+        t = "\n".join(wn)
+        check("whats_new: after it the vault step (connector only, still fifty tools), Skydive mode and Build my foundation; the YouTube Engine row is kept in the notes and is past the four shown",
               t.startswith("| `BuildRoom_OS_2026-12-17` (connector only, no download)") and "Still fifty tools" in wn[0] and "no new tool" in wn[0] and "Obsidian vault" in wn[0]
               and "looks in your vault first and files a note after" in wn[0] and "reads only the ones you say yes to" in wn[0] and "eight notes at most" in wn[0]
               and "Without a vault nothing changes" in wn[0] and "never leave your computer" in wn[0] and "It has not been run on a large real vault" in wn[0]
@@ -1245,6 +1277,20 @@ console.log(JSON.stringify(out));await b.close();})();
                 shutil.rmtree(dest, ignore_errors=True)
         t_os, _ = text(call(url, key, "buildroom_start_session", {"skill": "buildroom-os"})[1])
         check("set up: a session that does not ask for it gets no command (and no key)", "python3 -c" not in t_os and key not in t_os)
+        # a reference that names one script gets the command for that script alone, so nobody copies it out by hand
+        for sk_, page, script in (("buildroom-os", "references/continue-my-work.md", "my_work.py"), ("buildroom-autopilot", "references/one-answer.md", "answer.py")):
+            t_r, _ = text(call(url, key, "buildroom_get_file", {"skill": sk_, "path": page})[1])
+            m_r = re.search(r'^(python3 -c ".*")$', t_r, re.M)
+            dest = Path(tempfile.mkdtemp(prefix="br-one-"))
+            try:
+                r = subprocess.run([sys.executable, "-I", "-c", m_r.group(1)[len('python3 -c "'):-1]], cwd=str(dest), capture_output=True, text=True, timeout=60) if m_r else None
+                got_ = [p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()]
+                check(f"set up: {page} comes with one command that saves {script} and nothing else, byte for byte, with no key in it", r and r.returncode == 0 and got_ == [f"{sk_}/scripts/{script}"]
+                      and (dest / got_[0]).read_bytes() == (ROOT / "skills" / sk_ / "scripts" / script).read_bytes() and key not in t_r and server.key_hash(key) not in t_r and "load this page again" in t_r, (r and r.stderr, got_))
+            finally:
+                shutil.rmtree(dest, ignore_errors=True)
+        check("set up: no other reference of the navigator or Autopilot carries a command", not [f for s_ in ("buildroom-os", "buildroom-autopilot") for f in re.findall(r"^- (references/\S+)$", text(call(url, key, "buildroom_start_session", {"skill": s_})[1])[0], re.M) if f not in ("references/continue-my-work.md", "references/one-answer.md")
+              and "python3 -c" in text(call(url, key, "buildroom_get_file", {"skill": s_, "path": f})[1])[0]])
         check("set up: the command is built only for a safe address and pass", server.setup_command("https://x.test", "a b", "s", ["scripts/a.py"]) == ""
               and server.setup_command("javascript:x", tok, "s", ["scripts/a.py"]) == "" and server.setup_command("https://x.test", tok, "s", []) == "")
         os.environ["BUILDROOM_DOWNLOAD_SECRET"] = "a-host-secret-of-forty-characters-0123456"
@@ -1409,7 +1455,7 @@ console.log(JSON.stringify(out));await b.close();})();
             check("example: the review page tags its lines and the drafts show their blanks", "Drafted, approved by you" in ex["review"] and "From your files" in ex["review"] and "Needs you:" in ex["offer-page"])
             rvx, bdx = ex["review"], ex["build"]
             check("example: the review page shows the ideal client, then the positioning, then the offer, in its parts, its open list and its review form",
-                  rvx.index('id="avatar"') < rvx.index('id="positioning"') < rvx.index('id="offer"') and "Part two</div><h2>Where you stand" in rvx and "Part three</div><h2>Your offer" in rvx
+                  rvx.index('id="avatar"') < rvx.index('id="positioning"') < rvx.index('id="offer"') and rvx.index("<h2>Your ideal client") < rvx.index("<h2>Where you stand") < rvx.index("<h2>Your offer")
                   and rvx.index('<fieldset data-part="Where you stand">') < rvx.index('<fieldset data-part="Your offer">') and rvx.index("Where you stand: Your unfair advantage") < rvx.index("Your offer: Value of everything included")
                   and "who you serve, where you stand, what you sell" in rvx and "what you sell, where you stand" not in rvx + bdx)
             check("example: the build page lists the positioning before the offer, as a run now drafts them",
@@ -1827,7 +1873,7 @@ console.log(JSON.stringify(out));await b.close();})();
         check("usage: standard library only", all(l.split()[1].split(".")[0] in {"json", "re", "datetime", "pathlib"}
               for l in (CON / "usage.py").read_text().splitlines() if l.startswith(("import ", "from "))))
         check("server: no third-party imports (runs on any Python host)",
-              all(m.strip().split(".")[0] in {"argparse", "base64", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
+              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
                   for l in src.splitlines() if l.startswith(("import ", "from "))
                   for m in (l.split()[1:2] if l.startswith("from ") else l.split("#")[0][7:].split(","))))
         check("server: the request log is silenced (paths can carry keys)", "def log_message" in src)

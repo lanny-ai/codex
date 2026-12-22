@@ -57,7 +57,7 @@ Say both clocks at the start, so the member judges the right thing at the right 
 - "The first 60 minutes decide everything" (golden hour). Contested; half of impressions arrive within 48 hours.
 - "Comments of 15+ words count double", "saves are worth 5x a like", dwell-time multipliers, "editing in the first 10 minutes kills reach", "pods cause a 97% drop", "AI posts get 2.8x less reach", "vertical video gets 34% more engagement". No traceable source.
 - "Turn on Creator Mode", "add 3 to 5 hashtags". Both obsolete: Creator Mode is gone and hashtags no longer add reach.
-- "Personalised notes double acceptance." Five datasets say no.
+- "Personalized notes double acceptance." Five datasets say no.
 
 ## Evidence and dates
 

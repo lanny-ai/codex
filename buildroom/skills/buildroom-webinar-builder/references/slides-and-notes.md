@@ -5,15 +5,15 @@
 `slide_builder.py build --spec webinar/webinar.json --out webinar/slides.pptx [--theme light|dark] [--accent RRGGBB] [--font "Arial"]`
 
 - One slide per entry in each block's `slides` list: `{"title": "…", "lines": ["…", "…"], "kind": "title|statement|list|quote|offer|chat|link"}`. A block with no slides gets one title slide with the block's name.
-- Defaults: 16:9, title 44pt, body 32pt (never below 28pt), Arial, near-black on white (`light`) or white on near-black (`dark`), the accent colour only for titles and links and only when it passes 4.5:1 against the background (otherwise refused with the contrast it measured).
+- Defaults: 16:9, title 44pt, body 32pt (never below 28pt), Arial, near-black on white (`light`) or white on near-black (`dark`), the accent color only for titles and links and only when it passes 4.5:1 against the background (otherwise refused with the contrast it measured).
 - The lower right quarter is kept clear for the presenter's video.
 - Each slide's speaker notes are the block's notes for that slide (`notes`), or the block's `say` prompts.
 - The first slide carries the title, the presenter's name and, for a recorded version, the word "Recorded" in the subtitle. The offer slides carry the doors and prices exactly as `close.md` has them (the check compares them).
 - The file opens in PowerPoint, Keynote and Google Slides (File, Import). The member may restyle it; run `inspect` on their version before going live.
 
-`slide_builder.py inspect webinar/slides.pptx` reads any .pptx and reports, per slide: the smallest type size, the lowest contrast between text and the slide background (when both colours are set in the file), the word count, and the slides that break the rules. `webinar_check.py --deck` uses the same reader.
+`slide_builder.py inspect webinar/slides.pptx` reads any .pptx and reports, per slide: the smallest type size, the lowest contrast between text and the slide background (when both colors are set in the file), the word count, and the slides that break the rules. `webinar_check.py --deck` uses the same reader.
 
-What the reader can and cannot see: it reads sizes and colours written in the slides. Text whose colour comes only from a theme or a picture background is reported as "colour not set in the slide" and you check it by eye.
+What the reader can and cannot see: it reads sizes and colors written in the slides. Text whose color comes only from a theme or a picture background is reported as "color not set in the slide" and you check it by eye.
 
 ## 2. Speaker notes (`speaker-notes.md`)
 

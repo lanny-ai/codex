@@ -28,7 +28,7 @@ One useful thing tied to the talk: the checklist the talk taught, the worksheet,
 
 The full talk, timed, with slides an older room can read and speaker notes, is the **Webinar Builder** ("Build my webinar"). Give it the talk on file and the host's rules. Two things carry over from here:
 - A client story told from the stage is a testimonial. It comes from the proof bank with permission that covers `events`, word for word. If a result isn't what most clients get, say what most clients get.
-- No income or results promise from the stage. "Results not typical" is no longer a defence.
+- No income or results promise from the stage. "Results not typical" is no longer a defense.
 
 ## 4. On the day
 - Arrive early. Test the microphone and use it, even in a small room: someone there can't hear without it.

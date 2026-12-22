@@ -38,7 +38,7 @@ Each refusal tells the member their Business File and work stay on their compute
 | `buildroom_status` | Their access and the connector version |
 | `buildroom_list_sessions` | All sessions with the words that start them |
 | `buildroom_start_session` | One session's full instructions, plus its file list |
-| `buildroom_get_file` | One reference or script file of a session (listed files only) |
+| `buildroom_get_file` | One reference or script file of a session (listed files only). A reference with a line `` Set up on this computer: `scripts/name.py` `` comes with the one command that saves that script |
 | `buildroom_whats_new` | The latest release notes |
 
 The member just talks as they do today ("Get found on Google"); Claude picks the session through these tools.
@@ -73,7 +73,7 @@ Project **buildroom-connector**, service **connector**, in the lanny-ai workspac
 - Someone already on the host's member list is told to use the link they were given. A member who signs up again is told their link still works and is asked before it is replaced; only "I lost it. Give me a new link" makes a new one and stops the old one. Someone whose access was stopped on `/admin` cannot get it back by signing up again.
 - Sign-up closes after `BUILDROOM_JOIN_UNTIL` (UTC) or when `BUILDROOM_JOIN_CODE` is removed. Approvals and links keep working after it closes.
 - The join page, the page a link opens in a browser, the sign-up messages and the connector's refusals follow `?lang=es` (or the browser's Accept-Language) and end with where to get help: "Reply to any email from Lanny, or ask in the Build Room community." **`BUILDROOM_SUPPORT_EMAIL`**, when set to an address, adds an "Or email" line with that address there and on the Start Here page and the guide; when not set, nothing extra shows. No address is kept in the code.
-- A key the connector does not recognise (an old link after a new one was made, or one typed wrong) can still connect, and every tool call answers with what to do: get a new link at `/join`, or the help line. No session content is served to it, and nothing about any member is said.
+- A key the connector does not recognize (an old link after a new one was made, or one typed wrong) can still connect, and every tool call answers with what to do: get a new link at `/join`, or the help line. No session content is served to it, and nothing about any member is said.
 - `/admin` takes the admin key (only its sha256 is stored, in `BUILDROOM_ADMIN_KEY_SHA256`). It lists requests and sign-ups, and can approve, decline, or stop someone's access.
 - Sign-ups and requests live in `signups.json` in `BUILDROOM_DATA_DIR`, a Railway volume mounted at `/data` (with `RAILWAY_RUN_UID=0` so the service can write to it). It holds emails and names of people who signed up, and key fingerprints, never keys.
 - **Test accounts.** Your own accounts and demo accounts can be marked as test accounts with the "Mark as test" button on the host dashboard, or `POST /admin/api` with `{"email": ..., "decision": "test"}` (`"untest"` counts it again). The mark is kept in `signups.json`: on the member's entry for a sign-up, or in its `test_accounts` list for someone on the host's own list. A test account is left out of every count on the dashboard and in the digest, and out of the combined results members see; the dashboard says how many are left out.

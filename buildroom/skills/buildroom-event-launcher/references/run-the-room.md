@@ -34,7 +34,7 @@ The proof bank (`launches/<slug>/proof-bank.md`) classifies every story before i
 - **E** an outside example (someone else's public result);
 - **U** uncertain (not used until confirmed);
 - **H** the host's own counts and results ("308 of you finished the tool"; the host's own business numbers, with the typical result beside them);
-- **X** a composite or illustration already in the member's file (never presented as proof, always labelled as an example);
+- **X** a composite or illustration already in the member's file (never presented as proof, always labeled as an example);
 - **R** retired (on the §1 list, or a paraphrase of something on it): never used.
 
 Each entry: the person's own words, the class, the consent on file (and date), and where it may be used. On Day 2, a past success tells their own story live, introduced honestly: "this is not a testimonial… I want you to see what it looks like to take this and execute." [founder] Earnings figures carry the typical result next to them, or are not used. A featured attendee agrees in writing first.
@@ -49,7 +49,7 @@ The founder tells the room when he is using a persuasion technique: "Anytime I'm
 
 ## 7. AI in the room
 
-AI can make the recap (the founder's AI-made Day 3 recap from the Day 1–2 transcripts was his best single asset of the year), personalise outputs, answer FAQs in chat and draft the night email. The host shows up live, and anything AI-made is said to be AI-made. Never an AI version of a person who has not agreed, never a synthetic testimonial. [founder; research on AI trust]
+AI can make the recap (the founder's AI-made Day 3 recap from the Day 1–2 transcripts was his best single asset of the year), personalize outputs, answer FAQs in chat and draft the night email. The host shows up live, and anything AI-made is said to be AI-made. Never an AI version of a person who has not agreed, never a synthetic testimonial. [founder; research on AI trust]
 
 ## 8. Live tech
 

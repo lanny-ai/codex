@@ -49,17 +49,19 @@ Then stop and let them respond. Revise anything that doesn't ring true; the stat
 
 ### Phase 3 — Point the compass at the business
 
-Now cross-check. Hold the Compass against what the file already says (§1 what they do, §2 who they serve, §3 the offer, §4 the positioning, §13 the Build Plan) and say plainly where the business honours the Compass and where it violates it: an offer that lives in the drain zone, a client they don't actually want, a plan that ignores the spark zone. Then one question: "Given this, what's the next thing you want to build or change?" If a direction emerges, name the Build Room session that builds it (a new business: **Ideal Client Avatar** then **Signature Offer**; more from the current one: **Offer Deep Dive** or **Lead Gen Machine**; running without them: **SOP Creator**; a specific thing to build: **Brainstorm**, and always a goal statement before anyone builds).
+Now cross-check. Hold the Compass against what the file already says (§1 what they do, §2 who they serve, §3 the offer, §4 the positioning, §13 the Build Plan) and say plainly where the business honors the Compass and where it violates it: an offer that lives in the drain zone, a client they don't actually want, a plan that ignores the spark zone. Then one question: "Given this, what's the next thing you want to build or change?" If a direction emerges, name the Build Room session that builds it (a new business: **Ideal Client Avatar** then **Signature Offer**; more from the current one: **Offer Deep Dive** or **Lead Gen Machine**; running without them: **SOP Creator**; a specific thing to build: **Brainstorm**, and always a goal statement before anyone builds).
 
 ### Phase 4 — Deliverable + Business File update
 
 1. Deliver the **full Compass document** as its own block, one to two pages, ending in the statement. Tell the member to save it as `Compass_[name].md` and to keep it "somewhere you can drop it in anywhere."
-2. Update the Business File per the protocol:
+2. **Make the page.** Once the member says the statement is true, read `references/page-guide.md` and build `Compass Page.html`. The picture is `compass`: `toward` (their core vision), `statement` word for word, `values`, `spark` and `drain`, in their own words. The headline is the unique truth, said to them.
+   - Sections: `shift` with `"before": "Pulls against you"` and `"after": "What would fit"` for Phase 3; `text` for the pattern, the zone of genius and the blind spots; `moves` only if a direction came up. It is theirs alone: nothing on it is for customers. In a chat with no folder, give the text as before.
+3. Update the Business File per the protocol:
    - **§17 Founder Compass** — the statement; top three values; life philosophy in one sentence; personality pattern in plain words; zone of genius; spark zone; drain zone; blind spots; unique truth; communication style (how they talk when they're at their best, for every copy session); the full document's filename. Status `complete`.
    - **§13 Build Plan** — one `captured` row only if Phase 3 produced a direction, with the session that builds it as the next step.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with the founder's use: "Drop this into any thread and ask, is this right for me? Every Build Room session reads it now, so your emails, pages and plans will sound like you and stay out of your drain zone. Redo it when your circumstances change."
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with the founder's use: "Drop this into any thread and ask, is this right for me? Every Build Room session reads it now, so your emails, pages and plans will sound like you and stay out of your drain zone. Redo it when your circumstances change."
 
 ## Voice & Style Rules
 
@@ -77,4 +79,4 @@ Now cross-check. Hold the Compass against what the file already says (§1 what t
 
 ## When the Session Is Complete
 
-The member has: a Compass document saved separately that ends in a statement they recognise as true, §17 filled so every other session reads their voice and constraints, a plain-spoken read on where their business honours or violates the Compass, and, if a direction emerged, one Build Plan row naming the next session.
+The member has: a Compass document saved separately that ends in a statement they recognize as true, §17 filled so every other session reads their voice and constraints, a plain-spoken read on where their business honors or violates the Compass, and, if a direction emerged, one Build Plan row naming the next session.

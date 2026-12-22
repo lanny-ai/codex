@@ -1,12 +1,12 @@
 # The one-sheet and the bio
 
-Hosts ask for two things: something to print in the programme (the bio) and one page that tells them who this is and what they'd be booking (the one-sheet). Both are drafted from the Business File and confirmed by the member.
+Hosts ask for two things: something to print in the program (the bio) and one page that tells them who this is and what they'd be booking (the one-sheet). Both are drafted from the Business File and confirmed by the member.
 
 ## The bio
 Three lengths, all in the third person, because hosts paste them as they are:
 - **25 words** for an introduction read aloud.
 - **50 words** for a flyer.
-- **100 words** for a programme or the one-sheet (120 at most).
+- **100 words** for a program or the one-sheet (120 at most).
 
 Each says what the member does and for whom, how long they have done it, one true thing that earns the room's trust, and one human detail in their own words. Draft from §1 (what they do), §17 (their story and voice) and §18 (proof they may use). Save all three in `speaking/bio.md`. Check each: `pitch_check.py check --file … --kind bio`.
 
@@ -31,7 +31,7 @@ Nothing in a bio is invented or rounded up. "Fourteen years as a bookkeeper" sta
 
 **Testimonials.** Only stories the Proof Engine recorded, with permission that covers a speaker sheet (`events` or `site` in its scope). A pending, unanswered, declined or withdrawn story is refused. An anonymous one is attributed as "a roofing contractor", never by name. With none, the page simply has no testimonial section; that is normal for a first one-sheet. After the first talk, ask the host for a line (`from-stage-to-clients.md`).
 
-**The look.** When the member has a locked look (§22, `Design/System/tokens.css`), the page uses its colours and fonts. Otherwise it is plain and readable. Text is 18 pixels and up.
+**The look.** When the member has a locked look (§22, `Design/System/tokens.json`), the page wears it: their logo, colors and typefaces. Otherwise it is plain and readable. The photo travels inside the file, so the page can be sent as it is. Text is 18 pixels and up.
 
 **To make the PDF:** open `one-sheet.html` in a browser, print, choose Save as PDF, Letter, no headers or footers. Read it once on a phone before sending.
 
