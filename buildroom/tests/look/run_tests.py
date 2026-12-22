@@ -17,6 +17,7 @@ sys.path[:0] = [str(ROOT / "shared/look"), str(ROOT)]
 import look as lk  # noqa: E402
 import show_page as sp  # noqa: E402
 EX = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((HERE / "examples").glob("*.json"))}
+EX.update({d["picture"]["block"]: d for d in (json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "tests/toolpages/examples").glob("*.json"))) if d["picture"]["block"] not in {x["picture"]["block"] for x in EX.values()}})      # the pictures one tool uses are shown by that tool
 SHOTS = Path(tempfile.mkdtemp(prefix="br-shots-"))          # the made-up screenshots, kept as text in shots.json, as files beside the page
 atexit.register(shutil.rmtree, SHOTS, True)
 (SHOTS / "shots").mkdir()
@@ -43,7 +44,8 @@ def base(**k):
 
 def poison(v, key=""):
     """The same page with every free word replaced by markup that must never run."""
-    keep = {"block", "kind", "side", "tone", "better", "date", "on", "to", "language", "for", "ground", "mark", "words", "url", "under", "theme", "file", "framing", "device", "shape", "start", "tz"}
+    keep = {"block", "kind", "side", "tone", "better", "date", "on", "to", "language", "for", "ground", "mark", "words", "url", "under", "theme", "file", "framing", "device", "shape", "start", "tz", "live"}
+    fixed = {"mapped", "written", "built", "verified", "live", "named", "anonymous", "pending", "no answer", "declined", "withdrawn", *sp.PLACES}
     if isinstance(v, dict):
         out = {k: poison(x, k) for k, x in v.items()}
         if out.get("mark"):
@@ -51,7 +53,7 @@ def poison(v, key=""):
         return out
     if isinstance(v, list):
         return [poison(x, key) for x in v]
-    return v if not isinstance(v, str) or key in keep else BAD
+    return v if not isinstance(v, str) or key in keep or v in fixed else BAD
 
 
 def data():
@@ -129,7 +131,7 @@ def data():
     check("clock: start times are worked out from the minutes", all(x in h for x in ("10:35 am", "11:10 am", "12:00 pm")))
     check("a trend is drawn only from two weeks or more", "<path d=\"M" not in sp.build(pic(block="scores", scores=[{"name": "a", "now": 3, "goal": 2, "better": "higher"}])).split("<main")[0])
     check("LOOK: a headline that is only a label, a very long one, and a long dash", any("label" in x for x in sp.check(base(headline="Summary."))[1]) and any("Under 95" in x for x in sp.check(base(headline="x" * 120))[1]) and any("long dash" in x for x in sp.check(base(lede="a \u2014 b"))[1]))
-    es = dict(EX["ayuda"], picture=EX["scores"]["picture"], sections=[dict(EX[k]["picture"], title="x", **({"try": False} if "try" in EX[k]["picture"] else {})) for k in ("ladder", "funnel", "seats", "path", "debate", "stack", "portrait", "flow", "spread", "bars", "map", "shift", *sp.SPECIAL)] + [dict(EX["shots"]["sections"][0])])
+    es = dict(EX["ayuda"], picture=EX["scores"]["picture"], sections=[dict(EX[k]["picture"], title="x", **({"try": False} if "try" in EX[k]["picture"] else {})) for k in ("ladder", "funnel", "seats", "path", "debate", "stack", "portrait", "flow", "spread", "bars", "map", "shift", "preview", "campaigns", "call", "proof", "compass", "circle", *sp.SPECIAL)] + [dict(EX["shots"]["sections"][0])])
     h = re.sub(r"<style>.*?</style>", "", sp.build(es), flags=re.S)
     left = [v for k, v in sp.SAY["en"].items() if len(v) > 6 and v != sp.SAY["es"][k] and f">{v}" in h]
     check("Spanish: none of the page's own words are left in English", not left and 'lang="es"' in h and set(sp.SAY["en"]) == set(sp.SAY["es"]) and set(lk.WORDS["en"]) == set(lk.WORDS["es"]), left)
@@ -296,6 +298,13 @@ def ugly():
                     {"block": "portrait", "name": word, "situation": T, "facts": [{"label": word, "value": W}] * 3, "pains": [W], "triggers": [T[:200]], "wants": [word]},
                     {"block": "flow", "steps": [{"do": W, "who": word}, {"do": "b", "wait": T[:55], "branch": [{"if": word, "steps": [{"do": "c"}]}, {"if": "No", "ends": True}]}, {"do": "g"}]},
                     {"block": "spread", "questions": [word, "b", "c", "d", "e", "f", "g"], "ideas": [{"name": word, "note": W, "scores": [1, 2, 3, 4, 5, None, 1]}] * 2}, {"block": "bars", "unit": "kilowatt hours", "bars": [{"name": word, "value": -1234567.5}, {"name": "b", "value": 9876543}]},
+                    {"block": "preview", "screens": [{"kind": k, "name": word, "when": T[:100], "from": W, "subject": T[:150], "headline": word * 2, "body": W * 2 + "\n[" + word + "]", "button": word, "picture": T, **({"form": [W], "parts": [{"title": word * 2, "text": W, "list": [W], "not": [word], "items": [{"name": word, "what": W}], "questions": [{"q": W, "a": W}], "price": "From $1,200 plus materials"}]} if k == "page" else {})} for k in ("page", "email", "text", "post", "letter")]},
+                    {"block": "preview", "screens": [{"kind": "page", "headline": word * 2, "body": W * 3, "parts": [{"title": word, "price": 1234567}]}]}, {"block": "preview", "screens": [{"kind": "letter", "headline": word * 2, "from": W, "body": W * 4}]},
+                    {"block": "campaigns", "goal": word, "campaigns": [{"name": word, "point": W, "belief": T, "status": "live", "in": W, "out": W, "no": word, "messages": [{"day": i, "kind": "email", "name": word if i % 2 else W, "note": T[:120]} for i in range(12)]}, {"name": "x", "point": "y", "status": "mapped"}]},
+                    {"block": "call", "stages": [{"name": word[:50], "goal": T, "tone": W, "lines": [{"you": W * 2}, {"them": word * 3}, {"note": W}]} for i in range(9)], "objections": [{"q": W, "say": W}], "them": W},
+                    {"block": "proof", "stories": [{"id": "P-1234567", "who": word, "permission": p, "places": ["site"], "words": W * 3, "result": W + " 9", "disclose": W, "placed": W, "source": W} for p in ("named", "pending", "declined")]},
+                    {"block": "compass", "toward": word * 2, "statement": T * 2, "values": [word] * 4, "spark": [W], "drain": [word] * 3, "genius": W, "blind": [W]},
+                    {"block": "circle", "rings": [{"name": word, "say": T[:150], "people": [{"name": word, "note": W}] * 9}, {"name": "b"}, {"name": word}, {"name": "d", "people": [{"name": W}]}, {"name": "e"}]},
                     {"block": "copy", "pieces": [{"kind": k, "name": word, "from": W, "headline": T[:150], "body": W * 2 + "\nhttps://example.com/" + "x" * 90, "button": word, "picture": T} for k in ("email", "text", "post", "ad", "page", "plain")]},
                     {"block": "script", "lines": [{"you": W}, {"them": W}, {"note": W}]}, {"block": "answers", "answers": [{"q": W, "say": W}]}, {"block": "table", "columns": ["Name", word, "C", "D"], "rows": [[word, W, 1, None]]}, {"block": "checklist", "items": [{"do": W, "note": W}]})])
 
@@ -315,10 +324,13 @@ def browser(w):
     if not shutil.which("node"):
         print("SKIP  browser checks: no node")
         return
-    files, d, d2 = {}, ugly(), ugly2()
-    f = sp.check(d)[0] + sp.check(d2)[0]
-    check("the ugliest page is a valid one", not f, f)
-    for n, x in {**EX, "ugly": d, "ugly-en": dict(d, language="en"), "ugly-own": d2}.items():
+    files, d, d3 = {}, ugly(), ugly2()
+    half = len(d["sections"]) // 2
+    d2 = dict(d, sections=d["sections"][half:])
+    d = dict(d, sections=d["sections"][:half])
+    f = sp.check(d)[0] + sp.check(d2)[0] + sp.check(d3)[0]
+    check("the ugliest pages are valid ones", not f, f)
+    for n, x in {**EX, "ugly": d, "ugly-more": d2, "ugly-en": dict(d, language="en"), "ugly-more-en": dict(d2, language="en"), "ugly-own": d3}.items():
         files[n] = str(w / f"{n}.html")
         Path(files[n]).write_text(sp.build(x, lk.brand("plain", name=x["business"]) if x.get("for") == "customer" else None), encoding="utf-8")
     everything = dict(EX["path"], **{"for": "customer", "picture": EX["scores"]["picture"], "sections": [dict({k: v for k, v in EX[n]["picture"].items() if k != "try"}, title=EX[n]["headline"][:120]) for n in EX if not EX[n].get("for") and n != "ayuda"]})

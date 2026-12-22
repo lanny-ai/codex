@@ -46,12 +46,14 @@ Quality bar throughout: specific over general, verbatim over paraphrased, psycho
 ### Phase 6 — Deliverable + Business File update
 
 1. Assemble the **complete ICA Document** (all five outputs, cleanly organized, with the Verbatim Language Bank as its own clearly-marked section). Tell the member to save it as its own document.
-2. Update the Business File per the protocol:
+2. **Make the page.** Read `references/page-guide.md` and build `Ideal Client Page.html`. The picture is `portrait`: the name, the situation, pains, triggers and wants, strongest first. `words` is one `[client]` phrase with its `source`, or it is left out.
+   - Sections: `voices` for the language bank, the `[client]` phrases first with their source, and every `[hypothesis]` phrase marked `"guess": true` so it never looks like a quote; `answers` for the objections (what they say, what to say, what is underneath); `shift` for who to say yes to. The predicted testimonial fragments stay out of the page. In a chat with no folder, give the text as before.
+3. Update the Business File per the protocol:
    - **§2 Ideal Client Avatar** — every field, distilled; language split into **Sourced language** (only phrases from real client material the member provided, each tagged `[client]`) and **Hypothesis language** (everything generated in this session, each tagged `[hypothesis]`), 5–10 lines each at most; never write a generated phrase into the sourced bank; link to the full ICA Document by filename. Status `complete` (or `provisional` if built on thin, unconfirmed input — say so).
    - **§1 Business Snapshot** — fill any fields that surfaced during intake.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close by naming the next step: "Next session in the sequence: **Positioning & Messaging**. Bring this file." (Positioning now comes before Signature Offer. If §4 is already built and §3 is not, name **Signature Offer** instead.)
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close by naming the next step: "Next session in the sequence: **Positioning & Messaging**. Bring this file." (Positioning now comes before Signature Offer. If §4 is already built and §3 is not, name **Signature Offer** instead.)
 
 ## Voice & Style Rules
 

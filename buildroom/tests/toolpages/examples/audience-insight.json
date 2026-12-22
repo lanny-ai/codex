@@ -1,0 +1,19 @@
+{"tool": "Audience Insight", "business": "Harbor & Pine Bookkeeping", "date": "2027-01-12", "tone": "warn",
+ "headline": "Shop owners don't say \"bookkeeping.\" They say they're scared to look.",
+ "lede": "Fourteen real lines from your own clients and three public forums. Fear came up more often than time or money.",
+ "picture": {"block": "voices", "try": true, "quotes": [
+  {"words": "I'd rather clean the grease trap than open that folder.", "who": "Café owner", "source": "your intake form, March", "mark": "rather clean the grease trap", "theme": "Fear"},
+  {"words": "I just look at the bank balance and hope.", "who": "Landscaper", "source": "your intake form, June", "mark": "look at the bank balance and hope", "theme": "Fear"},
+  {"words": "Every Sunday. Kitchen table. Wine.", "who": "Salon owner", "source": "public forum for salon owners, October", "theme": "Time"},
+  {"words": "My tax lady sighs when I walk in.", "who": "Bike shop owner", "source": "text to you, February", "mark": "sighs", "theme": "Shame"},
+  {"words": "Paid a guy for a year. He sent me a spreadsheet I couldn't read and an invoice I could.", "who": "Print shop owner", "source": "public review, August", "mark": "a spreadsheet I couldn't read", "theme": "Burned before"},
+  {"words": "Can I hire or not? That is literally the only thing I want to know.", "who": "Bakery owner", "source": "your call notes, September 4", "mark": "Can I hire or not?", "theme": "Fear"},
+  {"words": "I found out I'd been undercharging for two years. Two. Years.", "who": "Dog groomer", "source": "public forum, May", "theme": "Fear"},
+  {"words": "I don't need software. I need someone to tell me it's going to be okay or it isn't.", "who": "Florist", "source": "public forum, November", "mark": "tell me it's going to be okay or it isn't", "theme": "Fear"},
+  {"words": "The last one made me feel stupid, so I stopped answering her emails.", "who": "Café owner", "source": "your call notes, April", "theme": "Burned before"}]},
+ "sections": [
+  {"block": "table", "title": "What hurts, strongest first", "columns": ["Pain", "How often it came up", "Start your message here"], "rows": [["Afraid of what the numbers say", "6 of 14", "Yes. This is the one"], ["Loses Sunday nights to it", "3 of 14", ""], ["Paid someone who didn't explain", "3 of 14", ""], ["Embarrassed in front of the tax preparer", "2 of 14", ""]]},
+  {"block": "answers", "title": "Why they hold back", "answers": [{"q": "\"I tried someone before.\"", "a": "Underneath: they felt stupid. Say what you'll explain, and how.", "say": "You'll get one page a month in plain English. If you can't read it, that's on me."}, {"q": "\"It's too far gone.\"", "a": "Underneath: they want permission to start.", "say": "Everyone says that. Bring it anyway."}]},
+  {"block": "moves", "title": "Write these first", "moves": [{"do": "\"Can I hire or not?\"", "why": "A post that answers it with one number every shop already has."}, {"do": "\"The folder you don't open\"", "why": "An email. First line is the grease trap quote, with permission."}, {"do": "\"What a readable month looks like\"", "why": "Show the one page. Blur the numbers."}]},
+  {"block": "text", "title": "Where this came from", "text": "Six lines are from your own clients: intake forms, texts and call notes. Eight are from three public places, read on January 11.\n\nReddit could not be read by this tool, so nothing here is from there. No statistic is quoted because none was found that a source could back."}],
+ "foot": "An invented business and invented quotes, made up to show this page."}
