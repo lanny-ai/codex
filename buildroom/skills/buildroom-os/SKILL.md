@@ -41,7 +41,7 @@ Ask for it (per the protocol), parse the section statuses, then deliver two thin
 
 **2. The one recommendation** — apply the routing principles from `references/roadmap.md`:
 - Walk the sequences in order; the next session is the first gap whose prerequisites are met.
-- **A physical shop** ("I run a shop"): follow `references/local-path.md` instead.
+- **A physical shop:** follow `references/local-path.md` instead.
 - The foundation comes first. If §2, §3 or §4 is not built yet, the one recommendation is the foundation: **"Build my foundation"** where the member has a folder (Cowork, Claude Code or Codex), because it does the research, the questions and all three sections in one go and ends with one page to review; in a plain chat, the first missing foundation session by hand, in this order: Ideal Client Avatar (§2), then Positioning & Messaging (§4), then Signature Offer (§3). Positioning comes before the offer; a member with §2 built and both §3 and §4 empty is sent to Positioning & Messaging, not to Signature Offer.
 - Never recommend Autopilot ("Run autopilot") before §2, §3 and §4 are built and the member has reviewed them. It drafts the rest of the build from them, and it will refuse without them.
 - `provisional` sections are debt: if the next session would build on one, recommend hardening it first and say why.

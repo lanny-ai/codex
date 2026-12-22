@@ -308,7 +308,7 @@ def wired():
     sys.path.insert(0, str(ROOT / "connector"))
     import server
     c = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md").skills()
-    find = lambda q: [x["skill"][10:] for x in server.find_sessions(q, c, server.alike_groups(), server.need_rules(), skips=server.skip_rules())]
+    find = lambda q: [x["skill"].split("-", 1)[1] for x in server.find_sessions(q, c, server.alike_groups(), server.need_rules(), skips=server.skip_rules())]
     for q in ("am I making money on this", "what should I charge for", "what should I charge for this haircut", "which items make money", "should I raise my prices", "what does this cost me", "check my margins", "food cost for my menu", "revisa mis márgenes", "¿Debería subir mis precios?"):
         check(f"finder: {q!r} leads to Margin Check", find(q)[:1] == ["margin-check"], find(q))
     for q, want in (("what should I charge", "signature-offer"), ("how much should I charge for coaching", "signature-offer"), ("should I raise my coaching prices", "signature-offer"), ("¿cuánto debo cobrar?", "signature-offer"), ("help me with pricing", "signature-offer")):

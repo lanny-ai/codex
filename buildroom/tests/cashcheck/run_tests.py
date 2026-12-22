@@ -461,7 +461,7 @@ def wired():
     sys.path.insert(0, str(ROOT / "connector"))
     import server
     c = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md").skills()
-    find = lambda q: [x["skill"][10:] for x in server.find_sessions(q, c, server.alike_groups(), server.need_rules(), skips=server.skip_rules())]
+    find = lambda q: [x["skill"].split("-", 1)[1] for x in server.find_sessions(q, c, server.alike_groups(), server.need_rules(), skips=server.skip_rules())]
     for q in ("will I run out of cash", "check my cash", "can I make payroll", "13-week cash forecast", "money is tight", "we are running short on cash", "¿Me voy a quedar sin efectivo?", "revisa mi efectivo"):
         check(f"finder: {q!r} leads to Cash Check", find(q)[:1] == ["cash-check"], find(q))
     for q in ("Build my proof bank", "get more customers", "what should I charge", "short on time", "short on cash", "my electric bill marketing", "facebook ads"):
@@ -473,12 +473,12 @@ def wired():
     for q in ("I own a salon and need more reviews", "I own a cafe and money is tight", "I own an online store", "my shop website is ugly", "tools for my client's restaurant", "I run facebook ads for my shop", "my restaurant needs more customers", "I run a coaching business", "I'm new here. Help me get started.", "help me hire a barista for my cafe", "I have an idea for a shop app"):
         check(f"local path: {q!r} is answered as its own need", server.local_path(q) == [], server.local_path(q))
     nav, road, lp = rd("skills/buildroom-os/SKILL.md"), rd("skills/buildroom-os/references/roadmap.md"), rd("skills/buildroom-os/references/local-path.md")
-    check("navigator and roadmap: a physical shop is sent to the local path, whose detail is read only for shops", "**A physical shop** (\"I run a shop\"): follow `references/local-path.md` instead" in nav
+    check("navigator and roadmap: a physical shop is sent to the local path, whose detail is read only for shops", "**A physical shop:** follow `references/local-path.md` instead" in nav
           and "**Local Presence Audit → Never Miss a Lead → Cash Check → Margin Check → Bring Them Back → SOP Creator.**" in road and "`references/local-path.md`" in road)
     said = [lp.index(x) for x in ("| 1 | Local Presence Audit", "| 2 | Never Miss a Lead", "| 3 | Cash Check", "| 4 | Margin Check", "| 5 | Bring Them Back", "| 6 | SOP Creator")]
     check("local path: the order, one next step, a named need wins, no avatars or funnels first, no dashes", said == sorted(said) and "**Name one next step:** the first one not done" in lp and "**A need they name wins.**" in lp and "Never start them on avatars, offers or funnels" in lp and not re.search("[\u2012-\u2015]", lp))
     fs = rd("skills/buildroom-discovery-engine/references/first-session.md")
-    check("first run: the same first question and the same next step, except for a physical shop", "Do you have a website for your business? Paste the address, or say you have nothing online." in nav and '--next "Build my foundation"' in fs and "**A physical shop** (customers walk in) gets a different next step" in fs and '--next "Audit my own shop"' in lp)
+    check("first run: the same first question and the same next step, except for a physical shop", "Do you have a website for your business? Paste the address, or say you have nothing online." in nav and '--next "Build my foundation"' in fs and "**A physical shop:** `references/local-path.md` in `buildroom-os` gives the next step, here and in the close." in fs and '--next "Audit my own shop"' in lp)
     for f in sorted((SK / "scripts").glob("*.py")):
         src = f.read_text(encoding="utf-8")
         tree = ast.parse(src, feature_version=(3, 9))
