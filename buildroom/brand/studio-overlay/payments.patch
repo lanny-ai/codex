@@ -112,7 +112,7 @@ index 555a9a3..4a172a3 100644
  const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
  $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
 diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
-index d8433a2..148f253 100644
+index 843956d..c403ff3 100644
 --- a/buildroom/connector/server.py
 +++ b/buildroom/connector/server.py
 @@ -27,6 +27,7 @@ from pathlib import Path
@@ -600,10 +600,10 @@ index d8433a2..148f253 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index a679f13..242f8db 100644
+index d97251e..08d2ad6 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
-@@ -1402,6 +1402,11 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1407,6 +1407,11 @@ console.log(JSON.stringify(out));await b.close();})();
                df.count("COPY ") == 3 and "join.py" in df and "guide.html" in df and "start.html" in df and "skydive.html" in df and "usage.py" in df and "dashboard.html" in df and all(f"example-{n}.html" in df for n in ("review", "build", "onepage", "offer-page", "sales-script", "referrals")) and "USER connector" in df and "members.json" not in df)
          di = (ROOT.parent / ".dockerignore").read_text()
          check(".dockerignore: everything excluded except what the image needs", di.splitlines()[1] == "*" and "!buildroom/skills/**" in di and "!buildroom/connector/guide.html" in di)
@@ -615,7 +615,7 @@ index a679f13..242f8db 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -1864,18 +1869,690 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1869,18 +1874,690 @@ console.log(JSON.stringify(out));await b.close();})();
                  else:
                      os.environ[k] = v
  

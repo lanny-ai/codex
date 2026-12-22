@@ -254,27 +254,30 @@ def main():
     check("dossier: the lower-value problems are not promoted because a tool exists for them", F["brand-consistent"]["fix_title"] not in page.split('class="year"')[0])
     check("dossier: the owner's page names no Build Room tool", "buildroom-" not in page and "Fix it with" not in page and "No Build Room tool" not in page and "Build Room" not in page)
     check("dossier: what was not checked is shown as not checked, and counted", "Not checked for this report." in page and re.search(r"\d+ of 32 points checked", page) and "not guessed" in page)
-    check("dossier: AI answers are a count with the question and date, not a percentage", "was named in 1 of 3 answers" in page and "best bakery in Mesa AZ" in page and page.count('class="tile"') == 2 and page.count('class="tile yes"') == 1 and "% Visibility" not in page and "AI answers change" in page)
-    check("dossier: a rival with no figures gets no bar and no number", "No Numbers Bakery" in page and page.count('class="row') == 2 and "Rosa&#x27;s &lt;b&gt;Bakery&lt;/b&gt; has 62" in page and "1 of 1 nearby rivals have more" in page)
-    ring = re.search(r'aria-label="(\d+) of (\d+) checks in place"', page)
+    check("dossier: AI answers are a count with the question and date, not a percentage", "was named in 1 of 3 answers" in page and "best bakery in Mesa AZ" in page and page.count('class="an"') == 2 and page.count('class="an yes"') == 1 and "% Visibility" not in page and "AI answers change" in page)
+    check("dossier: a rival with no figures gets no bar and no number", "No Numbers Bakery" in page and page.count('class="r1') == 2 and "Rosa&#x27;s &lt;b&gt;Bakery&lt;/b&gt; has 62" in page and "1 of 1 nearby rivals have more" in page)
+    ring = re.search(r'aria-label="(\d+) of (\d+) checks in place\. (\d+) need work\. (\d+) were not checked\."', page)
+    shops = page.split('class="street"')[1].split('class="walk"')[0]
     b2 = json.loads(af.read_text())
     n_ok = sum(1 for v in b2["findings"].values() if v.get("status") == "ok"); n_bad = sum(1 for v in b2["findings"].values() if v.get("status") == "problem")
-    check("dossier: the ring is the share of checks made that are in place, nothing more", ring and (int(ring.group(1)), int(ring.group(2))) == (n_ok, n_ok + n_bad) and f"<em>{n_bad} gaps</em> found" in page)
-    check("dossier: strengths come before the gaps", page.index("Confirmed Strengths") < page.index("Hidden Multipliers"))
-    check("dossier: every area shows a dot per check, and the full list is folded away", page.count('class="step') == 5 and page.count("<details>") == 5 and page.count('<i class="dot') >= 64)
+    check("dossier: the street has one window for every check, lit, broken or dark as the audit says, nothing more", ring and tuple(map(int, ring.groups())) == (n_ok, n_ok + n_bad, n_bad, 32 - n_ok - n_bad)
+          and (shops.count('class="pane ok"'), shops.count('class="pane problem"'), shops.count('class="pane not_checked"')) == (n_ok, n_bad, 32 - n_ok - n_bad) and f"{n_ok} things working, {n_bad} worth fixing." in page)
+    check("dossier: strengths come before the gaps", page.index("Reviews mention the sourdough most.") < page.index("fixes worth making first"))
+    check("dossier: every area is a shop with a window per check, and the full list opens area by area", page.count('class="shop"') == 5 and page.count('<details class="qa" open>') == 5 and page.count('<i class="pane') >= 64
+          and "d.open=false" in page and "querySelectorAll('details.qa')" not in page)
     check("dossier: the footer says where it came from and that nothing is estimated", "Nothing here is an estimate" in page and "what the owner told us" in page and "Prepared by Northside Local" in page)
-    check("dossier: classified style by default", "Local Presence Dossier" in page and "Eyes only" in page and "Hidden Multipliers" in page)
-    check("dossier: the business's own name is the headline", "<h1>Rosa&#x27;s &lt;b&gt;Bakery&lt;/b&gt;</h1>" in page and '<p class="who">Local Presence Dossier</p>' in page)
-    check("dossier: their own website is shown on a phone, with the numbers that were seen", '<div class="phone"><img src="data:image/png;base64,' in page and page.count('class="stat') >= 3 and "The most reviewed nearby rival has 233" in page)
+    check("dossier: classified style by default", "Local Presence Dossier" in page and "Eyes only" in page and "--scheme:dark" in page)
+    check("dossier: the business's own name is the headline", re.search(r"<h1[^>]*>Rosa&#x27;s &lt;b&gt;Bakery&lt;/b&gt;: ", page))
+    check("dossier: their own website is shown on a phone, with the numbers that were seen", '<div class="phone"><img src="data:image/png;base64,' in page and page.count('class="fig"') >= 3 and "The most reviewed nearby rival has 233" in page)
     check("dossier: a recorded message is embedded from the privacy-friendly player", 'src="https://www.youtube-nocookie.com/embed/abcDEF12345"' in page and "Recorded for Rosa" in page)
-    check("dossier: it ends with one button to reply", '<a class="btn" href="https://example.com/book" rel="noopener">Book a walkthrough</a>' in page and page.index('class="cta"') > page.index('class="year"'))
+    check("dossier: it ends with one button to reply", '<a class="go" href="https://example.com/book" rel="noopener">Book a walkthrough</a>' in page and page.index('class="cta"') > page.index('class="year"'))
     check("dossier: the member's logo is in the footer", '<img class="logo" src="data:image/png;base64,' in page)
     check("dossier: a shared link previews with the business's name", '<meta property="og:title" content="Rosa&#x27;s &lt;b&gt;Bakery&lt;/b&gt;: Local Presence Dossier">' in page and "gaps found" in page.split("</head>")[0])
-    check("dossier: no what-changed section unless an earlier audit is given", "What changed" not in page and "Progress Report" not in page)
+    check("dossier: no what-changed section unless an earlier audit is given", "What changed" not in page)
     rc, out2, _ = run(w, AUDIT, "dossier", af, "--since", af.parent / "older.json")
     sp = Path(json.loads(out2)["page"]).read_text()
-    check("since: shows what closed, what opened and the counts that moved", "Since the audit of 2026-06-02." in sp and "<b>1</b><span>gap closed</span>" in sp and "<b>1</b><span>new gap</span>" in sp
-          and '41 <i>&rarr;</i> 62' in sp and '0/3 <i>&rarr;</i> 1/3' in sp and "Lift the star rating: done" in sp and "Only checks made in both audits are compared" in sp, sp[sp.find("Progress Report"):][:900])
+    check("since: shows what closed, what opened and the counts that moved", "What changed since June 2, 2026" in sp and '<span>gap closed</span><b class="pos">1</b>' in sp and '<span>new gap</span><b class="neg">1</b>' in sp and "1 gap closed since June 2, 2026." in sp.split("</h1>")[0]
+          and '41 → 62' in sp and '0/3 → 1/3' in sp and "Lift the star rating: done" in sp and "Only checks made in both audits are compared" in sp, sp[sp.find("What changed"):][:900])
     other = json.loads((af.parent / "older.json").read_text()); other["business"]["name"] = "Someone Else"
     (af.parent / "other.json").write_text(json.dumps(other))
     rc, _, err = run(w, AUDIT, "dossier", af, "--since", af.parent / "other.json")
@@ -286,13 +289,13 @@ def main():
     af.write_text(json.dumps(b3, ensure_ascii=False))
     rc, out3, _ = run(w, AUDIT, "dossier", af)
     pg = Path(json.loads(out3)["page"]).read_text()
-    check("dossier: a photo of the place sits above the name, with its credit", '<header class="has-photo"><div class="photo"><img src="data:image/png' in pg and "Photo: Taken by the member, 2026" in pg)
+    check("dossier: a photo of the place sits above the name, with its credit", '<div class="shot"><img src="data:image/png' in pg.split("<h1")[0] and "Photo: Taken by the member, 2026" in pg)
     check("dossier: a printed copy carries a code back to the live page", 'class="qr-print"' in pg and "<svg" in pg.split('class="qr-print"')[1][:200] and b3["published_url"] in pg)
     rc, out3, _ = run(w, AUDIT, "leave", af)
     lv = Path(json.loads(out3)["page"])
     sheet = lv.read_text()
     check("leave-behind: one sheet beside the audit, never in the published folder", rc == 0 and lv == (af.parent / "leave-behind.html").resolve() and not list((w / "Audits/_site").rglob("leave-behind.html")))
-    check("leave-behind: the name, the count, three fixes and the code", "<h1>Rosa&#x27;s &lt;b&gt;Bakery&lt;/b&gt;</h1>" in sheet and sheet.count('class="fx"') == 3 and "gaps</em> found" in sheet
+    check("leave-behind: the name, the count, three fixes and the code", re.search(r"<h1[^>]*>Rosa&#x27;s &lt;b&gt;Bakery&lt;/b&gt;: ", sheet) and sheet.count('class="fx"') == 3 and f"{n_bad} worth fixing." in sheet and sheet.count('class="shop"') == 5
           and "size:Letter" in sheet and 'aria-label="QR code"' in sheet and json.loads(out3)["has_code"] is True)
     check("leave-behind: names no Build Room tool and promises nothing", "buildroom-" not in sheet and "Build Room" not in sheet and "Nothing here is an estimate" in sheet)
     b3["published_url"] = ""; af.write_text(json.dumps(b3, ensure_ascii=False))
@@ -300,21 +303,22 @@ def main():
     check("leave-behind: with no published page there is no code, and it says so", json.loads(out3)["has_code"] is False and 'aria-label="QR code"' not in lv.read_text() and "no code on it yet" in out3)
     b3["business"].update(photo="", photo_credit=""); af.write_text(json.dumps(b3, ensure_ascii=False))
     run(w, AUDIT, "dossier", af)
-    check("dossier: the year is laid out month by month, with both prices as the member wrote them", page.count('class="mo"') == 12 and "$750 per month" in page and "$7,500 for the year" in page and 'class="price best"' in page)
+    check("dossier: the year is laid out month by month, with both prices as the member wrote them", page.count('class="mo"') == 12 and "$750 per month" in page and "$7,500 for the year" in page and 'class="fig best"' in page)
     rc, out, _ = run(w, AUDIT, "dossier", af, "--style", "plain")
     plain = Path(json.loads(out)["page"]).read_text()
-    check("dossier: plain style uses the member's color and drops the theater", "--accent:#0b6e4f" in plain and "--onaccent:#ffffff" in plain and "Eyes only" not in plain and "Biggest opportunities" in plain and "What is working" in plain and "fonts.googleapis" not in plain)
+    check("dossier: plain style uses the member's color and drops the theater", "--fill:#0b6e4f" in plain and "--onfill:#ffffff" in plain and "Eyes only" not in plain and "Local Presence Audit" in plain and "--scheme:light" in plain)
+    check("dossier: neither style fetches anything, says Build Room, or wears its colors", all("fonts.g" not in h and "@import" not in h and "Build Room" not in h and "#5ce1ff" not in h for h in (page, plain, sheet)))
     b = json.loads(af.read_text()); b["prepared_by"]["accent"] = "red;}</style><script>"
     af.write_text(json.dumps(b))
     rc, out, _ = run(w, AUDIT, "dossier", af, "--style", "plain")
     plain2 = Path(json.loads(out)["page"]).read_text()
-    check("dossier: a color that is not a color code falls back to the default", "<script>" not in plain2 and "--accent:#12379b" in plain2)
+    check("dossier: a color that is not a color code falls back to the default", "red;}" not in plain2 and "--fill:#12379b" in plain2)
     b["prepared_by"]["accent"] = "#0b6e4f"; af.write_text(json.dumps(b))
     rc, out, _ = run(w, AUDIT, "dossier", af, "--view", "member")
     ws = Path(json.loads(out)["page"])
     wtxt = ws.read_text()
     check("worksheet: saved beside the audit, never in the folder that is published", ws == (w / "Audits/rosas/worksheet.html").resolve() and not list(site.rglob("worksheet.html")) and len([p for p in site.iterdir() if p.is_dir()]) == 1)
-    check("worksheet: each fix names its tool and the words to say", "say <b>Fix my Google Business Profile</b> (buildroom-search-answer-engine)" in wtxt and "Get more Google reviews" in wtxt and "<details open>" in wtxt)
+    check("worksheet: each fix names its tool and the words to say", "say <b>Fix my Google Business Profile</b> (buildroom-search-answer-engine)" in wtxt and "Get more Google reviews" in wtxt and "querySelectorAll('details.qa')" in wtxt and "#5ce1ff" in wtxt and "Made with Build Room OS." in wtxt)
     check("worksheet: missed calls now point at the tool that fixes them", "say <b>Never miss a lead</b> (buildroom-never-miss-a-lead)" in wtxt)
 
     # ---- gaps for the flywheel
@@ -355,6 +359,15 @@ def main():
     check("preparer: what the member typed is kept unless they ask to replace it", json.loads((m / "Audits/joes-diner/audit.json").read_text())["prepared_by"]["name"] == "My Trading Name")
     rc, outp, _ = run(m, AUDIT, "preparer", "Audits/joes-diner/audit.json", "--replace")
     check("preparer --replace: reads it again from the files", json.loads((m / "Audits/joes-diner/audit.json").read_text())["prepared_by"]["name"] == "Northside Local Marketing" and "Nothing was made up" in outp)
+    kit = json.loads((m / "Design/System/tokens.json").read_text())
+    kit["font"] = {"head": {"family": "Fraunces", "fallback": "Georgia, serif", "weight": 600}, "body": {"family": "Karla", "fallback": "Arial"}}
+    (m / "Design/System/tokens.json").write_text(json.dumps(kit))
+    worn = {}
+    for st in ("plain", "classified"):
+        worn[st] = Path(json.loads(run(m, AUDIT, "dossier", "Audits/joes-diner/audit.json", "--style", st)[1])["page"]).read_text()
+    check("dossier: with the member's Brand Kit in the folder the page wears its typefaces, its ground and the logo that suits it", all('"Fraunces"' in h and 'alt="Northside Local Marketing"' in h for h in worn.values())
+          and "--bg:#fffdf8" in worn["plain"] and "--scheme:dark" in worn["classified"] and worn["plain"].count("base64,") == worn["classified"].count("base64,") == 2)
+    check("dossier: an audit with nothing checked says so and shows every window dark", "no checks have been made yet." in worn["plain"] and worn["plain"].split('class="walk"')[0].count('class="pane not_checked"') == 32 and "0 of 32 points checked" in worn["plain"])
     rc, outp, _ = run(m, AUDIT, "check", "Audits/joes-diner/audit.json")
     check("preparer: the filled-in audit passes the checker", rc == 0, outp)
     e = w / "empty"; e.mkdir()
@@ -456,7 +469,7 @@ def main():
     check("site picture: opens one address at a phone width and touches nothing", "isMobile: true" in shot and ".click(" not in shot and ".fill(" not in shot and "The page works without one" in shot)
     pdf = (SK / "scripts/leave_pdf.mjs").read_text()
     check("sheet to PDF: checks it fits one page and goes nowhere online", "fits_one_page" in pdf and "format: 'Letter'" in pdf and "http" not in pdf.split("*/")[1])
-    std = {"shutil", "hashlib", "csv", "qr", "base64", "argparse", "html", "json", "re", "secrets", "sys", "time", "urllib", "datetime", "pathlib", "os", "shutil", "subprocess"}
+    std = {"shutil", "hashlib", "csv", "qr", "base64", "argparse", "html", "json", "re", "secrets", "sys", "time", "urllib", "datetime", "pathlib", "os", "shutil", "subprocess", "colorsys"}
     for script in (AUDIT, PUBLISH, SK / "scripts/qr.py"):
         tree = ast.parse(script.read_text())
         used = {n.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for n in node.names} | {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}

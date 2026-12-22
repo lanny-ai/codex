@@ -317,8 +317,13 @@ def main():
         check(f"read budget: before the first question to a new member, {len(before_q)} tool call and {w1} words (3 calls and about 5,000 words at most), and that answer holds the first question",
               served and len(before_q) <= 3 and w1 <= 5000, w1)
         check(f"read budget: through the hand-over to the Discovery Engine's first step, {w2} words in all (under 7,500), and first-session.md loads no other reference",
-              served and w2 <= 7500 and not re.search(r"load `references/(?!first-session)|business-file-template\.md|genie-source\.md` with", fsr)
+              served and w2 <= 7500 and not re.search(r"load `references/(?!first-session|page-scripts\.md)|business-file-template\.md|genie-source\.md` with", fsr)
               and set(re.findall(r"load `(scripts/[a-z_]+\.py)`", fsr) + re.findall(r"and `(scripts/[a-z_]+\.py)` with `buildroom_get_file`", fsr)) <= {"scripts/onepage.py", "scripts/discover.py"}, w2)
+        # The page's two scripts come in one command when the page is about to be made: a few words, and no script read through the chat.
+        ps_, _ = text(call(url, key, "buildroom_get_file", {"skill": "buildroom-discovery-engine", "path": "references/page-scripts.md"})[1])
+        check("first session: when the page is due, one short file gives one command that saves both of its scripts, so neither is copied out by hand",
+              ps_.count("python3 -c ") == 1 and "discover.py onepage.py" in ps_.split("python3 -c ")[1] and "certainty.py" not in ps_ and "SCRIPT =" not in ps_ and nwords(ps_) < 260
+              and fsr.index("**Build the page.**") < fsr.index("`references/page-scripts.md`") and fsr.count("page-scripts.md") == 1, (nwords(ps_), ps_.count("python3 -c "), ps_[-120:]))
         # ---- a quick win or a return visit: two calls from the member's sentence to the thing itself, one of them from the navigator
         for need, want in (("I have a call in 10 minutes", "os"), ("follow up on an estimate I sent last month", "os"), ("they never got back to me about my quote", "os"), ("how do I introduce my business", "os"),
                            ("where was I", "os"), ("Ayúdame a dar seguimiento a un presupuesto", "os"), ("¿dónde me quedé?", "os"), ("how did my week go", "os"), ("add my booking link to all my drafts", "autopilot"),
@@ -1450,7 +1455,7 @@ console.log(JSON.stringify(out));await b.close();})();
             check("example: the review page tags its lines and the drafts show their blanks", "Drafted, approved by you" in ex["review"] and "From your files" in ex["review"] and "Needs you:" in ex["offer-page"])
             rvx, bdx = ex["review"], ex["build"]
             check("example: the review page shows the ideal client, then the positioning, then the offer, in its parts, its open list and its review form",
-                  rvx.index('id="avatar"') < rvx.index('id="positioning"') < rvx.index('id="offer"') and "Part two</div><h2>Where you stand" in rvx and "Part three</div><h2>Your offer" in rvx
+                  rvx.index('id="avatar"') < rvx.index('id="positioning"') < rvx.index('id="offer"') and rvx.index("<h2>Your ideal client") < rvx.index("<h2>Where you stand") < rvx.index("<h2>Your offer")
                   and rvx.index('<fieldset data-part="Where you stand">') < rvx.index('<fieldset data-part="Your offer">') and rvx.index("Where you stand: Your unfair advantage") < rvx.index("Your offer: Value of everything included")
                   and "who you serve, where you stand, what you sell" in rvx and "what you sell, where you stand" not in rvx + bdx)
             check("example: the build page lists the positioning before the offer, as a run now drafts them",

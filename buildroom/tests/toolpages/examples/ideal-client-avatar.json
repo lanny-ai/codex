@@ -1,0 +1,18 @@
+{"tool": "Ideal Client Avatar", "business": "Harbor & Pine Bookkeeping", "date": "2027-01-12", "tone": "calm",
+ "headline": "Rosa isn't looking for a bookkeeper. She wants her Sunday nights back.",
+ "lede": "Sell her the first quiet month. The clean books are how you get there.",
+ "picture": {"block": "portrait", "name": "Rosa", "situation": "Owns a bakery with four staff. In her sixth year. The bread is good, the line is long, and she has no idea if she made money in October.",
+  "facts": [{"label": "Where she starts", "value": "Knows the problem"}, {"label": "Decides in", "value": "About three weeks"}, {"label": "Asks first", "value": "Her tax preparer"}],
+  "pains": ["The shoebox comes out on Sunday night and her kids go quiet", "She pays bills by checking the bank balance", "She feels like a fraud when anyone says \"business owner\"", "She once paid a late fee twice"],
+  "triggers": ["A letter from the state about sales tax", "The bank asks for a year of numbers", "A slow January", "A friend's shop closes"],
+  "wants": ["One page that tells her the truth", "To know if she can hire a fifth person", "To close the door at six and mean it"],
+  "words": "I'm good at bread. I'm not good at whatever this is.", "source": "Rosa, on your first call, September 4", "not_for": "Owners who want to pay less tax than they owe, or who won't show you everything."},
+ "sections": [
+  {"block": "voices", "title": "Their words, and our guesses", "intro": "The first three were said to you. Use them as they are. The dashed ones are guesses. Listen for them before you print them.", "quotes": [
+   {"words": "I just look at the bank balance and hope.", "who": "Ben, landscaping", "source": "intake form, June", "mark": "look at the bank balance and hope"},
+   {"words": "I'm good at bread. I'm not good at whatever this is.", "who": "Rosa, bakery", "source": "first call, September 4"},
+   {"words": "My tax lady sighs when I walk in.", "who": "Marcus, bike shop", "source": "text message, February"},
+   {"words": "I don't want to find out I've been losing money this whole time.", "guess": true}, {"words": "What if you see it and think less of me?", "guess": true}]},
+  {"block": "answers", "title": "What she'll say before she says yes", "answers": [{"q": "\"It's a mess. You'll need forever.\"", "say": "It's always a mess. Six weeks, and I've only been surprised once.", "a": "Underneath: she's embarrassed. Answer the shame, then the time."}, {"q": "\"I can't spend that in January.\"", "say": "Half now, half when it's done. Which half worries you?", "a": "Underneath: she doesn't know what she can afford. That's the problem you fix."}, {"q": "She goes quiet after the price.", "a": "Unspoken: \"What if I pay and I still can't keep it up?\" Bring up the ten-minute Friday yourself, before she has to ask."}]},
+  {"block": "shift", "title": "Who to say yes to", "before": "Not for you", "after": "For you", "rows": [{"about": "The books", "before": "\"Just make the number smaller.\"", "after": "\"Tell me the real number.\""}, {"about": "The work", "before": "Wants it done yesterday, sends nothing", "after": "Hands over the whole shoebox"}, {"about": "The size", "before": "Has a finance team", "after": "Two to eight people, one owner"}]}],
+ "foot": "An invented business, made up to show this page."}

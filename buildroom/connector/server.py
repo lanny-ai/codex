@@ -617,10 +617,10 @@ class App:
             text = c.read_file(d, args.get("path")) if d else None
             if text is None:
                 return text_result("No such file for that session. Use a path listed by buildroom_start_session.", True)
-            # A reference that asks for one script by name gets the command that saves it, so nobody copies a script out by hand.
-            wants = re.search(r"^Set up on this computer: `(scripts/[a-z0-9_]+\.py)`$", text, re.M) if args.get("path", "").startswith("references/") else None
+            # A reference that asks for scripts by name gets the one command that saves them, so nobody copies a script out by hand.
+            wants = re.search(r"^Set up on this computer: (`scripts/[a-z0-9_]+\.py`(?: and `scripts/[a-z0-9_]+\.py`)*)$", text, re.M) if args.get("path", "").startswith("references/") else None
             if wants:
-                text += setup_note(key, base, d.name, [f for f in c.files(d) if f == wants.group(1)], "load this page again")
+                text += setup_note(key, base, d.name, [f for f in c.files(d) if f"`{f}`" in wants.group(1)], "load this page again")
             return text_result(text)
         if name == "buildroom_whats_new":
             return text_result(c.whats_new())

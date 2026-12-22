@@ -54,13 +54,15 @@ Only after every email is approved and the trigger map is confirmed. Follow `ref
 ### Phase 8 — Deliverable + Business File update
 
 1. Deliver the **complete Funnel System document**: funnel map, full email sequence, landing page draft, trigger map, implementation plan.
-2. Update the Business File per the protocol:
+2. **Make the page.** Read `references/page-guide.md` and build `Funnel Map Page.html`. The picture is `flow`: the confirmed channel, the page, the emails, and one branch at the conversion event (they do, they don't). `"auto": true` only for what runs by itself. `status` says "Mapped. Not built yet" until the launch test has passed.
+   - Sections: `ladder` for the value ladder, a rung that does not exist marked `"missing": true`; `moves` for what to build first; `table` for the channels and the ones that wait; `table` for the baseline, "Not known" where it is not. The approved emails can go in `copy`. In a chat with no folder, give the text as before.
+3. Update the Business File per the protocol:
    - **§6 Funnel & Automation** — the traffic strategy line (primary · secondary · test · first-lead window · status), value ladder, funnel type + conversion event, compact step list, drop-off point, email sequence reference, compact trigger map, first build priority, the CRM build line (location · tags/fields pushed · workflows built · launch test passed · date) when Phase 7 ran, and baseline metrics (record "unknown" honestly — it becomes the before-picture). Status per the inheritance rule.
    - **§13 Build Plan** — one `captured` row per confirmed channel that a Lead Gen Machine module must execute, with that module as the next step.
    - **§1** — update tool fields if they changed.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with the sequence: "Next: **Decision Machine** puts a follow-up campaign on every yes/no in this map, and **Lead Capture** builds the front door. Once real traffic has flowed for a week, run the **Funnel Scorecard**: it measures every failure point on this map and finds the leaks every week. Bring this file."
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with the sequence: "Next: **Decision Machine** puts a follow-up campaign on every yes/no in this map, and **Lead Capture** builds the front door. Once real traffic has flowed for a week, run the **Funnel Scorecard**: it measures every failure point on this map and finds the leaks every week. Bring this file."
 
 ## Voice & Style Rules
 

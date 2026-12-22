@@ -56,13 +56,15 @@ Walk the fixes one at a time and record the member's answer. Approved fixes beco
 ### Phase 5 — Deliverable + Business File update
 
 1. Deliver the **Funnel Scorecard** in the fixed format (or the pipeline-to-create document if nothing was measurable yet). Tell the member to save it as `Funnel_Scorecard_[business]_[date].md` and to keep every run; the prior window comes from the last one.
-2. Update the Business File per the protocol:
+2. **Make the page.** Read `references/page-guide.md` and build `Funnel Scorecard Page.html`. The picture is `funnel`: every stage with its `count` for the window and, in `note`, where it was read. An UNREAD stage has no `count` and says so. Add `"try": true` when every stage has one. If the top leak is not the lowest rate, mark that stage `"leak": true`. Counts have to be of the same people over the same dates; if they are not, use `table` rows and say so.
+   - Sections: `moves` for the fixes, each with the member's own answer (yes, not yet, no), and a line that nothing was changed in their account; `table` for the stage table with the prior window; `text` for small numbers and what is not measured. In a chat with no folder, give the text as before.
+3. Update the Business File per the protocol:
    - **§6** — the metrics line with current rates per stage (UNREAD where unread); the funnel scorecard line (location · cadence · last run · top leak); the leak finder routine line (ON/OFF · cadence · delivers to).
    - **§13 Build Plan** — one `scheduled` row per approved fix (fix · source `Funnel Scorecard [date]` · owner · next step = the owning session or campaign). Unmeasured stages become one row: "Install pipeline stages".
    - **§12** — if a dashboard exists, propose the stage rates and untouched-lead count as metric rows; propose only. If §12 is empty, write them as `provisional` rows with the scorecard as their source so the Weekly Ops Dashboard inherits them.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with the loop: "Funnel Map named the stages. Decision Machine puts a campaign on each one. This scorecard tells you which campaign to fix next, every week. Approve the fixes you believe, give feedback on the ones you don't, and never edit the output by hand; the next run learns from the feedback."
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with the loop: "Funnel Map named the stages. Decision Machine puts a campaign on each one. This scorecard tells you which campaign to fix next, every week. Approve the fixes you believe, give feedback on the ones you don't, and never edit the output by hand; the next run learns from the feedback."
 
 ## Voice & Style Rules
 

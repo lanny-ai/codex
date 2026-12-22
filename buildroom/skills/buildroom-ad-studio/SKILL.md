@@ -110,7 +110,7 @@ Run `scripts/review_pack.py sheet` to build the contact sheet and the review che
 
 ### Phase 7 — Member approval and the launch kit
 
-Show the contact sheet. The member approves each ad, or sends it back with a note. No gate can be skipped by a "looks good." Then `scripts/review_pack.py kit` builds `kit/` (statics only; the Video Director's videos have their own folder, `kit-video/`): named files, `ads.csv` (primary text, headline, description, CTA, URL with UTM per ad), angle-matched landing headlines, the test plan and the disclosure sheet (`launch-kit.md`). The kit refuses any ad whose file changed after it was recorded for review: record it again with `ledger.py ad`, then it is reviewed and approved again. The kit stops at upload-ready. The member uploads; this skill never opens Ads Manager, sets budgets or launches anything.
+Show the contact sheet. The member approves each ad, or sends it back with a note. No gate can be skipped by a "looks good." Then `scripts/review_pack.py kit` builds `kit/` (statics only; the Video Director's videos have their own folder, `kit-video/`): named files, `ads.csv` (primary text, headline, description, CTA, URL with UTM per ad), angle-matched landing headlines, the test plan and the disclosure sheet (`launch-kit.md`). Open `kit/launch-kit.html` with the member: each ad as it will look, with a button to copy every field. The kit refuses any ad whose file changed after it was recorded for review: record it again with `ledger.py ad`, then it is reviewed and approved again. The kit stops at upload-ready. The member uploads; this skill never opens Ads Manager, sets budgets or launches anything.
 
 ### Phase 8 — Business File update
 

@@ -68,11 +68,13 @@ Sourced customer language goes in as written. Hypothesis language is fine in a d
 In the same reply as the draft, after the notes:
 
 1. Tell the member to save the piece as `Copy_[format]_[date].md`.
-2. Update the Business File per the protocol. Where you can write files, do it in place and say so in one line; in a chat, give the updated file after the notes, as the protocol says.
+2. **Show it the way it will arrive.** The draft and its notes are in the reply first, always. Where files can be written, read `references/page-guide.md` and build `Copy Page.html` from it. The picture is `preview` with one screen: `email` (with `from`, `subject` and `preview`), `text`, `post`, `ad`, `page` or `letter`. It wears the member's Brand Kit when there is one, has a button to copy each part, and says it is a draft: `live` is only for an address that is already public.
+   - Keep every `[PROOF NEEDED]` slot in the words, exactly as written: the page marks it and counts it. The headline says the one job of the piece. Sections: `checklist` for what to do before it goes out, `table` for each counter-belief, the line that answers it and whether it is the client's word or your guess. A set of pieces: the first is the picture, the rest go in `copy`. A revision builds the same page again. In a chat with no folder, give the text as before.
+3. Update the Business File per the protocol. Where you can write files, do it in place and say so in one line; in a chat, give the updated file after the notes, as the protocol says.
    - **§8 Session Log**: append the row naming the piece and where it's going.
    - **§5 or §7**: only if the piece *is* the offer page or the landing page: the headline, page status, and the document name. Ask first; those sections belong to their own sessions.
    - Nothing else. This skill does not write facts into the file.
-3. Close by putting it to use. Give the one action for where this piece goes, with the exact part to paste, not the whole draft again:
+4. Close by putting it to use. Give the one action for where this piece goes, with the exact part to paste, not the whole draft again:
    - **Email:** paste the subject line, preview text and body into your email tool, send it to yourself, and read it on your phone. If you would open it, send it.
    - **Page or section:** paste it in, then open the page on your phone. Everything above `[first phone screen ends here]` should show without scrolling.
    - **Post or single ad:** paste it in and check that the first line stands on its own before "see more".

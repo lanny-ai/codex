@@ -27,6 +27,8 @@ import base64, colorsys, html, json, re
 from pathlib import Path
 
 E = lambda s: html.escape(str(s if s is not None else ""), quote=True)
+GAP = re.compile(r"\[[^\[\]\n]{2,240}\](?!\()")
+gaps = lambda s: GAP.sub(lambda m: f'<mark class="need">{m[0]}</mark>', E(s))          # words, with each [thing still to fill in] marked, so a draft never reads as finished
 
 # ---- color: every value a page uses is a token, so one page can wear another brand and still read
 HUES = ("--c1", "--c2", "--c3", "--c4", "--c5", "--c6")      # people, lanes, series
@@ -118,7 +120,7 @@ CSS_WORK = """
 .po{max-width:560px}.po .wm{display:flex;gap:12px;align-items:center;padding:16px 20px 0;font-weight:650;color:#0f1420}.po .wm i{flex:none;width:44px;height:44px;border-radius:50%;background:#1f3a8a;color:#fff;display:grid;place-items:center;font:650 19px/1 inherit;font-style:normal}.po .wm small{display:block;font-weight:400;color:#525c73;font-size:14px}.po .bd{padding:12px 20px 18px}
 .pic{background:repeating-linear-gradient(135deg,#eef1f8 0 14px,#e6eaf4 14px 28px);color:#46506a;padding:44px 24px;font-size:15px;text-align:center}.adb{display:flex;gap:14px;align-items:center;justify-content:space-between;background:#f2f4f9;padding:14px 20px}.adb strong{font-size:17px;line-height:1.3;color:#0f1420}.adb u{flex:none;text-decoration:none;background:#1b1f2a;color:#fff;border-radius:8px;padding:9px 14px;font-weight:600;font-size:15px;max-width:45%}
 .pg .bar3{display:flex;gap:7px;padding:12px 16px;background:#eef1f7;border-bottom:1px solid #dfe4ee}.pg .bar3 i{width:11px;height:11px;border-radius:50%;background:#c3cad9}.pg .bd{padding:30px clamp(20px,4vw,44px) 36px}.pg .bd>strong:first-child{display:block;font-size:clamp(25px,3.2vw,36px);line-height:1.12;letter-spacing:-.025em;margin-bottom:12px;color:#0f1420}.pg u{display:inline-block;text-decoration:none;background:#1b1f2a;color:#fff;border-radius:10px;padding:13px 22px;font-weight:600;margin-top:20px}
-.said{color:var(--gold);font-size:15px;margin:10px 0 0}
+.need{background:#ffedbd;color:#5c3a00;border-bottom:2px dashed #a86a00;border-radius:3px;padding:0 .18em;-webkit-box-decoration-break:clone;box-decoration-break:clone}.said{color:var(--gold);font-size:15px;margin:10px 0 0}
 .tk{display:grid;gap:14px;max-width:900px}.tk .st{font:680 22px/1.2 var(--fh);letter-spacing:-.02em;margin:26px 0 2px;color:var(--ink);padding-top:22px;border-top:1px solid var(--line)}.tk .st:first-child{margin-top:0;padding-top:0;border-top:0}.tk p{margin:0;overflow-wrap:break-word}.tk .me{font-size:clamp(19px,2.2vw,23px);line-height:1.42;color:var(--ink);padding-left:22px;position:relative;max-width:46ch;text-wrap:pretty}.tk .me:before{content:"";position:absolute;left:0;top:.35em;bottom:.35em;width:5px;border-radius:9px;background:linear-gradient(var(--cyan),var(--blue))}
 .tk .th{justify-self:end;max-width:min(88%,44ch);background:var(--glass);border:1px solid var(--line);border-radius:22px 22px 6px 22px;padding:12px 18px;color:var(--ink2)}.tk .nt{color:var(--gold);font-size:15.5px;padding-left:22px;max-width:62ch}.tk .wo{font-size:14px;color:var(--mute);display:block;font-family:var(--fb);line-height:1.3;margin-bottom:3px}
 .qa{border-bottom:1px solid var(--line)}.qa:first-of-type{border-top:1px solid var(--line)}.qa summary{list-style:none;cursor:pointer;padding:20px 48px 20px 0;font:640 clamp(18px,2.1vw,22px)/1.3 var(--fh);letter-spacing:-.015em;position:relative;overflow-wrap:break-word}.qa summary::-webkit-details-marker{display:none}.qa summary:after,.qa summary:before{content:"";position:absolute;right:8px;top:50%;width:18px;height:3px;border-radius:9px;background:var(--cyan)}.qa summary:after{transform:rotate(90deg);transition:transform .2s}.qa[open] summary:after{transform:none}.qa div{color:var(--ink2);padding:0 48px 24px 0;max-width:74ch;overflow-wrap:break-word}.qa div p{margin:0 0 10px}.qa div .say{color:var(--ink);font-size:19px;line-height:1.45}
@@ -279,7 +281,7 @@ def tokens_css(t):
 def page(title, body, lang="en", script="", css="", theme=None):
     """One file that stands alone: nothing is fetched, and with scripts off everything but the controls still reads."""
     words = {k: WORDS[lang if lang in WORDS else "en"][k] for k in ("copied", "select", "ticked")}
-    work = re.search(r'class="(ck|pc|tk|qa|tb|pr|lk|do first)\b', body)
+    work = re.search(r'class="(ck|pc|tk|qa|tb|pr|lk|do first|need)\b', body)
     live = re.search(r'data-copy=|class="cks"|class="qa"', body)
     return (f'<!doctype html>\n<html lang="{E(lang)}"' + (f' data-words="{E(json.dumps(words, ensure_ascii=False))}"' if live else "") + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{E(title)}</title><style>{tokens_css(theme or HOUSE)}{CSS}{CSS_WORK if work else ""}{css}</style></head><body>{body}' + (f'<script type="module">{(SCRIPT if live else "") + script}</script>' if live or script else "") + '</body></html>\n')
@@ -326,10 +328,10 @@ def pieces(items, lang="en", key="p"):
     for n, x in enumerate(items):
         i, kind, who = f"{key}{n}", x.get("kind") or "plain", x.get("from") or ""
         btn = lambda t, label: f'<button type="button" class="btn" data-copy="{t}" aria-label="{E(label)}: {E(x.get("name") or "")}" hidden>{E(label)}</button>'
-        raw = f'<p class="raw" id="{i}">{E(x["body"])}</p>'
+        raw = f'<p class="raw" id="{i}">{gaps(x["body"])}</p>'
         pic = f'<div class="pic">{E(w["picture"])}: {E(x["picture"])}</div>' if x.get("picture") else ""
         head, bs = x.get("subject") or x.get("headline") or "", btn(i, w["message"] if x.get("subject") or x.get("headline") else w["copy"])
-        strong = f'<strong id="{i}s">{E(head)}</strong>' if head else ""
+        strong = f'<strong id="{i}s">{gaps(head)}</strong>' if head else ""
         if head:
             bs = btn(i + "s", w["subject"] if x.get("subject") else w["head"]) + bs
         by = f'<div class="wm"><i aria-hidden="true">{E(who[:1].upper())}</i><span>{E(who)}' + (f'<small>{E(w["sponsored"])}</small>' if kind == "ad" else "") + "</span></div>" if who else ""
@@ -1802,6 +1804,300 @@ def board(b, lang, today, i):
             o.append(f'<li class="{"pk1" if x.get("pick") else ""}" style="--v:{v / most if most else 0:.2f}">' + (f'<b>{E(x["name"])}</b>' if v or x.get("pick") else E(x["name"])) + dots + "</li>")
         o.append("</ul></section>")
     return "".join(o) + "</div>", w["board"] if most else w["board0"], ""
+# ------------------------------------------------------------------------------------------------ what customers will read, and six pictures for the selling tools
+# Self-contained: its fields, its words, its checks and its drawings are all here.
+PLACES = ("site", "emails", "social", "ads", "video", "events")
+LINE = {"you": S(2000), "them": S(2000), "note": S(1000)}
+SCREEN = {"kind!": one("page", "email", "text", "post", "ad", "letter"), "name": S(80), "when": S(120), "state": S(60), "live": S(300), "from": S(80), "subject": S(200), "preview": S(200), "headline": S(240), "lede": S(600), "body": S(16000), "button": S(60), "small": S(240), "form": L(0, 8, S(60)), "picture": S(300),
+          "parts": L(0, 16, {"title": S(200), "text": S(8000), "list": L(0, 14, S(400)), "not": L(0, 10, S(400)), "items": L(0, 12, {"name!": S(120), "what": S(500)}), "questions": L(0, 14, {"q!": S(300), "a!": S(1500)}), "quote": S(1200), "who": S(120), "price": VAL, "picture": S(300), "button": S(60), "small": S(240)})}
+BLOCKS.update({
+    "preview": {"screens!": L(1, 5, SCREEN), "try": BOOL},
+    "campaigns": {"start": S(80), "goal": S(80), "campaigns!": L(1, 12, {"name!": S(80), "point!": S(160), "belief": S(300), "status!": one("mapped", "written", "built", "verified", "live"), "in": S(60), "out": S(60), "no": S(120), "messages": L(0, 24, {"day": NUM, "kind!": one("email", "text", "call", "task"), "name!": S(120), "note": S(200)})})},
+    "call": {"stages!": L(2, 9, {"name!": S(60), "goal": S(300), "tone": S(200), "lines!": L(1, 40, LINE)}), "objections": L(0, 12, {"q!": S(300), "say!": S(1500), "a": S(1500)}), "you": S(60), "them": S(60)},
+    "proof": {"stories!": L(1, 40, {"id": S(30), "who!": S(120), "permission!": one("named", "anonymous", "pending", "no answer", "declined", "withdrawn"), "places": L(0, 6, one(*PLACES)), "words": S(1200), "result": S(300), "typical": S(300), "disclose": S(160), "placed": S(200), "source": S(160)})},
+    "compass": {"toward!": S(200), "statement!": S(900), "values!": L(1, 6, S(60)), "spark!": L(1, 7, S(160)), "drain!": L(1, 7, S(160)), "genius": S(400), "blind": L(0, 5, S(300))},
+    "circle": {"rings!": L(2, 5, {"name!": S(60), "say": S(200), "people": L(0, 40, {"name!": S(80), "note": S(120), "done": BOOL})})},
+})
+PICTURES += ("preview", "campaigns", "call", "proof", "compass", "circle")
+SAY["en"].update(st_page="Draft. Not published", st_email="Draft. Not sent", st_text="Draft. Not sent", st_post="Draft. Not posted", st_ad="Draft. Not running", st_letter="Draft", gap1="One thing is still to fill in. It is marked in the text.", gapn="{} things are still to fill in. They are marked in the text.", nokit="Shown plain, because there is no Brand Kit yet.",
+    whole="Copy it all", orpart="or one part:", headl="Headline", inbox="What they see before they open it", opened="What they read", onphone="On a phone", oncomp="On a computer", fold="A phone shows about this much first", mail="Name and email", soon="Not written yet",
+    yesl="Yes", nol="No", mapped="Planned. No messages yet", written="Written. Not built", built="Built. Not tested", verified="Tested. Not sending yet", live="Sending now", bel="What they come to believe", dayn="Day {}", email="Email", text="Text", calls="Call", task="To do", ends2="Still a no", camp="Down the middle is a yes. Each branch is what happens after a no. A dashed branch is not running yet.", tagin="Starts on", tagout="Stops on", from0="They come in",
+    startc="Start the call", endc="End the call", nextc="Next", backc="Back", ifsay="If they say", stagen="Stage {} of {}", goalc="What this part is for", keysc="On a keyboard, the arrow keys move between stages.",
+    named="Use with their name", anonymous="Use without their name", pending="Asked. No answer yet", noanswer="No reply. Do not use", declined="They said no. Never use", withdrawn="They took it back. Never use", site="Website", emails="Emails", social="Social", ads="Ads", video="Video", events="Events", okuse="yes", nouse="no", typical="Say beside it", typ0="The number stays out until you know what most clients get", disc="Say so when you use it", placed="Used in", proofk="A light means the client said yes to that place. No light means it is not allowed there.", norep="Not used anywhere yet",
+    drain="What drains you", spark="What lights you up", values="What you will not trade", genius="What you do best", blind="What to watch for", compassk="The light points where you said you are going.", none1="Nobody here yet", sent="Done", circlek="The people who know you best are nearest the light. Start there.")
+SAY["es"].update(st_page="Borrador. Sin publicar", st_email="Borrador. Sin enviar", st_text="Borrador. Sin enviar", st_post="Borrador. Sin publicar", st_ad="Borrador. Sin activar", st_letter="Borrador", gap1="Falta completar una cosa. Está marcada en el texto.", gapn="Faltan {} cosas por completar. Están marcadas en el texto.", nokit="Se muestra sin estilo porque todavía no hay un Brand Kit.",
+    whole="Copiar todo", orpart="o una parte:", headl="Título", inbox="Lo que ven antes de abrirlo", opened="Lo que leen", onphone="En un teléfono", oncomp="En una computadora", fold="Un teléfono muestra más o menos hasta aquí", mail="Nombre y correo", soon="Sin escribir todavía",
+    yesl="Sí", nol="No", mapped="Planeada. Sin mensajes todavía", written="Escrita. Sin armar", built="Armada. Sin probar", verified="Probada. Sin enviar todavía", live="Enviando ahora", bel="Lo que llegan a creer", dayn="Día {}", email="Correo", text="Mensaje", calls="Llamada", task="Tarea", ends2="Si sigue el no", camp="Por el centro va el sí. Cada rama es lo que pasa después de un no. Una rama punteada todavía no está activa.", tagin="Empieza con", tagout="Termina con", from0="Por aquí entran",
+    startc="Empezar la llamada", endc="Terminar la llamada", nextc="Siguiente", backc="Atrás", ifsay="Si te dicen", stagen="Etapa {} de {}", goalc="Para qué sirve esta parte", keysc="En un teclado, las flechas cambian de etapa.",
+    named="Úsalo con su nombre", anonymous="Úsalo sin su nombre", pending="Pedido. Sin respuesta", noanswer="No respondió. No lo uses", declined="Dijo que no. Nunca lo uses", withdrawn="Lo retiró. Nunca lo uses", site="Sitio web", emails="Correos", social="Redes", ads="Anuncios", video="Video", events="Eventos", okuse="sí", nouse="no", typical="Dilo al lado", typ0="El número se queda fuera hasta saber qué logra la mayoría", disc="Dilo cuando lo uses", placed="Usado en", proofk="Una luz significa que el cliente dijo que sí a ese lugar. Sin luz, ahí no se permite.", norep="Todavía no se usa en ningún lugar",
+    drain="Lo que te agota", spark="Lo que te enciende", values="Lo que no negocias", genius="Lo que mejor haces", blind="Con qué tener cuidado", compassk="La luz apunta hacia donde dijiste que vas.", none1="Nadie aquí todavía", sent="Hecho", circlek="Quienes mejor te conocen están más cerca de la luz. Empieza por ahí.")
+
+
+def more_preview(b, w, c):
+    for i, x in enumerate(b["screens"]):
+        at = f"{w} > screens {i + 1}"
+        if x["kind"] == "page" and not x.get("headline"):
+            c.add(f"{at} > headline", "a page needs its headline")
+        if x["kind"] != "page" and not x.get("body"):
+            c.add(f"{at} > body", "this is needed: the words themselves")
+        if x["kind"] == "email" and not x.get("subject"):
+            c.add(f"{at} > subject", "an email needs its subject line")
+        if x["kind"] != "page" and (x.get("parts") or x.get("form")):
+            c.add(f"{at}", '"parts" and "form" belong to a page')
+        if x.get("live") and not re.match(r"(?i)https?://", x["live"]):
+            c.add(f"{at} > live", "the address people can open now, starting with https://. Leave it out until the page is public")
+        for n, p in enumerate(x.get("parts") or []):
+            if not any(p.get(k) for k in ("title", "text", "list", "not", "items", "questions", "quote", "price")):
+                c.add(f"{at} > parts {n + 1}", "it is empty")
+            if p.get("quote") and not p.get("who") and not GAP.search(p["quote"]):
+                c.look.append(f"{at} > parts {n + 1} > quote: nobody is named. Only a real client's words, with their permission, go here")
+    if b.get("try") and (len(b["screens"]) > 1 or b["screens"][0]["kind"] != "page"):
+        c.add(f"{w} > try", "the phone and computer switch is for one page on its own")
+
+
+def more_campaigns(b, w, c):
+    for i, x in enumerate(b["campaigns"]):
+        ds = [m["day"] for m in x.get("messages") or [] if m.get("day") is not None]
+        if ds != sorted(ds):
+            c.add(f"{w} > campaigns {i + 1} > messages", "list them in the order they go out")
+        if x["status"] != "mapped" and not x.get("messages"):
+            c.add(f"{w} > campaigns {i + 1} > status", f'it says {x["status"]}, and it has no messages. Use "mapped" until they are written')
+
+
+def more_call(b, w, c):
+    for i, x in enumerate(b["stages"]):
+        for n, q in enumerate(x["lines"]):
+            if len([k for k in q if q[k]]) != 1:
+                c.add(f"{w} > stages {i + 1} > lines {n + 1}", 'one of these in each line: "you", "them" or "note"')
+
+
+def more_proof(b, w, c):
+    for i, x in enumerate(b["stories"]):
+        at = f"{w} > stories {i + 1}"
+        if x["permission"] in ("named", "anonymous") and not x.get("places"):
+            c.add(f"{at} > places", "say where the client allowed it: " + ", ".join(PLACES))
+        if x["permission"] not in ("named", "anonymous") and x.get("placed"):
+            c.look.append(f"{at}: it is in use ({x['placed']}) and there is no permission for it. Take it down or get the yes")
+
+
+MORE.update({k: globals()["more_" + k] for k in ("preview", "campaigns", "call", "proof")})
+
+
+@draws("preview", """
+.pc.pvc{display:block}.pvw{padding-top:22px}.pc.pvc.side{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:0 36px;align-items:start}.pvc.side>*{grid-column:1}.pvc.side .act{grid-column:2;grid-row:1/9;position:sticky;top:24px;padding-top:50px}.pvc.side .act .bs{display:grid;gap:12px}.pvc.side .act .btn{min-height:50px}.pvw .bs{margin:0 0 6px}.pvw .bs .btn{font-size:14.5px;padding:0 15px}.sw2{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px;margin:0 0 16px;gap:4px}.sw2 .btn{border-color:transparent;background:none}.sw2 .btn[aria-pressed=true]{background:var(--fill);color:var(--onfill)}.pvw .bs span{color:var(--ink2);font-size:15px;align-self:center;margin-left:6px}.pvw .cap{color:var(--ink2);font-size:15px;margin:22px 0 8px}.pvw .said{margin:4px 0 10px}
+.pvw.many{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:34px clamp(20px,3vw,44px)}.pvw.many .pvc{position:relative}.pvw.many h3{margin:0;font-size:22px;letter-spacing:-.022em;line-height:1.15}.pvw .wh{color:var(--ink2);margin:3px 0 0;font-size:15.5px}.pvw.many .top2{min-height:78px;padding-bottom:12px}.pvw.many .pvc+.pvc:before{content:"";position:absolute;left:calc(clamp(20px,3vw,44px) * -1 + 3px);top:300px;width:calc(clamp(20px,3vw,44px) - 6px);height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.pvf{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(160,180,230,.3);transition:max-width .3s}.many .pvf{border-radius:34px;border:9px solid #05070d;box-shadow:0 0 0 1.5px rgba(170,190,235,.5)}
+.pvb{display:flex;gap:8px;align-items:center;background:#e9edf5;padding:11px 16px;color:#3b455c;font:500 14.5px/1.3 """ + SYSTEM + """}.pvb i{width:12px;height:12px;border-radius:50%;background:#b9c2d4;flex:none}.pvb span{flex:1;background:#fff;border-radius:99px;padding:6px 16px;margin-left:10px;text-align:center;overflow-wrap:anywhere}.many .pvb i{display:none}.many .pvb span{margin:0;font-size:13.5px}.pvb .dr{color:#7a4a00;font-weight:650}.pvb .up{color:#08663f;font-weight:650}
+.wp{container-type:inline-size;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:17px;line-height:1.55;position:relative;overflow-wrap:break-word}.wp h1,.wp h2,.wp .pz,.wp .qt{font-family:var(--fh);letter-spacing:var(--tight);text-wrap:balance;margin:0;font-weight:var(--wh);line-height:1.1;overflow-wrap:break-word}.wp p{margin:0}.wp .sx{padding:clamp(34px,6cqw,68px) clamp(20px,7cqw,88px)}.wp .sx:nth-child(even of .sx){background:var(--bg2)}.wp .nm{padding:20px clamp(20px,7cqw,88px) 0;font:var(--wh) 19px/1.2 var(--fh)}.wp .nm .logo{max-height:46px;max-width:220px;display:block}
+.wp h1{font-size:clamp(33px,6.4cqw,68px);max-width:15em}.wp .ld1{font-size:clamp(18px,2.2cqw,23px);line-height:1.45;color:var(--ink2);margin-top:18px;max-width:34em}.wp h2{font-size:clamp(26px,3.9cqw,42px);max-width:20em;margin-bottom:16px}.wp .tt{white-space:pre-wrap;max-width:36em;color:var(--ink2);font-size:18px}.wp .bt{display:inline-block;background:var(--fill);color:var(--onfill);font-weight:650;font-size:18px;line-height:1.25;padding:16px 28px;border-radius:var(--r2);margin-top:26px;max-width:100%}.wp .sm{color:var(--mute);font-size:15px;margin-top:12px;max-width:34em}
+.wp .fm{display:grid;gap:10px;max-width:420px;margin-top:24px}.wp .fm span{border:1.5px solid var(--line);background:var(--field);border-radius:var(--r2);padding:14px 16px;color:var(--mute);font-size:16px}.wp .fm+.bt{margin-top:12px}.wp ul{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px 40px}.wp li{padding-left:30px;position:relative;color:var(--ink)}.wp li:before{content:"";position:absolute;left:2px;top:.42em;width:14px;height:7px;border:solid var(--cyan);border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.wp .nt2 li{color:var(--ink2)}.wp .nt2 li:before{width:15px;height:0;border-width:0 0 3px;border-color:var(--mute);transform:none;top:.72em}.wp dl{margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px 44px}.wp dl.q{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}.wp dl>div{border-top:2px solid var(--cyan);padding-top:14px}.wp dt{font-family:var(--fh);font-weight:var(--wh);font-size:20px;line-height:1.25;margin-bottom:6px}.wp dd{margin:0;color:var(--ink2)}.wp .pz{font-size:clamp(44px,8cqw,86px);letter-spacing:-.04em;margin:14px 0 4px}.wp .pz.lg{font-size:clamp(25px,4cqw,40px);letter-spacing:-.02em}.wp .qt{font-size:clamp(22px,3.1cqw,34px);line-height:1.28;max-width:24em;font-weight:550}.wp .by1{color:var(--mute);margin-top:12px}.wp .ph1{background:repeating-linear-gradient(135deg,var(--bg2) 0 14px,var(--glass) 14px 28px);border:1px solid var(--line);color:var(--ink2);border-radius:var(--r2);padding:46px 22px;text-align:center;margin-top:28px;font-size:15.5px}
+.fold{display:none}.pvf.ph{max-width:408px;margin:0 auto;border-radius:36px;border:9px solid #05070d}.pvf.ph .fold{display:block;position:absolute;left:0;right:0;top:640px;border-top:2px dashed #b03a2e;z-index:2;text-align:right}.pvf.ph .fold span{display:inline-block;background:#b03a2e;color:#fff;font:600 13px/1.3 """ + SYSTEM + """;padding:4px 10px;border-radius:8px 0 0 0;transform:translateY(-100%)}
+.inb{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 16px;align-items:center;background:#fff;color:#0f1420;border-radius:16px;padding:14px 20px;font:400 16px/1.4 """ + SYSTEM + """;box-shadow:0 0 0 1px rgba(160,180,230,.3)}.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--onfill);font:650 21px/1 """ + SYSTEM + """;font-style:normal}.inb b,.inb span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inb b+b{font-weight:600}.inb span{color:#525c73}.many .inb{display:none}
+.lt{background:#fff;color:#1b1f2a;font:400 18px/1.62 """ + SYSTEM + """;padding:clamp(26px,5cqw,56px) clamp(22px,6cqw,72px) clamp(34px,5cqw,64px);overflow-wrap:break-word;container-type:inline-size}.many .lt{padding:22px 18px 28px;font-size:16px}.lt .sj{font-size:clamp(23px,3.4cqw,34px);line-height:1.2;letter-spacing:-.022em;font-weight:680;color:#0f1420;margin:0 0 16px;text-wrap:balance;display:block}.many .lt .sj{font-size:20px;margin-bottom:12px}.lt .fr{display:flex;gap:14px;align-items:center;color:#525c73;font-size:15.5px;padding:0 0 20px;margin-bottom:22px;border-bottom:1px solid #e3e7f0}.lt .fr .av{width:42px;height:42px;font-size:17px;flex:none}.lt .fr b{color:#0f1420;font-weight:620;display:block}.lt .raw{white-space:pre-wrap;margin:0;max-width:38em}.lt.pp1{font-family:var(--fb)}.lt.pp1 .sj{font-family:var(--fh);font-weight:var(--wh);font-size:clamp(28px,5cqw,48px);text-align:center;margin:6px auto 30px;max-width:18em;line-height:1.12}.lt.pp1 .raw{margin:0 auto;font-size:19px}.lt .bt{display:inline-block;background:var(--fill);color:var(--onfill);border-radius:10px;padding:13px 22px;font-weight:620;margin-top:20px}
+.tx2{background:#fff;padding:26px 18px 60px;min-height:320px;font:400 17px/1.42 """ + SYSTEM + """}.tx2 .wh2{text-align:center;color:#525c73;font-size:13.5px;margin-bottom:18px}.tx2 .raw{background:#e8eaf0;color:#12151c;border-radius:22px 22px 22px 6px;padding:13px 18px;display:inline-block;max-width:88%;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.one1 .tx2,.one1 .po2{max-width:560px;margin:0 auto}.po2{background:#fff;color:#1b1f2a;font:400 17px/1.5 """ + SYSTEM + """;overflow-wrap:anywhere}.po2 .fr{display:flex;gap:13px;align-items:center;padding:20px 22px 0;font-weight:640;color:#0f1420}.po2 .fr small{display:block;color:#525c73;font-weight:400;font-size:14.5px}.po2 .av{width:46px;height:46px}.po2 .raw{white-space:pre-wrap;margin:0;padding:14px 22px 20px}.po2 .pic{border-radius:0}.po2 .adb strong{font-size:18px}
+@media screen and (max-width:900px){.pc.pvc.side{grid-template-columns:minmax(0,1fr)}.pvc.side .act{grid-column:1;grid-row:auto;position:static;padding:16px 0 0}.pvc.side .act .bs{display:flex}}@media screen and (max-width:700px){.pvw.one1 .pvc:not(.side) .bs{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(max(4vw,18px) * -1) 6px;padding:4px max(4vw,18px) 10px}.pvw.one1 .pvc:not(.side) .bs>*{flex:none}.pvw.many{grid-template-columns:minmax(0,1fr);gap:44px}.pvw.many .top2{min-height:0}.pvw.many .pvc+.pvc:before{left:50%;top:-34px;width:3px;height:24px;background:linear-gradient(var(--blue),var(--cyan))}.pvf{border-radius:14px}.wp .dv{display:none}}
+@media print{.pc.pvc{break-inside:auto}.pc.pvc.side{display:block}.pvw{padding-top:4px}.pvw .cap{font-size:8pt;margin:5px 0 2px}.pvw.many{grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:8px 14px}.pvw.many .top2{min-height:0;padding-bottom:4px}.pvw.many h3{font-size:10pt}.pvw .wh{font-size:8pt}.pvf,.many .pvf{box-shadow:none;border:1px solid #9aa6bf;border-radius:8px}.pvb{padding:3px 9px;font-size:7.8pt}.pvb i{width:6px;height:6px}.wp{font-size:9pt;line-height:1.35}.wp .sx{padding:11px 18px;break-inside:avoid}.wp .nm{padding:9px 18px 0;font-size:10.5pt}.wp h1{font-size:19pt}.wp h2{font-size:13pt;margin-bottom:5px}.wp .ld1{font-size:10.4pt;margin-top:6px}.wp .tt{font-size:9.2pt}.wp .bt,.lt .bt{font-size:9.4pt;padding:5px 12px;margin-top:9px}.wp .sm,.wp .by1{font-size:8pt;margin-top:4px}.wp ul,.wp dl{margin-top:7px;gap:5px 18px}.wp dl>div{padding-top:5px;border-top-width:1.2px}.wp dt{font-size:9.6pt;margin-bottom:1px}.wp .pz{font-size:21pt;margin:4px 0 0}.wp .qt{font-size:11.5pt}.wp .ph1{padding:12px;margin-top:8px;font-size:8pt}.wp .fm{margin-top:8px;gap:4px}.wp .fm span{padding:5px 9px;font-size:8.4pt}.wp li:before{width:7px;height:3px;border-width:0 0 1.6px 1.6px}.wp li{padding-left:15px}
+.inb{padding:5px 10px;font-size:8.6pt;grid-template-columns:26px minmax(0,1fr);border-radius:7px}.av,.lt .fr .av,.po2 .av{width:26px;height:26px;font-size:10pt}.lt,.many .lt{padding:12px 16px;font-size:9.4pt;line-height:1.42}.lt .sj,.many .lt .sj{font-size:12.5pt;margin-bottom:5px}.lt .fr{padding-bottom:6px;margin-bottom:7px;font-size:8.2pt}.lt.pp1 .sj{font-size:17pt;margin:2px auto 9px}.lt.pp1 .raw{font-size:9.8pt}.tx2{min-height:0;padding:9px 10px 14px;font-size:9pt}.tx2 .raw{padding:5px 10px;border-radius:10px 10px 10px 3px}.tx2 .wh2{font-size:7.6pt;margin-bottom:5px}.po2{font-size:9pt}.po2 .fr{padding:7px 11px 0}.po2 .raw{padding:5px 11px 7px}}
+""")
+def preview(b, lang, today, i):
+    w, W2, kit, n = SAY[lang], WORDS[lang], b.get("_kit") or brand("plain"), len(b["screens"])
+    plain = not b.get("_kit") or not b["_kit"].get("found", True)
+    wear_ = "".join(f"{k}:{v};" for k, v in {**kit["screen"], "--fb": kit["body"], "--fh": kit["head"], "--wh": kit["weight"], "--tight": kit["tight"], "--r2": kit["radius2"], "--r": kit["radius"], "--gl": "0%"}.items())
+    many, out = n > 1, [f'<style>{kit["faces"]}</style>' if kit["faces"] else "", f'<div class="pvw {"many" if n > 1 else "one1"}" style="--k:{n if n < 4 else 2 if n == 4 else 3}">']
+    left = sum(len(GAP.findall(t)) for t in all_words(b["screens"]))
+    pic = lambda t, c: f'<div class="{c}">{E(W2["picture"])}: {gaps(t)}</div>' if t else ""
+
+    def part_text(p):
+        o = [p.get("title"), p.get("text"), "\n".join("- " + x for x in (p.get("list") or []) + (p.get("not") or [])), "\n\n".join(x["name"] + ("\n" + x["what"] if x.get("what") else "") for x in p.get("items") or []), "\n\n".join(x["q"] + "\n" + x["a"] for x in p.get("questions") or []),
+             "\n".join(x for x in (p.get("quote"), p.get("who")) if x), price(p.get("price")), p.get("button"), p.get("small")]
+        return "\n\n".join(x for x in o if x)
+    for s, x in enumerate(b["screens"]):
+        k, q, who, cop, first = x["kind"], f"{i}{s}", x.get("from") or b.get("_name") or "", [], ""
+        state = x.get("live") or x.get("state") or w["st_" + k]
+        bar = f'<div class="pvb"><i></i><i></i><i></i><span class="{"up" if x.get("live") else "dr"}">{E(state)}</span></div>'
+        raw = lambda key, t: f'id="{q}{key}" data-raw="{E(t)}"'
+        face = f'<i class="av" aria-hidden="true">{E(who[:1].upper())}</i>' if who else ""
+        if k == "page":
+            head = "\n\n".join(v for v in (x["headline"], x.get("lede"), x.get("button"), x.get("small")) if v)
+            cop.append(("h", w["headl"]))
+            h = (f'<div class="nm">{kit["logo"] or E(who)}</div>' if kit["logo"] or who else "") + f'<div class="sx" {raw("h", head)}><h1>{gaps(x["headline"])}</h1>' + (f'<p class="ld1">{gaps(x["lede"])}</p>' if x.get("lede") else "")
+            h += ('<div class="fm">' + "".join(f"<span>{gaps(f)}</span>" for f in x["form"]) + "</div>" if x.get("form") else "") + (f'<span class="bt">{gaps(x["button"])}</span>' if x.get("button") else "") + (f'<p class="sm">{gaps(x["small"])}</p>' if x.get("small") else "") + pic(x.get("picture"), "ph1") + (f'<p class="tt" style="margin-top:22px">{gaps(x["body"])}</p>' if x.get("body") else "") + "</div>"
+            for m, p in enumerate(x.get("parts") or []):
+                if p.get("title"):
+                    cop.append((f"p{m}", p["title"]))
+                pz = price(p.get("price"))
+                h += (f'<div class="sx" {raw(f"p{m}", part_text(p))}>' + (f'<h2>{gaps(p["title"])}</h2>' if p.get("title") else "") + (f'<p class="qt">{gaps(p["quote"])}</p>' + (f'<p class="by1">{gaps(p["who"])}</p>' if p.get("who") else "") if p.get("quote") else "") + (f'<p class="tt">{gaps(p["text"])}</p>' if p.get("text") else "")
+                      + ("<ul>" + "".join(f"<li>{gaps(v)}</li>" for v in p["list"]) + "</ul>" if p.get("list") else "") + ('<ul class="nt2">' + "".join(f"<li>{gaps(v)}</li>" for v in p["not"]) + "</ul>" if p.get("not") else "") + ("<dl>" + "".join(f'<div><dt>{gaps(v["name"])}</dt>' + (f'<dd>{gaps(v["what"])}</dd>' if v.get("what") else "") + "</div>" for v in p["items"]) + "</dl>" if p.get("items") else "")
+                      + ('<dl class="q">' + "".join(f'<div><dt>{gaps(v["q"])}</dt><dd>{gaps(v["a"])}</dd></div>' for v in p["questions"]) + "</dl>" if p.get("questions") else "") + (f'<p class="pz{" lg" if len(pz) > 14 else ""}">{gaps(pz)}</p>' if pz else "") + pic(p.get("picture"), "ph1")
+                      + (f'<span class="bt">{gaps(p["button"])}</span>' if p.get("button") else "") + (f'<p class="sm">{gaps(p["small"])}</p>' if p.get("small") else "") + "</div>")
+            full = "\n\n\n".join([head + ("\n\n" + x["body"] if x.get("body") else "")] + [part_text(p) for p in x.get("parts") or []])
+            cop = [("a", w["whole"])] + ([("", w["orpart"])] + cop if len(cop) > 1 and not many else [])
+            body = f'{bar}<div class="wp" {raw("a", full)}>{h}<div class="fold" aria-hidden="true"><span>{w["fold"]}</span></div></div>'
+        elif k in ("email", "letter"):
+            subj = x.get("subject") or x.get("headline") or ""
+            cop = ([("s", W2["subject"] if k == "email" else W2["head"])] if subj else []) + ([("v", W2["copy"] + " " + W2["preview"].lower())] if x.get("preview") and k == "email" else []) + [("b", W2["message"] if subj else W2["copy"])]
+            if k == "email" and not many:
+                first = f'<p class="cap">{w["inbox"]}</p><div class="inb" style="{E(wear_)}">{face or "<i></i>"}<div><b>{E(who)}</b><b>{E(subj)}</b><span {raw("v", x.get("preview") or "")}>{E(x.get("preview") or "")}</span></div></div>'
+            body = bar + f'<div class="lt{" pp1" if k == "letter" else ""}">' + (f'<strong class="sj" {raw("s", subj)}>{gaps(subj)}</strong>' if subj else "") + (f'<div class="fr">{face}<div><b>{E(who)}</b>' + (f'<span {raw("v", x["preview"])}>{gaps(x["preview"])}</span>' if x.get("preview") and many else "") + "</div></div>" if who and k == "email" else "") + f'<p class="raw" {raw("b", x["body"])}>{gaps(x["body"])}</p>' + (f'<span class="bt">{gaps(x["button"])}</span>' if x.get("button") else "") + "</div>"
+        elif k == "text":
+            cop = [("b", W2["copy"])]
+            body = bar + f'<div class="tx2">' + (f'<div class="wh2">{E(who)}</div>' if who else "") + f'<p class="raw" {raw("b", x["body"])}>{gaps(x["body"])}</p></div>'
+        else:
+            cop = [("b", W2["message"] if x.get("headline") else W2["copy"])] + ([("h", W2["head"])] if x.get("headline") else [])
+            foot = '<div class="adb">' + (f'<strong {raw("h", x["headline"])}>{gaps(x["headline"])}</strong>' if x.get("headline") else "<span></span>") + (f'<u>{gaps(x["button"])}</u>' if x.get("button") else "") + "</div>" if x.get("headline") or x.get("button") else ""
+            body = bar + '<div class="po2">' + (f'<div class="fr">{face}<div>{E(who)}' + (f'<small>{E(W2["sponsored"])}</small>' if k == "ad" else "") + "</div></div>" if who else "") + f'<p class="raw" {raw("b", x["body"])}>{gaps(x["body"])}</p>{pic(x.get("picture"), "pic")}{foot}</div>'
+        nm = x.get("name") or ""
+        btn = "".join(f"<span>{lab}</span>" if not key else f'<button type="button" class="btn" data-copy="{q}{key}" aria-label="{E(W2["copy"])}: {E((nm + ", " if nm else "") + lab)}" hidden>{E(lab if len(lab) < 34 else lab[:32].rsplit(" ", 1)[0] + "...")}</button>' for key, lab in cop)
+        sw = f'<div class="sw2 noprint" id="z{i}" role="group" hidden><button type="button" class="btn" aria-pressed="true" data-w="">{w["oncomp"]}</button><button type="button" class="btn" aria-pressed="false" data-w="ph">{w["onphone"]}</button></div>' if b.get("try") else ""
+        lead = f'<div class="top2">' + (f"<h3>{E(nm)}</h3>" if nm else "") + (f'<p class="wh">{E(x["when"])}</p>' if x.get("when") else "") + "</div>" if many else f'<p class="cap">{E(nm or (w["opened"] if k == "email" else ""))}{" &middot; " + E(x["when"]) if x.get("when") else ""}</p>' if nm or x.get("when") or k == "email" else ""
+        tools = f'<div class="bs noprint">{btn}</div><p class="said" role="status"></p>'
+        if not many and k != "page":                 # one piece: the piece, and beside it what you do with it
+            out.append(f'<article class="pc pvc side">{first}{lead}<div class="pvf" id="f{q}" style="{E(wear_)}">{body}</div><div class="act">{tools}</div></article>')
+            continue
+        out.append(f'<article class="pc pvc">{lead}{sw}{tools if not many else ""}<div class="pvf" id="f{q}" style="{E(wear_)}">{body}</div>' + (f'<div style="margin-top:14px">{tools}</div>' if many else "") + "</article>")
+    js = """{const g=document.getElementById('z%s'),f=document.getElementById('f%s0'),B=[...g.children];g.hidden=innerWidth<701;B.forEach(b=>b.onclick=()=>{B.forEach(x=>x.setAttribute('aria-pressed',x===b));f.classList.toggle('ph',!!b.dataset.w)})}
+""" % (i, i) if b.get("try") else ""
+    key = " ".join(x for x in ((w["gap1"] if left == 1 else w["gapn"].format(left)) if left else "", w["nokit"] if plain and any(x["kind"] in ("page", "letter") for x in b["screens"]) else "") if x)
+    return "".join(out) + "</div>", key, js
+
+
+def all_words(v):
+    """Every word a screen shows, wherever it sits."""
+    if isinstance(v, str):
+        yield v
+    elif isinstance(v, (list, tuple)):
+        for x in v:
+            yield from all_words(x)
+    elif isinstance(v, dict):
+        for k, x in v.items():
+            if k not in ("kind", "state", "live", "name", "when", "from"):
+                yield from all_words(x)
+            elif k == "name" and "what" in v:
+                yield from all_words(x)
+
+
+@draws("campaigns", """
+.cg{--x:34%;overflow-wrap:anywhere;list-style:none;margin:0;padding:22px 0 0;position:relative}.cg .in0,.cg .go{position:relative;padding:0 0 26px calc(var(--x) + 30px);min-height:44px;font-family:var(--fh);font-size:20px;font-weight:650;letter-spacing:-.018em}.cg .in0:after,.cg .go:after{content:"";box-sizing:border-box;position:absolute;left:calc(var(--x) - 11px);top:0;width:24px;height:24px;border-radius:50%;background:var(--bg2);border:5px solid var(--mint)}.cg .go{padding-bottom:4px;font-size:clamp(24px,3vw,34px)}.cg .go:after{background:var(--mint);width:32px;height:32px;left:calc(var(--x) - 15px);box-shadow:0 0 44px color-mix(in srgb,var(--mint) var(--gl),transparent)}
+.cg .in0:before,.cg .cp:before{content:"";position:absolute;left:calc(var(--x) - 1.5px);top:4px;bottom:-4px;width:5px;background:var(--mint)}.cg .cp{--c:var(--gold);position:relative;display:grid;grid-template-columns:var(--x) minmax(0,1fr);padding-bottom:40px}.cg .live{--c:var(--cyan)}.cg .verified,.cg .built{--c:var(--c2)}
+.cg .sw1{padding-right:44px;overflow-wrap:break-word}.cg .sw1 b{display:block;font-family:var(--fh);font-size:clamp(21px,2.1vw,26px);font-weight:670;letter-spacing:-.025em;line-height:1.15}.cg .sw1 span{display:block;color:var(--ink2);font-size:15.5px;margin-top:6px}.cg .sw1 em{display:block;font-style:normal;font-weight:620;color:var(--c);font-size:15px;margin-top:8px}.cg .dm{position:absolute;left:calc(var(--x) - 11px);top:4px;width:24px;height:24px;background:var(--bg2);border:5px solid var(--mint);transform:rotate(45deg);z-index:1}
+.cg .bn{position:relative;padding-left:62px}.cg .bn:before{content:"";position:absolute;left:4px;top:15px;width:50px;height:62px;border:4px dashed var(--c);border-width:4px 0 0 0;border-top-right-radius:0}.cg .live .bn:before,.cg .verified .bn:before,.cg .built .bn:before{border-style:solid}.cg .nn{position:absolute;left:20px;top:-10px;color:var(--c);font-weight:650;font-size:15px}.cg .yy{position:absolute;left:calc(var(--x) + 14px);bottom:10px;color:var(--mint);font-weight:650;font-size:15px}
+.cg .bl{margin:0 0 12px;color:var(--ink);font-size:18px;line-height:1.4;max-width:44em;overflow-wrap:break-word}.cg .bl small{display:block;color:var(--mute);font-size:14.5px}.cg .ms{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:14px 0}.cg .ms li{position:relative;padding:30px 14px 0 0;font-size:15px;line-height:1.32;color:var(--ink);overflow-wrap:break-word}.cg .ms li:before{content:"";position:absolute;left:0;right:0;top:9px;border-top:4px dashed var(--c)}.cg .live .ms li:before,.cg .verified .ms li:before,.cg .built .ms li:before{border-top-style:solid}.cg .ms li:last-child:before{right:auto;width:0}
+.cg .ms i{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--bg2);border:5px solid var(--c)}.cg .live .ms i{background:var(--c);box-shadow:0 0 22px color-mix(in srgb,var(--c) var(--gl),transparent)}.cg .ms .text i{border-radius:6px}.cg .ms .call i,.cg .ms .task i{border-radius:50% 50% 50% 4px}.cg .ms span{display:block;color:var(--ink2);font-size:14px}.cg .ms small{display:block;color:var(--mute);font-size:14px}.cg .ms .zz{color:var(--ink2)}.cg .ms .zz i{border-color:var(--mute);background:var(--bg2);box-shadow:none;border-radius:4px}.cg .tg{color:var(--mute);font-size:14.5px;margin:12px 0 0;overflow-wrap:anywhere}.cg code{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink2)}
+@media screen and (max-width:700px){.cg{--x:14px}.cg .cp{display:block;padding:0 0 34px 38px}.cg .in0,.cg .go{padding-left:38px}.cg .in0:before,.cg .cp:before{left:11px}.cg .dm,.cg .in0:after{left:2px;width:22px;height:22px}.cg .go:after{left:0;width:26px;height:26px}.cg .sw1{padding:0 0 14px}.cg .bn{padding:0 0 0 0}.cg .bn:before{display:none}.cg .nn{position:static;display:block;margin-bottom:4px}.cg .yy{left:38px;bottom:6px}.cg .ms{grid-template-columns:minmax(0,1fr);gap:0}.cg .ms li{padding:0 0 16px 36px;font-size:16px}.cg .ms li:before{left:9px;right:auto;top:4px;bottom:-4px;border-top:0;border-left:4px dashed var(--c)}.cg .live .ms li:before,.cg .verified .ms li:before,.cg .built .ms li:before{border-left-style:solid}.cg .ms li:last-child:before{display:none}.cg .cp{padding-bottom:44px}}
+@media print{.cg{padding-top:5px}.cg .in0,.cg .go{font-size:9.6pt;padding-bottom:8px;min-height:18px}.cg .in0:after,.cg .go:after,.cg .dm{width:11px;height:11px;border-width:2.5px;left:calc(var(--x) - 5px);top:2px}.cg .in0:before,.cg .cp:before{width:2px;left:calc(var(--x) - .5px)}.cg .cp{padding-bottom:12px;break-inside:avoid}.cg .sw1{padding-right:18px}.cg .sw1 b{font-size:10.6pt}.cg .sw1 span,.cg .sw1 em{font-size:8pt;margin-top:1px}.cg .bn{padding-left:30px}.cg .bn:before{top:6px;width:24px;border-width:2px 0 0}.cg .nn{left:8px;top:-7px;font-size:7.6pt}.cg .yy{font-size:7.6pt;bottom:1px;left:calc(var(--x) + 6px)}.cg .bl{font-size:8.8pt;margin-bottom:4px}.cg .bl small,.cg .tg,.cg code{font-size:7.4pt;margin-top:2px}.cg .ms{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:4px 0}.cg .ms li{padding:13px 6px 0 0;font-size:7.8pt}.cg .ms li:before{top:4px;border-top-width:2px}.cg .ms i{width:10px;height:10px;border-width:2.4px}.cg .ms span,.cg .ms small{font-size:7.2pt}}
+""")
+def campaigns(b, lang, today, i):
+    w, o = SAY[lang], [f'<ol class="cg"><li class="in0">{E(b.get("start") or SAY[lang]["from0"])}</li>']
+    for x in b["campaigns"]:
+        ms = x.get("messages") or []
+        li = "".join(f'<li class="{m["kind"]}"><i></i><span>{w["dayn"].format(num(m["day"])) + ", " if m.get("day") is not None else ""}{(w["calls"] if m["kind"] == "call" else w[m["kind"]]).lower() if m.get("day") is not None else w["calls"] if m["kind"] == "call" else w[m["kind"]]}</span>{E(m["name"])}' + (f'<small>{E(m["note"])}</small>' if m.get("note") else "") + "</li>" for m in ms)
+        li += f'<li class="zz"><i></i><span>{w["ends2"]}</span>{E(x["no"])}</li>' if x.get("no") else ""
+        tg = " &middot; ".join(f"{w[k]} <code>{E(x[v])}</code>" for k, v in (("tagin", "in"), ("tagout", "out")) if x.get(v))
+        o.append(f'<li class="cp {x["status"]}"><i class="dm"></i><div class="sw1"><b>{E(x["point"])}</b><span>{E(x["name"])}</span><em>{w[x["status"]]}</em></div><div class="bn"><span class="nn">{w["nol"]}</span>' + (f'<p class="bl"><small>{w["bel"]}</small>{E(x["belief"])}</p>' if x.get("belief") else "") + (f'<ol class="ms">{li}</ol>' if li else "") + (f'<p class="tg">{tg}</p>' if tg else "") + f'</div><span class="yy">{w["yesl"]}</span></li>')
+    return "".join(o) + (f'<li class="go">{E(b["goal"])}</li>' if b.get("goal") else "") + "</ol>", w["camp"], ""
+
+
+@draws("call", """
+.hero:has(.ca){overflow:clip}.ca{padding-top:20px;overflow-wrap:anywhere}.ca .rail{display:flex;gap:6px;padding:10px 0 12px}.oncall .ca .rail{position:sticky;top:0;z-index:3;background:var(--bg2)}.ca .rail button{flex:1 1 0;min-width:0;min-height:58px;font:600 15px/1.2 var(--fb);color:var(--ink2);background:none;border:0;border-top:5px solid color-mix(in srgb,var(--mute) 40%,transparent);text-align:left;padding:9px 6px 6px 0;cursor:pointer;overflow-wrap:anywhere;overflow:hidden;hyphens:auto}.ca .rail button.was{border-color:color-mix(in srgb,var(--cyan) 55%,transparent)}.ca .rail button[aria-current]{color:var(--ink);border-color:var(--cyan);box-shadow:0 -16px 30px -16px color-mix(in srgb,var(--cyan) var(--gl),transparent)}
+.ca .two{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:0 clamp(28px,4.5vw,64px);align-items:start;margin-top:10px}.ca .stg{padding:0 0 34px}.ca .stg h3{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.033em;font-weight:690;margin:0 0 4px;line-height:1.1}.ca .gl1{color:var(--ink2);margin:0 0 22px;max-width:52ch}.ca .gl1 em{font-style:normal;color:var(--gold);font-weight:600}
+.ca .ln1{margin:0 0 18px;overflow-wrap:break-word}.ca .y{font-size:clamp(22px,2.5vw,30px);line-height:1.34;letter-spacing:-.018em;color:var(--ink);font-weight:540;text-wrap:pretty}.ca .t1{color:var(--ink2);border-left:3px solid var(--line);padding-left:18px;font-size:18px}.ca .t1 b{display:block;font-size:14.5px;color:var(--mute);font-weight:500}.ca .n1{color:var(--gold);font-size:16.5px;padding-left:21px;position:relative}.ca .n1:before{content:"";position:absolute;left:0;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.ca .nav{display:flex;gap:12px;padding:4px 0 26px}.ca .nav .btn{min-height:54px;padding:0 28px;font-size:17px}.ca .nav .fwd{background:var(--fill);color:var(--onfill);border-color:var(--fill)}.ca aside{position:sticky;top:98px;max-height:calc(100vh - 110px);overflow:auto;padding-bottom:20px}.ca aside h3{font-size:24px;letter-spacing:-.025em;margin:6px 0 10px;color:var(--gold)}.ca aside .qa summary{padding:15px 40px 15px 0;font-size:18px}.ca aside .qa div{padding:0 8px 18px 0}.ca aside .qa div .say{font-size:20px;line-height:1.4}.ca .go1{margin:4px 0 14px}.ca .go1 .btn{min-height:54px;font-size:17px;padding:0 28px;background:var(--fill);color:var(--onfill);border-color:var(--fill)}
+.oncall .top,.oncall .rough,.oncall .answer,.oncall main,.oncall .key,.oncall .hero .figs{display:none}.oncall .hero{min-height:100vh;background:var(--bg2)}
+@media screen and (max-width:900px){.ca .two{grid-template-columns:minmax(0,1fr)}.ca aside{position:static;max-height:none;border-top:1px solid var(--line);padding-top:12px}.ca .rail{overflow-x:auto;gap:5px}.ca .rail button{flex:1 0 38px;font-size:0;min-height:46px;padding:9px 0;text-align:center}.ca .rail button:before{content:attr(data-n);font-size:17px}.ca .rail button[aria-current]{font-size:0}}
+@media print{.ca{padding-top:4px}.ca .rail,.ca .nav,.ca .go1{display:none!important}.ca .two{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:0 20px;margin:0}.ca .stg,.ca .stg[hidden]{display:block!important;padding-bottom:7px}.ca .stg h3{font-size:11.5pt}.ca .gl1{font-size:8pt;margin-bottom:4px}.ca .ln1{margin-bottom:4px;break-inside:avoid}.ca .y{font-size:10.2pt;line-height:1.3}.ca .t1{font-size:8.4pt;padding-left:8px}.ca .t1 b{font-size:7.4pt}.ca .n1{font-size:8pt;padding-left:11px}.ca .n1:before{width:4px;height:4px}.ca aside{position:static;max-height:none;overflow:visible}.ca aside h3{font-size:11pt;margin:0 0 2px}.ca aside .qa summary{font-size:8.8pt;padding:3px 0 1px}.ca aside .qa div .say{font-size:8.6pt}}
+@media print{.hero:has(.ca){""" + ";".join(f"{k}:{v}" for k, v in PAPER.items()) + """}}
+""")
+def call(b, lang, today, i):
+    w, st, them = SAY[lang], b["stages"], b.get("them") or WORDS[lang]["them"]
+    n = len(st)
+    o = [f'<div class="ca" id="c{i}"><div class="go1 noprint" hidden><button type="button" class="btn">{w["startc"]}</button></div><nav class="rail noprint" hidden>' + "".join(f'<button type="button" data-n="{k + 1}" aria-label="{E(w["stagen"].format(k + 1, n))}: {E(x["name"])}">{E(x["name"])}</button>' for k, x in enumerate(st)) + '</nav><div class="two"><div>']
+    for x in st:
+        o.append(f'<section class="stg" tabindex="-1"><h3>{E(x["name"])}</h3>' + (f'<p class="gl1">{E(x.get("goal"))}' + (f' <em>{E(x["tone"])}</em>' if x.get("tone") else "") + "</p>" if x.get("goal") or x.get("tone") else ""))
+        o += [f'<p class="ln1 y">{gaps(q["you"])}</p>' if q.get("you") else f'<p class="ln1 t1"><b>{E(them)}</b>{gaps(q["them"])}</p>' if q.get("them") else f'<p class="ln1 n1">{gaps(q["note"])}</p>' for q in x["lines"]]
+        o.append("</section>")
+    o.append(f'<div class="nav noprint" hidden><button type="button" class="btn bak">{w["backc"]}</button><button type="button" class="btn fwd">{w["nextc"]}</button></div></div>')
+    if b.get("objections"):
+        o.append(f'<aside><h3>{w["ifsay"]}</h3>{answers(b["objections"])}</aside>')
+    js = """{const c=document.getElementById('c%s'),S=[...c.querySelectorAll('.stg')],R=[...c.querySelectorAll('.rail button')],q=s=>c.querySelector(s);let at=0;
+const go=(n,move)=>{at=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.hidden=k!==at);R.forEach((r,k)=>{k===at?r.setAttribute('aria-current','step'):r.removeAttribute('aria-current');r.className=k<at?'was':''});q('.bak').disabled=at<1;q('.fwd').hidden=at===S.length-1;if(move){S[at].focus({preventScroll:true});const y=c.getBoundingClientRect().top+scrollY;if(scrollY>y)scrollTo(0,y)}};
+['.rail','.nav','.go1'].forEach(s=>q(s).hidden=false);R.forEach((r,k)=>r.onclick=()=>go(k,1));q('.bak').onclick=()=>go(at-1,1);q('.fwd').onclick=()=>go(at+1,1);
+const b=q('.go1 button');b.onclick=()=>{const on=document.body.classList.toggle('oncall');b.textContent=on?%s:%s;scrollTo(0,0)};
+addEventListener('keydown',e=>{if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowRight'){e.preventDefault();go(at+1,1)}if(e.key==='ArrowLeft'){e.preventDefault();go(at-1,1)}});go(0)}
+""" % (i, script_json(w["endc"]), script_json(w["startc"]))
+    return "".join(o) + "</div></div>", w["keysc"], js
+
+
+@draws("proof", """
+.pf{list-style:none;margin:0;padding:0}.pfh,.pf li{display:grid;grid-template-columns:minmax(0,1fr) repeat(6,76px);gap:4px 6px}.pfh{padding:26px 0 10px;color:var(--ink2);font-size:15px;text-align:center}.pf li{--c:var(--mint);padding:22px 0 24px;border-top:1px solid var(--line);align-items:center;position:relative}.pf .anonymous{--c:var(--cyan)}.pf .pending,.pf .noanswer{--c:var(--gold)}.pf .declined,.pf .withdrawn{--c:var(--red)}
+.pf .st2{padding-right:28px;overflow-wrap:break-word}.pf .pm{display:inline-block;color:var(--c);font-weight:650;font-size:16px;border-left:5px solid var(--c);padding-left:11px;line-height:1.25}.pf .st2 b{display:block;font-family:var(--fh);font-size:clamp(21px,2.3vw,28px);font-weight:670;letter-spacing:-.026em;line-height:1.15;margin:7px 0 4px}.pf .st2 p{margin:4px 0 0;color:var(--ink2);line-height:1.42}.pf .st2 .wd{color:var(--ink);font-size:18.5px}.pf .st2 .ft1{font-size:15px;color:var(--mute)}.pf .st2 .ft1 strong{color:var(--ink2);font-weight:600}.pf .st2 .ms1{color:var(--gold);font-size:15px;font-weight:600}
+.pf .lg1{justify-self:center;text-align:center;font-size:0}.pf .lg1 i{display:block;width:44px;height:44px;border-radius:50%;margin:0 auto;border:2px solid color-mix(in srgb,var(--mute) 45%,transparent)}.pf .on i{border:0;background:radial-gradient(circle at 50% 42%,#fff,color-mix(in srgb,var(--c) 75%,#fff) 26%,var(--c) 62%);box-shadow:0 0 34px 2px color-mix(in srgb,var(--c) var(--gl),transparent)}.pf .ask i{border:2.5px dashed var(--gold)}.pf .stop{grid-column:2/-1;height:4px;border-radius:9px;background:repeating-linear-gradient(90deg,var(--c) 0 14px,transparent 14px 24px);opacity:.75}
+@media screen and (max-width:900px){.pfh{display:none}.pf li{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 4px}.pf .st2,.pf .stop{grid-column:1/-1}.pf .st2{padding:0}.pf .lg1{font-size:13px;color:var(--ink2);line-height:1.3}.pf .lg1 i{width:36px;height:36px;margin-bottom:5px}.pf .stop{order:-1}}
+@media print{.pfh{display:grid;padding:4px 0 2px;font-size:7.8pt;grid-template-columns:minmax(0,1fr) repeat(6,.52in)}.pf li{grid-template-columns:minmax(0,1fr) repeat(6,.52in);padding:6px 0;break-inside:avoid;gap:2px 0}.pf .st2,.pf .stop{grid-column:auto}.pf .stop{grid-column:2/-1;order:0;height:2px}.pf .lg1{font-size:0}.pf .lg1 i{width:16px;height:16px;margin:0 auto;border-width:1px}.pf .pm{font-size:8pt;border-left-width:2.5px;padding-left:6px}.pf .st2 b{font-size:11pt;margin:1px 0 0}.pf .st2 p,.pf .st2 .wd{font-size:8.4pt;margin:0}.pf .st2 .ft1,.pf .st2 .ms1{font-size:7.6pt}}
+""")
+def proof(b, lang, today, i):
+    w = SAY[lang]
+    lq, rq = ("“", "”") if lang == "en" else ("«", "»")
+    order = {k: n for n, k in enumerate(("named", "anonymous", "pending", "no answer", "declined", "withdrawn"))}
+    o = ['<div class="pfh" aria-hidden="true"><span></span>' + "".join(f"<span>{w[p]}</span>" for p in PLACES) + '</div><ol class="pf">']
+    for x in sorted(b["stories"], key=lambda x: order[x["permission"]]):
+        k, ok, never = x["permission"], x["permission"] in ("named", "anonymous"), x["permission"] in ("declined", "withdrawn")
+        cls = k.replace(" ", "")
+        t = f'<div class="st2"><span class="pm">{w[cls]}</span><b>{E(x["who"])}</b>'
+        if x.get("words") and not never:                 # words nobody may use are not put where they can be copied
+            t += f'<p class="wd">{lq}{E(x["words"])}{rq}</p>'
+        if x.get("result") and not never:
+            t += f'<p>{E(x["result"])}</p>' + (f'<p class="ft1"><strong>{w["typical"]}:</strong> {E(x["typical"])}</p>' if x.get("typical") else f'<p class="ms1">{w["typ0"]}</p>' if ok and re.search(r"\d", x["result"]) else "")
+        if x.get("disclose") and not never:
+            t += f'<p class="ft1"><strong>{w["disc"]}:</strong> {E(x["disclose"])}</p>'
+        foot = [f'<strong>{w["placed"]}:</strong> {E(x["placed"])}' if x.get("placed") else w["norep"] if ok else "", E(x.get("source") or ""), E(x.get("id") or "")]
+        t += f'<p class="ft1">{" &middot; ".join(f for f in foot if f)}</p></div>' if any(foot) else "</div>"
+        got = x.get("places") or []
+        cells = '<i class="stop"></i>' if never else "".join(f'<span class="lg1{" on" if ok and p in got else " ask" if not ok and p in got else ""}"><i></i>{w[p]}<span class="vh">: {w["okuse"] if ok and p in got else w["nouse"]}</span></span>' for p in PLACES)
+        o.append(f'<li class="{cls}">{t}{cells}</li>')
+    return "".join(o) + "</ol>", w["proofk"], ""
+
+
+@draws("compass", """
+.cs{padding:6px 0 0;overflow-wrap:break-word}.cs .to1{text-align:center;font-family:var(--fh);font-size:clamp(24px,3.4vw,42px);line-height:1.14;letter-spacing:-.03em;font-weight:680;max-width:20em;margin:20px auto 0;text-wrap:balance}.cs .mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,440px) minmax(0,1fr);gap:0 clamp(16px,2.6vw,38px);align-items:end}.cs svg{display:block;width:100%;height:auto;overflow:visible}
+.cs h3{font-size:clamp(22px,2.4vw,29px);letter-spacing:-.028em;margin:0 0 6px}.cs .dn{text-align:right}.cs .dn h3{color:var(--red)}.cs .lt1 h3{color:var(--mint)}.cs ul{list-style:none;margin:0;padding:0}.cs .mid{padding-bottom:10px}.cs .mid li{padding:9px 0;border-top:1px solid var(--line);font-size:17px;line-height:1.35;color:var(--ink)}.cs .dn li{color:var(--ink2)}
+.cs .sm1{font-family:var(--fh);font-size:clamp(20px,2.3vw,28px);line-height:1.38;letter-spacing:-.02em;font-weight:520;max-width:36em;margin:34px 0 26px;text-wrap:pretty}.cs .vl{display:flex;flex-wrap:wrap;gap:4px 34px;border-top:1px solid var(--line);padding:18px 0 20px;align-items:baseline}.cs .vl span{color:var(--mute);font-size:15px;flex-basis:100%}.cs .vl b{font-family:var(--fh);font-size:clamp(21px,2.4vw,30px);letter-spacing:-.028em;font-weight:660}
+@media screen and (max-width:700px){.cs .mid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px;align-items:start}.cs .mid svg{grid-column:1/-1;grid-row:1;max-width:330px;margin:0 auto}.cs .dn{text-align:left}.cs .mid li{font-size:16px}}
+@media print{.cs .to1{font-size:14pt;margin-top:5px}.cs .mid{grid-template-columns:minmax(0,1fr) 2.1in minmax(0,1fr);gap:0 14px}.cs h3{font-size:11pt;margin:0}.cs .mid li{font-size:8.6pt;padding:2.5px 0}.cs .sm1{font-size:11pt;margin:7px 0 6px;max-width:none}.cs .vl{padding:5px 0;gap:0 16px}.cs .vl span{font-size:7.6pt}.cs .vl b{font-size:10.6pt}}
+""")
+def compass(b, lang, today, i):
+    w = SAY[lang]
+    P = lambda r, a: (220 + r * math.sin(math.radians(a)), 220 - r * math.cos(math.radians(a)))
+    arc = lambda r, a, z: "M{:.1f} {:.1f}A{r} {r} 0 {big} 1 {:.1f} {:.1f}".format(*P(r, a), *P(r, z), r=r, big=int(z - a > 180))
+    wedge = lambda r, a, z: f"M220 220L{P(r, a)[0]:.1f} {P(r, a)[1]:.1f}A{r} {r} 0 0 1 {P(r, z)[0]:.1f} {P(r, z)[1]:.1f}Z"
+    tick = "".join(f'<path d="M{P(196, a)[0]:.1f} {P(196, a)[1]:.1f}L{P(178 if a % 45 else 164, a)[0]:.1f} {P(178 if a % 45 else 164, a)[1]:.1f}" style="stroke:var(--{"ink" if a % 90 == 0 else "mute"})" stroke-width="{3 if a % 45 == 0 else 1.4}"/>' for a in range(0, 360, 9 if True else 15) if a % 9 == 0) + "".join(f'<path d="M{P(196, a)[0]:.1f} {P(196, a)[1]:.1f}L{P(164, a)[0]:.1f} {P(164, a)[1]:.1f}" style="stroke:var(--ink2)" stroke-width="3"/>' for a in (45, 135, 225, 315))
+    dial = (f'<svg viewBox="0 0 440 440" aria-hidden="true"><defs><linearGradient id="b{i}" gradientUnits="userSpaceOnUse" x1="0" y1="220" x2="0" y2="-20"><stop style="stop-color:var(--fill)" stop-opacity=".95"/><stop offset="1" style="stop-color:var(--fill)" stop-opacity="0"/></linearGradient>'
+            f'<radialGradient id="d{i}" gradientUnits="userSpaceOnUse" cx="220" cy="220" r="196"><stop style="stop-color:var(--red)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--red)" stop-opacity=".5"/></radialGradient><radialGradient id="e{i}" gradientUnits="userSpaceOnUse" cx="220" cy="220" r="196"><stop style="stop-color:var(--mint)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--mint)" stop-opacity=".5"/></radialGradient></defs>'
+            f'<circle cx="220" cy="220" r="196" style="fill:color-mix(in srgb,var(--glass) 60%,transparent);stroke:color-mix(in srgb,var(--mute) 60%,transparent)" stroke-width="2"/><path d="{wedge(196, 205, 295)}" fill="url(#d{i})"/><path d="{wedge(196, 65, 155)}" fill="url(#e{i})"/>{tick}'
+            f'<path d="{arc(204, 206, 294)}" style="stroke:var(--red);fill:none" stroke-width="7" stroke-linecap="round"/><path d="{arc(204, 66, 154)}" style="stroke:var(--mint);fill:none" stroke-width="7" stroke-linecap="round"/>'
+            f'<path d="M220 220L128 -20H312Z" fill="url(#b{i})"/><path d="M220 38L246 220H194Z" style="fill:var(--hi)"/><path d="M220 38L220 220H194Z" style="fill:var(--fill)"/><path d="M220 402L246 220H194Z" style="fill:color-mix(in srgb,var(--mute) 70%,var(--bg2))"/><circle cx="220" cy="220" r="15" style="fill:var(--bg2);stroke:var(--hi)" stroke-width="5"/></svg>')
+    ul = lambda xs: "<ul>" + "".join(f"<li>{E(x)}</li>" for x in xs) + "</ul>"
+    return (f'<div class="cs"><p class="to1">{E(b["toward"])}</p><div class="mid"><div class="dn"><h3>{w["drain"]}</h3>{ul(b["drain"])}</div>{dial}<div class="lt1"><h3>{w["spark"]}</h3>{ul(b["spark"])}</div></div><p class="sm1">{E(b["statement"])}</p><div class="vl"><span>{w["values"]}</span>{"".join(f"<b>{E(x)}</b>" for x in b["values"])}</div>'
+            + (f'<h3>{w["genius"]}</h3><p class="sm1" style="margin:0 0 22px">{E(b["genius"])}</p>' if b.get("genius") else "") + (f'<h3>{w["blind"]}</h3>{ul(b["blind"])}' if b.get("blind") else "") + "</div>"), w["compassk"], ""
+
+
+@draws("circle", """
+.cc{position:relative;display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:0;padding:44px 0 34px;isolation:isolate}.cc>svg{position:absolute;z-index:-1;left:calc(50% - 50vw);top:0;width:100vw;height:100%;-webkit-mask:linear-gradient(transparent,#000 14% 86%,transparent);mask:linear-gradient(transparent,#000 14% 86%,transparent)}.cc .rn{padding:0 18px 0 30px;overflow-wrap:break-word;position:relative}.cc .rn:first-of-type{padding-left:0}.cc h3{margin:0;font-size:clamp(20px,2.1vw,26px);letter-spacing:-.026em;line-height:1.15}.cc .ct1{font-family:var(--fh);font-size:clamp(40px,5vw,66px);font-weight:690;letter-spacing:-.05em;line-height:1;margin:0 0 6px;display:block}.cc .sy1{color:var(--ink2);margin:6px 0 0;font-size:15.5px;line-height:1.4}
+.cc ul{list-style:none;margin:16px 0 0;padding:0}.cc li{padding:8px 0 8px 22px;position:relative;line-height:1.3;color:var(--ink);font-weight:560}.cc li small{display:block;font-weight:400;color:var(--ink2);font-size:14.5px}.cc li:before{content:"";position:absolute;left:0;top:.86em;width:11px;height:11px;border-radius:50%;background:var(--fill);opacity:calc(1 - var(--t) * .55);box-shadow:0 0 18px 1px color-mix(in srgb,var(--fill) var(--gl),transparent)}.cc li.dn1{color:var(--ink2);font-weight:450}.cc li.dn1:before{background:none;border:2.5px solid var(--mint);box-shadow:none;opacity:1}.cc .no1{color:var(--mute);font-size:15px;margin:14px 0 0}
+@media screen and (max-width:700px){.cc{grid-template-columns:minmax(0,1fr);padding-top:14px}.cc>svg{display:none!important}.cc .rn,.cc .rn:first-of-type{padding:16px 0 18px 18px;border-left:5px solid color-mix(in srgb,var(--fill) calc(100% - var(--t) * 75%),var(--bg2));background:linear-gradient(90deg,color-mix(in srgb,var(--fill) calc(20% - var(--t) * 16%),transparent),transparent 75%)}.cc .ct1{font-size:36px;float:right;margin-left:12px}}
+@media print{.cc{padding:7px 0 4px}.cc>svg{left:0;width:100%}.cc .rn{padding:0 8px 0 12px}.cc h3{font-size:10pt}.cc .ct1{font-size:17pt;margin:0}.cc .sy1{font-size:7.8pt;margin:1px 0 0}.cc ul{margin-top:4px}.cc li{font-size:8.4pt;padding:2px 0 2px 10px}.cc li small{font-size:7.4pt}.cc li:before{width:5px;height:5px;box-shadow:none}}
+""")
+def circle(b, lang, today, i):
+    w, rs = SAY[lang], b["rings"]
+    k = len(rs)
+    gut = 100 * (1 - 1024 / 1200) / 2           # where the words start, as a share of the whole width
+    edge = [gut + (100 - 2 * gut) * (n + 1) / k for n in range(k)]
+    arcs = "".join(f'<path d="M{12 * x - 60:.0f} -40Q{12 * x + 44:.0f} 300 {12 * x - 60:.0f} 640L-40 640L-40 -40Z" style="fill:var(--fill)" fill-opacity="{.085 if n else .15}"/><path d="M{12 * x - 60:.0f} -40Q{12 * x + 44:.0f} 300 {12 * x - 60:.0f} 640" style="stroke:var(--fill)" stroke-opacity="{.75 - .6 * n / k:.2f}" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>' for n, x in enumerate(edge[:-1]))
+    o = [f'<div class="cc" style="--k:{k}"><svg viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">{arcs}</svg>']
+    for n, x in enumerate(rs):
+        ps = x.get("people") or []
+        o.append(f'<section class="rn" style="--t:{n / max(1, k - 1):.2f}"><span class="ct1">{len(ps)}</span><h3>{E(x["name"])}</h3>' + (f'<p class="sy1">{E(x["say"])}</p>' if x.get("say") else "") + ("<ul>" + "".join(f'<li class="{"dn1" if p.get("done") else ""}">{E(p["name"])}{"<span class=vh>: " + w["sent"] + "</span>" if p.get("done") else ""}' + (f'<small>{E(p["note"])}</small>' if p.get("note") else "") + "</li>" for p in ps) + "</ul>" if ps else f'<p class="no1">{w["none1"]}</p>') + "</section>")
+    return "".join(o) + "</div>", w["circlek"], ""
 
 
 # ------------------------------------------------------------------------------------------------ the page
@@ -1832,13 +2128,15 @@ def picture(block, lang="en", today=None, i="p0"):
     return {"html": out[0], "key": block.get("key") or out[1], "css": CSS_OF[block["block"]], "script": out[2], "control": out[3] if len(out) > 3 else ""}
 
 
-def build(d, theme=None):
-    """The finished page, from a file that passed check()."""
+def build(d, theme=None, kit=None):
+    """The finished page, from a file that passed check(). kit: the member's brand, for what customers will read inside a page for the owner."""
     lang, today = d.get("language") or "en", to_day(d["date"])
     used, js, body = [], [], []
 
     def draw(b, i):
         used.append(b["block"])
+        if b["block"] == "preview":
+            b = dict(b, _kit=theme or kit, _name=(theme or kit or {}).get("name") or d["business"])
         out = DRAW[b["block"]](b, lang, today, i)
         js.append(out[2])
         return out[0], b.get("key") or out[1], out[3] if len(out) > 3 else ""
@@ -1879,12 +2177,13 @@ def read(path_):
 
 def theme_for(d, path_, given):
     """Pages for customers wear the business's own kit, or a plain neutral look. Pages for the owner keep the Build Room look."""
-    if d.get("for") != "customer":
+    shown = d.get("for") == "customer"
+    if not shown and not any(isinstance(b, dict) and b.get("block") == "preview" for b in [d.get("picture"), *(d.get("sections") or [])]):
         return None, []
     here = [Path(path_).resolve().parent, Path.cwd()]
     found = given or next((q for h in here for a in [h, *list(h.parents)[:3]] for q in [a / "Design/System/tokens.json"] if q.is_file()), None)
-    t = brand(found or "plain", d.get("ground") or "own", d["business"])
-    return t, [f"brand: {found}" if found else "brand: no Brand Kit found, so this page is plain. For the business's own look, the session to run is Brand Kit"]
+    t = dict(brand(found or "plain", d.get("ground") or "own", d["business"]), found=bool(found))
+    return t, [f"brand: {found}" if found else "brand: no Brand Kit found, so what customers will see is plain. For the business's own look, the session to run is Brand Kit"]
 
 
 def fields_of(spec, pad="  "):
@@ -1925,13 +2224,14 @@ def main(argv=None):
     global HERE
     HERE = Path(a.file).resolve().parent
     d, fix = read(a.file)
-    look = []
+    look, theme, kit = [], None, None
     if not fix:
         fix, look = check(d)
     said = []
     if not fix and a.cmd == "build":
         try:
             theme, said = theme_for(d, a.file, a.brand)
+            kit, theme = theme, theme if d.get("for") == "customer" else None          # an owner page keeps the Build Room look; only the preview in it wears the kit
         except ValueError as e:
             fix = [str(e)]
     for x in fix:
@@ -1947,7 +2247,7 @@ def main(argv=None):
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.name + ".tmp")
-    tmp.write_text(build(d, theme), encoding="utf-8")
+    tmp.write_text(build(d, theme, kit), encoding="utf-8")
     tmp.replace(out)
     for x in said:
         print("NOTE  " + x)
