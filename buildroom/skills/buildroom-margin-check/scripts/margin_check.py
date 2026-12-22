@@ -598,9 +598,9 @@ KEEP = "#4df0b4"
 def tint(m):
     """The deeper blue keeps less of each sale, the bright one keeps more. White text reads on all of them."""
     k = max(0.0, min(1.0, m / 0.75))
-    a, b = (38, 44, 98), (4, 122, 150)
+    a, b = (38, 44, 98), (4, 112, 140)
     c = [round(x + (y - x) * k) for x, y in zip(a, b)]
-    return f"linear-gradient(155deg,rgb({min(255, c[0] + 26)},{min(255, c[1] + 30)},{min(255, c[2] + 40)}),rgb({c[0]},{c[1]},{c[2]}))"
+    return f"linear-gradient(155deg,rgb({min(255, c[0] + 14)},{min(255, c[1] + 14)},{min(255, c[2] + 26)}),rgb({c[0]},{c[1]},{c[2]}))"
 
 
 def squares(vals, w, h):
