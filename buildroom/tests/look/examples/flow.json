@@ -1,0 +1,104 @@
+{
+ "tool": "Never Miss a Lead",
+ "business": "Nimbus Heating and Air",
+ "date": "2026-12-22",
+ "tone": "good",
+ "headline": "Every missed call gets a text inside a minute.",
+ "lede": "You step in at two points only: when someone answers the text, and when they have not answered by the next morning.",
+ "picture": {
+  "block": "flow",
+  "steps": [
+   {
+    "do": "A call goes unanswered for four rings",
+    "who": "Phone system",
+    "auto": true
+   },
+   {
+    "do": "Texts back: sorry we missed you, what is going on?",
+    "who": "Phone system",
+    "auto": true,
+    "wait": "Within a minute",
+    "branch": [
+     {
+      "if": "They answer",
+      "steps": [
+       {
+        "do": "Gets an alert and texts back with two times",
+        "who": "Whoever is on call",
+        "wait": "Within 10 minutes"
+       },
+       {
+        "do": "Puts the visit on the board",
+        "who": "Whoever is on call"
+       }
+      ]
+     },
+     {
+      "if": "No answer",
+      "steps": [
+       {
+        "do": "Calls once, leaves a message with a name in it",
+        "who": "Front desk",
+        "wait": "Next morning, 8 am"
+       },
+       {
+        "do": "Marks it closed or booked",
+        "who": "Front desk"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "do": "Friday count: missed, answered, booked",
+    "who": "Front desk",
+    "wait": "End of week"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "copy",
+   "title": "The three messages",
+   "pieces": [
+    {
+     "kind": "text",
+     "name": "Text back",
+     "when": "Within a minute, day or night",
+     "body": "This is Nimbus Heating and Air. Sorry we missed your call. What is going on, and what is the address?"
+    },
+    {
+     "kind": "text",
+     "name": "After hours",
+     "when": "From 9 pm to 7 am",
+     "body": "This is Nimbus Heating and Air. We are closed until 7. If you smell gas, leave the house and call your gas company or 911 first. Otherwise tell us what is wrong and we will text you at 7."
+    },
+    {
+     "kind": "plain",
+     "name": "Voicemail",
+     "when": "Front desk, next morning",
+     "body": "Hi, this is Jo at Nimbus. You called us yesterday and I don't want you to be without heat. I am at this number until five. If you already found someone, no need to call back."
+    }
+   ]
+  },
+  {
+   "block": "checklist",
+   "title": "Test it before you trust it",
+   "items": [
+    {
+     "do": "Call from a phone that is not in your contacts and let it ring"
+    },
+    {
+     "do": "Answer the text and see who gets the alert"
+    },
+    {
+     "do": "Do it again at 9:30 pm"
+    },
+    {
+     "do": "Do it while both people on call are busy"
+    }
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

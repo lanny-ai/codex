@@ -62,12 +62,15 @@ The routine prepares; the member decides. Never create, modify, or schedule anyt
 ### Phase 6 — Deliverable + Business File update
 
 1. Deliver the **complete Ops Pack** — definition sheet, dashboard template and build instructions, data-source map, meeting agenda with rules and script, decision log, constraint and focusing plan, seeded issues list, maintenance rule, and the routine prompt or the manual checklist. Tell the member to save it as its own document.
-2. Update the Business File per the protocol:
+2. **Make the page.** Read `references/page-guide.md`, write `Weekly Ops Page.json` beside the Ops Pack, and build `Weekly Ops Page.html` from it. The picture is `scores`: every number on the definition sheet with its goal, owner, better side and the backfilled weeks, oldest first. A week or a number nobody could read stays out or null, never estimated.
+   - The headline says what is off and why, in the member's own terms (before any numbers: what will be watched, and from when). Provisional goals go in `status`. Sections: `moves` for the top three issues with owners, `path` for the 30-minute meeting, `table` for where each number is read.
+   - A chat with no folder gets the pack in chat as before. Next week, change the JSON and build again.
+3. Update the Business File per the protocol:
    - **§12 Weekly Ops** — the metric table (name · owner · goal · source), meeting day and time and attendees, dashboard location, routine status, current constraint, decision log location, and a link to the full Ops Pack. Status per the inheritance rule.
    - **§9 / §11** — note any SOP or checkout the dashboard exposed as missing a tally.
    - **§8 Session Log** — append the row; ask for the 1–5 rating.
-3. Show only what changed, as the protocol's ending says. Never print the whole file.
-4. Close with the ship nudge: "Build the page in your tool today and backfill what you can. Put the meeting on the calendar, recurring, before you close this. Hold the first one this week even if half the cells are blank. This closes the Operations sequence — your processes, your role, your training, and your numbers are now one system."
+4. Show only what changed, as the protocol's ending says. Never print the whole file.
+5. Close with the ship nudge: "Build the page in your tool today and backfill what you can. Put the meeting on the calendar, recurring, before you close this. Hold the first one this week even if half the cells are blank. This closes the Operations sequence — your processes, your role, your training, and your numbers are now one system."
 
 ## Voice & Style Rules
 

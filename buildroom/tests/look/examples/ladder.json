@@ -1,0 +1,99 @@
+{
+ "tool": "Offer Ladder",
+ "business": "Tidewater Swim School",
+ "language": "en",
+ "date": "2026-12-22",
+ "tone": "warn",
+ "headline": "There is nothing to buy between $39 and $1,190.",
+ "lede": "Families love the trial lesson, then face a jump to a full season. A four-week starter gives the ones who are not ready a smaller yes.",
+ "picture": {
+  "block": "ladder",
+  "offers": [
+   {
+    "name": "Pool safety checklist",
+    "price": "Free",
+    "what": "One page to print and tape by the back door.",
+    "leads_up": "the last line invites them to a trial"
+   },
+   {
+    "name": "Trial lesson",
+    "price": 39,
+    "what": "Thirty minutes in the water with a coach, parent on the deck.",
+    "leads_up": "the coach says which group fits, on the spot"
+   },
+   {
+    "name": "Four-week starter",
+    "missing": true,
+    "what": "Small group, one goal: float and roll over without help.",
+    "leads_up": "a skills card shows what comes next"
+   },
+   {
+    "name": "Full season",
+    "price": 1190,
+    "what": "Twenty-four lessons, same coach, same time each week.",
+    "leads_up": "an invite after the second skills check"
+   },
+   {
+    "name": "Private coaching",
+    "price": 2850,
+    "what": "Ten one-to-one lessons at the family's own pool."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "moves",
+   "title": "Fill the gap this month",
+   "moves": [
+    {
+     "do": "Name a price for the starter.",
+     "why": "Four group lessons at your current season rate come to about $198. Start there and round it.",
+     "who": "You",
+     "by": "Friday"
+    },
+    {
+     "do": "Offer it at the end of every trial.",
+     "why": "The coach already gives a recommendation. Give them a card with two choices on it, not one."
+    },
+    {
+     "do": "Hold two starter groups before you change the season.",
+     "why": "You will see how many families go on, and that number tells you what the season page should say."
+    }
+   ]
+  },
+  {
+   "block": "copy",
+   "title": "The words for the coach's card",
+   "pieces": [
+    {
+     "kind": "plain",
+     "name": "Card, front",
+     "when": "Handed over on the pool deck after a trial",
+     "headline": "Two good next steps",
+     "body": "Ready for the season? Twenty-four lessons, same coach, same time.\n\nWant to start smaller? Four weeks, one goal: float and roll over without help.\n\nTell us which one before you leave today and we will hold the spot until Sunday."
+    },
+    {
+     "kind": "text",
+     "name": "If they go home to think",
+     "when": "The next morning, once",
+     "body": "Hi, it's Tidewater. Your swimmer did well yesterday. Two spots are open in the four-week starter on Tuesdays at 4:15. Want one?"
+    }
+   ]
+  },
+  {
+   "block": "answers",
+   "title": "Questions you had",
+   "answers": [
+    {
+     "q": "Will the starter steal people from the season?",
+     "a": "It might take a few. Count how many trial families buy nothing today. That is the group it is for.\n\nIf season sales drop two months in a row while the starter fills, raise its price or shorten it."
+    },
+    {
+     "q": "Why not discount the season instead?",
+     "a": "A discount teaches people to wait. A smaller step lets them pay full price for less."
+    }
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

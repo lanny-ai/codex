@@ -1,0 +1,78 @@
+{
+ "tool": "Time Check",
+ "business": "Pebble Lane Daycare",
+ "date": "2026-12-22",
+ "tone": "warn",
+ "headline": "Nineteen hours a week go to things no parent pays for.",
+ "lede": "Billing by hand is the biggest one. It is also the easiest to stop.",
+ "picture": {
+  "block": "bars",
+  "unit": "hours",
+  "bars": [
+   {
+    "name": "With the children",
+    "value": 24,
+    "tone": "good"
+   },
+   {
+    "name": "Billing and chasing payments",
+    "value": 7.5,
+    "tone": "bad"
+   },
+   {
+    "name": "Texts from parents",
+    "value": 5.5
+   },
+   {
+    "name": "Shopping for snacks",
+    "value": 4
+   },
+   {
+    "name": "State paperwork",
+    "value": 2
+   },
+   {
+    "name": "Planning the week",
+    "note": "You were not sure. Count it next week."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "moves",
+   "title": "Get the first seven hours back",
+   "moves": [
+    {
+     "do": "Move all 22 families to automatic payment.",
+     "why": "Send the form with January's bill, so nobody has to do anything extra."
+    },
+    {
+     "do": "Answer parent texts at two set times.",
+     "why": "Nap time and 5:30. Tell parents before you start."
+    },
+    {
+     "do": "Order snacks for the month.",
+     "why": "One order, one delivery, the same list every time."
+    }
+   ]
+  },
+  {
+   "block": "copy",
+   "title": "Tell the parents",
+   "pieces": [
+    {
+     "kind": "text",
+     "name": "About texts",
+     "when": "Sunday evening, to everyone",
+     "body": "Hi all! Starting Monday I will read and answer texts at 12:30 and 5:30, so my eyes stay on the kids. If it is urgent, please call. I always pick up."
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "How we counted",
+   "text": "You wrote down one ordinary week, December 7 to 11, in half hours. Two days had a sick child, so with-the-children time may run a little high."
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

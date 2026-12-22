@@ -660,7 +660,7 @@ def steps(s, es):
     for n, (name, a, b, c) in enumerate(seq):
         l, r = X(min(a, b)), X(max(a, b))
         v = b if n in (0, len(seq) - 1) else b - a
-        inside = r - l > 24
+        inside = r - l > 30
         place = f"left:calc({l:.2f}% + 14px);color:#070a14" if inside else f"left:calc({r:.2f}% + 12px)" if r < 72 else f"right:calc({100 - l:.2f}% + 12px)"
         o.append(f'<div class="r"><span>{E(name)}</span><div class="bar"><i style="left:{l:.2f}%;width:{max(.6, r - l):.2f}%;background:linear-gradient(90deg,{c},color-mix(in srgb,{c} 72%,#fff));box-shadow:0 0 34px -8px {c}"></i><b style="{place}">{dollars(v)}</b></div></div>')
     return "".join(o) + "</div></section>"
@@ -778,7 +778,7 @@ def build_page(plan):
         o.append(f'<tr><td style="white-space:normal">{E(r["name"])}</td>' + "".join(f'<td data-l="{h}">{c}</td>' for h, c in zip(heads, cells)) + "</tr>")
     o.append(f'</table><p class="note"><b>{"* = supuesto, no es un número tuyo. ? = no se sabe. Lo demás es tuyo." if es else "* = assumed, not your number. ? = not known. Everything else is yours."}</b> {E(" ".join(basis(plan, rows, es)))}</p>')
     o.append(f'<footer>{"No es consejo fiscal ni legal: pregunta a tu contador. Hecho con Build Room OS." if es else "Not tax or legal advice: ask your CPA. Made with Build Room OS."}</footer></main>')
-    return mf.page(("Revisión de márgenes: " if es else "Margin Check: ") + name, "".join(o), "es" if es else "en", script)
+    return mf.money_page(("Revisión de márgenes: " if es else "Margin Check: ") + name, "".join(o), "es" if es else "en", script)
 
 
 def basis(plan, rows, es):

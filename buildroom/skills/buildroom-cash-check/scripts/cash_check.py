@@ -575,7 +575,7 @@ def build_page(plan, sim, low_case, last=None):
     o.append("</table>")
     o.append(f'<h2>{"Con qué se calculó" if es else "What this is built on"}</h2><ul class="plain">' + "".join(f"<li>{E(x)}</li>" for x in basis(plan, lang)) + "</ul>")
     o.append(f'<footer>{"Un pronóstico no es una promesa. No es consejo fiscal, legal ni de préstamos: para eso, habla con tu contador, abogado o asesor de SBDC. Redondeado al dólar. Hecho con Build Room OS." if es else "A forecast, not a promise. Not tax, legal or lending advice: ask your CPA, attorney or SBDC adviser. Rounded to the dollar. Made with Build Room OS."}</footer></main>')
-    return mf.page(("Revisión de efectivo: " if es else "Cash Check: ") + name, "".join(o), lang, script)
+    return mf.money_page(("Revisión de efectivo: " if es else "Cash Check: ") + name, "".join(o), lang, script)
 
 
 def basis(plan, lang):
@@ -679,7 +679,7 @@ def stop_page(plan):
     body = (f'<header class="hero bad"><div class="in"><div class="top"><span><b>{E(name)}</b> · {"Revisión de efectivo" if es else "Cash Check"}</span><span>{say_date(mf.day(plan["start"]["date"]) or date.today(), lang, year=True)}</span></div>'
             f'<div class="answer bad"><h1>{E(h)}</h1><p>{E(p)}</p></div><p class="key"></p></div></header><main class="in">' + (f'<p class="sum">{"En el banco hoy" if es else "In the bank today"}: <b>{dollars(b)}</b></p>' if b is not None else "")
             + f'<h2>{"Qué hacer" if es else "What to do"}</h2><ol class="do">' + "".join(f"<li><b>{E(a)}</b>{E(c)}</li>" for a, c in do) + f"</ol><footer>{E(foot)}</footer></main>")
-    return mf.page(h, body, lang)
+    return mf.money_page(h, body, lang)
 
 
 # ------------------------------------------------------------------------------------------------ commands

@@ -1,0 +1,146 @@
+{
+ "tool": "Event Launcher",
+ "business": "Marigold Pottery Studio",
+ "date": "2027-02-09",
+ "status": "Draft",
+ "tone": "calm",
+ "headline": "Doors open March 6. The next thing that matters is Friday's email.",
+ "lede": "Three of eleven steps are done. The waitlist goes first because those 140 people asked you to tell them.",
+ "picture": {
+  "block": "path",
+  "steps": [
+   {
+    "name": "Pick the date and price",
+    "on": "2027-01-18",
+    "done": true
+   },
+   {
+    "name": "Waitlist page live",
+    "on": "2027-01-26",
+    "done": true,
+    "note": "140 people so far"
+   },
+   {
+    "name": "Photos of last spring's class",
+    "on": "2027-02-04",
+    "done": true
+   },
+   {
+    "name": "Email the waitlist",
+    "on": "2027-02-12",
+    "note": "They get two days before anyone else."
+   },
+   {
+    "name": "Open to everyone",
+    "on": "2027-02-14"
+   },
+   {
+    "name": "Post the studio tour",
+    "on": "2027-02-17",
+    "note": "One minute, on your phone."
+   },
+   {
+    "name": "Early price ends",
+    "on": "2027-02-21"
+   },
+   {
+    "name": "Order clay for 24",
+    "on": "2027-02-23"
+   },
+   {
+    "name": "Last call",
+    "on": "2027-03-02",
+    "note": "Only if seats are left."
+   },
+   {
+    "name": "Set up the room",
+    "on": "2027-03-05"
+   },
+   {
+    "name": "First night",
+    "on": "2027-03-06"
+   }
+  ]
+ },
+ "figures": [
+  {
+   "label": "Seats",
+   "value": 24
+  },
+  {
+   "label": "Early price",
+   "value": "$240",
+   "note": "through February 21, then $285"
+  },
+  {
+   "label": "On the waitlist",
+   "value": 140,
+   "tone": "good"
+  }
+ ],
+ "sections": [
+  {
+   "block": "copy",
+   "title": "The three emails",
+   "intro": "Written for you to change. Nothing has been sent.",
+   "pieces": [
+    {
+     "kind": "email",
+     "name": "To the waitlist",
+     "when": "Friday, February 12, 9 am",
+     "from": "Marigold Pottery Studio",
+     "subject": "The spring wheel class is open, and you are first",
+     "preview": "Two days before we tell anyone else.",
+     "body": "Hi there,\n\nYou asked us to tell you when the spring wheel class opened. It is open now.\n\nSix Saturdays, starting March 6. Twelve wheels, two sessions, all the clay you can use. You go home with at least four finished pieces and the names of eleven people who also had clay in their hair.\n\nIt is $240 until February 21, then $285.\n\nWe will tell everyone else on Sunday.\n\nPick your session here: [link]"
+    },
+    {
+     "kind": "text",
+     "name": "Reminder",
+     "when": "Sunday, February 21, 4 pm",
+     "body": "Marigold Pottery: the early price for the spring wheel class ends tonight. Morning has 3 wheels left, afternoon has 5. [link]"
+    },
+    {
+     "kind": "post",
+     "name": "Studio tour",
+     "when": "Wednesday, February 17",
+     "from": "Marigold Pottery Studio",
+     "picture": "one-minute walk through the studio, wheels turning, no music over the talking",
+     "body": "This is where you will be sitting on Saturday mornings.\n\nTwelve wheels. One long sink. A shelf for the pots that did not make it, because everyone has one.\n\nSpring class starts March 6. Link in our profile."
+    }
+   ]
+  },
+  {
+   "block": "checklist",
+   "title": "The week before",
+   "groups": [
+    {
+     "name": "Room",
+     "items": [
+      {
+       "do": "Test all twelve wheels"
+      },
+      {
+       "do": "Clear the drying shelves",
+       "note": "You need space for 48 pots after the first night."
+      }
+     ]
+    },
+    {
+     "name": "People",
+     "items": [
+      {
+       "do": "Send the what-to-wear note"
+      },
+      {
+       "do": "Print name cards"
+      },
+      {
+       "do": "Ask one past student to come and help"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

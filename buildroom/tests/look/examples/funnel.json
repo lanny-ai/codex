@@ -1,0 +1,137 @@
+{
+ "tool": "Funnel Scorecard",
+ "business": "Cedar and Pine Kitchens",
+ "date": "2026-12-22",
+ "tone": "bad",
+ "headline": "Your quote form is where people give up.",
+ "lede": "Out of 622 people who opened it in 90 days, 96 sent it. Most of them stopped at the same question.",
+ "picture": {
+  "block": "funnel",
+  "try": true,
+  "stages": [
+   {
+    "name": "Visit the site",
+    "count": 4180
+   },
+   {
+    "name": "Open the quote form",
+    "count": 622,
+    "leak": true
+   },
+   {
+    "name": "Send it",
+    "count": 96
+   },
+   {
+    "name": "Book a home measure",
+    "count": 71
+   },
+   {
+    "name": "Sign",
+    "count": 22
+   }
+  ]
+ },
+ "figures": [
+  {
+   "label": "Average signed kitchen",
+   "value": "$18,400",
+   "note": "your last 22 jobs"
+  },
+  {
+   "label": "People who opened the form and left",
+   "value": 526,
+   "note": "September 20 to December 18",
+   "tone": "bad"
+  }
+ ],
+ "sections": [
+  {
+   "block": "bars",
+   "title": "Where they stop on the form",
+   "intro": "Your form tool counts the last question each person touched.",
+   "unit": "people",
+   "bars": [
+    {
+     "name": "Upload a floor plan",
+     "value": 241,
+     "tone": "bad"
+    },
+    {
+     "name": "Your budget",
+     "value": 133
+    },
+    {
+     "name": "Phone number",
+     "value": 88
+    },
+    {
+     "name": "Everything else",
+     "value": 64
+    }
+   ]
+  },
+  {
+   "block": "moves",
+   "title": "Do this first, in this order",
+   "moves": [
+    {
+     "do": "Take the floor plan off the form.",
+     "why": "It stopped 241 people. You measure the room yourself anyway.",
+     "by": "Today"
+    },
+    {
+     "do": "Turn the budget box into three ranges.",
+     "why": "A blank box asks for a number most people do not have yet."
+    },
+    {
+     "do": "Count again on January 22.",
+     "why": "Same 90 days, same five steps. Then decide about the phone number."
+    }
+   ]
+  },
+  {
+   "block": "table",
+   "title": "The numbers behind this page",
+   "columns": [
+    "Step",
+    "People",
+    "Share that went on",
+    "Where it came from"
+   ],
+   "rows": [
+    [
+     "Visit the site",
+     4180,
+     "15%",
+     "Site analytics"
+    ],
+    [
+     "Open the quote form",
+     622,
+     "15%",
+     "Site analytics"
+    ],
+    [
+     "Send it",
+     96,
+     "74%",
+     "Form tool"
+    ],
+    [
+     "Book a home measure",
+     71,
+     "31%",
+     "Your calendar"
+    ],
+    [
+     "Sign",
+     22,
+     null,
+     "Your invoices"
+    ]
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

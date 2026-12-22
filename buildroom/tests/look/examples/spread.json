@@ -1,0 +1,121 @@
+{
+ "tool": "Idea Lab",
+ "business": "Saffron Table Catering",
+ "date": "2026-12-22",
+ "tone": "good",
+ "headline": "Host the tasting night first.",
+ "lede": "It scored highest on the two things you said matter most this winter: it is quick to start, and it brings in people who book.",
+ "picture": {
+  "block": "spread",
+  "try": true,
+  "questions": [
+   "Quick to start",
+   "Brings people who book",
+   "Low cost",
+   "You would enjoy it",
+   "Works again next month"
+  ],
+  "ideas": [
+   {
+    "name": "Tasting night for ten couples",
+    "note": "Four small plates, your own kitchen, a date book by the door.",
+    "scores": [
+     4,
+     5,
+     4,
+     5,
+     5
+    ]
+   },
+   {
+    "name": "Venue swap",
+    "note": "Cook lunch for three venue managers. Ask to be on their list.",
+    "scores": [
+     5,
+     5,
+     4,
+     3,
+     3
+    ]
+   },
+   {
+    "name": "Office lunch drop",
+    "scores": [
+     4,
+     3,
+     3,
+     3,
+     4
+    ]
+   },
+   {
+    "name": "Sunday supper club",
+    "note": "Sixteen seats, one menu, paid ahead.",
+    "scores": [
+     2,
+     2,
+     3,
+     5,
+     5
+    ]
+   },
+   {
+    "name": "Wedding fair booth",
+    "scores": [
+     2,
+     4,
+     1,
+     2,
+     1
+    ]
+   },
+   {
+    "name": "Cooking videos",
+    "note": "Not scored on cost until you price a camera.",
+    "scores": [
+     3,
+     1,
+     null,
+     4,
+     4
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "moves",
+   "title": "This week",
+   "moves": [
+    {
+     "do": "Pick a Thursday in January.",
+     "why": "Venues are quiet and couples are planning."
+    },
+    {
+     "do": "Invite the six couples who asked for a quote and went silent.",
+     "why": "They already like the food on paper."
+    },
+    {
+     "do": "Set a price for the seats.",
+     "why": "Ten dollars a person, taken off the deposit if they book. It keeps the no-shows down."
+    }
+   ]
+  },
+  {
+   "block": "copy",
+   "title": "The invitation",
+   "pieces": [
+    {
+     "kind": "email",
+     "name": "To the six couples",
+     "when": "Monday",
+     "from": "Saffron Table Catering",
+     "subject": "Come and eat before you decide",
+     "preview": "Four plates, ten couples, one Thursday.",
+     "body": "Hi [names],\n\nA menu is hard to judge from a PDF. So we are cooking four small plates for ten couples on Thursday, January 21, at 6:30 in our own kitchen.\n\nIt is $10 a person, and it comes off your deposit if you book with us.\n\nWould you like two of the seats?"
+    }
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

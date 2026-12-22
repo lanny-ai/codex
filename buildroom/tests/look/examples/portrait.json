@@ -1,0 +1,92 @@
+{
+ "tool": "Ideal Client",
+ "business": "Maple Ridge Estate Sales",
+ "date": "2026-12-22",
+ "tone": "calm",
+ "headline": "She has 60 days to empty the house she grew up in.",
+ "lede": "Your best client is not selling furniture. She is trying to do right by her mother, from three states away.",
+ "picture": {
+  "block": "portrait",
+  "name": "Carol",
+  "situation": "Carol is 61 and lives nine hours away. Her mother moved into care in October, the house is listed, and her brother has not called back.",
+  "facts": [
+   {
+    "label": "Decides",
+    "value": "Alone, then tells her brother"
+   },
+   {
+    "label": "House",
+    "value": "40 years, one family"
+   },
+   {
+    "label": "Deadline",
+    "value": "The closing date"
+   }
+  ],
+  "pains": [
+   "Every drawer has something she would have to decide about",
+   "She has used up her time off",
+   "She is afraid of selling the one thing that mattered",
+   "Two companies never called her back"
+  ],
+  "triggers": [
+   "The agent says the house has to be empty by a date",
+   "She drives home from a weekend there with one carload done"
+  ],
+  "wants": [
+   "Someone who will be in the house when she cannot be",
+   "A photo before anything goes",
+   "To tell her mother it was handled kindly"
+  ],
+  "words": "I don't care what the couch sells for. I just can't be the one who throws out her recipe cards.",
+  "source": "Call notes, November 9",
+  "not_for": "People who want an appraisal, or the highest price for one piece. Send them to an auction house."
+ },
+ "sections": [
+  {
+   "block": "table",
+   "title": "Where she looks, and what she types",
+   "columns": [
+    "Place",
+    "What she does there",
+    "What to put in front of her"
+   ],
+   "rows": [
+    [
+     "Her mother's real estate agent",
+     "Asks who the agent uses",
+     "A one-page sheet the agent can forward"
+    ],
+    [
+     "Search",
+     "\"estate sale company near\" and the town",
+     "A page with the town in the title and your phone number at the top"
+    ],
+    [
+     "Senior care office",
+     "Asks at the front desk",
+     "A card, and a name to ask for"
+    ]
+   ]
+  },
+  {
+   "block": "moves",
+   "title": "Use this now",
+   "moves": [
+    {
+     "do": "Put \"a photo before anything goes\" on the first screen of your site.",
+     "why": "It is the fear she says out loud."
+    },
+    {
+     "do": "Call the three agents who list the most homes over 30 years old.",
+     "why": "They meet Carol before you do."
+    },
+    {
+     "do": "Answer the first call yourself.",
+     "why": "Two others did not call her back at all."
+    }
+   ]
+  }
+ ],
+ "foot": "An invented business, made up to show this page."
+}

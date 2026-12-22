@@ -6,6 +6,8 @@ cd "$(dirname "$0")"
 OUT="${1:-dist}"
 mkdir -p "$OUT"
 python3 sync-vault.py
+# The one page look, copied into every script that makes a page, and show_page.py for the skills named in sync-look.py.
+python3 sync-look.py
 
 # Skills that carry the shared media toolkit (ledger, generation adapter, provider sign-up).
 MEDIA_SKILLS="buildroom-ad-studio buildroom-video-director buildroom-website-design-studio buildroom-linkedin buildroom-social-engine"

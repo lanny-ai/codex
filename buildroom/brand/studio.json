@@ -27,6 +27,7 @@
     "buildroom/BUSINESS-FILE-SPEC.md",
     "buildroom/build-skills.sh",
     "buildroom/sync-vault.py",
+    "buildroom/sync-look.py",
     "buildroom/build-universal-bundle.sh",
     "buildroom/skills",
     "buildroom/shared",

@@ -1,0 +1,117 @@
+{
+ "tool": "Never Miss a Lead",
+ "business": "Ironside Garage Doors",
+ "date": "2027-01-12",
+ "foot": "An invented business, made up to show this page.",
+ "for": "customer",
+ "tone": "calm",
+ "headline": "Stuck door? Here is what happens after you call.",
+ "lede": "A person answers. You get a price before anyone picks up a wrench.",
+ "picture": {
+  "block": "flow",
+  "steps": [
+   {
+    "do": "Call or text us a photo of the door",
+    "who": "You"
+   },
+   {
+    "do": "Tells you what it looks like and gives a price range",
+    "who": "The office",
+    "wait": "In about 15 minutes"
+   },
+   {
+    "do": "Checks the door and gives you one price",
+    "who": "Your technician",
+    "wait": "The same day, 8 to 6",
+    "branch": [
+     {
+      "if": "You say yes",
+      "steps": [
+       {
+        "do": "Fixes it from the truck",
+        "who": "Your technician"
+       },
+       {
+        "do": "Shows you it opens and closes ten times",
+        "who": "Your technician"
+       }
+      ]
+     },
+     {
+      "if": "You say no",
+      "steps": [
+       {
+        "do": "Makes it safe to leave as it is",
+        "who": "Your technician"
+       }
+      ],
+      "ends": true
+     }
+    ]
+   },
+   {
+    "do": "Pay by card, check or cash",
+    "who": "You"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "bars",
+   "title": "What things usually cost",
+   "unit": "$",
+   "intro": "The middle price of the jobs we did last year. Yours may be more or less.",
+   "bars": [
+    {
+     "name": "New roller set",
+     "value": 165
+    },
+    {
+     "name": "Broken spring",
+     "value": 310
+    },
+    {
+     "name": "New opener",
+     "value": 545
+    },
+    {
+     "name": "New single door",
+     "value": 1480
+    }
+   ]
+  },
+  {
+   "block": "checklist",
+   "title": "While you wait",
+   "items": [
+    {
+     "do": "Keep kids and pets out from under the door"
+    },
+    {
+     "do": "Do not pull the red cord if the door is open",
+     "note": "It can come down fast."
+    },
+    {
+     "do": "Move the car if you can do it safely"
+    }
+   ]
+  },
+  {
+   "block": "voices",
+   "title": "What people said",
+   "quotes": [
+    {
+     "words": "He told me the opener was fine and it was the outlet. No charge.",
+     "who": "Homeowner",
+     "source": "note on the back of an invoice, made up for this page",
+     "mark": "No charge"
+    },
+    {
+     "words": "Two men, one hour, door works.",
+     "who": "Bakery owner",
+     "source": "text message, made up for this page"
+    }
+   ]
+  }
+ ]
+}
