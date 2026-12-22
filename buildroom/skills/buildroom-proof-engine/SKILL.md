@@ -50,7 +50,7 @@ One entry per story (`proof-bank.md`): the ID, before, the result (the client's 
 
 **Only when permission is `named` or `anonymous` and the scope covers the channel.** Replace **one** placeholder or generic proof block with the real result: the offer page's proof section, email 3 of the follow-up, the landing page, a LinkedIn post, an ad, the Day 2 proof slot of a launch. One story, one placement. Copy the entry by ID into the owning tool's view (Offer Page Copy, Copy Engine, Ad Studio, Video Director, LinkedIn Engine, Event Launcher), with its origin, permission, scope and material connection; show the client the wording in place if they asked to see it; record the placement under `placed`. A pending story gets a §13 row and is deployed in the weekly check once the answer arrives.
 
-### Phase 4b: The proof page
+### The proof page (after Phase 4)
 
 Where files can be written, read `references/page-guide.md` and build `proof/Proof Page.html` after a capture, an answer, a placement or the weekly check. The picture is `proof`: every story with its `permission`, the `places` its scope allows, its words, its `result` with the `typical` one beside it, any material connection in `disclose`, and where it is `placed`. For a pending story, `places` are the ones that were asked about: they show as asked, not allowed. A declined or withdrawn story shows only that it is never to be used, never its words.
    - The headline says how many can be used and what is missing. Sections: `moves` for this week's asks and nudges, `copy` for the message the member sends by hand. This page is for the member only. In a chat with no folder, give the text as before.
