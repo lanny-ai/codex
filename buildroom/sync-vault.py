@@ -4,7 +4,7 @@ from pathlib import Path
 base = Path(__file__).parent
 for skill, file in [('os','vault_notes'), ('event-launcher','launch_tracker'), ('website-design-studio','taste_vault'),
                     ('book-builder','booklib'), ('discovery-engine','discover'), ('os','my_work'), ('autopilot','answer'), ('autopilot','autopilot'),
-                    ('continuity','project_page'), ('obsidian','vault_page')]:
+                    ('continuity','project_page'), ('obsidian','vault_page'), ('boardroom','board_minutes')]:
     path = base / f'skills/buildroom-{skill}/scripts/{file}.py'
     src = path.read_text()
     start, end = '# BEGIN vault policy', '# END vault policy'
