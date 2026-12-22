@@ -2186,6 +2186,9 @@ def today_tests():
             check("today: slide {} image by relative path, in order".format(n), "renders/2026-12-08-ig_{:02d}.png".format(n) in srcs)
         order = [x for x in srcs if x.startswith("renders/2026-12-08-ig_")]
         check("today: slides appear in order", order == sorted(order) and len(order) == 6, order)
+        feed = page.split('<div class="feed" aria-hidden="true">')[-1].split("</header>")[0]
+        check("today: the picture at the top is the post itself: its own six slides in order, with the caption's own first words", re.findall(r"background-image:url\(renders/2026-12-08-ig_(\d\d)\.png\)", feed) == ["01", "02", "03", "04", "05", "06"]
+              and html_escape(post["caption"].strip()[:60]) in feed and "<h1" in page and "is ready. Make it sound like you." in page)
         for it in post["slides"] + post["stories"]:
             check("today: alt text on the page: {}".format(it["alt"][:40]), page.count(html_escape(it["alt"])) >= 1)
         check("today: the caption is on the page", html_escape(post["caption"].strip()) in page)
@@ -5165,6 +5168,11 @@ def rc_tests():
         check("R-C PROD-2: --no-images builds the page with each slide's words and alt text, one LOOK, and Canva or the phone",
               code == 0 and "<img" not in page and "No picture yet" in page and "Canva" in page and "No pictures on this page" in out
               and first.get("alt", "") in page and out.count("LOOK: image") == 1, out[-400:])
+        p["slides"][0]["headline"] = "One *plain* line"
+        (work / "social/posts/p.json").write_text(json.dumps(p), encoding="utf-8")
+        run_py(TODAY, ["build", "social/posts/p.json", "social/Today-p.html", "--no-images"], work)
+        page = rd(work / "social/Today-p.html")
+        check("today: the stars that mark an accented word for the image maker never reach the words a member pastes", "One plain line" in page and "*plain*" not in page)
         src = rd(SK / "scripts/render_social.mjs")
         check("R-C PROD-2: the renderer's Playwright message names --no-images", "--no-images" in src)
     finally:

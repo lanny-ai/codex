@@ -1780,6 +1780,9 @@ def page_static_tests():
         seen = visible(page)
         page_static(page, "long video")
         pack = load(tmp, PACK)
+        check("page: the picture is this video: the thumbnail words, and each chapter as long as it really is, the last one to the end of 8 minutes",
+              '<div class="screen" aria-hidden="true"><b>Remodel cost, explained</b>' in page and re.findall(r"flex:(\d+) 1 0", page) == ["45", "145", "140", "105", "45"]
+              and re.findall(r'<li><i style="--k:var\(--c\d\)"></i><span>([\d:]+)</span>', page) == [c["at"] for c in pack["chapters"]])
         check("page: labeled 'Draft, edit before publishing', once", page.count('<div class="rough">Draft, edit before publishing.</div>') == 1)
         ids = dict(re.findall(r'<p class="words" id="([a-z0-9-]+)">(.*?)</p>', page, re.S))
         yc = checker()
@@ -2079,6 +2082,9 @@ def ics_tests():
         seen = visible(page)
         page_static(page, "calendar")
         check("calendar page: by month, with dates a person reads and 12-hour times", '<h2 id="m-2027-01-h">January 2027</h2>' in page and "Tue Jan 12, 9:00 am" in seen and "Sat Jan 2" in seen and "Film day" in seen)
+        jan = page.split("<b>January 2027</b>")[1].split("</div></div>")[0]
+        check("calendar page: the picture is the real month, starting on the right weekday, with every long video, film day and moved day on its own date", jan.count("<span></span>") == 5
+              and re.findall(r'<span class="long">(\d+)', jan) == ["5", "12", "21", "26"] and re.findall(r'<span class="film">(\d+)', jan)[0] == "2" and re.findall(r'<span class="moved">(\d+)', jan) == ["19"], jan[:600])
         check("calendar page: each long video shows its question and who it is for, in plain words", "Long video: Why do kitchen remodels go over budget?" in seen
               and "For viewers who know the problem" in seen and "problem-aware" not in seen and not re.search(r"\bT[1-4]\b|\bP[1-4]\b", seen))
         check("calendar page: a video that moved is shown as moved, with its new day and the plain reason", "Moved to Thu Jan 21: Quartz or granite" in seen and "too big for now" in seen and "published" in seen)
