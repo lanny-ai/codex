@@ -41,7 +41,7 @@ Whatever the builder, the answer page needs only: a custom address, an H1 and H2
 | Webflow | `--builder webflow`: a live CMS item (fields name, slug, post-body, post-summary) | `WEBFLOW_API_TOKEN`, `WEBFLOW_COLLECTION_ID` |
 | Shopify | `--builder shopify`: a page at /pages/<handle> | `SHOPIFY_STORE`, `SHOPIFY_ACCESS_TOKEN` |
 | Wix | `--builder wix`: a blog post (the Blog API; a table becomes one line per row) | `WIX_API_KEY`, `WIX_SITE_ID` |
-| Squarespace, Kajabi, GoHighLevel, Google Sites, Carrd | no page API: `publish.py render <page> --site … --schema …` writes the HTML and a ten-minute paste checklist; the member pastes | none |
+| Squarespace, Kajabi, GoHighLevel, Google Sites, Carrd | no page API: `publish.py render <page> --site … --schema …` writes the finished page in the member's brand, a plain copy of its body to paste, and a ten-minute paste checklist; the member pastes the plain copy, so their site's own styles apply | none |
 
 `publish.py keys` says which builders the member's keys unlock, by key name only. `--dry-run` shows the request with every key masked; `--draft` publishes unpublished. The skill never drives a builder's login with a browser and never asks for a key in the chat.
 
