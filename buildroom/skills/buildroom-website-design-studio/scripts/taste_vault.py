@@ -367,6 +367,20 @@ def cmd_read(a):
     return {"ok": True, **summary(load(a.vault))}
 
 
+# White, gray and black only, so nothing on the wall but the references has a color. No scripts.
+SHEET_CSS = """
+:root{--bg:#ffffff;--ink:#111111;--muted:#5a5a5a;--line:#dcdcdc}
+@media (prefers-color-scheme:dark){:root{--bg:#161616;--ink:#f1f1f1;--muted:#adadad;--line:#3a3a3a}}
+*{box-sizing:border-box;min-width:0}html{color-scheme:light dark;background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Inter",-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+main{padding:0 clamp(18px,3.4vw,64px) 80px}header{padding:clamp(36px,6vw,88px) 0 0}h1{margin:0 0 22px;font-size:clamp(38px,6.6vw,100px);line-height:.98;letter-spacing:-.045em;font-weight:700;max-width:12em;text-wrap:balance}header p{color:var(--muted);margin:20px 0 0;max-width:62ch}
+.read{list-style:none;margin:0;padding:0;font-size:clamp(23px,2.9vw,42px);line-height:1.18;letter-spacing:-.025em;font-weight:600}.read li{padding:.42em 0;border-top:1px solid var(--line)}.read li:last-child{border-bottom:1px solid var(--line)}
+h2{margin:clamp(52px,6.5vw,92px) 0 22px;font-size:clamp(26px,2.9vw,42px);letter-spacing:-.035em;line-height:1.05}
+.wall{columns:3 340px;column-gap:clamp(18px,2vw,34px)}figure{margin:0 0 clamp(30px,3.2vw,52px);break-inside:avoid}figure img{width:100%;height:auto;display:block;box-shadow:0 0 0 1px var(--line)}.sw{display:flex;height:22px}.sw i{flex:1}
+figcaption{padding-top:12px}figcaption b{display:block;font-size:25px;line-height:1.15;letter-spacing:-.025em}figcaption p{margin:3px 0 0}figcaption small{display:block;color:var(--muted);font-size:15px;margin-top:4px}
+@page{size:letter;margin:.45in}@media print{:root{--bg:#fff;--ink:#111;--muted:#555;--line:#ccc}html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-size:9pt}main{padding:0}header{padding:0}h1{font-size:26pt;margin-bottom:8px}.read{font-size:13pt}header p{margin-top:8px}h2{font-size:15pt;margin:16px 0 8px;break-after:avoid}.wall{columns:3;column-gap:14px}figure{margin-bottom:14px}.sw{height:10px}figcaption{padding-top:4px}figcaption b{font-size:11pt}figcaption small{font-size:7.6pt}}
+"""
+
+
 def cmd_sheet(a):
     data = load(a.vault)
     root = tv(a.vault)
@@ -394,25 +408,17 @@ def cmd_sheet(a):
     for coll, rs in sorted(by.items()):
         items = []
         for r in rs:
-            sw = "".join(f'<span class="sw" style="background:{c}" title="{c}"></span>' for c in r.get("colours", []))
-            note = " · ".join(html.escape(b) for b in (r.get("word"), r.get("likes"), r.get("dislikes") and "dislikes: " + r["dislikes"]) if b)
-            items.append(f'<figure><img src="{html.escape(r["file"])}" alt="Reference {r["id"]}" loading="lazy">'
-                         f'<figcaption><b>{r["id"]}</b> <span class="k">{html.escape(r["kind"])}</span><br>{note}'
-                         f'<div>{sw}</div></figcaption></figure>')
-        cards.append(f"<h2>{html.escape(coll.replace('-', ' ').title())}</h2><div class=grid>{''.join(items)}</div>")
+            sw = "".join(f'<i style="background:{c}" title="{c}"></i>' for c in r.get("colours", []))
+            said = "".join(f"<p>{html.escape(k)}{html.escape(r[f])}</p>" for f, k in (("likes", "Likes: "), ("dislikes", "Dislikes: ")) if r.get(f))
+            items.append(f'<figure><img src="{html.escape(r["file"])}" alt="Reference {r["id"]}" loading="lazy">' + (f'<div class="sw" aria-hidden="true">{sw}</div>' if sw else "")
+                         + f'<figcaption>{f"""<b>{html.escape(r["word"])}</b>""" if r.get("word") else ""}{said}<small>{r["id"]} · {html.escape(r["kind"])}</small></figcaption></figure>')
+        cards.append(f"<h2>{html.escape(coll.replace('-', ' ').title())}</h2><div class=wall>{''.join(items)}</div>")
+    n = s["refs"]
     read = "".join(f"<li>{html.escape(x)}</li>" for x in data.get("read", []))
-    page = f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Taste Vault</title><style>
-:root{{--bg:#fafafa;--ink:#1b1b1b;--muted:#5b5b5b;--line:#dddddd}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#151515;--ink:#eeeeee;--muted:#a8a8a8;--line:#333333}}}}
-body{{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}}
-main{{max-width:1200px;margin:0 auto}} h1{{margin:0 0 4px}} h2{{margin:36px 0 12px;font-size:1.2rem}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}}
-figure{{margin:0}} img{{width:100%;border:1px solid var(--line);border-radius:6px;display:block}}
-figcaption{{font-size:.9rem;color:var(--muted);margin-top:6px}} .k{{font-size:.75rem;border:1px solid var(--line);border-radius:4px;padding:0 5px}}
-.sw{{display:inline-block;width:18px;height:18px;border-radius:3px;margin:4px 4px 0 0;border:1px solid var(--line)}}
-</style><main><h1>Taste Vault</h1><p>{s['refs']} references.</p>{'<h2>What I keep choosing</h2><ul>' + read + '</ul>' if read else ''}
-{''.join(cards)}</main></html>"""
+    head = "This is what you keep choosing." if read else "Your references, side by side." if n else "Nothing here yet."
+    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taste Vault</title><style>{SHEET_CSS}</style></head><body><main><header><h1>{head}</h1>{f'<ul class="read">{read}</ul>' if read else ''}<p>Taste Vault. {n} reference{'' if n == 1 else 's'}, for mood only: none of them goes on a page.</p></header>
+{''.join(cards)}</main></body></html>"""
     dslib.write_atomic(root / "contact-sheet.html", page)
     return {"ok": True, "note": str(root / "Taste Vault.md"), "sheet": str(root / "contact-sheet.html"),
             "refs": s["refs"]}
