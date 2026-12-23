@@ -3858,7 +3858,7 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
     # ---- wired into AI Momentum Studio
     guide = (ROOT / "connector/guide.html").read_text()
     road_text = (ROOT / "skills/studio-os/references/roadmap.md").read_text(encoding="utf-8")
-    check("guide: Idea Lab is a tool with the words that start it, and the count is fifty-two", '"idea-lab","Idea Lab","Find me a business idea"' in guide and '<span id="n1">52</span>' in guide and '"Is my idea worth building?"' in guide)
+    check("guide: Idea Lab is a tool with the words that start it, and the count is fifty-three", '"idea-lab","Idea Lab","Find me a business idea"' in guide and '<span id="n1">53</span>' in guide and '"Is my idea worth building?"' in guide)
     check("guide: the card does not promise results", "it does not predict sales" in guide)
     card = re.search(r'\["think","idea-lab",.*?\]\],', guide, re.S).group(0)
     entry = json.loads(card.rstrip(","))
@@ -3877,8 +3877,8 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
     check("releases: the 2026-11-21 row keeps forty-seven skills (the zip is origin/main's; the Social Engine is connector only) and describes Idea Lab, with no promise",
           "| 2026-11-21 | Forty-seven skills. **New, through the AI Momentum Studio connector only (not in this download):** Social Engine" in top and "**New:** Idea Lab (\"Find me a business idea\")" in top and "Forty-three" not in top
           and "it does not predict sales" in top and not mod.claimed(mod.PROMISE, top.split("**New on the connector:**")[0]) and not mod.forecast(top.split("**New on the connector:**")[0]) and not re.search(r"[–—]", top.split("**New on the connector:**")[0]))
-    check("universal CLAUDE.md: the count is fifty-two", "Fifty-two skills live in this folder" in (ROOT / "rollout/universal/CLAUDE.md").read_text(encoding="utf-8")
-          and len([p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]) == 52)
+    check("universal CLAUDE.md: the count is fifty-three", "Fifty-three skills live in this folder" in (ROOT / "rollout/universal/CLAUDE.md").read_text(encoding="utf-8")
+          and len([p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]) == 53)
     check("skill: carries the Studio File contract", (SK / "references/business-file-protocol.md").is_file() and (SK / "references/business-file-template.md").is_file())
     road = (ROOT / "skills/studio-os/references/roadmap.md").read_text()
     check("roadmap and docs list it", "`studio-idea-lab`" in road and 'Idea Lab (anytime) → "Find me a business idea"' in road

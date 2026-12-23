@@ -1,0 +1,60 @@
+{
+  "kind": "recap",
+  "language": "en",
+  "business": "Riverbend Tile & Stone",
+  "date": "2026-12-22",
+  "how": "visit",
+  "with": "Dana",
+  "found": [
+    "One tile by the shower drain is cracked right through.",
+    "The tiles around it are solid. The wall behind them is dry."
+  ],
+  "agreed": [
+    "We replace the one tile and leave the rest of the floor alone.",
+    "You have four spare tiles in the garage. We use one of those."
+  ],
+  "we": [
+    {
+      "what": "Take out the cracked tile and set the new one",
+      "by": "2026-12-29",
+      "who": "Luis"
+    },
+    {
+      "what": "Come back to grout and seal it",
+      "by": "2026-12-30",
+      "who": "Luis"
+    }
+  ],
+  "yours": [
+    {
+      "what": "Leave the spare tiles by the bathroom door",
+      "by": "2026-12-29"
+    },
+    {
+      "what": "Use the other shower",
+      "by": "Until January 1"
+    }
+  ],
+  "cost": {
+    "lines": [
+      {
+        "what": "Replace one floor tile",
+        "amount": "$180"
+      },
+      {
+        "what": "Credit for the second trip",
+        "amount": "-$40"
+      }
+    ],
+    "total": "$140",
+    "note": "Due when the work is done. Nothing to pay today."
+  },
+  "contact": {
+    "name": "Dana",
+    "role": "runs your job",
+    "phone": "(512) 555-0142",
+    "text": true,
+    "email": "dana@riverbendtile.example",
+    "hours": "Monday to Saturday, 7 AM to 6 PM"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "status",
+  "business": "Riverbend Tile & Stone",
+  "job": "Your upstairs bathroom floor and shower surround",
+  "updated": "2026-12-14 09:05",
+  "contact": {
+    "phone": "(512) 555-0142"
+  },
+  "stages": [
+    {
+      "name": "Waterproofing the shower walls and floor",
+      "state": "now",
+      "was": "2026-12-12",
+      "why": "The first coat did not cure in the cold."
+    },
+    {
+      "name": "Tile",
+      "state": "next",
+      "date": "2026-12-20"
+    },
+    {
+      "name": "Grout",
+      "state": "next"
+    }
+  ]
+}

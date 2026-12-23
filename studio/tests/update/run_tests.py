@@ -196,7 +196,7 @@ def main():
               "## Never lose what is there" in proto and "never from the blank template" in proto)
         copies = list((ROOT / "skills").glob("*/references/business-file-protocol.md"))
         check("protocol: every skill carries the same copy", copies and all(sha(c) == sha(ROOT / "shared/business-file-protocol.md") for c in copies))
-        check("protocol: the vault section is in the shared copy and in all fifty-two skills, and is skipped when there is no vault", len(copies) == 52
+        check("protocol: the vault section is in the shared copy and in all fifty-three skills, and is skipped when there is no vault", len(copies) == 53
               and all("## If the folder is an Obsidian vault" in c.read_text() for c in copies) and "No vault: skip this section, say nothing about vaults or Obsidian" in proto
               and "never create a second Studio File" in proto)
         check("CLAUDE.md: the old local folder follows the same vault section, and VAULT.md is still the builder's and never replaced", "every session also follows the vault section of the protocol" in claude

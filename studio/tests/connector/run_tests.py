@@ -244,7 +244,7 @@ def main():
         check("guide: the one command and its line are written for both languages, and say it needs a folder", '["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review. It needs Cowork, Claude Code or Codex, because it saves its work in a folder."]' in guide_html
               and 'foundation:["Construye tu base","Estas llenan tu Studio File, que todas las demás herramientas leen. Hazlas primero, en este orden.",' in guide_html
               and '["Construye mi base","Hace todo esto de una sola vez: primero investiga,' in guide_html and "Necesita Cowork, Claude Code o Codex, porque guarda su trabajo en una carpeta.\"]]," in guide_html and 'start:["Empieza a construir","Cuando tu base ya está lista."]' in guide_html
-              and 'const UPDATED = "2026-12-22"' in guide_html)
+              and 'const UPDATED = "2026-12-23"' in guide_html)
         check("guide: the search asks for the builder's own words and offers the finder phrase", "Describe what you need" in guide_html and '"Find me a tool for"' in guide_html and "It reads what you mean, not the exact words" in guide_html)
         nav = (ROOT / "skills/studio-os/SKILL.md").read_text()
         check("navigator: has the tool finder, matches by meaning and never asks the builder to rephrase", "Tool finder" in nav and "Match by meaning, not by words" in nav and "never ask them to rephrase" in nav
@@ -343,7 +343,7 @@ def main():
         starter = (fsr.split("```markdown\n")[1:] or [""])[0].split("```")[0].splitlines()
         check("first build: the Studio File starter holds only the header, §1, §3 and §8, every line copied from the template",
               [l for l in starter if l.startswith("## ")] == ["## 1. Business Snapshot", "## 3. Signature Offer", "## 8. Build Log"] and all(l in tpl_lines for l in starter)
-              and "**File version:** 1.17" in starter, [l for l in starter if l not in tpl_lines][:3])
+              and "**File version:** 1.18" in starter, [l for l in starter if l not in tpl_lines][:3])
         check("first build: something useful sooner, a first draft of the one-sentence description after three answers, from their words only",
               "**A first draft after three answers.**" in fsr and "It adds no number, no result, no credential and no claim of its own." in fsr
               and fsr.index('1. "In a sentence or two, what do you do for people?"') < fsr.index('2. "Who do you do it for?"') < fsr.index('3. "What is the main thing they get out of it?"') < fsr.index("**A first draft after three answers.**"))
@@ -417,7 +417,7 @@ def main():
         check("get_file: the vault reference and its helper are served from the navigator like any other reference", "references/vault-step.md" in cont.files(os_dir) and "scripts/vault_notes.py" in cont.files(os_dir)
               and (cont.read_file(os_dir, "references/vault-step.md") or "").startswith("# The vault step") and "def cmd_list" in (cont.read_file(os_dir, "scripts/vault_notes.py") or ""))
         every = [cont.read_file(cont.skill_dir(x["skill"]), "references/business-file-protocol.md") or "" for x in cont.skills()]
-        check("get_file: every one of the fifty-two builds serves the protocol with the vault section", len(every) == 52 and all("## If the folder is an Obsidian vault" in t and "`references/vault-step.md` from `studio-os`" in t for t in every))
+        check("get_file: every one of the fifty-three builds serves the protocol with the vault section", len(every) == 53 and all("## If the folder is an Obsidian vault" in t and "`references/vault-step.md` from `studio-os`" in t for t in every))
         check("report: the tool takes labels and numbers only, with no field a note or a note's name could travel in", not any("vault" in json.dumps(t).lower() or "note" in json.dumps(t.get("inputSchema", {})).lower()
                                                                                                                          for t in server.TOOLS if t["name"] == "studio_report"))
         ob = next(r for r in rows if r[1] == "obsidian")
@@ -425,8 +425,8 @@ def main():
               ob[4] == "Sets up Obsidian on your computer with Claude working inside it. With a vault, every tool reads your notes first, only the ones you agree to, and files a note when it finishes."
               and '"obsidian": ["Configura mi segundo cerebro","Configura Obsidian en tu computadora con Claude trabajando dentro. Con una bóveda, cada herramienta lee primero tus notas, solo las que tú apruebas, y guarda una nota al terminar.",' in guide_html
               and guide_html.count("every tool reads your notes first") == 1 and guide_html.count("cada herramienta lee primero tus notas") == 1, ob[4])
-        check("guide: fifty-two tools, and no other card mentions a vault or Obsidian that did not before", len(rows) == 52
-              and sorted(r[1] for r in rows if re.search(r"\bvault\b|Obsidian", r[4])) == ["obsidian", "source-watcher"], sorted(r[1] for r in rows if re.search(r"\bvault\b|Obsidian", r[4])))
+        check("guide: fifty-three tools, and only the cards that read or build a vault mention one", len(rows) == 53
+              and sorted(r[1] for r in rows if re.search(r"\bvault\b|Obsidian", r[4])) == ["customer-care", "obsidian", "source-watcher"], sorted(r[1] for r in rows if re.search(r"\bvault\b|Obsidian", r[4])))
         sth = (ROOT / "connector/start.html").read_text()
         check("start page: one sentence where the folder is discussed, in both languages, and no step added", "If that folder is also your Obsidian vault, each tool can read your notes first, only the ones you agree to.</li>" in sth
               and "Si esa carpeta también es tu bóveda de Obsidian, cada herramienta puede leer primero tus notas, solo las que tú apruebas." in sth and sth.count("Obsidian") == 2 and sth.count('data-i18n="s5g"') == 1)
@@ -441,14 +441,14 @@ def main():
         sky = sky_path.read_text(encoding="utf-8") if sky_path.is_file() else ""
         sky_rows = re.findall(r'^ \["([a-z0-9-]+)","([^"]+)","([^"]+)",$', sky, re.M)
         sky_slugs = [r[0] for r in sky_rows]
-        check("skydive: the page has one part for every tool in the guide, and none for a tool that is not in it", len(sky_slugs) == len(set(sky_slugs)) == len(slugs) == 52 and set(sky_slugs) == slugs,
+        check("skydive: the page has one part for every tool in the guide, and none for a tool that is not in it", len(sky_slugs) == len(set(sky_slugs)) == len(slugs) == 53 and set(sky_slugs) == slugs,
               f"missing {sorted(slugs - set(sky_slugs))}, extra {sorted(set(sky_slugs) - slugs)}")
         g_named = {r[1]: (r[2], r[3]) for r in rows}
         off = [r[0] for r in sky_rows if g_named.get(r[0]) != (r[1], r[2])]
         check("skydive: each part carries the tool's name and the phrase to type exactly as the guide gives them", sky_rows and not off, off[:6])
         check("skydive: Build my foundation has its own part, Run autopilot is a tool's part, and Skydive is not counted as a tool",
               'const FOUNDATION = ["foundation", "Build my foundation", "Build my foundation",' in sky and ("autopilot", "Autopilot", "Run autopilot") in sky_rows
-              and "foundation" not in sky_slugs and "skydive" not in slugs and n_skills == 52 and not (ROOT / "skills/studio-skydive").exists())
+              and "foundation" not in sky_slugs and "skydive" not in slugs and n_skills == 53 and not (ROOT / "skills/studio-skydive").exists())
         rule = lambda i: (re.search(r'<li id="rule-%s">(.*?)</li>' % i, sky, re.S) or [None, ""])[1]  # noqa: E731
         check("skydive rules: never a password, a card number, a one-time code or an API key, no account and no purchase without a yes",
               "Never type, read aloud or choose a password, a card number, a one-time code or an API key." in rule("secrets") and "Never create an account and never buy anything" in rule("secrets"))
@@ -770,7 +770,7 @@ console.log(JSON.stringify(out));await b.close();})();
             o = json.loads(r.stdout) if r.returncode == 0 else {}
             check("skydive in the browser: no script error on the guide, the start page or the Skydive page", o.get("errs") == [], (o.get("errs"), r.stderr[-400:]))
             k_ids = set(o.get("ids") or [])
-            check("skydive page: one part on the page for each of the 52 tools, plus Build my foundation, each with its five lines filled in",
+            check("skydive page: one part on the page for each of the 53 tools, plus Build my foundation, each with its five lines filled in",
                   sorted(o.get("tools") or []) == sorted(list(slugs) + ["foundation"]) and all(x[1] == "Type|Have ready|You do|Stop for a yes|Never" and x[2] and x[3] >= 1 for x in o.get("parts") or [[0, "", 0, 0]]), [x for x in (o.get("parts") or []) if not (x[2] and x[3])][:4])
             check("skydive page: every link in the operator's index lands on a part that exists, and every tool is in the index",
                   o.get("index") and all(h.startswith("#") and h[1:] in k_ids for h in o["index"]) and slugs <= {h[1:] for h in o["index"]}
@@ -827,11 +827,16 @@ console.log(JSON.stringify(out));await b.close();})();
             check(f"start_session refuses skill {bad!r}", text(call(url, key, "studio_start_build", {"skill": bad})[1])[1])
         t, _ = text(call(url, key, "studio_whats_new")[1])
         wn = t.splitlines()
-        check("whats_new: the newest release first: Cash Check, Margin Check and the local path, fifty-two tools, connector only, and what is not confirmed said plainly",
-              wn[0].startswith("| `AI_Momentum_Studio_2026-12-22` (connector only, no download)") and "Fifty-two tools" in wn[0] and '"Check my cash"' in wn[0] and '"Check my margins"' in wn[0] and '"I run a shop"' in wn[0]
-              and "have not been checked against a real download" in wn[0] and "Neither tool gives tax, legal or lending advice" in wn[0] and "there is no new download" in wn[0] and ".zip" not in wn[0].split("|")[1]
-              and len(wn) == 4 and not re.search("[\u2012-\u2015\u2212]", wn[0]) and not re.search(r"guarantee|you will (get|make|earn)", wn[0], re.I), wn[0][:80])
-        wn = wn[1:] + [l for l in (ROOT / "rollout/releases/README.md").read_text(encoding="utf-8").splitlines() if l.startswith("| `AI_Momentum_Studio_2026-12-14`")]
+        check("whats_new: the newest release first: Customer Care, fifty-three tools, connector only, and what is not confirmed said plainly",
+              wn[0].startswith("| `AI_Momentum_Studio_2026-12-23` (connector only, no download)") and "Fifty-three tools" in wn[0] and '"Answer this customer"' in wn[0] and '"Set up my customer care"' in wn[0]
+              and "never sends without your yes" in wn[0] and "has not been run on a real GoHighLevel account" in wn[0] and "not legal advice" in wn[0] and "there is no new download" in wn[0] and ".zip" not in wn[0].split("|")[1]
+              and len(wn) == 4 and not re.search("[\u2012-\u2015\u2212]| - ", wn[0]) and not re.search(r"guarantee|you will (get|make|earn)", wn[0], re.I), wn[0][:80])
+        check("whats_new: then Cash Check, Margin Check and the local path, still fifty-two tools in its own row",
+              wn[1].startswith("| `AI_Momentum_Studio_2026-12-22` (connector only, no download)") and "Fifty-two tools" in wn[1] and '"Check my cash"' in wn[1] and '"Check my margins"' in wn[1] and '"I run a shop"' in wn[1]
+              and "have not been checked against a real download" in wn[1] and "Neither tool gives tax, legal or lending advice" in wn[1] and "there is no new download" in wn[1] and ".zip" not in wn[1].split("|")[1]
+              and not re.search("[\u2012-\u2015\u2212]", wn[1]) and not re.search(r"guarantee|you will (get|make|earn)", wn[1], re.I), wn[1][:80])
+        rel_rows = (ROOT / "rollout/releases/README.md").read_text(encoding="utf-8").splitlines()
+        wn = wn[2:] + [l for d in ("15", "14") for l in rel_rows if l.startswith("| `AI_Momentum_Studio_2026-12-" + d + "`")]
         t = "\n".join(wn)
         check("whats_new: after it the vault step (connector only, still fifty tools), Skydive mode and Build my foundation; the YouTube Engine row is kept in the notes and is past the four shown",
               t.startswith("| `AI_Momentum_Studio_2026-12-17` (connector only, no download)") and "Still fifty tools" in wn[0] and "no new tool" in wn[0] and "Obsidian vault" in wn[0]

@@ -1,6 +1,6 @@
 # Studio File — Specification
 
-**Version 1.17 · 2026-12-22** (1.16 · 2026-12-14; 1.15 · 2026-12-10; 1.14 · 2026-12-07; 1.13 · 2026-11-21; 1.12 · 2026-11-21; 1.11 · 2026-11-15; 1.10 · 2026-11-15; 1.9 · 2026-11-14; 1.8 · 2026-11-13; 1.7 · 2026-11-11; 1.6 · 2026-10-28; 1.5 · 2026-10-17; 1.4 · 2026-10-16; 1.3 · 2026-10-14; 1.2 · 2026-10-14; 1.1 · 2026-09-30; 1.0 · 2026-08-26)
+**Version 1.18 · 2026-12-23** (1.17 · 2026-12-22; 1.16 · 2026-12-14; 1.15 · 2026-12-10; 1.14 · 2026-12-07; 1.13 · 2026-11-21; 1.12 · 2026-11-21; 1.11 · 2026-11-15; 1.10 · 2026-11-15; 1.9 · 2026-11-14; 1.8 · 2026-11-13; 1.7 · 2026-11-11; 1.6 · 2026-10-28; 1.5 · 2026-10-17; 1.4 · 2026-10-16; 1.3 · 2026-10-14; 1.2 · 2026-10-14; 1.1 · 2026-09-30; 1.0 · 2026-08-26)
 
 ## Why this exists
 
@@ -24,7 +24,7 @@ The Studio File moves that discipline into the skills. It is **one markdown docu
 | `shared/business-file-protocol.md` | The behavioral contract every skill embeds (read/write/conflict/size rules). |
 | `skills/*/references/business-file-{template,protocol}.md` | Per-skill embedded copies (skills are standalone installers; `build-skills.sh` syncs them from the canonical sources). |
 
-## Section registry (v1.17)
+## Section registry (v1.18)
 
 | § | Section | Written by | Requires |
 |---|---|---|---|
@@ -92,4 +92,6 @@ Version 1.16 adds three lines to §14, *YouTube engine*, *YouTube routine* and *
 
 Version 1.17 adds §27, *Cash & Margins*, shared by **Cash Check** (the cash lines: when it was checked, the lowest day, an average week, what is set aside for others, busy and slow months, what was agreed) and **Margin Check** (the margin lines: items costed, best earners, what costs more than it brings in, the shop before and after owner pay, price decisions). Each writes only its own lines and leaves the other's as they are. Results only: no account numbers, no transactions, no supplier prices, no names of customers or staff; the working files stay in `CashCheck/` and `MarginCheck/`. Older files simply lack it, and either session adds it the first time it has something to put there.
 
-The file carries `File version: 1.17` in its header (the spec version above). Additive changes (new sections, new fields) bump the minor version and require no migration. Skills treat unknown sections as opaque and preserve them byte-for-byte on rewrite — this is what lets a builder's file move safely between skill generations.
+Version 1.18 adds one line to §9, *Customer care* (where the `CustomerCare/` folder is, what may be offered without asking, who takes the hard ones, the channels, promises kept in the last 30 days), written by the **Customer Care** session. SOP Creator still owns the section, and each writes only its own lines. No customer, no message and no case ever goes in the file. Older files simply lack the line, and Customer Care adds it the first time it has something to put there.
+
+The file carries `File version: 1.18` in its header (the spec version above). Additive changes (new sections, new fields) bump the minor version and require no migration. Skills treat unknown sections as opaque and preserve them byte-for-byte on rewrite — this is what lets a builder's file move safely between skill generations.

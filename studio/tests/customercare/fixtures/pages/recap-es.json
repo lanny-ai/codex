@@ -1,0 +1,37 @@
+{
+  "kind": "recap",
+  "language": "es",
+  "business": "Riverbend Tile & Stone",
+  "contact": {
+    "name": "Dana",
+    "role": "está a cargo de tu trabajo",
+    "phone": "(512) 555-0142",
+    "text": true,
+    "hours": "Lunes a sábado, de 7 a.m. a 6 p.m."
+  },
+  "date": "2026-12-22",
+  "how": "call",
+  "with": "Dana",
+  "found": [
+    "Una loseta junto a la coladera está rota."
+  ],
+  "agreed": [
+    "Cambiamos esa loseta y no tocamos las demás."
+  ],
+  "we": [
+    {
+      "what": "Quitar la loseta rota y poner la nueva",
+      "by": "2026-12-29",
+      "who": "Luis"
+    },
+    {
+      "what": "Avisarte qué día se puede usar la regadera"
+    }
+  ],
+  "yours": [
+    {
+      "what": "Dejar las losetas de repuesto junto a la puerta",
+      "by": "2026-12-29"
+    }
+  ]
+}

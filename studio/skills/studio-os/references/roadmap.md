@@ -230,6 +230,7 @@ When routing, give the builder the exact words to start the session:
 - Cash Check (anytime) → "Check my cash" · "Will I run out of cash" · "Can I make payroll" · "Make my 13-week cash forecast" · "How did my cash forecast do"
 - Margin Check (anytime) → "Check my margins" · "Which items make money" · "What should I charge for this" · "Should I raise my prices" · "What does this cost me"
 - Bring Them Back (anytime) → "Bring them back" · "Win back past customers" · "Set up a customer reminder" · "Ask for referrals" · "Plan my seasonal promotions"
+- Customer Care (anytime) → "Answer this customer" · "Set up my customer care" · "Customer care today" · "Who is waiting on me" · "What did I promise" · "A customer is angry" · "Let me practice an angry customer"
 
 ## Themes with no tool yet
 

@@ -1,0 +1,53 @@
+{
+  "kind": "status",
+  "language": "es",
+  "business": "Riverbend Tile & Stone",
+  "contact": {
+    "name": "Dana",
+    "role": "está a cargo de tu trabajo",
+    "phone": "(512) 555-0142",
+    "text": true,
+    "hours": "Lunes a sábado, de 7 a.m. a 6 p.m."
+  },
+  "job": "El piso de tu cocina",
+  "updated": "2026-12-22 16:30",
+  "photo_permission": true,
+  "stages": [
+    {
+      "name": "Medidas tomadas",
+      "state": "done",
+      "date": "2026-12-09",
+      "photo": "photos/measured.jpg",
+      "caption": "La esquina baja está marcada en azul."
+    },
+    {
+      "name": "Piso viejo fuera",
+      "state": "done",
+      "date": "2026-12-18",
+      "was": "2026-12-16",
+      "why": "Había otra capa de vinil abajo.",
+      "photo": "photos/old-floor-out.jpg",
+      "caption": "Madera limpia y seca."
+    },
+    {
+      "name": "Colocando el piso",
+      "state": "now",
+      "date": "2026-12-23",
+      "photo": "photos/laying-tile.jpg",
+      "caption": "Lunes por la tarde. Empezamos en la ventana."
+    },
+    {
+      "name": "Lechada y sellador",
+      "state": "next",
+      "date": "2026-12-28",
+      "note": "El piso tiene que fraguar primero."
+    }
+  ],
+  "next": {
+    "what": "Ponemos la lechada, la dejamos secar toda la noche y luego la sellamos.",
+    "when": "2026-12-28 08:00"
+  },
+  "you": [
+    "Que nadie pise el piso nuevo hasta que te avisemos."
+  ]
+}

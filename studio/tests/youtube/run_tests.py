@@ -336,9 +336,9 @@ def guide_row(guide, start, flags=re.S | re.M):
 
 def counted_tests():
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("counted: 52 skills on disk, the YouTube Engine among them", len(skills) == 52 and SK in skills, len(skills))
+    check("counted: 52 skills on disk, the YouTube Engine among them", len(skills) == 53 and SK in skills, len(skills))
     guide = rd(ROOT / "connector/guide.html")
-    check("guide: n1 and n2 are 52, and the sections stat is 27", '<span id="n1">52</span>' in guide and '<b id="n2">52</b>' in guide
+    check("guide: n1 and n2 are 52, and the sections stat is 27", '<span id="n1">53</span>' in guide and '<b id="n2">53</b>' in guide
           and '<div class="stat"><b>27</b>' in guide)
     raw = guide_row(guide, r'\["clients","youtube-engine",')
     entry = json.loads(raw) if raw else []
@@ -373,11 +373,11 @@ def counted_tests():
     check("autopilot: the Needs you row names the YouTube Engine", "YouTube Engine" in row, row[-120:])
     proto = rd(ROOT / "shared/business-file-protocol.md")
     badp = [p.name for p in skills if not (p / "references/business-file-protocol.md").exists() or rd(p / "references/business-file-protocol.md") != proto]
-    check("protocol: 52 standalone sessions, and every skill's copy matches", "52 standalone sessions" in proto and not badp, badp[:5])
+    check("protocol: 53 standalone sessions, and every skill's copy matches", "53 standalone sessions" in proto and not badp, badp[:5])
     cl, sh = rd(ROOT / "rollout/universal/CLAUDE.md"), rd(ROOT / "rollout/universal/START-HERE.md")
-    check("CLAUDE.md: fifty-two skills and the list entry", "Fifty-two skills live in this folder" in cl
+    check("CLAUDE.md: fifty-three skills and the list entry", "Fifty-three skills live in this folder" in cl
           and "`studio-youtube-engine` (§14, §13, §8; folder `youtube/`)" in cl)
-    check("START-HERE: fifty-two skills, exactly twice", sh.count("fifty-two skills") == 2, sh.count("fifty-two skills"))
+    check("START-HERE: fifty-three skills, exactly twice", sh.count("fifty-three skills") == 2, sh.count("fifty-three skills"))
     stale = [str(p.relative_to(ROOT)) for p in (ROOT / "connector/guide.html", ROOT / "rollout/universal/CLAUDE.md", ROOT / "rollout/universal/START-HERE.md",
                                                 ROOT / "shared/business-file-protocol.md")
              if re.search(r"\b49 standalone|\bforty-nine skills\b|>49<", rd(p), re.I)]
@@ -3670,8 +3670,8 @@ def guide_list(guide, name):
 def registration_tests():
     guide = rd(ROOT / "connector/guide.html")
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("guide: last updated is the date of the newest release (2026-12-22, the money tools), in both places", 'const UPDATED = "2026-12-22"' in guide and '<b id="upd">Dec 22</b>' in guide)
-    check("guide: 52 tools and 27 sections", '<b id="n2">52</b>' in guide and '<div class="stat"><b>27</b>' in guide)
+    check("guide: last updated is the date of the newest release (2026-12-23, Customer Care), in both places", 'const UPDATED = "2026-12-23"' in guide and '<b id="upd">Dec 23</b>' in guide)
+    check("guide: 52 tools and 27 sections", '<b id="n2">53</b>' in guide and '<div class="stat"><b>27</b>' in guide)
     alike = guide_list(guide, "ALIKE")
     check("finder: the old video word group is unchanged, and one new group holds thumbnail, vlog and the Spanish word (the bare word channel is in none: it is not always YouTube)",
           ["video", "reel", "youtube", "film", "clip", "tiktok", "grabar", "filmar"] in alike and ["youtube", "thumbnail", "vlog", "miniatura"] in alike)
@@ -3748,7 +3748,7 @@ def registration_tests():
           and all("`studio-{}`".format(x) in bullet for x in ("youtube-engine", "video-director", "social-engine", "ad-studio")) and "by hand" in bullet
           and not DASH_CHARS.search(bullet) and not PROMISE.search(bullet), bullet[:120])
     srow = next((l for l in sh.splitlines() if l.startswith('| "{}"'.format(PHRASE))), "")
-    check("START-HERE: one row with the phrase, no dash and no promise, and still fifty-two skills twice", srow and sh.count("fifty-two skills") == 2
+    check("START-HERE: one row with the phrase, no dash and no promise, and still fifty-three skills twice", srow and sh.count("fifty-three skills") == 2
           and "you upload it yourself" in srow and "6 to 12 months" in srow and not DASH_CHARS.search(srow) and not ASCII_DASH.search(srow) and not PROMISE.search(srow), srow[:120])
     for doc in ("README.md", "rollout/BUILDER-README.md"):
         lines = [l for l in rd(ROOT / doc).splitlines() if l.startswith("| `{}` |".format(SLUG))]
@@ -3762,20 +3762,20 @@ def registration_tests():
     qrow = next((l for l in qs.splitlines() if "<td>YouTube Engine <em>(YouTube and Shorts)</em></td>" in l), "")
     check("Quick Start: one row with the phrase", qrow and '<span class="say">{}</span>'.format(PHRASE) in qrow and not DASH_CHARS.search(qrow) and not PROMISE.search(qrow), qrow[:120])
     rel = [l for l in rd(ROOT / "rollout/releases/README.md").splitlines() if l.startswith("| `AI_Momentum_Studio_")]
-    top = rel[4] if len(rel) > 4 else ""  # fifth since the money tools (2026-12-22); the vault step is second, Skydive mode (2026-12-16) third and the foundation release (2026-12-15) fourth
-    check("release: the fifth row is the YouTube Engine: fifty tools, connector only, no download, no zip", top.startswith(RELEASE_ROW) and "YouTube Engine (\"{}\")".format(PHRASE) in top
+    top = rel[5] if len(rel) > 5 else ""  # sixth since Customer Care (2026-12-23); the money tools, the vault step, Skydive mode and the foundation release sit above it
+    check("release: the sixth row is the YouTube Engine: fifty tools, connector only, no download, no zip", top.startswith(RELEASE_ROW) and "YouTube Engine (\"{}\")".format(PHRASE) in top
           and ".zip" not in top and "there is no new download" in top and "the 2026-11-21 download below is unchanged" in top, top[:120])
     check("release: the YouTube Engine row has no dash and no promise", top and not DASH_CHARS.search(top) and not ASCII_DASH.search(top) and not PROMISE.search(top))
     check("release notes: the export reader is tolerant and not confirmed against a real export, said plainly",
           "the export reader is tolerant and its column names are not confirmed against a real YouTube Studio export" in top and "typed numbers always work" in top)
     check("release notes: the GoHighLevel drafts are beta and not tested on a real account, test first, said plainly",
           "GoHighLevel drafts are in beta and were not tested on a real account: test first, with one video." in top)
-    check("release: the Command Day row is sixth, then the 2026-11-21 download", len(rel) > 6 and rel[5].startswith("| `AI_Momentum_Studio_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
-          and rel[6].startswith("| `AI_Momentum_Studio_2026-11-21.zip` | 2026-11-21 |"))
+    check("release: the Command Day row is seventh, then the 2026-11-21 download", len(rel) > 7 and rel[6].startswith("| `AI_Momentum_Studio_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
+          and rel[7].startswith("| `AI_Momentum_Studio_2026-11-21.zip` | 2026-11-21 |"))
     app = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md")
     new = app.whats_new().splitlines()
-    check("studio_whats_new: the newest four rows (the money tools, the vault step, Skydive mode, the foundation); never more than four", new[:4] == rel[:4] and len(new) == 4 and new[0].startswith("| `AI_Momentum_Studio_2026-12-22` (connector only, no download)")
-          and new[1].startswith("| `AI_Momentum_Studio_2026-12-17`") and top not in new, [l[:40] for l in new])
+    check("studio_whats_new: the newest four rows (Customer Care, the money tools, the vault step, Skydive mode); never more than four", new[:4] == rel[:4] and len(new) == 4 and new[0].startswith("| `AI_Momentum_Studio_2026-12-23` (connector only, no download)")
+          and new[1].startswith("| `AI_Momentum_Studio_2026-12-22`") and top not in new, [l[:40] for l in new])
     stale = [str(p.relative_to(ROOT)) for d in ("tests", "connector", "rollout", "shared", "skills/studio-os") for p in sorted((ROOT / d).rglob("*"))
              if p.is_file() and p.suffix in (".md", ".html", ".py", ".txt") and "releases" not in p.parts and p.name != "run_tests.py"
              and re.search(r"== 49\b|>49<|49 standalone|\bforty-nine skills\b", p.read_text(encoding="utf-8", errors="replace"), re.I)]

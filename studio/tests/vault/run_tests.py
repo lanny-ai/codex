@@ -204,20 +204,20 @@ def main():
                 check(f"own steps: {slug} lists nothing and says its own steps are the vault read", False, out)
                 break
         else:
-            check("own steps: Discovery Engine, Book Builder, Event Launcher, Website Design Studio, Second Brain and Source Watcher list nothing and say their own steps are the vault read",
-                  set(vm.OWN_STEPS) == {"discovery-engine", "book-builder", "event-launcher", "website-design-studio", "obsidian", "source-watcher"})
+            check("own steps: Discovery Engine, Book Builder, Event Launcher, Website Design Studio, Second Brain, Source Watcher and Customer Care list nothing and say their own steps are the vault read",
+                  set(vm.OWN_STEPS) == {"discovery-engine", "book-builder", "event-launcher", "website-design-studio", "obsidian", "source-watcher", "customer-care"})
         code, out = run("list", V, "--session", "os")
         check("the navigator opens no note", code == 0 and out.startswith("NO LOOK:") and "Discovery call" not in out)
         code, out = run("list", V, "--session", "no-such-session")
         check("an unknown session name is refused plainly", code != 0 and "Unknown session" in out)
 
-        # ---- all fifty-two sessions have topics, and they match the tools on disk and in the guide ---------
+        # ---- all fifty-three sessions have topics, and they match the tools on disk and in the guide ---------
         on_disk = {p.name.split("-", 1)[1] for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()}
         guide = (ROOT / "connector/guide.html").read_text(encoding="utf-8")
         block = guide.split("const TOOLS = [", 1)[1].split("\n];", 1)[0]
         guide_slugs = set(re.findall(r'^ \["[a-z]+","([a-z0-9-]+)",', block, re.M))
-        check("topics: every one of the fifty-two sessions is in the table, once, and nothing else", set(vm.TOPICS) == on_disk and len(on_disk) == 52, sorted(set(vm.TOPICS) ^ on_disk))
-        check("topics: the table matches the guide's tool list", set(vm.TOPICS) == guide_slugs and len(guide_slugs) == 52, sorted(set(vm.TOPICS) ^ guide_slugs))
+        check("topics: every one of the fifty-three sessions is in the table, once, and nothing else", set(vm.TOPICS) == on_disk and len(on_disk) == 53, sorted(set(vm.TOPICS) ^ on_disk))
+        check("topics: the table matches the guide's tool list", set(vm.TOPICS) == guide_slugs and len(guide_slugs) == 53, sorted(set(vm.TOPICS) ^ guide_slugs))
         check("topics: every session looks for at least two kinds of note, except the navigator, which looks for none and says why",
               all(len(v) >= 2 and len(v) == len(set(v)) for k, v in vm.TOPICS.items() if k not in vm.NO_LOOK) and vm.TOPICS["os"] == [] and set(vm.NO_LOOK) == {"os"})
         check("topics: every kind named exists, has a plain label and words to look for, and every kind is used", {k for v in vm.TOPICS.values() for k in v} == set(vm.KINDS)
@@ -226,7 +226,7 @@ def main():
               vm.TOPICS["sales-script"][:2] == ["calls", "objections"] and vm.TOPICS["proof-engine"][0] == "proof" and {"clients", "faq", "pages"} <= set(vm.TOPICS["offer-page-copy"])
               and {"calls", "clients"} <= set(vm.TOPICS["ideal-client-avatar"]))
         code, out = run("topics", "--markdown")
-        check("topics: the table in the reference is the script's own table, row for row", code == 0 and out.strip() in ref and out.count("\n| `") == 52, out[:200])
+        check("topics: the table in the reference is the script's own table, row for row", code == 0 and out.strip() in ref and out.count("\n| `") == 53, out[:200])
 
         # ---- the session note -------------------------------------------------------------------------
         N = tmp / "notes-vault"
@@ -292,9 +292,9 @@ def main():
         check("protocol: nothing about the vault leaves the computer", "no note, note name or count is ever sent to the connector" in sec and "carries nothing about the vault" in sec)
         check("protocol: it stays lean and points at the reference for the detail", len(sec) < 3600 and "references/vault-step.md" in sec, len(sec))
         copies = sorted((ROOT / "skills").glob("*/references/business-file-protocol.md"))
-        check("protocol: all fifty-two skills carry the same copy, with the vault section", len(copies) == 52 and all(c.read_bytes() == PROTO.read_bytes() for c in copies))
+        check("protocol: all fifty-three skills carry the same copy, with the vault section", len(copies) == 53 and all(c.read_bytes() == PROTO.read_bytes() for c in copies))
         check("protocol: the rest of it is as it was (the contract, the intake, the update, never lose what is there)", all(h in proto for h in (
-            "## The contract", "## Session start", "## During the session", "## Session end", "## Never lose what is there", "## Size discipline", "## Conflict rules")) and "52 standalone sessions" in proto)
+            "## The contract", "## Session start", "## During the session", "## Session end", "## Never lose what is there", "## Size discipline", "## Conflict rules")) and "53 standalone sessions" in proto)
 
         # ---- the reference ------------------------------------------------------------------------------
         check("reference: the consent question is written out in English and Spanish, and says exactly what has been looked at",

@@ -4643,13 +4643,13 @@ def finder():
 
 def registration_tests():
     on_disk = [p for p in (REPO / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("registration: the skill is in the repo and there are 52 skills", (REPO / "skills" / SLUG / "SKILL.md").is_file() and len(on_disk) == 52, len(on_disk))
+    check("registration: the skill is in the repo and there are 52 skills", (REPO / "skills" / SLUG / "SKILL.md").is_file() and len(on_disk) == 53, len(on_disk))
     guide = rd(REPO / "connector/guide.html")
     row = re.search(r'^ \["clients","social-engine",.*?\]\],$', guide, re.S | re.M)
     entry = json.loads(row.group(0).strip().rstrip(",")) if row else []
     check("guide: the Social Engine card in Get Clients, marked new, with its phrase and the count 52",
-          entry[:4] == ["clients", "social-engine", "Social Engine", PHRASE] and entry[6] == 1 and '<span id="n1">52</span>' in guide
-          and '<b id="n2">52</b>' in guide, entry[:4])
+          entry[:4] == ["clients", "social-engine", "Social Engine", PHRASE] and entry[6] == 1 and '<span id="n1">53</span>' in guide
+          and '<b id="n2">53</b>' in guide, entry[:4])
     more = entry[7] if len(entry) > 7 else []
     check("guide: the card's more things to say", all(x in more for x in ("Help me with my Instagram", "What should I post on Facebook?", "Write today's Instagram post",
                                                                           "Fix my Instagram bio", "What do I say to this DM?", "Help me in Facebook groups")), more)
@@ -4684,10 +4684,10 @@ def registration_tests():
     for doc in ("README.md", "rollout/BUILDER-README.md", "rollout/universal/CLAUDE.md"):
         check("{}: lists the skill".format(doc), "`{}`".format(SLUG) in rd(REPO / doc))
     cl = rd(REPO / "rollout/universal/CLAUDE.md")
-    check("universal CLAUDE.md: fifty-two skills and the Instagram and Facebook rule", "Fifty-two skills live in this folder" in cl
+    check("universal CLAUDE.md: fifty-three skills and the Instagram and Facebook rule", "Fifty-three skills live in this folder" in cl
           and "- **Instagram and Facebook:**" in cl and "ads go to `studio-ad-studio`" in cl)
     sh = rd(REPO / "rollout/universal/START-HERE.md")
-    check("START-HERE: fifty-two skills and the phrase", sh.count("fifty-two skills") == 2 and "forty-three" not in sh and '"{}"'.format(PHRASE) in sh)
+    check("START-HERE: fifty-three skills and the phrase", sh.count("fifty-three skills") == 2 and "forty-three" not in sh and '"{}"'.format(PHRASE) in sh)
     check("Quick Start: the phrase", '<span class="say">{}</span>'.format(PHRASE) in rd(REPO / "rollout/AI_Momentum_Studio_Quick_Start.html"))
     check("Brand Kit kit file: a Social Engine row", "| **Social Engine** |" in rd(REPO / "skills/studio-brand-kit/references/kit-file.md"))
     rel = next((x for x in rd(REPO / "rollout/releases/README.md").splitlines() if x.startswith("| `AI_Momentum_Studio_2026-11-21.zip`")), "")
@@ -4709,7 +4709,7 @@ def registration_tests():
           and "Version 1.14 adds three lines to §14" in spec and "Social Engine (the three Social lines)" in spec
           and re.search(r"`File version: 1\.1[4-9]`", spec) is not None and "Version 1.13 adds one field to §22" in spec)
     proto = rd(REPO / "shared/business-file-protocol.md")
-    check("protocol: 52 standalone sessions, and every copy matches", "52 standalone sessions" in proto
+    check("protocol: 53 standalone sessions, and every copy matches", "53 standalone sessions" in proto
           and all(rd(p / "references/business-file-protocol.md") == proto for p in on_disk))
     media = re.search(r'^MEDIA_SKILLS="([^"]*)"', rd(REPO / "build-skills.sh"), re.M)
     check("build-skills.sh: the skill carries the shared media files", media and SLUG in media.group(1).split())

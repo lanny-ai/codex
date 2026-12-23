@@ -756,8 +756,8 @@ def main():
           not any("LinkedIn and search work" in rd(p) for p in ("connector/guide.html", "connector/start.html", "rollout/BUILDER-README.md", "rollout/releases/README.md", "README.md",
                                                                 "skills/studio-os/references/roadmap.md")))
     check("wired: the roadmap names it and its phrases", "studio-autopilot" in rd("skills/studio-os/references/roadmap.md") and '"Run autopilot"' in rd("skills/studio-os/references/roadmap.md"))
-    check("wired: the protocol counts fifty-two sessions", "52 standalone sessions" in proto)
-    check("wired: there are fifty-two skills on disk", len(on_disk) == 52, len(on_disk))
+    check("wired: the protocol counts fifty-three sessions", "53 standalone sessions" in proto)
+    check("wired: there are fifty-three skills on disk", len(on_disk) == 53, len(on_disk))
     check("wired: the builder README and the repo README list it", "studio-autopilot" in rd("rollout/BUILDER-README.md") and "studio-autopilot" in rd("README.md"))
 
     print(f"\n{sum(RESULTS)}/{len(RESULTS)} checks passed")

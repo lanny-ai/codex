@@ -1,0 +1,19 @@
+{
+  "kind": "showme",
+  "language": "en",
+  "business": "Riverbend Tile & Stone",
+  "of": "the heater",
+  "danger": "gas",
+  "emergency": {
+    "name": "Gas company",
+    "phone": "(512) 555-0100"
+  },
+  "contact": {
+    "name": "Dana",
+    "role": "runs your job",
+    "phone": "(512) 555-0142",
+    "text": true,
+    "email": "dana@riverbendtile.example",
+    "hours": "Monday to Saturday, 7 AM to 6 PM"
+  }
+}
