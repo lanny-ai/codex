@@ -1,0 +1,23 @@
+{
+  "kind": "showme",
+  "language": "en",
+  "business": "Riverbend Tile & Stone",
+  "subject": "machine",
+  "of": "the heater under your floor",
+  "danger": "water",
+  "emergency": {
+    "name": "City utility line",
+    "phone": "(512) 555-0100"
+  },
+  "send": {
+    "email": "photos@riverbendtile.example"
+  },
+  "contact": {
+    "name": "Dana",
+    "role": "runs your job",
+    "phone": "(512) 555-0142",
+    "text": false,
+    "email": "dana@riverbendtile.example",
+    "hours": "Monday to Saturday, 7 AM to 6 PM"
+  }
+}

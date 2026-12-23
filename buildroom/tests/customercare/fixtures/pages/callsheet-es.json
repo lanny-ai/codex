@@ -1,0 +1,30 @@
+{
+  "kind": "callsheet",
+  "language": "es",
+  "business": "Riverbend Tile & Stone",
+  "contact": {
+    "name": "Dana",
+    "role": "está a cargo de tu trabajo",
+    "phone": "(512) 555-0142",
+    "text": true,
+    "hours": "Lunes a sábado, de 7 a.m. a 6 p.m."
+  },
+  "who": "Marcos R.",
+  "phone": "(512) 555-0188",
+  "about": "Piso de la cocina",
+  "timeline": [
+    {
+      "when": "2026-12-16",
+      "what": "El equipo no llegó y nadie le avisó."
+    },
+    {
+      "when": "2026-12-18",
+      "what": "Empezamos dos días tarde."
+    }
+  ],
+  "said": [
+    "Falté dos días al trabajo por esto."
+  ],
+  "first": "Marcos, soy Dana. Faltaste dos días al trabajo por nosotros y ni llegamos ni avisamos. Fue nuestro error.",
+  "ask": "¿Qué necesitas usar primero en la cocina?"
+}

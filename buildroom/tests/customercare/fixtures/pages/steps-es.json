@@ -1,0 +1,38 @@
+{
+  "kind": "steps",
+  "language": "es",
+  "business": "Riverbend Tile & Stone",
+  "contact": {
+    "name": "Dana",
+    "role": "está a cargo de tu trabajo",
+    "phone": "(512) 555-0142",
+    "text": true,
+    "hours": "Lunes a sábado, de 7 a.m. a 6 p.m."
+  },
+  "title": "Sella la lechada",
+  "need": [
+    "La botella que te dejamos",
+    "Dos toallas limpias"
+  ],
+  "steps": [
+    {
+      "say": "Barre el piso y pásale un trapo con agua.",
+      "photo": "photos/sweep.jpg",
+      "alt": "Una escoba sobre el piso"
+    },
+    {
+      "say": "Pon una gota de agua. Si se absorbe, le falta sellador.",
+      "photo": "photos/drop-test.jpg",
+      "alt": "Una gota de agua sobre la lechada"
+    },
+    {
+      "say": "Pasa el sellador con la brocha por cada línea.",
+      "photo": "photos/brush.jpg",
+      "alt": "Una brocha sobre la lechada"
+    },
+    {
+      "say": "No lo pises hasta mañana."
+    }
+  ],
+  "photo_permission": true
+}

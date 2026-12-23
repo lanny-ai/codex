@@ -1,0 +1,32 @@
+{
+  "kind": "showme",
+  "language": "en",
+  "business": "Riverbend Tile & Stone",
+  "title": "Show us the cracked tile",
+  "subject": "surface",
+  "of": "the shower wall",
+  "shots": [
+    {
+      "show": "whole"
+    },
+    {
+      "show": "close",
+      "say": "Move in until the crack fills the screen. Tap the screen so it is sharp."
+    },
+    {
+      "show": "area"
+    }
+  ],
+  "send": {
+    "reply": true,
+    "email": "photos@riverbendtile.example"
+  },
+  "contact": {
+    "name": "Dana",
+    "role": "looks at every photo",
+    "phone": "(512) 555-0142",
+    "text": true,
+    "email": "dana@riverbendtile.example",
+    "hours": "Monday to Saturday, 7 AM to 6 PM"
+  }
+}

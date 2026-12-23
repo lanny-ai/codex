@@ -7,7 +7,7 @@ note after. It runs on the member's computer, reads nothing aloud and sends noth
         [--max N] [--exclude NAME ...] [--names-only] [--today YYYY-MM-DD] [--json]
   vault_notes.py note   [FOLDER] --session SLUG --summary "one line" [--made FILE ...] [--drew-on NOTE ...]
         [--sections "§5" ...] [--title "..."] [--date YYYY-MM-DD]      write one session note in memory/
-  vault_notes.py topics [--markdown]                   what each of the 52 sessions looks for
+  vault_notes.py topics [--markdown]                   what each of the 53 sessions looks for
 
 What `list` touches: every folder VAULT.md or --exclude puts off limits is never entered. For the notes that are
 left in standing permission mode it reads the file name, the folder, the date, the front matter at the top (tags, type, title, date) and the
@@ -162,7 +162,7 @@ KINDS = {
     "local": ("services, hours, seasons and customer notes", r"services?\b|hours|season|holiday|customer|regulars?\b|visit|appointment"),
 }
 
-# What each of the 52 sessions looks for, from the inputs its own instructions name. Most useful kind first.
+# What each of the 53 sessions looks for, from the inputs its own instructions name. Most useful kind first.
 TOPICS = {
     "ad-studio": ["ads", "proof", "offers", "clients"],
     "agent-forge": ["sops", "ideas"],
@@ -181,6 +181,7 @@ TOPICS = {
     "compass": ["values", "voice", "decisions"],
     "continuity": ["ideas", "decisions"],
     "copy-engine": ["voice", "emails", "proof", "pages"],
+    "customer-care": ["faq", "sops", "local", "emails", "offers"],
     "decision-machine": ["emails", "objections", "faq", "proof"],
     "discovery-engine": ["offers", "clients", "proof", "voice", "calls", "positioning"],
     "event-launcher": ["events", "proof", "emails", "numbers"],
@@ -219,6 +220,7 @@ TOPICS = {
 }
 # Sessions with vault steps of their own: those steps are the vault read, so this script lists nothing for them.
 OWN_STEPS = {
+    "customer-care": "its Truth Report asks once, by name, what it may read",
     "discovery-engine": "its own inventory and scope agreement (discover.py inventory)",
     "book-builder": "its own source scan (book_plan.py source scan), with the member choosing each note",
     "event-launcher": "its own read of past launch notes (launch_tracker.py obsidian-read) and its own write-back",

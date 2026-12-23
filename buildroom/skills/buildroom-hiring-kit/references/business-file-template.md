@@ -4,7 +4,7 @@ _One file. Every Build Room session reads it before asking you anything, and upd
 
 **Owner:** [your name]
 **Business:** [business name]
-**File version:** 1.17
+**File version:** 1.18
 **Last updated:** [YYYY-MM-DD] by [session name]
 
 > **How to use this file:** Leave it in your Build Room folder. Each session reads it, skips every question it already answers, saves its changes here and tells you what changed. You can edit anything by hand at any time — your edits win.
@@ -156,6 +156,7 @@ _Built by: SOP Creator session · Requires: §1_
 - **Automation candidates** (process · go / no-go / partial · stage: mapped / evals / shadow / approve-each / autonomous):
   - —
 - **Full Operations Pack:** [filename or link]
+- **Customer care** (folder · may be offered without asking · who takes the hard ones · channels · promises kept, last 30 days):
 
 ---
 

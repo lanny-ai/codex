@@ -144,6 +144,7 @@ TOOLS = [
     ("local-presence-audit", "Local Presence Audit", "Audit a local business", "needs_you", "it starts from a business that you choose, and what only its owner can tell you"),
     ("never-miss-a-lead", "Never Miss a Lead", "Never miss a lead", "needs_you", "it starts from who replies to a new inquiry and by when, which only the owner can say"),
     ("bring-them-back", "Bring Them Back", "Bring them back", "needs_you", "it starts from a customer list only you hold, and why those people can be contacted"),
+    ("customer-care", "Customer Care", "Set up my customer care", "needs_you", "it is built from how you really decided past cases, which only you can tell it"),
     ("cash-check", "Cash Check", "Check my cash", "needs_you", "it needs your bank balance and your bills, which only you can give"),
     ("margin-check", "Margin Check", "Check my margins", "needs_you", "it needs what you pay for what you sell, which only you know"),
     ("idea-lab", "Idea Lab", "Find me a business idea", "needs_you", "it starts from what you have seen and people only you can talk to, and the tests are yours to run"),

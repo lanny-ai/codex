@@ -1,0 +1,33 @@
+{
+  "kind": "showme",
+  "language": "es",
+  "business": "Riverbend Tile & Stone",
+  "contact": {
+    "name": "Dana",
+    "role": "está a cargo de tu trabajo",
+    "phone": "(512) 555-0142",
+    "text": true,
+    "hours": "Lunes a sábado, de 7 a.m. a 6 p.m."
+  },
+  "title": "Muéstranos la fuga",
+  "subject": "machine",
+  "of": "tu lavadora",
+  "shots": [
+    {
+      "show": "whole"
+    },
+    {
+      "show": "close"
+    },
+    {
+      "show": "label"
+    },
+    {
+      "show": "video"
+    }
+  ],
+  "send": {
+    "reply": true,
+    "upload": "https://riverbendtile.example/fotos"
+  }
+}

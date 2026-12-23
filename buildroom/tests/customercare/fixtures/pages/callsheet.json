@@ -1,0 +1,61 @@
+{
+  "kind": "callsheet",
+  "language": "en",
+  "business": "Riverbend Tile & Stone",
+  "who": "Marcus R.",
+  "phone": "(512) 555-0188",
+  "about": "Kitchen floor, second missed day",
+  "timeline": [
+    {
+      "when": "2026-12-14",
+      "what": "Told him we would start Wednesday at 8."
+    },
+    {
+      "when": "2026-12-16",
+      "what": "Crew stuck on another job. Nobody called him."
+    },
+    {
+      "when": "2026-12-17",
+      "what": "He called at noon and left a message."
+    },
+    {
+      "when": "2026-12-18",
+      "what": "We started, two days late."
+    },
+    {
+      "when": "2026-12-21",
+      "what": "Text from him at 7 AM: no crew, no word."
+    }
+  ],
+  "said": [
+    "I took two days off work for this and nobody even called me.",
+    "I just want to know when I get my kitchen back."
+  ],
+  "promised": [
+    {
+      "what": "Start on December 16",
+      "by": "2026-12-16",
+      "state": "missed"
+    },
+    {
+      "what": "Kitchen usable for New Year's Eve",
+      "by": "2026-12-30",
+      "state": "open"
+    }
+  ],
+  "offer": [
+    "A $150 credit on the final bill",
+    "A Saturday crew, at our cost"
+  ],
+  "first": "Marcus, this is Dana. You took two days off for us and we did not show up or call. That was our mistake.",
+  "avoid": [
+    "We were really busy.",
+    "I understand how you feel.",
+    "It should be done soon."
+  ],
+  "ask": "What do you need working in that kitchen first?",
+  "contact": {
+    "name": "Dana",
+    "phone": "(512) 555-0142"
+  }
+}

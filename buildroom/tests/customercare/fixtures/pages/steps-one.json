@@ -1,0 +1,14 @@
+{
+  "kind": "steps",
+  "business": "Riverbend Tile & Stone",
+  "title": "Turn off the underfloor heating",
+  "steps": [
+    {
+      "say": "Hold the round button for five seconds."
+    }
+  ],
+  "contact": {
+    "phone": "+44 20 7946 0958"
+  },
+  "country": "GB"
+}

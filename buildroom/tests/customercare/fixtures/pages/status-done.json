@@ -1,0 +1,28 @@
+{
+  "kind": "status",
+  "business": "Riverbend Tile & Stone",
+  "job": "Your kitchen floor",
+  "updated": "2026-12-01 12:00",
+  "contact": {
+    "name": "Dana",
+    "phone": "(512) 555-0142"
+  },
+  "stages": [
+    {
+      "name": "Old floor out",
+      "state": "done",
+      "date": "2026-11-20"
+    },
+    {
+      "name": "Tile",
+      "state": "done"
+    },
+    {
+      "name": "Grout and seal",
+      "state": "done",
+      "date": "2026-12-01",
+      "photo": "photos/wipe.jpg",
+      "caption": "The finished floor."
+    }
+  ]
+}
