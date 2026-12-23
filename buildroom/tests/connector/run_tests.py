@@ -393,14 +393,13 @@ def main():
               and "stay on your own computer" not in gh + sh and "nunca recibe tu Business File ni tus borradores" in gh + sh
               and all(k_ in ("at", "member", "tool", "skill", "outcome", "event", "step", "run", "conv", "fix", "look", "kinds", "numbers")
                       for l_ in log.read_text().splitlines() for k_ in json.loads(l_)), privacy)
-        check("guide: one date in plain words, no release jargon", "RELEASE" not in gh and "Latest release" not in gh and "Última versión" not in gh and "This page was last updated" in gh
-              and "this page was last updated, 2026" in gh)
+        check("guide: one date in plain words, no release jargon", "RELEASE" not in gh and "Latest release" not in gh and "Última versión" not in gh and "This page was last updated" in gh)
         check("guide and join: the paid plan is a requirement stated before the steps, not the last line of the page",
               -1 < gh.find('id="need"') < gh.find('class="steps"') and "Claude needs a paid plan to add a connector." in gh.split('class="steps"')[0]
               and "You need Claude on a paid plan" not in gh and jpage("en").find('id="need"') < jpage("en").find('id="formcard"')
               and "the room code from your host" in jpage("en") and "Claude needs a paid plan to add a connector." in jpage("en"))
         check("phones: the setup is said to be for a computer, and the keyboard hint is only for keyboards", 'class="phone"' in gh and 'class="phone"' in sh and "phone" in jpage("en")
-              and "Do the setup on your computer. You can read along here." in gh + sh + jpage("en") and '<span class="kbdhint"> Press <kbd>/</kbd>' in gh and ".touch .kbdhint{display:none}" in gh)
+              and "Do the setup on your computer. You can read along here." in gh + sh + jpage("en") and 'data-i18n="kbdh">Press <kbd>/</kbd>' in gh and ".touch .kbdhint{display:none}" in gh)
         # ---- the vault step: carried by the connector, and nothing about a vault is ever sent to it ----
         ins = server.INSTRUCTIONS
         check("instructions: in an Obsidian vault the assistant reads VAULT.md and follows the protocol's vault section; with no vault it says nothing",
@@ -532,30 +531,37 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const G='file://'+process.argv[2];const out={errs:[]};
 for(const w of [1280,390]){const c=await b.newContext({viewport:{width:w,height:844}});const p=await c.newPage();p.on('pageerror',e=>out.errs.push(String(e)));
  await p.goto(G);const o=out[w]={};const vis=s=>p.$eval(s,e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0);
- o.doors=await p.$$eval('.door',d=>d.map(x=>x.getAttribute('href')));o.jump=await p.$$eval('.jump a',d=>d.map(x=>x.getAttribute('href')));
- o.list=await p.$eval('#tools',e=>e.classList.contains('list'));o.whyHidden=!(await vis('#os .row.why'));
+ o.doors=await p.$$eval('.door',d=>d.map(x=>x.getAttribute('href')||x.querySelector('.say').dataset.say));
+ o.closed=await p.$$eval('.fold',f=>f.map(x=>[x.querySelector('h2 button').getAttribute('aria-expanded'),x.querySelector('.body').checkVisibility({contentVisibilityAuto:true})&&x.querySelector('.body').getBoundingClientRect().height>0,document.getElementById(x.querySelector('h2 button').getAttribute('aria-controls'))===x.querySelector('.body')]));
+ o.tall=await p.evaluate(()=>document.documentElement.scrollHeight/innerHeight);o.searchTop=await p.$eval('#q',e=>e.getBoundingClientRect().bottom);
+ await p.focus('#clients h2 button');await p.keyboard.press('Enter');o.keyOpen=await vis('#leadgen');o.onlyOne=await p.$$eval('.fold.open',f=>f.map(x=>x.id));
+ await p.fill('#q','reviews');await p.fill('#q','');o.areaStays=await p.$eval('#clients',e=>e.classList.contains('open'));
+ await p.keyboard.press('Escape');await p.focus('#clients h2 button');await p.keyboard.press('Space');o.keyShut=await p.$$eval('.fold.open',f=>f.length);
+ o.found=await p.evaluate(()=>{const e=document.querySelector('#think .body');if(e.getAttribute('hidden')!=='until-found')return 'attr '+e.getAttribute('hidden');e.dispatchEvent(new Event('beforematch',{bubbles:true}));return document.querySelector('#think').classList.contains('open')&&!e.hasAttribute('hidden');});
+ await p.click('#openall');o.allOpen=(await p.$$eval('#tools .fold.open',f=>f.length))+':'+(await p.$$eval('#tools .card',c=>c.filter(x=>x.getBoundingClientRect().height>0).length))+':'+await p.$eval('#openall',e=>e.textContent);
+ await p.click('#openall');o.allShut=(await p.$$eval('#tools .fold.open',f=>f.length))+':'+await p.$eval('#openall',e=>e.textContent);
+ o.picks=[];for(const x of await p.$$eval('.pick',e=>e.map(y=>y.textContent))){await p.click('.pick:text-is("'+x+'")');o.picks.push([x,await p.$eval('#tools .card',e=>e.id),await vis('#picks')]);await p.fill('#q','');}
+ await p.click('#openall');o.jump=await p.$$eval('.jump a',d=>d.map(x=>x.getAttribute('href')));
+ o.whyHidden=!(await vis('#os .row.why'));
  await p.click('#os .toggle');o.opened=await vis('#os .row.why')&&await p.$eval('#os .toggle',e=>e.getAttribute('aria-expanded'))==='true';
  await p.fill('#q','reviews');await p.fill('#q','');o.staysOpen=await p.$eval('#os',e=>e.classList.contains('open'));
- o.counts=await p.$$eval('.chip',c=>c.map(x=>x.dataset.n).join(','));
- o.chipCats=await p.$$eval('.chip',c=>c.map(x=>x.dataset.cat+':'+x.dataset.n));o.cats=await p.$$eval('#tools .cat',c=>c.map(x=>x.id));
+ o.counts=await p.$$eval('#tools .fold',f=>f.map(x=>[x.id,x.querySelector('.num').firstChild.textContent,x.querySelectorAll('.card').length,(x.querySelector('.num b')||{textContent:''}).textContent,x.querySelectorAll('.badge').length]));o.cats=await p.$$eval('#tools .cat',c=>c.map(x=>x.id));
  o.fIds=await p.$$eval('#foundation .card',c=>c.map(x=>x.id));
  o.one=await p.$$eval('#tools .onego',e=>e.map(x=>[x.closest('.cat').id,x.querySelector('.say').dataset.say,x.querySelector('p').textContent,x.querySelector('.say').tagName]));
  o.oneFirst=await p.evaluate(()=>{const b=document.querySelector('#foundation .onego').getBoundingClientRect(),c=document.querySelector('#foundation .card').getBoundingClientRect();return b.height>0&&b.bottom<=c.top&&b.right<=innerWidth;});
  await c.grantPermissions(['clipboard-read','clipboard-write']);await p.click('#foundation .onego .say');await p.waitForTimeout(200);
  o.copied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));o.copiedMark=await p.$eval('#foundation .onego .say',e=>e.classList.contains('done')+':'+e.querySelector('small').textContent);
- await p.click('.chip[data-cat=new]');o.oneNew=await p.$$eval('#tools .onego',e=>e.length);
- await p.click('.chip[data-cat=foundation]');o.oneOnly=(await p.$$eval('#tools .onego',e=>e.length))+':'+(await p.$$eval('#tools .card',e=>e.length));await p.click('.chip[data-cat=all]');
  await p.click('#view [data-view=az]');o.az=await p.$$eval('#tools .card h3',h=>h.map(x=>x.firstChild.textContent));o.oneAz=await p.$$eval('#tools .onego',e=>e.length);
- await p.click('#view [data-view=cards]');o.cards=!(await p.$eval('#tools',e=>e.classList.contains('list')))&&await vis('#os .row.why');o.oneCards=await vis('#foundation .onego .say');
- await p.reload();o.viewKept=await p.$eval('#view [data-view=cards]',e=>e.getAttribute('aria-pressed'));
+ await p.reload();o.viewKept=await p.$eval('#view [data-view=az]',e=>e.getAttribute('aria-pressed'));
+ await p.evaluate(()=>localStorage.setItem('buildroom-view','cards'));await p.reload();o.oldView=await p.$eval('#view [data-view=list]',e=>e.getAttribute('aria-pressed'));
  await p.click('#view [data-view=list]');
  await p.evaluate(()=>scrollTo(0,0));await p.keyboard.press('/');o.slash=await p.evaluate(()=>document.activeElement.id);
  await p.keyboard.type('zz');await p.keyboard.press('Escape');o.esc=await p.$eval('#q',e=>e.value);
- await p.click('.door[href="#find"]');o.doorFocus=await p.evaluate(()=>document.activeElement.id);
- await p.click('#hide-setup');o.hidden=!(await vis('#setup'))&&!(await vis('#example'))&&!(await vis('.doors'))&&await vis('#setup-slim');o.startCat=await vis('#start');
- await p.reload();o.hiddenKept=!(await vis('#setup'));
- await p.click('.jump a[href="#example"]');o.shownByLink=await vis('#example');
- await p.click('#hide-setup');await p.click('#show-setup');o.shown=await vis('#setup');
+ await p.click('.jump a[href="#find"]');o.doorFocus=await p.evaluate(()=>document.activeElement.id);
+ await p.evaluate(()=>scrollTo(0,0));o.setupShut=await p.$eval('#setup .fold',e=>!e.classList.contains('open'));await p.click('.door.first');
+ o.setupOpen=await p.$eval('#setup .fold',e=>{const r=e.getBoundingClientRect(),b=document.querySelector('.bar').getBoundingClientRect();return e.classList.contains('open')&&r.top>=b.bottom-1&&r.top<innerHeight/2;});
+ await p.evaluate(()=>scrollTo(0,0));await p.click('.jump a[href="#example"]');o.shownByLink=await vis('#example .steps')&&await p.$eval('#example .fold',e=>e.classList.contains('open'));
+ await p.goto(G+'#convert');await p.waitForTimeout(300);o.areaLink=await p.$eval('#convert',e=>e.classList.contains('open')&&e.getBoundingClientRect().top<innerHeight/2);
  await p.goto(G+'#youtube-engine');await p.waitForTimeout(900);
  o.deep=await p.$eval('#youtube-engine',e=>{const r=e.getBoundingClientRect(),bar=document.querySelector('.bar').getBoundingClientRect();return e.classList.contains('open')&&r.top>=bar.bottom-1&&r.top<innerHeight;});
  await p.goto(G+'?q=facebook%20ads');o.q=await p.$$eval('#tools .card',c=>c[0]&&c[0].id);
@@ -572,30 +578,39 @@ console.log(JSON.stringify(out));await b.close();})();
             check("navigation: no script error", o.get("errs") == [], (o.get("errs"), r.stderr[-300:]))
             for w in ("1280", "390"):
                 n = o.get(w, {})
-                check(f"navigation at {w}: two doors (new here, already set up) and jump links to setup, example, finder and tools",
-                      n.get("doors") == ["#setup", "#find"] and n.get("jump") == ["#setup", "#example", "#find", "#tools", "#skydive-panel"], n)
+                check(f"navigation at {w}: two doors (new here goes to the setup, already set up gives the one thing to say) and jump links to the finder, setup and example",
+                      n.get("doors") == ["#setup", "What should I work on next?"] and n.get("jump") == ["#find", "#setup", "#example", "#skydive-panel"], n)
+                check(f"navigation at {w}: every section starts closed (six areas, the setup, the example), and the button names what it opens",
+                      n.get("closed") == [["false", False, True]] * 8, n.get("closed"))
+                check(f"navigation at {w}: closed, the whole page is a few screens, and the search box is on the first one",
+                      n.get("tall", 99) < (3.2 if w == "1280" else 4.6) and (n.get("searchTop", 9999) <= 844 or w == "390"), (n.get("tall"), n.get("searchTop")))
+                check(f"navigation at {w}: a section opens and closes from the keyboard without touching the others, and stays open after a search",
+                      n.get("keyOpen") and n.get("onlyOne") == ["clients"] and n.get("areaStays") and n.get("keyShut") == 0, {k: n.get(k) for k in ("keyOpen", "onlyOne", "areaStays", "keyShut")})
+                check(f"navigation at {w}: the browser's own Find reaches a closed section and opens it", n.get("found") is True, n.get("found"))
+                check(f"navigation at {w}: one button opens every area and closes them again", n.get("allOpen") == f"6:{len(slugs)}:Close all" and n.get("allShut") == "0:Open all", (n.get("allOpen"), n.get("allShut")))
+                check(f"navigation at {w}: each suggested search leads to the right tool, and the suggestions step aside for the answers",
+                      n.get("picks") == [["get more clients", "leadgen", False], ["answer an unhappy customer", "customer-care", False], ["follow up on a quote", "os", False], ["hire help", "hiring-kit", False], ["I run a shop", "local-presence-audit", False]], n.get("picks"))
                 check(f"navigation at {w}: the list shows one line per tool, a row opens for the rest and stays open after a search",
-                      n.get("list") and n.get("whyHidden") and n.get("opened") and n.get("staysOpen"), n)
+                      n.get("whyHidden") and n.get("opened") and n.get("staysOpen"), n)
                 az = n.get("az") or []
-                check(f"navigation at {w}: area buttons carry counts, A to Z sorts every tool by name, full cards show everything, and the view is remembered",
-                      n.get("counts", "").split(",")[0] == str(len(slugs)) and sum(int(x) for x in n.get("counts", "0").split(",")[2:]) == len(slugs)
-                      and len(az) == len(slugs) and az == sorted(az, key=str.casefold) and n.get("cards") and n.get("viewKept") == "true", n)
-                check(f"navigation at {w}: the foundation is the first area, with its six tools in order and its own area button",
-                      n.get("cats", [])[:2] == ["foundation", "start"] and n.get("fIds") == ["discovery-engine", "ideal-client-avatar", "positioning-messaging", "signature-offer", "compass", "brand-kit"]
-                      and n.get("chipCats", [])[:4] == [f"all:{len(slugs)}", n.get("chipCats", ["", ""])[1], "foundation:6", "start:5"], n)
+                cn = n.get("counts") or []
+                check(f"navigation at {w}: each area says how many tools it holds and how many are new, A to Z sorts every tool by name, and the view is remembered (a view that is gone falls back to the areas)",
+                      len(cn) == 6 and sum(x[2] for x in cn) == len(slugs) and all(x[1] == f"{x[2]} tools" and x[3] == (f"{x[4]} new" if x[4] else "") for x in cn) and 0 < sum(x[4] for x in cn) <= 8
+                      and len(az) == len(slugs) and az == sorted(az, key=str.casefold) and n.get("viewKept") == "true" and n.get("oldView") == "true", n)
+                check(f"navigation at {w}: the foundation is the first area, with its six tools in order",
+                      n.get("cats", [])[:2] == ["foundation", "start"] and n.get("fIds") == ["discovery-engine", "ideal-client-avatar", "positioning-messaging", "signature-offer", "compass", "brand-kit"], n)
                 check(f"navigation at {w}: one command sits under the foundation heading, above its tools, as a button that copies the words",
                       n.get("one") == [["foundation", "Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review. It needs Cowork, Claude Code or Codex, because it saves its work in a folder.", "BUTTON"]]
                       and n.get("oneFirst") and n.get("copied") == "Build my foundation" and n.get("copiedMark") == "true:Copied", {k: n.get(k) for k in ("one", "oneFirst", "copied", "copiedMark")})
-                check(f"navigation at {w}: the command shows in the list, in full cards and when its own area is picked; not in A to Z or under New",
-                      n.get("oneCards") is True and n.get("oneOnly") == "1:6" and n.get("oneAz") == 0 and n.get("oneNew") == 0, {k: n.get(k) for k in ("oneCards", "oneOnly", "oneAz", "oneNew")})
+                check(f"navigation at {w}: the command does not show in A to Z", n.get("oneAz") == 0, n.get("oneAz"))
                 check(f"navigation at {w}: the print sheet has the command on one line under the foundation heading",
                       n.get("onePrint") == ["Build your foundation", True, "One command for all of it: “Build my foundation”. Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review. It needs Cowork, Claude Code or Codex, because it saves its work in a folder.", True, 1], n.get("onePrint"))
                 check(f"navigation at {w}: the print sheet lists the foundation in the same order, positioning before the offer",
                       n.get("printRows") == ["Discovery Engine", "Ideal Client Avatar", "Positioning & Messaging", "Signature Offer", "Compass", "Brand Kit"], n.get("printRows"))
-                check(f"navigation at {w}: / puts the cursor in the search box, Escape clears it, and the second door does the same",
+                check(f"navigation at {w}: / puts the cursor in the search box, Escape clears it, and the Find a tool link does the same",
                       n.get("slash") == "q" and n.get("esc") == "" and n.get("doorFocus") == "q", n)
-                check(f"navigation at {w}: someone set up can put the steps and example away, it is remembered, and a link or the button brings them back",
-                      n.get("hidden") and n.get("startCat") and n.get("hiddenKept") and n.get("shownByLink") and n.get("shown"), n)
+                check(f"navigation at {w}: the setup and the example wait closed below the tools, and a link to either one, or to an area, opens it in view",
+                      n.get("setupShut") and n.get("setupOpen") and n.get("shownByLink") and n.get("areaLink"), n)
                 check(f"navigation at {w}: a link to one tool opens it below the search bar, ?q= fills the search, nothing scrolls sideways, and the print sheet has none of it",
                       n.get("deep") and n.get("q") == "ad-studio" and n.get("scroll") is False and n.get("print"), n)
             # ---- English and Spanish: a switch at the top of the guide and the Start Here page, remembered between them
@@ -614,12 +629,12 @@ out.enCards=await cards();
 await p.focus('#lang button[data-lang=es]');await p.keyboard.press('Enter');
 out.es=await snap();out.esCards=await cards();
 out.esBits=await p.evaluate(()=>({pdf:document.querySelector('#pdf').innerText.trim(),h1:document.querySelector('h1').innerText,h2:[...document.querySelectorAll('.h2')].map(h=>h.textContent),
-  chips:[...document.querySelectorAll('.chip')].map(c=>c.textContent),groups:[...document.querySelectorAll('#tools .cat h2')].map(h=>h.textContent),hint:document.querySelector('#hintsay .say').dataset.say,
+  chips:[...document.querySelectorAll('.pick')].map(c=>c.textContent),groups:[...document.querySelectorAll('#tools .cat h2')].map(h=>h.textContent),hint:document.querySelector('#hintsay .say').dataset.say,
   foot:document.querySelector('footer h4').textContent,start:document.querySelector('a.btn.gold').getAttribute('href'),count:document.querySelector('#count').textContent,
   print:document.querySelector('#ptable h2').textContent,missing:I18N.filter(x=>!ES[x.key]).map(x=>x.key),
   one:[...document.querySelectorAll('#tools .onego')].map(x=>[x.closest('.cat').id,x.querySelector('.say').dataset.say,x.querySelector('p').textContent,x.querySelector('.tag').textContent,x.querySelector('.say small').textContent]),
   onePrint:[...document.querySelectorAll('#ptable .onego-print')].map(x=>x.textContent),auto:document.querySelector('#autopilot .say').dataset.say+'|'+document.querySelector('#autopilot dd').textContent}));
-await ctx.grantPermissions(['clipboard-read','clipboard-write']);await p.click('#foundation .onego .say');await p.waitForTimeout(200);out.esCopied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));
+await ctx.grantPermissions(['clipboard-read','clipboard-write']);await p.click('#foundation h2 button');await p.click('#foundation .onego .say');await p.waitForTimeout(200);out.esCopied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));
 await p.fill('#q','construye mi base');out.esAsk=await p.$$eval('#matches .onego .say',e=>e.map(x=>x.dataset.say));await p.fill('#q','');
 for(const q of JSON.parse(process.argv[4])){await p.fill('#q',q);out.q[q]=await p.$$eval('#tools .card',c=>c.map(x=>x.id).slice(0,3));}
 await p.fill('#q','zzzqqq');out.esEmpty=await p.$eval('#emptysay .say',e=>e.dataset.say);await p.fill('#q','');
@@ -661,8 +676,8 @@ console.log(JSON.stringify(out));await b.close();})();
             check("language: Spanish by keyboard sets lang, title, description and the search box", es.get("lang") == "es" and es.get("pressed") == "en:false es:true"
                   and es.get("title", "").startswith("Guía de inicio rápido") and es.get("desc", "").startswith("Todas las herramientas") and es.get("ph", "").startswith("Describe lo que necesitas"), {k: es.get(k) for k in ("lang", "title", "ph")})
             check("language: the header, hero, sections, buttons, groups, footer and print sheet read in Spanish", eb.get("pdf") == "Exportar como PDF" and "Una sola conexión" in eb.get("h1", "")
-                  and eb.get("h2") == ["Empieza en tres pasos", "Mira lo que obtienes"] and eb.get("chips", [])[:4] == ["Todas", "Nuevas", "Construye tu base", "Empieza a construir"] and eb.get("groups", [])[:3] == ["Construye tu base", "Empieza a construir", "Consigue clientes"]
-                  and eb.get("hint") == "Encuéntrame una herramienta para" and eb.get("foot") == "Lo que Build Room OS hace y lo que no hace" and eb.get("count") == f"{len(slugs)} herramientas"
+                  and eb.get("h2") == ["Empieza en tres pasos", "Mira lo que obtienes"] and eb.get("chips") == ["conseguir más clientes", "contestar a un cliente molesto", "dar seguimiento a una cotización", "contratar ayuda", "tengo una tienda"] and eb.get("groups", [])[:3] == ["Construye tu base", "Empieza a construir", "Consigue clientes"]
+                  and eb.get("hint") == "Encuéntrame una herramienta para" and eb.get("foot") == "Lo que Build Room OS hace y lo que no hace" and eb.get("count") == ""
                   and eb.get("print") == "Construye tu base" and eb.get("missing") == [] and "Export as PDF" not in es.get("text", "") and "What it does" not in es.get("text", ""), eb)
             es_line = "Hace todo esto de una sola vez: primero investiga, luego unas pocas preguntas para llenar los vacíos, y después tu cliente ideal, tu posicionamiento y tu oferta para que los revises. Necesita Cowork, Claude Code o Codex, porque guarda su trabajo en una carpeta."
             check("language: the foundation command reads in Spanish under its heading, copies the Spanish words, shows above a Spanish search for it, and is on the print sheet",
@@ -715,11 +730,11 @@ await c.grantPermissions(['clipboard-read','clipboard-write']);await p.click('[d
 await p.goto(K+'#offer-page-copy');await p.waitForTimeout(300);out.deep=await p.$eval('#offer-page-copy',e=>{const r=e.getBoundingClientRect();return r.top>=-2&&r.top<innerHeight/2;});
 out.deepType=await p.$eval('#offer-page-copy dd.type',e=>e.textContent);
 // the guide, never switched on
-await p.goto(G);
-out.off={lines:await p.$$eval('.skyline',e=>e.length),open:await p.$eval('#skydive-panel',e=>e.open),inner:await shown('#skydive-panel .in'),pill:await shown('#sky-pill'),slim:await shown('#sky-slim'),
+await p.goto(G);await p.click('#openall');await p.click('#setup h2 button');
+out.off={lines:await p.$$eval('.skyline',e=>e.length),open:await p.$eval('#skydive-panel',e=>e.open),inner:await shown('#skydive-panel .in'),pill:await shown('#sky-pill'),
   said:(await p.evaluate(()=>document.body.innerText)).split('Skydive').length-1,summary:await p.$eval('#skydive-panel summary',e=>e.textContent),sw:await p.$eval('#sky-switch',e=>e.getAttribute('aria-checked'))};
 const snap=()=>p.evaluate(()=>({html:document.body.innerHTML,text:document.body.innerText,h:document.querySelector('#tools').getBoundingClientRect().height,bar:document.querySelector('.bar').offsetHeight}));
-const before=await snap();
+await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(200);const before=await snap();
 await p.click('#skydive-panel summary');out.opened={open:await p.$eval('#skydive-panel',e=>e.open),say:await p.$eval('#skysay .say',e=>e.dataset.say),link:await p.$eval('#skydive-panel a',e=>e.getAttribute('href')),
   text:await p.$eval('#skydive-panel',e=>e.innerText)};
 await p.click('#skysay .say');await p.waitForTimeout(150);out.installCopied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));await p.waitForTimeout(1700);
@@ -730,20 +745,18 @@ out.on={sw:await p.$eval('#sky-switch',e=>e.getAttribute('aria-checked')),cards:
   says:await p.$$eval('#tools .card .skyline .say',e=>e.map(x=>[x.closest('.card').id,x.closest('.card').querySelector('h3').firstChild.textContent,x.dataset.say])),
   first:await p.$$eval('#tools .card',e=>e.every(x=>x.querySelector('.say')&&!x.querySelector('.say').closest('.skyline'))),pill:await shown('#sky-pill'),pillText:await p.$eval('#sky-pill',e=>e.textContent)};
 await p.click('#tools .card .skyline .say');await p.waitForTimeout(150);out.lineCopied=await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'ERR '+e));await p.waitForTimeout(1700);
-await p.click('#view [data-view=cards]');out.onCards=await shown('#tools .skyline');await p.click('#view [data-view=az]');out.onAz=await p.$$eval('#tools .skyline',e=>e.length);await p.click('#view [data-view=list]');
+await p.click('#view [data-view=az]');out.onAz=await p.$$eval('#tools .skyline',e=>e.length);await p.click('#view [data-view=list]');
 await p.fill('#q','reviews');out.onSearch=await p.$$eval('#tools .card',e=>e.length&&e.every(x=>x.querySelectorAll('.skyline').length===1));await p.fill('#q','');
 await p.reload();out.kept=await p.$$eval('#tools .skyline',e=>e.length);
 await p.click('#lang button[data-lang=es]');out.es={say:await p.$eval('#offer-page-copy .skyline .say',e=>e.dataset.say),what:await p.$eval('#offer-page-copy .skyline a',e=>e.textContent+'|'+e.getAttribute('href')),
   one:await p.$eval('#tools .onego .skyline .say',e=>e.dataset.say),pill:await p.$eval('#sky-pill',e=>e.textContent),panel:await p.$eval('#skydive-panel summary',e=>e.textContent),link:await p.$eval('#skydive-panel a',e=>e.getAttribute('href')),
   missing:I18Nmissing=await p.evaluate(()=>I18N.filter(x=>!ES[x.key]).map(x=>x.key)),tMissing:await p.evaluate(()=>Object.keys(T.en).filter(k=>!(k in T.es)))};
 await p.click('#lang button[data-lang=en]');
-await p.click('#hide-setup');out.hid={slim:await shown('#sky-slim'),slimText:await p.$eval('#sky-slim',e=>e.textContent),panel:await shown('#skydive-panel')};
-await p.click('#sky-slim');out.hid.off=await p.$$eval('#tools .skyline',e=>e.length);out.hid.text2=await p.$eval('#sky-slim',e=>e.textContent);
-await p.click('#sky-slim');out.hid.on=await p.$$eval('#tools .skyline',e=>e.length);
+out.hid={panel:await shown('#skydive-panel')};
 await p.click('#sky-pill');out.hid.pillOff=(await p.$$eval('#tools .skyline',e=>e.length))+':'+(await shown('#sky-pill'));
-await p.click('#show-setup');
+await p.click('#openall');await p.click('#setup h2 button');
 // switched off again, and the panel closed: the page is what it was before anyone touched the switch
-await p.$eval('#skydive-panel',e=>{e.open=false;});await p.evaluate(()=>scrollTo(0,0));
+await p.$eval('#skydive-panel',e=>{e.open=false;});await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(200);
 const after=await snap();out.restored={html:after.html===before.html,text:after.text===before.text,h:after.h===before.h,bar:after.bar===before.bar};
 await p.reload();out.offKept=await p.$$eval('.skyline',e=>e.length);
 const c2=await b.newContext({viewport:{width:1280,height:900},userAgent:MAC});const p2=await c2.newPage();await p2.goto(G+'?skydive=1');
@@ -758,10 +771,10 @@ out.layout={};
 for(const w of [390,1280])for(const l of ['en','es']){const cx=await b.newContext({viewport:{width:w,height:844},userAgent:MAC});const pg=await cx.newPage();pg.on('pageerror',e=>out.errs.push(String(e)));
   const wide=()=>pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
   const spill=()=>pg.evaluate(()=>[...document.querySelectorAll('.skyline,.skyline .say,.skyline a,#skydive-panel .in>*,#sky-pill')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.left<-1||r.right>innerWidth+1);}).length);
-  await pg.goto(G+'?skydive=1&lang='+l);await pg.click('#skydive-panel summary');const o=out.layout[l+' '+w]={list:await wide(),spill:await spill(),lines:await pg.$$eval('#tools .skyline',e=>e.filter(x=>x.getClientRects().length).length)};
+  await pg.goto(G+'?skydive=1&lang='+l);await pg.click('#openall');await pg.click('#setup h2 button');await pg.click('#skydive-panel summary');const o=out.layout[l+' '+w]={list:await wide(),spill:await spill(),lines:await pg.$$eval('#tools .skyline',e=>e.filter(x=>x.getClientRects().length).length)};
   await pg.click('#os .toggle');o.openRow=await pg.$eval('#os',e=>{const k=e.querySelector('.skyline').getBoundingClientRect(),d=e.querySelector('dl').getBoundingClientRect();return k.height>0&&k.top>=d.bottom-1;});
   o.noOverlap=await pg.$$eval('#tools .card',cs=>cs.every(x=>{const k=x.querySelector('.skyline').getBoundingClientRect();return [...x.children].filter(y=>!y.classList.contains('skyline')&&y.getClientRects().length).every(y=>{const r=y.getBoundingClientRect();return r.bottom<=k.top+1||r.top>=k.bottom-1||r.right<=k.left+1||r.left>=k.right-1;});}));
-  await pg.click('#view [data-view=cards]');o.cards=await wide();o.spill2=await spill();await pg.click('#hide-setup');o.hidden=await wide();
+  await pg.click('#view [data-view=az]');o.az=await wide();o.spill2=await spill();
   await pg.goto(K+'?lang='+l);o.sky=await wide();o.skyTop=await pg.evaluate(()=>{const r=e=>e.getBoundingClientRect(),t=r(document.querySelector('#lang'));return t.width>0&&t.right<=innerWidth&&![...document.querySelectorAll('.top>*:not(#lang)')].some(e=>{const q=r(e);return q.left<t.right&&t.left<q.right&&q.top<t.bottom&&t.top<q.bottom;});});
   await pg.goto(S+'?lang='+l);await pg.click('#skydive summary');o.start=await wide();await cx.close();}
 console.log(JSON.stringify(out));await b.close();})();
@@ -785,7 +798,7 @@ console.log(JSON.stringify(out));await b.close();})();
             check("skydive page: a link to one tool lands on that tool's part, with the phrase to type", o.get("deep") is True and o.get("deepType") == "Write my offer page", (o.get("deep"), o.get("deepType")))
             f = o.get("off", {})
             check("guide, Skydive never switched on: no Skydive line anywhere, the panel is closed with its contents hidden, and the only mentions on the page are the panel's one heading and the link to it at the top",
-                  f.get("lines") == 0 and f.get("open") is False and f.get("inner") == 0 and f.get("pill") == 0 and f.get("slim") == 0 and f.get("said") == 2 and f.get("sw") == "false"
+                  f.get("lines") == 0 and f.get("open") is False and f.get("inner") == 0 and f.get("pill") == 0 and f.get("said") == 2 and f.get("sw") == "false"
                   and f.get("summary") == "Have Skydive in ChatGPT? Let it do the setup for you.", f)
             op = o.get("opened", {})
             check("guide: the opened panel says who can use it, the sentence to say, what stays with the member, how to stop it, and links to the Skydive page",
@@ -801,16 +814,15 @@ console.log(JSON.stringify(out));await b.close();})();
                   and n.get("one") == [["Open guide.aimomentumlabs.com/skydive, find “Build my foundation”, and run it with me.", "/skydive#foundation"]] and "foundation" in k_ids, [x for x in links if x[1] != f"/skydive#{x[0]}" or x[0] not in k_ids][:4])
             check("guide: each Skydive line is a sentence to say that names the tool, and it copies", len(says) == len(slugs) and all(sy == f"Open guide.aimomentumlabs.com/skydive, find “{nm}”, and run it with me." for _, nm, sy in says)
                   and o.get("lineCopied") == (says[0][2] if says else None), says[:2])
-            check("guide: the lines show in full cards, A to Z and search results, and the choice is remembered", o.get("onCards") == len(slugs) + 1 and o.get("onAz") == len(slugs) and o.get("onSearch") is True and o.get("kept") == len(slugs) + 1,
-                  {k: o.get(k) for k in ("onCards", "onAz", "onSearch", "kept")})
+            check("guide: the lines show in A to Z and in search results, and the choice is remembered", o.get("onAz") == len(slugs) and o.get("onSearch") is True and o.get("kept") == len(slugs) + 1,
+                  {k: o.get(k) for k in ("onAz", "onSearch", "kept")})
             e = o.get("es", {})
             check("guide in Spanish: the Skydive lines, the panel and the switch read in Spanish, every key is translated, and the link keeps the language",
                   e.get("say") == "Abre guide.aimomentumlabs.com/skydive, busca “Offer Page Copy” y ejecútalo conmigo." and e.get("what") == "Qué hace Skydive en esta|/skydive?lang=es#offer-page-copy"
                   and e.get("one") == "Abre guide.aimomentumlabs.com/skydive, busca “Build my foundation” y ejecútalo conmigo." and e.get("pill", "").startswith("Frases de Skydive: activadas")
                   and e.get("panel") == "¿Tienes Skydive en ChatGPT? Deja que haga la configuración por ti." and e.get("link") == "/skydive?lang=es" and e.get("missing") == [] and e.get("tMissing") == [], e)
             hd = o.get("hid", {})
-            check("guide: with the setup put away the switch is still within reach, beside Show them, and the pill in the search bar turns the lines off",
-                  hd.get("slim") == 1 and hd.get("slimText") == "Hide Skydive lines" and hd.get("panel") == 0 and hd.get("off") == 0 and hd.get("text2") == "Show Skydive lines" and hd.get("on") == len(slugs) + 1 and hd.get("pillOff") == "0:0", hd)
+            check("guide: with the setup closed, the pill in the search bar still turns the lines off", hd.get("panel") == 0 and hd.get("pillOff") == "0:0", hd)
             check("guide: switched off again, the page is exactly what it was before: the same words, the same markup, the same height, and it stays off",
                   o.get("restored") == {"html": True, "text": True, "h": True, "bar": True} and o.get("offKept") == 0, o.get("restored"))
             check("guide: ?skydive=1 turns the lines on without opening the panel, and a link to the panel opens it", o.get("url") == {"lines": len(slugs) + 1, "sw": "true", "open": False} and o.get("hash") is True, (o.get("url"), o.get("hash")))
@@ -819,8 +831,8 @@ console.log(JSON.stringify(out));await b.close();})();
                   st.get("open") is False and st.get("inner") == 0 and st.get("summary") == "Have Skydive in ChatGPT? Let it do these steps for you." and st.get("opened") == 1
                   and st.get("copied") == "Open guide.aimomentumlabs.com/skydive, read it, and set up Build Room OS for me." and st.get("link") == "/skydive", st)
             lay = o.get("layout", {})
-            check("skydive layout: at 390 and 1280 px, in English and Spanish, nothing scrolls sideways on the guide (list, full cards, setup hidden), the start page or the Skydive page with the mode on",
-                  len(lay) == 4 and all(not v[k] for v in lay.values() for k in ("list", "cards", "hidden", "sky", "start")) and all(v["spill"] == 0 and v["spill2"] == 0 and v["skyTop"] for v in lay.values()), lay)
+            check("skydive layout: at 390 and 1280 px, in English and Spanish, nothing scrolls sideways on the guide (areas open, A to Z), the start page or the Skydive page with the mode on",
+                  len(lay) == 4 and all(not v[k] for v in lay.values() for k in ("list", "az", "sky", "start")) and all(v["spill"] == 0 and v["spill2"] == 0 and v["skyTop"] for v in lay.values()), lay)
             check("skydive layout: every Skydive line shows, sits below the rest of an opened row, and overlaps nothing in its card", lay and all(v["lines"] == len(slugs) + 1 and v["openRow"] and v["noOverlap"] for v in lay.values()),
                   {k: (v.get("lines"), v.get("openRow"), v.get("noOverlap")) for k, v in lay.items()})
         for bad in ("../skills", "buildroom-os/../x", "nope", "", None):
@@ -1816,11 +1828,11 @@ const UA={windows:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 
   iphone:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
   unknown:'SomeBrowser/1.0'};
 for(const [k,ua] of Object.entries(UA)){const c=await b.newContext({viewport:{width:1280,height:900},userAgent:ua});const p=await c.newPage();p.on('pageerror',e=>out.errs.push(String(e)));
-  await p.goto(B+'/guide');const vis=s=>p.$eval(s,e=>getComputedStyle(e).display!=='none'&&e.getClientRects().length>0);
+  await p.goto(B+'/guide#setup');const vis=s=>p.$eval(s,e=>getComputedStyle(e).display!=='none'&&e.getClientRects().length>0);
   out.ua[k]={panel:await vis('#skydive-panel'),jump:await vis('.jump a.skyj')};await p.goto(B+'/start');out.ua[k].start=await vis('#skydive');await c.close();}
 for(const t of ['touch','desk']){const c=await b.newContext(t==='touch'?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:900}});const p=await c.newPage();
   const vis=s=>p.$eval(s,e=>getComputedStyle(e).display!=='none'&&e.getClientRects().length>0);
-  await p.goto(B+'/guide');out.touch[t]={guide:await vis('#setup .phone'),kbd:await vis('.kbdhint')};await p.goto(B+'/start');out.touch[t].start=await vis('.lede .phone');
+  await p.goto(B+'/guide#setup');out.touch[t]={guide:await vis('#setup .phone'),kbd:await vis('.kbdhint')};await p.goto(B+'/start');out.touch[t].start=await vis('.lede .phone');
   await p.goto(B+'/guide?lang=es');out.phoneEs=await p.$eval('#setup .phone',e=>e.textContent);out.phEs=await p.$eval('#q',e=>e.placeholder);
   await p.goto(B+'/start?lang=es');out.phoneEsStart=await p.$eval('.lede .phone',e=>e.textContent);
   await p.goto(B+'/join');out.touch[t].join=await vis('.phone');await c.close();}

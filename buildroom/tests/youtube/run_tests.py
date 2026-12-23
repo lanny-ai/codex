@@ -338,8 +338,7 @@ def counted_tests():
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
     check("counted: 52 skills on disk, the YouTube Engine among them", len(skills) == 53 and SK in skills, len(skills))
     guide = rd(ROOT / "connector/guide.html")
-    check("guide: n1 and n2 are 52, and the sections stat is 27", '<span id="n1">53</span>' in guide and '<b id="n2">53</b>' in guide
-          and '<div class="stat"><b>27</b>' in guide)
+    check("guide: the headline count is the number of tools", '<span id="n1">53</span>' in guide)
     raw = guide_row(guide, r'\["clients","youtube-engine",')
     entry = json.loads(raw) if raw else []
     check("guide: the YouTube Engine card in Get Clients, marked new, with its phrase",
@@ -353,9 +352,6 @@ def counted_tests():
           all(x in card for x in ("You upload every video yourself", "GoHighLevel drafts are in beta", "6 to 12 months", "The Video Director makes the video")))
     order = re.findall(r'^ \["clients","([a-z-]+)",', guide, re.M)
     check("guide: the card sits right after the Social Engine", "social-engine" in order and order[order.index("social-engine") + 1:][:1] == ["youtube-engine"], order)
-    for slug in ("social-engine", "command-day"):
-        other = guide_row(guide, r'\["[a-z]+","' + slug + '",')
-        check("guide: {} keeps its new mark".format(slug), other and json.loads(other)[6] == 1)
     es_raw = re.search(r'^ "youtube-engine": (\[.*?\]\]),$', guide, re.S | re.M)
     es = json.loads(es_raw.group(1)) if es_raw else []
     check("guide: the Spanish entry has four parts and ten phrases, as many as the English card",
@@ -3656,7 +3652,7 @@ for (const [lang, qs] of [['en', JSON.parse(process.argv[3])], ['es', JSON.parse
   await p.goto('file://'+process.argv[2]+'?lang='+lang);
   for (const q of qs) { await p.fill('#q', q); out[lang+':'+q] = await p.$$eval('#tools .card', c => c.map(x => x.id).slice(0, 3)); }
 }
-out.upd = await p.$eval('#upd', e => e.textContent);
+out.upd = await p.$eval('#foot', e => e.textContent);
 out.errs=errs;console.log(JSON.stringify(out));await b.close();})();
 """
 RELEASE_ROW = "| `BuildRoom_OS_2026-12-14` (connector only, no download) | 2026-12-14 | Fifty tools on the connector."
@@ -3670,8 +3666,7 @@ def guide_list(guide, name):
 def registration_tests():
     guide = rd(ROOT / "connector/guide.html")
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("guide: last updated is the date of the newest release (2026-12-23, Customer Care), in both places", 'const UPDATED = "2026-12-23"' in guide and '<b id="upd">Dec 23</b>' in guide)
-    check("guide: 52 tools and 27 sections", '<b id="n2">53</b>' in guide and '<div class="stat"><b>27</b>' in guide)
+    check("guide: last updated is the date of the newest release (2026-12-23, Customer Care)", 'const UPDATED = "2026-12-23"' in guide)
     alike = guide_list(guide, "ALIKE")
     check("finder: the old video word group is unchanged, and one new group holds thumbnail, vlog and the Spanish word (the bare word channel is in none: it is not always YouTube)",
           ["video", "reel", "youtube", "film", "clip", "tiktok", "grabar", "filmar"] in alike and ["youtube", "thumbnail", "vlog", "miniatura"] in alike)
@@ -3716,7 +3711,7 @@ def registration_tests():
         except (ValueError, IndexError):
             o = {}
         check("guide page: the finder runs with no script error, so every rule compiles in JavaScript", o.get("errs") == [], r.stderr[-300:])
-        check("guide page: the last updated date shows", "Dec" in str(o.get("upd")) or "dic" in str(o.get("upd")).lower(), o.get("upd"))
+        check("guide page: the last updated date shows", str(o.get("upd")).endswith("23 de diciembre de 2026."), o.get("upd"))
         for need in FIND_FIRST:
             check("guide page: {!r} puts the YouTube Engine first".format(need), o.get("en:" + need, [None])[:1] == ["youtube-engine"], o.get("en:" + need))
         for need in FIND_FIRST_ES:
