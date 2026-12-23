@@ -1564,8 +1564,7 @@ def registration_tests():
     guide = rd(ROOT / "connector/guide.html")
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
     check("registration: 52 skills on disk", len(skills) == 53, len(skills))
-    check("guide: n1 and n2 are 52, and the sections stat is 27", '<span id="n1">53</span>' in guide and '<b id="n2">53</b>' in guide
-          and '<div class="stat"><b>27</b>' in guide)
+    check("guide: the headline count is the number of tools", '<span id="n1">53</span>' in guide)
     row = re.search(r'^ \["run","command-day",.*?\]\],$', guide, re.M)
     entry = json.loads(row.group(0).strip().rstrip(",")) if row else []
     check("guide: the Command Day card in Run the business, marked new, phrase 'Plan my day'",

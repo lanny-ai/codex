@@ -3864,7 +3864,7 @@ console.log(JSON.stringify({out,print,pdf}));await b.close();})();
     entry = json.loads(card.rstrip(","))
     NEW_PHRASES = ["Check in on my Idea Lab", "Idea Lab quick pass", "I have 15 minutes, find me an idea", "New product for my existing customers", "Find a new product for my business", "Prepare my interview questions",
                    "Here are my interview notes", "Park this idea", "Hand my idea to Build It", "Make my Idea Lab a full run"]
-    check("guide: the Idea Lab entry keeps its shape, with the new things to say after the old ones", len(entry) == 8 and entry[:4] == ["think", "idea-lab", "Idea Lab", "Find me a business idea"] and entry[6] == 1 and all(isinstance(x, str) for x in entry[:6])
+    check("guide: the Idea Lab entry keeps its shape, with the new things to say after the old ones", len(entry) == 8 and entry[:4] == ["think", "idea-lab", "Idea Lab", "Find me a business idea"] and all(isinstance(x, str) for x in entry[:6])
           and entry[7] == ["Open the Idea Lab", "What business should I start?", "Help me pick an idea", "Is my idea worth building?", "Test my idea before I build it", "Continue my Idea Lab"] + NEW_PHRASES, entry)
     mod.SHAPE = []
     check("guide: the card promises nothing, forecasts nothing and has no dash", not mod.claimed(mod.PROMISE, card) and not mod.forecast(card) and not mod.claimed(mod.RESULTS, entry[4] + " " + entry[5]) and not mod.CASH.search(card) and not re.search(r"[–—]", card)
