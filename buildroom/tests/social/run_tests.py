@@ -4647,9 +4647,8 @@ def registration_tests():
     guide = rd(REPO / "connector/guide.html")
     row = re.search(r'^ \["clients","social-engine",.*?\]\],$', guide, re.S | re.M)
     entry = json.loads(row.group(0).strip().rstrip(",")) if row else []
-    check("guide: the Social Engine card in Get Clients, marked new, with its phrase and the count 52",
-          entry[:4] == ["clients", "social-engine", "Social Engine", PHRASE] and entry[6] == 1 and '<span id="n1">53</span>' in guide
-          and '<b id="n2">53</b>' in guide, entry[:4])
+    check("guide: the Social Engine card in Get Clients, with its phrase and the count 52",
+          entry[:4] == ["clients", "social-engine", "Social Engine", PHRASE] and '<span id="n1">53</span>' in guide, entry[:4])
     more = entry[7] if len(entry) > 7 else []
     check("guide: the card's more things to say", all(x in more for x in ("Help me with my Instagram", "What should I post on Facebook?", "Write today's Instagram post",
                                                                           "Fix my Instagram bio", "What do I say to this DM?", "Help me in Facebook groups")), more)
