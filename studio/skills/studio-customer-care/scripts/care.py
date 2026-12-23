@@ -7,6 +7,7 @@
   care.py hold WORK --who Dan --when "today by 4 pm" [--also "stop the payment"] [--fact "..."]     the safe holding line for a red message, ready to send
   care.py moment late-job                                                how to handle one hard moment
   care.py check WORK                                                     the gate for work/<id>/reply.json: SEND IT or NOT YET, and what the owner checks first
+  care.py log WORK [--sent FILE | --as-written]                          after it went: keeps it with the names out (care_learn.py learns from it). --sent: the words that really went, if the owner changed any
   care.py log WORK [--fixed yes|no] [--cause "..."] [--cost 40] [--undo]  after it was sent: files the promises and the case
   care.py promises [keep|drop FILE | add --what "..." --who Dan --by 2026-12-26]     care.py cards [due]     what is owed; the answers and rules, and what is wrong with them
   care.py keep "Do you haul away old tile?" --answer "..." --by Dan      care.py approve answers/x.md --by Dan     an answer the owner just gave, or just said yes to
@@ -499,7 +500,7 @@ def footer(text="", lang="en", theme=None):
     """The last line. A page for customers carries the business's name and never AI Momentum Studio's."""
     return f'<footer>{E(" ".join(x for x in (text, theme["name"] if theme and theme.get("kit") else WORDS[lang]["made"]) if x))}</footer>'
 # END page look
-VERSION = "1.0"
+VERSION = "1.1"
 if book.VERSION != VERSION:
     sys.exit("care.py and care_book.py are from different versions. Save every script of this session again.")
 FOLDERS = ("answers", "rules", "promises", "cases", "truth", "replay", "work")
@@ -546,7 +547,7 @@ def sentences(s):
 
 def spanish(s):
     w = re.findall(r"[a-záéíóúñü]+", str(s or "").lower())
-    es = sum(x in {"el", "la", "los", "las", "de", "que", "y", "en", "un", "una", "por", "para", "con", "no", "mi", "su", "me", "es", "está", "pero", "hola", "gracias", "cuando", "como", "usted", "quiero", "tengo", "necesito", "llegó", "ya"} for x in w)
+    es = sum(x in {"el", "la", "los", "las", "de", "que", "y", "en", "un", "una", "por", "para", "con", "mi", "su", "es", "está", "pero", "hola", "gracias", "cuando", "como", "usted", "quiero", "tengo", "necesito", "llegó", "ya"} for x in w)
     en = sum(x in {"the", "and", "you", "to", "of", "is", "it", "my", "for", "was", "that", "we", "i", "your", "have", "this", "not", "are", "with", "please"} for x in w)
     return es > en
 
@@ -691,7 +692,7 @@ def note(p):
             out[key] = (out[key] if isinstance(out[key], list) else []) + [un((item[1] or item[2]).strip())]
         elif kv:
             key, v = kv[1].strip(), kv[2].strip()
-            out[key] = [un(x.strip()) for x in re.findall(r'"[^"]*"|\'[^\']*\'|[^,\[\]]+', v[1:-1]) if x.strip()] if v[:1] == "[" and v[-1:] == "]" else un(v)
+            out[key] = [un(x.strip()) for x in re.findall(r'\s*(?:"[^"]*"|\'[^\']*\'|[^,\[\]]+)', v[1:-1]) if x.strip()] if v[:1] == "[" and v[-1:] == "]" else un(v)
     return out, m[2].strip()
 
 
@@ -766,7 +767,8 @@ def find(patterns, text):
 
 def heat(text):
     """0 calm to 3 very upset. A rough guide, from the words and the way they are typed."""
-    n = len(re.findall(book.ANGRY, text, I)) + len(re.findall(r"!{2,}|\?!|\?{2,}", text)) + 2 * bool(re.search(r"(?:\b[A-Z]{2,}\b[ ,.!\n]+){3,}", text + "\n")) + bool(re.search(r"\b(?!COVID|HVAC)[A-Z]{5,}\b", text)) + bool(re.search("[\U0001F615\U0001F61E\U0001F620\U0001F621\U0001F624\U0001F62C\U0001F644\U0001F926\U0001F92C\U0001F494\U0001F44E\u2639]", text)) + 2 * bool(find(book.RED["abuse"][4], text))
+    kind = re.sub(r"\b(?:sorry|thanks?|thank you|please|pls+|yay|love|great|awesome|excited|congrat\w*|gracias|perd[oó]n|por favor|feliz)\b[^.!?\n]{0,24}!+", " ", text, flags=I)        # sorry!! is not shouting
+    n = len(re.findall(book.ANGRY, text, I)) + len(re.findall(r"!{2,}|\?!|\?{2,}", kind)) + 2 * bool(re.search(r"(?:\b[A-Z]{2,}\b[ ,.!\n]+){3,}", text + "\n")) + bool(re.search(r"\b(?!COVID|HVAC)[A-Z]{5,}\b", text)) + bool(re.search("[\U0001F615\U0001F61E\U0001F620\U0001F621\U0001F624\U0001F62C\U0001F644\U0001F926\U0001F92C\U0001F494\U0001F44E\u2639]", text)) + 2 * bool(find(book.RED["abuse"][4], text))
     return 0 if not n else 1 if n == 1 else 2 if n < 4 else 3
 
 
@@ -814,11 +816,22 @@ def wants(text):
     return [x for x in sentences(text) if x.endswith("?") or re.search(book.WANTS, x, I)]
 
 
+VAGUE_WORDS = set(words("much extra cost costs price fee fees charge total same time last again okay possible included happen work problem cuesta costo precio cobran igual vez incluido"))
+
+
+def surely(n, text):
+    """Safe to call covered without a person thinking about it: every telling word they used is in the card."""
+    m = n["m"]
+    has = set(words(" ".join([str(m.get("question") or m.get("when") or m.get("name") or ""), str(m.get("topic") or ""), n["body"]] + list(m.get("also_asked") or []))))
+    return answers_it(n, text) and all(set(words(x)) - has <= VAGUE_WORDS for x in wants(text) or [text])
+
+
 def answers_it(n, text):
     """Does this card's own question really match, or does it only share a word?"""
-    q, m = set(words(text)), n["m"]
-    heads = [str(m.get("question") or m.get("when") or m.get("name") or "")] + list(m.get("also_asked") or [])
-    return any(h and len(q & h) / len(h) >= .6 and (len(q & h) > 1 or len(h) == 1) for h in (set(words(x)) for x in heads))
+    m = n["m"]
+    heads = [set(words(x)) for x in [str(m.get("question") or m.get("when") or m.get("name") or "")] + list(m.get("also_asked") or [])]
+    asked = [set(words(x)) for x in wants(text) or [text]]
+    return any(h and q and len(q & h) / len(h) >= .6 and len(q & h) / len(q) >= .5 and (len(q & h) > 1 or len(h) == 1) for h in heads for q in asked)
 
 
 def cmd_read(root, a):
@@ -855,7 +868,7 @@ def cmd_read(root, a):
     hits = look_up(root, text, a.today)
     asked = wants(text)
     good = [x for x in hits if x["m"].get("status") == "approved" and answers_it(x, text)]
-    covers = bool(good) and len(good) >= min(len(asked), 4)
+    covers = any(surely(x, text) for x in good) and len(good) >= min(len(asked), 4)
     warn = []
     m = re.search(book.ORDERS, text, I)
     if m:
@@ -890,7 +903,7 @@ def cmd_read(root, a):
     for d, n in owed:
         say(f"YOU PROMISED THEM {n['m'].get('what')}, by {n['m'].get('due')}" + (". IT IS LATE, and it may be why they are writing. Ask the owner if it was done." if d < a.today else ". Still open."))
     if before:
-        say(f"HISTORY {len(before)} other message{'s' if len(before) > 1 else ''} from them in 30 days: {', '.join(x['id'] for x in before[-3:])}. Read those before you write. Never ask them to explain again.")
+        say(f"HISTORY {len(before)} other message{'s' if len(before) > 1 else ''} from them in 30 days: {', '.join((root / 'work' / x['id']).as_posix() for x in before[-3:])}. Read those before you write. Never ask them to explain again.")
     m = find([book.FRAIL], text)
     if m and not order:
         say(f'FIRST "{m}": someone there may not be able to wait. Ask the owner what helps them today, before the repair or the paperwork.')
@@ -904,11 +917,23 @@ def cmd_read(root, a):
         say("YOUR CALL these lines come from the words, not the meaning. If you see a danger, a loss or a legal matter they missed: care.py stop " + wid + ' TOPIC --why "..."')
     for x in hits:
         say(f"ON FILE {x['file']} ({state(x, a.today)}): {x['m'].get('question') or x['m'].get('when') or x['m'].get('name')}")
+    before_ = said_before(root, text) if not covers and not (order and book.RED[order[0][0]][2]) else []
+    for on, ans, f in before_:
+        say(f'YOU SAID BEFORE on {on}: "{ans}" ({f}). Nobody has approved it for everyone. Ask the owner: same answer this time? Then offer to keep it.')
     if hits and not covers and not (order and book.RED[order[0][0]][2]):
         say("ONLY PARTLY COVERED Those cards share words with the message. Open them. Whatever they do not answer, ask the owner. Do not stretch a card.")
     if not hits and not (order and book.RED[order[0][0]][2]):
-        say("NOTHING APPROVED covers this. Do not guess. Ask the owner one question, write the answer as a card, and then reply. Or hold with a name and a time.")
-    say(f"NEXT write work/{wid}/reply.json, then care.py check {wid}" if not (order and book.RED[order[0][0]][2]) else f"NEXT care.py hold {wid}")
+        say("NOTHING APPROVED covers this, going by the words.")
+    if not covers and not (order and book.RED[order[0][0]][2]):
+        lines, loose = index(root, a.today, text)
+        if lines:
+            say(f"EVERY ANSWER ON FILE. Match by meaning, not by words, before you ask the owner anything:", *lines[:80])
+            if len(lines) > 80:
+                say(f"  and {len(lines) - 80} more in answers/ and rules/.")
+        if loose:
+            say("ANSWERED BEFORE, APPROVED BY NOBODY. If one fits, ask the owner only this: same answer this time?", *loose[:30])
+        say("If nothing above fits: do not guess. Ask the owner one question, and offer to keep the answer. Or hold with a name and a time.")
+    say(f"NEXT write {(root / 'work' / wid / 'reply.json').as_posix()}, then care.py check {wid}" if not (order and book.RED[order[0][0]][2]) else f"NEXT care.py hold {wid}")
 
 
 def fill(k, lang, s, who, when):
@@ -1164,7 +1189,7 @@ def cmd_check(root, a):
     if vague:
         F(f'vague: "{vague}". Give a day, and an hour if you can.')
     for x in lines if not r.get("hold") else []:
-        if re.search(book.WILL, x) and not promises and not re.search(r"\b(?:if|when|once|si|cuando)\b", x[:12], I) and not re.search(r"\b(?:anybody|anyone|any time|whenever|cualquiera|cuando quiera)\b", x, I) and not re.match(r"(?:please |por favor,? )?(?:call|text|email|write|reply|send|come|ll[aá]m|escr[ií]b|m[aá]nd|respond)\w*\b", x, I):
+        if re.search(book.WILL, x) and not promises and not re.search(r"\b(?:if|when|once|si|cuando)\b", x[:12], I) and not re.search(r"\b(?:anybody|anyone|any time|whenever|cualquiera|cuando quiera)\b|(?:'ll| will) (?:always )?(?:try|do (?:my|our) best)\b|\bintentar[eé]\b", x, I) and not re.match(r"(?:please |por favor,? )?(?:call|text|email|write|reply|send|come|ll[aá]m|escr[ií]b|m[aá]nd|respond)\w*\b", x, I):
             F(f'promise: "{x[:90]}" is a promise. Put it in promises, with a name and a date.')
             break
     # 4. nothing in the reply without a source
@@ -1187,7 +1212,7 @@ def cmd_check(root, a):
         elif loose:
             F(f'no source: {", ".join(sorted(loose))} in "{x[:90]}". Add the claim it comes from, or take it out.')
         wd = {d for d in re.findall(r"[a-z]+", y) if d in DAYS + DIAS or d in ("tomorrow", "tonight", "manana") and not re.search(r"(?:la|por la|de la) manana", y)}
-        if wd - pnames and not covered and not x.endswith("?") and not re.match(r"(?:please |and |if you can,? )?(?:tell|send|text|call|email|reply|let me know|get me|bring|write|give me|d[ií]game|dime|m[aá]nd\w+|env[ií]\w+|ll[aá]m\w+)\b", x, I) and not wd <= set(re.findall(r"[a-z]+", flat(msg))):
+        if wd - pnames and not covered and not x.endswith("?") and not re.match(r"(?:please |and |if you can,? )?(?:if you (?:can |could )?|si (?:me )?|tell|send|text|call|email|reply|let me know|get me|bring|write|give me|d[ií]game|dime|m[aá]nd\w+|env[ií]\w+|ll[aá]m\w+)\b", x, I) and not wd <= set(re.findall(r"[a-z]+", flat(msg))):
             F(f'no source: "{", ".join(sorted(wd - pnames))}" in "{x[:90]}" is not the day in any promise.')
         rule = re.search(book.RULEY, x, I)
         if rule and not (rule[0].lower() in ("deposit", "depósito", "deposito") and rule[0].lower() in flat(msg)) and not covered and not (r.get("remedy") and re.search(r"refund|free|no charge|no cost|reembols|gratis|sin c", rule[0], I)) and not any(rule[0].lower() in flat(str(p.get("what"))) for p in promises) and not x.endswith("?"):
@@ -1237,7 +1262,9 @@ def cmd_check(root, a):
     # 6. every question answered
     qs = wants(msg)
     if len(asks) < len(qs) and not r.get("hold"):
-        (F if not asks and any(x.endswith("?") for x in qs) else L)(f"questions: they asked about {len(qs)} thing{'s' if len(qs) > 1 else ''}, and asks lists {len(asks)}: " + " | ".join(x[:110] for x in qs[:6]))
+        told_ = set(words(" ".join(f"{x.get('asked')} {x.get('answered')} {x.get('topic')}" for x in asks)))
+        if not asks or any(not set(words(x)) & told_ for x in qs):
+            (F if not asks and any(x.endswith("?") for x in qs) else L)(f"questions: they asked about {len(qs)} thing{'s' if len(qs) > 1 else ''}, and asks lists {len(asks)}: " + " | ".join(x[:110] for x in qs[:6]))
     for x in asks:
         ans = flat(x.get("answered"))
         if not ans:
@@ -1280,6 +1307,9 @@ def cmd_check(root, a):
             F(f'"{m[0]}" is a promise nobody can keep. Say what you changed, if something changed.')
         if trouble and re.search(book.EMOJI, text):
             F("no emoji when something went wrong.")
+        for x in (s.get("voice") or {}).get("cut") or []:
+            if flat(x) in low:
+                L(f'voice: {s.get("owner")} always takes out "{x}".')
         m = re.search(book.SELL, text, I)
         if trouble and m:
             F(f'no selling while something is wrong: "{m[0]}".')
@@ -1335,7 +1365,7 @@ def cmd_check(root, a):
     if seen["heat"] >= 2 and ch != "phone" and not r.get("hold"):
         L("they are upset. Would a call from a person do more than this?")
     if told:
-        C("You told me this just now: " + "; ".join(f'"{x}"' for x in dict.fromkeys(told)), 3)
+        C("The reply says this only because you told me just now: " + "; ".join(f'"{x}"' for x in dict.fromkeys(told)), 3)
     if notes_:
         C("From your own notes, which nobody has approved as an answer: " + "; ".join(dict.fromkeys(notes_)), 2)
     if away:
@@ -1360,6 +1390,127 @@ def cmd_check(root, a):
     return 0
 
 
+# ---- the flywheel: every answered message is kept, with the person taken out of it (care_learn.py turns them into answers)
+def keeping(s):
+    """full: the words, names taken out. questions: only the question and its answer. off: nothing."""
+    k = str((s.get("learning") or {}).get("keep") or "")
+    return k if k in ("full", "questions", "off") else "questions" if s.get("regulated") else "full"
+
+
+def nameless(text, names=(), ours=""):
+    """The words without the person: names, emails, phones, street addresses, cards and ID numbers. A number or email that is in ours is the business's to give out, so it stays."""
+    dig = re.sub(r"\D", "", ours)
+    t, _ = mask(str(text or ""))
+    t = re.sub(r"\[(?:card number|ID number) removed\]", "[number]", t)
+    t = re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", "[email]", t) if not ours else re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", lambda m: m[0] if m[0].lower() in ours.lower() else "[email]", t)
+    t = re.sub(r"(?<![\w$])\+?\(?\d{1,4}\)?(?:[ .-]?\(?\d{2,4}\)?){2,4}(?!\w)", lambda m: "[phone]" if 9 <= len(re.sub(r"\D", "", m[0])) <= 15 and not (dig and re.sub(r"\D", "", m[0])[-10:] in dig) else m[0], t)
+    t = re.sub(r"\b\d{1,5} (?:[NSEW]\.? )?(?:[A-Z][\w']+ ){1,3}(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Boulevard|Ct|Court|Way|Pl|Place|Pkwy|Hwy|Terrace|Circle|Cir)\b\.?", "[address]", t)
+    t = re.sub(r"\b(?:Calle|Avenida|Av\.|Carrera) [A-ZÁÉÍÓÚÑ][\w' ]{2,30}? ?(?:#|No\.?)? ?\d{1,5}\b", "[address]", t)
+    for n in sorted({x.strip(".,()'\"") for x in names if x}, key=len, reverse=True):
+        if len(n) > 1 and n[:1].isalpha():                      # only as a whole word that starts with a capital: Will the customer, not will the verb
+            t = re.sub(rf"(?<!\w){re.escape(n[:1].upper() + n[1:])}(?:'s)?(?!\w)|(?<!\w){re.escape(n.upper())}(?!\w)", "[name]", t)
+    return t
+
+
+def ask_lines(asks):
+    one = lambda x: " ".join(str(x or "").split())      # noqa: E731
+    return "\n".join(f"- They asked: {one(q.get('asked'))}" + (f"\n  We said: {one(q.get('answered'))}" if one(q.get("answered")) else "") + (f"\n  Topic: {one(q.get('topic'))}" if one(q.get("topic")) else "") for q in asks if one(q.get("asked")))
+
+
+def with_asks(body, asks):
+    head = body.split("## Questions")[0].rstrip()
+    tail = re.search(r"\n## What you changed\n.*", body, re.S)
+    return head + "\n\n## Questions\n" + ask_lines(asks) + (tail[0] if tail else "")
+
+
+def two_sides(body):
+    """(what they wrote, what was answered) of a kept conversation."""
+    get = lambda h: " ".join(x.lstrip("> ") for x in (re.search(rf"## {h}\n(.*?)(?=\n## |\Z)", body, re.S) or ["", ""])[1].splitlines())      # noqa: E731
+    return get("They wrote"), get("We answered")
+
+
+def changes(draft, sent):
+    """What the owner took out and put in, sentence by sentence."""
+    a, b = sentences(draft), sentences(sent)
+    x, y = {flat(k) for k in a}, {flat(k) for k in b}
+    return [k for k in a if flat(k) not in y], [k for k in b if flat(k) not in x]
+
+
+def keep_talk(root, s, today, key, on, channel, who, names, message, reply, asks, by="owner", source="here", used=(), extra=None, cut=(), added=(), pairs=""):
+    """One answered exchange as one note, linked to the answers it used. Returns its path from the folder, or ''."""
+    keep = keeping(s)
+    if keep == "off":
+        return ""
+    clean = lambda x: nameless(x, names)      # noqa: E731
+    # what we gave out ourselves in a checked reply (our number, a firm we recommend) stays; anything the customer gave us does not
+    theirs = {re.sub(r"\D", "", x)[-10:] for x in re.findall(r"\+?[\d(][\d() .-]{7,}\d", message)} | {x.lower() for x in re.findall(r"[\w.+-]+@[\w.-]+\w", message)}
+    ours = " | ".join(x for x in re.findall(r"\+?[\d(][\d() .-]{7,}\d|[\w.+-]+@[\w.-]+\w", reply) if x.lower() not in theirs and re.sub(r"\D", "", x)[-10:] not in theirs - {""}) if source == "here" else ""
+    we = lambda x: nameless(x, names, ours)      # noqa: E731
+    asks = [{"asked": clean(q.get("asked")), "answered": we(q.get("answered")), "topic": clean(q.get("topic"))} for q in asks]
+    if keep == "questions" and not asks:
+        return ""
+    name = slug(asks[0]["topic"] or asks[0]["asked"] if asks else message, 44)
+    f, n = root / "conversations" / str(on)[:7] / f"{on} {name}.md", 2
+    while f.exists():
+        f = f.with_name(f"{on} {name}-{n}.md")
+        n += 1
+    quote = "\n".join("> " + x for x in clean(message).strip().splitlines())
+    body = (f"## They wrote\n{quote}\n\n## We answered\n{we(reply).strip()}\n\n" if keep == "full" else "") + "## Questions\n" + ask_lines(asks)
+    if cut or added:
+        body += "\n\n## What you changed\n" + "\n".join([f"- You cut: {clean(' '.join(x.split()))}" for x in cut] + [f"- You added: {we(' '.join(x.split()))}" for x in added])
+    write(f, put({"type": "conversation", "on": str(on), "channel": channel, "customer": who, "by": by, "source": source, "used": [f"[[{x.removesuffix('.md')}]]" for x in used], "key": key, **(extra or {}), **({"pairs": pairs} if pairs else {})}, body))
+    ig = root / ".gitignore"
+    have = ig.read_text(encoding="utf-8") if ig.is_file() else ""
+    if "conversations/" not in have:
+        write(ig, have.rstrip("\n") + "\nconversations/\nlearning/\n")
+    return f.relative_to(root).as_posix()
+
+
+# an answer with a day, a time or a blank in it was written to one customer
+ONE_PERSON = r"\[(?:name|email|phone|card|number|address|removed)\]|\b(?:today|tonight|tomorrow|this (?:morning|afternoon|evening|week)|monday|tuesday|wednesday|thursday|friday|saturday|sunday|hoy|ma[nñ]ana|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|january|february|march|april|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b|\b(?:jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.? \d|\b(?:this time|this once|just this|for you|same as last time|esta vez|por esta)\b|\byour (?:total|balance|order|job|deposit of|\$)|\bsu (?:total|saldo|pedido)\b"
+
+
+def index(root, today, text=""):
+    """Every approved answer in one line each, and every topic answered before that nobody has approved: the reader matches by meaning, which words cannot."""
+    cards = [n for n in notes(root, "answers") + notes(root, "rules") if n["m"].get("status") == "approved"]
+    lines = [f"  {n['file']}: {n['m'].get('question') or n['m'].get('when') or n['m'].get('name')}" + (f" ({n['m']['topic']})" if n["m"].get("topic") else "") for n in cards]
+    have, loose = {flat(n["m"].get("topic")) for n in cards}, {}
+    for f in sorted((root / "conversations").glob("*/*.md"), reverse=True)[:400] if (root / "conversations").is_dir() else []:
+        if f.is_symlink():
+            continue
+        m, b = note(f)
+        if m.get("by") == "bot":
+            continue
+        for x in re.finditer(r"^- They asked: (.+?)\n  We said: (.+?)(?:\n  Topic: (.*))?$", b, re.M):
+            k = flat(x[3] or x[1])
+            soft = m.get("decided") == "yes" or m.get("trouble") == "yes"
+            if k not in have and (k not in loose or loose[k][0] and not soft) and "asked the owner" not in flat(x[2]) and not re.search(ONE_PERSON, x[2], I):         # the usual answer beats one given as a favor
+                near = len(set(words(text)) & (set(words(x[1])) | set(words(x[3]))))
+                loose[k] = (soft, near, f"  {x[3] or x[1]}: on {m.get('on')} you said \"{x[2][:150]}\"" + (" (you decided that one in the moment)" if soft else ""))
+    return lines, [x[2] for x in sorted(loose.values(), key=lambda x: -x[1])]
+
+
+def said_before(root, text, most=2):
+    """Earlier answers to the same question that nobody has approved for everyone yet."""
+    out = []
+    fs = sorted((root / "conversations").glob("*/*.md"), reverse=True)[:600] if (root / "conversations").is_dir() else []
+    for q in wants(text):
+        a = set(words(q))
+        for f in fs:
+            if len(a) < 1 or f.is_symlink():
+                continue
+            m, b = note(f)
+            if m.get("by") == "bot" or m.get("decided") == "yes" or m.get("trouble") == "yes":        # a favor is not what we usually say
+                continue
+            for x in re.finditer(r"^- They asked: (.+?)\n  We said: (.+?)(?:\n  Topic: .*)?$", b, re.M):
+                c = set(words(x[1]))
+                if a and c and len(a & c) / len(a | c) >= .5 and "asked the owner" not in flat(x[2]) and not any(flat(x[2]) == flat(o[1]) for o in out):
+                    out.append((m.get("on"), x[2], f.relative_to(root).as_posix()))
+            if len(out) >= most:
+                return out
+    return out
+
+
 # ---- after it was sent
 def cmd_log(root, a):
     w = work(root, a.work)
@@ -1367,7 +1518,7 @@ def cmd_log(root, a):
         d = load(w / "logged.json", "this one was never logged")
         for f in d["made"]:
             p = root / f
-            if re.fullmatch(r"(?:promises|cases)/[^/\\]+\.md", f) and p.is_file() and not p.is_symlink():
+            if re.fullmatch(r"(?:promises|cases|conversations/\d{4}-\d{2})/[^/\\]+\.md", f) and p.is_file() and not p.is_symlink():
                 p.unlink()
                 say("TAKEN BACK " + f)
         (w / "logged.json").unlink()
@@ -1399,6 +1550,31 @@ def cmd_log(root, a):
                       "fixed": a.fixed or "unknown", "check_on": str(a.today + dt.timedelta(days=2)) if why else "", "repeat": "yes" if "third-time" in seen["red"] else "no"},
                      "## What they said\n" + "\n".join("> " + x for x in msg.strip().splitlines()) + "\n\n## What we did\n" + str(r.get("reply") or "").replace(str(r.get("to") or "\0").split(" ")[0], "[name]") + "\n\n## What we change so it does not come back\n" + (a.change or "")))
         made.append(f"cases/{f.name}")
+    # keep it, so the next one is easier
+    s, drafted = conf(root), str(r.get("reply") or "").strip()
+    sent = Path(a.sent).read_text(encoding="utf-8-sig", errors="replace").strip() if a.sent else drafted
+    cut, added = changes(drafted, sent) if a.sent else ([], [])
+    claims, limit = r.get("claims") or [], float(s["limits"].get("without_asking") or 0)
+    rem = r.get("remedy") or {}
+    gave = float(rem.get("amount") or 0) if re.fullmatch(r"\d+(?:\.\d+)?", str(rem.get("amount") or "")) else 0
+    if rem.get("rule") and (root / str(rem["rule"])).is_file():
+        limit = max([limit] + [float(x) for x in re.findall(r"\d+(?:\.\d+)?", str(note(root / rem["rule"])[0].get("limit") or "").replace(",", ""))[:1]])
+    first = not (root / "conversations").is_dir()
+    if seen["lane"] != "red" and not r.get("hold"):
+        said_ = [{**q, "answered": q.get("answered") if flat(q.get("answered")) in flat(sent) else next((x for x in added if set(words(x)) & set(words(q.get("answered")))), "")} if "asked the owner" not in flat(q.get("answered")) else q for q in r.get("asks") or []]
+        k = keep_talk(root, s, a.today, key=r["id"], on=str(a.today), channel=r.get("channel") or seen["channel"], who=seen.get("who") or "", names=f"{seen.get('from') or ''} {r.get('to') or ''}".split(),
+                      message=(w / "message.txt").read_text(encoding="utf-8"), reply=sent, asks=said_, used=list(dict.fromkeys(str(c.get("from")) for c in claims if re.match(r"(?:answers|rules)/", str(c.get("from") or "")))),
+                      extra={"situation": sit, "trouble": "yes" if seen.get("trouble") else "no", "asked_owner": "no" if not r.get("decided_by") and not any(c.get("from") == "owner" for c in claims) else "a time" if not gave and any(re.match(r"answers/", str(c.get("from") or "")) for c in claims) and all(re.search(ONE_PERSON, f"{c.get('says')} {c.get('quote')}", I) for c in claims if c.get("from") == "owner") else "yes", "decided": "yes" if r.get("decided_by") else "no", "edited": "yes" if cut or added else "no" if a.sent or a.as_written else "unknown",
+                             **({"gave": f"{gave:g}", "rule": rem.get("rule") or "", "over": "yes" if gave > limit else "no"} if gave else {})}, cut=cut, added=added)
+        if k:
+            made.append(k)
+            if first:
+                say("LOOK this is the first conversation kept here, with the customer's name and contact details taken out. If the owner has not been told, tell them now. They can choose only the questions, or nothing: learning, keep in care.json.")
+    for c in claims:
+        if a.sent and re.match(r"answers/", str(c.get("from") or "")) and flat(c.get("says")) not in flat(sent):
+            new = next((x for x in added if len(set(words(x)) & set(words(c.get("says")))) >= 2 and numbers(x) != numbers(c.get("says"))), None)
+            if new:
+                say(f'LOOK you changed what {c["from"]} says: "{c["says"]}" became "{new}". Is the card wrong, or was this one different? If it is wrong, change the card.')
     dump(w / "logged.json", {"on": str(a.today), "made": made})
     if not any(x.startswith("cases/") for x in made):
         say("NO CASE was filed: nothing had gone wrong. Add --cause to keep one.")
@@ -1776,6 +1952,25 @@ views:
         - type == "rule"
     order: [name, when, do, limit, ask, status, file.name]
   - type: table
+    name: Answers waiting for a yes
+    filters:
+      and:
+        - type == "answer"
+        - status == "draft"
+    order: [question, topic, seen, file.name]
+    sort:
+      - property: seen
+        direction: DESC
+  - type: table
+    name: Conversations
+    filters:
+      and:
+        - type == "conversation"
+    order: [on, situation, channel, used, asked_owner, edited, by, file.name]
+    sort:
+      - property: on
+        direction: DESC
+  - type: table
     name: Problems and causes
     filters:
       and:
@@ -1839,13 +2034,17 @@ def cmd_today(root, a):
         say(f"A PERSON MUST TAKE THIS {x['id']}: {book.RED[x['red'][0]][0]}, from {x.get('from') or 'someone'} on {x['on']}. Nothing has gone out yet.")
     for t, xs in (("LATE", late), ("TODAY", now), ("TOMORROW", [x for x in ahead if (x[0] - a.today).days == 1])):
         for d_, n in xs:
-            say(f"{t} {n['m'].get('due')} {n['m'].get('who')}: {n['m'].get('what')} (to {n['m'].get('to') or 'no one named'})")
+            say(f"{t} {n['m'].get('due')} {n['m'].get('who')}: {n['m'].get('what')} (to {n['m'].get('to') or 'no one named'})" + (" ONLY IF THEY SAID YES" if n["m"].get("offer") == "yes" else ""))
     for n in chk:
         say(f"CHECK IT HELD {n['file']}")
     if len(again) > 1:
         say(lab["cause"].format(n=len(again), c=again[0]["m"]["cause"]))
     for _, f, t in due:
         say(f"CONFIRM {f}: {t}")
+    lp = root / "learning/state.json"
+    ready = int((load(lp, "learning") if lp.is_file() else {}).get("open") or 0)
+    if ready:
+        say(f"LEARNED {ready} thing{'s' * (ready != 1)} waiting for a yes: care_learn.py")
     say(f"KEPT {k} of {d}" if d else "KEPT nothing has come due yet", f"PAGE {out}")
 
 
@@ -1857,10 +2056,11 @@ def cmd_new(root, a):
     for f in FOLDERS:
         (root / f).mkdir(parents=True, exist_ok=True)
     dump(root / "care.json", {"schema": "studio-care/1", "business": a.business, "owner": a.owner, "language": a.language, "country": a.country.upper(), "currency": a.currency, "hours": "", "phone": a.phone or "", "people": [{"name": a.owner, "handles": ["all"], "reach": ""}],
-                              "limits": {"without_asking": a.without_asking}, "channels": ["email", "text", "phone", "review"], "regulated": [], "paused": False})
-    write(root / ".gitignore", "work/\nreplay/\n")
+                              "limits": {"without_asking": a.without_asking}, "channels": ["email", "text", "phone", "review"], "regulated": [], "learning": {"keep": a.learning}, "paused": False})
+    write(root / ".gitignore", "work/\nreplay/\nconversations/\nlearning/\n")
     if not a.phone:
         say("LOOK no phone number was given. Ask the owner for the one customers may have, and put it in care.json as phone.")
+    say("LOOK every answered conversation is kept here with the names taken out, so the next one is easier. Tell the owner once. They can choose only the questions, or nothing: learning, keep in care.json." if a.learning != "off" else "")
     say(f"READY {root}", "NEXT answer a real message now (care.py read), or build the Truth Report (truth/claims.json, then care.py truth).")
 
 
@@ -1875,7 +2075,7 @@ def main(argv=None):
         p.add_argument("--dir", default="CustomerCare")
         p.add_argument("--today", type=dt.date.fromisoformat, default=dt.date.today())
         p.set_defaults(fn=fn)
-    cmd("new", cmd_new, ("--business", dict(required=True)), ("--owner", dict(required=True)), ("--country", dict(default="US")), ("--language", dict(default="en", choices=["en", "es"])), ("--currency", dict(default="USD")), ("--phone", {}), ("--without-asking", dict(type=float, default=0)))
+    cmd("new", cmd_new, ("--business", dict(required=True)), ("--owner", dict(required=True)), ("--country", dict(default="US")), ("--language", dict(default="en", choices=["en", "es"])), ("--currency", dict(default="USD")), ("--phone", {}), ("--learning", dict(default="", choices=["", "full", "questions", "off"])), ("--without-asking", dict(type=float, default=0)))
     cmd("read", cmd_read, ("--file", dict(required=True)), ("--channel", dict(default="email", type=lambda x: DOORS.get(x.lower(), x.lower()), choices=CHANNELS)), ("--from", dict(default="")))
     cmd("hold", cmd_hold, ("work", {}), ("--who", {}), ("--when", {}), ("--by", {}), ("--to", {}), ("--also", dict(action="append")), ("--fact", {}))
     cmd("stop", cmd_stop, ("work", {}), ("topic", {}), ("--why", {}), ("--undo", dict(action="store_true")))
@@ -1885,7 +2085,7 @@ def main(argv=None):
     cmd("moment", lambda r, a: moment(a.name), ("name", {}))
     cmd("situations", lambda r, a: [say(f"{k}: {v[0]}") for k, v in book.MOMENTS.items()] + [say(f"{k}: {v[0]} (red)") for k, v in book.RED.items()] and None)
     cmd("check", cmd_check, ("work", {}))
-    cmd("log", cmd_log, ("work", {}), ("--fixed", dict(choices=["yes", "no", "unknown"])), ("--cause", {}), ("--cost", dict(type=float)), ("--change", {}), ("--undo", dict(action="store_true")))
+    cmd("log", cmd_log, ("work", {}), ("--fixed", dict(choices=["yes", "no", "unknown"])), ("--cause", {}), ("--cost", dict(type=float)), ("--change", {}), ("--sent", {}), ("--as-written", dict(action="store_true")), ("--undo", dict(action="store_true")))
     cmd("promises", cmd_promises, ("do", dict(nargs="?", choices=["keep", "drop", "add"])), ("name", dict(nargs="?")), ("--what", {}), ("--who", {}), ("--by", {}), ("--to", {}))
     cmd("cards", cmd_cards, ("do", dict(nargs="?", choices=["due"])))
     cmd("truth", cmd_truth)

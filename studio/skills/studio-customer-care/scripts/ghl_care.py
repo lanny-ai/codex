@@ -21,10 +21,14 @@ Commands (run from the folder that holds CustomerCare/, or add --dir with that f
                                                                one answer that was edited inside GoHighLevel
   python3 ghl_care.py board plan WORK_ID --stage STAGE         the customer's card on the "Customer care" pipeline
   python3 ghl_care.py board push WORK_ID --stage STAGE --yes   adds it or moves it
+  python3 ghl_care.py learn [--days N] [--max N]
+        brings answered conversations in for care_learn.py: reads GoHighLevel, changes nothing there, takes names, numbers
+        and addresses out, and saves one file in CustomerCare/learning/inbox/. The first run looks back 30 days (--days, up
+        to 90). Each run opens up to 60 conversations (--max) and the next one goes on from there. Prints counts only.
   python3 ghl_care.py bot [--kb NAME]                          writes CustomerCare/GoHighLevel_bot.md, the build sheet
   Every command that goes online takes [--env FILE] (default: .env in the folder).
 
---yes is for a live session with the owner, never a scheduled run. A write is never sent twice: after an unclear
+learn needs no --yes and may run on a schedule. --yes is for a live session with the owner, never a scheduled run. A write is never sent twice: after an unclear
 answer the log says "in doubt" and the script stops until a person has looked. It never refunds, never changes a
 contact, never deletes a conversation, never sends to more than one person, and never sends by itself.
 
@@ -52,6 +56,10 @@ Output: plain lines, FIX and LOOK where something needs a person, one NEXT line.
 #   7. How long a changed FAQ takes to reach the bot, and the most FAQs a knowledge base can hold (not documented).
 #   8. Creating a pipeline with a Private Integration key (pipelines.create). When refused, the steps by hand are printed.
 #   9. Whether HighLevel rewrites an FAQ's spacing when it saves it. Spacing is ignored when answers are compared.
+#  10. learn: that the search takes a start and an end time for the last message and sorts by it, that older messages come
+#      with lastMessageId, that a workflow's or a bot's message says so in "source", and that "userId" on a message typed
+#      in the app is the person who typed it. An email that joins an old message may not move the conversation's date: then
+#      learn sees it only when something else happens there.
 # Version: every call sends v3, as the other AI Momentum Studio scripts do. v4 came out on December 23, 2026. It is needed only
 # for rich text and Markdown files in a knowledge base, and this script uses neither.
 import sys
@@ -125,6 +133,9 @@ STAGES = ["New", "Waiting on us", "Waiting on them", "Fixed, check it worked", "
 PIPELINE = "Customer care"
 KB_DEFAULT = "Customer care answers"
 KB_MAX = 15
+SETTLE = 30         # learn: minutes a conversation rests before it is read, so an answer sent in parts comes in whole
+PAGES = 20          # learn: pages of 100 messages read in one conversation
+KEEP = 5000         # learn: conversations and exchanges remembered, so nothing comes in twice
 
 # type of message: (the channel's name here, the type to send, the contact's do-not-disturb key)
 CHANNELS = {
@@ -145,7 +156,7 @@ class Stop(Exception):
     """A plain stop: what happened, and the one next step."""
     def __init__(self, msg, nxt):
         super().__init__(msg)
-        self.msg, self.nxt, self.data = msg, nxt, {}
+        self.msg, self.nxt, self.data, self.code = msg, nxt, {}, 0
 
 
 class NoScope(Stop):
@@ -503,8 +514,8 @@ def write_json(p, data):
 
 class Lock:
     """One run at a time, so nothing is sent twice."""
-    def __init__(self, path):
-        self.path = Path(path)
+    def __init__(self, path, busy="Another run is sending to GoHighLevel for this right now. Nothing was sent, so nothing is sent twice."):
+        self.path, self.busy = Path(path), busy
 
     def __enter__(self):
         try:
@@ -512,8 +523,7 @@ class Lock:
                 self.path.unlink()
             os.close(os.open(str(self.path), os.O_CREAT | os.O_EXCL | os.O_WRONLY))
         except FileExistsError:
-            raise Stop("Another run is sending to GoHighLevel for this right now. Nothing was sent, so nothing is sent twice.",
-                       "Wait a minute, then run the same command again.")
+            raise Stop(self.busy, "Wait a minute, then run the same command again.")
         return self
 
     def __exit__(self, *exc):
@@ -752,7 +762,7 @@ class GHL:
                     j = {}
                 msg = j.get("message", "") if isinstance(j, dict) else ""
                 err = self.plain(e.code, " ".join(str(x) for x in msg) if isinstance(msg, list) else str(msg), name, scope)
-                err.data = j if isinstance(j, dict) else {}
+                err.data, err.code = j if isinstance(j, dict) else {}, 0 if ROUTE_GONE.search(str(msg)) else e.code
                 raise err
             except Stop:
                 raise
@@ -839,7 +849,7 @@ def item(m, email=None):
     ch, send, dnd = CHANNELS.get(kind, ("", "", ""))
     if not ch:
         ch = "phone" if "CALL" in kind or "VOICEMAIL" in kind else "review" if "REVIEW" in kind else "other"
-    text, cut = words_of(src.get("body"), ch == "email")
+    text, cut = words_of(src.get("body"), "EMAIL" in kind)
     way = str(src.get("direction") or meta.get("direction") or m.get("direction") or "").lower()
     source = str(src.get("source") or m.get("source") or "").lower()
     return {"id": str(src.get("id") or m.get("id") or ""), "parent": str(m.get("id") or ""), "kind": kind, "channel": ch, "send": send, "dnd": dnd,
@@ -848,34 +858,44 @@ def item(m, email=None):
             "by": "the bot" if source == "ai" else "an automation" if source in ("workflow", "campaign", "bulk_actions") else "your team",
             "status": str(src.get("status") or "").lower(), "from": str(src.get("from") or meta.get("from") or ""),
             "subject": " ".join(plain_text(src.get("subject") or meta.get("subject")).split()), "cc": len(lst(src.get("cc"))),
-            "contact": str(m.get("contactId") or "")}
+            "contact": str(m.get("contactId") or ""), "source": source, "user": str(src.get("userId") or m.get("userId") or ""),
+            "call": str(dct(dct(m.get("meta")).get("call")).get("status") or src.get("status") or "").lower()}
 
 
 def read_messages(g, cid, limit, emails=True):
     """The conversation's messages, oldest first. Each email inside a mail thread is its own item."""
     got = g.call("messages", query={"limit": limit}, conversationId=cid).get("messages")
     raw = [m for m in lst(got.get("messages") if isinstance(got, dict) else got) if isinstance(m, dict)]
+    return expand(g, raw, emails)[0]
+
+
+def expand(g, raw, emails=True, most=40, strict=False):
+    """(items, True when some emails were not read), oldest first. strict: only an email that is gone may be missing."""
+    raw = list(raw)
     raw.sort(key=lambda m: parse_time(m.get("dateAdded")) or now())
-    out, left = [], 40
+    out, left, short = [], most, False
     for m in reversed(raw):
         ids = [str(x) for x in lst(dct(dct(m.get("meta")).get("email")).get("messageIds")) if x]
         if emails and str(m.get("messageType") or "").upper() == "TYPE_EMAIL" and ids:
             for eid in reversed(ids):
                 if left <= 0:
+                    short = True
                     break
                 left -= 1
                 try:
                     out.append(item(m, inner(g.call("email", id=eid), "emailMessage")))
                 except (NoScope, Doubt):
                     raise
-                except Stop:  # one email that cannot be opened: show the message as the thread gives it
+                except Stop as e:  # one email that cannot be opened: show the message as the thread gives it
+                    if strict and e.code != 404:
+                        raise
                     out.append(item(m))
                     break
         else:
             out.append(item(m))
     out = [x for x in out if x["at"]]
     out.sort(key=lambda x: x["at"])
-    return out
+    return out, short
 
 
 def landed(x):
@@ -1354,7 +1374,10 @@ def send_one(home, folder, wid, o):
         if not subject:
             raise Stop("This email has no subject. Nothing was sent.", again)
         body.update(html=email_html(reply), subject=subject, emailReplyMode="reply", threadId=newest["parent"], replyMessageId=newest["id"])
-        if subject != " ".join(str(chk.get("subject") or "").split()):
+        checked = " ".join(str(chk.get("subject") or "").split())
+        if checked and subject != checked:
+            raise Stop("The subject changed after the reply was checked. Nothing was sent.", again)
+        if subject != checked:
             looks.append("LOOK: The check covers the words, not the subject. Read the subject too: {}".format(quoted(subject, 150)))
         if newest["cc"]:
             looks.append("LOOK: Other people were copied on their email. This goes to {} only.".format(to))
@@ -1751,6 +1774,491 @@ class _Nothing:
         return False
 
 
+# --- bringing answered conversations in ---------------------------------------------------------------------------------------
+# learn only reads. What it saves is one exchange at a time: what a customer wrote, and what the business answered, with
+# names, emails, phones, cards and street addresses taken out before a word is written.
+
+LEARN_CHANNELS = {"TYPE_SMS": "text", "TYPE_RCS": "text", "TYPE_CUSTOM_SMS": "text", "TYPE_CUSTOM_PROVIDER_SMS": "text", "TYPE_EMAIL": "email",
+                  "TYPE_CUSTOM_EMAIL": "email", "TYPE_CUSTOM_PROVIDER_EMAIL": "email", "TYPE_WHATSAPP": "whatsapp", "TYPE_LIVE_CHAT": "chat",
+                  "TYPE_WEBCHAT": "chat", "TYPE_FACEBOOK": "chat", "TYPE_INSTAGRAM": "chat", "TYPE_TIKTOK": "chat"}
+# Names that are also words. They are taken out only where they are used as a name.
+WORD_NAMES = set("""angel april archer art august autumn baker banks bell best bill black blanca bob booth brook brooks brown buck bush cash carol
+ carpenter case chance chase chip christian church clay cliff cook cooper cross cruz dale dawn day dean dick dolores don drew duke early earl esperanza
+ faith fields fisher flores forest frank gene ginger glass good grace grant gray green guy hall hill holiday hope house hunt hunter iris iron ivy jack jade
+ jean joy june king lane lily little long love luz major mark marks marsh mason may miles mills moon nick norm north olive page parks park paz pearl
+ penny pilar pine place pleasant pool porter power powers price rains ray read reyes rice rich river rivers rob robin rock rosa rose rowan ruby rusty
+ sandy savage self sharp short sky skip small snow sol sonny spring star stone storm street strong sue summer summers sunny sun swift tanner temple van
+ victor violet wade walker wall walls ward waters way weaver west white will wills winter wise wood woods worth young""".split())
+LITTLE = set("""an in do so to no my he she me we us on by be go or if is it as at up am are was has had su mi tu si el la le lo yo ya de un al les por con
+ the and but not can our out all any see now how who why see sea""".split())  # words so common that a capital at the start of a sentence says nothing
+AFTER = set("""you we the it this that they i he she there my your our his her their a an any anyone anybody anything someone somebody be been not never
+ these those do have need as for me us period to of off up out down in on at if so are all no one it's don't still also only just
+ today tomorrow tonight monday tuesday wednesday thursday friday saturday sunday""".split())
+MONTHS = {"april", "may", "june", "august"}
+PARTICLES = {"de", "del", "la", "las", "los", "van", "von", "der", "den", "da", "di", "dos", "bin", "al", "el", "st", "y", "mr", "mrs", "ms", "miss", "dr", "jr", "sr", "ii", "iii", "the"}
+CALLED = re.compile(r"(?:\b(?:hi|hey|hello|dear|thanks|thank you|thx|good morning|good afternoon|good evening|i'm|i am|this is|its|it's|name is|name's|hola|gracias|"
+                    r"estimad[oa]|soy|me llamo|nombre es|buenos dias|buenas tardes|mr|mrs|ms|miss|dr|sra?)\.?,?[ \t]+)$")
+TOLD = re.compile(r"((?i:\bmy name is|\bname's|\bme llamo|\bmi nombre es)[ \t]+)(?!(?i:not|no|still|on|in|also|already|the|spelled|wrong|missing)\b)"
+                  r"([^\W\d_][\w'\u2019-]*(?:[ \t]+(?:(?i:de|del|la|van|von)[ \t]+){0,2}[A-Z\u00c0-\u00de][\w'\u2019-]*){0,2}"
+                  r"(?:[ \t]+[^\W\d_]+(?=[.,!?\n]|$))?)")
+SIGNS = re.compile(r"((?i:\bthis is|\bi'm|\bi am|\bsoy|\bhabla)[ \t]+)(?!(?i:the|a|an|not|in|on|at|so|very|still|here|just|my|your|our|great|urgent|ok|okay)\b)"
+                   r"([A-Z\u00c0-\u00de][\w'\u2019-]*(?:[ \t]+[A-Z\u00c0-\u00de][\w'\u2019-]*)?)")
+ZIP = r"(?:,?[ \t]+[^\W\d_][\w .'-]{1,30}?,?[ \t]+[A-Z]{2}[ \t]+\d{5}(?:-\d{4})?|,?[ \t]+\d{5}(?:-\d{4})?)?"
+UNIT = r"(?:,?[ \t]*(?i:apt|apartment|unit|suite|ste|#)\.?[ \t]*#?[ \t]*[\w-]+)?"
+NOT_STREET = (r"(?!(?i:days?|hours?|hrs?|minutes?|mins?|weeks?|months?|years?|times?|miles?|km|feet|foot|ft|inch(?:es)?|people|persons?|cars?|trucks?|men|guys|percent|am|pm|"
+              r"of|on|in|the|to|at|from|down|up|and|for|or|a|an|my|your|our|is|are|was|by|with|off|per|we|i|you|it|more|other|different|tiles?|pieces?|boxes|doors?)\b)")
+STREET = re.compile(
+    r"(?<![\w$#.,/-])\d{1,6}[A-Za-z]?(?:-\d{1,5})?[ \t]+(?:" + NOT_STREET + r"[\w'\u2019.-]+[ \t]+){0,3}?"
+    r"(?:" + NOT_STREET + r"[\w'\u2019.-]+[ \t]+(?i:street|st|avenue|ave|road|rd|lane|ln|boulevard|blvd|drive|highway|hwy|parkway|pkwy)\b|"
+    + NOT_STREET + r"[A-Z\d][\w'\u2019.-]*[ \t]+(?i:dr|way|court|ct|place|pl|terrace|ter|circle|cir|trail|trl|square|sq|loop|crescent|close|alley|row)\b)"
+    r"\.?(?:[ \t]+(?:N|S|E|W|NE|NW|SE|SW)\b\.?)?" + UNIT + ZIP)
+CALLE = re.compile(r"\b(?i:calle|avenida|avda|av|carrera|cra|calzada|blvd|boulevard)\.?[ \t]+(?:[\w'.-]+[ \t]+){0,5}?(?i:#|n[o\u00ba\u00b0]\.?|n[u\u00fa]m(?:ero)?\.?)?[ \t]*\d{1,5}\b(?:[ \t]*[-#][ \t]*\d+)*")
+PO_BOX = re.compile(r"\b[Pp]\.?[ \t]?[Oo]\.?[ \t]?[Bb]ox[ \t]+\d+" + ZIP)
+STATE_ZIP = re.compile(r"\b(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|P[AR]|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])[ \t]+\d{5}(?:-\d{4})?\b|\b[A-Z]{1,2}\d[A-Z\d]?[ \t]?\d[A-Z]{2}\b")
+
+
+class Skip(Exception):
+    """A conversation that is not for learning. Its reason is counted, never its words."""
+
+
+def fold(text):
+    """Lower case with no accents, letter for letter the same length, so a match can be cut out of the real text."""
+    out = []
+    for c in text:
+        base = unicodedata.normalize("NFKD", c)[:1].lower()
+        out.append("'" if c in "\u2019\u2018`" else base if len(base) == 1 else c)
+    return "".join(out)
+
+
+def names_of(contact):
+    """(the parts of this contact's name, whole phrases to take out)."""
+    first, last = (" ".join(plain_text(contact.get(k)).split()) for k in ("firstName", "lastName"))
+    if not first and not last:
+        first = " ".join(plain_text(contact.get("name") or contact.get("contactName") or contact.get("fullName")).split())
+
+    def clean(s):
+        words = [w for w in (x.strip(".,;:()\"'") for x in s.split()) if len(w) > 1 and not re.search(r"[\d@]", w)]
+        return [w for w in words if fold(w) not in PARTICLES] or words  # "Al" on its own is a name, "al" in a longer one is not
+    a, b = clean(first), clean(last)
+    firm, phrases = " ".join(plain_text(contact.get("companyName")).split()), []
+    words = set(re.findall(r"[^\W\d_]{3,}", fold(firm)))
+    if firm and (not a and not b or words & {fold(w) for w in a + b}):  # the company is their own name
+        phrases.append(firm)
+    if a and b:
+        phrases += [" ".join(a + b), a[0] + b[-1], b[-1] + " " + a[0]]
+    return list(dict.fromkeys(a + b)), phrases
+
+
+def called(text, low, s, e):
+    """Whether a word that is also a name (Will, Grace, Al) is used as a name here."""
+    word, start = low[s:e], low.rfind("\n", 0, s) + 1
+    end = low.find("\n", e)
+    before, after = low[start:s], low[e:end if end >= 0 else len(low)]
+    if not re.search(r"\w", before + after):
+        return True
+    stops = re.match(r"[ \t]*(?:[,.!?;:)-]|$)", after) is not None
+    if CALLED.search(before) and stops:
+        return True
+    if not text[s].isupper():
+        return False
+    following = re.match(r"[ \t]+([\w']+)", after)
+    nxt = following.group(1) if following else ""
+    if word in MONTHS and (re.match(r"\d", nxt) or re.search(r"(?:\d(?:st|nd|rd|th)?|\b(?:in|by|until|till|since|next|last|of|early|late|mid|before|after|en|de))[ \t]+$", before)):
+        return False
+    loud = re.search(r"[A-Z]{2,}[ \t]+$", text[start:s]) is not None and word.upper() == text[s:e]  # in a line of capitals, one more says nothing
+    opening = loud or not re.search(r"\w", re.split(r"[.!?]", before)[-1])
+    if opening:
+        return word not in LITTLE and nxt not in AFTER
+    return True
+
+
+def without_names(text, contact):
+    """The text with this contact's names as [name]. A name inside a longer word is never cut."""
+    parts, phrases = names_of(contact)
+    low, spans = fold(text), []
+    shape = lambda w: r"(?<![^\W_])" + re.escape(fold(w)).replace("'", "'?").replace(r"\-", r"[-\s]?").replace(r"\ ", r"[\s,]+") + r"(?![^\W_])"  # noqa: E731
+    for w in phrases:
+        for m in re.finditer(shape(w), low):
+            if any(fold(x) not in WORD_NAMES | LITTLE for x in w.split()) or re.search(r"[A-Z]", text[m.start():m.end()]):
+                spans.append((m.start(), m.end()))
+    for w in parts:
+        f = fold(w)
+        common = len(f) < 3 or f in WORD_NAMES or f in LITTLE
+        for m in re.finditer(shape(w), low):
+            s, e = m.span()
+            if text[s - 1:s] == "[" and text[e:e + 1] == "]":
+                continue  # a mark such as [card], not a word
+            if not common or called(text, low, s, e):
+                spans.append((s, e))
+    initial = fold(parts[-1])[0] if len(parts) > 1 else ""
+    out, at = [], 0
+    for s, e in sorted(spans, key=lambda x: (x[0], -x[1])):
+        if s < at:
+            continue
+        m = re.match(r"[ \t]+(\w)(?:\.|(?=[ \t]*(?:[,\n]|$)))", low[e:])
+        if initial and m and m.group(1) == initial and text[e + m.start(1)].isupper():
+            e += m.end()
+        out += [text[at:s], "[name]"]
+        at = e
+    text = "".join(out) + text[at:]
+    text = TOLD.sub(r"\1[name]", text)
+    if not parts:
+        text = SIGNS.sub(r"\1[name]", text)
+    return re.sub(r"\[name\](?:[ \t]+(?:(?i:de|del|la|las|los|van|von|der|den|da|di)[ \t]+){0,3}\[name\])+", "[name]", text)
+
+
+def private_out(care, text, contact):
+    """The words with everything that says who the customer is taken out."""
+    t = care.mask(text)[0].replace("[card number removed]", "[card]").replace("[ID number removed]", "[number]")
+    t = CARD.sub(lambda m: "[card]" if is_card(m.group(0)) else m.group(0), t)
+    t = SSN.sub("[number]", t)
+    t = re.sub(r"(https?://[^\s?#]+)[?#]\S*", r"\1", t)  # what follows ? in a link can hold a person's own code
+    t = EMAIL.sub("[email]", t)
+    for k in ("address1", "postalCode"):
+        own = " ".join(plain_text(contact.get(k)).split())
+        if len(own) > 4 and re.search(r"\d", own):
+            at = re.compile(r"(?<!\w)" + re.escape(fold(own)).replace(r"\ ", r"\s+") + r"(?!\w)")
+            m = at.search(fold(t))
+            while m:
+                t = t[:m.start()] + "[address]" + t[m.end():]
+                m = at.search(fold(t))
+    for p in (STREET, CALLE, PO_BOX, STATE_ZIP):
+        t = p.sub("[address]", t)
+    t = re.sub(r"\[address\](?:,?[ \t]*\[address\])+", "[address]", t)
+
+    def number_out(m):
+        n, bare = len(digits(m.group(0))), m.group(0).isdigit()
+        return m.group(0) if DATE.match(m.group(0)) else "[number]" if bare and n not in (10, 11) else "[phone]"
+    t = PHONE.sub(number_out, t)
+    t = re.sub(r"\d{9,}", "[number]", t)
+    return without_names(t, contact)
+
+
+def answered(items, whole):
+    """Each question and its answer: a run of the customer's messages, then what the business wrote before they wrote again.
+    A workflow's or a campaign's message is not an answer, so it is passed over. A run with no answer is left out."""
+    out, ask, reply, cut = [], [], [], not whole
+
+    def close():
+        people = [x for x in reply if x["by"] != "the bot"]  # when a person stepped in, the person's words are the answer
+        if ask and reply and not cut:
+            out.append({"ask": list(ask), "reply": people or list(reply), "last": reply[-1]})
+    for x in items:
+        if not landed(x):
+            continue
+        ch = LEARN_CHANNELS.get(x["kind"])
+        if x["in"]:
+            if reply:
+                close()
+                ask, reply, cut = [], [], False
+            if ch:
+                ask.append(x)
+        elif x["by"] == "an automation" or "CAMPAIGN" in x["kind"] or "REVIEW" in x["kind"] or "NO_SHOW" in x["kind"]:
+            continue
+        elif x["channel"] == "phone":
+            if ask and not reply and x["call"] in ("completed", "answered", "connected"):
+                ask, cut = [], False  # answered by voice: there are no words to keep
+        elif ch:
+            if ask:
+                reply.append(x)
+            else:
+                cut = False
+    close()
+    return out
+
+
+def history(g, cid, floor):
+    """(items, whether they reach back to the start, whether something had to be left out). Reads back to the floor, and on
+    to an answer before it, so a question that began earlier is never cut in half."""
+    raw, have, cursor, whole = [], set(), None, False
+    for _ in range(PAGES):
+        got = g.call("messages", query=dict({"limit": 100}, **({"lastMessageId": cursor} if cursor else {})), conversationId=cid)
+        block = got.get("messages") if isinstance(got.get("messages"), dict) else got
+        page = [m for m in lst(block.get("messages")) if isinstance(m, dict) and m.get("id") and m["id"] not in have]
+        have.update(m["id"] for m in page)
+        raw += page
+        if not page or block.get("nextPage") is not True:
+            whole = True
+            break
+        if any((parse_time(m.get("dateAdded")) or floor) < floor and answers(item(m)) for m in page):
+            break
+        cursor = block.get("lastMessageId") or page[-1]["id"]
+    else:
+        items, short = expand(g, raw, True, 200, True)
+        return items, False, True
+    items, short = expand(g, raw, True, 200, True)
+    return items, whole and not short, short
+
+
+def answers(x):
+    return landed(x) and not x["in"] and x["by"] != "an automation" and x["kind"] in LEARN_CHANNELS and "CAMPAIGN" not in x["kind"]
+
+
+def learn_one(g, cid, floor):
+    """(contact id, contact, exchanges, whether something was left out) for one conversation, or Skip with the reason."""
+    if not re.fullmatch(ID, cid):
+        raise Skip("gone")
+    try:
+        c = inner(g.call("conversation", conversationId=cid), "conversation")
+        who = str(c.get("contactId") or "")
+        if c.get("deleted") is True or not re.fullmatch(ID, who):
+            raise Skip("gone")
+        if str(c.get("type")) in ("5", "TYPE_GROUP_SMS") or (c.get("locationId") and c["locationId"] != g.loc):
+            raise Skip("group")
+        items, whole, short = history(g, cid, floor)
+        if any(x["contact"] and x["contact"] != who for x in items):
+            raise Skip("mixed")
+        rested = now() - dt.timedelta(minutes=SETTLE)  # an answer still being written is left for the next run
+        found = [x for x in answered(items, whole) if floor < x["last"]["at"] <= rested]
+        if not found:
+            return who, {}, [], short
+        contact = inner(g.call("contact", contactId=who), "contact")
+        if str(contact.get("id") or who) != who:
+            raise Skip("gone")
+        return who, contact, found, short
+    except Stop as e:
+        if e.code == 404:
+            raise Skip("gone")
+        raise
+
+
+def tied_work(home):
+    """{conversation id: [(work id, the message it answers, already logged)]} for replies that were checked here."""
+    out = {}
+    folder = home.path("work")
+    for p in sorted(folder.glob("*/thread.json"), key=lambda x: x.stat().st_mtime) if folder.is_dir() else []:
+        d = home.path("work", p.parent.name)
+        if p.is_symlink() or not (d / "checked.json").is_file() or not (d / "reply.json").is_file():
+            continue
+        try:
+            th = json.loads(p.read_text(encoding="utf-8-sig"))
+            out.setdefault(str(th["conversation"]), []).append((d.name, str(th["newest_in"]), (d / "logged.json").exists()))
+        except (ValueError, OSError, KeyError, TypeError):
+            continue
+    return out
+
+
+def learn_tools():
+    """care.py, which knows the vault's rules, the customer keys and what must be masked."""
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    try:
+        import care
+        for k in ("vault_blocked", "who_key", "mask"):
+            getattr(care, k)
+        return care
+    except (ImportError, AttributeError, SyntaxError, SystemExit):
+        raise Stop("learn needs care.py beside this script, and it is missing or out of date. Nothing was read.", "Save every script of this session together, then run it again.")
+
+
+def learn_state(home, g, start):
+    """Where the last run stopped. ranges: stretches of time still to be read, each [from, to] in milliseconds."""
+    st = read_json(home.path("learning", "ghl.json"), "CustomerCare/learning/ghl.json", {})
+    if st.get("location") and st["location"] != g.loc:
+        raise Stop("CustomerCare/learning/ghl.json belongs to another sub-account than the key. Nothing was read.", "Use the key of the business these conversations belong to, in its own folder.")
+    first = not st.get("top")
+    if first:
+        st = {"schema": "studio-care-learn/1", "from": start, "top": start - 1}
+    st["location"] = g.loc
+    st["ranges"] = [[int(a), int(b)] for a, b in lst(st.get("ranges"))]
+    st["read"], st["later"], st["keys"] = dct(st.get("read")), dct(st.get("later")), lst(st.get("keys"))
+    return st, first
+
+
+def in_range(g, lo, hi, limit=100):
+    """Every conversation whose last message falls in this stretch, newest first, with its time."""
+    q = {"locationId": g.loc, "status": "all", "sortBy": "last_message_date", "sort": "desc", "limit": limit, "lastMessageDateStart": lo, "lastMessageDateEnd": hi}
+    seen = set()
+    while True:
+        got = g.call("search", query=q)
+        page = [c for c in lst(got.get("conversations")) if isinstance(c, dict) and c.get("id")]
+        fresh = [c for c in page if c["id"] not in seen]
+        seen.update(c["id"] for c in fresh)
+        for c in fresh:
+            d = parse_time(c.get("lastMessageDate"))
+            when = int(d.timestamp() * 1000) if d else hi
+            if lo <= when <= hi:
+                yield str(c["id"]), when, int(got.get("total") or len(page)) if isinstance(got.get("total"), (int, float)) else len(page)
+        cursor = page[-1].get("sort") if page else None
+        if len(page) < limit or not fresh or not cursor:
+            return
+        q["startAfterDate"] = cursor
+
+
+def cmd_learn(args):
+    pos, o = parse(args, ("--days", "--max"))
+    if pos:
+        raise Bad("`learn` takes no other words.")
+    days, most = int(number(o, "--days", 30, 1, 90)), int(number(o, "--max", 60, 1, 500))
+    home, care = Home(o), learn_tools()
+    if care.vault_blocked(home.care, writing=True):
+        raise Stop("This folder is off limits in this vault (VAULT.md). Nothing was read.", "Ask the owner. Only they change that rule.")
+    settings = home.settings()
+    if settings.get("paused") is True:
+        raise Stop("Customer Care is paused in care.json, so nothing is read. Nothing was changed.", "Ask the owner whether to turn it back on.")
+    if hasattr(care, "keeping") and care.keeping(settings) == "off":
+        raise Stop("Learning is turned off in care.json, so nothing is read. Nothing was changed.", "Ask the owner whether to turn it on.")
+    env = read_env(home.env)
+    owner = (os.environ.get("GHL_USER_ID") or env.get("GHL_USER_ID") or "").strip()
+    g = GHL(home.env)
+    home.path("learning", "inbox").mkdir(parents=True, exist_ok=True)
+    with Lock(home.path("learning", ".ghl.lock"), "Another run is bringing conversations in right now. Nothing was read twice.") as lock:
+        return learn_run(home, care, g, owner, days, most, "--days" in o, lock)
+
+
+def learn_run(home, care, g, owner, days, most, asked_days, lock):
+    t = now()
+    ms = lambda d: int(d.timestamp() * 1000)  # noqa: E731
+    st, first = learn_state(home, g, ms(t - dt.timedelta(days=days)))
+    top = ms(t - dt.timedelta(minutes=SETTLE))
+    if top > st["top"]:
+        st["ranges"].append([st["top"] + 1, top])
+        st["top"] = top
+    st["ranges"].sort(key=lambda x: -x[1])
+    keys = set(st["keys"])
+    for p in home.path("learning", "inbox").glob("ghl-*.json"):  # a run that died after saving its file, before saving its place
+        try:
+            keys.update(k for x in json.loads(p.read_text(encoding="utf-8"))["exchanges"] for k in (x["key"],))
+        except (ValueError, OSError, KeyError, TypeError):
+            continue
+    works, tz, got, sent = tied_work(home), None, [], []
+    count, skipped, logged, long, left, failed = 0, {"group": 0, "mixed": 0, "gone": 0}, 0, 0, 0, 0
+    stop = None
+
+    def take(cid, when):
+        """One conversation: its exchanges are added to this run, and where it was read up to is remembered."""
+        nonlocal count, logged, long, tz
+        old = lst(st["read"].get(cid))
+        floor = parse_time(old[1] if len(old) > 1 else st["from"])
+        try:
+            who, contact, found, short = learn_one(g, cid, floor)
+        except Skip as e:
+            skipped[str(e)] += 1
+            st["read"][cid] = [when, ms(floor)]
+            return
+        if found and tz is None:
+            tz = zone(g.location().get("timezone")) or dt.timezone.utc
+        upto = ms(floor)
+        name = contact_name(contact)
+        for x in found:
+            ids, last = [m["id"] for m in x["ask"]], x["reply"][-1]
+            key = sha("\n".join([cid, ids[0], last["id"]]))[:32]
+            run = sha("\n".join([cid, ids[0]]))[:32]  # the same question again, with more words added to its answer later
+            upto = max(upto, ms(x["last"]["at"]))
+            if key in keys or run in keys:
+                continue
+            work = [w for w in works.get(cid, []) if w[1] in ids]
+            if any(w[2] for w in work):
+                logged += 1
+                keys.update((key, run))
+                st["keys"] += [key, run]
+                continue
+            ask, reply = ("\n\n".join(m["text"] for m in part if m["text"]) for part in (x["ask"], x["reply"]))
+            if not re.search(r"\w", ask) or not re.search(r"\w", reply):
+                continue
+            by = "bot" if last["by"] == "the bot" else "owner" if owner and all(m["user"] == owner and m["source"] in ("app", "mobile") for m in x["reply"]) else "team"
+            got.append({"at": x["last"]["at"], "key": key, "on": last["at"].astimezone(tz).date().isoformat(), "channel": LEARN_CHANNELS[x["ask"][-1]["kind"]],
+                        "who": care.who_key(name) if name else sha("care:" + who)[:14], "message": private_out(care, ask, contact), "reply": private_out(care, reply, contact),
+                        "by": by, "work": work[-1][0] if work else ""})
+            if work:
+                sent.append((work[-1][0], hide_cards(reply)))
+            keys.update((key, run))
+            st["keys"] += [key, run]
+        count += 1
+        long += short
+        st["read"][cid] = [when, upto]
+
+    def attempt(cid, when):
+        """take(), with a conversation GoHighLevel cannot open put aside for a later run. Two in a row end the run."""
+        nonlocal failed
+        try:
+            os.utime(str(lock.path))
+        except OSError:
+            pass
+        try:
+            take(cid, when)
+            st["later"].pop(cid, None)
+            failed = 0
+        except Stop as e:
+            if e.code < 400 or e.code in (401, 403, 429):
+                raise
+            tries = lst(st["later"].get(cid))
+            st["later"][cid] = [when, (tries[1] if len(tries) > 1 else 0) + 1]
+            failed += 1
+            if failed > 1:
+                raise Stop("GoHighLevel could not open two conversations in a row ({}). They are kept for the next run.".format(e.code), "Wait a few minutes, then run it again. It goes on from here.")
+
+    opened = 0
+    try:
+        for cid, (when, tries) in sorted(st["later"].items()):
+            if tries >= 5:
+                st["later"].pop(cid)
+                skipped["gone"] += 1
+            elif opened < most:
+                opened += 1
+                attempt(cid, when)
+        while st["ranges"]:
+            lo, hi = st["ranges"][0]
+            full = False
+            for cid, when, total in in_range(g, lo, hi):
+                if lst(st["read"].get(cid))[:1] == [when] or cid in st["later"]:
+                    st["ranges"][0][1] = when
+                    continue
+                if opened >= most:
+                    full = True
+                    break
+                opened += 1
+                attempt(cid, when)
+                st["ranges"][0][1] = when  # only after it was read: a stop leaves this stretch where it was
+            if full:
+                break
+            st["ranges"].pop(0)
+        for lo, hi in st["ranges"]:
+            ids = [(c, w) for c, w, total in in_range(g, lo, hi)]
+            left += len([1 for c, w in ids if lst(st["read"].get(c))[:1] != [w] and c not in st["later"]])
+    except (Stop, KeyboardInterrupt) as e:
+        stop = e
+    finally:
+        # What was read is saved even when the run stops part way: first the owner's exact words, then the file, then the place.
+        for wid, words in sent:
+            if not home.path("work", wid, "sent.txt").exists():
+                write_bytes(home.path("work", wid, "sent.txt"), (words + "\n").encode("utf-8"))
+        if got:
+            stamp, n = "ghl-" + t.strftime("%Y%m%dT%H%M%SZ"), 1
+            p = home.path("learning", "inbox", stamp + ".json")
+            while p.exists():
+                n += 1
+                p = home.path("learning", "inbox", "{}-{}.json".format(stamp, n))
+            got.sort(key=lambda x: x.pop("at"))
+            write_json(p, {"schema": "studio-care-exchanges/1", "source": "GoHighLevel", "pulled_at": iso(t), "exchanges": got})
+        st["keys"] = st["keys"][-2 * KEEP:]
+        if len(st["read"]) > KEEP:
+            st["read"] = dict(sorted(st["read"].items(), key=lambda x: -x[1][0])[:KEEP])
+        write_json(home.path("learning", "ghl.json"), st)
+    lines = []
+    if asked_days and not first:
+        lines.append("LOOK: --days counts on the first run only. This one went on from where the last one stopped.")
+    for k, what in (("group", "group text{s} left out"), ("mixed", "conversation{s} with more than one contact left out"), ("gone", "conversation{s} that could not be opened left out")):
+        if skipped[k]:
+            lines.append("{} {}.".format(skipped[k], what.format(s="" if skipped[k] == 1 else "s")))
+    if logged:
+        lines.append("{} already on file from this desk.".format(logged))
+    if sent:
+        lines.append("{} of the replies checked here went out. The exact words are in each work folder.".format(len(sent)))
+    if long:
+        lines.append("LOOK: {} long conversation{} could not be read in full. The newest part was.".format(long, "" if long == 1 else "s"))
+    if st["later"]:
+        lines.append("LOOK: {} could not be opened this time and will be tried again.".format(len(st["later"])))
+    if left:
+        lines.append("LEFT {} conversation{} for the next run. It goes on from here.".format(left, "" if left == 1 else "s"))
+    total = "LEARNED {} exchange{} from {} conversation{}.".format(len(got), "" if len(got) == 1 else "s", count, "" if count == 1 else "s")
+    if stop is not None:
+        why = stop if isinstance(stop, Stop) else Stop("Stopped by hand.", "Run it again. It goes on from here.")
+        return finish(["STOPPED: " + why.msg] + lines + [total, "What was read is saved, and the next run goes on from there."], why.nxt, 1)
+    return finish(lines + ["Names, emails, phones and addresses were taken out. Nothing was changed in GoHighLevel.", total], "python3 care_learn.py take")
+
+
 # --- the bot's build sheet -----------------------------------------------------------------------------------------------------
 
 EN = {
@@ -1930,7 +2438,7 @@ def preview_open(text, n=160):
 
 
 def main(argv):
-    cmds = {"ready": cmd_ready, "waiting": cmd_waiting, "thread": cmd_thread, "send": cmd_send, "note": cmd_note, "faqs": cmd_faqs, "board": cmd_board, "bot": cmd_bot}
+    cmds = {"ready": cmd_ready, "waiting": cmd_waiting, "thread": cmd_thread, "send": cmd_send, "note": cmd_note, "faqs": cmd_faqs, "board": cmd_board, "learn": cmd_learn, "bot": cmd_bot}
     argv = list(argv)
     lead = []  # --dir and --env may also come before the command
     while len(argv) > 2 and argv[0] in ("--dir", "--env"):
