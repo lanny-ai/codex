@@ -121,6 +121,7 @@ From each session's own inputs. The helper holds the same table (`vault_notes.py
 | `compass` | values, vision and what matters to you; your own stories, talks and writing; decisions, plans and goals | shared step |
 | `continuity` | ideas, brainstorms and project notes; decisions, plans and goals | shared step |
 | `copy-engine` | your own stories, talks and writing; emails and sequences you have sent; testimonials, client wins and results; past sales pages and page copy | shared step |
+| `customer-care` | FAQs and the questions people ask; processes, checklists and how you do things; services, hours, seasons and customer notes; emails and sequences you have sent; past offers, proposals and pricing | own steps: its Truth Report asks once, by name, what it may read |
 | `decision-machine` | emails and sequences you have sent; objections and lost deals; FAQs and the questions people ask; testimonials, client wins and results | shared step |
 | `discovery-engine` | past offers, proposals and pricing; client notes, intake forms and client stories; testimonials, client wins and results; your own stories, talks and writing; call notes and transcripts; positioning, competitors and messaging | own steps: its own inventory and scope agreement (discover.py inventory) |
 | `event-launcher` | past events, webinars and launches; testimonials, client wins and results; emails and sequences you have sent; funnel numbers, metrics and reports | own steps: its own read of past launch notes (launch_tracker.py obsidian-read) and its own write-back |

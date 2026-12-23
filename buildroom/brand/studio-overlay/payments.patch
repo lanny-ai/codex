@@ -600,10 +600,10 @@ index 252859f..af912a5 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index aee35ed..c207423 100644
+index 43190ba..933254d 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
-@@ -1408,6 +1408,11 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1413,6 +1413,11 @@ console.log(JSON.stringify(out));await b.close();})();
                df.count("COPY ") == 3 and "join.py" in df and "guide.html" in df and "start.html" in df and "skydive.html" in df and "usage.py" in df and "dashboard.html" in df and all(f"example-{n}.html" in df for n in ("review", "build", "onepage", "offer-page", "sales-script", "referrals")) and "USER connector" in df and "members.json" not in df)
          di = (ROOT.parent / ".dockerignore").read_text()
          check(".dockerignore: everything excluded except what the image needs", di.splitlines()[1] == "*" and "!buildroom/skills/**" in di and "!buildroom/connector/guide.html" in di)
@@ -615,7 +615,7 @@ index aee35ed..c207423 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -1870,18 +1875,690 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1875,18 +1880,690 @@ console.log(JSON.stringify(out));await b.close();})();
                  else:
                      os.environ[k] = v
  

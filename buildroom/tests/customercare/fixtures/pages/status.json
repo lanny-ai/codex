@@ -1,0 +1,54 @@
+{
+  "kind": "status",
+  "language": "en",
+  "business": "Riverbend Tile & Stone",
+  "job": "Your kitchen floor",
+  "updated": "2026-12-22 16:30",
+  "contact": {
+    "name": "Dana",
+    "role": "runs your job",
+    "phone": "(512) 555-0142",
+    "text": true,
+    "email": "dana@riverbendtile.example",
+    "hours": "Monday to Saturday, 7 AM to 6 PM"
+  },
+  "photo_permission": true,
+  "stages": [
+    {
+      "name": "Floor measured",
+      "state": "done",
+      "date": "2026-12-09",
+      "photo": "photos/measured.jpg",
+      "caption": "The low corner by the back door is marked in blue."
+    },
+    {
+      "name": "Old floor out",
+      "state": "done",
+      "date": "2026-12-18",
+      "was": "2026-12-16",
+      "why": "There was a second layer of vinyl under the first.",
+      "photo": "photos/old-floor-out.jpg",
+      "caption": "Down to clean, dry plywood."
+    },
+    {
+      "name": "Laying tile",
+      "state": "now",
+      "date": "2026-12-23",
+      "photo": "photos/laying-tile.jpg",
+      "caption": "Monday afternoon. We start at the window and work back to the door."
+    },
+    {
+      "name": "Grout and seal",
+      "state": "next",
+      "date": "2026-12-28",
+      "note": "The tile has to set first, so nobody walks on it over the holiday."
+    }
+  ],
+  "next": {
+    "what": "We grout, let it dry overnight, then seal it. The stove goes back in the next morning.",
+    "when": "2026-12-28 08:00"
+  },
+  "you": [
+    "Keep everyone off the new tile until we say so, pets too."
+  ]
+}

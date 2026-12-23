@@ -15,7 +15,7 @@ cd BuildRoom_OS
 claude
 ```
 
-The fifty-two skills are picked up automatically from `.claude/skills/`. Say:
+The fifty-three skills are picked up automatically from `.claude/skills/`. Say:
 
 > I'm new to the Build Room — set me up.
 
@@ -63,7 +63,7 @@ The skills read and write `BUILDROOM_BUSINESS_FILE.md` in this folder automatica
 | `tools/Rent_Calculator.html` | Open in a browser: what your undocumented processes cost you. Copies a §9 block into your file. |
 | `tools/Business_File_Viewer.html` | Open in a browser: paste your Business File, see every section's status, your progress, the one session to run next, and your Build Plan. |
 | `tools/Brainstorm_Board.html` | Open in a browser: frame, diverge, cluster, dot-vote, decide, then "Copy for Claude." |
-| `skills/` | The fifty-two skills, readable. `.claude/skills/` and `.codex/skills/` are identical copies the tools discover on their own. |
+| `skills/` | The fifty-three skills, readable. `.claude/skills/` and `.codex/skills/` are identical copies the tools discover on their own. |
 | `CLAUDE.md`, `AGENTS.md` | Tell Claude Code and Codex what this folder is. Don't delete them. |
 
 ## Updating to a new release
@@ -100,6 +100,7 @@ Or open Claude Code in this folder and say: "Update Build Room OS from my Downlo
 | "What numbers should I be watching every week?" | One-page dashboard, 30-minute weekly meeting, optional Monday routine |
 | "Check my cash" (or "will I run out of cash?", "can I make payroll?") | The next 13 weeks of your shop's cash on one page: the tight day, the gap, the cause and what to do first |
 | "Check my margins" (or "which items make money?", "should I raise my prices?") | What your ten best sellers really cost, ranked by the dollars they leave you, with your own pay counted |
+| "Answer this customer" (or "a customer is angry", "set up my customer care", "what did I promise?") | The reply you would have written, from your own answers and past decisions, with what to check before you send it, and every promise tracked until it is kept |
 | "Let's brainstorm" | A framed question, a voted board, outcomes with owners |
 | "Capture what we decided" | Decision records, proto-SOPs, build briefs, Build Plan rows |
 | "Make me ads" | Three different ad concepts from your file, copy one ad at a time, finished image ads in three sizes, reviewed, with a kit ready to upload |

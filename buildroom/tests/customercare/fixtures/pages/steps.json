@@ -1,0 +1,54 @@
+{
+  "kind": "steps",
+  "language": "en",
+  "business": "Riverbend Tile & Stone",
+  "title": "Seal your grout",
+  "intro": "Do this once the grout has been dry for two days.",
+  "need": [
+    "The small bottle we left you",
+    "Two old, clean towels",
+    "A soft brush"
+  ],
+  "steps": [
+    {
+      "say": "Sweep the floor, then wipe it with plain water and let it dry.",
+      "photo": "photos/sweep.jpg",
+      "alt": "A broom on a tiled floor"
+    },
+    {
+      "say": "Put a drop of water on the grout. If it soaks in, it needs sealer.",
+      "photo": "photos/drop-test.jpg",
+      "alt": "A drop of water on a grout line"
+    },
+    {
+      "say": "Brush sealer along each line, one square yard at a time.",
+      "photo": "photos/brush.jpg",
+      "alt": "A brush running along a grout line"
+    },
+    {
+      "say": "Wait five minutes, then wipe the tile dry with a towel.",
+      "photo": "photos/wipe.jpg",
+      "alt": "A folded towel wiping tile"
+    },
+    {
+      "say": "Stay off it until tomorrow."
+    }
+  ],
+  "stop": [
+    "a tile moves when you press on it",
+    "the grout crumbles under the brush"
+  ],
+  "video": {
+    "url": "https://riverbendtile.example/seal",
+    "seconds": 52
+  },
+  "contact": {
+    "name": "Dana",
+    "role": "runs your job",
+    "phone": "(512) 555-0142",
+    "text": true,
+    "email": "dana@riverbendtile.example",
+    "hours": "Monday to Saturday, 7 AM to 6 PM"
+  },
+  "photo_permission": true
+}

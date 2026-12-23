@@ -68,7 +68,7 @@ Copy these lines exactly, then fill them in as step 7 says.
 
 **Owner:** [your name]
 **Business:** [business name]
-**File version:** 1.17
+**File version:** 1.18
 **Last updated:** [YYYY-MM-DD] by [session name]
 
 ## 1. Business Snapshot

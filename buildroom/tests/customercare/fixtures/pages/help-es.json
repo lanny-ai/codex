@@ -1,0 +1,15 @@
+{
+  "kind": "help",
+  "language": "es",
+  "business": "Riverbend Tile & Stone",
+  "contact": {
+    "name": "Dana",
+    "role": "está a cargo de tu trabajo",
+    "phone": "(512) 555-0142",
+    "text": true,
+    "hours": "Lunes a sábado, de 7 a.m. a 6 p.m."
+  },
+  "title": "¿Problemas con tu piso?",
+  "line": "Mándanos una foto y nosotros seguimos.",
+  "url": "https://riverbendtile.example/ayuda"
+}

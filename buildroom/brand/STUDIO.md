@@ -144,6 +144,8 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 
 **2026-12-22, Cash Check, Margin Check and the local path (51st and 52nd tools).** Both ship in Studio with no change to the brand file: `include` takes all of `skills/`, `shared/` and `tests/`, so the two tools, their shared reader (`shared/money/money_files.py`) and the suites `cashcheck` and `margincheck` are picked up by the build. No `edits` entry was needed, and `payments.patch` still applies as it is. Their workbook fixtures are made fresh by each test run, because the build takes text files only.
 
+**2026-12-23, Customer Care (53rd tool).** Ships in Studio with no change to the brand file. Its suite is `customercare`, with two parts of its own for the pages and the GoHighLevel script.
+
 ## Adding to it later
 
 - **A new Build Room tool** needs nothing. It is picked up by the next build.
