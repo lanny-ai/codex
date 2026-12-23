@@ -280,7 +280,7 @@ def t_after(tmp):
     check("two cards for one question, and an old one, are both named", rc == 1 and "same question" in out and "review was due" in out, out)
     rc, out = run(w, "base")
     b = (w / "CustomerCare/Customer Care.base").read_text()
-    check("the Obsidian view lists promises, answers, rules and problems", rc == 0 and b.count("- type: table") == 4 and 'inFolder("CustomerCare")' in b, b[:200])
+    check("the Obsidian view lists promises, answers, what waits for a yes, conversations, rules and problems", rc == 0 and b.count("- type: table") == 6 and 'inFolder("CustomerCare")' in b, b[:200])
 
 
 def t_truth(tmp):
@@ -610,7 +610,7 @@ def t_wired():
     plain = lambda s: "".join(c for c in unicodedata.normalize("NFD", s.lower()) if not unicodedata.combining(c))  # noqa: E731
     find = lambda s: next((n[1][0] for n in needs if re.search(n[0], plain(s))), None)  # noqa: E731
     want = ["I need a customer service tool", "a customer is angry", "my client wants a refund", "how do I answer this customer", "help me reply to a complaint", "a chatbot for my website",
-            "who is waiting on me", "what did I promise", "say no to a client", "atención al cliente", "Un cliente está enojado"]
+            "who is waiting on me", "what did I promise", "say no to a client", "what did you learn from my customers", "atención al cliente", "Un cliente está enojado"]
     miss = [s for s in want if find(s) != "customer-care"]
     check("finder: the words people use for this reach it", not miss, [(s, find(s)) for s in miss])
     other = ["build me a website", "I need more customers", "win back old customers", "find my ideal client", "write an email to my list", "help me hire a customer service rep", "check my cash", "get more reviews"]
@@ -625,6 +625,8 @@ def t_wired():
     sys.path.insert(0, str(ROOT / "connector"))
     import usage
     sk = (SK / "SKILL.md").read_text(encoding="utf-8")
+    ver = subprocess.run([sys.executable, "-B", str(CARE), "version"], capture_output=True, text=True).stdout.strip()
+    check("the version the instructions look for is the one the scripts print, so an older copy is replaced", f"`{ver}`" in sk and ver == "Customer Care scripts 1.1", ver)
     check("usage: every step it can report is a place in the instructions", all(x[1] in sk for x in usage.STEPS["buildroom-customer-care"]))
 
 
@@ -637,7 +639,7 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True)
     t_wired()
     if "--core" not in sys.argv:
-        for f in ("ghl_tests.py", "pages_tests.py"):
+        for f in ("ghl_tests.py", "pages_tests.py", "learn_tests.py"):
             if (HERE / f).is_file():
                 r = subprocess.run([sys.executable, "-B", str(HERE / f)], capture_output=True, text=True)
                 last = (r.stdout.strip().splitlines() or ["no output"])[-1]
