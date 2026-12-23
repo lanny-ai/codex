@@ -89,7 +89,7 @@ Never leave the owner a job you could finish: if a number belongs in the reply, 
 
 ```json
 {"id": "2026-12-23-late-job-1", "channel": "email", "to": "Marcus R.", "situation": "late-job",
- "asks": [{"asked": "When are you coming?", "answered": "I'll be at your house myself on Monday at 8"}],
+ "asks": [{"asked": "When are you coming?", "answered": "I'll be at your house myself on Monday at 8", "topic": "New visit time"}],
  "claims": [{"says": "I've taken $75 off your final bill", "from": "rules/missed-day.md", "quote": "Take $75 off the final bill"}],
  "promises": [{"what": "finish the backsplash", "who": "Dan", "by": "2026-12-28 08:00"}],
  "remedy": {"amount": 75, "what": "off the final bill", "rule": "rules/missed-day.md"},
@@ -99,6 +99,8 @@ Never leave the owner a job you could finish: if a number belongs in the reply, 
 ```
 
 - `situation`: a name from `care.py situations`.
+- `asked`: one whole question that makes sense on its own to someone who never saw the message. "How much extra is it to clean inside the oven?", not "how much extra". One line per question, not one per half.
+- `topic`: two or three words for what the question is about, the same every time that question comes up. It is how the tool learns.
 - `answered` and `says`: copied exactly from the reply. `quote`: copied exactly from the source.
 - `from`: a card or rule file, `message` (they said it), `owner` (the owner told you now; quote their words), `sent:` and an earlier work id (what you already told this same person), or `note:Policies/Fees.md` (the business's own file, not yet an approved answer). What the owner said and what a note says go on the list they check.
 - **Do the sum for them, in the reply. Never leave it to them or to the owner.** Simple ones the check works out by itself. For the rest, show your work: `"sums": [{"says": "$409.20", "work": "5*62 + 2*62*0.8"}]`. Every number in it comes from a quote or their message (0.8 is 20% off).

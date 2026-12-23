@@ -54,7 +54,7 @@ STEPS = {
     "buildroom-brand-kit": (("way-in", "Phase 0"), ("intake", "Phase 1"), ("create", "Phase 2"), ("lock", "Phase 3"), ("wrap-up", "Phase 4")),
     "buildroom-bring-them-back": (("list", "Phase 1"), ("write", "Phase 2"), ("check", "Phase 3"), ("page", "Phase 4"), ("close", "Phase 5")),
     "buildroom-build-it": (("goal", "Mode 1"), ("plan", "Phase 1"), ("build", "Phase 2"), ("review", "Phases 3-4"), ("docs", "Phase 5"), ("release", "Phase 6 and Finish")),
-    "buildroom-customer-care": (("answer", "Answer one"), ("truth", "The Truth Report"), ("build", "The build"), ("replay", "The replay test"), ("desk", "The desk"), ("practice", "Practice")),
+    "buildroom-customer-care": (("answer", "Answer one"), ("truth", "The Truth Report"), ("build", "The build"), ("replay", "The replay test"), ("desk", "The desk"), ("learn", "The flywheel"), ("practice", "Practice")),
     "buildroom-cash-check": (("numbers", "Phase 1"), ("questions", "Phase 2"), ("page", "Phase 3"), ("close", "Phase 4"), ("compare", "Coming back")),
     "buildroom-command-day": (("setup", "Phase 0"), ("morning", "Phase 1"), ("evening", "Phase 2"), ("weekly", "Phase 3"), ("ceo-day", "Phase 4"), ("delegate", "Phase 5"), ("wrap-up", "Phase 6")),
     "buildroom-company-blueprint": (("intake", "Phase 0"), ("aim", "Phase 1"), ("roles", "Phases 2-3"), ("measures", "Phase 4"), ("documents", "Phases 5-6"), ("wrap-up", "Phase 7")),
