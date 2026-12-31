@@ -394,6 +394,12 @@ function tick(){var s=Math.floor((end-Date.now())/1000);if(s<=0){out.textContent
 var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;
 out.textContent=d+(d===1?' day ':' days ')+two(h)+'h '+two(m)+'m '+two(x)+'s left';setTimeout(tick,1000-(Date.now()%1000));}
 tick();})();
+/* Partner credit: ?from=jc or ?from=bt puts a partner label on the checkout links, and keeps it while the visitor looks around in this tab. It changes no price and holds nothing about the person. */
+(function(){var k='aim-from',w=(new URLSearchParams(location.search).get('from')||'').toLowerCase();
+if(!/^(jc|bt)$/.test(w)){w='';try{w=sessionStorage.getItem(k)||''}catch(e){}}
+if(!/^(jc|bt)$/.test(w))return;
+try{sessionStorage.setItem(k,w)}catch(e){}
+[].forEach.call(document.querySelectorAll('a[href^="https://buy.stripe.com/"]'),function(a){var u=new URL(a.href);u.searchParams.set('client_reference_id','partner-'+w);a.href=u.href;});})();
 </script>
 </body>
 </html>
