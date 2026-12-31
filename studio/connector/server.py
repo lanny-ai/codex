@@ -607,6 +607,7 @@ def plans_page(tools):
     for name, on in show.items():
         drop = ("no" + name) if on else name
         page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S)
+    page = re.sub(r'<meta name="description"[^\n]*', lambda m: re.sub(r"<!--.*?-->", "", m[0]), page)  # a link preview shows this line as written
     page = page.replace("{{SUPPORT}}", addr[6:] if show["support"] else "")
     for mark, value in (("{{PROMO_END}}", end_text), ("{{PROMO_END_ISO}}", end_iso), ("{{TRIAL_URL}}", trial), ("{{MONTH_URL}}", month), ("{{YEAR_URL}}", year), ("{{MANAGE_URL}}", manage), ("{{TOOLS}}", str(tools))):
         page = page.replace(mark, value.replace("&", "&amp;"))
@@ -1471,6 +1472,8 @@ def main(argv=None):
     ap.add_argument("--log", default=os.environ.get("BUILDROOM_USAGE_LOG", str(HERE / "usage.jsonl")))
     a = ap.parse_args(argv)
     app = build_app(a.builders, a.skills, a.releases, a.log)
+    # A live room opens the page in the same few seconds. Python queues only 5 new connections by default and drops the rest.
+    ThreadingHTTPServer.request_queue_size = 128
     httpd = ThreadingHTTPServer((a.host, a.port), make_handler(app))
     print(f"AI Momentum Studio connector {SERVER_VERSION} on http://{a.host}:{httpd.server_port}/mcp", flush=True)
     try:
