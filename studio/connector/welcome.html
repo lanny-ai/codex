@@ -190,6 +190,13 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
     </details>
   </section>
 
+  <!--bonus--><section class="card" id="bonus" hidden aria-labelledby="bh">
+    <h2 id="bh">Your event bonuses</h2>
+    <p class="lead"><b>Liftoff</b> is the 12-week plan to your first paying customer, with short lessons and recorded clinics. <b>Built for Freedom</b> is all three days of recordings, yours for life.</p>
+    <p>One page opens both. It asks for the email you just paid with, then sends your private link there.</p>
+    <p style="margin-top:12px"><a class="btn dark small" href="{{BONUS_URL}}" target="_blank" rel="noopener">Open my bonuses</a></p>
+  </section><!--/bonus-->
+
   <!--event--><section class="card" id="event" hidden aria-labelledby="ev">
     <h2 id="ev">Were you at the live event? Your plan is already written.</h2>
     <p class="lead">Your business file holds what you told us and the plan built from it. Studio starts from there, so you do not answer the same questions twice.</p>
@@ -257,6 +264,7 @@ async function go(replace){
     if(j.state==='slow_down'){step('t2','');note('wait','Please wait a few minutes',j.message||'Too many tries. Wait ten minutes and try again.');return;}
     if(j.state==='stopped'){step('t2','');step('t3','');note('bad','Your access needs a quick check','Your account is not active right now, so we cannot show a link here. We will fix it with you.');$('out').appendChild(help());return;}
     step('t2','done');keep.set(sid);$('later').hidden=false;
+    if(j.bonus&&$('bonus'))$('bonus').hidden=false;
     if(j.file&&$('evl')){$('evl').href=j.file;$('event').hidden=false;}
     if(j.free_days&&$('ghl'))$('ghl').hidden=false;
     if(j.state==='sent'){step('t3','done');

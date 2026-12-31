@@ -28,6 +28,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import join  # noqa: E402  (sign-up and approvals, same folder)
 import billing  # noqa: E402  (access that follows payment, same folder)
+import bonus_check  # noqa: E402  (the bonus page asks whether an order earned the event bonuses, same folder)
 import usage  # noqa: E402  (the owner dashboard's numbers, same folder)
 SERVER_NAME = "studio"
 SERVER_VERSION = "0.1.0-pilot"
@@ -625,9 +626,10 @@ def welcome_page(tools):
     page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (("nosupport",) * 2 if on else ("support",) * 2), "", page, flags=re.S)
     page = re.sub(r"<!--/?(?:no)?support-->", "", page)
     # Two offers of help a buyer may see: their file from the live event, and their own GoHighLevel account. Each shows only
-    # when its https link is set (BUILDROOM_EVENT_FILE_URL, BUILDROOM_GHL_OFFER_URL), so there is never a dead button. The page
-    # keeps both cards hidden until the answer for a buyer's own purchase opens them (billing.file_link, Billing.free_days).
-    for name, var in (("event", "BUILDROOM_EVENT_FILE_URL"), ("ghl", "BUILDROOM_GHL_OFFER_URL")):
+    # when its https link is set (BUILDROOM_EVENT_FILE_URL, BUILDROOM_GHL_OFFER_URL), so there is never a dead button. The
+    # bonus card (BONUS_PAGE_URL) works the same way. The page keeps every card hidden until the answer for a buyer's own purchase
+    # opens it (billing.file_link, Billing.free_days, bonus_check.Check.state).
+    for name, var in (("event", "BUILDROOM_EVENT_FILE_URL"), ("ghl", "BUILDROOM_GHL_OFFER_URL"), ("bonus", "BONUS_PAGE_URL")):
         url = os.environ.get(var, "").strip()
         good = url.startswith("https://") and not re.search(r"[\s\"'<>]", url) and (name != "event" or billing.file_on())
         page = re.sub(r"<!--/?%s-->" % name if good else r"<!--%s-->.*?<!--/%s-->" % (name, name), "", page, flags=re.S)
@@ -1354,7 +1356,9 @@ def make_handler(app):
             if not isinstance(event, dict):
                 return self._send(400, {"error": "Bad body."})
             host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or ""
-            return self._send(200, {"received": True, **app.billing.handle(event, f"https://{host}" if host else None)})
+            out = app.billing.handle(event, f"https://{host}" if host else None)
+            app.bonus.note(event)
+            return self._send(200, {"received": True, **out})
 
         def _claim(self):
             """The page a buyer lands on after paying asks for their link, with the Checkout session ID Stripe gave them."""
@@ -1378,6 +1382,8 @@ def make_handler(app):
                     out["file"] = link
                 if app.billing.free_days(body.get("session_id")):
                     out["free_days"] = True
+                if email and app.bonus.state(email) == "yes":  # paid the event price in time: show the bonus card
+                    out["bonus"] = True
             return self._send(200, out, {"Cache-Control": "no-store"})
 
         def do_DELETE(self):
@@ -1408,6 +1414,8 @@ def make_handler(app):
                 return self._send(200 if done else 400, {"ok": True} if done else {"error": "Nothing to change."})
             if route == "/webhooks/stripe":
                 return self._stripe()
+            if route == "/bonus/ask" and bonus_check.answer_url():  # the bonus page asks about an order; everyone hears the same reply
+                return self._send(200, app.bonus.take(self._json_body(), self._ip()), {"Cache-Control": "no-store"})
             if route == "/welcome/claim":
                 return self._claim()
             if route == "/event-file/check" and billing.file_on():  # asked by the event app, which gets a yes or no and nothing else
@@ -1459,6 +1467,7 @@ def build_app(builders, skills, releases, log):
     app = App(source, Content(skills, releases), log)
     app.join = join.Join(store, source.listed_emails)
     app.billing = payments
+    app.bonus = bonus_check.Check(payments, "builders")
     return app
 
 
