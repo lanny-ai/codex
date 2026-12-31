@@ -112,7 +112,7 @@ index 555a9a3..4a172a3 100644
  const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
  $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
 diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
-index 252859f..af912a5 100644
+index 252859f..e22ba6b 100644
 --- a/buildroom/connector/server.py
 +++ b/buildroom/connector/server.py
 @@ -27,6 +27,7 @@ from pathlib import Path
@@ -252,7 +252,7 @@ index 252859f..af912a5 100644
  }
  
  
-@@ -504,6 +557,117 @@ def refusal_text(reason, lang="en"):
+@@ -504,6 +557,118 @@ def refusal_text(reason, lang="en"):
      return table.get(reason, table["unknown"]) + " " + join.help_text(lang)
  
  
@@ -321,10 +321,11 @@ index 252859f..af912a5 100644
 +    page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (("nosupport",) * 2 if on else ("support",) * 2), "", page, flags=re.S)
 +    page = re.sub(r"<!--/?(?:no)?support-->", "", page)
 +    # Two offers of help a buyer may see: their file from the live event, and their own GoHighLevel account. Each shows only
-+    # when its https link is set (BUILDROOM_EVENT_FILE_URL, BUILDROOM_GHL_OFFER_URL), so there is never a dead button.
++    # when its https link is set (BUILDROOM_EVENT_FILE_URL, BUILDROOM_GHL_OFFER_URL), so there is never a dead button. The page
++    # keeps the event card hidden until a buyer's own pass has come (billing.file_link).
 +    for name, var in (("event", "BUILDROOM_EVENT_FILE_URL"), ("ghl", "BUILDROOM_GHL_OFFER_URL")):
 +        url = os.environ.get(var, "").strip()
-+        good = url.startswith("https://") and not re.search(r"[\s\"'<>]", url)
++        good = url.startswith("https://") and not re.search(r"[\s\"'<>]", url) and (name != "event" or billing.file_on())
 +        page = re.sub(r"<!--/?%s-->" % name if good else r"<!--%s-->.*?<!--/%s-->" % (name, name), "", page, flags=re.S)
 +        page = page.replace("{{%s_URL}}" % name.upper(), url.replace("&", "&amp;") if good else "")
 +    return page.replace("{{SUPPORT}}", addr[6:].replace("&", "&amp;") if on else "").replace("{{TOOLS}}", str(tools))
@@ -370,7 +371,7 @@ index 252859f..af912a5 100644
  def text_result(text, is_error=False):
      return {"content": [{"type": "text", "text": text}], "isError": is_error}
  
-@@ -587,12 +751,41 @@ class App:
+@@ -587,12 +752,41 @@ class App:
                                 + "\n\nThis ranking only compares words, so judge by meaning. Tell the member, in a line each, the one that fits best "
                                   "and up to two others worth knowing about, then start the one they choose with buildroom_start_session. "
                                   "If one clearly fits, name it and offer to start it now. If none of these fits, call buildroom_list_sessions before saying so.")
@@ -412,7 +413,7 @@ index 252859f..af912a5 100644
              files = c.files(d)
              body = (d / "SKILL.md").read_text(encoding="utf-8")
              note = ("\n\n---\nFiles for this session (load with buildroom_get_file when the instructions say to):\n"
-@@ -611,6 +804,8 @@ class App:
+@@ -611,6 +805,8 @@ class App:
              self._pending = {"run": run}
              if "set up on this computer" in body.lower():
                  note += setup_note(key, base, d.name, files)
@@ -421,7 +422,7 @@ index 252859f..af912a5 100644
              return text_result(body + note)
          if name == "buildroom_get_file":
              d = c.skill_dir(args.get("skill"))
-@@ -673,20 +868,20 @@ class App:
+@@ -673,20 +869,20 @@ class App:
              ver = want if want in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
              return ok({"protocolVersion": ver, "capabilities": {"tools": {"listChanged": False}},
                         "serverInfo": {"name": SERVER_NAME, "title": "Build Room OS", "version": SERVER_VERSION},
@@ -446,7 +447,7 @@ index 252859f..af912a5 100644
              with self.lock:
                  self._pending = None
                  result = self.call_tool(member, name, params.get("arguments"), key, base)
-@@ -956,6 +1151,30 @@ def make_handler(app):
+@@ -956,6 +1152,30 @@ def make_handler(app):
                      return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                  except OSError:
                      return self._send(404, {"error": "not found"})
@@ -477,7 +478,7 @@ index 252859f..af912a5 100644
              if route == "/start":
                  # Step-by-step setup for a new member. The video block shows only once a video has been uploaded.
                  try:
-@@ -974,6 +1193,26 @@ def make_handler(app):
+@@ -974,6 +1194,26 @@ def make_handler(app):
                      return self._send(404, {"error": "not found"})
              if route.startswith("/media/"):
                  return self._media(route[len("/media/"):])
@@ -504,7 +505,7 @@ index 252859f..af912a5 100644
              if route in ("", "/guide"):
                  # The public Quick Start Guide: one file, so it is current the moment a release merges.
                  try:
-@@ -985,6 +1224,11 @@ def make_handler(app):
+@@ -985,6 +1225,11 @@ def make_handler(app):
              if route == "/admin/api":
                  status, obj = app.join.admin("GET", route, self._admin_key(), {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -516,7 +517,7 @@ index 252859f..af912a5 100644
              if route == "/admin/dashboard":
                  try:
                      return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
-@@ -1091,6 +1335,41 @@ def make_handler(app):
+@@ -1091,6 +1336,45 @@ def make_handler(app):
              tmp.replace(f)
              return self._send(200, {"ok": True, "name": name, "bytes": n})
  
@@ -553,12 +554,16 @@ index 252859f..af912a5 100644
 +                "unknown": "We are still confirming your payment. This usually takes less than a minute."}[state]}
 +            if key:
 +                out["key"] = key
++            if state in ("ok", "sent"):
++                link = billing.file_link(body.get("session_id"))
++                if link:
++                    out["file"] = link
 +            return self._send(200, out, {"Cache-Control": "no-store"})
 +
          def do_DELETE(self):
              self._send(405, extra={"Allow": "POST"})
  
-@@ -1106,6 +1385,31 @@ def make_handler(app):
+@@ -1106,6 +1390,35 @@ def make_handler(app):
                  body = self._json_body()
                  status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -577,6 +582,10 @@ index 252859f..af912a5 100644
 +                return self._stripe()
 +            if route == "/welcome/claim":
 +                return self._claim()
++            if route == "/event-file/check" and billing.file_on():  # asked by the event app, which gets a yes or no and nothing else
++                body = self._json_body()
++                state, mark = app.billing.pass_check(body.get("pass") if isinstance(body, dict) else None)
++                return self._send(200, {"state": state, **({"purchase": mark} if mark else {})}, {"Cache-Control": "no-store"})
 +            if route in ("/upgrade/buy", "/upgrade/decline"):
 +                if app.join.limited(self._ip()):
 +                    return self._send(429, {"state": "error", "message": "Too many tries. Wait ten minutes and try again."})
@@ -590,7 +599,7 @@ index 252859f..af912a5 100644
              if not self._is_mcp_path():
                  return self._send(404, {"error": "not found"})
              key = self._key()
-@@ -1133,9 +1437,14 @@ def make_handler(app):
+@@ -1133,9 +1446,14 @@ def make_handler(app):
  
  def build_app(members, skills, releases, log):
      store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
@@ -607,7 +616,7 @@ index 252859f..af912a5 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index 73738bc..d8444c5 100644
+index 73738bc..123c124 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -1425,6 +1425,11 @@ console.log(JSON.stringify(out));await b.close();})();
@@ -622,7 +631,7 @@ index 73738bc..d8444c5 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -1887,18 +1892,707 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1887,18 +1892,739 @@ console.log(JSON.stringify(out));await b.close();})();
                  else:
                      os.environ[k] = v
  
@@ -875,14 +884,46 @@ index 73738bc..d8444c5 100644
 +                  'href="https://sale.example.test/ghl?a=1&amp;b=2"' in wp and "Free for 60 days, then $47 a month until you cancel." in wp
 +                  and "its own subscription" in wp and "Canceling one never cancels the other." in wp and "You do not need it to use AI Momentum Studio." in wp and "Run my plan" not in wp)
 +            os.environ["BUILDROOM_EVENT_FILE_URL"] = "https://event.example.test/my-file"
++            fcheck = lambda x: post(bp + "/event-file/check", {"pass": x})[:2]  # noqa: E731
 +            wp = wget()
 +            check("welcome page: with the event link set, it gives the file, where to save it and the three words that start it",
 +                  'href="https://event.example.test/my-file"' in wp and "Run my plan" in wp and wp.index("Run my plan") < wp.index("60 days") and not re.search("[\u2013\u2014]", wp))
-+            for k in ("BUILDROOM_GHL_OFFER_URL", "BUILDROOM_EVENT_FILE_URL"):
++            check("welcome page: the event card starts hidden, and the page holds no pass", 'id="event" hidden' in wp and "#1." not in wp)
++            c2 = claim("cs_test_page")
++            fm = re.fullmatch(r"https://event\.example\.test/my-file#1\.(\d{10})\.([0-9a-f]{32})\.([0-9a-f]{64})", c2.get("file", ""))
++            check("event file: a paid buyer's page gets a pass, also when the link was already shown", c2.get("state") == "sent" and bool(fm), c2.get("file"))
++            fpass = c2.get("file", "#").split("#")[1]
++            check("event file: the pass lasts seven days, and this server says it is good", bool(fm) and abs(int(fm[1]) - time.time() - 7 * 86400) < 30
++                  and fcheck(fpass) == (200, {"state": "ok", "purchase": fm[2]}), fcheck(fpass))
++            kf = pdata / "event-file.key"
++            check("event file: the server made its own key, only it can read the file, and no page or answer holds it",
++                  len(kf.read_bytes()) == 32 and (kf.stat().st_mode & 0o077) == 0 and kf.read_bytes().hex() not in wp + json.dumps(c2) and [x.name for x in pdata.glob("event-file.*")] == ["event-file.key"])
++            bad = [None, "", 7, [fpass], fpass[:-1] + ("0" if fpass[-1] != "0" else "1"), re.sub(r"^1\.\d{10}", "1.9999999999", fpass), fpass.replace(fm[2], "a" * 32) if fm else "x", fpass + "0" * 500]
++            check("event file: a made-up, altered or oversized pass is refused", all(fcheck(x) == (200, {"state": "no"}) for x in bad), [fcheck(x) for x in bad])
++            old = f"1.{int(time.time()) - 5}.{fm[2] if fm else ''}"
++            check("event file: a pass past its end time says so", fcheck(old + "." + billing.file_sign(old)) == (200, {"state": "again"}))
++            keep_key = kf.read_bytes()
++            check("event file: the key stays the same from one buyer to the next", billing.file_link("cs_test_page") and kf.read_bytes() == keep_key)
++            kf.unlink()
++            again = claim("cs_test_page").get("file", "#").split("#")[1]
++            check("event file: if the key is ever lost, old passes stop, the server makes a new key, and one more press gives a pass that works",
++                  fcheck(fpass)[1] == {"state": "no"} and fcheck(again)[1].get("state") == "ok" and len(kf.read_bytes()) == 32 and kf.read_bytes() != keep_key)
++            fpass = again
++            check("event file: the pass names no email and no payment, and is not the fingerprint the server keeps its claims under",
++                  bool(fm) and "page" not in c2["file"].split("#")[1] and "cs_" not in c2["file"] and fm[2] not in json.dumps(json.loads((pdata / "billing.json").read_text())))
++            check("event file: the same purchase always gives the same fingerprint, another purchase another one",
++                  bool(fm) and billing.file_link("cs_test_page").split(".")[-2] == fm[2] and billing.file_link("cs_test_other").split(".")[-2] != fm[2])
++            check("event file: someone who has not paid gets no pass", claim("cs_test_nobody").get("state") == "unknown" and "file" not in claim("cs_test_nobody") and "file" not in claim(None))
++            stop_check = lambda: "file" not in claim("cs_test_page")  # noqa: E731
++            for k in ("BUILDROOM_GHL_OFFER_URL",):
 +                os.environ.pop(k, None)
 +            hook(ev("customer.subscription.deleted", sub("canceled", cust="cus_page")))
 +            check("new buyers: cancelling stops access, and the welcome page gives no new link",
 +                  not works(c.get("key", "")) and claim("cs_test_page", True).get("state") == "stopped")
++            check("event file: cancelling stops new passes, and a pass already handed out", stop_check() and fcheck(fpass) == (200, {"state": "no"}))
++            os.environ.pop("BUILDROOM_EVENT_FILE_URL", None)
++            check("event file: with no event link set, the question has no answer here", fcheck(fpass)[0] == 404)
++            papp.join.hits.clear()  # these checks asked the page often; the next ones start with a clean count
 +            # ---- the welcome email, through GoHighLevel -----------------------------------------
 +            calls = []
 +

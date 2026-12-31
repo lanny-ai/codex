@@ -35,6 +35,7 @@ Settings (host variables, read each time so a change applies at once):
     STRIPE_API_KEY              optional restricted key with read access to customers and charges. Used only to
                                 look up an email or a disputed charge an event does not carry, and by `sync`.
     BUILDROOM_DATA_DIR          billing.json is kept here, next to signups.json.
+    BUILDROOM_EVENT_FILE_URL    the event app's page where a buyer collects the file they made there (https). Off without it.
     BUILDROOM_UPGRADE           on: a buyer of one of the offers named in upgrade.json is shown the upgrade in
                                 upgrade.json before their welcome page (see "The upgrade offer" below). Needs
                                 STRIPE_API_KEY with write access to PaymentIntents, Checkout Sessions and
@@ -143,6 +144,51 @@ def public_url(origin=None):
 
 def session_hash(session_id):
     return hashlib.sha256(str(session_id).strip().encode()).hexdigest()
+
+
+# -- a buyer's file from the live event. The event app keeps the file and lets them in on their own device, or with their email
+# and code. What it cannot know is who has paid. So this server signs a pass for a paid purchase: an end time and a fingerprint,
+# no name, no email, nothing from the payment. The event app hands the pass back here and asks if it is good (Billing.pass_check).
+# The key is this server's own: it makes one the first time it needs it, keeps it beside billing.json, and never gives it out.
+FILE_PASS_DAYS = 7
+
+
+def file_on():
+    url = os.environ.get("BUILDROOM_EVENT_FILE_URL", "").strip()
+    return url.startswith("https://") and not re.search(r"[\s\"'<>#]", url) and bool(os.environ.get("BUILDROOM_DATA_DIR"))
+
+
+def file_key():
+    path = Path(os.environ["BUILDROOM_DATA_DIR"]) / "event-file.key"
+    if not path.is_file():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fresh = path.with_name(f"event-file.{secrets.token_hex(6)}")
+        with os.fdopen(os.open(fresh, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:
+            f.write(secrets.token_bytes(32))
+        try:
+            os.link(fresh, path)  # two buyers at once: the first key stands, whole, and both use it
+        except FileExistsError:
+            pass
+        finally:
+            fresh.unlink()
+    return path.read_bytes()
+
+
+def file_mark(claim):
+    """A purchase's fingerprint, from the hash its claim is kept under."""
+    return hashlib.sha256(("event-file " + claim).encode()).hexdigest()[:32]
+
+
+def file_sign(body):
+    return hmac.new(file_key(), ("event-file." + body).encode(), "sha256").hexdigest()
+
+
+def file_link(session_id):
+    """The event app's address with this purchase's pass behind the #, where a browser never sends it to a server. None when off."""
+    if not (file_on() and isinstance(session_id, str) and session_id.startswith("cs_")):
+        return None
+    body = f"1.{int(time.time()) + FILE_PASS_DAYS * 86400}.{file_mark(session_hash(session_id))}"
+    return os.environ["BUILDROOM_EVENT_FILE_URL"].strip() + "#" + body + "." + file_sign(body)
 
 
 def post_hook(url, payload):
@@ -670,6 +716,20 @@ class Billing:
             self.save(d)
         print("billing " + json.dumps({"at": now_iso(), "email": email, "welcome": "shown on the welcome page"}), flush=True)
         return "ok", key, email
+
+    def pass_check(self, text):
+        """The event app asks about a pass a buyer brought. Returns (state, fingerprint or None): ok, again (past its end time),
+        or no (not one of ours, or the purchase it was made for is not active any more)."""
+        m = re.fullmatch(r"(1\.([0-9]{10})\.([0-9a-f]{32}))\.([0-9a-f]{64})", text) if file_on() and isinstance(text, str) and len(text) < 200 else None
+        if not m or not hmac.compare_digest(file_sign(m[1]), m[4]):
+            return "no", None
+        if int(m[2]) < time.time():
+            return "again", None
+        with self.lock:
+            d = self.load()
+            email = next((c["email"] for h, c in d["claims"].items() if file_mark(h) == m[3]), None)
+            live = email and (d["members"].get(email) or {}).get("status") == "active" and email not in d["manual"]
+        return ("ok", m[3]) if live and email in {norm(e) for e in self.member_emails()} else ("no", None)
 
     # -- the upgrade offer (BUILDROOM_UPGRADE=on, upgrade.json)
     UPGRADE_REVISIT_MINUTES = 30  # a reload or a slow connection within this time still shows the offer

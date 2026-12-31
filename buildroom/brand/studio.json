@@ -92,6 +92,10 @@
       "why": "A header name fixed by the MCP protocol."
     },
     {
+      "pattern": "Get (?:my|your) business file|Your business file holds what you told us",
+      "why": "The welcome page's card for someone from the live event. The event app calls it their business file and names this button, so both pages must say the same words."
+    },
+    {
       "pattern": "Brainstorm Session",
       "why": "The name of a tool."
     },
