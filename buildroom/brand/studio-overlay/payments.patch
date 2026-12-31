@@ -618,7 +618,7 @@ index 252859f..543745b 100644
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index 73738bc..c651a8c 100644
+index 73738bc..8d464c0 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -1425,6 +1425,11 @@ console.log(JSON.stringify(out));await b.close();})();
@@ -883,8 +883,8 @@ index 73738bc..c651a8c 100644
 +            os.environ["BUILDROOM_GHL_OFFER_URL"] = "https://sale.example.test/ghl?a=1&b=2"
 +            wp = wget()
 +            check("welcome page: with the GoHighLevel link set, its terms stand beside its button: free days, price, renewal, its own subscription",
-+                  'href="https://sale.example.test/ghl?a=1&amp;b=2"' in wp and "It is $0 today with a card. After 60 days it is $47 a month until you cancel." in wp
-+                  and "cost extra as you use them, even during the free days" in wp and "canceling one does not cancel the other" in wp and "You do not need it to use AI Momentum Studio." in wp and "Run my plan" not in wp)
++                  'href="https://sale.example.test/ghl?a=1&amp;b=2"' in wp and "It's $0 today with a card. After 60 days it's $47 a month until you cancel." in wp
++                  and "cost extra as you use them, even during the free days" in wp and "canceling one doesn't cancel the other" in wp and "before your 60 days end" in wp and "Run my plan" not in wp)
 +            check("free days: the card starts hidden, and promises no reminder", 'id="ghl" aria-labelledby="gh" hidden' in wp and "a week before" not in wp and "reminder" not in wp)
 +            end = int(billing.GHL_OFFER_END.timestamp())
 +            check("free days: a buyer who paid in time gets the offer, someone who has not paid does not",
