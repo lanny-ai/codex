@@ -746,8 +746,10 @@ def main():
           and "ask about their vault a second time in one run" in me)
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import answer_checks
+    import answer_checks, event_checks, ghl_build_checks
     answer_checks.checks(check)
+    event_checks.checks(check)
+    ghl_build_checks.checks(check)
 
     # ---- wired in -----------------------------------------------------------------------------
     rd = lambda p: (ROOT / p).read_text()  # noqa: E731

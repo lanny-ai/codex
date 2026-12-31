@@ -2129,9 +2129,58 @@ console.log(JSON.stringify(out));await b.close();})();
             check("welcome page: the buyer gets their link straight after paying", c.get("state") == "ok" and works(c.get("key", "")) and brec("page@example.com").get("delivery") == "shown", c.get("state"))
             check("welcome page: the page itself is served and asks for no email or code",
                   (lambda h: "session_id" in h and "/welcome/claim" in h and '<input' not in h)(urllib.request.urlopen(bp + "/welcome").read().decode()))
+            wget = lambda: urllib.request.urlopen(bp + "/welcome").read().decode()  # noqa: E731
+            wp = wget()
+            check("welcome page: with neither link set it says nothing about the live event or a GoHighLevel account",
+                  "Run my plan" not in wp and "60 days" not in wp and "_URL}}" not in wp and "<!--ghl-->" not in wp and "<!--event-->" not in wp)
+            os.environ["BUILDROOM_GHL_OFFER_URL"] = "http://sale.example.test/ghl"
+            check("welcome page: a GoHighLevel link that is not https does not show", "60 days" not in wget())
+            os.environ["BUILDROOM_GHL_OFFER_URL"] = "https://sale.example.test/ghl?a=1&b=2"
+            wp = wget()
+            check("welcome page: with the GoHighLevel link set, its terms stand beside its button: free days, price, renewal, its own subscription",
+                  'href="https://sale.example.test/ghl?a=1&amp;b=2"' in wp and "Free for 60 days, then $47 a month until you cancel." in wp
+                  and "its own subscription" in wp and "Canceling one never cancels the other." in wp and "You do not need it to use AI Momentum Studio." in wp and "Run my plan" not in wp)
+            os.environ["BUILDROOM_EVENT_FILE_URL"] = "https://event.example.test/my-file"
+            fcheck = lambda x: post(bp + "/event-file/check", {"pass": x})[:2]  # noqa: E731
+            wp = wget()
+            check("welcome page: with the event link set, it gives the file, where to save it and the three words that start it",
+                  'href="https://event.example.test/my-file"' in wp and "Run my plan" in wp and wp.index("Run my plan") < wp.index("60 days") and not re.search("[\u2013\u2014]", wp))
+            check("welcome page: the event card starts hidden, and the page holds no pass", 'id="event" hidden' in wp and "#1." not in wp)
+            c2 = claim("cs_test_page")
+            fm = re.fullmatch(r"https://event\.example\.test/my-file#1\.(\d{10})\.([0-9a-f]{32})\.([0-9a-f]{64})", c2.get("file", ""))
+            check("event file: a paid buyer's page gets a pass, also when the link was already shown", c2.get("state") == "sent" and bool(fm), c2.get("file"))
+            fpass = c2.get("file", "#").split("#")[1]
+            check("event file: the pass lasts seven days, and this server says it is good", bool(fm) and abs(int(fm[1]) - time.time() - 7 * 86400) < 30
+                  and fcheck(fpass) == (200, {"state": "ok", "purchase": fm[2]}), fcheck(fpass))
+            kf = pdata / "event-file.key"
+            check("event file: the server made its own key, only it can read the file, and no page or answer holds it",
+                  len(kf.read_bytes()) == 32 and (kf.stat().st_mode & 0o077) == 0 and kf.read_bytes().hex() not in wp + json.dumps(c2) and [x.name for x in pdata.glob("event-file.*")] == ["event-file.key"])
+            bad = [None, "", 7, [fpass], fpass[:-1] + ("0" if fpass[-1] != "0" else "1"), re.sub(r"^1\.\d{10}", "1.9999999999", fpass), fpass.replace(fm[2], "a" * 32) if fm else "x", fpass + "0" * 500]
+            check("event file: a made-up, altered or oversized pass is refused", all(fcheck(x) == (200, {"state": "no"}) for x in bad), [fcheck(x) for x in bad])
+            old = f"1.{int(time.time()) - 5}.{fm[2] if fm else ''}"
+            check("event file: a pass past its end time says so", fcheck(old + "." + billing.file_sign(old)) == (200, {"state": "again"}))
+            keep_key = kf.read_bytes()
+            check("event file: the key stays the same from one buyer to the next", billing.file_link("cs_test_page") and kf.read_bytes() == keep_key)
+            kf.unlink()
+            again = claim("cs_test_page").get("file", "#").split("#")[1]
+            check("event file: if the key is ever lost, old passes stop, the server makes a new key, and one more press gives a pass that works",
+                  fcheck(fpass)[1] == {"state": "no"} and fcheck(again)[1].get("state") == "ok" and len(kf.read_bytes()) == 32 and kf.read_bytes() != keep_key)
+            fpass = again
+            check("event file: the pass names no email and no payment, and is not the fingerprint the server keeps its claims under",
+                  bool(fm) and "page" not in c2["file"].split("#")[1] and "cs_" not in c2["file"] and fm[2] not in json.dumps(json.loads((pdata / "billing.json").read_text())))
+            check("event file: the same purchase always gives the same fingerprint, another purchase another one",
+                  bool(fm) and billing.file_link("cs_test_page").split(".")[-2] == fm[2] and billing.file_link("cs_test_other").split(".")[-2] != fm[2])
+            check("event file: someone who has not paid gets no pass", claim("cs_test_nobody").get("state") == "unknown" and "file" not in claim("cs_test_nobody") and "file" not in claim(None))
+            stop_check = lambda: "file" not in claim("cs_test_page")  # noqa: E731
+            for k in ("BUILDROOM_GHL_OFFER_URL",):
+                os.environ.pop(k, None)
             hook(ev("customer.subscription.deleted", sub("canceled", cust="cus_page")))
             check("new buyers: cancelling stops access, and the welcome page gives no new link",
                   not works(c.get("key", "")) and claim("cs_test_page", True).get("state") == "stopped")
+            check("event file: cancelling stops new passes, and a pass already handed out", stop_check() and fcheck(fpass) == (200, {"state": "no"}))
+            os.environ.pop("BUILDROOM_EVENT_FILE_URL", None)
+            check("event file: with no event link set, the question has no answer here", fcheck(fpass)[0] == 404)
+            papp.join.hits.clear()  # these checks asked the page often; the next ones start with a clean count
             # ---- the welcome email, through GoHighLevel -----------------------------------------
             calls = []
 

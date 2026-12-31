@@ -623,6 +623,14 @@ def welcome_page(tools):
     on = addr.startswith("email ")
     page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (("nosupport",) * 2 if on else ("support",) * 2), "", page, flags=re.S)
     page = re.sub(r"<!--/?(?:no)?support-->", "", page)
+    # Two offers of help a buyer may see: their file from the live event, and their own GoHighLevel account. Each shows only
+    # when its https link is set (BUILDROOM_EVENT_FILE_URL, BUILDROOM_GHL_OFFER_URL), so there is never a dead button. The page
+    # keeps the event card hidden until a buyer's own pass has come (billing.file_link).
+    for name, var in (("event", "BUILDROOM_EVENT_FILE_URL"), ("ghl", "BUILDROOM_GHL_OFFER_URL")):
+        url = os.environ.get(var, "").strip()
+        good = url.startswith("https://") and not re.search(r"[\s\"'<>]", url) and (name != "event" or billing.file_on())
+        page = re.sub(r"<!--/?%s-->" % name if good else r"<!--%s-->.*?<!--/%s-->" % (name, name), "", page, flags=re.S)
+        page = page.replace("{{%s_URL}}" % name.upper(), url.replace("&", "&amp;") if good else "")
     return page.replace("{{SUPPORT}}", addr[6:].replace("&", "&amp;") if on else "").replace("{{TOOLS}}", str(tools))
 
 
@@ -1363,6 +1371,10 @@ def make_handler(app):
                 "unknown": "We are still confirming your payment. This usually takes less than a minute."}[state]}
             if key:
                 out["key"] = key
+            if state in ("ok", "sent"):
+                link = billing.file_link(body.get("session_id"))
+                if link:
+                    out["file"] = link
             return self._send(200, out, {"Cache-Control": "no-store"})
 
         def do_DELETE(self):
@@ -1395,6 +1407,10 @@ def make_handler(app):
                 return self._stripe()
             if route == "/welcome/claim":
                 return self._claim()
+            if route == "/event-file/check" and billing.file_on():  # asked by the event app, which gets a yes or no and nothing else
+                body = self._json_body()
+                state, mark = app.billing.pass_check(body.get("pass") if isinstance(body, dict) else None)
+                return self._send(200, {"state": state, **({"purchase": mark} if mark else {})}, {"Cache-Control": "no-store"})
             if route in ("/upgrade/buy", "/upgrade/decline"):
                 if app.join.limited(self._ip()):
                     return self._send(429, {"state": "error", "message": "Too many tries. Wait ten minutes and try again."})
