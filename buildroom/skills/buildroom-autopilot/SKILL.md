@@ -100,7 +100,7 @@ These are the gap questions. This is the last chance to ask before the drafting,
 10. The one result they want in the next 90 days.
 11. Whether they have a free resource to offer, and what it is.
 
-Record each answer as they give it: `autopilot.py decide --dir autopilot --key <key> --value "<their words>"`. Keys: `price`, `guarantee`, `deliverables`, `typical_result`, `never_claim`, `retired`, `booking`, `tools`, `preferred_source`, `goal_90`, `free_resource`, `credentials`. A skipped question is recorded as nothing.
+Record each answer as they give it: `autopilot.py decide --dir autopilot --key <key> --value "<their words>"`. Keys: `price`, `guarantee`, `deliverables`, `typical_result`, `never_claim`, `retired`, `booking`, `tools`, `preferred_source`, `goal_90`, `free_resource`, `credentials`, `mailing_address`. A skipped question is recorded as nothing.
 
 **Record what is already known too.** For every key the Business File or the ledger already answers in the member's own words, run `decide` with those words, without asking. Otherwise the run does not carry it: `next` prints the guarantee, what they refuse to claim and the lines never to use as rules for every session, and everything else as known facts. `never_claim` and `retired` add up; a second answer is added to the first, never in place of it.
 

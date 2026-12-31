@@ -36,6 +36,9 @@ UNITS = ("minutes", "hours", "days")
 DASH = re.compile("[\u2013\u2014]")
 STOP = re.compile(r"\bSTOP\b")
 MERGE = re.compile(r"\{\{\s*(contact|location|user|custom_values|appointment)\.[a-z0-9_.]+\s*\}\}", re.I)
+UNSUB = "{{email.unsubscribe_link}}"      # GoHighLevel turns this into each reader's own unsubscribe link when the email goes out
+FOOT = {"en": "Would you rather not get these emails?", "es": "¿Prefieres no recibir estos correos?"}
+NEED_ADDRESS = "mailing_address: every email ends with one, so none can be loaded without it. Ask the member once: a street address, a PO box, or a private mailbox registered for mail."
 LABS = ("This account's “Workflows API & MCP” switch is off. The member turns it on in their account: Settings, then Labs, then Workflows API & MCP. "
         "It can take 15 minutes to start working. Nothing was changed.")
 # The name of each call in GoHighLevel's own connector. They were read from the connector on December 31, 2026.
@@ -117,7 +120,23 @@ def held(where, text, rules):
     return [x for x in f if "the first line must say it is a draft" not in x], [x for x in l if "long dash" not in x]
 
 
-def problems(b, path=None, approved=True):
+def address(b):
+    return re.sub(r"\s*\n\s*", ", ", words(b.get("mailing_address"))).replace(",,", ",")
+
+
+def bad_address(b):
+    """Why the mailing address cannot stand at the foot of an email, or None. It is typed in, not merged: an empty profile field would leave a blank."""
+    v = address(b)
+    if not v:
+        return NEED_ADDRESS
+    if "{{" in v or ghl_push.LEFTOVER.search(v) or re.search(r"\b(123 (main|any)|your (street|address|city)|example|n/?a|none|not yet)\b", v, re.I):
+        return "mailing_address: this is a placeholder, not an address. " + NEED_ADDRESS.split(": ", 1)[1]
+    if "@" in v or "http" in v.lower() or not re.search(r"\d", v) or len(re.findall(r"[^\W\d_]{2,}", v)) < 2 or len(v) < 12:
+        return "mailing_address: does not look like a full address where mail arrives (number or box, street, town, code)."
+    return None
+
+
+def problems(b, path=None, approved=True, addressed=True):
     """([what must be fixed], [what to look at])"""
     fix, look = [], []
     rules = member_rules(path) if path else None
@@ -159,6 +178,8 @@ def problems(b, path=None, approved=True):
                 fix.append(f"{at}: is empty")
                 continue
             fix += bad_copy(at, body)
+            if UNSUB.strip("{}") in body:
+                fix.append(f"{at}: take the unsubscribe tag out. Every email gets one at its foot when it is loaded, and two would confuse people.")
             hf, hl = held(at, (words(m.get("subject")) + "\n" + body).strip(), rules)
             fix, look = fix + hf, look + hl
             wait = m.get("wait")
@@ -174,9 +195,9 @@ def problems(b, path=None, approved=True):
                 if len(sub) > 90:
                     look.append(f"{at}: the subject is {len(sub)} characters. Most phones cut it near 40.")
             else:
+                if not STOP.search(body):
+                    fix.append(f"{at}: every text must say how to stop. End it with: Reply STOP to opt out.")
                 if first_text:
-                    if not STOP.search(body):
-                        fix.append(f"{at}: the first text in a sequence must say how to stop. End it with: Reply STOP to opt out.")
                     if words(b.get("business")) and words(b.get("business")).lower() not in body.lower():
                         fix.append(f"{at}: the first text in a sequence must name the business")
                 first_text = False
@@ -199,6 +220,8 @@ def problems(b, path=None, approved=True):
         fix, look = fix + hf, look + hl
         if len(body) > 2200:
             fix.append(f"social post {n}: is {len(body)} characters, and Instagram stops at 2,200")
+    if addressed and any(m.get("channel") == "email" for s in seqs for m in s.get("messages") or []) and bad_address(b):
+        fix.append(bad_address(b))
     if any(m.get("channel") == "text" for s in seqs for m in s.get("messages") or []):
         look.append("Texts: a number and carrier approval come first, and a person must have said yes to texts. Until then the texts in these automations do not go out.")
     return fix, look
@@ -217,6 +240,18 @@ def email_html(text):
     safe = html.escape(MERGE.sub(hold, text.strip()), quote=False)
     out = "".join("<p>" + link(p).replace("\n", "<br>") + "</p>" for p in re.split(r"\n\s*\n", safe))
     return re.sub("\x00(\\d+)\x00", lambda m: keep[int(m.group(1))], out)
+
+
+def footer(b):
+    """(who it is from and where they are, the line before the unsubscribe link)"""
+    name, addr = words(b["business"]), address(b)
+    return addr if addr.lower().startswith(name.lower()) else f"{name}, {addr}", FOOT.get(words(b.get("language")).lower()[:2], FOOT["en"])
+
+
+def email_body(b, m):
+    """The whole email as it goes in: the member's words, then who sent it, where they are, and the way out."""
+    who, out = footer(b)
+    return email_html(m["body"]) + ('<p style="margin-top:28px;font-size:12px;line-height:1.5;color:#6b7280">' + html.escape(who, quote=False) + "<br>" + html.escape(out, quote=False) + " " + UNSUB + "</p>")
 
 
 EMAIL_NAMES = {"subject": ("subject", "emailsubject"), "body": ("html", "body", "emailbody", "message", "content"),
@@ -288,7 +323,7 @@ def workflow(b, s, shapes):
         if m["channel"] == "text":
             actions.append({"id": f"text-{n}", "type": "sms", "name": f"Text {n}", "attributes": {"body": words(m["body"])}})
         else:
-            at = {em["subject"]: words(m["subject"]), em["body"]: email_html(m["body"])}
+            at = {em["subject"]: words(m["subject"]), em["body"]: email_body(b, m)}
             actions.append({"id": f"email-{n}", "type": em["type"], "name": f"Email {n}: {words(m['subject'])}"[:120], "attributes": at})
     trig, t = [], shapes.get("trigger")
     if t:
@@ -429,9 +464,9 @@ def not_off(kind, a):
     return None
 
 
-def ready(path, approved=True):
+def ready(path, approved=True, addressed=True):
     b = load(path)
-    fix, _look = problems(b, path, approved)
+    fix, _look = problems(b, path, approved, addressed)
     if fix:
         for x in fix:
             print("FIX  " + x)
@@ -463,7 +498,7 @@ def some(n, word):
 
 
 def cmd_plan(a):
-    b = ready(a.file, False)
+    b = ready(a.file, False, False)
     e, t, p = count(b)
     print(f"For {words(b['business'])}: {some(len(b['sequences']), 'automation')} holding {some(e, 'email')} and {some(t, 'text')}"
           + (f", {some(p, 'social post')}" if p else "") + (", and one pipeline" if b.get("pipeline") else "") + ". All of it goes in switched off.")
@@ -481,10 +516,13 @@ def cmd_plan(a):
 
 
 def cmd_page(a):
-    b = ready(a.file, False)
+    b = ready(a.file, False, False)
     esc = lambda x: html.escape(str(x))  # noqa: E731
     para = lambda x: "".join(f"<p>{esc(p).replace(chr(10), '<br>')}</p>" for p in re.split(r"\n\s*\n", words(x)))  # noqa: E731
     e, t, p = count(b)
+    who, out = footer(b)
+    foot = (f"<p class=foot>{esc(who)}<br>{esc(out)} <u>Unsubscribe</u></p>" if not bad_address(b)
+            else f"<p class=foot><b>Your mailing address goes here.</b> Emails cannot be loaded without one: a street address, a PO box or a registered private mailbox.<br>{esc(out)} <u>Unsubscribe</u></p>")
     o = [f"<h1>What goes into your account</h1><p class=lede>{esc(some(e, 'email'))}, {esc(some(t, 'text'))}" + (f" and {esc(some(p, 'social post'))}" if p else "")
          + f" for {esc(words(b['business']))}. Everything goes in switched off. Read it here, change what does not sound like you, and turn on only what you have checked.</p>"]
     for s in b["sequences"]:
@@ -493,7 +531,7 @@ def cmd_page(a):
             w = m.get("wait")
             when = f"{w['value']} {w['unit'] if w['value'] != 1 else w['unit'][:-1]} later" if w else "Right away"
             o.append(f"<article class={m['channel']}><header><span>{'Email' if m['channel'] == 'email' else 'Text'}</span><time>{when}</time></header>"
-                     + (f"<h3>{esc(words(m['subject']))}</h3>" if m["channel"] == "email" else "") + para(m["body"]) + "</article>")
+                     + (f"<h3>{esc(words(m['subject']))}</h3>" if m["channel"] == "email" else "") + para(m["body"]) + (foot if m["channel"] == "email" else "") + "</article>")
         o.append("</section>")
     if b.get("social"):
         o.append("<section><h2>Social posts</h2><p class=how>Saved as drafts in Social Planner. You pick the account, the picture and the day.</p>"
@@ -501,7 +539,7 @@ def cmd_page(a):
     css = ("body{margin:0;background:#f6f4ef;color:#1d2433;font:17px/1.6 Georgia,serif}main{max-width:760px;margin:0 auto;padding:48px 22px 80px}h1{font-size:36px;line-height:1.15;margin:0 0 12px}"
            ".lede{font-size:19px;color:#465066}h2{font-size:25px;margin:46px 0 4px}h3{font-size:19px;margin:0 0 8px}.how{color:#5b6477;margin:0 0 16px}article{background:#fff;border:1px solid #e2ddd1;border-radius:12px;"
            "padding:18px 22px;margin:0 0 14px}article.text{border-left:5px solid #2f7d6b}article.email{border-left:5px solid #b9762b}header{display:flex;justify-content:space-between;font:600 13px system-ui,sans-serif;"
-           "color:#5b6477;margin-bottom:10px}article p{margin:0 0 12px}article p:last-child{margin:0}@media print{body{background:#fff}article{break-inside:avoid}}")
+           "color:#5b6477;margin-bottom:10px}article p{margin:0 0 12px}article p:last-child{margin:0}.foot{font:13px/1.5 system-ui,sans-serif;color:#5b6477;border-top:1px solid #e2ddd1;padding-top:10px}@media print{body{background:#fff}article{break-inside:avoid}}")
     Path(a.out).write_text(f"<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>What goes into your account</title><style>{css}</style><main>{''.join(o)}</main></html>", encoding="utf-8")
     print(f"Saved {a.out}. Show it to the member.")
 
@@ -786,6 +824,8 @@ def cmd_report(a):
     steps.append("Decide who gets each one. An automation starts when a contact gets its tag: " + "; ".join(f"`{x['tag']}` starts {x['name']}" for x in b["sequences"])
                  + ". You can add a tag by hand on any contact. For people who fill in your sign-up form, open that automation, press **Add New Trigger**, choose **Form Submitted** and pick your form.")
     steps.append("Connect the address your emails come from: **Settings**, then **Email Services**." + ("" if words(b.get("from_email")) else " Then open each automation's own **Settings** and put in your name and that address, so people see who is writing.") + " Then send yourself each email.")
+    if e:
+        steps.append(f"Check the foot of each email: your address ({address(b)}) and an unsubscribe link. GoHighLevel can add a link of its own as well (**Settings**, then **Business Profile**, then **Include Unsubscribe Link**), so you may see two. Leave that switch on unless every email you send from this account has its own link.")
     if t:
         steps.append("For the texts: get a number under **Settings**, then **Phone System**, and finish the carrier registration there. Add an optional phone number and a box to agree to texts to your sign-up form. Texts do not go out until you are approved, and only to people who ticked it.")
     steps.append("Turn an automation on with the **Publish** switch at the top right, one at a time, starting with a test contact that is you.")

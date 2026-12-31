@@ -23,6 +23,7 @@ Write `autopilot/ghl/build.json` from the finished drafts:
  "business": "the name people know them by",
  "from_name": "the name their emails come from",
  "from_email": "",
+ "mailing_address": "",
  "approved": "",
  "pipeline": {"name": "New clients", "stages": ["New", "Talking", "Call booked", "Client", "Not now"]},
  "sequences": [
@@ -37,9 +38,11 @@ Write `autopilot/ghl/build.json` from the finished drafts:
 ```
 
 - **`from_email`** stays empty unless the member has already set that address up for sending in GoHighLevel (Settings, then Email Services). An address that is not set up there makes every email fail when it is due. While it is empty, the name is not used either, and the report tells them where to put both.
+- **`mailing_address`** is the member's own, in their words: a street address, a PO box, or a private mailbox registered for mail. The event run asks for it on the review (`mailing_address` in `run.json`). If it is not there, look in §1 of the Business File, and otherwise ask for it once, before you make the page. Say that everyone who gets an email sees it, so someone who works from home may prefer a box. Write it into §1 as `- **Mailing address for emails:** ...` so it is never asked again. Never make one up, and never use the event's or anybody else's. Without it the page can be shown, but nothing is loaded.
+- **The foot of every email is added by the script:** the business, that address, and GoHighLevel's own unsubscribe tag, which becomes each reader's own link when the email goes out. Do not write one into a body. For emails in Spanish, add `"language": "es"`.
 - **`"repeat": true`** on a sequence lets one person get it again, each time they get the tag: right after a call or a missed call, wrong for a welcome. Leave it out and each person gets it once.
 - **Emails** come from the drafts that own them: the welcome sequence (Funnel Map), the delivery email (Lead Capture), the follow-up after a call and after a no-show (Decision Machine). Copy them. Do not write new ones here.
-- **Texts** are the one thing written here, because no draft holds them. At most two in a sequence, each a short, plain nudge that repeats something the emails already say: no new claim, price or promise. The first text in a sequence names the business and ends "Reply STOP to opt out." Under 320 characters.
+- **Texts** are the one thing written here, because no draft holds them. At most two in a sequence, each a short, plain nudge that repeats something the emails already say: no new claim, price or promise. The first text in a sequence names the business. Every text ends "Reply STOP to opt out." Under 320 characters.
 - **Social posts** come from the lead gen draft when its module is content. Otherwise write up to five from the approved positioning and the avatar's own problems, with no made-up story, result or number. They are drafts like everything else.
 - **First names** are written `{{contact.first_name}}`. Waits are whole numbers of `minutes`, `hours` or `days`. Every message after the first needs one.
 - **Nothing says "today".** Messages go out from 8 in the morning to 8 at night, account time, so one that starts in the evening arrives the next morning.

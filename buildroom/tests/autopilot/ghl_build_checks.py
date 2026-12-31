@@ -22,7 +22,7 @@ OPS = {"get-workflow-step-types": ("GET", "/workflows/step-types"), "get-locatio
        "create-workflow": ("POST", "/workflows/"), "get-posts": ("POST", "/social-media-posting/{}/posts/list"), "create-post": ("POST", "/social-media-posting/{}/posts"),
        "get-account": ("GET", "/social-media-posting/{}/accounts"), "get-location": ("GET", "/locations/{}"), "search-users": ("GET", "/users/search")}
 BUILD = {
-    "business": "Harbor Books", "from_name": "Dana at Harbor Books", "approved": "Yes, load them",
+    "business": "Harbor Books", "from_name": "Dana at Harbor Books", "approved": "Yes, load them", "mailing_address": "Harbor Books <LLC>\nPO Box 0000, Sampletown, AZ 85000",
     "pipeline": {"name": "New clients", "stages": ["New", "Talking", "Call booked", "Client", "Not now"]},
     "sequences": [
         {"name": "Welcome", "tag": "asked-for-checklist", "messages": [
@@ -197,7 +197,16 @@ def checks(check):
             ("subject", "no subject", lambda b: b["sequences"][0]["messages"][0].pop("subject")),
             ("together", "no wait", lambda b: b["sequences"][0]["messages"][1].pop("wait")),
             ("twice", "already starts another", lambda b: b["sequences"][1].update(tag="asked-for-checklist")),
-            ("post", "long dash", lambda b: b["social"][0].update(text="A \u2013 B"))):
+            ("post", "long dash", lambda b: b["social"][0].update(text="A \u2013 B")),
+            ("later-text", "every text must say how to stop", lambda b: b["sequences"][0]["messages"].append({"wait": {"value": 1, "unit": "days"}, "channel": "text", "body": "Dana here. Shall I look at yours? Reply YES."})),
+            ("no-address", "a street address, a PO box", lambda b: b.pop("mailing_address")),
+            ("blank-address", "a street address, a PO box", lambda b: b.update(mailing_address="  ")),
+            ("tag-address", "a placeholder", lambda b: b.update(mailing_address="{{location.full_address}}")),
+            ("made-up-address", "a placeholder", lambda b: b.update(mailing_address="123 Main Street, Anytown, AZ 85000")),
+            ("asked-address", "a placeholder", lambda b: b.update(mailing_address="[needs you: a mailing address], AZ 85000")),
+            ("email-address", "does not look like a full address", lambda b: b.update(mailing_address="dana@harborbooks.org, 85000")),
+            ("town-only", "does not look like a full address", lambda b: b.update(mailing_address="Sampletown, Arizona")),
+            ("own-unsubscribe", "take the unsubscribe tag out", lambda b: b["sequences"][0]["messages"][0].update(body="Hi. {{email.unsubscribe_link}}"))):
         code, out = fixed(name, change)
         check(f"ghl build: refuses {name}: {want}", code == 1 and "FIX" in out and want in out, out[:200])
     for v, name in (("", "no words"), ("for review", "a note that is not a yes")):
@@ -228,6 +237,18 @@ def checks(check):
           code == 0 and all(m["body"].split("\n")[-1] in pg.replace("&#x27;", "'") for s in BUILD["sequences"] for m in s["messages"]) and "&lt;today&gt;" in pg and "switched off" in pg)
 
     # ---- with the saved key ----
+    b = copy.deepcopy(BUILD)
+    b.pop("mailing_address")
+    acct, f = Account(), folder("noaddress", b)
+    code, out = push(f, acct, "--yes")
+    n1, _o = go("next", f, "--location", LOC)
+    check("ghl build: with no mailing address nothing is loaded, by the key or the connector, and no call is made", code == 1 and n1 == 1 and "mailing_address" in out and not acct.calls, out)
+    code, out = go("page", f, f.parent / "p.html")
+    pg = (f.parent / "p.html").read_text() if code == 0 else ""
+    check("ghl build: the page can still be shown, and says the address is needed", code == 0 and pg.count("Your mailing address goes here.") == 3, out)
+    acct.stop()
+    b["sequences"] = [{"name": "Only texts", "tag": "text-me", "messages": [{"channel": "text", "body": "Harbor Books here. Reply STOP to opt out."}]}]
+    check("ghl build: a build with no email needs no address", go("check", folder("onlytexts", b))[0] == 0)
     acct, f = Account(), folder("push")
     code, out = push(f, acct)
     check("ghl build: without the member's go-ahead nothing is made, and the account is named", code == 1 and "Harbor Books test" in out and not acct.made(), out[-200:])
@@ -240,6 +261,12 @@ def checks(check):
     h = w["actions"][0]["attributes"]
     check("ghl build: an email keeps its name field, links its address and escapes the rest",
           "Hi {{contact.first_name}}," in h["html"] and '<a href="https://harbor.example.com/list">' in h["html"] and "&lt;today&gt;" in h["html"] and set(h) == {"subject", "html"} and "senderAddress" not in w["settings"], h)
+    mails = [a["attributes"]["html"] for x in acct.flows for a in x["actions"] if a["type"] == "email"]
+    check("ghl build: every email ends with the business, its address and one unsubscribe link, after the member's own words",
+          len(mails) == 3 and all(x.count("{{email.unsubscribe_link}}") == 1 and x.endswith("{{email.unsubscribe_link}}</p>")
+                                  and ">Harbor Books &lt;LLC&gt;, PO Box 0000, Sampletown, AZ 85000<br>" in x and x.index("</p>") < x.index("PO Box") for x in mails), mails)
+    texts = [a["attributes"]["body"] for x in acct.flows for a in x["actions"] if a["type"] == "sms"]
+    check("ghl build: every text says how to stop, and carries no email footer", texts and all("STOP" in x and "PO Box" not in x and "unsubscribe" not in x for x in texts), texts)
     check("ghl build: one person gets a sequence once, unless the build says it may repeat", w["settings"]["allowReEntry"] is False)
     check("ghl build: the posts belong to a connected account and to the one person who works there",
           [c[2]["accountIds"] == ["acc_fb"] and c[2]["userId"] == "person0" for c in acct.calls if c[1].endswith("/posts")] == [True, True])
@@ -247,7 +274,7 @@ def checks(check):
     check("ghl build: a no is worth nothing in the forecast, and the pipeline shows in the reports", [x["stageWinProbability"] for x in st] == [25, 50, 75, 100, 0] and acct.pipes[0]["showInFunnel"] is True, st)
     check("ghl build: messages go out in the day, and a reply stops them", (w["settings"]["window"]["start"], w["settings"]["window"]["end"]) == ("08:00", "20:00") and w["settings"]["stopOnResponse"] is True)
     rep = (f.parent / "GHL_Build_Report.md").read_text()
-    check("ghl build: the report says it is all off and what only the member can do", "Nothing has been sent or posted" in rep and "Publish" in rep and "carrier registration" in rep and "add what starts it" not in rep and "Form Submitted" in rep)
+    check("ghl build: the report says it is all off and what only the member can do", "Nothing has been sent or posted" in rep and "Publish" in rep and "carrier registration" in rep and "you may see two" in rep and "add what starts it" not in rep and "Form Submitted" in rep)
     check("ghl build: the key is in no file and no output", TOKEN not in out and not [p for p in f.parent.iterdir() if TOKEN in p.read_text()])
     n = len(acct.made())
     code, _o = push(f, acct, "--yes")
@@ -353,6 +380,10 @@ def checks(check):
     code, out = push(f, acct, "--yes")
     w = acct.flows[0]["settings"] if acct.flows else {}
     check("ghl build: a sending address already set up goes in with the name, in one place", w.get("senderAddress") == {"from_email": "dana@harbor.example.com", "from_name": "Dana at Harbor Books"} and w.get("allowReEntry") is True, w)
+    acct.stop()
+    acct, f = Account(), folder("spanish", {**BUILD, "language": "es"})
+    push(f, acct, "--yes")
+    check("ghl build: the foot of a Spanish build is in Spanish", acct.flows and all("¿Prefieres no recibir estos correos?" in a["attributes"]["html"] for x in acct.flows for a in x["actions"] if a["type"] == "email"))
     acct.stop()
     code, out = go("did", folder("nostatus"), "workflow:had-a-call", "--id", "w-made-up-1")
     check("ghl build: an automation is never recorded without the status the account gave", code == 1 and "--status" in out, out)

@@ -227,6 +227,7 @@ EVENT_OPEN = {
     "credentials_check": "Only if the work needs a license where they are (insurance, law, health, money, building): do they hold it for this offer? Record the answer with the key credentials. Do not guess.",
     "typical_result": "A typical client result, if there is one yet. (None is written until they give one.)",
     "booking": "Your booking link, if you have one.",
+    "mailing_address": "The mailing address for the foot of your emails: a street address, a PO box or a registered private mailbox. Marketing email must carry one, and people see it.",
 }
 WHY_FIRST = ("The offer page, the funnel, the opt-in page, the sales script, the follow-up and the lead gen plan are all written from "
              "the ideal client, the positioning and the offer. Every later draft is only as good as the Business File it reads.")
@@ -258,6 +259,7 @@ DECISIONS = {
     "preferred_source": ("Where they most want clients from", False),
     "deliverables": ("What a client receives", False),
     "credentials": ("Background and credentials", False),
+    "mailing_address": ("Mailing address for the foot of emails", False),
 }
 
 

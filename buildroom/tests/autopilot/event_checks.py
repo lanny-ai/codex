@@ -52,7 +52,7 @@ def checks(check):
         go("done", "--dir", "a", s, "--status", "drafted", "--outputs", f"autopilot/drafts/{s}.md")
     code, out = go("next", "--dir", "a")
     check("event: there is one stop, the review, and the open questions are asked there together",
-          code == 3 and "REVIEW" in out and "Confirm the price. At the event it was: $500 planned" in out and "guarantee:" in out and "free_resource:" in out, out)
+          code == 3 and "REVIEW" in out and "Confirm the price. At the event it was: $500 planned" in out and "guarantee:" in out and "free_resource:" in out and "mailing_address:" in out, out)
     check("event: nothing runs past the review without a go-ahead", go("done", "--dir", "a", "offer-page-copy", "--status", "drafted", "--outputs", "autopilot/drafts/x.md")[0] != 0)
     go("decide", "--dir", "a", "--key", "free_resource", "--value", "The five-line cover check")
     code, out = go("approve", "--dir", "a", "--words", "Looks right, go")
