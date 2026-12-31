@@ -1,7 +1,7 @@
 ---
 name: buildroom-autopilot
 description: |
-  Two ways in. "Build my foundation" fills the Business File in one go: research first, a few gap questions, then the ideal client, positioning and offer for one review, and it stops. "Run autopilot" drafts the rest (offer page, funnel, opt-in page, sales script, follow-up, lead gen) only after that foundation is approved. Use for "build my foundation," "build my business file," "construye mi base," "run autopilot," "run the whole build," or "build everything for me."
+  "Run my plan" starts from a live event's file: no questions, one review, then the rest. Otherwise two ways in. "Build my foundation" fills the Business File in one go: research first, a few gap questions, then the ideal client, positioning and offer for one review, and it stops. "Run autopilot" drafts the rest (offer page, funnel, opt-in page, sales script, follow-up, lead gen) only after that foundation is approved. Use for "build my foundation," "build my business file," "construye mi base," "run my plan," "run autopilot," "run the whole build," or "build everything for me."
 ---
 
 # Build Room: Autopilot
@@ -16,6 +16,20 @@ The foundation comes first. It is what fills the Business File that every other 
 
 - **"Build my foundation"** (also "build my business file", "run the foundation", "set up my foundation", "Construye mi base"): the foundation run. Research first, then the few questions nobody but the member can answer, then the ideal client, the positioning and the offer, then one review. After the member's go-ahead, §2, §3 and §4 go into the Business File, and the run **stops there**. Phases 0 to 3.
 - **"Run autopilot"** (also "run the whole build", "build everything for me"): the rest. It drafts the offer page, funnel, opt-in page, sales script, follow-up and a lead gen module, and only on a foundation that is already approved. Phases 4 and 5.
+
+- **"Run my plan"**, and any first word from a member whose Business File came from a live event: see *A file from the live event*, next. The foundation and the rest are one run there.
+
+## A file from the live event
+
+Some members arrive with a Business File that already holds their own answers: the live event's app asked them, and it signed §2, §3 and §4 "(discovery answers, not reviewed yet)". They were told that the plan is written and this carries it out. So do not interview them, do not run the Discovery Engine, and do not explain the ways in.
+
+1. `autopilot.py gate --dir autopilot --business-file BUILDROOM_BUSINESS_FILE.md` prints `EVENT` for such a file. Then `autopilot.py plan --dir autopilot --event --business-file BUILDROOM_BUSINESS_FILE.md` (`--no-web` when there is no web access). It carries every answer over in their words. If it names a missing essential, ask for that one thing only.
+2. Say in two or three sentences: their answers from the event are here; you are drafting who they serve, what they say and what they sell; they will see it on one page before anything else is written. Then start. **Ask no question before the review.**
+3. Phase 2 as below. Their event answers are their word on what they said and a plan on what they have not done yet: a planned price stays "planned", and years in a trade are written as they said them.
+4. Phase 3 as below, with one addition: `next` lists what is still open. Ask those on the review, together, once. Offer one drafted idea for a free resource and record it (`decide --key free_resource`) only if they keep it. What they skip stays blank.
+5. On their go-ahead: `decide` for each answer they gave, `approve`, write §2, §3 and §4, and **carry straight on with Phase 4.** Do not ask whether to go on; "Run my plan" already said so.
+6. After the handover, load the build into their account: step 6 of Phase 5.
+7. In the plan in §13, mark each row a draft now covers as `building`, and leave the rest. The rows that need them in the room are what comes next: name the first one and its phrase.
 
 **The gate.** Before anything in Phase 4, run `autopilot.py gate --dir autopilot --business-file BUILDROOM_BUSINESS_FILE.md`. It passes in two cases only: a foundation run in `autopilot/run.json` has the member's go-ahead, or §2, §3 and §4 of the Business File are all built (`complete`, or `provisional` from the sessions that build them; what the Discovery Engine seeds from research does not count). When it refuses, say so plainly, in words like these:
 
@@ -37,6 +51,7 @@ The helpers, all standard library only:
 - **`scripts/reveal.py`** checks the foundation and builds the review page.
 - **`scripts/drafts.py`** reads every finished draft and refuses what must not be in it.
 - **`scripts/handover.py`** builds the Your Build page at the end. It will not build until the drafts pass.
+- **`scripts/ghl_build.py`** checks the emails, texts and posts and loads them into the member's GoHighLevel account, switched off.
 
 **One answer across the drafts** ("Fill in one answer across my drafts", "here is my booking link", or a gap several drafts share, after a run): load `references/one-answer.md` and follow that alone.
 
@@ -131,7 +146,7 @@ If the run is cut short, the state is already saved. Tell the member how far it 
 4. Update the Business File as the method says: one §8 row for the run that names every draft. The sections the Phase 4 sessions own are left as they are.
 5. Close with the three things from the top of the report's "What to do first", in the member's terms. Then the one session to run themselves next: **Ideal Client Avatar** by hand when most of the foundation came back partial; otherwise usually **Proof Engine** ("Capture this win") when they have clients, and the questions still open when they do not.
 
-6. **GoHighLevel, offered once.** Where commands can run, run `scripts/ghl_push.py ready` in the working folder. It says in one line whether the folder is connected to an account that answers.
+6. **Their GoHighLevel account, offered once.** Follow `references/ghl-build.md`: the finished emails, a few short texts and the social posts go into their own account as automations and drafts, all switched off, after they have read every message on one page and said yes. For a member with the Build Room snapshot loaded, the custom values below are offered as well. Where commands can run, run `scripts/ghl_push.py ready` in the working folder. It says in one line whether the folder is connected to an account that answers.
    - **Connected:** do not wait to be asked. Prepare the values as `references/ghl-values.md` says, run `ghl_push.py plan`, and put the plan in the close: the account's name, how many values would be added or changed, and what is still missing. Then ask one question: "Push these into your GoHighLevel account now?" On a yes, `push --yes` and read out the report. On anything else, leave it: the plan is saved and "Push my build to GoHighLevel" picks it up later.
    - **No key:** one sentence, no more: "If you use GoHighLevel, say **Add my GoHighLevel key** and next time I can load this build into your account for you." If the key is already on this computer's key ring (`key_ring.py list` from `buildroom-os`), run `key_ring.py link gohighlevel` and carry on as connected.
    - **Key refused:** say so in one sentence and offer "Change my GoHighLevel key".
@@ -141,7 +156,7 @@ If the run is cut short, the state is already saved. Tell the member how far it 
 
 After the handover: as step 6 above when the folder is connected, or whenever the member asks ("Prepare my GoHighLevel values"). Follow `references/ghl-values.md`: `scripts/ghl_values.py` lists the snapshot's custom values, checks the ones you fill from the approved drafts, and writes a review sheet and a values file. A fact is never drafted, an unknown is left out, and nothing is sent to GoHighLevel.
 
-**Pushing them into the account** is a second, separate step, on the member's yes to the plan (step 6) or when they ask ("Push my build to GoHighLevel"), and only into their own sub-account: `scripts/ghl_push.py plan` shows what would change, the member says go, and `push --yes` writes the custom values and reads them back. It publishes nothing, sends nothing and switches nothing on. The member saves their own token through the Key Ring (`references/key-ring.md` in `buildroom-os`); never ask for it in the chat. This is the one place Autopilot touches an account, and it does so only on the member's explicit go-ahead after they have seen the plan.
+**Pushing them into the account** is a second, separate step, on the member's yes to the plan (step 6) or when they ask ("Push my build to GoHighLevel"), and only into their own sub-account: `scripts/ghl_push.py plan` shows what would change, the member says go, and `push --yes` writes the custom values and reads them back. It publishes nothing, sends nothing and switches nothing on. The member saves their own token through the Key Ring (`references/key-ring.md` in `buildroom-os`); never ask for it in the chat. This is the one place Autopilot touches an account, and it does so only on the member's explicit go-ahead after they have seen the plan. The build in step 6 keeps the same rule: nothing goes in before they have read it and said yes.
 
 ## Voice & Style Rules
 
@@ -162,6 +177,7 @@ After the handover: as step 6 above when the folder is connected, or whenever th
 - Carry on past the review in a foundation run. It stops with the Business File filled.
 - Go past the review without the member's own go-ahead.
 - Publish, send, post, spend, or connect an account.
+- Switch anything on in an account. What it loads into GoHighLevel, on the member's yes, is off.
 - Run the sessions that need something only the member has. It lists them with the sentence that starts each.
 - Mark a section `complete`. Every section a run touches is `provisional`.
 - Write unreviewed drafts into the Business File. Phase 4 writes nothing into the sections its sessions own; the drafts are named in the §8 row.
