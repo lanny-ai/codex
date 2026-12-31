@@ -1,12 +1,13 @@
 diff --git a/.dockerignore b/.dockerignore
-index 964befb..02b0bd4 100644
+index 964befb..0d67bb2 100644
 --- a/.dockerignore
 +++ b/.dockerignore
-@@ -4,8 +4,14 @@
+@@ -4,8 +4,15 @@
  !buildroom/connector/members.py
  !buildroom/connector/join.py
  !buildroom/connector/usage.py
 +!buildroom/connector/billing.py
++!buildroom/connector/bonus_check.py
  !buildroom/connector/dashboard.html
  !buildroom/connector/guide.html
 +!buildroom/connector/plans.html
@@ -18,7 +19,7 @@ index 964befb..02b0bd4 100644
  !buildroom/connector/skydive.html
  !buildroom/connector/example-*.html
 diff --git a/buildroom/connector/Dockerfile b/buildroom/connector/Dockerfile
-index b98dfd4..859a42c 100644
+index b98dfd4..b396444 100644
 --- a/buildroom/connector/Dockerfile
 +++ b/buildroom/connector/Dockerfile
 @@ -3,7 +3,7 @@
@@ -26,7 +27,7 @@ index b98dfd4..859a42c 100644
  ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 BUILDROOM_USAGE_LOG=stdout
  WORKDIR /app
 -COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
-+COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/plans.html buildroom/connector/welcome.html buildroom/connector/upgrade.html buildroom/connector/upgrade.json buildroom/connector/plans-hero.jpg buildroom/connector/plans-file.jpg buildroom/connector/plans-desk.jpg buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
++COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/bonus_check.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/plans.html buildroom/connector/welcome.html buildroom/connector/upgrade.html buildroom/connector/upgrade.json buildroom/connector/plans-hero.jpg buildroom/connector/plans-file.jpg buildroom/connector/plans-desk.jpg buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
  COPY buildroom/skills /app/buildroom/skills
  COPY buildroom/rollout/releases/README.md /app/buildroom/rollout/releases/README.md
  RUN useradd --create-home --uid 10001 connector && chown -R connector /app
@@ -112,18 +113,19 @@ index 555a9a3..4a172a3 100644
  const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
  $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
 diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
-index 252859f..543745b 100644
+index 25db27b..64934bc 100644
 --- a/buildroom/connector/server.py
 +++ b/buildroom/connector/server.py
-@@ -27,6 +27,7 @@ from pathlib import Path
+@@ -27,6 +27,8 @@ from pathlib import Path
  HERE = Path(__file__).resolve().parent
  sys.path.insert(0, str(HERE))
  import join  # noqa: E402  (sign-up and approvals, same folder)
 +import billing  # noqa: E402  (access that follows payment, same folder)
++import bonus_check  # noqa: E402  (the bonus page asks whether an order earned the event bonuses, same folder)
  import usage  # noqa: E402  (the host dashboard's numbers, same folder)
  SERVER_NAME = "buildroom"
  SERVER_VERSION = "0.1.0-pilot"
-@@ -34,7 +35,8 @@ PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
+@@ -34,7 +36,8 @@ PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
  GRACE_DAYS_DEFAULT = 7
  MAX_BODY = 1_000_000
  # Media for the public pages (the setup video and its poster). Kept on the data volume, never in the repository.
@@ -133,7 +135,7 @@ index 252859f..543745b 100644
  MAX_MEDIA = 80_000_000
  
  
-@@ -79,9 +81,10 @@ class AllowlistSource:
+@@ -79,9 +82,10 @@ class AllowlistSource:
  
      name = "allowlist"
  
@@ -145,7 +147,7 @@ index 252859f..543745b 100644
          self._cache, self._mtime = {}, None
  
      def listed_emails(self):
-@@ -89,6 +92,18 @@ class AllowlistSource:
+@@ -89,6 +93,18 @@ class AllowlistSource:
          self._load()
          return {e.get("email", "") for e in self._cache.values()}
  
@@ -164,7 +166,7 @@ index 252859f..543745b 100644
      def _load(self):
          env = os.environ.get("BUILDROOM_MEMBERS_JSON")
          if env:  # hosted pilot: the list lives in a host setting (hashes only), pasted from `members.py export`
-@@ -131,14 +146,17 @@ class AllowlistSource:
+@@ -131,14 +147,17 @@ class AllowlistSource:
                  break
          if not member:
              return False, None, "unknown"
@@ -184,7 +186,7 @@ index 252859f..543745b 100644
          return True, member, "ok"
  
  
-@@ -153,9 +171,9 @@ class NotBuiltYet:
+@@ -153,9 +172,9 @@ class NotBuiltYet:
          raise RuntimeError(f"The {self.name} membership source is not built yet; use allowlist for the pilot.")
  
  
@@ -196,7 +198,7 @@ index 252859f..543745b 100644
      if kind in ("gohighlevel", "mightynetworks"):
          return NotBuiltYet(kind)
      raise SystemExit(f"Unknown BUILDROOM_MEMBER_SOURCE: {kind}")
-@@ -479,6 +497,37 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
+@@ -479,6 +498,37 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
                  "shared only if the member has said yes: ask once, at a natural moment after they have a real number, "
                  "tell them exactly what is shared, and record their answer with buildroom_sharing.")
  
@@ -234,7 +236,7 @@ index 252859f..543745b 100644
  REFUSALS = {
      "unknown": "This Build Room OS link is not working. It may be an old link, because each new link switches the one before it off. "
                 "Get a new link at guide.aimomentumlabs.com/join and add it to your AI app in place of this one.",
-@@ -486,6 +535,8 @@ REFUSALS = {
+@@ -486,6 +536,8 @@ REFUSALS = {
                     "To reactivate it, ask the Build Room team.",
      "expired": "Your Build Room access has expired, so new sessions are paused. Your Business File and everything you made stay with you. "
                 "To renew it, ask the Build Room team.",
@@ -243,7 +245,7 @@ index 252859f..543745b 100644
  }
  REFUSALS_ES = {
      "unknown": "Este enlace de Build Room OS no funciona. Puede ser un enlace antiguo, porque cada enlace nuevo desactiva el anterior. "
-@@ -494,6 +545,8 @@ REFUSALS_ES = {
+@@ -494,6 +546,8 @@ REFUSALS_ES = {
                     "se quedan contigo. Para reactivarla, pídeselo al equipo de Build Room.",
      "expired": "Tu acceso a Build Room venció, así que las sesiones nuevas están en pausa. Tu Business File y todo lo que creaste se quedan contigo. "
                 "Para renovarlo, pídeselo al equipo de Build Room.",
@@ -252,7 +254,7 @@ index 252859f..543745b 100644
  }
  
  
-@@ -504,6 +557,119 @@ def refusal_text(reason, lang="en"):
+@@ -504,6 +558,120 @@ def refusal_text(reason, lang="en"):
      return table.get(reason, table["unknown"]) + " " + join.help_text(lang)
  
  
@@ -322,9 +324,10 @@ index 252859f..543745b 100644
 +    page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (("nosupport",) * 2 if on else ("support",) * 2), "", page, flags=re.S)
 +    page = re.sub(r"<!--/?(?:no)?support-->", "", page)
 +    # Two offers of help a buyer may see: their file from the live event, and their own GoHighLevel account. Each shows only
-+    # when its https link is set (BUILDROOM_EVENT_FILE_URL, BUILDROOM_GHL_OFFER_URL), so there is never a dead button. The page
-+    # keeps both cards hidden until the answer for a buyer's own purchase opens them (billing.file_link, Billing.free_days).
-+    for name, var in (("event", "BUILDROOM_EVENT_FILE_URL"), ("ghl", "BUILDROOM_GHL_OFFER_URL")):
++    # when its https link is set (BUILDROOM_EVENT_FILE_URL, BUILDROOM_GHL_OFFER_URL), so there is never a dead button. The
++    # bonus card (BONUS_PAGE_URL) works the same way. The page keeps every card hidden until the answer for a buyer's own purchase
++    # opens it (billing.file_link, Billing.free_days, bonus_check.Check.state).
++    for name, var in (("event", "BUILDROOM_EVENT_FILE_URL"), ("ghl", "BUILDROOM_GHL_OFFER_URL"), ("bonus", "BONUS_PAGE_URL")):
 +        url = os.environ.get(var, "").strip()
 +        good = url.startswith("https://") and not re.search(r"[\s\"'<>]", url) and (name != "event" or billing.file_on())
 +        page = re.sub(r"<!--/?%s-->" % name if good else r"<!--%s-->.*?<!--/%s-->" % (name, name), "", page, flags=re.S)
@@ -372,7 +375,7 @@ index 252859f..543745b 100644
  def text_result(text, is_error=False):
      return {"content": [{"type": "text", "text": text}], "isError": is_error}
  
-@@ -587,12 +753,41 @@ class App:
+@@ -587,12 +755,41 @@ class App:
                                 + "\n\nThis ranking only compares words, so judge by meaning. Tell the member, in a line each, the one that fits best "
                                   "and up to two others worth knowing about, then start the one they choose with buildroom_start_session. "
                                   "If one clearly fits, name it and offer to start it now. If none of these fits, call buildroom_list_sessions before saying so.")
@@ -414,7 +417,7 @@ index 252859f..543745b 100644
              files = c.files(d)
              body = (d / "SKILL.md").read_text(encoding="utf-8")
              note = ("\n\n---\nFiles for this session (load with buildroom_get_file when the instructions say to):\n"
-@@ -611,6 +806,8 @@ class App:
+@@ -611,6 +808,8 @@ class App:
              self._pending = {"run": run}
              if "set up on this computer" in body.lower():
                  note += setup_note(key, base, d.name, files)
@@ -423,7 +426,7 @@ index 252859f..543745b 100644
              return text_result(body + note)
          if name == "buildroom_get_file":
              d = c.skill_dir(args.get("skill"))
-@@ -673,20 +870,20 @@ class App:
+@@ -673,20 +872,20 @@ class App:
              ver = want if want in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
              return ok({"protocolVersion": ver, "capabilities": {"tools": {"listChanged": False}},
                         "serverInfo": {"name": SERVER_NAME, "title": "Build Room OS", "version": SERVER_VERSION},
@@ -448,7 +451,7 @@ index 252859f..543745b 100644
              with self.lock:
                  self._pending = None
                  result = self.call_tool(member, name, params.get("arguments"), key, base)
-@@ -956,6 +1153,30 @@ def make_handler(app):
+@@ -956,6 +1155,30 @@ def make_handler(app):
                      return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                  except OSError:
                      return self._send(404, {"error": "not found"})
@@ -479,7 +482,7 @@ index 252859f..543745b 100644
              if route == "/start":
                  # Step-by-step setup for a new member. The video block shows only once a video has been uploaded.
                  try:
-@@ -974,6 +1195,26 @@ def make_handler(app):
+@@ -974,6 +1197,26 @@ def make_handler(app):
                      return self._send(404, {"error": "not found"})
              if route.startswith("/media/"):
                  return self._media(route[len("/media/"):])
@@ -506,7 +509,7 @@ index 252859f..543745b 100644
              if route in ("", "/guide"):
                  # The public Quick Start Guide: one file, so it is current the moment a release merges.
                  try:
-@@ -985,6 +1226,11 @@ def make_handler(app):
+@@ -985,6 +1228,11 @@ def make_handler(app):
              if route == "/admin/api":
                  status, obj = app.join.admin("GET", route, self._admin_key(), {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -518,7 +521,7 @@ index 252859f..543745b 100644
              if route == "/admin/dashboard":
                  try:
                      return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
-@@ -1091,6 +1337,47 @@ def make_handler(app):
+@@ -1091,6 +1339,51 @@ def make_handler(app):
              tmp.replace(f)
              return self._send(200, {"ok": True, "name": name, "bytes": n})
  
@@ -537,7 +540,9 @@ index 252859f..543745b 100644
 +            if not isinstance(event, dict):
 +                return self._send(400, {"error": "Bad body."})
 +            host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or ""
-+            return self._send(200, {"received": True, **app.billing.handle(event, f"https://{host}" if host else None)})
++            out = app.billing.handle(event, f"https://{host}" if host else None)
++            app.bonus.note(event)
++            return self._send(200, {"received": True, **out})
 +
 +        def _claim(self):
 +            """The page a buyer lands on after paying asks for their link, with the Checkout session ID Stripe gave them."""
@@ -561,12 +566,14 @@ index 252859f..543745b 100644
 +                    out["file"] = link
 +                if app.billing.free_days(body.get("session_id")):
 +                    out["free_days"] = True
++                if email and app.bonus.state(email) == "yes":  # paid the event price in time: show the bonus card
++                    out["bonus"] = True
 +            return self._send(200, out, {"Cache-Control": "no-store"})
 +
          def do_DELETE(self):
              self._send(405, extra={"Allow": "POST"})
  
-@@ -1106,6 +1393,35 @@ def make_handler(app):
+@@ -1106,6 +1399,37 @@ def make_handler(app):
                  body = self._json_body()
                  status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -583,6 +590,8 @@ index 252859f..543745b 100644
 +                return self._send(200 if done else 400, {"ok": True} if done else {"error": "Nothing to change."})
 +            if route == "/webhooks/stripe":
 +                return self._stripe()
++            if route == "/bonus/ask" and bonus_check.answer_url():  # the bonus page asks about an order; everyone hears the same reply
++                return self._send(200, app.bonus.take(self._json_body(), self._ip()), {"Cache-Control": "no-store"})
 +            if route == "/welcome/claim":
 +                return self._claim()
 +            if route == "/event-file/check" and billing.file_on():  # asked by the event app, which gets a yes or no and nothing else
@@ -602,7 +611,7 @@ index 252859f..543745b 100644
              if not self._is_mcp_path():
                  return self._send(404, {"error": "not found"})
              key = self._key()
-@@ -1133,9 +1449,14 @@ def make_handler(app):
+@@ -1133,9 +1457,15 @@ def make_handler(app):
  
  def build_app(members, skills, releases, log):
      store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
@@ -615,11 +624,12 @@ index 252859f..543745b 100644
      app = App(source, Content(skills, releases), log)
      app.join = join.Join(store, source.listed_emails)
 +    app.billing = payments
++    app.bonus = bonus_check.Check(payments, "builders")
      return app
  
  
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index 73738bc..8d464c0 100644
+index 73738bc..5e5fd9e 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -1425,6 +1425,11 @@ console.log(JSON.stringify(out));await b.close();})();
@@ -1370,7 +1380,7 @@ index 73738bc..8d464c0 100644
                for l in (CON / "usage.py").read_text().splitlines() if l.startswith(("import ", "from "))))
          check("server: no third-party imports (runs on any Python host)",
 -              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
-+              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage", "billing"}
++              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage", "bonus_check", "billing"}
                    for l in src.splitlines() if l.startswith(("import ", "from "))
                    for m in (l.split()[1:2] if l.startswith("from ") else l.split("#")[0][7:].split(","))))
          check("server: the request log is silenced (paths can carry keys)", "def log_message" in src)
