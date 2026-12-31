@@ -1172,9 +1172,9 @@ index 73738bc..d8444c5 100644
 +            check("plans page: no other file can be asked for through the picture address",
 +                  art("../server.py")[0] == "HTTP 404" and art("plans.html")[0] == "HTTP 404" and art("nothing.jpg")[0] == "HTTP 404")
 +            check("plans page: both prices, no trial, and it says plainly that both plans renew",
-+                  "$47 <small>a month</small>" in pl and "$497 <small>a year</small>" in pl and "There is no free trial." in pl
++                  "$127 <small>a month</small>" in pl and "$997 <small>a year</small>" in pl and "There is no free trial." in pl
 +                  and "every month after that until you cancel" in pl and "every year after that until you cancel" in pl
-+                  and "$1" not in pl and "{{TRIAL_URL}}" not in pl)
++                  and not re.search(r"\$(1|47|67|497)\b", pl) and "$527 less than 12 months" in pl and "{{TRIAL_URL}}" not in pl)
 +            check("plans page: the tool count is the live one", ("adds %d guided tools" % n_tools) in pl and ("All %d tools" % n_tools) in pl, n_tools)
 +            guide_names = set(re.findall(r'\n \["\w+","[\w-]+","([^"]+)"', page("/guide")))
 +            named = re.findall(r'<b class="t">([^<]+)</b>', pl)
@@ -1205,7 +1205,7 @@ index 73738bc..d8444c5 100644
 +            check("plans page: the trial terms are plain: $1 today, $47 a month after 30 days, until you cancel",
 +                  "$1 <small>for 30 days</small>" in tp and "After 30 days it becomes $47 a month, until you cancel." in tp
 +                  and "After 30 days, $47 is charged and then every month after that until you cancel." in tp
-+                  and "you are not charged the $47" in tp and "There is no free trial." not in tp and "$497" not in tp)
++                  and "you are not charged the $47" in tp and "There is no free trial." not in tp and "a year</small>" not in tp)
 +            check("plans page: it makes no promise about how or when the link arrives (delivery is not yet proven end to end)",
 +                  not [w for w in ("right after", "After checkout you get", "your personal link is shown", "help you get it") for h in (tp, pl) if w in h])
 +            check("plans page: with the trial, no dashes and no promised results",
@@ -1216,12 +1216,12 @@ index 73738bc..d8444c5 100644
 +            os.environ["BUILDROOM_PLAN_MONTH_URL"] = "https://buy.example.test/month"
 +            tp = page("/plans")
 +            check("plans page: trial and monthly links set, both offers show and the yearly does not",
-+                  'id="buy-trial"' in tp and 'id="buy-month"' in tp and 'id="buy-year"' not in tp and "$497" not in tp)
++                  'id="buy-trial"' in tp and 'id="buy-month"' in tp and 'id="buy-year"' not in tp and "a year</small>" not in tp)
 +            os.environ["BUILDROOM_PLAN_YEAR_URL"] = "https://buy.example.test/year"
 +            tp = page("/plans")
 +            check("plans page: all three links set, all three offers show and it still leads with the trial",
 +                  'id="buy-trial"' in tp and 'id="buy-month"' in tp and 'id="buy-year"' in tp and "There is no free trial." not in tp
-+                  and tp.index('id="buy-trial"') < tp.index('id="buy-month"') and "The yearly plan renews every year at $497." in tp)
++                  and tp.index('id="buy-trial"') < tp.index('id="buy-month"') and "The yearly plan renews every year at $997." in tp)
 +
 +            # the pre-launch sale: only with the trial, only before a real end date with its UTC offset
 +            os.environ.pop("BUILDROOM_PROMO_ENDS", None)
