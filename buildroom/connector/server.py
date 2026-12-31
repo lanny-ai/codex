@@ -1149,6 +1149,8 @@ def main(argv=None):
     ap.add_argument("--log", default=os.environ.get("BUILDROOM_USAGE_LOG", str(HERE / "usage.jsonl")))
     a = ap.parse_args(argv)
     app = build_app(a.members, a.skills, a.releases, a.log)
+    # A live room opens the page in the same few seconds. Python queues only 5 new connections by default and drops the rest.
+    ThreadingHTTPServer.request_queue_size = 128
     httpd = ThreadingHTTPServer((a.host, a.port), make_handler(app))
     print(f"Build Room connector {SERVER_VERSION} on http://{a.host}:{httpd.server_port}/mcp", flush=True)
     try:
