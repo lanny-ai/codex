@@ -2132,14 +2132,22 @@ console.log(JSON.stringify(out));await b.close();})();
             wget = lambda: urllib.request.urlopen(bp + "/welcome").read().decode()  # noqa: E731
             wp = wget()
             check("welcome page: with neither link set it says nothing about the live event or a GoHighLevel account",
-                  "Run my plan" not in wp and "60 days" not in wp and "_URL}}" not in wp and "<!--ghl-->" not in wp and "<!--event-->" not in wp)
+                  "Run my plan" not in wp and "Go High Level" not in wp and "_URL}}" not in wp and "<!--ghl-->" not in wp and "<!--event-->" not in wp)
             os.environ["BUILDROOM_GHL_OFFER_URL"] = "http://sale.example.test/ghl"
-            check("welcome page: a GoHighLevel link that is not https does not show", "60 days" not in wget())
+            check("welcome page: a GoHighLevel link that is not https does not show", "Go High Level" not in wget())
             os.environ["BUILDROOM_GHL_OFFER_URL"] = "https://sale.example.test/ghl?a=1&b=2"
             wp = wget()
             check("welcome page: with the GoHighLevel link set, its terms stand beside its button: free days, price, renewal, its own subscription",
-                  'href="https://sale.example.test/ghl?a=1&amp;b=2"' in wp and "Free for 60 days, then $47 a month until you cancel." in wp
-                  and "its own subscription" in wp and "Canceling one never cancels the other." in wp and "You do not need it to use AI Momentum Studio." in wp and "Run my plan" not in wp)
+                  'href="https://sale.example.test/ghl?a=1&amp;b=2"' in wp and "It's $0 today with a card. After 60 days it's $47 a month until you cancel." in wp
+                  and "cost extra as you use them, even during the free days" in wp and "canceling one doesn't cancel the other" in wp and "lanny@aimomentumlabs.com</a> before your 60 days end" in wp and "Run my plan" not in wp)
+            check("free days: the card starts hidden, and promises no reminder", 'id="ghl" aria-labelledby="gh" hidden' in wp and "a week before" not in wp and "reminder" not in wp)
+            end = int(billing.GHL_OFFER_END.timestamp())
+            check("free days: a buyer who paid in time gets the offer, someone who has not paid does not",
+                  end == 1799654400 and claim("cs_test_page").get("free_days") is True and "free_days" not in claim("cs_test_nobody"))
+            for who, at, want in (("intime", end - 1, True), ("late", end, None)):
+                hook(ev("checkout.session.completed", build(who + "@example.com", sid="cs_test_" + who, cust="cus_" + who), created=at))
+                check(f"free days: paid {'one second before' if want else 'at'} the end of January 10, Pacific: {'offered' if want else 'not offered, and still a full builder'}",
+                      claim("cs_test_" + who).get("free_days") is want and claim("cs_test_" + who).get("state") == "sent")
             os.environ["BUILDROOM_EVENT_FILE_URL"] = "https://event.example.test/my-file"
             fcheck = lambda x: post(bp + "/event-file/check", {"pass": x})[:2]  # noqa: E731
             wp = wget()

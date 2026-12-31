@@ -151,6 +151,8 @@ def session_hash(session_id):
 # no name, no email, nothing from the payment. The event app hands the pass back here and asks if it is good (Billing.pass_check).
 # The key is this server's own: it makes one the first time it needs it, keeps it beside billing.json, and never gives it out.
 FILE_PASS_DAYS = 7
+# The 60 free GoHighLevel days are for people who paid by the end of January 10, 2027, Pacific time. Orders stay open after it.
+GHL_OFFER_END = datetime(2027, 1, 11, 8, tzinfo=timezone.utc)
 
 
 def file_on():
@@ -576,7 +578,7 @@ class Billing:
             welcome = None
             name, build = buyer(event)
             if build and who and kind == "pay":  # the page a buyer lands on after paying asks for this
-                d["claims"][session_hash(build)] = {"email": who, "at": now_iso()}
+                d["claims"][session_hash(build)] = {"email": who, "at": now_iso(), "paid": created}
             if (kind == "pay" and who not in builders and m == "enforce" and provision_on() and self.issue
                     and who and EMAIL_OK.match(who) and who not in d["manual"]):
                 key = self.issue(who, name)
@@ -716,6 +718,11 @@ class Billing:
             self.save(d)
         print("billing " + json.dumps({"at": now_iso(), "email": email, "welcome": "shown on the welcome page"}), flush=True)
         return "ok", key, email
+
+    def free_days(self, session_id):
+        """True when this purchase was paid in time for the 60 free GoHighLevel days."""
+        c = self.load()["claims"].get(session_hash(session_id)) if isinstance(session_id, str) else None
+        return bool(c and c.get("paid")) and int(c["paid"]) < GHL_OFFER_END.timestamp()
 
     def pass_check(self, text):
         """The event app asks about a pass a buyer brought. Returns (state, fingerprint or None): ok, again (past its end time),

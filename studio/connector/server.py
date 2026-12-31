@@ -625,7 +625,7 @@ def welcome_page(tools):
     page = re.sub(r"<!--/?(?:no)?support-->", "", page)
     # Two offers of help a buyer may see: their file from the live event, and their own GoHighLevel account. Each shows only
     # when its https link is set (BUILDROOM_EVENT_FILE_URL, BUILDROOM_GHL_OFFER_URL), so there is never a dead button. The page
-    # keeps the event card hidden until a buyer's own pass has come (billing.file_link).
+    # keeps both cards hidden until the answer for a buyer's own purchase opens them (billing.file_link, Billing.free_days).
     for name, var in (("event", "BUILDROOM_EVENT_FILE_URL"), ("ghl", "BUILDROOM_GHL_OFFER_URL")):
         url = os.environ.get(var, "").strip()
         good = url.startswith("https://") and not re.search(r"[\s\"'<>]", url) and (name != "event" or billing.file_on())
@@ -1375,6 +1375,8 @@ def make_handler(app):
                 link = billing.file_link(body.get("session_id"))
                 if link:
                     out["file"] = link
+                if app.billing.free_days(body.get("session_id")):
+                    out["free_days"] = True
             return self._send(200, out, {"Cache-Control": "no-store"})
 
         def do_DELETE(self):

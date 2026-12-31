@@ -198,11 +198,11 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
     </ol>
   </section>
 
-  <!--/event--><!--ghl--><section class="card" aria-labelledby="gh">
-    <h2 id="gh">Give your emails and texts somewhere to live</h2>
-    <p class="lead">A GoHighLevel account of your own holds your contacts, emails, texts, calendar and social posts. Studio can load what it writes into it, switched off, for you to read and turn on.</p>
-    <p style="margin:0 0 14px"><b>Free for 60 days, then $47 a month until you cancel.</b> You add a card today and pay nothing today. You get an email a week before the first payment.</p>
-    <p class="small" style="margin-bottom:18px">It is its own subscription. Canceling one never cancels the other. You do not need it to use AI Momentum Studio. Texts, calls and emails sent from the account cost extra, at GoHighLevel's rates.</p>
+  <!--/event--><!--ghl--><section class="card" id="ghl" aria-labelledby="gh" hidden>
+    <h2 id="gh">Your Studio bonus: 60 free days of Go High Level</h2>
+    <p class="lead">Get your own Go High Level account for your emails, texts and follow-up. <b>It's $0 today with a card. After 60 days it's $47 a month until you cancel.</b></p>
+    <p style="margin:0 0 14px">Texts, calls, emails and some AI features cost extra as you use them, even during the free days.</p>
+    <p class="small" style="margin-bottom:18px">This is separate from Studio, so canceling one doesn't cancel the other. To cancel Go High Level, write to <a href="mailto:lanny@aimomentumlabs.com">lanny@aimomentumlabs.com</a> before your 60 days end.</p>
     <a class="btn gold" href="{{GHL_URL}}" target="_blank" rel="noopener">Start my 60 free days</a>
   </section>
 
@@ -256,6 +256,7 @@ async function go(replace){
     if(j.state==='stopped'){step('t2','');step('t3','');note('bad','Your access needs a quick check','Your account is not active right now, so we cannot show a link here. We will fix it with you.');$('out').appendChild(help());return;}
     step('t2','done');
     if(j.file&&$('evl')){$('evl').href=j.file;$('event').hidden=false;}
+    if(j.free_days&&$('ghl'))$('ghl').hidden=false;
     if(j.state==='sent'){step('t3','done');
       note('ok','Your link was already sent or shown','If you set it up in Claude or ChatGPT, you do not need to do anything. A new link switches your old one off, and you would add the new one again.',[btn('Give me a new link','line',()=>go(true))]);return;}
     if(j.key){step('t3','done');$('t2s').textContent='Done.';$('t3').querySelector('small').textContent='Shown below.';
