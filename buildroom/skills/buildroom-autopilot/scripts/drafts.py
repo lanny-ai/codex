@@ -45,6 +45,14 @@ PUBLIC = ("offer-page-copy", "funnel-map", "lead-capture", "leadgen", "sales-scr
 PRIVATE_MARK = re.compile(r"not for public|not to be used publicly|do not quote|not to be quoted|permission not", re.I)
 NEGATED = re.compile(r"\b(no|not|never|none|without|don'?t|do not|isn'?t|won'?t|cannot|can'?t|nor)\b", re.I)
 NONE = re.compile(r"\s*((none|no|nothing|n/?a|not yet)( yet| really)?[\s.!]*$|i don'?t (know|have)\b|don'?t (know|have)\b|skip\b)", re.I)
+# "No guarantee yet": the member has none, however they put it. It is never wording to look for in a draft.
+NO_GUARANTEE = re.compile(r"\s*(no|none|not|nope|never)\b[^.;]{0,40}$|.{0,30}\b(no|don'?t (have|offer)|do not (have|offer)|haven'?t got|without)\b.{0,12}\bguarantee", re.I)
+LONG_DASH = re.compile("[\u2013\u2014]")
+# Said of clients the member may not have. Refused in a run that started from an event file with no client result in it.
+CLIENT_CLAIM = re.compile(r"\b(my|our)\s+(existing |current |past |other |happy )?(clients?|customers?)\s+(tell|say|said|love|save|get|see|report|come|keep|trust)\w*\b"
+                          r"|\b(existing|current|past|happy) (clients|customers)\b|\btrusted by\b|\b(hundreds|thousands|dozens) of\b", re.I)
+# A standing somebody else gives. Listed unless the member's own file or answers say it.
+STANDING = re.compile(r"\b(licen[sc]ed|certified|accredited|award[- ]?winning|award|chartered|registered)\b", re.I)
 HEADER = "draft by autopilot"
 STOP = set("""about above after again against always anything because before being below between cannot claim claims could
 doing during every everyone first other others promise promised promises should their there these thing things those through
@@ -118,11 +126,13 @@ def rules(folder, business_file=None, ledger=None):
     retired = parse_retired(dec.get("retired", "")) if not NONE.match(dec.get("retired", "")) else []
     never = [dec["never_claim"]] if dec.get("never_claim") and not NONE.match(dec["never_claim"]) else []
     guarantee = dec.get("guarantee")
+    said = " ".join(dec.values())
     known = set()
     for v in dec.values():
         known |= figures(v)
     if business_file and Path(business_file).is_file():
         text = Path(business_file).read_text(encoding="utf-8")
+        said += " " + text
         retired += parse_retired(bf_field(text, "Retired lines"))
         if bf_field(text, "Never claim or promise"):
             never.append(bf_field(text, "Never claim or promise"))
@@ -180,12 +190,16 @@ def rules(folder, business_file=None, ledger=None):
     known = (known | cur_figs) - (old_figs - cur_figs - figures(dec.get("price", "").split(".")[0]))
     stale = [v for fld, v in old_vals if (len(squash(v)) >= 12 or (len(squash(v)) >= 6 and re.search(r"\d", v)))
              and not any(fld == cf and (squash(v) in cv or cv in squash(v)) for cf, cv in cur_vals)]
+    if guarantee and NO_GUARANTEE.match(guarantee) and not re.search(r"[\"“]", guarantee):
+        guarantee = "none"
+    result = dec.get("typical_result", "")
+    starting = isinstance(run, dict) and run.get("scope") == "event" and (not result or bool(re.match(r"\s*(no|none|not)\b", result, re.I)))
     seen, uniq = set(), []
     for r in retired:
         if squash(r) and squash(r) not in seen:
             seen.add(squash(r))
             uniq.append(r)
-    return {"run": run, "retired": uniq, "never": never, "guarantee": guarantee, "figures": known, "barred": barred, "allowed": allowed, "quotes": real_quotes + fquotes, "stale": stale, "barred_nums": barred_nums, "blob": " | ".join(blob)}
+    return {"starting": starting, "said": said.lower(), "run": run, "retired": uniq, "never": never, "guarantee": guarantee, "figures": known, "barred": barred, "allowed": allowed, "quotes": real_quotes + fquotes, "stale": stale, "barred_nums": barred_nums, "blob": " | ".join(blob)}
 
 
 SHORT_STOP = set("""the and any all for you your our not say that this with will can are was has have had its out who how why what when than then
@@ -254,6 +268,15 @@ def check_text(name, text, r, public=True):
             got = set(re.findall(r"\d[\d,]*", raw))
             if any(nums <= got for nums in r.get("barred_nums", [])) and not any(squash(w) in s for w in r["barred"]):
                 fixes.append(f"{where}: retells a client's result that has no permission recorded as yes. Take it out, or mark the spot [needs you: a result you have permission to use]: {raw.strip()[:110]}")
+        if public and LONG_DASH.search(raw) and not raw.lstrip().startswith(("|", "#")):
+            looks.append(f"{where}: has a long dash. Use a comma or a full stop: {raw.strip()[:110]}")
+        if public and not permitted:
+            c = CLIENT_CLAIM.search(raw)
+            if r.get("starting") and c and not negated(raw, c):
+                fixes.append(f"{where}: speaks of clients the member has not said they have (“{c.group(0)}”). Take it out: {raw.strip()[:110]}")
+            t = STANDING.search(raw)
+            if t and not negated(raw, t) and t.group(1).lower() not in r.get("said", ""):
+                looks.append(f"{where}: claims a standing (“{t.group(1)}”) that is not in the member's file or answers. Keep it only if they said it: {raw.strip()[:110]}")
         if not permitted:
             g = next((m for m in GUARANTEE_OFFER.finditer(raw) if not negated(raw, m)), None)
             o = next((m for m in OUTCOME.finditer(raw) if not negated(raw, m)), None)
