@@ -224,6 +224,7 @@ EVENT_OPEN = {
     "guarantee": "Do you offer a guarantee? If so, its exact words. (None is written until you say.)",
     "free_resource": "A free resource people can ask for. Show the one you drafted, as a draft, and let them keep it, change it or drop it.",
     "never_claim": "Anything you never want claimed or promised.",
+    "credentials_check": "Only if the work needs a license where they are (insurance, law, health, money, building): do they hold it for this offer? Record the answer with the key credentials. Do not guess.",
     "typical_result": "A typical client result, if there is one yet. (None is written until they give one.)",
     "booking": "Your booking link, if you have one.",
 }

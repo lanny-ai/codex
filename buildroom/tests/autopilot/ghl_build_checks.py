@@ -169,7 +169,6 @@ def checks(check):
     code, out = go("check", folder("ok"))
     check("ghl build: a good build file passes, and says texts need a number and approval first", code == 0 and "carrier approval" in out, out)
     for name, want, change in (
-            ("approve", "approved", lambda b: b.pop("approved")),
             ("dash", "long dash", lambda b: b["sequences"][0]["messages"][0].update(body="Here \u2014 it is")),
             ("blank", "blank or a tag", lambda b: b["sequences"][0]["messages"][0].update(body="Book here: [needs you: A booking link]")),
             ("merge", "blank or a tag", lambda b: b["sequences"][0]["messages"][0].update(body="Hi {{first name}}")),
@@ -182,6 +181,25 @@ def checks(check):
             ("post", "long dash", lambda b: b["social"][0].update(text="A \u2013 B"))):
         code, out = fixed(name, change)
         check(f"ghl build: refuses {name}: {want}", code == 1 and "FIX" in out and want in out, out[:200])
+    for v, name in (("", "no words"), ("for review", "a note that is not a yes")):
+        b = copy.deepcopy(BUILD)
+        b["approved"] = v
+        f = folder("ok-" + (v or "none").replace(" ", ""), b)
+        a0 = Account()
+        code, out = go("push", f, "--yes", env={"GHL_TOKEN": TOKEN, "GHL_LOCATION_ID": LOC, "GHL_API_BASE": a0.url})
+        check(f"ghl build: {name} never loads anything, though it can be checked and shown", code == 1 and "approved" in out and not a0.calls and go("check", f)[0] == 0 and go("page", f, f.parent / "p.html")[0] == 0, out)
+        a0.stop()
+    f = folder("rules")
+    (f.parent.parent / "run.json").write_text(json.dumps({"scope": "event", "steps": [], "decisions": [{"key": "never_claim", "value": "that I can lower anyone's premium"}, {"key": "guarantee", "value": "No guarantee yet"}]}))
+    for body, want in (("I can lower your premium.", "refuses to claim"), ("I will refund you in full.", "guarantee or refund"), ("My clients tell me it helps.", "clients the member has not said"),
+                       ("Trusted by hundreds of owners.", "clients the member has not said"), ("You save 30%.", "figure nobody confirmed")):
+        b = copy.deepcopy(BUILD)
+        b["sequences"][1]["messages"][0]["body"] = body
+        f.write_text(json.dumps(b))
+        code, out = go("check", f)
+        check(f"ghl build: held to the member's own rules: “{body}”", code == 1 and want in out, out)
+    f.write_text(json.dumps(BUILD))
+    check("ghl build: honest copy passes those rules", go("check", f)[0] == 0, go("check", f)[1])
     code, out = go("plan", folder("plan"))
     check("ghl build: the plan counts everything in plain words and changes nothing", code == 0 and "2 automations holding 3 emails and 1 text, 2 social posts, and one pipeline" in out and "Nothing was changed" in out, out)
     f = folder("page")
@@ -203,7 +221,7 @@ def checks(check):
     h = w["actions"][0]["attributes"]
     check("ghl build: an email keeps its name field, links its address and escapes the rest",
           "Hi {{contact.first_name}}," in h["html"] and '<a href="https://harbor.example.com/list">' in h["html"] and "&lt;today&gt;" in h["html"] and h["from_name"] == "Dana at Harbor Books", h)
-    check("ghl build: messages go out in the day, and a reply stops them", w["settings"]["window"]["start"] == "09:00" and w["settings"]["stopOnResponse"] is True)
+    check("ghl build: messages go out in the day, and a reply stops them", (w["settings"]["window"]["start"], w["settings"]["window"]["end"]) == ("08:00", "20:00") and w["settings"]["stopOnResponse"] is True)
     rep = (f.parent / "GHL_Build_Report.md").read_text()
     check("ghl build: the report says it is all off and what only the member can do", "Nothing has been sent or posted" in rep and "Publish" in rep and "carrier registration" in rep and "Add New Trigger" not in rep)
     check("ghl build: the key is in no file and no output", TOKEN not in out and not [p for p in f.parent.iterdir() if TOKEN in p.read_text()])

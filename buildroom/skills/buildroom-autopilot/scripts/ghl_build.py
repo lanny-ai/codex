@@ -25,7 +25,7 @@ import argparse, html, json, os, re, sys, time, urllib.error, urllib.parse, urll
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ghl_push  # noqa: E402  (the saved key, and what counts as a blank left to fill)
+import drafts, ghl_push  # noqa: E402  (what the member's drafts are held to; the saved key, and what counts as a blank left to fill)
 
 VERSION = "v3"
 FOLDER = "Your Build"
@@ -95,12 +95,30 @@ def bad_copy(where, text):
     return out
 
 
-def problems(b):
+def member_rules(path):
+    """What this member's drafts are held to, when the build file sits in a run's own folder (autopilot/ghl/)."""
+    folder = Path(path).resolve().parent.parent
+    if not (folder / "run.json").is_file():
+        return None
+    bf, led = folder.parent / "BUILDROOM_BUSINESS_FILE.md", folder.parent / "discovery" / "ledger.json"
+    return drafts.rules(folder, bf if bf.is_file() else None, led if led.is_file() else None)
+
+
+def held(where, text, rules):
+    """The same check every draft passed, on the words that go into the account: they may have been written or changed since."""
+    if not rules or not text:
+        return [], []
+    f, l = drafts.check_text(where, text, rules, True)
+    return [x for x in f if "the first line must say it is a draft" not in x], [x for x in l if "long dash" not in x]
+
+
+def problems(b, path=None, approved=True):
     """([what must be fixed], [what to look at])"""
     fix, look = [], []
+    rules = member_rules(path) if path else None
     if not words(b.get("business")):
         fix.append("business: the name people know the business by is missing")
-    if not words(b.get("approved")):
+    if approved and not re.search(r"\b(yes|yep|yeah|ok|okay|go|load|sure|please|do it|sounds good|looks good|perfect|s[ií])\b", words(b.get("approved")), re.I):
         fix.append("approved: the member has not said these drafts may be loaded. Record their words here once they have read them.")
     seqs = b.get("sequences") or []
     if not isinstance(seqs, list) or not seqs:
@@ -134,6 +152,8 @@ def problems(b):
                 fix.append(f"{at}: is empty")
                 continue
             fix += bad_copy(at, body)
+            hf, hl = held(at, (words(m.get("subject")) + "\n" + body).strip(), rules)
+            fix, look = fix + hf, look + hl
             wait = m.get("wait")
             if wait is not None and not (isinstance(wait, dict) and wait.get("unit") in UNITS and isinstance(wait.get("value"), int) and not isinstance(wait.get("value"), bool) and 0 < wait["value"] <= 365):
                 fix.append(f"{at}: wait needs a whole number and one of minutes, hours or days")
@@ -168,6 +188,8 @@ def problems(b):
         if not body:
             fix.append(f"social post {n}: is empty")
         fix += bad_copy(f"social post {n}", body)
+        hf, hl = held(f"social post {n}", body, rules)
+        fix, look = fix + hf, look + hl
         if len(body) > 2200:
             fix.append(f"social post {n}: is {len(body)} characters, and Instagram stops at 2,200")
     if any(m.get("channel") == "text" for s in seqs for m in s.get("messages") or []):
@@ -264,7 +286,7 @@ def workflow(b, s, shapes):
     return {"name": clean_name(b, s), "source": {"system": SOURCE}, "triggers": trig, "actions": actions,
             "edges": [{"from": x["id"], "to": y["id"]} for x, y in zip(actions, actions[1:])],
             "settings": {"stopOnResponse": s.get("stop_on_reply", True) is not False, "timezone": "account",
-                         "window": {"condition": "when", "start": "09:00", "end": "18:00", "days": [1, 2, 3, 4, 5, 6]}},
+                         "window": {"condition": "when", "start": "08:00", "end": "20:00", "days": []}},
             "folderName": FOLDER, "createFolderIfMissing": True}
 
 
@@ -343,9 +365,9 @@ def not_off(kind, a):
     return None
 
 
-def ready(path):
+def ready(path, approved=True):
     b = load(path)
-    fix, _look = problems(b)
+    fix, _look = problems(b, path, approved)
     if fix:
         for x in fix:
             print("FIX  " + x)
@@ -357,14 +379,14 @@ def ready(path):
 
 def cmd_check(a):
     b = load(a.file)
-    fix, look = problems(b)
+    fix, look = problems(b, a.file, False)
     for x in fix:
         print("FIX  " + x)
     for x in look:
         print("LOOK  " + x)
     if fix:
         sys.exit(1)
-    print("Every message is fit to load.")
+    print("Every message is fit to load." + ("" if words(b.get("approved")) else " It is not loaded until the member has read it and said yes: put their words in “approved” then."))
 
 
 def count(b):
@@ -377,7 +399,7 @@ def some(n, word):
 
 
 def cmd_plan(a):
-    b = ready(a.file)
+    b = ready(a.file, False)
     e, t, p = count(b)
     print(f"For {words(b['business'])}: {some(len(b['sequences']), 'automation')} holding {some(e, 'email')} and {some(t, 'text')}"
           + (f", {some(p, 'social post')}" if p else "") + (", and one pipeline" if b.get("pipeline") else "") + ". All of it goes in switched off.")
@@ -395,7 +417,7 @@ def cmd_plan(a):
 
 
 def cmd_page(a):
-    b = ready(a.file)
+    b = ready(a.file, False)
     esc = lambda x: html.escape(str(x))  # noqa: E731
     para = lambda x: "".join(f"<p>{esc(p).replace(chr(10), '<br>')}</p>" for p in re.split(r"\n\s*\n", words(x)))  # noqa: E731
     e, t, p = count(b)
@@ -657,7 +679,7 @@ def cmd_report(a):
         steps.append("In each automation, add what starts it: **Add New Trigger**, then **Contact Tag**, then **Tag added**, then the tag: " + "; ".join(f"{s['name']} starts on `{s['tag']}`" for s in b["sequences"]) + ".")
     steps.append("Connect the address your emails come from: **Settings**, then **Email Services**. Then send yourself each email.")
     if t:
-        steps.append("For the texts: get a number under **Settings**, then **Phone System**, and finish the carrier registration there. Texts do not go out until it is approved, and only to people who said yes to texts.")
+        steps.append("For the texts: get a number under **Settings**, then **Phone System**, and finish the carrier registration there. Add an optional phone number and a box to agree to texts to your sign-up form. Texts do not go out until you are approved, and only to people who ticked it.")
     steps.append("Turn an automation on with the **Publish** switch at the top right, one at a time, starting with a test contact that is you.")
     if b.get("social"):
         steps.append("In **Marketing**, then **Social Planner**, open each draft, pick the account, add a picture and choose the day.")

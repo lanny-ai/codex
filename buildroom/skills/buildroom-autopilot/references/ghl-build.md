@@ -39,13 +39,15 @@ Write `autopilot/ghl/build.json` from the finished drafts:
 - **Texts** are the one thing written here, because no draft holds them. At most two in a sequence, each a short, plain nudge that repeats something the emails already say: no new claim, price or promise. The first text in a sequence names the business and ends "Reply STOP to opt out." Under 320 characters.
 - **Social posts** come from the lead gen draft when its module is content. Otherwise write up to five from the approved positioning and the avatar's own problems, with no made-up story, result or number. They are drafts like everything else.
 - **First names** are written `{{contact.first_name}}`. Waits are whole numbers of `minutes`, `hours` or `days`. Every message after the first needs one.
+- **Nothing says "today".** Messages go out from 8 in the morning to 8 at night, account time, so one that starts in the evening arrives the next morning.
+- **Someone just starting has no clients.** Never write as if they do: no "my clients tell me", no counts, no results.
 - Leave out any message that still has a `[needs you: ...]`. Say which ones were left out, and what the member would have to give for them.
 
-`ghl_build.py check autopilot/ghl/build.json` says what to fix. `approved` stays empty until step 2.
+`ghl_build.py check autopilot/ghl/build.json` holds every message to the same rules as the drafts, and says what to fix. Read every `LOOK` line. `approved` stays empty until step 2.
 
 ## 2. Show them everything, once
 
-`ghl_build.py page autopilot/ghl/build.json autopilot/ghl/Whats_Going_In.html` makes one page with every message in full. To make it before the go-ahead, put "for review" in `approved`, and clear it again straight after. Give the member the page and ask one question: **"Shall I load these into your GoHighLevel account, switched off?"** On a yes, write their words into `approved`. A change they ask for is made in the build file, and the page is made again.
+`ghl_build.py page autopilot/ghl/build.json autopilot/ghl/Whats_Going_In.html` makes one page with every message in full. Give the member the page and ask one question: **"Shall I load these into your GoHighLevel account, switched off?"** On a yes, write their words into `approved`. A change they ask for is made in the build file, and the page is made again.
 
 ## 3. Load it
 
@@ -55,7 +57,7 @@ Write `autopilot/ghl/build.json` from the finished drafts:
    - In Claude: **Settings**, then **Connectors**, then **Add custom connector**. Name: GoHighLevel. Address: `https://services.leadconnectorhq.com/mcp/anthropic/v2`.
    - Press **Connect**, sign in to GoHighLevel, and choose **only their own account**.
    - Start a new chat, and say "Load my build into GoHighLevel".
-2. **Their saved key** (ChatGPT, Codex, or if they prefer it): "Add my GoHighLevel key", then `ghl_build.py push autopilot/ghl/build.json --yes`. The integration needs View and Edit Workflows, View and Edit Tags, View Opportunities, Create Pipelines, and View and Edit Social Planner Posts, besides what the Key Ring already asks for.
+2. **Their saved key** (ChatGPT, Codex, or if they prefer it): "Add my GoHighLevel key", then `ghl_build.py push autopilot/ghl/build.json`. That names the account and changes nothing. Say the account's name, get a yes, and run it again with `--yes`. The integration needs View and Edit Workflows, View and Edit Tags, View Opportunities, Create Pipelines, and View and Edit Social Planner Posts, besides what the Key Ring already asks for.
 
 **The switch in their account.** Automations can be built only when **Settings, then Labs, then Workflows API & MCP** is on. It can take 15 minutes. Ask them to turn it on before you start.
 
@@ -72,4 +74,4 @@ If an answer never came back, do not make the call again. Run `ghl_build.py rech
 
 `ghl_build.py report autopilot/ghl/build.json` writes `GHL_Build_Report.md`. Tell the member in three lines: what is in their account, that all of it is off, and the first thing to do (open Automation, then the folder "Your Build", and read the first one).
 
-Texts need a phone number, carrier registration in the account, and people who said yes to texts. Say this plainly. Until it is approved, the emails work and the texts wait.
+Texts need a phone number, carrier registration in the account, and people who said yes to texts: an optional phone field and a box to tick on the sign-up form. Say this plainly. Until it is approved, the emails work and the texts wait.
