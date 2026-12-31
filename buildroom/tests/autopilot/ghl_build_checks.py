@@ -263,7 +263,7 @@ def checks(check):
           "Hi {{contact.first_name}}," in h["html"] and '<a href="https://harbor.example.com/list">' in h["html"] and "&lt;today&gt;" in h["html"] and set(h) == {"subject", "html"} and "senderAddress" not in w["settings"], h)
     mails = [a["attributes"]["html"] for x in acct.flows for a in x["actions"] if a["type"] == "email"]
     check("ghl build: every email ends with the business, its address and one unsubscribe link, after the member's own words",
-          len(mails) == 3 and all(x.count("{{email.unsubscribe_link}}") == 1 and x.endswith("{{email.unsubscribe_link}}</p>")
+          len(mails) == 3 and all(x.count("{{email.unsubscribe_link}}") == 1 and x.endswith(">Unsubscribe</a></p>") and '<a href="{{email.unsubscribe_link}}" ' in x
                                   and ">Harbor Books &lt;LLC&gt;, PO Box 0000, Sampletown, AZ 85000<br>" in x and x.index("</p>") < x.index("PO Box") for x in mails), mails)
     texts = [a["attributes"]["body"] for x in acct.flows for a in x["actions"] if a["type"] == "sms"]
     check("ghl build: every text says how to stop, and carries no email footer", texts and all("STOP" in x and "PO Box" not in x and "unsubscribe" not in x for x in texts), texts)
@@ -383,7 +383,7 @@ def checks(check):
     acct.stop()
     acct, f = Account(), folder("spanish", {**BUILD, "language": "es"})
     push(f, acct, "--yes")
-    check("ghl build: the foot of a Spanish build is in Spanish", acct.flows and all("¿Prefieres no recibir estos correos?" in a["attributes"]["html"] for x in acct.flows for a in x["actions"] if a["type"] == "email"))
+    check("ghl build: the foot of a Spanish build is in Spanish", acct.flows and all("¿Prefieres no recibir estos correos?" in a["attributes"]["html"] and ">Darme de baja</a></p>" in a["attributes"]["html"] for x in acct.flows for a in x["actions"] if a["type"] == "email"))
     acct.stop()
     code, out = go("did", folder("nostatus"), "workflow:had-a-call", "--id", "w-made-up-1")
     check("ghl build: an automation is never recorded without the status the account gave", code == 1 and "--status" in out, out)

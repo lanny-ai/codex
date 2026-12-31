@@ -36,8 +36,8 @@ UNITS = ("minutes", "hours", "days")
 DASH = re.compile("[\u2013\u2014]")
 STOP = re.compile(r"\bSTOP\b")
 MERGE = re.compile(r"\{\{\s*(contact|location|user|custom_values|appointment)\.[a-z0-9_.]+\s*\}\}", re.I)
-UNSUB = "{{email.unsubscribe_link}}"      # GoHighLevel turns this into each reader's own unsubscribe link when the email goes out
-FOOT = {"en": "Would you rather not get these emails?", "es": "¿Prefieres no recibir estos correos?"}
+UNSUB = "{{email.unsubscribe_link}}"      # GoHighLevel fills in each reader's own unsubscribe address when the email goes out: a bare address, over 400 characters, so it sits behind a word
+FOOT = {"en": ("Would you rather not get these emails?", "Unsubscribe"), "es": ("¿Prefieres no recibir estos correos?", "Darme de baja")}
 NEED_ADDRESS = "mailing_address: every email ends with one, so none can be loaded without it. Ask the member once: a street address, a PO box, or a private mailbox registered for mail."
 LABS = ("This account's “Workflows API & MCP” switch is off. The member turns it on in their account: Settings, then Labs, then Workflows API & MCP. "
         "It can take 15 minutes to start working. Nothing was changed.")
@@ -243,15 +243,15 @@ def email_html(text):
 
 
 def footer(b):
-    """(who it is from and where they are, the line before the unsubscribe link)"""
+    """(who it is from and where they are, the line before the unsubscribe link, the word that is the link)"""
     name, addr = words(b["business"]), address(b)
-    return addr if addr.lower().startswith(name.lower()) else f"{name}, {addr}", FOOT.get(words(b.get("language")).lower()[:2], FOOT["en"])
+    return (addr if addr.lower().startswith(name.lower()) else f"{name}, {addr}", *FOOT.get(words(b.get("language")).lower()[:2], FOOT["en"]))
 
 
 def email_body(b, m):
     """The whole email as it goes in: the member's words, then who sent it, where they are, and the way out."""
-    who, out = footer(b)
-    return email_html(m["body"]) + ('<p style="margin-top:28px;font-size:12px;line-height:1.5;color:#6b7280">' + html.escape(who, quote=False) + "<br>" + html.escape(out, quote=False) + " " + UNSUB + "</p>")
+    who, out, link = footer(b)
+    return email_html(m["body"]) + ('<p style="margin-top:28px;font-size:12px;line-height:1.5;color:#6b7280">' + html.escape(who, quote=False) + "<br>" + html.escape(out, quote=False) + f' <a href="{UNSUB}" style="color:#6b7280;text-decoration:underline">{link}</a></p>')
 
 
 EMAIL_NAMES = {"subject": ("subject", "emailsubject"), "body": ("html", "body", "emailbody", "message", "content"),
@@ -520,9 +520,9 @@ def cmd_page(a):
     esc = lambda x: html.escape(str(x))  # noqa: E731
     para = lambda x: "".join(f"<p>{esc(p).replace(chr(10), '<br>')}</p>" for p in re.split(r"\n\s*\n", words(x)))  # noqa: E731
     e, t, p = count(b)
-    who, out = footer(b)
-    foot = (f"<p class=foot>{esc(who)}<br>{esc(out)} <u>Unsubscribe</u></p>" if not bad_address(b)
-            else f"<p class=foot><b>Your mailing address goes here.</b> Emails cannot be loaded without one: a street address, a PO box or a registered private mailbox.<br>{esc(out)} <u>Unsubscribe</u></p>")
+    who, out, link = footer(b)
+    foot = (f"<p class=foot>{esc(who)}<br>{esc(out)} <u>{link}</u></p>" if not bad_address(b)
+            else f"<p class=foot><b>Your mailing address goes here.</b> Emails cannot be loaded without one: a street address, a PO box or a registered private mailbox.<br>{esc(out)} <u>{link}</u></p>")
     o = [f"<h1>What goes into your account</h1><p class=lede>{esc(some(e, 'email'))}, {esc(some(t, 'text'))}" + (f" and {esc(some(p, 'social post'))}" if p else "")
          + f" for {esc(words(b['business']))}. Everything goes in switched off. Read it here, change what does not sound like you, and turn on only what you have checked.</p>"]
     for s in b["sequences"]:
@@ -825,7 +825,7 @@ def cmd_report(a):
                  + ". You can add a tag by hand on any contact. For people who fill in your sign-up form, open that automation, press **Add New Trigger**, choose **Form Submitted** and pick your form.")
     steps.append("Connect the address your emails come from: **Settings**, then **Email Services**." + ("" if words(b.get("from_email")) else " Then open each automation's own **Settings** and put in your name and that address, so people see who is writing.") + " Then send yourself each email.")
     if e:
-        steps.append(f"Check the foot of each email: your address ({address(b)}) and an unsubscribe link. GoHighLevel can add a link of its own as well (**Settings**, then **Business Profile**, then **Include Unsubscribe Link**), so you may see two. Leave that switch on unless every email you send from this account has its own link.")
+        steps.append(f"Check the foot of each email: your address ({address(b)}) and the word {footer(b)[2]}, which is each reader's own link. GoHighLevel can add a link of its own as well (**Settings**, then **Business Profile**, then **Include Unsubscribe Link**), so you may see two. Leave that switch on unless every email you send from this account has its own link.")
     if t:
         steps.append("For the texts: get a number under **Settings**, then **Phone System**, and finish the carrier registration there. Add an optional phone number and a box to agree to texts to your sign-up form. Texts do not go out until you are approved, and only to people who ticked it.")
     steps.append("Turn an automation on with the **Publish** switch at the top right, one at a time, starting with a test contact that is you.")
