@@ -112,6 +112,7 @@ summary{cursor:pointer;font-weight:700;color:var(--ink)}
 details p{color:var(--ink2);font-size:16px}
 video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:#000;margin-top:14px}
 footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
+#later{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}#later p{margin:0 0 12px;color:var(--ink2);font-size:17px}
 [hidden]{display:none!important}
 @media(max-width:640px){
   .card{padding:22px}
@@ -148,6 +149,7 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
       <li id="t3"><i class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Personal link ready<small>It appears on this page.</small></span></li>
     </ol>
     <div id="out" role="status" aria-live="polite"></div>
+    <div id="later" hidden><p><b>On your phone?</b> Studio is set up on a computer. Send yourself this page and open it there. It brings you back here any time.</p><button class="btn line small" id="self" type="button">Send this page to myself</button></div>
   </section>
 
   <section class="card" id="steps" hidden aria-labelledby="lk">
@@ -228,9 +230,9 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
 
 <script>
 const $=id=>document.getElementById(id);
-const keep={get(){try{return sessionStorage.getItem('aim-checkout')||''}catch(e){return ''}},set(v){try{sessionStorage.setItem('aim-checkout',v)}catch(e){}}};
+/* kept on this device for 60 days, so a buyer who closes the page finds everything again at /welcome */
+const keep={get(){try{const k=JSON.parse(localStorage.getItem('aim-checkout')||'null');return k&&Date.now()-k.at<60*864e5?k.id:''}catch(e){return ''}},set(v){try{localStorage.setItem('aim-checkout',JSON.stringify({id:v,at:Date.now()}))}catch(e){}}};
 const sid=new URLSearchParams(location.search).get('session_id')||keep.get();
-if(sid)keep.set(sid); /* a reload in this tab still knows the purchase */
 const HELP=$('hv')?document.querySelector('.trust div:last-child p').innerHTML:'';
 let tries=0;
 function step(id,state){const li=$(id);li.className=state;}
@@ -249,12 +251,12 @@ async function go(replace){
   try{
     const r=await fetch('/welcome/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid,replace:replace===true})});
     const j=await r.json();
-    if(j.state==='unknown'&&tries++<40){waiting();if(tries>6)$('t2s').textContent='Still working on it. You can keep this page open.';setTimeout(()=>go(false),3000);return;}
+    if(j.state==='unknown'&&tries++<24){waiting();if(tries>6)$('t2s').textContent='Still working on it. You can keep this page open.';setTimeout(()=>go(false),tries<10?3000:30000);return;} /* the server allows 30 tries in ten minutes */
     if(j.state==='unknown'){step('t2','');$('t2s').textContent='Not finished yet.';
       note('wait','This is taking longer than usual','Your payment went through. Activation has not finished yet, so your link is not ready. Keep this page and try again in a few minutes.',[btn('Try again','dark',()=>{tries=0;waiting();go(false);})]);$('out').appendChild(help());return;}
     if(j.state==='slow_down'){step('t2','');note('wait','Please wait a few minutes',j.message||'Too many tries. Wait ten minutes and try again.');return;}
     if(j.state==='stopped'){step('t2','');step('t3','');note('bad','Your access needs a quick check','Your account is not active right now, so we cannot show a link here. We will fix it with you.');$('out').appendChild(help());return;}
-    step('t2','done');
+    step('t2','done');keep.set(sid);$('later').hidden=false;
     if(j.file&&$('evl')){$('evl').href=j.file;$('event').hidden=false;}
     if(j.free_days&&$('ghl'))$('ghl').hidden=false;
     if(j.state==='sent'){step('t3','done');
@@ -262,11 +264,16 @@ async function go(replace){
     if(j.key){step('t3','done');$('t2s').textContent='Done.';$('t3').querySelector('small').textContent='Shown below.';
       note('ok','All set','Your link is ready below. Copy it, then follow the three steps.');
       $('link').textContent=location.origin+'/mcp/'+j.key;$('steps').hidden=false;history.replaceState(null,'',location.pathname);
-      setTimeout(()=>$('steps').scrollIntoView({behavior:'smooth',block:'start'}),400);return;}
+      setTimeout(()=>$(matchMedia('(pointer:coarse)').matches?'out':'steps').scrollIntoView({behavior:'smooth',block:'start'}),400);return;}
     throw new Error('no state');
   }catch(e){step('t2','');
     note('wait','We could not reach the server','Your payment is safe. Check your connection and try again.',[btn('Try again','dark',()=>{tries=0;waiting();go(false);})]);}
 }
+$('self').addEventListener('click',async()=>{
+  const u=location.origin+'/welcome?session_id='+encodeURIComponent(sid),t='My AI Momentum Studio page',
+    b='Open this page on your computer to set up AI Momentum Studio:\n\n'+u+'\n\nIf it says your link was already shown and you have not set it up yet, press "Give me a new link". Keep this to yourself, because it opens your Studio.';
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:t,text:b});return;}catch(e){if(e.name==='AbortError')return;}}
+  location.href='mailto:?subject='+encodeURIComponent(t)+'&body='+encodeURIComponent(b);});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').textContent);$('copy').textContent='Copied';}catch(e){$('copy').textContent='Select the link and copy it';}});
 function skyText(){return ['Please set up a connector in the Claude desktop app on this Mac, while I watch.',
 '1. Open the Claude desktop app. If it is not installed, stop and tell me.',

@@ -252,7 +252,7 @@ index 252859f..543745b 100644
  }
  
  
-@@ -504,6 +557,118 @@ def refusal_text(reason, lang="en"):
+@@ -504,6 +557,119 @@ def refusal_text(reason, lang="en"):
      return table.get(reason, table["unknown"]) + " " + join.help_text(lang)
  
  
@@ -304,6 +304,7 @@ index 252859f..543745b 100644
 +    for name, on in show.items():
 +        drop = ("no" + name) if on else name
 +        page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S)
++        page = re.sub(r"<!--/?(?:no)?%s-->" % name, "", page)  # nothing left over: a link preview shows the description as written
 +    page = page.replace("{{SUPPORT}}", addr[6:] if show["support"] else "")
 +    for mark, value in (("{{PROMO_END}}", end_text), ("{{PROMO_END_ISO}}", end_iso), ("{{TRIAL_URL}}", trial), ("{{MONTH_URL}}", month), ("{{YEAR_URL}}", year), ("{{MANAGE_URL}}", manage), ("{{TOOLS}}", str(tools))):
 +        page = page.replace(mark, value.replace("&", "&amp;"))
@@ -371,7 +372,7 @@ index 252859f..543745b 100644
  def text_result(text, is_error=False):
      return {"content": [{"type": "text", "text": text}], "isError": is_error}
  
-@@ -587,12 +752,41 @@ class App:
+@@ -587,12 +753,41 @@ class App:
                                 + "\n\nThis ranking only compares words, so judge by meaning. Tell the member, in a line each, the one that fits best "
                                   "and up to two others worth knowing about, then start the one they choose with buildroom_start_session. "
                                   "If one clearly fits, name it and offer to start it now. If none of these fits, call buildroom_list_sessions before saying so.")
@@ -413,7 +414,7 @@ index 252859f..543745b 100644
              files = c.files(d)
              body = (d / "SKILL.md").read_text(encoding="utf-8")
              note = ("\n\n---\nFiles for this session (load with buildroom_get_file when the instructions say to):\n"
-@@ -611,6 +805,8 @@ class App:
+@@ -611,6 +806,8 @@ class App:
              self._pending = {"run": run}
              if "set up on this computer" in body.lower():
                  note += setup_note(key, base, d.name, files)
@@ -422,7 +423,7 @@ index 252859f..543745b 100644
              return text_result(body + note)
          if name == "buildroom_get_file":
              d = c.skill_dir(args.get("skill"))
-@@ -673,20 +869,20 @@ class App:
+@@ -673,20 +870,20 @@ class App:
              ver = want if want in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
              return ok({"protocolVersion": ver, "capabilities": {"tools": {"listChanged": False}},
                         "serverInfo": {"name": SERVER_NAME, "title": "Build Room OS", "version": SERVER_VERSION},
@@ -447,7 +448,7 @@ index 252859f..543745b 100644
              with self.lock:
                  self._pending = None
                  result = self.call_tool(member, name, params.get("arguments"), key, base)
-@@ -956,6 +1152,30 @@ def make_handler(app):
+@@ -956,6 +1153,30 @@ def make_handler(app):
                      return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                  except OSError:
                      return self._send(404, {"error": "not found"})
@@ -478,7 +479,7 @@ index 252859f..543745b 100644
              if route == "/start":
                  # Step-by-step setup for a new member. The video block shows only once a video has been uploaded.
                  try:
-@@ -974,6 +1194,26 @@ def make_handler(app):
+@@ -974,6 +1195,26 @@ def make_handler(app):
                      return self._send(404, {"error": "not found"})
              if route.startswith("/media/"):
                  return self._media(route[len("/media/"):])
@@ -505,7 +506,7 @@ index 252859f..543745b 100644
              if route in ("", "/guide"):
                  # The public Quick Start Guide: one file, so it is current the moment a release merges.
                  try:
-@@ -985,6 +1225,11 @@ def make_handler(app):
+@@ -985,6 +1226,11 @@ def make_handler(app):
              if route == "/admin/api":
                  status, obj = app.join.admin("GET", route, self._admin_key(), {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -517,7 +518,7 @@ index 252859f..543745b 100644
              if route == "/admin/dashboard":
                  try:
                      return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
-@@ -1091,6 +1336,47 @@ def make_handler(app):
+@@ -1091,6 +1337,47 @@ def make_handler(app):
              tmp.replace(f)
              return self._send(200, {"ok": True, "name": name, "bytes": n})
  
@@ -565,7 +566,7 @@ index 252859f..543745b 100644
          def do_DELETE(self):
              self._send(405, extra={"Allow": "POST"})
  
-@@ -1106,6 +1392,35 @@ def make_handler(app):
+@@ -1106,6 +1393,35 @@ def make_handler(app):
                  body = self._json_body()
                  status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -601,7 +602,7 @@ index 252859f..543745b 100644
              if not self._is_mcp_path():
                  return self._send(404, {"error": "not found"})
              key = self._key()
-@@ -1133,9 +1448,14 @@ def make_handler(app):
+@@ -1133,9 +1449,14 @@ def make_handler(app):
  
  def build_app(members, skills, releases, log):
      store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
