@@ -4,12 +4,12 @@ _Added 2026-12-31._
 
 After the drafts pass their check, this puts the emails, texts and social posts into the member's own GoHighLevel account, as real automations, all switched off. The member reads them, then switches on what they want.
 
-**Beta.** GoHighLevel opened automation building to tools like this on December 18, 2026. This was built from GoHighLevel's own documentation and tested against a stand-in for an account. Until it has been run on a real account, say so if the member asks, and check the first automation with them in their account before you call it done.
+**Beta.** GoHighLevel opened automation building to tools like this on December 18, 2026. On December 31, 2026 the tags, the pipeline and three automations (10 emails, 4 texts, each started by its own tag) were loaded into a real account this way and read back word for word, all drafts. Social posts have not been loaded into a real account yet: say so if the member asks. Look at the first automation with them in their account before you call it done.
 
 ## What goes in
 
 - **Automations, as drafts:** one for each message sequence, in a folder named "Your Build". Each starts when a contact gets its tag, sends its emails and texts with the waits between them, and stops when the person replies.
-- **Social posts, as drafts** in Social Planner. The member picks the account, the picture and the day.
+- **Social posts, as drafts** in Social Planner, once the member has connected a social account there: GoHighLevel refuses a draft that belongs to no account. Until then they stay on the page, and "Load my posts" brings them in later. The member adds the picture and picks the day.
 - **One pipeline** and the tags the automations start on.
 
 It never publishes, sends, posts, enrolls a contact, changes or deletes. What is already in the account under the same name is left as it is.
@@ -22,6 +22,7 @@ Write `autopilot/ghl/build.json` from the finished drafts:
 {
  "business": "the name people know them by",
  "from_name": "the name their emails come from",
+ "from_email": "",
  "approved": "",
  "pipeline": {"name": "New clients", "stages": ["New", "Talking", "Call booked", "Client", "Not now"]},
  "sequences": [
@@ -35,6 +36,8 @@ Write `autopilot/ghl/build.json` from the finished drafts:
 }
 ```
 
+- **`from_email`** stays empty unless the member has already set that address up for sending in GoHighLevel (Settings, then Email Services). An address that is not set up there makes every email fail when it is due. While it is empty, the name is not used either, and the report tells them where to put both.
+- **`"repeat": true`** on a sequence lets one person get it again, each time they get the tag: right after a call or a missed call, wrong for a welcome. Leave it out and each person gets it once.
 - **Emails** come from the drafts that own them: the welcome sequence (Funnel Map), the delivery email (Lead Capture), the follow-up after a call and after a no-show (Decision Machine). Copy them. Do not write new ones here.
 - **Texts** are the one thing written here, because no draft holds them. At most two in a sequence, each a short, plain nudge that repeats something the emails already say: no new claim, price or promise. The first text in a sequence names the business and ends "Reply STOP to opt out." Under 320 characters.
 - **Social posts** come from the lead gen draft when its module is content. Otherwise write up to five from the approved positioning and the avatar's own problems, with no made-up story, result or number. They are drafts like everything else.
@@ -57,16 +60,18 @@ Write `autopilot/ghl/build.json` from the finished drafts:
    - In Claude: **Settings**, then **Connectors**, then **Add custom connector**. Name: GoHighLevel. Address: `https://services.leadconnectorhq.com/mcp/anthropic/v2`.
    - Press **Connect**, sign in to GoHighLevel, and choose **only their own account**.
    - Start a new chat, and say "Load my build into GoHighLevel".
-2. **Their saved key** (ChatGPT, Codex, or if they prefer it): "Add my GoHighLevel key", then `ghl_build.py push autopilot/ghl/build.json`. That names the account and changes nothing. Say the account's name, get a yes, and run it again with `--yes`. The integration needs View and Edit Workflows, View and Edit Tags, View Opportunities, Create Pipelines, and View and Edit Social Planner Posts, besides what the Key Ring already asks for.
+2. **Their saved key** (ChatGPT, Codex, or if they prefer it): "Add my GoHighLevel key", then `ghl_build.py push autopilot/ghl/build.json`. That names the account and changes nothing. Say the account's name, get a yes, and run it again with `--yes`. The integration needs View and Edit Workflows, View and Edit Tags, View Opportunities, Create Pipelines, View and Edit Social Planner Posts, View Social Planner Accounts and View Users, besides what the Key Ring already asks for.
 
 **The switch in their account.** Automations can be built only when **Settings, then Labs, then Workflows API & MCP** is on. It can take 15 minutes. Ask them to turn it on before you start.
 
 **Through the connector,** the script decides each call and you make it, one at a time:
 
 1. Call `list_locations`. With more than one account, ask which. Say the account's name and get a yes.
-2. `ghl_build.py next autopilot/ghl/build.json --location <id>` prints one call: method, path, version and body. Find the matching operation (`search_operations`, `describe_operation`), and run it with exactly that body. Change nothing in it.
-3. Save the whole answer to a file and run `ghl_build.py did autopilot/ghl/build.json <key> --answer <file>`. For the call named `shapes`, run `ghl_build.py shapes autopilot/ghl/build.json --from <file>` instead; it must be the detailed answer, with each step's `fields`.
-4. Go back to 2 until it prints `DONE`.
+2. `ghl_build.py next autopilot/ghl/build.json --location <id>` prints one call. Hand what is under `execute_operation` to the tool of that name exactly as it stands: change nothing, and never leave out `locationId`. The connection may reach other accounts, and they are not part of this. There is no need to search for the operation first; do that only if its name is refused.
+3. Record the answer. For something that was made, `ghl_build.py did autopilot/ghl/build.json <key> --id <its id> --status <its status, word for word>`. For a call that looks something up, save the whole answer to a file and pass `--answer <file>`. For the call named `shapes`, run `ghl_build.py shapes autopilot/ghl/build.json --from <file>` instead: it is long, so use the file it was saved to if the chat put it in one.
+4. Go back to 2 until it prints `DONE`. If it says the social posts wait, that is not an error: tell the member how to bring them in.
+
+**"Load my posts"** (later, once a social account is connected): `ghl_build.py recheck`, then `next` as above. Only the posts are left, so nothing else is made again.
 
 If an answer never came back, do not make the call again. Run `ghl_build.py recheck autopilot/ghl/build.json`, then `next`: it looks in the account first. If it prints `STOP`, something may be on: tell the member at once, and have them switch it off.
 

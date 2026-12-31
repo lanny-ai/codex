@@ -21,7 +21,7 @@ contact, changes or deletes anything. What is already in the account under the s
 
 The key is never taken on the command line and never printed. Standard library only.
 """
-import argparse, html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, hashlib, html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -38,6 +38,11 @@ STOP = re.compile(r"\bSTOP\b")
 MERGE = re.compile(r"\{\{\s*(contact|location|user|custom_values|appointment)\.[a-z0-9_.]+\s*\}\}", re.I)
 LABS = ("This account's “Workflows API & MCP” switch is off. The member turns it on in their account: Settings, then Labs, then Workflows API & MCP. "
         "It can take 15 minutes to start working. Nothing was changed.")
+# The name of each call in GoHighLevel's own connector. They were read from the connector on December 31, 2026.
+OPS = {"shapes": "get-workflow-step-types", "look:tag": "get-location-tags", "look:pipeline": "get-pipelines", "look:workflow": "get-workflow", "look:post": "get-posts",
+       "look:accounts": "get-account", "look:place": "get-location", "look:people": "search-users",
+       "tag": "create-tag", "pipeline": "create-pipeline", "workflow": "create-workflow", "post": "create-post"}
+STEPS = {"types": "email,contact_tag", "limit": "50"}      # not the wait step: its description alone is longer than a chat can hold
 KIND = {"tag": "tag", "pipeline": "pipeline", "workflow": "automation", "post": "social post"}
 
 
@@ -120,6 +125,8 @@ def problems(b, path=None, approved=True):
         fix.append("business: the name people know the business by is missing")
     if approved and not re.search(r"\b(yes|yep|yeah|ok|okay|go|load|sure|please|do it|sounds good|looks good|perfect|s[ií])\b", words(b.get("approved")), re.I):
         fix.append("approved: the member has not said these drafts may be loaded. Record their words here once they have read them.")
+    if words(b.get("from_email")) and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", words(b.get("from_email"))):
+        fix.append("from_email: is not an email address. Leave it empty unless the member has already set this address up for sending in their account.")
     seqs = b.get("sequences") or []
     if not isinstance(seqs, list) or not seqs:
         fix.append("sequences: there is nothing to load")
@@ -220,6 +227,11 @@ def flat(name):
     return re.sub(r"[^a-z]", "", str(name).lower().split(".")[-1])
 
 
+def called(f):
+    """A field's name in the account's own description of a step: it is under `field`."""
+    return f.get("field") or f.get("name") or f.get("id")
+
+
 def step_types(data):
     if isinstance(data, dict):
         for k in ("stepTypes", "data", "result", "results"):
@@ -234,11 +246,11 @@ def learn(types):
     out, why = {}, []
     acts = [t for t in types if t.get("kind") == "action"]
     mail = [t for t in acts if t.get("type") in ("send_email", "email")]
-    mail.sort(key=lambda t: t.get("type") != "send_email")
+    mail.sort(key=lambda t: t.get("type") != "email")
     for t in mail:
-        by = {flat(f.get("name")): f for f in t.get("fields") or []}
-        got = {part: next((by[n]["name"] for n in names if n in by), None) for part, names in EMAIL_NAMES.items()}
-        unknown = [f.get("name") for f in t.get("fields") or [] if f.get("required") and f.get("name") not in got.values()]
+        by = {flat(called(f)): called(f) for f in t.get("fields") or []}
+        got = {part: next((by[n] for n in names if n in by), None) for part, names in EMAIL_NAMES.items()}
+        unknown = [called(f) for f in t.get("fields") or [] if f.get("required") and called(f) not in got.values()]
         if got["subject"] and got["body"] and not unknown:
             out["email"] = {"type": t["type"], **{k: v for k, v in got.items() if v}}
             break
@@ -248,14 +260,14 @@ def learn(types):
     for t in types:
         if t.get("kind") == "trigger" and t.get("type") in ("contact_tag", "contact_tag_added", "tag_added", "contact_tags_updated"):
             filters = t.get("triggerFilters") or t.get("triggerFiltersobject") or {}
-            rows = filters.get("fields") if isinstance(filters, dict) else filters
-            hit = [f for f in rows or [] if isinstance(f, dict) and "add" in flat(f.get("field") or f.get("name") or f.get("id"))]
+            rows = (filters.get("definitions") or filters.get("fields")) if isinstance(filters, dict) else filters
+            hit = [f for f in rows or [] if isinstance(f, dict) and flat(called(f)) in ("tagsadded", "tagadded")]
             if len(hit) == 1:
                 f = hit[0]
                 ops = [str(o.get("value") if isinstance(o, dict) else o) for o in f.get("operators") or []]
                 op = next((o for o in ("index-of-true", "==", "is", "contains", "eq") if o in ops), None)
                 if op:
-                    out["trigger"] = {"type": t["type"], "field": f.get("field") or f.get("name") or f.get("id"), "operator": op}
+                    out["trigger"] = {"type": t["type"], "field": called(f), "operator": op}
             if "trigger" not in out:
                 why.append(f"trigger “{t.get('type')}”: how it names one tag is not clear from its description")
     return out, why
@@ -277,15 +289,16 @@ def workflow(b, s, shapes):
             actions.append({"id": f"text-{n}", "type": "sms", "name": f"Text {n}", "attributes": {"body": words(m["body"])}})
         else:
             at = {em["subject"]: words(m["subject"]), em["body"]: email_html(m["body"])}
-            if em.get("from_name") and words(b.get("from_name")):
-                at[em["from_name"]] = words(b["from_name"])
             actions.append({"id": f"email-{n}", "type": em["type"], "name": f"Email {n}: {words(m['subject'])}"[:120], "attributes": at})
     trig, t = [], shapes.get("trigger")
     if t:
         trig = [{"type": t["type"], "name": f"Tag added: {s['tag']}", "conditions": [{"field": t["field"], "operator": t["operator"], "value": s["tag"]}]}]
+    sender = {}
+    if words(b.get("from_email")):      # the account does not use a sender's name that has no address beside it
+        sender = {"senderAddress": {"from_email": words(b["from_email"]), **({"from_name": words(b["from_name"])} if words(b.get("from_name")) else {})}}
     return {"name": clean_name(b, s), "source": {"system": SOURCE}, "triggers": trig, "actions": actions,
             "edges": [{"from": x["id"], "to": y["id"]} for x, y in zip(actions, actions[1:])],
-            "settings": {"stopOnResponse": s.get("stop_on_reply", True) is not False, "timezone": "account",
+            "settings": {**sender, "allowReEntry": s.get("repeat") is True, "stopOnResponse": s.get("stop_on_reply", True) is not False, "timezone": "account",
                          "window": {"condition": "when", "start": "08:00", "end": "20:00", "days": []}},
             "folderName": FOLDER, "createFolderIfMissing": True}
 
@@ -321,17 +334,68 @@ def names_in(kind, answer):
     return {words(p.get("summary")): p.get("_id") or p.get("id") for p in posts if words(p.get("summary"))}
 
 
-def make_call(b, key, loc, shapes):
+def stages(names):
+    """A stage for people who said no is worth nothing in the forecast. Left to itself, the account would count the last stage as the likeliest."""
+    no = [bool(re.search(r"\b(not now|lost|no thanks|not a fit|closed no)\b", words(x), re.I)) for x in names]
+    going, n, out = sum(not x for x in no), 0, []
+    for i, x in enumerate(names):
+        n += not no[i]
+        out.append({"name": words(x), "position": i, "showInFunnel": True, "showInPieChart": True, "stageWinProbability": 0 if no[i] else round(100 * n / going)})
+    return out
+
+
+FIRST = ("facebook", "linkedin", "google", "gmb", "threads", "instagram", "community")
+NO_SOCIAL = "The social posts wait: GoHighLevel keeps a draft post only once a social account is connected. The member connects one in Marketing, then Social Planner, and says “Load my posts”."
+
+
+def social_ready(st, loc, who=None):
+    """What a draft post still needs: a connected social account to belong to, and the person it is made by. ("call", key, call, query, why), ("wait",) or ("go",)"""
+    so = st.setdefault("social", {})
+    if "accounts" not in so:
+        return "call", "look:accounts", ("GET", f"/social-media-posting/{loc}/accounts", None), None, "Which social accounts are connected"
+    if not so["accounts"]:
+        return ("wait",)
+    if who:
+        so["user"] = who
+    if not so.get("user"):
+        if not so.get("company"):
+            return "call", "look:place", ("GET", f"/locations/{loc}", None), None, "Which agency this account belongs to, to find the person who makes the posts"
+        if "people" not in so:
+            q = {"companyId": so["company"], "limit": "100"}
+            return "call", "look:people", ("GET", "/users/search?" + urllib.parse.urlencode({**q, "locationId": loc}), None), q, "Who works in this account, because a post needs a person it is made by"
+        if len(so["people"]) != 1:
+            die(("No person could be found in this account" if not so["people"] else "More than one person works in this account: " + "; ".join(f"{p['name']} ({p['id']})" for p in so["people"]))
+                + ". Ask the member which one is them, and run it again with --user and that id. Everything but the posts is already in.", 3)
+        so["user"] = so["people"][0]["id"]
+    return ("go",)
+
+
+def social_answer(st, rest, a, loc):
+    so = st.setdefault("social", {})
+    if rest == "accounts":
+        rows = [x for x in (a.get("results") or a).get("accounts") or [] if x.get("id") and not x.get("deleted") and not x.get("isExpired")]
+        rows.sort(key=lambda x: FIRST.index(x["platform"]) if x.get("platform") in FIRST else len(FIRST))
+        so["accounts"] = [{"id": x["id"], "name": x.get("name") or "", "platform": x.get("platform") or ""} for x in rows]
+    elif rest == "place":
+        so["company"] = (a.get("location") or a).get("companyId")
+        if not so["company"]:
+            die("The account did not say which agency it belongs to, so the posts cannot be loaded. Everything but the posts is already in.", 3)
+    else:
+        so["people"] = [{"id": u["id"], "name": u.get("name") or " ".join(x for x in (u.get("firstName"), u.get("lastName")) if x)}
+                        for u in a.get("users") or [] if u.get("id") and not u.get("deleted") and loc in ((u.get("roles") or {}).get("locationIds") or [])]
+
+
+def make_call(b, key, loc, shapes, st=None):
     kind, _s, rest = key.partition(":")
     if kind == "tag":
         return "POST", f"/locations/{loc}/tags", {"name": rest}
     if kind == "pipeline":
-        return "POST", "/opportunities/pipelines", {"name": words(b["pipeline"]["name"]), "locationId": loc,
-                                                     "stages": [{"name": words(x), "position": i} for i, x in enumerate(b["pipeline"]["stages"])]}
+        return "POST", "/opportunities/pipelines", {"name": words(b["pipeline"]["name"]), "locationId": loc, "showInFunnel": True, "showInPieChart": True, "stages": stages(b["pipeline"]["stages"])}
     if kind == "workflow":
         s = next(x for x in b["sequences"] if x["tag"] == rest)
         return "POST", "/workflows/?" + urllib.parse.urlencode({"locationId": loc}), workflow(b, s, shapes)
-    return "POST", f"/social-media-posting/{loc}/posts", {"type": "post", "status": "draft", "accountIds": [], "summary": words(b["social"][int(rest) - 1]["text"])}
+    return "POST", f"/social-media-posting/{loc}/posts", {"type": "post", "status": "draft", "accountIds": [st["social"]["accounts"][0]["id"]], "userId": st["social"]["user"],
+                                                                    "summary": words(b["social"][int(rest) - 1]["text"])}
 
 
 def lookup_name(b, key):
@@ -480,27 +544,41 @@ def cmd_next(a):
     if st.get("location") != loc:
         st["location"] = loc
         write_side(a.file, "build_state.json", st)
-    say = lambda key, call, why: print(json.dumps({"key": key, "why": why, "method": call[0], "path": call[1], "version": VERSION, "body": call[2]}, indent=1, ensure_ascii=False))  # noqa: E731
+
+    def say(key, body, why, query=None):
+        """The one call to make, ready to hand to the connector's execute_operation as it stands."""
+        op = OPS.get(key) or OPS[key.partition(":")[0]]
+        body = {k: v for k, v in body.items() if k != "locationId"} if body else None      # the connector puts the account in itself
+        params = {**({"query": query} if query else {}), **({"body": body} if body else {})}
+        run = {"operationId": op, "locationId": loc, "params": params, "reason": why}
+        if body:
+            fresh = str(time.time()) if key.startswith("look:") else ""
+            run["idempotencyKey"] = hashlib.sha256((loc + key + json.dumps(body, sort_keys=True) + fresh).encode()).hexdigest()[:32]
+        print(json.dumps({"key": key, "execute_operation": run}, indent=1, ensure_ascii=False))
     if not shapes.get("email"):
-        q = urllib.parse.urlencode({"locationId": loc, "types": "email,contact_tag,sms,wait", "limit": "50"})
-        say("shapes", ("GET", "/workflows/step-types?" + q, None), "How this account writes an email step and a tag trigger, with every field in detail. Save the answer to a file and run: shapes --from FILE")
+        say("shapes", None, "How this account writes an email step and a tag trigger", STEPS)
         return
     done, seen = st.setdefault("done", {}), st.setdefault("seen", {})
     for key, kind, name in items(b):
         if key in done:
             continue
+        if kind == "post":
+            need = social_ready(st, loc, getattr(a, "user", None))
+            write_side(a.file, "build_state.json", st)
+            if need[0] == "wait":
+                print("DONE  Everything else is in the account, switched off. " + NO_SOCIAL + " Run report.")
+                return
+            if need[0] == "call":
+                say(need[1], None, need[4], need[3])
+                return
         if kind not in seen:
-            say("look:" + kind, look_call(kind, loc), f"What the account already has, so no {KIND[kind]} is made twice")
+            say("look:" + kind, look_call(kind, loc)[2], f"What the account already has, so no {KIND[kind]} is made twice")
             return
         if lookup_name(b, key) in seen[kind]:
             done[key] = {"id": seen[kind][lookup_name(b, key)], "was_there": True, "name": name}
             write_side(a.file, "build_state.json", st)
             continue
-        if kind == "workflow" and key not in st.setdefault("valid", []):
-            call = make_call(b, key, loc, shapes)
-            say("check:" + key, ("POST", "/workflows/definition/validate?" + urllib.parse.urlencode({"locationId": loc}), call[2]), f"Ask the account to check “{name}” without saving it")
-            return
-        say(key, make_call(b, key, loc, shapes), f"Make the {KIND[kind]} “{name}”, switched off")
+        say(key, make_call(b, key, loc, shapes, st)[2], f"Make the {KIND[kind]} “{name}”" + (", switched off" if kind == "workflow" else ", as a draft" if kind == "post" else ""))
         return
     print("DONE  Everything is in the account, switched off. Run report.")
 
@@ -510,6 +588,9 @@ def refused(kind, a):
     text = json.dumps(a)
     if "WORKFLOW_API_NOT_ENABLED_FOR_LOCATION" in text:
         return LABS
+    if a.get("success") is False:
+        e = a.get("error") or a.get("message") or a.get("data") or "no reason was given"
+        return "GoHighLevel said no: " + (str(e.get("message") or json.dumps(e)) if isinstance(e, dict) else str(e))
     code = a.get("statusCode") or a.get("status_code") or (a.get("status") if isinstance(a.get("status"), int) else None)
     if isinstance(code, int) and code >= 400 and not (kind == "tag" and (a.get("meta") or {}).get("existingId")):
         m = a.get("message")
@@ -523,10 +604,15 @@ def take(path, b, st, key, a):
         die("The answer must be the JSON object the account sent back.")
     head, _s, rest = key.partition(":")
     why = refused(head, a)
+    if isinstance(a.get("data"), dict):      # the connector puts the account's own answer inside `data`
+        a = a["data"]
+        why = why or refused(head, a)
     if why:
         die(why, 4)
     done, seen = st.setdefault("done", {}), st.setdefault("seen", {})
-    if head == "look":
+    if head == "look" and rest in ("accounts", "place", "people"):
+        social_answer(st, rest, a, st.get("location"))
+    elif head == "look":
         seen[rest] = names_in(rest, a)
     elif head == "check":
         if a.get("valid") is not True:
@@ -555,17 +641,26 @@ def take(path, b, st, key, a):
 
 def cmd_did(a):
     b, st = ready(a.file), read_side(a.file, "build_state.json")
-    try:
-        ans = json.loads(Path(a.answer).read_text(encoding="utf-8")) if a.answer != "-" else json.loads(sys.stdin.read())
-    except (OSError, ValueError) as e:
-        die(f"Cannot read the answer: {e}")
+    if a.id:
+        if a.key.startswith(("look:", "check:")) or not re.fullmatch(r"[A-Za-z0-9_-]{2,60}", a.id):
+            die("--id is only for something that was just made: the id the account gave it.")
+        if a.key.startswith(("workflow:", "post:")) and not a.status:
+            die("Also pass --status with the status the account gave back, word for word. It is how something that is on gets noticed.")
+        ans = {"workflowId": a.id, "id": a.id, "status": a.status or "draft"}
+    elif a.answer:
+        try:
+            ans = json.loads(Path(a.answer).read_text(encoding="utf-8")) if a.answer != "-" else json.loads(sys.stdin.read())
+        except (OSError, ValueError) as e:
+            die(f"Cannot read the answer: {e}")
+    else:
+        die("Pass --answer with the account's answer, or --id and --status for something that was just made.")
     take(a.file, b, st, a.key, ans)
     print("Recorded.")
 
 
 def cmd_recheck(a):
     st = read_side(a.file, "build_state.json")
-    st["seen"] = {}
+    st["seen"], st["social"] = {}, {}
     write_side(a.file, "build_state.json", st)
     print("The account will be looked at again before anything else is made.")
 
@@ -598,7 +693,7 @@ def http(base, token, method, path, body, write):
                 out = {"message": text[:300]}
             if e.code in (401, 403) and "WORKFLOW_API_NOT_ENABLED" not in text:
                 die("Stopped: " + ghl_push.plain(f"{e.code}: {out.get('message', '')}") + " Nothing more was made. The build also needs these ticked on the integration: "
-                    "View and Edit Workflows, View and Edit Tags, View Opportunities, Create Pipelines, View and Edit Social Planner Posts.", 4)
+                    "View and Edit Workflows, View and Edit Tags, View Opportunities, Create Pipelines, View and Edit Social Planner Posts, View Social Planner Accounts, View Users.", 4)
             out["statusCode"] = e.code
             return out
         except (urllib.error.URLError, OSError) as e:
@@ -623,15 +718,22 @@ def cmd_push(a):
     shapes = read_side(a.file, "shapes.json")
     q = urllib.parse.urlencode({"locationId": loc})
     if not shapes.get("email"):
-        ans = http(base, token, "GET", "/workflows/step-types?" + q + "&types=email,contact_tag,sms,wait&limit=50", None, False)
+        ans = http(base, token, "GET", "/workflows/step-types?" + q + "&" + urllib.parse.urlencode(STEPS), None, False)
         why = refused("workflow", ans)
         if why:
             die(why, 4)
         shapes = save_shapes(a.file, step_types(ans))
-    st["seen"] = {}
+    st["seen"], st["social"] = {}, {}
     for key, kind, title in items(b):
         if key in st.setdefault("done", {}):
             continue
+        if kind == "post":
+            need = social_ready(st, loc, a.user)
+            while need[0] == "call":
+                take(a.file, b, st, need[1], http(base, token, *need[2], False))
+                need = social_ready(st, loc, a.user)
+            if need[0] == "wait":
+                break
         if kind not in st["seen"]:
             m, p, body = look_call(kind, loc)
             take(a.file, b, st, "look:" + kind, http(base, token, m, p, body, False))
@@ -640,7 +742,7 @@ def cmd_push(a):
             st["done"][key] = {"id": st["seen"][kind][nm], "was_there": True, "name": title}
             write_side(a.file, "build_state.json", st)
             continue
-        m, p, body = make_call(b, key, loc, shapes)
+        m, p, body = make_call(b, key, loc, shapes, st)
         if kind == "workflow" and key not in st.setdefault("valid", []):
             take(a.file, b, st, "check:" + key, http(base, token, "POST", "/workflows/definition/validate?" + q, body, False))
         try:
@@ -664,6 +766,8 @@ def cmd_report(a):
     done, all_ = st.get("done", {}), items(b)
     e, t, _p = count(b)
     left = [x for x in all_ if x[0] not in done]
+    waiting = [x for x in left if x[1] == "post"] if (st.get("social") or {}).get("accounts") == [] else []
+    left = [x for x in left if x not in waiting]
     o = ["# What is in your GoHighLevel account", "", f"Account: {st.get('account') or st.get('location') or 'not chosen yet'}.", ""]
     o += ["**Everything below is switched off. Nothing has been sent or posted.**" if not left else f"**Not finished: {some(len(left), 'thing')} still to load.** Everything already there is switched off, and nothing has been sent or posted.", ""]
     if st.get("alarm"):
@@ -672,16 +776,22 @@ def cmd_report(a):
         rows = [x for x in all_ if x[1] == kind and x[0] in done]
         if rows:
             o += [f"## {title}", ""] + [f"- {done[k]['name']}" + (" (was already there, left as it is)" if done[k]["was_there"] else "") for k, _kd, _n in rows] + [""]
+    if waiting:
+        o += [f"## {some(len(waiting), 'social post').capitalize()}, not loaded yet", "", "GoHighLevel keeps a draft post only once a social account is connected. Your posts are on the page “What goes into your account”. Connect an account (last step below), then say **“Load my posts”**.", ""]
     if left:
         o += ["## Still to load", ""] + [f"- {n}" for _k, _kd, n in left] + [""]
     steps = [f"Open **Automation**, then the folder **{FOLDER}**, and read each one with your own eyes."]
     if not shapes.get("trigger"):
         steps.append("In each automation, add what starts it: **Add New Trigger**, then **Contact Tag**, then **Tag added**, then the tag: " + "; ".join(f"{s['name']} starts on `{s['tag']}`" for s in b["sequences"]) + ".")
-    steps.append("Connect the address your emails come from: **Settings**, then **Email Services**. Then send yourself each email.")
+    steps.append("Decide who gets each one. An automation starts when a contact gets its tag: " + "; ".join(f"`{x['tag']}` starts {x['name']}" for x in b["sequences"])
+                 + ". You can add a tag by hand on any contact. For people who fill in your sign-up form, open that automation, press **Add New Trigger**, choose **Form Submitted** and pick your form.")
+    steps.append("Connect the address your emails come from: **Settings**, then **Email Services**." + ("" if words(b.get("from_email")) else " Then open each automation's own **Settings** and put in your name and that address, so people see who is writing.") + " Then send yourself each email.")
     if t:
         steps.append("For the texts: get a number under **Settings**, then **Phone System**, and finish the carrier registration there. Add an optional phone number and a box to agree to texts to your sign-up form. Texts do not go out until you are approved, and only to people who ticked it.")
     steps.append("Turn an automation on with the **Publish** switch at the top right, one at a time, starting with a test contact that is you.")
-    if b.get("social"):
+    if waiting:
+        steps.append("In **Marketing**, then **Social Planner**, connect one social account. Then say **“Load my posts”**, and they go in as drafts.")
+    elif b.get("social"):
         steps.append("In **Marketing**, then **Social Planner**, open each draft, pick the account, add a picture and choose the day.")
     o += ["## What only you can do", ""] + [f"{i}. {s}" for i, s in enumerate(steps, 1)] + [""]
     p = side(a.file, "GHL_Build_Report.md")
@@ -703,12 +813,16 @@ def main():
             p.add_argument("--from", dest="source", required=True)
         if name == "next":
             p.add_argument("--location", help="the id of the member's own account")
+            p.add_argument("--user", help="the id of the person the posts are made by, when more than one works in the account")
         if name == "did":
             p.add_argument("key")
-            p.add_argument("--answer", required=True, help="a file holding the account's answer, or - to read it from standard input")
+            p.add_argument("--id", help="for something just made: the id in the account's answer")
+            p.add_argument("--status", help="for something just made: the status in the account's answer, word for word")
+            p.add_argument("--answer", help="a file holding the account's answer, or - to read it from standard input")
         if name == "push":
             p.add_argument("--env", default=".env")
             p.add_argument("--yes", action="store_true", help="the member has read every message and said go")
+            p.add_argument("--user", help="the id of the person the posts are made by, when more than one works in the account")
             p.add_argument("--pause", type=float, default=1.1, help=argparse.SUPPRESS)
         p.set_defaults(fn=fn)
     a = ap.parse_args()

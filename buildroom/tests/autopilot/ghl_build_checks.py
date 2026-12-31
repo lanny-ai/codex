@@ -1,18 +1,26 @@
 """The GoHighLevel build (scripts/ghl_build.py) against a local stand-in for the account. Called by run_tests.py.
 
 The stand-in answers the endpoints the script uses, in the shapes GoHighLevel's documentation gives (December 2026), and
-refuses anything else: a publish, a change or a delete is recorded as a problem. How the real account describes its email
-step and its tag trigger has not been seen yet, so both the full case and the unclear case are tested here."""
+refuses anything else: a publish, a change or a delete is recorded as a problem. The email step, the tag trigger, the
+connector's wrapping of an answer and the refusal of a post without an account are as a real account gave them on
+December 31, 2026. The list of people and of connected social accounts follows the documentation only."""
 import copy, http.server, json, os, re, subprocess, sys, tempfile, threading, urllib.parse
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "skills/buildroom-autopilot/scripts/ghl_build.py"
 TOKEN, LOC = "pit-made-up-token", "LocMadeUp000000001"
-EMAIL = {"kind": "action", "type": "send_email", "name": "Send email", "fields": [
-    {"name": "subject", "fieldType": "string", "required": True}, {"name": "html", "fieldType": "string", "required": True},
-    {"name": "from_name", "fieldType": "string", "required": False}, {"name": "from_email", "fieldType": "string", "required": False}]}
-TRIGGER = {"kind": "trigger", "type": "contact_tag", "name": "Contact tag", "triggerFilters": {"fields": [
-    {"field": "tagsAdded", "operators": ["index-of-true"]}, {"field": "tagsRemoved", "operators": ["index-of-true"]}]}}
+EMAIL = {"kind": "action", "type": "email", "name": "Send email", "fields": [
+    {"field": "from_name", "fieldType": "string", "required": False}, {"field": "from_email", "fieldType": "string", "required": False},
+    {"field": "subject", "fieldType": "string", "required": True}, {"field": "html", "fieldType": "string", "required": False}]}
+TRIGGER = {"kind": "trigger", "type": "contact_tag", "name": "Contact tag", "fields": [], "triggerFilters": {"filtersComplete": False,
+    "assetFields": [{"field": "form.id", "assetType": "form"}], "mandatory": [], "definitions": [
+        {"field": "tagsAdded", "label": "Tag added", "operators": [{"value": "index-of-true", "label": "Tag added"}]},
+        {"field": "tagsRemoved", "label": "Tag removed", "operators": [{"value": "index-of-true", "label": "Tag removed"}]}]}}
+OTHERS = [{"kind": "action", "type": "contact_email_verification", "fields": []}, {"kind": "action", "type": "add_contact_tag", "fields": [{"field": "tags", "required": True}]}]
+OPS = {"get-workflow-step-types": ("GET", "/workflows/step-types"), "get-location-tags": ("GET", "/locations/{}/tags"), "create-tag": ("POST", "/locations/{}/tags"),
+       "get-pipelines": ("GET", "/opportunities/pipelines"), "create-pipeline": ("POST", "/opportunities/pipelines"), "get-workflow": ("GET", "/workflows/"),
+       "create-workflow": ("POST", "/workflows/"), "get-posts": ("POST", "/social-media-posting/{}/posts/list"), "create-post": ("POST", "/social-media-posting/{}/posts"),
+       "get-account": ("GET", "/social-media-posting/{}/accounts"), "get-location": ("GET", "/locations/{}"), "search-users": ("GET", "/users/search")}
 BUILD = {
     "business": "Harbor Books", "from_name": "Dana at Harbor Books", "approved": "Yes, load them",
     "pipeline": {"name": "New clients", "stages": ["New", "Talking", "Call booked", "Client", "Not now"]},
@@ -29,7 +37,9 @@ BUILD = {
 class Account:
     """One made-up GoHighLevel account, kept in memory."""
 
-    def __init__(self, types=(EMAIL, TRIGGER), labs=True):
+    def __init__(self, types=(*OTHERS, EMAIL, TRIGGER), labs=True, social=True, people=1):
+        self.social = [{"id": "acc_ig", "name": "Harbor IG", "platform": "instagram"}, {"id": "acc_old", "platform": "facebook", "isExpired": True}, {"id": "acc_fb", "name": "Harbor Books", "platform": "facebook"}] if social else []
+        self.people = [{"id": f"person{n}", "name": f"Dana {n}", "roles": {"locationIds": [LOC]}} for n in range(people)] + [{"id": "stranger", "name": "Someone else", "roles": {"locationIds": ["AnotherAccount0001"]}}]
         self.types, self.labs = list(types), labs
         self.tags, self.pipes, self.flows, self.posts = [{"id": "t0", "name": "vip"}], [], [], []
         self.calls, self.problems, self.lose, self.fail, self.live, self.n = [], [], set(), [], False, 0
@@ -82,9 +92,9 @@ class Account:
                 errs.append("sms needs body")
             elif a["type"] == "wait" and not (at.get("type") == "time" and set(at.get("startAfter") or {}) == {"when", "type", "value"}):
                 errs.append("wait needs startAfter")
-            elif a["type"] == "send_email" and not (at.get("subject") and at.get("html")):
+            elif a["type"] == "email" and not (at.get("subject") and at.get("html")):
                 errs.append("email needs subject and html")
-            elif a["type"] not in ("sms", "wait", "send_email"):
+            elif a["type"] not in ("sms", "wait", "email"):
                 errs.append("unknown step " + a["type"])
         return errs
 
@@ -102,7 +112,13 @@ class Account:
             self.problems.append(f"{method} {path}")
             return 405, {"statusCode": 405, "message": "refused"}
         if path == f"/locations/{LOC}":
-            return 200, {"location": {"id": LOC, "name": "Harbor Books test"}}
+            return 200, {"location": {"id": LOC, "companyId": "Agency1", "name": "Harbor Books test"}}
+        if path == f"/social-media-posting/{LOC}/accounts":
+            return 200, {"results": {"accounts": self.social, "groups": []}}
+        if path == "/users/search":
+            if q.get("companyId") != "Agency1":
+                self.problems.append("no companyId")
+            return 200, {"users": self.people, "count": len(self.people)}
         if path == f"/locations/{LOC}/tags":
             if method == "GET":
                 return 200, {"tags": self.tags}
@@ -118,6 +134,9 @@ class Account:
         if path == f"/social-media-posting/{LOC}/posts":
             if body.get("status") != "draft":
                 self.problems.append("a post that is not a draft")
+            if not body.get("accountIds") or not body.get("userId"):
+                self.problems.append("a post without an account")
+                return 422, {"statusCode": 422, "message": ["accountIds should not be empty", "userId should not be empty"]}
             self.posts.append({"_id": f"s{self.n}", "status": "draft", "summary": body["summary"]})
             return 201, {"results": {"post": self.posts[-1]}}
         if path.startswith("/workflows/"):
@@ -216,14 +235,19 @@ def checks(check):
     check("ghl build: a push makes the tags, the pipeline, both automations and both posts", code == 0 and len(acct.flows) == 2 and len(acct.posts) == 2 and len(acct.pipes) == 1 and {"asked-for-checklist", "had-a-call"} <= {t["name"] for t in acct.tags}, out)
     check("ghl build: everything is a draft, and nothing was published, changed or deleted", not acct.problems and all(w["status"] == "draft" for w in acct.flows) and all(p["status"] == "draft" for p in acct.posts), acct.problems)
     w = acct.flows[0]
-    check("ghl build: the automation runs wait, message, wait, message in order", [a["type"] for a in w["actions"]] == ["send_email", "wait", "sms", "wait", "send_email"] and len(w["edges"]) == 4)
+    check("ghl build: the automation runs wait, message, wait, message in order", [a["type"] for a in w["actions"]] == ["email", "wait", "sms", "wait", "email"] and len(w["edges"]) == 4)
     check("ghl build: it starts on its own tag only", w["triggers"][0]["conditions"] == [{"field": "tagsAdded", "operator": "index-of-true", "value": "asked-for-checklist"}])
     h = w["actions"][0]["attributes"]
     check("ghl build: an email keeps its name field, links its address and escapes the rest",
-          "Hi {{contact.first_name}}," in h["html"] and '<a href="https://harbor.example.com/list">' in h["html"] and "&lt;today&gt;" in h["html"] and h["from_name"] == "Dana at Harbor Books", h)
+          "Hi {{contact.first_name}}," in h["html"] and '<a href="https://harbor.example.com/list">' in h["html"] and "&lt;today&gt;" in h["html"] and set(h) == {"subject", "html"} and "senderAddress" not in w["settings"], h)
+    check("ghl build: one person gets a sequence once, unless the build says it may repeat", w["settings"]["allowReEntry"] is False)
+    check("ghl build: the posts belong to a connected account and to the one person who works there",
+          [c[2]["accountIds"] == ["acc_fb"] and c[2]["userId"] == "person0" for c in acct.calls if c[1].endswith("/posts")] == [True, True])
+    st = acct.pipes[0]["stages"]
+    check("ghl build: a no is worth nothing in the forecast, and the pipeline shows in the reports", [x["stageWinProbability"] for x in st] == [25, 50, 75, 100, 0] and acct.pipes[0]["showInFunnel"] is True, st)
     check("ghl build: messages go out in the day, and a reply stops them", (w["settings"]["window"]["start"], w["settings"]["window"]["end"]) == ("08:00", "20:00") and w["settings"]["stopOnResponse"] is True)
     rep = (f.parent / "GHL_Build_Report.md").read_text()
-    check("ghl build: the report says it is all off and what only the member can do", "Nothing has been sent or posted" in rep and "Publish" in rep and "carrier registration" in rep and "Add New Trigger" not in rep)
+    check("ghl build: the report says it is all off and what only the member can do", "Nothing has been sent or posted" in rep and "Publish" in rep and "carrier registration" in rep and "add what starts it" not in rep and "Form Submitted" in rep)
     check("ghl build: the key is in no file and no output", TOKEN not in out and not [p for p in f.parent.iterdir() if TOKEN in p.read_text()])
     n = len(acct.made())
     code, _o = push(f, acct, "--yes")
@@ -261,10 +285,10 @@ def checks(check):
     acct, f = Account(types=(EMAIL, unclear)), folder("unclear")
     code, out = push(f, acct, "--yes")
     check("ghl build: when the account does not say how to name one tag, the automation gets no trigger and the member is told how to add it",
-          code == 0 and all(w["triggers"] == [] for w in acct.flows) and "Add New Trigger" in out and "`had-a-call`" in out, out[-400:])
+          code == 0 and all(w["triggers"] == [] for w in acct.flows) and "add what starts it" in out and "`had-a-call`" in out, out[-400:])
     acct.stop()
     odd = copy.deepcopy(EMAIL)
-    odd["fields"].append({"name": "templateId", "required": True})
+    odd["fields"].append({"field": "templateId", "required": True})
     acct, f = Account(types=(odd, TRIGGER)), folder("odd")
     code, out = push(f, acct, "--yes")
     check("ghl build: when the email step needs something unknown, nothing is made", code == 3 and "templateId" in out and not acct.made(), out)
@@ -274,26 +298,69 @@ def checks(check):
     acct, f = Account(), folder("connector")
     code, out = go("next", f)
     check("ghl build: through the connector it asks which account first", code == 1 and "Which account" in out)
-    rounds, code = 0, 0
-    while rounds < 60:
-        rounds += 1
-        code, out = go("next", f, "--location", LOC)
-        if code or out.startswith("DONE"):
-            break
-        c = json.loads(out)
-        u = urllib.parse.urlparse(c["path"])
-        _s, ans = acct.answer(c["method"], u.path, dict(urllib.parse.parse_qsl(u.query)), c["body"], {"Authorization": "Bearer " + TOKEN, "Version": c["version"]})
-        if c["key"] == "shapes":
-            (f.parent / "types.json").write_text(json.dumps(ans))
-            go("shapes", f, "--from", f.parent / "types.json")
-        else:
-            code, out = go("did", f, c["key"], "--answer", "-", stdin=json.dumps(ans))
+
+    def talk(f, acct, whole=False):
+        """What a session does with the connector: hand over each call as it stands, and record the answer."""
+        for rounds in range(60):
+            code, out = go("next", f, "--location", LOC)
+            if code or out.startswith("DONE"):
+                return rounds, code, out
+            c = json.loads(out)
+            x = c["execute_operation"]
+            method, path = OPS[x["operationId"]]
+            if x["locationId"] != LOC or "locationId" in json.dumps(x["params"]) or (x["params"].get("body") and not x.get("idempotencyKey")):
+                acct.problems.append("a call that is not held to the account: " + x["operationId"])
+            status, ans = acct.answer(method, path.format(LOC), {"locationId": LOC, **x["params"].get("query", {})}, x["params"].get("body"), {"Authorization": "Bearer " + TOKEN, "Version": "v3"})
+            ans = {"success": status < 400, "status": status, "operationId": x["operationId"], "data": ans, "nextStep": "Return the operation result to the user."}
+            if c["key"] == "shapes":
+                (f.parent / "types.json").write_text(json.dumps(ans))
+                code, out = go("shapes", f, "--from", f.parent / "types.json")
+            elif c["key"].startswith("workflow:") and not whole:
+                code, out = go("did", f, c["key"], "--id", ans["data"]["workflowId"], "--status", ans["data"]["status"])
+            else:
+                code, out = go("did", f, c["key"], "--answer", "-", stdin=json.dumps(ans))
             if code:
-                break
+                return rounds, code, out
+        return rounds, 9, "never done"
+    rounds, code, out = talk(f, acct)
     check("ghl build: through the connector the same things are made, one call at a time, all drafts",
           out.startswith("DONE") and len(acct.flows) == 2 and len(acct.posts) == 2 and len(acct.pipes) == 1 and not acct.problems, (rounds, out[-300:], acct.problems))
+    check("ghl build: through the connector it takes few calls: the account checks each automation as it makes it", rounds <= 17 and not [c for c in acct.calls if c[1].endswith("/validate")], rounds)
     code, out = go("next", f, "--location", "AnotherAccount0001")
     check("ghl build: one build never goes to two accounts", code == 1 and "another account" in out)
     acct.stop()
+    acct, f = Account(social=False), folder("nosocial")
+    _r, code, out = talk(f, acct, whole=True)
+    rep = go("report", f)[1]
+    check("ghl build: with no social account connected the rest goes in, and the posts wait with the reason",
+          code == 0 and "social posts wait" in out and len(acct.flows) == 2 and not acct.posts and not acct.problems and "not loaded yet" in rep and "Load my posts" in rep and "Not finished" not in rep, (out, rep, acct.problems))
+    acct.social, n = Account().social, len(acct.flows)
+    go("recheck", f)
+    _r, code, out = talk(f, acct)
+    check("ghl build: “Load my posts” later brings in only the posts", code == 0 and len(acct.posts) == 2 and len(acct.flows) == n and "not loaded yet" not in go("report", f)[1], out)
+    acct.stop()
+    acct, f = Account(social=False), folder("nosocial-key")
+    code, out = push(f, acct, "--yes")
+    check("ghl build: the same with a saved key", code == 0 and len(acct.flows) == 2 and not acct.posts and "Load my posts" in out, out[-300:])
+    acct.stop()
+    acct, f = Account(people=2), folder("two")
+    _r, code, out = talk(f, acct)
+    check("ghl build: with two people in the account it asks which one, and never names someone from another account", code == 3 and "Dana 0" in out and "Dana 1" in out and "Someone else" not in out and not acct.posts, out)
+    code, out = push(folder("two-key"), acct, "--yes", "--user", "person1")
+    check("ghl build: told which person, the posts go in under them", code == 0 and [c[2]["userId"] for c in acct.calls if c[1].endswith("/posts")] == ["person1", "person1"], out[-300:])
+    acct.stop()
+    acct, f = Account(), folder("sender", {**BUILD, "from_email": "dana@harbor.example.com", "sequences": [{**BUILD["sequences"][1], "repeat": True}]})
+    code, out = push(f, acct, "--yes")
+    w = acct.flows[0]["settings"] if acct.flows else {}
+    check("ghl build: a sending address already set up goes in with the name, in one place", w.get("senderAddress") == {"from_email": "dana@harbor.example.com", "from_name": "Dana at Harbor Books"} and w.get("allowReEntry") is True, w)
+    acct.stop()
+    code, out = go("did", folder("nostatus"), "workflow:had-a-call", "--id", "w-made-up-1")
+    check("ghl build: an automation is never recorded without the status the account gave", code == 1 and "--status" in out, out)
+    f = folder("on")
+    go("next", f, "--location", LOC)
+    code, out = go("did", f, "workflow:had-a-call", "--id", "w-made-up-1", "--status", "published")
+    check("ghl build: one that comes back switched on stops everything", code == 6 and "STOP" in out, out)
+    f.write_text(json.dumps({**BUILD, "from_email": "Dana"}))
+    check("ghl build: a sending address must be an address", go("check", f)[0] == 1)
     src = SCRIPT.read_text()
     check("ghl build: the script has no way to publish, change or delete", not re.search(r'"(PUT|DELETE|PATCH)"', src) and "published" not in src and "/status" not in src)
