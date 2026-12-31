@@ -188,7 +188,25 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
     </details>
   </section>
 
-  <section class="card" aria-labelledby="hv">
+  <!--event--><section class="card" id="event" hidden aria-labelledby="ev">
+    <h2 id="ev">Were you at the live event? Your plan is already written.</h2>
+    <p class="lead">Your business file holds what you told us and the plan built from it. Studio starts from there, so you do not answer the same questions twice.</p>
+    <ol class="steps">
+      <li><h3>Get your business file</h3><p>Save it in a new folder on your computer. Keep the name it has.</p><p style="margin-top:12px"><a class="btn dark small" id="evl" href="{{EVENT_URL}}" target="_blank" rel="noopener">Get my business file</a></p></li>
+      <li><h3>Open that folder in Claude</h3><p>In the Claude desktop app, open <b>Cowork</b> and choose the folder. Switch <b>AI Momentum Studio</b> on, as in the steps above.</p></li>
+      <li><h3>Say three words</h3><p>It drafts who you serve, what you say and what you sell, shows you one page to check, then writes the rest.</p><span class="say">Run my plan</span></li>
+    </ol>
+  </section>
+
+  <!--/event--><!--ghl--><section class="card" id="ghl" aria-labelledby="gh" hidden>
+    <h2 id="gh">Your Studio bonus: 60 free days of Go High Level</h2>
+    <p class="lead">Get your own Go High Level account for your emails, texts and follow-up. <b>It's $0 today with a card. After 60 days it's $47 a month until you cancel.</b></p>
+    <p style="margin:0 0 14px">Texts, calls, emails and some AI features cost extra as you use them, even during the free days.</p>
+    <p class="small" style="margin-bottom:18px">This is separate from Studio, so canceling one doesn't cancel the other. To cancel Go High Level, write to <a href="mailto:lanny@aimomentumlabs.com">lanny@aimomentumlabs.com</a> before your 60 days end.</p>
+    <a class="btn gold" href="{{GHL_URL}}" target="_blank" rel="noopener">Start my 60 free days</a>
+  </section>
+
+  <!--/ghl-->  <section class="card" aria-labelledby="hv">
     <h2 id="hv">What you have now</h2>
     <div class="have">
       <div><b>{{TOOLS}}</b><span>guided tools for your offer, pages, follow-up and more</span></div>
@@ -210,7 +228,9 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
 
 <script>
 const $=id=>document.getElementById(id);
-const sid=new URLSearchParams(location.search).get('session_id')||'';
+const keep={get(){try{return sessionStorage.getItem('aim-checkout')||''}catch(e){return ''}},set(v){try{sessionStorage.setItem('aim-checkout',v)}catch(e){}}};
+const sid=new URLSearchParams(location.search).get('session_id')||keep.get();
+if(sid)keep.set(sid); /* a reload in this tab still knows the purchase */
 const HELP=$('hv')?document.querySelector('.trust div:last-child p').innerHTML:'';
 let tries=0;
 function step(id,state){const li=$(id);li.className=state;}
@@ -235,6 +255,8 @@ async function go(replace){
     if(j.state==='slow_down'){step('t2','');note('wait','Please wait a few minutes',j.message||'Too many tries. Wait ten minutes and try again.');return;}
     if(j.state==='stopped'){step('t2','');step('t3','');note('bad','Your access needs a quick check','Your account is not active right now, so we cannot show a link here. We will fix it with you.');$('out').appendChild(help());return;}
     step('t2','done');
+    if(j.file&&$('evl')){$('evl').href=j.file;$('event').hidden=false;}
+    if(j.free_days&&$('ghl'))$('ghl').hidden=false;
     if(j.state==='sent'){step('t3','done');
       note('ok','Your link was already sent or shown','If you set it up in Claude or ChatGPT, you do not need to do anything. A new link switches your old one off, and you would add the new one again.',[btn('Give me a new link','line',()=>go(true))]);return;}
     if(j.key){step('t3','done');$('t2s').textContent='Done.';$('t3').querySelector('small').textContent='Shown below.';

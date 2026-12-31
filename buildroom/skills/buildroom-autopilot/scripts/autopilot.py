@@ -7,6 +7,9 @@
                                                   "Build my foundation": the foundation, one review, then it stops
   autopilot.py plan   --dir autopilot --rest [--business-file BUSINESS_FILE.md] [--readiness N] [--skip SLUG ...]
                                                   "Run autopilot": the rest, only on an approved foundation
+  autopilot.py plan   --dir autopilot --event --business-file BUSINESS_FILE.md [--no-web]
+                                                  "Run my plan": a file made from the member's own answers at a live event.
+                                                  No questions first; the foundation, one review, then the rest
   autopilot.py leans  --dir autopilot             steps that lean on something the member does not have
   autopilot.py decide --dir autopilot --key KEY --value "the member's answer"
   autopilot.py next   --dir autopilot             the one step to run now, its scope and the standing rules
@@ -208,6 +211,24 @@ FOUNDATION_SECTIONS = ((2, "Ideal Client Avatar"), (3, "Signature Offer"), (4, "
 BUILT = ("provisional", "complete")
 BY_HAND = "business-file"
 GATE_EXIT = 6
+EVENT_EXIT = 7
+# How a live event's own app signs §2, §3 and §4: the member's answers are in them, and nobody has reviewed them yet.
+EVENT_BY = re.compile(r"\(discovery answers, not reviewed yet\)", re.I)
+# What an event file already answers: decision key, section, the field's label.
+EVENT_FACTS = (("price", 1, "Current price"), ("credentials", 1, "Background and credentials"), ("goal_90", 1, "What I want first"),
+               ("preferred_source", 1, "Lead sources today"), ("typical_result", 1, "A typical client result"), ("booking", 1, "How someone books or buys"),
+               ("never_claim", 1, "Never claim or promise"), ("retired", 1, "Retired lines"), ("deliverables", 3, "Named deliverables"),
+               ("guarantee", 3, "Guarantee"))
+# What the review asks for in an event run, in one go, instead of questions before the drafting.
+EVENT_OPEN = {
+    "guarantee": "Do you offer a guarantee? If so, its exact words. (None is written until you say.)",
+    "free_resource": "A free resource people can ask for. Show the one you drafted, as a draft, and let them keep it, change it or drop it.",
+    "never_claim": "Anything you never want claimed or promised.",
+    "credentials_check": "Only if the work needs a license where they are (insurance, law, health, money, building): do they hold it for this offer? Record the answer with the key credentials. Do not guess.",
+    "typical_result": "A typical client result, if there is one yet. (None is written until they give one.)",
+    "booking": "Your booking link, if you have one.",
+    "mailing_address": "The mailing address for the foot of your emails: a street address, a PO box or a registered private mailbox. Marketing email must carry one, and people see it.",
+}
 WHY_FIRST = ("The offer page, the funnel, the opt-in page, the sales script, the follow-up and the lead gen plan are all written from "
              "the ideal client, the positioning and the offer. Every later draft is only as good as the Business File it reads.")
 DRAFTS = "autopilot/drafts/"
@@ -238,6 +259,7 @@ DECISIONS = {
     "preferred_source": ("Where they most want clients from", False),
     "deliverables": ("What a client receives", False),
     "credentials": ("Background and credentials", False),
+    "mailing_address": ("Mailing address for the foot of emails", False),
 }
 
 
@@ -297,6 +319,10 @@ def cmd_preflight(a):
         print("\nNot ready. The Business Snapshot is missing: " + ", ".join(missing) + ".")
         print('Run "Research my business first" (Deep Discovery), or answer the onboarding questions, then come back.')
         sys.exit(2)
+    if event_file(p):
+        print("\nEVENT  §2, §3 and §4 hold the member's own answers from a live event, not reviewed yet. No interview is needed: "
+              "autopilot.py plan --dir autopilot --event --business-file " + str(p))
+        return
     print("\nThe Business Snapshot is filled in, so a run can be planned.")
     print("This check does not say how much is known. If discovery/ledger.json exists, run the Discovery Engine's")
     print("`discover.py ready` on it and give its number to `plan --readiness`. If there is no ledger, say so: `--readiness none`.")
@@ -338,6 +364,78 @@ def by_hand(business_file):
     return not missing, missing
 
 
+def event_file(business_file):
+    """The text of a Business File that a live event's app wrote from the member's own answers and nobody has reviewed yet, or None."""
+    p = Path(business_file) if business_file else None
+    if not p or not p.is_file():
+        return None
+    text = p.read_text(encoding="utf-8")
+    secs, who = sections(text), built_by(text)
+    seeded = [n for n, _t in FOUNDATION_SECTIONS if secs.get(n, ("", ""))[1] == "provisional" and EVENT_BY.search(who.get(n, ""))]
+    built = [n for n, _t in FOUNDATION_SECTIONS if secs.get(n, ("", ""))[1] in BUILT and n not in seeded]
+    return text if seeded and not built else None
+
+
+def section_text(text, n):
+    m = re.search(r"^## %d\. .*?(?=^## \d+\. |\Z)" % n, text, re.M | re.S)
+    return m.group(0) if m else ""
+
+
+def event_field(text, n, label):
+    """A field of one section, with the colon inside or after the bold label, and a note in brackets between them."""
+    m = re.search(r"^- \*\*" + re.escape(label) + r"[^*\n]*?:?\*\*(?:[ \t]*\([^\n]*?\))?:?(?:\*\*)?[ \t]*(.*)$", section_text(text, n), re.M)
+    v = re.sub(r"\s*\[(reviewed )?draft\]", "", m.group(1)).strip() if m else ""
+    return "" if re.fullmatch(r"[\s—·:$-]*|\[.*\]", v) else v
+
+
+def event_facts(text):
+    """[(decision key, the member's answer)] from an event file. A tag, or a list of blanks, is never carried as an answer."""
+    out = []
+    for key, n, label in EVENT_FACTS:
+        v = event_field(text, n, label)
+        if v:
+            out.append((key, v))
+    return out
+
+
+def plan_event(a):
+    """A run from an event file: the foundation and the rest in one plan, the review between them, and no questions before it."""
+    if run_path(a.dir).is_file():
+        die(f"A run already exists in {a.dir}. Use 'next' to carry on, or move that folder aside to start a new one.")
+    text = event_file(a.business_file)
+    if not text:
+        die("This is not a file from a live event waiting for its first run: §2, §3 and §4 must carry the event's answers, not reviewed yet. "
+            "Use --foundation-only, or run 'gate' to see where the foundation stands.", 2)
+    missing = [l for l in SNAPSHOT if not field(text, l)]
+    if missing:
+        die("The event file has no answer for: " + ", ".join(missing) + ". Ask the member only for that, write it into §1, and plan again.", 2)
+    steps = []
+    for slug, _n, _p, mode, _w in TOOLS:
+        if mode == "foundation":
+            st = {"slug": slug, "stage": mode, "status": "pending"}
+            if slug == "audience-insight" and a.no_web:
+                st.update(status="skipped", note="no web access in this session")
+            steps.append(st)
+    today = date.today().isoformat()
+    run = {"started": today, "readiness": "event", "thin_ok": None, "scope": "event", "approved": None,
+           "decisions": [{"key": k, "value": v, "date": today, "source": "event"} for k, v in event_facts(text)], "steps": steps + rest_steps([])}
+    save(a.dir, run)
+    print(f"Plan saved to {run_path(a.dir)}, from the member's own answers at the event.\n")
+    show(run, a.dir)
+    print("\nALREADY ANSWERED at the event. Never ask these again; show them on the review:")
+    for x in run["decisions"]:
+        print(f"  - {DECISIONS[x['key']][0]}: {x['value']}")
+    print("\nAsk nothing now. Run 'next' and draft the foundation. What is still open goes on the one review.")
+
+
+def open_items(run):
+    """What an event run still needs from the member, asked once, on the review."""
+    have = {x["key"] for x in run.get("decisions", [])}
+    price = next((x["value"] for x in run.get("decisions", []) if x["key"] == "price"), None)
+    first = [("price", f"Confirm the price. At the event it was: {price}" if price else "The price today.")]
+    return first + [(k, t) for k, t in EVENT_OPEN.items() if k not in have]
+
+
 def foundation_state(d, business_file=None):
     """Where the foundation stands: (state, detail).
       running   a run that already covers the rest, or one written before the foundation rule: carry on with 'next'
@@ -368,6 +466,10 @@ def refuse_rest(d, state, detail):
 
 def cmd_gate(a):
     state, detail = foundation_state(a.dir, a.business_file)
+    if state == "missing" and event_file(a.business_file):
+        print("EVENT  This file holds the member's own answers from a live event, and nobody has reviewed them yet. Do not interview the member and do not "
+              f"research from scratch. Start now: autopilot.py plan --dir {a.dir} --event --business-file {a.business_file}")
+        sys.exit(EVENT_EXIT)
     if state == "running":
         print("RUNNING  A run is already in progress in this folder. Carry on with 'next'.")
     elif state == "approved":
@@ -392,6 +494,12 @@ def rest_steps(skip):
 
 def ask_thin(run, d):
     thin = thin_steps(run)
+    if thin and run.get("scope") == "event":
+        # The review already asked. Nothing is asked twice: these are drafted as far as they honestly go, with the gap marked.
+        print("\nNOTE  Do not ask the member again. These lean on something they do not have yet, so draft what stands without it, mark the gap, and record them as partial:")
+        for slug, need in thin:
+            print(f"  - {TOOL[slug][1]} ({slug}): {need}")
+        return thin
     if thin:
         print("\nASK ONCE, before going on. These steps lean on something the member does not have yet and would come back mostly blank:")
         for slug, need in thin:
@@ -434,6 +542,10 @@ def plan_rest(a):
 
 
 def cmd_plan(a):
+    if a.event:
+        if a.foundation_only or a.rest:
+            die("Choose one: --event, --foundation-only or --rest.")
+        return plan_event(a)
     if not a.foundation_only:
         return plan_rest(a)
     if a.rest:
@@ -485,7 +597,7 @@ def hand_built(run):
 def show(run, d):
     r = run.get("readiness")
     if r != "by hand":
-        print("Readiness: " + ("no discovery was run" if r == "none" else f"{r} out of 100")
+        print("Readiness: " + ("the member's own answers from the live event" if r == "event" else "no discovery was run" if r == "none" else f"{r} out of 100")
               + (f" (the member chose to go ahead: “{run['thin_ok']}”)" if run.get("thin_ok") else ""))
     for stage, title in (("foundation", "First, the foundation (then you review it)"), ("auto", "Then, straight through")):
         rows = [s for s in run["steps"] if s["stage"] == stage]
@@ -636,6 +748,10 @@ def cmd_next(a):
         if len(part) >= 2:
             print(f"NOTE  {len(part)} of the 3 foundation sessions are only partly drafted ({', '.join(part)}). Say so when you show the page, "
                   "and offer the member the choice to stop here and run the Ideal Client Avatar session by hand instead of going on.")
+        if run.get("scope") == "event" and open_items(run):
+            print("OPEN  Ask these on the review, together, once. Any they skip stays blank and is never guessed:")
+            for k, t in open_items(run):
+                print(f"  - {k}: {t}")
         print("REVIEW  The foundation is drafted. Build the Foundation Reveal, show it to the member, apply their changes, "
               "and record their go-ahead with 'approve'. Nothing else runs until then.")
         sys.exit(3)
@@ -742,7 +858,7 @@ def cmd_report(a):
     by = {st: [s for s in run["steps"] if s["status"] == st] for st in ("drafted", "partial", "blocked", "skipped", "pending")}
     r = run.get("readiness")
     out = ["# Your Autopilot run", "", f"Started {run['started']}."
-           + ("" if r == "by hand" else " No discovery was run first." if r == "none" else f" Readiness when it started: {r} out of 100.")
+           + ("" if r == "by hand" else " It started from your own answers at the live event." if r == "event" else " No discovery was run first." if r == "none" else f" Readiness when it started: {r} out of 100.")
            + (f" You chose to go ahead: {said(run['thin_ok'])}" if run.get("thin_ok") else ""),
            ("Your foundation was already in your Business File (§2, §3 and §4), from your own sessions, so this run started from it." if hand_built(run)
             else f"You approved the foundation on {run['approved']['date']}: {said(run['approved']['words'])}" if run.get("approved") else "The foundation has not been approved yet."), ""]
@@ -793,7 +909,7 @@ def main():
     p = sub.add_parser("preflight"); p.add_argument("file"); p.set_defaults(fn=cmd_preflight)
     p = sub.add_parser("gate"); p.add_argument("--dir", required=True); p.add_argument("--business-file"); p.set_defaults(fn=cmd_gate)
     p = sub.add_parser("plan"); p.add_argument("--dir", required=True); p.add_argument("--readiness")
-    p.add_argument("--foundation-only", action="store_true"); p.add_argument("--rest", action="store_true"); p.add_argument("--business-file")
+    p.add_argument("--foundation-only", action="store_true"); p.add_argument("--rest", action="store_true"); p.add_argument("--event", action="store_true"); p.add_argument("--business-file")
     p.add_argument("--thin-ok"); p.add_argument("--skip", nargs="*", default=[]); p.add_argument("--no-web", action="store_true"); p.set_defaults(fn=cmd_plan)
     p = sub.add_parser("decide"); p.add_argument("--dir", required=True); p.add_argument("--key", required=True); p.add_argument("--value"); p.set_defaults(fn=cmd_decide)
     for name, fn in (("next", cmd_next), ("status", cmd_status), ("report", cmd_report), ("leans", cmd_leans)):
