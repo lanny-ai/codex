@@ -85,7 +85,7 @@ Check `references/roadmap.md`. If it's a roadmap theme without a shipped skill, 
 
 ### Case 5 — Keys ("add my GoHighLevel key", "show my keys", "are my keys still working?")
 
-Follow `references/key-ring.md`. This is the one thing this skill does itself instead of routing: it is a two-minute errand, not a build session. Never ask for a key in the chat, never print one, and when the key is saved, return the member to whatever they were doing.
+Follow `references/key-ring.md`. This is the one thing this skill does itself instead of routing: a two-minute errand. Never ask for a key in the chat, never print one, and when the key is saved, return the member to whatever they were doing.
 
 ### Case 6: The member mentions Skydive
 
