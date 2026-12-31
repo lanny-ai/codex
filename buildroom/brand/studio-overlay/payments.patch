@@ -304,7 +304,7 @@ index 252859f..543745b 100644
 +    for name, on in show.items():
 +        drop = ("no" + name) if on else name
 +        page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S)
-+        page = re.sub(r"<!--/?(?:no)?%s-->" % name, "", page)  # nothing left over: a link preview shows the description as written
++    page = re.sub(r'<meta name="description"[^\n]*', lambda m: re.sub(r"<!--.*?-->", "", m[0]), page)  # a link preview shows this line as written
 +    page = page.replace("{{SUPPORT}}", addr[6:] if show["support"] else "")
 +    for mark, value in (("{{PROMO_END}}", end_text), ("{{PROMO_END_ISO}}", end_iso), ("{{TRIAL_URL}}", trial), ("{{MONTH_URL}}", month), ("{{YEAR_URL}}", year), ("{{MANAGE_URL}}", manage), ("{{TOOLS}}", str(tools))):
 +        page = page.replace(mark, value.replace("&", "&amp;"))
