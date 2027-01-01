@@ -20,7 +20,7 @@ JARS = ("Necessities", "Financial Freedom Account", "Long Term Savings for Spend
 AMOUNT = re.compile(r"\$?\s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
 CLOSED = "This run was closed at a stop. Nothing more is saved to it and no page is made from it."
 JAR_ROUND = mg.JAR_ROUND
-NOT_PLAIN = re.compile(r"(?:^|[\s($])[-\u2212]\s?\$?\d|\d\s?k\b|\b(?:thousand|hundred|million|grand|mil|miles)\b|[\u20ac\u00a3]|\d\.\d{3}(?!\d)|\d,\d{1,2}(?!\d)|\d\s\d{3}\b", I)
+NOT_PLAIN = re.compile(r"(?:^|[\s($])[-\u2212]\s?\$?\d|\d\s?k\b|\b(?:thousand|hundred|million|grand|mil|miles)\b|[\u20ac\u00a3\u00a5]|\b(?:MXN|EUR|GBP|CAD|AUD|COP|ARS|CLP|PEN|BRL|JPY|CNY|INR|CHF|M\.?N\.?|pesos?|euros?|libras?|pounds?|soles|reales|quetzales|yen)(?![\w])|\d\.\d{3}(?!\d)|\d,\d{1,2}(?!\d)|\d\s\d{3}\b", I)
 
 
 def whole(n):
@@ -199,12 +199,16 @@ def minutes_in(text):
 def block_rules(ans):
     """Frog of the Day: the block is two real clock times, it ends after it starts, and it is not shorter than the task took last time."""
     b = ans.get("block") if isinstance(ans.get("block"), dict) else {}
+    if "block" in ans and isinstance(ans["block"], dict) and mg.blank(b.get("start")) and mg.blank(b.get("end")):
+        return [("block", "The block has no times yet. Ask which stretch of today they are keeping for this, with the two clock times, such as 8:00 and 9:30.", "block")]
     if mg.blank(b.get("start")) or mg.blank(b.get("end")):
         return []
     s, e = minute_of(b["start"]), minute_of(b["end"])
     if not s or not e:
         return [("block", "The block needs two real clock times, such as 8:00 and 9:30. {!r} is not one. Ask once for the time on the clock.".format(mt.one_line(b["start"] if not s else b["end"])[:30]), "block")]
     (s, s_set), (e, e_set) = s, e
+    if e == s:
+        return [("block", "The block starts and ends at the same time ({}). Ask when it ends.".format(mt.one_line(b["start"])[:20]), "block")]
     if e <= s and not e_set and e + 720 > s:  # "10:30 to 12" and "11 to 1": the afternoon is meant
         e += 720
     if e <= s and not s_set and s < 720 and e_set and s + 720 < e:
@@ -220,25 +224,49 @@ def block_rules(ans):
     return fix
 
 
+def block_look(ans):
+    """A LOOK line for a block far longer than the task took last time: it may be right, so it is asked about once and nothing is held."""
+    b = ans.get("block") if isinstance(ans.get("block"), dict) else {}
+    s, e, size = minute_of(b.get("start", "")), minute_of(b.get("end", "")), minutes_in(ans.get("size")) if isinstance(ans.get("size"), str) else None
+    if not s or not e or not size or block_rules(ans):
+        return []
+    span = (e[0] - s[0]) % 720 if e[0] <= s[0] and not e[1] else e[0] - s[0]
+    if span >= 3 * size and span - size >= 120:
+        return [("block", "The block is {:g} hours, and the person said this took {} minutes last time. Ask once whether they want the whole stretch kept for it, or a shorter block. "
+                 "Their choice, in their words.".format(round(span / 60, 1), size), "block")]
+    return []
+
+
 # ---- the first step's day and the if-then line --------------------------------------------------------------------------
 DAY_WORD = re.compile(r"\b(mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(lunes|martes|mi[e\u00e9]rcoles|jueves|viernes|s[a\u00e1]bado|domingo)\b", I)
+IS_DAY = re.compile(r"\b(?:it\s+is|it['\u2019]s|on|this|next|every|es|sea|el|este|cada|los)\s+(?:a\s+|un\s+)?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|lunes|martes|mi[e\u00e9]rcoles|jueves|viernes|s[a\u00e1]bado|domingo)\b", I)
 DAY_NO = {"mon": 0, "tues": 1, "wednes": 2, "thurs": 3, "fri": 4, "satur": 5, "sun": 6, "lunes": 0, "martes": 1, "miercoles": 2, "jueves": 3, "viernes": 4, "sabado": 5, "domingo": 6}
 
 
 def day_gap(run):
     """FIX lines when the first step's day and the if-then line do not go together: the day was changed after the line was
-    built and the line has not been shown again, or, after such a change, the line still names one weekday and the first step is on another."""
+    built and the line has not been shown again, or the line names a weekday or a date and the first step is on another day.
+    The two are compared each time. A line that is for another day on purpose is saved again as it is, which is kept as checked."""
     ans = run.get("answers") or {}
     act, line = ans.get("next_action") if isinstance(ans.get("next_action"), dict) else {}, ans.get("if_then")
-    if not isinstance(line, str) or mg.blank(line) or mg.blank(act.get("by")):
+    if not isinstance(line, str) or mg.blank(line) or mg.blank(act.get("by")) or mt.if_then_gap(line):
         return []
     again = 'Show the if-then line with the new day and ask: "Is this still right, or what would you change?" Then save the line again, as they want it: {"if_then": "..."}.'
     if run.get("if_then_stale"):
         return [("if-then", "The first step's day changed after the if-then line was built, so the line may name the old day. " + again, "if_then")]
     when = (run.get("dates") or {}).get(act["by"])
-    named = {DAY_NO[(a or b).lower().replace("\u00e9", "e").replace("\u00e1", "a")] for a, b in DAY_WORD.findall(line)}
-    if run.get("day_moved") and when and len(named) == 1 and mt.datetime.date.fromisoformat(when).weekday() not in named:
-        return [("if-then", "The if-then line names a day of the week, and the first step is on {}. Ask which day is right. ".format(mt.plain_date(when, run.get("lang") == "es", weekday=True)) + again, "if_then")]
+    if not when or run.get("if_then_kept") == [line, act["by"]]:
+        return []
+    day, es = mt.datetime.date.fromisoformat(when), run.get("lang") == "es"
+    named = {DAY_NO[(a or b).lower().replace("\u00e9", "e").replace("\u00e1", "a")] for a, b in DAY_WORD.findall(" ".join(IS_DAY.findall(line)))}  # "if it is Monday", never "the Saturday deposit"
+    try:
+        days = [d for d in mt.days_in(run.get("if_then_page") or line, run.get("date", ""))[0] if d]
+    except ValueError:
+        days = []
+    if (days and day not in days) or (not days and len(named) == 1 and day.weekday() not in named):  # the line's own day is held against the first step's day, every time either is saved
+        said = mt.plain_date(days[0], es, weekday=True) if days else (mt.DAY_NAMES_ES if es else mt.DAY_NAMES)[next(iter(named))]
+        return [("if-then", "The if-then line names {}, and the first step is on {}. Ask which day is right, and save the one that changes. If both are right, because the line is for another day on purpose, "
+                 "save the line again as it is: that records that the person checked it.".format(said, mt.plain_date(day, es, weekday=True)), "if_then")]
     return []
 
 
@@ -255,7 +283,8 @@ def earlier_name(folder):
             name = run["answers"]["business"] if isinstance(run, dict) and not run.get("stopped") and isinstance(run.get("fields"), list) else None
         except (OSError, ValueError, KeyError, TypeError):
             continue
-        if isinstance(name, str) and not mg.blank(name):
+        name = mg.clean(name) if isinstance(name, str) else ""
+        if 1 <= len(name) <= mg.NAME_MAX:
             found.append((f.stat().st_mtime, name, run.get("lang") or "en"))
     return max(found)[1:] if found else None
 
@@ -287,15 +316,18 @@ def cmd_import(a, start, save, load):
     """Bring a plan made in plain chat into a saved run of the short version, from the block the person pasted. Every answer
     in the block is saved through the same save as a typed answer, so every check runs on it. Nothing is asked again."""
     try:
-        found, lang = read_block(Path(a.block_file).read_text(encoding="utf-8-sig"))
+        text = Path(a.block_file).read_text(encoding="utf-8-sig")
+        found, lang = read_block(text)
     except (OSError, UnicodeError):
         return mt.usage("The block file could not be read.", "Write the block the person pasted to a file under the tool's words folder, as they pasted it, then run import again with --block-file.")
     if not {"breakthrough", "do"} <= set(found):
         return mt.report([("block", "This does not hold a plan's block: there is no line for the goal and the first step ({}: and {}:).".format(BLOCK["breakthrough"][0], BLOCK["do"][0]), "--block-file")], [],
                          "Ask the person to paste the whole block from their plan, from its first line to its last. Nothing was started.")
     lang, out = a.lang or lang, io.StringIO()
+    head = re.search(r"(?:My Year Plan|Mi Plan del A[n\u00f1]o)\s+(\d{4})\b[^\n]*", text)  # the block's own first line: the year it was made for, and the day it was made
+    year = int(head.group(1)) if head else None
     with contextlib.redirect_stdout(out):
-        code = start(argparse.Namespace(dir=a.dir, tool="year-plan", date=a.date, year=a.year, lang=lang, **{"pass": "event"}))
+        code = start(argparse.Namespace(dir=a.dir, tool="year-plan", date=a.date, year=a.year or (year if year in (mt.today().year, mt.today().year + 1) else None), lang=lang, **{"pass": "event"}))
     where = re.search(r"^(?:Started [^:]+|This run is [^:]+): (.+\.json)$", out.getvalue(), re.M)
     if code or not where:
         sys.stdout.write(out.getvalue())
@@ -313,7 +345,8 @@ def cmd_import(a, start, save, load):
     mine = [dict(zip(("words", "talk_to"), (p.strip() for p in x.split(" | ", 1)))) for x in found.get("mine", [])]
     if mine:
         ans["mine"] = [m for m in mine if len(m) == 2]
-    skipped = [w.strip() for x in found.get("skipped", []) for w in re.split(r"[,;]", x) if w.strip()]
+    names = {mt.key(n): ("next_action" if k in ("do", "by", "done_when") else k) for k, pair in BLOCK.items() for n in pair}  # a skipped line is named by its key or by its label, in either language
+    skipped = [names.get(mt.key(w), w.strip()) for x in found.get("skipped", []) for w in re.split(r"[,;]", x) if w.strip()]
     if skipped:
         ans["skipped"] = skipped
     said, n, words = [], 0, Path(path).parent / "words" / "from-block.json"
@@ -331,11 +364,336 @@ def cmd_import(a, start, save, load):
     print("Brought in {} answers from the block into {}".format(n, path))
     for x in said:
         print(x)
-    print("Not brought in: the check-in lines of the block. The saved log starts with the next check-in. Say so once.")
+    run = load(path)
+    if year and year != run.get("year"):
+        print("The block is headed for {}, and the saved plan is for {}. Say so, and ask whether the goal's date still holds.".format(year, run.get("year")))
+    count = re.search(r"\d+", " ".join(found.get("days", [])))
+    if count and int(count.group(0)) > 0:  # the days done in plain chat are kept: as a count, since the block holds no date for each
+        import mentor_log as ml
+        lp = Path(path).parent / "log-year-plan.json"
+        try:
+            log = ml.load(lp) if lp.exists() else {"version": 1, "practice": "year-plan", "start": mt.today().isoformat(), "rest": [], "entries": {}, "asks": {}}
+        except ValueError:
+            log = None
+        if log is not None and not log.get("entries") and not log.get("carried"):
+            log["carried"] = {"done": int(count.group(0)), "on": mt.today().isoformat()}
+            ml.save(lp, log)
+            print("Brought in: {} done before today, as the block counts them. They are kept as a count, with no date for each, and each check-in from now on adds to it. Say so once.".format(ml.days(int(count.group(0)))))
+    if found.get("last"):
+        print("The last check-in, as the block has it: {}".format(mt.one_line(" ".join(found["last"]))[:300]))
     print("NEXT: " + mt.tell("Ask none of the questions again. {}Read the answers for what the person means and record your reading, then the draft review. Show the plan once as the block had it "
                              'and ask only: "Is this still right?" On a yes, save {{"reviewed": true}} alone, then make the page. To go on to the full plan: python3 mentor_run.py finish --run {}'
                              .format("Settle each FIX line above with the person first, and save that answer again. " if any(x.startswith("FIX") for x in said) else "", path)))
     return 0
+
+
+# ---- the page, laid out from the run -------------------------------------------------------------------------------------
+# Every page of every tool is built here from the run and from nothing else. The fixed words are below, in English, and a
+# Spanish run reads them through ES (and the ES table of the tool's own mentor_defs.py). A line the person did not say and
+# that is not in these tables cannot be on a page: `page` refuses a page file that differs from what this lays out.
+ES = {
+    "{} to {}": "De {} a {}", "{}: {}": "{}: {}", "On my plate": "Lo que tengo pendiente", "A tasks": "Tareas A", "How long it took last time": "Cu\u00e1nto tom\u00f3 la \u00faltima vez",
+    "The time I am keeping for it": "El rato que le aparto", "Why this one": "Por qu\u00e9 esta", "When": "Cu\u00e1ndo", "My sort, A to E": "Mi orden, de la A a la E", "Task": "Tarea", "Letter": "Letra",
+    "A, first": "A, primero", "A must do": "A hay que hacerla", "B should do": "B convendr\u00eda", "C nice to do": "C ser\u00eda bueno", "D hand off": "D delegar", "E drop": "E soltar",
+    "Handed off": "Delegado", "To": "A qui\u00e9n", "By": "Para cu\u00e1ndo", "My next action": "Mi siguiente paso", "My if-then line": "Mi frase si-entonces", "Done when:": "Listo cuando:",
+    "What may get in the way:": "Lo que me puede frenar:", "What comes next": "Lo que sigue", "Where this comes from": "De d\u00f3nde viene esto", "Mine to decide, in my own time": mg.MINE_ES,
+    "Also in my words": "Tambi\u00e9n en mis palabras", "Assumed, and not yet said by me": "Supuesto, todav\u00eda no dicho por m\u00ed", "Assumed:": "Supuesto:",
+    "Everything here is in my own words except the headings and the sources.": "Todo aqu\u00ed est\u00e1 en mis palabras, menos los t\u00edtulos y las fuentes.", "Next: {}.": "Lo que sigue: {}.",
+    "The idea is taught in full in {}'s {}.": "La idea se ense\u00f1a completa en {1} de {0}.", "This lesson draws on {}.": "Esta lecci\u00f3n se apoya en {}.",
+    "My next action, for {}.": "Mi siguiente paso, para el {}.", "Part": "Parte", "In my words": "En mis palabras",
+    "My own clearest hours, the honest size from last time and the if-then line are this tool's own structure.": "Mis horas m\u00e1s despejadas, el tama\u00f1o honesto de la \u00faltima vez y la frase si-entonces son estructura propia de esta herramienta.",
+    "My own clearest hours and the if-then line are this tool's own structure.": "Mis horas m\u00e1s despejadas y la frase si-entonces son estructura propia de esta herramienta.",
+    "Looked at": "Lo que revis\u00e9", "Would start again": "Volver\u00eda a empezar", "Would not": "No volver\u00eda", "Undecided": "No lo s\u00e9", "What I looked at": "Lo que revis\u00e9",
+    "Where I stand today": "D\u00f3nde estoy hoy", "Yes. I would start it again.": "S\u00ed. La volver\u00eda a empezar.", "Undecided.": "Sin decidir.", "Mine to decide, in my own time.": "M\u00edo para decidir, a mi tiempo.",
+    "Stop.": "Parar.", "Hand off.": "Delegar.", "Shrink.": "Reducir.", "Renegotiate.": "Renegociar.", "On trial.": "A prueba.", "My stop-doing list": "Mi lista de cosas que dejo de hacer",
+    "On trial": "A prueba", "Minimum result:": "Resultado m\u00ednimo:", "By:": "Para el:", "If it is missed:": "Si no se logra:", "First steps out": "Primeros pasos para salir",
+    "Who I can talk to:": "Con qui\u00e9n puedo hablarlo:", "Parked for another sitting": "En espera para otra sesi\u00f3n",
+    "The choices for a no, the cost of staying, the trial and the if-then line are this tool's own structure.": "Las opciones para un no, el costo de seguir, la prueba y la frase si-entonces son estructura propia de esta herramienta.",
+    "{} I would not start again today.": "{} que no volver\u00eda a empezar hoy.", "one thing": "Una cosa", "{} things": "{} cosas", " My first step out is for {}.": " Mi primer paso para salir es el {}.",
+    "{} I looked at today, and where I stand on each.": "{} que revis\u00e9 hoy, y d\u00f3nde estoy con cada una.",
+    "The event": "Lo que pas\u00f3", "What I can act on, and what I cannot change": "Sobre qu\u00e9 puedo actuar, y qu\u00e9 no puedo cambiar", "I can act on": "Puedo actuar sobre", "I cannot change": "No puedo cambiar",
+    "Then, and next": "Entonces, y ahora", "Then": "Entonces", "My response": "Mi respuesta", "The outcome": "El resultado", "The outcome I got": "El resultado que tuve", "The outcome I want": "El resultado que quiero",
+    "Three other responses": "Otras tres respuestas", "To do:": "Para hacer:", "To say:": "Para decir:", "To think:": "Para pensar:",
+    "The sort into what I can act on and what I cannot change is this tool's own structure.": "La separaci\u00f3n entre lo que puedo cambiar y lo que no es estructura propia de esta herramienta.",
+    "Asks written": "Peticiones escritas", "Each ask": "Cada petici\u00f3n", "Who": "Qui\u00e9n", "The ask": "La petici\u00f3n", "How": "C\u00f3mo", "If it is a no": "Si es un no", "The words": "Las palabras",
+    "Ask {}": "Petici\u00f3n {}", "What I want and have not asked for": "Lo que quiero y no he pedido", "What a no costs": "Lo que cuesta un no", "My guess before asking:": "Mi c\u00e1lculo antes de pedir:",
+    "People usually guess too low for direct requests. That finding comes from studies of small favors, so it is no promise on a big ask.":
+        "La gente suele calcular de menos cuando pide algo de frente. Ese hallazgo viene de estudios sobre favores peque\u00f1os, as\u00ed que no promete nada para una petici\u00f3n grande.",
+    "The five parts of each ask, the guess out of 10 and the count are this tool's own structure. These are my words to use. Nothing was sent for me.":
+        "Las cinco partes de cada petici\u00f3n, el c\u00e1lculo sobre 10 y la cuenta son estructura propia de esta herramienta. Estas son mis palabras para usar. No se envi\u00f3 nada por m\u00ed.",
+    "This page is not legal, tax, medical or financial advice. A licensed professional is the person to ask.": "Esta p\u00e1gina no es asesor\u00eda legal, fiscal, m\u00e9dica ni financiera. Un profesional con licencia es la persona a quien preguntar.",
+    "My monthly income": "Mi ingreso mensual", "Tax jar, first": "Frasco de impuestos, primero", "Left for the six jars": "Queda para los seis frascos", "My jars, each month": "Mis frascos, cada mes",
+    "Jar": "Frasco", "Amount": "Cantidad", "Tax jar, set aside first": "Frasco de impuestos, se aparta primero", "{} percent": "{} por ciento", "before tax": "antes de impuestos", "after tax": "despu\u00e9s de impuestos",
+    "The next action and the if-then line are this tool's own structure.": "El siguiente paso y la frase si-entonces son estructura propia de esta herramienta.",
+    "Brian Tracy Methods": "M\u00e9todos de Brian Tracy", "Frog of the Day": "Mi rana del d\u00eda", "Zero-Based Audit": "Auditor\u00eda desde cero", "E + R = O Reframe": "Replanteo E + R = O", "The Ask List": "Mi lista de peticiones",
+}
+MENTORS = {"brian-tracy": "Brian Tracy", "jack-canfield": "Jack Canfield", "harv-eker": "T. Harv Eker"}
+CODES = {"stop": "Stop.", "hand off": "Hand off.", "shrink": "Shrink.", "renegotiate": "Renegotiate.", "keep on trial": "On trial."}
+COUNT_ES = ("", "Una cosa", "Dos cosas", "Tres cosas", "Cuatro cosas", "Cinco cosas")
+COUNT_EN = ("", "One thing", "Two things", "Three things", "Four things", "Five things")
+
+
+def tool_defs():
+    """The tool's own table (mentor_defs.py, beside the scripts), or None where there is none."""
+    try:
+        import mentor_defs
+        return mentor_defs
+    except ImportError:
+        return None
+
+
+def at(ans, path, skipped=()):
+    """The lines of words saved at a key or at key.part, in order; none when that question was skipped."""
+    if path in skipped or path.split(".")[0] in skipped:
+        return []
+    v = ans
+    for k in path.split("."):
+        v = v.get(k) if isinstance(v, dict) else None
+    return [t.strip() for _, t in mt.strings(v)] if v is not None else []
+
+
+def a_table(title, columns, rows, **more):
+    """A table, or the same lines as plain text when a cell is longer than a table cell holds: no answer is cut to fit."""
+    rows = [r for r in rows if any(str(c).strip() for c in r)]
+    if rows and all(len(str(c)) <= 900 for r in rows for c in r) and len(rows) <= 200:
+        return dict({"block": "table", "title": title, "columns": columns, "rows": rows}, **more)
+    return dict({"block": "text", "title": title, "text": "\n\n".join("\n".join("**{}:** {}".format(c, x) for c, x in zip(columns, r) if str(x).strip()) for r in rows)}, **more)
+
+
+def tool_page(run, defs=None):
+    """The page file of Frog of the Day, the Zero-Based Audit, the Reframe, the Ask List or a Harv Eker lesson, from the run."""
+    ans, es, tool = run.get("answers") or {}, run.get("lang") == "es", run.get("tool")
+    words = dict(ES, **(getattr(defs, "ES", None) or {}))
+    T = lambda s: words.get(s, s) if es else s  # noqa: E731
+    skipped = set(run.get("skipped") or [])
+    g = lambda path: at(ans, path, skipped)  # noqa: E731
+    one = lambda path: " ".join(g(path))  # noqa: E731
+    lines = lambda xs: xs[0] if len(xs) == 1 else "\n".join("- " + x for x in xs)  # noqa: E731
+    act = ans.get("next_action") if isinstance(ans.get("next_action"), dict) else {}
+    day, clock = mt.run_day(run, act.get("by", ""))[0], mg.CLOCK.search(str(act.get("by", "")))
+    when = (mt.plain_date(day, es, False, True) if day else str(act.get("by", "")).strip()) + (" " + clock.group(0) if clock and day else "")
+    when, do = when[:1].upper() + when[1:], str(act.get("do", "")).strip()
+    line = run.get("if_then_page") or (ans.get("if_then") if isinstance(ans.get("if_then"), str) else "")
+    keep = mt.keep_only(run)
+    page = {"tool": T(run.get("title", "")), "business": ans.get("business") if isinstance(ans.get("business"), str) else "", "language": "es" if es else "en", "date": run.get("date", ""),
+            "headline": do, "lede": T("My next action, for {}.").format(when[:1].lower() + when[1:] if es else when), "tone": "calm", "figures": [],
+            "picture": {"block": "shift", "before": T("My next action"), "after": T("Done when:").rstrip(":") if keep or not line else T("My if-then line"),
+                        "rows": [{"before": "{}: {}".format(when, do), "after": str(act.get("done_when", "")) if keep or not line else line}]}, "sections": []}
+    add = page["sections"].append
+    mine = [r for r in mt.rows_in(ans, "mine") if not mt.empty(r.get("words"))]
+    spec = next((t.get("layout") for t in getattr(defs, "TOOLS", []) if t.get("id") == tool), None) or {}
+    ours, end = T(spec.get("ours") or "The next action and the if-then line are this tool's own structure."), [T(x) for x in spec.get("end") or []]
+    if tool == "frog":
+        sort = ans.get("sort_ok") if isinstance(ans.get("sort_ok"), dict) else {}
+        start, stop, task, size = one("block.start"), one("block.end"), one("one_task.task"), one("size")
+        block = T("{} to {}").format(start, stop) if start and stop else ""
+        page.update(headline="{}: {}".format(block, task) if block and task else task or do, lede=one("one_task.payoff"))
+        page["figures"] = [f for f in ({"label": T("On my plate"), "value": len(g("list"))}, {"label": T("A tasks"), "value": len(at(sort, "A"))}) if f["value"]]
+        kept = block + (", " + one("block.guard") if one("block.guard") else "")
+        if block and (size or one("one_task.payoff")):
+            page["picture"] = {"block": "shift", "before": T("How long it took last time" if size else "Why this one"), "after": T("The time I am keeping for it" if size else "When"),
+                               "rows": [{"before": size or one("one_task.payoff"), "after": kept}]}
+        names = {"A": "A must do", "B": "B should do", "C": "C nice to do", "D": "D hand off", "E": "E drop"}
+        rows = [[x, T("A, first" if k == "A" and mt.key(x) == mt.key(task) else names[k])] for k in "ABCDE" for x in at(sort, k)]
+        add(a_table(T("My sort, A to E"), [T("Task"), T("Letter")], sorted(rows, key=lambda r: r[1] != T("A, first"))))
+        handed = [[" ".join(at(h, k)) for k in ("do", "who", "by")] for h in mt.rows_in(sort, "handed")]
+        add(a_table(T("Handed off"), [T("Task"), T("To"), T("By")], handed))
+        ours = T("My own clearest hours, the honest size from last time and the if-then line are this tool's own structure." if size else "My own clearest hours and the if-then line are this tool's own structure.")
+    elif tool == "audit":
+        held = {mt.key(r.get("item")) for r in mt.rows_in(ans, "mine")}
+        by_item = lambda k: {mt.key(r.get("item")): r for r in mt.rows_in(ans, k)}  # noqa: E731
+        verdicts, choice, cost, steps, freed = mt.rows_in(ans, "verdicts"), by_item("decisions"), by_item("cost"), mt.rows_in(ans, "first_step"), by_item("freed")
+        code = lambda r: str(r.get("decision", "")).strip().lower()  # noqa: E731
+        count = lambda v: sum(1 for r in verdicts if str(r.get("verdict", "")).strip().lower() == v and mt.key(r.get("item")) not in held)  # noqa: E731
+        page["figures"] = [f for f in ({"label": T("Looked at"), "value": len(verdicts)}, {"label": T("Would start again"), "value": count("yes")},
+                                       {"label": T("Would not"), "value": count("no")}, {"label": T("Undecided"), "value": count("undecided")}) if f["value"]]
+        dated = sorted(d for d in (mt.run_day(run, r.get("by", ""))[0] for r in steps) if d)
+        n = count("no")
+        some = (COUNT_ES if es else COUNT_EN)[n] if n < 6 else T("{} things").format(n)
+        if n:
+            page["headline"] = T("{} I would not start again today.").format(some) + (T(" My first step out is for {}.").format(mt.plain_date(dated[0], es, False, True)) if dated else "")
+        else:
+            m = len(verdicts)
+            page["headline"] = T("{} I looked at today, and where I stand on each.").format((COUNT_ES if es else COUNT_EN)[m] if m < 6 else T("{} things").format(m))
+        page["lede"] = "{}: {}".format(when, do)
+        stand = []
+        for r in verdicts:
+            k, v, c = mt.key(r.get("item")), str(r.get("verdict", "")).strip().lower(), choice.get(mt.key(r.get("item"))) or {}
+            stand.append({"before": str(r.get("item", "")), "after": T("Mine to decide, in my own time.") if k in held else T("Yes. I would start it again.") if v == "yes" else
+                          str(c.get("words") or "").strip() or T(CODES.get(code(c), "Undecided."))})
+        if stand:
+            page["picture"] = {"block": "shift", "before": T("What I looked at"), "after": T("Where I stand today"), "rows": stand}
+        acted = [r for r in mt.rows_in(ans, "decisions") if code(r) in ("stop", "hand off", "shrink") and mt.key(r.get("item")) not in held]
+        add({"block": "text", "title": T("My stop-doing list"), "text": "\n".join("- **{}.** {} {}".format(str(r.get("item", "")).rstrip("."), T(CODES[code(r)]), str((freed.get(mt.key(r.get("item"))) or {}).get("goes_to", ""))).rstrip() for r in acted)})
+        trial = [r for r in mt.rows_in(ans, "decisions") if code(r) == "keep on trial" and mt.key(r.get("item")) not in held]
+        add({"block": "text", "title": T("On trial"), "text": "\n\n".join("**{}.** {}\n\n".format(str(r.get("item", "")).rstrip("."), r.get("words", "")) + "\n".join(
+            "- {} {}".format(T(label), mt.plain_date(mt.run_day(run, r[k])[0], es) if k == "by" and mt.run_day(run, r[k])[0] else r[k])
+            for label, k in (("Minimum result:", "minimum"), ("By:", "by"), ("If it is missed:", "if_missed")) if not mt.empty(r.get(k))) for r in trial)})
+        out = sorted((r for r in steps if mt.key(r.get("item")) not in held and not mt.empty(r.get("step"))), key=lambda r: str(mt.run_day(run, r.get("by", ""))[0] or "9"))
+        moves = [dict({"do": str(r["step"])}, **({"why": str(cost[mt.key(r.get("item"))]["cost"])} if not mt.empty((cost.get(mt.key(r.get("item"))) or {}).get("cost")) else {}),
+                      **({"by": mt.plain_date(mt.run_day(run, r["by"])[0], es, False, True)} if mt.run_day(run, r.get("by", ""))[0] else {})) for r in out]
+        if moves:
+            add({"block": "moves", "title": T("First steps out"), "moves": moves})
+        rows = [r for r in mt.rows_in(ans, "mine") if not mt.empty(r.get("item"))]
+        add({"block": "text", "title": T("Mine to decide, in my own time"), "text": "\n\n".join("**{}.** {}\n\n{} {}".format(str(r["item"]).rstrip("."), r.get("words", ""), T("Who I can talk to:"), r.get("talk_to", "")) for r in rows)})
+        add({"block": "text", "title": T("Parked for another sitting"), "text": "\n".join("- " + x for x in g("parked"))})
+        ours, end, mine = T("The choices for a no, the cost of staying, the trial and the if-then line are this tool's own structure."), [mt.NOT_ADVICE[es]], []
+    elif tool == "reframe":
+        add({"block": "text", "title": T("The event"), "text": one("event")})
+        a, b = g("sort.act"), g("sort.cannot")
+        add(a_table(T("What I can act on, and what I cannot change"), [T("I can act on"), T("I cannot change")], [[a[i] if i < len(a) else "", b[i] if i < len(b) else ""] for i in range(max(len(a), len(b)))]))
+        add(a_table(T("Then, and next"), [T("Part"), T("Then"), T("My next action")], [[T("My response"), one("response"), do], [T("The outcome"), one("outcome_got"), one("outcome_wanted")]]))
+        add({"block": "text", "title": T("Three other responses"), "text": "\n\n".join("{} {}".format(T(label), one("other_responses." + k)) for label, k in (("To do:", "do"), ("To say:", "say"), ("To think:", "think")) if one("other_responses." + k))})
+        ours = T("The sort into what I can act on and what I cannot change is this tool's own structure.")
+    elif tool == "asks":
+        plan = mt.rows_in(ans, "plan")
+        page["figures"] = [f for f in [{"label": T("Asks written"), "value": len(plan) or len(g("asks"))}] if f["value"]]
+        add({"block": "text", "title": T("What I want and have not asked for"), "text": lines(g("wants")) if g("wants") else ""})
+        add(a_table(T("Each ask"), [T("Who"), T("The ask"), T("How"), T("By"), T("If it is a no")], [[" ".join(at(r, k)) for k in ("who", "ask", "how", "by", "smaller")] for r in plan]))
+        if g("asks"):
+            add({"block": "copy", "title": T("The words"), "pieces": [{"kind": "plain", "name": T("Ask {}").format(n), "body": x} for n, x in enumerate(g("asks"), 1)]})
+        cost = "\n\n".join(x for x in (one("cost_of_no"), (T("My guess before asking:") + " " + one("guess")) if one("guess") else "") if x)
+        add({"block": "text", "title": T("What a no costs"), "text": cost, "note": T("People usually guess too low for direct requests. That finding comes from studies of small favors, so it is no promise on a big ask.")})
+        ours = T("The five parts of each ask, the guess out of 10 and the count are this tool's own structure. These are my words to use. Nothing was sent for me.")
+    else:  # a lesson: its own layout table says which answer goes where
+        head = one(spec.get("head", ""))
+        page["headline"] = head or do
+        lede = " ".join(x for p in spec.get("lede") or [] for x in g(p))
+        if head and lede:
+            page["lede"] = (T(spec["lede_says"]) + " " if spec.get("lede_says") else "") + lede
+        elif not head:
+            page["lede"] = T("My next action, for {}.").format(when[:1].lower() + when[1:] if es else when)
+        else:
+            page["lede"] = "{}: {}".format(when, do)
+        page["figures"] = [{"label": T(label), "value": one(p)} for label, p in spec.get("figures") or [] if one(p) and len(one(p)) <= 60]
+        j = run.get("jars") if isinstance(run.get("jars"), dict) else None
+        if tool == "jars" and j:
+            money = lambda n: "${:,}".format(int(n))  # noqa: E731
+            page["figures"] = [{"label": T("My monthly income"), "value": money(j["income"]), "note": T("before tax" if j.get("gross") else "after tax")}]
+            if j.get("gross") and j.get("tax_pct") is not None:
+                page["figures"] += [{"label": T("Tax jar, first"), "value": money(j["tax"]), "note": T("{} percent").format("{:g}".format(j["tax_pct"]))}, {"label": T("Left for the six jars"), "value": money(j["to_split"])}]
+            name = lambda x: "{} ({})".format(x["name"], mg.JARS_ES[x["name"]]) if es and x["name"] in mg.JARS_ES else x["name"]  # noqa: E731
+            page["picture"] = {"block": "bars", "unit": "$", "bars": [{"name": name(x), "value": x["amount"], "note": T("{} percent").format(x["percent"])} for x in j["jars"]]}
+            rows = ([[T("Tax jar, set aside first"), money(j["tax"])]] if j.get("gross") and j.get("tax_pct") is not None else []) + [[name(x), money(x["amount"])] for x in j["jars"]]
+            add({"block": "table", "title": T("My jars, each month"), "columns": [T("Jar"), T("Amount")], "rows": rows,
+                 "note": JAR_ROUND[es] + (" " + mt.TAX_ASK[es] if j.get("gross") and j.get("tax_pct") is None else "")})
+        pic = spec.get("pic")
+        if pic:
+            add(a_table(T(pic[0]), [T(pic[1]), T(pic[2])], [[" ".join(x for p in pic[3] for x in g(p)), " ".join(x for p in pic[4] for x in g(p))]]))
+        for sec in spec.get("secs") or []:
+            kind, title = sec[0], T(sec[1])
+            if kind == "text":
+                add({"block": "text", "title": title, "text": "\n\n".join(lines(g(p)) for p in sec[2] if g(p))})
+            elif kind == "parts":
+                add(a_table(title, [T("Part"), T("In my words")], [[T(label), "; ".join(g(p))] for label, p in sec[2] if g(p)]))
+            elif kind == "rows":
+                add(a_table(title, [T(c) for c in sec[2]], [[x, T(label)] for p, label in sec[3] for x in g(p)]))
+            elif kind == "zip":
+                cols = [g(p) for p in sec[3]]
+                add(a_table(title, [T(c) for c in sec[2]], [[c[i] if i < len(c) else "" for c in cols] for i in range(max([len(c) for c in cols] or [0]))]))
+            elif kind == "copy" and g(sec[2]):
+                add({"block": "copy", "title": title, "pieces": [{"kind": "plain", "body": "\n\n".join(g(sec[2]))}], "note": T(sec[3])})
+    page["sections"][:] = [b for b in page["sections"] if b.get("text") or b.get("rows") or b.get("moves") or b.get("pieces")]
+    shown = mt.key(" ".join(t for _, t in mt.strings(page)))
+    labels = {f["key"]: f.get("label") or f["key"] for f in run.get("fields") or []}
+    for k, label in labels.items():  # nothing the person answered is left off: an answer the layout has no place for is printed under its own question
+        left = [x for w, x in mt.strings(ans.get(k), k) if k not in skipped and k not in ("next_action", "mine") and w.split(" > ")[-1] not in ("verdict", "decision")
+                and not (tool == "audit" and w.split(" > ")[-1] == "by") and mt.key(x) and mt.key(x) not in shown]
+        if left:
+            add({"block": "text", "title": T(label), "text": lines(left)})
+    if mine:
+        add({"block": "text", "title": T("Mine to decide, in my own time"), "text": "\n\n".join("{}\n\n{} {}".format(r["words"], mg.TALK_TO[es], r.get("talk_to", "")) for r in mine) + "\n\n" + mt.NOT_ADVICE[es]})
+    hurdle = ans.get("obstacle") if isinstance(ans.get("obstacle"), str) and "obstacle" not in skipped else ""
+    parts = ["**{}:** {}".format(when, do), "{} {}".format(T("Done when:"), act.get("done_when", ""))] + ([] if keep else [line] + (["{} {}".format(T("What may get in the way:"), hurdle)] if hurdle.strip() else []))
+    add({"block": "text", "title": T("What comes next" if keep or not line else "My if-then line"), "text": "\n\n".join(p for p in parts if p.strip())})
+    credit = "\n".join("- " + s for s in dict.fromkeys(c["source"] for c in mt.due_credits(run)))
+    if run.get("money") or isinstance(run.get("jars"), dict):
+        end.append(mt.S7_ES if es else mt.S7)
+    if (run.get("safety") or {}).get("reading") == "no-advice" and tool != "audit" and not (mt.NO_ADVICE_LINE.search(" ".join(end)) and mt.WHO.search(" ".join(end))):
+        end.append(T("This page is not legal, tax, medical or financial advice. A licensed professional is the person to ask."))
+    add({"block": "text", "title": T("Where this comes from"), "text": "\n\n".join(x for x in [credit, ours] + end if x)})
+    nxt = T(run.get("next", "")).rstrip(".")
+    deeper = (T("This lesson draws on {}.") if run.get("skill") == "harv-eker" else T("The idea is taught in full in {}'s {}.")).format(*([run["deeper"]] if run.get("skill") == "harv-eker" else [MENTORS.get(run.get("skill"), ""), run["deeper"]])) if run.get("deeper") else ""
+    page["foot"] = " ".join(x for x in (T("Everything here is in my own words except the headings and the sources."), T("Next: {}.").format(nxt) if nxt else "", deeper) if x)
+    if not page["figures"]:
+        del page["figures"]
+    return page
+
+
+def lay(run, defs=None):
+    """(the page file, notes for the guide): the one layout of a run's page, for every tool. A headline the person asked for
+    in place of the tool's own is an answer of the run ("headline"), shown in the draft and judged like every other line. A
+    line the guide assumed is printed with the word assumed."""
+    es = run.get("lang") == "es"
+    page, notes = mg.year_page(run) if run.get("tool") == "year-plan" else (tool_page(run, defs if defs is not None else tool_defs()), [])
+    head = (run.get("answers") or {}).get("headline")
+    if isinstance(head, str) and head.strip():
+        page["headline"] = head.strip()
+    if len(page.get("headline") or "") > 95:
+        notes = ['The headline is {} characters long, and under 95 reads better this large. To shorten it, ask the person for a shorter line in their own words and save it: {{"headline": "..."}}. '
+                 "It is shown in the draft and reviewed like every other line. Never shorten it yourself.".format(len(page["headline"]))]
+    said = [str(x).strip() for x in run.get("assumed") or [] if str(x).strip()]
+    if said:
+        page["sections"].insert(len(page["sections"]) - 1, {"block": "text", "title": ES["Assumed, and not yet said by me"] if es else "Assumed, and not yet said by me",
+                                                            "text": "\n".join("- {} {}".format(ES["Assumed:"] if es else "Assumed:", x) for x in said)})
+    return page, notes
+
+
+def kit():
+    """The page kit's own checker (show_page.py, beside these scripts or in the shared look folder), or None."""
+    import importlib.util
+    here = Path(__file__).resolve().parent
+    for p in (here / "show_page.py", here.parent / "look" / "show_page.py"):
+        if p.is_file():
+            try:
+                spec = importlib.util.spec_from_file_location("show_page", str(p))
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                return mod
+            except Exception:  # noqa: BLE001  a kit that cannot be read is met again by `page`, which runs it
+                return None
+    return None
+
+
+LONG = re.compile(r"it is (\d+) characters; keep it to (\d+)")
+MANY = re.compile(r"it has (\d+); it takes \d+ to (\d+)")
+
+
+def page_fix(run, quick=False, defs=None):
+    """The FIX lines that would keep this run's page from being made: the page is laid out and held to the page kit's own
+    limits, to the run and to the wording rules, here, before the person is asked for a yes. So a run with nothing to fix
+    and a yes always makes its page. quick is what a save says at once: an answer too long for its place on the page, or
+    one holding a character that cannot be printed. The person's own words are never held to the wording rules: those
+    read only the fixed words around them."""
+    try:
+        page, _ = lay(run, defs)
+    except Exception as err:  # noqa: BLE001
+        return [] if quick else [("page", "The page could not be laid out from this run ({}). Check the shape of each answer against the tool's question table.".format(type(err).__name__), str(run.get("tool")))]
+    fix, k, at_ = [], kit(), dict(mt.strings(page))
+    leaves = mg.person_leaves(run)
+
+    def source(where):  # the answer a place on the page was filled from
+        text = mt.key(at_.get(where, ""))
+        found = [w for w, t in leaves if mt.key(t) and (mt.key(t) in text or text in mt.key(t))]
+        return max(found, key=lambda w: len(dict(leaves)[w])) if found and text else where
+    for ln in (k.check(page)[0] if k else []):
+        where, _, what = ln.partition(": ")
+        if where == "business" and not page.get("business"):  # the run check asks for the name in its own words
+            continue
+        m, n = LONG.search(what), MANY.search(what)
+        if m:
+            fix.append(("long", "The page holds {} characters in this place, and this answer is {}. Ask the person for a shorter way to say it, in their own words, and save that. "
+                        "Do not cut it yourself.".format(m.group(2), m.group(1)), source(where)))
+        elif n:
+            fix.append(("long", "The page holds {} lines in this place, and there are {}. Ask the person which ones matter most, and save those.".format(n.group(2), n.group(1)), where))
+        elif "cannot be printed" in what:
+            fix.append(("character", "This answer holds a character that cannot be printed. Save it again, typed plainly.", source(where)))
+        elif not quick:
+            fix.append(("page", what, where))
+    if quick:
+        return fix
+    held, _, _ = mt.against_run(page, run)
+    return fix + held + mt.wording(mg.template_items(page, run), "page", str(run.get("skill", "")) + " " + str(run.get("tool", "")))[0]
 
 
 def main(argv):

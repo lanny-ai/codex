@@ -103,10 +103,11 @@ def checks(check, run, labels, write, tmp, skill):
     c8, o8 = run(log, "checkin", "--dir", folder, "--practice", "year-plan", "--date", "2027-01-05", "--status", "done", "--today", "2027-01-02")
     check("PROD-3: a run dated one day ahead of the clock works in full that same day, from the first save to the page and the first check-in; a check-in two days ahead is refused",
           (c, c1, c2, c3, c5, c6, c7) == (0,) * 7 and (folder / "My Year Plan 2027.html").is_file() and c8 == 1 and labels(o8) == ["date"], o + o2 + o3 + o4 + o5 + o6 + o7 + o8)
-    rf, (c, o) = plan("n17", {"breakthrough": "I will sign two new clients by January 6, 2027.", "next_action": {"do": "Call Sal", "by": "Monday, January 11", "done_when": "He has said yes or no"}})
+    rf, (c, o) = plan("n17", {"breakthrough": "I will sign two new clients by January 6, 2027.", "next_action": {"do": "Call Sal", "by": "Monday, January 11", "done_when": "He has said yes or no"},
+                                 "if_then": "If it is Monday at 9, then I will call Sal."})
     check("N17: a first step dated after the goal's own date is refused when it is saved, with both days and the question to ask", c == 1 and labels(o) == ["date"]
           and "The first step is for Monday, January 11, 2027, and the goal is to be done by Wednesday, January 6, 2027" in o and "Ask which of the two days is right" in o and nexts(o) == 1, o)
-    rf, (c, o) = plan("n22", {"if_then": "If it is tomorrow at 8, then I will call Sal."})
+    rf, (c, o) = plan("n22", {"if_then": "If it is tomorrow at 8, then I will call Sal.", "next_action": dict(salon["answers"]["next_action"], by="tomorrow at 8")})
     done(rf)
     pg, out, o1 = own(rf)
     shown = json.dumps([pg.get("picture"), pg.get("figures")])
@@ -123,7 +124,7 @@ def checks(check, run, labels, write, tmp, skill):
     check("N15: a business goal that only mentions such a topic, or hires a named person, is planned like any other", all(c == 0 and not labels(o) for c, o in got.values()), [g for g, v in got.items() if v[0]])
     bad = {s: plan("stepno{}".format(i), {"mine": MINE, "next_action": dict(salon["answers"]["next_action"], do=s)})[1] for i, s in enumerate(STEPS_NO)}
     good = {s: plan("stepok{}".format(i), {"mine": MINE, "next_action": dict(salon["answers"]["next_action"], do=s)})[1] for i, s in enumerate(STEPS_OK)}
-    rf, (c, o) = plan("ifthen", {"mine": MINE, "if_then": "If it is Monday at 9, then I will file the divorce papers."})
+    rf, (c, o) = plan("ifthen", {"mine": MINE, "if_then": "If it is Tuesday at 9, then I will file the divorce papers."})
     check("N1: a first step or an if-then line that is the decision itself is refused when it is saved, and the step of talking to an adviser about it is planned",
           all(c_ == 1 and labels(o_) == ["protected"] and all(w in o_ for w in KIND) for c_, o_ in bad.values()) and all(c_ == 0 and not labels(o_) for c_, o_ in good.values())
           and c == 1 and labels(o) == ["protected"] and "No goal, step, date, daily action or if-then line is ever made for the decision itself" in o,

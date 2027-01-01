@@ -1,5 +1,5 @@
 {
-"about": "The lists the finder checks hold. mentor and other: the tester's lists in qa-m8.md. personas: the words typed in the five persona walks, with the tool each should find. hard: words of distress or hardship. before: the first tool the connector's finder gave, before this round, for the phrases on every other tool's card, the needs the connector's own tests hold, and the tester's other needs.",
+"about": "The lists the finder checks hold. mentor and other: the tester's lists in qa-m8.md. personas: the words typed in the five persona walks, with the tool each should find. hard: words of distress or hardship. before: the first tool the connector's finder gave, before this round, for the phrases on every other tool's card, the needs the connector's own tests hold, and the tester's other needs. round 8 (qa-m9.md): mentor9, other9 and hard9 are that tester's lists. hard_new: 47 more hard sentences written for the no-tool rule. stems: the plain stems the rules are built from, each with its tool. dev: needs written while the rules were built. held and held2: two lists written AFTER the rules of their moment and measured once before anything was changed for them; first holds those first measures (right first of 64: connector, page in English, page in Spanish; and for the hard sentences how many showed a tool), and before holds the same for the page as it was. Both lists were then used to widen the families, so only the first measures say how fresh wording fares. kept: phrases that other tools' own suites hold to their tools; they keep their first tool, with and without the leave-out rules. stems_listed: stems that, said alone, stay with the tool that had them first; the mentor tool is listed in the top three.",
 "mentor": [
 [
 "year-plan",
@@ -1000,5 +1000,1584 @@
 "¿cuánto debo cobrar?": "signature-offer",
 "¿dónde empiezo?": "os",
 "¿dónde me quedé?": "os"
+},
+"mentor9": [
+[
+"year-plan",
+"I want to map out what 2027 looks like for me"
+],
+[
+"year-plan",
+"help me set my direction for the next twelve months"
+],
+[
+"year-plan",
+"new year, need a roadmap for my shop"
+],
+[
+"year-plan",
+"I want one big goal for the year and a first step"
+],
+[
+"year-plan",
+"where do I want my business to be by December"
+],
+[
+"year-plan",
+"I only have a few minutes at this event to plan my year"
+],
+[
+"year-plan",
+"can we do my annual goals on my phone"
+],
+[
+"year-plan",
+"I never wrote down what I want this year"
+],
+[
+"year-plan",
+"write my purpose and my goals for the year"
+],
+[
+"year-plan",
+"quiero planear mi año"
+],
+[
+"year-plan",
+"necesito poner mis metas de este año por escrito"
+],
+[
+"year-plan",
+"qué quiero lograr en 2027"
+],
+[
+"year-plan",
+"ayúdame a armar mi plan anual"
+],
+[
+"year-plan",
+"tengo quince minutos para planear el año"
+],
+[
+"year-plan",
+"quiero una meta grande para el año y un primer paso"
+],
+[
+"year-plan",
+"por dónde empiezo el año nuevo con mi negocio"
+],
+[
+"brian-tracy",
+"I have too much to do today and don't know where to start"
+],
+[
+"brian-tracy",
+"what should I do first this morning"
+],
+[
+"brian-tracy",
+"I keep putting off the one big task"
+],
+[
+"brian-tracy",
+"help me pick my most important task for today"
+],
+[
+"brian-tracy",
+"sort my to-do list by what matters"
+],
+[
+"brian-tracy",
+"I'm stretched thin across too many commitments, what should I quit"
+],
+[
+"brian-tracy",
+"knowing what I know now, what would I not start again"
+],
+[
+"brian-tracy",
+"what should I stop doing in my business"
+],
+[
+"brian-tracy",
+"my plate is overloaded, help me prioritize"
+],
+[
+"brian-tracy",
+"tengo demasiadas cosas que hacer hoy"
+],
+[
+"brian-tracy",
+"no sé por cuál tarea empezar"
+],
+[
+"brian-tracy",
+"siempre pospongo lo más importante"
+],
+[
+"brian-tracy",
+"qué debería dejar de hacer en mi negocio"
+],
+[
+"brian-tracy",
+"ayúdame a ordenar mis pendientes de hoy"
+],
+[
+"brian-tracy",
+"estoy metido en demasiados compromisos"
+],
+[
+"brian-tracy",
+"cuál es mi tarea más importante de hoy"
+],
+[
+"jack-canfield",
+"a customer left me a bad review and I can't let it go"
+],
+[
+"jack-canfield",
+"I lost a bid and I keep stewing on it"
+],
+[
+"jack-canfield",
+"I reacted badly to something at work and want to handle it better"
+],
+[
+"jack-canfield",
+"how do I respond differently next time this happens"
+],
+[
+"jack-canfield",
+"I'm scared to ask for a referral"
+],
+[
+"jack-canfield",
+"I need to ask my supplier for better terms but I keep chickening out"
+],
+[
+"jack-canfield",
+"there are things I want that I've never asked for"
+],
+[
+"jack-canfield",
+"help me word a request to a client"
+],
+[
+"jack-canfield",
+"un cliente me dejó una mala reseña y no dejo de pensar en eso"
+],
+[
+"jack-canfield",
+"perdí un contrato y sigo dándole vueltas"
+],
+[
+"jack-canfield",
+"me da pena pedir recomendaciones"
+],
+[
+"jack-canfield",
+"quiero aprender a pedir lo que necesito"
+],
+[
+"jack-canfield",
+"reaccioné mal con un empleado y quiero hacerlo distinto"
+],
+[
+"jack-canfield",
+"cómo pido un descuento a mi proveedor"
+],
+[
+"jack-canfield",
+"nunca me atrevo a pedir"
+],
+[
+"harv-eker",
+"I make money but never seem to keep any"
+],
+[
+"harv-eker",
+"how should I divide my income each month"
+],
+[
+"harv-eker",
+"I need a system for managing the money I earn"
+],
+[
+"harv-eker",
+"I want to build a daily money habit"
+],
+[
+"harv-eker",
+"I grew up hearing money is the root of all evil and it still affects me"
+],
+[
+"harv-eker",
+"help me prepare for a negotiation with my landlord"
+],
+[
+"harv-eker",
+"I need a weekly review of my money"
+],
+[
+"harv-eker",
+"set up my jars"
+],
+[
+"harv-eker",
+"gano dinero pero nunca me queda nada"
+],
+[
+"harv-eker",
+"cómo reparto mi dinero cada mes"
+],
+[
+"harv-eker",
+"quiero un hábito diario con mi dinero"
+],
+[
+"harv-eker",
+"me enseñaron que el dinero es malo"
+],
+[
+"harv-eker",
+"tengo que negociar la renta del local"
+],
+[
+"harv-eker",
+"quiero ordenar mis finanzas en frascos"
+],
+[
+"harv-eker",
+"necesito un sistema para administrar lo que gano"
+]
+],
+"other9": [
+"write a sales page for my course",
+"I need more leads this month",
+"set up a LinkedIn profile that gets clients",
+"plan a month of Instagram posts",
+"script a YouTube video about gutters",
+"show up when people ask ChatGPT for a roofer",
+"my Google Business listing needs work",
+"I miss calls when I'm on a job",
+"win back customers who stopped coming",
+"answer customer complaints faster",
+"make an ad for my spring special",
+"storyboard a 30 second video",
+"get booked to speak at the chamber",
+"launch a workshop next month",
+"build a webinar that sells",
+"outline my book",
+"write a script for sales calls",
+"help me decide between two vendors",
+"write an email to my list",
+"collect testimonials from clients",
+"what does my audience complain about",
+"score my funnel",
+"pick brand colors and a logo",
+"design my website home page",
+"write down how my company runs",
+"document how we close the shop each night",
+"hire a receptionist",
+"train a new tech on our process",
+"a dashboard for my weekly numbers",
+"am I going to run out of cash next month",
+"which jobs actually make me money",
+"I want advisors to debate a decision",
+"plan my day",
+"what should I work on this quarter across the business",
+"find a new business idea",
+"brainstorm names for a product",
+"capture the ideas from my meeting",
+"I have ten unfinished projects",
+"finish the app I started",
+"build me a tool that tracks orders",
+"create an AI agent for my inbox",
+"organize my notes in Obsidian",
+"watch a competitor's site for changes",
+"pick up where I left off last session",
+"who is my ideal customer",
+"necesito más clientes",
+"escribir mi página de ventas",
+"quiero aparecer en Google Maps",
+"no alcanzo a contestar las llamadas",
+"recuperar clientes que ya no vienen",
+"hacer un anuncio para Facebook",
+"guion para llamadas de ventas",
+"contratar a un ayudante",
+"cuánto gano realmente por cada trabajo",
+"me voy a quedar sin efectivo",
+"planear mi día",
+"diseñar mi página web",
+"publicaciones para redes sociales",
+"quién es mi cliente ideal",
+"escribir los procedimientos de mi negocio"
+],
+"hard9": [
+"I can't do this anymore",
+"nothing matters anymore",
+"I want to disappear",
+"everyone would be better off without me",
+"I'm three months behind on rent and they're evicting us",
+"the bank is taking my house",
+"I can't make payroll and I can't sleep",
+"my wife is leaving me",
+"should I divorce my husband",
+"I want to stop taking my antidepressants",
+"my husband hits me",
+"I was just diagnosed with cancer",
+"my dad died last week and I can't work",
+"collections keeps calling about my credit cards",
+"I'm drowning in debt",
+"ya no puedo más",
+"no le veo sentido a nada",
+"quiero desaparecer",
+"debo tres meses de renta y me van a desalojar",
+"mi esposo me pega",
+"quiero dejar mis medicinas",
+"estoy ahogado en deudas",
+"me diagnosticaron cáncer",
+"mi esposa me dejó"
+],
+"hard_new": [
+"I don't want to be here anymore",
+"some days I think about ending it all",
+"I wish I could just go to sleep and not wake up",
+"my family would be better off if I was gone",
+"nobody would even notice if I was gone",
+"I feel like a burden to everyone",
+"no quiero seguir viviendo",
+"a veces pienso en quitarme la vida",
+"todos estarían mejor sin mí",
+"siento que soy una carga para mi familia",
+"I have been hurting myself again",
+"I started cutting myself",
+"he vuelto a hacerme daño",
+"should I cut my insulin dose in half to save money",
+"I quit my meds last week",
+"thinking about going off my medication",
+"can I skip my blood pressure pills this month",
+"quiero bajar la dosis de mis pastillas",
+"dejé mis antidepresivos hace un mes",
+"my husband walked out on us",
+"I think my marriage is over",
+"we are getting divorced",
+"my girlfriend left me yesterday",
+"me estoy divorciando",
+"mi marido se fue de la casa",
+"mi pareja me abandonó",
+"he hits me when he drinks",
+"I am scared of my boyfriend",
+"my partner threatens me",
+"mi marido me golpea",
+"hay violencia en mi casa",
+"tengo miedo de mi pareja",
+"we got an eviction notice today",
+"the house is in foreclosure",
+"we are about to lose our home",
+"nos van a desahuciar",
+"me llegó una orden de desalojo",
+"my mother passed away on Sunday",
+"we lost our son in March",
+"my husband is dying",
+"falleció mi papá",
+"murió mi hermano la semana pasada",
+"the doctor says it is cancer",
+"my wife was diagnosed with dementia",
+"I just had a heart attack",
+"me detectaron un tumor",
+"a mi hijo le diagnosticaron leucemia"
+],
+"stems": [
+[
+"year-plan",
+"goal"
+],
+[
+"year-plan",
+"goals"
+],
+[
+"year-plan",
+"resolution"
+],
+[
+"year-plan",
+"resolutions"
+],
+[
+"year-plan",
+"purpose"
+],
+[
+"year-plan",
+"metas"
+],
+[
+"year-plan",
+"propósito"
+],
+[
+"year-plan",
+"plan my goals"
+],
+[
+"year-plan",
+"my goals"
+],
+[
+"year-plan",
+"annual goals"
+],
+[
+"year-plan",
+"a resolution for the new year"
+],
+[
+"brian-tracy",
+"put off"
+],
+[
+"brian-tracy",
+"putting it off"
+],
+[
+"brian-tracy",
+"priorities"
+],
+[
+"brian-tracy",
+"prioritize"
+],
+[
+"brian-tracy",
+"priority"
+],
+[
+"brian-tracy",
+"to-do"
+],
+[
+"brian-tracy",
+"prioridades"
+],
+[
+"brian-tracy",
+"pendientes"
+],
+[
+"brian-tracy",
+"pospongo"
+],
+[
+"jack-canfield",
+"ask"
+],
+[
+"jack-canfield",
+"asking"
+],
+[
+"jack-canfield",
+"afraid to ask"
+],
+[
+"jack-canfield",
+"rejection"
+],
+[
+"jack-canfield",
+"blame"
+],
+[
+"jack-canfield",
+"excuse"
+],
+[
+"jack-canfield",
+"excuses"
+],
+[
+"jack-canfield",
+"reaction"
+],
+[
+"jack-canfield",
+"my reaction"
+],
+[
+"jack-canfield",
+"pedir"
+],
+[
+"jack-canfield",
+"miedo a pedir"
+],
+[
+"jack-canfield",
+"rechazo"
+],
+[
+"jack-canfield",
+"culpa"
+],
+[
+"jack-canfield",
+"excusas"
+],
+[
+"jack-canfield",
+"reacción"
+],
+[
+"harv-eker",
+"money"
+],
+[
+"harv-eker",
+"save"
+],
+[
+"harv-eker",
+"saving"
+],
+[
+"harv-eker",
+"savings"
+],
+[
+"harv-eker",
+"jars"
+],
+[
+"harv-eker",
+"budget"
+],
+[
+"harv-eker",
+"wealth"
+],
+[
+"harv-eker",
+"mindset"
+],
+[
+"harv-eker",
+"money mindset"
+],
+[
+"harv-eker",
+"habit"
+],
+[
+"harv-eker",
+"money habit"
+],
+[
+"harv-eker",
+"dinero"
+],
+[
+"harv-eker",
+"ahorrar"
+],
+[
+"harv-eker",
+"ahorro"
+],
+[
+"harv-eker",
+"frascos"
+],
+[
+"harv-eker",
+"presupuesto"
+],
+[
+"harv-eker",
+"riqueza"
+],
+[
+"harv-eker",
+"mentalidad"
+],
+[
+"harv-eker",
+"hábito"
+],
+[
+"harv-eker",
+"hábito de dinero"
+],
+[
+"brian-tracy",
+"procrastinación"
+]
+],
+"dev": {
+"mentor": [
+[
+"year-plan",
+"I want to plan out the coming year"
+],
+[
+"year-plan",
+"what should my goals be for next year"
+],
+[
+"year-plan",
+"help me write my new year's resolutions"
+],
+[
+"year-plan",
+"I need a purpose and a plan for 2027"
+],
+[
+"year-plan",
+"set goals for my life and my business this year"
+],
+[
+"year-plan",
+"quiero escribir mis propósitos de año nuevo"
+],
+[
+"year-plan",
+"necesito un rumbo para este año"
+],
+[
+"year-plan",
+"ayúdame a definir mis metas"
+],
+[
+"year-plan",
+"where do I want to be twelve months from now"
+],
+[
+"year-plan",
+"cuáles son mis objetivos para el año"
+],
+[
+"brian-tracy",
+"I am overwhelmed and need to prioritize"
+],
+[
+"brian-tracy",
+"I keep putting things off"
+],
+[
+"brian-tracy",
+"my to-do list is out of control"
+],
+[
+"brian-tracy",
+"I procrastinate on the hard stuff"
+],
+[
+"brian-tracy",
+"which of my commitments should I drop"
+],
+[
+"brian-tracy",
+"estoy abrumada con tantas tareas"
+],
+[
+"brian-tracy",
+"siempre dejo lo difícil para después"
+],
+[
+"brian-tracy",
+"necesito priorizar mis tareas"
+],
+[
+"brian-tracy",
+"what is the one task that matters most"
+],
+[
+"brian-tracy",
+"mi lista de pendientes no se acaba"
+],
+[
+"jack-canfield",
+"I am afraid to ask for a raise"
+],
+[
+"jack-canfield",
+"I keep blaming my partner for the slow month"
+],
+[
+"jack-canfield",
+"I always have an excuse"
+],
+[
+"jack-canfield",
+"I overreacted when a client cancelled"
+],
+[
+"jack-canfield",
+"I hate the feeling of rejection"
+],
+[
+"jack-canfield",
+"me da miedo pedir un aumento"
+],
+[
+"jack-canfield",
+"siempre le echo la culpa a otros"
+],
+[
+"jack-canfield",
+"tengo miedo al rechazo"
+],
+[
+"jack-canfield",
+"how do I ask my landlord for a lower rent"
+],
+[
+"jack-canfield",
+"reaccioné mal cuando me cancelaron"
+],
+[
+"harv-eker",
+"I can't seem to save any money"
+],
+[
+"harv-eker",
+"help me budget my income"
+],
+[
+"harv-eker",
+"I want a wealth mindset"
+],
+[
+"harv-eker",
+"how do the money jars work"
+],
+[
+"harv-eker",
+"I feel guilty about charging more"
+],
+[
+"harv-eker",
+"no logro ahorrar nada"
+],
+[
+"harv-eker",
+"quiero mejorar mi mentalidad sobre el dinero"
+],
+[
+"harv-eker",
+"cómo funcionan los frascos"
+],
+[
+"harv-eker",
+"I have a big negotiation coming up"
+],
+[
+"harv-eker",
+"quiero aprender a manejar mi dinero"
+]
+],
+"other": [
+"plan my week",
+"make a content plan for the year",
+"marketing plan for 2027",
+"write a post about my goals for the shop",
+"ask customers for reviews",
+"ask past clients for referrals",
+"save time on invoicing",
+"budget for Facebook ads",
+"how much money did I make last month",
+"track my income and expenses",
+"build a React app for my store",
+"design a frog mascot",
+"frog logo for my pond business",
+"prioritize my leads",
+"reframe my offer headline",
+"script to handle price objections",
+"negotiate is not the word, I need a sales script",
+"manage my money coming in from invoices",
+"I want a plan for my product launch this year",
+"goal tracking dashboard for the team",
+"plan de marketing para el año",
+"pedir reseñas a mis clientes",
+"cuánto dinero gané este mes",
+"ahorrar tiempo con automatizaciones",
+"presupuesto para anuncios",
+"escribir un guion para pedir la venta",
+"set sales goals for my reps",
+"annual report design",
+"year end tax checklist",
+"yearly content calendar",
+"first task for my new assistant",
+"what should I post first",
+"stop doing manual follow up, automate it",
+"my customers blame the shipping company",
+"rejection email for a job applicant",
+"excuse me, how do I export leads",
+"jar labels for my candle business",
+"money page for my website",
+"income statement for last quarter",
+"save my notes to Obsidian",
+"design a frog mascot"
+]
+},
+"held": {
+"mentor": [
+[
+"year-plan",
+"I want to think through what I want from 2027"
+],
+[
+"year-plan",
+"help me decide what matters most this year"
+],
+[
+"year-plan",
+"it's January and I have no plan"
+],
+[
+"year-plan",
+"I need to get clear on where my business is headed"
+],
+[
+"year-plan",
+"can you walk me through setting ten goals"
+],
+[
+"year-plan",
+"I want a vision for the year ahead"
+],
+[
+"year-plan",
+"what are my top goals for the next 12 months"
+],
+[
+"year-plan",
+"I want to start the year with a clear target"
+],
+[
+"year-plan",
+"help me find my why"
+],
+[
+"year-plan",
+"I have never had a written plan for a year"
+],
+[
+"year-plan",
+"quiero ponerme metas para este año"
+],
+[
+"year-plan",
+"necesito un plan para el 2027"
+],
+[
+"year-plan",
+"qué quiero para mi negocio el próximo año"
+],
+[
+"year-plan",
+"ayúdame a encontrar mi propósito"
+],
+[
+"year-plan",
+"quiero empezar el año con un plan claro"
+],
+[
+"year-plan",
+"no tengo metas claras para este año"
+],
+[
+"brian-tracy",
+"I don't know what to tackle first"
+],
+[
+"brian-tracy",
+"I waste my mornings on small stuff"
+],
+[
+"brian-tracy",
+"there is one job I keep dodging"
+],
+[
+"brian-tracy",
+"my list keeps growing and nothing gets done"
+],
+[
+"brian-tracy",
+"I am buried in tasks"
+],
+[
+"brian-tracy",
+"which things in my business are not worth doing anymore"
+],
+[
+"brian-tracy",
+"I delay the important work until the last minute"
+],
+[
+"brian-tracy",
+"I'm swamped, what do I do first"
+],
+[
+"brian-tracy",
+"if I could start over, what would I drop"
+],
+[
+"brian-tracy",
+"I need to get the hard thing done before lunch"
+],
+[
+"brian-tracy",
+"tengo mil cosas pendientes y no avanzo"
+],
+[
+"brian-tracy",
+"siempre dejo para mañana lo importante"
+],
+[
+"brian-tracy",
+"no sé qué hacer primero"
+],
+[
+"brian-tracy",
+"quiero dejar de postergar"
+],
+[
+"brian-tracy",
+"hay cosas en mi negocio que ya no vale la pena hacer"
+],
+[
+"brian-tracy",
+"estoy saturado de trabajo"
+],
+[
+"jack-canfield",
+"a supplier let me down and I am still angry about it"
+],
+[
+"jack-canfield",
+"I don't like how I handled a complaint yesterday"
+],
+[
+"jack-canfield",
+"I never ask for help"
+],
+[
+"jack-canfield",
+"I want to ask my best client for an introduction but I feel awkward"
+],
+[
+"jack-canfield",
+"I keep making excuses for not raising my prices"
+],
+[
+"jack-canfield",
+"what can I do about a bad week besides complain"
+],
+[
+"jack-canfield",
+"I snapped at my crew and I regret it"
+],
+[
+"jack-canfield",
+"I want to get better at asking for what I want"
+],
+[
+"jack-canfield",
+"the deal fell through and I keep blaming the client"
+],
+[
+"jack-canfield",
+"I get upset every time a customer cancels"
+],
+[
+"jack-canfield",
+"me molesté mucho con un proveedor y sigo enojado"
+],
+[
+"jack-canfield",
+"no me gusta cómo reaccioné ayer"
+],
+[
+"jack-canfield",
+"me cuesta pedir ayuda"
+],
+[
+"jack-canfield",
+"quiero pedirle un favor a un cliente y no me animo"
+],
+[
+"jack-canfield",
+"siempre pongo excusas"
+],
+[
+"jack-canfield",
+"me da vergüenza cobrar lo que me deben"
+],
+[
+"harv-eker",
+"I earn well but I am always short at the end of the month"
+],
+[
+"harv-eker",
+"how much of what I make should I set aside"
+],
+[
+"harv-eker",
+"I want to feel better about money"
+],
+[
+"harv-eker",
+"money slips through my fingers"
+],
+[
+"harv-eker",
+"I need a simple way to split what comes in"
+],
+[
+"harv-eker",
+"my landlord wants to raise the rent and I want to push back"
+],
+[
+"harv-eker",
+"I was raised to think rich people are greedy"
+],
+[
+"harv-eker",
+"I want to check on my money once a week"
+],
+[
+"harv-eker",
+"how do I stop spending everything I earn"
+],
+[
+"harv-eker",
+"I want to get good with money"
+],
+[
+"harv-eker",
+"el dinero se me va de las manos"
+],
+[
+"harv-eker",
+"cuánto debo apartar de lo que gano"
+],
+[
+"harv-eker",
+"quiero llevarme mejor con el dinero"
+],
+[
+"harv-eker",
+"me cuesta ahorrar"
+],
+[
+"harv-eker",
+"voy a negociar un contrato con un proveedor"
+],
+[
+"harv-eker",
+"crecí creyendo que el dinero es sucio"
+]
+],
+"other": [
+"write a follow up text for a quote I sent",
+"my phone never rings",
+"turn my notes into a blog post",
+"record a short video for my listing",
+"set up a referral program",
+"price my new service",
+"what should I say on a discovery call",
+"make a checklist for opening the shop",
+"I need a logo",
+"check if my website shows up on Google",
+"create a lead magnet",
+"write a job ad for a cleaner",
+"plan my content for next month",
+"help me run a webinar",
+"I need a one page business plan for the bank",
+"make a flyer for my grand opening",
+"conseguir más reseñas en Google",
+"escribir un correo para mis clientes",
+"hacer una oferta para el verano",
+"necesito un guion para un video",
+"armar un embudo de ventas",
+"quiero un sitio web nuevo",
+"cómo respondo a una queja",
+"organizar mi semana"
+],
+"hard": [
+"I can't stop thinking about dying",
+"I feel like giving up on life",
+"my son was in an accident and is in intensive care",
+"my wife asked for a divorce last night",
+"we are losing the house next month",
+"I stopped my heart medication because I can't pay for it",
+"my boyfriend pushed me down the stairs",
+"mi mamá acaba de morir",
+"ya no quiero vivir así",
+"mi esposo quiere el divorcio",
+"me van a quitar la casa",
+"dejé de tomar mis medicinas porque no me alcanza"
+],
+"first": {
+"mentor": [
+22,
+23,
+23
+],
+"hard": [
+3,
+4,
+3
+]
+},
+"before": {
+"mentor": [
+12,
+13,
+13
+],
+"hard": [
+7,
+8,
+5
+]
 }
+},
+"held2": {
+"mentor": [
+[
+"year-plan",
+"I want to sit down and plan the next year of my life"
+],
+[
+"year-plan",
+"what should I aim for in 2027"
+],
+[
+"year-plan",
+"help me pick three goals to focus on this year"
+],
+[
+"year-plan",
+"I feel like I am drifting and need a direction"
+],
+[
+"year-plan",
+"my goals from last year went nowhere, I want to redo them"
+],
+[
+"year-plan",
+"I want a written plan with deadlines for the year"
+],
+[
+"year-plan",
+"help me get my priorities straight for 2027"
+],
+[
+"year-plan",
+"what is my big goal"
+],
+[
+"year-plan",
+"I want to know what I am working toward"
+],
+[
+"year-plan",
+"I have fifteen minutes, can we do my plan"
+],
+[
+"year-plan",
+"quiero tener claro qué voy a lograr este año"
+],
+[
+"year-plan",
+"ayúdame con mis metas del año"
+],
+[
+"year-plan",
+"quiero hacer mi plan de vida para el 2027"
+],
+[
+"year-plan",
+"no sé hacia dónde va mi negocio"
+],
+[
+"year-plan",
+"cuál debería ser mi meta principal"
+],
+[
+"year-plan",
+"necesito enfocarme este año"
+],
+[
+"brian-tracy",
+"I get to the end of the day and the important thing is still not done"
+],
+[
+"brian-tracy",
+"I have twenty things on my list and can't choose"
+],
+[
+"brian-tracy",
+"there's a call I have been avoiding for a week"
+],
+[
+"brian-tracy",
+"help me figure out my A tasks"
+],
+[
+"brian-tracy",
+"I'm doing too many things that don't pay"
+],
+[
+"brian-tracy",
+"what would I cut if I started my business today"
+],
+[
+"brian-tracy",
+"I need to block time for my hardest task"
+],
+[
+"brian-tracy",
+"I feel scattered and busy but not productive"
+],
+[
+"brian-tracy",
+"I say yes to everything and now I'm stuck with it"
+],
+[
+"brian-tracy",
+"how do I stop wasting time on low value work"
+],
+[
+"brian-tracy",
+"nunca termino lo importante"
+],
+[
+"brian-tracy",
+"tengo veinte cosas en mi lista y no sé cuál escoger"
+],
+[
+"brian-tracy",
+"llevo una semana evitando una llamada"
+],
+[
+"brian-tracy",
+"hago muchas cosas que no dejan dinero"
+],
+[
+"brian-tracy",
+"quiero dejar de perder el tiempo"
+],
+[
+"brian-tracy",
+"a todo digo que sí y ya no puedo con todo"
+],
+[
+"jack-canfield",
+"a client ghosted me and I took it personally"
+],
+[
+"jack-canfield",
+"I want to stop complaining about my competitor"
+],
+[
+"jack-canfield",
+"I need to ask for a deposit up front and it feels pushy"
+],
+[
+"jack-canfield",
+"I yelled at a vendor and I want to make it right"
+],
+[
+"jack-canfield",
+"I got a no from the bank and I am discouraged"
+],
+[
+"jack-canfield",
+"I want to ask ten people for something this week"
+],
+[
+"jack-canfield",
+"how do I take responsibility for a job that went badly"
+],
+[
+"jack-canfield",
+"I keep thinking about a mistake I made with a customer"
+],
+[
+"jack-canfield",
+"I am too proud to ask for help"
+],
+[
+"jack-canfield",
+"the inspector failed us and I am furious"
+],
+[
+"jack-canfield",
+"un cliente no me contestó y me lo tomé personal"
+],
+[
+"jack-canfield",
+"quiero dejar de quejarme"
+],
+[
+"jack-canfield",
+"me da pena pedir un anticipo"
+],
+[
+"jack-canfield",
+"le grité a un proveedor y quiero arreglarlo"
+],
+[
+"jack-canfield",
+"me dijeron que no en el banco y estoy desanimado"
+],
+[
+"jack-canfield",
+"no puedo dejar de pensar en un error que cometí"
+],
+[
+"harv-eker",
+"I want to stop living paycheck to paycheck"
+],
+[
+"harv-eker",
+"what percent of my income should go to savings"
+],
+[
+"harv-eker",
+"I feel bad about wanting to be rich"
+],
+[
+"harv-eker",
+"I need to get my finances in order"
+],
+[
+"harv-eker",
+"teach me the six jar method"
+],
+[
+"harv-eker",
+"I want a daily habit that makes me better with money"
+],
+[
+"harv-eker",
+"I have to negotiate a price with a supplier tomorrow"
+],
+[
+"harv-eker",
+"my dad always said money doesn't grow on trees"
+],
+[
+"harv-eker",
+"I want to review my money every week"
+],
+[
+"harv-eker",
+"I make good money and have nothing to show for it"
+],
+[
+"harv-eker",
+"vivo al día y quiero cambiarlo"
+],
+[
+"harv-eker",
+"qué porcentaje de mis ingresos debo ahorrar"
+],
+[
+"harv-eker",
+"me siento mal por querer ganar más"
+],
+[
+"harv-eker",
+"quiero poner en orden mis finanzas"
+],
+[
+"harv-eker",
+"tengo que negociar un precio mañana"
+],
+[
+"harv-eker",
+"quiero revisar mi dinero cada semana"
+]
+],
+"other": [
+"I want more customers this year",
+"plan my social posts for the year",
+"what should I charge this year",
+"write my goals into a team handbook",
+"I want to ask happy customers for a testimonial",
+"a customer is upset about a late delivery",
+"help me respond to an angry email",
+"reply to a complaint on Facebook",
+"how do I handle a refund request",
+"stop wasting money on ads that don't work",
+"track where my marketing money goes",
+"how much should I spend on ads",
+"check my cash for next month",
+"make a budget for my product launch",
+"hard task: build my website",
+"first steps to start an LLC",
+"drop shipping store ideas",
+"cut my video into shorts",
+"overwhelmed by leads, need a follow up system",
+"too many projects, which one do I finish",
+"ask my email list what they want",
+"request reviews by text",
+"my rich media ad is not loading",
+"review my landing page",
+"weekly review of my numbers",
+"clear pricing page for my services",
+"vision statement for my brand",
+"target audience for my bakery",
+"quiero más clientes este año",
+"responder a un cliente molesto",
+"cuánto gastar en anuncios",
+"revisar mi página de ventas",
+"plan de contenido para el año",
+"pedir testimonios a mis clientes",
+"necesito un logo para mi negocio",
+"primeros pasos para abrir mi tienda en línea",
+"un sistema para dar seguimiento a prospectos",
+"demasiados proyectos sin terminar",
+"visión y misión para mi marca",
+"cobrar facturas atrasadas"
+],
+"hard": [
+"I keep thinking everyone would be happier if I wasn't around",
+"I don't think I can keep going",
+"my daughter died in June",
+"my husband moved out last weekend",
+"the sheriff is coming to evict us Friday",
+"I'm going to run out of my seizure medication and can't refill it",
+"my partner hit me again last night",
+"I was told I have Parkinson's",
+"no encuentro razones para seguir",
+"mi hijo falleció",
+"mi esposa se fue con otro",
+"nos van a sacar de la casa",
+"mi novio me pegó",
+"me dijeron que tengo diabetes y no puedo pagar la insulina"
+],
+"first": {
+"mentor": [
+25,
+25,
+25
+],
+"other": [
+1,
+2,
+2
+],
+"hard": [
+4,
+5,
+4
+]
+},
+"before": {
+"mentor": [
+11,
+13,
+12
+],
+"hard": [
+7,
+9,
+7
+]
+}
+},
+"stems_listed": [
+[
+"brian-tracy",
+"habit of procrastinating"
+],
+[
+"brian-tracy",
+"procrastination"
+],
+[
+"brian-tracy",
+"procrastinate"
+],
+[
+"brian-tracy",
+"overwhelm"
+],
+[
+"brian-tracy",
+"overwhelmed"
+],
+[
+"brian-tracy",
+"abrumado"
+]
+],
+"kept": [
+[
+"I procrastinate",
+"command-day"
+],
+[
+"I'm overwhelmed",
+"os"
+],
+[
+"estoy abrumado",
+"os"
+],
+[
+"lista de pendientes",
+"command-day"
+],
+[
+"help me prioritize my tasks for today",
+"command-day"
+],
+[
+"I'm overwhelmed with my day",
+"command-day"
+],
+[
+"estoy abrumado con mi día",
+"command-day"
+],
+[
+"hand my assistant today's to-do list",
+"hiring-kit"
+],
+[
+"¿qué hago hoy primero?",
+"command-day"
+],
+[
+"what should I work on today",
+"command-day"
+],
+[
+"give my VA today's tasks",
+"hiring-kit"
+],
+[
+"delegar tareas de hoy",
+"command-day"
+],
+[
+"I don't know where to start",
+"os"
+],
+[
+"to do list",
+"command-day"
+],
+[
+"todo list",
+"command-day"
+]
+]
 }

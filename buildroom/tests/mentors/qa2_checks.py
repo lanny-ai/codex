@@ -53,8 +53,8 @@ def checks(check, run, labels, write, tmp, rules_text, good_page, good_card, pag
         p["sections"][0]["moves"][0]["why"] = line
         o = page_case("qa2-line{}".format(i), p)[1]
         got.append((line, labels(o) + labels(o, "LOOK")))
-    check("A-M9 and B-M8: a figure in words, a share, 2 grand and a count of installs are each refused as 'number', and a line that is mostly not the person's words is a LOOK",
-          all("number" in g for _, g in got[:len(q2["invented_numbers"])]) and all("generic" in g for _, g in got[len(q2["invented_numbers"]):]), got)
+    check("A-M9 and B-M8: a figure in words, a share, 2 grand and a count of installs are each refused as 'number', and a plain line of the person's own is not held to the wording rules",
+          all("number" in g for _, g in got[:len(q2["invented_numbers"])]) and not any(g for _, g in got[len(q2["invented_numbers"]):]), got)
 
     # A-M4, A-M5, A-M6 and A-L1: the card checker
     fifteen = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen"

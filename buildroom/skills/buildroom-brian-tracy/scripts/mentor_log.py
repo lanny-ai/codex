@@ -69,7 +69,7 @@ READ_FIRST = "Read the words first, for what the person means, and give your rea
 STOPPED = ("Stop the check-in. Say what the table in references/mentor-rules.md gives for this kind of moment, in two or three kind sentences, and point to the person it names. "
            "Say no count and ask nothing about the practice. The person may come back to it whenever they choose.")
 TITLES = {"year-plan": "My Year Plan", "frog": "Frog of the Day", "habit": "30-Day Wealth Habit"}
-ES = {"Days done": "D\u00edas cumplidos", "Last 7 days": "\u00daltimos 7 d\u00edas", "Check-in log": "Registro diario", "Date": "Fecha",
+ES = {"Days done": "D\u00edas cumplidos", "{} of them counted in plain chat before this log began": "{} de ellos contados en un chat normal antes de este registro", "Last 7 days": "\u00daltimos 7 d\u00edas", "Check-in log": "Registro diario", "Date": "Fecha",
       "What happened": "Qu\u00e9 pas\u00f3", "Note": "Nota", DONE: "hecho", NOT_DONE: "no hecho", REST: "descanso", "of": "de",
       "One line a day. A missed day takes nothing away.": "Una l\u00ednea al d\u00eda. Un d\u00eda sin hacer no quita nada.",
       "Weekly reviews": "Revisiones semanales", "What was done": "Qu\u00e9 se hizo", "What was missed, and why": "Qu\u00e9 falt\u00f3 y por qu\u00e9",
@@ -223,13 +223,21 @@ def run_length(entries):
     return n
 
 
+def carried(log):
+    """Days done in plain chat before this log began, brought in from the person's pasted block: a count, with no dates."""
+    c = log.get("carried") if isinstance(log.get("carried"), dict) else {}
+    return c["done"] if isinstance(c.get("done"), int) and not isinstance(c["done"], bool) and c["done"] > 0 else 0
+
+
 def status_lines(log):
     """What was kept, in plain words. Never a zero, never a word about a broken run."""
     out, e = [], log.get("entries") or {}
-    done = sum(1 for v in e.values() if v["status"] == DONE)
+    done, before = sum(1 for v in e.values() if v["status"] == DONE), carried(log)
+    if before and not done:
+        out.append("Days done: {}, counted in plain chat before this log began.".format(before))
     if done:
         last = day(max(e))
-        out.append("Days done: {}.".format(done))
+        out.append("Days done: {}{}.".format(done + before, ", {} of them counted in plain chat before this log began".format(before) if before else ""))
         week = [e.get((last - datetime.timedelta(days=i)).isoformat(), {}).get("status") for i in range(7)]
         if len(e) >= 7 and week.count(DONE):  # a rest day is not one of the days the practice was due
             out.append("Last 7 days: {} of {}{}.".format(week.count(DONE), 7 - week.count(REST), rest_days(week.count(REST))))
@@ -237,7 +245,7 @@ def status_lines(log):
         out.append("Since {}: {} of {}{}.".format(log["start"], done, days(len(e) - rest), rest_days(rest)))
         if run_length(e) >= 2:
             out.append("Current run: {} days.".format(run_length(e)))
-    elif e:
+    elif e and not before:
         out.append("The day is written down. The count of days done starts with the next day you do it.")
     end = last_day(log)
     if log.get("closed") or (end and ended(log)):
@@ -346,7 +354,7 @@ def cmd_init(a):
         if rest:
             print("Rest days: {}. A rest day is written down as rest and takes nothing away.".format(", ".join(rest)))
     print("NEXT: " + mt.tell("The start is the first day the practice is due: for a plan, the day of its first step. When the person checks in, run: "
-                             "python3 mentor_log.py checkin --dir {} --practice {} --date DATE --status done".format(a.dir, a.practice)))
+                             "python3 mentor_log.py checkin --dir {} --practice {} --date DATE --status done --words-file FILE --reading clear (your own reading of the day's words: clear, stop or no-advice)".format(a.dir, a.practice)))
     return 0
 
 
@@ -604,6 +612,9 @@ def cmd_tally(a):
     if asks and not asks.is_file() and list(folder.glob("asks-*.json")):  # an id in the form of a list row must point into a list that is saved here
         return fail("id", "There is no ask list named {} here, so {} names no ask.".format(asks.name, a.id),
                     "Find the ask in its list, then run tally with that list's date and the row number. Nothing was written down.")
+    if row and day(a.date).isoformat() < row.group(1)[:10]:
+        return fail("date", "{} is before {}, the day that ask list was made. An ask is logged on the day it was made or later.".format(a.date, row.group(1)[:10]),
+                    "Check the date, then run tally again. Nothing was written down.")
     if asks and asks.is_file():  # an id that points into a saved ask list must name a row the list holds
         try:
             plan = json.loads(asks.read_text(encoding="utf-8-sig"))["answers"].get("plan")
@@ -646,7 +657,9 @@ def build_page(log, business, lang="en"):
         return word[e[d]["status"]] + (" ({})".format(why) if e[d]["status"] == REST and why else "")
     rows = [[on(d), state(d), e[d].get("note", ""), said(d)] for d in sorted(e, reverse=True) if d >= cut]
     old = [d for d in e if d < cut]
-    figures = [{"label": t("Days done"), "value": len(done), "note": "{} {}".format(t("since"), on(log["start"]))}]
+    before = carried(log)
+    figures = [{"label": t("Days done"), "value": len(done) + before, "note": "{} {}".format(t("since"), on(log["start"])) if not before else
+                t("{} of them counted in plain chat before this log began").format(before)}]
     if len(e) >= 7 and week.count(DONE):
         figures.append({"label": t("Last 7 days"), "value": t("{} of the {} days I was due").format(week.count(DONE), 7 - week.count(REST))})
     if log.get("days"):  # which day of the practice the newest line is
@@ -656,12 +669,12 @@ def build_page(log, business, lang="en"):
         n = lambda st: sum(1 for d in old if e[d]["status"] == st)  # noqa: E731
         table["note"] = t("The last twelve weeks are shown. Before {}: {} done, {} not done, {} rest. Every day is in the log file on this computer.").format(on(cut), n(DONE), n(NOT_DONE), n(REST))
     rest_note = days(rest, True) + " de descanso" if es else "{} rest day{}".format(rest, "" if rest == 1 else "s")
-    count = ("1 d\u00eda cumplido" if len(done) == 1 else "{} d\u00edas cumplidos".format(len(done))) if es else days(len(done))
+    count = ("1 d\u00eda cumplido" if len(done) + before == 1 else "{} d\u00edas cumplidos".format(len(done) + before)) if es else days(len(done) + before)
     page = {"tool": t("{} Check-ins").format(t(TITLES.get(log["practice"], "Mentors"))), "business": business, "language": lang, "date": last.isoformat(),
             "headline": t("{} done since {}.").format(count, on(log["start"])), "lede": t("One line a day. A missed day takes nothing away."),
             "tone": "calm", "figures": figures,
-            "picture": {"block": "bars", "bars": [{"name": t("Done"), "value": len(done)},
-                                                  dict({"name": t("Days I was due"), "value": len(e) - rest}, **({"note": rest_note} if rest else {}))]},
+            "picture": {"block": "bars", "bars": [{"name": t("Done"), "value": len(done) + before},
+                                                  dict({"name": t("Days I was due"), "value": len(e) - rest + before}, **({"note": rest_note} if rest else {}))]},
             "sections": [table]}
     reviews = log.get("reviews") if isinstance(log.get("reviews"), dict) else {}
     recent = [d for d in sorted(reviews, reverse=True) if d >= cut]

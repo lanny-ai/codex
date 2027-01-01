@@ -102,7 +102,7 @@ def checks(check, run, labels, write, tmp, staged):
     ids = [i for f in table.values() for i in f]
     c, o = run(sync, "--check", "--skills", skill.parent)
     check("year plan: its scripts, rules and cards are the shared ones, byte for byte, and it holds 19 cards in five files, none its own", c == 0 and not o.strip()
-          and len(table) == 5 and len(ids) == len(set(ids)) == 19 and set(table) | {"year-plan.md", "year-plan-es.md", "event-pass.md", "event-pass-es.md", "event-scripts.md", "check-in.md", "check-in-es.md", "source-credit.md", "mentor-rules.md", "spanish.md"} == set(md) - {"SKILL.md"}
+          and len(table) == 5 and len(ids) == len(set(ids)) == 19 and set(table) | {"year-plan.md", "year-plan-es.md", "event-pass.md", "event-pass-es.md", "event-scripts.md", "check-in.md", "check-in-es.md", "finish-later.md", "source-credit.md", "mentor-rules.md", "spanish.md"} == set(md) - {"SKILL.md"}
           and {i.split("-")[0] for i in ids} == {"jc", "bt", "harv"}, o)
     c, o = run(cards_py, "check", skill)
     check("year plan: every Cards line names a card the skill holds, and every card it holds is cited", c == 0 and "19 card(s) read." in o and not labels(o) and not labels(o, "LOOK"), o)
@@ -130,7 +130,7 @@ def checks(check, run, labels, write, tmp, staged):
         "## Session Flow", "## Voice & Style Rules", "## What This Skill Does NOT Do", "## When the Session Is Complete", "**Environment:**",
         "If they write in Spanish, the session and the pages are in Spanish.", "Si [señal], entonces voy a [acción].", "references/business-file-protocol.md",
         "references/business-file-template.md", "I am a guide to what Jack Canfield, Brian Tracy and T. Harv Eker teach, not any of them.",
-        "What here is wrong or does not sound like you?", "If [cue], then I will [action].", "`buildroom_report`", "Scripts version: **{}**".format(mentor_text.VERSION),
+        "Is it right as written, or what would you change?", "If [cue], then I will [action].", "`buildroom_report`", "Scripts version: **{}**".format(mentor_text.VERSION),
         "`mentor_run.py page --run <run file> --page <page file> --out", "You never run `show_page.py` yourself", "Save the yes on its own", "mentor_run.py draft-review")))
     check("year plan: the lengths are said as they are: 27 questions in about 45 minutes to an hour, about thirteen short messages for the short version and twelve with a Business File, 20 to 25 minutes",
           all(w in router for w in ("about thirteen short messages from the owner (twelve with a Business File), 20 to 25 minutes", "27 short questions, about 45 minutes to an hour"))
@@ -205,8 +205,8 @@ def checks(check, run, labels, write, tmp, staged):
               and got.get("lang") == t["language"]
               and ("(made up)" in got["answers"]["business"] or "(inventada)" in got["answers"]["business"]))
         c, o = run(tool_dir / "mentor_run.py", "page", "--run", made, "--page", ex / "page.json", "--out", homes[name] / "Mentors" / "year-plan" / "My Year Plan 2027.html", "--today", t["date"])
-        check("example {}: the page is made by the page command with nothing to fix{}".format(name, "" if t["pass"] == "event" else " (its one note is the length, and it prints on two sheets)"),
-              c == 0 and "Page made" in o and not labels(o) and labels(o, "LOOK") == ([] if event or es_t else ["long"])
+        check("example {}: the page is made by the page command with nothing to fix{}".format(name, "" if t["pass"] == "event" else " (it prints on two sheets)"),
+              c == 0 and "Page made" in o and not labels(o) and not labels(o, "LOOK")
               and (homes[name] / "Mentors" / "year-plan" / "My Year Plan 2027.html").stat().st_size > 20000 and got["page"] == "My Year Plan 2027.html", o)
     full, fp = runs[EXAMPLES[0]], pages[EXAMPLES[0]]
     a, titles, flat = full["answers"], [b.get("title") for b in fp["sections"]], json.dumps(fp, ensure_ascii=False)
@@ -323,12 +323,11 @@ def checks(check, run, labels, write, tmp, staged):
         "date": lambda p_: (p_.__setitem__("headline", p_["headline"].replace("October 31, 2027", "10/31/27")), p_["figures"][0].__setitem__("value", "10/31"),
                             sec(p_, "My ten goals").__setitem__("text", sec(p_, "My ten goals")["text"].replace("October 31, 2027", "10/31/27"))),
         "business": lambda p_: p_.__setitem__("business", "Ridgeline Remodeling"),
-        "generic": lambda p_: p_.__setitem__("headline", "Unlock your potential and scale with confidence."),
     }
     got = {k: page_fix(k, f) for k, f in pseeds.items()}
     check("year plan: the page check refuses a headline that is not the lead goal, a missing purpose sentence, a missing year, jars without the money sentence, no word on what is "
           "this tool's own, no line on whose words are whose, a mentor's line that leaves out a program, a jar amount the script did not print, a missing if-then line, a date "
-          "not written plainly, a name at the top that is not the owner's, and a line for anyone",
+          "not written plainly, and a name at the top that is not the owner's",
           all(k in v for k, v in got.items()) and page_fix("clean", lambda p_: None) == [], got)
     got = [page_fix("later", lambda p_: p_["sections"][-1].__setitem__("text", p_["sections"][-1]["text"].replace("my money jars", "other things")), EXAMPLES[1]),
            page_fix("date", lambda p_: (p_["picture"]["rows"][0].__setitem__("before", p_["picture"]["rows"][0]["before"].replace("Tuesday, January 5", "Tuesday")),
@@ -410,6 +409,7 @@ def checks(check, run, labels, write, tmp, staged):
     check("check-in: the log page is made with the page command from the log, shows 4 days done, lists all nine days and the weekly review",
           c == 0 and c1 == 0 and "Page made" in o1 and not labels(o1) and lp["tool"] == "My Year Plan Check-ins" and lp["figures"][0]["value"] == 4 and len(lp["sections"][0]["rows"]) == 9
           and lp["sections"][1]["title"] == "Weekly reviews" and lp["sections"][1]["rows"][0][3] == "Block Friday morning for the checklist.", o + o1)
+    ci += md["finish-later.md"]  # finishing a short plan has its own file since the ninth test pass
     check("check-in: the instructions start the log with the agreed days off, use the shared log for the day and the week, and offer restart points without lowering the count", all(
         w in ci for w in ("mentor_log.py init --dir Mentors/year-plan --practice year-plan --start YYYY-MM-DD --rest sun,mon", "Never assume Saturday and Sunday.", "The days off can change at any time.", "mentor_log.py checkin --dir Mentors/year-plan --practice year-plan",
                           "mentor_log.py review --dir Mentors/year-plan --practice year-plan", "mentor_run.py finish --run", "mentor_run.py page --own Mentors/year-plan/log-year-plan.json",

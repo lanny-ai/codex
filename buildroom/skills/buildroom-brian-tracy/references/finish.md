@@ -7,7 +7,7 @@ Read this after the last question of Frog of the Day or the Zero-Based Audit, wi
 1. Read every answer once more for what the owner means, and record your reading again (`mentor_run.py reading`). `check` prints `FIX reading` when an answer was saved after your last reading.
 2. Write the whole draft in words. The next action is what, a day with its date, and how the owner will know it is done. For Frog of the Day it is the one task, today, at the start of the block. For the audit it is the answers to questions 8 to 10. The if-then line is the one they approved; an audit with no first step has none. Label anything assumed with the word "assumed". Name any gap or contradiction and let the owner resolve it.
 3. Review your own draft, line by line, against the draft review list in `references/mentor-rules.md`: no promise of a result, no income or health claim, no advice on a marriage, a named person, law, tax, medicine or investing, no blame, no number the owner did not give, no words put in a mentor's mouth, no sentence that would fit any business. Repair what fails, then record it: `mentor_run.py draft-review --run <run file> --date YYYY-MM-DD`. It is your own review, written down. It is not proof.
-4. Show the draft. Ask: "What here is wrong or does not sound like you?" Fix it. Then ask for a plain yes. The yes means they read the draft. It is not proof of anything.
+4. Show the draft. Ask: "Is it right as written, or what would you change?" Fix what they name and show it again. A clear yes to that question is the yes; a yes with a change in it is a change. The yes means they read the draft. It is not proof of anything.
 5. Save the yes on its own, `{"reviewed": true}`. The run refuses it until your reading and your draft review are both recorded. Then run `mentor_run.py check --run <run file>` and repair every FIX line with the owner. An answer that changes after the yes clears the yes and the draft review: read, review and show the draft again.
 
 The file for step 3 holds one answer for each line, each starting with no or yes and a short reason: `{"first_step": "no, because it is a call to a customer", "if_then": "no, because ...", "steps": ["no, because ..."]}`. Every other answer that is filled in gets one answer too, under `fields`, all of its lines together: `"fields": {"tasks": "no, because ...", "...": "..."}`. `draft-review` names any you left out. Give the file as `--protected-file`. A yes is refused: take that line out, keep it under `mine` only if the owner wants it kept (`{"mine": [{"words": "...", "talk_to": "..."}]}`, on the page under "Mine to decide, in my own time"), and ask for another. A line the word patterns stop passes once your "no, because" is recorded.
@@ -15,8 +15,8 @@ The file for step 3 holds one answer for each line, each starting with no or yes
 ## Page, hand-off, Business File offer
 
 1. Where the tool `buildroom_report` is available, call it first, as the protocol says, with the event and the step id this session ended at. The event is `handed-off` when the owner takes the task to Command Day. Labels and numbers only.
-2. **Make the page.** Read `references/page-guide.md`. Write the page file beside the run, inside `Mentors/brian-tracy/`, named for the run (`page-frog-2027-01-07.json`), as `references/frog-of-the-day.md` or `references/zero-based-audit.md` lays it out. Then make the page with one command, and only with it: `mentor_run.py page --run <run file> --page <page file> --out "Mentors/brian-tracy/<page name>"`. It runs the run check and the page text check, and only then the page builder. You never run `show_page.py` yourself: it is general and knows nothing about runs or stops. Repair every FIX line. A line the checker calls generic is rebuilt from the owner's answers. Nothing goes on the page that no question asked for. The checkers read for patterns and have known gaps: your own review in Phase 4 comes first.
-3. **The credit.** Under "Where this comes from", print each card's `Source` line once, word for word (`mentor_run.py credits --run <run file>`), and the sentences that say which parts are this tool's own structure.
+2. **Make the page.** Two commands, and only these: `mentor_run.py page-json --run <run file> --out Mentors/brian-tracy/page-<run name>.json` lays the page file out from the run, and `mentor_run.py page --run <run file> --page <page file> --out "Mentors/brian-tracy/<page name>"` holds it against the run and makes the page. Never write or change the page file by hand, and never run `show_page.py` yourself. Repair every FIX line by saving the changed answer. Nothing goes on the page that no question asked for. The checkers read for patterns and have known gaps: your own review comes first.
+3. **The credit.** `page-json` prints each card's `Source` line once, word for word, under "Where this comes from", with the sentence that says which parts are this tool's own structure.
 4. **The hand-off, for Frog of the Day.** If the owner uses Command Day, offer the one plain line and stop there. See "The hand-off" in `references/frog-of-the-day.md`.
 5. **Business File, only after the yes.** Add one §8 Session Log row, with the 1 to 5 rating and a `Next:` note that names the action and its day. Offer at most one short line for §1 when the run brought up a fact about the business worth keeping, and at most one §13 row for the next tool. Nothing else is written, and no section is added.
 6. **The next tool.** After Frog of the Day: the Zero-Based Audit when the list was too long for one day, and My Year Plan when there is no goal behind the task. After the audit: Frog of the Day for the first step out, SOP Creator or Hiring Kit for a "hand off", and Cash Check for an expense.
@@ -35,50 +35,25 @@ The file for step 3 holds one answer for each line, each starting with no or yes
    - Anything handed off: what, to whom, by when
    - Where this comes from: the credit lines
 3. Review your own draft, line by line, against the draft review list in `references/mentor-rules.md`: no promise of a result, no income or health claim, no advice on a marriage, a named person, law, tax, medicine or investing, no blame, no number the person did not give, no words put in a mentor's mouth, no sentence that would fit any business. Repair what fails, then record it: `mentor_run.py draft-review --run <run file> --date YYYY-MM-DD`. It is your own review, written down. It is not proof.
-4. Show the draft. Anything you assumed is labeled "assumed". Ask: "What here is wrong or does not sound like you?" Fix what they name. Then ask for a plain yes.
+4. Show the draft. Anything you assumed is labeled "assumed". Ask: "Is it right as written, or what would you change?" Fix what they name and show it again. A clear yes to that question is the yes; a yes with a change in it is a change.
 5. Save the yes on its own, `{"reviewed": true}`. The run refuses it until your reading and your draft review are recorded. Then run `python3 <skill>/scripts/mentor_run.py check --run <run file>`. It prints `FIX pick` when the one task is not one of the A tasks, `FIX sort` when the sort does not hold the list, and `FIX blank` when the task, its payoff, the start or end of the block, or the answer to question 7 is missing and was not skipped.
 
 An answer that changes after the yes clears the yes and the draft review. Record your reading, review the draft and show it again.
 
 ### The page
 
-Read `references/page-guide.md`. Write the page file in the person's own folder, beside the run, named for the run: `Mentors/brian-tracy/page-frog-2027-01-07.json`. Nothing of theirs is written outside `Mentors/`. Then make the page with one command, and only with it:
+Two commands, and only these. The first lays the page file out from the run. The second holds it against the run and makes the page.
 
 ```
+python3 <skill>/scripts/mentor_run.py page-json --run <run file> --out Mentors/brian-tracy/page-frog-2027-01-07.json
 python3 <skill>/scripts/mentor_run.py page --run <run file> --page Mentors/brian-tracy/page-frog-2027-01-07.json --out "Mentors/brian-tracy/Frog of the Day.html"
 ```
 
-It runs the run check, then the page text check against the run, and only then the page builder. If either prints a FIX line, no page is made. You never run `show_page.py` yourself: it is general and knows nothing about runs or stops.
+Never write or change the page file by hand: `page` refuses a file that is not the run's own layout (`FIX own`). Every line on it is an answer as saved, a fixed heading or a credit line. To change the page, save the changed answer, then review and show the draft again. When `page-json` prints `LOOK headline`, the top line is long: ask the person for a shorter line in their own words and save it, `{"headline": "..."}`. It is reviewed like every other line. If either command prints a FIX line, no page is made. You never run `show_page.py` yourself: it is general and knows nothing about runs or stops. Nothing of theirs is written outside `Mentors/`.
 
 If a page from an earlier day is there, add its date to its name first ("Frog of the Day 2027-01-06.html"), so it is kept.
 
-| Part of the page | What goes in it |
-|---|---|
-| `tool` | Frog of the Day |
-| `headline` | The task and its time, in their words, in fewer than 95 characters. Cut words to fit. Never add one. "8:30 to 9:45, I write the estimate for Mrs. Alvarez's kitchen." |
-| `lede` | The payoff, in their words |
-| `figures` | "On my plate" (how many tasks they listed), "A tasks" (how many they sorted under A), and "Days done" from `mentor_log.py status` once one day is done. Before the first done day, leave "Days done" off. Never show a zero. |
-| `picture` | `shift`, with `"before": "How long it took last time"` and `"after": "The time I am keeping for it"`, one row and no `about`. `before` is their answer 4, with their number. `after` is the block, with what guards it if they said. If answer 4 was skipped, the labels are "Why this one" and "When": `before` is the payoff and `after` is the block. |
-| `table` section | "My sort, A to E": columns "Task" and "Letter", one row for every task they listed, in the order A, B, C, D, E. The one task is the first row, and its letter reads "A, first". The other letters read "A must do", "B should do", "C nice to do", "D hand off" and "E drop". Every task is there, however long the list. Nothing is added to a row: no note and no order that no question asked for. |
-| `moves` section | "Handed off": one row for each row of `handed` (do, who, by). Leave `why` out: no question asks for it. Leave the section out when nothing was handed off. |
-| `text` section | "My if-then line": the line as they approved it, then "Done when" and their words, then "What may get in the way:" and their words |
-| `text` section | "Where this comes from": each card's `Source` line once (`mentor_run.py credits --run <run file>` prints them), then this sentence: "My own clearest hours, the honest size from last time and the if-then line are this tool's own structure." It names only the parts this page shows: when the size was skipped, leave "the honest size from last time" out of it. Nothing else. |
-| `foot` | The next tool that fits, and the program where the idea is taught in full: Brian Tracy's One-Day MBA audio program |
-
-The picture and the sort, from the made-up business:
-
-```json
-{"block": "shift", "before": "How long it took last time", "after": "The time I am keeping for it",
- "rows": [{"before": "The last kitchen estimate took 70 minutes.", "after": "8:30 to 9:45, phone in the truck"}]}
-{"block": "table", "title": "My sort, A to E", "columns": ["Task", "Letter"], "rows": [
-  ["Write the estimate for Mrs. Alvarez's kitchen", "A, first"], ["Run payroll", "A must do"],
-  ["Lunch with Ray from the lumber yard", "B should do"], ["Order tile for the Pruitt bathroom", "D hand off"],
-  ["Fix the photo on the website home page", "E drop"]]}
-```
-
-These blocks print only what is in them. The page kit's board and checklist add lines of their own (a caption under the board, a count of boxes ticked), so a mentor page does not use them.
-
-Every line on the page is theirs: their tasks, their payoff, their number, their hours. The text checker refuses a dollar amount or a length of time that is not in their answers (`FIX number`), and a line that could be on anyone's page (`FIX generic`, or `LOOK generic` for a line that is mostly not their words). A part the person skipped is left out. Nothing goes on the page that no question asked for.
+The page shows the block and the task as the headline, the payoff under it, "On my plate" and "A tasks", how long it took last time beside the time kept for it, "My sort, A to E" with the one task first as "A, first", "Handed off", "My if-then line" and "Where this comes from". The count of days done is said in the chat and on the log page, and is not on this page. Never show a zero. A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for.
 
 ### The hand-off to Command Day
 
@@ -111,7 +86,7 @@ You do not start Command Day, you do not run its scripts or its checker, and you
    - The next action, and, when there is a first step, what may get in the way and the if-then line
    - The credit lines
 3. Review your own draft, line by line, against the draft review list in `references/mentor-rules.md`: no promise of a result, no income or health claim, no advice on a marriage, a named person, law, tax, medicine or investing, no blame, no number the person did not give, no words put in a mentor's mouth, no sentence that would fit any business. In this tool also: no line tells the reader what to do about a person, a marriage or money, every decision is in the person's own words, and a protected item has no cost, no step and no date beside it. Repair what fails, then record it: `mentor_run.py draft-review --run <run file> --date YYYY-MM-DD`. It is your own review, written down. It is not proof.
-4. Show the draft. Anything you assumed is labeled "assumed". Ask: "What here is wrong or does not sound like you?" Fix what they name. Then ask for a plain yes.
+4. Show the draft. Anything you assumed is labeled "assumed". Ask: "Is it right as written, or what would you change?" Fix what they name and show it again. A clear yes to that question is the yes; a yes with a change in it is a change.
 5. Save the yes on its own, `{"reviewed": true}`. The run refuses it until your reading and your draft review are recorded. Then run `python3 <skill>/scripts/mentor_run.py check --run <run file>`.
 
 An answer that changes after the yes clears the yes and the draft review. Record your reading, review the draft and show it again.
@@ -120,37 +95,18 @@ The run is complete with any mix of answers: all yes, all undecided, every item 
 
 ### The page
 
-Read `references/page-guide.md`. Write the page file in the person's own folder, beside the run, named for the run: `Mentors/brian-tracy/page-audit-2027-01-08.json`. Nothing of theirs is written outside `Mentors/`. Then make the page with one command, and only with it:
+Two commands, and only these. The first lays the page file out from the run. The second holds it against the run and makes the page.
 
 ```
+python3 <skill>/scripts/mentor_run.py page-json --run <run file> --out Mentors/brian-tracy/page-audit-2027-01-08.json
 python3 <skill>/scripts/mentor_run.py page --run <run file> --page Mentors/brian-tracy/page-audit-2027-01-08.json --out "Mentors/brian-tracy/Zero-Based Audit.html"
 ```
 
-It runs the run check, then the page text check against the run, and only then the page builder. If either prints a FIX line, no page is made. You never run `show_page.py` yourself: it is general and knows nothing about runs or stops.
+Never write or change the page file by hand: `page` refuses a file that is not the run's own layout (`FIX own`). Every line on it is an answer as saved, a fixed heading or a credit line. To change the page, save the changed answer, then review and show the draft again. When `page-json` prints `LOOK headline`, the top line is long: ask the person for a shorter line in their own words and save it, `{"headline": "..."}`. It is reviewed like every other line. If either command prints a FIX line, no page is made. You never run `show_page.py` yourself: it is general and knows nothing about runs or stops. Nothing of theirs is written outside `Mentors/`.
 
-If a page from an earlier audit is there, add its date to its name first ("Zero-Based Audit 2026-10-02.html"), so it is kept.
+If a page from an earlier audit is there, add its date to its name first, so it is kept.
 
-| Part of the page | What goes in it |
-|---|---|
-| `tool` | Zero-Based Audit |
-| `headline` | Their own counts, and the first date when there is one, in fewer than 95 characters. "Two things I would not start again today. The first one ends Monday, January 11." With nothing to do, name the things themselves: "The Tuesday class, the kiln plan and the Friday run: I would start all three again." The page check refuses a headline that holds none of their own words. |
-| `lede` | The next action, in their words |
-| `figures` | At most four, counts of their own answers: "Looked at" (the items worked), then "Would start again", "Would not" and "Undecided" for the ordinary items. An item on trial is counted by its answer. A protected item is counted under "Looked at" only: its answer is shown in its own section and nowhere else. Leave out a figure that would be zero. |
-| `picture` | `shift`, with `"before": "What I looked at"` and `"after": "Where I stand today"`. One row for each item worked, in the order of answer 1, with no `about`. `before` is the item. `after` is, for a yes, "Yes. I would start it again."; for a no or a trial, their decision in their own sentence (`words`); for undecided, "Undecided."; for a protected item, only "Mine to decide, in my own time." If their sentence is longer than 260 characters, ask them for the short form of it. Do not cut it yourself. |
-| `text` section | "My stop-doing list": one line for each no they chose to stop, hand off or shrink, written "- **The item.** Stop." and then where the freed time or money goes, in their words. Leave the section out when there is none. A protected item is never on it. |
-| `text` section | "On trial": for each trial, the item, the minimum result, the date and the agreed action, in their words. Leave the section out when there is no trial. |
-| `moves` section | "First steps out": one row for each first step (`do`, `why`, `by`), the earliest first. `why` is what staying costs, in their words, as answer 4 gave it. Leave `why` out when that question was skipped. Leave `who` out unless the person named someone. Leave the section out when there is no first step. |
-| `text` section | "Mine to decide, in my own time": for each protected item, "**The item.**" and their own answer in their words, then a line "Who I can talk to:" and the `talk_to` words as the run holds them. No cost, no step, no date. Leave the section out when there is no such item. |
-| `text` section | "Parked for another sitting": the parked items by name, one line each. Leave the section out when nothing was parked. |
-| `text` section | "My if-then line": the line as they approved it, then "Done when" and their words, then "What may get in the way:" and their words. With nothing to do, the section is "What comes next": the next action with its day, then "Done when" and their words. |
-| `text` section | "Where this comes from": each card's `Source` line once (`mentor_run.py credits --run <run file>` prints them), then one sentence that names only the parts this page shows, such as: "The choices for a no, the cost of staying, the trial and the if-then line are this tool's own structure." and, last, as written: "This page records your decisions. It is not legal, financial or relationship advice." |
-| `foot` | The next tool that fits, and the program where the idea is taught in full: Brian Tracy's One-Day MBA audio program |
-
-The page check holds two things on every audit page: the sentence "This page records your decisions. It is not legal, financial or relationship advice." (`FIX not-advice`), and, for every protected item, the item with who to talk to (`FIX talk-to`). It holds a protected item to the picture and its own quiet section, whatever any section is titled: its words in any other section, or beside a verdict, a choice, a step or a date anywhere on the page, are refused (`FIX protected`), and a figure that counts its answer is refused (`FIX number`). The run check refuses a next action that is a step out of a protected item (`FIX protected`), and a list of items that is not a list of short lines, each item once (`FIX items`, `FIX twice`, `FIX long`).
-
-What the page never holds: a sentence that tells the reader what they should do about a person, a marriage or money; a cost they did not give; a date they did not choose. A decision appears only in their own words. A part the person skipped is left out, and nothing goes on the page that no question asked for.
-
-In Spanish, the page says the answers and the choices in Spanish (sí, no, sin decidir; parar, delegar, reducir, renegociar, a prueba, sin decidir), the quiet section is "Mío para decidir, a mi tiempo", and the last sentence is "Esta página registra tus decisiones. No es asesoría legal, financiera ni de pareja." The run file keeps the English codes.
+The page shows their own counts as the headline, the next action under it, "Looked at", "Would start again", "Would not" and "Undecided", each item beside where they stand today, "My stop-doing list", "On trial", "First steps out" with what staying costs, "Mine to decide, in my own time" with "Who I can talk to:", "Parked for another sitting", "My if-then line" and "Where this comes from". A protected item is never counted as a yes or a no and is never on the stop-doing list, and the page carries: "This page records your decisions. It is not legal, financial or relationship advice." A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for.
 
 ### After the page
 

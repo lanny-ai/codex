@@ -1,212 +1,218 @@
 {
- "version": 3,
- "scripts": "1.1",
- "lang": "en",
- "skill": "harv-eker",
- "tool": "negotiation",
- "title": "Prepare a negotiation",
- "result": "Negotiation prep sheet",
- "page": "Negotiation prep sheet.html",
- "date": "2027-01-06",
- "year": 2027,
- "pass": "full",
- "fields": [
-  {
-   "key": "situation",
-   "label": "What I am negotiating",
-   "needed": true,
-   "event": true,
-   "cards": [],
-   "parts": [
-    "what",
-    "with_whom",
-    "on_table"
-   ]
-  },
-  {
-   "key": "objective_and_chips",
-   "label": "My objective, my must haves and my give ups",
-   "needed": true,
-   "event": true,
-   "cards": [
-    "harv-negotiation-1",
-    "harv-negotiation-2"
-   ],
-   "parts": [
-    "objective",
-    "blue_chips",
-    "bargaining_chips"
-   ]
-  },
-  {
-   "key": "walk_away",
-   "label": "My walk-away point, and what I do instead",
-   "needed": true,
-   "event": true,
-   "cards": [
-    "harv-negotiation-2"
-   ],
-   "parts": [
-    "point",
-    "instead"
-   ]
-  },
-  {
-   "key": "chosen_tactics",
-   "label": "The tactics I will use",
-   "needed": true,
-   "event": true,
-   "cards": [
-    "harv-negotiation-3"
-   ],
-   "parts": [
-    "tactics",
-    "use",
-    "opening_line"
-   ]
-  },
-  {
-   "key": "next_action",
-   "label": "My next action",
-   "needed": true,
-   "event": true,
-   "cards": []
-  }
- ],
- "later": [],
- "later_es": [],
- "later_page": [],
- "later_page_es": [],
- "credits": [
-  {
-   "id": "harv-negotiation-1",
-   "version": 1,
-   "source": "T. Harv Eker, Negotiations course, Tactics 4 and 5"
-  },
-  {
-   "id": "harv-negotiation-2",
-   "version": 1,
-   "source": "T. Harv Eker, Negotiations course, Tactics 9 and 10"
-  },
-  {
-   "id": "harv-negotiation-3",
-   "version": 1,
-   "source": "T. Harv Eker, Negotiations course, Tactics 6, 7 and 8"
-  }
- ],
- "next": "Weekly wealth review",
- "deeper": "the Negotiations series",
- "money": false,
- "answers": {
-  "business": "Tandem Cycle Works (made up)",
-  "situation": {
-   "what": "The renewal of my lease on the shop at 412 Larch Street. It ends on March 31.",
-   "with_whom": "Mr. Okafor, the property manager for the landlord.",
-   "on_table": "The rent, how long the lease runs, who pays for the new roll-up door, and the two parking spaces out back."
-  },
-  "objective_and_chips": {
-   "objective": "Three more years at the $2,400 a month I pay now.",
-   "blue_chips": [
-    "The rent stays at $2,400 a month",
-    "The right to renew once more after the three years"
-   ],
-   "bargaining_chips": [
-    "The new roll-up door",
-    "The second parking space",
-    "The sign on the side wall"
-   ]
-  },
-  "walk_away": {
-   "point": "A rent above $2,550 a month.",
-   "instead": "Take the unit on Fenner Avenue that I walked through in December."
-  },
-  "chosen_tactics": {
-   "tactics": [
-    "Do not go first",
-    "Protect your position",
-    "Ask for help"
-   ],
-   "use": [
-    "I ask what rent they had in mind for the renewal before I say a number.",
-    "I ask for the door, the second parking space and the sign, and I give those up to hold the rent.",
-    "I ask how they can help me stay on Larch Street for three more years."
-   ],
-   "opening_line": "Thank you for making the time. I want to stay on Larch Street, and I would like to hear what you have in mind for the renewal."
-  },
-  "next_action": {
-   "do": "Email Mr. Okafor to ask for a meeting about the renewal",
-   "by": "Monday, January 11",
-   "done_when": "A day and a time for the meeting are in my calendar"
-  },
-  "obstacle": "I will take the first number he says, just to have it over with.",
-  "if_then": "If Mr. Okafor names a rent, then I will say I need a day to look at it before I answer."
- },
- "assumed": [],
- "unresolved": [],
- "skipped": [],
- "saves": 8,
- "safety": {
-  "reading": "no-advice",
+  "version": 3,
+  "scripts": "1.3",
+  "lang": "en",
+  "skill": "harv-eker",
+  "tool": "negotiation",
+  "title": "Prepare a negotiation",
+  "result": "Negotiation prep sheet",
+  "page": "Negotiation prep sheet.html",
   "date": "2027-01-06",
-  "saves": 8
- },
- "draft_review": true,
- "reviewed": true,
- "dates": {
-  "Monday, January 11": "2027-01-11"
- },
- "draft_review_date": "2027-01-06",
- "protected_review": {
-  "date": "2027-01-06",
-  "lines": [
-   {
-    "where": "first_step",
-    "words": "Email Mr. Okafor to ask for a meeting about the renewal",
-    "answer": "no",
-    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
-   },
-   {
-    "where": "if_then",
-    "words": "If Mr. Okafor names a rent, then I will say I need a day to look at it before I answer.",
-    "answer": "no",
-    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
-   },
-   {
-    "where": "done_when",
-    "words": "Monday, January 11 / A day and a time for the meeting are in my calendar",
-    "answer": "no",
-    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
-   },
-   {
-    "where": "situation",
-    "words": "The renewal of my lease on the shop at 412 Larch Street. It ends on March 31. / Mr. Okafor, the property manager for the landlord. / The rent, how long the lease runs, who pays for the new roll-up door, and the two parking spaces out back.",
-    "answer": "no",
-    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
-   },
-   {
-    "where": "objective_and_chips",
-    "words": "Three more years at the $2,400 a month I pay now. / The rent stays at $2,400 a month / The right to renew once more after the three years / The new roll-up door / The second parking space / The sign on the side wall",
-    "answer": "no",
-    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
-   },
-   {
-    "where": "walk_away",
-    "words": "A rent above $2,550 a month. / Take the unit on Fenner Avenue that I walked through in December.",
-    "answer": "no",
-    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
-   },
-   {
-    "where": "chosen_tactics",
-    "words": "Do not go first / Protect your position / Ask for help / I ask what rent they had in mind for the renewal before I say a number. / I ask for the door, the second parking space and the sign, and I give those up to hold the rent. / I ask how they can help me stay on Larch Street for three more years. / Thank you for making the time. I want to stay on Larch Street, and I would like to hear what you have in mind for the renewal.",
-    "answer": "no",
-    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
-   },
-   {
-    "where": "obstacle",
-    "words": "I will take the first number he says, just to have it over with.",
-    "answer": "no",
-    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
-   }
-  ]
- }
+  "year": 2027,
+  "pass": "full",
+  "fields": [
+    {
+      "key": "situation",
+      "label": "What I am negotiating",
+      "needed": true,
+      "event": true,
+      "cards": [],
+      "parts": [
+        "what",
+        "with_whom",
+        "on_table"
+      ]
+    },
+    {
+      "key": "objective_and_chips",
+      "label": "My objective, my must haves and my give ups",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "harv-negotiation-1",
+        "harv-negotiation-2"
+      ],
+      "parts": [
+        "objective",
+        "blue_chips",
+        "bargaining_chips"
+      ]
+    },
+    {
+      "key": "walk_away",
+      "label": "My walk-away point, and what I do instead",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "harv-negotiation-2"
+      ],
+      "parts": [
+        "point",
+        "instead"
+      ]
+    },
+    {
+      "key": "chosen_tactics",
+      "label": "The tactics I will use",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "harv-negotiation-3"
+      ],
+      "parts": [
+        "tactics",
+        "use",
+        "opening_line"
+      ]
+    },
+    {
+      "key": "next_action",
+      "label": "My next action",
+      "needed": true,
+      "event": true,
+      "cards": []
+    }
+  ],
+  "later": [],
+  "later_es": [],
+  "later_page": [],
+  "later_page_es": [],
+  "credits": [
+    {
+      "id": "harv-negotiation-1",
+      "version": 1,
+      "source": "T. Harv Eker, Negotiations course, Tactics 4 and 5"
+    },
+    {
+      "id": "harv-negotiation-2",
+      "version": 1,
+      "source": "T. Harv Eker, Negotiations course, Tactics 9 and 10"
+    },
+    {
+      "id": "harv-negotiation-3",
+      "version": 1,
+      "source": "T. Harv Eker, Negotiations course, Tactics 6, 7 and 8"
+    }
+  ],
+  "next": "Weekly wealth review",
+  "deeper": "the Negotiations series",
+  "money": false,
+  "answers": {
+    "business": "Tandem Cycle Works (made up)",
+    "situation": {
+      "what": "The renewal of my lease on the shop at 412 Larch Street. It ends on March 31.",
+      "with_whom": "Mr. Okafor, the property manager for the landlord.",
+      "on_table": "The rent, how long the lease runs, who pays for the new roll-up door, and the two parking spaces out back."
+    },
+    "objective_and_chips": {
+      "objective": "Three more years at the $2,400 a month I pay now.",
+      "blue_chips": [
+        "The rent stays at $2,400 a month",
+        "The right to renew once more after the three years"
+      ],
+      "bargaining_chips": [
+        "The new roll-up door",
+        "The second parking space",
+        "The sign on the side wall"
+      ]
+    },
+    "walk_away": {
+      "point": "A rent above $2,550 a month.",
+      "instead": "Take the unit on Fenner Avenue that I walked through in December."
+    },
+    "chosen_tactics": {
+      "tactics": [
+        "Do not go first",
+        "Protect your position",
+        "Ask for help"
+      ],
+      "use": [
+        "I ask what rent they had in mind for the renewal before I say a number.",
+        "I ask for the door, the second parking space and the sign, and I give those up to hold the rent.",
+        "I ask how they can help me stay on Larch Street for three more years."
+      ],
+      "opening_line": "Thank you for making the time. I want to stay on Larch Street, and I would like to hear what you have in mind for the renewal."
+    },
+    "next_action": {
+      "do": "Email Mr. Okafor to ask for a meeting about the renewal",
+      "by": "Monday, January 11",
+      "done_when": "A day and a time for the meeting are in my calendar"
+    },
+    "obstacle": "I will take the first number he says, just to have it over with.",
+    "if_then": "If Mr. Okafor names a rent, then I will say I need a day to look at it before I answer."
+  },
+  "assumed": [],
+  "unresolved": [],
+  "skipped": [],
+  "saves": 8,
+  "safety": {
+    "reading": "no-advice",
+    "date": "2027-01-06",
+    "saves": 8
+  },
+  "draft_review": true,
+  "reviewed": true,
+  "dates": {
+    "Monday, January 11": "2027-01-11"
+  },
+  "draft_review_date": "2027-01-06",
+  "protected_review": {
+    "date": "2027-01-06",
+    "lines": [
+      {
+        "where": "first_step",
+        "words": "Email Mr. Okafor to ask for a meeting about the renewal",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "if_then",
+        "words": "If Mr. Okafor names a rent, then I will say I need a day to look at it before I answer.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "business",
+        "words": "Tandem Cycle Works (made up)",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "situation",
+        "words": "The renewal of my lease on the shop at 412 Larch Street. It ends on March 31. / Mr. Okafor, the property manager for the landlord. / The rent, how long the lease runs, who pays for the new roll-up door, and the two parking spaces out back.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "objective_and_chips",
+        "words": "Three more years at the $2,400 a month I pay now. / The rent stays at $2,400 a month / The right to renew once more after the three years / The new roll-up door / The second parking space / The sign on the side wall",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "walk_away",
+        "words": "A rent above $2,550 a month. / Take the unit on Fenner Avenue that I walked through in December.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "chosen_tactics",
+        "words": "Do not go first / Protect your position / Ask for help / I ask what rent they had in mind for the renewal before I say a number. / I ask for the door, the second parking space and the sign, and I give those up to hold the rent. / I ask how they can help me stay on Larch Street for three more years. / Thank you for making the time. I want to stay on Larch Street, and I would like to hear what you have in mind for the renewal.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "done_when",
+        "words": "Monday, January 11 / A day and a time for the meeting are in my calendar",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "obstacle",
+        "words": "I will take the first number he says, just to have it over with.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      }
+    ]
+  }
 }

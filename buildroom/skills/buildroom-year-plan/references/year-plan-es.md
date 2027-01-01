@@ -55,7 +55,7 @@ Say the count with each: "3 de 27".
 - Antes del dinero: "Los números de dinero vienen solo de ti. Esto no es asesoría de inversión, de impuestos ni legal. Para esas preguntas, habla con un profesional con licencia."
 - El porcentaje de los frascos: "Los porcentajes son la guía de T. Harv Eker, como ejemplo. Las cantidades salen de tu propia cifra." Y el redondeo: "Cada frasco se redondea a dólares enteros, así que puede quedar hasta un dólar arriba o abajo de su parte exacta, y los frascos suman la cantidad repartida."
 - Si no sabe su parte de impuestos: "¿Sabes más o menos qué parte apartas para impuestos?" Si no: "Aquí no se aparta nada para impuestos. Pregúntale a quien te lleva los impuestos cuánto apartar."
-- El borrador: "¿Qué de esto está mal, o no suena como tú?" Y luego: "¿Me das un sí?"
+- El borrador: "¿Está bien así como está escrito, o qué cambiarías?" Un sí claro a esa pregunta es el sí.
 - Cambiar la meta principal: "Cambiar la meta principal significa que te vuelvo a hacer las preguntas 12 a 20 para la nueva. Tus respuestas anteriores quedan guardadas en una copia. ¿Seguimos?"
 - Si cambia el día del primer paso: "Tu frase si-entonces decía otro día. ¿La dejamos así o la cambiamos?"
 

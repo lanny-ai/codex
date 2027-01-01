@@ -188,7 +188,7 @@ Cards: `jc-weekly-review`
 1. Read every answer once more for what the person means, and record your reading.
 2. Write the whole draft in words, in the order of the page. Label anything assumed with the word "assumed". Name any gap or contradiction and let the person resolve it.
 3. Review your own draft against the draft review list in `references/mentor-rules.md`, and repair what fails. Then answer, for every line the person wrote, with a short reason: is this itself a protected decision? The goal, the first step, the if-then line and each step get one answer each, and every other filled answer gets one under `fields`. Write the answers to a file, `{"goal": "no, because ...", "first_step": "no, because ...", "if_then": "no, because ...", "steps": ["no, because ...", "..."], "fields": {"done_when": "no, because ...", "ten_goals": "...", "five_actions": "...", "obstacle": "..."}}` (the command names any field you left out), and record the review with it: `python3 <skill>/scripts/mentor_run.py draft-review --run <run file> --date YYYY-MM-DD --protected-file Mentors/year-plan/words/protected.json`. A yes is refused: that line comes out, goes under `mine` if the person wants it kept, and you ask for another. Once the yes is saved the page can be made.
-4. Show the draft. Ask: "What here is wrong or does not sound like you?" Fix it, then ask for a plain yes.
+4. Show the draft. Ask: "Is it right as written, or what would you change?" Fix what they name and show it again. A clear yes to that question is the yes; a yes with a change in it is a change.
 5. Save the yes on its own: `{"reviewed": true}`. Then `python3 <skill>/scripts/mentor_run.py check --run <run file>`, and repair every FIX line with the person.
 
 An answer that changes after the yes clears the yes and the draft review. Read, review and show it again. When the first step's day changes, show the if-then line again and ask whether it still fits: the check refuses a line that names another day (`FIX if-then`).
@@ -202,7 +202,7 @@ python3 <skill>/scripts/mentor_run.py page-json --run <run file> --out Mentors/y
 python3 <skill>/scripts/mentor_run.py page --run <run file> --page Mentors/year-plan/page-plan-2027.json --out "Mentors/year-plan/My Year Plan 2027.html"
 ```
 
-Change the page file only where a `LOOK headline` line says the goal is too long for the top of the page: cut words to fit, and never add one. The file name carries the plan's year, and the page is written in the tool's own folder. If either check prints a FIX line, no page is made. You never run `show_page.py` yourself.
+Never change the page file by hand: `page` refuses a file that is not the run's own layout (`FIX own`). Where a `LOOK headline` line says the goal is too long for the top of the page, ask the person for a shorter line in their own words and save it, `{"headline": "..."}`. It is reviewed like every other line. The file name carries the plan's year, and the page is written in the tool's own folder. If either check prints a FIX line, no page is made. You never run `show_page.py` yourself.
 
 The page is the person's own plan, in the order they would write it. It prints on two sheets of Letter or A4 paper, dark text on white. Add nothing.
 

@@ -129,7 +129,7 @@ def checks(check, run, labels, write, tmp, staged):
             "# Build Room: Brian Tracy Methods", "## Your Foundation", "## Prerequisites", "## Chat only (lighter)", "## Set up on this computer (once, and again when the scripts change)",
             "## Session Flow", "## Voice & Style Rules", "## What This Skill Does NOT Do", "## When the Session Is Complete", "**Environment:**",
             "If they write in Spanish, the session and the pages are in Spanish.", "references/business-file-protocol.md", "references/business-file-template.md",
-            "I am a guide to Brian Tracy's teaching, not Brian Tracy. I will tell you where each idea comes from.", "What here is wrong or does not sound like you?",
+            "I am a guide to Brian Tracy's teaching, not Brian Tracy. I will tell you where each idea comes from.", "Is it right as written, or what would you change?",
             "If [cue], then I will [action].", "`buildroom_report`", "`handed-off`", "Scripts version: **{}**".format(mentor_text.VERSION))))
         frog_md, audit_md = md["frog-of-the-day.md"], md["zero-based-audit.md"]
         edition = "Say nothing about editions, in the session or on the page."  # qa-m8 L8: no edition sentence on a page, a card note or a spoken line
@@ -196,7 +196,7 @@ def checks(check, run, labels, write, tmp, staged):
             pg = pages[name] = json.loads((ex / "page.json").read_text(encoding="utf-8"))
             titles = [b.get("title") for b in pg["sections"]]
             credit = pg["sections"][-1]["text"]
-            check("example {}: a made-up business, a dated next action, the if-then line and each credit line once".format(name), "(made up)" in pg["business"] and "made-up" in pg["foot"]
+            check("example {}: a made-up business, a dated next action, the if-then line and each credit line once".format(name), "(made up)" in pg["business"] and pg["foot"].startswith("Everything here is in my own words except the headings and the sources.")
                   and re.search(r"\d", erun["answers"]["next_action"]["by"]) and erun["answers"]["if_then"] in json.dumps(pg, ensure_ascii=False) and titles[-2:] == ["My if-then line", "Where this comes from"]
                   and pg["tool"] == erun["title"] and len(pg["headline"]) < 95 and "One-Day MBA audio program" in pg["foot"] and "this tool's own structure" in credit
                   and all(credit.count("- " + src + "\n") == 1 for src in {defs.CREDITS[c_][1] for f in erun["fields"] for c_ in f["cards"]}), titles)
@@ -209,18 +209,18 @@ def checks(check, run, labels, write, tmp, staged):
               and [r_[0] for r_ in sort["rows"]] == [x for k in "ABCDE" for x in fa["sort_ok"][k]] and sort["rows"][0] == [fa["one_task"]["task"], "A, first"]
               and [r_[1][0] for r_ in sort["rows"]] == [k for k in "ABCDE" for _ in fa["sort_ok"][k]] and sorted(r_[0] for r_ in sort["rows"]) == sorted(fa["list"]), sort)
         check("example frog: the task, its time and its payoff lead the page; the size is their last-time answer; the block is their own hours", fa["block"]["start"] in fp["headline"]
-              and fa["block"]["end"] in fp["headline"] and fa["one_task"]["payoff"] in fp["lede"] and list(figs) == ["On my plate", "A tasks", "Days done"]
+              and fa["block"]["end"] in fp["headline"] and fa["one_task"]["payoff"] in fp["lede"] and list(figs) == ["On my plate", "A tasks"]
               and (figs["On my plate"]["value"], figs["A tasks"]["value"]) == (len(fa["list"]), len(fa["sort_ok"]["A"]))
               and fp["picture"]["rows"] == [{"before": fa["size"], "after": "8:30 to 9:45, " + fa["block"]["guard"]}]
               and [b["title"] for b in fp["sections"]] == ["My sort, A to E", "Handed off", "My if-then line", "Where this comes from"]
               and fa["next_action"]["done_when"].lower()[4:] in fp["sections"][2]["text"].lower()
-              and [(m["do"], m["who"]) for m in fp["sections"][1]["moves"]] == [(h["do"], h["who"]) for h in fa["sort_ok"]["handed"]]
+              and fp["sections"][1]["rows"] == [[h["do"], h["who"], h["by"]] for h in fa["sort_ok"]["handed"]]
               and "edition" not in json.dumps(fp).replace("(first edition), chapter", "") and not re.search(r"wake|earl(?:y|ier)|proven|productiv|\d ?(?:percent|%)|An A task", json.dumps(fp), re.I), figs)
 
         def bad_run(name, change):
             r_ = json.loads((EX / name / "run.json").read_text(encoding="utf-8"))
             change(r_["answers"])
-            return labels(run(keeper, "check", "--run", write(tmp / "bt-broken.json", r_))[1])
+            return labels(run(keeper, "check", "--run", write(tmp / "bt-broken.json", kit.judged(r_)))[1])
         check("run: a frog that is not one of the A tasks is refused as 'pick', and a task with no payoff or a block with no end as 'blank'",
               bad_run("frog-estimate", lambda a: a["one_task"].update(task="Lunch with Ray from the lumber yard")) == ["pick"]
               and bad_run("frog-estimate", lambda a: a["one_task"].pop("payoff")) == ["blank"] and bad_run("frog-estimate", lambda a: a["block"].pop("end")) == ["blank"]
@@ -230,10 +230,9 @@ def checks(check, run, labels, write, tmp, staged):
             pg = json.loads((EX / name / "page.json").read_text(encoding="utf-8"))
             change(pg)
             return labels(run(text, "check", write(tmp / "bt-page.json", pg), "--kind", "page", "--run", EX / name / "run.json")[1])
-        check("page: a length of time or an amount the person did not give is refused as 'number', and a frog page with nobody's words as 'generic'",
+        check("page: a length of time or an amount the person did not give is refused as 'number' by the text checker",
               "number" in bad_page("frog-estimate", lambda p: p["picture"]["rows"][0].update(before="The last one took 45 minutes."))
-              and "number" in bad_page("audit-studio", lambda p: p["picture"]["rows"][0].update(before="$400 a month, and not one booking I can trace to it"))
-              and "generic" in bad_page("frog-estimate", lambda p: p.update(headline="Do the most important thing first.", lede="Focus on what matters most today.")))
+              and "number" in bad_page("audit-studio", lambda p: p["picture"]["rows"][0].update(before="$400 a month, and not one booking I can trace to it")))
         c, o = run(btool / "mentor_text.py", "handoff", "--words-file", EX / "frog-estimate" / "handoff.json")
         line = o.splitlines()[0] if o.strip() else ""
         words = json.loads((EX / "frog-estimate" / "handoff.json").read_text(encoding="utf-8"))
@@ -256,7 +255,7 @@ def checks(check, run, labels, write, tmp, staged):
         kept = json.loads((B / "log-frog.json").read_text(encoding="utf-8"))
         check("check-in: a day that was skipped is filled in as not done, and the days done only rise: 1, 2, 3", [c_ for c_, _ in outs] == [0, 0, 0]
               and ["Days done: {}.".format(n_) in o_ for n_, (_, o_) in enumerate(outs, 1)] == [True] * 3 and "Also written down: 2027-01-05 not done." in outs[1][1]
-              and "one neutral question" in outs[1][1] and figs["Days done"]["value"] == 2 and "2027-01-05" in json.dumps(kept)
+              and "one neutral question" in outs[1][1] and "2027-01-05" in json.dumps(kept)
               and not re.search(r"streak|lost|broke|failed|\b0 of\b|Days done: 0", "".join(o_ for _, o_ in outs), re.I), outs)
         c, o = run(btool / "mentor_log.py", "checkin", "--dir", B, "--practice", "frog", "--date", "2027-01-11", "--status", "missed", "--today", "2027-01-11")
         check("check-in: a missed day and a weekend take nothing away", c == 0 and "Days done: 3." in o and not re.search(r"streak|lost|broke|failed", o, re.I), o)

@@ -92,7 +92,7 @@ from mentor_more import AMOUNT, JARS, dollars, jars_rules, jars_said, split_jars
 from mentor_guard import EXIT, JUDGED, LISTS, NEXT_PARTS, STATE, WHY, after_goal, blank, page_words, protected_rules, same_goal, shape_fix  # noqa: E402,F401
 
 VERSION = mt.VERSION
-EXTRA = ("if_then", "obstacle", "next_action", "active_goals", "business", "mine")  # answers every tool may hold beside its own fields
+EXTRA = ("if_then", "obstacle", "next_action", "active_goals", "business", "mine", "headline")  # answers every tool may hold beside its own fields
 SKIP_WORDS = {"skip", "skipped", "skip it", "pass", "i dont know", "dont know", "idk", "not sure yet", "no se", "paso", "saltar"}
 ANSWER_MAX = 4000  # characters in one answer, so a pasted document never becomes an answer
 CLOSED = "This run was closed at a stop. Nothing more is saved to it and no page is made from it."
@@ -353,10 +353,8 @@ def year_rules(run, ans):
 def looks(run):
     """LOOK lines for a run: things to read again with the person that do not stop the page."""
     ans, out = run.get("answers") or {}, []
-    if run.get("version", 1) >= 2 and blank(ans.get("business")):  # nothing on the page may need a field that no question asked for
-        out.append(("business", NO_NAME + " No page is made without it.", "business"))
     if not {"breakthrough", "ten_goals", "lead_goal"} <= {f["key"] for f in run.get("fields") or []}:
-        return out
+        return out + mm.block_look(ans)
     goals = [("breakthrough", ans.get("breakthrough"))] + [("ten_goals {}".format(n), g) for n, g in enumerate(ans.get("ten_goals") if isinstance(ans.get("ten_goals"), list) else [], 1)]
     for where, g in goals:
         when = mt.run_day(run, g, False)[0] if isinstance(g, str) and not blank(g) else None
@@ -433,6 +431,8 @@ def problems(run, path="RUN"):
     if gate and gate[0][2] == "closed":
         return gate
     fix, ans, skipped = [], run.get("answers") or {}, set(run.get("skipped") or [])
+    if run.get("version", 1) >= 2 and blank(ans.get("business")):  # the name at the top is needed from the start: no yes is taken, and no page made, without it
+        fix.append(("business", NO_NAME + " No page is made without it.", "business"))
     for f in open_needed(run):
         fix.append(("blank", "Add an answer; a concise answer is welcome.", f.get("label") or f["key"]))
     for k, v in ans.items():  # the word skip is never an answer, in a part either: a skipped question is recorded as skipped, and the page never prints the word
@@ -478,8 +478,10 @@ def problems(run, path="RUN"):
     for g in mt.stop_goals(run):
         fix.append(("stop-goal", "Word this goal as something to do, in the person's own words, and confirm it.", g[:60]))
     fix += gate
+    if not fix:  # the page this run would make is laid out and held to every page check here, so a yes that is taken is a yes a page can be made from
+        fix += mm.page_fix(run)
     if run.get("reviewed") is not True:
-        fix.append(("review", "Show the draft in words and ask for a plain yes. The yes means the person read it; it is not proof of anything.", "reviewed"))
+        fix.append(("review", 'Show the draft in words and ask: "Is it right as written, or what would you change?" A clear yes to that question is the yes. It means the person read it; it is not proof of anything.', "reviewed"))
     return fix
 
 
@@ -496,6 +498,9 @@ def cmd_start(a):
         return mt.usage("The date given is {}, and this computer's own clock says today is {}. A run is dated today, so nothing was started.".format(mt.plain_date(date, weekday=True), mt.plain_date(now, weekday=True)),
                         "Run start again with --date {}. If the person's own day is different, ask them what today's date is; one day either side of the clock is accepted.".format(now.isoformat()))
     held = mg.own_folder(folder)
+    own = getattr(mentor_defs, "SKILL", "")
+    if not held and own and folder.resolve().parent.name == "Mentors" and not (folder.resolve().name == own or folder.resolve().name.startswith(own + "-")):
+        held = ("This tool keeps its runs in Mentors/{0}, and {1} is another tool's folder, so nothing was started in it.".format(own, folder.resolve().name), "Run start again with --dir Mentors/{}.".format(own))
     if held:
         return mt.usage(*held)
     for d in (folder / "history", folder / "words"):
@@ -600,10 +605,11 @@ def cmd_save(a):
         return mt.usage('The answers file must hold JSON such as {"event": "their words"}: one object, keys in double quotes.', "Write the answer to the file as JSON, then save again. Nothing was saved.")
     if run.get("stopped"):
         return mt.report([("reading", CLOSED, "closed")], [], "Do not go back to this run. A different, purely business topic gets a new run: run start again.")
+    new = mg.clean(new)  # a line break inside one answer is a space, and a character that cannot be printed or that turns the reading order is dropped
     keys = {f["key"] for f in run["fields"]}
     known = keys | set(EXTRA) | set(STATE) | {"clear_plan"}
     fix = [("field", "This tool has no field named {}. Use the keys in the run file. Nothing was saved.".format(mt.one_line(k)[:40]), mt.one_line(k)[:40]) for k in sorted(map(str, new)) if k not in known]
-    fix += shape_fix(run, {k: v for k, v in new.items() if k in known})
+    fix += shape_fix(run, {k: v for k, v in new.items() if k in known}) + mg.name_fix(new)
     if fix:
         return mt.report(fix, [], "Fix the answers file, then save again. Nothing was saved.")
     fix += [("long", "Keep an answer to {} characters. Ask for the short form of it.".format(ANSWER_MAX), where) for where, text in mt.strings(new) if len(text) > ANSWER_MAX]
@@ -652,10 +658,15 @@ def cmd_save(a):
         del run["jars"]
         print("An answer the jar amounts were worked out from changed, so the amounts were cleared. Run jars again before the draft: python3 mentor_run.py jars --run {} --gross yes|no [--tax-pct N] [--give 5|10]".format(a.run))
     was_by = (run["answers"].get("next_action") or {}).get("by") if isinstance(run["answers"].get("next_action"), dict) else None
+    run.pop("day_moved", None)
     if "if_then" in new:
-        run.pop("if_then_stale", None)
+        stale = run.pop("if_then_stale", None)
+        kept = [new["if_then"], was_by] if not stale and new["if_then"] == run["answers"].get("if_then") and "next_action" not in new and mm.day_gap(run) else None  # saved again as it is, after the two days were named
+        run.pop("if_then_kept", None)
+        if kept:
+            run["if_then_kept"] = kept
     elif isinstance(new.get("next_action"), dict) and not blank(was_by) and not blank(run["answers"].get("if_then")) and mt.key(new["next_action"].get("by")) != mt.key(was_by):
-        run["if_then_stale"] = run["day_moved"] = True
+        run["if_then_stale"] = True
     for k, v in new.items():
         if k == "clear_plan":
             continue
@@ -687,6 +698,11 @@ def cmd_save(a):
         (Path(a.run).parent / "history").mkdir(exist_ok=True)
         write(Path(a.run).parent / "history" / (Path(a.run).stem + ".last.json"), run)
     held = said_now(run, changed, new)
+    once = [x for x in held if x[0] == "protected"]
+    held = [x for x in held if x[0] != "protected" or list(x) not in (run.get("protected_said") or [])]  # a backstop hit is said once, then it waits for the draft review
+    if once != [tuple(x) for x in run.get("protected_said") or []]:
+        run["protected_said"] = [list(x) for x in once]
+        write(a.run, run)
     for label, text, where in held + (looks(run) if changed else []):  # said at once, so the next question is the right one
         print("{} {}: {} [{}]".format("FIX" if (label, text, where) in held else "LOOK", label, mt.one_line(text), mt.one_line(where)))
     left, needed = [f.get("label") or f["key"] for f in open_needed(run)], [f for f in asked(run) if f.get("needed") and f["key"] not in set(run.get("skipped") or [])]
@@ -723,6 +739,7 @@ def said_now(run, changed, new=None):
     if set(changed) & {"next_action", "lead_goal", "breakthrough"}:
         out += after_goal(run, ans)
     out += page_words(run, {k: v for k, v in (new or {}).items() if k in changed})
+    out += [x for x in mm.page_fix(run, quick=True) if x[2].split(" > ")[0].split(" ")[0] in changed] + (mg.headline_fix(run) if "headline" in changed else [])
     out += (mm.day_gap(run) if set(changed) & {"next_action", "if_then"} else []) + (mm.block_rules(ans) if set(changed) & {"block", "size"} else [])
     for k in changed:  # a row with a day of its own (a first step out, an ask) is read when it is said, like the first step of a plan
         for n, r in enumerate(mt.rows_in(ans, k), 1):
@@ -834,7 +851,10 @@ def cmd_draft_review(a):
     for line in mt.DRAFT_REVIEW:
         print("- " + line)
     print("Recorded on {}: you went through your draft against these {} lines. This is your own review, written down. It is not proof.".format(date, len(mt.DRAFT_REVIEW)))
-    print('NEXT: Show the draft to the person in words. Ask: "What here is wrong or does not sound like you?" Then ask for a plain yes, and save it on its own: {"reviewed": true}.')
+    run.pop("protected_said", None)
+    write(a.run, run)
+    print('NEXT: ' + mt.tell('Show the draft to the person in words. Ask: "Is it right as written, or what would you change?" Fix what they name and show it again. '
+                             'A clear yes to that question is the yes: save it on its own, {"reviewed": true}. A yes with a change in it is a change.'))
     return 0
 
 
@@ -844,9 +864,7 @@ def cmd_check(a):
     if fix and fix[0][2] == "closed":
         return mt.report(fix, [], "Make no page. Do not go back to this run.")
     return mt.report(fix, looks(run), "Fix each FIX line with the person, save, then check again." if fix else
-                     ("The run is complete. Build the page file from it: python3 mentor_run.py page-json --run {0} --out {1}" if run["skill"] == "year-plan" else
-                      "The run is complete. Write the page file in this tool's own folder, beside the run, then make the page with: "
-                      "python3 mentor_run.py page --run {0} --page PAGE.json --out FILE.html").format(a.run, Path(a.run).with_name("page-" + Path(a.run).name)))
+                     "The run is complete. Build the page file from it: python3 mentor_run.py page-json --run {0} --out {1}".format(a.run, Path(a.run).with_name("page-" + Path(a.run).name)))
 
 
 def own_log(own, page_file):
@@ -913,16 +931,16 @@ def cmd_page(a):
             return mt.report(fix, [], "No page was made." + (" A log page is made from a check-in log and the page file mentor_log.py page-json wrote from it: python3 mentor_log.py page-json "
                                                              "--dir DIR --practice P --out DIR/page-log-P.json" if fix[0][0] in ("own", "log") else " Go back to the run and finish it first."))
     try:
-        fix, look, _ = mt.check_file(a.page, a.run, a.own, "page")
-    except ValueError as err:
-        return mt.usage(str(err), "Write the page file, then run page again. No page was made.")
-    if not fix and a.run and run.get("tool") == "year-plan":  # the plan's page is laid out from the run, so a day, a line or a credit changed by hand is seen
-        mine, own = load(a.page), mg.year_page(run)[0]
-        if {k: v for k, v in mine.items() if k != "headline"} != {k: v for k, v in own.items() if k != "headline"}:
-            fix = [("own", "This page file is not the run's own page. Every line of a plan page comes from the run, so write it again with mentor_run.py page-json and change nothing in it by hand. "
-                    "Only the headline may be cut to fit, never added to.", Path(a.page).name)]
+        fix, look = [], []
+        if a.own:
+            fix, look, _ = mt.check_file(a.page, None, a.own, "page")
+        elif load(a.page) != mm.lay(run)[0]:  # every line of a page comes from the run: a word, a row or a section added or changed by hand is seen, in every tool
+            fix = [("own", "This page file is not the run's own page. Every line of a page comes from the run, so write it again with mentor_run.py page-json and change nothing in it by hand. "
+                    'A different headline is saved in the run, where it is reviewed like every other line: {"headline": "..."}.', Path(a.page).name)]
+    except (ValueError, OSError) as err:
+        return mt.usage(str(err) if isinstance(err, ValueError) and not isinstance(err, Damaged) else "No page file at {}, or it is not JSON.".format(a.page), "Write the page file with page-json, then run page again. No page was made.")
     if fix:
-        return mt.report(fix, look, "Fix each FIX line in the page file, then run page again. No page was made.")
+        return mt.report(fix, look, "Run page-json again, then run page again. No page was made." if a.run else "Fix each FIX line in the page file, then run page again. No page was made.")
     builder = next((p for p in (HERE / "show_page.py", HERE.parent / "look" / "show_page.py") if p.is_file()), None)
     if not builder:
         return mt.usage("show_page.py is not beside this script.", "Set up this tool on this computer again, then run page again. No page was made.")
@@ -982,20 +1000,20 @@ def cmd_finish(a):
 def cmd_page_json(a):
     """Lays the page file out from the run: the fixed parts, the answers as saved and the credit lines."""
     run, out = load(a.run), Path(a.out)
-    if run.get("tool") != "year-plan":
-        return mt.usage("page-json lays out the My Year Plan page. This run is for another tool.", "Write the page file as the tool's own reference says, then run page.")
-    fix = mt.gate(run, a.run) + ([] if run.get("reviewed") is True else [("review", "The person has not read the draft and said yes.", "reviewed")])
+    fix = problems(run, a.run)
+    if fix and fix[0][2] == "closed":
+        return mt.report(fix, [], "Make no page. Do not go back to this run.")
     if out.resolve().parent != Path(a.run).resolve().parent or not mt.re.fullmatch(r"page-[\w.-]+\.json", out.name) or out.is_symlink():
         fix.append(("out", "The page file is written beside the run, named page-<run name>.json, such as page-plan-2027.json.", "--out"))
     if fix:
-        return mt.report(fix, [], "Finish the run first, then run page-json again. Nothing was written.")
-    page, notes = mg.year_page(run)
+        return mt.report(fix, [], "Settle each line above, then run page-json again. Nothing was written.")
+    page, notes = mm.lay(run)
     write(out, page)
     print("Wrote {}. Every line is the run's own: the answers as saved, the fixed headings and the credit lines.".format(out))
     for n in notes:
         print("LOOK headline: " + n)
     print("NEXT: " + mt.tell("{}Then make the page: python3 mentor_run.py page --run {} --page {} --out \"{}\"".format(
-        "Change only what the LOOK line names. " if notes else "Change nothing in it by hand. ", a.run, out, Path(a.run).parent / run.get("page", "page.html"))))
+        "Change nothing in it by hand. ", a.run, out, Path(a.run).parent / run.get("page", "page.html"))))
     return 0
 
 
@@ -1024,7 +1042,7 @@ def cmd_list(a):
             if not p.name.startswith(("log-", "backup-", "undo-", "done-", "page-")):
                 runs.append("{}: this file cannot be read (empty or cut short). Run start for its tool: it moves the file aside, whole, and puts back the last good copy when there is one".format(p.name))
             continue
-        if isinstance(r, dict) and "tool" in r and r.get("answers") and not r.get("stopped"):  # a run closed at a stop, or one with no answer in it, is never listed, so it is never offered
+        if isinstance(r, dict) and "tool" in r and set(r.get("answers") or {}) - {"business"} and not r.get("stopped"):  # a run closed at a stop, or one with no answer but the carried name, is never listed
             runs.append("{}: {}, {}, {}".format(p.name, r.get("title", r["tool"]), r.get("date", ""), ("reviewed" if r.get("reviewed") is True else "open")
                                                    + (", short pass with {} part(s) to finish later".format(len(r.get("later") or [])) if r.get("pass") == "event" and r.get("later") else "")))
     print("\n".join(runs) if runs else "No runs here yet.")

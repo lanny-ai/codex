@@ -88,7 +88,7 @@ Cards: `bt-plan-in-advance`, `bt-night-before-list`
 
 Teach, in your own plain words, close to this:
 
-> Brian Tracy teaches planning every day in advance, on paper: write down everything you have to do before you start on any of it. That is from his live talks of 2024 and 2025. The first edition of his book Eat That Frog! suggests writing the list the night before. Here it is a suggestion and not a rule. Today we start with the list.
+> Brian Tracy teaches planning every day in advance, on paper: write down everything you have to do before you start on any of it. That is from his live talks of 2024 and 2025. His book Eat That Frog! suggests writing the list the night before. Here it is a suggestion and not a rule. Today we start with the list.
 
 Then ask question 1 with its example.
 
@@ -107,7 +107,7 @@ Cards: `bt-consequences`, `bt-abcde`
 
 Teach:
 
-> In his One-Day MBA audio program he gives a plain test for what is important: a task is important when something serious could follow from doing it or from not doing it. His book Eat That Frog! turns that into five letters. A is a must, with serious consequences. B is a should, with mild ones. C would be nice and nothing follows either way. D can be handed to someone else. E can be dropped. His rule is never to work on a B while an A is still open. The letters follow the first edition of the book.
+> In his One-Day MBA audio program he gives a plain test for what is important: a task is important when something serious could follow from doing it or from not doing it. His book Eat That Frog! turns that into five letters. A is a must, with serious consequences. B is a should, with mild ones. C would be nice and nothing follows either way. D can be handed to someone else. E can be dropped. His rule is never to work on a B while an A is still open.
 
 How to make the first sort:
 

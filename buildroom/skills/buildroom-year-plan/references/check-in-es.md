@@ -14,7 +14,7 @@ An honest note, for you and not for the person: no native reader has checked thi
 - Si la tarea quedó muy grande: "¿La partimos en un pedazo más chico para la próxima?"
 - Después de mucho tiempo: "Llevas [n] días cumplidos, y ahí siguen. ¿Seguimos desde hoy?"
 - Sin página todavía: "Todavía no hay página: se hace después del primer día cumplido."
-- Una tarea que es una decisión suya (un tratamiento, un matrimonio, un préstamo, despedir a alguien): "Esa decisión es tuya, a tu tiempo, y es demasiado importante para que una herramienta de planeación opine sobre ella." Y luego: "¿Qué otra tarea ponemos para ese día?"
+- Una tarea que es una decisión suya (un tratamiento, un matrimonio, un préstamo, despedir a alguien): "Esa decisión es tuya, a tu tiempo y con la persona que conoce tu situación, así que no la voy a planear ni voy a opinar sobre ella." Y luego: "¿Qué otra tarea ponemos para ese día?"
 
 ## El repaso semanal
 

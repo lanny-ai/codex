@@ -3,8 +3,8 @@
  "business": "Alder Creek Remodeling (made up)",
  "language": "en",
  "date": "2027-01-07",
- "headline": "8:30 to 9:45, I write the estimate for Mrs. Alvarez's kitchen.",
- "lede": "It is a $14,000 job, and she is getting two other bids this week.",
+ "headline": "8:30 to 9:45: Write the estimate for Mrs. Alvarez's kitchen",
+ "lede": "It is a $14,000 job, and she is getting two other bids this week",
  "tone": "calm",
  "figures": [
   {
@@ -14,11 +14,6 @@
   {
    "label": "A tasks",
    "value": 3
-  },
-  {
-   "label": "Days done",
-   "value": 2,
-   "note": "since January 4"
   }
  ],
  "picture": {
@@ -72,20 +67,25 @@
    ]
   },
   {
-   "block": "moves",
+   "block": "table",
    "title": "Handed off",
-   "moves": [
-    {
-     "do": "Order tile for the Pruitt bathroom",
-     "who": "Marcus",
-     "by": "Thursday, January 7, 2:00"
-    }
+   "columns": [
+    "Task",
+    "To",
+    "By"
+   ],
+   "rows": [
+    [
+     "Order tile for the Pruitt bathroom",
+     "Marcus",
+     "Thursday, January 7, 2:00"
+    ]
    ]
   },
   {
    "block": "text",
    "title": "My if-then line",
-   "text": "If it is 8:30 and I have parked at the shop, then I will leave my phone in the truck and open the Alvarez estimate.\n\nDone when the estimate is in Mrs. Alvarez's inbox.\n\nWhat may get in the way: I will check my phone for the inspector's call and lose the hour."
+   "text": "**Thursday, January 7:** Write and send the estimate for Mrs. Alvarez's kitchen\n\nDone when: The estimate is in Mrs. Alvarez's inbox\n\nIf it is 8:30 and I have parked at the shop, then I will leave my phone in the truck and open the Alvarez estimate.\n\nWhat may get in the way: I will check my phone for the inspector's call and lose the hour."
   },
   {
    "block": "text",
@@ -93,5 +93,5 @@
    "text": "- Brian Tracy, live talks (2024 to 2025), plan every day in advance\n- Brian Tracy, Eat That Frog! (first edition), chapter 2\n- Brian Tracy, One-Day MBA audio program\n- Brian Tracy, Eat That Frog! (first edition), chapter 5\n- Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three\n- Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!\n- Brian Tracy, business seminar recording and One-Day MBA audio program\n\nMy own clearest hours, the honest size from last time and the if-then line are this tool's own structure."
   }
  ],
- "foot": "A made-up business, used as a worked example. Next: the check-in tonight, one line. The idea is taught in full in Brian Tracy's One-Day MBA audio program."
+ "foot": "Everything here is in my own words except the headings and the sources. Next: The Zero-Based Audit when the list was too long for one day; My Year Plan when there is no goal behind the task. The idea is taught in full in Brian Tracy's One-Day MBA audio program."
 }

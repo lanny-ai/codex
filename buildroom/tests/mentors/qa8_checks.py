@@ -15,6 +15,7 @@ EX = HERE / "examples"
 sys.path.insert(0, str(KIT))
 import mentor_guard as mg, mentor_more as mm, mentor_text as mt  # noqa: E402
 import kit  # noqa: E402
+import qa9_checks  # noqa: E402
 
 D = datetime.date
 DAY = D(2027, 1, 1)  # a Friday
@@ -153,7 +154,7 @@ def checks(check, run, labels, write, tmp, skill):
     for name, base, i in (("en", salon, 0), ("es", es, 1)):
         d = tmp / ("imp-" + name) / "Mentors" / "year-plan"
         c, o = run(k, "import", "--dir", d, "--block-file", write(d / "words" / "block.txt", block(base["answers"], i)), "--date", base["date"], "--today", "2027-01-02")
-        rf = sorted(d.glob("*.json"))[0]
+        rf = d / "plan-2027.json"
         read(rf)
         y = save(rf, {"reviewed": True})
         got[name] = (c, y[0], run(k, "check", "--run", rf, "--today", "2027-01-02")[0], load(rf), o)
@@ -230,7 +231,7 @@ def checks(check, run, labels, write, tmp, skill):
     later = run(k, "finish", "--run", rf, "--today", "2027-01-02")  # the short plan becomes the full plan: what was skipped stays skipped
     check("E1: a skip adds to the list of skipped questions, a skipped question is not asked again, in the short plan or when it becomes the full plan, and a skipped part leaves no empty label on the page",
           load(rf)["skipped"] == ["obstacle", "purpose"] and "purpose" not in b[1].split("NEXT:")[1].lower() and y[0] == 0 and pj[0] == 0 and pg
-          and not re.search(r'"(My purpose|Purpose|In the way)"\s*,\s*""|"value": ""|"text": ""', pg) and later[0] == 0 and load(rf)["skipped"] == ["obstacle", "purpose"] and "My purpose" not in later[1] and "skipped in the short pass is never asked again" in ci, (y[1][:300], pj[1][:200], later[1][:600]))
+          and not re.search(r'"(My purpose|Purpose|In the way)"\s*,\s*""|"value": ""|"text": ""', pg) and later[0] == 0 and load(rf)["skipped"] == ["obstacle", "purpose"] and "My purpose" not in later[1] and "skipped in the short pass is never asked again" in text(skill / "references" / "finish-later.md"), (y[1][:300], pj[1][:200], later[1][:600]))
     rf, _ = plan("day")
     read(rf)
     moved = save(rf, {"next_action": dict(salon["answers"]["next_action"], by="Wednesday, January 6")})
@@ -323,3 +324,4 @@ def checks(check, run, labels, write, tmp, skill):
     differ = [(lang, x, got, first(x)) for lang in ("en", "es") for x, got in (page.get(lang) or {}).items() if x in {n for _, n in fx["mentor"] + fx["personas"]} | set(fx["hard"]) and got != first(x)]
     check("N8 and A6: the guide page's own search, in English and in Spanish, puts the same tool first as the connector for every one of those needs, and shows no tool for the words of distress",
           node and len(page.get("en") or {}) > 150 and not page.get("errors") and not differ and not [x for x in fx["other"] if (page.get("en") or {}).get(x) in SKILLS], (differ[:5], page.get("error") or page.get("errors")))
+    qa9_checks.checks(check, run, labels, write, tmp, skill)  # the ninth test pass (qa-m9.md)

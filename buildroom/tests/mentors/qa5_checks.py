@@ -92,7 +92,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     jp, jr = load(EX / "harv-jars-bakery" / "page.json"), EX / "harv-jars-bakery" / "run.json"
     bar, line = json.loads(json.dumps(jp)), json.loads(json.dumps(jp))
     bar["picture"]["bars"][1]["value"] = 455
-    line["sections"][1]["text"] += "\n\nNecessities $2,234 and Give $405 each month."
+    line["sections"][-1]["text"] += "\n\nNecessities $2,234 and Give $405 each month."
     check("B-H1: the page check holds every jar amount on the page against the run: a bar, and a line that names two jars", page_labels(jp, jr) == []
           and "number" in page_labels(bar, jr) and "number" in page_labels(line, jr), page_labels(bar, jr) + page_labels(line, jr))
     yr = EX / "year-plan-full-remodeler" / "run.json"
@@ -180,7 +180,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     hp, hr = load(EX / "harv-habit-bakery" / "page.json"), EX / "harv-habit-bakery" / "run.json"
     np_, nr = load(EX / "harv-negotiation-lease" / "page.json"), EX / "harv-negotiation-lease" / "run.json"
     bare = json.loads(json.dumps(hp).replace(mentor_text.S7, ""))
-    quiet = json.loads(json.dumps(np_).replace("It is not legal advice. A lawyer is the person to read a lease before it is signed.", ""))
+    quiet = json.loads(json.dumps(np_).replace("It is not legal advice. A lawyer is the person to read a lease or a contract before it is signed.", ""))
     check("B-M3, B-M4: a money lesson's page without the money sentence, and a no-advice run's page without the line that names a professional, are refused",
           load(hr)["money"] is True and page_labels(hp, hr) == [] and page_labels(bare, hr) == ["money"] and page_labels(np_, nr) == [] and page_labels(quiet, nr) == ["not-advice"])
     shapes = (("advice", "Put the Financial Freedom jar in a Roth IRA."), ("advice", "An index fund is the place for it."), ("advice", "Pay the credit card first, then the van."),
@@ -191,8 +191,8 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
           all(want in found for want, found in got) and not mentor_text.wording([("lede", "I split the till before I touch the baskets.")], "page")[0]
           and "Your own draft review is the gate" in rules_text and "your review of the draft is the gate" in (skills["harv"] / "references" / "finish.md").read_text(encoding="utf-8"), got)
     fp, fr = load(EX / "frog-estimate" / "page.json"), EX / "frog-estimate" / "run.json"
-    more = json.loads(json.dumps(fp))
-    next(f for f in more["figures"] if f["label"] == "Days done")["value"] = 3
+    more = json.loads(json.dumps(fp))  # a run page carries no figure about the log since the ninth test pass; one added by hand is held against the log
+    more.setdefault("figures", []).append({"label": "Days done", "value": 3})
     check("B-M8: a figure about the log on a run page is held against the log beside the run", page_labels(fp, fr) == [] and page_labels(more, fr) == ["number"]
           and page_labels(dict(hp, lede=hp["lede"] + " Day 9 of 30."), hr) == ["number"])
 

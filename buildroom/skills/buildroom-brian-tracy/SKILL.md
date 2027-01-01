@@ -14,7 +14,7 @@ Two tools live here, and one small daily habit:
 - **The check-in.** One line at the end of the day: done or not, what happened, and tomorrow's hardest important task. It shows the days done. A missed day is written down plainly and takes nothing away.
 - **The Zero-Based Audit.** The things the owner is in: customers, offers, products, people they work with, projects, commitments, expenses. One question for each: would I start this again today? Yes, no and undecided are all answers. Twelve short questions. Question 2 is asked once for each item and questions 3 to 7 repeat for each no, so one sitting works at most five items and parks the others by name. Five items with two nos is about twenty-five short turns, about 25 minutes. Page: "Zero-Based Audit.html".
 
-**Environment:** a terminal on the owner's computer (Claude Code or Codex) with Python 3.9 or later runs the run keeper, the checkers, the check-in log and the page. On Windows, use `py` where these instructions say `python3`. In a chat with no terminal, follow "Chat only" below. Through the Build Room connector, the scripts are saved once with "Set up on this computer".
+**Environment:** a terminal on the owner's computer (Claude Code or Codex) with Python 3.9 or later runs the scripts and makes the page. On Windows, say `py` for `python3`. With no terminal, follow "Chat only" below; through the Build Room connector, see "Set up on this computer".
 
 If they write in Spanish, the session and the pages are in Spanish. The if-then line is then written "Si [señal], entonces voy a [acción]." The run file keeps its short codes in English (`yes`, `no`, `undecided`, `stop`, `hand off`, `shrink`, `renegotiate`, `keep on trial`, `not decided`), and the page says them in Spanish.
 
@@ -65,13 +65,13 @@ Plain chat is a full path. Where no script can run, or in a phone or chat app, s
 
 ## Set up on this computer (once, and again when the scripts change)
 
-Scripts version: **1.2**. Only on the owner's own computer, in Claude Code or Codex. The scripts work together and live in one folder: `buildroom-brian-tracy/scripts/` in the owner's Build Room folder (the folder that holds the Business File), or this skill's own `scripts/` folder when it is installed locally.
+Scripts version: **1.3**. Only on the owner's own computer, in Claude Code or Codex. The scripts live together in one folder: `buildroom-brian-tracy/scripts/` in the owner's Build Room folder (the folder that holds the Business File), or this skill's own `scripts/` folder when it is installed locally.
 
-1. Check first: `python3 <skill>/scripts/mentor_run.py version`. If it prints `1.2`, go on.
+1. Check first: `python3 <skill>/scripts/mentor_run.py version`. If it prints `1.3`, go on.
 2. Otherwise, through the Build Room connector: say "This sets up Brian Tracy Methods on your computer, once. It takes about a minute, and the app may ask your permission to run a few small commands", then run the one set-up command given at the end of this session's instructions, from the owner's Build Room folder. If it stops, do what its last line says.
-3. Where no set-up command is given, save these together with `buildroom_get_file`, never one alone: `mentor_run.py`, `mentor_text.py`, `mentor_guard.py`, `mentor_more.py`, `mentor_cards.py`, `mentor_log.py`, `mentor_defs.py` and `show_page.py`.
+3. Where no set-up command is given, or set-up fails, say so in one sentence and go on in plain chat. Never fetch, paste or copy a script through the chat.
 
-If set-up fails, say so in one sentence and go on in plain chat. Run every script from the folder that holds the Business File. The owner's runs, words and log live in `Mentors/brian-tracy/` beside it, and nothing in that folder is sent anywhere. The owner's words go into a file, never onto a command line. Every script prints FIX lines, LOOK lines and one `NEXT:` line. Follow the NEXT line.
+Run every script from the folder that holds the Business File. The owner's runs, words and log live in `Mentors/brian-tracy/` beside it, and nothing in that folder is sent anywhere. The owner's words go into a file, never onto a command line. Every script prints FIX lines, LOOK lines and one `NEXT:` line to follow.
 
 ## Session Flow
 
@@ -114,11 +114,11 @@ Cards: `bt-zero-based`, `bt-zero-based-areas`, `bt-after-a-no`, `bt-stop-doing`,
 
 ### Phase 4: Review and yes
 
-Read `references/finish.md` and follow "Review and yes": your reading, your draft review with an answer on each line, the draft, then: "What here is wrong or does not sound like you?" and a plain yes, saved on its own.
+Read `references/finish.md` and follow "Review and yes": your reading, your draft review with an answer on each line, the draft, then: "Is it right as written, or what would you change?" A clear yes to that question is the yes, saved on its own.
 
 ### Phase 5: Page, hand-off, Business File offer
 
-`references/finish.md`, "Page, hand-off, Business File offer". Where `buildroom_report` is available, call it first, labels and numbers only. The page is made only with `mentor_run.py page --run <run file> --page <page file> --out "Mentors/brian-tracy/<page name>"`. You never run `show_page.py` yourself. In plain chat the result is given in words.
+`references/finish.md`, "Page, hand-off, Business File offer". Where `buildroom_report` is available, call it first, labels and numbers only. The page file is laid out from the run by `mentor_run.py page-json`, never by hand, and the page is made only with `mentor_run.py page --run <run file> --page <page file> --out "Mentors/brian-tracy/<page name>"`. You never run `show_page.py` yourself. In plain chat the result is given in words.
 
 ## Voice & Style Rules
 

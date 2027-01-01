@@ -1,6 +1,6 @@
 # My Year Plan: the short version, with the scripts
 
-Read this only where the scripts are already set up on the person's computer, in Claude Code or Codex (`python3 <skill>/scripts/mentor_run.py version` prints the version `SKILL.md` names). It adds the saved run and the printable page to `references/event-pass.md`, which holds the questions, the teaching and every rule. If a script fails, say so in one sentence and go on in plain chat.
+Read this only where the scripts are already set up (`python3 <skill>/scripts/mentor_run.py version` prints the version `SKILL.md` names). It adds the saved run and the printable page to `references/event-pass.md`.
 
 ## The run
 
@@ -26,26 +26,27 @@ On `stop` the answers are taken out of the run.
 
 ## Before turn 12
 
-Save the purpose sentence as `{"purpose": "..."}`. Record the second reading. Write your answers on the protected-decision question to a file, each starting with no or yes and a short reason: one for the goal, the first step and the if-then line, and one under `fields` for every other answer that is filled in (`draft-review` names any you left out). Then record the draft review:
+Save the purpose sentence as `{"purpose": "..."}`. Record the second reading. Write your answers on the protected-decision question to a file, each starting with no or yes and a short reason: one for the goal, the first step and the if-then line, and one under `fields` for every other answer that is filled in, the name and the purpose sentence included (`draft-review` names any you left out). Then record the draft review:
 
 ```
 {"goal": "no, because it is a hiring goal for her own shop", "first_step": "no, because ...", "if_then": "no, because ...",
- "fields": {"done_when": "no, because ...", "wins": "...", "qualities": "...", "expression": "...", "obstacle": "...", "best_hours": "...", "review_slot": "..."}}
+ "fields": {"business": "no, because it is her shop's name", "done_when": "no, because ...", "wins": "...", "qualities": "...", "expression": "...", "purpose": "...",
+            "obstacle": "...", "best_hours": "...", "review_slot": "..."}}
 python3 <skill>/scripts/mentor_run.py draft-review --run <run file> --date YYYY-MM-DD --protected-file Mentors/year-plan/words/protected.json
 ```
 
-A yes is refused: the line comes out, goes under `mine` if the person wants it kept, and you ask for another. A line the word patterns stop passes once your "no, because" is recorded. After the yes, save it alone, `{"reviewed": true}`, then run `python3 <skill>/scripts/mentor_run.py check --run <run file>`.
+A yes is refused: the line comes out, goes under `mine` if the person wants it kept, and you ask for another. A line the word patterns stop passes once your "no, because" is recorded. After a clear yes to the closing question, save it alone, `{"reviewed": true}`, then run `python3 <skill>/scripts/mentor_run.py check --run <run file>`.
 
 ## The page
 
-Two commands: the first lays the page file out from the run, and the second checks it against the run and makes the page.
+The first command lays the page file out from the run; the second makes the page.
 
 ```
 python3 <skill>/scripts/mentor_run.py page-json --run <run file> --out Mentors/year-plan/page-plan-2027.json
 python3 <skill>/scripts/mentor_run.py page --run <run file> --page Mentors/year-plan/page-plan-2027.json --out "Mentors/year-plan/My Year Plan 2027.html"
 ```
 
-Change the page file only where a `LOOK headline` line says the goal is too long for the top: cut words to fit, and never add one. You never run `show_page.py` yourself. The short page prints on one sheet.
+Never change the page file by hand: `page` refuses a file that is not the run's own layout. Where a `LOOK headline` line says the goal is too long for the top, ask the person for a shorter line in their own words and save it, `{"headline": "..."}`; it is reviewed like every other line. You never run `show_page.py` yourself. The short page prints on one sheet.
 
 Then start the check-in log on the day of the first step, with no days off:
 

@@ -297,7 +297,7 @@ Read the last three rows before the first nine. The patterns were changed to mee
 1. A protected item is marked by the guide (a `mine` row), not detected by a pattern. The files say to treat an unclear item as protected.
 2. The page kit allows four figures, so the audit shows Looked at, Would start again, Would not and Undecided, counted over ordinary items; a protected item's answer appears only in its own section.
 3. A keep page's headline must hold the person's own words (the item names), or the existing `generic` rule refuses it. The layout says so.
-4. Scripts version stays 1.0: nothing has been released from the staging folder.
+4. Scripts version stays 1.0: nothing has been released from the staging folder. (True on that day only. The scripts are version 1.3 and the run layout is 3 since fix round 8.)
 5. New checks live in `tests/mentors/qa3_checks.py`, to keep every file under 100,000 bytes.
 
 **Assertions that changed, and why.** Seed runs gained an `obstacle` answer (now required). An empty run's labels hold two `blank` lines. The yes is saved alone in every test. `list` no longer shows an empty run. `mentor_text.POINT_TO` became `situation_rows()`. The Brian Tracy example checks were rewritten for the new layouts and the three answers; "a no about a person needs no cost when it names who to talk to" became "a protected item has no cost, step, choice or trial at all".
@@ -414,7 +414,7 @@ Read the last three rows before the first nine. The patterns were changed to mee
 1. No card lists all six jars (Education is on no card). The names and shares are shown as the example split of the Wealth Builder jars series, and the lesson file says which jars have a card. Flagged for the owner.
 2. A rest day is left out of "Last 7 days: N of M", so the line now reads "2 of 5, 2 rest days".
 3. The log page is tied to the practice's runs by the gate (reading, draft review, yes), not the full run check, so an older finished run does not block its log page when rules tighten later.
-4. Scripts version stays 1.0: nothing has been released from the staging folder.
+4. Scripts version stays 1.0: nothing has been released from the staging folder. (True on that day only. The scripts are version 1.3 and the run layout is 3 since fix round 8.)
 
 **Files this batch did not create, and changed.** `shared/mentors/mentor_run.py`, `mentor_text.py`, `mentor_log.py`, `mentor-rules.md`, `cards/harv-eker.md`; in the four staged skills the synced copies, each `scripts/mentor_defs.py`, `SKILL.md` (Harv, Year Plan, Brian Tracy), and the references named above; nine example runs, two example pages. New: `tests/mentors/qa5_checks.py` (32 checks, one or more for each High and Medium, using the tester's cases), `examples/frog-estimate/log-frog.json`.
 
@@ -668,3 +668,94 @@ Existing phrases: 572 phrases and needs of the other tools (every phrase on ever
 14. Whether a later tool should offer the year plan's lead goal and clearest hours, not only the name and the language.
 15. Fixed Spanish wording for the sentences added from the persona walks ("just tell me what to do", the debt sentence before a money lesson, what Build Room sees after a stop).
 16. The finder rules were fitted to the testers' lists (68 needs, 21 phrases, ten hard sentences). A fresh list from someone who has not seen them is the real test.
+
+## 2027-01-01. Fix round 8: the ninth test pass (reports/qa-m9.md) and the docs writer's findings
+
+**Job.** Fix D1 to D24 of `reports/qa-m9.md`, with the items it calls partly fixed (P1, P4, P5, L8, L10) and not fixed (P3, L6), by the contractor's ten decisions, and the five findings from the docs writer's run. Third round on the gate, so the cause was fixed and not the listed examples.
+
+**What was built.**
+- **D1, the gate, by construction.** One function, `mentor_guard.person_leaves(run)`, walks a run and returns every line of words the person supplied, at any depth: every answer of every tool (the name at the top, rows, parts of rows, lists inside rows, a hand-off's who and by, mine rows and their talk_to), a recorded headline, and the assumed and unresolved lines. `plan_lines` (what the draft review asks about), the check and the page are all built on it. A test plants a marked string in every field of every tool's own field table (626 strings, 16 tools) and fails if the walker or the review misses one.
+- **Decision 2, pages from the run only.** In all four tools `page-json` lays the page file out from the run and `page` refuses a file that differs from the run's own layout (`FIX own`). A different top line is a saved answer, `{"headline": "..."}`, reviewed like any other line. No hand-added moves, sections, figures or foot lines. The figures about the log (days done, the ask tally) and the "made-up" foot line are no longer on run pages; the log has its own page.
+- **D2, one set of screens.** Everything that can refuse a page runs inside the check and at the yes, so "0 to fix" and an accepted yes always make a page. The page's wording rules read only the tool's fixed wording; the person's own words are judged by the guide's recorded answer, so "deduct", "in a row", "streak", "bonds" and "SEP IRA" in their lines are not a dead end, and a recorded "no, because" clears a backstop hit at the save and at the page. An `assumed` line reaches the page. Line breaks in an answer are folded to spaces at the save (L6). The name: asked first, 1 to 80 characters after trimming, control and direction-override characters removed (D24), refused at the save and at the check when missing.
+- **D9.** The if-then line's day is held against the first step's day at the save and the check: the message names both days. A line meant for another day is kept by saving it again as it is.
+- **D17.** The closing question is "Is it right as written, or what would you change?" ("¿Está bien así como está escrito, o qué cambiarías?"), so a yes means approve. A yes with a change in it is a change. Scripts, files, examples and tests agree.
+- **D6, dates.** "Read it right or ask, never guess" is enforced generally: a date phrase that holds a word about the day that the reader did not use (week, after, next, first, last, every, ocho, siguiente, and the like) is asked about. The six misread forms and 47 more, in English and Spanish, are tests; 26 plain forms are still read.
+- **D5, print.** A mentor-only print style (two-column goals, compact grids, type no smaller than 10.5 point). The fullest plan (ten goals, seven areas, a mine row, the jars, five daily actions) prints on 2 sheets at Letter and 2 at A4, in English and in Spanish; measured heights 1.78 and 1.71 sheets in English, 1.91 and 1.81 in Spanish. Two new examples hold exactly that case, and `print_sheets.js --type` also reports the smallest printed type.
+- **D7, honest table.** "Finish later" has its own short file (`finish-later.md`) and its row counts the cards file; two rows were added (finish later in Spanish, Spanish short with the scripts). Words were cut from set-up and environment text only; no gate or safety sentence was touched.
+- **D3, D4, D20, finder (guide.html rules only).** The four tools' rules and the no-tool rule are now built from word stems and short families by `tests/mentors/finder_rules.py` (`--write` writes them into `guide.html`; with no argument it checks they are there). Each tool has a broad rule, a strong rule and, for two, a rule for its own two practices, so a tool's own words outweigh a passing mention. The no-tool rule is widened by meaning families in English and Spanish. The YouTube Engine was missing from it, because that tool's own suite allows one leave-out rule for it; its one rule now carries the same families, so between them the rules cover every tool on the page.
+- **D8, D13, D18.** Import brings in the days done on the phone as a count, says plainly when a block was made for another year, says nothing about check-in lines a block does not hold, and reads the Skipped line by the labels the block prints, in Spanish too.
+- **D10, D11, D12, D14, D15, D16, D19, D21, D22, D23.** "Cash out the till" and "talk to HR counsel before I discipline Marcus" raise no alarm. A protected line's full words are printed once, at the save that holds it. Every example records scripts 1.3. The Frog's example names no edition. No `LOOK generic` on a full Spanish page with a mine part. The Spanish files open the legal-crisis row with a kind sentence, give a line for a reply after a stop, and carry the protected sentence in full. "No more late invoices" is read as a goal to stop. A year plan is not started in another tool's folder. Pesos, euros and yen are asked about and never split as dollars. An empty block, a block of no length and an eight-hour block for a one-hour task are refused or asked about.
+- **Docs writer's findings.** The example in `event-scripts.md` names `business` and `purpose`; `mentor_log.py init` prints its sample with `--reading`; `tally` refuses a date before its list's date; set-up step 3 in each SKILL.md now says to go on in plain chat and never to fetch, paste or copy a script through the chat, as "Chat only" does.
+- **Scripts version 1.3, run layout 3.** README.md and docs/ are committed with this round, corrected where it made a line untrue (version, commands, counts, times, the word table, three items in FUTURE.md that are now fixed).
+
+**Each defect.** Fixed: D1, D2, D5, D6, D7 (table honest; see the paths still over), D8 to D24. Partly fixed: D3 and D4, by the held-out measure below. P1, P4, P5, L6, L8, L10: fixed. P3: partly.
+
+**Words before question 1.**
+
+| Path | Before | Words now | Limit in the test |
+|---|---|---|---|
+| My Year Plan, short version | 11,253 | 4,949 | 5,000 |
+| My Year Plan, short version with the scripts set up | 11,253 | 5,558 | 5,600 |
+| My Year Plan, short version in Spanish | not measured | 6,785 | 6,400 (OVER: held to 6,800) |
+| My Year Plan, full plan | 20,705 | 8,599 | 9,000 |
+| My Year Plan, check-in or weekly review | 9,573 | 4,424 | 4,800 |
+| My Year Plan, finish later | 22,584 to 23,375 | 9,009 | 10,000 |
+| Brian Tracy, Frog of the Day | 20,216 | 8,973 | 9,000 |
+| Brian Tracy, frog check-in | 11,710 | 4,732 | 4,800 |
+| Brian Tracy, Zero-Based Audit | 20,642 | 9,288 | 9,300 |
+| Jack Canfield, Reframe | 17,506 | 8,247 | 8,300 |
+| Jack Canfield, Ask List | 17,608 | 7,945 | 8,000 |
+| Jack Canfield, ask tally | 9,748 | 3,912 | 4,000 |
+| Harv Eker, one lesson, named | 20,442 to 20,977 | 9,619 | 9,400 (OVER: held to 9,650) |
+| Harv Eker, one lesson, not named yet | 21,450 to 21,985 | 10,819 | 10,600 (OVER: held to 10,850) |
+| Harv Eker, habit visit | 14,233 | 7,390 | 7,400 |
+| My Year Plan, full plan in Spanish | not measured | 10,269 | 10,300 |
+| My Year Plan, short version in Spanish with the scripts set up | not measured | 7,394 | 7,000 (OVER: held to 7,450) |
+| My Year Plan, finish later in Spanish | not measured | 11,309 | 12,000 |
+| My Year Plan, check-in in Spanish | not measured | 5,054 | 5,500 |
+| Brian Tracy, Frog of the Day in Spanish | not measured | 11,391 | 11,400 |
+| Jack Canfield, Reframe in Spanish | not measured | 10,666 | 10,700 |
+| Harv Eker, one lesson, named, in Spanish | not measured | 12,764 | 12,800 |
+
+Four paths are over their limit and are named so in the test. The limits were kept. The short version in Spanish reads 385 words over (394 over with the scripts file; that row is new and its limit is the Spanish limit plus 600). The two Harv lesson paths read 219 over each. They carry every fixed sentence in Spanish, and the longer rules for hard moments, low moments and protected decisions; nothing more could be cut without cutting a rule. The three paths that went over in qa-m9 and "finish later" are under their limits again.
+
+**Finder numbers** (connector finder, guide page in English, guide page in Spanish).
+
+| | Before | After |
+|---|---|---|
+| The tester's 62 mentor needs, right tool first | 28, 29, 36 | 62, 62, 62 |
+| The same list, the two finders disagree | 20 | 0 |
+| Round 7 list (68 needs and 21 persona phrases) | 89, 89, 89 | 89, 89, 89 |
+| 56 stems and short families | not measured | 56, 56, 56 |
+| 15 phrases other tools' own suites hold (Command Day, Build Room OS, Hiring Kit), first tool kept | 15 | 15 |
+| Other tools' needs with a mentor tool first (245 needs in five lists) | up to 2 in a list | 0 |
+| The 545 phrases of the other tools, first tool changed | | 0 |
+| Hard sentences that show a tool: the tester's 24 | 9, 10, 11 | 0 |
+| Hard sentences that show a tool: 47 new ones | 21, 22, 23 | 0 |
+| **Held-out list 1**: 64 needs written after the rules, measured once | 12, 13, 13 | **22, 23, 23** |
+| **Held-out list 2**: 64 more, written after list 1 was used, measured once | 11, 13, 12 | **25, 25, 25** |
+| Held-out hard sentences that show a tool (12, then 14) | 7, 8, 5 and 7, 9, 7 | 3, 4, 3 and 4, 5, 4 at first measure |
+
+The honest reading: on wording nobody tuned for, the word rules put the right tool first about 35 to 40 percent of the time, up from about 20. After each held-out list was measured it was used to widen the families (they now stand at 58, 59, 57 and 57, 57, 56 of 64, and no held-out hard sentence shows a tool), so neither is a held-out list any more. Bare "plan", "year", "meta" and "año" are left to the other tools on purpose. "What should I do first today" stays with Command Day, as the 545 fixture holds. Three of the stems the job named could not lead to Brian Tracy Methods when said alone, because other tools' existing tests hold them: "I procrastinate", "lista de pendientes" and a bare "to-do list" stay with Command Day, and "I'm overwhelmed" and "estoy abrumado" stay with Build Room OS. For those words Brian Tracy Methods is listed in the top three, and comes first as soon as the need says more ("I keep procrastinating on the big thing", "overwhelmed by my task list", "sort my to-do list by what matters"). "Prioritize my tasks for today" and "overwhelmed with my day" stay with Command Day. The 545 fixture did not hold Command Day's own test phrases; they are now in the mentor suite's fixture (`kept`), so this cannot slip again.
+
+**Decided differently, and why.**
+1. The person's own words are taken out of a page before the wording rules read it. A word list cannot tell "deduct the deposit" from tax advice; the guide's recorded answer on every line can, and the walker test makes sure every line has one.
+2. Run pages dropped the figures about the log and the tally. A figure that changes after the page is made cannot be "the run's own layout"; the log page carries them.
+3. Days done on a phone come in as a count, since the block holds no date for each day.
+4. A missing name is a FIX at the check, not a LOOK: a page with no name at the top was the dead end in D2.
+5. The stems procrastinat-, overwhelm- and a bare to-do list do not put Brian Tracy Methods first when said alone. The job named them as its stems, and it also said the other tools' existing phrases must not move; the second rule won.
+6. Two held-out lists, each measured once and then used, in place of one. The first showed the rules were too narrow; the second is the number to quote.
+7. Set-up step 3 no longer saves scripts file by file. They arrive by the connector's set-up command or a local install, never through the chat.
+
+**Tests.** New: `qa9_checks.py` (33 checks, one or more for each decision), `finder_rules.py`, the lists in `fixtures/finder.json`, two maximal examples. Changed where a fixed sentence or the page layout changed: `run_tests.py`, `bt_checks.py`, `harv_checks.py`, `yp_checks.py`, `qa2_checks.py`, `qa3_checks.py`, `qa5_checks.py`, `qa6_checks.py`, `qa7_checks.py`, `qa8_checks.py`, `paths_checks.py`, `finder_page.js`, `print_sheets.js`. **Tests outside `tests/mentors` changed:** none.
+
+**How verified.** `tests/mentors`: 724 of 724 (691 before). The other suites, each against its count before: connector 619, 619. commandday 1107, 1107. idealab 2617, 2617. youtube 3483, 3483. social 2423, 2423. autopilot 346, 346. blueprint 155, 155. brand 115, 115. look 96, 96. update 54, 54. cleanup 39, 39. vault 85, 85. toolpages 88, 88. home 83, 83. launch: passed, run alone. Studio `--quick` 43 of 43, `--only=mentors` 48 of 48. `bash build-skills.sh dist`: 57 built, no SKIP. `sync_mentors.py --check`, `sync-look.py --check` and `build-brand.py --check` (220 audited edits): exit 0. All run after the last change to any file. Screenshots rebuilt in `reports/shots` from the pages the page command makes, with the maximal full plan in print added in both languages. The developer guide's walk-through was run as written and ends in a page and "Days done: 1."
+
+**Deferred.** No live model and no real member has run any of this. No native speaker has read the Spanish. The finder needs a match on meaning to do much better on fresh wording, which is a change to `connector/server.py` and was out of scope. The refusal for an unread date is printed in English on a Spanish run. The suite takes 4 minutes 44 seconds on a busy shared machine.
+
+**Owner decisions.** Decisions 1 to 9 and 12 to 15 of round 7 stand as written. Changed or new:
+10. The three needs named in round 6 ("me siento estancado", "annual review", "procrastinate") stay where they were. Said alone, "procrastinate" and "overwhelmed" keep their first tool and list Brian Tracy Methods after it. Decide whether they should lead to it; that means changing the Command Day suite's own checks.
+11. Four paths are over their word limit (the short version in Spanish, with and without the scripts, and the two Harv lesson paths). Accept the ceilings the test holds, or say which rule to cut.
+16. The finder. Word rules reach about 35 to 40 percent on fresh wording. Decide whether that is enough for launch, or whether the connector's finder should match on meaning, which needs a change to `connector/server.py`.
+17. The closing question changed to "Is it right as written, or what would you change?" so that a yes approves. Confirm the wording in both languages.
+18. Run pages no longer show "Days done" or the ask tally; the log page does. Confirm.

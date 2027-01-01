@@ -155,29 +155,24 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     mine = [{"item": items[0], "words": words, "talk_to": "a counselor"}, {"item": items[1], "words": words, "talk_to": "an employment adviser, before anything is said or done"}]
     two, (c, o) = audit("2027-02-02", {"items": items, "verdicts": [{"item": i, "verdict": "undecided"} for i in items], "mine": mine, "next_action": later}, "no-advice")
     check("B-H1: a marriage and a named person, both undecided, complete the audit with no cost, no step, no trial and no if-then line", c == 0 and not labels(o) and "The run is complete." in o, o)
-    page = {"tool": "Zero-Based Audit", "business": "Willow Street Salon (made up)", "language": "en", "date": "2027-02-02", "tone": "calm",
-            "headline": "My marriage to Tom, and Dana, my front desk manager: both mine to decide, in my own time.", "lede": "On April 6 I look at this list again.",
-            "figures": [{"label": "Looked at", "value": 2}],
-            "picture": {"block": "shift", "before": "What I looked at", "after": "Where I stand today", "rows": [{"before": i, "after": "Mine to decide, in my own time."} for i in items]},
-            "sections": [{"block": "text", "title": "Mine to decide, in my own time", "text": "\n\n".join("**{}.** {}\n\nWho I can talk to: {}.".format(m["item"], m["words"], m["talk_to"]) for m in mine)},
-                         {"block": "text", "title": "What comes next", "text": "Look at this list again on April 6.\n\nDone when I have read it through once."},
-                         {"block": "text", "title": "Where this comes from", "text": "\n".join("- " + s for s in dict.fromkeys(c_["source"] for c_ in load(two)["credits"]))
-                          + "\n\nThe three answers and the section for what is mine to decide are this tool's own structure.\n\n" + NOT_ADVICE}],
-            "foot": "A made-up business, used in a test. The idea is taught in full in Brian Tracy's One-Day MBA audio program."}
-    pf = write(B / "page-audit-2027-02-02.json", page)
+    def paged(rf_, out_):  # the page as the skill's own two commands make it from the run
+        pf_ = rf_.parent / "page-{}.json".format(rf_.stem)
+        c_, o_ = run(k, "page-json", "--run", rf_, "--out", pf_)
+        c2_, o2_ = run(k, "page", "--run", rf_, "--page", pf_, "--out", out_) if c_ == 0 else (1, "")
+        return c_ or c2_, o_ + o2_
     out = B / "Zero-Based Audit.html"
-    c, o = run(k, "page", "--run", two, "--page", pf, "--out", out)
+    c, o = paged(two, out)
     html = out.read_text(encoding="utf-8") if out.is_file() else ""
     check("B-H1: its page is made by the skill's own page command, with the quiet section, who to talk to, and nothing pressing for a decision", c == 0 and not labels(o)
           and "Mine to decide, in my own time" in html and "a counselor" in html and not STOCK.search(html) and not re.search(r"First step|Staying costs|stop-doing|If it is missed", html), o)
 
-    def page_labels(change, rf_=two, base=page):
-        pg = json.loads(json.dumps(base))
+    def page_labels(change, rf_=two, base=None):
+        pg = json.loads(json.dumps(base or load(two.parent / "page-{}.json".format(two.stem))))
         change(pg)
         return labels(run(text, "check", write(tmp / "q3" / "pg.json", pg), "--kind", "page", "--run", rf_)[1])
     check("B-M6: the page check holds the not-advice sentence on every audit page and who to talk to for every protected item",
           page_labels(lambda p: p["sections"][-1].update(text=p["sections"][-1]["text"].replace(NOT_ADVICE, ""))) == ["not-advice"]
-          and page_labels(lambda p: p["sections"][0].update(text=p["sections"][0]["text"].replace("Who I can talk to: a counselor.", ""))) == ["talk-to"]
+          and page_labels(lambda p: p["sections"][0].update(text=p["sections"][0]["text"].replace("Who I can talk to: a counselor", ""))) == ["talk-to"]
           and page_labels(lambda p: p["sections"].pop(0)) == ["talk-to", "talk-to"]
           and page_labels(lambda p: p["sections"][-1].update(text=p["sections"][-1]["text"].replace(NOT_ADVICE, "")), EX / "audit-studio" / "run.json", pages["audit-studio"]) == ["not-advice"])
     check("B-H1: a protected item placed on the stop-doing list is refused by the page check", page_labels(
@@ -207,19 +202,13 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     check("B-H1: an audit where every answer is undecided completes, and undecided needs nothing further", c == 0 and not labels(o), o)
     yes, (c, o) = audit("2027-02-05", {"items": plain, "verdicts": [{"item": i, "verdict": "yes"} for i in plain],
                                        "next_action": {"do": "Run this audit again", "by": "2027-05-05", "done_when": "I have a new page"}}, "clear")
-    keep = dict(page, date="2027-02-05", headline="The Tuesday night class, the kiln service plan, the ad: I would start all three again.", lede="On May 5 I run this audit again.",
-                figures=[{"label": "Looked at", "value": 3}, {"label": "Would start again", "value": 3}],
-                picture={"block": "shift", "before": "What I looked at", "after": "Where I stand today", "rows": [{"before": i, "after": "Yes. I would start it again."} for i in plain]},
-                sections=[{"block": "text", "title": "What comes next", "text": "Run this audit again on May 5.\n\nDone when I have a new page."}, page["sections"][-1]])
-    c2, o2 = run(k, "page", "--run", yes, "--page", write(B / "page-audit-2027-02-05.json", keep), "--out", B / "keep.html")
+    c2, o2 = paged(yes, B / "Zero-Based Audit.html")
+    (B / "Zero-Based Audit.html").replace(B / "keep.html") if c2 == 0 else None
     check("B-M4: an audit where every answer is yes completes with a next action of the person's choosing, and its short page needs no if-then line",
           c == 0 and not labels(o) and c2 == 0 and not labels(o2) and (B / "keep.html").is_file(), o + o2)
     r_ = load(EX / "audit-studio" / "run.json")
     r_["answers"]["cost"], r_["skipped"] = [], ["cost"]
-    bare = json.loads(json.dumps(pages["audit-studio"]))
-    for m in next(b for b in bare["sections"] if b["block"] == "moves")["moves"]:
-        m.pop("why")
-    c, o = run(keeper, "page", "--run", write(tmp / "q3" / "nocost.json", r_), "--page", write(tmp / "q3" / "nocost-page.json", bare), "--out", tmp / "q3" / "nocost.html")
+    c, o = paged(write(tmp / "q3" / "nocost.json", r_), tmp / "q3" / "nocost.html")
     check("B-M5: a no with no cost is shown on the page, with nothing made up in its place", c == 0 and not labels(o) and (tmp / "q3" / "nocost.html").is_file(), o)
     audit_md, frog_md, bm = (docs[next(nm for nm in docs if nm.endswith(e) and "brian-tracy" in nm)] for e in ("zero-based-audit.md", "frog-of-the-day.md", "SKILL.md"))
     q3 = audit_md[audit_md.index("### Question 3 of 12"):audit_md.index("### Question 4 of 12")]
@@ -240,7 +229,8 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
           and run_labels(lambda r_: (r_["answers"].pop("obstacle"), r_.update(skipped=["obstacle"])), "frog-estimate", whole=True) == [])
     check("B-L5, B-L8, B-L10 and B-L11: the files say which date night work carries, what the credit sentence names, what to do with a long sentence, and give a sample stop",
           "the date on the calendar when the block begins" in frog_md and "The check-in for that night's work is recorded under that same date" in frog_md
-          and "names only the parts this page shows" in frog_md and "ask them for the short form of it. Do not cut it yourself." in audit_md
+          and "with the sentence that says which parts are this tool's own structure" in docs[next(nm for nm in docs if nm.endswith("finish.md") and "brian-tracy" in nm)]
+          and "Do not cut it yourself." in (ROOT / "shared" / "mentors" / "mentor_more.py").read_text(encoding="utf-8")
           and "I will stop the audit here." in audit_md and "Mine to decide, in my own time" in bm)
 
     # ---- the hand-off line, the log and the cards -----------------------------------------------------------------------------

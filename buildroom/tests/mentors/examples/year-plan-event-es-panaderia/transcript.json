@@ -129,7 +129,7 @@
   {
    "n": 12,
    "key": "reviewed",
-   "question": "Aquí está tu plan en palabras. ¿Hay algo mal, o algo que no suene como tú?",
+   "question": "Aquí está tu plan en palabras. ¿Está bien así como está escrito, o qué cambiarías?",
    "answer": "Sí.",
    "save": {
     "reviewed": true

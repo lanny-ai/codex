@@ -160,3 +160,118 @@ CREDITS = {
     "harv-declarations-2": (1, "T. Harv Eker, MDBS course, Web Class, How declarations work"),
     "harv-action-1": (1, "T. Harv Eker, SOIP course, Module 2 Lesson 3"),
 }
+
+# ---- the page of each lesson: which answer goes where. mentor_run.py page-json lays the page out from the run with this
+# table and nothing else. "head" is the answer that heads the page, "pic" the two answers set side by side (its title, the
+# two headings, the answers under each), "secs" the sections in order: text (answers as paragraphs), parts (a table of
+# named parts), rows (each line of a list beside one fixed word), zip (two lists side by side), copy (a draft to copy).
+# An answer this table has no place for is printed under its own question, so nothing the person said is left off.
+OWN = ", the next action and the if-then line are this tool's own structure."
+LAYOUT = {
+    "direction": {"head": "mission_statement", "pic": ["My messages, and my mission", "The messages I grew up with", "My mission", ["career_messages.messages"], ["mission_statement"]],
+                  "secs": [["parts", "My work, three to five years from now", [["Snapshot", "vision_snapshot.snapshot"], ["Vehicle", "vision_snapshot.vehicle"]]],
+                           ["parts", "What I noticed", [["Follow or rebel", "career_messages.follow_or_rebel"], ["Whose approval", "approval_source"]]]],
+                  "ours": "The order of the questions, the written summary of the messages, the one-sentence format" + OWN},
+    "focus": {"head": "action.action", "pic": ["What my mind says, and what I will do", "What my mind says", "The one action, and its date", ["reframe.voice"], ["action.action", "action.by"]],
+              "secs": [["parts", "What I have been stalling on", [["Task", "obstacle.task"], ["When", "obstacle.when"], ["Conditions", "reframe.conditions"]]]],
+              "ours": "Choosing one obstacle, writing down my own phrases and conditions, the one dated action" + OWN},
+    "blueprint": {"pic": ["What I saw, and how I am today", "What I saw", "How I am the same, or the opposite", ["modeling.saw"], ["modeling.same_or_opposite"]],
+                  "secs": [["parts", "My money blueprint audit", [["Heard", "verbal_programming"], ["Lived", "specific_incidents"], ["Reaction", "wealth_file_contrast.reaction"]]],
+                           ["text", "My declarations", ["wealth_file_contrast.declarations"]]],
+                  "ours": "The order of the audit, the audit table, declarations written in my own words" + OWN + " No claim is made about what a declaration does."},
+    "jars": {"secs": [["parts", "My figures, in my words", [["Income", "monthly_take_home.amount"], ["Before or after tax", "monthly_take_home.gross"], ["Tax share", "tax_set_aside"], ["Split", "percentage_adjustments"]]],
+                      ["text", "Where each jar lives", ["jar_accounts"]], ["text", "What my Long Term Savings jar is for", ["ltss_goals"]]],
+             "ours": "The six jars and their percentages are T. Harv Eker's guideline, shown as his. The tax jar share is the figure I gave. The dollar amounts, the table" + OWN},
+    "idea": {"pic": ["The hassle, and the idea", "The hassle I noticed", "The idea I will test first", ["problems_noticed"], ["improvement_angles"]],
+             "secs": [["text", "My field", ["field_you_love"]], ["text", "My shortlist, scored 1 to 5", ["shortlist_scores"]], ["text", "Why now", ["timing_and_hunger"]]],
+             "ours": "The five scoring lines, the 1 to 5 scale, the ranked shortlist" + OWN + " The scores are my own judgment. They are not a forecast."},
+    "offer": {"head": "problem_and_promise.promise", "pic": ["The problem, and what I commit to deliver", "The problem", "What I commit to deliver", ["problem_and_promise.problem"], ["problem_and_promise.promise"]],
+              "secs": [["text", "My customer", ["who"]], ["text", "My first offer", ["front_end"]], ["zip", "My offers, first to highest", ["Offer", "Price"], ["back_end.offers", "back_end.prices"]],
+                       ["text", "Why each price is where it is", ["price_logic.why", "price_logic.highest"]]],
+              "ours": "The one-pager, its wording, the question about why each price sits where it does" + OWN + " The products and the prices are my decisions."},
+    "marketing": {"head": "usp", "pic": ["Who is most likely to buy, and why choose me", "Who is most likely to buy", "Why choose me", ["offer_and_buyer.likely"], ["usp"]],
+                  "secs": [["parts", "My campaign brief", [["Selling", "offer_and_buyer.offer"], ["Channel", "medium"], ["Afterward", "back_end"]]],
+                           ["copy", "My first draft", "draft_asset", "A draft. Nothing was sent or posted for me."]],
+                  "ours": "The one-sentence description of the customer, the campaign brief, the first draft" + OWN},
+    "negotiation": {"head": "objective_and_chips.objective", "lede": ["situation.what", "situation.with_whom"],
+                    "pic": ["My aim, and my walk-away point", "What I am aiming for", "Where I walk away, and what I do instead", ["objective_and_chips.objective"], ["walk_away.point", "walk_away.instead"]],
+                    "secs": [["text", "What is on the table", ["situation.on_table"]],
+                             ["rows", "My chips", ["Term", "Kind"], [["objective_and_chips.blue_chips", "Must have"], ["objective_and_chips.bargaining_chips", "Can give up"]]],
+                             ["zip", "The tactics I chose", ["Tactic", "How I will use it"], ["chosen_tactics.tactics", "chosen_tactics.use"]], ["text", "My opening line", ["chosen_tactics.opening_line"]]],
+                    "ours": "The tactics, the must haves (his blue chips) and the give ups (his bargaining chips) are T. Harv Eker's teaching. The prep sheet, the walk-away point, what I do instead, the choice of tactics, "
+                            "my opening line" + OWN + " Every fact about the other side on this sheet is one I gave.",
+                    "end": ["This sheet is preparation for a conversation. It is not legal advice. A lawyer is the person to read a lease or a contract before it is signed."]},
+    "workshop": {"head": "topic.title", "pic": ["My topic, and what the session leads to", "My topic", "What the session leads to", ["topic.topic"], ["monetization.offer", "monetization.price", "monetization.when"]],
+                 "secs": [["parts", "The session", [["Audience", "audience_and_format.audience"], ["Length", "audience_and_format.length"], ["Room", "audience_and_format.whose_room"], ["Tests", "topic.three_tests"]]],
+                          ["text", "My two enrolling questions", ["opening"]], ["text", "What I will teach, in order", ["audience_and_format.blocks"]]],
+                 "ours": "The written check of the topic, the outline, the monetization plan with my own prices" + OWN},
+    "leadership": {"head": "objective", "pic": ["What I was blaming, and what I decided", "What I was blaming", "What I decided", ["accountability_gap"], ["pending_decision"]],
+                   "secs": [["text", "My next talk", ["talk_main_point", "talk_outline.messages", "talk_outline.attention"]]],
+                   "ours": "Naming one accountability gap and one pending decision, the written commitment, the talk outline" + OWN},
+    "weekly": {"head": "next_week_commitment",
+               "pic": ["What I missed, and my one commitment", "What I missed, and what led to it", "My one commitment for next week", ["actions_missed.missed", "actions_missed.led_to"], ["next_week_commitment"]],
+               "secs": [["parts", "This week's scorecard", [["Income", "jar_deposits.income"], ["Deposits", "jar_deposits.deposits"], ["Declaration days", "declarations_done.days"],
+                                                            ["Declaration", "declarations_done.which"], ["Kept", "actions_kept"]]]],
+               "ours": "The scorecard, the count of declaration days, asking about each missed action as what I did or did not do" + OWN},
+    "habit": {"head": "daily_practice.practice", "lede": ["daily_practice.declaration"], "lede_says": "My declaration:", "figures": [["Day 1", "start_date"]],
+              "pic": ["My daily practice, and my minimum version", "My daily practice", "My minimum version, for a hard day", ["daily_practice.practice"], ["fallback_rule"]],
+              "secs": [["parts", "My 30-day plan", [["Trigger", "trigger_time"], ["Amount", "daily_practice.amount"], ["Day 1", "start_date"]]]],
+              "ours": "Starting small with the jars, how to do a declaration and acting whether or not the mood is there are T. Harv Eker's teaching. The 30 days, the daily trigger, the minimum version, "
+                      "the count of days done" + OWN + " No claim is made about what a declaration or 30 days does. Every day I write down goes on the page 30-Day Wealth Habit Check-ins."},
+}
+for _t in TOOLS:
+    _t["layout"] = LAYOUT[_t["id"]]
+
+# The same fixed words in Spanish. No native reader has checked them yet.
+OWN_ES = ", el siguiente paso y la frase si-entonces son estructura propia de esta herramienta."
+ES = {
+    "Get clear on my purpose": "Aclarar mi prop\u00f3sito", "Get unstuck": "Destrabarme", "Audit my money blueprint": "Revisar mi patr\u00f3n del dinero", "Set up my Six Jars": "Armar mis seis frascos",
+    "Find a million-dollar idea": "Encontrar una idea de un mill\u00f3n", "Build my offer": "Armar mi oferta", "Market my offer": "Promover mi oferta", "Prepare a negotiation": "Preparar una negociaci\u00f3n",
+    "Design a workshop or training": "Dise\u00f1ar un taller o una capacitaci\u00f3n", "Lead and communicate": "Guiar y comunicar", "Weekly wealth review": "Repaso semanal de mi dinero",
+    "30-day wealth habit": "H\u00e1bito de riqueza de 30 d\u00edas",
+    "My messages, and my mission": "Mis mensajes, y mi misi\u00f3n", "The messages I grew up with": "Los mensajes con los que crec\u00ed", "My mission": "Mi misi\u00f3n",
+    "My work, three to five years from now": "Mi trabajo, dentro de tres a cinco a\u00f1os", "Snapshot": "Imagen", "Vehicle": "Veh\u00edculo", "What I noticed": "Lo que not\u00e9",
+    "Follow or rebel": "Sigo o me rebelo", "Whose approval": "La aprobaci\u00f3n de qui\u00e9n",
+    "What my mind says, and what I will do": "Lo que dice mi mente, y lo que voy a hacer", "What my mind says": "Lo que dice mi mente", "The one action, and its date": "La acci\u00f3n, y su fecha",
+    "What I have been stalling on": "Lo que he estado posponiendo", "Task": "Tarea", "When": "Cu\u00e1ndo", "Conditions": "Condiciones",
+    "What I saw, and how I am today": "Lo que vi, y c\u00f3mo soy hoy", "What I saw": "Lo que vi", "How I am the same, or the opposite": "En qu\u00e9 soy igual, o lo contrario",
+    "My money blueprint audit": "La revisi\u00f3n de mi patr\u00f3n del dinero", "Heard": "O\u00ed", "Lived": "Viv\u00ed", "Reaction": "Reacci\u00f3n", "My declarations": "Mis declaraciones",
+    "My figures, in my words": "Mis cifras, en mis palabras", "Income": "Ingreso", "Before or after tax": "Antes o despu\u00e9s de impuestos", "Tax share": "Parte de impuestos", "Split": "Reparto",
+    "Where each jar lives": "D\u00f3nde vive cada frasco", "What my Long Term Savings jar is for": "Para qu\u00e9 es mi frasco de Ahorro a largo plazo",
+    "The hassle, and the idea": "La molestia, y la idea", "The hassle I noticed": "La molestia que not\u00e9", "The idea I will test first": "La idea que voy a probar primero", "My field": "Mi campo",
+    "My shortlist, scored 1 to 5": "Mi lista corta, calificada del 1 al 5", "Why now": "Por qu\u00e9 ahora",
+    "The problem, and what I commit to deliver": "El problema, y lo que me comprometo a entregar", "The problem": "El problema", "What I commit to deliver": "Lo que me comprometo a entregar",
+    "My customer": "Mi cliente", "My first offer": "Mi primera oferta", "My offers, first to highest": "Mis ofertas, de la primera a la m\u00e1s alta", "Offer": "Oferta", "Price": "Precio",
+    "Why each price is where it is": "Por qu\u00e9 est\u00e1 cada precio donde est\u00e1",
+    "Who is most likely to buy, and why choose me": "Qui\u00e9n es m\u00e1s probable que compre, y por qu\u00e9 elegirme", "Who is most likely to buy": "Qui\u00e9n es m\u00e1s probable que compre", "Why choose me": "Por qu\u00e9 elegirme",
+    "My campaign brief": "El resumen de mi campa\u00f1a", "Selling": "Lo que vendo", "Channel": "Canal", "Afterward": "Despu\u00e9s", "My first draft": "Mi primer borrador",
+    "A draft. Nothing was sent or posted for me.": "Un borrador. No se envi\u00f3 ni se public\u00f3 nada por m\u00ed.",
+    "My aim, and my walk-away point": "A lo que le apunto, y d\u00f3nde me levanto", "What I am aiming for": "A lo que le apunto", "Where I walk away, and what I do instead": "D\u00f3nde me levanto, y qu\u00e9 hago en su lugar",
+    "What is on the table": "Lo que est\u00e1 sobre la mesa", "My chips": "Mis fichas", "Term": "Condici\u00f3n", "Kind": "Tipo", "Must have": "Indispensable", "Can give up": "Puedo ceder",
+    "The tactics I chose": "Las t\u00e1cticas que eleg\u00ed", "Tactic": "T\u00e1ctica", "How I will use it": "C\u00f3mo la voy a usar", "My opening line": "Mi primera frase",
+    "This sheet is preparation for a conversation. It is not legal advice. A lawyer is the person to read a lease or a contract before it is signed.":
+        "Esta hoja es preparaci\u00f3n para una conversaci\u00f3n. No es asesor\u00eda legal. Un abogado es la persona que debe leer un contrato antes de que se firme.",
+    "My topic, and what the session leads to": "Mi tema, y a qu\u00e9 lleva la sesi\u00f3n", "My topic": "Mi tema", "What the session leads to": "A qu\u00e9 lleva la sesi\u00f3n", "The session": "La sesi\u00f3n",
+    "Audience": "P\u00fablico", "Length": "Duraci\u00f3n", "Room": "Sala", "Tests": "Pruebas", "My two enrolling questions": "Mis dos preguntas de entrada", "What I will teach, in order": "Lo que voy a ense\u00f1ar, en orden",
+    "What I was blaming, and what I decided": "A qu\u00e9 le echaba la culpa, y lo que decid\u00ed", "What I was blaming": "A qu\u00e9 le echaba la culpa", "What I decided": "Lo que decid\u00ed", "My next talk": "Mi pr\u00f3xima pl\u00e1tica",
+    "What I missed, and my one commitment": "Lo que falt\u00f3, y mi \u00fanico compromiso", "What I missed, and what led to it": "Lo que falt\u00f3, y qu\u00e9 llev\u00f3 a eso",
+    "My one commitment for next week": "Mi \u00fanico compromiso para la pr\u00f3xima semana", "This week's scorecard": "El marcador de esta semana", "Deposits": "Dep\u00f3sitos",
+    "Declaration days": "D\u00edas de declaraci\u00f3n", "Declaration": "Declaraci\u00f3n", "Kept": "Cumpl\u00ed",
+    "My declaration:": "Mi declaraci\u00f3n:", "Day 1": "El primer d\u00eda", "My daily practice, and my minimum version": "Mi pr\u00e1ctica diaria, y mi versi\u00f3n m\u00ednima", "My daily practice": "Mi pr\u00e1ctica diaria",
+    "My minimum version, for a hard day": "Mi versi\u00f3n m\u00ednima, para un d\u00eda dif\u00edcil", "My 30-day plan": "Mi plan de 30 d\u00edas", "Trigger": "Se\u00f1al", "Amount": "Cantidad",
+    "the Wealth Builder jars series": "la serie de frascos de Wealth Builder", "the Negotiations series": "la serie Negotiations", "the Millionaire Mind training": "el entrenamiento Millionaire Mind",
+    LAYOUT["direction"]["ours"]: "El orden de las preguntas, el resumen escrito de los mensajes, el formato de una sola frase" + OWN_ES,
+    LAYOUT["focus"]["ours"]: "Elegir un solo obst\u00e1culo, anotar mis propias frases y condiciones, la acci\u00f3n con fecha" + OWN_ES,
+    LAYOUT["blueprint"]["ours"]: "El orden de la revisi\u00f3n, la tabla, las declaraciones escritas en mis palabras" + OWN_ES + " No se afirma nada sobre lo que hace una declaraci\u00f3n.",
+    LAYOUT["jars"]["ours"]: "Los seis frascos y sus porcentajes son la gu\u00eda de T. Harv Eker, mostrados como suyos. La parte del frasco de impuestos es la cifra que yo di. Las cantidades en d\u00f3lares, la tabla" + OWN_ES,
+    LAYOUT["idea"]["ours"]: "Las cinco l\u00edneas de calificaci\u00f3n, la escala del 1 al 5, la lista corta ordenada" + OWN_ES + " Las calificaciones son mi propio juicio. No son un pron\u00f3stico.",
+    LAYOUT["offer"]["ours"]: "La hoja de una p\u00e1gina, su redacci\u00f3n, la pregunta de por qu\u00e9 est\u00e1 cada precio donde est\u00e1" + OWN_ES + " Los productos y los precios son decisiones m\u00edas.",
+    LAYOUT["marketing"]["ours"]: "La descripci\u00f3n del cliente en una frase, el resumen de la campa\u00f1a, el primer borrador" + OWN_ES,
+    LAYOUT["negotiation"]["ours"]: "Las t\u00e1cticas, los indispensables (sus fichas azules) y lo que puedo ceder (sus fichas de cambio) son ense\u00f1anza de T. Harv Eker. La hoja de preparaci\u00f3n, el punto donde me levanto, "
+                                   "lo que hago en su lugar, la elecci\u00f3n de t\u00e1cticas, mi primera frase" + OWN_ES + " Cada dato sobre la otra parte en esta hoja lo di yo.",
+    LAYOUT["workshop"]["ours"]: "La revisi\u00f3n escrita del tema, el esquema, el plan de ingresos con mis propios precios" + OWN_ES,
+    LAYOUT["leadership"]["ours"]: "Nombrar un hueco de responsabilidad y una decisi\u00f3n pendiente, el compromiso escrito, el esquema de la pl\u00e1tica" + OWN_ES,
+    LAYOUT["weekly"]["ours"]: "El marcador, la cuenta de d\u00edas de declaraci\u00f3n, preguntar por cada acci\u00f3n que falt\u00f3 como lo que hice o no hice" + OWN_ES,
+    LAYOUT["habit"]["ours"]: "Empezar en peque\u00f1o con los frascos, c\u00f3mo hacer una declaraci\u00f3n y actuar con ganas o sin ellas son ense\u00f1anza de T. Harv Eker. Los 30 d\u00edas, la se\u00f1al diaria, la versi\u00f3n m\u00ednima, "
+                             "la cuenta de d\u00edas cumplidos" + OWN_ES + " No se afirma nada sobre lo que hace una declaraci\u00f3n ni 30 d\u00edas. Cada d\u00eda que anoto va a la p\u00e1gina de registros del h\u00e1bito de 30 d\u00edas.",
+}

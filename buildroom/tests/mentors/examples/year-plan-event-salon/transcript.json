@@ -129,7 +129,7 @@
   {
    "n": 12,
    "key": "reviewed",
-   "question": "Here is your plan in words. Is anything wrong, or not how you would say it?",
+   "question": "Here is your plan in words. Is it right as written, or what would you change?",
    "answer": "Yes.",
    "save": {
     "reviewed": true

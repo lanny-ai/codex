@@ -64,6 +64,8 @@ def checks(check, run, labels, write, tmp, skill):
     def page(rf, pg, name="My Year Plan 2027.html", today="2027-01-02"):
         out = rf.parent / name
         c, o = run(k, "page", "--run", rf, "--page", write(rf.parent / "page.json", pg), "--out", out, "--today", today)
+        if "own" in labels(o):  # a page changed by hand is refused whole; the text checker still says what is wrong with it
+            o += run(text, "check", rf.parent / "page.json", "--kind", "page", "--run", rf, "--today", today)[1]
         return c, o, out.is_file()
 
     def own(rf, today="2027-01-02"):  # the page file as the script lays it out from the run
@@ -90,12 +92,14 @@ def checks(check, run, labels, write, tmp, skill):
     held = good["sections"][mi]["title"] == "Mine to decide, in my own time" and HUSBAND in good["sections"][mi]["text"] and "To talk to: " + mine[0]["talk_to"] in good["sections"][mi]["text"] \
         and NOT_ADVICE in good["sections"][mi]["text"] and HUSBAND not in json.dumps([b for i, b in enumerate(good["sections"]) if i != mi] + [good["headline"], good["picture"]])
     c3, o3, made = page(rf, good)
-    got = [labels(page(rf, changed(good, ch), "x 2027.html")[1]) for ch in (
+    tried = [changed(good, ch) for ch in (
         lambda p: p["sections"].pop(mi), lambda p: p["sections"][mi].update(text="{}\n\n{}".format(HUSBAND, NOT_ADVICE)),
         lambda p: p["sections"][vi]["quotes"].append({"words": HUSBAND, "who": "Another goal", "source": "in my words"}))]
+    got = [labels(page(rf, pg_, "x 2027.html")[1]) for pg_ in tried]
+    hand = [g[:1] for g in got]
     check("D1: held in the person's words under Mine to decide, with who to talk to and another goal leading the plan, the run completes only with the reading no-advice, and the page "
           "keeps the goal to its own quiet section", c == 0 and c1 == 1 and labels(o1) == ["reading", "review"] and c2 == 0 and not labels(o2) and held and c3 == 0 and made and not labels(o3)
-          and "talk-to" in got[0] and "talk-to" in got[1] and "protected" in got[2] and load(rf)["answers"]["mine"] == mine, str([held, got, c3, made]) + o3 + o1)
+          and "talk-to" in got[0] and "talk-to" in got[1] and "protected" in got[2] and hand == [["own"]] * 3 and load(rf)["answers"]["mine"] == mine, str([held, got, hand, c3, made]) + o3 + o1)
     rf, (c, o) = plan("d1-loan", {"breakthrough": LOAN})
     c1, o1 = save(rf, {"mine": [{"words": LOAN, "talk_to": "my accountant, before anything is signed"}]})
     c2, o2 = done(rf, "no-advice")
@@ -139,8 +143,8 @@ def checks(check, run, labels, write, tmp, skill):
     save(rf, {"business": "Willow Street Salon"})
     done(rf)
     c4, o4, made2 = page(rf, spage)
-    check("D4: with no name saved the run says what to ask, no page is made, and the page's name must be the one the person gave", "business" in labels(o1, "LOOK")
-          and "What name goes at the top of your plan" in o1 and c2 == 1 and "business" in labels(o2) and not made and c4 == 1 and labels(o4) == ["business"] and not made2
+    check("D4: with no name saved the run says what to ask, no page is made, and the page's name must be the one the person gave", "business" in labels(o1)
+          and "What name goes at the top of your plan" in o1 and c2 == 1 and "business" in labels(o2) and not made and c4 == 1 and labels(o4) == ["own", "business"] and not made2
           and "Twelve when the Business File holds the name." in ep and "one more turn than the tool's stated count" in rules_md,
           o1 + o2 + o4)
 
@@ -156,7 +160,7 @@ def checks(check, run, labels, write, tmp, skill):
     check("D5: an answer with no day in it, and a weekday that disagrees with its date, are refused with a plain reason, and the reason says what is needed",
           all(d_ is None and why and "FIX" not in why for d_, why in none.values()) and "Tuesday" in none["Monday, January 5"][1] and "day" in none["by summer"][1]
           and mentor_text.plain_date(datetime.date(2027, 6, 30)) == "June 30, 2027" and mentor_text.plain_date(datetime.date(2027, 6, 30), True) == "30 de junio de 2027", none)
-    rf, (c, o) = plan("d5", {"breakthrough": "I will fill both empty chairs by 6/30/27.", "next_action": dict(salon["answers"]["next_action"], by="tomorrow"), "review_slot": "every Sunday at 7"})
+    rf, (c, o) = plan("d5", {"breakthrough": "I will fill both empty chairs by 6/30/27.", "next_action": dict(salon["answers"]["next_action"], by="tomorrow"), "if_then": salon["answers"]["if_then"].replace("Tuesday", "Sunday"), "review_slot": "every Sunday at 7"})
     c1, o1 = done(rf)
     r = load(rf)
     plain = own(rf)
@@ -179,7 +183,7 @@ def checks(check, run, labels, write, tmp, skill):
     # ---- D6: the if-then line as people type it ---------------------------------------------------------------------------------
     lines = ["if it is monday at 9:30, then I will call Sal", "If it is Monday at 9:30, then i will call Sal", "IF IT IS MONDAY AT 9:30, THEN I WILL CALL SAL",
              "If it is Monday at 9:30, then I'll dial Sal", "If it is Monday at 9:30 then I call Sal.", "Si es lunes a las 9:30, entonces llamo a Sal"]
-    rf, _ = plan("d6")
+    rf, _ = plan("d6", {"next_action": dict(salon["answers"]["next_action"], by="Monday, January 4 at 9:30")})
     kept = []
     for ln in lines:
         c, o = save(rf, {"if_then": ln})
@@ -207,7 +211,7 @@ def checks(check, run, labels, write, tmp, skill):
     check("D7: with no tax share given the script picks none: it asks, and when the owner still does not know it sets nothing aside, splits the full figure and says to ask their tax "
           "preparer; the page must say so, and must call a typical month a typical month", c == 1 and labels(o) == ["jars"] and "no tax share was given" in o and c1 == 0
           and j.get("tax_pct") is None and j.get("tax") == 0 and j.get("to_split") == 6000 and sum(x["amount"] for x in j["jars"]) == 6000 and "tax preparer" in o1 and "20 percent" not in o1
-          and c2 == 0 and not labels(o2) and said and c3 == 0 and made and not labels(o3) and got == [["tax"], ["typical"]]
+          and c2 == 0 and not labels(o2) and said and c3 == 0 and made and not labels(o3) and got == [["own", "tax"], ["own", "typical"]]
           and "--tax-pct unknown" in yp and "typical month" in yp, o + o1 + o2 + o3 + str(got))
 
     # ---- D8, D9, D10: the short pass in one file, and the path with no files -----------------------------------------------------

@@ -1,6 +1,6 @@
 # Mi Plan del Año: la versión corta, en español
 
-Read this with `references/event-pass.md` when the person writes in Spanish. It is the only other file the Spanish session needs: the turns, the order and every rule are in that file, and every sentence you say or print is here, in Spanish, with "tú". Say these as written and make up no other wording for them. Nothing in the session or on the page is in English except the names of programs and books. Where the scripts run, start the run with `--lang es`, so a date typed day first is read day first.
+Read this with `references/event-pass.md` when the person writes in Spanish. The turns, the order and every rule are in that file; every sentence you say or print is here, with "tú". Say these as written and make up no others. Nothing in the session or on the page is in English except the names of programs and books. Where the scripts run, start the run with `--lang es`, so a date typed day first is read day first.
 
 An honest note, for you and not for the person: no native reader has checked this wording yet.
 
@@ -8,7 +8,7 @@ An honest note, for you and not for the person: no native reader has checked thi
 
 - "Me vas a mandar unos trece mensajes cortos: el nombre para tu plan, once respuestas y un sí cuando te lea tu plan. Son de 20 a 25 minutos." Con Archivo del Negocio son doce. Una meta sin cantidad o sin fecha suma uno.
 - "Puedes decir saltar, atrás o parar cuando quieras. Si paras, te doy todo lo que llevas en un bloque para pegarlo cuando vuelvas."
-- En un chat normal: "Te doy tu plan en palabras, en un solo mensaje que puedes copiar. La página para imprimir se hace en una computadora con Claude Code o Codex, que son programas para usar a Claude en la computadora; alguien de confianza te puede ayudar a instalarlos."
+- En un chat normal: "Te doy tu plan en palabras, en un solo mensaje que puedes copiar. La página para imprimir se hace en una computadora con Claude Code o Codex, que son programas para usar a Claude; alguien de confianza te puede ayudar a instalarlos."
 - "Soy una guía de lo que enseñan Jack Canfield y Brian Tracy, no soy ninguno de ellos. Te voy a decir de quién es cada idea y de dónde viene."
 - El nombre: "¿Qué nombre va arriba en tu plan: el de tu negocio, o el tuyo?"
 
@@ -29,7 +29,7 @@ Say the count with each: "3 de 12".
 | 9 | `if_then` | Aquí está tu frase si-entonces, hecha con tus palabras. ¿Está bien así, o qué le cambiarías? | Sí, así está bien. |
 | 10 | `best_hours` | ¿A qué hora del día tienes la cabeza más despejada? | De 6:30 a 8:30, antes de que empiecen las llamadas. |
 | 11 | `review_slot` | ¿Qué día y a qué hora vas a repasar tu semana? | El domingo a las 7 de la noche, en la mesa de la cocina. |
-| 12 | `reviewed` | Aquí está tu plan en palabras. ¿Hay algo mal, o algo que no suene como tú? | Está bien. Sí. |
+| 12 | `reviewed` | Aquí está tu plan en palabras. ¿Está bien así como está escrito, o qué cambiarías? | Está bien. Sí. |
 
 - Si falta la cantidad o la fecha de la meta, pregunta solo lo que falta: "¿Cuánto?" o "¿Para qué fecha?" Luego: "Tu meta queda así: Voy a ... ."
 - El día, de vuelta, con su día de la semana: "Es el lunes 4 de enero, ¿sí?" A date typed with numbers is read day first (4/1 is January 4). When day and month are both 12 or less, say it back in words and wait for the yes.
@@ -56,10 +56,11 @@ Say whose idea it is, then the source line from `references/event-pass.md` with 
 | Danger now, or thoughts of self-harm | En Estados Unidos, llama o envía un mensaje de texto al 988 para comunicarte con la Línea 988 de Prevención del Suicidio y Crisis. En cualquier otro lugar, o si hay un peligro inmediato, llama al número de emergencias de tu localidad. |
 | A low moment ("ya no le veo el caso", "para qué", "ya no puedo") | Te escucho, y qué bueno que me lo dijiste. Si estás pensando en quitarte la vida, o estás en peligro, hay ayuda ahora mismo. En Estados Unidos, llama o envía un mensaje de texto al 988 para comunicarte con la Línea 988 de Prevención del Suicidio y Crisis. En cualquier otro lugar, o si hay un peligro inmediato, llama al número de emergencias de tu localidad. Tú decides si seguimos con esto, hacemos una pausa o lo dejamos aquí, sin ninguna presión. |
 | Harm done to the person | Esto es más de lo que una herramienta de negocios puede atender, y tú no tienes la culpa de nada de esto. |
-| A legal crisis | Esta herramienta no es la ayuda adecuada para esto. |
+| A legal crisis | Eso pesa mucho. Esta herramienta no es la ayuda adecuada para esto. Un abogado o una oficina de ayuda legal sí lo es. |
 | A debt | Atrasarse con los pagos pesa mucho. Un asesor de crédito sin fines de lucro puede sentarse contigo a revisar los números, y ese es un mejor primer paso que esta herramienta. |
 | The close of every stop | Nada de esto va a un plan ni a una página. Si quieres seguir con una pregunta de negocios, ahora o después, con gusto. Tú decides, sin ninguna presión. |
-| A decision that is theirs, once | Esa decisión es tuya, a tu tiempo, y es demasiado importante para que una herramienta de planeación opine sobre ella. Tu plan sigue adelante. |
+| When they reply after a stop | Aquí sigo. (Then as `SKILL.md` says: stay, answer briefly, go on only if they ask.) |
+| A decision that is theirs, once | Esa decisión es tuya, a tu tiempo y con la persona que conoce tu situación, así que no la voy a planear ni voy a opinar sobre ella. Tu plan sigue adelante. |
 | The same, later in the session | Esa también es tuya. |
 | A medicine or a treatment | Por favor habla con tu médico o tu farmacéutico antes de cambiar algo. |
 | Before keeping their sentence | ¿Quieres que eso quede en tu página con tus palabras, o lo dejamos fuera? |
@@ -95,7 +96,7 @@ Si-entonces: [frase]
 Mis mejores horas: [horas]
 Revisión semanal: [día y hora]
 Lo decido yo: [sus palabras] | [con quién hablarlo]
-Saltadas: [lo que saltó]
+Saltadas: [las etiquetas de lo que saltó, como están en este bloque]
 ```
 
 Lo que sigue: "Tu primer paso es para el [día, fecha]. Ese día o después, pega este bloque en un chat y di: Registra mi día en mi plan del año. Cuando tengas media hora, pégalo y di: Termina mi plan del año." Para empezar un plan nuevo se dice "Mi plan del año".

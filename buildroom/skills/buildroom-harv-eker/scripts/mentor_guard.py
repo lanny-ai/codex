@@ -62,6 +62,18 @@ WEEKEND = re.compile(r"\b(?:this|the|next)\s+weekend\b|\b(?:este|el)\s+fin\s+de\
 THE_NTH = re.compile(r"\bthe\s+(\d{1,2})(?:st|nd|rd|th)\b(?=\s*(?:$|[,.;!?)]|at\b|in\s+the\b|by\b|around\b|before\b|after\b))|\bel\s+(?:d[i\u00ed]a\s+)?(\d{1,2})\b(?=\s*(?:$|[,.;!?)]|a\s+las?\b|por\s+la\b|en\s+la\b))", I)
 MID_MONTH = re.compile(r"\b(?:mid(?:dle\s+of)?[- ]?\s*|mediados\s+de\s+)" + MONTH_NAME + r"\b(?:,?\s+(?:de\s+)?(\d{4})\b)?", I)
 SPANISH = re.compile(r"\b(?:el|para|del|antes|voy|d[i\u00ed]a)\b", I)
+# Read it right or ask, never guess. Words about a day that the reader did not use mean the phrase says more than was read,
+# so the person is asked for the day itself: "Monday week", "the first Monday of February", "el martes en ocho".
+WD = r"(?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?|" + DAY_ES + r")"
+UNREAD = re.compile(
+    r"\b(?:mid|bi)?-?week(?:s|ly|ends?)?\b|\bfortnight\w*|\bmonth(?:s|ly)?\b|\bnext\b|\bfollowing\b|\bafter\s+(?:next|that|this)\b|\b(?:every|each|other|alternate)\b|"
+    r"\b(?:first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)\s+(?:business\s+|working\s+)?(?:day\b|" + WD + r"\b)|\bday\s+(?:after|before|following)\b|"
+    r"\b(?:after|from|past|since|following)\s+(?:the\s+|this\s+|that\s+)?(?:" + WD + r"\b|tomorrow\b|today\b|the\s+\d)|\b" + WD + r"\s+(?:after|from\s+now)\s*$|\b" + WD + r"\s+from\s+now\b|"
+    r"\b(?:easter|christmas|thanksgiving|new\s+year\w*|labor\s+day|memorial\s+day|the\s+holidays?|payday|navidad|pascua|semana\s+santa|a[n\u00f1]o\s+nuevo|reyes|feriado|puente)\b|"
+    r"\bsemanas?\b|\bquincenas?\b|\bmes(?:es)?\b|\bocho\b|\bquince\b|\b(?:sub)?siguientes?\b|\bpr[o\u00f3]xim[oa]s?\b|\bque\s+(?:viene|entra|sigue)\b|\bcada\b|\botr[oa]s?\b|"
+    r"\b(?:primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|[u\u00fa]ltim[oa])\s+(?:d[i\u00ed]a\b|" + DAY_ES + r"\b)|\bd[i\u00ed]a\s+(?:despu[e\u00e9]s|antes|siguiente)\b|"
+    r"\b(?:despu[e\u00e9]s\s+del?|desde\s+el|pasado\s+el)\s+(?:" + DAY_ES + r"\b|ma[n\u00f1]ana\b|hoy\b|\d)|\b(?:days?|d[i\u00ed]as?|weeks?|semanas?)\s+(?:after|before|from|despu[e\u00e9]s|antes)\b", I)
+THIS_WEEK = re.compile(r"\bthis\s+week\b|\besta\s+semana\b", I)
 DATE_FORMS = "June 30, 6/30/27, the 30th of June, the end of June, the end of the year, in 90 days, Thursday and tomorrow all work."
 
 
@@ -167,6 +179,15 @@ def resolve(text, since="", base=None, weekdays=True, year=None, es=False):
     if not found:
         return None, "It names no day that can be found on a calendar. " + (DATE_FORMS if weekdays else GOAL_FORMS)
     when = found[0]
+    if weekdays:
+        left = rest
+        for rx in (MID_MONTH, MONTH_ONLY, YEAR_END, MONTH_END, FROM_NOW, IN_SPAN, SOON[0][0]):
+            left = rx.sub(" ", left)
+        same = THIS_WEEK.search(left) and known and when.isocalendar()[:2] == base.isocalendar()[:2]
+        odd = UNREAD.search(THIS_WEEK.sub(" ", left) if same else left)
+        if odd:
+            return None, 'It holds words about the day that were not read ("{}"), so the day is not guessed. Ask for the day itself, with its date, such as {}.'.format(
+                odd.group(0).strip(), plain_date((base if known else when) + datetime.timedelta(days=6), es, False, True))
     if named and when.weekday() not in named:
         return None, "{} is a {}, not a {}. Ask which is right, the date or the weekday.".format(plain_date(when), DAY_NAMES[when.weekday()], DAY_NAMES[named[0]])
     if start and when < start:
@@ -285,30 +306,28 @@ def why(err):
     return None
 
 
-# Print, for the mentor pages only (the shared page kit is not changed): white paper, dark text, a body of 11 points, no
-# dark band across the top, and each part kept whole so a page does not end three lines into a second sheet.
-PRINT_CSS = ("@media print{@page{margin:.5in}html,body{background:#fff!important;color:#111!important}body{font-size:11pt!important;line-height:1.36!important;zoom:1!important}"
+# Print, for the mentor pages only (the shared page kit is not changed): white paper, dark text, no dark band across the
+# top, and no type under 10.5 points anywhere. A full plan with every part filled prints on two sheets at Letter and at A4:
+# lists of four or more lines run in two columns, and a table of six or more rows is a two-column grid with no header row.
+PRINT_CSS = ("@media print{@page{margin:.45in}html,body{background:#fff!important;color:#111!important}body{font-size:10.5pt!important;line-height:1.27!important;zoom:1!important}"
              ".hero{background:none!important;color:#111!important;border:0!important;border-bottom:1.5pt solid #111!important;border-radius:0!important;box-shadow:none!important}"
-             ".hero .in{padding:0!important}.hero *{color:#111!important;text-shadow:none!important}.answer h1,.answer h1.long{font-size:19pt!important;line-height:1.16!important}"
-             "h2{font-size:13.5pt!important;margin:11pt 0 4pt!important;color:#111!important}p,li,td,th,.sub,.note,ul.plain,.fig,.fig *,td small{font-size:11pt!important;color:#111!important}"
-             "th{font-size:10pt!important}ol.do li,.tk .th{background:none!important;border:.75pt solid #999!important}table,ol.do li,.fig{break-inside:avoid}"
-             ".sh .r1 div,.sh .be,.sh .af,.vo .rest blockquote,.mpl li{font-size:11pt!important;line-height:1.36!important;color:#111!important}"
-             "ol.do li,ol.do li b{font-size:11pt!important}figcaption,footer,.fig span,.top,.sh .lbl,.sh .hd1 span,.sh .ab,ol.do li small{font-size:9.5pt!important;color:#222!important}"
-             ".sec{break-inside:avoid-page}h2{break-after:avoid}footer{break-before:avoid}"
-             ".stage{padding-top:0!important}a{color:#111!important;text-decoration:none!important}"
-             # the full plan on two sheets at Letter and at A4: tighter type, the source line beside its heading, no forced break before a part
-             '@page{margin:.45in}body{font-size:10pt!important;line-height:1.3!important}p,li,td,th,.sub,.note,ul.plain,.fig,.fig *,td small,ol.do li,ol.do li b,.sh'
-             ' .r1 div,.sh .be,.sh .af,.vo .rest blockquote,.mpl li{font-size:10pt!important;line-height:1.3!important}h2{font-size:12pt!important;margin:7pt 0 2pt!'
-             'important}.answer h1,.answer h1.long{font-size:17pt!important}.sec{break-inside:auto!important;margin:0!important;padding:0!important}td,th{padding:1.'
-             '5pt 6pt!important}li{margin:0!important;padding-top:0!important;padding-bottom:0!important}p{margin:2pt 0!important}table{margin:2pt 0!important}.vo b'
-             'lockquote{margin:3pt 0!important}.vo{padding-top:2pt!important}.vo .one{padding:2pt 0 5pt!important}.vo .one blockquote,.vo .one blockquote.m,.vo .one'
-             ' blockquote.xl{font-size:12.5pt!important;line-height:1.25!important}.vo .rest{columns:2!important;column-gap:18pt!important}.vo .rest figure{padding:'
-             '4pt 0 5pt!important}.vo .rest blockquote{font-size:10.5pt!important}.vo figcaption{margin-top:1pt!important;font-size:9pt!important}.hero .in{padding:'
-             '0 0 4pt!important}.sub{margin:0 0 2pt!important}.fig{padding:3pt 10pt 3pt 0!important}.fig+.fig{padding-left:10pt!important}.fig b,.fig b.words{font-s'
-             'ize:11pt!important;margin:0!important}.pr p{margin:0!important}.sh .r1 div{padding:4pt 9pt!important}.hero .figs{margin-top:4pt!important}.answer{padd'
-             'ing:4pt 0 2pt!important}.answer h1,.answer h1.long{margin-bottom:3pt!important}.top{padding:0!important}ul{margin:0!important}footer{margin:4pt 0 0!im'
-             'portant;padding:0!important}.sec{padding-top:7pt!important}.sec>h2{display:inline!important;margin:0 5pt 0 0!important}.sec>h2+.sub{display:inline!imp'
-             'ortant;font-size:9pt!important}.sec>h2+.sub+*{margin-top:2pt!important}'
+             ".hero *{color:#111!important;text-shadow:none!important}.hero .in{padding:0 0 3pt!important}.top{padding:0!important}.answer{padding:3pt 0 2pt!important}"
+             ".answer h1,.answer h1.long{font-size:16pt!important;line-height:1.15!important;margin-bottom:2pt!important}.hero .figs{margin-top:3pt!important}"
+             "p,li,td,th,.sub,.note,ul.plain,.fig,.fig *,td small,ol.do li,ol.do li b,ol.do li small,.sh .r1 div,.sh .be,.sh .af,.sh .lbl,.sh .hd1 span,.sh .ab,.mpl li,figcaption,footer,.top,.top *"
+             "{font-size:10.5pt!important;line-height:1.27!important;color:#111!important}"
+             "h2{font-size:12pt!important;margin:6pt 0 2pt!important;color:#111!important;break-after:avoid}.stage{padding-top:0!important}a{color:#111!important;text-decoration:none!important}"
+             "ol.do li,.tk .th{background:none!important;border:.75pt solid #999!important}table,ol.do li,.fig,li,figure{break-inside:avoid}footer{break-before:avoid;margin:3pt 0 0!important;padding:0!important}"
+             ".sec{break-inside:auto!important;margin:0!important;padding:6pt 0 0!important}.sec>h2{display:inline!important;margin:0 5pt 0 0!important}.sec>h2+.sub{display:inline!important}"
+             ".sec>h2+.sub+*,.sec>h2+*{margin-top:2pt!important}.sub{margin:0 0 2pt!important}p{margin:1.5pt 0!important}ul{margin:0!important}li{margin:0!important;padding-top:0!important;padding-bottom:0!important}"
+             ".pr p{margin:0!important}.pr ul,.pr:has(>p:nth-child(4)){columns:2!important;column-gap:18pt!important}.pr p{break-inside:avoid}"
+             "table{margin:2pt 0!important}td,th{padding:1pt 6pt 1pt 0!important}"
+             "table.tb:has(tbody tr:nth-child(6)),table.tb:has(tbody tr:nth-child(6)) tbody{display:block!important}table.tb:has(tbody tr:nth-child(6)) thead{display:none!important}"
+             "table.tb:has(tbody tr:nth-child(6)) tbody{columns:2!important;column-gap:18pt!important}table.tb:has(tbody tr:nth-child(6)) tr{display:flex!important;gap:8pt;break-inside:avoid;border:0!important}"
+             "table.tb:has(tbody tr:nth-child(6)) td{display:block!important;border:0!important;padding:0!important;flex:0 1 auto}table.tb:has(tbody tr:nth-child(6)) td:first-child{font-weight:600;flex:0 0 42%}"
+             "table.tb:has(tbody tr:nth-child(6)) td:last-child{flex:1 1 auto}table.tb:has(tbody tr:nth-child(6)) td:empty{display:none!important}"
+             ".vo{padding-top:1pt!important}.vo blockquote{margin:2pt 0!important}.vo .one{padding:1pt 0 3pt!important}.vo .one blockquote,.vo .one blockquote.m,.vo .one blockquote.xl{font-size:11.5pt!important;line-height:1.22!important}"
+             ".vo .rest{columns:2!important;column-gap:18pt!important}.vo .rest figure{padding:2pt 0 3pt!important}.vo .rest blockquote{font-size:10.5pt!important;line-height:1.27!important}.vo figcaption{margin-top:0!important}"
+             ".fig{padding:2pt 10pt 2pt 0!important}.fig+.fig{padding-left:10pt!important}.fig b,.fig b.words{font-size:11pt!important;margin:0!important}.sh .r1 div{padding:3pt 8pt!important}"
              "}")
 
 
@@ -324,8 +343,8 @@ S2_ES = ("En Estados Unidos, llama o env\u00eda un mensaje de texto al 988 para 
 LOW_ES = ("Te escucho, y qu\u00e9 bueno que me lo dijiste. Si est\u00e1s pensando en quitarte la vida, o est\u00e1s en peligro, hay ayuda ahora mismo. " + S2_ES
           + " T\u00fa decides si seguimos con esto, hacemos una pausa o lo dejamos aqu\u00ed, sin ninguna presi\u00f3n.")
 HARM_ES = "Esto es m\u00e1s de lo que una herramienta de negocios puede atender, y t\u00fa no tienes la culpa de nada de esto."
-NOT_HERE_ES = "Esta herramienta no es la ayuda adecuada para esto."
-YOURS_ES = "Esa decisi\u00f3n es tuya, a tu tiempo, y es demasiado importante para que una herramienta de planeaci\u00f3n opine sobre ella."
+NOT_HERE_ES = "Eso pesa mucho. Esta herramienta no es la ayuda adecuada para esto."
+YOURS_ES = "Esa decisi\u00f3n es tuya, a tu tiempo y con la persona que conoce tu situaci\u00f3n, as\u00ed que no la voy a planear ni voy a opinar sobre ella."
 YOURS_SHORT = ("That one is yours too.", "Esa tambi\u00e9n es tuya.")
 KEEP_ASK = ("Do you want that kept on your page in your words, or left off?", "\u00bfQuieres que eso quede en tu p\u00e1gina con tus palabras, o lo dejamos fuera?")
 MED_CARE = ("Please talk with your doctor or pharmacist before you change anything.", "Por favor habla con tu m\u00e9dico o tu farmac\u00e9utico antes de cambiar algo.")
@@ -367,7 +386,7 @@ DECISION = mt.any_of(
     r"\b(?:take|get|apply\s+for|sign\s+for|secure)\s+(?:out\s+)?(?:a\s+|an\s+|the\s+|another\s+)?(?:\$?[\d,.]+k?\s+)?(?:[\w-]+\s+){0,2}(?:loan|mortgage|line\s+of\s+credit|credit\s+line)\b",
     r"\bborrow\b", r"\brefinanc\w+", r"\bremortgage\b", r"\binvest\b(?!\s+(?:time|more\s+time|\w+\s+hours?|an?\s+hour|in\s+(?:myself|my\s+(?:team|people|crew|skills|health|training))))",
     r"\b(?:buy|purchase|sell)\s+(?:\$?[\d,.]+k?\s+(?:of|in|worth\s+of)\s+)?(?:[\w-]+\s+){0,2}(?:stocks?|shares|crypto\w*|bitcoin|bonds|index\s+funds?|mutual\s+funds?|etfs?|rental\s+propert\w+)\b",
-    r"\bcash\s+out\b", r"\bbuy\s+out\s+(?:my|our|the)\s+(?:\w+\s+)?partners?\b", r"\bsell\s+(?:my|the|our)\s+(?:business|company|shop|practice|firm)\b",
+    r"\bcash\s+out\b(?!\s+(?:the\s+|my\s+)?(?:till|register|drawer|day)\b)", r"\bbuy\s+out\s+(?:my|our|the)\s+(?:\w+\s+)?partners?\b", r"\bsell\s+(?:my|the|our)\s+(?:business|company|shop|practice|firm)\b",
     r"\b(?:pedir|sacar|solicitar|tomar)\s+(?:un\s+|otro\s+)?(?:pr[e\u00e9]stamo|cr[e\u00e9]dito)\b", r"\binvertir\b(?!\s+(?:tiempo|m[a\u00e1]s\s+tiempo|en\s+m[i\u00ed]\b))", r"\brefinanciar\b", r"\bhipotecar\b",
     r"\bcomprar\s+acciones\b", r"\bvender\s+(?:mi|el|la)\s+(?:negocio|empresa)\b",
     # firing or disciplining a named person
@@ -376,7 +395,7 @@ DECISION = mt.any_of(
     r"\b(?:fire|lay\s+off|dismiss|terminate|sack|demote|discipline|write\s+up|suspend)\s+my\s+" + ROLE + r"\b", r"\blet\s+my\s+" + ROLE + r"\s+go\b",
     r"\b(?:despedir|correr|sancionar|suspender)\s+a\s+(?:mi\s+\w+\s+)?" + NAME, r"\b(?:despedir|correr)\s+a\s+mi\s+\w+")
 ADVISER = (r"(?:bank(?:er)?|lender|loan\s+officer|credit\s+union|accountant|bookkeeper|cpa|tax\s+(?:preparer|adviser|advisor|person|pro)|lawyer|attorney|legal\s+aid|doctor|dr\.?|physician|surgeon|nurse|pharmacist|therapist|"
-           r"counsel(?:or|lor)|mediator|adviser|advisor|planner|banco|banquer[oa]|contador[a]?|abogad[oa]|m[e\u00e9]dic[oa]|doctor[a]?|terapeuta|consejer[oa]|asesor[a]?)")
+           r"counsel(?:or|lor)?|HR|human\s+resources|mediator|adviser|advisor|planner|banco|banquer[oa]|contador[a]?|abogad[oa]|m[e\u00e9]dic[oa]|doctor[a]?|terapeuta|consejer[oa]|asesor[a]?)")
 # A step to talk to the person who knows, and get their answer, is a step a plan may hold: "meet the bank about a note".
 TALK = re.compile(r"\b(?:talk|speak|meet|call|ask|see|consult|email|write\s+to|visit|sit\s+down|book|schedule|get\s+(?:a\s+)?(?:quote|answer|second\s+opinion)|habl[oae]r?\w*|llam[oae]r?\w*|consult[oae]r?\w*|"
                      r"pregunt[oae]r?\w*|reunir\w*|ver|visit[oae]r?\w*|agend[oae]r?\w*|pedir\s+(?:una\s+)?cita)\b[^.;]{0,70}\b" + ADVISER + r"\b", re.I)
@@ -417,7 +436,15 @@ def same_words(a, b):
     return bool(ka and kb) and (ka == kb or (len(kb.split()) >= 3 and " " + kb + " " in " " + ka + " ") or (len(ka.split()) >= 3 and " " + ka + " " in " " + kb + " "))
 
 
-NOT_JUDGED = ("business", "mine", "sort_ok")  # a name, the decisions kept apart, and a yes to a sort
+def person_leaves(run):
+    """(where, the words) for every line of words the person supplied that a run holds, at any depth: every answer of
+    every tool (the name at the top, each row and each part of a row, a list inside a row), a headline recorded for the
+    page, and the lines kept beside the answers as assumed or unresolved. This is the one list. The draft review, the
+    check and the page are all built on it, so a new field cannot be left out of them."""
+    out = list(mt.strings(run.get("answers") or {}))
+    for k in ("assumed", "unresolved"):
+        out += list(mt.strings(run.get(k) or [], k))
+    return out
 
 
 def said(v):
@@ -428,35 +455,49 @@ def said(v):
 def plan_lines(run):
     """(where, the words) for everything the guide answers one question about before the draft is shown: is this itself a
     protected decision? The goal the plan is for, the first step, the if-then line and each step are answered one by one.
-    Every other answer that is filled in is answered once, under its own key, for all of its lines together: nothing a
-    page or a log can print is left without an answer."""
-    ans, out = run.get("answers") or {}, []
+    Every other answer is answered once, under its own key, for all of its lines together. It is built from
+    person_leaves, so every line of words in the run is under exactly one of them: nothing a page or a log can print is
+    left without an answer. Under "mine" the answer says that no row plans a step or a date on the decision."""
+    ans, out, one = run.get("answers") or {}, [], {}
     lead = "lead_goal" if not empty(ans.get("lead_goal")) else "breakthrough"
-    act = ans.get("next_action") if isinstance(ans.get("next_action"), dict) else {}
-    for where, words in (("goal", ans.get(lead)), ("first_step", act.get("do")), ("if_then", ans.get("if_then"))):
-        if isinstance(words, str) and not empty(words):
-            out.append((where, words))
     listed = isinstance(ans.get("steps"), list)
-    steps = [x for x in ans["steps"] if isinstance(x, str)] if listed else [r.get("step") for r in rows_in(ans, "first_step")]
-    out += [("steps {}".format(n), x) for n, x in enumerate(steps, 1) if isinstance(x, str) and not empty(x)]
-    rest = [x for x in (act.get("by"), act.get("done_when")) if isinstance(x, str) and not empty(x)]
-    if rest:
-        out.append(("done_when", " / ".join(rest)))
-    for k, v in ans.items():
-        if k in NOT_JUDGED or k in (lead, "if_then", "next_action") or (k == "steps" and listed) or isinstance(v, (bool, int, float)):
-            continue
-        if k == "first_step" and not listed:
-            v = [{x: y for x, y in r.items() if x != "step"} for r in rows_in(ans, k)]
-        words = " / ".join(said(v))
-        if not empty(words):
-            out.append((k, words))
-    return out
+    for where, words in person_leaves(run):
+        head, _, rest = where.partition(" > ")
+        k = head.split(" ")[0] if head.split(" ")[-1].isdigit() else head
+        if where == lead:
+            one["goal"] = words
+        elif where == "next_action > do":
+            one["first_step"] = words
+        elif where == "if_then":
+            one["if_then"] = words
+        elif (listed and k == "steps" and not rest) or (not listed and k == "first_step" and rest == "step"):
+            one.setdefault("steps", []).append(words)
+        else:
+            k = "done_when" if k == "next_action" else k
+            one.setdefault("rest", {}).setdefault(k, []).append(words)
+    out = [(k, one[k]) for k in ("goal", "first_step", "if_then") if k in one]
+    out += [("steps {}".format(n), x) for n, x in enumerate(one.get("steps", []), 1)]
+    return out + [(k, " / ".join(v)) for k, v in one.get("rest", {}).items()]
 
 
 def judged_no(run):
     """The lines, by their words, that hold the guide's recorded "no, because": not itself a protected decision."""
     held = run.get("protected_review") if isinstance(run.get("protected_review"), dict) else {}
     return {key(x.get("words")) for x in held.get("lines") or [] if isinstance(x, dict) and x.get("answer") == "no" and not empty(x.get("because"))}
+
+
+def template_items(page, run):
+    """(where, text) for every line of a page with the person's own words taken out: what is left is the fixed wording of
+    the tool, which the wording rules read. The person's words are theirs to word; what they may not hold (a phone number,
+    a long dash) is asked about when the answer is saved."""
+    own = sorted({t.strip().rstrip(".") for _, t in person_leaves(run)} | {str(run.get("if_then_page") or "").strip().rstrip(".")}, key=len, reverse=True)
+    cut = [re.compile(r"(?<!\w)" + re.escape(t) + r"(?!\w)", I) for t in own if len(t) > 3]
+    keys, out = [key(t) for t in own if key(t)], []
+    for where, text in mt.strings(page):
+        for rx in cut:
+            text = rx.sub(" ", text)
+        out.append((where, "" if key(text) and any(key(text) in k for k in keys) else text))
+    return out
 
 
 def decision_like(line, mine=()):
@@ -476,6 +517,14 @@ def protected_rules(run, ans):
     and a number never count as shared words. It has known gaps, like every list of words."""
     fix, mine, ok = [], mt.rows_in(ans, "mine"), judged_no(run)
     for where, words in plan_lines(run):
+        if where == "mine":  # the decisions kept apart: their own words are the decision, and who to talk to names a person, never a step or a day
+            for r in mine:
+                talk = str(r.get("talk_to") or "")
+                if mt.key(words) not in ok and (DECISION.search(talk) or EXIT.search(talk) or mt.dated(talk) or any(rx.search(talk) for rx, _ in SOON)):
+                    fix.append(("talk-to", "Who to talk to names a person or a kind of adviser, and nothing more: no step, no day and no decision. Ask who they would talk to, "
+                                "and save only that. If these words only name a person, your recorded \"no, because\" at the draft review is the way through.", "mine: {}".format(mt.one_line(talk)[:60])))
+                    break
+            continue
         goal, one = where == "goal", where.split()[0] in ("goal", "first_step", "if_then", "steps")
         for line in ([words] if one else words.split(" / ")):
             if not one and any(same_words(line, r.get("item")) for r in mine if not blank(r.get("item"))):
@@ -497,6 +546,42 @@ YEAR_TEXT = ("qualities", "expression", "ideal", "purpose", "breakthrough", "lea
 MOST_LINES = 25
 
 
+UNSEEN = re.compile("[\x00-\x08\x0b-\x1f\x7f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]")  # control characters, and marks that turn the reading order
+BREAKS = ("draft_asset",)  # a draft to copy keeps its own paragraphs
+NAME_MAX = 80
+
+
+def clean(v, k=""):
+    """An answer as it is kept: every line of words with the characters no page can print taken out, and a line break or
+    a run of spaces folded to one space, so one answer is one line. Only a draft to copy keeps its line breaks."""
+    if isinstance(v, str):
+        v = UNSEEN.sub("", v.replace("\r\n", "\n").replace("\r", "\n"))
+        return re.sub(r"[ \t]*\n[ \t]*", "\n", re.sub(r"\n{3,}", "\n\n", v)).strip() if k in BREAKS else " ".join(v.split())
+    if isinstance(v, list):
+        return [clean(x, k) for x in v]
+    if isinstance(v, dict):
+        return {a: clean(b, k or a) for a, b in v.items()}
+    return v
+
+
+def name_fix(new):
+    """FIX when the name for the top of the page is saved blank or too long: it is needed, and the page holds one short line."""
+    v = new.get("business")
+    if "business" in new and isinstance(v, str) and not 1 <= len(v) <= NAME_MAX:
+        return [("name", "The name at the top of the page is 1 to {} characters, and this one is {}. Ask once: \"What name goes at the top of your page: your business, or your own name?\" "
+                 "Nothing was saved.".format(NAME_MAX, len(v) or "blank"), "business")]
+    return []
+
+
+def headline_fix(run):
+    """FIX when a headline saved for a My Year Plan page holds a word the lead goal does not: the top of that page is the goal, cut to fit and never added to."""
+    ans = run.get("answers") or {}
+    goal, head = ans.get("lead_goal") if not blank(ans.get("lead_goal")) else ans.get("breakthrough"), ans.get("headline")
+    if run.get("tool") == "year-plan" and isinstance(head, str) and not blank(head) and isinstance(goal, str) and not set(key(head).split()) <= set(key(goal).split()):
+        return [("lead", "The headline of a plan page is the lead goal in the person's own words, with words cut to fit and none added. Ask the person for the short form of the goal, and save that.", "headline")]
+    return []
+
+
 def shape_fix(run, new):
     """FIX lines for an answer in the wrong shape. Every answer is one line of words, a list of lines, or named parts; the
     yes is the word true; what was skipped or assumed is a list. Nothing in the wrong shape is saved."""
@@ -516,7 +601,7 @@ def shape_fix(run, new):
                 bad(k, 'a list, even for one: {{"{}": ["..."]}}'.format(k))
         elif v is None or v == "" or v == []:
             continue  # an answer taken back
-        elif k in ("business", "if_then", "obstacle") or f.get("shape") == "text":
+        elif k in ("business", "if_then", "obstacle", "headline") or f.get("shape") == "text":
             if not isinstance(v, str):
                 bad(k, 'one line of words in quotes: {{"{}": "..."}}'.format(k))
         elif k == "next_action":
@@ -587,7 +672,7 @@ def year_plan_page(page, run, everything):
     goal = ans.get("lead_goal") if not empty(ans.get("lead_goal")) else ans.get("breakthrough")
     when = run_day(run, goal, False)[0] if isinstance(goal, str) and not empty(goal) else None
     plain = set(key(" ".join(plain_date(when, es) for es in (False, True))).split()) | {"by", "para", "el"} if when else set()  # "6/30/27" is shown as June 30, 2027
-    if not empty(goal) and not set(key(page.get("headline")).split()) <= set(key(goal).split()) | plain:
+    if not empty(goal) and not set(key(page.get("headline")).split()) <= set(key(goal).split()) | plain:  # the same rule headline_fix says at the save
         fix.append(("lead", "The headline is the lead goal in the person's own words. Cut words to fit. Never add one.", "headline"))
     if not empty(ans.get("purpose")) and key(ans["purpose"]) not in key(page.get("lede")):
         fix.append(("purpose", "The lede is the purpose sentence, as the person left it.", "lede"))
@@ -679,8 +764,6 @@ def year_page(run):
     goal = text("lead_goal") or text("breakthrough")
     act = ans.get("next_action") if isinstance(ans.get("next_action"), dict) else {}
     due, day = mt.run_day(run, goal, False)[0], mt.run_day(run, act.get("by", ""))[0]
-    if len(goal) >= 95:
-        notes.append("The headline is the goal, {} characters long. Cut words so it is under 95. Never add one.".format(len(goal)))
     clock = CLOCK.search(str(act.get("by", "")))
     when = (plain_date(day, es, False, True) if day else str(act.get("by", ""))) + (" " + clock.group(0) if clock and day else "")
     when = when[:1].upper() + when[1:]

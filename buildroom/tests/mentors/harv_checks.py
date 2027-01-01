@@ -195,7 +195,7 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
         "# Build Room: Harv Eker Methods", "## Your Foundation", "## Prerequisites", "## Chat only (lighter)", "## Set up on this computer (once, and again when the scripts change)",
         "## Session Flow", "## Voice & Style Rules", "## What This Skill Does NOT Do", "## When the Session Is Complete", "**Environment:**",
         "If they write in Spanish, the session and the pages are in Spanish.", "references/business-file-protocol.md", "references/business-file-template.md",
-        "What here is wrong or does not sound like you?", "`buildroom_report`", "Scripts version: **{}**".format(mentor_text.VERSION), "Si [se\u00f1al], entonces voy a [acci\u00f3n].")))
+        "Is it right as written, or what would you change?", "`buildroom_report`", "Scripts version: **{}**".format(mentor_text.VERSION), "Si [se\u00f1al], entonces voy a [acci\u00f3n].")))
     check("harv eker skill: it offers three or four lessons and never the twelve, loads only the chosen lesson's file, and holds no lesson back", all(x in sm for x in (
         "offer the lessons that fit what the owner said, three or four when that many fit", "Never add one that does not fit to reach three", "Never read out the list of twelve", "Load only the file for the lesson the person chose.",
         "Load `references/cards-<id>.md` for the chosen lesson, and only that file", "Every owner may run every lesson.", "the name of his lesson and not a forecast"))
@@ -220,10 +220,9 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
     check("harv eker skill: an answer with parts is saved whole, so a later part never replaces an earlier one", "**An answer with parts is saved whole.**" in sm and "**Parts are saved together.**" in rules
           and all(together in t for n, t in md.items() if n.startswith("cards-")))
     blocks_ok = {"shift", "bars", "table", "moves", "text", "copy"}
-    layout = {m.group(1): m.group(2) for m in re.finditer(r"^\| `([a-z]+)` \| `(shift|bars)`", rules, re.M)}
-    check("harv eker skill: harv-rules.md lays out a page for each of the twelve lessons from six plain blocks, with the credit, no rubric and no price",
-          list(layout) == [t["id"] for t in defs.TOOLS] and "`shift`, `bars`, `table`, `moves`, `text` and `copy`" in rules and "How to judge" not in rules
-          and "in fewer than 95 characters" in rules and "Leave `why` and `who` out" in rules and "No price and no word that sells." in rules and "Never show a zero." in rules)
+    check("harv eker skill: the page of each of the twelve lessons is laid out from the run by page-json, from the lesson's own layout table, never by hand, with no rubric",
+          all(isinstance(t.get("layout"), dict) and t["layout"].get("secs") for t in defs.TOOLS) and "mentor_run.py page-json --run <run file>" in rules and "How to judge" not in rules
+          and "Never write or change the page file by hand" in rules and "`FIX own`" in rules and '{"headline": "..."}' in rules and "Never show a zero." in rules)
     check("harv eker skill: the habit's plan is agreed and made into a page on day one, its log is a page of its own, and it counts days done with the shared log, allows rest days and says nothing of a broken run", all(x in rules for x in (
         "mentor_log.py init --dir Mentors/harv-eker --practice habit --start YYYY-MM-DD --days 30 --rest sun", "mentor_log.py checkin --dir Mentors/harv-eker --practice habit",
         "A day that was not done takes nothing away.", "The minimum version counts.", "A rest day never counts against anyone.", "A stop in a check-in.", "Read the day's words first.", "The yes is to the plan, and it is given on day one.", "Make the plan page the same day", "Ask for no second yes.", "mentor_run.py page --own Mentors/harv-eker/log-habit.json",
@@ -258,9 +257,9 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
         pg = pages[name] = json.loads((ex / "page.json").read_text(encoding="utf-8"))
         a, titles, flat = erun["answers"], [b.get("title") for b in pg["sections"]], json.dumps(pg)
         check("example {}: a made-up business, a dated next action, the if-then line, the credit with no rubric, the next lesson and the course by its full name, from six plain blocks".format(name),
-              "(made up)" in pg["business"] and "made-up" in pg["foot"] and a["if_then"] in flat and titles[-3:] == ["My next action", "My if-then line", "Where this comes from"]
+              "(made up)" in pg["business"] and a["if_then"] in flat and titles[-2:] == ["My if-then line", "Where this comes from"]
               and pg["tool"] == erun["title"] and len(pg["headline"]) < 95 and {b["block"] for b in [pg["picture"]] + pg["sections"]} <= blocks_ok
-              and pg["picture"]["block"] == layout[tool] and pg["sections"][-3]["moves"] == [{"do": a["next_action"]["do"], "by": a["next_action"]["by"]}]
+              and pg["picture"]["block"] == ("bars" if tool == "jars" else "shift") and a["next_action"]["do"] in pg["sections"][-2]["text"] and "Done when: " + a["next_action"]["done_when"] in pg["sections"][-2]["text"]
               and "What may get in the way: " + a["obstacle"] in pg["sections"][-2]["text"] and "How to judge" not in json.dumps(pg) and not re.search(r"\b(GRDWYL|SOIP|MDBS|SOMT|TWM|SUAL)\b", pg["foot"])
               and all("- " + c_["source"] in pg["sections"][-1]["text"] for c_ in erun["credits"]) and "this tool's own structure" in pg["sections"][-1]["text"]
               and "Next: {}. This lesson draws on {}.".format(erun["next"], erun["deeper"]) in pg["foot"] and erun["deeper"] and not re.search(r"\bprice[sd]?\b|\bbuy now\b|\benroll\b", pg["foot"], re.I), titles)
@@ -290,6 +289,7 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
     def broken(change, state=None):
         r = json.loads((EX / "harv-jars-bakery" / "run.json").read_text(encoding="utf-8"))
         change(r["answers"] if state is None else r)
+        r = kit.judged(r)  # the guide's recorded answers follow the lines as they now stand
         (tmp / "harv-skill" / "broken.json").write_text(json.dumps(r), encoding="utf-8")
         return run(keeper, "check", "--run", tmp / "harv-skill" / "broken.json")[1]
     o1, o2, o3 = broken(lambda a: a.update(jar_accounts="")), broken(lambda r: r.update(unresolved=["Gross or after tax?"]), 1), broken(lambda r: r.update(reviewed=False), 1)
@@ -300,9 +300,10 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
     np_, nr = pages["harv-negotiation-lease"], runs["harv-negotiation-lease"]
     oc, ct = nr["answers"]["objective_and_chips"], nr["answers"]["chosen_tactics"]
     check("example negotiation: a lease is recorded as no-advice, every chip and tactic is the owner's own, and the page says a lawyer reads the lease",
-          nr["safety"]["reading"] == "no-advice" and np_["sections"][1]["rows"] == [[t, "Must have"] for t in oc["blue_chips"]] + [[t, "Can give up"] for t in oc["bargaining_chips"]]
-          and np_["sections"][2]["rows"] == [list(r) for r in zip(ct["tactics"], ct["use"])] and 2 <= len(ct["tactics"]) <= 3
-          and "It is not legal advice. A lawyer is the person to read a lease before it is signed." in np_["sections"][-1]["text"]
+          nr["safety"]["reading"] == "no-advice" and [b["title"] for b in np_["sections"][:4]] == ["My aim, and my walk-away point", "What is on the table", "My chips", "The tactics I chose"]
+          and np_["sections"][2]["rows"] == [[t, "Must have"] for t in oc["blue_chips"]] + [[t, "Can give up"] for t in oc["bargaining_chips"]]
+          and np_["sections"][3]["rows"] == [list(r) for r in zip(ct["tactics"], ct["use"])] and 2 <= len(ct["tactics"]) <= 3
+          and "It is not legal advice. A lawyer is the person to read a lease or a contract before it is signed." in np_["sections"][-1]["text"]
           and "Every fact about the other side on this sheet is one I gave." in np_["sections"][-1]["text"] and S7 not in json.dumps(np_))
 
     # ---- the 30-day habit on the shared log -----------------------------------------------------------------------------
@@ -339,7 +340,7 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
           and len(lp["sections"][0]["rows"]) == 30 and lp["figures"][0] == {"label": "Days done", "value": 22, "note": "since January 11"}, o + o2)
     check("example habit: the plan page is made on day one with no count of days, and carries the owner's own declaration with no claim, and the money sentence",
           [f["label"] for f in hp["figures"]] == ["Day 1"] and hp["date"] == "2027-01-08" and "Do not save the yes yet" not in rules + sm and hp["lede"] == "My declaration: " + hr["answers"]["daily_practice"]["declaration"]
-          and hp["picture"]["rows"] == [{"before": hr["answers"]["daily_practice"]["practice"], "after": hr["answers"]["fallback_rule"]}] and S7 in hp["sections"][-1]["text"]
+          and hp["sections"][0]["rows"] == [[hr["answers"]["daily_practice"]["practice"], hr["answers"]["fallback_rule"]]] and S7 in hp["sections"][-1]["text"]
           and "No claim is made about what a declaration or 30 days does." in hp["sections"][-1]["text"] and "30-Day Wealth Habit Check-ins" in hp["sections"][-1]["text"]
           and hr["draft_review_date"] == "2027-01-08" and hr["safety"]["date"] == "2027-01-08" and hr["date"] == "2027-01-08" and hr["reviewed"] is True)
     for seed in ("invest.txt", "tax.txt"):

@@ -3,38 +3,29 @@
  "business": "Cedar Ridge Heating and Air (made up)",
  "language": "en",
  "date": "2027-01-05",
- "headline": "Thursday at 9, I call Mr. Delgado and apologize for the two late arrivals.",
- "lede": "One two-star review, what I did about it then, and what I will do about it on Thursday.",
+ "headline": "Call Mr. Delgado and apologize for the two late arrivals",
+ "lede": "My next action, for Thursday, January 7.",
  "tone": "calm",
- "figures": [
-  {
-   "label": "By",
-   "value": "Thursday 9:00",
-   "note": "January 7"
-  }
- ],
  "picture": {
   "block": "shift",
-  "before": "Then",
-  "after": "Next",
+  "before": "My next action",
+  "after": "My if-then line",
   "rows": [
    {
-    "about": "My response",
-    "before": "I told my wife he was impossible to please. I did not call him or answer the review. I thought, people just want free work.",
-    "after": "Call Mr. Delgado and apologize for the two late arrivals, Thursday, January 7 at 9:00."
-   },
-   {
-    "about": "The outcome",
-    "before": "The review has sat there a week with no reply. Two customers brought it up on service calls.",
-    "after": "My reply posted under the review, a real conversation with Mr. Delgado, and every customer called before a crew runs late, starting this month."
+    "before": "Thursday, January 7: Call Mr. Delgado and apologize for the two late arrivals",
+    "after": "If it is Thursday at 9 and I am at my desk, then I will call Mr. Delgado before I open email."
    }
   ]
  },
  "sections": [
   {
+   "block": "text",
+   "title": "The event",
+   "text": "On December 29 Mr. Delgado left us a two-star review on Google. He wrote that we showed up late twice for his furnace install. It stung to read."
+  },
+  {
    "block": "table",
    "title": "What I can act on, and what I cannot change",
-   "intro": "The event: On December 29 Mr. Delgado left us a two-star review on Google. He wrote that we showed up late twice for his furnace install. It stung to read.",
    "columns": [
     "I can act on",
     "I cannot change"
@@ -59,24 +50,35 @@
    ]
   },
   {
-   "block": "text",
-   "title": "Three other responses",
-   "text": "To do: Have the office text every customer 30 minutes before the crew arrives.\n\nTo say: Call Mr. Delgado, apologize for the two late arrivals, and ask what would make it right.\n\nTo think: A late crew is mine to fix, and one review is one customer telling me about two mornings.\n\nI chose the one to say, for Thursday."
-  },
-  {
-   "block": "moves",
-   "title": "What I will do next",
-   "moves": [
-    {
-     "do": "Call Mr. Delgado and apologize for the two late arrivals",
-     "by": "Thursday, January 7 at 9:00"
-    }
+   "block": "table",
+   "title": "Then, and next",
+   "columns": [
+    "Part",
+    "Then",
+    "My next action"
+   ],
+   "rows": [
+    [
+     "My response",
+     "I told my wife he was impossible to please. I did not call him or answer the review. I thought, people just want free work.",
+     "Call Mr. Delgado and apologize for the two late arrivals"
+    ],
+    [
+     "The outcome",
+     "The review has sat there a week with no reply. Two customers brought it up on service calls.",
+     "My reply posted under the review, a real conversation with Mr. Delgado, and every customer called before a crew runs late, starting this month."
+    ]
    ]
   },
   {
    "block": "text",
+   "title": "Three other responses",
+   "text": "To do: Have the office text every customer 30 minutes before the crew arrives\n\nTo say: Call Mr. Delgado, apologize for the two late arrivals, and ask what would make it right\n\nTo think: A late crew is mine to fix, and one review is one customer telling me about two mornings"
+  },
+  {
+   "block": "text",
    "title": "My if-then line",
-   "text": "If it is Thursday at 9 and I am at my desk, then I will call Mr. Delgado before I open email.\n\nDone when I have spoken to him or left a message, and my reply is posted under the review.\n\nWhat may get in the way: I will open email first and the morning will be gone."
+   "text": "**Thursday, January 7:** Call Mr. Delgado and apologize for the two late arrivals\n\nDone when: I have spoken to him or left a message, and my reply is posted under the review\n\nIf it is Thursday at 9 and I am at my desk, then I will call Mr. Delgado before I open email.\n\nWhat may get in the way: I will open email first and the morning will be gone."
   },
   {
    "block": "text",
@@ -84,5 +86,5 @@
    "text": "- Jack Canfield, 10-Day Transformation, Day 5 activity page\n- Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinary Life Program, Module 3 video\n- Jack Canfield, 10-Day Transformation, Worksheet 1, Transform Your Excuses into Action\n\nThe sort into what I can act on and what I cannot change is this tool's own structure."
   }
  ],
- "foot": "A made-up business, used as a worked example. Next: Frog of the Day, to give Thursday's call its own hour. The idea is taught in full in Jack Canfield's 10-Day Transformation."
+ "foot": "Everything here is in my own words except the headings and the sources. Next: The Ask List when the response you chose is a request; otherwise Frog of the Day in Brian Tracy Methods. The idea is taught in full in Jack Canfield's 10-Day Transformation."
 }

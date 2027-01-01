@@ -9,21 +9,35 @@
  "figures": [
   {
    "label": "Day 1",
-   "value": "January 11"
+   "value": "Monday, January 11"
   }
  ],
  "picture": {
   "block": "shift",
-  "before": "My daily practice",
-  "after": "My minimum version, for a hard day",
+  "before": "My next action",
+  "after": "My if-then line",
   "rows": [
    {
-    "before": "After I cash out the till, I split the day's takings into my jars on the Harbor Credit Union app.",
-    "after": "Say the declaration once and move one dollar to the tax pocket."
+    "before": "Sunday, January 10: Tape a card with my declaration to the inside of the till drawer",
+    "after": "If I have cashed out the till, then I will open the credit union app before I touch the proofing baskets."
    }
   ]
  },
  "sections": [
+  {
+   "block": "table",
+   "title": "My daily practice, and my minimum version",
+   "columns": [
+    "My daily practice",
+    "My minimum version, for a hard day"
+   ],
+   "rows": [
+    [
+     "After I cash out the till, I split the day's takings into my jars on the Harbor Credit Union app.",
+     "Say the declaration once and move one dollar to the tax pocket."
+    ]
+   ]
+  },
   {
    "block": "table",
    "title": "My 30-day plan",
@@ -47,19 +61,9 @@
    ]
   },
   {
-   "block": "moves",
-   "title": "My next action",
-   "moves": [
-    {
-     "do": "Tape a card with my declaration to the inside of the till drawer",
-     "by": "Sunday, January 10"
-    }
-   ]
-  },
-  {
    "block": "text",
    "title": "My if-then line",
-   "text": "If I have cashed out the till, then I will open the credit union app before I touch the proofing baskets.\n\nDone when the card is in the drawer, and Inez has seen it.\n\nWhat may get in the way: By closing I am tired, and I will tell myself the split can wait for the morning bake."
+   "text": "**Sunday, January 10:** Tape a card with my declaration to the inside of the till drawer\n\nDone when: The card is in the drawer, and Inez has seen it\n\nIf I have cashed out the till, then I will open the credit union app before I touch the proofing baskets.\n\nWhat may get in the way: By closing I am tired, and I will tell myself the split can wait for the morning bake."
   },
   {
    "block": "text",
@@ -67,5 +71,5 @@
    "text": "- T. Harv Eker, WWB course, Wealth Wisdom Bootcamp, Clip 25, The Habit of Managing Money\n- T. Harv Eker, MDBS course, Web Class, How declarations work\n- T. Harv Eker, SOIP course, Module 2 Lesson 3\n\nStarting small with the jars, how to do a declaration and acting whether or not the mood is there are T. Harv Eker's teaching. The 30 days, the daily trigger, the minimum version, the count of days done, the next action and the if-then line are this tool's own structure. No claim is made about what a declaration or 30 days does. Every day I write down goes on the page 30-Day Wealth Habit Check-ins.\n\nMoney numbers come only from you. This is not investment, tax or legal advice. For those questions, talk to a licensed professional."
   }
  ],
- "foot": "A made-up business, used as a worked example. Next: Weekly wealth review. This lesson draws on the Wealth Builder jars series."
+ "foot": "Everything here is in my own words except the headings and the sources. Next: Weekly wealth review. This lesson draws on the Wealth Builder jars series."
 }

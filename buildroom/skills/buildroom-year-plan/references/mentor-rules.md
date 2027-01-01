@@ -92,7 +92,7 @@ Then record it, with your answers on the protected-decision question: `python3 s
 
 ## Before anything is made
 
-Show the draft in words. Ask: "What here is wrong or does not sound like you?" Then ask for a plain yes. The yes means the person read the draft. It is not proof of anything. Only after the yes do you make the page or offer a line for the Business File.
+Show the draft in words. Ask: "Is it right as written, or what would you change?" Fix what they name and show it again. A clear yes to that question is the yes; a yes with a change in it is a change. The yes means the person read the draft. It is not proof of anything. Only after the yes do you make the page or offer a line for the Business File.
 
 Save the yes on its own: `{"reviewed": true}`. The run refuses it until a reading made after the last answer and a draft review are both recorded, and it refuses a yes saved together with an answer.
 

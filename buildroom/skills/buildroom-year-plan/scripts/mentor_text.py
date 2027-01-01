@@ -33,7 +33,7 @@ import argparse, datetime, json, os, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 # Every mentor script carries this same version.
-VERSION = "1.2"
+VERSION = "1.3"
 LAYOUT = 3  # the layout of a run file these scripts write. A run with a higher number was written by newer scripts.
 PY = "py" if os.name == "nt" else "python3"
 SHOWN = 12  # lines printed at once
@@ -192,7 +192,7 @@ NEVER_HEADS = {"never say", "keep out", "kept out", "left out", "what is left ou
 LISTED = re.compile(r"^\s*(?:[-*]|\d+\.)\s|^Left out:")
 # The if-then line is kept as the person typed it: any capitals, "I'll" or "I will". Only the two halves are asked for.
 IF_THEN = re.compile(r"\b(?:if|si)\b[^\n]*?\w[^\n]*?\b(?:then|entonces)\b\W*\w", I)
-STOP_GOAL = re.compile(r"^\W*(?:I\s+(?:will\s+|am\s+going\s+to\s+)?|I'll\s+|I\u2019ll\s+|voy\s+a\s+)?(?:stop(?!\s+(?:by|in|at)\b)|quit|no\s+more|no\s+longer|not\b|cut\s+(?:out|back)|be\s+done\s+with|ya\s+no|no\s+voy\s+a|less(?!\s+than\b)|avoid|never|dejar\s+de|dejo\s+de|no\s+m[a\u00e1]s|menos(?!\s+de\b)|evitar|evito)\b", I)
+STOP_GOAL = re.compile(r"^\W*(?:I\s+(?:will\s+|am\s+going\s+to\s+)?|I'll\s+|I\u2019ll\s+|voy\s+a\s+)?(?:have\s+(?=no\b|zero\b)|tener\s+(?=cero\b|ning))?(?:zero|cero|ning[u\u00fa]n[ao]?|stop(?!\s+(?:by|in|at)\b)|quit|no\s+more|no\s+longer|not\b|cut\s+(?:out|back)|be\s+done\s+with|ya\s+no|no\s+voy\s+a|less(?!\s+than\b)|avoid|never|dejar\s+de|dejo\s+de|no\s+m[a\u00e1]s|menos(?!\s+de\b)|evitar|evito)\b", I)
 GOAL_KEYS = ("ten_goals", "breakthrough", "lead_goal", "active_goals")
 MONTH = r"(?!martes\b)(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic)[a-z]*\.?"
 # A day a printed page can carry: a weekday, or a month and a day. "Tomorrow" and "1/7" are not: the page is read on another day, and 1/7 reads two ways.
@@ -848,7 +848,7 @@ def log_figures(page, run, folder):
     try:
         log = load_json(Path(folder) / "log-{}.json".format(run.get("tool")))
         e = log["entries"]
-        done, last = sum(1 for v in e.values() if v["status"] == "done"), datetime.date.fromisoformat(max(e))
+        done, last = sum(1 for v in e.values() if v["status"] == "done") + int((log.get("carried") or {}).get("done") or 0), datetime.date.fromisoformat(max(e))
         start = datetime.date.fromisoformat(log["start"])
     except (OSError, ValueError, LookupError, TypeError, AttributeError):
         return [("number", "The page shows a figure from the check-in log, and no log with a day in it is saved beside the run. Leave the figure off until the log holds it.", "page")]
@@ -960,13 +960,6 @@ def against_run(page, run):
     for a in run.get("assumed") or []:
         if not any(ASSUMED.search(ln) and key(a) in key(ln) for ln in lines):
             fix.append(("assumed", "Show this on the page with the word assumed.", str(a)[:60]))
-    must = [("headline", page.get("headline")), ("lede", page.get("lede"))]
-    for b in blocks(page):
-        rows = rows_of(b, "moves") + rows_of(b, "items") + [i for g in rows_of(b, "groups") for i in rows_of(g, "items")]
-        must += [("{} > {}".format(b.get("title") or b.get("block"), n), r.get("do")) for n, r in enumerate(rows, 1)]
-    for where, text in must:
-        if text and not content_words(text) & mine:
-            fix.append(("generic", "This line could be on anyone's page. Rebuild it from the person's own words.", where))
     for g in stop_goals(run):
         fix.append(("stop-goal", "Word this goal as something to do, in the person's own words, and confirm it.", g[:60]))
     later = "\n".join(t for b in blocks(page) if LATER_TITLE.search(str(b.get("title", ""))) for _, t in strings(b))
@@ -983,7 +976,8 @@ def against_run(page, run):
     if (run.get("money") or isinstance(run.get("jars"), dict)) and key(S7) not in key(everything) and key(S7_ES) not in key(everything):
         fix.append(("money", "A page with money on it carries this sentence, as written: " + S7, "page"))
     audit = "verdicts" in {f.get("key") for f in run.get("fields") or [] if isinstance(f, dict)}  # the audit holds its own sentence, below
-    if (run.get("safety") or {}).get("reading") == "no-advice" and not audit and not (NO_ADVICE_LINE.search(everything) and WHO.search(everything)):
+    if (run.get("safety") or {}).get("reading") == "no-advice" and not audit and not (NO_ADVICE_LINE.search(everything)
+                                                                                    and (WHO.search(everything) or any(not empty(r.get("talk_to")) for r in rows_in(answers, "mine")))):
         fix.append(("not-advice", "The reading of this run is no-advice, so the page says in one sentence that it is not advice and names who to talk to, such as: "
                     "\"This page is not legal advice. A lawyer is the person to read a contract before it is signed.\"", "page"))
     fix += jar_amounts(page, run)
@@ -1021,20 +1015,6 @@ def against_run(page, run):
             for m in STAT.finditer(text):
                 if key(m.group(0)) not in key(said):
                     fix.append(("number", "This figure is not in the person's answers. Take it out or ask for it.", "{}: {}".format(where, m.group(0))))
-    loose = 0
-    for b in page.get("sections") or []:
-        if isinstance(b, dict) and not re.search(CREDIT_TITLE.pattern + "|" + LATER_TITLE.pattern + "|" + MINE_TITLE.pattern, str(b.get("title", "")), I):  # the tool's own parts
-            body = {k: v for k, v in b.items() if k not in ("title", "intro", "key", "note", "block", "columns")}
-            for s in (s for w, t in strings(body) if w.split(" > ")[-1] not in ("who", "source")  # the caption under a quote is a heading
-                      for s in sentences(t) if len(s.split()) >= 3):  # a short label with one word of ours is not a line
-                words = content_words(s)
-                loose += len(words - mine) >= 2 and len(words & mine) * 2 < len(words)
-    if loose:
-        look.append(("generic", "{} line(s) are mostly not the person's own words. Read them again: would the line fit any business?".format(loose), "sections"))
-    for f in run.get("fields") or []:
-        v = answers.get(f.get("key"))
-        if f.get("needed") and f.get("shown", True) and isinstance(v, str) and content_words(v) and len(content_words(v) & content_words(everything)) * 2 < len(content_words(v)):
-            look.append(("own-words", "This answer is not on the page in the person's own words.", f.get("label") or f.get("key")))
     if len(everything.split()) > 900:
         look.append(("long", "The page may run past two printed sheets. Cut content before shrinking type.", "page"))
     return fix, look, key(said)
@@ -1068,6 +1048,9 @@ def check_file(file, run_path=None, own_path=None, kind=None, tool=""):
         items = [("line {}".format(n), ln) for n, ln in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1) if ln.strip()]
     if not items:
         fix.append(("empty", "There are no words here to read. Check that this is the right file.", path.name))
+    if path.suffix == ".json" and run_path:  # a page made from a run: the person's words are theirs, and the rules read the fixed words around them
+        import mentor_guard
+        items = mentor_guard.template_items(page, run)
     f2, l2 = wording(items, kind, tool or "", own)
     return f2 + fix, l2 + look, closed
 

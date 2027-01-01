@@ -33,7 +33,7 @@ The habit lesson (`references/cards-habit.md`) has a first sitting and then one 
 
 1. Ask the eleven questions of the lesson, and record your reading. The declaration is built with the person from their practice and their words: never offer the example in the table, or any ready-made sentence, as a choice.
 2. Show the plan in words: the practice, the declaration if they chose one, the amount, the trigger, day 1, the minimum version, the next action and the if-then line. Correct it with the person.
-3. Review the draft and record the review. Ask: "What here is wrong or does not sound like you?" Then ask for the yes, and save it alone. The yes is to the plan, and it is given on day one.
+3. Review the draft and record the review. Ask: "Is it right as written, or what would you change?" A clear yes to that question is the yes. Save it alone. The yes is to the plan, and it is given on day one.
 4. Make the plan page the same day, "30-day wealth habit plan and check-in log.html", from the run. It shows the plan and no count of days: the days are on the log page. Its credit section ends: "Every day I write down goes on the page 30-Day Wealth Habit Check-ins."
 5. Ask which days are days off, and start the log:
 
