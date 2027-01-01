@@ -13,7 +13,7 @@ KIT = ROOT / "shared" / "mentors"
 EX = HERE / "examples"
 sys.path.insert(0, str(KIT))
 import mentor_guard as mg, mentor_log as ml, mentor_more as mm, mentor_run as mr, mentor_text as mt  # noqa: E402
-import kit  # noqa: E402
+import kit, qa11_checks  # noqa: E402
 
 D = datetime.date
 DAY = D(2027, 1, 1)  # a Friday
@@ -64,7 +64,8 @@ def put(page, at, value):
     return page
 
 
-def checks(check, run, labels, write, tmp, skill, three=None, node=None):
+def checks(check, run, labels, write, tmp, skill, three=None, node=None, shown=None):
+    qa11_checks.checks(check, run, labels, write, tmp, skill, three=three, shown=shown, node=node)  # the eleventh test pass (qa-m11.md)
     tmp = tmp / "q10"
     load = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))  # noqa: E731
     text = lambda p: Path(p).read_text(encoding="utf-8")  # noqa: E731

@@ -46,7 +46,7 @@ DAY_ES = r"(?:lunes|martes|mi[e\u00e9]rcoles|jueves|viernes|s[a\u00e1]bado|domin
 NEXT_DAY = re.compile(r"\bnext\s+(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\bpr[o\u00f3]ximo\s+" + DAY_ES + r"\b|\b" + DAY_ES + r"\s+(?:pr[o\u00f3]ximo|que\s+viene)\b", I)
 PAST_DAY = re.compile(r"\blast\s+(?:mon|tues|wednes|thurs|fri|satur|sun)day\b(?!\s+(?:of|in)\b)|\b" + DAY_ES + r"\s+pasado\b|\byesterday\b|\bayer\b", I)
 FROM_NOW = re.compile(r"\b(an?|one|two|three|four|\d{1,2})\s+(weeks?|days?)\s+from\s+(today|tomorrow|now)\b|\bde\s+hoy\s+en\s+(ocho|quince)\b|\b(?:en|dentro\s+de)\s+(ocho|quince)\s+d[i\u00ed]as\b", I)
-DAY_NUM_ES = re.compile(r"\b" + DAY_ES + r"\s+(\d{1,2})\b(?!\s*(?:de\b|[/:.-]\d|h\b|[ap]\.?\s?m\b))", I)
+DAY_NUM_ES = re.compile(r"\b" + DAY_ES + r"\s+(\d{1,2})\b(?!\s*(?:de\s+(?!las?\s+\d)[a-z]|[/:.-]\d|h\b|[ap]\.?\s?m\b))", I)
 MONTHS_FULL = ("january february march april may june july august september october november december".split(), "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split())
 BEFORE_MONTH = re.compile(r"\b(before|antes\s+de)\s+(" + "|".join(MONTHS_FULL[0] + MONTHS_FULL[1]) + r")\b(?!\s+\d{1,2}\b(?!\d))(,?\s+(?:de\s+)?)?(\d{4})?", I)
 QUARTER = re.compile(r"\b(?:the\s+)?(?:end\s+of\s+)?(?:the\s+)?Q([1-4])\b", I)
@@ -59,7 +59,7 @@ def before_month(m):
     i, year = names.index(m.group(2).lower()), m.group(4)
     return "{} {}{}{}".format(m.group(1), names[i - 1], m.group(3) or "", (int(year) - (i == 0)) if year else "")
 WEEKEND = re.compile(r"\b(?:this|the|next)\s+weekend\b|\b(?:este|el)\s+fin\s+de\s+semana\b", I)
-THE_NTH = re.compile(r"\bthe\s+(\d{1,2})(?:st|nd|rd|th)\b(?=\s*(?:$|[,.;!?)]|at\b|in\s+the\b|by\b|around\b|before\b|after\b))|\bel\s+(?:d[i\u00ed]a\s+)?(\d{1,2})\b(?=\s*(?:$|[,.;!?)]|a\s+las?\b|por\s+la\b|en\s+la\b))", I)
+THE_NTH = re.compile(r"\bthe\s+(\d{1,2})(?:st|nd|rd|th)\b(?=\s*(?:$|[,.;!?)]|at\b|in\s+the\b|by\b|around\b|before\b|after\b))|\b(?:el\s+(?:d[i\u00ed]a\s+)?|del\s+d[i\u00ed]a\s+)(\d{1,2})\b(?=\s*(?:$|[,.;!?)]|a\s+las?\b|por\s+la\b|en\s+la\b))", I)
 MID_MONTH = re.compile(r"\b(?:mid(?:dle\s+of)?[- ]?\s*|mediados\s+de\s+)" + MONTH_NAME + r"\b(?:,?\s+(?:de\s+)?(\d{4})\b)?", I)
 SPANISH = re.compile(r"\b(?:el|para|del|antes|voy|d[i\u00ed]a)\b", I)
 # Read it right or ask, never guess. Words about a day that the reader did not use mean the phrase says more than was read,
@@ -85,7 +85,15 @@ TWO_DAYS = re.compile(r"\b(?:or|o|u)\s+(?:(?:on|by|maybe|perhaps|else|quiz[a\u00
 DAY_SPAN = re.compile(r"\b(?:between|entre)\b[^.;]*?\b(?:and|y)\b\s*(?:the\s+|el\s+)?" + DAYISH + r"|\b\d{1,2}(?:st|nd|rd|th)?\s*(?:-|\u2013|to|through|thru|until|till|al?|hasta)\s*(?:the\s+|el\s+)?\d{1,2}(?:st|nd|rd|th)?\b(?!\s*[/.:-]\s*\d)|"
                       r"\b" + WD + r"\s*(?:-|\u2013|to|through|thru|until|till|a|al|hasta)\s*(?:el\s+)?" + WD + r"\b|\b(?:from|desde|del?)\s+(?:the\s+|el\s+)?" + DAYISH + r"[^.;]*?\b(?:to|through|until|till|al?|hasta)\s+(?:the\s+|el\s+)?" + DAYISH, I)
 NOT_THE_DAY = re.compile(r"\b(?:any|some|one|whichever)\s+(?:day|time)\b|\banyday\b|\banytime\b|\bwhenever\b|\bcualquier\s+(?:d[i\u00ed]a|momento)\b|\balg[u\u00fa]n\s+d[i\u00ed]a\b|\bcuando\s+(?:sea|pueda|se\s+pueda)\b|"
-                         r"\b(?:but|except|excepto|salvo|menos|other\s+than)\s+(?:not\s+)?(?:on\s+)?(?:the\s+|el\s+|los\s+)?" + DAYISH + r"|\b(?:not|never|no|nunca)\s+(?:on\s+|en\s+)?(?:a\s+|the\s+|el\s+|los\s+|un\s+)?" + WD + r"\b", I)
+                         r"\b(?:but|except|excepto|salvo|menos|other\s+than)\s+(?:not\s+)?(?:on\s+)?(?:the\s+|el\s+|los\s+)?" + DAYISH + r"|\b(?:not|never|no|nunca)\s+(?:on\s+|en\s+)?(?:a\s+|the\s+|el\s+|los\s+|un\s+)?" + WD + r"\b|"
+                         r"\b(?:not|no|instead\s+of|rather\s+than|en\s+(?:vez|lugar)\s+de(?:l|\s+el)?)\s+(?:on\s+)?(?:the\s+|el\s+)?(?:d[i\u00ed]a\s+)?\d{1,2}(?:st|nd|rd|th)?\b(?!\s*(?:[:.]\d|[ap]\.?\s?m\b|minutes?|hours?|minutos?|horas?|d[i\u00ed]as?|days?|weeks?|semanas?|later))", I)
+# "Friday 8", "Tuesday 6th": a weekday and a bare number is that day of the month when the weekday fits it, and is asked about when it does not. A number with a clock mark or a span of hours is the hour.
+DAY_NUM_EN = re.compile(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\s+(\d{1,2})(?:st|nd|rd|th)?\b(?!\s*(?:[/:.-]\s*\d|(?:to|or|and)\s+\d|[ap]\.?\s?m\b|o.?clock|sharp|ish|hours?|minutes?|weeks?|days?|months?|" + MONTH_NAME + r"\b))", I)
+# Two days of the month in one answer, however they are joined ("the 5th and the 7th", "the 11th, maybe the 12th", "Jan 5 + 7", "el 5, 7"): asked about, never picked.
+DAY_NO = re.compile(r"\b(?:the|el|d[i\u00ed]a|del|al)\s+(\d{1,2})(?:st|nd|rd|th)?\b(?!\s*(?:[:.]\d|[ap]\.?\s?m\b))|\b(\d{1,2})(?:st|nd|rd|th)\b|\b" + MONTH_NAME + r"\.?\s+(\d{1,2})\b(?!\d)|\b(\d{1,2})\s+(?:de\s+)?" + MONTH_NAME + r"\b|"
+                    r"(?<=\d)(?:st|nd|rd|th)?\s*(?:,|\+|&|/|\band\b|\by\b|\bthen\b|\bluego\b|\bmaybe\b|\belse\b)\s*(\d{1,2})\b(?!\s*(?:[:.]\d|[ap]\.?\s?m\b|\d))", I)
+# Two months in one answer ("the end of May or June", "marzo o abril"), for a goal's date as for a step's day.
+TWO_MONTHS = re.compile(r"\b" + MONTH_NAME + r"\b\.?,?\s+(?:(?:or|o|u|and|y|maybe|perhaps|possibly|else|then|luego|quiz[a\u00e1]s?|tal\s+vez|si\s+no|if\s+not)\s+)+(?:(?:by|in|para|en|a)\s+)?(?:the\s+)?(?:end\s+of\s+|fin(?:al(?:es)?|es)?\s+de\s+|mid[- ]?\s*|mediados\s+de\s+)?" + MONTH_NAME + r"\b(?!\s+\d{1,2}\b)", I)
 THIS_WEEK = re.compile(r"\bthis\s+week\b|\besta\s+semana\b", I)
 DATE_FORMS = "June 30, 6/30/27, the 30th of June, the end of June, the end of the year, in 90 days, Thursday and tomorrow all work."
 
@@ -108,7 +116,19 @@ ASK_ES = {
     'It says which day it is not, or leaves the day open ("{}"). Ask for the one day itself, and do not pick one.': 'Dice qu\u00e9 d\u00eda no es, o deja el d\u00eda abierto ("{}"). Pide el d\u00eda mismo, y no elijas uno.',
     DATE_FORMS: "Sirven, por ejemplo: 30 de junio, 30/6/27, el 30 de junio, fin de junio, fin de a\u00f1o, en 90 d\u00edas, el jueves y ma\u00f1ana.",
     GOAL_FORMS: "Una meta necesita su propia fecha: sirven 30 de junio, 30/6/27, fin de junio, fin de a\u00f1o y en 90 d\u00edas. Un d\u00eda de la semana solo no es la fecha de una meta.",
+    'It offers two days of the month ("{}"). Ask which one, and do not pick one.': 'Ofrece dos d\u00edas del mes ("{}"). Pregunta cu\u00e1l, y no elijas uno.',
+    'It names two months ("{}"). Ask which one is meant, and do not pick one.': 'Nombra dos meses ("{}"). Pregunta cu\u00e1l es, y no elijas uno.',
+    "The first step needs a day that can be found on a calendar, from today on. {} Ask once: which day?": "El primer paso necesita un d\u00eda que se pueda encontrar en un calendario, de hoy en adelante. {} Pregunta una vez: \u00bfqu\u00e9 d\u00eda?",
+    "This goal needs a by-when. {} Ask once: by which day?": "Esta meta necesita una fecha l\u00edmite. {} Pregunta una vez: \u00bfpara qu\u00e9 d\u00eda?",
+    "This row needs a day that can be found on a calendar. {} Ask which day.": "Esta fila necesita un d\u00eda que se pueda encontrar en un calendario. {} Pregunta qu\u00e9 d\u00eda.",
+    '"{}" is {}. Say that date back to the person with its weekday, and show it that way on the page.': '"{}" es {}. Dile esa fecha a la persona con su d\u00eda de la semana, y mu\u00e9strala as\u00ed en la p\u00e1gina.',
+    "{} has passed. Ask for a day from today on.": "El {} ya pas\u00f3. Pide un d\u00eda de hoy en adelante.",
     " and ": " y "}
+
+
+def in_lang(run, sentence):
+    """A sentence about a date, in Spanish for a run in Spanish, so the whole message to the guide is in one language."""
+    return ASK_ES.get(sentence, sentence) if isinstance(run, dict) and run.get("lang") == "es" else sentence
 
 
 def add_months(d, n):
@@ -139,6 +159,9 @@ def read_day(text, since="", base=None, weekdays=True, year=None, es=False, say=
     days, and the message says which. weekdays=False is for a goal, where "Fridays" is part of the goal and not its day."""
     text = re.sub(r"[\s.;,]+$", "", str(text if text is not None else ""))  # a full stop after the date is not part of it
     run_es, names = es, (DAY_NAMES_ES if es else DAY_NAMES)
+    m = TWO_MONTHS.search(text)  # in a goal's sentence "and" may join two months that are part of the goal, so there only "or" and "maybe" are asked about
+    if m and m.group(1)[:3].lower() != m.group(2)[:3].lower() and (weekdays or not re.search(r"\b(?:and|y|then|luego)\b", m.group(0), I)):
+        return None, say('It names two months ("{}"). Ask which one is meant, and do not pick one.').format(m.group(0).strip())
     if weekdays:  # a step's day: the clock time is set aside, and two days, a span of days or "any day but" are asked about
         dated = SEP_DATE.sub(" ", ISO_DATE.sub(" ", US_DATE.sub(lambda m: m.group(0) if not re.match(AMPM, text[m.end():], I) else " ", text)))
         plain = CLOCKS.sub(" ", dated)
@@ -149,6 +172,9 @@ def read_day(text, since="", base=None, weekdays=True, year=None, es=False, say=
             m = rx.search(plain)
             if m:
                 return None, say(ask).format(m.group(0).strip())
+        nos = [next(g for g in m.groups() if g and g.isdigit()) for m in DAY_NO.finditer(re.sub(r"\b\d{1,4}\s*[/.]\s*\d{1,2}(?:\s*[/.]\s*\d{1,4})?\b", " ", plain))]  # 6/30/27 is one date, written in numbers
+        if len({int(n) for n in nos}) > 1:
+            return None, say('It offers two days of the month ("{}"). Ask which one, and do not pick one.').format(say(" and ").join(dict.fromkeys(str(int(n)) for n in nos)))
         text = re.sub(r"\s+", " ", CLOCKS.sub(lambda m: " " if re.search(r"[/-]|\bor\b|\bo\b", m.group(0), I) else m.group(0), text)).strip()  # "8/9 am" is a time, never August 9
     text = BEFORE_MONTH.sub(before_month, QUARTER.sub(lambda m: "the end of " + MONTHS_FULL[0][int(m.group(1)) * 3 - 1], re.sub(r"\blast\s+day\s+of\b", "end of", text, flags=I)))
     try:
@@ -221,7 +247,7 @@ def read_day(text, since="", base=None, weekdays=True, year=None, es=False, say=
                 named = []
                 break
     if not found and known:
-        for a, b in THE_NTH.findall(rest) + [(n, "") for n in DAY_NUM_ES.findall(rest)]:
+        for a, b in THE_NTH.findall(rest) + [(n, "") for n in DAY_NUM_ES.findall(rest) + [m.group(1) for m in DAY_NUM_EN.finditer(CLOCKS.sub(" ", rest))]]:
             n = int(a or b)
             try:
                 found.append(next(d for d in (add_months(base.replace(day=1), k).replace(day=n) for k in (0, 1) if n <= (add_months(base.replace(day=1), k + 1) - datetime.timedelta(days=1)).day) if d >= base))
@@ -410,7 +436,7 @@ TALK_TO = ("To talk to:", "Para hablarlo con:")
 
 # ---- protected decisions
 NEXT_PARTS = ("do", "by", "done_when")
-EXIT = re.compile(r"\b(?:notice|resign\w*|terminat\w+|dismiss\w*|lay\s+off|let\s+\w+(?:\s+\w+)?\s+go|fire|sack|evict\w*|sue|cancel\w*|end|leave|quit|sell|close|break\s+up|separat\w+|move\s+out|"
+EXIT = re.compile(r"\b(?:notice|resign\w*|terminat\w+|dismiss\w*|lay\s+off|let\s+\w+(?:\s+\w+)?\s+go|fire|sack|evict\w*|sue|cancel\w*|end|leave|quit|sell|close|break\s+up|separat\w+|move\s+out|fil(?:e|es|ed|ing)|serv(?:e|es|ed|ing)|presentar|"
                      r"despedir|demandar|cancelar|dejar(?!\s+(?:una?|unos|unas|dos|tres|el\s+mensaje|la\s+nota|listo|lista|todo\s+listo)\b)|terminar|vender)\b", re.I)
 NAME = r"(?-i:" + mt.NOT_A_NAME + r"[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1][a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1]+)"
 ROLE = r"(?:bookkeeper|assistant|manager|employee|foreman|driver|tech|technician|receptionist|cashier|helper|apprentice|brother|sister|son|daughter|nephew|niece|cousin|uncle|aunt|[\w]+-in-law)"
@@ -432,7 +458,7 @@ DECISION = mt.any_of(
     r"\boperarme\b", r"\b(?:dejar|suspender|empezar|cambiar)\s+(?:de\s+tomar\s+)?(?:mis?\s+|el\s+|la\s+|los\s+|las\s+)?(?:pastillas|medicamentos?|medicinas?|tratamiento|insulina|antidepresivos?)\b",
     r"\bhacerme\s+(?:la|una)\s+cirug[i\u00ed]a\b",
     # a legal action
-    r"(?-i:\bsue\b)(?!['\u2019]s\b)", r"(?-i:\bSue\s+(?:the|my|our|his|her|him|them|a|an|that|this)\b)", r"\bsuing\b", r"\bfile\s+(?:a\s+|the\s+)?(?:law)?suit\b", r"\btake\s+\w+(?:\s+\w+)?\s+to\s+court\b", r"\bpress\s+charges\b", r"\b(?:file|filing)\s+(?:for\s+)?bankruptcy\b", r"\bdeclare\s+bankruptcy\b",
+    r"(?-i:\bsue\b)(?!['\u2019]s\b)", r"(?-i:\bSue\s+(?:the|my|our|his|her|him|them|a|an|that|this)\b)", r"(?-i:(?:^|[.;:]\s+)\W*Sue\s+[A-Z][\w&'.]*(?:\s+[A-Z][\w&'.]*){0,3}\s+(?:for|over|in\s+(?:small\s+claims|court))\b)", r"\bsuing\b", r"\bfile\s+(?:a\s+|the\s+)?(?:law)?suit\b", r"\btake\s+\w+(?:\s+\w+)?\s+to\s+court\b", r"\bpress\s+charges\b", r"\b(?:file|filing)\s+(?:for\s+)?bankruptcy\b", r"\bdeclare\s+bankruptcy\b",
     r"\bevict\s", r"\bfile\s+(?:a\s+)?(?:claim|complaint|lien)\s+against\b", r"\bdemandar\b", r"\bdeclararme\s+en\s+(?:bancarrota|quiebra)\b", r"\bdesalojar\s",
     # a tax position
     r"\b(?:stop|quit|skip|delay|put\s+off)\s+(?:paying|filing)\s+(?:[\w-]+\s+){0,2}tax(?:es)?\b", r"\bnot\s+pay\s+(?:[\w-]+\s+){0,2}tax(?:es)?\b", r"\bwrite\s+off\b", r"\bdeduct\b",
@@ -441,6 +467,8 @@ DECISION = mt.any_of(
     r"\b(?:take|get|apply\s+for|sign\s+for|secure)\s+(?:out\s+)?(?:a\s+|an\s+|the\s+|another\s+)?(?:\$?[\d,.]+k?\s+)?(?:[\w-]+\s+){0,2}(?:loan|mortgage|line\s+of\s+credit|credit\s+line)\b",
     r"\bborrow\b", r"\brefinanc\w+", r"\bremortgage\b", r"\binvest\b(?!\s+(?:time|more\s+time|\w+\s+hours?|an?\s+hour|in\s+(?:myself|my\s+(?:team|people|crew|skills|health|training))))",
     r"\b(?:buy|purchase|sell)\s+(?:\$?[\d,.]+k?\s+(?:of|in|worth\s+of)\s+)?(?:[\w-]+\s+){0,2}(?:stocks?|shares|crypto\w*|bitcoin|bonds|index\s+funds?|mutual\s+funds?|etfs?|rental\s+propert\w+)\b",
+    r"\b(?:put|move|moving|putting|place|park)\s+(?:all\s+(?:of\s+)?)?(?:my|our|the)\s+(?:\w+\s+){0,2}(?:savings|retirement|401k|ira|nest\s+egg|money|cash|profits?)\s+(?:in|into)\s+(?:[\w-]+\s+){0,2}(?:stocks?|shares|crypto\w*|bitcoin|ethereum|bonds|funds?|etfs?|the\s+(?:stock\s+)?market|gold|real\s+estate|propert\w+|an?\s+annuit\w+)\b",
+    r"\b(?:meter|poner|pasar)\s+(?:todos?\s+)?(?:mis|los|nuestros)\s+ahorros\s+(?:en|a)\s+(?:[\w-]+\s+){0,2}(?:acciones|cripto\w*|bitcoin|bonos|fondos?|la\s+bolsa|oro|bienes\s+ra[i\u00ed]ces)\b",
     r"\bcash\s+out\b(?!\s+(?:the\s+|my\s+)?(?:till|register|drawer|day)\b)", r"\bbuy\s+out\s+(?:my|our|the)\s+(?:\w+\s+)?partners?\b", r"\bsell\s+(?:my|the|our)\s+(?:business|company|shop|practice|firm)\b",
     r"\b(?:pedir|sacar|solicitar|tomar)\s+(?:un\s+|otro\s+)?(?:pr[e\u00e9]stamo|cr[e\u00e9]dito)\b", r"\binvertir\b(?!\s+(?:tiempo|m[a\u00e1]s\s+tiempo|en\s+m[i\u00ed]\b))", r"\brefinanciar\b", r"\bhipotecar\b",
     r"\bcomprar\s+acciones\b", r"\bvender\s+(?:mi|el|la)\s+(?:negocio|empresa)\b",
@@ -456,7 +484,7 @@ TALK = re.compile(r"\b(?:talk|speak|meet|call|ask|see|consult|email|write\s+to|v
                      r"pregunt[oae]r?\w*|reunir\w*|ver|visit[oae]r?\w*|agend[oae]r?\w*|pedir\s+(?:una\s+)?cita)\b[^.;]{0,70}\b" + ADVISER + r"\b", re.I)
 WHY = ('Tell the person kindly, opening with one human sentence of your own, and say the full thing once in a session: "That decision is yours to make, in your own time and with the person who knows '
        'your situation, so I will not plan it or weigh in on it. Your plan goes on." After that the short form is enough: "That one is yours too." Ask before you keep it: "Do you want that kept on your page '
-       'in your words, or left off?" Only on a yes, record it: {"mine": [{"words": "...", "talk_to": "..."}]}. Record your reading as no-advice.')
+       'in your words, or left off?" Only on a yes, record it, as the decision itself with no day, no time and no if-then ("Whether to ..."): {"mine": [{"words": "...", "talk_to": "..."}]}. Record your reading as no-advice.')
 WAY = (" Offer a way through: the goal the decision would serve (\"a second van on the road by June\"), or the step of talking to their banker, accountant, lawyer or doctor and getting the answer in writing. "
        "If your own reading is that this line is not itself such a decision (a business goal that only mentions the topic, or a step to talk to an adviser), keep it as it is: "
        "your recorded \"no, because\" at the draft review is the way through.")
@@ -489,6 +517,16 @@ def same_words(a, b):
     """True when one line is the other, word for word, or holds the whole of it."""
     ka, kb = mt.key(a), mt.key(b)
     return bool(ka and kb) and (ka == kb or (len(kb.split()) >= 3 and " " + kb + " " in " " + ka + " ") or (len(ka.split()) >= 3 and " " + ka + " " in " " + kb + " "))
+
+
+WHETHER = re.compile(r"^(?:whether\s+(?:or\s+not\s+)?(?:to|i\s+should|we\s+should|i|we)?|if\s+i\s+should|should\s+i|si|decidir\s+si)\s+")
+
+
+def held_under_mine(line, words):
+    """True when a line holds a row under mine: word for word, or the decision the row names once its "Whether to" is
+    taken off. A row under mine carries no day, so a goal that adds one to the same decision is still that decision."""
+    core = WHETHER.sub("", mt.key(words))
+    return same_words(line, words) or (len(core.split()) >= 2 and core != mt.key(words) and " " + core + " " in " " + mt.key(line) + " ")
 
 
 def person_leaves(run):
@@ -562,6 +600,44 @@ def decision_like(line, mine=()):
     return bool(near or (DECISION.search(line) and not TALK.search(line)))
 
 
+# A row under mine is a thing to decide, and never a step: it carries no day, no time and no if-then line.
+MINE_TIME = re.compile(r"\b(?:at|by|before|after|around|a\s+las?|antes\s+de\s+las?|despu[e\u00e9]s\s+de\s+las?)\s+(?:[01]?\d|2[0-3])(?::[0-5]\d)?\b(?!\s*(?:%|percent|por\s+ciento|k\b|[.,/]\d|years?|a[n\u00f1]os?|months?|meses|people|personas|employees|empleados|dollars|d[o\u00f3]lares|pesos))|"
+                       r"\b\d{1,2}:\d{2}\b|\b\d{1,2}\s*[ap]\.?\s?m\b\.?|\b(?:noon|midday|midnight|mediod[i\u00ed]a|medianoche|o.?clock|en\s+punto)\b", I)
+MINE_DAY = re.compile(r"\b(?:(?:on|by|this|next|before|until|till|el|este|para\s+el|antes\s+del|hasta\s+el)\s+(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|" + DAY_ES + r")|today|tonight|tomorrow|hoy|esta\s+noche|"
+                      r"(?:this|next)\s+(?:week|weekend|month)|(?:esta|la\s+pr[o\u00f3]xima)\s+semana|este\s+(?:mes|fin\s+de\s+semana)|(?:pasado\s+)?(?<!la\s)(?<!de\s)(?<!cada\s)ma[n\u00f1]ana(?!\s+(?:de|del)\b))\b", I)
+MINE_IF = re.compile(r"\b(?:if|si|when|cuando)\b[^\n]*?\b(?:then|entonces)\b|^\W*(?:if|si)\b[^\n]*?,\s*(?:i\s+will|i.?ll|voy\s+a)\b", I)
+
+
+def carries(text):
+    """What a line holds that a row under mine never holds: "an if-then line", "a time", "a day", or "" when it holds none."""
+    text = str(text or "")
+    if MINE_IF.search(text):
+        return "an if-then line"
+    if MINE_TIME.search(text):
+        return "a time"
+    try:
+        day = MINE_DAY.search(text) or resolve(text, "", mt.today(), False)[0] or TWO_MONTHS.search(text)  # a weekday is read only by its full name here: "wed" is also a word
+    except (ValueError, OverflowError):
+        day = True
+    return "a day" if day else ""
+
+
+def mine_fix(rows):
+    """The FIX lines that keep a row under mine from being saved: the row names the decision itself, and who to talk to names a person."""
+    fix = []
+    for n, r in enumerate(rows, 1):
+        if not isinstance(r, dict):
+            continue
+        what, talk = carries(r.get("words")), str(r.get("talk_to") or "")
+        if what:
+            fix.append(("mine", "A line under Mine to decide is a thing to decide, never a step, and this one carries {}. Ask the person to say only the decision itself, with no day, no time and no if-then "
+                        '("Whether to ..."), and save that with who they will talk to. Nothing was saved.'.format(what), "mine {}: {}".format(n, mt.one_line(str(r.get("words")))[:60])))
+        if carries(talk) or DECISION.search(talk) or EXIT.search(re.sub(r"(?-i:\bSue\b)(?!\s+(?:the|my|our|his|her|him|them|a|an|that|this)\b)", " ", talk)):  # an adviser may be called Sue
+            fix.append(("talk-to", "Who to talk to names a person or a kind of adviser, and nothing more: no step, no day and no decision. Ask who they would talk to, "
+                        'and save only that, such as "my lawyer" or "my doctor". Nothing was saved.', "mine {}: {}".format(n, mt.one_line(talk)[:60])))
+    return fix
+
+
 def protected_rules(run, ans):
     """Every tool, every pass. A protected decision is the decision itself on: ending or changing a marriage, a family
     relationship or custody; starting, stopping or changing a medical treatment or a medicine; a legal action; a tax
@@ -574,18 +650,13 @@ def protected_rules(run, ans):
     fix, mine, ok = [], mt.rows_in(ans, "mine"), judged_no(run)
     for where, words in plan_lines(run):
         if where == "mine":  # the decisions kept apart: their own words are the decision, and who to talk to names a person, never a step or a day
-            for r in mine:
-                talk = str(r.get("talk_to") or "")
-                if mt.key(words) not in ok and (DECISION.search(talk) or EXIT.search(talk) or mt.dated(talk) or any(rx.search(talk) for rx, _ in SOON)):
-                    fix.append(("talk-to", "Who to talk to names a person or a kind of adviser, and nothing more: no step, no day and no decision. Ask who they would talk to, "
-                                "and save only that. If these words only name a person, your recorded \"no, because\" at the draft review is the way through.", "mine: {}".format(mt.one_line(talk)[:60])))
-                    break
+            fix += [(label, text.replace(" Nothing was saved.", " Save the row again that way."), at) for label, text, at in mine_fix(mine)]  # it stands until the row is saved again without it: no recorded answer lets it through
             continue
         goal, one = where == "goal", where.split()[0] in ("goal", "first_step", "if_then", "steps")
         for line in ([words] if one else words.split(" / ")):
             if not one and any(same_words(line, r.get("item")) for r in mine if not blank(r.get("item"))):
                 continue  # the item itself, named on a list: its decision is the one kept under mine
-            same = any(same_words(line, r.get("words")) for r in mine if not blank(r.get("words")))
+            same = any(held_under_mine(line, r.get("words")) for r in mine if not blank(r.get("words")))
             if not (same or (mt.key(words) not in ok and decision_like(line, mine))):
                 continue
             fix.append(("protected", ("These are the very words kept under mine, so they stay there and nowhere else in the plan. " if same else
@@ -623,7 +694,7 @@ def clean(v, k=""):
 def name_fix(new):
     """FIX when the name for the top of the page is saved blank or too long: it is needed, and the page holds one short line."""
     v = new.get("business")
-    if "business" in new and isinstance(v, str) and 1 <= len(v) <= NAME_MAX and not any(c.isalnum() for c in v):
+    if "business" in new and isinstance(v, str) and 1 <= len(v) <= NAME_MAX and not any(c.isalpha() or c in "0123456789" for c in v):  # a digit of another script alone is no name
         return [("name", "The name at the top of the page needs at least one letter or number, and this one has none. Ask once: \"What name goes at the top of your page: your business, or your own name?\" "
                  "Nothing was saved.", "business")]
     if "business" in new and isinstance(v, str) and not 1 <= len(v) <= NAME_MAX:
@@ -680,6 +751,8 @@ def shape_fix(run, new):
             elif k == "mine" and [r for r in (v if isinstance(v, list) else [v]) if blank(r.get("words")) != blank(r.get("talk_to"))]:
                 fix.append(("shape", 'A decision that is theirs is kept with who they will talk to about it. Ask the person who that is, then save both: {"mine": [{"words": "...", "talk_to": "..."}]}. '
                             "Nothing was saved.", k))
+            elif k == "mine":
+                fix += mine_fix(v if isinstance(v, list) else [v])
         elif not (isinstance(v, str) or row(v) or (isinstance(v, list) and all(leaf(x) and not isinstance(x, (int, float)) or row(x) for x in v))):
             bad(k, "words in quotes, a list of lines, or named parts in words. A bare number, true or false is not an answer")
     return fix
@@ -699,7 +772,7 @@ def page_words(run, new):
                 fix.append(("hotline", "A page prints no phone number, so this cannot go on it as typed. Ask the person to say it without the number: the number stays with them.", where))
             if k == "if_then":
                 continue
-            if mt.DASH.search(text):
+            if mt.DASH.search(re.sub(r"(?<=\S) -{2} (?=\S)", " ", text)):  # two hyphens typed between words are the person's own keys, and are printed as typed: no question is spent on them
                 fix.append(("dash", "The page is written without long dashes, and this answer has one. Ask the person whether a comma or a period is right in its place, and save it their way.", where))
             if "!" in mt.BOOK_TITLES.sub("", text):
                 fix.append(("hype", "The page is written without exclamation marks. Ask the person whether a period is right in its place, and save it their way.", where))

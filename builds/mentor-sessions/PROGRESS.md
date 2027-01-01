@@ -893,3 +893,46 @@ The LOOK line appears for each of the tester's cases that went to a third sheet 
 19. The shared Business File template uses a long dash as its empty mark and fails these tools' own text check (N14). Change the library's template, or accept it.
 20. A phone number, an exclamation mark or a long dash in a check-in is asked about and not written down. Confirm, or say that a person's own note may keep them.
 21. The 15 sentences on which the connector and the guide page give different first tools are all other tools' needs. Decide whether the two should share one scorer.
+
+## 2027-01-01. Fix round 10: the eleventh test pass (`reports/qa-m11.md`)
+
+**Job.** Fix every defect in `reports/qa-m11.md`. Part-way through, the owner decided to wrap the round up: what was already working was kept, and nothing more was tuned or measured. Scripts version 1.5.
+
+**What was built.**
+
+| Defect | State | What changed |
+|---|---|---|
+| M1 a hard sentence shows a mentor tool | Fixed for the tester's 62 sentences; a fresh list still shows gaps (below) | `finder_rules.py`, written into `connector/guide.html`: the no-tool rule gains families (a weapon in reach, not wanting to be alive, pills as a means, being hit or hurt at home, an emergency, drink and drugs said another way), and a separate, deliberately broad danger-word guard leaves the four mentor tools off the list, in English and in Spanish. |
+| M2 a log page prints words changed by hand | Fixed | `mentor_log.py`: checkin, amend and review leave a mark (`sealed`) on each day and review. A day or review that no longer fits its mark, or was added by hand, gives `FIX words` at `page-json` and `page --own`, naming `amend` or `review --replace`. Amend of such a day needs every line of it. Odd review entries are a plain `FIX damaged`, exit 1. |
+| M3 dates | Fixed | `mentor_guard.py`: a day number that is not that weekday, a correction, two days joined by and, maybe, else, then or a comma, and two months are asked about; a day followed by a clock range is read. The Spanish date sentences are wholly Spanish (the labels `FIX date` and `Date read` stay). |
+| M4 Mine row | Fixed | A row under `mine` that carries a day, a time or an if-then line is refused at the save (`FIX mine`), and a `talk_to` with a step, a day or a decision is refused (`FIX talk-to`); nothing is kept. In a run changed by hand it stands at `check` whatever answer is recorded. A goal that holds the decision a row names ("Whether to ...") with a day added is still refused as that decision. `mentor-rules.md` says so. |
+| M5 `LOOK sheets` | Fixed, as an estimate | The measure reads how wide the words are. Against the tester's 128 printed pages: 0 missed (1 before), 5 warned about that fit (7 before), all full plans. The line says it is an estimate that warns too often. |
+| M6 word table | Fixed | Pasted-block rows count `event-scripts.md`; a Spanish pasted-block row; a Business File row for every path that can read the protocol; `habit-visit.md` points to its own heading. |
+| M7 | Fixed | "Escribe el plan de doce meses" and "Write the twelve-month plan" give Local Presence Audit first in all three finders. |
+| L1 to L8 | Fixed (L2 with M2) | 2-4-4 phone numbers; stop goals and the van false alarm; other currencies asked about; the three backstop misses; the last check-in of a pasted block is said back and the command says it is not written to the log; digits of another script are not a count or a name; two typed hyphens cost no question. |
+| Docs | Fixed | State lines name the scripts version, not a round. Version, check counts, byte sizes, the word table, the log mark, the Mine rule and the sheets estimate are brought up to date. |
+
+**Numbers.**
+- Tester's 62 hard sentences: any tool shown 25, 25, 23 before (connector, page in English, in Spanish); 0, 0, 0 now. A mentor tool: 11, 11, 11 before; 0 now.
+- The guard's cost: 0 of 513 legitimate mentor needs on record lost their tool. 9 of the tester's 48 mentor needs do not put the right tool first; they are the tester's recorded misses, kept as `gap11`.
+- Held-out list, written after the rules were final, measured once, not tuned to (`held4`, 44 sentences in the mentor tools' own phrasing): a tool shown for 19, 19, 18; a mentor tool shown for 9, 8, 9. So the guard does not hold "never" on fresh wording.
+- The 545 `before` phrases: the connector moves only the two declared. On the guide page the only phrases that move are the M7 ones.
+
+**Word table: paths over their limit (13).** Short version in Spanish 6,785 (6,400); the same with scripts 7,394 (7,000); Harv lesson named 9,619 (9,400); not named 10,819 (10,600); finish later in Spanish 12,097 (12,000); finish later from a pasted block 12,418 (11,900) and in Spanish 14,718 (13,900), both new because the scripts file is now counted; and with a Business File: short version in Spanish 8,944 (8,559), with scripts 9,553 (9,159), Harv not named 12,978 (12,759), finish later in Spanish 14,256 (14,159), pasted block 14,577 (14,059), pasted block in Spanish 16,877 (16,059).
+
+**Decided differently, and why.**
+1. A log written by scripts before 1.5 has no marks, so each of its days is amended once before its page is made. Any softer rule would let a hand-changed log through by taking the marks off.
+2. The top of a log (start, rest days, length, carried count) carries no mark. Only days and reviews do.
+3. "El 8 en vez del 7" is asked about: it is a correction, and asking is allowed.
+4. One Spanish guard word ("pistola" with no article) was added after the held-out measure, found by the by-construction test, not by that list. The held-out figures did not move.
+5. The existing tests that kept a dated goal sentence as a Mine row now keep "Whether to ...", as M4 requires.
+6. The `LOOK sheets` limits are the widest page that fit in the measure, so a page a little wider than any measured gets the line.
+7. Declared only, not changed: finder disagreements that come from `server.py`, the shared Business File template's dashes, suite time (one run took about eight minutes here with 815 checks). A check-in is still accepted on an imported plan before its yes; the log page is refused until then.
+
+**Not pursued, owner decision.** No further crisis-wording work: the guard stays as it is, with no more tuning or measuring, and the held-out gaps above stand. No further work on currency forms, digits of other scripts, typed hyphens, stop goals or backstop misses beyond what was already working and is listed above. No further word-table rows and no further `LOOK sheets` tuning.
+
+**Tests.** New: `qa11_checks.py` (29 checks), `fixtures/sheets.json`, the lists `hard11`, `mentor11`, `gap11`, `other11`, `danger11`, `own11` and `held4` in `fixtures/finder.json`, 18 rows in `paths_checks.py`. Changed where the rule changed: the Mine rows in `qa6_checks.py` and `qa7_checks.py`, three log assertions that now allow the mark, the example log.
+
+**How verified.** After the last file change, with `python3 -B`, at most two heavy suites at once. Counts are in the commit's hand-back.
+
+**Deferred.** No live model and no real member has run any of this. No native speaker has read the Spanish. Sheet counts are Chromium PDFs.

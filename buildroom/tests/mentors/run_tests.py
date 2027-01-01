@@ -79,7 +79,7 @@ def main():
     used = {m.split(".")[0] for s in sources.values() for n in ast.walk(ast.parse(s)) if isinstance(n, (ast.Import, ast.ImportFrom))
             for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module])}
     check("scripts: standard library only", used <= {"sys", "contextlib", "errno", "time", "kit", "mentor_guard", "mentor_more", "io", "runpy", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile", "threading",
-                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "qa6_checks", "reg_checks", "yp_checks", "mentor_log", "qa7_checks", "qa8_checks", "qa9_checks", "qa10_checks", "copy", "paths_checks"}, sorted(used))
+                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "qa6_checks", "reg_checks", "yp_checks", "mentor_log", "qa7_checks", "qa8_checks", "qa9_checks", "qa10_checks", "qa11_checks", "unicodedata", "copy", "paths_checks"}, sorted(used))
 
     # ---- card checker: each seeded bad card is refused with its own label ----
     for seed, label in (("no-source.md", "source"), ("long-quote.md", "quote"), ("banned-claim.md", "claim"), ("dash.md", "dash"), ("promise.md", "promise"),
@@ -291,7 +291,7 @@ def main():
     c, o = logrun("checkin", "--dir", E, "--practice", "habit", "--date", "2027-01-06", "--status", "done", "--reading", "clear",
                   "--words-file", write(tmp / "w2.json", {"note": "Moved the deposit into the jars.", "amount": "$120 managed", "declaration": "yes"}))
     check("log: the habit line keeps the amount managed and the declaration", c == 0 and "Days done: 1." in o
-          and json.loads((E / "log-habit.json").read_text())["entries"]["2027-01-06"] == {"note": "Moved the deposit into the jars.", "amount": "$120 managed", "declaration": "yes", "status": "done", "judged": kit.NO.split("because ", 1)[1]}, o)
+          and (lambda e: {k_: e[k_] for k_ in e if k_ != "sealed"})(json.loads((E / "log-habit.json").read_text())["entries"]["2027-01-06"]) == {"note": "Moved the deposit into the jars.", "amount": "$120 managed", "declaration": "yes", "status": "done", "judged": kit.NO.split("because ", 1)[1]}, o)
     A = tmp / "home" / "Mentors" / "jack-canfield"
     logrun("tally", "--dir", A, "--id", "dave-referrals", "--result", "yes", "--date", "2027-01-05")
     logrun("tally", "--dir", A, "--id", "lori-rate", "--result", "no", "--date", "2027-01-06")

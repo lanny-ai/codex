@@ -55,8 +55,12 @@ PATHS = {
     "Jack Canfield, ask tally in Spanish": ("jack-canfield", ["SKILL.md", R + "tally.md"] + ES, 6400, "no row"),
     "Harv Eker, one lesson, not named yet, in Spanish": ("harv-eker", ["SKILL.md", R + "workflows.md", R + "harv-rules.md", R + "cards-*.md"] + ES, 14050, "no row"),
     "Harv Eker, habit visit in Spanish": ("harv-eker", ["SKILL.md", R + "habit-visit.md"] + ES, 10600, "no row"),
-    "My Year Plan, finish later from a block pasted from a plain chat": ("year-plan", ["SKILL.md", R + "finish-later.md", R + "year-plan.md", R + "cards-*.md", R + "check-in.md"], 11900, "no row"),
-    # With a Business File in the folder, a path reads the protocol for it too (2,159 words, the same file in all four tools). One row for each tool's first path; every other path adds the same.
+    # Since the eleventh test pass (qa-m11 M6) the pasted-block rows count event-scripts.md too: check-in.md sends the guide there for the reading and the draft review of an imported block.
+    "My Year Plan, finish later from a block pasted from a plain chat": ("year-plan", ["SKILL.md", R + "finish-later.md", R + "year-plan.md", R + "cards-*.md", R + "check-in.md", R + "event-scripts.md"], 11900, "no row"),
+    "My Year Plan, finish later from a block pasted from a plain chat, in Spanish": ("year-plan", ["SKILL.md", R + "finish-later.md", R + "year-plan.md", R + "cards-*.md", R + "year-plan-es.md", R + "check-in-es.md",
+                                                                                                   R + "check-in.md", R + "event-scripts.md"], 13900, "no row"),
+    # With a Business File in the folder, a path reads the protocol for it too (the same file in all four tools). These five rows have a limit of their own. Every other path that can
+    # read the protocol gets its row from with_business_file() below: the same files and the protocol, held to its own limit and the words of the protocol.
     "My Year Plan, short version, with a Business File": ("year-plan", ["SKILL.md", R + "event-pass.md", BF], 7200, "no row"),
     "My Year Plan, full plan, with a Business File": ("year-plan", ["SKILL.md", R + "year-plan.md", R + "cards-now-purpose.md", BF], 10850, "no row"),
     "Brian Tracy, Frog of the Day, with a Business File": ("brian-tracy", ["SKILL.md", R + "cards-frog.md", R + "frog-of-the-day.md", BF], 11200, "no row"),
@@ -68,8 +72,10 @@ PATHS = {
 # in Spanish (with the scripts it reads the scripts file too: that row is counted since the ninth test pass), and the Harv
 # Eker paths carry the longer rules for hard moments, low moments and protected decisions, and the rounding rules for the jars.
 # Finish later in Spanish is over since the tenth test pass counted it as its file says (the longest cards file, and both Spanish files).
+# The two pasted-block paths are over since the eleventh counted the scripts file that check-in.md sends the guide to.
 OVER = {"My Year Plan, short version in Spanish": 6800, "My Year Plan, short version in Spanish with the scripts set up": 7450,
-        "Harv Eker, one lesson, named": 9650, "Harv Eker, one lesson, not named yet": 10850, "My Year Plan, finish later in Spanish": 12150}
+        "Harv Eker, one lesson, named": 9650, "Harv Eker, one lesson, not named yet": 10850, "My Year Plan, finish later in Spanish": 12150,
+        "My Year Plan, finish later from a block pasted from a plain chat": 12500, "My Year Plan, finish later from a block pasted from a plain chat, in Spanish": 14800}
 RETURN = ("check-in or weekly review", "frog check-in", "ask tally", "habit visit")
 DOWNLOAD = 290_000  # the connector refuses a file over 300,000 bytes
 STORED = HERE / "fixtures" / "scripts.sha256"
@@ -87,6 +93,23 @@ def text(tool, files):
         found = sorted(folder(tool).glob(f))
         out.append(max((p.read_text(encoding="utf-8") for p in found), key=lambda t: len(t.split())) if found else "")
     return "\n".join(out)
+
+
+def with_business_file():
+    """A row for every path that can read the Business File protocol and has none of its own: the path's files and the
+    protocol, held to the path's limit and the words of the protocol, so a path that is over stays over by as much. A
+    return visit (a check-in, a tally, a habit visit) has no row: its file names no Business File, and it reads none."""
+    have = {(tool, tuple(files)) for tool, files, _, _ in PATHS.values()}
+    for name, (tool, files, most, _) in list(PATHS.items()):
+        if BF in files or any(w in name for w in ("check-in", "tally", "habit visit")) or (tool, tuple(files + [BF])) in have:
+            continue
+        more = len(text(tool, [BF]).split())
+        PATHS[name + ", with a Business File"] = (tool, files + [BF], most + more, "no row")
+        if name in OVER:
+            OVER[name + ", with a Business File"] = OVER[name] + more
+
+
+with_business_file()
 
 
 def table():

@@ -67,7 +67,7 @@ Plain chat is a full path. Where no script can run, or in a phone or chat app, s
 
 ## Set up on this computer (once, and again when the scripts change)
 
-Scripts version: **1.4**. Only on the owner's own computer, in Claude Code or Codex. The scripts live together in one folder: `buildroom-jack-canfield/scripts/` in the owner's Build Room folder (the folder that holds the Business File), or this skill's own `scripts/` folder when it is installed locally.
+Scripts version: **1.5**. Only on the owner's own computer, in Claude Code or Codex. The scripts live together in one folder: `buildroom-jack-canfield/scripts/` in the owner's Build Room folder (the folder that holds the Business File), or this skill's own `scripts/` folder when it is installed locally.
 
 1. Check first: `python3 <skill>/scripts/mentor_run.py version`. If it prints `1.3`, go on.
 2. Otherwise, through the Build Room connector: say "This sets up Jack Canfield Methods on your computer, once. It takes about a minute, and the app may ask your permission to run a few small commands", then run the one set-up command given at the end of this session's instructions, from the owner's Build Room folder. If it stops, do what its last line says.

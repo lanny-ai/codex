@@ -18,7 +18,7 @@ The mentor tools have no web API. This page is a short reference for the scripts
 
 | Command | What it does |
 |---|---|
-| `version` | Prints the scripts version (1.4). |
+| `version` | Prints the scripts version (`VERSION` in `mentor_text.py`). |
 | `year --date D` | Prints the year a plan made on that date covers. December gives the next year. |
 | `list --dir Mentors/<tool>` | Lists runs: open, reviewed, and short-pass plans with parts to finish. Stopped and empty runs are not listed. |
 | `start --dir Mentors/<tool> --tool ID --date D [--pass full\|event] [--year Y] [--lang en\|es]` | Starts a run, or keeps the run that is already open. `--pass event` is the short year plan. |
@@ -29,7 +29,7 @@ The mentor tools have no web API. This page is a short reference for the scripts
 | `credits --run FILE [--full]` | Prints the source lines the page carries. `--full` prints each card's own line and version. |
 | `jars --run FILE --gross yes\|no [--tax-pct N\|unknown] [--give 5\|10]` | Works out the six jars from the income answer in the run and saves the split. With `--income N` and no `--run` it only prints. |
 | `page-json --run FILE --out FILE` | Lays the page file out from the run, in all four tools. A different top line is a saved answer, `{"headline": "..."}`, reviewed like any other line. |
-| `page --run FILE --page FILE --out FILE.html` | Checks the run, refuses a page file that differs from the run's own layout (`FIX own`), checks the page text, then makes the page. `--out` must be inside the run's own folder. When the page is likely to print on more sheets than its kind is meant to (one for a short plan, a Frog, a Reframe or a habit; two for a full plan and the rest), it prints one `LOOK sheets` line with the sheets to expect and the longest answers, and makes the page all the same. |
+| `page --run FILE --page FILE --out FILE.html` | Checks the run, refuses a page file that differs from the run's own layout (`FIX own`), checks the page text, then makes the page. `--out` must be inside the run's own folder. When the page is likely to print on more sheets than its kind is meant to (one for a short plan, a Frog, a Reframe or a habit; two for a full plan and the rest), it prints one `LOOK sheets` line with the sheets to expect and the longest answers, and makes the page all the same. The line is an estimate from how wide the words are (an M counts for more than an i), and it is set to warn too often rather than too seldom: it can name a page that still fits. |
 | `page --own LOGFILE --page FILE --out FILE.html` | The same for a check-in log page. |
 | `import --dir Mentors/year-plan --block-file FILE --date D [--lang es]` | Turns a pasted short-plan block into a saved run. |
 | `finish --run FILE` | Turns a short year plan into the full plan and lists what is left to ask. |
@@ -44,11 +44,13 @@ Answer files hold one JSON object. Examples from the short year plan:
 {"next_action": {"do": "Post the job ad.", "by": "Thursday, January 7 at 7:00", "done_when": "The ad is live."}}
 {"if_then": "If it is Thursday, January 7 at 7:00 and my coffee is poured, then I will post the job ad."}
 {"skipped": ["obstacle"]}
-{"mine": [{"words": "...", "talk_to": "..."}]}
+{"mine": [{"words": "Whether to ...", "talk_to": "my lawyer"}]}
 {"reviewed": true}
 ```
 
 The yes, `{"reviewed": true}`, is saved on its own, after a reading and a draft review.
+
+A row under `mine` names the decision itself. A row that carries a day, a time or an if-then line is refused at the save (`FIX mine`), and so is a `talk_to` that holds a step, a day or a decision (`FIX talk-to`). Nothing is kept, and no recorded answer lets such a row through a check.
 
 ## mentor_log.py: the check-in log and the ask count
 
@@ -57,10 +59,10 @@ The yes, `{"reviewed": true}`, is saved on its own, after a reading and a draft 
 | `init --dir DIR --practice P --start D [--rest sat,sun\|none] [--days 30]` | Starts a log. Run again with a new `--rest` to change the days off. `--days 30` is for the wealth habit. |
 | `status --dir DIR --practice P` | Prints days done and the task named for the next day. |
 | `checkin --dir DIR --practice P --date D --status done\|missed\|rest [--reason sick\|day-off\|away\|other] [--reading R] [--words-file F] [--confirm-gap]` | Records one day. With words, `--reading` is required. Days in between are filled in as not done, or as rest on an agreed day off. |
-| `amend` (same options as `checkin`) | Changes a day that is already written down. |
+| `amend` (same options as `checkin`) | Changes a day that is already written down. Every day and every weekly review carries a mark (`sealed`) of the lines, the status and the recorded answer as the command wrote them. A day or a review changed or added by hand no longer fits its mark, and `page-json` and `page --own` refuse it with `FIX words` until it is written again with `amend` (every line of the day in the words file) or `review --replace`. A log written by scripts before version 1.5 has no marks: each of its days is amended once before its page is made. The top of the log (start, rest days, length, a carried count) carries no mark. |
 | `undo --dir DIR --practice P` | Takes back the most recent check-in. A copy of the log is kept. |
 | `week --dir DIR --practice P` | Prints the last seven days. |
-| `review --dir DIR --practice P --date D --reading R --words-file F [--replace]` | Saves a weekly review. |
+| `review --dir DIR --practice P --date D --reading R --words-file F [--replace]` | Saves a weekly review. `--replace` writes one again. |
 | `close --dir DIR --practice P` | Closes a log, such as the 30 days of the habit. |
 | `tally --dir Mentors/jack-canfield --id RUNDATE-ROW --result asked\|yes\|no\|waiting --date D` | Logs one ask. Prints "Asks made: 1. Yes: 0. No: 1. Waiting: 0." |
 | `page-json --dir DIR --practice P --out FILE [--lang es]` | Writes the log's page file. The name at its top is the finished plan's own: there is no option for a name, and no page file is written until a plan of that practice is finished. |

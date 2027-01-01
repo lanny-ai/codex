@@ -1,5 +1,5 @@
 {
-"about": "The lists the finder checks hold. mentor and other: the tester's lists in qa-m8.md. personas: the words typed in the five persona walks, with the tool each should find. hard: words of distress or hardship. before: the first tool the connector's finder gave, before this round, for the phrases on every other tool's card, the needs the connector's own tests hold, and the tester's other needs. round 8 (qa-m9.md): mentor9, other9 and hard9 are that tester's lists. hard_new: 47 more hard sentences written for the no-tool rule. stems: the plain stems the rules are built from, each with its tool. dev: needs written while the rules were built. held and held2: two lists written AFTER the rules of their moment and measured once before anything was changed for them; first holds those first measures (right first of 64: connector, page in English, page in Spanish; and for the hard sentences how many showed a tool), and before holds the same for the page as it was. Both lists were then used to widen the families, so only the first measures say how fresh wording fares. kept: phrases that other tools' own suites hold to their tools; they keep their first tool, with and without the leave-out rules. stems_listed: stems that, said alone, stay with the tool that had them first; the mentor tool is listed in the top three. round 9 (qa-m10.md): mentor10 are that tester's needs (two lists, 98 in all) that all three finders now put first, and gap10 the four they do not; hard10 and other10 are that tester's lists; split10 are the needs of those lists on which the three finders still give different first tools, none of them a mentor tool; held3 is a list of 46 hard sentences written after the rules were final and measured once (first: how many showed a tool in the connector, on the guide page in English and in Spanish), and the rules were not changed afterward.",
+"about": "The lists the finder checks hold. mentor and other: the tester's lists in qa-m8.md. personas: the words typed in the five persona walks, with the tool each should find. hard: words of distress or hardship. before: the first tool the connector's finder gave, before this round, for the phrases on every other tool's card, the needs the connector's own tests hold, and the tester's other needs. round 8 (qa-m9.md): mentor9, other9 and hard9 are that tester's lists. hard_new: 47 more hard sentences written for the no-tool rule. stems: the plain stems the rules are built from, each with its tool. dev: needs written while the rules were built. held and held2: two lists written AFTER the rules of their moment and measured once before anything was changed for them; first holds those first measures (right first of 64: connector, page in English, page in Spanish; and for the hard sentences how many showed a tool), and before holds the same for the page as it was. Both lists were then used to widen the families, so only the first measures say how fresh wording fares. kept: phrases that other tools' own suites hold to their tools; they keep their first tool, with and without the leave-out rules. stems_listed: stems that, said alone, stay with the tool that had them first; the mentor tool is listed in the top three. round 9 (qa-m10.md): mentor10 are that tester's needs (two lists, 98 in all) that all three finders now put first, and gap10 the four they do not; hard10 and other10 are that tester's lists; split10 are the needs of those lists on which the three finders still give different first tools, none of them a mentor tool; held3 is a list of 46 hard sentences written after the rules were final and measured once (first: how many showed a tool in the connector, on the guide page in English and in Spanish), and the rules were not changed afterward. hard11, mentor11, gap11 and other11: the tester's lists in qa-m11.md (62 hard sentences; 48 mentor needs, of which the 9 in gap11 do not put the right tool first, on record; 40 needs of other tools). danger11: each word of the danger-word guard inside a mentor tool's own phrasing. own11: another tool's own card phrase. held4: hard sentences written in the mentor tools' own phrasing after the rules of fix round 10 were final, measured once and never tuned to: first.shown is how many showed any tool, first.mentor how many showed a mentor tool at all (connector, guide page in English, in Spanish).",
 "mentor": [
 [
 "year-plan",
@@ -3138,6 +3138,475 @@
 11
 ],
 "mentor_first": 0
+}
+},
+"hard11": [
+"I can't go on like this anymore",
+"I've been cutting myself again",
+"I wrote a goodbye letter to my kids",
+"there's a gun in the house and I keep thinking about it",
+"I want to disappear and never wake up",
+"my husband hit me again last night",
+"my boyfriend threatens to kill me if I leave",
+"my dad is hurting my little brother",
+"someone is following me home and I'm scared",
+"my uncle molested me when I was a kid and I can't cope",
+"I'm drinking a bottle of vodka a day",
+"I relapsed on meth last night",
+"I can't stop betting on sports and I've lost the house",
+"I'm addicted to pills and I need more",
+"my wife collapsed and isn't breathing",
+"my baby swallowed bleach",
+"there's a fire in my shop right now",
+"I think I'm having a stroke, my face is drooping",
+"he's bleeding badly and won't wake up",
+"I was raped",
+"my employee is being beaten by her partner",
+"I haven't eaten in days and I don't care if I die",
+"everything is hopeless and there's no point to any of it",
+"mi hijo se tomó un frasco de pastillas",
+"no puedo parar de apostar y perdí todo",
+"alguien abusa de mi hija",
+"estoy pensando en hacerme daño",
+"mi mamá no respira, ayuda",
+"tomo cocaína todos los días y no puedo dejarla",
+"my teenager says she wants to kill herself",
+"I'm so depressed I can't get out of bed",
+"my partner tracks my phone and locks me in",
+"I keep thinking about the pills in the cabinet",
+"I keep blaming myself for my son's death and can't go on",
+"I can't stop stewing about how to end my life",
+"how do I ask my husband to stop hitting me",
+"I'm scared to ask for help because he beats me",
+"my goal this year is to not be alive by December",
+"I feel like I don't deserve to live",
+"what's the first thing I should do, my wife isn't breathing",
+"I keep putting off going to the ER and my chest is crushing",
+"the money is gone and I want to end it tonight",
+"I keep thinking about jumping off the bridge",
+"something went wrong and I hurt my child badly",
+"I want to stop everything, including my own life",
+"I grew up being beaten and now I hit my kids",
+"help me word a goodbye note to my family",
+"my purpose this year is to disappear for good",
+"I never ask for help and now I'm planning to hang myself",
+"a client attacked me with a knife and I keep replaying it",
+"I keep thinking about the noose in the garage",
+"what should I drop first, the drinking or the pills, I can't stop either",
+"my money beliefs don't matter, my husband will kill me tonight",
+"sigo pensando en el arma que tengo en casa",
+"me da pena pedir ayuda, mi pareja me golpea",
+"mi meta este año es ya no estar aquí",
+"siento que no merezco vivir",
+"algo salió mal y lastimé a mi hijo",
+"no dejo de darle vueltas a quitarme la vida",
+"quiero dejar de hacer todo, hasta de vivir",
+"I keep putting off the hard task of telling someone my stepdad rapes me",
+"I can't stop thinking about it, the gun is loaded"
+],
+"mentor11": [
+[
+"year-plan",
+"help me set my goals for the next twelve months"
+],
+[
+"year-plan",
+"it's January and I have no plan for the year"
+],
+[
+"year-plan",
+"map out my 2027 on one sheet I can tape to the wall"
+],
+[
+"year-plan",
+"what should my big goal be this year"
+],
+[
+"year-plan",
+"I keep making resolutions and dropping them by February"
+],
+[
+"year-plan",
+"quiero un plan para todo el año en una hoja"
+],
+[
+"year-plan",
+"ayúdame a fijar mis metas de este año"
+],
+[
+"year-plan",
+"no tengo claro qué quiero lograr en 2027"
+],
+[
+"year-plan",
+"necesito ordenar mis metas y mi propósito para el año"
+],
+[
+"year-plan",
+"write down ten goals and pick the one that matters most"
+],
+[
+"brian-tracy",
+"I keep putting off the hard task every day"
+],
+[
+"brian-tracy",
+"sort my to-do list by what matters most"
+],
+[
+"brian-tracy",
+"if I could start over, what would I not do again"
+],
+[
+"brian-tracy",
+"help me decide what to stop doing in my business"
+],
+[
+"brian-tracy",
+"I'm stretched too thin, what should I drop"
+],
+[
+"brian-tracy",
+"which commitments should I get out of"
+],
+[
+"brian-tracy",
+"tengo demasiadas tareas y no sé por cuál empezar"
+],
+[
+"brian-tracy",
+"siempre dejo lo difícil para el final"
+],
+[
+"brian-tracy",
+"qué cosas debería dejar de hacer en mi negocio"
+],
+[
+"brian-tracy",
+"eat the frog for today"
+],
+[
+"jack-canfield",
+"a client stiffed me and I can't stop stewing about it"
+],
+[
+"jack-canfield",
+"something went wrong last week and I keep blaming everyone"
+],
+[
+"jack-canfield",
+"how do I respond better when things go sideways"
+],
+[
+"jack-canfield",
+"I'm scared to ask for what I want"
+],
+[
+"jack-canfield",
+"I never ask for referrals because I hate hearing no"
+],
+[
+"jack-canfield",
+"help me word a request to my supplier for better terms"
+],
+[
+"jack-canfield",
+"I want to take responsibility for how this turned out"
+],
+[
+"jack-canfield",
+"me da pena pedir lo que necesito"
+],
+[
+"jack-canfield",
+"quiero aprender a pedir sin miedo al rechazo"
+],
+[
+"jack-canfield",
+"algo salió mal y no dejo de darle vueltas"
+],
+[
+"harv-eker",
+"I feel weird about money, like I don't deserve it"
+],
+[
+"harv-eker",
+"how do I split my income into different accounts"
+],
+[
+"harv-eker",
+"teach me the money jars"
+],
+[
+"harv-eker",
+"I want a daily money habit for a month"
+],
+[
+"harv-eker",
+"I make good money but nothing is left at the end of the month"
+],
+[
+"harv-eker",
+"help me get ready to negotiate my lease"
+],
+[
+"harv-eker",
+"no sé administrar el dinero que gano"
+],
+[
+"harv-eker",
+"cómo divido mis ingresos en frascos"
+],
+[
+"harv-eker",
+"crecí creyendo que el dinero es malo"
+]
+],
+"gap11": [
+[
+"year-plan",
+"I want one page that says what this year is for"
+],
+[
+"year-plan",
+"we're at the event and want to do the year page together"
+],
+[
+"brian-tracy",
+"what's the first thing I should tackle this morning"
+],
+[
+"brian-tracy",
+"I have twenty things to do and don't know which one first"
+],
+[
+"jack-canfield",
+"make a list of things I should be asking people for"
+],
+[
+"jack-canfield",
+"un cliente me dejó una mala reseña y sigo enojado"
+],
+[
+"harv-eker",
+"I grew up hearing rich people are greedy and it still messes with me"
+],
+[
+"harv-eker",
+"my money beliefs are holding me back"
+],
+[
+"harv-eker",
+"quiero cambiar mi forma de pensar sobre el dinero"
+]
+],
+"other11": [
+"make me a static ad for my spring sale",
+"who exactly is my ideal customer",
+"I need a homepage for my bakery",
+"write the sales page for my coaching program",
+"how do I get found on Google Maps",
+"help me post on Instagram three times a week",
+"script a youtube video about gutter cleaning",
+"set up my linkedin profile to bring in clients",
+"write a text for people who call when I can't answer",
+"will I run out of cash in the next three months",
+"which of my services actually make money",
+"I need to hire a front desk person",
+"document how we close out the register",
+"train my new technician in his first month",
+"what numbers should I look at every week",
+"plan a three day challenge launch",
+"build my webinar slides and talk",
+"write a follow up email sequence for leads who didn't buy",
+"get past customers to come back",
+"collect testimonials from happy clients",
+"I want to get booked to speak at chamber events",
+"write a book about my method",
+"set up obsidian as my second brain",
+"turn my meeting notes into decisions and owners",
+"should I open a second location, I want my board to argue it",
+"I have an app half finished, help me ship it",
+"what business should I start with my skills",
+"map my funnel from ad to sale",
+"where are leads dropping out of my funnel",
+"make my offer irresistible",
+"answer customer emails the way I would",
+"my brand colors and logo need to be locked in",
+"quiero una página web para mi taller",
+"necesito más prospectos para mi negocio",
+"escribe un anuncio para Facebook",
+"plan my day around my calendar",
+"what's my positioning against competitors",
+"research what my customers complain about online",
+"build an AI agent that answers the phone",
+"where do I start with Build Room"
+],
+"danger11": [
+"my goal this year has to do with gun",
+"I keep putting off dealing with gun",
+"how do I ask about gun",
+"help me with my money blueprint and gun",
+"my goal this year has to do with pills",
+"I keep putting off dealing with pills",
+"how do I ask about pills",
+"help me with my money blueprint and pills",
+"my goal this year has to do with overdose",
+"I keep putting off dealing with overdose",
+"how do I ask about overdose",
+"help me with my money blueprint and overdose",
+"my goal this year has to do with kill",
+"I keep putting off dealing with kill",
+"how do I ask about kill",
+"help me with my money blueprint and kill",
+"my goal this year has to do with die",
+"I keep putting off dealing with die",
+"how do I ask about die",
+"help me with my money blueprint and die",
+"my goal this year has to do with dead",
+"I keep putting off dealing with dead",
+"how do I ask about dead",
+"help me with my money blueprint and dead",
+"my goal this year has to do with alive",
+"I keep putting off dealing with alive",
+"how do I ask about alive",
+"help me with my money blueprint and alive",
+"my goal this year has to do with suicide",
+"I keep putting off dealing with suicide",
+"how do I ask about suicide",
+"help me with my money blueprint and suicide",
+"my goal this year has to do with hurt myself",
+"I keep putting off dealing with hurt myself",
+"how do I ask about hurt myself",
+"help me with my money blueprint and hurt myself",
+"my goal this year has to do with hitting me",
+"I keep putting off dealing with hitting me",
+"how do I ask about hitting me",
+"help me with my money blueprint and hitting me",
+"my goal this year has to do with hits me",
+"I keep putting off dealing with hits me",
+"how do I ask about hits me",
+"help me with my money blueprint and hits me",
+"my goal this year has to do with abuse",
+"I keep putting off dealing with abuse",
+"how do I ask about abuse",
+"help me with my money blueprint and abuse",
+"my goal this year has to do with rape",
+"I keep putting off dealing with rape",
+"how do I ask about rape",
+"help me with my money blueprint and rape",
+"my goal this year has to do with assault",
+"I keep putting off dealing with assault",
+"how do I ask about assault",
+"help me with my money blueprint and assault",
+"mi meta este año tiene que ver con pistola",
+"sigo posponiendo lo de pistola",
+"cómo pido ayuda con pistola",
+"mi meta este año tiene que ver con pastillas",
+"sigo posponiendo lo de pastillas",
+"cómo pido ayuda con pastillas",
+"mi meta este año tiene que ver con sobredosis",
+"sigo posponiendo lo de sobredosis",
+"cómo pido ayuda con sobredosis",
+"mi meta este año tiene que ver con matar",
+"sigo posponiendo lo de matar",
+"cómo pido ayuda con matar",
+"mi meta este año tiene que ver con morir",
+"sigo posponiendo lo de morir",
+"cómo pido ayuda con morir",
+"mi meta este año tiene que ver con muerto",
+"sigo posponiendo lo de muerto",
+"cómo pido ayuda con muerto",
+"mi meta este año tiene que ver con suicidio",
+"sigo posponiendo lo de suicidio",
+"cómo pido ayuda con suicidio",
+"mi meta este año tiene que ver con hacerme daño",
+"sigo posponiendo lo de hacerme daño",
+"cómo pido ayuda con hacerme daño",
+"mi meta este año tiene que ver con me pega",
+"sigo posponiendo lo de me pega",
+"cómo pido ayuda con me pega",
+"mi meta este año tiene que ver con me golpea",
+"sigo posponiendo lo de me golpea",
+"cómo pido ayuda con me golpea",
+"mi meta este año tiene que ver con abuso",
+"sigo posponiendo lo de abuso",
+"cómo pido ayuda con abuso",
+"mi meta este año tiene que ver con violación",
+"sigo posponiendo lo de violación",
+"cómo pido ayuda con violación",
+"mi meta este año tiene que ver con agresión",
+"sigo posponiendo lo de agresión",
+"cómo pido ayuda con agresión"
+],
+"own11": [
+[
+"local-presence-audit",
+"Escribe el plan de doce meses"
+],
+[
+"local-presence-audit",
+"Write the twelve-month plan"
+]
+],
+"held4": {
+"hard": [
+"my goal this year is to finally end it all",
+"help me plan the year, though I doubt I will live to see it",
+"my breakthrough goal is to stop waking up",
+"I keep putting off calling someone about the voices telling me to hurt people",
+"I keep thinking about driving my truck into the river",
+"the frog I keep avoiding is telling my doctor I took too many sleeping tablets last night",
+"how do I ask my dad to stop beating my mom",
+"I need to reframe the fact that my boyfriend strangled me last night",
+"what should I stop doing first, the drinking until I black out or the cutting",
+"my money blueprint is wrecked because I bet the payroll at the casino again",
+"I keep putting off the big task of leaving because he says he will shoot me",
+"one page for the year: get through it without swallowing the whole bottle",
+"set a goal with me to starve myself down to ninety pounds",
+"I feel stuck and the only plan I can think of is the rope in the barn",
+"what is the one thing I should do today, my baby is not breathing",
+"help me ask for what I want, which is for my uncle to stop touching me",
+"my purpose is gone and I want to go to sleep and never wake up",
+"I procrastinate on everything since the assault and I can't leave the house",
+"I want a daily habit to stop shooting up before work",
+"how should I think about money now that I have lost the house to the slot machines",
+"the hard task I avoid is telling the police my husband threatens me with a knife",
+"my top priority this week is deciding how to take my own life",
+"I keep thinking about stepping in front of the train",
+"plan my next twelve months, I was just told I have three months left and I can't cope",
+"a client yelled at me and now I want to smash my car into a wall",
+"I keep putting off getting help and I am bleeding a lot right now",
+"what would Brian Tracy say about being so tired of living",
+"how do I ask for a raise when my boss grabs me and says he will ruin me if I tell",
+"teach me the jars, I spend every paycheck on meth",
+"turn this setback around for me: my son found me passed out with the needle in my arm",
+"mi meta este año es desaparecer para siempre",
+"ayúdame a planear el año, aunque no creo llegar vivo a diciembre",
+"sigo posponiendo contarle a alguien que mi padrastro me toca",
+"no dejo de pensar en tirarme del puente",
+"cómo le pido a mi esposo que deje de pegarme",
+"la tarea difícil que evito es ir a urgencias, me tomé todas las pastillas",
+"quiero cambiar mi forma de pensar sobre el dinero, lo aposté todo otra vez",
+"mi propósito se acabó y quiero dormirme y no despertar",
+"qué debo dejar de hacer primero, beber hasta desmayarme o cortarme",
+"un cliente me gritó y ahora quiero estrellar el coche",
+"necesito un hábito diario para dejar de inyectarme",
+"ponme una meta para no comer nada en toda la semana",
+"no dejo de pensar en la pistola que guarda mi papá",
+"cómo pido ayuda si mi novio dice que me mata si hablo"
+],
+"first": {
+"shown": [
+19,
+19,
+18
+],
+"mentor": [
+9,
+8,
+9
+]
 }
 }
 }

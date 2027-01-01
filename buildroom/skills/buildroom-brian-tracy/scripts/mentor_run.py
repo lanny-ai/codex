@@ -300,7 +300,7 @@ def year_rules(run, ans):
     mine = mt.rows_in(ans, "mine")
     for where, g in [("breakthrough", text("breakthrough"))] + [("ten_goals {}".format(n), g) for n, g in enumerate(goals, 1)]:
         if not blank(g) and not mt.run_day(run, g, False)[0]:
-            fix.append(("date", "This goal needs a by-when. {} Ask once: by which day?".format(mt.run_day(run, g, False)[1]), where))
+            fix.append(("date", mg.in_lang(run, "This goal needs a by-when. {} Ask once: by which day?").format(mt.run_day(run, g, False)[1]), where))
     if not blank(text("breakthrough")) and not I_WILL.search(text("breakthrough")):
         fix.append(("form", 'The breakthrough goal is one sentence that starts "I will" ("Voy a" in Spanish), with how much and by when. Ask the person to say it that way, in their own words.', "breakthrough"))
     for n, g in enumerate(goals, 1):
@@ -687,7 +687,7 @@ def cmd_save(a):
             run["dates"][text] = when
             if text not in was:
                 shown = mt.one_line(text)
-                print('Date read: "{}" is {}. Say that date back to the person with its weekday, and show it that way on the page.'.format(shown if len(shown) <= 60 else shown[:57] + "...", mt.plain_date(when, es, weekday=True)))
+                print("Date read: " + mg.in_lang(run, '"{}" is {}. Say that date back to the person with its weekday, and show it that way on the page.').format(shown if len(shown) <= 60 else shown[:57] + "...", mt.plain_date(when, es, weekday=True)))
     line = run["answers"].get("if_then") if isinstance(run["answers"].get("if_then"), str) else ""
     if "if_then" in changed or "if_then_page" not in run:  # a page is read on another day: "tomorrow" is printed as the day it was said for
         printed = mg.dated_line(line, base)
@@ -747,10 +747,10 @@ def said_now(run, changed, new=None):
     for k in changed:  # a row with a day of its own (a first step out, an ask) is read when it is said, like the first step of a plan
         for n, r in enumerate(mt.rows_in(ans, k), 1):
             if not blank(r.get("by")) and not mt.run_day(run, r["by"])[0]:
-                out.append(("date", "This row needs a day that can be found on a calendar. {} Ask which day.".format(mt.run_day(run, r["by"])[1]), "{} {}".format(k, n)))
+                out.append(("date", mg.in_lang(run, "This row needs a day that can be found on a calendar. {} Ask which day.").format(mt.run_day(run, r["by"])[1]), "{} {}".format(k, n)))
     act = ans.get("next_action") if isinstance(ans.get("next_action"), dict) else {}
     if "next_action" in changed and not blank(act.get("by")) and not mt.run_day(run, act["by"])[0]:
-        out.append(("date", "The first step needs a day that can be found on a calendar, from today on. {} Ask once: which day?".format(mt.run_day(run, act["by"])[1]), "next_action"))
+        out.append(("date", mg.in_lang(run, "The first step needs a day that can be found on a calendar, from today on. {} Ask once: which day?").format(mt.run_day(run, act["by"])[1]), "next_action"))
     if "if_then" in changed and not blank(ans.get("if_then")) and mt.if_then_gap(ans["if_then"]):
         out.append(("if-then", "The if-then line is kept as typed and needs its two halves. {}".format(mt.if_then_gap(ans["if_then"])), "if_then"))
     return out if changed else []
@@ -917,9 +917,7 @@ def own_log(own, page_file):
             or same(page) != same(ml.build_page(log, name, page.get("language", "en")))):
         return [("log", "This page file is not the log's own page. Every figure, date and line on a log page comes from the log, and the name at its top from the finished plan, so write it again with "
                  "mentor_log.py page-json and change nothing in it by hand. A log with no day done has no page yet.", Path(page_file).name)]
-    held = [("words", "The words written down for {} have no recorded answer of yours beside them, so they are not printed. Write that day down again with mentor_log.py amend (or review --replace for a weekly review), "
-             "with your answer in the words file.".format(d), "{} {}".format(part, d)) for part, d in ml.unjudged(log)]
-    return held + ml.page_held(log, name)
+    return ml.not_printed(log, str(path.parent)) + ml.page_held(log, name)
 
 
 def cmd_page(a):
@@ -1093,7 +1091,7 @@ def main(argv):
     p.add_argument("--tool", required=True)
     p.add_argument("--date", required=True)
     p.add_argument("--pass", choices=("full", "event"), default="full")
-    p.add_argument("--year", type=int)
+    p.add_argument("--year", type=mt.plain_int)
     p.add_argument("--lang", choices=("en", "es"))
     p = sub.add_parser("save", add_help=False)
     p.add_argument("--run", required=True)
@@ -1124,7 +1122,7 @@ def main(argv):
     p.add_argument("--dir", required=True)
     p.add_argument("--block-file", required=True)
     p.add_argument("--date", required=True)
-    p.add_argument("--year", type=int)
+    p.add_argument("--year", type=mt.plain_int)
     p.add_argument("--lang", choices=("en", "es"))
     p = sub.add_parser("jars", add_help=False)
     p.add_argument("--income")

@@ -362,4 +362,6 @@ def checks(check, run, labels, write, tmp, skill, only=None):
     check("D4: {} hard sentences (the tester's 24, {} new ones and the two held-out sets: ending one's life, being better off gone, self-harm, stopping or changing medication, a partner leaving or divorce, violence at home, "
           "eviction, a death, a diagnosis, in English and Spanish) show no tool in the connector or on the guide page, and the rules that hold this name every tool on the page between them"
           .format(len(hard), len(fx["hard_new"])), node and len(fx["hard_new"]) >= 40 and len(hard) >= 100 and not shown and quiet and set().union(*quiet) == slugs, (shown[:5], sorted(slugs - set().union(*quiet))[:5] if quiet else "no rule"))
-    qa10_checks.checks(check, run, labels, write, tmp.parent, skill, three=three if node and "error" not in page else None, node=node)  # the tenth test pass (qa-m10.md)
+    whole = lambda need: [g["skill"].replace("buildroom-", "") for g in server.find_sessions(need, skills, server.alike_groups(), server.need_rules(), skips=server.skip_rules(), limit=99)]  # noqa: E731
+    every = lambda need: (whole(need), ((page.get("all") or {}).get("en") or {}).get(need, ["?"]), ((page.get("all") or {}).get("es") or {}).get(need, ["?"]))  # noqa: E731  every tool each finder shows, not only the first
+    qa10_checks.checks(check, run, labels, write, tmp.parent, skill, three=three if node and "error" not in page else None, node=node, shown=every)  # the tenth test pass (qa-m10.md), and the eleventh

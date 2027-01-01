@@ -1,0 +1,1026 @@
+[
+{
+"kind": "asks",
+"name": "p1-ask-list-plumber-narrow-00",
+"width": 2883,
+"chars": 3488,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "asks",
+"name": "p1-ask-list-plumber-narrow-02",
+"width": 2958,
+"chars": 3627,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "asks",
+"name": "p1-ask-list-plumber-narrow-04",
+"width": 3046,
+"chars": 3771,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "asks",
+"name": "p1-ask-list-plumber-narrow-07",
+"width": 3200,
+"chars": 4023,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "asks",
+"name": "p1-ask-list-plumber-narrow-11",
+"width": 3360,
+"chars": 4329,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "asks",
+"name": "p1-ask-list-plumber-narrow-16",
+"width": 3577,
+"chars": 4707,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "asks",
+"name": "p1-ask-list-plumber-wide-02",
+"width": 3096,
+"chars": 3681,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "asks",
+"name": "p1-ask-list-plumber-wide-04",
+"width": 3330,
+"chars": 3879,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "asks",
+"name": "p1-ask-list-plumber-wide-07",
+"width": 3736,
+"chars": 4203,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "asks",
+"name": "p1-ask-list-plumber-wide-11",
+"width": 4157,
+"chars": 4545,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "asks",
+"name": "p1-ask-list-plumber-wide-16",
+"width": 4814,
+"chars": 5085,
+"sheets": 3,
+"meant": 2
+},
+{
+"kind": "audit",
+"name": "p1-audit-studio-narrow-00",
+"width": 2455,
+"chars": 3045,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "audit",
+"name": "p1-audit-studio-narrow-02",
+"width": 2517,
+"chars": 3160,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "audit",
+"name": "p1-audit-studio-narrow-04",
+"width": 2590,
+"chars": 3280,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "audit",
+"name": "p1-audit-studio-narrow-07",
+"width": 2719,
+"chars": 3490,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "audit",
+"name": "p1-audit-studio-narrow-11",
+"width": 2852,
+"chars": 3745,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "audit",
+"name": "p1-audit-studio-narrow-16",
+"width": 3033,
+"chars": 4060,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "audit",
+"name": "p1-audit-studio-wide-02",
+"width": 2632,
+"chars": 3205,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "audit",
+"name": "p1-audit-studio-wide-04",
+"width": 2827,
+"chars": 3370,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "audit",
+"name": "p1-audit-studio-wide-07",
+"width": 3165,
+"chars": 3640,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "audit",
+"name": "p1-audit-studio-wide-11",
+"width": 3516,
+"chars": 3925,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "audit",
+"name": "p1-audit-studio-wide-16",
+"width": 4064,
+"chars": 4375,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "frog",
+"name": "p1-frog-estimate-narrow-00",
+"width": 1612,
+"chars": 1981,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "frog",
+"name": "p1-frog-estimate-narrow-02",
+"width": 1624,
+"chars": 2004,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "frog",
+"name": "p1-frog-estimate-narrow-04",
+"width": 1639,
+"chars": 2028,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "frog",
+"name": "p1-frog-estimate-narrow-07",
+"width": 1665,
+"chars": 2070,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "frog",
+"name": "p1-frog-estimate-narrow-11",
+"width": 1691,
+"chars": 2121,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "frog",
+"name": "p1-frog-estimate-narrow-16",
+"width": 1727,
+"chars": 2184,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "frog",
+"name": "p1-frog-estimate-wide-02",
+"width": 1647,
+"chars": 2013,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "frog",
+"name": "p1-frog-estimate-wide-04",
+"width": 1686,
+"chars": 2046,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "frog",
+"name": "p1-frog-estimate-wide-07",
+"width": 1754,
+"chars": 2100,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "frog",
+"name": "p1-frog-estimate-wide-11",
+"width": 1824,
+"chars": 2157,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "frog",
+"name": "p1-frog-estimate-wide-16",
+"width": 1934,
+"chars": 2247,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "habit",
+"name": "p1-harv-habit-bakery-narrow-00",
+"width": 1787,
+"chars": 2208,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "habit",
+"name": "p1-harv-habit-bakery-narrow-02",
+"width": 1811,
+"chars": 2253,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "habit",
+"name": "p1-harv-habit-bakery-narrow-04",
+"width": 1841,
+"chars": 2301,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "habit",
+"name": "p1-harv-habit-bakery-narrow-07",
+"width": 1892,
+"chars": 2385,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "habit",
+"name": "p1-harv-habit-bakery-narrow-11",
+"width": 1946,
+"chars": 2487,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "habit",
+"name": "p1-harv-habit-bakery-narrow-16",
+"width": 2018,
+"chars": 2613,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "habit",
+"name": "p1-harv-habit-bakery-wide-02",
+"width": 1857,
+"chars": 2271,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "habit",
+"name": "p1-harv-habit-bakery-wide-04",
+"width": 1935,
+"chars": 2337,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "habit",
+"name": "p1-harv-habit-bakery-wide-07",
+"width": 2071,
+"chars": 2445,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "habit",
+"name": "p1-harv-habit-bakery-wide-11",
+"width": 2211,
+"chars": 2559,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "habit",
+"name": "p1-harv-habit-bakery-wide-16",
+"width": 2430,
+"chars": 2739,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "jars",
+"name": "p1-harv-jars-bakery-narrow-00",
+"width": 1984,
+"chars": 2430,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "jars",
+"name": "p1-harv-jars-bakery-narrow-02",
+"width": 2008,
+"chars": 2475,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "jars",
+"name": "p1-harv-jars-bakery-narrow-04",
+"width": 2038,
+"chars": 2523,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "jars",
+"name": "p1-harv-jars-bakery-narrow-07",
+"width": 2089,
+"chars": 2607,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "jars",
+"name": "p1-harv-jars-bakery-narrow-11",
+"width": 2142,
+"chars": 2709,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "jars",
+"name": "p1-harv-jars-bakery-narrow-16",
+"width": 2215,
+"chars": 2835,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "jars",
+"name": "p1-harv-jars-bakery-wide-02",
+"width": 2054,
+"chars": 2493,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "jars",
+"name": "p1-harv-jars-bakery-wide-04",
+"width": 2132,
+"chars": 2559,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "jars",
+"name": "p1-harv-jars-bakery-wide-07",
+"width": 2267,
+"chars": 2667,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "jars",
+"name": "p1-harv-jars-bakery-wide-11",
+"width": 2408,
+"chars": 2781,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "jars",
+"name": "p1-harv-jars-bakery-wide-16",
+"width": 2627,
+"chars": 2961,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "negotiation",
+"name": "p1-harv-negotiation-lease-narrow-00",
+"width": 2166,
+"chars": 2664,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "negotiation",
+"name": "p1-harv-negotiation-lease-narrow-02",
+"width": 2238,
+"chars": 2796,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "negotiation",
+"name": "p1-harv-negotiation-lease-narrow-04",
+"width": 2326,
+"chars": 2940,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "negotiation",
+"name": "p1-harv-negotiation-lease-narrow-07",
+"width": 2480,
+"chars": 3192,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "negotiation",
+"name": "p1-harv-negotiation-lease-narrow-11",
+"width": 2640,
+"chars": 3498,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "negotiation",
+"name": "p1-harv-negotiation-lease-narrow-16",
+"width": 2857,
+"chars": 3876,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "negotiation",
+"name": "p1-harv-negotiation-lease-wide-02",
+"width": 2376,
+"chars": 2850,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "negotiation",
+"name": "p1-harv-negotiation-lease-wide-04",
+"width": 2610,
+"chars": 3048,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "negotiation",
+"name": "p1-harv-negotiation-lease-wide-07",
+"width": 3015,
+"chars": 3372,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "negotiation",
+"name": "p1-harv-negotiation-lease-wide-11",
+"width": 3437,
+"chars": 3714,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "negotiation",
+"name": "p1-harv-negotiation-lease-wide-16",
+"width": 4094,
+"chars": 4254,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "reframe",
+"name": "p1-reframe-late-review-narrow-00",
+"width": 2154,
+"chars": 2637,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe",
+"name": "p1-reframe-late-review-narrow-02",
+"width": 2234,
+"chars": 2784,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe",
+"name": "p1-reframe-late-review-narrow-04",
+"width": 2326,
+"chars": 2936,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe",
+"name": "p1-reframe-late-review-narrow-07",
+"width": 2489,
+"chars": 3202,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe",
+"name": "p1-reframe-late-review-narrow-11",
+"width": 2658,
+"chars": 3525,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe",
+"name": "p1-reframe-late-review-narrow-16",
+"width": 2887,
+"chars": 3924,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe",
+"name": "p1-reframe-late-review-wide-02",
+"width": 2379,
+"chars": 2841,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe",
+"name": "p1-reframe-late-review-wide-04",
+"width": 2626,
+"chars": 3050,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe",
+"name": "p1-reframe-late-review-wide-07",
+"width": 3054,
+"chars": 3392,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe",
+"name": "p1-reframe-late-review-wide-11",
+"width": 3499,
+"chars": 3753,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe",
+"name": "p1-reframe-late-review-wide-16",
+"width": 4193,
+"chars": 4323,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "year-plan event es",
+"name": "p1-year-plan-event-es-panaderia-narrow-00",
+"width": 1650,
+"chars": 2004,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event es",
+"name": "p1-year-plan-event-es-panaderia-narrow-02",
+"width": 1670,
+"chars": 2039,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event es",
+"name": "p1-year-plan-event-es-panaderia-narrow-04",
+"width": 1694,
+"chars": 2079,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event es",
+"name": "p1-year-plan-event-es-panaderia-narrow-07",
+"width": 1737,
+"chars": 2149,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event es",
+"name": "p1-year-plan-event-es-panaderia-narrow-11",
+"width": 1781,
+"chars": 2234,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event es",
+"name": "p1-year-plan-event-es-panaderia-wide-02",
+"width": 1708,
+"chars": 2054,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event es",
+"name": "p1-year-plan-event-es-panaderia-wide-04",
+"width": 1773,
+"chars": 2109,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event es",
+"name": "p1-year-plan-event-es-panaderia-wide-07",
+"width": 1885,
+"chars": 2199,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event",
+"name": "p1-year-plan-event-salon-narrow-00",
+"width": 1519,
+"chars": 1882,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event",
+"name": "p1-year-plan-event-salon-narrow-02",
+"width": 1538,
+"chars": 1917,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event",
+"name": "p1-year-plan-event-salon-narrow-04",
+"width": 1563,
+"chars": 1957,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event",
+"name": "p1-year-plan-event-salon-narrow-07",
+"width": 1606,
+"chars": 2027,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event",
+"name": "p1-year-plan-event-salon-wide-02",
+"width": 1577,
+"chars": 1932,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event",
+"name": "p1-year-plan-event-salon-wide-04",
+"width": 1642,
+"chars": 1987,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan event",
+"name": "p1-year-plan-event-salon-wide-07",
+"width": 1754,
+"chars": 2077,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-full-es-panaderia-narrow-00",
+"width": 3324,
+"chars": 4041,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-full-es-panaderia-narrow-02",
+"width": 3422,
+"chars": 4221,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-full-es-panaderia-narrow-04",
+"width": 3538,
+"chars": 4413,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-full-es-panaderia-narrow-07",
+"width": 3744,
+"chars": 4749,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-full-es-panaderia-narrow-11",
+"width": 3958,
+"chars": 5157,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-full-es-panaderia-wide-02",
+"width": 3605,
+"chars": 4293,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-full-es-panaderia-wide-04",
+"width": 3917,
+"chars": 4557,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-full-es-panaderia-wide-07",
+"width": 4458,
+"chars": 4989,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-full-remodeler-narrow-00",
+"width": 4060,
+"chars": 4961,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-full-remodeler-narrow-02",
+"width": 4150,
+"chars": 5125,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-full-remodeler-narrow-04",
+"width": 4256,
+"chars": 5301,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-full-remodeler-narrow-07",
+"width": 4445,
+"chars": 5609,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-full-remodeler-narrow-11",
+"width": 4641,
+"chars": 5983,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-full-remodeler-narrow-16",
+"width": 4905,
+"chars": 6445,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-full-remodeler-wide-02",
+"width": 4318,
+"chars": 5191,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-full-remodeler-wide-04",
+"width": 4603,
+"chars": 5433,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-full-remodeler-wide-07",
+"width": 5100,
+"chars": 5829,
+"sheets": 3,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-full-remodeler-wide-11",
+"width": 5614,
+"chars": 6247,
+"sheets": 3,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-max-es-panaderia-narrow-00",
+"width": 4730,
+"chars": 5741,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-max-es-panaderia-narrow-02",
+"width": 4832,
+"chars": 5929,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-max-es-panaderia-narrow-04",
+"width": 4953,
+"chars": 6129,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-max-es-panaderia-narrow-07",
+"width": 5168,
+"chars": 6479,
+"sheets": 3,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-max-es-panaderia-narrow-11",
+"width": 5390,
+"chars": 6904,
+"sheets": 3,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-max-es-panaderia-wide-02",
+"width": 5023,
+"chars": 6004,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-max-es-panaderia-wide-04",
+"width": 5348,
+"chars": 6279,
+"sheets": 3,
+"meant": 2
+},
+{
+"kind": "year-plan es",
+"name": "p1-year-plan-max-es-panaderia-wide-07",
+"width": 5911,
+"chars": 6729,
+"sheets": 3,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-max-remodeler-narrow-00",
+"width": 4283,
+"chars": 5238,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-max-remodeler-narrow-02",
+"width": 4377,
+"chars": 5410,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-max-remodeler-narrow-04",
+"width": 4488,
+"chars": 5594,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-max-remodeler-narrow-07",
+"width": 4686,
+"chars": 5916,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-max-remodeler-narrow-11",
+"width": 4891,
+"chars": 6307,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-max-remodeler-narrow-16",
+"width": 5167,
+"chars": 6790,
+"sheets": 3,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-max-remodeler-wide-02",
+"width": 4552,
+"chars": 5479,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-max-remodeler-wide-04",
+"width": 4851,
+"chars": 5732,
+"sheets": 2,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-max-remodeler-wide-07",
+"width": 5370,
+"chars": 6146,
+"sheets": 3,
+"meant": 2
+},
+{
+"kind": "year-plan",
+"name": "p1-year-plan-max-remodeler-wide-11",
+"width": 5908,
+"chars": 6583,
+"sheets": 3,
+"meant": 2
+}
+]

@@ -51,7 +51,7 @@ Output ends with exactly one NEXT line. Exit 0 when it worked, 1 when something 
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import datetime, json, os, re, shutil  # noqa: E402
+import datetime, hashlib, json, os, re, shutil  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -190,7 +190,8 @@ def load(path):
         day(log["start"])
         good = ("tool" not in log and "answers" not in log and (log.get("days") is None or (isinstance(log["days"], int) and log["days"] >= 1))
                 and all(day(d) and v["status"] in (DONE, NOT_DONE, REST) for d, v in log["entries"].items())
-                and all(isinstance(v["result"], str) for v in log.setdefault("asks", {}).values()))
+                and all(isinstance(v["result"], str) for v in log.setdefault("asks", {}).values())
+                and isinstance(log.get("reviews", {}), dict) and all(day(d) and isinstance(v, dict) for d, v in log.get("reviews", {}).items()))
     except (ValueError, LookupError, TypeError, AttributeError):
         good = False
     if not good:
@@ -279,7 +280,7 @@ def words(a):
     got = {k: mt.one_line(w[k]) for k in WORDS if ok(k) and mt.one_line(w[k])}  # one line each: nothing typed or pasted can start a line of its own when it is printed back
     if "amount" in got and (got["amount"][0] in "-\u2212" or not any(c.isalnum() for c in got["amount"])):
         raise ValueError("in the words file, amount is what was managed that day, in the person's words, and never less than nothing")
-    if "amount" in got and not re.match(r"(?:about\s+|como\s+|unos\s+)?\$?\s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?(?![\d.,]*\d|\s?k\b)", got["amount"], re.I):
+    if "amount" in got and not re.match(r"(?:about\s+|como\s+|unos\s+)?\$?\s?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,2})?(?![\d.,]*\d|\s?k\b)", got["amount"], re.I):
         raise ValueError("in the words file, amount starts with a plain number of dollars, such as 14, $14 or 14.50: ask the person for the figure that way, and never work it out for them")
     if "declaration" in got and not SAID_YES_NO.search(got["declaration"]):
         raise ValueError("in the words file, declaration starts with yes or no: whether it was said that day")
@@ -312,7 +313,24 @@ def judged(a, new):
     return None, mt.one_line(m.group(2))[:200]
 
 
-MACHINE = ("status", "reason", "screen", "judged", "filled", "held")  # what the script itself writes beside a day's words
+MACHINE = ("status", "reason", "screen", "judged", "filled", "held", "sealed")  # what the script itself writes beside a day's words
+
+
+def seal(part, d, entry):
+    """The mark a command leaves on a day or a weekly review it wrote: every line, the status and the guide's recorded answer,
+    as they stood when they were written down. A day or a review that no longer fits its mark was changed or added by hand,
+    and a log page does not print it. It ties the recorded answer to the words it was given for, as a run's draft review is."""
+    body = json.dumps([part, d, {k: v for k, v in entry.items() if k != "sealed"}], sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()[:24]
+
+
+def stamp(log, part, d):
+    log[part][d]["sealed"] = seal(part, d, log[part][d])
+
+
+def as_written(log, part, d):
+    held = log.get(part, {}).get(d)
+    return isinstance(held, dict) and held.get("sealed") == seal(part, d, held)
 
 
 def log_leaves(log):
@@ -329,12 +347,28 @@ def log_leaves(log):
 
 
 def unjudged(log):
-    """The days and reviews that hold words of the person's with no recorded answer of the guide's beside them."""
+    """The days and reviews a log page does not print: those that hold words of the person's with no recorded answer of the
+    guide's beside them, and those that are not as a command wrote them (a line, a status or an answer changed by hand, or a
+    whole day or review added by hand)."""
     out = []
     for part in ("entries", "reviews"):
         held = log.get(part) if isinstance(log.get(part), dict) else {}
-        out += [(part, d) for d in sorted(held) if isinstance(held[d], dict) and any(k not in MACHINE for k in held[d]) and not (isinstance(held[d].get("judged"), str) and held[d]["judged"].strip())]
+        out += [(part, d) for d in sorted(held) if not as_written(log, part, d)
+                or (any(k not in MACHINE for k in held[d]) and not (isinstance(held[d].get("judged"), str) and held[d]["judged"].strip()))]
     return out
+
+
+def not_printed(log, a_dir="DIR"):
+    """The FIX lines for unjudged(log), as (label, what to do, where): one plain line for each day or review, naming the command that sets it right."""
+    fix = []
+    for part, d in unjudged(log):
+        how = ("python3 mentor_log.py review --dir {} --practice {} --date {} --words-file FILE --reading clear --replace".format(a_dir, log.get("practice"), d) if part == "reviews" else
+               "python3 mentor_log.py amend --dir {} --practice {} --date {} --status done|missed|rest --words-file FILE --reading clear".format(a_dir, log.get("practice"), d))
+        fix.append(("words", "The {} {} is not in the log as a command wrote it: a line, the status or your recorded answer was changed or added outside the check-in commands, or the words have no "
+                    "recorded answer of yours. It is not printed. Ask the person what is true for that {}, then write it down again with every line of it and your answer in the words file: {}. "
+                    "A log is changed with checkin, amend and review, and never by hand.".format("weekly review for" if part == "reviews" else "day", d, "week" if part == "reviews" else "day", how),
+                    "{} {}".format(part, d)))
+    return fix
 
 
 def page_name(folder, practice):
@@ -485,6 +519,10 @@ def cmd_checkin(a, amend=False):
     stop = a.reading == "stop"  # not an ordinary day: written down as rest, the words are not kept, and no count is said
     look, raised = ([], []) if stop or not new else read_first("\n".join(new.values()), a.reading)
     entry = {"status": REST, "held": True} if stop else dict(new, status=status, **({"reason": a.reason} if status == REST else {}), **({"screen": raised} if raised else {}), **({"judged": why} if why else {}))
+    if amend and not stop and not as_written(log, "entries", key) and [k for k in e[key] if k not in MACHINE and k not in new]:
+        return fail("words", "{} is not in the log as a command wrote it, so the lines already there are not kept as they are: {}. Ask the person what is true for that day.".format(
+                    key, ", ".join(k for k in e[key] if k not in MACHINE and k not in new)),
+                    "Run amend again with every one of those lines in the words file, in the person's own words, and your answer. Nothing was written down.")
     if amend:  # the words already there stay unless the words file gives new ones
         e[key] = entry if stop else dict({k: v for k, v in e[key].items() if k not in ("filled", "reason", "screen", "held") + (("judged",) if why else ())}, **entry)
     else:
@@ -501,9 +539,12 @@ def cmd_checkin(a, amend=False):
         while at < until:  # the days since the last entry, written down plainly and marked, so undo can take them back with the day
             rest_day = DAYS[at.weekday()] in log.get("rest", [])
             e[at.isoformat()] = dict({"status": REST if rest_day else NOT_DONE, "filled": True}, **({"reason": "day-off"} if rest_day else {}))
+            stamp(log, "entries", at.isoformat())
             filled.append("{} {}".format(at.isoformat(), e[at.isoformat()]["status"]))
             at += one
         e[key] = entry
+    e[key].pop("sealed", None)
+    stamp(log, "entries", key)
     if not stop and new and held_now(log):  # what a log page could not print is asked about now, never after the day is written down
         return 1
     save(path, log)
@@ -667,6 +708,7 @@ def cmd_review(a):
                     "If the person wants to change it, run review again with --replace. Otherwise use the date of this week's review. Nothing was written down.")
     look, raised = read_first("\n".join(new.values()), a.reading)
     log.setdefault("reviews", {})[d.isoformat()] = dict(new, **({"screen": raised} if raised else {}), **({"judged": why} if why else {}))
+    stamp(log, "reviews", d.isoformat())
     if held_now(log, "review"):
         return 1
     save(path, log)
@@ -795,13 +837,12 @@ def cmd_page(a):
     if not name:
         return fail("plan", "The page carries the business name the finished plan beside this log holds, and no finished plan of this practice is in {}.".format(a.dir),
                     "Finish the plan first (mentor_run.py check names what is missing), then run page-json again. Nothing was written.")
-    held = [("words", "The words written down for {} have no recorded answer of yours beside them. Write them down again with amend (or review --replace for a weekly review), "
-             "with your answer in the words file.".format(d), "{} {}".format(part, d)) for part, d in unjudged(log)] + page_held(log, name)
+    held = not_printed(log, a.dir) + page_held(log, name)
     if held:
         for label, text, where in held:
             print("FIX {}: {} [{}]".format(label, mt.one_line(text), mt.one_line(where)))
-        print("NEXT: " + mt.tell("Change that day in the log, with the person: python3 mentor_log.py amend --dir {} --practice {} --date DATE --status done --words-file FILE --reading clear. "
-                                 "Then run page-json again. Nothing was written.".format(a.dir, log["practice"])))
+        print("NEXT: " + mt.tell("Set each one right in the log, with the person, as its FIX line says: amend for a day, review --replace for a weekly review. "
+                                 "Then run page-json again. Nothing was written."))
         return 1
     page = build_page(log, name, a.lang)
     mg.write_json(out, page)
@@ -825,7 +866,7 @@ def main(argv):
         if name == "init":
             p.add_argument("--start", required=True)
             p.add_argument("--rest")
-            p.add_argument("--days", type=int)
+            p.add_argument("--days", type=mt.plain_int)
         if name == "review":
             p.add_argument("--date", required=True)
             p.add_argument("--words-file", required=True)

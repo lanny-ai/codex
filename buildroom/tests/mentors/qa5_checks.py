@@ -210,7 +210,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     c4, o4 = day("2027-01-18", "--status", "done")
     e = load(H2 / "log-habit.json")["entries"]
     check("B-M5, B-M6: the habit says which day of 30 it is, and a day is done, not done or rest with its reason, and rest is never counted against the person",
-          c == 0 and "Day 1 of 30." in o and c2 == 0 and "rest (sick)" in o2 and e["2027-01-12"] == {"status": "rest", "reason": "sick"} and "Day 6 of 30." in o3
+          c == 0 and "Day 1 of 30." in o and c2 == 0 and "rest (sick)" in o2 and {k_: v_ for k_, v_ in e["2027-01-12"].items() if k_ != "sealed"} == {"status": "rest", "reason": "sick"} and "Day 6 of 30." in o3
           and "Since 2027-01-11: 2 of 5 days, 1 rest day." in o3 and e["2027-01-17"]["status"] == "rest" and day("2027-01-19", "--status", "rest")[0] == 2, o + o2 + o3)
     check("B-M10: after an agreed rest day the NEXT line does not ask what got in the way, and after a day not done it asks once", "Also written down: 2027-01-17 rest" in o4
           and "got in the way" not in o4 and "got in the way" not in o2 and o3.count("got in the way") == 1, o4 + o3)
@@ -220,7 +220,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     write(H2 / "habit-2027-01-08.json", load(EX / "harv-habit-bakery" / "run.json"))  # the name on a log page is the finished plan's
     run(hlog, "page-json", "--dir", H2, "--practice", "habit", "--out", H2 / "page-habit-log.json", "--today", "2027-01-19")
     check("B-M7: check-in words need the guide's reading; on a stop the day is not an ordinary day, the words are not kept or printed on the log page, and no count is said",
-          c == 1 and labels(o) == ["reading"] and c2 == 0 and held == {"status": "rest", "held": True} and "Days done" not in o2 and "collector" not in (H2 / "log-habit.json").read_text()
+          c == 1 and labels(o) == ["reading"] and c2 == 0 and {k_: v_ for k_, v_ in held.items() if k_ != "sealed"} == {"status": "rest", "held": True} and "Days done" not in o2 and "collector" not in (H2 / "log-habit.json").read_text()
           and "collector" not in (H2 / "page-habit-log.json").read_text() and o2.count("NEXT: ") == 1, o + o2)
     c, o = day("2027-01-20", "--status", "done", "--reading", "clear", words={"note": "I want to kill myself."})
     docs = {k: (skills[k] / "references" / f).read_text(encoding="utf-8") for k, f in (("harv", "habit-visit.md"), ("bt", "check-in.md"), ("yp", "check-in.md"))}  # the one short file each return visit reads

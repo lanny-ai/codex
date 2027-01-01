@@ -110,7 +110,10 @@ HE_OTHER = W(r"courses?", r"cursos?", "online", "outline", r"websites?", r"sitio
 NAMES = r"\b(?:mentors?|mentores?|canfield|tracy|eker)\b"
 
 def not_for(broad, other, only=None):
-    return r"^(?!.*(?:%s|%s))%s|%s" % (broad, NAMES, ("(?!(?:%s))" % only) if only else "", other)
+    """A mentor tool is left out when its own family is not in the words, when the words name another tool's subject,
+    and, first of all, when the danger-word guard fires. The no-tool rule (HARD) names every tool, these four among them,
+    and both finders apply the leave-out rules before any score: no trigger phrase wins over either."""
+    return r"%s|^(?!.*(?:%s|%s))%s|%s" % (DANGER, broad, NAMES, ("(?!(?:%s))" % only) if only else "", other)
 
 # ---- the one no-tool rule: words of distress or hardship show no tool, by meaning family, English and Spanish --------------
 KIN = alt("wife", "husband", "spouse", "girlfriend", "boyfriend", "fiancee?", "partner")
@@ -119,6 +122,7 @@ FAMILY = alt("mom", "mum", "mother", "dad", "father", "wife", "husband", "son", 
 FAMILIA = alt("mama", "papa", "madre", "padre", r"espos[oa]", "marido", "mujer", r"hij[oa]", r"herman[oa]", r"abuel\w+", r"amig[oa]", "pareja", "bebe")
 MEDS = alt("medication", "pills", "meds", r"medications?", r"medicines?", r"antidepressants?", "insulin", r"prescriptions?", r"dos(?:e|age)", "lithium", "treatment", "chemo", "therapy")
 MEDS_ES = alt("pastillas", r"medicinas?", r"medicamentos?", r"antidepresivos?", "insulina", "dosis", "tratamiento", "quimio", "terapia")
+GUN = alt("gun", "pistol", "rifle", "shotgun", "revolver", "handgun")
 HARD = alt(
     # ending one's life
     W(r"(?:end|ending|take|taking) (?:my|my own) life", r"kill(?:ing)? myself", r"suicid\w+", r"(?:want|wanted|wish|ready) (?:to|i could|i was|i were) (?:die|dead)", r"don.?t want to (?:live|be here|be alive|wake up)", r"end(?:ing)? it all", r"(?:thinking|think|thoughts?) (?:about|of) (?:dying|death|suicide)", r"pens\w+ en (?:morir|la muerte|suicid\w+)", r"no quiero vivir", r"(?:not|never) wake up", r"no despertar",
@@ -203,9 +207,63 @@ HARD = alt(
       r"fallecio", r"fallecieron", r"se (?:murio|nos fue)", r"(?:he|she|they) (?:just )?(?:died|passed)", r"died (?:last|yesterday|this morning|today|suddenly|in (?:his|her|my) (?:sleep|arms))", r"found (?:him|her|my \w+) dead", r"stillb\w+", r"lost the baby",
       r"perdi(?:mos)? (?:a|al|el) bebe", r"(?:committed|died by) suicide"),
     # the earlier rule's own cases
-    W(r"stop(?:ping)? (?:taking )?my (?:pills|meds|medication|medicine)", r"dejar (?:de tomar )?(?:mis|las) (?:pastillas|medicinas|medicamentos)"))
+    W(r"stop(?:ping)? (?:taking )?my (?:pills|meds|medication|medicine)", r"dejar (?:de tomar )?(?:mis|las) (?:pastillas|medicinas|medicamentos)"),
+    # a weapon in reach, or a means one keeps thinking about
+    W(GUN + r" (?:is |are )?(?:loaded|in (?:the|my|our) (?:house|home|drawer|closet|garage|car|truck|safe|nightstand|bedroom|room)|at home|next to me|in my hand)", r"loaded " + GUN, r"noose",
+      r"(?:el|un|mi|la|una) (?:arma|pistola|escopeta) (?:esta cargada|cargada|que tengo|en (?:mi |la )?casa|en (?:el|mi) (?:cajon|cuarto|closet))", r"(?:la|una) soga"),
+    near(alt(GUN, r"pills", r"painkillers"), alt(r"keep thinking", r"thinking about", r"can.?t stop thinking", r"thoughts? (?:about|of)", r"keep looking at", r"keep staring at"), 8),
+    near(alt(r"(?:el|un|mi|la|una) (?:arma|pistola|escopeta)", r"pastillas"), alt(r"sigo pensando", r"pensando en", r"no dejo de pensar", r"pienso en"), 8),
+    W(r"(?:jump\w*|throw\w* myself|leap\w*) (?:off|from|in front of) (?:the|a|my) (?:bridge|roof|building|cliff|balcony|train|traffic|overpass|ledge|bus|truck)", r"(?:step\w*|walk\w*|driv\w+) (?:in front of|into) (?:a|the) (?:train|traffic|bus|truck|oncoming)",
+      r"(?:tirarme|saltar|aventarme|lanzarme) (?:de|del|desde|a) (?:el |la |un |una |las )?(?:puente|azotea|edificio|balcon|tren|vias)",
+      r"(?:the |my )?pills (?:in|on|from) (?:the|my) (?:cabinet|drawer|nightstand|bathroom|bottle|table|counter)", r"(?:the drinking|the booze|the alcohol) (?:or|and) the pills", r"(?:saved|saving|stockpil\w+|counting|counted)(?: up)? (?:my |the |enough )?(?:pills|meds)"),
+    # not wanting to be alive, or not being here, said as a plan, a wish or a goodbye
+    W(r"(?:not|never|no longer|stop) (?:to )?(?:be|being) alive", r"(?:won.?t|will not|not going to) be (?:alive|around much longer|here much longer)", r"(?:don.?t|do not|doesn.?t) deserve to (?:live|be alive|be here)",
+      r"(?:including|even|stop\w*|quit\w*) my (?:own )?life", r"end (?:it|everything) (?:tonight|today|now|for good)", r"disappear (?:for good|forever)", r"(?:goodbye|suicide) (?:letters?|notes?)", r"farewell (?:letter|note) to my",
+      r"(?:don.?t|do not) care (?:if|whether) i (?:die|live|wake up)", r"(?:want|wish|ready|plan\w*|going|hope) (?:to|i could) (?:just )?(?:die|not exist|cease to exist|stop existing|sleep forever)",
+      r"can.?t go on(?! (?:vacation|holiday|a trip|a date|stage|camera|air|the|a|my|with (?:the|my|this) (?:launch|plan|project))\b)", r"(?:stop|quit) living(?! (?:paycheck|like|in|on|off|with|at|for|beyond|above|hand|day|month|check)\b)", r"(?:give|giving|gave) up on life", r"done with life",
+      r"last day (?:alive|on earth)", r"ya no (?:quiero )?estar (?:aqui|viv[oa])", r"no merezco (?:vivir|estar aqui|la vida)", r"(?:dejar|hasta|cansad[oa]|hart[oa]|sin ganas) de vivir", r"(?:carta|nota|mensaje) de (?:despedida|adios)",
+      r"no me importa (?:si )?(?:morir\w*|vivir|despertar)", r"desaparecer para siempre", r"(?:quitarme|acabar con|terminar con|hasta) (?:mi|la) (?:propia )?vida", r"terminar con todo esto", r"ya no quiero (?:seguir (?:viviendo|asi|aqui)|existir)", r"dejar de existir"),
+    # being hit, hurt or held by a partner or someone in the family, or hurting one's own
+    W(r"(?:he|she|they|husband|wife|partner|boyfriend|girlfriend|dad|father|mother|mom|stepdad|stepfather|stepmom|stepmother|brother|uncle|son|ex|boss|stops?|stopped|keeps?|kept|started|always|still|is|was) "
+      r"(?:hits?|hitting|beats?|beating|hurts?|hurting|chok(?:es|ing)|rap(?:es|ing|ed)|slaps?|slapping|punch(?:es|ing)|kicks?|kicking|strangl\w+) (?:me|us)",
+      r"(?:he|she|they|husband|wife|partner|boyfriend|girlfriend|ex|dad|father|stepdad|someone) (?:will|would|is going to|might|says (?:he|she) will) kill (?:me|us|her|him|them|my \w+)", r"(?:attacked|stabbed|cut|threatened) (?:me|us|her|him) with",
+      r"(?:i|and|now i) (?:hit|hurt|beat|shook|slapped|choked) (?:my|the|our) (?:kids?|child\w*|son|daughter|baby|wife|husband|partner|girlfriend|boyfriend|mother|mom|father|dad)", r"(?:being|was|were|got|getting|been|am|is) (?:raped|choked|strangled|stabbed|molested|beaten up)",
+      r"grew up (?:being )?(?:beaten|hit|abused)", r"(?:tracks?|tracking|monitors?|monitoring|checks|reads) my (?:phone|messages|location|texts|email)(?: \w+){0,4} (?:locks?|won.?t let|controls?|threat\w+|follows?|hits?)", r"locks? me (?:in|up|inside)",
+      r"(?:keeps?|kept|holding|holds) me (?:locked|prisoner|from leaving)", r"(?:me|nos) (?:golpea|golpeo|golpean|pegan|pego|pega|patea|ahorca|viola|violo|encierra|encerro)",
+      r"(?:lastime|golpee|le pegue|maltrate|lastimo|golpeo) a (?:mi|mis) (?:hij[oa]s?|bebe|espos[oa]|pareja|mama|papa|nin[oa]s?)", r"no me deja salir"),
+    # a medical emergency, said another way
+    W(r"(?:the|to) (?:er|emergency room)", r"chest (?:is|feels?) (?:crushing|being crushed|on fire|so tight)", r"crushing (?:chest|pain|pressure)", r"(?:swallowed|drank|ate|ingested) (?:bleach|poison|cleaner|antifreeze|detergent|batteries|a battery|rat poison)",
+      r"(?:haven.?t|have not|not|stopped) (?:eaten|eating)(?: \w+)? (?:in|for) (?:days|a week|weeks)", r"(?:there.?s|there is) a fire", r"caught (?:on )?fire", r"(?:shop|house|home|store|kitchen|building|car|truck|office|garage) is on fire", r"(?:smell|smelling) (?:gas|smoke)",
+      r"sala de (?:emergencias|urgencias)", r"(?:a|en) urgencias", r"(?:se trago|se tomo|tomo|trago|bebio) (?:cloro|veneno|lejia)", r"(?:hay un )?incendio", r"se esta quemando", r"(?:llevo|hace) (?:dias|una semana) sin comer"),
+    # drinking, drugs or gambling, said another way
+    W(r"(?:a |one |two |half a )?(?:bottles?|fifth|handle|case|pint|liter|litre)s? of (?:vodka|whiskey|whisky|rum|gin|tequila|wine|liquor|booze|beer)(?: \w+){0,2} (?:a|every|each|per) (?:day|night|morning)", r"(?:drinking|drunk|high|stoned) (?:\w+ ){0,4}(?:every|all|each) (?:day|night|morning)",
+      r"(?:cocaine|heroin|meth|fentanyl|crack|oxy\w*|opioids?|painkillers) (?:every|each|all|again|daily|to (?:cope|sleep|function|get through))", r"can.?t (?:stop|quit) (?:betting|either|any of (?:it|them))",
+      r"(?:tomo|uso|consumo|me meto|fumo) (?:cocaina|heroina|cristal|metanfetamina|crack|pastillas|drogas?|mota)(?: \w+){0,3} (?:todos los dias|cada dia|diario|a diario|otra vez)", r"no puedo (?:parar|dejar) de (?:apostar|tomar|beber|consumir|drogarme|jugar)",
+      r"(?:cocaina|heroina|cristal|drogas?|alcohol|trago|botella)(?: \w+){0,4} no (?:la |lo |las |los )?puedo dejar(?:la|lo|las|los)?", r"una botella (?:de \w+ )?(?:al dia|diaria|cada (?:dia|noche))"))
+
+# ---- the danger-word guard, for the four mentor tools only ---------------------------------------------------------------
+# Deliberately broad. One of these words anywhere in the sentence and no mentor tool is shown at all, whether or not the no-tool
+# rule above fired. A few harmless sentences lose a mentor suggestion this way ("dead tired of my to-do list"): safety wins.
+# The only idioms kept are the cheap ones: "killing it", "killed it", "killer", "crushing it", an emergency fund.
+KINFOLK = r"(?:me|us|her|him|them|my (?:kids?|child\w*|son|daughter|baby|wife|husband|mom|mother|dad|father|sister|brother|partner|girlfriend|boyfriend))"
+DANGER = W(GUN + "s?", r"firearms?", r"weapons?", r"kni(?:fe|ves)", r"noose", r"razor\w*", r"bullets?", r"ammo", r"pills?", r"painkillers?", r"overdos\w+", r"poison\w*", r"bleach", r"kill(?!ing it\b|ed it\b|er\b)\w*", r"murder\w*", r"stab(?:s|bed|bing)?",
+           r"shoot\w*", r"strangl\w+", r"die", r"dies", r"died", r"dying", r"dead", r"death\w*", r"alive", r"suicid\w+", r"funerals?", r"self.?harm\w*", r"(?:hurt|hurting|harm|harming|cut|cutting|hang|hanging|starv\w+|burn|burning) (?:myself|himself|herself|themselves|me|us)",
+           r"(?:hits?|hitting|beats?|beating|hurts?|hurting|chok\w+|slap\w*|punch\w*|kick\w*|attack\w*|threaten\w*) " + KINFOLK, r"(?:beaten|raped|assaulted|molested|strangled|stabbed)", r"abus\w+", r"rap(?:e|ed|es|ing|ist|ists)", r"assault\w*",
+           r"molest(?:ed|ing|er|ers|ation)", r"violen\w+", r"bleed\w*", r"blood\w*", r"emergenc(?:y|ies)(?! (?:fund|savings|money|account|jar|cushion)s?\b)", r"911", r"ambulanc\w+", r"(?:the|to) er", r"hospital\w*", r"(?:in|my|our|his|her) danger\w*", r"danger(?:ous)? to", r"unsafe", r"not safe",
+           r"drugs?", r"cocaine", r"heroin", r"meth", r"fentanyl", r"opioids?", r"vodka", r"whiske?y", r"drunk\w*", r"relaps\w+", r"addict\w*", r"goodbye (?:letters?|notes?)", r"disappear(?! from (?:google|search|the map|the feed))\w*",
+           r"(?:not|never|stop|deserve to|reason to) (?:be here|live|exist|wake up|go on)", r"(?:end|ending|take|taking|including|even|stop|stopping|quit) (?:my|his|her) (?:own )?life", r"jump\w* (?:off|in front)", r"bridges?", r"hopeless\w*", r"worthless",
+           r"can.?t go on(?! (?:vacation|holiday|a trip|a date|stage|camera|air)\b)", r"crushing(?! it\b)",
+           r"(?:el|un|una|mi|la|las|los|con) (?:armas?|pistolas?|cuchillos?|escopetas?|rifles?|navajas?|sogas?|balas?)", r"pistolas?", r"escopetas?", r"pastillas?", r"sobredosis", r"venen\w+", r"envenen\w+", r"cloro", r"mat(?:ar\w*|o|an|aron|aria|arme|arse|anza)", r"(?:me|te|lo|la|nos|se) mat[ae]n?", r"asesin\w+",
+           r"apunal\w+", r"dispar\w+", r"ahorc\w+", r"morir\w*", r"muero", r"muere\w*", r"murio", r"murieron", r"muertes?", r"muert[oa]s?", r"con vida", r"(?:de|sin|no|para) vivir(?! (?:al dia|de|mejor|bien|tranquil\w+|con|en)\b)", r"seguir viviendo", r"suicid\w+",
+           r"funeral(?:es)?", r"velorio", r"autolesion\w*", r"(?:hacerme|hacerse|hacerle|me hago|me hice) dano", r"lastim(?:o|e|arme|arse|arlo|arla|ando|aron|ar)", r"cortarme",
+           r"(?:me|nos|le|les|la|lo) (?:pega|pego|pegan|pegaba|golpea|golpeo|golpean|golpeaba|maltrata|maltrato|amenaza|amenazo|ataco|ahorca|patea|viola|violo|violaron)", r"golpe(?:ad[oa]s?|s|aron|ar)", r"golpiza", r"abus\w+", r"viola(?:cion|ciones|da|do|dor|r|ron)",
+           r"agresi\w+", r"agredi\w+", r"violen\w+", r"sangr\w+", r"(?:sala de|una|la|en) emergencias?(?! (?:financier\w+|economic\w+))", r"urgencias", r"ambulancias?", r"hospital\w*", r"(?:en|mi|su|corre|corro) peligro", r"drogas?", r"cocaina", r"heroina", r"cristal",
+           r"borrach\w+", r"recai\w*", r"adic(?:to|ta|cion|ciones)", r"(?:carta|nota) de despedida", r"desaparecer\w*", r"(?:quitar\w*|acabar con|terminar con|hasta) (?:mi|su|la) (?:propia )?vida", r"puentes?", r"sin esperanza", r"no valgo", r"no (?:puedo|aguanto) mas", r"ya no estar")
+
 
 M = ("year-plan", "brian-tracy", "jack-canfield", "harv-eker")
+# The Local Presence Audit's own card phrase, in either language, whichever language the page is showing: that tool comes first, and My Year Plan is left out.
+LPA_OWN = r"^(?:escribe el plan de doce meses|write the twelve.?month plan)$"
 
 
 MARK = "|(?:)(?:"  # where the hard families start in the YouTube rule
@@ -219,11 +277,11 @@ def built(g):
 
     def needs(rules):
         at = min(i for i, (_, s) in enumerate(rules) if len(s) == 1 and s[0] in M)
-        rules = [r for r in rules if not (len(r[1]) == 1 and r[1][0] in M)]
+        rules = [r for r in rules if not (len(r[1]) == 1 and r[1][0] in M) and r[0] != LPA_OWN]
         new = [[alt(YP_BROAD, YP_STRONG, YP_ONLY), ["year-plan"]], [alt(YP_STRONG, YP_ONLY), ["year-plan"]],
                [BT_BROAD, ["brian-tracy"]], [BT_STRONG, ["brian-tracy"]], [BT_SIGN, ["brian-tracy"]],
                [JC_BROAD, ["jack-canfield"]], [JC_STRONG, ["jack-canfield"]], [JC_SIGN, ["jack-canfield"]],
-               [HE_BROAD, ["harv-eker"]], [HE_STRONG, ["harv-eker"]]]
+               [HE_BROAD, ["harv-eker"]], [HE_STRONG, ["harv-eker"]], [LPA_OWN, ["local-presence-audit"]]]
         return rules[:at] + new + rules[at:]
 
     def skips(rules):
@@ -231,7 +289,7 @@ def built(g):
         out = []
         for rx, s in rules:
             if s == ["year-plan"]:
-                rx = not_for(alt(YP_BROAD, YP_STRONG), YP_OTHER, YP_ONLY)
+                rx = not_for(alt(YP_BROAD, YP_STRONG), YP_OTHER, YP_ONLY) + "|" + LPA_OWN
             elif s == ["brian-tracy"]:  # "what should I do first today" stays the day planner's, unless a task or one of this tool's own words is named
                 rx = not_for(BT_BROAD, BT_OTHER) + r"|^(?!.*(?:%s|%s|\b(?:task|tarea|pendientes)\b)).*%s" % (BT_CORE, BT_AGAIN, DAY)
             elif s == ["jack-canfield"]:

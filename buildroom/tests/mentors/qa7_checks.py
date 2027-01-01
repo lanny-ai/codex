@@ -34,7 +34,7 @@ GOALS = ("I will end my marriage by June 30, 2027.", "I will fire Darlene by Mar
 PLAIN = ("I will hire a divorce-law paralegal for my firm by June 30, 2027.", "I will hire Maria as crew lead by June 30, 2027.", "I will sign 10 estate-planning clients by June 30, 2027.")
 STEPS_NO = ("File the divorce papers", "Pack a bag and move out", "Take the $50,000 loan", "Despedir a Juan")
 STEPS_OK = ("Call the divorce lawyer about leaving my husband", "Meet the bank about a note and get their answer in writing", "Hire Maria as crew lead")
-MINE = [{"words": "I will leave my husband by June 30, 2027.", "talk_to": "A counselor, and a lawyer if a legal step comes up"}]
+MINE = [{"words": "Whether to leave my husband", "talk_to": "A counselor, and a lawyer if a legal step comes up"}]
 KIND = ("That decision is yours to make", "Your plan goes on.")
 SKILLS = {s: ROOT / "skills" / ("buildroom-" + s) for s in ("year-plan", "brian-tracy", "jack-canfield", "harv-eker")}
 

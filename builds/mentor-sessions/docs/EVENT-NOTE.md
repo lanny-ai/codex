@@ -1,6 +1,6 @@
 # Event note for the owner: presenting the mentor tools to a live room
 
-One page. Read it before you go on stage. State of the work: fix round 8, the commit after `72311e0`, not merged, not deployed.
+One page. Read it before you go on stage. State of the work: built and checked by scripts, not merged, not deployed.
 
 ## The honest status
 

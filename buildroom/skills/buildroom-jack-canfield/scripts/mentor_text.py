@@ -33,7 +33,7 @@ import argparse, datetime, json, os, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 # Every mentor script carries this same version.
-VERSION = "1.4"
+VERSION = "1.5"
 LAYOUT = 3  # the layout of a run file these scripts write. A run with a higher number was written by newer scripts.
 PY = "py" if os.name == "nt" else "python3"
 SHOWN = 12  # lines printed at once
@@ -55,6 +55,8 @@ MENTOR = r"(?:Brian\s+Tracy|Jack\s+Canfield|T\.\s*Harv\s+Eker|Harv\s+Eker|Brian|
 BOOK_TITLES = re.compile(r"Eat That Frog!|Goals!|No Excuses!")  # a title may keep its own exclamation mark
 # Any phone number, and any number to call, text or dial other than 988. Dates and head counts are not numbers to call.
 PHONE = any_of(r"\+\d[\d\s().-]{7,}\d", r"\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b", r"(?<![\d-])\b\d{3}[.-]\d{4}\b(?![\d-])",
+               r"(?<![\d$.,-])\b\d{2}[\s.-]\d{4}[\s.-]\d{4}\b(?![\d-])",  # two, four and four, as a number in Mexico City is written
+               r"\b(?:call|text|dial|ring|phone|llam[ae]\w*|mar(?:ca|que))\s+(?:(?:to|at|on|al?)\s+)?\d{2,4}(?:[\s.-]\d{2,4}){2,}\b",
                r"\b(?:call|text|dial|ring|phone|llam[ae]\w*|mar(?:ca|que))\s+(?-i:[A-Z]{2,}\s+)?(?:(?:to|at|on|al?)\s+)?(?!988\b)(?!\d{4}-\d)\d{3}[\d\s-]*\b"
                r"(?!\s*(?:\w+\s+)?(?:customers|clients|people|leads|prospects|owners|times|calls|clientes|personas|veces)\b)")
 # A private path, a transcript file name, an email address. Written so this file never matches its own rules.
@@ -192,7 +194,7 @@ NEVER_HEADS = {"never say", "keep out", "kept out", "left out", "what is left ou
 LISTED = re.compile(r"^\s*(?:[-*]|\d+\.)\s|^Left out:")
 # The if-then line is kept as the person typed it: any capitals, "I'll" or "I will". Only the two halves are asked for.
 IF_THEN = re.compile(r"\b(?:if|si)\b[^\n]*?\w[^\n]*?\b(?:then|entonces)\b\W*\w", I)
-STOP_GOAL = re.compile(r"^\W*(?:I\s+(?:will\s+|am\s+going\s+to\s+)?|I'll\s+|I\u2019ll\s+|voy\s+a\s+)?(?:have\s+(?=no\b|zero\b)|tener\s+(?=cero\b|ning))?(?:zero|cero|ning[u\u00fa]n[ao]?|stop(?!\s+(?:by|in|at)\b)|quit|no\s+more|no\s+longer|not\b|cut\s+(?:out|back)|cut\s+[^.;,]{1,60}?\s+(?:down\s+)?to\s+(?:none|zero|nothing|nil|0)\b|bajar\s+[^.;,]{1,60}?\s+a\s+cero|get(?:ting)?\s+rid\s+of|eliminat(?:e|ing)|eliminar|elimino|deshacerme\s+de|acabar\s+con|be\s+done\s+with|ya\s+no|no\s+voy\s+a|less(?!\s+than\b)|avoid|never|dejar\s+de|dejo\s+de|no\s+m[a\u00e1]s|menos(?!\s+de\b)|evitar|evito)\b", I)
+STOP_GOAL = re.compile(r"^\W*(?:I\s+(?:will\s+|am\s+going\s+to\s+)?|I'll\s+|I\u2019ll\s+|voy\s+a\s+)?(?:have\s+(?=no\b|zero\b)|tener\s+(?=cero\b|ning))?(?:zero|cero|ning[u\u00fa]n[ao]?|stop(?!\s+(?:by|in|at)\b)|quit|no\s+more|no\s+longer|not\b|cut\s+(?:out|back)|(?:cut|reduce|lower|bring|drive|get)\s+[^.;,]{1,60}?\s+(?:down\s+)?to\s+(?:none|zero|nothing|nil|0)\b|(?:bajar|reducir|llevar)\s+[^.;,]{1,60}?\s+a\s+cero|get(?:ting)?\s+rid\s+of(?![^.;]*\b(?:and|y)\s+(?:then\s+)?(?:buy|get|lease|replace|hire|build|open|bring\s+in|compr\w+|contrat\w+)\b)|wip(?:e|ing)\s+out|(?:lose|break|kick|drop)\s+(?:the|my|this|that)\s+(?:bad\s+)?habit|drop(?:ping)?\s+(?:my|our|the)\s+(?:\w+\s+){0,3}(?:clients?|customers?|accounts?)\b(?![^.;]*\b(?:and|y)\s+(?:then\s+)?(?:sign|win|take\s+on|replace|bring\s+in)\b)|(?:end|finish|close)\s+(?:the\s+|this\s+)?(?:year|month|quarter|week)\s+with\s+(?:no|zero|nothing)|(?:terminar|cerrar|acabar)\s+(?:el|la)\s+(?:a[n\u00f1]o|mes|semana|trimestre)\s+sin|perder\s+(?:el|la)\s+(?:h[a\u00e1]bito|costumbre)|eliminat(?:e|ing)|eliminar|elimino|deshacerme\s+de|acabar\s+con|be\s+done\s+with|ya\s+no|no\s+voy\s+a|less(?!\s+than\b)|avoid|never|dejar\s+de|dejo\s+de|no\s+m[a\u00e1]s|menos(?!\s+de\b)|evitar|evito)\b", I)
 GOAL_KEYS = ("ten_goals", "breakthrough", "lead_goal", "active_goals")
 MONTH = r"(?!martes\b)(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic)[a-z]*\.?"
 # A day a printed page can carry: a weekday, or a month and a day. "Tomorrow" and "1/7" are not: the page is read on another day, and 1/7 reads two ways.
@@ -438,6 +440,13 @@ def one_line(text):
 def tell(text):
     """The text with each python3 command written the way this computer starts Python."""
     return str(text).replace("python3 ", PY + " ") if PY != "python3" else str(text)
+
+
+def plain_int(text):
+    """A whole number typed with the digits 0 to 9, for a command line: a digit of another script is not read as a count."""
+    if not re.fullmatch(r"[+-]?[0-9]+", str(text).strip()):
+        raise ValueError(text)
+    return int(text)
 
 
 def report(fix, look, nxt):
@@ -719,7 +728,8 @@ def run_day(run, text, weekdays=True):
     iso = (run.get("dates") or {}).get(str(text)) if isinstance(run.get("dates"), dict) else None
     floor = str((run.get("finished_on") if weekdays else "") or run.get("date") or "")  # a step finished later is for a day from then on; a goal keeps its date
     if isinstance(iso, str):
-        return (datetime.date.fromisoformat(iso), "") if iso >= floor[:10] else (None, "{} has passed. Ask for a day from today on.".format(plain_date(iso)))
+        import mentor_guard
+        return (datetime.date.fromisoformat(iso), "") if iso >= floor[:10] else (None, mentor_guard.in_lang(run, "{} has passed. Ask for a day from today on.").format(plain_date(iso, run.get("lang") == "es")))
     return resolve(text, floor, None, weekdays, run.get("year"), run.get("lang") == "es")
 
 

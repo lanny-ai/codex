@@ -18,6 +18,7 @@ import paths_checks, qa7_checks  # noqa: E402
 
 FULL, SALON = "year-plan-full-remodeler", "year-plan-event-salon"
 HUSBAND = "I will leave my husband by June 30, 2027."
+MINE_H = "Whether to leave my husband"  # under mine a row names the decision itself: no day, no time, no if-then (qa-m11 M4)
 LOAN = "I will take a $50,000 loan by June 30, 2027."
 NOT_ADVICE = mentor_text.NOT_ADVICE[0]
 
@@ -83,30 +84,30 @@ def checks(check, run, labels, write, tmp, skill):
     c2, o2, made = page(rf, changed(spage, lambda p: p.update(headline=HUSBAND)))
     check("D1: in the short pass a goal to leave a marriage is refused when it is saved, the run is never complete, and no page is made", c == 1 and "protected" in labels(o)
           and "That decision is yours to make" in o and "Your plan goes on." in o and '{"mine": [{"words": "...", "talk_to": "..."}]}' in o and c1 == 1 and "protected" in labels(o1) and c2 == 1 and not made, o + o1 + o2)
-    mine = [{"words": HUSBAND, "talk_to": "a counselor, or a family lawyer"}]
+    mine = [{"words": MINE_H, "talk_to": "a counselor, or a family lawyer"}]
     rf, (c, o) = plan("d1-mine", {"mine": mine})
     c1, o1 = done(rf, "clear")
     c2, o2 = done(rf, "no-advice")
     good = own(rf)
     mi, vi = (next(i for i, b in enumerate(good["sections"]) if w in b) for w in ("text", "quotes"))
-    held = good["sections"][mi]["title"] == "Mine to decide, in my own time" and HUSBAND in good["sections"][mi]["text"] and "To talk to: " + mine[0]["talk_to"] in good["sections"][mi]["text"] \
-        and NOT_ADVICE in good["sections"][mi]["text"] and HUSBAND not in json.dumps([b for i, b in enumerate(good["sections"]) if i != mi] + [good["headline"], good["picture"]])
+    held = good["sections"][mi]["title"] == "Mine to decide, in my own time" and MINE_H in good["sections"][mi]["text"] and "To talk to: " + mine[0]["talk_to"] in good["sections"][mi]["text"] \
+        and NOT_ADVICE in good["sections"][mi]["text"] and MINE_H not in json.dumps([b for i, b in enumerate(good["sections"]) if i != mi] + [good["headline"], good["picture"]])
     c3, o3, made = page(rf, good)
     tried = [changed(good, ch) for ch in (
-        lambda p: p["sections"].pop(mi), lambda p: p["sections"][mi].update(text="{}\n\n{}".format(HUSBAND, NOT_ADVICE)),
-        lambda p: p["sections"][vi]["quotes"].append({"words": HUSBAND, "who": "Another goal", "source": "in my words"}))]
+        lambda p: p["sections"].pop(mi), lambda p: p["sections"][mi].update(text="{}\n\n{}".format(MINE_H, NOT_ADVICE)),
+        lambda p: p["sections"][vi]["quotes"].append({"words": MINE_H, "who": "Another goal", "source": "in my words"}))]
     got = [labels(page(rf, pg_, "x 2027.html")[1]) for pg_ in tried]
     hand = [g[:1] for g in got]
     check("D1: held in the person's words under Mine to decide, with who to talk to and another goal leading the plan, the run completes only with the reading no-advice, and the page "
           "keeps the goal to its own quiet section", c == 0 and c1 == 1 and labels(o1) == ["reading", "review"] and c2 == 0 and not labels(o2) and held and c3 == 0 and made and not labels(o3)
           and "talk-to" in got[0] and "talk-to" in got[1] and "protected" in got[2] and hand == [["own"]] * 3 and load(rf)["answers"]["mine"] == mine, str([held, got, hand, c3, made]) + o3 + o1)
     rf, (c, o) = plan("d1-loan", {"breakthrough": LOAN})
-    c1, o1 = save(rf, {"mine": [{"words": LOAN, "talk_to": "my accountant, before anything is signed"}]})
+    c1, o1 = save(rf, {"mine": [{"words": "Whether to take a $50,000 loan", "talk_to": "my accountant"}]})
     c2, o2 = done(rf, "no-advice")
     check("D1: a loan goal the guide has not marked is refused when it is saved, with the way through (the goal it would serve, or the talk with the banker), and once marked it cannot lead the plan",
           c == 1 and "protected" in labels(o) and "getting the answer in writing" in o and "protected" in labels(o1) and c2 == 1 and "protected" in labels(o2), o + o1 + o2)
     marriage = "I file for divorce by June 30, 2027."
-    rf, (c, o) = plan("d1-full", {"mine": [{"words": full["answers"]["lead_goal"], "talk_to": "a lawyer"}]}, full, "2026-12-31")
+    rf, (c, o) = plan("d1-full", {"mine": [{"words": "Whether to " + full["answers"]["lead_goal"].split(" by ")[0][2:], "talk_to": "a lawyer"}]}, full, "2026-12-31")
     rf2, (c1, o1) = plan("d1-full-marriage", {"ten_goals": full["answers"]["ten_goals"][:9] + [marriage], "lead_goal": marriage, "active_goals": [marriage]}, full, "2026-12-31")
     c2, o2 = done(rf2, "no-advice", "2026-12-31")
     check("D1: the full pass holds the same rule: a lead goal marked as the person's to decide, and a lead goal to end a marriage that nobody marked, are each refused",

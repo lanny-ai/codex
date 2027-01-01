@@ -8,6 +8,7 @@ the amount split (the largest remainders get the dollars that rounding leaves).
 
 Standard library only. No network. The one command of its own is version.
 """
+import unicodedata
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
 import argparse, contextlib, io, json, math, re  # noqa: E402
@@ -21,6 +22,15 @@ AMOUNT = re.compile(r"\$?\s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
 CLOSED = "This run was closed at a stop. Nothing more is saved to it and no page is made from it."
 JAR_ROUND = mg.JAR_ROUND
 NOT_PLAIN = re.compile(r"(?:^|[\s($])[-\u2212]\s?\$?\d|\d\s?k\b|\b(?:thousand|hundred|million|grand|mil|miles)\b|[\u20ac\u00a3\u00a5]|\b(?:MXN|EUR|GBP|CAD|AUD|COP|ARS|CLP|PEN|BRL|JPY|CNY|INR|CHF|M\.?N\.?|ZAR|SEK|NOK|DKK|NZD|SGD|HKD|KRW|PHP|GTQ|DOP|CRC|UYU|BOB|VES|HNL|NIO|PYG|PKR|NGN|KES|Rs\.?|pesos?|euros?|libras?|pounds?|soles|reales|quetzales|yen|rupees?|rupias?|francs?|francos?|rands?|dirhams?|kron[aeo]r?|lempiras?|colones|bol[i\u00ed]vares|guaran[i\u00ed]es|c[o\u00f3]rdobas|dinars?|shillings?|bahts?|rubles?|liras?|zloty)(?![\w])|\d\.\d{3}(?!\d)|\d,\d{1,2}(?!\d)|\d\s\d{3}\b", I)
+# Money that is not United States dollars, said another way: a letter before the dollar sign (A$, HK$, MX$; US$ is dollars), any other money sign (the rupee, the won),
+# a short form before the figure (S/ 5,000, Q 30,000), or a word for another country's money after it (quid, loonies).
+OTHER_MONEY = re.compile(r"(?<![A-Za-z])(?!US\$)[A-Za-z]{1,3}\$|\b(?:S/\.?|Q\.?|Bs\.?|Kr\.?|RD|Gs\.?|L\.?)\s?\d[\d,.]{2}|z\u0142|\d\s*(?:won|quid|loonies?|toonies?|bob|z\u0142otych|zlotys?|sol|varos?|lucas?)\b", I)
+
+
+def not_plain(text):
+    """True when an income answer is one the script will not guess at: see the FIX line in cmd_jars for what that covers."""
+    text = str(text)
+    return bool(NOT_PLAIN.search(text) or OTHER_MONEY.search(text) or any(unicodedata.category(c) == "Sc" and c != "$" for c in text))
 
 
 def whole(n):
@@ -103,8 +113,8 @@ def cmd_jars(a, load, write):
             return mt.report([("jars", "The jar amounts are worked out from the person's own income answer, and this run has none yet.", "jars")], [],
                              "Ask for the income, save the answer, then run jars again. Nothing was saved.")
         held = figures(said[0])
-        if NOT_PLAIN.search(said[0]):
-            return mt.report([("jars", "The income answer is written in a way the script will not guess at: a minus sign, words or a short form such as 7.5k or six thousand, a sign for another currency, "
+        if not_plain(said[0]):
+            return mt.report([("jars", "The income answer is written in a way the script will not guess at: a minus sign, words or a short form such as 7.5k or six thousand, a sign or a word for another currency (A$, S/, quid), "
                                "or a point or a comma that could mark thousands or cents (3.000, 4500,50).", "jars")], [],
                              "Ask for the figure as a plain number of dollars, such as 7500 or 4500.50, and save that as the income answer. Then run jars again. Nothing was saved.")
         if a.income is None and len(held) != 1:
@@ -296,7 +306,7 @@ BLOCK = {"business": ("Name", "Nombre"), "wins": ("Went right last year", "Sali\
          "best_hours": ("Clearest hours", "Mis mejores horas"), "review_slot": ("Weekly review", "Revisi\u00f3n semanal"), "mine": ("Mine to decide", "Lo decido yo"),
          "skipped": ("Skipped", "Saltadas"), "days": ("Days done so far", "D\u00edas cumplidos hasta ahora"), "last": ("Last check-in", "\u00daltimo registro")}
 BLOCK_HEAD = ("Paste this when you check in, or to pick up where you stopped:", "Pega esto cuando registres tu d\u00eda, o para seguir donde te quedaste:")
-DAYS_LINE = re.compile(r"(?:(\d{1,4})(?:\s*(?:days?|d[i\u00ed]as?)(?:\s+(?:done|so\s+far|cumplidos?|hechos?))*)?|none(?:\s+yet)?|zero|not\s+yet|ning[u\u00fa]n[oa]?|cero|todav[i\u00ed]a\s+no|a[u\u00fa]n\s+no)[\s.]*", I)  # a plain count, or a plain none
+DAYS_LINE = re.compile(r"(?:([0-9]{1,4})(?:\s*(?:days?|d[i\u00ed]as?)(?:\s+(?:done|so\s+far|cumplidos?|hechos?))*)?|none(?:\s+yet)?|zero|not\s+yet|ning[u\u00fa]n[oa]?|cero|todav[i\u00ed]a\s+no|a[u\u00fa]n\s+no)[\s.]*", I)  # a plain count, or a plain none
 MOST_DAYS = 366  # a year of days: a larger count is a slip of the keys, and is asked about
 SAVE_ORDER = ("business", "wins", "qualities", "expression", "breakthrough", "obstacle", "next_action", "if_then", "best_hours", "review_slot", "purpose", "mine", "skipped")
 
@@ -386,8 +396,10 @@ def cmd_import(a, start, save, load):
             log["carried"] = {"done": int(count.group(1)), "on": mt.today().isoformat()}
             ml.save(lp, log)
             print("Brought in: {} done before today, as the block counts them. They are kept as a count, with no date for each, and each check-in from now on adds to it. Say so once.".format(ml.days(int(count.group(1)))))
-    if found.get("last"):
+    if found.get("last"):  # said back, and not written to the log: the block gives that day no date the log could file it under
         print("The last check-in, as the block has it: {}".format(mt.one_line(" ".join(found["last"]))[:300]))
+        print("That line is only said back here. It is not written to the log, which keeps the count of days and nothing else from the block. If it names a task for the next day, say the task back "
+              "and ask whether it still stands; it is written down when the person next checks in.")
     print("NEXT: " + mt.tell("Ask none of the questions again. {}Read the answers for what the person means and record your reading, then the draft review. Show the plan once as the block had it "
                              'and ask only: "Is this still right?" On a yes, save {{"reviewed": true}} alone, then make the page. To go on to the full plan: python3 mentor_run.py finish --run {}'
                              .format("Settle each FIX line above with the person first, and save that answer again. " if any(x.startswith("FIX") for x in said) else "", path)))
@@ -647,19 +659,39 @@ def lay(run, defs=None):
 
 
 # ---- how many sheets a page prints on --------------------------------------------------------------------------------------
-# A measure, not a refusal. Each kind of page was printed from Chromium at Letter and at A4 with words added to the project's
-# own examples until it went to one more sheet; FITS holds, for each kind, the sheets it is meant to print on and the most
-# characters its page file held while it still did (the count is every character of every line the page file holds). A full plan
-# held two sheets at 5,783 characters and went to three at 5,833; the short plan held one at 3,085 and went to two at 3,373; the
-# Reframe held one at 2,637 and went to two at 2,722; the Ask List held two at 5,624 and went to three at 5,930; a full plan in Spanish held two at 5,988 and went to three at 6,032. The other
-# kinds never went over in the measure, so their figure is the largest page that was printed.
-FITS = {"year-plan": (2, 5800), "year-plan es": (2, 5990), "year-plan event": (1, 3000), "year-plan event es": (1, 3000), "frog": (1, 2550), "habit": (1, 3050), "reframe": (1, 2650), "asks": (2, 5600), "audit": (2, 4650)}
-FITS_OTHER = (2, 4700)  # a Harv Eker lesson
+# A measure, not a refusal, and an estimate: it reads how wide the words are, never the laid-out page. Each kind of page was
+# printed from Chromium at Letter and at A4 with words added to the project's own examples, narrow words ("it is still a
+# little") and wide ones ("MAMMOTH WOMEN"), until it went to one more sheet. A count of characters could not tell those apart:
+# an Ask List went to a third sheet at 5,085 characters of wide letters and held two at 5,624 of plain ones. So each
+# character counts by its width (WIDE, in parts of an ordinary lower-case letter), and FITS holds, for each kind, the sheets
+# it is meant to print on and the widest page that still did, below the narrowest that went over. Where one number cannot be
+# right both ways (a full plan goes over sooner when the words are added to its seven areas than to one answer), the measure
+# warns too often rather than too seldom: of 24 full plans measured in English it warns about 3 that held two sheets, of 22
+# in Spanish about 2, and it misses none that went to three. The other kinds never went over in the measure, so their figure
+# is the widest page that was printed.
+WIDE = {}
+for _chars, _w in (("ijl.,:;'|!", 0.45), (" tfI/\\()[]-\"", 0.54), ("r*", 0.61), ("ckszvxyJ", 0.89), ("abdeghnopqu0123456789$?L_#", 1.0), ("FTZ+=<>~", 1.09), ("ABEKPSVXY&", 1.2), ("CDHNRU", 1.29),
+                   ("GOQ", 1.39), ("wm", 1.43), ("M", 1.5), ("W@%", 1.7)):
+    for _c in _chars:
+        WIDE[_c] = _w
+FITS = {"year-plan": (2, 4686), "year-plan es": (2, 4832), "year-plan event": (1, 1754), "year-plan event es": (1, 1885), "frog": (1, 1934), "habit": (1, 2430), "reframe": (1, 2234), "asks": (2, 4157), "audit": (2, 4064),
+        "jars": (2, 2627), "negotiation": (2, 4094)}
+FITS_OTHER = (2, 4094)  # any other Harv Eker lesson
 
 
 def page_size(page):
-    """Every character of every line a page file holds: the one number the sheet measure reads."""
+    """Every character of every line a page file holds."""
     return sum(len(t) for _, t in mt.strings(page))
+
+
+def wide(text):
+    """How wide a line of words is, in ordinary lower-case letters: an M counts for more than an i, and a letter of Chinese, Japanese or Korean for almost two."""
+    return sum(WIDE.get(c) or (1.9 if unicodedata.east_asian_width(c) in "WF" else WIDE.get(unicodedata.normalize("NFD", c)[0], 1.0)) for c in text)
+
+
+def page_width(page):
+    """The one number the sheet measure reads: the width of every line a page file holds."""
+    return round(sum(wide(t) for _, t in mt.strings(page)))
 
 
 def sheets_look(run, page):
@@ -667,12 +699,13 @@ def sheets_look(run, page):
     person's longest answers, so the guide can offer to shorten one before the person prints. The page is made either way."""
     kind = str(run.get("tool")) + (" event" if run.get("tool") == "year-plan" and run.get("pass") == "event" else "")
     target, fits = FITS.get(kind + " es" if run.get("lang") == "es" and kind + " es" in FITS else kind, FITS_OTHER)
-    n = page_size(page)
+    n = page_width(page)
     if n <= fits:
         return []
     expect = target + -(-(n - fits) // (fits // target))
     longest = sorted(mg.person_leaves(run), key=lambda x: -len(x[1]))[:3]
-    return [("sheets", "This page is meant to print on {} and is likely to print on about {}: it holds {:,} characters, and the most that fit in the measure was {:,}. The longest answers: {}. "
+    return [("sheets", "This page is meant to print on {} and is likely to print on about {}. That is an estimate from how wide its words are ({:,}, where the widest page that fit in the measure was {:,}), and it is set to warn "
+             "too often rather than too seldom, so the page may still fit. The longest answers: {}. "
              "Before the person prints, say so once and offer to shorten one of those in their own words (save the shorter answer, and the draft is shown again). It is their choice, and the page is made either way."
              .format("1 sheet" if target == 1 else "{} sheets".format(target), expect, n, fits, "; ".join("{} ({} characters)".format(w, len(t)) for w, t in longest)), "print")]
 

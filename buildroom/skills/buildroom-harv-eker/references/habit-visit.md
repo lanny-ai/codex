@@ -17,7 +17,7 @@ Cards: `harv-habit-1`, `harv-declarations-2`, `harv-action-1`
 
 ## The questions of a daily visit
 
-These three are not asked in the first sitting. Ask them on each visit from day 1, one at a time. Read the day's words for what the person means before you record anything, as "Each daily visit" in `references/harv-rules.md` says, then record the answers with the check-in script (`mentor_log.py`, practice `habit`), not in the run file. Then report the day and the days done. A day is done, not done, or rest with its reason (sick, an agreed day off, away, or another reason in a word). The amount is a number of dollars, and the declaration answer starts with yes or no.
+These three are not asked in the first sitting. Ask them on each visit from day 1, one at a time. Read the day's words for what the person means before you record anything, as "Each daily visit" below says, then record the answers with the check-in script (`mentor_log.py`, practice `habit`), not in the run file. Then report the day and the days done. A day is done, not done, or rest with its reason (sick, an agreed day off, away, or another reason in a word). The amount is a number of dollars, and the declaration answer starts with yes or no.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|

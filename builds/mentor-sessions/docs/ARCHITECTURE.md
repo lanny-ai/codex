@@ -1,6 +1,6 @@
 # Architecture: the mentor tools
 
-How the four mentor tools are put together. All paths are relative to the repository root. State described: fix round 8, the commit after `72311e0`.
+How the four mentor tools are put together. All paths are relative to the repository root. State described: the scripts at the version `VERSION` names in `buildroom/shared/mentors/mentor_text.py`.
 
 ## In one paragraph
 
@@ -129,7 +129,7 @@ A tool is visible to members through: the four cards and finder rules in `buildr
 
 - `bash buildroom/build-skills.sh dist` runs the sync steps (including `shared/mentors/sync_mentors.py`) and packs 57 skills.
 - Delivery to members is the existing pipeline: the hosting service rebuilds the connector from `main` when files under `buildroom/connector/` or `buildroom/skills/` change (see `railway.json` and `buildroom/connector/README.md`). This work adds no deploy step.
-- Scripts reach a member's computer through the connector's set-up command, once, and again when `Scripts version` in `SKILL.md` differs from what `mentor_run.py version` prints. The current version is 1.3.
+- Scripts reach a member's computer through the connector's set-up command, once, and again when `Scripts version` in `SKILL.md` differs from what `mentor_run.py version` prints. The current version is the one `VERSION` names in `mentor_text.py`; `python3 mentor_run.py version` prints it.
 
 ## Known limits
 
