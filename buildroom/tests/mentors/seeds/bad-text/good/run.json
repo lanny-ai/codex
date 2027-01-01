@@ -1,0 +1,61 @@
+{
+ "version": 1,
+ "skill": "seed",
+ "tool": "ask",
+ "title": "One Ask",
+ "result": "One ask, written out",
+ "page": "One Ask.html",
+ "date": "2027-01-04",
+ "year": 2027,
+ "pass": "full",
+ "fields": [
+  {
+   "key": "want",
+   "label": "What you want",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "ex-how-to-ask"
+   ]
+  },
+  {
+   "key": "who",
+   "label": "Who can say yes",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "ex-how-to-ask"
+   ]
+  },
+  {
+   "key": "smaller",
+   "label": "The smaller ask",
+   "needed": false,
+   "event": false,
+   "cards": []
+  }
+ ],
+ "later": [],
+ "credits": [
+  {
+   "id": "ex-how-to-ask",
+   "version": 1,
+   "source": "Ada Example, The Example Program, Module 5 workbook, how to ask"
+  }
+ ],
+ "next": "the same tool, for the next ask",
+ "deeper": "The Example Program",
+ "answers": {
+  "want": "A shelf by the door at Kessler Hardware for my tune-up flyers.",
+  "who": "Dana Kessler, who owns the store.",
+  "next_action": {
+   "do": "Ask Dana in person at Kessler Hardware",
+   "by": "2027-01-07 8:00",
+   "done_when": "Dana has said yes or no and I have written it down"
+  },
+  "if_then": "If it is Thursday at 8 and the shop is still closed, then I will walk to Kessler Hardware and ask Dana."
+ },
+ "assumed": [],
+ "unresolved": [],
+ "reviewed": true
+}
