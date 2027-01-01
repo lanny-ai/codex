@@ -18,7 +18,8 @@ days the log as it was is copied to a backup file beside it (backup-log-P.json),
 (undo-log-P.json), so one never writes over the other.
 
 Commands (DIR is the tool's folder, for example Mentors/year-plan):
-  python3 mentor_log.py init --dir DIR --practice P --start DATE [--rest sat,sun] [--days 30]
+  python3 mentor_log.py init --dir DIR --practice P --start DATE [--rest sat,sun|none] [--days 30]
+        On a log that is already there, --rest changes the rest days from the next day on. The days written down stay.
         Over a log that has ended or was closed, init keeps the old log under another name and starts a fresh one.
   python3 mentor_log.py checkin --dir DIR --practice P --date DATE --status done|missed|rest [--reason sick|day-off|away|other]
         [--words-file F] [--reading clear|stop|no-advice] [--confirm-gap]
@@ -31,7 +32,8 @@ Commands (DIR is the tool's folder, for example Mentors/year-plan):
         Ends the log today and prints a short look back. Nothing more is written to a closed log.
   python3 mentor_log.py status --dir DIR [--practice P]
   python3 mentor_log.py week --dir DIR [--practice P] [--ending DATE]
-  python3 mentor_log.py review --dir DIR --practice P --date DATE --words-file F --reading clear|stop|no-advice
+  python3 mentor_log.py review --dir DIR --practice P --date DATE --words-file F --reading clear|stop|no-advice [--replace]
+        A review already written down for that date is kept. --replace changes it, when the person asks.
         The weekly review, one for each date. F is JSON: {"done": "what was done", "missed": "what was missed and why",
         "change": "one change for next week"}. "missed" may be left out in a week with nothing missed.
   python3 mentor_log.py tally --dir DIR --id ID --result asked|yes|no|waiting --date DATE
@@ -258,7 +260,7 @@ def words(a):
 
 def cmd_init(a):
     folder, path = Path(a.dir), log_path(a)
-    rest = [d.strip().lower()[:3] for d in a.rest.split(",") if d.strip()]
+    rest = [d.strip().lower()[:3] for d in (a.rest or "").split(",") if d.strip() and d.strip().lower() != "none"]
     if any(d not in DAYS for d in rest):
         return mt.usage("Rest days are named mon, tue, wed, thu, fri, sat or sun.", "Run init again with --rest sat,sun")
     if a.days is not None and a.days < 1:
@@ -268,6 +270,10 @@ def cmd_init(a):
     old = load(path) if path.exists() else None
     if old and not ended(old):
         print("This log is already set up here; it was kept as it is.")
+        if a.rest is not None and rest != old.get("rest"):  # the days off can change: the days already written down stay as they are
+            old["rest"] = rest
+            save(path, old)
+            print("The rest days are now: {}. They hold from the next day that is written down. The days already written down stay as they are.".format(", ".join(rest) or "none"))
     else:
         if old:  # a log that has ended or was closed is kept whole under a name that is never read as a log, and a fresh one starts
             kept, n = path.with_name("done-{}-{}.json".format(path.stem, old["start"])), 1
@@ -489,6 +495,9 @@ def cmd_review(a):
                     "Ask for the part that is missing, then run review again. Nothing was written down.")
     if any(len(v) > WORDS_MAX for v in new.values()):
         return fail("long", "Keep each part to {} characters. One full line is enough.".format(WORDS_MAX), "Ask for a shorter line, then run it again. Nothing was written down.")
+    if d.isoformat() in (log.get("reviews") or {}) and not a.replace:
+        return fail("duplicate", "A weekly review for {} is already written down. It is changed only when the person asks.".format(d.isoformat()),
+                    "If the person wants to change it, run review again with --replace. Otherwise use the date of this week's review. Nothing was written down.")
     look, raised = read_first("\n".join(new.values()), a.reading)
     log.setdefault("reviews", {})[d.isoformat()] = dict(new, **({"screen": raised} if raised else {}))
     save(path, log)
@@ -586,7 +595,7 @@ def cmd_page(a):
     page = build_page(log, a.business, a.lang)
     Path(a.out).write_text(json.dumps(page, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print("Wrote {}. It is the log as it stands: do not change it by hand. The page command holds it against the log.".format(a.out))
-    print("NEXT: " + mt.tell("Make the page with: python3 mentor_run.py page --own {2} --page {0} --out \"{1}.html\"".format(a.out, page["tool"], path)))
+    print("NEXT: " + mt.tell("Make the page with: python3 mentor_run.py page --own {2} --page {0} --out \"{1}.html\"".format(a.out, Path(path).parent / page["tool"], path)))
     return 0
 
 
@@ -604,12 +613,13 @@ def main(argv):
             p.add_argument("--practice", required=name in ("init", "checkin", "amend", "undo", "close", "review"))
         if name == "init":
             p.add_argument("--start", required=True)
-            p.add_argument("--rest", default="")
+            p.add_argument("--rest")
             p.add_argument("--days", type=int)
         if name == "review":
             p.add_argument("--date", required=True)
             p.add_argument("--words-file", required=True)
             p.add_argument("--reading", choices=mt.READINGS)
+            p.add_argument("--replace", action="store_true")
         if name in ("checkin", "amend"):
             p.add_argument("--date", required=True)
             p.add_argument("--status", required=True, choices=("done", "missed", "rest"))

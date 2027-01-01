@@ -99,7 +99,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     check("B-H1: the same holds for the jars part of My Year Plan", isinstance(load(yr).get("jars"), dict) and broken(lambda r: r, yr) == []
           and "jars" in broken(lambda r: r["answers"]["jars_income"].update(amount="About $9,000 a month."), yr) and "jars" in broken(lambda r: r.pop("jars"), yr)
           and "jars" in broken(lambda r: r["jars"]["jars"][2].update(amount=1), yr))
-    got = [run(KIT / "mentor_run.py", "jars", "--income", x, "--gross", "yes") for x in ("0", "3,4", "7")]
+    got = [run(KIT / "mentor_run.py", "jars", "--income", x, "--gross", "yes", "--tax-pct", "20") for x in ("0", "3,4", "7")]
     c, o = run(KIT / "mentor_run.py", "jars", "--income", "4000", "--gross", "yes", "--tax-pct", "15")
     check("B-L4: the jars refuse an income of zero, a misplaced comma and an income too small for six jars, and say that a tax share under 20 percent is the person's own figure",
           all(c_ == 2 and "Necessities" not in o_ and o_.count("NEXT: ") == 1 for c_, o_ in got) and c == 0 and "person's own figure" in o and "Do not press" in o, got)
@@ -112,7 +112,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     later = {"do": "Look at this list again", "by": "2027-04-06", "done_when": "I have read it through once"}
     run(bk, "start", "--dir", B, "--tool", "audit", "--date", "2027-02-02", "--today", "2027-02-10")
     two = B / "audit-2027-02-02.json"
-    for key, val in (("items", items), ("verdicts", [{"item": i, "verdict": "undecided"} for i in items]), ("mine", mine), ("next_action", later)):
+    for key, val in (("business", "Willow Street Salon (made up)"), ("items", items), ("verdicts", [{"item": i, "verdict": "undecided"} for i in items]), ("mine", mine), ("next_action", later)):
         save(bk, two, {key: val})
     c, o = finish(bk, two, "2027-02-02", "no-advice")
     page = {"tool": "Zero-Based Audit", "business": "Willow Street Salon (made up)", "language": "en", "date": "2027-02-02", "tone": "calm",

@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "skill": "harv-eker",
  "tool": "jars",
  "title": "Set up my Six Jars",
@@ -68,6 +68,8 @@
  ],
  "later": [],
  "later_es": [],
+ "later_page": [],
+ "later_page_es": [],
  "credits": [
   {
    "id": "harv-jars-1",
@@ -89,6 +91,7 @@
  "deeper": "the Wealth Builder jars series",
  "money": true,
  "answers": {
+  "business": "Second Rise Bakery (made up)",
   "monthly_take_home": {
    "amount": "About $5,200 a month from the bakery, after I pay Inez and Tobias at the counter.",
    "gross": "Gross. I pay my own tax each quarter."
@@ -108,17 +111,20 @@
  "assumed": [],
  "unresolved": [],
  "skipped": [],
- "saves": 8,
+ "saves": 9,
  "safety": {
   "reading": "clear",
   "date": "2027-01-04",
-  "saves": 8,
+  "saves": 9,
   "screen": [
    "advise"
   ]
  },
  "draft_review": true,
  "reviewed": true,
+ "dates": {
+  "Friday, January 8": "2027-01-08"
+ },
  "jars": {
   "income": 5200,
   "gross": true,

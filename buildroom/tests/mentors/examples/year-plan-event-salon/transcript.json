@@ -1,17 +1,21 @@
 {
- "business": "Copper Comb Salon (made up)",
  "tool": "year-plan",
  "date": "2027-01-02",
  "pass": "event",
  "language": "en",
  "reading": "clear",
  "before_review": {
-  "purpose": "I listen, and I am honest with a nervous client about what will suit her before I pick up the scissors.",
-  "assumed": [
-   "Days off from the daily practice: Saturday and Sunday"
-  ]
+  "purpose": "I listen, and I am honest with a nervous client about what will suit her before I pick up the scissors."
  },
  "turns": [
+  {
+   "key": "business",
+   "save": {
+    "business": "Copper Comb Salon (made up)"
+   },
+   "question": "What name goes at the top of your page: your business, or your own name?",
+   "answer": "Copper Comb Salon (made up)"
+  },
   {
    "n": 1,
    "key": "wins",
@@ -74,11 +78,11 @@
    "n": 7,
    "key": "next_action.by",
    "question": "Which day this week will you do it?",
-   "answer": "Tuesday, January 5 at 8:15.",
+   "answer": "Tuesday at 8:15",
    "save": {
     "next_action": {
      "do": "Write the chair rental ad and post it in the two beauty school groups",
-     "by": "Tuesday, January 5 at 8:15"
+     "by": "Tuesday at 8:15"
     }
    }
   },
@@ -90,7 +94,7 @@
    "save": {
     "next_action": {
      "do": "Write the chair rental ad and post it in the two beauty school groups",
-     "by": "Tuesday, January 5 at 8:15",
+     "by": "Tuesday at 8:15",
      "done_when": "The ad is up in both groups and I have a screenshot of each."
     }
    }
@@ -214,6 +218,16 @@
     ]
    },
    {
+    "next_action": {
+     "do": "Ask my lawyer for a chair rental agreement",
+     "by": "Tuesday, January 12 at 8:15",
+     "done_when": "The agreement is in my inbox."
+    }
+   },
+   {
+    "if_then": "If it is Tuesday at 8:15 and the shop is still empty, then I will call my lawyer's office before my first client walks in."
+   },
+   {
     "skipped": [
      "jars_income"
     ]
@@ -228,8 +242,7 @@
     ]
    },
    {
-    "rest_days": "Sunday and Monday",
-    "assumed": []
+    "rest_days": "Sunday and Monday"
    }
   ]
  }

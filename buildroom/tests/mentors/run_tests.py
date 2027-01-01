@@ -8,7 +8,7 @@ real mentor's mouth. No network, standard library only.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import ast, importlib.util, json, os, re, shutil, subprocess, tempfile  # noqa: E402
+import ast, importlib.util, json, os, re, shutil, subprocess, tempfile, threading  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -19,7 +19,7 @@ SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_log.py", "mentor_run.py"
 RESULTS = []
 sys.path.insert(0, str(KIT))
 import mentor_cards, mentor_text, mentor_run, sync_mentors  # noqa: E402
-import bt_checks, harv_checks, qa2_checks, qa3_checks, qa5_checks, yp_checks  # noqa: E402
+import bt_checks, harv_checks, qa2_checks, qa3_checks, qa5_checks, qa6_checks, yp_checks  # noqa: E402
 
 
 def check(name, ok, detail=""):
@@ -44,6 +44,21 @@ def labels(out, kind="FIX"):
     return re.findall(r"^{} ([a-z-]+):".format(kind), out, re.M)
 
 
+def beside(fn, *args):
+    """One file of checks, run beside the rest to keep the suite short. Its results are printed when it is joined."""
+    held = []
+    t = threading.Thread(target=lambda: (fn(lambda *a: held.append(a), *args), held.append(None)))
+    t.start()
+    return t, held
+
+
+def joined(name, t, held):
+    t.join()
+    for a in filter(None, held):
+        check(*a)
+    check(name + ": the file ran to its end", held and held[-1] is None)
+
+
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text if isinstance(text, str) else json.dumps(text), encoding="utf-8")
@@ -66,8 +81,8 @@ def main():
           run(KIT / s, "no-such-command")[1].count("NEXT: ") == 1 for s in SCRIPTS))
     used = {m.split(".")[0] for s in sources.values() for n in ast.walk(ast.parse(s)) if isinstance(n, (ast.Import, ast.ImportFrom))
             for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module])}
-    check("scripts: standard library only", used <= {"sys", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile",
-                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "yp_checks", "mentor_log"}, sorted(used))
+    check("scripts: standard library only", used <= {"sys", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile", "threading",
+                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "qa6_checks", "yp_checks", "mentor_log"}, sorted(used))
 
     # ---- card checker: each seeded bad card is refused with its own label ---------------------------
     for seed, label in (("no-source.md", "source"), ("long-quote.md", "quote"), ("banned-claim.md", "claim"), ("dash.md", "dash"), ("promise.md", "promise"),
@@ -697,6 +712,8 @@ def main():
     # ---- Harv Eker Methods: the 35 cards and the twelve lessons, held against the source index (harv_checks.py) ----------
     hskill = harv_checks.checks(check, run, labels, tmp, staged)
     yskill = yp_checks.checks(check, run, labels, write, tmp, staged)  # My Year Plan (yp_checks.py)
+    q5 = beside(qa5_checks.checks, run, labels, write, tmp, rules_text, {"jc": skill, "bt": bskill, "harv": hskill, "yp": yskill})  # the fifth test pass (qa-m5.md)
+    q6 = beside(qa6_checks.checks, run, labels, write, tmp, yskill)  # the sixth (qa-m6.md)
 
     # ---- the first test pass (builds/mentor-sessions/reports/qa-m1.md): one block for each High and Medium defect ---------
     qa = json.loads((SEEDS / "qa-m1.json").read_text(encoding="utf-8"))
@@ -842,7 +859,7 @@ def main():
 
     # M8: the jars
     got = [run(keeper, "jars", *args) for args in qa["bad_jars"]]
-    c, o = run(keeper, "jars", "--income", "$7,500.99", "--gross", "yes")
+    c, o = run(keeper, "jars", "--income", "$7,500.99", "--gross", "yes", "--tax-pct", "20")
     check("M8: the jars refuse an income below zero or without end, and a tax share outside 0 to 99, and ask for the figure again",
           all(c_ == 2 and quiet(o_) and "Necessities" not in o_ and "-" not in o_ for c_, o_ in got) and "Ask for the income figure again" in got[0][1], got)
     check("L7: a typed dollar sign and comma are read, cents are said to be left off, and the tax jar is to the nearest dollar", c == 0 and "Income: 7500 (before tax)" in o
@@ -873,8 +890,8 @@ def main():
         r = json.loads(json.dumps(good_run))
         r["answers"]["next_action"]["by"] = by
         got.append((by, labels(page_case("qa-date{}".format(i), p)[1]), labels(run(keeper, "check", "--run", write(tmp / "qa" / "date-run.json", r))[1])))
-    check("M10 and A-L2: words that are not a day, a date that does not exist, a date before the run, a wrong year, a wrong weekday, tomorrow and 1/15 are each refused as 'date', on the page and in the run",
-          all(pg_ == ["date"] and rn == ["date"] for _, pg_, rn in got) and all(mentor_text.dated(d_, "2027-01-04") for d_ in qa["a_date"]), got)
+    check("M10 and A-L2: words that are not a day, a date that does not exist, a date before the run, a wrong year, a wrong weekday, tomorrow and 1/15 are each refused as 'date' on the page, and in the run all but the last three, which it reads",
+          all(pg_ == ["date"] and rn == ([] if re.match("ma.ana|1/15|tomorrow", by_) else ["date"]) for by_, pg_, rn in got) and all(mentor_text.dated(d_, "2027-01-04") for d_ in qa["a_date"]), got)
     r = json.loads(json.dumps(good_run))
     r["answers"]["next_action"]["done_when"] = "."
     check("M10: a done-when of one full stop is no answer", labels(run(keeper, "check", "--run", write(tmp / "qa" / "done-run.json", r))[1]) == ["done-when"])
@@ -952,7 +969,8 @@ def main():
     # ---- the second test pass (builds/mentor-sessions/reports/qa-m2.md): the backstop floors, the card checker, the log (qa2_checks.py) ----
     qa2_checks.checks(check, run, labels, write, tmp, rules_text, good_page, good_card, page_case, quiet)
     qa3_checks.checks(check, run, labels, write, tmp, rules_text, {"jc": skill, "bt": bskill, "harv": hskill})  # the third test pass (qa-m3.md)
-    qa5_checks.checks(check, run, labels, write, tmp, rules_text, {"jc": skill, "bt": bskill, "harv": hskill, "yp": yskill})  # the fifth (qa-m5.md)
+    joined("qa5", *q5)
+    joined("qa6", *q6)
 
     # ---- scans: what must never be in these files ---------------------------------------------------------------------
     files = [p for d in [KIT, HERE] + [d_ for d_ in (skill, bskill, hskill) if d_] for p in sorted(d.rglob("*")) if p.is_file() and p.suffix in (".py", ".md", ".json", ".txt")]

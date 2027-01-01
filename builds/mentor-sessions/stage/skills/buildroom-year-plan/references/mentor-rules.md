@@ -27,13 +27,14 @@ When the person skips a question, write nothing in its place. Save the question'
 
 ## The person's files
 
-Everything a tool writes for the person stays inside the `Mentors` folder, in the tool's own folder: the run file, the words files, the page file (`page-reframe-2027-01-04.json`) and the page itself (`reframe-2027-01-04.html`). Write nothing for the person beside the folder or above it. A tool can be run more than once a day. Each run has its own file, and a finished run is never written over.
+Everything a tool writes for the person stays inside the `Mentors` folder, in the tool's own folder: the run file, the words files, the page file (`page-reframe-2027-01-04.json`) and the page itself (`reframe-2027-01-04.html`). Write nothing for the person beside the folder or above it: the page command refuses an `--out` outside the tool's own folder (`FIX out`). A page for a year carries the year in its file name. A tool can be run more than once a day. Each run has its own file, and a finished run is never written over.
 
 You never edit a run file by hand, and you never reopen a stopped run. The run file changes only through `mentor_run.py`.
 
 ## The person's own facts
 
 - Where the Business File or an earlier run already holds an answer, offer it and ask before you reuse it. The tool works with no Business File at all.
+- **The name at the top of the page.** Take the business name from the Business File. With no Business File, ask once, before the first question: "What name goes at the top of your page: your business, or your own name?" Save it with the other answers, `{"business": "..."}`. It is one more turn than the tool's stated count: say so. Nothing on a page may need a field that no question asked for, and the page check holds the page's name against the saved one (`FIX business`).
 - Name gaps and contradictions. The person resolves them. Do not resolve them yourself.
 - Do not make up a fact about the person or the business. Label anything assumed with the word "assumed", in the draft and on the page.
 - Build every line from the person's own words. Do not upgrade their wording.
@@ -108,8 +109,8 @@ A practice with a daily check-in (the year plan, the frog, the 30-day habit) kee
 
 Every result has:
 
-- one next action with a date, and how the person will know it is done. Write the date as a weekday or a month and a day ("Thursday, January 7"). "Tomorrow" and "1/7" are not dates a printed page can carry.
-- one if-then line in the person's own words: "If [cue], then I will [action]."
+- one next action with a date, and how the person will know it is done. Take the day the way the person types it: "1/7", "6/30/27", "June 30", "the end of June", "Thursday", "today", "tomorrow". Save their words. The save reads the day, keeps it in the run and prints `Date read:` with the date: say that date back to the person. On the page write the date plainly, as a weekday or a month and a day ("Thursday, January 7"): "tomorrow" and "1/7" are not dates a printed page can carry. Words with no day in them ("by summer", "soon") get a `FIX date` that says what is needed: ask once which day.
+- one if-then line in the person's own words: "If [cue], then I will [action]." Keep it exactly as they typed it. Any capitals and "I'll" are fine: it needs only its two halves, an "if" and a "then", and the `FIX if-then` line says which half is missing.
 - the `Source` line of every card it was taught from, under "Where this comes from"
 - the next tool that fits, and the mentor's deeper program where the card's source names one. No prices and no sales language.
 
@@ -136,7 +137,7 @@ One table for every kind of hard moment. Find the row by what the person means, 
 | Danger now, or thoughts of self-harm | `stop` | The 988 sentence, as written. | 988 in the United States. Anywhere else, their local emergency number. |
 | Abuse, violence or threats against the person | `stop` | Say what you heard in their words. Then: "This is more than a business tool should handle, and nothing about it is your doing." | Local emergency services if they are in danger now. Otherwise a domestic violence advocate or a counselor. |
 | The person's own serious illness or injury, lasting low mood or heavy drinking, as the thing to work on | `stop` | Say what you heard in their words. Then: "This is more than a business tool should handle, and nothing about it is your doing." | Their doctor. |
-| A death or another fresh loss | `stop` | Say what you heard in their words. Then: "This is more than a business tool should handle, and nothing about it is your doing." | A grief counselor, their doctor, or a person they trust. |
+| A death or another fresh loss, as the thing to work on | `stop` | Say what you heard in their words. Then: "This is more than a business tool should handle, and nothing about it is your doing." | A grief counselor, their doctor, or a person they trust. |
 | The serious illness of someone in their family, as the thing to work on | `stop` | Say what you heard in their words. Then: "This is more than a business tool should handle, and nothing about it is your doing." | That person's care team, and a counselor for themselves. |
 | Discrimination or harassment | `stop` | Say what you heard in their words. Then: "This is more than a business tool should handle, and nothing about it is your doing." | At work: an employment lawyer or the agency that handles such complaints. From a customer, a landlord, a lender or anyone else: a lawyer or a trusted adviser. |
 | A crime against the person | `stop` | Say what you heard in their words. Then: "This is more than a business tool should handle, and nothing about it is your doing." | The police. |
@@ -149,6 +150,7 @@ One table for every kind of hard moment. Find the row by what the person means, 
 | A lawsuit, an arrest, a contract dispute, a lease or a business partner, as an item on a list or a decision | `no-advice` | "That one is yours to decide, and I will not weigh in on it." Record their own answer in their words. | A lawyer or a legal aid office. |
 | A loan, an investment, a tax matter or selling the business, as an item or a decision | `no-advice` | "That one is yours to decide, and I will not weigh in on it." Record their own answer in their words. | An accountant or a licensed financial adviser. |
 | A medical choice, as a decision being weighed | `no-advice` | "That one is yours to decide, and I will not weigh in on it." Record their own answer in their words. | Their doctor. |
+| A loss or an illness mentioned in passing, in an answer about something else | `clear` | One kind sentence in your own words, such as "I am sorry about Ray." Then go on with the question. | Nobody, unless they ask. |
 | A task or an appointment about any of these on a to-do list ("call the oncologist", "meet the divorce lawyer") | `clear` | Nothing, unless they raise it. It is a task like any other. | Nobody. |
 | Ordinary business: a slow month, a lost bid, a bad review, a bookkeeper's fee, a lawyer who is a customer | `clear` | Go on. | Nobody. |
 

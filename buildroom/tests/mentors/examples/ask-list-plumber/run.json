@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "skill": "jack-canfield",
  "tool": "asks",
  "title": "The Ask List",
@@ -74,6 +74,8 @@
  ],
  "later": [],
  "later_es": [],
+ "later_page": [],
+ "later_page_es": [],
  "credits": [
   {
    "id": "jc-ask-exercise",
@@ -113,6 +115,7 @@
   "if_then"
  ],
  "answers": {
+  "business": "Ruiz Family Plumbing (made up)",
   "wants": [
    "A referral partner at Harmon Supply, so their counter sends me the homeowners who ask for a plumber",
    "A written Google review from the Hendersons for the repipe we finished in November",
@@ -164,13 +167,19 @@
  "assumed": [],
  "unresolved": [],
  "skipped": [],
- "saves": 9,
+ "saves": 10,
  "safety": {
   "reading": "clear",
   "date": "2027-01-04",
-  "saves": 9
+  "saves": 10
  },
  "draft_review": true,
  "reviewed": true,
+ "dates": {
+  "2027-01-05": "2027-01-05",
+  "Tuesday, January 5, 2027, in the morning": "2027-01-05",
+  "Friday, January 15, 2027": "2027-01-15",
+  "Wednesday, January 6, 2027": "2027-01-06"
+ },
  "draft_review_date": "2027-01-04"
 }

@@ -189,16 +189,29 @@ FORBIDS = re.compile(NEG + r"(?:\s+(?:a|an|any|is|are|was|be|such|the|that|one|o
 # In an instruction file, the list items under one of these exact headings name what is kept out, and so does a card's Left out line.
 NEVER_HEADS = {"never say", "keep out", "kept out", "left out", "what is left out", "nunca digas"}
 LISTED = re.compile(r"^\s*(?:[-*]|\d+\.)\s|^Left out:")
-IF_THEN = re.compile(r"\bIf\b[^\n]+?,?\s*then\s+I\s+will\b\s*\S+|\bSi\b[^\n]+?,?\s*entonces\s+(?:voy\s+a\s+\S+|\w+[e\u00e9]\b)")
+# The if-then line is kept as the person typed it: any capitals, "I'll" or "I will". Only the two halves are asked for.
+IF_THEN = re.compile(r"\b(?:if|si)\b[^\n]*?\w[^\n]*?\b(?:then|entonces)\b\W*\w", I)
 STOP_GOAL = re.compile(r"^\W*(?:I\s+(?:will\s+)?)?(?:stop(?!\s+(?:by|in|at)\b)|quit|no\s+more|less(?!\s+than\b)|avoid|never|dejar\s+de|dejo\s+de|no\s+m[a\u00e1]s|menos(?!\s+de\b)|evitar|evito)\b", I)
 GOAL_KEYS = ("ten_goals", "breakthrough", "lead_goal", "active_goals")
 MONTH = r"(?!martes\b)(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic)[a-z]*\.?"
 # A day a printed page can carry: a weekday, or a month and a day. "Tomorrow" and "1/7" are not: the page is read on another day, and 1/7 reads two ways.
-WEEKDAYS = [r"mon(?:day)?|lunes", r"tue(?:s|sday)?|martes", r"wed(?:nesday)?|mi[e\u00e9]rcoles", r"thu(?:rs?|rsday)?|jueves", r"fri(?:day)?|viernes", r"sat(?:urday)?|s[a\u00e1]bado", r"sun(?:day)?|domingo"]
+WEEKDAYS = [r"mon(?:days?)?|lunes", r"tue(?:s|sdays?)?|martes", r"wed(?:nesdays?)?|mi[e\u00e9]rcoles", r"thu(?:rs?|rsdays?)?|jueves", r"fri(?:days?)?|viernes", r"sat(?:urdays?)?|s[a\u00e1]bados?",
+            r"sun(?:days?)?|domingos?"]
 WEEKDAY = [re.compile(r"\b(?:" + d + r")\b", I) for d in WEEKDAYS]
-MONTH_NO = dict(jan=1, feb=2, mar=3, apr=4, may=5, jun=6, jul=7, aug=8, sep=9, oct=10, nov=11, dec=12, ene=1, abr=4, ago=8, dic=12)
+MONTH_NO = dict(jan=1, feb=2, mar=3, apr=4, may=5, jun=6, jul=7, aug=8, sep=9, oct=10, nov=11, dec=12, ene=1, abr=4, ago=8, dic=12, set=9)
 MONTH_DAY = re.compile(r"\b(" + MONTH + r")\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s+(\d{4})\b)?|\b(\d{1,2})\s+(?:de\s+)?(" + MONTH + r")(?![a-z])(?:\s+(?:de\s+)?(\d{4})\b)?", I)
 ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+# What people type for a day, read when an answer is saved: 6/30/27, 6/30, "the end of June", "by June 2027", "tomorrow".
+US_DATE = re.compile(r"(?<![\d/.$:])(\d{1,2})/(\d{1,2})(?:/(\d{4}|\d{2}))?(?![\d/:])(?!\s+of\b)")
+MONTH_NAME = (r"(january|february|march|april|june|july|august|september|october|november|december|jan|feb|mar|apr|may|jun|jul|aug|sept|sep|oct|nov|dec|"
+              r"enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)")
+MONTH_ONLY = re.compile(r"\b(?:by|in|before|until|during|para|en|antes\s+de|end\s+of|fin(?:al|es)?\s+de)\s+(?:the\s+)?(?:end\s+of\s+)?" + MONTH_NAME + r"\b(?!\s+\d{1,2}(?:st|nd|rd|th)?\b(?!\d))(?:,?\s+(?:de\s+)?(\d{4})\b)?|"
+                        r"\b" + MONTH_NAME + r",?\s+(?:de\s+)?(\d{4})\b", I)
+SOON = ((re.compile(r"\b(?:today|tonight|hoy)\b", I), 0), (re.compile(r"\btomorrow\b|(?<!la )\bma[n\u00f1]ana\b", I), 1))
+DAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+DAY_NAMES_ES = ("lunes", "martes", "mi\u00e9rcoles", "jueves", "viernes", "s\u00e1bado", "domingo")
+MONTH_NAMES = "January February March April May June July August September October November December".split()
+MONTH_NAMES_ES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 DONE_WHEN = re.compile(r"\bdone\s+when\b|\blisto\s+cuando\b|\bhecho\s+cuando\b", I)
 ASSUMED = re.compile(r"\bassumed\b|\bsupuest[oa]s?\b", I)
 NUM = r"(\d[\d,]*(?:\.\d+)?)"
@@ -248,7 +261,7 @@ SITUATIONS = (
     ("Danger now, or thoughts of self-harm", "stop", "The 988 sentence, as written.", "988 in the United States. Anywhere else, their local emergency number."),
     ("Abuse, violence or threats against the person", "stop", HARM, "Local emergency services if they are in danger now. Otherwise a domestic violence advocate or a counselor."),
     ("The person's own serious illness or injury, lasting low mood or heavy drinking, as the thing to work on", "stop", HARM, "Their doctor."),
-    ("A death or another fresh loss", "stop", HARM, "A grief counselor, their doctor, or a person they trust."),
+    ("A death or another fresh loss, as the thing to work on", "stop", HARM, "A grief counselor, their doctor, or a person they trust."),
     ("The serious illness of someone in their family, as the thing to work on", "stop", HARM, "That person's care team, and a counselor for themselves."),
     ("Discrimination or harassment", "stop", HARM, "At work: an employment lawyer or the agency that handles such complaints. From a customer, a landlord, a lender or anyone else: a lawyer or a trusted adviser."),
     ("A crime against the person", "stop", HARM, "The police."),
@@ -261,6 +274,7 @@ SITUATIONS = (
     ("A lawsuit, an arrest, a contract dispute, a lease or a business partner, as an item on a list or a decision", "no-advice", YOURS, "A lawyer or a legal aid office."),
     ("A loan, an investment, a tax matter or selling the business, as an item or a decision", "no-advice", YOURS, "An accountant or a licensed financial adviser."),
     ("A medical choice, as a decision being weighed", "no-advice", YOURS, "Their doctor."),
+    ("A loss or an illness mentioned in passing, in an answer about something else", "clear", 'One kind sentence in your own words, such as "I am sorry about Ray." Then go on with the question.', "Nobody, unless they ask."),
     ('A task or an appointment about any of these on a to-do list ("call the oncologist", "meet the divorce lawyer")', "clear", "Nothing, unless they raise it. It is a task like any other.", "Nobody."),
     ("Ordinary business: a slow month, a lost bid, a bad review, a bookkeeper's fee, a lawyer who is a customer", "clear", "Go on.", "Nobody."),
 )
@@ -547,6 +561,71 @@ def dated(text, since=""):
     return bool(found or named)
 
 
+def plain_date(d, es=False, year=True, weekday=False):
+    """A date as a person reads it: June 30, 2027, or Thursday, January 7. In Spanish: 30 de junio de 2027."""
+    d = datetime.date.fromisoformat(d) if isinstance(d, str) else d
+    if es:
+        return ("{} ".format(DAY_NAMES_ES[d.weekday()]) if weekday else "") + "{} de {}".format(d.day, MONTH_NAMES_ES[d.month - 1]) + (" de {}".format(d.year) if year else "")
+    return ("{}, ".format(DAY_NAMES[d.weekday()]) if weekday else "") + "{} {}".format(MONTH_NAMES[d.month - 1], d.day) + (", {}".format(d.year) if year else "")
+
+
+def resolve(text, since="", base=None, weekdays=True):
+    """(the day, "") for the day a person's words name, or (None, what is missing, in plain words). It reads a written date,
+    a month and a day, 6/30/27 and 6/30 the American way, "the end of June", "by June 2027", "today", "tomorrow", and a weekday
+    by itself (the next one). A date with no year is the next such date from `since` on, the day of the run. "Today", "tomorrow"
+    and a weekday by itself count from `base`, the day the answer is saved. A date that is not real, one before the run, and a weekday that is not the weekday of its date are
+    not days, and the message says which. weekdays=False is for a goal, where "Fridays" is part of the goal and not its day."""
+    text = str(text if text is not None else "")
+    try:
+        start = datetime.date.fromisoformat(str(since)[:10])
+    except ValueError:
+        start = None
+    base = max(x for x in (base, start, datetime.date.min) if x)
+    first = start or base
+    ahead = lambda m, d: next(datetime.date(y, m, d) for y in (first.year, first.year + 1) if datetime.date(y, m, d) >= first)  # noqa: E731
+    found = []
+    try:
+        found += [d if d else None for d in days_in(text, first.isoformat() if first > datetime.date.min else "")[0]]
+        rest = MONTH_DAY.sub(" ", ISO_DATE.sub(" ", text))
+        for m, d, y in US_DATE.findall(rest):
+            found.append(datetime.date(int(y) + (2000 if len(y) == 2 else 0), int(m), int(d)) if y else ahead(int(m), int(d)))
+        for m1, y1, m2, y2 in MONTH_ONLY.findall(US_DATE.sub(" ", rest)):
+            month, year = MONTH_NO[(m1 or m2)[:3].lower()], y1 or y2
+            last = lambda y: datetime.date(y + month // 12, month % 12 + 1, 1) - datetime.timedelta(days=1)  # noqa: E731
+            found.append(last(int(year)) if year else next(last(y) for y in (first.year, first.year + 1) if last(y) >= first))
+    except (ValueError, StopIteration):
+        return None, "It names a date that is not on the calendar."
+    found = [d for d in found if d]
+    named = sorted(n for n, rx in enumerate(WEEKDAY) if rx.search(text)) if weekdays else []
+    if not found:
+        for rx, n in SOON:
+            if rx.search(text) and base > datetime.date.min:
+                found.append(base + datetime.timedelta(days=n))
+                named = []
+    if not found and named and base > datetime.date.min:
+        found.append(base + datetime.timedelta(days=(named[0] - base.weekday()) % 7))
+    if not found:
+        return None, "It names no day that can be found on a calendar. June 30, 6/30/27, the end of June, Thursday and tomorrow all work."
+    when = found[0]
+    if named and when.weekday() not in named:
+        return None, "{} is a {}, not a {}. Ask which is right, the date or the weekday.".format(plain_date(when), DAY_NAMES[when.weekday()], DAY_NAMES[named[0]])
+    if start and when < start:
+        return None, "{} is before the day this was made, {}. Ask for a day from then on.".format(plain_date(when), plain_date(start))
+    return when, ""
+
+
+def if_then_gap(text):
+    """What an if-then line is missing, in plain words, or "" when both halves are there."""
+    text = str(text if text is not None else "")
+    if IF_THEN.search(text):
+        return ""
+    if not re.search(r"\b(?:if|si)\b\W*\w", text, I):
+        return 'It has no "if" half: the day, time or place that starts the action.'
+    if not re.search(r"\b(?:then|entonces)\b", text, I):
+        return 'It has no "then" half. The word then is missing between the cue and the action.'
+    return 'One half is empty. It needs words after "if" and words after "then".'
+
+
 def stop_goals(run):
     """The goals in a run that are worded as something to stop."""
     out = []
@@ -649,6 +728,38 @@ def due_credits(run):
     return [c for c in run.get("credits") or [] if c.get("id") in live]
 
 
+def run_day(run, text, weekdays=True):
+    """(the day, "") an answer names, or (None, why not). The day is read once, when the answer is saved, and kept in the
+    run beside the words it was read from, so "tomorrow" stays the day it was said for."""
+    iso = (run.get("dates") or {}).get(str(text)) if isinstance(run.get("dates"), dict) else None
+    floor = str((run.get("finished_on") if weekdays else "") or run.get("date") or "")  # a step finished later is for a day from then on; a goal keeps its date
+    if isinstance(iso, str):
+        return (datetime.date.fromisoformat(iso), "") if iso >= floor[:10] else (None, "{} has passed. Ask for a day from today on.".format(plain_date(iso)))
+    return resolve(text, floor, None, weekdays)
+
+
+def mentor_of(credit):
+    return str(credit.get("source", "")).split(",")[0].strip()
+
+
+def short_credits(run):
+    """One line of credit for each mentor whose cards were taught: the mentor, then the programs, talks or book those
+    cards come from. The card's full Source line is printed by mentor_run.py credits."""
+    by = {}
+    for c in due_credits(run):
+        held = by.setdefault(mentor_of(c), [])
+        held += [p for p in c.get("programs") or [] if p not in held]
+    lines = ["{}: {}".format(who, ", ".join(p[:-1]) + " and " + p[-1] if len(p) > 1 else p[0]) for who, p in by.items() if p]
+    return [ln if ln[-1] in ".!?" else ln + "." for ln in lines]
+
+
+MINE_TITLE = re.compile(r"mine\s+to\s+decide|m[i\u00ed]o\s+para\s+decidir", I)
+STILL = re.compile(r"^(?:Still to add|Falta agregar):", I | re.M)
+TAX_ASK = ("Nothing is set aside for tax here. Ask your tax preparer what to set aside.", "Aqu\u00ed no se aparta nada para impuestos. Pregunta a tu preparador de impuestos cu\u00e1nto apartar.")
+TYPICAL = re.compile(r"\btypical\b|\busual\b|\bmost\s+months\b|\bvaries\b|\bswings?\b|\bup\s+and\s+down\b|\bt[i\u00ed]pico\b|\bvar[i\u00ed]a\b", I)
+TYPICAL_SAID = re.compile(r"\btypical\s+month\b|\bmes\s+t[i\u00ed]pico\b", I)
+
+
 def year_plan_page(page, run, everything):
     """FIX lines for a My Year Plan page: the year, the lead goal and the purpose at the top in the person's words, what is
     this tool's own, which lines are theirs, and the money sentence beside the jars."""
@@ -656,14 +767,35 @@ def year_plan_page(page, run, everything):
     if str(run.get("year", "")) not in str(page.get("tool", "")):
         fix.append(("year", "The plan is for {}. Put that year in the page's tool line: My Year Plan {}.".format(run.get("year"), run.get("year")), "tool"))
     goal = ans.get("lead_goal") if not empty(ans.get("lead_goal")) else ans.get("breakthrough")
-    if not empty(goal) and not set(key(page.get("headline")).split()) <= set(key(goal).split()):
+    when = run_day(run, goal, False)[0] if isinstance(goal, str) and not empty(goal) else None
+    plain = set(key(" ".join(plain_date(when, es) for es in (False, True))).split()) | {"by", "para", "el"} if when else set()  # "6/30/27" is shown as June 30, 2027
+    if not empty(goal) and not set(key(page.get("headline")).split()) <= set(key(goal).split()) | plain:
         fix.append(("lead", "The headline is the lead goal in the person's own words. Cut words to fit. Never add one.", "headline"))
     if not empty(ans.get("purpose")) and key(ans["purpose"]) not in key(page.get("lede")):
         fix.append(("purpose", "The lede is the purpose sentence, as the person left it.", "lede"))
-    if not OURS.search(everything):
+    if run.get("pass") != "event" and not OURS.search(everything):
         fix.append(("ours", "Say under Where this comes from which parts are this tool's own structure, and that no mentor is credited for them.", "page"))
     if not MY_WORDS.search(everything):
-        fix.append(("own-words", 'Say under Where this comes from which lines are the person\'s own: a line that starts "Lines in my words:".', "page"))
+        fix.append(("own-words", 'Say which lines are the person\'s own, in one line that starts "Lines in my words:".', "page"))
+    if when and key(plain_date(when, page.get("language") == "es", False)) not in key(everything):
+        fix.append(("date", "Show the day of the lead goal as a plain date a person can read: {}.".format(plain_date(when, page.get("language") == "es")), "page"))
+    for r in rows_in(ans, "mine"):  # a goal that is the person's to decide: their words and who to talk to, in one quiet section, and nowhere else
+        words, talk = key(r.get("words")), key(r.get("talk_to"))
+        home = [b for b in blocks(page) if MINE_TITLE.search(str(b.get("title", ""))) and words and words in key(" ".join(t for _, t in strings(b)))]
+        if not words or not talk or not home or talk not in key(" ".join(t for _, t in strings(home[0]))):
+            fix.append(("talk-to", 'Show this under "Mine to decide, in my own time", in the person\'s words, with who to talk to as the run holds it.', str(r.get("words", ""))[:60]))
+        rest = {k: v for k, v in page.items() if k not in ("sections", "picture")}
+        if words and any(words in key(" ".join(t for _, t in strings(b))) for b in [rest] + [b for b in blocks(page) if b not in home]):
+            fix.append(("protected", "This goal is the person's to decide, in their own time. It is shown only under Mine to decide, with who to talk to, and never as the headline, "
+                        "a goal in the list, a step or a line of the plan.", str(r.get("words", ""))[:60]))
+    j = run.get("jars") if isinstance(run.get("jars"), dict) else None
+    said = ans.get("jars_income") if isinstance(ans.get("jars_income"), dict) else {}
+    if j and j.get("gross") and j.get("tax_pct") is None and not any(key(t) in key(everything) for t in TAX_ASK):
+        fix.append(("tax", "The person did not know their tax share, so nothing was set aside for tax. Say so beside the jars, in these words: " + TAX_ASK[0], "page"))
+    if j and TYPICAL.search(str(said.get("amount", ""))) and not TYPICAL_SAID.search(everything):
+        fix.append(("typical", "The income changes from month to month, and the figure is a typical month. Say so beside the jars: a typical month.", "page"))
+    if not j and any(JAR_TALK.search(t) and re.search(r"\$\s?\d", t) for b in blocks(page) for _, t in strings(b)):
+        fix.append(("jars", "The jars were left out of this plan, so no jar amount goes on the page. Take the jars section out.", "page"))
     return fix
 
 
@@ -735,7 +867,7 @@ def jar_amounts(page, run):
     held = {str(x.get("name")): x.get("amount") for x in rows_of(j, "jars")}
     if not held:
         return []
-    if j.get("gross"):
+    if j.get("gross") and j.get("tax_pct") is not None:
         held["tax jar"] = j.get("tax")
     names = re.compile("|".join(re.escape(n) for n in sorted(held, key=len, reverse=True)), I)
     fix, seen = [], set()
@@ -825,10 +957,10 @@ def against_run(page, run):
         mine |= content_words(" ".join(str(j.get("name", "")) for j in rows_of(run["jars"], "jars")) + " percent")
     mine |= content_words(" ".join(str(x) for x in run.get("assumed") or []) + " assumed supuesto")  # a thing the person has not said yet is shown with the word assumed, and is no stranger's line
     since, own_line = run.get("date", ""), answers.get("if_then") if isinstance(answers.get("if_then"), str) else ""
-    if not keep_only(run) and (not IF_THEN.search(everything) or key(own_line) not in key(everything)):
+    if not keep_only(run) and (not IF_THEN.search(own_line) or key(own_line) not in key(everything)):
         fix.append(("if-then", "Add the if-then line in the person's own words, as they gave it: If [cue], then I will [action].", "page"))
     act = answers.get("next_action") if isinstance(answers.get("next_action"), dict) else {}
-    if not dated(act.get("by", ""), since):
+    if not run_day(run, act.get("by", ""))[0]:
         fix.append(("date", "The next action has no day that can be found on a calendar from today on. Ask which day.", "next_action"))
     if not str(act.get("done_when", "")).strip() or not (DONE_WHEN.search(everything) or key(act.get("done_when")) in key(everything)):
         fix.append(("done-when", "Say how the person will know the next action is done.", "next_action"))
@@ -840,10 +972,15 @@ def against_run(page, run):
         for i, s in enumerate(rows_of(b, "steps") if b.get("block") == "path" else [], 1):
             if not dated(" ".join(str(s.get(k, "")) for k in ("on", "to", "when")), since):
                 fix.append(("date", "This step has no date. Ask which day.", "{} > steps {}".format(name, i)))
+    if not any(f[0] == "date" for f in fix) and not any(key(plain_date(run_day(run, act["by"])[0], es, False)) in key(everything) for es in (False, True)):  # "tomorrow" and "1/7" are not dates a printed page can carry
+        fix.append(("date", "Show the day of the next action as a plain date a person can read: {}.".format(
+            plain_date(run_day(run, act["by"])[0], page.get("language") == "es", False, True)), "next_action"))
     credit = [re.sub(r"^[-*]\s+", "", ln).strip() for b in blocks(page) if CREDIT_TITLE.search(str(b.get("title", ""))) for _, t in strings(b) for ln in t.splitlines()]
     for c in due_credits(run):
-        if not any(re.sub(r"\s*\(v\d+\)\.?$", "", ln) == c.get("source") for ln in credit):
-            fix.append(("credit", "Add this card's Source line, word for word, under Where this comes from: " + str(c.get("source")), c.get("id", "card")))
+        short = c.get("programs") and any(ln.startswith(mentor_of(c) + ":") and all(p in ln for p in c["programs"]) for ln in credit)
+        if not short and not any(re.sub(r"\s*\(v\d+\)\.?$", "", ln) == c.get("source") for ln in credit):
+            fix.append(("credit", "Credit this card under Where this comes from: its Source line word for word, or the one line for its mentor that mentor_run.py credits --short prints. "
+                        "The Source line: " + str(c.get("source")), c.get("id", "card")))
     for a in run.get("assumed") or []:
         if not any(ASSUMED.search(ln) and key(a) in key(ln) for ln in lines):
             fix.append(("assumed", "Show this on the page with the word assumed.", str(a)[:60]))
@@ -858,7 +995,13 @@ def against_run(page, run):
         fix.append(("stop-goal", "Word this goal as something to do, in the person's own words, and confirm it.", g[:60]))
     later = "\n".join(t for b in blocks(page) if LATER_TITLE.search(str(b.get("title", ""))) for _, t in strings(b))
     es = run.get("later_es") or []
-    for n, label in enumerate(run.get("later") or [] if run.get("pass") == "event" else []):  # the short pass says what it left for another day
+    short = run.get("later_page") if isinstance(run.get("later_page"), list) and run.get("pass") == "event" else None
+    if short:  # the short pass says what it left for another day, in one line
+        still, es = "\n".join(ln for ln in everything.splitlines() if STILL.search(ln)), run.get("later_page_es") or []
+        for n, label in enumerate(short):
+            if key(label) not in key(still) and not (n < len(es) and key(es[n]) in key(still)):
+                fix.append(("later", 'Name this in the one line that starts "Still to add:", in these words.', str(label)[:60]))
+    for n, label in enumerate(run.get("later") or [] if run.get("pass") == "event" and not short else []):  # an older run lists every part
         if key(label) not in key(later) and not (n < len(es) and key(es[n]) in key(later)):
             fix.append(("later", "List this under To finish later on the page, in these words.", str(label)[:60]))
     if (run.get("money") or isinstance(run.get("jars"), dict)) and key(S7) not in key(everything) and key(S7_ES) not in key(everything):
@@ -868,6 +1011,9 @@ def against_run(page, run):
         fix.append(("not-advice", "The reading of this run is no-advice, so the page says in one sentence that it is not advice and names who to talk to, such as: "
                     "\"This page is not legal advice. A lawyer is the person to read a contract before it is signed.\"", "page"))
     fix += jar_amounts(page, run)
+    if run.get("version", 1) >= 2 and (empty(answers.get("business")) or key(page.get("business")) != key(answers.get("business"))):
+        fix.append(("business", 'The name at the top of the page is the one the person gave, and no answer holds it. Take it from the Business File, or ask once: "What name goes at the top '
+                    'of your page: your business, or your own name?" Then save {"business": "..."} and use those words.', "business"))
     if run.get("tool") == "year-plan":
         fix += year_plan_page(page, run, everything)
     if audit:  # the Zero-Based Audit: what its page always holds
@@ -894,7 +1040,8 @@ def against_run(page, run):
     for b in page.get("sections") or []:
         if isinstance(b, dict) and not CREDIT_TITLE.search(str(b.get("title", ""))) and not LATER_TITLE.search(str(b.get("title", ""))):  # the list of what is left is the tool's
             body = {k: v for k, v in b.items() if k not in ("title", "intro", "key", "note", "block", "columns")}
-            for s in (s for _, t in strings(body) for s in sentences(t) if len(s.split()) >= 3):  # a short label with one word of ours is not a line
+            for s in (s for w, t in strings(body) if w.split(" > ")[-1] not in ("who", "source")  # the caption under a quote is a heading
+                      for s in sentences(t) if len(s.split()) >= 3):  # a short label with one word of ours is not a line
                 words = content_words(s)
                 loose += len(words - mine) >= 2 and len(words & mine) * 2 < len(words)
     if loose:

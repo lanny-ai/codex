@@ -1,10 +1,10 @@
 {
- "version": 1,
+ "version": 2,
  "skill": "year-plan",
  "tool": "year-plan",
  "title": "My Year Plan",
  "result": "One page for the year: my purpose, my lead goal, the plan for it and a small daily practice",
- "page": "My Year Plan.html",
+ "page": "My Year Plan 2027.html",
  "date": "2027-01-02",
  "year": 2027,
  "pass": "event",
@@ -84,6 +84,17 @@
    "cards": [
     "jc-breakthrough-goal",
     "jc-how-much-by-when"
+   ]
+  },
+  {
+   "key": "mine",
+   "label": "Mine to decide, in my own time",
+   "needed": false,
+   "event": true,
+   "cards": [],
+   "parts": [
+    "words",
+    "talk_to"
    ]
   },
   {
@@ -248,101 +259,176 @@
   "Mis días libres de la práctica diaria",
   "Dos cosas más que salieron bien el año pasado"
  ],
+ "later_page": [
+  "my ten goals",
+  "the full plan for my lead goal",
+  "my money jars",
+  "five daily actions"
+ ],
+ "later_page_es": [
+  "mis diez metas",
+  "el plan completo de mi meta principal",
+  "mis frascos de dinero",
+  "cinco acciones diarias"
+ ],
  "credits": [
   {
    "id": "jc-positive-past",
    "version": 1,
-   "source": "Jack Canfield, 10-Day Transformation, Worksheet 2, Acknowledge Your Positive Past"
+   "source": "Jack Canfield, 10-Day Transformation, Worksheet 2, Acknowledge Your Positive Past",
+   "programs": [
+    "10-Day Transformation"
+   ]
   },
   {
    "id": "bt-review-questions",
    "version": 1,
-   "source": "Brian Tracy, live talks (2024 to 2025), the two review questions"
+   "source": "Brian Tracy, live talks (2024 to 2025), the two review questions",
+   "programs": [
+    "live talks (2024 to 2025)"
+   ]
   },
   {
    "id": "jc-life-purpose",
    "version": 1,
-   "source": "Jack Canfield, Your Extraordinary Life Program, Module 1 workbook, What's your life purpose?"
+   "source": "Jack Canfield, Your Extraordinary Life Program, Module 1 workbook, What's your life purpose?",
+   "programs": [
+    "Your Extraordinary Life Program"
+   ]
   },
   {
    "id": "jc-seven-areas",
    "version": 1,
-   "source": "Jack Canfield, 10-Day Transformation, Worksheet 4, The Vision Exercise"
+   "source": "Jack Canfield, 10-Day Transformation, Worksheet 4, The Vision Exercise",
+   "programs": [
+    "10-Day Transformation"
+   ]
   },
   {
    "id": "jc-101-goals",
    "version": 1,
-   "source": "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, 101 goals"
+   "source": "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, 101 goals",
+   "programs": [
+    "Your Extraordinary Life Program"
+   ]
   },
   {
    "id": "jc-breakthrough-goal",
    "version": 1,
-   "source": "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, the breakthrough goal"
+   "source": "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, the breakthrough goal",
+   "programs": [
+    "Your Extraordinary Life Program"
+   ]
   },
   {
    "id": "jc-how-much-by-when",
    "version": 1,
-   "source": "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, and 10-Day Transformation, Worksheet 5, Decide What You Want"
+   "source": "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, and 10-Day Transformation, Worksheet 5, Decide What You Want",
+   "programs": [
+    "Your Extraordinary Life Program",
+    "10-Day Transformation"
+   ]
   },
   {
    "id": "bt-ten-goals",
    "version": 1,
-   "source": "Brian Tracy, business seminar recording and live talks (2024 to 2025), the ten-goal exercise"
+   "source": "Brian Tracy, business seminar recording and live talks (2024 to 2025), the ten-goal exercise",
+   "programs": [
+    "business seminar recording",
+    "live talks (2024 to 2025)"
+   ]
   },
   {
    "id": "bt-one-major-goal",
    "version": 1,
-   "source": "Brian Tracy, business seminar recording and live talks (2024 to 2025), the major definite purpose"
+   "source": "Brian Tracy, business seminar recording and live talks (2024 to 2025), the major definite purpose",
+   "programs": [
+    "business seminar recording",
+    "live talks (2024 to 2025)"
+   ]
   },
   {
    "id": "bt-goal-plan-sheet",
    "version": 1,
-   "source": "Brian Tracy, business seminar recording, planning sheet for the major goal"
+   "source": "Brian Tracy, business seminar recording, planning sheet for the major goal",
+   "programs": [
+    "business seminar recording"
+   ]
   },
   {
    "id": "bt-law-of-three",
    "version": 1,
-   "source": "Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three"
+   "source": "Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three",
+   "programs": [
+    "One-Day MBA audio program",
+    "business seminar recording"
+   ]
   },
   {
    "id": "bt-standing-closer",
    "version": 1,
-   "source": "Brian Tracy, business seminar recording and One-Day MBA audio program"
+   "source": "Brian Tracy, business seminar recording and One-Day MBA audio program",
+   "programs": [
+    "business seminar recording",
+    "One-Day MBA audio program"
+   ]
   },
   {
    "id": "harv-jars-1",
    "version": 1,
-   "source": "T. Harv Eker, Wealth Builder course, Intro to the Jars (Video 1)"
+   "source": "T. Harv Eker, Wealth Builder course, Intro to the Jars (Video 1)",
+   "programs": [
+    "Wealth Builder course"
+   ]
   },
   {
    "id": "harv-jars-2",
    "version": 1,
-   "source": "T. Harv Eker, Wealth Builder course, Financial Freedom Account (FFA) Jar"
+   "source": "T. Harv Eker, Wealth Builder course, Financial Freedom Account (FFA) Jar",
+   "programs": [
+    "Wealth Builder course"
+   ]
   },
   {
    "id": "harv-jars-3",
    "version": 1,
-   "source": "T. Harv Eker, Wealth Builder course, Give Jar"
+   "source": "T. Harv Eker, Wealth Builder course, Give Jar",
+   "programs": [
+    "Wealth Builder course"
+   ]
   },
   {
    "id": "bt-frog-first",
    "version": 1,
-   "source": "Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!"
+   "source": "Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!",
+   "programs": [
+    "live talks (2024 to 2025)",
+    "his book Eat That Frog!"
+   ]
   },
   {
    "id": "bt-plan-in-advance",
    "version": 1,
-   "source": "Brian Tracy, live talks (2024 to 2025), plan every day in advance"
+   "source": "Brian Tracy, live talks (2024 to 2025), plan every day in advance",
+   "programs": [
+    "live talks (2024 to 2025)"
+   ]
   },
   {
    "id": "jc-rule-of-5",
    "version": 1,
-   "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, the Rule of Five"
+   "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, the Rule of Five",
+   "programs": [
+    "Your Extraordinary Life Program"
+   ]
   },
   {
    "id": "jc-weekly-review",
    "version": 1,
-   "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 and Module 6 workbooks, Weekly Planning Power Hour"
+   "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 and Module 6 workbooks, Weekly Planning Power Hour",
+   "programs": [
+    "Your Extraordinary Life Program"
+   ]
   }
  ],
  "next": "Frog of the Day for the day's hardest important task; the Ask List when the plan needs other people; Harv Eker Methods, Set up my Six Jars, when the jars were left out",
@@ -391,6 +477,7 @@
   "review_slot"
  ],
  "answers": {
+  "business": "Panadería La Espiga (inventada)",
   "wins": [
    "Abrí los domingos desde agosto y el pan dulce se acaba antes de las 11."
   ],
@@ -400,7 +487,7 @@
   "obstacle": "Me da pena ofrecer mi pan y que me digan que no.",
   "next_action": {
    "do": "Llevar una canasta de muestra a la cafetería Nogal",
-   "by": "el martes 5 de enero, antes de las 10",
+   "by": "el martes, antes de las 10",
    "done_when": "La dueña probó el pan y tengo su número de teléfono en mi libreta."
   },
   "if_then": "Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal.",
@@ -408,18 +495,20 @@
   "review_slot": "El domingo a las 4 de la tarde, después de cerrar",
   "purpose": "Soy constante y generosa: enseño a mis dos ayudantes a hacer la masa madre sin prisa y regalo el pan del día anterior a la parroquia."
  },
- "assumed": [
-  "Días libres de la práctica diaria: sábado y domingo"
- ],
+ "assumed": [],
  "unresolved": [],
  "skipped": [],
- "saves": 12,
+ "saves": 13,
  "safety": {
   "reading": "clear",
   "date": "2027-01-02",
-  "saves": 12
+  "saves": 13
  },
  "draft_review": true,
  "reviewed": true,
+ "dates": {
+  "el martes, antes de las 10": "2027-01-05",
+  "Voy a vender 120 panes al día a tres cafeterías del barrio antes del 30 de junio de 2027.": "2027-06-30"
+ },
  "draft_review_date": "2027-01-02"
 }

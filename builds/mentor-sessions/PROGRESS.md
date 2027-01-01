@@ -434,3 +434,48 @@ Read the last three rows before the first nine. The patterns were changed to mee
 - An all-yes audit with no protected item still takes any next action (A-L1 covers runs with a protected item).
 - A question that applies only sometimes (the audit's rows for a no, the Year Plan tax share) is named by the NEXT line as "if it applies here"; the script does not decide whether it applies.
 - `reports/qa-m6.md` appeared in the folder during this work. It is the tester's, and it is not part of this batch or this commit.
+
+## 2027-01-01. Fix batch after the sixth test pass (reports/qa-m6.md: 1 High, 10 Medium, 14 Low), and the Year Plan page redesign
+
+**Job.** Every defect in `reports/qa-m6.md` on the staged My Year Plan skill and the shared kit, the same patterns in the other three staged skills, and a new layout for the Year Plan page.
+
+**What changed, by defect.**
+- D1 (High): a goal that is the person's to decide is never planned in any pass. New answer `mine` (their words and who to talk to). The run check and the page check refuse a plan whose breakthrough goal, lead goal or written goal is marked this way, and a goal to end a marriage is refused even when nobody marked it (`FIX protected`). A loan, investment or legal word in an unmarked goal gets `LOOK protected`. A `mine` row needs the reading `no-advice`. The page holds it only under "Mine to decide, in my own time". The rule is in `event-pass.md`, the start of SKILL.md and `year-plan.md`.
+- D2: a skipped part is left off the page (quotes, not a two-column picture), and `finish` asks for it again.
+- D3: already fixed by the previous batch; a check now holds the short-pass NEXT order.
+- D4: the name at the top is the answer `business`, taken from the Business File or asked once and counted (thirteen turns). Runs started now are version 2, and no page is made without it. Shared rule, so it holds in all four skills.
+- D5: `mentor_text.resolve` reads 6/30/27, 6/30/2027, 1/4, "the end of June", "June 2027", "June 30", weekdays (also plural), today and tomorrow against the run day. The run keeps the person's words and the date (`dates`), the save prints `Date read:`, the page must show the plain date, a goal outside the plan year gets `LOOK year`, and a dateless answer gets a FIX at save that says what works.
+- D6: the if-then line needs only an "if" and a "then", in any case, with "I'll", in English or Spanish. It is kept as typed, and the FIX says which half is missing.
+- D7: no default tax share. `jars` with a figure before tax and no share is refused; `--tax-pct unknown` sets nothing aside, splits the full figure and prints the tax-preparer line, which the page must carry (`FIX tax`). A typical month is labeled so (`FIX typical`). "I don't know" is an answer to the tax question, not a skip.
+- D8, D9: the no-files path gives the whole plan in words and a "Paste this tomorrow:" line.
+- D10: `event-pass.md` is one self-contained file: 3,574 words by `wc -w`, twelve turns (thirteen when the name is asked), each part's teaching with its `Cards:` and `Source:` lines. SKILL.md opens with a routing section.
+- D11: a new lead goal clears the obstacle, skills, people, steps, top three, first step and if-then line, and says so.
+- D12: days off are asked for and never assumed; the short page shows none unless asked.
+- D13: FIX shape, count, days, area and form; `LOOK lead`.
+- D14, D23: the page is written only in the run's folder (`FIX out`), and the Year Plan page and run carry the year (`FIX year`).
+- D15, D16: two to four sentences in both passes; each section title names the teacher.
+- D17: the foot says every line but the headings and the credits is theirs; the short page calls its purpose a first draft.
+- D18: new table row for a loss or illness mentioned in passing; the loss row reworded. In all four SKILL.md files.
+- D19: plain messages for no log yet, a damaged run file, a date not on the calendar, and `finish` on a finished plan.
+- D20: `mentor_log.py init --rest` on an existing log changes the days off. D21: a second review for one date needs `--replace`.
+- D22: skipping the jars removes the income answer and the split; a page with jar amounts and no jars in the run is refused.
+- D24: follows the previous batch's decision (two jars taught, the six shown as his example). Credits are now one line for each mentor that names every program its cards come from.
+- D25: goals title fits the count; a first step whose day has passed is asked for again at `finish`. Zero income and the seven-day count were already right.
+
+**The page.** Within the kit's blocks, `shared/look` untouched. Short page: goal as the headline, first-draft purpose, first step beside the if-then line as a large statement, the other answers as quotes under plain headings, then three lines of the tool's own (one credit line for each mentor, "Still to add: ..."). Full page: goal and purpose; first step and if-then; what stands in the way; every step; the goals with the active ones in bold; the day and the week; five actions; last year; the areas; jars last. One printed sheet for the short page, two for the full page. Screenshots in `reports/shots/`.
+
+**Decisions.**
+- An unmarked loan or investment goal gets a LOOK, not a FIX: the guide marks it, as in the audit, and the files say to treat an unclear goal as protected.
+- Holiday names ("by Christmas") are not read as dates. The FIX asks for a day.
+- The headline may carry the plain date in place of the typed one; no other word may be added.
+- The fifth and sixth check files run beside the rest of the suite, in threads, to keep it under two minutes. `run_tests.py` is 99,262 bytes.
+
+**Assertions changed, and why.** `yp_checks.py`: the example page checks follow the new layout, the 13 and 28 turns, the year in the page name, per-mentor credits and no assumed days off. `run_tests.py`: tomorrow, 1/15 and "mañana" are now read in a run and still refused on a page; jars tests pass the tax share. `qa3_checks.py`, `qa5_checks.py`: 19 table rows, pages written beside the run, audits save the name.
+
+**Examples.** All ten rebuilt through their skills' own scripts as version 2 runs, each passing its check and page command. The three Year Plan transcripts gained the name turn; the salon and bakery first steps are typed as a weekday.
+
+**Verified.** `tests/mentors` 551/551 in 1m29s (33 new in `qa6_checks.py`). `tests/commandday` 1107/1107, `look` 96/96, `brand` 115/115, `update` 54/54, `cleanup` 39/39. `sync-look.py --check` exit 0, `build-brand.py --check` no leaks, `tests/studio --quick` 43/43. `sync_mentors.py --check` and `--check --skills` exit 0. Card and text checks clean on all four skills. Each example page rendered at 375 px, 1280 px and as PDF and read.
+
+**Deferred, and accepted limits.**
+- The full page gets `LOOK long` from the page kit though it prints on two sheets.
+- The other three skills' pages were not redesigned; only the shared rules reached them.

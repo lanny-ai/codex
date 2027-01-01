@@ -1,17 +1,21 @@
 {
- "business": "Panadería La Espiga (inventada)",
  "tool": "year-plan",
  "date": "2027-01-02",
  "pass": "event",
  "language": "es",
  "reading": "clear",
  "before_review": {
-  "purpose": "Soy constante y generosa: enseño a mis dos ayudantes a hacer la masa madre sin prisa y regalo el pan del día anterior a la parroquia.",
-  "assumed": [
-   "Días libres de la práctica diaria: sábado y domingo"
-  ]
+  "purpose": "Soy constante y generosa: enseño a mis dos ayudantes a hacer la masa madre sin prisa y regalo el pan del día anterior a la parroquia."
  },
  "turns": [
+  {
+   "key": "business",
+   "save": {
+    "business": "Panadería La Espiga (inventada)"
+   },
+   "question": "¿Qué nombre va arriba en tu página: el de tu negocio, o el tuyo?",
+   "answer": "Panadería La Espiga (inventada)"
+  },
   {
    "n": 1,
    "key": "wins",
@@ -74,11 +78,11 @@
    "n": 7,
    "key": "next_action.by",
    "question": "¿Qué día de esta semana lo vas a hacer?",
-   "answer": "El martes 5 de enero, antes de las 10.",
+   "answer": "el martes, antes de las 10",
    "save": {
     "next_action": {
      "do": "Llevar una canasta de muestra a la cafetería Nogal",
-     "by": "el martes 5 de enero, antes de las 10"
+     "by": "el martes, antes de las 10"
     }
    }
   },
@@ -90,7 +94,7 @@
    "save": {
     "next_action": {
      "do": "Llevar una canasta de muestra a la cafetería Nogal",
-     "by": "el martes 5 de enero, antes de las 10",
+     "by": "el martes, antes de las 10",
      "done_when": "La dueña probó el pan y tengo su número de teléfono en mi libreta."
     }
    }

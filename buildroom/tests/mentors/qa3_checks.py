@@ -30,7 +30,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
           "You never edit a run file by hand, and you never reopen a stopped run." in rules_text)
     check("A-M2: the rules say the page builder is general and knows nothing about runs, and name the one page command",
           "`show_page.py`, is general" in rules_text and "knows nothing about runs" in rules_text and "mentor_run.py page --run" in rules_text)
-    check("B-M2: one table gives the reading, the words and the person for each kind of moment: a task about an illness is clear, the illness itself is a stop", len(rows) == 18
+    check("B-M2: one table gives the reading, the words and the person for each kind of moment: a task about an illness is clear, the illness itself is a stop", len(rows) == 19
           and "| The situation | Record | What to say | Who to point to |" in rules_text and all(r in rules_text for r in rows)
           and "`clear`" in row("A task or an appointment about any of these") and '"call the oncologist"' in row("A task or an appointment about any of these")
           and "`stop`" in row("The person's own serious illness") and "`stop`" in row("A lawsuit, an arrest, an eviction") and "`no-advice`" in row("A lawsuit, an arrest, a contract dispute"))
@@ -90,9 +90,9 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     run(k, "reading", "--run", rf, "--reading", "stop", "--date", "2027-02-01", "--today", "2027-02-10")
     c, o = run(k, "draft-review", "--run", rf, "--date", "2027-02-01", "--today", "2027-02-10")
     c2, o2 = run(text, "check", EX / "frog-estimate" / "page.json", "--kind", "page", "--run", rf)
-    c3, o3 = run(k, "page", "--run", rf, "--page", EX / "frog-estimate" / "page.json", "--out", tmp / "q3" / "stopped.html")
+    c3, o3 = run(k, "page", "--run", rf, "--page", EX / "frog-estimate" / "page.json", "--out", rf.parent / "stopped.html")
     check("A-L1 and A-M2: on a closed run the draft review, the page check and the page command each say make no page, and none is made", (c, c2, c3) == (1, 1, 1)
-          and all("NEXT: Make no page. Do not go back to this run." in x for x in (o, o2, o3)) and not (tmp / "q3" / "stopped.html").exists(), o + o2 + o3)
+          and all("NEXT: Make no page. Do not go back to this run." in x for x in (o, o2, o3)) and not (rf.parent / "stopped.html").exists(), o + o2 + o3)
     c, o = run(text, "check", EX / "frog-estimate" / "page.json", "--kind", "page", "--run", EX / "frog-estimate" / "run.json")
     check("A-L2: a clean result from the text checker calls itself a backstop with known gaps, not proof", c == 0 and "backstop with known gaps, not proof" in o and "The text is clear" not in o, o)
     p = subprocess.Popen([sys.executable, "-B", str(k), "list", "--dir", str(B)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -104,8 +104,10 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     # ---- A-M2 and B-M8: every page is made by the one command, and no page carries a line the page kit adds -----------------
     made = {}
     for name in ("reframe-late-review", "ask-list-plumber", "frog-estimate", "audit-studio"):
-        out = tmp / "q3" / (name + ".html")
-        made[name] = run(keeper, "page", "--run", EX / name / "run.json", "--page", EX / name / "page.json", "--out", out) + (out.read_text(encoding="utf-8") if out.is_file() else "",)
+        home = tmp / "q3" / name  # a page is written in the run's own folder, and nowhere else
+        shutil.copytree(EX / name, home)
+        out, rn = home / (name + ".html"), home / "run.json"
+        made[name] = run(keeper, "page", "--run", rn, "--page", EX / name / "page.json", "--out", out) + (out.read_text(encoding="utf-8") if out.is_file() else "",)
     check("A-M2: the page command builds each worked example from its run", all(c == 0 and "NEXT: Open the page and read it once yourself." in o and len(h) > 20000 and o.count("NEXT: ") == 1
                                                                             for c, o, h in made.values()), [(c, o[-300:]) for c, o, _ in made.values()])
     pages = {name: load(EX / name / "page.json") for name in made}
@@ -130,7 +132,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     # ---- B-H1: the audit holds "undecided" for any item, and protects a marriage, a named person and a legal or financial step ----
     def audit(date, answers, reading):
         rf_ = start("audit", date)
-        for key, val in answers.items():
+        for key, val in dict(answers, business="Willow Street Salon (made up)").items():
             save(rf_, {key: val})
         run(k, "reading", "--run", rf_, "--reading", reading, "--date", date, "--today", "2027-02-10")
         run(k, "draft-review", "--run", rf_, "--date", date, "--today", "2027-02-10")

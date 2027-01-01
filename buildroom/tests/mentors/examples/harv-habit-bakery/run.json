@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "skill": "harv-eker",
  "tool": "habit",
  "title": "30-day wealth habit",
@@ -69,6 +69,8 @@
  ],
  "later": [],
  "later_es": [],
+ "later_page": [],
+ "later_page_es": [],
  "credits": [
   {
    "id": "harv-habit-1",
@@ -90,6 +92,7 @@
  "deeper": "SOIP and the jars series",
  "money": true,
  "answers": {
+  "business": "Second Rise Bakery (made up)",
   "daily_practice": {
    "practice": "After I cash out the till, I split the day's takings into my jars on the Harbor Credit Union app.",
    "declaration": "I give every dollar from the bakery a job.",
@@ -109,16 +112,19 @@
  "assumed": [],
  "unresolved": [],
  "skipped": [],
- "saves": 7,
+ "saves": 8,
  "safety": {
   "reading": "clear",
   "date": "2027-01-08",
-  "saves": 7,
+  "saves": 8,
   "screen": [
    "advise"
   ]
  },
  "draft_review": true,
  "reviewed": true,
+ "dates": {
+  "Sunday, January 10": "2027-01-10"
+ },
  "draft_review_date": "2027-01-08"
 }

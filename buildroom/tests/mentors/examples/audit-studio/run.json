@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "skill": "brian-tracy",
  "tool": "audit",
  "title": "Zero-Based Audit",
@@ -118,6 +118,8 @@
  ],
  "later": [],
  "later_es": [],
+ "later_page": [],
+ "later_page_es": [],
  "credits": [
   {
    "id": "bt-zero-based",
@@ -163,6 +165,7 @@
   "if_then"
  ],
  "answers": {
+  "business": "Larkspur Pottery Studio (made up)",
   "items": [
    "The Tuesday night wheel class",
    "The kiln service plan with Harmon Kiln Repair",
@@ -266,13 +269,19 @@
  "assumed": [],
  "unresolved": [],
  "skipped": [],
- "saves": 11,
+ "saves": 12,
  "safety": {
   "reading": "no-advice",
   "date": "2027-01-06",
-  "saves": 11
+  "saves": 12
  },
  "draft_review": true,
  "reviewed": true,
+ "dates": {
+  "2027-01-11 8:00": "2027-01-11",
+  "2027-03-30": "2027-03-30",
+  "Monday 2027-01-11": "2027-01-11",
+  "Wednesday 2027-01-13": "2027-01-13"
+ },
  "draft_review_date": "2027-01-06"
 }

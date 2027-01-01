@@ -8,13 +8,13 @@ The teaching behind them: Brian Tracy teaches doing the hardest important task f
 
 ## Start the log (once, after the first page)
 
-Ask which days of the week are days off from the practice, or take the answer to question 26. After the short pass the days off were assumed: ask now, and take their answer.
+Take the days off from the answer to question 26. After the short pass no days off were asked for, so start the log with none, and ask at the first check-in: "Which days of the week do you take off from this?" Never assume Saturday and Sunday.
 
 ```
-python3 <skill>/scripts/mentor_log.py init --dir Mentors/year-plan --practice year-plan --start YYYY-MM-DD --rest sat,sun
+python3 <skill>/scripts/mentor_log.py init --dir Mentors/year-plan --practice year-plan --start YYYY-MM-DD --rest sun,mon
 ```
 
-Leave `--rest` out if they work every day.
+Leave `--rest` out if they work every day or have not said yet. **The days off can change at any time.** Run the same `init` command again with the new `--rest` (or `--rest none`): the log is kept, the new days off hold from the next day that is written down, and the days already written down stay as they are.
 
 ## The check-in
 
@@ -70,31 +70,33 @@ python3 <skill>/scripts/mentor_log.py review --dir Mentors/year-plan --practice 
 
 With `--reading stop` nothing of the review is written down. Follow the row of the situation table, and leave the review for another day.
 
+There is one review for a date. If one is already written down for that date, the script says so and changes nothing (`FIX duplicate`). Only when the person asks to change it, run the command again with `--replace`.
+
 Then say the one change back in their words and ask which day this week it starts. That is the whole review.
 
 - Ask "what got in the way" once, and take the answer as given. No blame, no score for the week, and no view on how the week should have gone.
 - One change, not a list. If they name three, ask which one.
 - If they ask for more, offer Jack Canfield's own weekly questions from the card, one at a time, and stop when they have had enough.
 - If the change needs another person, offer once: "Is there a note you would like to send about it? You would write it and send it yourself." This tool sends nothing.
-- If the lead goal itself has changed, do not edit the plan by hand. Save the new answer to the plan's run with `mentor_run.py save`, which clears the yes, then review, show the draft and make the page again.
+- If the lead goal itself has changed, do not edit the plan by hand. Save the new lead goal to the plan's run with `mentor_run.py save`. The save clears the yes and the parts of the plan that belonged to the old goal (the obstacle, what to learn, whose help, the steps, the top three, the first step and the if-then line), and says so. Tell the person, ask those again for the new goal, then review, show the draft and make the page again.
 
 The weekly reviews are shown on the log page, newest first.
 
 ## Finish my year plan
 
-For a plan made in the short pass. Find it with `python3 <skill>/scripts/mentor_run.py list --dir Mentors/year-plan`: it is listed as a short pass with parts to finish later. Then:
+For a plan made in the short pass. Find it with `python3 <skill>/scripts/mentor_run.py list --dir Mentors/year-plan`: it is listed as a short pass with parts still to add. Then:
 
 ```
 python3 <skill>/scripts/mentor_run.py finish --run Mentors/year-plan/plan-2027.json
 ```
 
-The plan becomes the full pass, every answer is kept, and the script prints what is left to ask. Then:
+The plan becomes the full pass, every answer is kept, and the script prints what is left to ask. A question they skipped in the short pass is listed again, once. When the first step's day has passed, the script says so: ask whether it is done, then ask for the step that comes first now, its day, its done-when and a new if-then line. Then:
 
 1. Read `references/year-plan.md` and the cards files for the parts that are left.
 2. Say how much is left, honestly: "About 17 short questions, 20 to 25 minutes. Nothing you answered is asked again."
 3. Ask only for what the script listed, in the order of the full table, each with its own question and example. Say where they are as you go: "Left to finish: 4 of 17."
 4. For the parts the short pass touched: ask for two more wins and add them to the one they gave. Ask the third purpose question, then show the purpose sentence again with its words added and ask what they would change. When the ten goals are written, show the breakthrough goal as the first of them, reworded by the person as if already true, and ask before you keep it.
-5. Ask for the days off, and clear the assumption: save `{"rest_days": "...", "assumed": []}`.
+5. Ask for the days off and save them: `{"rest_days": "..."}`. If the log holds other days off, change them as "Start the log" says.
 6. The jars are asked once, and may be skipped, as in the full pass.
 7. Then the reading, the draft review, the draft and the yes again, as in the full pass. The full page replaces the short one. Keep the short page under a name with its date if they would like to.
 
@@ -102,4 +104,4 @@ If `finish` is run on a plan that is already full, it says so and changes nothin
 
 ## With no scripts
 
-Keep the count in the chat in the same words: "Days done: 2." For the weekly review, ask the three questions and give the answers back as three lines.
+A plain chat keeps nothing from one conversation to the next. The plan ends with one line that starts "Paste this tomorrow:" (`references/event-pass.md`, "With no files"). When the person pastes it, ask the three check-in questions, keep the count in the same words, "Days done: 2.", and give the line back with the day's result and the new count added, for them to paste next time. For the weekly review, ask the three questions and give the answers back as three lines.

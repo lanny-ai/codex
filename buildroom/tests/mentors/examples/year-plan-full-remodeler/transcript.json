@@ -1,5 +1,4 @@
 {
- "business": "Ridgeline Home Repair (made up)",
  "tool": "year-plan",
  "date": "2026-12-31",
  "pass": "full",
@@ -12,6 +11,14 @@
   "tax_pct": "25"
  },
  "turns": [
+  {
+   "key": "business",
+   "save": {
+    "business": "Ridgeline Home Repair (made up)"
+   },
+   "question": "What name goes at the top of your page: your business, or your own name?",
+   "answer": "Ridgeline Home Repair (made up)"
+  },
   {
    "n": 1,
    "key": "wins",

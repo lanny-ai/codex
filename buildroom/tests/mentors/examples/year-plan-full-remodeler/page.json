@@ -4,43 +4,99 @@
  "language": "en",
  "date": "2026-12-31",
  "headline": "I have two crews working and $40,000 a month in sales by October 31, 2027.",
- "lede": "My purpose: I use my patience and straight talk to teach new homeowners what to watch for and to fix it right the first time, so families are not scared of their own houses.",
+ "lede": "My purpose, from Jack Canfield's life purpose exercise: I use my patience and straight talk to teach new homeowners what to watch for and to fix it right the first time, so families are not scared of their own houses.",
  "tone": "calm",
  "figures": [
   {
-   "label": "Lead goal by",
-   "value": "October 31"
+   "label": "My goal, done by",
+   "value": "October 31, 2027"
   },
   {
-   "label": "Active goals",
-   "value": "3 of 10"
-  },
-  {
-   "label": "First step",
+   "label": "My first step",
    "value": "Thursday, January 7"
   },
   {
-   "label": "Weekly review",
+   "label": "My weekly review",
    "value": "Sunday at 7"
   }
  ],
  "picture": {
   "block": "shift",
-  "before": "What stands in the way",
-  "after": "My first step",
+  "title": "My first step, from Brian Tracy, and my if-then line",
+  "before": "My first step",
+  "after": "My if-then line",
   "rows": [
    {
-    "before": "I do not trust anyone else to quote. And cash for a second van.",
-    "after": "Thursday, January 7 at 7:00: Post the crew lead job ad. Done when: The ad is live and I have the link."
+    "before": "Thursday, January 7 at 7:00: Post the crew lead job ad. Done when: The ad is live and I have the link.",
+    "after": "If it is Thursday at 7 and my coffee is poured, then I will open the job site and post the crew lead ad before I look at my phone."
    }
   ]
  },
  "sections": [
   {
+   "block": "voices",
+   "title": "What stands in my way, from Brian Tracy's planning sheet",
+   "quotes": [
+    {
+     "words": "I do not trust anyone else to quote. And cash for a second van.",
+     "who": "What stands in the way",
+     "source": "in my words"
+    },
+    {
+     "words": "Writing a job description. Reading my profit and loss sheet.",
+     "who": "What I will learn",
+     "source": "in my words"
+    },
+    {
+     "words": "My accountant. Dave at the supply house. My wife Ana, for the Friday plan.",
+     "who": "Whose help I will ask for",
+     "source": "in my words"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Every step, in order",
+   "intro": "My top three are in bold, from Brian Tracy's Law of Three.",
+   "text": "1. **Post the crew lead job ad**\n2. **Write the quoting checklist**\n3. Price a used van\n4. Talk to the bank about a note for the van\n5. **Hire the crew lead and ride along for two weeks**"
+  },
+  {
+   "block": "text",
+   "title": "My ten goals, from Brian Tracy's ten-goal exercise",
+   "intro": "The three I am working on now are in bold. The first one leads the year.",
+   "text": "- **I have two crews working and $40,000 a month in sales by October 31, 2027.**\n- I take home $9,000 a month by June 30, 2027.\n- **I take every other Friday off from March 5, 2027.**\n- **I walk 30 minutes five days a week from January 4, 2027.**\n- I eat dinner at home four nights a week from February 1, 2027.\n- I hand every quote under $5,000 to my crew lead by May 31, 2027.\n- I send every invoice the day the job ends from January 11, 2027.\n- I finish one free repair a quarter for a neighbor who cannot pay, the first by March 31, 2027.\n- I own a second van, paid for in cash or on a note under $400 a month, by April 30, 2027.\n- I read my profit and loss sheet with my accountant every month from February 10, 2027."
+  },
+  {
+   "block": "voices",
+   "title": "My day and my week",
+   "quotes": [
+    {
+     "words": "6:30 to 8:30, before the phones start",
+     "who": "My clearest hours, for the hardest task first",
+     "source": "from Brian Tracy's Eat That Frog!"
+    },
+    {
+     "words": "Sunday at 7 in the evening, at the kitchen table",
+     "who": "My weekly review",
+     "source": "from Jack Canfield's Weekly Planning Power Hour"
+    },
+    {
+     "words": "Saturday and Sunday",
+     "who": "My days off",
+     "source": "in my words"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Five small actions a day, from Jack Canfield's Rule of Five",
+   "text": "- Call Dave about who is looking for work\n- Draft the ad\n- Ask Maria who she knows\n- Price one van online\n- Block Thursday at 7 on the calendar"
+  },
+  {
    "block": "table",
-   "title": "Where I am now",
+   "title": "Last year, from Jack Canfield's worksheet and Brian Tracy's two review questions",
    "columns": [
-    "What went right last year",
+    "What went right",
     "What I would do differently"
    ],
    "rows": [
@@ -56,12 +112,11 @@
      "I paid off the white van in October.",
      "Send the invoice the same day the job ends."
     ]
-   ],
-   "note": "Jack Canfield: count the wins I already have. Brian Tracy: what would I do differently."
+   ]
   },
   {
    "block": "table",
-   "title": "What I want this year",
+   "title": "What I want in each area, from Jack Canfield's Vision Exercise",
    "columns": [
     "Area",
     "What I want"
@@ -91,131 +146,56 @@
      "Making a Difference",
      "One free repair a quarter for a neighbor who cannot pay"
     ]
-   ],
-   "note": "The areas on Jack Canfield's vision worksheet. My breakthrough goal, in his form: I will have two crews working and $40,000 a month in sales by October 31, 2027."
+   ]
   },
   {
    "block": "table",
-   "title": "My ten goals",
+   "title": "My money jars, each month, from T. Harv Eker's jars",
+   "intro": "From my own figure of $7,500 a month before tax. My tax jar comes out first: 25 percent, $1,875. The rest, $5,625, is split.",
    "columns": [
-    "Goal",
-    "Now"
+    "Jar",
+    "Share",
+    "Each month"
    ],
    "rows": [
     [
-     "I have two crews working and $40,000 a month in sales by October 31, 2027.",
-     "Lead goal"
+     "Necessities",
+     "55 percent",
+     "$3,096"
     ],
     [
-     "I take every other Friday off from March 5, 2027.",
-     "Active"
+     "Financial Freedom Account",
+     "10 percent",
+     "$562"
     ],
     [
-     "I walk 30 minutes five days a week from January 4, 2027.",
-     "Active"
+     "Long Term Savings for Spending",
+     "10 percent",
+     "$562"
     ],
     [
-     "I take home $9,000 a month by June 30, 2027.",
-     "Written, waiting"
+     "Education",
+     "10 percent",
+     "$562"
     ],
     [
-     "I eat dinner at home four nights a week from February 1, 2027.",
-     "Written, waiting"
+     "Play",
+     "10 percent",
+     "$562"
     ],
     [
-     "I hand every quote under $5,000 to my crew lead by May 31, 2027.",
-     "Written, waiting"
-    ],
-    [
-     "I send every invoice the day the job ends from January 11, 2027.",
-     "Written, waiting"
-    ],
-    [
-     "I finish one free repair a quarter for a neighbor who cannot pay, the first by March 31, 2027.",
-     "Written, waiting"
-    ],
-    [
-     "I own a second van, paid for in cash or on a note under $400 a month, by April 30, 2027.",
-     "Written, waiting"
-    ],
-    [
-     "I read my profit and loss sheet with my accountant every month from February 10, 2027.",
-     "Written, waiting"
+     "Give",
+     "5 percent",
+     "$281"
     ]
    ],
-   "note": "Brian Tracy's ten-goal exercise, each written as if already true. At most three active is this tool's own structure."
-  },
-  {
-   "block": "table",
-   "title": "The plan for my lead goal",
-   "columns": [
-    "Part",
-    "In my words"
-   ],
-   "rows": [
-    [
-     "Skills",
-     "Writing a job description. Reading my profit and loss sheet."
-    ],
-    [
-     "People",
-     "My accountant. Dave at the supply house. My wife Ana, for the Friday plan."
-    ],
-    [
-     "Steps",
-     "1. Post the crew lead job ad. 2. Write the quoting checklist. 3. Price a used van. 4. Talk to the bank about a note for the van. 5. Hire the crew lead and ride along for two weeks."
-    ],
-    [
-     "Top three",
-     "Post the crew lead job ad. Write the quoting checklist. Hire the crew lead and ride along for two weeks."
-    ]
-   ],
-   "note": "Brian Tracy's planning sheet for the major goal, and his Law of Three for the steps that matter most."
-  },
-  {
-   "block": "text",
-   "title": "My money jars, each month",
-   "intro": "From my own figure of $7,500 a month before tax. The tax jar comes first: $1,875 (25 percent, my accountant's number).",
-   "text": "Necessities (55 percent) **$3,096**; Financial Freedom Account (10 percent) **$562**; Long Term Savings for Spending (10 percent) **$562**; Education (10 percent) **$562**; Play (10 percent) **$562**; Give (5 percent) **$281**.",
    "note": "T. Harv Eker's six jars. The percentages are his guideline, shown as his example. Money numbers come only from you. This is not investment, tax or legal advice. For those questions, talk to a licensed professional."
-  },
-  {
-   "block": "table",
-   "title": "My daily practice",
-   "columns": [
-    "Part",
-    "In my words"
-   ],
-   "rows": [
-    [
-     "Best hours",
-     "6:30 to 8:30, before the phones start"
-    ],
-    [
-     "First five",
-     "Call Dave about who is looking for work. Draft the ad. Ask Maria who she knows. Price one van online. Block Thursday at 7 on the calendar."
-    ],
-    [
-     "Days off",
-     "Saturday and Sunday"
-    ],
-    [
-     "Review",
-     "Sunday at 7 in the evening, at the kitchen table"
-    ]
-   ],
-   "note": "Brian Tracy: the hardest important task first, planned the day before, here in my own clearest hours. Jack Canfield: the Rule of 5 and the weekly review."
-  },
-  {
-   "block": "text",
-   "title": "My if-then line",
-   "text": "**If it is Thursday at 7 and my coffee is poured, then I will open the job site and post the crew lead ad before I look at my phone.**"
   },
   {
    "block": "text",
    "title": "Where this comes from",
-   "text": "- Jack Canfield, 10-Day Transformation, Worksheet 2, Acknowledge Your Positive Past\n- Brian Tracy, live talks (2024 to 2025), the two review questions\n- Jack Canfield, Your Extraordinary Life Program, Module 1 workbook, What's your life purpose?\n- Jack Canfield, 10-Day Transformation, Worksheet 4, The Vision Exercise\n- Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, 101 goals\n- Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, the breakthrough goal\n- Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, and 10-Day Transformation, Worksheet 5, Decide What You Want\n- Brian Tracy, business seminar recording and live talks (2024 to 2025), the ten-goal exercise\n- Brian Tracy, business seminar recording and live talks (2024 to 2025), the major definite purpose\n- Brian Tracy, business seminar recording, planning sheet for the major goal\n- Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three\n- Brian Tracy, business seminar recording and One-Day MBA audio program\n- T. Harv Eker, Wealth Builder course, Intro to the Jars (Video 1)\n- T. Harv Eker, Wealth Builder course, Financial Freedom Account (FFA) Jar\n- T. Harv Eker, Wealth Builder course, Give Jar\n- Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!\n- Brian Tracy, live talks (2024 to 2025), plan every day in advance\n- Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, the Rule of Five\n- Jack Canfield, Your Extraordinary Life Program, Module 5 and Module 6 workbooks, Weekly Planning Power Hour\n\nThe look back at last year, the three active goals, my own clearest hours, the days off and the if-then line are this tool's own structure, from published research. No mentor is credited for them.\n\nLines in my words: the headline, my purpose and every answer in the tables. The headings, notes and credits are the tool's."
+   "text": "- Jack Canfield: 10-Day Transformation and Your Extraordinary Life Program.\n- Brian Tracy: live talks (2024 to 2025), business seminar recording, One-Day MBA audio program and his book Eat That Frog!\n- T. Harv Eker: Wealth Builder course.\n\nMy own clearest hours, the days off, the three active goals and the if-then line are this tool's own structure, from published research. No mentor is credited for them."
   }
  ],
- "foot": "A made-up business, used as a worked example. Next: Frog of the Day for tomorrow's hardest important task. Taught in full in Jack Canfield's Your Extraordinary Life Program, Brian Tracy's One-Day MBA and T. Harv Eker's Wealth Builder jars series."
+ "foot": "Lines in my words: everything but the headings and the credits. A made-up business, used as a worked example. Next: say \"check in on my year plan\" tomorrow."
 }
