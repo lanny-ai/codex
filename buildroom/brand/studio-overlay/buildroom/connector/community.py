@@ -5,6 +5,9 @@ Standard library only. It reads billing.json and changes no one's Studio access.
     COMMUNITY_IN_HOOK   the address of the automation that lets someone in. Keep it private, like a password: whoever has it can use it.
     COMMUNITY_OUT_HOOK  the address of the automation that takes someone out. The same goes for it.
     REFUND_CONTACT      the email address a buyer writes to for their money back. The guarantee shows on the plans page only with it.
+    COMMUNITY_TEST      for setting up: a made-up buyer, as "name@example.com 600 240". It works before COMMUNITY_URL is set, so nothing
+                        shows to anyone. The server tells the automations "in" and "out" at once (the samples they ask for), then "in" after
+                        600 seconds and "out" 240 seconds later, and stops. Only an example.com address works. Take it away afterwards.
 
 Off unless the first three are set. Nobody presses anything: the server works out who should be in, and tells the two automations only about
 people whose answer changed. What it told them is kept in billing.json ("door"), so a restart sends nothing twice, a message that did not get
@@ -132,7 +135,24 @@ class Door:
         """A payment event came in: look now. Never holds up the answer to Stripe."""
         self.wake.set()
 
+    def rehearse(self, sleep=time.sleep):
+        """Send a made-up buyer through the automations that are set, so they can be set up and seen working before any buyer depends on them."""
+        m = re.fullmatch(r"([a-z0-9.+-]{1,40}@example\.com) (\d{1,4}) (\d{1,4})", setting("COMMUNITY_TEST"))
+        if not m or setting("COMMUNITY_URL"):
+            return 0
+        sent = 0
+        for pause, want in ((2, "in"), (2, "out"), (int(m[2]), "in"), (int(m[3]), "out")):
+            sleep(pause)
+            url = link("COMMUNITY_IN_HOOK" if want == "in" else "COMMUNITY_OUT_HOOK")
+            if url:
+                ok = self.send(url, {"email": m[1], "first_name": "Pat", "last_name": "Testbuyer", "access": want})
+                print("community " + json.dumps({"at": now_iso(), "test": want, "told": bool(ok)}), flush=True)
+                sent += 1
+        return sent
+
     def start(self):
+        if setting("COMMUNITY_TEST"):
+            threading.Thread(target=self.rehearse, daemon=True).start()
         if on() and not self.thread:
             self.wake.set()                                       # everyone who paid before this was on
             self.thread = threading.Thread(target=self._run, daemon=True)

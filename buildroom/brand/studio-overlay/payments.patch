@@ -649,7 +649,7 @@ index 25db27b..6ed038d 100644
      ThreadingHTTPServer.request_queue_size = 128
      httpd = ThreadingHTTPServer((a.host, a.port), make_handler(app))
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index 73738bc..caa5c90 100644
+index 73738bc..efdff8e 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -1425,6 +1425,11 @@ console.log(JSON.stringify(out));await b.close();})();
@@ -664,7 +664,7 @@ index 73738bc..caa5c90 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -1887,18 +1892,853 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1887,18 +1892,861 @@ console.log(JSON.stringify(out));await b.close();})();
                  else:
                      os.environ[k] = v
  
@@ -1241,7 +1241,7 @@ index 73738bc..caa5c90 100644
 +            # ---- the private community follows the payment (community.py) ---------------------
 +            import community
 +            from datetime import datetime as _dt, timezone as _tz
-+            ckeys = ("COMMUNITY_URL", "COMMUNITY_IN_HOOK", "COMMUNITY_OUT_HOOK", "REFUND_CONTACT", "BONUS_SKUS", "BONUS_PRICES", "BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL", "BUILDROOM_GHL_OFFER_URL", "BUILDROOM_EVENT_FILE_URL",
++            ckeys = ("COMMUNITY_TEST", "COMMUNITY_URL", "COMMUNITY_IN_HOOK", "COMMUNITY_OUT_HOOK", "REFUND_CONTACT", "BONUS_SKUS", "BONUS_PRICES", "BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL", "BUILDROOM_GHL_OFFER_URL", "BUILDROOM_EVENT_FILE_URL",
 +                     "BUILDROOM_BILLING_MODE", "BUILDROOM_BILLING_PROVISION", "BUILDROOM_CHECKOUT_SKUS")
 +            ckeep = {k: os.environ.get(k) for k in ckeys}
 +            try:
@@ -1337,6 +1337,14 @@ index 73738bc..caa5c90 100644
 +                community.before_start = real_before
 +                edge = _dt(2027, 1, 11, 8, tzinfo=_tz.utc)
 +                check("community: the waiting ends at midnight Pacific on January 11", community.before_start(edge - timedelta(seconds=1)) and not community.before_start(edge))
++                n, naps = len(told), []
++                os.environ["COMMUNITY_TEST"] = "pat@example.com 600 240"
++                check("community: with the community on, a made-up buyer is never sent", door.rehearse(naps.append) == 0 and len(told) == n)
++                os.environ.pop("COMMUNITY_URL")
++                check("community: before it is on, one made-up buyer goes in, out, in and out, then it stops", door.rehearse(naps.append) == 4 and naps == [2, 2, 600, 240]
++                      and [u for u, _ in told[n:]] == ["in", "out", "in", "out"] and {b["email"] for _, b in told[n:]} == {"pat@example.com"} and door.sync() == (0, 0))
++                os.environ["COMMUNITY_TEST"] = "someone@real-person.test 600 240"
++                check("community: a real address is never used for that", door.rehearse(naps.append) == 0)
 +            finally:
 +                for k, v in ckeep.items():
 +                    if v is None:
