@@ -1,5 +1,7 @@
 {
- "version": 2,
+ "version": 3,
+ "scripts": "1.1",
+ "lang": "en",
  "skill": "brian-tracy",
  "tool": "audit",
  "title": "Zero-Based Audit",
@@ -283,5 +285,34 @@
   "Monday 2027-01-11": "2027-01-11",
   "Wednesday 2027-01-13": "2027-01-13"
  },
- "draft_review_date": "2027-01-06"
+ "draft_review_date": "2027-01-06",
+ "protected_review": {
+  "date": "2027-01-06",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Email Priya at the visitor guide to cancel before the spring issue",
+    "answer": "no",
+    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "If it is Monday at 8 and I have just unlocked the studio, then I will email Priya before I load the kiln.",
+    "answer": "no",
+    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+   },
+   {
+    "where": "steps 1",
+    "words": "Email Priya at the visitor guide to cancel before the spring issue",
+    "answer": "no",
+    "because": "it is an ordinary business step, and it decides nothing on a protected matter"
+   },
+   {
+    "where": "steps 2",
+    "words": "Ask Lakeshore Couriers for a price on a Friday run",
+    "answer": "no",
+    "because": "it is an ordinary business step, and it decides nothing on a protected matter"
+   }
+  ]
+ }
 }

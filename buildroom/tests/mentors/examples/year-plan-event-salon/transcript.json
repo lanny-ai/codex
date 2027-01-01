@@ -13,13 +13,13 @@
    "save": {
     "business": "Copper Comb Salon (made up)"
    },
-   "question": "What name goes at the top of your page: your business, or your own name?",
+   "question": "What name goes at the top of your plan: your business, or your own name?",
    "answer": "Copper Comb Salon (made up)"
   },
   {
    "n": 1,
    "key": "wins",
-   "question": "What is one thing that went right for you last year? A small one counts.",
+   "question": "What is one thing that went right for you last year?",
    "answer": "I raised my color prices in September and lost only two clients.",
    "save": {
     "wins": [
@@ -30,7 +30,7 @@
   {
    "n": 2,
    "key": "qualities",
-   "question": "Which two of your own qualities do you most enjoy expressing?",
+   "question": "Which two of your own qualities do you most enjoy showing?",
    "answer": "I listen, and I am honest about what will suit someone.",
    "save": {
     "qualities": "I listen, and I am honest about what will suit someone."
@@ -48,7 +48,7 @@
   {
    "n": 4,
    "key": "breakthrough",
-   "question": "Which one goal, if you reached it, would move the most other things forward this year? Say it in one sentence that starts \"I will\", with how much and by when.",
+   "question": "Which one goal, if you reached it, would move the most other things forward this year?",
    "answer": "I will have a second stylist renting my empty chair for $900 a month by April 30, 2027.",
    "save": {
     "breakthrough": "I will have a second stylist renting my empty chair for $900 a month by April 30, 2027."
@@ -57,7 +57,7 @@
   {
    "n": 5,
    "key": "obstacle",
-   "question": "What is the biggest thing standing between you and that goal, including the one inside you?",
+   "question": "What is the biggest thing standing between you and that goal?",
    "answer": "I am afraid a second stylist will walk off with my clients, so I keep putting off the ad.",
    "save": {
     "obstacle": "I am afraid a second stylist will walk off with my clients, so I keep putting off the ad."
@@ -102,7 +102,7 @@
   {
    "n": 9,
    "key": "if_then",
-   "question": "Here is an if-then line built from your words. Will you type it once, changing anything you like?",
+   "question": "Here is your if-then line, built from your words. Is it right as it is, or what would you change?",
    "answer": "If it is Tuesday at 8:15 and the shop is still empty, then I will sit in my own chair and write the ad before my first client walks in.",
    "save": {
     "if_then": "If it is Tuesday at 8:15 and the shop is still empty, then I will sit in my own chair and write the ad before my first client walks in."
@@ -129,7 +129,7 @@
   {
    "n": 12,
    "key": "reviewed",
-   "question": "Here is your page in words. What is wrong or does not sound like you? If nothing is, say yes.",
+   "question": "Here is your plan in words. Is anything wrong, or not how you would say it?",
    "answer": "Yes.",
    "save": {
     "reviewed": true

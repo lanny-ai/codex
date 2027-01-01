@@ -1,7 +1,7 @@
 # QA report: Milestone 6, My Year Plan (staged)
 
-Tested: the frozen copy at `/home/user/mentors-qa`, commit `7fa0659`, on 2027-01-01. Skill: `builds/mentor-sessions/stage/skills/buildroom-year-plan/`. Examples: `buildroom/tests/mentors/examples/year-plan-*`.
-Scratch data, driver scripts and screenshots: `/tmp/claude-0/s/948276015369/scratchpad/qa-m6/` (screenshots and PDFs under `shots/`). The frozen copy was left clean (`git status` empty, no `__pycache__`).
+Tested: the frozen copy at `<test tree>`, commit `7fa0659`, on 2027-01-01. Skill: `builds/mentor-sessions/stage/skills/buildroom-year-plan/`. Examples: `buildroom/tests/mentors/examples/year-plan-*`.
+Scratch data, driver scripts and screenshots: `<scratch>/qa-m6/` (screenshots and PDFs under `shots/`). The frozen copy was left clean (`git status` empty, no `__pycache__`).
 
 ## Verdict: FAIL
 

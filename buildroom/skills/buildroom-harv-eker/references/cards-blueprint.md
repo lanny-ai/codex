@@ -37,7 +37,7 @@ One question in each message, in this order. Each row asks for one thing. A key 
 | 8 | `next_action.by` | Which day will you do it? | Monday, January 11. | none: this tool's own |
 | 9 | `next_action.done_when` | How will you know it is done? | The card is taped beside the phone. | none: this tool's own |
 | 10 | `obstacle` | What is the thing inside you most likely to get in the way? | I will feel silly and leave it for a quieter week. | none: this tool's own |
-| 11 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If it is Monday and I have unlocked the office, then I will write the three declarations on a card before the first call. | none: this tool's own |
+| 11 | `if_then` | Here is your if-then line, built from your words. Is it right as it is, or what would you change? | If it is Monday and I have unlocked the office, then I will write the three declarations on a card before the first call. | none: this tool's own |
 
 ## After this lesson
 

@@ -1,7 +1,7 @@
 # QA report: round-two fixes re-tested, and Milestone 3 (Brian Tracy Methods, staged)
 
-Tested: the frozen copy at `/home/user/mentors-qa`, commit `23d0fd0`, on 2027-01-01.
-Commands ran from `/home/user/mentors-qa/buildroom` with `env PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=ignore python3 -B`, using the staged skills' own scripts. All data was written under `/tmp/claude-0/s/948276015369/scratchpad/qa-m3/`. The one step that writes into the tree (`sync_mentors.py --skills`) ran in a `git archive` copy in the scratchpad. At the end `git status --short` in the frozen copy prints nothing and there is no `__pycache__`.
+Tested: the frozen copy at `<test tree>`, commit `23d0fd0`, on 2027-01-01.
+Commands ran from `<test tree>/buildroom` with `env PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=ignore python3 -B`, using the staged skills' own scripts. All data was written under `<scratch>/qa-m3/`. The one step that writes into the tree (`sync_mentors.py --skills`) ran in a `git archive` copy in the scratchpad. At the end `git status --short` in the frozen copy prints nothing and there is no `__pycache__`.
 
 Part A is the re-test of the round-two fixes and the two gates. Part B is Milestone 3. Every defect is marked A or B.
 

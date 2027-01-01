@@ -5,7 +5,7 @@
     python3 shared/mentors/sync_mentors.py --check         change nothing; stop with an error naming each file that differs
     python3 shared/mentors/sync_mentors.py --skills DIR    work on another skills folder (a staging folder, or a test's copy)
 
-shared/mentors is the one source. The scripts and mentor-rules.md are copied whole. A card file in a tool (references/cards-*.md)
+shared/mentors is the one source. The scripts, mentor-rules.md and spanish.md are copied whole. A card file in a tool (references/cards-*.md)
 keeps its own text, and the cards between its two marker lines are written from shared/mentors/cards in the order CARD_FILES gives:
     <!-- BEGIN cards -->
     <!-- END cards -->
@@ -21,7 +21,8 @@ sys.path.insert(0, str(SRC))
 import mentor_cards  # noqa: E402
 
 SKILLS = ["buildroom-year-plan", "buildroom-brian-tracy", "buildroom-jack-canfield", "buildroom-harv-eker"]
-SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_log.py", "mentor_run.py"]
+SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_guard.py", "mentor_log.py", "mentor_run.py"]
+RULES = ["mentor-rules.md", "spanish.md"]  # copied whole into each tool's references
 START, END = "<!-- BEGIN cards -->", "<!-- END cards -->"
 # skill: {card file in references/: [card ids, in order]}. Each tool's rows are added in the milestone that builds the tool.
 CARD_FILES = {
@@ -76,7 +77,7 @@ def sync(skills, check=False, cards=None, card_files=None):
     for s in SKILLS:
         if not (skills / s).is_dir():
             continue
-        for a, b in [(SRC / f, skills / s / "scripts" / f) for f in SCRIPTS] + [(SRC / "mentor-rules.md", skills / s / "references" / "mentor-rules.md")]:
+        for a, b in [(SRC / f, skills / s / "scripts" / f) for f in SCRIPTS] + [(SRC / f, skills / s / "references" / f) for f in RULES]:
             if not b.is_file() or b.read_bytes() != a.read_bytes():
                 stale.append(b)
                 if not check:
@@ -95,7 +96,10 @@ def sync(skills, check=False, cards=None, card_files=None):
 
 
 def main(argv):
-    skills = Path(argv[argv.index("--skills") + 1]) if "--skills" in argv else BASE / "skills"
+    rest = [a for a in argv if a != "--check"]
+    if rest and (rest[0] != "--skills" or len(rest) != 2 or not Path(rest[1]).is_dir()):  # a plain line, never a traceback
+        raise SystemExit("ERROR --skills needs a folder that is there, and nothing else is understood. Run: python3 shared/mentors/sync_mentors.py [--check] [--skills DIR]")
+    skills = Path(rest[1]) if rest else BASE / "skills"
     stale = sync(skills, "--check" in argv)
     if "--check" in argv and stale:
         raise SystemExit("ERROR these differ from shared/mentors: " + ", ".join(str(p) for p in stale) + ". Run: python3 shared/mentors/sync_mentors.py")

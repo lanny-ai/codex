@@ -37,12 +37,12 @@ One question in each message, in this order. Each row asks for one thing. A key 
 | 10 | `next_action.by` | Which day will you do it? | Thursday, January 14. | none: this tool's own |
 | 11 | `next_action.done_when` | How will you know it is done? | The page is saved as a PDF and I have read it aloud once. | none: this tool's own |
 | 12 | `obstacle` | What is the thing inside you most likely to get in the way? | I will decide the prices are too high and rewrite them again. | none: this tool's own |
-| 13 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If it is Thursday at 2 and the weekly reports are sent, then I will open the offer page and finish it before I check email. | none: this tool's own |
+| 13 | `if_then` | Here is your if-then line, built from your words. Is it right as it is, or what would you change? | If it is Thursday at 2 and the weekly reports are sent, then I will open the offer page and finish it before I check email. | none: this tool's own |
 
 ## After this lesson
 
 - Next lesson to offer: Market my offer (`marketing`).
-- Goes deeper in: MDBS and SOMT. Say it once, in one plain sentence: "This lesson draws on MDBS and SOMT." Give the name as it is written here. Name no price and add no sales words.
+- Goes deeper in: not named. Say nothing about a course, and leave it off the page.
 
 ## The three cards
 

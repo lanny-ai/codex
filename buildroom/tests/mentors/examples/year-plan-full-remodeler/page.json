@@ -12,7 +12,7 @@
    "value": "October 31, 2027"
   },
   {
-   "label": "My first step",
+   "label": "I start on",
    "value": "Thursday, January 7"
   },
   {
@@ -22,7 +22,7 @@
  ],
  "picture": {
   "block": "shift",
-  "title": "My first step, from Brian Tracy, and my if-then line",
+  "title": "My first step, and my if-then line: when and where I will do it",
   "before": "My first step",
   "after": "My if-then line",
   "rows": [
@@ -35,11 +35,12 @@
  "sections": [
   {
    "block": "voices",
-   "title": "What stands in my way, from Brian Tracy's planning sheet",
+   "title": "What stands in my way",
+   "intro": "From Brian Tracy's planning sheet.",
    "quotes": [
     {
      "words": "I do not trust anyone else to quote. And cash for a second van.",
-     "who": "What stands in the way",
+     "who": "What stands in my way",
      "source": "in my words"
     },
     {
@@ -57,13 +58,13 @@
   {
    "block": "text",
    "title": "Every step, in order",
-   "intro": "My top three are in bold, from Brian Tracy's Law of Three.",
+   "intro": "My top three are in bold, from Brian Tracy's Law of Three: his rule that three of the steps do most of the work.",
    "text": "1. **Post the crew lead job ad**\n2. **Write the quoting checklist**\n3. Price a used van\n4. Talk to the bank about a note for the van\n5. **Hire the crew lead and ride along for two weeks**"
   },
   {
    "block": "text",
-   "title": "My ten goals, from Brian Tracy's ten-goal exercise",
-   "intro": "The three I am working on now are in bold. The first one leads the year.",
+   "title": "My ten goals",
+   "intro": "From Brian Tracy's ten-goal exercise. The three I am working on now are in bold. The first one leads the year.",
    "text": "- **I have two crews working and $40,000 a month in sales by October 31, 2027.**\n- I take home $9,000 a month by June 30, 2027.\n- **I take every other Friday off from March 5, 2027.**\n- **I walk 30 minutes five days a week from January 4, 2027.**\n- I eat dinner at home four nights a week from February 1, 2027.\n- I hand every quote under $5,000 to my crew lead by May 31, 2027.\n- I send every invoice the day the job ends from January 11, 2027.\n- I finish one free repair a quarter for a neighbor who cannot pay, the first by March 31, 2027.\n- I own a second van, paid for in cash or on a note under $400 a month, by April 30, 2027.\n- I read my profit and loss sheet with my accountant every month from February 10, 2027."
   },
   {
@@ -89,12 +90,14 @@
   },
   {
    "block": "text",
-   "title": "Five small actions a day, from Jack Canfield's Rule of Five",
+   "title": "Five small actions a day",
+   "intro": "From Jack Canfield's Rule of Five.",
    "text": "- Call Dave about who is looking for work\n- Draft the ad\n- Ask Maria who she knows\n- Price one van online\n- Block Thursday at 7 on the calendar"
   },
   {
    "block": "table",
-   "title": "Last year, from Jack Canfield's worksheet and Brian Tracy's two review questions",
+   "title": "Last year",
+   "intro": "From Jack Canfield's worksheet and Brian Tracy's two review questions.",
    "columns": [
     "What went right",
     "What I would do differently"
@@ -116,7 +119,8 @@
   },
   {
    "block": "table",
-   "title": "What I want in each area, from Jack Canfield's Vision Exercise",
+   "title": "What I want in each area",
+   "intro": "From Jack Canfield's Vision Exercise.",
    "columns": [
     "Area",
     "What I want"
@@ -150,7 +154,7 @@
   },
   {
    "block": "table",
-   "title": "My money jars, each month, from T. Harv Eker's jars",
+   "title": "My money jars, each month",
    "intro": "From my own figure of $7,500 a month before tax. My tax jar comes out first: 25 percent, $1,875. The rest, $5,625, is split.",
    "columns": [
     "Jar",
@@ -197,5 +201,5 @@
    "text": "- Jack Canfield: 10-Day Transformation and Your Extraordinary Life Program.\n- Brian Tracy: live talks (2024 to 2025), business seminar recording, One-Day MBA audio program and his book Eat That Frog!\n- T. Harv Eker: Wealth Builder course.\n\nMy own clearest hours, the days off, the three active goals and the if-then line are this tool's own structure, from published research. No mentor is credited for them."
   }
  ],
- "foot": "Lines in my words: everything but the headings and the credits. A made-up business, used as a worked example. Next: say \"check in on my year plan\" tomorrow."
+ "foot": "Everything here is in my own words except the headings and the sources. Next: say \"check in on my year plan\" tomorrow."
 }

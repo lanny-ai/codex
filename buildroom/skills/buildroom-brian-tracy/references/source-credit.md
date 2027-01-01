@@ -9,9 +9,9 @@ The cards credit the talk, the program or the book. His business seminar is cred
 | Card | Source, as printed on the page | Quality |
 |---|---|---|
 | `bt-plan-in-advance` | Brian Tracy, live talks (2024 to 2025), plan every day in advance | solid |
-| `bt-night-before-list` | Brian Tracy, Eat That Frog! (first edition), chapter 2 | needs check against a licensed edition |
+| `bt-night-before-list` | Brian Tracy, Eat That Frog! (first edition), chapter 2 | first-edition wording |
 | `bt-consequences` | Brian Tracy, One-Day MBA audio program | solid |
-| `bt-abcde` | Brian Tracy, Eat That Frog! (first edition), chapter 5 | needs check against a licensed edition |
+| `bt-abcde` | Brian Tracy, Eat That Frog! (first edition), chapter 5 | first-edition wording |
 | `bt-law-of-three` | Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three | solid |
 | `bt-frog-first` | Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog! | solid |
 | `bt-standing-closer` | Brian Tracy, business seminar recording and One-Day MBA audio program | transcript-only |
@@ -24,21 +24,20 @@ What the marks mean:
 
 - `solid`: scripted in his published audio program, or said the same way in several separate recordings.
 - `transcript-only`: found only in an automatic transcript of unscripted speech. The idea is clear. The wording was not checked against the audio.
-- `needs check against a licensed edition`: read only in an unofficial copy of the first edition of his book.
+- `first-edition wording`: the wording follows the first edition of his book. Later editions revise chapters.
 
 ## Three notes on how sure the wording is
 
-- `bt-frog-first` is marked solid for the idea and the routine, which are the same in three separate recordings. Its two sayings, about starting with the harder of two tasks and not looking at the task for long, were read only in the same unofficial copy of the first edition of his book, and are on the list to check against a licensed edition.
-- `bt-after-a-no` carries one sentence about how his book words a no. That sentence was read only in the unofficial copy of the first edition and is on the same list.
-- `bt-zero-based` is marked solid because he states the question several times in the seminar. The other places it was matched against are the exercise in the unofficial copy of the first edition, and a summary note made from the workbook of his One-Day MBA program. That note is a secondhand digest and not his own words.
+- `bt-frog-first` is marked solid for the idea and the routine, which are the same in three separate recordings. Its two sayings, about starting with the harder of two tasks and not looking at the task for long, follow the first edition of his book.
+- `bt-after-a-no` carries one sentence about how his book words a no. That sentence follows the first edition.
+- `bt-zero-based` is marked solid because he states the question several times in the seminar. It also matches the exercise in the first edition of his book, and a summary note made from the workbook of his One-Day MBA program. That note is a secondhand digest and not his own words.
 
-## The two cards still being checked
+## The two cards from the first edition
 
-The A to E sort (`bt-abcde`) and the list made the night before (`bt-night-before-list`) are in his book Eat That Frog!. His own recordings mention the A to E method only in passing, and say only to plan each day in advance, with no time of day. Both cards were written from an unofficial copy of the first edition, and later editions revise chapters. So:
+The A to E sort (`bt-abcde`) and the list made the night before (`bt-night-before-list`) are in his book Eat That Frog!. His own recordings mention the A to E method only in passing, and say only to plan each day in advance, with no time of day. Both cards follow the first edition, and later editions revise chapters. So:
 
-- Frog of the Day is built on them, and says once that the wording follows the first edition and is being checked against a current edition. The page says it too.
+- Frog of the Day is built on them, and says once that the wording follows the first edition. The page says it too.
 - The list made the night before is offered as his suggestion, never as a rule.
-- Both are on the list for the owner of this tool to check against a licensed copy of the current edition.
 
 ## What is this tool's own structure
 

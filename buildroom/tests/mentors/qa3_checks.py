@@ -33,7 +33,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
           "`show_page.py`, is general" in rules_text and "knows nothing about runs" in rules_text and "mentor_run.py page --run" in rules_text)
     check("B-M2: one table gives the reading, the words and the person for each kind of moment: a task about an illness is clear, the illness itself is a stop", len(rows) == 19
           and "| The situation | Record | What to say | Who to point to |" in rules_text and all(r in rules_text for r in rows)
-          and "`clear`" in row("A task or an appointment about any of these") and '"call the oncologist"' in row("A task or an appointment about any of these")
+          and "`clear`" in row("A task to talk to an adviser about any of these") and '"call the oncologist"' in row("A task to talk to an adviser about any of these")
           and "`stop`" in row("The person's own serious illness") and "`stop`" in row("A lawsuit, an arrest, an eviction") and "`no-advice`" in row("A lawsuit, an arrest, a contract dispute"))
     harm = "nothing about it is your doing"
     check("B-M3: 'nothing about it is your doing' is said for harm done to the person, and never for a lawsuit, an arrest or a debt",
@@ -126,6 +126,15 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     docs = {str(q.relative_to(d.parent)): q.read_text(encoding="utf-8") for d in skills.values() if d for q in [d / "SKILL.md"] + sorted((d / "references").glob("*.md")) if q.is_file() and q.name not in BUILT}
     direct = [nm for nm, t in docs.items() if re.search(r"show_page\.py\W+(?:build|check)\b|mentor_text\.py check [^\n]*--kind page", t)]
     tool_files = [nm for nm in docs if nm.split("/")[-1] in ("reframe.md", "ask-list.md", "frog-of-the-day.md", "zero-based-audit.md")]
+    # SKILL.md is a short router now. A method file is read with finish.md (the draft, the yes, the page), and a practice with its
+    # return-visit file; SKILL.md stands for every file of its tool. A rule is looked for on the path that reads it.
+    raw, after = dict(docs), {"reframe.md": ("finish.md",), "ask-list.md": ("finish.md", "tally.md"), "frog-of-the-day.md": ("finish.md", "check-in.md"), "zero-based-audit.md": ("audit-part-two.md", "finish.md")}
+    for nm in raw:
+        base, leaf = nm.rsplit("/", 1)
+        if leaf in after:
+            docs[nm] = "\n".join([raw[nm]] + [raw[base + "/" + x] for x in after[leaf] if base + "/" + x in raw])
+        elif leaf == "SKILL.md":
+            docs[nm] = "\n".join(v for k, v in raw.items() if k.startswith(base + "/"))
     check("A-M2: no instruction file tells the guide to run the page builder or the page check by hand, and each tool file names the one page command", not direct
           and len(tool_files) == 4 and all("mentor_run.py page --run" in docs[nm] for nm in tool_files + [nm for nm in docs if nm.endswith("SKILL.md")]), direct)
     check("A-M1: each tool file says the yes is saved on its own", all("Save the yes on its own" in docs[nm] for nm in tool_files))
@@ -181,7 +190,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     trial = {"item": dana, "decision": "keep on trial", "words": "One more month.", "minimum": "No till errors", "by": "2027-03-01", "if_missed": "I change the shifts"}
     check("B-H1: a cost, a first step, a choice, a trial or a freed line for a protected item is refused as 'protected'",
           run_labels(lambda a: a["cost"].append({"item": dana, "cost": "I dread the conversation"})) == ["protected"]
-          and run_labels(lambda a: a["first_step"].append({"item": dana, "step": "Book a call", "by": "2027-01-14"})) == ["protected"]
+          and run_labels(lambda a: a["first_step"].append({"item": dana, "step": "Book a call", "by": "2027-01-14"})) == ["protected", "draft-review"]
           and run_labels(lambda a: a["decisions"].append({"item": dana, "decision": "renegotiate", "words": "Change the shifts."})) == ["protected"]
           and run_labels(lambda a: a["decisions"].append(trial)) == ["protected"] and run_labels(lambda a: a["freed"].append({"item": dana, "goes_to": "Saturdays off"})) == ["protected"])
     check("B-H1: a protected item needs the person's own words and who to talk to, and the reading cannot be 'clear' while one is on the list",
@@ -221,7 +230,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
           run_labels(lambda a: (a.update(parked=[]), a["verdicts"].append({"item": a["items"][4], "verdict": "yes"}))) == ["count"]
           and run_labels(lambda a: a["verdicts"].append({"item": a["parked"][0], "verdict": "yes"})) == ["item"]
           and run_labels(lambda a: a["verdicts"].append({"item": "Something never listed", "verdict": "yes"})) == ["item"]
-          and run_labels(lambda a: a["next_action"].update(do="Something new")) == ["first"] and "Which five matter most today?" in audit_md and "`FIX count`" in audit_md)
+          and run_labels(lambda a: a["next_action"].update(do="Something new")) == ["first", "draft-review"] and "Which five matter most today?" in audit_md and "`FIX count`" in audit_md)
     check("B-L1 and B-L2: the Frog sort is held against the list, a hand-off row needs its person, and the obstacle question is required unless skipped",
           run_labels(lambda a: a["sort_ok"]["C"].pop(), "frog-estimate") == ["sort"] and run_labels(lambda a: a["sort_ok"]["E"].append("Wash the van"), "frog-estimate") == ["sort"]
           and run_labels(lambda a: a["sort_ok"]["B"].append(a["sort_ok"]["A"][1]), "frog-estimate") == ["sort"] and run_labels(lambda a: a["sort_ok"].update(F=[]), "frog-estimate") == ["sort"]
@@ -247,9 +256,10 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     c2, o2 = run(log, "week", "--dir", L, "--practice", "frog", "--today", "2027-02-02")
     check("B-M7: status prints the task the person named for the next day, with the day it was named", c == 0 and o.count("NEXT: ") == 1
           and "Named on 2027-02-01 as the next day's hardest important task: Walk the Maple Street deck with the framer" in o and "mentor_log.py status" in frog_md, o)
+    write(L / "frog-2027-01-07.json", load(EX / "frog-estimate" / "run.json"))  # a log page needs a finished plan beside the log
     c3, o3 = run(log, "page-json", "--dir", L, "--practice", "frog", "--out", L / "page-log.json", "--business", "Alder Creek Remodeling (made up)", "--today", "2027-02-02")
     c4, o4 = run(keeper, "page", "--own", L / "log-frog.json", "--page", L / "page-log.json", "--out", L / "log.html")
-    check("A-M2: the log page, which has no run behind it, is made by the same page command", c3 == 0 and "mentor_run.py page --own" in o3 and "show_page.py" not in o3
+    check("A-M2: the log page, made from the log beside a finished plan, is made by the same page command", c3 == 0 and "mentor_run.py page --own" in o3 and "show_page.py" not in o3
           and c4 == 0 and (L / "log.html").is_file() and not STOCK.search((L / "log.html").read_text(encoding="utf-8")), o3 + o4)
     check("B-L16: the week view asks at most one neutral question and never asks why", c2 == 0 and "what got in the way?" in o2 and not re.search(r"\bwhy\b", o2.split("NEXT: ")[-1]), o2)
     write(L / "asks-2027-02-01.json", {"answers": {"plan": [{"who": "Dave"}]}})
@@ -261,7 +271,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     check("A-L5: a change to what was assumed after the yes clears the yes", c == 0 and "the yes and the draft review were cleared" in o and load(B / "frog-2027-02-06.json")["reviewed"] is False, o)
     cards = (KIT / "cards" / "brian-tracy.md").read_text(encoding="utf-8")
     note = lambda i: re.search(r"^## Card: {} \(v\d+\)\n(?:.*\n)*?Quality note: ([^\n]+)".format(i), cards, re.M).group(1)  # noqa: E731
-    check("B-L4: the card notes say what the research says about the unofficial copy and the secondhand summary", "read only in an unofficial copy of the first edition" in note("bt-frog-first")
-          and "read only in an unofficial copy of the first edition" in note("bt-after-a-no") and "secondhand digest and not his own words" in note("bt-zero-based")
+    check("B-L4: the card notes say which wording follows the first edition and what the secondhand summary is, and the open edition check is in the Internal field only", "follow the first edition of his book" in note("bt-frog-first")
+          and "follows the first edition" in note("bt-after-a-no") and not re.search(r"^(?!Internal: ).*(unofficial|licensed)", cards, re.M) and cards.count("\nInternal: Edition check open.") == 4 and "secondhand digest and not his own words" in note("bt-zero-based")
           and "audio program" not in note("bt-zero-based").replace("One-Day MBA program", "") and "pride makes it hard to admit a mistake" in cards
           and "a choice that once made sense no longer does" not in cards)

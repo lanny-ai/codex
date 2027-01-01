@@ -1,5 +1,7 @@
 {
- "version": 2,
+ "version": 3,
+ "scripts": "1.1",
+ "lang": "en",
  "skill": "jack-canfield",
  "tool": "asks",
  "title": "The Ask List",
@@ -181,5 +183,22 @@
   "Friday, January 15, 2027": "2027-01-15",
   "Wednesday, January 6, 2027": "2027-01-06"
  },
- "draft_review_date": "2027-01-04"
+ "draft_review_date": "2027-01-04",
+ "protected_review": {
+  "date": "2027-01-04",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Ask Dave at Harmon Supply to give my card to homeowners who ask the counter for a plumber",
+    "answer": "no",
+    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "If it is Tuesday morning and I am at the counter at Harmon Supply, then I will ask Dave before I pay for my order.",
+    "answer": "no",
+    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+   }
+  ]
+ }
 }

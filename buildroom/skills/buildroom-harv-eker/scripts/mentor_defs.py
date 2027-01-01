@@ -15,7 +15,7 @@ TOOLS = [
          {"key": "vision_snapshot", "label": "My work three to five years from now", "needed": True, "event": True, "cards": ["harv-vision-1"], "parts": ["snapshot", "vehicle"]},
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
-     "next": "Get unstuck", "next_id": "focus", "deeper": "GRDWYL"},
+     "next": "Get unstuck", "next_id": "focus", "deeper": ""},
     {"id": "focus", "version": 3, "title": "Get unstuck", "result": "Obstacle and action brief", "page": "Obstacle and action brief.html",
      "fields": [
          {"key": "obstacle", "label": "The obstacle", "needed": True, "event": True, "cards": ["harv-falseself-1"], "parts": ["task", "when"]},
@@ -23,7 +23,7 @@ TOOLS = [
          {"key": "action", "label": "The one action, and its date", "needed": True, "event": True, "cards": ["harv-unconditional-1"], "parts": ["action", "by"]},
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
-     "next": "30-day wealth habit", "next_id": "habit", "deeper": "SOIP"},
+     "next": "30-day wealth habit", "next_id": "habit", "deeper": ""},
     {"id": "blueprint", "version": 1, "title": "Audit my money blueprint", "result": "Money blueprint audit and declarations", "page": "Money blueprint audit and declarations.html", "money": True,
      "fields": [
          {"key": "verbal_programming", "label": "What I heard about money", "needed": True, "event": True, "cards": ["harv-blueprint-1", "harv-conditioning-1"]},
@@ -52,7 +52,7 @@ TOOLS = [
          {"key": "shortlist_scores", "label": "My top three ideas, scored", "needed": True, "event": True, "cards": ["harv-idea-1", "harv-idea-2", "harv-idea-3"]},
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
-     "next": "Build my offer", "next_id": "offer", "deeper": "MDBS"},
+     "next": "Build my offer", "next_id": "offer", "deeper": ""},
     {"id": "offer", "version": 3, "title": "Build my offer", "result": "Offer one-pager", "page": "Offer one-pager.html",
      "fields": [
          {"key": "who", "label": "My customer", "needed": True, "event": True, "cards": ["harv-offer-1"]},
@@ -62,7 +62,7 @@ TOOLS = [
          {"key": "price_logic", "label": "Why each price is where it is", "needed": True, "event": True, "cards": ["harv-offer-3"], "parts": ["why", "highest"]},
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
-     "next": "Market my offer", "next_id": "marketing", "deeper": "MDBS and SOMT"},
+     "next": "Market my offer", "next_id": "marketing", "deeper": ""},
     {"id": "marketing", "version": 3, "title": "Market my offer", "result": "Campaign brief and first draft asset", "page": "Campaign brief and first draft asset.html",
      "fields": [
          {"key": "offer_and_buyer", "label": "What I sell, and who is most likely to buy", "needed": True, "event": True, "cards": ["harv-marketing-1"], "parts": ["offer", "likely"]},
@@ -72,7 +72,7 @@ TOOLS = [
          {"key": "draft_asset", "label": "The first draft", "needed": True, "event": True, "cards": ["harv-marketing-2"]},
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
-     "next": "Design a workshop or training", "next_id": "workshop", "deeper": "TWM"},
+     "next": "Design a workshop or training", "next_id": "workshop", "deeper": ""},
     {"id": "negotiation", "version": 3, "title": "Prepare a negotiation", "result": "Negotiation prep sheet", "page": "Negotiation prep sheet.html",
      "fields": [
          {"key": "situation", "label": "What I am negotiating", "needed": True, "event": True, "cards": [], "parts": ["what", "with_whom", "on_table"]},
@@ -81,7 +81,7 @@ TOOLS = [
          {"key": "chosen_tactics", "label": "The tactics I will use", "needed": True, "event": True, "cards": ["harv-negotiation-3"], "parts": ["tactics", "use", "opening_line"]},
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
-     "next": "Weekly wealth review", "next_id": "weekly", "deeper": "the Negotiations series and MDBS"},
+     "next": "Weekly wealth review", "next_id": "weekly", "deeper": "the Negotiations series"},
     {"id": "workshop", "version": 1, "title": "Design a workshop or training", "result": "Workshop outline and monetization plan", "page": "Workshop outline and monetization plan.html",
      "fields": [
          {"key": "topic", "label": "My topic, and the three tests", "needed": True, "event": True, "cards": ["harv-workshop-1"], "parts": ["topic", "three_tests", "title"]},
@@ -90,7 +90,7 @@ TOOLS = [
          {"key": "monetization", "label": "What the session leads to", "needed": True, "event": True, "cards": ["harv-workshop-3"], "parts": ["offer", "price", "when"]},
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
-     "next": "Market my offer", "next_id": "marketing", "deeper": "SOMT"},
+     "next": "Market my offer", "next_id": "marketing", "deeper": ""},
     {"id": "leadership", "version": 1, "title": "Lead and communicate", "result": "Leadership commitment and talk outline", "page": "Leadership commitment and talk outline.html",
      "fields": [
          {"key": "objective", "label": "The one result I am leading toward", "needed": True, "event": True, "cards": ["harv-leadership-1"]},
@@ -100,7 +100,7 @@ TOOLS = [
          {"key": "talk_outline", "label": "The outline of the talk", "needed": True, "event": True, "cards": ["harv-leadership-3"], "parts": ["messages", "attention"]},
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
-     "next": "Weekly wealth review", "next_id": "weekly", "deeper": "SUAL"},
+     "next": "Weekly wealth review", "next_id": "weekly", "deeper": ""},
     {"id": "weekly", "version": 3, "title": "Weekly wealth review", "result": "Weekly wealth scorecard", "page": "Weekly wealth scorecard.html", "money": True,
      "fields": [
          {"key": "jar_deposits", "label": "This week's jar deposits", "needed": True, "event": True, "cards": ["harv-jars-1"], "parts": ["income", "deposits"]},
@@ -110,7 +110,7 @@ TOOLS = [
          {"key": "next_week_commitment", "label": "My one commitment for next week", "needed": True, "event": True, "cards": ["harv-accountability-1"]},
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
-     "next": "30-day wealth habit", "next_id": "habit", "deeper": "SOIP"},
+     "next": "30-day wealth habit", "next_id": "habit", "deeper": ""},
     {"id": "habit", "version": 1, "title": "30-day wealth habit", "result": "30-day wealth habit plan and check-in log", "page": "30-day wealth habit plan and check-in log.html", "money": True,
      "fields": [
          {"key": "daily_practice", "label": "My daily practice", "needed": True, "event": True, "cards": ["harv-habit-1", "harv-declarations-2"], "parts": ["practice", "declaration", "amount"]},
@@ -120,7 +120,7 @@ TOOLS = [
          {"key": "checkin_log", "label": "The daily check-in log", "needed": False, "event": True, "cards": [], "parts": ["done", "amount", "declaration"]},
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
-     "next": "Weekly wealth review", "next_id": "weekly", "deeper": "SOIP and the jars series"},
+     "next": "Weekly wealth review", "next_id": "weekly", "deeper": "the Wealth Builder jars series"},
 ]
 # card id: (version, the card's Source line, printed word for word as the credit)
 CREDITS = {

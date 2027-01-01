@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]                      # buildroom/
 KIT = ROOT / "shared" / "mentors"
 sys.path.insert(0, str(KIT))
-import mentor_cards, mentor_text, sync_mentors  # noqa: E402
+import kit, mentor_cards, mentor_text, sync_mentors  # noqa: E402
 from bt_checks import BUILT  # noqa: E402
 
 ROW = re.compile(r"^\| (\d+) \| `([a-z_.]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", re.M)
@@ -24,6 +24,9 @@ KEPT_OUT = re.compile(r"\bm[e]mbers?\b|\bbuyers?\b|(?<=\S) [-] (?=\S)|whisper|gu
 DOLLARS = re.compile(r"\$\s?\d|\b\d[\d,]*\s+dollars\b", re.I)
 WHAT_IT_DOES = re.compile(r"vibration|everything is energy|subconscious|golden hour|stop signs? to wealth|zero to millionaire|\$750|\$5,200", re.I)
 S7 = mentor_text.S7
+# A course is named to the owner only by a full name. The source index holds short forms for the others: those are not named.
+NAMED = {"the Millionaire Mind training": "the Millionaire Mind training", "the Wealth Builder jars series": "the Wealth Builder jars series",
+         "the Negotiations series and MDBS": "the Negotiations series", "SOIP and the jars series": "the Wealth Builder jars series"}
 
 
 def checks(check, run, labels, tmp, staged):
@@ -77,7 +80,7 @@ def checks(check, run, labels, tmp, staged):
     if skill is None:
         return None
     refs = skill / "references"
-    md = {q.name: q.read_text(encoding="utf-8") for q in sorted(refs.glob("*.md")) if q.name not in BUILT}
+    md = kit.Docs({q.name: q.read_text(encoding="utf-8") for q in sorted(refs.glob("*.md")) if q.name not in BUILT}, {"harv-rules.md": ["finish.md", "habit-visit.md"], "workflows.md": ["finish.md"]})
     spec = importlib.util.spec_from_file_location("harv_defs", skill / "scripts" / "mentor_defs.py")
     defs = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(defs)
@@ -92,8 +95,8 @@ def checks(check, run, labels, tmp, staged):
     c, o = run(cards_py, "check", skill)
     check("harv eker: every card a question names is held by the skill, and every card it holds is cited", c == 0 and "35 card(s) read." in o and not labels(o) and not labels(o, "LOOK"), o)
     same = [w["id"] for w in lessons for t in [tools.get(w["id"], {})] if (t.get("version"), t.get("title"), t.get("result"), [f["key"] for f in t.get("fields", [])],
-                                                                         t.get("next_id"), t.get("deeper")) != (w["version"], w["title"], w["result"], w["fields"], w["next"], w["deeper"])]
-    check("harv eker: twelve lessons match the source index (ids, versions, titles, results, field keys in order, next, the course named)",
+                                                                         t.get("next_id"), t.get("deeper")) != (w["version"], w["title"], w["result"], w["fields"], w["next"], NAMED.get(w["deeper"], ""))]
+    check("harv eker: twelve lessons match the source index (ids, versions, titles, results, field keys in order, next), and a course is named only by its full name, never by a short form",
           [t["id"] for t in defs.TOOLS] == [w["id"] for w in lessons] and not same and defs.SKILL == "harv-eker"
           and all(t["next"] == tools[t["next_id"]]["title"] and t["page"] == t["result"] + ".html" for t in defs.TOOLS), same)
     used = {w["id"]: list(dict.fromkeys(c_ for f in tools[w["id"]]["fields"] for c_ in f["cards"])) for w in lessons}
@@ -129,12 +132,12 @@ def checks(check, run, labels, tmp, staged):
     hits = [(n, m.group(0)) for n, t in sorted(md.items()) + [("mentor_defs.py", (skill / "scripts" / "mentor_defs.py").read_text(encoding="utf-8"))]
             if n != "mentor-rules.md" for m in [KEPT_OUT.search(t) or re.search("|".join(RETIRED), t)] if m]
     check("harv eker: no lesson file holds a retired card or the wording the port takes out", not hits, hits)
-    hits = [(n, ln[:50]) for n, t in md.items() for ln in t.splitlines() if DOLLARS.search(ln) and "his example" not in ln and not ROW.match(ln)]
+    hits = [(n, ln[:50]) for n, t in md.items() if n != "mentor-rules.md" for ln in t.splitlines() if DOLLARS.search(ln) and "his example" not in ln and not ROW.match(ln)]
     check("harv eker: outside an example answer, a dollar amount is only ever his example", not hits, hits)
     index_md = md["workflows.md"]
-    check("harv eker: the list of lessons names all twelve with their results, files and next lessons, and the four lines a page is judged by",
-          all("| {} | `{}` | {} | {} | `references/cards-{}.md` | `{}` | {} |".format(w["title"], w["id"], w["version"], w["result"], w["id"], w["next"], w["deeper"]) in index_md for w in lessons)
-          and all("\n- {}: ".format(x) in index_md for x in ("Specific", "Usable", "Grounded", "Recoverable")) and "not a forecast" in index_md
+    check("harv eker: the list of lessons names all twelve with their results, files and next lessons, and holds no rubric and no short form of a course name",
+          all("| {} | `{}` | {} | {} | `references/cards-{}.md` | `{}` | {} |".format(w["title"], w["id"], w["version"], w["result"], w["id"], w["next"], NAMED.get(w["deeper"]) or "not named") in index_md for w in lessons)
+          and not re.search(r"How to judge|\b(GRDWYL|SOIP|MDBS|SOMT|TWM|SUAL)\b", index_md + (skill / "SKILL.md").read_text(encoding="utf-8") + " ".join(t["deeper"] for t in defs.TOOLS)) and "not a forecast" in index_md
           and "Never read out the whole list of twelve" in index_md)
     jars, weekly, habit = md["cards-jars.md"], md["cards-weekly.md"], md["cards-habit.md"]
     check("harv eker: the jars lesson shows his split as his guideline, sends the arithmetic to the script and carries the money sentence",
@@ -158,7 +161,7 @@ def checks(check, run, labels, tmp, staged):
         f = tmp / "harv" / w["id"] / "{}-2027-01-04.json".format(w["id"])
         r = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
         started.append(c == 0 and [x["key"] for x in r.get("fields", [])] == w["fields"] and [x["id"] for x in r.get("credits", [])] == used[w["id"]]
-                       and r.get("skill") == "harv-eker" and r.get("deeper") == w["deeper"])
+                       and r.get("skill") == "harv-eker" and r.get("deeper") == NAMED.get(w["deeper"], ""))
     (tmp / "harv" / "a.json").write_text(json.dumps({"made_up_field": "x"}), encoding="utf-8")
     c, o = run(skill / "scripts" / "mentor_run.py", "save", "--run", tmp / "harv" / "jars" / "jars-2027-01-04.json", "--answers-file", tmp / "harv" / "a.json")
     check("harv eker: the run keeper starts all twelve lessons with the source's fields and credits, and refuses an unknown field", all(started) and c == 1 and labels(o) == ["field"], (started, o))
@@ -170,7 +173,7 @@ def checks(check, run, labels, tmp, staged):
 def skill_checks(check, run, labels, tmp, skill, md, defs, he):
     """Milestone 5: the skill's instructions, its own rules and credit file, the three worked examples and the 30-day habit on the shared log."""
     text_py, keeper, look = KIT / "mentor_text.py", KIT / "mentor_run.py", ROOT / "shared" / "look" / "show_page.py"
-    sm, rules, credit = (skill / "SKILL.md").read_text(encoding="utf-8"), md.get("harv-rules.md", ""), md.get("source-credit.md", "")
+    sm, rules, credit = "\n".join([(skill / "SKILL.md").read_text(encoding="utf-8")] + list(md.values())), md["harv-rules.md"], md.get("source-credit.md", "")
     hits = [(n, labels(run(text_py, "check", skill / n, "--kind", "skill")[1])) for n in ["SKILL.md"] + ["references/" + k for k in md]]
     check("harv eker skill: SKILL.md and every reference pass the text checker", not [h for h in hits if h[1]] and {"harv-rules.md", "source-credit.md"} <= set(md), [h for h in hits if h[1]])
     fixed = (mentor_text.S1, mentor_text.S2, mentor_text.S3, S7)
@@ -194,7 +197,7 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
         "If they write in Spanish, the session and the pages are in Spanish.", "references/business-file-protocol.md", "references/business-file-template.md",
         "What here is wrong or does not sound like you?", "`buildroom_report`", "Scripts version: **{}**".format(mentor_text.VERSION), "Si [se\u00f1al], entonces voy a [acci\u00f3n].")))
     check("harv eker skill: it offers three or four lessons and never the twelve, loads only the chosen lesson's file, and holds no lesson back", all(x in sm for x in (
-        "offer the lessons that fit what the owner said, three or four when that many fit", "Never add one that does not fit to reach three", "Never read out the list of twelve", "Load only the chosen lesson's file. Never load the twelve.",
+        "offer the lessons that fit what the owner said, three or four when that many fit", "Never add one that does not fit to reach three", "Never read out the list of twelve", "Load only the file for the lesson the person chose.",
         "Load `references/cards-<id>.md` for the chosen lesson, and only that file", "Every owner may run every lesson.", "the name of his lesson and not a forecast"))
         and sm.count("| Offer these |") == 1 and all(t["title"] in sm for t in defs.TOOLS))
     gate = ("mentor_run.py reading --run <run file> --reading clear|stop|no-advice --date YYYY-MM-DD", "mentor_run.py draft-review --run <run file> --date YYYY-MM-DD",
@@ -218,19 +221,19 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
           and all(together in t for n, t in md.items() if n.startswith("cards-")))
     blocks_ok = {"shift", "bars", "table", "moves", "text", "copy"}
     layout = {m.group(1): m.group(2) for m in re.finditer(r"^\| `([a-z]+)` \| `(shift|bars)`", rules, re.M)}
-    check("harv eker skill: harv-rules.md lays out a page for each of the twelve lessons from six plain blocks, with the credit, the four lines and no price",
-          list(layout) == [t["id"] for t in defs.TOOLS] and "`shift`, `bars`, `table`, `moves`, `text` and `copy`" in rules and "How to judge this page:" in rules
+    check("harv eker skill: harv-rules.md lays out a page for each of the twelve lessons from six plain blocks, with the credit, no rubric and no price",
+          list(layout) == [t["id"] for t in defs.TOOLS] and "`shift`, `bars`, `table`, `moves`, `text` and `copy`" in rules and "How to judge" not in rules
           and "in fewer than 95 characters" in rules and "Leave `why` and `who` out" in rules and "No price and no word that sells." in rules and "Never show a zero." in rules)
     check("harv eker skill: the habit's plan is agreed and made into a page on day one, its log is a page of its own, and it counts days done with the shared log, allows rest days and says nothing of a broken run", all(x in rules for x in (
         "mentor_log.py init --dir Mentors/harv-eker --practice habit --start YYYY-MM-DD --days 30 --rest sun", "mentor_log.py checkin --dir Mentors/harv-eker --practice habit",
         "A day that was not done takes nothing away.", "The minimum version counts.", "A rest day never counts against anyone.", "A stop in a check-in.", "Read the day's words first.", "The yes is to the plan, and it is given on day one.", "Make the plan page the same day", "Ask for no second yes.", "mentor_run.py page --own Mentors/harv-eker/log-habit.json",
         "never press them to go on", "He does not teach a 30-day program")) and "### Phase 6: The 30-day habit check-in" in sm and "Day 9 of 30. Days done: 8." in sm
-        and not re.search(r"streak|consecutive", sm + rules + credit, re.I))
+        and not re.search(r"streak|consecutive", (skill / "SKILL.md").read_text(encoding="utf-8") + rules + credit, re.I))
     check("harv eker skill: the credit file lists all 35 cards with the line printed on the page and the transcript-only mark, and says what was left out",
           all("| `{}` | {} | {} |".format(x["id"], x["Source"], x["Quality"]) in credit for x in he) and credit.count("| transcript-only |") == 35
           and all(h in credit for h in ("## What is his", "## What is this tool's own structure", "## Left out", "## Who this is", "nothing here says he endorses it", "He does not teach a 30-day program")))
     check("harv eker skill: each lesson ends with its next lesson and the course it draws on, with no price", all(
-        "Next lesson to offer: {} (`{}`)".format(t["next"], t["next_id"]) in md["cards-{}.md".format(t["id"])] and '"This lesson draws on {}."'.format(t["deeper"]) in md["cards-{}.md".format(t["id"])]
+        "Next lesson to offer: {} (`{}`)".format(t["next"], t["next_id"]) in md["cards-{}.md".format(t["id"])] and ('"This lesson draws on {}."'.format(t["deeper"]) if t["deeper"] else "Goes deeper in: not named. Say nothing about a course, and leave it off the page.") in md["cards-{}.md".format(t["id"])]
         for t in defs.TOOLS) and "Name no price" in sm)
 
     # ---- the three worked examples (made-up businesses), driven through the skill's own scripts -------------------------------
@@ -254,13 +257,13 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
         check("example {}: the page kit checks it and builds the page".format(name), c == 0 and "Ready to build." in o and c2 == 0 and (tmp / (name + ".html")).stat().st_size > 20000, o + o2)
         pg = pages[name] = json.loads((ex / "page.json").read_text(encoding="utf-8"))
         a, titles, flat = erun["answers"], [b.get("title") for b in pg["sections"]], json.dumps(pg)
-        check("example {}: a made-up business, a dated next action, the if-then line, the credit with the four lines, the next lesson and the course, from six plain blocks".format(name),
+        check("example {}: a made-up business, a dated next action, the if-then line, the credit with no rubric, the next lesson and the course by its full name, from six plain blocks".format(name),
               "(made up)" in pg["business"] and "made-up" in pg["foot"] and a["if_then"] in flat and titles[-3:] == ["My next action", "My if-then line", "Where this comes from"]
               and pg["tool"] == erun["title"] and len(pg["headline"]) < 95 and {b["block"] for b in [pg["picture"]] + pg["sections"]} <= blocks_ok
               and pg["picture"]["block"] == layout[tool] and pg["sections"][-3]["moves"] == [{"do": a["next_action"]["do"], "by": a["next_action"]["by"]}]
-              and "What may get in the way: " + a["obstacle"] in pg["sections"][-2]["text"] and "How to judge this page:" in pg["sections"][-1]["text"]
+              and "What may get in the way: " + a["obstacle"] in pg["sections"][-2]["text"] and "How to judge" not in json.dumps(pg) and not re.search(r"\b(GRDWYL|SOIP|MDBS|SOMT|TWM|SUAL)\b", pg["foot"])
               and all("- " + c_["source"] in pg["sections"][-1]["text"] for c_ in erun["credits"]) and "this tool's own structure" in pg["sections"][-1]["text"]
-              and "Next: {}. This lesson draws on {}.".format(erun["next"], erun["deeper"]) in pg["foot"] and not re.search(r"\bprice[sd]?\b|\bbuy now\b|\benroll\b", pg["foot"], re.I), titles)
+              and "Next: {}. This lesson draws on {}.".format(erun["next"], erun["deeper"]) in pg["foot"] and erun["deeper"] and not re.search(r"\bprice[sd]?\b|\bbuy now\b|\benroll\b", pg["foot"], re.I), titles)
 
     def lines(pg):
         body = [b for b in [pg["picture"]] + pg["sections"] if not mentor_text.CREDIT_TITLE.search(str(b.get("title", "")))]

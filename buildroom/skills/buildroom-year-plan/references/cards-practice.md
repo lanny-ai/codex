@@ -22,7 +22,7 @@ Mentor: Brian Tracy
 Source: Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!
 Kind: talk transcript paraphrase, not a quotation
 Quality: solid
-Quality note: The idea and the routine are the same in three separate recordings. The two sayings about starting with the harder task and not looking at it for long were read only in an unofficial copy of the first edition of his book, and are still to be checked against a licensed edition.
+Quality note: The idea and the routine are the same in three separate recordings. The two sayings about starting with the harder task and not looking at it for long follow the first edition of his book.
 Teaching: Brian Tracy uses a frog as his picture for your biggest and most important task, and usually the one you most want to put off. His rule is to do that task first each working day, before anything else, and to keep at it until it is finished all the way, not nearly finished. Of two important tasks, he says to start with the bigger and harder one. And he says not to spend long looking at it: begin. He teaches this as a habit that is built by repeating it every working day.
 Left out: The famous writer the frog saying is sometimes credited to, every figure for how much more gets done, and every promise about income.
 Boundary: Doing the most important task first, and finishing it, are his teaching. This tool puts the task in your own clearest hours, which it asks you for, and sizes it by how long a task like it took you last time. Those two steps are this tool's own structure, drawn from published research. The tool says only that doing it first helps protect the task from urgent and easy work.

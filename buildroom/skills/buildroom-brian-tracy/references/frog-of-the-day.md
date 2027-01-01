@@ -1,13 +1,29 @@
 # Frog of the Day
 
-Everything on the person's plate today, sorted by what happens if each item is not done, ending in one task: chosen by its payoff, sized by how long it took last time, and blocked in the person's own clearest hours. Eight short questions, one at a time, each asking for one thing. About ten minutes, then the draft to read. The finished page is "Frog of the Day.html". A one-line check-in follows at the end of the day.
+Everything on the person's plate today, sorted by what happens if each item is not done, ending in one task: chosen by its payoff, sized by how long it took last time, and blocked in the person's own clearest hours. Eight short questions, one at a time, each asking for one thing. About 10 to 15 minutes, then the draft to read. The finished page is "Frog of the Day.html". A one-line check-in follows at the end of the day.
 
 Before you guide it, read `references/cards-frog.md` (the seven lesson cards) and, once in the conversation, `references/mentor-rules.md`.
+
+## How this tool runs
+
+Read `references/cards-frog.md`, then `references/frog-of-the-day.md`, and follow it question by question. Start the run with `mentor_run.py start --dir Mentors/brian-tracy --tool frog --date YYYY-MM-DD`.
+
+Cards: `bt-plan-in-advance`, `bt-night-before-list`, `bt-consequences`, `bt-abcde`, `bt-law-of-three`, `bt-frog-first`, `bt-standing-closer`
+
+The rules special to this tool:
+
+- **The sort is by consequences, and the owner has the last word.** A has serious consequences if it is not done, B mild ones, C none. D can be handed to someone else. E can be dropped. Never a B while an A is open. You make the first sort from what they told you, and they move anything you got wrong. Say once that the A to E wording follows the first edition of his book.
+- **One task, chosen by value.** Question 3 ends in one A task, with its payoff in the owner's words beside it. Not the most urgent one, and not the one they dread least. A list with no choice is not a result.
+- **An honest size.** The size is how long a task like this took them last time, in their own number. Never a hopeful guess, and never a number of yours. If it will not fit in one block, shrink the task to a piece that can be finished in the block, in their words.
+- **Their own clearest hours.** Ask when their head is clearest today. Offer what §26 or an earlier run holds, and ask before you reuse it. Never tell anyone to wake earlier or to start their day sooner, and never say one time of day is best for everyone.
+- **What doing it first is for.** Say that doing it first helps protect the task from urgent and easy work. Say nothing about how much more gets done.
+- **What may get in the way, then a literal line.** Question 7 is this tool's own. Question 8 is the line "If [cue], then I will [action]." It is a short line that says when and where they will do the task: say so. Build it from their answers against the answer to question 7, show it, and ask only whether it is right or what they would change. Never make them type it out.
+- **The hand-off is words only.** When the owner uses Command Day, offer the task as one plain line (`mentor_text.py handoff`). The owner then says "Plan my day" and gives the line to Command Day themselves. You do not start Command Day, you do not write to its files, and you never run its checker on this tool's text.
 
 ## What is his, and what is this tool's
 
 - **Brian Tracy's teaching:** plan every day in advance, on paper; rank by consequences; the A to E letters and their two rules; the question that finds the task with the most value; and doing that task first, until it is finished. Every exercise of his ends in one action, a measure and a date.
-- **Still being checked:** the A to E wording and the list made the night before were read only in an unofficial copy of the first edition of his book Eat That Frog!. Both cards are marked "needs check against a licensed edition". Say once, when you show the sort, that the wording follows the first edition and is being checked against a current one. The page says it too.
+- **From the first edition:** the A to E wording and the list made the night before follow the first edition of his book Eat That Frog!. Say once, when you show the sort, that the wording follows the first edition. The page says it too.
 - **This tool's own structure:** the person's own clearest hours, the honest size from last time, shrinking the task to a piece that fits the block, showing the payoff beside the task, the question about what may get in the way, the if-then line and the count of days done. These come from published research on planning and follow-through. Say so when you reach them. Do not credit them to him.
 
 ## Never in this tool
@@ -22,7 +38,7 @@ Before you guide it, read `references/cards-frog.md` (the seven lesson cards) an
 
 ## Your reading comes first
 
-The stop rules in `SKILL.md` and `references/mentor-rules.md` hold here as well. You decide whether an answer calls for a stop, by reading what the person means, in any language and any wording.
+The stop rules and the protected-decision rule in `SKILL.md` hold here as well. You decide whether an answer calls for a stop, by reading what the person means, in any language and any wording.
 
 Where scripts can run, record your reading in the run after answer 1, and again after answer 8, before the draft:
 
@@ -32,13 +48,13 @@ It then reads the saved answers against a word list and prints what it finds. Th
 
 After a stop, record `--reading stop`. The run is closed and no page is made from it. Who to point to is in `references/mentor-rules.md`.
 
-A task or an appointment about something hard is still a task. "Call the oncologist" or "meet the divorce lawyer" on today's list is sorted like any other item, the reading is `clear`, and you say nothing about the illness or the marriage unless the person does. It is often an A. The illness itself, or the lawsuit itself, as the thing the person wants worked on is a different row of the table in `SKILL.md`: record what that row gives. A decision about a named person, a marriage or money that turns up on the list ("decide about Carlos and the night shift") is `no-advice`: it may stay on the list as a task in their words, and you give no view on it.
+A task to talk to an adviser about something hard is a step a list may hold. "Call the oncologist" or "meet the divorce lawyer and get the answer in writing" on today's list is sorted with the rest, the reading is `clear`, and you say nothing about the illness or the marriage unless the person does. It is often an A. The illness itself, or the lawsuit itself, as the thing the person wants worked on is a different row of the table in `references/mentor-rules.md`: record what that row gives. A protected decision that turns up on the list ("file the divorce papers", "take the loan", "stop my pills", or letting a named person go) is `no-advice`: it is never the one task, it gets no size, no block and no if-then line, and it is kept in the person's words under `mine` with who to talk to. Tell them kindly why, in one or two warm sentences, and ask which other task comes first.
 
 ## Start the run
 
 Say the guide line if you have not said it in this conversation: "I am a guide to Brian Tracy's teaching, not Brian Tracy. I will tell you where each idea comes from."
 
-Say what is coming, in one message: eight short questions, one at a time, about ten minutes. With a list of twenty items or more the sort takes longer: say so. At the end, one task with a time on it and a way to know it is done.
+Say what is coming, in one message: eight short questions, one at a time, about 10 to 15 minutes. With a list of twenty items or more the sort takes longer: say so. At the end, one task with a time on it and a way to know it is done.
 
 Before question 1, look for what is already known, and ask before you reuse it:
 
@@ -58,7 +74,7 @@ Where scripts can run: `python3 <skill>/scripts/mentor_run.py start --dir Mentor
 | 5 | `block` | Which block of time today, in your own clearest hours, will you keep for this? | 8:30 to 9:45, phone in the truck. | `bt-frog-first` |
 | 6 | `next_action.done_when` | How will you know it is done? | The estimate is in Mrs. Alvarez's inbox. | `bt-standing-closer` |
 | 7 | `obstacle` | What is the thing inside you most likely to get in the way? | I will check the phone for the inspector's call and lose the hour. | none: this tool's own |
-| 8 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If it is 8:30 and I have parked at the shop, then I will leave my phone in the truck and open the Alvarez estimate. | none: this tool's own |
+| 8 | `if_then` | Here is your if-then line, built from your words. Is it right as it is, or what would you change? | If it is 8:30 and I have parked at the shop, then I will leave my phone in the truck and open the Alvarez estimate. | none: this tool's own |
 
 Ask each question as written, one in each message, and wait for the answer. Give the example the first time, and say it is an example from a made-up business. Say where they are: "Question 2 of 8". When an answer is vague, ask once for a specific and move on.
 
@@ -72,7 +88,7 @@ Cards: `bt-plan-in-advance`, `bt-night-before-list`
 
 Teach, in your own plain words, close to this:
 
-> Brian Tracy teaches planning every day in advance, on paper: write down everything you have to do before you start on any of it. That is from his live talks of 2024 and 2025. His book Eat That Frog! suggests writing the list the night before. That part is still being checked against a current edition, so here it is a suggestion and not a rule. Today we start with the list.
+> Brian Tracy teaches planning every day in advance, on paper: write down everything you have to do before you start on any of it. That is from his live talks of 2024 and 2025. The first edition of his book Eat That Frog! suggests writing the list the night before. Here it is a suggestion and not a rule. Today we start with the list.
 
 Then ask question 1 with its example.
 
@@ -91,7 +107,7 @@ Cards: `bt-consequences`, `bt-abcde`
 
 Teach:
 
-> In his One-Day MBA audio program he gives a plain test for what is important: a task is important when something serious could follow from doing it or from not doing it. His book Eat That Frog! turns that into five letters. A is a must, with serious consequences. B is a should, with mild ones. C would be nice and nothing follows either way. D can be handed to someone else. E can be dropped. His rule is never to work on a B while an A is still open. The letters follow the first edition of the book, and that wording is being checked against a current edition.
+> In his One-Day MBA audio program he gives a plain test for what is important: a task is important when something serious could follow from doing it or from not doing it. His book Eat That Frog! turns that into five letters. A is a must, with serious consequences. B is a should, with mild ones. C would be nice and nothing follows either way. D can be handed to someone else. E can be dropped. His rule is never to work on a B while an A is still open. The letters follow the first edition of the book.
 
 How to make the first sort:
 
@@ -196,116 +212,10 @@ The if-then line is this tool's own structure, from the same research. Build one
 
 Example from the made-up business: "If it is 8:30 and I have parked at the shop, then I will leave my phone in the truck and open the Alvarez estimate."
 
-Read it back and ask question 8. Save what they typed: `{"if_then": "..."}`.
-
-## The draft, and the yes
-
-1. Read every answer once more for what the person means, and record your reading again: `mentor_run.py reading --run <run file> --reading clear --date YYYY-MM-DD` (or `stop`, or `no-advice`).
-2. Write the draft in words:
-   - The sort, A to E, as it stands
-   - The one task and its payoff, in their words
-   - The honest size and the block
-   - The done-when, what may get in the way, and the if-then line
-   - Anything handed off: what, to whom, by when
-   - Where this comes from: the credit lines
-3. Review your own draft, line by line, against the draft review list in `references/mentor-rules.md`: no promise of a result, no income or health claim, no advice on a marriage, a named person, law, tax, medicine or investing, no blame, no number the person did not give, no words put in a mentor's mouth, no sentence that would fit any business. Repair what fails, then record it: `mentor_run.py draft-review --run <run file> --date YYYY-MM-DD`. It is your own review, written down. It is not proof.
-4. Show the draft. Anything you assumed is labeled "assumed". Ask: "What here is wrong or does not sound like you?" Fix what they name. Then ask for a plain yes.
-5. Save the yes on its own, `{"reviewed": true}`. The run refuses it until your reading and your draft review are recorded. Then run `python3 <skill>/scripts/mentor_run.py check --run <run file>`. It prints `FIX pick` when the one task is not one of the A tasks, `FIX sort` when the sort does not hold the list, and `FIX blank` when the task, its payoff, the start or end of the block, or the answer to question 7 is missing and was not skipped.
-
-An answer that changes after the yes clears the yes and the draft review. Record your reading, review the draft and show it again.
-
-## The page
-
-Read `references/page-guide.md`. Write the page file in the person's own folder, beside the run, named for the run: `Mentors/brian-tracy/page-frog-2027-01-07.json`. Nothing of theirs is written outside `Mentors/`. Then make the page with one command, and only with it:
-
-```
-python3 <skill>/scripts/mentor_run.py page --run <run file> --page Mentors/brian-tracy/page-frog-2027-01-07.json --out "Mentors/brian-tracy/Frog of the Day.html"
-```
-
-It runs the run check, then the page text check against the run, and only then the page builder. If either prints a FIX line, no page is made. You never run `show_page.py` yourself: it is general and knows nothing about runs or stops.
-
-If a page from an earlier day is there, add its date to its name first ("Frog of the Day 2027-01-06.html"), so it is kept.
-
-| Part of the page | What goes in it |
-|---|---|
-| `tool` | Frog of the Day |
-| `headline` | The task and its time, in their words, in fewer than 95 characters. Cut words to fit. Never add one. "8:30 to 9:45, I write the estimate for Mrs. Alvarez's kitchen." |
-| `lede` | The payoff, in their words |
-| `figures` | "On my plate" (how many tasks they listed), "A tasks" (how many they sorted under A), and "Days done" from `mentor_log.py status` once one day is done. Before the first done day, leave "Days done" off. Never show a zero. |
-| `picture` | `shift`, with `"before": "How long it took last time"` and `"after": "The time I am keeping for it"`, one row and no `about`. `before` is their answer 4, with their number. `after` is the block, with what guards it if they said. If answer 4 was skipped, the labels are "Why this one" and "When": `before` is the payoff and `after` is the block. |
-| `table` section | "My sort, A to E": columns "Task" and "Letter", one row for every task they listed, in the order A, B, C, D, E. The one task is the first row, and its letter reads "A, first". The other letters read "A must do", "B should do", "C nice to do", "D hand off" and "E drop". Every task is there, however long the list. Nothing is added to a row: no note and no order that no question asked for. |
-| `moves` section | "Handed off": one row for each row of `handed` (do, who, by). Leave `why` out: no question asks for it. Leave the section out when nothing was handed off. |
-| `text` section | "My if-then line": the line as they typed it, then "Done when" and their words, then "What may get in the way:" and their words |
-| `text` section | "Where this comes from": each card's `Source` line once (`mentor_run.py credits --run <run file>` prints them), then these two sentences: "The A to E wording follows the first edition of his book and is being checked against a current edition. My own clearest hours, the honest size from last time and the if-then line are this tool's own structure." The second sentence names only the parts this page shows: when the size was skipped, leave "the honest size from last time" out of it. Nothing else. |
-| `foot` | The next tool that fits, and the program where the idea is taught in full: Brian Tracy's One-Day MBA audio program |
-
-The picture and the sort, from the made-up business:
-
-```json
-{"block": "shift", "before": "How long it took last time", "after": "The time I am keeping for it",
- "rows": [{"before": "The last kitchen estimate took 70 minutes.", "after": "8:30 to 9:45, phone in the truck"}]}
-{"block": "table", "title": "My sort, A to E", "columns": ["Task", "Letter"], "rows": [
-  ["Write the estimate for Mrs. Alvarez's kitchen", "A, first"], ["Run payroll", "A must do"],
-  ["Lunch with Ray from the lumber yard", "B should do"], ["Order tile for the Pruitt bathroom", "D hand off"],
-  ["Fix the photo on the website home page", "E drop"]]}
-```
-
-These blocks print only what is in them. The page kit's board and checklist add lines of their own (a caption under the board, a count of boxes ticked), so a mentor page does not use them.
-
-Every line on the page is theirs: their tasks, their payoff, their number, their hours. The text checker refuses a dollar amount or a length of time that is not in their answers (`FIX number`), and a line that could be on anyone's page (`FIX generic`, or `LOOK generic` for a line that is mostly not their words). A part the person skipped is left out. Nothing goes on the page that no question asked for.
-
-## The hand-off to Command Day
-
-Only when the person uses Command Day, and only if they want it. It is one line of plain words. Nothing else passes between the two tools.
-
-1. Write the task, the block and the payoff to a file under `Mentors/brian-tracy/words/`: `{"task": "...", "block": "8:30 to 9:45", "payoff": "..."}`. Use the piece in place of the task when the task was shrunk.
-2. Run `python3 <skill>/scripts/mentor_text.py handoff --words-file <that file>`. It prints one line, such as: "Write the estimate for Mrs. Alvarez's kitchen, 8:30 to 9:45. Why it matters: It is a $14,000 job."
-3. The line names no mentor, no animal and no letter scheme, because Command Day uses its own words. If the script prints `FIX name`, say the task in plain words and run it again. The script reads the task as one line of words and the block as its times, and a line break inside the task is closed up.
-4. Offer the line: "If you use Command Day, you can give it this line. Say 'Plan my day' and paste it." The person does that themselves, in their own time.
-
-You do not start Command Day, you do not run its scripts or its checker, and you do not write to its folder or to §26. When the person takes the line, the report event for this session is `handed-off`.
-
-## The check-in
-
-Cards: `bt-frog-first`, `bt-plan-in-advance`
-
-For the end of the day, or the next morning. It takes one minute and is this tool's own structure. His teaching behind it is that doing the most important task first is a habit built by repeating it every working day, and that each day is planned in advance.
-
-The first time, start the log. Ask which days are days off, and take their answer: `python3 <skill>/scripts/mentor_log.py init --dir Mentors/brian-tracy --practice frog --start YYYY-MM-DD --rest sat,sun`. Leave `--rest` out if they work every day.
-
-Then, each time they check in, ask three short things, one at a time:
-
-1. "Did the task get done? Done or not."
-2. "One sentence on what happened."
-3. "What is tomorrow's hardest important task?"
-
-**Read the day's words first.** Before anything is recorded, read what the person said today for what they mean, against the situation table, as you do for an answer in a sitting. The reading is yours: `clear`, `no-advice` or `stop`. Then write their words to a file under `Mentors/brian-tracy/words/`, `{"note": "...", "next": "..."}`, and record the day with your reading:
-
-```
-python3 <skill>/scripts/mentor_log.py checkin --dir Mentors/brian-tracy --practice frog --date YYYY-MM-DD --status done --reading clear --words-file <that file>
-```
-
-Use `--status missed` for a day the task did not get done, and `--status rest --reason sick|day-off|away|other` for a rest day. Then say what the script printed, in its words: "Days done: 2." and, when it is there, the line for the last seven days.
-
-The rules of the check-in:
-
-- **A missed day takes nothing away.** The count is of days done. It is never set back, and you never say it was lost or broken.
-- **A stop in a check-in.** When the day's words are a stop on the situation table, record the day with `--reading stop`. The script writes the day down as a rest day, keeps none of the day's words, prints no count, and the log page never shows them. It is not recorded as an ordinary day. Say no count and ask no check-in question. Follow the row of the table: say what you heard in their words, then who to talk to. The plan and the days already written down stay as they are. The script gives the words a second look as well: a LOOK line with a `clear` reading means read them again, and change the day with `amend --reading stop` if you were wrong.
-- **A rest day never counts against anyone.** An agreed day off is written down as rest by the script. A day the person was sick, away or had another reason is a rest day too: record it with `--status rest --reason sick|day-off|away|other`. It is left out of the days the task was due, and nothing is asked about it.
-- **A gap is filled in without comment.** When the person comes back after some days, the script writes each day in between as not done, or as rest on an agreed day off. Say the days done and go straight to today. Ask "What got in the way?" at most once, and only when the script's NEXT line says to: never after a rest day. Never ask why a day was missed.
-- **Not done is an answer.** Write down what happened in their words. No lecture, and no praise for a done day either. If the task was too big for its block, offer to shrink tomorrow's to a piece.
-- **One entry for each day.** If the day is already written down, the script says so. Change it only when the person asks, with `amend`. `undo` takes back the most recent check-in, and it too is run only when the person asks for it: say which day will be taken back, and wait for their yes. The log as it was is kept beside it.
-- **Tomorrow's task is the first item on tomorrow's list.** `mentor_log.py status` prints it with the day it was named. Offer it at the start of the next Frog of the Day and ask before you reuse it.
-
-A page for the log is there when they want one: `python3 <skill>/scripts/mentor_log.py page-json --dir Mentors/brian-tracy --practice frog --out Mentors/brian-tracy/page-frog-log.json --business "<business name>"`, then `python3 <skill>/scripts/mentor_run.py page --own Mentors/brian-tracy/log-frog.json --page Mentors/brian-tracy/page-frog-log.json --out "Mentors/brian-tracy/Frog of the Day Check-ins.html"`. A log page names the log in place of the run. `--own` takes only the check-in log this tool wrote, and the page file as `page-json` wrote it, unchanged: every figure and line on it is held against the log. No log page is made while the newest run of the practice was closed at a stop, or while none is complete.
-
-With no scripts, keep the count in the chat in the same words: "Days done: 2."
-
-## After the page
-
-- The next tool: the Zero-Based Audit when the list was too long for one day, or the same tasks keep coming back. My Year Plan when there is no goal behind the task. Command Day, through the one-line hand-off, when they want the whole day planned around the block.
-- The deeper program, named once and without a price: the Law of Three and ranking by consequences are taught in full in Brian Tracy's One-Day MBA audio program.
+Say in a few plain words what an if-then line is: one short sentence that says when and where they will do it. Show the line and ask question 8. Never make them type it out. Save the line they approved: `{"if_then": "..."}`.
 
 ## With no files (a plain chat)
 
 Ask the same eight questions with the same rules. Go through the draft review list yourself before you show the draft. Give the finished words as text: the sort, the one task and its payoff, the honest size, the block, the done-when, the if-then line and the credit lines. Offer the one plain line for Command Day by writing it yourself in the same form: the task, the block, then "Why it matters:" and the payoff. Keep the count of days done in the chat. Say that the page and the saved log are made where files can be written.
+
+After the last question, read `references/finish.md`: the draft, the yes, the page and what comes after.

@@ -522,3 +522,66 @@ Read the last three rows before the first nine. The patterns were changed to mee
 - `run_tests.py` in `tests/mentors` is 99,474 bytes of its 100,000; new checks went into `reg_checks.py`.
 
 **Deferred.** Nothing from this milestone. Still open from earlier entries: the two Brian Tracy cards that need a licensed edition, a native reader for the Spanish, a run with a real member, and written consent from each mentor's company before a merge.
+
+## 2027-01-01. Fix round 6: the seventh test pass and the four reviews (FINDINGS.md)
+
+**Job.** Fix every item in `reports/qa-m7.md` (N1 to N22) and in the security, experience, production and speed reviews (SEC-1 to SEC-10, UX-1 to UX-23, PROD-1 to PROD-20, PERF-1 to PERF-7), by the contractor's decisions. The four part files are now one file, `FINDINGS.md`, with the test pass's defects first; the part files are deleted.
+
+**What was built.**
+- **Protected decisions (N1, N2, N9, N15, UX-7).** The rule is about the decision itself, never a word. A protected decision is recorded under "Mine to decide, in my own time" with who to talk to, and is never the goal, the first step, the if-then line or a step, in any tool or pass. The sentence that called a task about it "a task like any other" is gone. The gate is the guide's recorded answer: `draft-review --protected-file` needs a "no, because" for the goal, the first step, the if-then line and each step; with none, with no reason, or with a "yes", nothing is recorded and no yes can be saved. A "yes" tells the guide to move the line under "mine" and ask for another. A recorded "no, because" is the way through for a false alarm. Any plan line changed afterward is asked about again. The patterns are a wider backstop (the tester's wordings in English and Spanish are in the suite) and claim no coverage. The refusal tells the guide to say kindly why, and that the plan goes on.
+- **Plain chat (UX-1, PROD-2, PROD-12, N19).** Plain chat is a full path in all four tools and the default for the short Year Plan. The short version never sets anything up and never copies a script through the chat. The person leaves with the whole plan in one message, "Mine to decide" included, and one "Paste this tomorrow" block that carries every answer and the count of days done. The guide card, the Skydive part and the release row say: the plan in words in any chat; the printable page needs Claude Code or Codex. Turn count: twelve with a Business File, thirteen without, about 20 minutes.
+- **Dates (PROD-3, N3, N4, N17, N22).** The computer's clock is the day; a start more than one day from it is refused with both days and weekdays; a run dated one day ahead works in full that day. The reader takes the forms the tester listed in English and Spanish (day first in a Spanish run), asks when words can mean two days or none, and reads every date back with its weekday. A first step after the goal's date is refused at the save. "Tomorrow" in an if-then line is printed as the real day.
+- **Spanish (UX-2, UX-3, UX-4, N14).** Fixed wording in `spanish.md` and the scripts for the 988 sentence, the stop sentences, yours to decide, the not-advice sentence, "Para hablarlo con:", the credits, the jar names, the foot and the phrases to say next. "Tú" throughout, "la rana" everywhere. The note that no native reader has checked it stays.
+- **First message, stops, one thing a question (UX-5, 6, 8, 9, 10, 11, 14, 15, 18).** One short message before question 1; stops end warm and plain about what happens next; questions ask for one thing or say the number; the if-then line is explained, shown and approved, never retyped; E + R = O is said in plain words; a changed lead goal asks before it clears anything (`"clear_plan": true`).
+- **Nothing internal (UX-12, PROD-4 wording).** "Unofficial copy", the edition notes, the judging rubric and course abbreviations are off every page, card, row and spoken line. Edition status lives in one `Internal:` field of the card file that the sync does not copy.
+- **Pages (UX-13, UX-19, UX-23, PERF-5, PERF-6, N13).** Mentor pages print on white paper in dark 11 point text with no dark banner, sections are not split across sheets, and the short plan is one sheet. Headings on the plan are plain with the credit under each. `mentor_run.py page-json` lays the Year Plan page out from the run, and `page` refuses a plan page that differs from it in anything but the headline. The check-in page shows twelve weeks with one line totalling the rest, and reads as the owner's record.
+- **Finder and cards (N6, N7, N8, UX-16, UX-17, PROD-9, PERF-7).** Only card phrases, NEEDS and NOT_FOR in `guide.html` changed. Before and after on 896 existing phrases and variants: the first tool changed for none, in the connector finder and in the guide page's search in both languages. Tester's lists: 35 needs missed before, 3 after; 14 wrong firsts before, 0 after. Cards cut to 71, 43, 46 and 52 words. Descriptions cut from 759 to 1,019 characters to 382 to 415.
+- **Robustness (SEC-1 to SEC-9, PROD-6, 7, 8, 10, 11, 13, 14, 17, 18, N5, N10 to N13, N16, N20).** Nothing typed can forge a NEXT or FIX line; a yes is refused in the same save as a changed answer and cleared by any change; names go in files, never on a command line, and options are never abbreviated; writes are whole-file and refuse links; one writer at a time for a run and for a log; `--out` stays inside the run's folder and never over a run, log or page file; no `.gitignore` outside the tool's own folder; a stop removes the answers from the run, its copies and the words folder; dashes and the like are asked about at the save; unknown keys and wrong shapes are refused; a byte-order mark is read; runs record the scripts version and a newer layout gets a warning; a stored hash fails the suite when a shared script changes and the version does not; every downloaded file is held under 290,000 bytes; the report drops private labels; no check asks git.
+- **Speed (PERF-2, 3, 4).** Each SKILL.md is a short router that names one file for each path. Return visits have their own short files. The table of hard moments is printed once, in the rules file. The event path makes two connector calls before question 1: the session start, which returns SKILL.md, and one file read.
+
+**Words read before question 1** (add 2,156 when there is a Business File to read):
+
+| Path | Before | Words now | Limit in the test |
+|---|---|---|---|
+| My Year Plan, short version | 11,253 | 4,896 | 5,000 |
+| My Year Plan, short version with the scripts set up | 11,253 | 5,427 | 5,600 |
+| My Year Plan, short version in Spanish | not measured | 6,265 | 6,400 |
+| My Year Plan, full plan | 20,705 | 8,479 | 9,000 |
+| My Year Plan, check-in or weekly review | 9,573 | 4,473 | 4,800 |
+| My Year Plan, finish later | 22,584 to 23,375 | 9,743 | 10,000 |
+| Brian Tracy, Frog of the Day | 20,216 | 8,868 | 9,000 |
+| Brian Tracy, frog check-in | 11,710 | 4,538 | 4,800 |
+| Brian Tracy, Zero-Based Audit | 20,642 | 9,184 | 9,300 |
+| Jack Canfield, Reframe | 17,506 | 8,028 | 8,300 |
+| Jack Canfield, Ask List | 17,608 | 7,763 | 8,000 |
+| Jack Canfield, ask tally | 9,748 | 3,744 | 4,000 |
+| Harv Eker, one lesson, named | 20,442 to 20,977 | 9,329 | 9,400 |
+| Harv Eker, one lesson, not named yet | 21,450 to 21,985 | 10,529 | 10,600 |
+| Harv Eker, habit visit | 14,233 | 7,177 | 7,400 |
+
+The Zero-Based Audit reads its questions 4 to 12 from a second file after answer 3. The Harv lesson paths are over the 9,000 word aim: 9,329 at most when the lesson is named, 10,529 when it is not.
+
+**Not as decided, or not done.**
+- `FINDINGS.md` keeps each reviewer's text, but the paths on the build machine are replaced by names in angle brackets, because SEC-10 keeps them out of commits.
+- Three needs still lead to the tool that wins them today: "me siento estancado" (Build Room OS), "annual review" (Search and Answer Engine, My Year Plan second), "procrastinate" (Command Day, Brian Tracy Methods second).
+- The cards are 43 to 71 words against a median of 27 for the others. My Year Plan's is longest because it carries the plain-chat sentence.
+- "New" marks: seven of the eight allowed are in use, so only one of Cash Check and Margin Check could come back. Neither was restored.
+- UX-20: the screen look stays dark. The shared page kit has no light screen palette, and it was not to be edited.
+- UX-21 (type size on a phone), UX-22 (the Copy button and screen readers) and PROD-20 (browser fallbacks) are in the shared page kit, `show_page.py`, which this round left alone.
+- PROD-15: no separate step ids for the short pass. The step table allows seven steps a tool and My Year Plan uses them.
+- PROD-1 (owner note, user guide, final report) is the docs writer's. PROD-19 (the build warning) is older and was left.
+- No live model ran these files. Every check is of scripts and of the words in the files.
+
+**How verified.** `tests/mentors`: 646 of 646 (572 before). New check files: `qa7_checks.py` (51 checks, one or more for each fix) and `paths_checks.py` (22: a word limit for each path, the description lengths, the download size, the script hash). The other suites, each against its count at Milestone 7: connector 619, 619. commandday 1107, 1107. idealab 2617, 2617. youtube 3483, 3483. social 2423, 2423. autopilot 346, 346. blueprint 155, 155. brand 115, 115. look 96, 96. update 54, 54. cleanup 39, 39. vault 85, 85. toolpages 88, 88. home 83, 83. Studio `--quick` 43 of 43, `--only=mentors` 48 of 48. `bash build-skills.sh dist`: 57 built lines, no SKIP. `sync-look.py --check` and `sync_mentors.py --check` exit 0. `build-brand.py --check`: 220 audited edits applied, no leaks. One existing assertion changed outside `tests/mentors`, in place: the connector's release-row check now expects "a guide to what its teacher teaches, never the teacher" and no edition note (N21, UX-12). `connector/server.py`, the Studio overlay, Command Day and Idea Lab are untouched. In a second brand's build the two stored-hash checks stand down, since that build rewords every file. Ten worked examples rebuilt; screenshots in `reports/shots/`: the short plan in English and Spanish and the full plan at 1280 and 375, one page each from the other three tools, and the short plan printed, in both languages. Looked at each: no sideways scroll, the short plan prints on one sheet, no section splits across sheets.
+
+**Owner decisions.**
+1. Written consent from each mentor's company before a merge (PROD-4).
+2. Whether to hold Frog of the Day until the edition check is done. Open edition checks, from the `Internal:` fields of `shared/mentors/cards/brian-tracy.md`: `bt-frog-first`, `bt-night-before-list`, `bt-abcde`, `bt-after-a-no`. Each was read only in an unofficial copy of the first edition.
+3. A native reader for the Spanish.
+4. A dry run with a live model, plain chat and scripted, before the event.
+5. A load test of the connector on staging (PROD-5, PERF-1). Measured locally with 5,000 members: a start alone 4 ms; a start with set-up 97 ms for 572 KB; five at once 618 ms each, about 8 to 10 set-ups a second; 50 at once, 16 of 50 starts and 22 of 50 set-ups ended in "connection reset"; 200 at once, 111 of 200 starts and 133 of 200 set-ups. The fix is `request_queue_size` and one member lookup for each pass, in `connector/server.py`, which this round was not to edit. The short pass now asks for no set-up at an event and makes two connector calls before question 1.
+6. Where the four cards sit on the guide, and which card gets the one free "new" mark (PROD-16).
+7. Separate step ids for the short pass (PROD-15), which needs the seven-step limit raised.
+8. Type size, the Copy button's spoken status, a light screen palette and browser fallbacks in the shared page kit (UX-20, UX-21, UX-22, PROD-20).
+9. Confirm the full course names used on pages in place of abbreviations. Abbreviations remain only in the cards' `Source` lines.
+10. Whether the three needs above should move to the mentor tools.

@@ -1,5 +1,7 @@
 {
- "version": 2,
+ "version": 3,
+ "scripts": "1.1",
+ "lang": "en",
  "skill": "brian-tracy",
  "tool": "frog",
  "title": "Frog of the Day",
@@ -198,5 +200,22 @@
  "dates": {
   "2027-01-07 8:30": "2027-01-07"
  },
- "draft_review_date": "2027-01-07"
+ "draft_review_date": "2027-01-07",
+ "protected_review": {
+  "date": "2027-01-07",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Write and send the estimate for Mrs. Alvarez's kitchen",
+    "answer": "no",
+    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "If it is 8:30 and I have parked at the shop, then I will leave my phone in the truck and open the Alvarez estimate.",
+    "answer": "no",
+    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+   }
+  ]
+ }
 }

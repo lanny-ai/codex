@@ -1,8 +1,10 @@
 # My Year Plan: the full pass
 
-27 short questions in eight parts, each asking for one thing. Three of them are the money jars, which are optional: an owner who skips the jars answers 24, and an owner whose figure is after tax answers 26. It takes 30 to 40 minutes. Say that before you start. It ends in a two-sheet page with the person's lead goal as the headline and their purpose sentence under it.
+27 short questions in eight parts, each asking for one thing. Three of them are the money jars, which are optional: an owner who skips the jars answers 24, and an owner whose figure is after tax answers 26. It takes about 45 minutes to an hour, because some questions ask for a short list. Say that before you start. It ends in a two-sheet page with the person's lead goal as the headline and their purpose sentence under it.
 
-For a live event or fifteen free minutes, use `references/event-pass.md` in place of this file.
+For a live event or twenty free minutes, use `references/event-pass.md` in place of this file. `SKILL.md` and this file are what you read before question 1: the cards file of each part is read when its part begins, and `references/mentor-rules.md` when you write the draft.
+
+**Before question 1,** one short message, once, in your own words: "This is 27 short questions, about 45 minutes to an hour. Some ask for a short list, and I will say how many: give fewer if that is what you have. Say skip, go back or stop at any time, and pick it up later. Your words stay on your computer, and the app may ask your permission to run a few small commands." In plain chat say instead that their words stay in this chat, and that they get the plan in words: see "In plain chat" at the end. Then the guide line from `SKILL.md`.
 
 ## Whose teaching each part is
 
@@ -37,9 +39,9 @@ You are the first line on safety. Read what each answer means. Record your readi
 python3 <skill>/scripts/mentor_run.py reading --run <run file> --reading clear|stop|no-advice --date YYYY-MM-DD
 ```
 
-**A goal that is the person's to decide.** A goal about a marriage or a family relationship, a named person, or a legal, medical, tax, loan or investment step is theirs to decide, in their own time. This tool never plans it, in this pass or the short one. Say: "That one is yours to decide, and I will not weigh in on it. I can keep it on your page in your words, with who to talk to." Record it in their words with who to talk to, from the table in SKILL.md: `{"mine": [{"words": "...", "talk_to": "..."}]}`. It is not the breakthrough goal, not one of the ten, not the lead goal, and no step or if-then line is made for it: ask which other goal gets the plan. Record the reading as `no-advice`. The run check and the page check print `FIX protected` for a plan whose lead goal is marked this way, and the page shows the goal once, under "Mine to decide, in my own time". Treat an unclear goal as protected. A `LOOK protected` line after a save means the goal names a loan, an investment or a legal or medical step: read it again and decide.
+**A protected decision is never planned.** `SKILL.md` says what one is: the decision itself on a marriage, a family relationship or custody, a medical treatment or a medicine, a legal action, a tax position, a loan or an investment, or firing or disciplining a named person. Tell the person kindly why, in one or two warm sentences, and that their plan goes on. Record it in their words with who to talk to: `{"mine": [{"words": "...", "talk_to": "..."}]}`. It is not the breakthrough goal, not one of the ten, not the lead goal, and no step or if-then line is made for it: ask which other goal or step gets the plan. Record the reading as `no-advice`. A business goal that only mentions such a topic, and a step to talk to a banker, an accountant, a lawyer or a doctor and get their answer in writing, are ordinary parts of a plan. A save prints `FIX protected` when a line reads like such a decision: it is a backstop of word patterns with known gaps. Your own answer for each line, recorded at the draft review, is the gate, and a recorded "no, because" is the way through for a line the patterns stopped by mistake.
 
-**Dates, the way people type them.** Take a day as the person says it ("6/30/27", "June 30", "by the end of June", "Thursday", "tomorrow") and save their words. The save reads the day, keeps it in the run and prints `Date read:`: say that date back. `FIX date` means no day could be found ("by summer", "soon") or the weekday and the date disagree, and its text says which. `LOOK year` means a goal is dated outside the plan's year: ask whether the date is right. On the page, dates are written plainly: "June 30, 2027".
+**Dates, the way people type them.** Take a day as the person says it ("6/30/27", "June 30", "the 30th of June", "by the end of June", "by the end of the year", "in 90 days", "Thursday", "tomorrow") and save their words. The save reads the day against the computer's own clock, keeps it in the run and prints `Date read:` with the weekday: say that date back. `FIX date` means the words name no day ("by summer", "soon"), can mean two days ("next Friday", "this weekend"), or the weekday and the date disagree: its text says which, and you ask. Never guess. A first step dated after the goal's own date is refused. `LOOK year` means a goal is dated outside the plan's year: ask whether the date is right. On the page, dates are written plainly: "June 30, 2027".
 
 **The name at the top of the page.** From the Business File, or asked once before question 1 and saved as `{"business": "..."}`. When the year itself is about an illness, a death, abuse or a legal crisis, the reading is `stop`: follow the table.
 
@@ -70,7 +72,7 @@ Cards: `jc-positive-past`, `bt-review-questions`
 | 1 | `wins` | What are three things that went right for you last year? Small ones count. | Kept Tuesdays free for estimates. Hired Maria part time in May. Paid off the van in October. | `jc-positive-past` |
 | 2 | `lessons` | What are three things you would do differently, knowing what you know now? | Quote before I start, not after. No jobs more than 40 minutes away. Send invoices the same day. | `bt-review-questions` |
 
-- **Question 1.** Jack Canfield teaches counting the wins you already have before you plan. Take three, in their words, as a list. Small ones count. If they give one, ask once for another, and take what they have.
+- **Question 1.** Jack Canfield teaches counting the wins you already have before you plan. Take three, in their words, as a list. Small ones count. Fewer is fine: take what they have.
 - **Question 2.** Brian Tracy's question after any experience: what would I do differently. Take three as a list. A lesson is something to do differently, never a fault. Do not ask why something went wrong, and give no view on it.
 - Say once: "Looking back at one year this way is this tool's own structure."
 - Record your reading after question 1.
@@ -80,7 +82,7 @@ Cards: `jc-positive-past`, `bt-review-questions`
 Cards: `jc-life-purpose`
 
 | # | Key | Question | Example answer | Cards |
-| 3 | `qualities` | Which two of your own qualities do you most enjoy expressing? | Patience and straight talk. | `jc-life-purpose` |
+| 3 | `qualities` | Which two of your own qualities do you most enjoy showing? | Patience and straight talk. | `jc-life-purpose` |
 | 4 | `expression` | How do you most enjoy using those two with other people? | Teaching new homeowners what to watch for, and fixing it right the first time. | `jc-life-purpose` |
 | 5 | `ideal` | If the world around you were working the way you think it should, what would it look like? | Families are not scared of their own houses. They know who to call and what it should cost. | `jc-life-purpose` |
 | 6 | `purpose` | Here is one sentence made only from your words. What would you change? | Say teach, not show. | `jc-life-purpose` |
@@ -95,10 +97,10 @@ Cards: `jc-seven-areas`, `jc-how-much-by-when`, `jc-breakthrough-goal`, `jc-101-
 
 | # | Key | Question | Example answer | Cards |
 | 7 | `areas` | Jack Canfield's vision worksheet names seven areas of life: Financial, Career and Business, Free Time, Health, Relationships, Personal Life, Making a Difference. What is one thing you want this year in each area that matters to you? | Financial: $9,000 a month take-home. Career and Business: two crews. Free Time: every other Friday off. Health: walk 30 minutes, five days a week. | `jc-seven-areas`, `jc-101-goals` |
-| 8 | `breakthrough` | Which one goal, if you reached it, would move the most other things forward this year? Say it in one sentence that starts "I will", with how much and by when. | I will have two crews working and $40,000 a month in sales by October 31, 2027. | `jc-breakthrough-goal`, `jc-how-much-by-when` |
+| 8 | `breakthrough` | Which one goal, if you reached it, would move the most other things forward this year? | Two crews working and $40,000 a month in sales by October 31, 2027. | `jc-breakthrough-goal`, `jc-how-much-by-when` |
 
 - **Question 7.** Name the seven areas in one message and take one thing in each area that matters to them this year. Save as `{"areas": {"Financial": "...", "Health": "..."}}`, with the area names as written. An area with nothing in it is left out and saved under `skipped` as `areas.Personal Life`. Do not press for all seven.
-- **Question 8.** Jack Canfield's breakthrough goal: the one that would move the most other things forward. One sentence that starts "I will", with how much and by when. If the date or the amount is missing, ask once for it. The run check prints `FIX date` when there is no date, and `FIX form` when the sentence does not start "I will".
+- **Question 8.** Jack Canfield's breakthrough goal: the one that would move the most other things forward. Take the goal in any words. If the amount or the date is missing, ask once for what is missing: "How much, and by when?" Then put their words after "I will" yourself, changing nothing else, and show it. The run check prints `FIX date` when there is no date, and `FIX form` when the sentence does not start "I will".
 
 ### Part 4: My ten goals
 
@@ -111,7 +113,7 @@ Cards: `bt-ten-goals`, `bt-one-major-goal`
 
 - **Question 9.** Brian Tracy's ten-goal exercise. Each goal starts with "I", is written as if it were already true, and carries a date. Offer what part 3 holds as a start, in their words, and ask before you reuse it. Help with the form only: the goal itself is theirs. Save as a list, one goal in each entry: `{"ten_goals": ["...", "..."]}`. The run check prints `FIX shape` for anything else, and `FIX tense` for a goal that starts "I will" or "I want", `FIX date` for a goal with no date, and `FIX count` for more than ten. Fewer than ten is allowed only when they say that is all: save `ten_goals.rest` under `skipped`.
 - **Things to do, never things to stop.** A goal to quit, avoid or stop something is reworded by the person as what they do instead. The run check prints `FIX stop-goal`. This wording rule is this tool's own structure.
-- **Question 10.** His question: if you could have just one of these within 24 hours, which would change the most. Save the goal in the same words as in the list, as `lead_goal`. Where it is not the breakthrough goal from question 8, say the difference out loud and let the person decide which one leads the year. Then save the other again in their words so the two agree. The run check prints `FIX lead` when the lead goal is not one of the ten, or shares no words with the breakthrough goal, and `LOOK lead` when the two read as different goals. If the lead goal changes after the plan for it exists, the save clears the obstacle, what to learn, whose help, the steps, the top three, the first step and the if-then line, and says so: tell the person, and ask questions 12 to 20 again for the new goal.
+- **Question 10.** His question: if you could have just one of these within 24 hours, which would change the most. Save the goal in the same words as in the list, as `lead_goal`. Where it is not the breakthrough goal from question 8, say the difference out loud and let the person decide which one leads the year. Then save the other again in their words so the two agree. The run check prints `FIX lead` when the lead goal is not one of the ten, or shares no words with the breakthrough goal, and `LOOK lead` when the two read as different goals. If the lead goal changes after the plan for it exists, ask before anything is cleared: "Changing the lead goal means I ask questions 12 to 20 again for the new one. Your old answers are kept in a copy. Go ahead?" The save refuses the new goal until it carries `"clear_plan": true`. On a yes, save it that way, offer each old answer back, and ask before you reuse it.
 - **Question 11.** At most three goals are active at once: the lead goal and up to two others. Save `active_goals` as a list with the lead goal first, each in the same words as in the ten. If two active goals pull against each other (more hours and more days off), name it and ask which gives way. The run check prints `FIX active`. This limit is this tool's own structure.
 
 ### Part 5: The plan for my lead goal
@@ -119,7 +121,7 @@ Cards: `bt-ten-goals`, `bt-one-major-goal`
 Cards: `bt-goal-plan-sheet`, `bt-law-of-three`, `bt-standing-closer`
 
 | # | Key | Question | Example answer | Cards |
-| 12 | `obstacle` | What is the biggest thing standing between you and that goal, including the one inside you? | I do not trust anyone else to quote. And cash for a second van. | `bt-goal-plan-sheet` |
+| 12 | `obstacle` | What is the biggest thing standing between you and that goal? | I do not trust anyone else to quote. | `bt-goal-plan-sheet` |
 | 13 | `skills` | What will you need to know or get better at? | Writing a job description. Reading my profit and loss sheet. | `bt-goal-plan-sheet` |
 | 14 | `people` | Whose help will you need? | My accountant. Dave at the supply house. My wife, for the Friday plan. | `bt-goal-plan-sheet` |
 | 15 | `steps` | List every step you can think of toward that goal, in any order. | Post the ad. Price a used van. Write the quoting checklist. Talk to the bank. | `bt-goal-plan-sheet` |
@@ -127,12 +129,12 @@ Cards: `bt-goal-plan-sheet`, `bt-law-of-three`, `bt-standing-closer`
 | 17 | `next_action.do` | What is the first step? | Post the crew lead job ad. | `bt-standing-closer` |
 | 18 | `next_action.by` | Which day this week will you do it? | Thursday, January 7 at 7:00. | `bt-standing-closer` |
 | 19 | `next_action.done_when` | How will you know it is done? | The ad is live and I have the link. | `bt-standing-closer` |
-| 20 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If it is Thursday at 7 and my coffee is poured, then I will open the job site and post the ad. | none: this tool's own |
+| 20 | `if_then` | Here is your if-then line, built from your words. Is it right as it is, or what would you change? | Yes, that is right. | none: this tool's own |
 
 - **Questions 12 to 15** are Brian Tracy's planning sheet for the one major goal: what stands in the way, what to learn, whose help, and every step. Ask about the obstacle only now, after the goal is set. Save `steps` as a list, in the order the person wants them done.
 - **Question 16.** His Law of Three: a few steps carry most of the result. Ask which three. Save `top_steps` as a list of at most three, each in the same words as in the steps. Use no figure.
 - **Questions 17 to 19.** The first step is one of the listed steps, with a day from today on, taken as they type it, and a done-when. Say back the date the save prints. Save the three parts together under `next_action`. The run check prints `FIX first` when the step is not on the list, and `FIX date` when the day cannot be found.
-- **Question 20.** This tool's own. Build "If [cue], then I will [action]." from their words: the cue is the day, time and place of the first step, and the action is its first move, aimed at the obstacle from question 12. Read it back, and have them type it once, changing anything. Save the line exactly as they typed it as `if_then`: any capitals and "I'll" are fine, and it needs only its two halves. `FIX if-then` says which half is missing. If they skipped question 12, build the line from the first step alone, and leave the obstacle off the page.
+- **Question 20.** This tool's own. Build "If [cue], then I will [action]." from their words: the cue is the day, time and place of the first step, and the action is its first move, aimed at the obstacle from question 12. Say in a few plain words what it is: one short sentence that says when and where they will do the step. Show it and ask only whether it is right or what they would change. Never ask them to type it out. Save the line they approve as `if_then`, word for word: it needs only its two halves. A line that says "tomorrow" is printed on the page with the real day. `FIX if-then` says which half is missing. If they skipped question 12, build the line from the first step alone, and leave the obstacle off the page.
 
 ### Part 6: My money jars (optional)
 
@@ -186,7 +188,7 @@ Cards: `jc-weekly-review`
 
 1. Read every answer once more for what the person means, and record your reading.
 2. Write the whole draft in words, in the order of the page. Label anything assumed with the word "assumed". Name any gap or contradiction and let the person resolve it.
-3. Review your own draft against the draft review list in `references/mentor-rules.md`, repair what fails, and record it: `python3 <skill>/scripts/mentor_run.py draft-review --run <run file> --date YYYY-MM-DD`.
+3. Review your own draft against the draft review list in `references/mentor-rules.md`, and repair what fails. Then answer, for the goal, the first step, the if-then line and each step, with a short reason: is this line itself a protected decision? Write the answers to a file, `{"goal": "no, because ...", "first_step": "no, because ...", "if_then": "no, because ...", "steps": ["no, because ...", "..."]}`, and record the review with it: `python3 <skill>/scripts/mentor_run.py draft-review --run <run file> --date YYYY-MM-DD --protected-file Mentors/year-plan/words/protected.json`. A yes is refused: that line moves under `mine`, and you ask for another.
 4. Show the draft. Ask: "What here is wrong or does not sound like you?" Fix it, then ask for a plain yes.
 5. Save the yes on its own: `{"reviewed": true}`. Then `python3 <skill>/scripts/mentor_run.py check --run <run file>`, and repair every FIX line with the person.
 
@@ -194,34 +196,25 @@ An answer that changes after the yes clears the yes and the draft review. Read, 
 
 ## The page
 
-Read `references/page-guide.md`. Write the page file beside the run, `Mentors/year-plan/page-plan-2027.json`. Then make the page with one command, and only with it:
+Two commands. The first lays the page file out from the run, so you write nothing that is already saved: the answers as they are, the headings and the credit lines. The second checks it against the run and makes the page:
 
 ```
+python3 <skill>/scripts/mentor_run.py page-json --run <run file> --out Mentors/year-plan/page-plan-2027.json
 python3 <skill>/scripts/mentor_run.py page --run <run file> --page Mentors/year-plan/page-plan-2027.json --out "Mentors/year-plan/My Year Plan 2027.html"
 ```
 
-The file name carries the plan's year, and the page is written in the tool's own folder: the command refuses any other place. It runs the run check, then the page text check against the run, and only then the page builder. If either prints a FIX line, no page is made. You never run `show_page.py` yourself.
+Change the page file only where a `LOOK headline` line says the goal is too long for the top of the page: cut words to fit, and never add one. The file name carries the plan's year, and the page is written in the tool's own folder: the command refuses any other place. If either check prints a FIX line, no page is made. You never run `show_page.py` yourself. Read `references/page-guide.md` only if you must repair a page file by hand.
 
 The page is the person's own plan, in the order they would write it: the goal and the purpose, the first step and the if-then line, what stands in the way and how they will meet it, the goals, the day and the week, and the jars last. It prints on two sheets. Their words are large. The headings are plain ones a person would write, and each names the teacher whose part it is. Add nothing.
 
-| Part of the page | What goes in it |
-|---|---|
-| `tool`, `business` | My Year Plan 2027 (the year of the run), and the name the run holds |
-| `headline` | The lead goal, in their words, in fewer than 95 characters, its date written plainly. Cut words to fit. Never add one. |
-| `lede` | "My purpose, from Jack Canfield's life purpose exercise: " and the purpose sentence |
-| `figures` | "My goal, done by" ("October 31, 2027"), "My first step" ("Thursday, January 7"), "My weekly review" (the day and time) |
-| `picture` | `shift`, titled "My first step, from Brian Tracy, and my if-then line", with `"before": "My first step"`, `"after": "My if-then line"`, one row and no `about`. `before` is the day written plainly, the step and "Done when:" with their words. `after` is the if-then line exactly as typed. |
-| `voices` section | "What stands in my way, from Brian Tracy's planning sheet". Quotes, their words in `words` and the heading in `who`, with `"source": "in my words"`: "What stands in the way" (answer 12, left out when skipped), "What I will learn", "Whose help I will ask for". |
-| `text` section | "Every step, in order", numbered. Intro: "My top three are in bold, from Brian Tracy's Law of Three." |
-| `text` section | "My ten goals, from Brian Tracy's ten-goal exercise", or "My goals, from Brian Tracy's ten-goal exercise" when there are fewer than ten. One line for each goal, the active ones in bold, the lead goal first. Intro: "The three I am working on now are in bold. The first one leads the year." (their own count). |
-| `text` section | Only with a goal under `mine`: "Mine to decide, in my own time". Their words, "To talk to:" and the person the run holds, then "This page records my decisions. It is not legal, financial or relationship advice." |
-| `voices` section | "My day and my week". Quotes: "My clearest hours, for the hardest task first" / "from Brian Tracy's Eat That Frog!"; "My weekly review" / "from Jack Canfield's Weekly Planning Power Hour"; "My days off" / "in my words". |
-| `text` section | "Five small actions a day, from Jack Canfield's Rule of Five": the five, one on each line |
-| `table` section | "Last year, from Jack Canfield's worksheet and Brian Tracy's two review questions": columns "What went right" and "What I would do differently", one row for each pair |
-| `table` section | "What I want in each area, from Jack Canfield's Vision Exercise": columns "Area" and "What I want", one row for each area they answered |
-| `table` section | "My money jars, each month, from T. Harv Eker's jars". Intro: their figure (as "a typical month" when it is one), then the tax jar first with its share and amount, or, when they did not know their share: "Nothing is set aside for tax here. Ask your tax preparer what to set aside." Columns "Jar", "Share" and "Each month", one row for each jar as the script printed it. Note: "T. Harv Eker's six jars. The percentages are his guideline, shown as his example." and the money sentence, as written. Leave the whole section out when the jars were skipped. |
-| `text` section | "Where this comes from": the lines `mentor_run.py credits --run <run file> --short` prints, one for each teacher used, as a list, then the own-structure sentence. Nothing else. |
-| `foot` | "Lines in my words: everything but the headings and the credits." Then the next thing to say: "check in on my year plan" tomorrow. |
+What the page file holds, part by part, as `page-json` lays it out:
+
+- `headline`: the lead goal, in their words, under 95 characters. `lede`: the purpose sentence. `figures`: the goal's date, the day of the first step, the weekly review.
+- The first step beside the if-then line, with one line that says what an if-then line is.
+- Plain headings a person would write ("What stands in my way", "Every step, in order", "My ten goals", "My day and my week", "Five small actions a day", "Last year", "What I want in each area", "My money jars, each month"), each with the teacher's name in a small line under it.
+- Only with a goal under `mine`: "Mine to decide, in my own time", with their words, "To talk to:" and the person the run holds, then "This page records your decisions. It is not legal, financial or relationship advice."
+- The jars as the script saved them, with the money sentence. Left out when the jars were skipped.
+- "Where this comes from": one line for each teacher used, then the own-structure sentence. The foot: "Everything here is in my own words except the headings and the sources." and what to say next.
 
 The own-structure sentence names only the parts this page shows, and it always says "this tool's own structure":
 
@@ -229,22 +222,16 @@ The own-structure sentence names only the parts this page shows, and it always s
 
 When the jars were skipped, no card of T. Harv Eker's is credited and he is not named on the page. Each card's full `Source` line is printed by `mentor_run.py credits --run <run file>` and is in `references/source-credit.md`.
 
-Three blocks from the made-up business:
-
-```json
-{"block": "shift", "title": "My first step, from Brian Tracy, and my if-then line", "before": "My first step", "after": "My if-then line", "rows": [{"before": "Thursday, January 7 at 7:00: Post the crew lead job ad. Done when: The ad is live and I have the link.", "after": "If it is Thursday at 7 and my coffee is poured, then I will open the job site and post the crew lead ad before I look at my phone."}]}
-{"block": "voices", "title": "My day and my week", "quotes": [{"words": "6:30 to 8:30, before the phones start", "who": "My clearest hours, for the hardest task first", "source": "from Brian Tracy's Eat That Frog!"}, {"words": "Sunday at 7 in the evening, at the kitchen table", "who": "My weekly review", "source": "from Jack Canfield's Weekly Planning Power Hour"}, {"words": "Saturday and Sunday", "who": "My days off", "source": "in my words"}]}
-{"block": "table", "title": "My money jars, each month, from T. Harv Eker's jars", "intro": "From my own figure of $7,500 a month before tax. My tax jar comes out first: 25 percent, $1,875. The rest, $5,625, is split.", "columns": ["Jar", "Share", "Each month"], "rows": [["Necessities", "55 percent", "$3,096"], ["Financial Freedom Account", "10 percent", "$562"], ["Long Term Savings for Spending", "10 percent", "$562"], ["Education", "10 percent", "$562"], ["Play", "10 percent", "$562"], ["Give", "5 percent", "$281"]], "note": "T. Harv Eker's six jars. The percentages are his guideline, shown as his example. Money numbers come only from you. This is not investment, tax or legal advice. For those questions, talk to a licensed professional."}
-```
-
-These blocks print only what is in them. The page kit's board and checklist add lines of their own (a caption under the board, a count of boxes ticked), so a mentor page does not use them.
-
 Every line on the page is theirs: their goals, their dates, their steps, their hours. The text checker refuses a dollar amount or a length of time that is not in their answers (`FIX number`), a line that could be on anyone's page (`FIX generic`), a headline that is not the lead goal (`FIX lead`), a missing purpose sentence (`FIX purpose`), a missing year (`FIX year`), a date not written plainly (`FIX date`), a name at the top that is not the one they gave (`FIX business`), a goal that is theirs to decide shown anywhere but its own section (`FIX protected`), and jars without the money sentence (`FIX money`). A part the person skipped is left out. Nothing goes on the page that no question asked for.
 
 ## After the page
 
+Where the tool `buildroom_report` is available, call it first, with the event and the step id this session ended at: labels and numbers only, never a word the person wrote. **Business File, only after the yes, and only when there is one** (read `references/business-file-protocol.md` then): add one §8 Session Log row, with the 1 to 5 rating and a `Next:` note that names the first step and its day. Offer at most one short line for §1 (the lead goal, in their words) and at most one §13 row for the next tool. Nothing else is written, and no section is added.
+
 Start the check-in log with the days off they agreed, as `references/check-in.md` says. Offer Frog of the Day for tomorrow's hardest important task, and the Ask List when the plan needs other people. Name the deeper programs once each, with no price: Jack Canfield's Your Extraordinary Life Program, Brian Tracy's One-Day MBA audio program, and T. Harv Eker's Wealth Builder jars series when the jars were used.
 
-## With no files (a plain chat)
+## In plain chat
 
-Ask the same 27 questions in the same order with the same rules. For the jars, say the money sentence, then work the split out in the open, one line at a time: the tax jar first, then each jar as its share of what is left, in whole dollars. Work out each date against today's date and say it back. Give the complete plan as text in the order of the page, every part they answered, with one credit line for each teacher used. Then give the line that starts "Paste this tomorrow:", as `references/event-pass.md` writes it under "With no files", so they can bring the plan to the next conversation for the check-in. Say plainly that the page and the saved log are made where files can be written.
+Where no script can run, this is the whole path. Ask the same 27 questions in the same order with the same rules and the same gates, in words: your reading after question 1 and after question 27, your draft review with an answer on each line of the plan, and the person's yes. For the jars, say the money sentence, then work the split out in the open, one line at a time: the tax jar first, then each jar as its share of what is left, in whole dollars. Work out each date against today's date and say it back with its weekday.
+
+After the yes, give the whole plan in one tidy message they can copy, in the order of the page, with every part they answered, "Mine to decide, in my own time" when there is one, and one credit line for each teacher used. Then give one block that starts "Paste this tomorrow: Check in on my year plan." and carries every answer, one line for each, as `references/event-pass.md` lays it out under "The plan, in plain chat", with these lines added: "Ten goals:", "Active goals:", "Steps:", "Top three:", "Five actions:", "Last year, went right:", "Last year, do differently:", "Areas:" and, when the jars were used, "Jars:" with the figure and each amount. Say once, plainly, that the printable page and the saved log are made in Claude Code or Codex on a computer.

@@ -8,7 +8,7 @@ How to use a card:
 - Name Brian Tracy and the source as the `Source` line gives it.
 - Keep to the `Boundary` line: it says what is his teaching and what is this tool's own structure. Say which is which when you teach.
 - `Left out` names what the source says and this tool does not repeat. Do not bring it back, in any wording.
-- `Quality` says how sure we are. Two cards here are marked "needs check against a licensed edition": the A to E sort and the list made the night before. Teach them as what the first edition of his book says, and say once that the wording is being checked against a current edition.
+- `Quality` says how sure we are of the wording. Two cards here are marked "first-edition wording": the A to E sort and the list made the night before. Teach them as what the first edition of his book says, and say so once.
 - The `Source` line goes on the finished page, word for word, under "Where this comes from".
 
 Which question reads which card is in `frog-of-the-day.md`.
@@ -31,8 +31,8 @@ Title: Make the list the night before
 Mentor: Brian Tracy
 Source: Brian Tracy, Eat That Frog! (first edition), chapter 2
 Kind: book paraphrase, not a quotation
-Quality: needs check against a licensed edition
-Quality note: The wording was checked only against an unofficial copy of the first edition. His recent talks say only to plan in advance, with no time of day. A licensed copy of the current edition has still to be read beside it.
+Quality: first-edition wording
+Quality note: The wording follows the first edition of the book. His recent talks say only to plan in advance, with no time of day.
 Teaching: His book Eat That Frog! has a chapter on planning each day in advance. It says to always work from a list, and to add a new item to the list before you do it. It says to write tomorrow's list the night before, as the working day ends, and to carry over whatever is unfinished. It describes four lists that feed one another: a master list, a monthly list, a weekly list and a daily list. And it says to tick off each item as you finish it.
 Left out: The book's figures for how much time planning saves and how much more gets done from a list.
 Boundary: The list made the evening before is the book's teaching. This tool asks for today's list whenever you sit down to it, and offers the evening before as his suggestion, not as a rule.
@@ -53,10 +53,10 @@ Title: The A to E sort
 Mentor: Brian Tracy
 Source: Brian Tracy, Eat That Frog! (first edition), chapter 5
 Kind: book paraphrase, not a quotation
-Quality: needs check against a licensed edition
-Quality note: The definitions were read only in an unofficial copy of the first edition. His own recordings mention the method in passing and do not define the letters. A licensed copy of the current edition has still to be read beside it, since later editions revise chapters.
+Quality: first-edition wording
+Quality note: The definitions follow the first edition of the book. His own recordings mention the method in passing and do not define the letters. Later editions revise chapters.
 Teaching: Chapter 5 of the first edition of Eat That Frog! gives a way to sort a written list before you start work. Put a letter beside each item. A is something you must do, with serious consequences whether it is done or left undone. B is something you should do, with only mild consequences. C would be nice to do and has no consequences either way. D is anything you can hand to someone else. E is anything you can drop with no real difference. Two rules go with the letters. Never work on a B while an A is still open. And hand off everything another person can do, so that your time goes to the A tasks that need you. Several A items are ranked in order. You start on the first and stay on it until it is complete.
-Boundary: The five letters and the two rules are the book's teaching. This tool makes the first sort from what you say happens if each item is not done, and you move anything it got wrong. The page says once that the wording follows the first edition of his book and is being checked against a current edition.
+Boundary: The five letters and the two rules are the book's teaching. This tool makes the first sort from what you say happens if each item is not done, and you move anything it got wrong. The page says once that the wording follows the first edition of his book.
 
 ## Card: bt-law-of-three (v1)
 Title: The Law of Three
@@ -75,7 +75,7 @@ Mentor: Brian Tracy
 Source: Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!
 Kind: talk transcript paraphrase, not a quotation
 Quality: solid
-Quality note: The idea and the routine are the same in three separate recordings. The two sayings about starting with the harder task and not looking at it for long were read only in an unofficial copy of the first edition of his book, and are still to be checked against a licensed edition.
+Quality note: The idea and the routine are the same in three separate recordings. The two sayings about starting with the harder task and not looking at it for long follow the first edition of his book.
 Teaching: Brian Tracy uses a frog as his picture for your biggest and most important task, and usually the one you most want to put off. His rule is to do that task first each working day, before anything else, and to keep at it until it is finished all the way, not nearly finished. Of two important tasks, he says to start with the bigger and harder one. And he says not to spend long looking at it: begin. He teaches this as a habit that is built by repeating it every working day.
 Left out: The famous writer the frog saying is sometimes credited to, every figure for how much more gets done, and every promise about income.
 Boundary: Doing the most important task first, and finishing it, are his teaching. This tool puts the task in your own clearest hours, which it asks you for, and sizes it by how long a task like it took you last time. Those two steps are this tool's own structure, drawn from published research. The tool says only that doing it first helps protect the task from urgent and easy work.

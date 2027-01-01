@@ -45,7 +45,7 @@ One question in each message, in this order. Each row asks for one thing. A key 
 | 8 | `next_action.by` | Which day will you do it? | Friday, January 8. | none: this tool's own |
 | 9 | `next_action.done_when` | How will you know it is done? | All five show in my banking app with their names. | none: this tool's own |
 | 10 | `obstacle` | What is the thing inside you most likely to get in the way? | I will wait for a bigger month before I start. | none: this tool's own |
-| 11 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If a payment lands in my account, then I will move the tax share first and split what is left the same day. | none: this tool's own |
+| 11 | `if_then` | Here is your if-then line, built from your words. Is it right as it is, or what would you change? | If a payment lands in my account, then I will move the tax share first and split what is left the same day. | none: this tool's own |
 
 ## After this lesson
 

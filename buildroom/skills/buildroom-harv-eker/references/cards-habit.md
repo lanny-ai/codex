@@ -37,7 +37,7 @@ One question in each message, in this order. Each row asks for one thing. A key 
 | 8 | `next_action.by` | Which day will you do it? | Sunday, January 3. | none: this tool's own |
 | 9 | `next_action.done_when` | How will you know it is done? | Six labeled envelopes are in the sewing table drawer. | none: this tool's own |
 | 10 | `obstacle` | What is the thing inside you most likely to get in the way? | After a long day I will tell myself that one night does not matter. | none: this tool's own |
-| 11 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If I have closed the sewing machine for the night, then I will split the day's cash before I leave the table. | none: this tool's own |
+| 11 | `if_then` | Here is your if-then line, built from your words. Is it right as it is, or what would you change? | If I have closed the sewing machine for the night, then I will split the day's cash before I leave the table. | none: this tool's own |
 
 ## Each daily visit
 
@@ -52,7 +52,7 @@ These three are not asked in the first sitting. Ask them on each visit from day 
 ## After this lesson
 
 - Next lesson to offer: Weekly wealth review (`weekly`).
-- Goes deeper in: SOIP and the jars series. Say it once, in one plain sentence: "This lesson draws on SOIP and the jars series." Give the name as it is written here. Name no price and add no sales words.
+- Goes deeper in: the Wealth Builder jars series. Say it once, in one plain sentence: "This lesson draws on the Wealth Builder jars series." Give the name as it is written here. Name no price and add no sales words.
 
 ## The three cards
 

@@ -46,7 +46,7 @@ FAULTS = {"heading": ("heading", "This reads like a card heading and is not in t
           "uncited": ("cite", "This question has no Cards line. Each question names the cards it teaches from, on a line that starts 'Cards:'.")}
 KINDS = ["{}, not a quotation".format(k) for k in ("worksheet paraphrase", "scripted audio paraphrase", "talk transcript paraphrase",
                                                    "course transcript paraphrase", "book paraphrase")]
-QUALITIES = ("solid", "transcript-only", "needs check against a licensed edition")
+QUALITIES = ("solid", "transcript-only", "first-edition wording")
 FIRST_PERSON = re.compile(r"\b(?:I|I'm|I've|I'll)\b|\b(?i:my|me|mine|myself)\b")
 WINDOW = 13  # a run of more than twelve words
 
@@ -100,6 +100,9 @@ def read(paths):
                 cites += [(f.name, n, i) for i in ids]
                 if not ids and not re.search(r"\bnone\b", line, re.I):  # "Cards: none" says so on purpose: the step is the tool's own
                     faults.append((f.name, n, "cite"))
+            if card and line.startswith("Internal:"):  # a builder's note in shared/mentors/cards: never copied into a tool, a page or a spoken line
+                card["Internal"], field = line[9:].strip(), None
+                continue
             if card:
                 card["raw"].append(line)
                 m = FIELD.match(line)

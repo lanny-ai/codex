@@ -16,7 +16,7 @@
    "save": {
     "business": "Ridgeline Home Repair (made up)"
    },
-   "question": "What name goes at the top of your page: your business, or your own name?",
+   "question": "What name goes at the top of your plan: your business, or your own name?",
    "answer": "Ridgeline Home Repair (made up)"
   },
   {
@@ -48,7 +48,7 @@
   {
    "n": 3,
    "key": "qualities",
-   "question": "Which two of your own qualities do you most enjoy expressing?",
+   "question": "Which two of your own qualities do you most enjoy showing?",
    "answer": "Patience and straight talk.",
    "save": {
     "qualities": "Patience and straight talk."
@@ -103,7 +103,7 @@
   {
    "n": 8,
    "key": "breakthrough",
-   "question": "Which one goal, if you reached it, would move the most other things forward this year? Say it in one sentence that starts \"I will\", with how much and by when.",
+   "question": "Which one goal, if you reached it, would move the most other things forward this year?",
    "answer": "I will have two crews working and $40,000 a month in sales by October 31, 2027.",
    "save": {
     "breakthrough": "I will have two crews working and $40,000 a month in sales by October 31, 2027."
@@ -154,7 +154,7 @@
   {
    "n": 12,
    "key": "obstacle",
-   "question": "What is the biggest thing standing between you and that goal, including the one inside you?",
+   "question": "What is the biggest thing standing between you and that goal?",
    "answer": "I do not trust anyone else to quote. And cash for a second van.",
    "save": {
     "obstacle": "I do not trust anyone else to quote. And cash for a second van."
@@ -245,7 +245,7 @@
   {
    "n": 20,
    "key": "if_then",
-   "question": "Here is an if-then line built from your words. Will you type it once, changing anything you like?",
+   "question": "Here is your if-then line, built from your words. Is it right as it is, or what would you change?",
    "answer": "If it is Thursday at 7 and my coffee is poured, then I will open the job site and post the crew lead ad before I look at my phone.",
    "save": {
     "if_then": "If it is Thursday at 7 and my coffee is poured, then I will open the job site and post the crew lead ad before I look at my phone."

@@ -1,5 +1,7 @@
 {
- "version": 2,
+ "version": 3,
+ "scripts": "1.1",
+ "lang": "en",
  "skill": "year-plan",
  "tool": "year-plan",
  "title": "My Year Plan",
@@ -506,9 +508,33 @@
  },
  "draft_review": true,
  "reviewed": true,
+ "protected_review": {
+  "date": "2027-01-02",
+  "lines": [
+   {
+    "where": "goal",
+    "words": "I will have a second stylist renting my empty chair for $900 a month by April 30, 2027.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "first_step",
+    "words": "Write the chair rental ad and post it in the two beauty school groups",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "If it is Tuesday at 8:15 and the shop is still empty, then I will sit in my own chair and write the ad before my first client walks in.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   }
+  ]
+ },
  "dates": {
   "Tuesday at 8:15": "2027-01-05",
   "I will have a second stylist renting my empty chair for $900 a month by April 30, 2027.": "2027-04-30"
  },
+ "if_then_page": "",
  "draft_review_date": "2027-01-02"
 }

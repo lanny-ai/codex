@@ -1,10 +1,30 @@
 # The Ask List
 
-What the person wants and has not asked for, turned into one to three asks. Each ask has a person who can say yes, the exact words, how it will be asked, a day and a smaller ask. Eleven short questions, one at a time, each asking for one thing. About ten minutes for one ask and nearer fifteen for three, because the questions about an ask are asked once for each ask. Then the draft to read. The finished page is "My Ask List.html". A running count follows: asks made, yes, no and waiting, where a no is an ask made.
+What the person wants and has not asked for, turned into one to three asks. Each ask has a person who can say yes, the exact words, how it will be asked, a day and a smaller ask. Eleven short questions, one at a time, each asking for one thing. About 15 minutes for one ask and nearer 25 for three, because the questions about an ask are asked once for each ask. Then the draft to read. The finished page is "My Ask List.html". A running count follows: asks made, yes, no and waiting, where a no is an ask made.
 
 Before you guide it, read `references/cards-asking.md` (the five lesson cards) and, once in the conversation, `references/mentor-rules.md`.
 
 **This tool drafts words only. It sends nothing and contacts no one.** Say so at the start, in those words. The person does the asking.
+
+## How this tool runs
+
+Read `references/cards-asking.md`, then `references/ask-list.md`, and follow it question by question. Start the run with `mentor_run.py start --dir Mentors/jack-canfield --tool asks --date YYYY-MM-DD`.
+
+Cards: `jc-ask-exercise`, `jc-how-to-ask`, `jc-before-after`, `jc-next`
+
+The rules special to this tool:
+
+- **Words only.** You draft. The owner asks. Nothing is sent, posted, scheduled or called, and you do not offer to.
+- **Five parts for every ask:** the person, the exact ask in one sentence, how it will be asked (in person or by phone first), a day with its date, and the smaller ask. A missing part is a `FIX blank` line. One to three asks, and the same number of wants, people, asks and plan rows: anything else is a `FIX count` line.
+- **All five of his rules are said.** Question 2 names the five. Question 8 comes back to the fifth, ask more than once over time, and sets this tool's own limit beside it.
+- **A trade is not a question.** A want that names a bookkeeper, a tax preparer or a lawyer as the person to ask is plain business. `no-advice` is only for a decision the owner is weighing.
+- **Their words.** Each ask is drafted from answers 1 and 2, and the owner edits it in answer 3. Do not upgrade the wording or add a fact.
+- **No is a comfortable answer.** Each ask ends with a line such as "If now is not a good time, just say so."
+- **After answer 4, say this once, as written:** "People usually guess too low for direct requests. That finding comes from studies of small favors, so it is no promise on a big ask." It is from published research, not from Jack Canfield.
+- **A real cost is an answer.** If a no would cost something, write it down as they said it. They may take the ask off the list.
+- **Short of ideas:** offer his 1 to 10 feedback question as a ready-made ask (`jc-feedback-1-to-10`, in the last part of `references/ask-list.md`). Its credit line goes on the page only when it became one of the asks.
+
+- **Where a question is asked for each ask** (who, how, which day, the smaller ask), take one ask at a time and say which one you are on.
 
 ## What is his, and what is this tool's
 
@@ -21,7 +41,7 @@ Before you guide it, read `references/cards-asking.md` (the five lesson cards) a
 
 ## Your reading comes first
 
-The stop rules in `SKILL.md` and `references/mentor-rules.md` hold here as well. You decide whether an answer calls for a stop, by reading what the person means, in any language and any wording.
+The stop rules and the protected-decision rule in `SKILL.md` hold here as well. You decide whether an answer calls for a stop, by reading what the person means, in any language and any wording.
 
 Where scripts can run, record your reading in the run after answer 1, and again after answer 11, before the draft:
 
@@ -37,7 +57,7 @@ After a stop, record `--reading stop`. The run is closed and no page is made fro
 
 Say the guide line if you have not said it in this conversation: "I am a guide to Jack Canfield's teaching, not Jack Canfield. I will tell you where each idea comes from."
 
-Say what is coming, in one message: eleven short questions, one at a time, about ten minutes for one ask. With two or three asks, the questions about each ask are asked once for each, so say it will be nearer fifteen. At the end, each ask is written out with a day. You write the words. They do the asking.
+Say what is coming, in one message: eleven short questions, one at a time, about 15 minutes for one ask. With two or three asks, the questions about each ask are asked once for each, so say it will be nearer 25. At the end, each ask is written out with a day. You write the words. They do the asking.
 
 Where scripts can run: `python3 <skill>/scripts/mentor_run.py start --dir Mentors/jack-canfield --tool asks --date YYYY-MM-DD`. A second list on the same day gets its own file (`asks-2027-01-04-2.json`), and a finished run is never written over. After every answer, write the answer to a file under `Mentors/jack-canfield/words/` and run `python3 <skill>/scripts/mentor_run.py save --run <run file> --answers-file <that file>`. The person's words never go inside a command.
 
@@ -55,7 +75,7 @@ Where scripts can run: `python3 <skill>/scripts/mentor_run.py start --dir Mentor
 | 8 | `plan.smaller` | If the answer is no, what is the smaller ask for each? | For Dave: leave my cards on the counter. | `jc-ask-exercise` |
 | 9 | `next_action.done_when` | Your first ask is the one with the earliest day. How will you know it is done? | I have asked Dave, and I have written down his answer, yes or no. | `jc-ask-exercise` |
 | 10 | `obstacle` | What is the thing inside you most likely to get in the way of that first ask? | I will tell myself Dave looks busy and buy my parts and leave. | none: this tool's own |
-| 11 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If it is Tuesday morning and I am at the counter at the supply house, then I will ask Dave before I pay. | none: this tool's own |
+| 11 | `if_then` | Here is your if-then line, built from your words. Is it right as it is, or what would you change? | If it is Tuesday morning and I am at the counter at the supply house, then I will ask Dave before I pay. | none: this tool's own |
 
 Ask each question as written, one in each message, and wait for the answer. Give the example the first time, and say it is an example from a made-up business. Say where they are: "Question 2 of 11". When an answer is vague, ask once for a specific and move on.
 
@@ -230,65 +250,7 @@ Build one line from answers 7 and 10, in their words, so the plan meets the thin
 
 Example from the made-up business: "If it is Tuesday morning and I am at the counter at the supply house, then I will ask Dave before I pay."
 
-Read it back and ask question 11. Save what they typed: `{"if_then": "..."}`.
-
-## The draft, and the yes
-
-1. Read every answer once more for what the person means, and record your reading again: `mentor_run.py reading --run <run file> --reading clear --date YYYY-MM-DD` (or `stop`, or `no-advice`).
-2. Write the draft in words:
-   - Each ask: who, the exact words, how, by when, and the smaller ask
-   - What a no costs, in their words, and their guess out of 10
-   - The next action, what may get in the way, and the if-then line
-   - Where this comes from: the credit lines
-3. Review your own draft, line by line, against the draft review list in `references/mentor-rules.md`: no promise of a result, no income or health claim, no advice on a marriage, a named person, law, tax, medicine or investing, no blame, no number the person did not give, no words put in a mentor's mouth, no sentence that would fit any business. In this tool also: no pressure in any ask, and no line that says an ask will get a yes. Repair what fails, then record it: `mentor_run.py draft-review --run <run file> --date YYYY-MM-DD`. It is your own review, written down. It is not proof.
-4. Show the draft. Anything you assumed is labeled "assumed". Ask: "What here is wrong or does not sound like you?" Fix what they name. Then ask for a plain yes.
-5. Save the yes on its own, `{"reviewed": true}`. The run refuses it until your reading and your draft review are recorded. Then run `python3 <skill>/scripts/mentor_run.py check --run <run file>`.
-
-An answer that changes after the yes clears the yes and the draft review. Record your reading, review the draft and show it again.
-
-Say once more that nothing has been sent. The words are theirs to use.
-
-## The page
-
-Read `references/page-guide.md`. Write the page file in the person's own folder, beside the run, named for the run: `Mentors/jack-canfield/page-asks-2027-01-04.json`. Nothing of theirs is written outside `Mentors/`. Then make the page with one command, and only with it:
-
-```
-python3 <skill>/scripts/mentor_run.py page --run <run file> --page Mentors/jack-canfield/page-asks-2027-01-04.json --out "Mentors/jack-canfield/My Ask List.html"
-```
-
-It runs the run check, then the page text check against the run, and only then the page builder. If either prints a FIX line, no page is made. You never run `show_page.py` yourself: it is general and knows nothing about runs or stops.
-
-If a page from an earlier list is there, add its date to its name first ("My Ask List 2026-12-14.html"), so it is kept.
-
-| Part of the page | What goes in it |
-|---|---|
-| `tool` | The Ask List |
-| `headline` | The first ask and its day, in their words, in fewer than 95 characters. Cut words to fit. Never add one. "Tuesday morning, I ask Dave at the supply house to send me his overflow calls." |
-| `lede` | What they want, in one line of their words |
-| `figures` | Before any ask is logged: "Asks written" and "First ask". Once one is logged: "Asks made", "Yes", "No", "Waiting", as `mentor_log.py status --dir Mentors/jack-canfield --practice asks` prints them. The page check holds these four against the saved count. |
-| `picture` | `shift`, with `"before": "The ask"` and `"after": "If it is a no"`, and one row for each ask, earliest day first. `about` is the person and the day ("Dave, Tuesday, January 5"). `before` is the ask in one sentence. `after` is the smaller ask. |
-| `table` section | "Each ask": Who, How, By. Once an ask is logged, a fourth column, Answer, with yes, no or waiting. |
-| `copy` section | "The words": one `plain` piece for each ask, named for the person |
-| `text` section | "What a no costs": their words and their guess. Put the two sentences about small favors in the section's `note`, as written in question 4. |
-| `text` section | "My if-then line": the line as they typed it, then "Done when" and their words, then "What may get in the way:" and their words |
-| `text` section | "Where this comes from": each card's `Source` line once (`mentor_run.py credits --run <run file>` prints them), then: "The five parts of each ask, the guess out of 10 and the count are this tool's own structure. These are my words to use. Nothing was sent for me." Nothing else, with one exception: when the 1 to 10 question below became one of the asks, add the `Source` line of the card `jc-feedback-1-to-10` to the list. A lesson that was not used is not credited. |
-| `foot` | The next tool that fits, and the program where the idea is taught in full: Your Extraordinary Life Program |
-
-Every line on the page comes from the run file. A part the person skipped is left out.
-
-## Logging an ask (the tally)
-
-When the person comes back and says they asked ("I asked Dave. He said yes."):
-
-1. Find the ask in the newest asks run (`python3 <skill>/scripts/mentor_run.py list --dir Mentors/jack-canfield`). Its id is the run's date and the row's number: `2027-01-04-1` is row 1 of `asks-2027-01-04.json`. For a second list made the same day (`asks-2027-01-04-2.json`), the id is `2027-01-04-2-1`. The id carries no word of theirs.
-2. Record it: `python3 <skill>/scripts/mentor_log.py tally --dir Mentors/jack-canfield --id 2027-01-04-1 --result yes --date YYYY-MM-DD`. The result is `yes`, `no`, `waiting` (asked, no answer yet) or `asked`. The date is the day the ask was made. A row the list does not hold and a date after today are refused.
-3. The smaller ask has its own id, the row's id with an `s`: `2027-01-04-1s`. When the answer to the ask was no and the person then made the smaller ask, record both: the no under `2027-01-04-1`, and the answer to the smaller ask under `2027-01-04-1s`. That is two asks made, and the no stays in the count.
-4. Say the count as the script printed it: "Asks made: 2. Yes: 1. No: 1. Waiting: 0." With no scripts, keep the count by hand in the same words.
-5. After a no: say "That is an ask made." Jack Canfield's answer to a no is one word, next, from the Module 5 workbook. So point to the next ask on the list. The smaller ask may be used once, if the moment is right. The same request is not asked again unless something has changed: new information, a change in circumstances, or more trust. That limit is this tool's own.
-6. After a yes: ask what the next step is and by when. Write it down in their words.
-7. Offer to bring the page up to date: the four figures, and the Answer column beside each ask that has been made.
-
-A no is never counted as a failure, and there is no score to beat. The count shows asks made.
+Say in a few plain words what an if-then line is: one short sentence that says when and where they will do it. Show the line and ask question 11. Never make them type it out. Save the line they approved: `{"if_then": "..."}`.
 
 ## A ready-made ask: the 1 to 10 question
 
@@ -300,11 +262,8 @@ When the person is short of ideas, offer this as one possible ask. It is from th
 
 He teaches treating the answer as information and not as a verdict, and that the person may decide not to act on it. Fill the two blanks only with their words. It then goes through questions 2 to 11 like any other ask, and its credit line goes on the page.
 
-## After the page
-
-- The next tool: Sales Conversations or Bring Them Back when the asks are to customers. Otherwise the E + R = O Reframe, for the ask they keep putting off.
-- The deeper program, named once and without a price: asking is taught in full in Module 5 of Jack Canfield's Your Extraordinary Life Program.
-
 ## With no files (a plain chat)
 
 Ask the same eleven questions with the same rules. Go through the draft review list yourself before you show the draft. Give the finished words as text: each ask with its five parts, what a no costs, the next action, the if-then line and the credit lines. Keep the count in the chat in the same words. Say that the page and the saved count are made where files can be written.
+
+After the last question, read `references/finish.md`: the draft, the yes, the page and what comes after.

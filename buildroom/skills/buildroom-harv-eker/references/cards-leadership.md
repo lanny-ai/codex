@@ -35,12 +35,12 @@ One question in each message, in this order. Each row asks for one thing. A key 
 | 8 | `next_action.by` | Which day will you do it? | Monday, January 11. | none: this tool's own |
 | 9 | `next_action.done_when` | How will you know it is done? | All six techs have said the rule back to me. | none: this tool's own |
 | 10 | `obstacle` | What is the thing inside you most likely to get in the way? | I will soften the rule when the first tech pushes back. | none: this tool's own |
-| 11 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If a tech says the end of the day is easier, then I will repeat the rule once and move to the next message. | none: this tool's own |
+| 11 | `if_then` | Here is your if-then line, built from your words. Is it right as it is, or what would you change? | If a tech says the end of the day is easier, then I will repeat the rule once and move to the next message. | none: this tool's own |
 
 ## After this lesson
 
 - Next lesson to offer: Weekly wealth review (`weekly`).
-- Goes deeper in: SUAL. Say it once, in one plain sentence: "This lesson draws on SUAL." Give the name as it is written here. Name no price and add no sales words.
+- Goes deeper in: not named. Say nothing about a course, and leave it off the page.
 
 ## The three cards
 

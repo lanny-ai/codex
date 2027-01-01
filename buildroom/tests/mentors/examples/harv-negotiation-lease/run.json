@@ -1,5 +1,7 @@
 {
- "version": 2,
+ "version": 3,
+ "scripts": "1.1",
+ "lang": "en",
  "skill": "harv-eker",
  "tool": "negotiation",
  "title": "Prepare a negotiation",
@@ -93,7 +95,7 @@
   }
  ],
  "next": "Weekly wealth review",
- "deeper": "the Negotiations series and MDBS",
+ "deeper": "the Negotiations series",
  "money": false,
  "answers": {
   "business": "Tandem Cycle Works (made up)",
@@ -153,5 +155,22 @@
  "dates": {
   "Monday, January 11": "2027-01-11"
  },
- "draft_review_date": "2027-01-06"
+ "draft_review_date": "2027-01-06",
+ "protected_review": {
+  "date": "2027-01-06",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Email Mr. Okafor to ask for a meeting about the renewal",
+    "answer": "no",
+    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "If Mr. Okafor names a rent, then I will say I need a day to look at it before I answer.",
+    "answer": "no",
+    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+   }
+  ]
+ }
 }

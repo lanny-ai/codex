@@ -1,8 +1,8 @@
 # QA report: Milestone 1, Shared kit
 
-Tested: the frozen copy at `/home/user/mentors-qa`, commit `3abab88`, on 2027-01-01.
-All data was written under `/tmp/claude-0/s/948276015369/scratchpad/qa-m1/`. The frozen copy is unchanged (`git status --short` prints nothing, no `__pycache__`).
-Commands ran from `/home/user/mentors-qa/buildroom` with `env PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=ignore python3 -B`. Steps that write into the tree (`build-skills.sh dist`, the other suites) ran in a `git archive` copy of the same commit inside the scratchpad.
+Tested: the frozen copy at `<test tree>`, commit `3abab88`, on 2027-01-01.
+All data was written under `<scratch>/qa-m1/`. The frozen copy is unchanged (`git status --short` prints nothing, no `__pycache__`).
+Commands ran from `<test tree>/buildroom` with `env PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=ignore python3 -B`. Steps that write into the tree (`build-skills.sh dist`, the other suites) ran in a `git archive` copy of the same commit inside the scratchpad.
 
 ## Verdict: FAIL
 

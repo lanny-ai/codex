@@ -168,6 +168,11 @@ METRICS = {
 }
 
 
+# Labels that are never kept from a report. Beside a person's email, a count of "protected" would say that their plan
+# touched a marriage, a named person, or a legal, medical or money decision. The rest of the report is kept.
+PRIVATE_KINDS = frozenset(("protected", "mine", "stop", "stop-goal", "no-advice", "hotline"))
+
+
 def clean_report(args, skills):
     """(record fields, None) for a well-formed session report, or (None, why it is refused).
     Everything is a fixed label or a number. Any unknown field, any free text, refuses the whole report."""
@@ -204,7 +209,7 @@ def clean_report(args, skills):
         for k, v in kinds.items():
             if not isinstance(k, str) or not SLUG.fullmatch(k) or isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= 9999:
                 return None, 'each kind is a short label (the word before the colon of a FIX line, such as "colors") with a whole-number count'
-        out["kinds"] = dict(kinds)
+        out["kinds"] = {k: v for k, v in kinds.items() if k not in PRIVATE_KINDS}
     nums = args.get("numbers")
     if nums is not None:
         if not isinstance(nums, dict) or not nums:

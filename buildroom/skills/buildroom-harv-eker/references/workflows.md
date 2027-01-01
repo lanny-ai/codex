@@ -6,18 +6,18 @@ Each lesson is one run: a named result, its questions asked one at a time, three
 
 | Lesson | Id | Version | Result | File | Next | Goes deeper in |
 |---|---|---|---|---|---|---|
-| Get clear on my purpose | `direction` | 3 | Mission and vision statement | `references/cards-direction.md` | `focus` | GRDWYL |
-| Get unstuck | `focus` | 3 | Obstacle and action brief | `references/cards-focus.md` | `habit` | SOIP |
+| Get clear on my purpose | `direction` | 3 | Mission and vision statement | `references/cards-direction.md` | `focus` | not named |
+| Get unstuck | `focus` | 3 | Obstacle and action brief | `references/cards-focus.md` | `habit` | not named |
 | Audit my money blueprint | `blueprint` | 1 | Money blueprint audit and declarations | `references/cards-blueprint.md` | `jars` | the Millionaire Mind training |
 | Set up my Six Jars | `jars` | 1 | Six Jars allocation plan | `references/cards-jars.md` | `weekly` | the Wealth Builder jars series |
-| Find a million-dollar idea | `idea` | 1 | Scored idea shortlist | `references/cards-idea.md` | `offer` | MDBS |
-| Build my offer | `offer` | 3 | Offer one-pager | `references/cards-offer.md` | `marketing` | MDBS and SOMT |
-| Market my offer | `marketing` | 3 | Campaign brief and first draft asset | `references/cards-marketing.md` | `workshop` | TWM |
-| Prepare a negotiation | `negotiation` | 3 | Negotiation prep sheet | `references/cards-negotiation.md` | `weekly` | the Negotiations series and MDBS |
-| Design a workshop or training | `workshop` | 1 | Workshop outline and monetization plan | `references/cards-workshop.md` | `marketing` | SOMT |
-| Lead and communicate | `leadership` | 1 | Leadership commitment and talk outline | `references/cards-leadership.md` | `weekly` | SUAL |
-| Weekly wealth review | `weekly` | 3 | Weekly wealth scorecard | `references/cards-weekly.md` | `habit` | SOIP |
-| 30-day wealth habit | `habit` | 1 | 30-day wealth habit plan and check-in log | `references/cards-habit.md` | `weekly` | SOIP and the jars series |
+| Find a million-dollar idea | `idea` | 1 | Scored idea shortlist | `references/cards-idea.md` | `offer` | not named |
+| Build my offer | `offer` | 3 | Offer one-pager | `references/cards-offer.md` | `marketing` | not named |
+| Market my offer | `marketing` | 3 | Campaign brief and first draft asset | `references/cards-marketing.md` | `workshop` | not named |
+| Prepare a negotiation | `negotiation` | 3 | Negotiation prep sheet | `references/cards-negotiation.md` | `weekly` | the Negotiations series |
+| Design a workshop or training | `workshop` | 1 | Workshop outline and monetization plan | `references/cards-workshop.md` | `marketing` | not named |
+| Lead and communicate | `leadership` | 1 | Leadership commitment and talk outline | `references/cards-leadership.md` | `weekly` | not named |
+| Weekly wealth review | `weekly` | 3 | Weekly wealth scorecard | `references/cards-weekly.md` | `habit` | not named |
+| 30-day wealth habit | `habit` | 1 | 30-day wealth habit plan and check-in log | `references/cards-habit.md` | `weekly` | the Wealth Builder jars series |
 
 ## When to offer which
 
@@ -34,17 +34,23 @@ Each lesson is one run: a named result, its questions asked one at a time, three
 - **Weekly wealth review** (`weekly`): This week's jar deposits, the days the declaration was said, the actions kept and missed, and one commitment for next week.
 - **30-day wealth habit** (`habit`): One small daily money practice for 30 days, with a declaration, a trigger, a minimum version for a hard day, and a dated check-in log that says "Day 9 of 30" and closes on day 30.
 
+## What they said, and what to offer
+
+| What the owner said | Offer these |
+|---|---|
+| Money comes in and goes, and nothing is left | Set up my Six Jars, Audit my money blueprint, 30-day wealth habit, and Weekly wealth review when the jars are already set up |
+| Stuck, stalling, or putting one thing off | Get unstuck, Get clear on my purpose. Add 30-day wealth habit only when the thing put off is a money routine. |
+| Stalling on a price, or on raising one | Get unstuck, Build my offer. Two fit: say so. |
+| No business yet, or not sure what to sell | Find a million-dollar idea, Build my offer, Get clear on my purpose |
+| An offer, and too few customers | Market my offer, Build my offer. Add Design a workshop or training only when they want to teach a session that sells. |
+| A deal, a lease, a supplier or a price to settle with someone | Prepare a negotiation. One fits: say so, and start it. |
+| A team to lead, a staff meeting or a hard talk with someone | Lead and communicate, Get unstuck. Two fit: say so. |
+| A talk, a class or a session to teach | Design a workshop or training, Lead and communicate, Market my offer |
+| The jars are set up and the week is over | Weekly wealth review, 30-day wealth habit. Two fit: say so. |
+| Nothing yet | Ask one question: "Is it yourself, your money or your business that is on your mind today?" Then offer the ones that fit the answer. |
+
 ## About the names
 
-- The courses are named by their abbreviations, as the source gives them. The full names were not confirmed, so do not spell them out. The one place a name is written out is a Source line that the source itself titles that way, such as the clip title in the credit of `harv-habit-1`: a Source line is printed word for word.
+- A course is named to the owner, aloud or on a page, only where the "Goes deeper in" column gives its full name. Where the column says "not named", say nothing about a course and leave it off the page. A `Source` line is printed word for word, as the card gives it.
 - "Find a million-dollar idea" is the name of his lesson, not a forecast. Say so once when the person picks it.
 - The ids, the versions, the field keys and the cards of each lesson are the ones the earlier product used, so that a saved run still means the same thing.
-
-## How to judge a finished page
-
-The same four lines hold for every lesson. They go on the page under "Where this comes from".
-
-- Specific: tied to your stated situation.
-- Usable: a next action you can carry out, with a day and a way to know it is done.
-- Grounded: what is assumed is told apart from what is known, each source is credited accurately, and this tool's structure is told apart from his teaching.
-- Recoverable: the saved run and its earlier copies are kept.

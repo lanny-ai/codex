@@ -1,5 +1,7 @@
 {
- "version": 2,
+ "version": 3,
+ "scripts": "1.1",
+ "lang": "en",
  "skill": "harv-eker",
  "tool": "jars",
  "title": "Set up my Six Jars",
@@ -164,5 +166,22 @@
    }
   ]
  },
- "draft_review_date": "2027-01-04"
+ "draft_review_date": "2027-01-04",
+ "protected_review": {
+  "date": "2027-01-04",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Open the six savings pockets at Harbor Credit Union and name each one",
+    "answer": "no",
+    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "If the Saturday deposit lands in the bakery account, then I will move the tax share first and split the rest before I count the till.",
+    "answer": "no",
+    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+   }
+  ]
+ }
 }

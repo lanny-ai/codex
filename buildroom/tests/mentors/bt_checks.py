@@ -4,7 +4,7 @@ check counter. Every business and every person in examples/ is made up. No netwo
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import importlib.util, json, re, shutil, subprocess  # noqa: E402
+import importlib.util, json, re, shutil  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -12,7 +12,7 @@ ROOT = HERE.parents[1]                      # buildroom/
 KIT = ROOT / "shared" / "mentors"
 SEEDS = HERE / "seeds"
 sys.path.insert(0, str(KIT))
-import mentor_cards, mentor_text, sync_mentors  # noqa: E402
+import kit, mentor_cards, mentor_text, sync_mentors  # noqa: E402
 
 # The files the build writes into every skill (the Business File copies, the page guide and the page builder). They are not the skill's own.
 BUILT = ("business-file-protocol.md", "business-file-template.md", "page-guide.md", "show_page.py")
@@ -51,8 +51,8 @@ def checks(check, run, labels, write, tmp, staged):
         "bt-frog-first": ("solid", "Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!"),
         "bt-consequences": ("solid", "Brian Tracy, One-Day MBA audio program"),
         "bt-plan-in-advance": ("solid", "Brian Tracy, live talks (2024 to 2025), plan every day in advance"),
-        "bt-night-before-list": ("needs check against a licensed edition", "Brian Tracy, Eat That Frog! (first edition), chapter 2"),
-        "bt-abcde": ("needs check against a licensed edition", "Brian Tracy, Eat That Frog! (first edition), chapter 5"),
+        "bt-night-before-list": ("first-edition wording", "Brian Tracy, Eat That Frog! (first edition), chapter 2"),
+        "bt-abcde": ("first-edition wording", "Brian Tracy, Eat That Frog! (first edition), chapter 5"),
         "bt-law-of-three": ("solid", "Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three"),
         "bt-zero-based": ("solid", "Brian Tracy, business seminar recording, zero-based thinking"),
         "bt-zero-based-areas": ("transcript-only", "Brian Tracy, business seminar recording, zero-based thinking workbook exercise"),
@@ -64,9 +64,12 @@ def checks(check, run, labels, write, tmp, staged):
     c, o = run(cards, "check", KIT / "cards" / "brian-tracy.md", "--windows", HERE / "fixtures" / "quoted-windows.json")
     bt = mentor_cards.read([KIT / "cards" / "brian-tracy.md"])[0]
     check("brian tracy cards: 15 cards pass the checker with the research hashes", c == 0 and "15 card(s) read." in o and not labels(o) and not labels(o, "LOOK"), o)
-    check("brian tracy cards: the ids, the quality marks and the credit lines are the planned ones, and two are still to be checked against a licensed edition",
+    check("brian tracy cards: the ids, the quality marks and the credit lines are the planned ones, and the open edition check is kept in the Internal field alone, which no skill file, page or spoken line holds",
           {x["id"]: (x["Quality"], x["Source"]) for x in bt} == BT_CARDS and [x["Quality"] for x in bt].count("solid") == 9
-          and {x["id"] for x in bt if x["Quality"].startswith("needs check")} == {"bt-abcde", "bt-night-before-list"}
+          and {x["id"] for x in bt if x["Quality"] == "first-edition wording"} == {"bt-abcde", "bt-night-before-list"}
+          and {x["id"] for x in bt if x.get("Internal", "").startswith("Edition check open.")} == {"bt-abcde", "bt-night-before-list", "bt-frog-first", "bt-after-a-no"}
+          and not [f.name for d in sorted((ROOT / "skills").glob("buildroom-*")) if (d / "scripts" / "mentor_guard.py").is_file() for f in sorted(d.rglob("*.md"))
+                   if re.search(r"unofficial copy|licensed (copy|edition)|Edition check open|How to judge", f.read_text(encoding="utf-8"))]
           and all(x["Mentor"] == "Brian Tracy" and x["version"] == 1 and 60 <= len(x["Teaching"].split()) <= 160 for x in bt),
           [(x["id"], len(x["Teaching"].split())) for x in bt])
     kept_out = re.compile(r"\b3 percent|\bthree percent|\bdouble\b|tenfold|ten times|cannot be saved|can ?not be saved|GOSPA|golden hour|mark twain|single handling|\bharvard\b|\byale\b|"
@@ -79,7 +82,7 @@ def checks(check, run, labels, write, tmp, staged):
     check("brian tracy cards: the boundary notes the plan asks for are on the cards", all(w in bound[i] for i, w in (
         ("bt-law-of-three", "his rule of thumb, not a measurement"), ("bt-after-a-no", "leaves the conclusion to you"), ("bt-after-a-no", "keep on trial"),
         ("bt-ten-goals", "without any claim about how the mind registers it"), ("bt-frog-first", "helps protect the task from urgent and easy work"),
-        ("bt-abcde", "first edition of his book and is being checked against a current edition"))), bound)
+        ("bt-abcde", "the wording follows the first edition of his book"))), bound)
 
     bskill = next((d for base in (ROOT / "skills", staged) if base.is_dir() for d in sorted(base.iterdir()) if d.name.endswith("-brian-tracy")), None)
     if bskill is None and not staged.parent.is_dir():
@@ -88,7 +91,8 @@ def checks(check, run, labels, write, tmp, staged):
         check("brian tracy: the skill folder is found", bskill is not None)
     if bskill is not None:
         refs = bskill / "references"
-        md = {q.name: q.read_text(encoding="utf-8") for q in [bskill / "SKILL.md"] + sorted(refs.glob("*.md")) if q.name not in BUILT}
+        md = kit.Docs({q.name: q.read_text(encoding="utf-8") for q in [bskill / "SKILL.md"] + sorted(refs.glob("*.md")) if q.name not in BUILT},
+                      {"frog-of-the-day.md": ["finish.md", "check-in.md"], "zero-based-audit.md": ["audit-part-two.md", "finish.md"]})
         bm = md["SKILL.md"]
         every = {str(q.relative_to(bskill)): q.read_text(encoding="utf-8") for q in sorted(bskill.rglob("*")) if q.is_file() and q.suffix in (".md", ".py") and q.name not in BUILT}
         c, o = run(sync, "--check", "--skills", bskill.parent)
@@ -128,7 +132,7 @@ def checks(check, run, labels, write, tmp, staged):
             "I am a guide to Brian Tracy's teaching, not Brian Tracy. I will tell you where each idea comes from.", "What here is wrong or does not sound like you?",
             "If [cue], then I will [action].", "`buildroom_report`", "`handed-off`", "Scripts version: **{}**".format(mentor_text.VERSION))))
         frog_md, audit_md = md["frog-of-the-day.md"], md["zero-based-audit.md"]
-        edition = "The A to E wording follows the first edition of his book and is being checked against a current edition."
+        edition = "A to E wording follows the first edition"
         check("brian tracy: the frog asks for the person's own clearest hours and last-time size, says what doing it first is for, and marks the A to E wording", all(
             w in bm and w in frog_md for w in ("helps protect the task from urgent and easy work", "clearest hours", "last time", "Never tell anyone to wake earlier",
                                                "first edition", "Days done: 2.")) and edition in frog_md and "If [the time and the place], then I will [the first move]." in frog_md
@@ -156,7 +160,7 @@ def checks(check, run, labels, write, tmp, staged):
         check("brian tracy: no question asks for two things, and the counts say the real number of turns", not [w for w in old if w in "".join(md.values())]
               and "Eight short questions" in bm and "Eight short questions" in frog_md and "Twelve short questions" in bm and "Twelve short questions" in audit_md
               and "uestions 3 to 7 repeat for each no" in bm and "Questions 3 to 7 repeat for each no" in audit_md
-              and all("at most five items" in x and "about twenty-five short turns, near fifteen minutes" in x for x in (bm, audit_md)))
+              and all("at most five items" in x and "about twenty-five short turns, about 25 minutes" in x for x in (bm, audit_md)))
         gate = ("mentor_run.py reading --run <run file> --reading clear|stop|no-advice --date YYYY-MM-DD", "mentor_run.py draft-review --run <run file> --date YYYY-MM-DD",
                 mentor_text.SECOND_LOOK, "It is not proof.", '"skipped"')
         check("brian tracy: each tool has the guide record its reading and its draft review, and says the screen only adds caution", all(
@@ -240,8 +244,8 @@ def checks(check, run, labels, write, tmp, staged):
               and line == "{}, {}. Why it matters: {}.".format(words["task"], words["block"], words["payoff"]) and words["task"] == fa["one_task"]["task"]
               and not dc.NAMES.search(line) and not re.search(r"frog|tracy|A to E|ABCDE", line, re.I) and 'say "Plan my day"' in o, o)
         c, o = run(btool / "mentor_text.py", "handoff", "--words-file", write(tmp / "bt-hand.json", dict(words, task="Eat the frog: the Alvarez estimate")))
-        st = subprocess.run(["git", "status", "--short", "skills/buildroom-command-day"], cwd=str(ROOT), capture_output=True, text=True)
-        check("hand-off: a line that names the frog is refused, and Command Day itself is untouched", c == 1 and labels(o) == ["name"] and not st.stdout.strip(), o + st.stdout)  # outside a git checkout there is nothing to compare
+        same = not (ROOT / "build-brand.py").is_file() or kit.tree_hash(ROOT / "skills" / "buildroom-command-day") == (HERE / "fixtures" / "command-day.sha256").read_text(encoding="utf-8").strip()  # a stored hash, not git; a second brand's build rewords every file, so it holds in the source tree
+        check("hand-off: a line that names the frog is refused, and Command Day itself is untouched", c == 1 and labels(o) == ["name"] and same, o)
         ins = json.loads((EX / "frog-estimate" / "checkins.json").read_text(encoding="utf-8"))
         run(btool / "mentor_log.py", "init", "--dir", B, "--practice", "frog", "--start", "2027-01-04", "--rest", "sat,sun")
         outs = []

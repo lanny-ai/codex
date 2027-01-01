@@ -1,5 +1,7 @@
 {
- "version": 2,
+ "version": 3,
+ "scripts": "1.1",
+ "lang": "es",
  "skill": "year-plan",
  "tool": "year-plan",
  "title": "My Year Plan",
@@ -506,9 +508,33 @@
  },
  "draft_review": true,
  "reviewed": true,
+ "protected_review": {
+  "date": "2027-01-02",
+  "lines": [
+   {
+    "where": "goal",
+    "words": "Voy a vender 120 panes al día a tres cafeterías del barrio antes del 30 de junio de 2027.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "first_step",
+    "words": "Llevar una canasta de muestra a la cafetería Nogal",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   }
+  ]
+ },
  "dates": {
   "el martes, antes de las 10": "2027-01-05",
   "Voy a vender 120 panes al día a tres cafeterías del barrio antes del 30 de junio de 2027.": "2027-06-30"
  },
+ "if_then_page": "",
  "draft_review_date": "2027-01-02"
 }

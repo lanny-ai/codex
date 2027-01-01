@@ -41,12 +41,12 @@ One question in each message, in this order. Each row asks for one thing. A key 
 | 13 | `next_action.by` | Which day will you do it? | Monday, January 11. | none: this tool's own |
 | 14 | `next_action.done_when` | How will you know it is done? | A day and a time for the meeting are in my calendar. | none: this tool's own |
 | 15 | `obstacle` | What is the thing inside you most likely to get in the way? | I will accept the first number to get it over with. | none: this tool's own |
-| 16 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If the manager names a rent, then I will say that I need a day to look at it before I answer. | none: this tool's own |
+| 16 | `if_then` | Here is your if-then line, built from your words. Is it right as it is, or what would you change? | If the manager names a rent, then I will say that I need a day to look at it before I answer. | none: this tool's own |
 
 ## After this lesson
 
 - Next lesson to offer: Weekly wealth review (`weekly`).
-- Goes deeper in: the Negotiations series and MDBS. Say it once, in one plain sentence: "This lesson draws on the Negotiations series and MDBS." Give the name as it is written here. Name no price and add no sales words.
+- Goes deeper in: the Negotiations series. Say it once, in one plain sentence: "This lesson draws on the Negotiations series." Give the name as it is written here. Name no price and add no sales words.
 
 ## The three cards
 

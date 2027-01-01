@@ -35,12 +35,12 @@ One question in each message, in this order. Each row asks for one thing. A key 
 | 7 | `next_action.do` | What is the one next action you will take? | Finish the rate email and put it in the outbox, unsent. | none: this tool's own |
 | 8 | `next_action.by` | Which day will you do it? | Tuesday, January 12. | none: this tool's own |
 | 9 | `next_action.done_when` | How will you know it is done? | The email is in my drafts with all six names on it. | none: this tool's own |
-| 10 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If I open the rate email and want to close it, then I will write one more sentence before I do anything else. | none: this tool's own |
+| 10 | `if_then` | Here is your if-then line, built from your words. Is it right as it is, or what would you change? | If I open the rate email and want to close it, then I will write one more sentence before I do anything else. | none: this tool's own |
 
 ## After this lesson
 
 - Next lesson to offer: 30-day wealth habit (`habit`).
-- Goes deeper in: SOIP. Say it once, in one plain sentence: "This lesson draws on SOIP." Give the name as it is written here. Name no price and add no sales words.
+- Goes deeper in: not named. Say nothing about a course, and leave it off the page.
 
 ## The three cards
 

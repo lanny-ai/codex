@@ -1,5 +1,7 @@
 {
- "version": 2,
+ "version": 3,
+ "scripts": "1.1",
+ "lang": "en",
  "skill": "year-plan",
  "tool": "year-plan",
  "title": "My Year Plan",
@@ -532,6 +534,59 @@
  },
  "draft_review": true,
  "reviewed": true,
+ "protected_review": {
+  "date": "2026-12-31",
+  "lines": [
+   {
+    "where": "goal",
+    "words": "I have two crews working and $40,000 a month in sales by October 31, 2027.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "first_step",
+    "words": "Post the crew lead job ad",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "If it is Thursday at 7 and my coffee is poured, then I will open the job site and post the crew lead ad before I look at my phone.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "steps 1",
+    "words": "Post the crew lead job ad",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "steps 2",
+    "words": "Write the quoting checklist",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "steps 3",
+    "words": "Price a used van",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "steps 4",
+    "words": "Talk to the bank about a note for the van",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "steps 5",
+    "words": "Hire the crew lead and ride along for two weeks",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   }
+  ]
+ },
  "dates": {
   "Thursday, January 7 at 7:00": "2027-01-07",
   "I will have two crews working and $40,000 a month in sales by October 31, 2027.": "2027-10-31",
@@ -546,6 +601,7 @@
   "I own a second van, paid for in cash or on a note under $400 a month, by April 30, 2027.": "2027-04-30",
   "I read my profit and loss sheet with my accountant every month from February 10, 2027.": "2027-02-10"
  },
+ "if_then_page": "",
  "jars": {
   "income": 7500,
   "gross": true,

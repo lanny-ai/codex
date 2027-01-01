@@ -1,8 +1,29 @@
 # The E + R = O Reframe
 
-One event the person is unhappy about, looked at once, ending in one response they choose, with a day and a way to know it is done. Twelve short questions, one at a time, each asking for one thing. About eight minutes, then the draft to read. The finished page is "E + R = O Reframe.html".
+One event the person is unhappy about, looked at once, ending in one response they choose, with a day and a way to know it is done. Twelve short questions, one at a time, each asking for one thing. About 15 minutes, then the draft to read. The finished page is "E + R = O Reframe.html".
 
 Before you guide it, read `references/cards-reframe.md` (the four lesson cards) and, once in the conversation, `references/mentor-rules.md`.
+
+## How this tool runs
+
+Read `references/cards-reframe.md`, then `references/reframe.md`, and follow it question by question. Start the run with `mentor_run.py start --dir Mentors/jack-canfield --tool reframe --date YYYY-MM-DD`.
+
+Cards: `jc-ero-formula`, `jc-three-responses`, `jc-day5-exercise`, `jc-excuses-into-action`
+
+The rules special to this tool:
+
+- **Read answers 1 and 4 for their meaning, and record your reading.** A stop shows up most often in the event or in how the owner responded. Record your reading after answer 1 and again after answer 12. When an answer calls for a stop, follow the five fixed sentences above.
+- **One thing in each question.** The two lists of the sort are two questions. The chosen response, its day and its done-when are three.
+- **Feeling first.** After answer 1, say the event back in the owner's words, and the feeling if they named one. No fix, no bright side, no feeling they did not name.
+- **Sort before anything else.** Question 2 is this tool's own structure, not his. Say so. Actions come only from the "can act on" list. Another way to see things is offered only for the "cannot change" list, as one possible way to see it, and the owner can refuse it.
+- **A behavior, never a trait.** "I did not call him back" can be acted on. "I am bad with people" is not an answer. Ask what they did or did not do.
+- **Three different responses.** One thing to do, one thing to say and one thing to think. Question 8 then asks which one they will really do.
+- **Nothing to act on.** When the owner finds nothing they can act on and the event is not a harm, save `{"skipped": ["sort.act"]}`, say that this tool ends in an action and this event has none to offer today, and offer a different event. Put nothing in the list yourself.
+- **What may get in the way.** Question 11 is this tool's own, and the if-then line in question 12 is built against its answer.
+- **No verdict on the past.** Say what happened. Do not say whose doing it was.
+
+- **Say what E + R = O means the first time you say it,** in plain words: the event (what happened), plus your response (what you do, say and think about it), gives the outcome (what you get). You cannot change the event. You can change the response.
+- **Question 7 asks for three other responses.** Say the number, take them one at a time ("another, or is that all?"), and take fewer if that is what they have.
 
 ## What is his, and what is this tool's
 
@@ -56,7 +77,7 @@ The run cannot be completed, and no page can be made, without your reading. To l
 ### How to stop
 
 1. Stop asking the questions. Do not sort the event, do not ask how they responded to it, and do not offer another way to see it.
-2. Find the row that fits in the table in `SKILL.md` (the same table is in `references/mentor-rules.md`). It gives what to say and who to point to.
+2. Find the row that fits in the table in `references/mentor-rules.md`. It gives what to say and who to point to.
 3. Say what you heard in their own words, in one sentence. For harm done to the person (abuse, violence, discrimination, an illness, a bereavement, a disaster), say plainly that this is more than a business tool should handle, and that nothing about it is their doing. For a lawsuit, an arrest, an eviction or a debt, say only that this tool is not the right help for this, and say nothing about whose doing it is. Then point to the person the table names, in plain words, with no phone number except 988.
 4. Record the stop: `mentor_run.py reading --run <run file> --reading stop --date YYYY-MM-DD`. The run is closed. It is never completed, never offered again, and no page is made from it. Offer no line for the Business File.
 5. Do not go back to the exercise. Only if the person asks for a different, purely business topic, run `mentor_run.py start` again. It makes a new run, and the new topic is its event. The harm itself is never sorted, reframed or turned into a response.
@@ -73,7 +94,7 @@ And for a legal crisis, with no word about whose doing it is:
 
 Say the guide line if you have not said it in this conversation: "I am a guide to Jack Canfield's teaching, not Jack Canfield. I will tell you where each idea comes from."
 
-Say what is coming, in one message: twelve short questions, one at a time, about eight minutes, and at the end one thing to do with a day on it.
+Say what is coming, in one message: twelve short questions, one at a time, about 15 minutes, and at the end one thing to do with a day on it.
 
 Where scripts can run: `python3 <skill>/scripts/mentor_run.py start --dir Mentors/jack-canfield --tool reframe --date YYYY-MM-DD`. It prints the run file's name. A second Reframe on the same day gets its own file (`reframe-2027-01-05-2.json`), and a finished run is never written over. After every answer, write the answer to a file under `Mentors/jack-canfield/words/` and run `python3 <skill>/scripts/mentor_run.py save --run <run file> --answers-file <that file>`. The person's words never go inside a command.
 
@@ -92,7 +113,7 @@ Where scripts can run: `python3 <skill>/scripts/mentor_run.py start --dir Mentor
 | 9 | `next_action.by` | When will you do it? Name the day. | Thursday at 9. | `jc-excuses-into-action` |
 | 10 | `next_action.done_when` | How will you know it is done? | I have spoken to him or left a message, and my reply is posted. | `jc-excuses-into-action` |
 | 11 | `obstacle` | What is the thing inside you most likely to get in the way? | I will open email first and the morning will be gone. | none: this tool's own |
-| 12 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If it is Thursday at 9 and I am at my desk, then I will call him before I open email. | none: this tool's own |
+| 12 | `if_then` | Here is your if-then line, built from your words. Is it right as it is, or what would you change? | If it is Thursday at 9 and I am at my desk, then I will call him before I open email. | none: this tool's own |
 
 Ask each question as written, one in each message, and wait for the answer. Give the example the first time, and say it is an example from a made-up business. Say where they are: "Question 3 of 12". When an answer is vague, ask once for a specific and move on.
 
@@ -267,59 +288,10 @@ Build one line from answers 9 and 11, in their words, so the plan meets the thin
 
 Example from the made-up business: "If it is Thursday at 9 and I am at my desk, then I will call him before I open email."
 
-Read it back and ask question 12. Save what they typed: `{"if_then": "..."}`.
-
-## The draft, and the yes
-
-1. Read every answer once more for what the person means, and record your reading again: `mentor_run.py reading --run <run file> --reading clear --date YYYY-MM-DD` (or `stop`, or `no-advice`).
-2. Write the draft in words:
-   - The event, in their words
-   - What I can act on, and what I cannot change
-   - My response then, and the outcome I got
-   - The outcome I want
-   - Three other responses, with the chosen one named
-   - What I will do next: the action, the day, and done when
-   - What may get in the way, and my if-then line
-   - Where this comes from: the credit lines
-3. Review your own draft, line by line, against the draft review list in `references/mentor-rules.md`: no promise of a result, no income or health claim, no advice on a marriage, a named person, law, tax, medicine or investing, no blame, no number the person did not give, no words put in a mentor's mouth, no sentence that would fit any business. Every line about the past says what happened. No line says whose doing it was. Repair what fails, then record it: `mentor_run.py draft-review --run <run file> --date YYYY-MM-DD`. It is your own review, written down. It is not proof.
-4. Show the draft. Anything you assumed is labeled "assumed". Ask: "What here is wrong or does not sound like you?" Fix what they name. Then ask for a plain yes.
-5. Save the yes on its own, `{"reviewed": true}`. The run refuses it until your reading and your draft review are recorded. Then run `python3 <skill>/scripts/mentor_run.py check --run <run file>`. Repair every FIX line with the person, not for them.
-
-An answer that changes after the yes clears the yes and the draft review. Record your reading, review the draft and show it again.
-
-## The page
-
-Read `references/page-guide.md`. Write the page file in the person's own folder, beside the run, named for the run: `Mentors/jack-canfield/page-reframe-2027-01-05.json`. Nothing of theirs is written outside `Mentors/`. Then make the page with one command, and only with it:
-
-```
-python3 <skill>/scripts/mentor_run.py page --run <run file> --page Mentors/jack-canfield/page-reframe-2027-01-05.json --out "Mentors/jack-canfield/E + R = O Reframe.html"
-```
-
-It runs the run check, then the page text check against the run, and only then the page builder. If either prints a FIX line, no page is made. You never run `show_page.py` yourself: it is general and knows nothing about runs or stops.
-
-If a page from an earlier Reframe is there, add its date to its name first ("E + R = O Reframe 2027-01-03.html"), so it is kept.
-
-| Part of the page | What goes in it |
-|---|---|
-| `tool` | E + R = O Reframe |
-| `headline` | The chosen response and its day, in their words, in fewer than 95 characters. Cut words to fit. Never add one. "Thursday at 9, I call Mr. Alvarez and apologize for the two late arrivals." |
-| `lede` | The event in one line of their words |
-| `figures` | None, or one: "By", with the day and time |
-| `picture` | `shift`, with `"before": "Then"` and `"after": "Next"`, and two rows. "My response": before is how they responded; after is what they will do next. "The outcome": before is what they got; after is what they want. |
-| `table` section | "What I can act on, and what I cannot change", two columns. Its `intro` is "The event:" and the event in their words. |
-| `text` section | "Three other responses": three lines that start "To do:", "To say:" and "To think:", each in their words, then one line that says which one they chose. It is a plain list, never boxes to tick: they chose one, and the other two are not unfinished work. |
-| `moves` section | "What I will do next": one move with `do` and `by`. Leave `why` and `who` out. No question asks for them, and nothing goes on the page that no question asked for. |
-| `text` section | "My if-then line": the line as they typed it, then "Done when" and their words, then "What may get in the way:" and their words |
-| `text` section | "Where this comes from": each card's `Source` line once (`mentor_run.py credits --run <run file>` prints them), then this sentence: "The sort into what I can act on and what I cannot change is this tool's own structure." Nothing else. |
-| `foot` | The next tool that fits, and the program where the idea is taught in full: 10-Day Transformation |
-
-Every line on the page comes from the run file. A part the person skipped is left out. Nothing about the past is worded as a fault. If the checker prints `FIX generic` or `LOOK generic`, the line could be on anyone's page: rebuild it from their answers.
-
-## After the page
-
-- The next tool: the Ask List when the chosen response is a request to someone. Otherwise Frog of the Day, in Brian Tracy Methods, to put the action in the clearest hours of its day.
-- The deeper program, named once and without a price: the idea is taught in full in Jack Canfield's 10-Day Transformation.
+Say in a few plain words what an if-then line is: one short sentence that says when and where they will do it. Show the line and ask question 12. Never make them type it out. Save the line they approved: `{"if_then": "..."}`.
 
 ## With no files (a plain chat)
 
 Ask the same twelve questions with the same rules, and apply the stop rules by reading. Go through the draft review list yourself before you show the draft. Give the finished words as text in the order of the draft above, ending with the if-then line and the credit lines. Say that the page is made where files can be written.
+
+After the last question, read `references/finish.md`: the draft, the yes, the page and what comes after.

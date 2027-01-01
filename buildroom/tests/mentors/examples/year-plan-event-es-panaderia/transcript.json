@@ -13,13 +13,13 @@
    "save": {
     "business": "Panadería La Espiga (inventada)"
    },
-   "question": "¿Qué nombre va arriba en tu página: el de tu negocio, o el tuyo?",
+   "question": "¿Qué nombre va arriba en tu plan: el de tu negocio, o el tuyo?",
    "answer": "Panadería La Espiga (inventada)"
   },
   {
    "n": 1,
    "key": "wins",
-   "question": "¿Qué es una cosa que te salió bien el año pasado? Una pequeña también cuenta.",
+   "question": "¿Qué es una cosa que te salió bien el año pasado?",
    "answer": "Abrí los domingos desde agosto y el pan dulce se acaba antes de las 11.",
    "save": {
     "wins": [
@@ -30,7 +30,7 @@
   {
    "n": 2,
    "key": "qualities",
-   "question": "¿Cuáles son las dos cualidades tuyas que más disfrutas expresar?",
+   "question": "¿Cuáles son dos cualidades tuyas que más te gusta mostrar?",
    "answer": "Soy constante y generosa.",
    "save": {
     "qualities": "Soy constante y generosa."
@@ -39,7 +39,7 @@
   {
    "n": 3,
    "key": "expression",
-   "question": "¿Cómo disfrutas más usar esas dos con otras personas?",
+   "question": "¿Cómo te gusta más usarlas con otras personas?",
    "answer": "Enseñando a mis dos ayudantes a hacer la masa madre sin prisa, y regalando el pan del día anterior a la parroquia.",
    "save": {
     "expression": "Enseñando a mis dos ayudantes a hacer la masa madre sin prisa, y regalando el pan del día anterior a la parroquia."
@@ -48,7 +48,7 @@
   {
    "n": 4,
    "key": "breakthrough",
-   "question": "¿Cuál es la meta que, si la alcanzaras, movería más cosas este año? Dila en una frase que empiece con \"Voy a\", con cuánto y para cuándo.",
+   "question": "¿Cuál es la meta que, si la alcanzaras, haría avanzar más cosas este año?",
    "answer": "Voy a vender 120 panes al día a tres cafeterías del barrio antes del 30 de junio de 2027.",
    "save": {
     "breakthrough": "Voy a vender 120 panes al día a tres cafeterías del barrio antes del 30 de junio de 2027."
@@ -57,7 +57,7 @@
   {
    "n": 5,
    "key": "obstacle",
-   "question": "¿Qué es lo más grande que se interpone entre tú y esa meta, incluido lo que llevas dentro?",
+   "question": "¿Qué es lo más grande que se interpone entre tú y esa meta?",
    "answer": "Me da pena ofrecer mi pan y que me digan que no.",
    "save": {
     "obstacle": "Me da pena ofrecer mi pan y que me digan que no."
@@ -89,7 +89,7 @@
   {
    "n": 8,
    "key": "next_action.done_when",
-   "question": "¿Cómo vas a saber que está hecho?",
+   "question": "¿Cómo vas a saber que ya quedó hecho?",
    "answer": "La dueña probó el pan y tengo su número de teléfono en mi libreta.",
    "save": {
     "next_action": {
@@ -102,7 +102,7 @@
   {
    "n": 9,
    "key": "if_then",
-   "question": "Aquí está tu frase si-entonces, hecha con tus palabras. ¿La escribes una vez, cambiando lo que quieras?",
+   "question": "Aquí está tu frase si-entonces, hecha con tus palabras. ¿Está bien así, o qué le cambiarías?",
    "answer": "Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal.",
    "save": {
     "if_then": "Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal."
@@ -129,7 +129,7 @@
   {
    "n": 12,
    "key": "reviewed",
-   "question": "Aquí está tu página en palabras. ¿Qué está mal o no suena a ti? Si nada, di que sí.",
+   "question": "Aquí está tu plan en palabras. ¿Hay algo mal, o algo que no suene como tú?",
    "answer": "Sí.",
    "save": {
     "reviewed": true

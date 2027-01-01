@@ -1,5 +1,7 @@
 {
- "version": 2,
+ "version": 3,
+ "scripts": "1.1",
+ "lang": "en",
  "skill": "jack-canfield",
  "tool": "reframe",
  "title": "E + R = O Reframe",
@@ -172,5 +174,22 @@
  "dates": {
   "2027-01-07 9:00": "2027-01-07"
  },
- "draft_review_date": "2027-01-05"
+ "draft_review_date": "2027-01-05",
+ "protected_review": {
+  "date": "2027-01-05",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Call Mr. Delgado and apologize for the two late arrivals",
+    "answer": "no",
+    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "If it is Thursday at 9 and I am at my desk, then I will call Mr. Delgado before I open email.",
+    "answer": "no",
+    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+   }
+  ]
+ }
 }

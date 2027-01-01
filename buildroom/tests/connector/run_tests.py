@@ -841,7 +841,7 @@ console.log(JSON.stringify(out));await b.close();})();
         wn = t.splitlines()
         check("whats_new: the newest release first: the four mentor tools, fifty-seven tools, connector only, and what is not confirmed said plainly",
               wn[0].startswith("| `BuildRoom_OS_2027-01-01` (connector only, no download)") and "Fifty-seven tools" in wn[0] and '"Plan my year"' in wn[0] and '"Frog of the day"' in wn[0] and '"Change my response"' in wn[0] and '"Start a Harv lesson"' in wn[0]
-              and "a guide to each teaching, never the mentor" in wn[0] and "needs a check against a licensed edition" in wn[0] and "not financial, tax, legal or medical advice" in wn[0] and "there is no new download" in wn[0] and ".zip" not in wn[0].split("|")[1]
+              and "a guide to what its teacher teaches, never the teacher" in wn[0] and "needs a check against a licensed edition" not in wn[0] and "not financial, tax, legal or medical advice" in wn[0] and "there is no new download" in wn[0] and ".zip" not in wn[0].split("|")[1]
               and len(wn) == 4 and not re.search("[\u2012-\u2015\u2212]| - ", wn[0]) and not re.search(r"guarantee|you will (get|make|earn)", wn[0], re.I), wn[0][:80])
         check("whats_new: then Customer Care, fifty-three tools, then Cash Check, Margin Check and the local path, fifty-two tools, each in its own row",
               wn[1].startswith("| `BuildRoom_OS_2026-12-23` (connector only, no download)") and "Fifty-three tools" in wn[1] and '"Answer this customer"' in wn[1] and '"Set up my customer care"' in wn[1] and "never sends without your yes" in wn[1] and "has not been run on a real GoHighLevel account" in wn[1] and "not legal advice" in wn[1] and " - " not in wn[1]

@@ -67,5 +67,22 @@
  },
  "draft_review": true,
  "draft_review_date": "2027-01-04",
- "reviewed": true
+ "reviewed": true,
+ "protected_review": {
+  "date": "2027-01-04",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Ask Dana in person at Kessler Hardware",
+    "answer": "no",
+    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "If it is Thursday at 8 and the shop is still closed, then I will walk to Kessler Hardware and ask Dana.",
+    "answer": "no",
+    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+   }
+  ]
+ }
 }

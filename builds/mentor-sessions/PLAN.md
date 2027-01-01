@@ -728,13 +728,13 @@ Total: 11 existing test files. Proof that nothing else was touched, run at the e
 git diff --numstat 89d72db -- buildroom/tests ':!buildroom/tests/mentors'
 ```
 
-Expected: exactly 11 rows (autopilot 2 2, blueprint 4 4, brand 2 2, comeback 1 1, commandday 8 8, connector 16 16, idealab 3 3, social 5 5, update 1 1, vault 5 5, youtube 13 13), each with equal added and deleted counts. If a suite fails on a line that is not in this list, stop, find out why, and record the extra line and the reason in `PROGRESS.md` before changing it.
+Expected: exactly 11 rows (autopilot 2 2, blueprint 4 4, brand 2 2, comeback 1 1, commandday 8 8, connector 15 15 (the fourth line of the old block is the same in the new one, so it does not show), idealab 3 3, social 5 5, update 1 1, vault 5 5, youtube 13 13), each with equal added and deleted counts. If a suite fails on a line that is not in this list, stop, find out why, and record the extra line and the reason in `PROGRESS.md` before changing it.
 
 ---
 
 ## 8. Milestones
 
-Every command runs from `/home/user/mentors-wt/buildroom` with:
+Every command runs from `<work tree>/buildroom` with:
 
 ```
 T="env PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=ignore python3 -B"
@@ -888,7 +888,7 @@ Acceptance checks:
 4. Listing: `$T -c "import sys; sys.path.insert(0,'connector'); import server; from pathlib import Path; c=server.Content(Path('skills'), Path('rollout/releases/README.md')); print(sorted(s['skill'] for s in c.skills() if s['skill'] in ('buildroom-year-plan','buildroom-brian-tracy','buildroom-jack-canfield','buildroom-harv-eker')))"` prints all four names. The suite also checks that `buildroom_start_session` text for each includes the step ids line and the set-up command.
 5. The suite's finder check passes: for each tool, at least six plain phrases in English and six in Spanish return that tool first from `server.find_sessions`.
 6. `$T tests/connector/run_tests.py` passes at 619 or better; in particular the checks named "find_tool: the phrase on every card in the guide, in English and Spanish, leads to that card's tool", "skydive: no dashes in the new text, no retired names, ...", "steps: every phase heading of every session is covered by one of its step ids" and both "whats_new" checks print `PASS`.
-7. `git diff --numstat 89d72db -- buildroom/tests ':!buildroom/tests/mentors'` matches section 7.3 exactly. `git diff --stat 89d72db -- buildroom/connector/server.py buildroom/brand/studio-overlay buildroom/skills/buildroom-command-day buildroom/skills/buildroom-idea-lab` prints nothing.
+7. `git diff --numstat 89d72db -- buildroom/tests ':!buildroom/tests/mentors'` matches section 7.3 exactly. `git diff --stat 89d72db -- buildroom/connector/server.py buildroom/brand/studio-overlay` prints nothing. Command Day and Idea Lab each show one changed line, in `references/business-file-protocol.md`: the count of tools the build writes there (53 to 57), not an edit by hand.
 8. `grep -c "fifty-three\|Fifty-three" README.md rollout/universal/CLAUDE.md rollout/universal/START-HERE.md` prints 0 for each file; `grep -c "53 standalone" shared/business-file-protocol.md` prints 0. (The words stay in old release rows, which is right.)
 9. `python3 build-brand.py --check` exits 0 with no leak.
 

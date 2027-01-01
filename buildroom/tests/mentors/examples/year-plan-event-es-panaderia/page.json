@@ -12,22 +12,22 @@
    "value": "30 de junio de 2027"
   },
   {
-   "label": "Mi primer paso",
+   "label": "Empiezo el",
    "value": "Martes 5 de enero"
   },
   {
    "label": "Mi repaso semanal",
-   "value": "Domingo a las 4"
+   "value": "El domingo a las 4"
   }
  ],
  "picture": {
   "block": "shift",
-  "title": "Mi primer paso, de Brian Tracy, y mi frase si-entonces",
+  "title": "Mi primer paso, y mi frase si-entonces: cuándo y dónde lo voy a hacer",
   "before": "Mi primer paso",
   "after": "Mi frase si-entonces",
   "rows": [
    {
-    "before": "Martes 5 de enero, antes de las 10: Llevar una canasta de muestra a la cafetería Nogal. Listo cuando: La dueña probó el pan y tengo su número de teléfono en mi libreta.",
+    "before": "Martes 5 de enero antes de las 10: Llevar una canasta de muestra a la cafetería Nogal. Listo cuando: La dueña probó el pan y tengo su número de teléfono en mi libreta.",
     "after": "Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal."
    }
   ]
@@ -62,8 +62,8 @@
   {
    "block": "text",
    "title": "De dónde viene esto",
-   "text": "- Jack Canfield: 10-Day Transformation and Your Extraordinary Life Program.\n- Brian Tracy: business seminar recording, One-Day MBA audio program, live talks (2024 to 2025) and his book Eat That Frog!\n\nFalta agregar: mis diez metas, el plan completo de mi meta principal, mis frascos de dinero, cinco acciones diarias."
+   "text": "- Jack Canfield: el programa 10-Day Transformation y el programa Your Extraordinary Life.\n- Brian Tracy: seminario de negocios (grabación), el programa de audio One-Day MBA, charlas en vivo (2024 a 2025) y su libro Eat That Frog!\n\nFalta agregar: mis diez metas, el plan completo de mi meta principal, mis frascos de dinero, cinco acciones diarias."
   }
  ],
- "foot": "Líneas en mis palabras: todo menos los títulos y los créditos. Un negocio inventado, usado como ejemplo. Sigue: di \"check in on my year plan\" mañana, y \"finish my year plan\" cuando tengas media hora."
+ "foot": "Todo aquí está en mis palabras, menos los títulos y las fuentes. Lo que sigue: di \"Registra mi día en mi plan del año\" mañana, y \"Termina mi plan del año\" cuando tengas media hora."
 }

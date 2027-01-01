@@ -39,12 +39,12 @@ One question in each message, in this order. Each row asks for one thing. A key 
 | 10 | `next_action.by` | Which day will you do it? | Monday, January 11. | none: this tool's own |
 | 11 | `next_action.done_when` | How will you know it is done? | I have the credit amount and the day it posts. | none: this tool's own |
 | 12 | `obstacle` | What is the thing inside you most likely to get in the way? | I will start the first job early and skip the call. | none: this tool's own |
-| 13 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If it is Monday and I am in the truck before the first job, then I will call the supplier before I start the engine. | none: this tool's own |
+| 13 | `if_then` | Here is your if-then line, built from your words. Is it right as it is, or what would you change? | If it is Monday and I am in the truck before the first job, then I will call the supplier before I start the engine. | none: this tool's own |
 
 ## After this lesson
 
 - Next lesson to offer: 30-day wealth habit (`habit`).
-- Goes deeper in: SOIP. Say it once, in one plain sentence: "This lesson draws on SOIP." Give the name as it is written here. Name no price and add no sales words.
+- Goes deeper in: not named. Say nothing about a course, and leave it off the page.
 
 ## The three cards
 

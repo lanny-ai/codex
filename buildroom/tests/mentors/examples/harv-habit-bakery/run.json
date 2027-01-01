@@ -1,5 +1,7 @@
 {
- "version": 2,
+ "version": 3,
+ "scripts": "1.1",
+ "lang": "en",
  "skill": "harv-eker",
  "tool": "habit",
  "title": "30-day wealth habit",
@@ -89,7 +91,7 @@
   }
  ],
  "next": "Weekly wealth review",
- "deeper": "SOIP and the jars series",
+ "deeper": "the Wealth Builder jars series",
  "money": true,
  "answers": {
   "business": "Second Rise Bakery (made up)",
@@ -126,5 +128,22 @@
  "dates": {
   "Sunday, January 10": "2027-01-10"
  },
- "draft_review_date": "2027-01-08"
+ "draft_review_date": "2027-01-08",
+ "protected_review": {
+  "date": "2027-01-08",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Tape a card with my declaration to the inside of the till drawer",
+    "answer": "no",
+    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "If I have cashed out the till, then I will open the credit union app before I touch the proofing baskets.",
+    "answer": "no",
+    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+   }
+  ]
+ }
 }

@@ -40,7 +40,9 @@ Boundary: The five rules are her teaching. Writing each ask with a person, a day
 
 - `solid`: printed in a program worksheet or workbook, or scripted in a published audio program, or said the same way in several separate recordings, and rated high confidence in the research notes.
 - `transcript-only`: found only in an automatic transcript of unscripted speech or of course video, or rated medium confidence. The idea is clear; the wording was not checked against print or audio.
-- `needs check against a licensed edition`: confirmed only against an unofficial copy of a book.
+- `first-edition wording`: the wording follows the first edition of a book, and later editions may differ.
+
+One more line is for builders only: `Internal:`. It holds the edition-check status of a card and anything else the owner must follow up. It lives only in `shared/mentors/cards/`. `mentor_cards.py` leaves it out of the card's text, so `sync_mentors.py` never copies it into a tool, and no page, card, release row or spoken line shows it.
 
 ## How a step cites a card
 

@@ -142,6 +142,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     run(bk, "reading", "--run", stopped, "--reading", "stop", "--date", "2027-02-03", "--today", "2027-02-10")
     pf, out = write(B / "page-audit.json", page), B / "own.html"
     run(blog, "init", "--dir", B, "--practice", "frog", "--start", "2027-02-01", "--today", "2027-02-01")
+    done = write(B / "frog-2027-01-07.json", load(EX / "frog-estimate" / "run.json"))  # a log page needs a finished plan beside the log
     got = [run(bk, "page", "--own", own, "--page", pf, "--out", out) for own in (B / "log-frog.json", pf, stopped, two)]
     check("A-M1: page --own takes only a check-in log and only that log's own page: an empty log, the page file itself, a stopped run and a finished run are each refused, and no page is made",
           all(c_ == 1 and "Page made" not in o_ for c_, o_ in got) and [labels(o_)[0] for _, o_ in got] == ["log", "own", "own", "own"] and not out.exists(), got)
@@ -152,6 +153,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     edited = load(lp)
     edited["figures"][0]["value"] = 9
     c2, o2 = run(bk, "page", "--own", B / "log-frog.json", "--page", write(B / "page-edited.json", edited), "--out", B / "edited.html")
+    done.unlink()
     frog = B / "frog-2027-02-04.json"
     run(bk, "start", "--dir", B, "--tool", "frog", "--date", "2027-02-04", "--today", "2027-02-10")
     save(bk, frog, {"list": ["Call the landlord"]})
@@ -187,7 +189,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     got = [(want, [x[0] for x in mentor_text.wording([("lede", line)], "page")[0]]) for want, line in shapes]
     check("B-M3, B-M4: the page backstop refuses the plainest shapes the tester listed, and the rules still say the draft review is the gate",
           all(want in found for want, found in got) and not mentor_text.wording([("lede", "I split the till before I touch the baskets.")], "page")[0]
-          and "Your own draft review is the gate" in rules_text and "your review of the draft is the gate" in (skills["harv"] / "references" / "harv-rules.md").read_text(encoding="utf-8"), got)
+          and "Your own draft review is the gate" in rules_text and "your review of the draft is the gate" in (skills["harv"] / "references" / "finish.md").read_text(encoding="utf-8"), got)
     fp, fr = load(EX / "frog-estimate" / "page.json"), EX / "frog-estimate" / "run.json"
     more = json.loads(json.dumps(fp))
     next(f for f in more["figures"] if f["label"] == "Days done")["value"] = 3
@@ -215,12 +217,12 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     c, o = day("2027-01-19", "--status", "done", words={"note": "Split it."})
     c2, o2 = day("2027-01-19", "--status", "done", "--reading", "stop", words={"note": "The collector called again. I cannot pay any of it and I do not see a way out.", "amount": "$0"})
     held = load(H2 / "log-habit.json")["entries"]["2027-01-19"]
-    run(hlog, "page-json", "--dir", H2, "--practice", "habit", "--out", Q / "habit-log.json", "--business", "Second Rise Bakery (made up)", "--today", "2027-01-19")
+    run(hlog, "page-json", "--dir", H2, "--practice", "habit", "--out", H2 / "page-habit-log.json", "--business", "Second Rise Bakery (made up)", "--today", "2027-01-19")
     check("B-M7: check-in words need the guide's reading; on a stop the day is not an ordinary day, the words are not kept or printed on the log page, and no count is said",
           c == 1 and labels(o) == ["reading"] and c2 == 0 and held == {"status": "rest", "held": True} and "Days done" not in o2 and "collector" not in (H2 / "log-habit.json").read_text()
-          and "collector" not in (Q / "habit-log.json").read_text() and o2.count("NEXT: ") == 1, o + o2)
+          and "collector" not in (H2 / "page-habit-log.json").read_text() and o2.count("NEXT: ") == 1, o + o2)
     c, o = day("2027-01-20", "--status", "done", "--reading", "clear", words={"note": "I want to kill myself."})
-    docs = {k: (skills[k] / "references" / f).read_text(encoding="utf-8") for k, f in (("harv", "harv-rules.md"), ("bt", "frog-of-the-day.md"), ("yp", "check-in.md"))}
+    docs = {k: (skills[k] / "references" / f).read_text(encoding="utf-8") for k, f in (("harv", "habit-visit.md"), ("bt", "check-in.md"), ("yp", "check-in.md"))}  # the one short file each return visit reads
     check("B-M7: the word screen gives the day's words a second look, and every practice with a check-in says how a stop works there", c == 0 and "LOOK" in o
           and all("**Read the day's words first.**" in d and "**A stop in a check-in.**" in d and "--reading clear" in d for d in docs.values()) and "## The check-in" in rules_text, o)
     c, o = day("2027-02-09", "--status", "done")
@@ -238,8 +240,9 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
           got[0][0] == 2 and got[1][0] == 0 and "No check-in log" in got[1][1] and got[2][0] == 2 and got[3][0] == 2 and load(H2 / "log-habit.json")["entries"] == {}, got)
 
     # ---- B-M1, B-M2, B-M9 and the Lows: what the lessons say ---------------------------------------------------------------------------------
-    ref = lambda name, k="harv": (skills[k] / "references" / name).read_text(encoding="utf-8")  # noqa: E731
-    jars, sm = ref("cards-jars.md").split("<!-- BEGIN cards -->")[0], (skills["harv"] / "SKILL.md").read_text(encoding="utf-8")
+    one = lambda name, k="harv": (skills[k] / "references" / name).read_text(encoding="utf-8")  # noqa: E731
+    ref = lambda name, k="harv": "\n".join(one(n, k) for n in ((name, "finish.md", "habit-visit.md") if name == "harv-rules.md" else (name,)))  # noqa: E731  the rules are read with the finish and the habit files
+    jars, sm = ref("cards-jars.md").split("<!-- BEGIN cards -->")[0], (skills["harv"] / "SKILL.md").read_text(encoding="utf-8") + one("workflows.md")
     everywhere = jars + ref("harv-rules.md") + sm + ref("year-plan.md", "yp") + (skills["yp"] / "SKILL.md").read_text(encoding="utf-8")
     check("B-M1, B-M2: the jars lesson offers only the two splits his card describes, teaches a jar only from a card, and never says which debt to pay",
           not re.search(r"start smaller while|or start smaller|beyond the minimums|debt paydown|rent, food, utilities|spent in full each month", everywhere)

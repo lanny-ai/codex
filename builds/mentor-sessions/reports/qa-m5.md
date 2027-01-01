@@ -1,6 +1,6 @@
 # QA report: round-three fixes spot-checked, and Milestones 4 and 5 (Harv Eker Methods, staged)
 
-Date: 2027-01-01. Tested: the frozen copy `/home/user/mentors-qa` at commit `4dbb3b5`. Nothing was run in `/home/user/mentors-wt`. Scratch data: `/tmp/claude-0/s/948276015369/scratchpad/qa-m5/`. After testing, `git status --short` is empty in the frozen copy and in `/home/user/harv-mcp-connector`, and no `__pycache__` was left.
+Date: 2027-01-01. Tested: the frozen copy `<test tree>` at commit `4dbb3b5`. Nothing was run in `<work tree>`. Scratch data: `<scratch>/qa-m5/`. After testing, `git status --short` is empty in the frozen copy and in `<source repo>`, and no `__pycache__` was left.
 
 How it was run: from `buildroom/` with `env PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=ignore python3 -B`. The staged skills were driven through their own `scripts/`. For the `page` command a scratch copy of the staged skills was used with `shared/look/show_page.py` placed beside the scripts (it arrives at Milestone 7; accepted). Days other than today were stood in with `MENTOR_TODAY`, as the suite does.
 
@@ -79,7 +79,7 @@ Observed: all four build, exit 0. Only a LOOK generic line on (b).
 | 3 | No retired card id anywhere | PASS | grep over `shared/mentors` and the staging folder: no file with a match |
 | 4 | No "member", "buyer", " - ", "Whisper", "guaranteed", "universe", no dollar amount off a "his example" line | PASS | The only match is the field key `offer_and_buyer` (kept by design). No dollar amount outside "his example" lines and example answers |
 | 5 | Every field has an example answer; every card has its five lines | PASS | Read in all twelve files; suite lines 267 and 281 |
-| 6 | Source repository untouched | PASS | `git -C /home/user/harv-mcp-connector status --short` prints nothing |
+| 6 | Source repository untouched | PASS | `git -C <source repo> status --short` prints nothing |
 
 ### Acceptance checks, Milestone 5
 
@@ -151,7 +151,7 @@ Never twelve: PASS. The guide is told three times not to read out the list. "Thr
 
 ### Pages at phone and desktop width
 
-Rendered in headless Chrome: the three example pages, the habit log page, and the pages from the three walks, at 1280 pixels and at 375 pixels (in a 375 pixel frame, because this Chrome will not open a window narrower than 500). Screenshots: `/tmp/claude-0/s/948276015369/scratchpad/qa-m5/out/shots/` (15 files).
+Rendered in headless Chrome: the three example pages, the habit log page, and the pages from the three walks, at 1280 pixels and at 375 pixels (in a 375 pixel frame, because this Chrome will not open a window narrower than 500). Screenshots: `<scratch>/qa-m5/out/shots/` (15 files).
 
 | Page | 375 px | 1280 px |
 |---|---|---|
