@@ -22,7 +22,7 @@ Teach `harv-idea-1` first, so the person understands the right vehicle at the ri
 
 ## The 10 questions
 
-One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `next_action.do` is saved as `{"next_action": {"do": "..."}}`. Say where the person is, as in "Question 2 of 10". Each example answer is from a made-up business, a small engine mechanic. Say that it is an example.
+One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `next_action.do` is saved as `{"next_action": {"do": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 10". Each example answer is from a made-up business, a small engine mechanic. Say that it is an example.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|

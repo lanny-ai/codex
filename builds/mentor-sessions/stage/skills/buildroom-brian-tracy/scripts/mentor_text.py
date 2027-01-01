@@ -637,6 +637,8 @@ def against_run(page, run):
     lines = [re.sub(r"^[-*]\s+", "", ln).strip() for ln in everything.splitlines()]
     said = "\n".join(t for _, t in strings(answers))
     mine = content_words(said)
+    if isinstance(run.get("jars"), dict):  # the jar names are the mentor's labels: where the run holds the arithmetic, a row that names a jar is not a stranger's line
+        mine |= content_words(" ".join(str(j.get("name", "")) for j in rows_of(run["jars"], "jars")))
     since, own_line = run.get("date", ""), answers.get("if_then") if isinstance(answers.get("if_then"), str) else ""
     if not keep_only(run) and (not IF_THEN.search(everything) or key(own_line) not in key(everything)):
         fix.append(("if-then", "Add the if-then line in the person's own words, as they gave it: If [cue], then I will [action].", "page"))

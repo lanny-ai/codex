@@ -21,7 +21,7 @@ Teach the clearing card first. Then ask about the career messages, then whether 
 
 ## The 11 questions
 
-One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `career_messages.messages` is saved as `{"career_messages": {"messages": "..."}}`. Say where the person is, as in "Question 2 of 11". Each example answer is from a made-up business, a home baker who left nursing. Say that it is an example.
+One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `career_messages.messages` is saved as `{"career_messages": {"messages": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 11". Each example answer is from a made-up business, a home baker who left nursing. Say that it is an example.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|

@@ -22,7 +22,7 @@ Teach the true self and false self card first, so the person can treat their tho
 
 ## The 10 questions
 
-One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `obstacle.task` is saved as `{"obstacle": {"task": "..."}}`. Say where the person is, as in "Question 2 of 10". Each example answer is from a made-up business, a freelance web designer who has put off raising her rates. Say that it is an example.
+One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `obstacle.task` is saved as `{"obstacle": {"task": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 10". Each example answer is from a made-up business, a freelance web designer who has put off raising her rates. Say that it is an example.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|

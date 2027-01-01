@@ -21,7 +21,7 @@ Teach `harv-leadership-1` first, so the person names a clear objective before an
 
 ## The 11 questions
 
-One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `talk_outline.messages` is saved as `{"talk_outline": {"messages": "..."}}`. Say where the person is, as in "Question 2 of 11". Each example answer is from a made-up business, the owner of a heating and cooling company with six technicians. Say that it is an example.
+One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `talk_outline.messages` is saved as `{"talk_outline": {"messages": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 11". Each example answer is from a made-up business, the owner of a heating and cooling company with six technicians. Say that it is an example.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|

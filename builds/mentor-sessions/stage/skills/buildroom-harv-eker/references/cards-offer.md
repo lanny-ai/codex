@@ -21,7 +21,7 @@ Teach `harv-offer-1` first, so the person sees the front end and the back end as
 
 ## The 13 questions
 
-One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `problem_and_promise.problem` is saved as `{"problem_and_promise": {"problem": "..."}}`. Say where the person is, as in "Question 2 of 13". Each example answer is from a made-up business, a bookkeeper who serves restaurants. Say that it is an example.
+One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `problem_and_promise.problem` is saved as `{"problem_and_promise": {"problem": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 13". Each example answer is from a made-up business, a bookkeeper who serves restaurants. Say that it is an example.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|

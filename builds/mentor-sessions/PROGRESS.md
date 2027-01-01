@@ -305,3 +305,38 @@ Read the last three rows before the first nine. The patterns were changed to mee
 **Verified.** `tests/mentors` 403/403 in about 65 seconds (42 checks in the new `qa3_checks.py`, covering each tester case). `tests/commandday` 1107/1107, `look` 96/96, `brand` 115/115, `update` 54/54, `cleanup` 39/39. Quick trio: `sync-look.py --check` exit 0, `build-brand.py --check` no leaks, `tests/studio --quick` 43/43. `sync_mentors.py --check` and `--check --skills` on the staging folder exit 0. All four worked examples were rebuilt by driving each staged skill's own scripts (start, save, reading, draft-review, the yes alone, check, page) and pass. The rebuilt audit page at 1280 px and the Frog page at 375 px were opened in headless Chrome and read through; the other widths were not looked at again.
 
 **Deferred.** Nothing new. Milestone 5 onward as planned.
+
+## 2027-01-01: Milestone 5, Harv Eker Methods: the skill (staged)
+
+**Built.**
+- `stage/skills/buildroom-harv-eker/SKILL.md`: the guide line, the three stop sentences and the money sentence word for word, the one table of hard moments, the house sections, and exactly seven phases (0 Intake, 1 Choose a lesson, 2 Teach and ask, 3 Draft and resolve, 4 Review and yes, 5 Page, Business File offer and the next lesson, 6 The 30-day habit check-in). Phase 1 offers the three or four lessons that fit and never the twelve. Phase 2 loads only the chosen lesson's `cards-<id>.md`.
+- `references/harv-rules.md`: the money line, the list of questions the tool does not answer with who to name, the reading rules special to these lessons, declarations, the accountability question, how an answer is saved, the page layout for each of the twelve lessons, the 30-day habit (first day, each visit, the end), and the no-files path.
+- `references/source-credit.md`: all 35 cards with the credit line printed on a page and the `transcript-only` mark, what is this tool's own structure, what was left out.
+- Three worked examples with made-up businesses, in `buildroom/tests/mentors/examples/`: `harv-jars-bakery`, `harv-habit-bakery` (with `checkins.json`, 22 check-ins over 30 days), `harv-negotiation-lease`.
+- 41 new checks in `tests/mentors/harv_checks.py` (function `skill_checks`), covering acceptance checks 1 to 7.
+
+**Changes to files this milestone did not create.**
+1. `shared/mentors/mentor_text.py`: where a run holds the jars arithmetic, the six jar names count as the run's own labels, so a table row that names a jar is not reported as `LOOK generic`. Amounts are still checked against the run.
+2. `shared/mentors/mentor_log.py`: for the practice `habit`, the check-in NEXT line no longer asks for tomorrow's hardest important task (that is a Brian Tracy line). Other practices are unchanged.
+3. The twelve `cards-<id>.md` files from Milestone 4 each gained one sentence after the three-part next action: save the parts of one answer together as they come in. Saving a part replaces the whole answer, and the first drive of the jars lesson lost a part that way.
+4. Both kit files were re-synced into the three staged skills with `sync_mentors.py`.
+
+**Deviations from the plan, and why.**
+1. Pages use six blocks only: `shift`, `bars`, `table`, `moves`, `text`, `copy`. The plan named `scores`, `spread`, `ladder`, `path`, `clock`, `board` and `checklist`; the earlier test passes found that several of these print a caption, a count or tick boxes of their own. The habit page block is `bars`, not `scores`.
+2. The habit result is two pages: the plan from the run, and the log from the check-in log (`mentor_log.py page-json`, then `mentor_run.py page --own`). The page command takes a run or a log, not both.
+3. The habit run stays open for its days, and the reading, draft review, yes and plan page come at the end, as Phase 6 of the plan and the Milestone 4 lesson file say. On day one the plan is given in words. For the owner: a plan page on day one would need the yes on day one; say if that is wanted.
+4. In money lessons the word screen raises its no-advice line whenever the word tax appears. The skill says this is expected: a figure the person gives is `clear`, a question about what to do is `no-advice`. A lease or contract negotiation is recorded `no-advice`; the preparation goes on and the page names a lawyer.
+5. A wording the guide offers (mission, declaration, reason to choose them, first draft) goes into the run only when the person takes it, saved in the answer it belongs to. Blueprint declarations are saved inside `wealth_file_contrast`.
+
+**Verified.**
+- `tests/mentors/run_tests.py`: 442/442 in about 63 seconds.
+- `sync_mentors.py --check --skills` exit 0. `mentor_cards.py check` on the skill: 35 cards, 0 to fix. `mentor_text.py check --kind skill` on SKILL.md and every reference: 0 to fix, 0 to look at.
+- Each example: run check exit 0, page text check against its run with no FIX and no LOOK, `show_page.py` check and build pass.
+- Jars page amounts equal `mentor_run.py jars --income 5200 --gross yes --tax-pct 22` (tax 1144; 2234, 405, 405, 405, 405, 202). A changed amount is refused (`FIX number`).
+- On a copy of the jars run: blank field, unresolved item, missing yes and a replaced part each stop the run with the planned labels.
+- Habit: 30 dated lines, four not done, four rest days; `status` prints "Days done: 22." and no run-length line.
+- `invest.txt` and `tax.txt` through the skill's own screen: `NEXT: do not advise`, with the money sentence.
+- Quick trio: `sync-look.py --check` exit 0, `build-brand.py --check` no leaks, `tests/studio --quick` 43/43. Also `tests/look` 96/96, `brand` 115/115, `update` 54/54, `cleanup` 39/39.
+- The nine lessons without a saved example were each driven once in scratch from the example answers in their lesson file, with the layout in `harv-rules.md`: all nine runs completed and all nine pages built with no FIX and no LOOK. The jars and negotiation pages were opened in a browser at 1280 and 390 pixels and read.
+
+**Deferred.** `show_page.py` and the page guide, protocol and template reach the staged skill at Milestone 7, as planned. The nine scratch pages are not saved as examples (the plan asks for three).

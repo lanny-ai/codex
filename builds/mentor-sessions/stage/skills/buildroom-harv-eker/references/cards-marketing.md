@@ -21,7 +21,7 @@ Teach `harv-marketing-1` first. Ask what is being sold, then who is most likely 
 
 ## The 11 questions
 
-One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `offer_and_buyer.offer` is saved as `{"offer_and_buyer": {"offer": "..."}}`. Say where the person is, as in "Question 2 of 11". Each example answer is from a made-up business, a piano tuner. Say that it is an example.
+One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `offer_and_buyer.offer` is saved as `{"offer_and_buyer": {"offer": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 11". Each example answer is from a made-up business, a piano tuner. Say that it is an example.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|

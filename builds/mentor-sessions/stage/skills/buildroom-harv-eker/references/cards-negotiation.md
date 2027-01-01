@@ -22,7 +22,7 @@ Ask what is being negotiated first. Then teach `harv-negotiation-1` and set the 
 
 ## The 15 questions
 
-One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `situation.what` is saved as `{"situation": {"what": "..."}}`. Say where the person is, as in "Question 2 of 15". Each example answer is from a made-up business, a florist renewing a shop lease. Say that it is an example.
+One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `situation.what` is saved as `{"situation": {"what": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 15". Each example answer is from a made-up business, a florist renewing a shop lease. Say that it is an example.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|

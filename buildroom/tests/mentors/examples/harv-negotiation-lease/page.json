@@ -1,0 +1,112 @@
+{
+ "tool": "Prepare a negotiation",
+ "business": "Tandem Cycle Works (made up)",
+ "language": "en",
+ "date": "2027-01-06",
+ "headline": "Three more years on Larch Street at the $2,400 a month I pay now.",
+ "lede": "I am renewing the lease on my shop with Mr. Okafor, the property manager for the landlord. It ends on March 31.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "My rent now",
+   "value": "$2,400",
+   "note": "a month"
+  },
+  {
+   "label": "I walk away above",
+   "value": "$2,550",
+   "note": "a month"
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "before": "What I am aiming for",
+  "after": "Where I walk away, and what I do instead",
+  "rows": [
+   {
+    "before": "Three more years at the $2,400 a month I pay now.",
+    "after": "A rent above $2,550 a month. Take the unit on Fenner Avenue that I walked through in December."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "text",
+   "title": "What is on the table",
+   "text": "The rent, how long the lease runs, who pays for the new roll-up door, and the two parking spaces out back."
+  },
+  {
+   "block": "table",
+   "title": "My chips",
+   "columns": [
+    "Term",
+    "Kind"
+   ],
+   "rows": [
+    [
+     "The rent stays at $2,400 a month",
+     "Must have"
+    ],
+    [
+     "The right to renew once more after the three years",
+     "Must have"
+    ],
+    [
+     "The new roll-up door",
+     "Can give up"
+    ],
+    [
+     "The second parking space",
+     "Can give up"
+    ],
+    [
+     "The sign on the side wall",
+     "Can give up"
+    ]
+   ]
+  },
+  {
+   "block": "table",
+   "title": "The tactics I chose",
+   "columns": [
+    "Tactic",
+    "How I will use it"
+   ],
+   "rows": [
+    [
+     "Do not go first",
+     "I ask what rent they had in mind for the renewal before I say a number."
+    ],
+    [
+     "Protect your position",
+     "I ask for the door, the second parking space and the sign, and I give those up to hold the rent."
+    ],
+    [
+     "Ask for help",
+     "I ask how they can help me stay on Larch Street for three more years."
+    ]
+   ]
+  },
+  {
+   "block": "moves",
+   "title": "My next action",
+   "moves": [
+    {
+     "do": "Email Mr. Okafor to ask for a meeting about the renewal",
+     "by": "Monday, January 11"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "My if-then line",
+   "text": "If Mr. Okafor names a rent, then I will say I need a day to look at it before I answer.\n\nDone when a day and a time for the meeting are in my calendar.\n\nWhat may get in the way: I will take the first number he says, just to have it over with."
+  },
+  {
+   "block": "text",
+   "title": "Where this comes from",
+   "text": "- T. Harv Eker, Negotiations course, Tactics 4 and 5\n- T. Harv Eker, Negotiations course, Tactics 9 and 10\n- T. Harv Eker, Negotiations course, Tactics 6, 7 and 8\n\nThe tactics, the must haves (his blue chips) and the give ups (his bargaining chips) are T. Harv Eker's teaching. The prep sheet, the walk-away point, what I do instead, the choice of three tactics, the next action and the if-then line are this tool's own structure. Every fact about the other side on this sheet is one I gave.\n\nThis sheet is preparation for a conversation. It is not legal advice. A lawyer is the person to read a lease before it is signed.\n\nHow to judge this page:\n- Specific: tied to your stated situation.\n- Usable: a next action you can carry out, with a day and a way to know it is done.\n- Grounded: what is assumed is told apart from what is known, each source is credited accurately, and this tool's structure is told apart from his teaching.\n- Recoverable: the saved run and its earlier copies are kept."
+  }
+ ],
+ "foot": "A made-up business, used as a worked example. Next: Weekly wealth review. This lesson draws on the Negotiations series and MDBS."
+}

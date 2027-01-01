@@ -247,8 +247,8 @@ def cmd_checkin(a, amend=False):
     print("\n".join(status_lines(log)))
     if e[key].get("next"):
         print("Tomorrow's hardest important task: {}".format(e[key]["next"]))
-    print("NEXT: Say what was kept, in these words. " + ("Ask one neutral question about what got in the way, then go straight to today." if filled else
-                                                        "Name tomorrow's hardest important task if it is not written down yet."))
+    print("NEXT: Say what was kept, in these words." + (" Ask one neutral question about what got in the way, then go straight to today." if filled else
+                                                       "" if log.get("practice") == "habit" else " Name tomorrow's hardest important task if it is not written down yet."))
     return 0
 
 

@@ -23,7 +23,7 @@ Start with `harv-jars-1` and ask for this week's jar deposits before anything el
 
 ## The 13 questions
 
-One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `jar_deposits.income` is saved as `{"jar_deposits": {"income": "..."}}`. Say where the person is, as in "Question 2 of 13". Each example answer is from a made-up business, a handyman who works for himself. Say that it is an example.
+One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `jar_deposits.income` is saved as `{"jar_deposits": {"income": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 13". Each example answer is from a made-up business, a handyman who works for himself. Say that it is an example.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|

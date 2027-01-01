@@ -1,0 +1,135 @@
+{
+ "tool": "Set up my Six Jars",
+ "business": "Second Rise Bakery (made up)",
+ "language": "en",
+ "date": "2027-01-04",
+ "headline": "My $5,200 a month from the bakery, split into a tax jar and six jars.",
+ "lede": "A savings pocket at Harbor Credit Union for the tax jar and for every jar but Play. Play is a coffee tin on the shelf above the flour bins.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "My monthly income",
+   "value": "$5,200",
+   "note": "gross"
+  },
+  {
+   "label": "Tax jar, first",
+   "value": "$1,144",
+   "note": "22 percent, my accountant's figure"
+  },
+  {
+   "label": "Left for the six jars",
+   "value": "$4,056"
+  }
+ ],
+ "picture": {
+  "block": "bars",
+  "unit": "$",
+  "bars": [
+   {
+    "name": "Necessities",
+    "value": 2234,
+    "note": "55 percent"
+   },
+   {
+    "name": "Financial Freedom Account",
+    "value": 405,
+    "note": "10 percent"
+   },
+   {
+    "name": "Long Term Savings for Spending",
+    "value": 405,
+    "note": "10 percent"
+   },
+   {
+    "name": "Education",
+    "value": 405,
+    "note": "10 percent"
+   },
+   {
+    "name": "Play",
+    "value": 405,
+    "note": "10 percent"
+   },
+   {
+    "name": "Give",
+    "value": 202,
+    "note": "5 percent"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "table",
+   "title": "My jars, each month",
+   "columns": [
+    "Jar",
+    "Amount",
+    "Where it lives"
+   ],
+   "rows": [
+    [
+     "Tax jar, set aside first",
+     "$1,144",
+     "Harbor Credit Union pocket"
+    ],
+    [
+     "Necessities",
+     "$2,234",
+     "Harbor Credit Union pocket"
+    ],
+    [
+     "Financial Freedom Account",
+     "$405",
+     "Harbor Credit Union pocket"
+    ],
+    [
+     "Long Term Savings for Spending",
+     "$405",
+     "Harbor Credit Union pocket"
+    ],
+    [
+     "Education",
+     "$405",
+     "Harbor Credit Union pocket"
+    ],
+    [
+     "Play",
+     "$405",
+     "Coffee tin above the flour bins"
+    ],
+    [
+     "Give",
+     "$202",
+     "Harbor Credit Union pocket"
+    ]
+   ]
+  },
+  {
+   "block": "text",
+   "title": "What my Long Term Savings jar is for",
+   "text": "A second deck oven. Then what is left on the mixer payments."
+  },
+  {
+   "block": "moves",
+   "title": "My next action",
+   "moves": [
+    {
+     "do": "Open the six savings pockets at Harbor Credit Union and name each one",
+     "by": "Friday, January 8"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "My if-then line",
+   "text": "If the Saturday deposit lands in the bakery account, then I will move the tax share first and split the rest before I count the till.\n\nDone when all six show in the credit union app with their jar names.\n\nWhat may get in the way: I will tell myself to wait until after the Valentine's orders, when more is coming in."
+  },
+  {
+   "block": "text",
+   "title": "Where this comes from",
+   "text": "- T. Harv Eker, Wealth Builder course, Intro to the Jars (Video 1)\n- T. Harv Eker, Wealth Builder course, Financial Freedom Account (FFA) Jar\n- T. Harv Eker, Wealth Builder course, Give Jar\n\nThe six jars and their percentages are T. Harv Eker's guideline, shown as his. The tax jar share is the figure I gave. The dollar amounts, the table, the next action and the if-then line are this tool's own structure.\n\nMoney numbers come only from you. This is not investment, tax or legal advice. For those questions, talk to a licensed professional.\n\nHow to judge this page:\n- Specific: tied to your stated situation.\n- Usable: a next action you can carry out, with a day and a way to know it is done.\n- Grounded: what is assumed is told apart from what is known, each source is credited accurately, and this tool's structure is told apart from his teaching.\n- Recoverable: the saved run and its earlier copies are kept."
+  }
+ ],
+ "foot": "A made-up business, used as a worked example. Next: Weekly wealth review. This lesson draws on the Wealth Builder jars series."
+}
