@@ -1,7 +1,8 @@
 """Brian Tracy Methods: the two tools, their questions in order, and the credit line of each lesson card. Data only.
 
 mentor_run.py start copies a tool's rows into the run file. The markdown in references/ asks for each row in one or more
-questions (a row with parts is asked one part at a time), and the suite holds the two against each other.
+questions (a row with parts is asked one part at a time), and the suite holds the two against each other. A row with no
+cards is the tool's own and has no numbered question: the audit's parked items, and the items that are the person's alone to decide.
 """
 SKILL = "brian-tracy"
 TOOLS = [
@@ -18,11 +19,14 @@ TOOLS = [
      ],
      "next": "The Zero-Based Audit when the list was too long for one day; My Year Plan when there is no goal behind the task",
      "deeper": "One-Day MBA audio program"},
-    {"id": "audit", "title": "Zero-Based Audit", "result": "A stop-doing list, with a first step and a date for each no", "page": "Zero-Based Audit.html",
+    {"id": "audit", "title": "Zero-Based Audit", "result": "Where I stand on each thing I am in, with a first step and a date for each no I chose to act on", "page": "Zero-Based Audit.html",
      "fields": [
          {"key": "items", "label": "What I am in right now", "needed": True, "event": True, "cards": ["bt-zero-based", "bt-zero-based-areas"]},
+         {"key": "parked", "label": "Parked for another sitting", "needed": False, "event": True, "cards": []},
          {"key": "verdicts", "label": "Would I start this again today", "needed": True, "event": True, "cards": ["bt-zero-based"],
           "parts": ["item", "verdict"]},
+         {"key": "mine", "label": "Mine to decide, in my own time", "needed": False, "event": True, "cards": [],
+          "parts": ["item", "words", "talk_to"]},
          {"key": "decisions", "label": "My decision", "needed": False, "event": True, "cards": ["bt-after-a-no"],
           "parts": ["item", "decision", "words"]},
          {"key": "cost", "label": "What staying costs", "needed": False, "event": True, "cards": ["bt-after-a-no"],

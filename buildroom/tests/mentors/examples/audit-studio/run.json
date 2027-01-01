@@ -3,7 +3,7 @@
  "skill": "brian-tracy",
  "tool": "audit",
  "title": "Zero-Based Audit",
- "result": "A stop-doing list, with a first step and a date for each no",
+ "result": "Where I stand on each thing I am in, with a first step and a date for each no I chose to act on",
  "page": "Zero-Based Audit.html",
  "date": "2027-01-06",
  "year": 2027,
@@ -20,6 +20,13 @@
    ]
   },
   {
+   "key": "parked",
+   "label": "Parked for another sitting",
+   "needed": false,
+   "event": true,
+   "cards": []
+  },
+  {
    "key": "verdicts",
    "label": "Would I start this again today",
    "needed": true,
@@ -30,6 +37,18 @@
    "parts": [
     "item",
     "verdict"
+   ]
+  },
+  {
+   "key": "mine",
+   "label": "Mine to decide, in my own time",
+   "needed": false,
+   "event": true,
+   "cards": [],
+   "parts": [
+    "item",
+    "words",
+    "talk_to"
    ]
   },
   {
@@ -136,10 +155,13 @@
    "The second storage unit on Mill Road",
    "Dana's Saturday shifts at the front counter"
   ],
+  "parked": [
+   "The second storage unit on Mill Road"
+  ],
   "verdicts": [
    {
     "item": "The Tuesday night wheel class",
-    "verdict": "not sure"
+    "verdict": "undecided"
    },
    {
     "item": "The kiln service plan with Harmon Kiln Repair",
@@ -154,12 +176,15 @@
     "verdict": "no"
    },
    {
-    "item": "The second storage unit on Mill Road",
-    "verdict": "no"
-   },
+    "item": "Dana's Saturday shifts at the front counter",
+    "verdict": "undecided"
+   }
+  ],
+  "mine": [
    {
     "item": "Dana's Saturday shifts at the front counter",
-    "verdict": "no"
+    "words": "Saturdays are not working the way they are set up. I have not decided what changes, and I am not ready to.",
+    "talk_to": "an employment adviser, before anything is said to Dana"
    }
   ],
   "decisions": [
@@ -180,17 +205,6 @@
     "item": "Delivering the wholesale orders myself every Friday",
     "decision": "hand off",
     "words": "The Friday deliveries go to a courier. I stop driving them myself."
-   },
-   {
-    "item": "The second storage unit on Mill Road",
-    "decision": "stop",
-    "words": "I give up the Mill Road unit and keep only the molds I still pour."
-   },
-   {
-    "item": "Dana's Saturday shifts at the front counter",
-    "decision": "renegotiate",
-    "words": "Saturdays are not working the way they are set up. I have not decided what changes, and I will get advice before I say anything to Dana.",
-    "talk_to": "An employment adviser, before anything is said to Dana"
    }
   ],
   "cost": [
@@ -201,14 +215,6 @@
    {
     "item": "Delivering the wholesale orders myself every Friday",
     "cost": "3 hours every Friday afternoon, in the van"
-   },
-   {
-    "item": "The second storage unit on Mill Road",
-    "cost": "$95 a month for molds I have not opened since 2025"
-   },
-   {
-    "item": "Dana's Saturday shifts at the front counter",
-    "cost": "I redo the Saturday till count every Monday, and I dread the conversation"
    }
   ],
   "first_step": [
@@ -221,16 +227,6 @@
     "item": "Delivering the wholesale orders myself every Friday",
     "step": "Ask Lakeshore Couriers for a price on a Friday run",
     "by": "Wednesday 2027-01-13"
-   },
-   {
-    "item": "Dana's Saturday shifts at the front counter",
-    "step": "Book a call with an employment adviser about the Saturday shifts",
-    "by": "Thursday 2027-01-14"
-   },
-   {
-    "item": "The second storage unit on Mill Road",
-    "step": "Sort the unit with my nephew and give the owner 30 days notice",
-    "by": "Saturday 2027-01-23"
    }
   ],
   "freed": [
@@ -241,28 +237,24 @@
    {
     "item": "Delivering the wholesale orders myself every Friday",
     "goes_to": "Friday afternoons go to the pieces for the spring sale"
-   },
-   {
-    "item": "The second storage unit on Mill Road",
-    "goes_to": "The $95 goes toward clay"
    }
   ],
   "next_action": {
-   "do": "Email Priya at the visitor guide to cancel the ad",
+   "do": "Email Priya at the visitor guide to cancel before the spring issue",
    "by": "2027-01-11 8:00",
    "done_when": "I have her reply that the spring issue runs without my ad"
   },
-  "if_then": "If it is Monday at 8 and I have just unlocked the studio, then I will email Priya before I load the kiln.",
-  "obstacle": "I will feel bad for Priya and put the email off again."
+  "obstacle": "I will feel bad for Priya and put the email off again.",
+  "if_then": "If it is Monday at 8 and I have just unlocked the studio, then I will email Priya before I load the kiln."
  },
  "assumed": [],
  "unresolved": [],
  "skipped": [],
- "saves": 2,
+ "saves": 11,
  "safety": {
   "reading": "no-advice",
   "date": "2027-01-06",
-  "saves": 2
+  "saves": 11
  },
  "draft_review": true,
  "reviewed": true,

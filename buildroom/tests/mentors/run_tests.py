@@ -19,7 +19,7 @@ SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_log.py", "mentor_run.py"
 RESULTS = []
 sys.path.insert(0, str(KIT))
 import mentor_cards, mentor_text, mentor_run, sync_mentors  # noqa: E402
-import bt_checks, harv_checks, qa2_checks  # noqa: E402
+import bt_checks, harv_checks, qa2_checks, qa3_checks  # noqa: E402
 
 
 def check(name, ok, detail=""):
@@ -67,7 +67,7 @@ def main():
     used = {m.split(".")[0] for s in sources.values() for n in ast.walk(ast.parse(s)) if isinstance(n, (ast.Import, ast.ImportFrom))
             for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module])}
     check("scripts: standard library only", used <= {"sys", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile",
-                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks"}, sorted(used))
+                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks"}, sorted(used))
 
     # ---- card checker: each seeded bad card is refused with its own label ---------------------------
     for seed, label in (("no-source.md", "source"), ("long-quote.md", "quote"), ("banned-claim.md", "claim"), ("dash.md", "dash"), ("promise.md", "promise"),
@@ -342,12 +342,14 @@ def main():
     check("run: a short answer is welcome, and the next question is named", c == 0 and "Saved. 1 of 2 needed answers are in." in o and "mentor_run.py reading --run" in o and "Then ask the next question: Who can say yes." in o
           and o.count("NEXT: ") == 1, o)
     c, o = run(k2, "check", "--run", rf)
-    check("run: an open run lists what is missing, each with its own label", c == 1 and labels(o) == ["blank", "if-then", "date", "done-when", "reading", "draft-review", "review"]
+    check("run: an open run lists what is missing, each with its own label", c == 1 and labels(o) == ["blank", "blank", "if-then", "date", "done-when", "reading", "draft-review", "review"]
           and "Add an answer; a concise answer is welcome. [Who can say yes]" in o and "it is not proof of anything" in o, o)
-    done = dict(good_run["answers"], unresolved=["Dana or her brother: who decides?"], reviewed=True, active_goals=["a", "b", "c", "No more late nights by June 1, 2027."])
+    done = dict(good_run["answers"], unresolved=["Dana or her brother: who decides?"], active_goals=["a", "b", "c", "No more late nights by June 1, 2027."])
     run(k2, "save", "--run", rf, "--answers-file", write(R / "words" / "a2.json", done))
     c, o = run(k2, "check", "--run", rf)
-    check("run: an open question, a fourth active goal and a stop goal each keep a run from being complete", c == 1 and labels(o) == ["unresolved", "active", "stop-goal", "reading", "draft-review"], o)
+    check("run: an open question, a fourth active goal and a stop goal each keep a run from being complete", c == 1 and labels(o) == ["unresolved", "active", "stop-goal", "reading", "draft-review", "review"], o)
+    for step in (("reading", "--run", rf, "--reading", "clear", "--date", "2027-01-04"), ("draft-review", "--run", rf, "--date", "2027-01-04"), ("save", "--run", rf, "--answers-file", write(R / "words" / "y.json", {"reviewed": True}))):
+        run(k2, *step)
     c, o = run(k2, "save", "--run", rf, "--answers-file", write(R / "words" / "a3.json", {"unresolved": [], "active_goals": ["I am home by six from June 1, 2027.", "b", "c"]}))
     check("B-M4: an answer that changes after the yes clears the yes", c == 0 and "the yes and the draft review were cleared" in o and json.loads(rf.read_text())["reviewed"] is False
           and labels(run(k2, "check", "--run", rf)[1]) == ["reading", "draft-review", "review"], o)
@@ -372,7 +374,7 @@ def main():
     write(R / "ask-2027-01-05.json", ev)
     check("run: a skipped question that is not listed is refused as 'later'", "later" in labels(run(k2, "check", "--run", R / "ask-2027-01-05.json")[1]))
     c, o = run(k2, "list", "--dir", R)
-    check("run: list shows each run as open or reviewed", c == 0 and "ask-2027-01-04.json: One Ask, 2027-01-04, reviewed" in o and "ask-2027-01-05.json: One Ask, 2027-01-05, open" in o, o)
+    check("run: list shows each run as open or reviewed, and B-L14: a run with no answer in it is not offered", c == 0 and "ask-2027-01-04.json: One Ask, 2027-01-04, reviewed" in o and "ask-2027-01-05.json" not in o, o)
     # B-H1: several runs a day; a finished run is never opened again or written over; a run closed at a stop is gone for good
     before = rf.read_text()
     c, o = run(k2, "start", "--dir", R, "--tool", "ask", "--date", "2027-01-04")
@@ -385,7 +387,7 @@ def main():
     c, o = run(k2, "reading", "--run", second, "--reading", "stop", "--date", "2027-01-04")
     stopped = json.loads(second.read_text())
     check("gate: a reading of stop closes the run, and the words it prints name no page", c == 0 and stopped["stopped"] is True and stopped["safety"]["reading"] == "stop"
-          and "This run is closed." in o and "point to a person who can help" in o and o.count("NEXT: ") == 1, o)
+          and "This run is closed." in o and "point to the person it names" in o and o.count("NEXT: ") == 1, o)
     c, o = run(k2, "check", "--run", second)
     c2, o2 = run(text, "check", SEEDS / "bad-text" / "good" / "page.json", "--kind", "page", "--run", second)
     check("gate: a stopped run can never be completed or turned into a page, and its one FIX line carries the label 'reading'", c == 1 and labels(o) == ["reading"] and "closed at a stop" in o
@@ -413,7 +415,7 @@ def main():
     c, o = run(k2, "save", "--run", third, "--answers-file", write(R / "words" / "s1.json", {"who": "", "skipped": ["who"]}))
     skipped = json.loads(third.read_text())
     check("B-M7: a skipped question is recorded as skipped and is no longer 'blank'", c == 0 and skipped["skipped"] == ["who"] and "Saved. 1 of 1 needed answers are in." in o
-          and "blank" not in labels(run(k2, "check", "--run", third)[1]), o)
+          and "[Who can say yes]" not in run(k2, "check", "--run", third)[1], o)
     run(k2, "save", "--run", third, "--answers-file", write(R / "words" / "s2.json", {"who": "Skip."}))
     c, o = run(k2, "check", "--run", third)
     check("B-M7: the word skip saved as an answer is refused as 'skipped', so it never reaches a page", c == 1 and "skipped" in labels(o) and json.loads(third.read_text())["skipped"] == [], o)
@@ -542,12 +544,11 @@ def main():
         S5 = "The line on the page is What I will do next, never What I did wrong."
         fixed = (mentor_text.S1, mentor_text.S2, mentor_text.S3, S4, S5)
         check("jack canfield: the five stop sentences are in SKILL.md and in the Reframe's own file, word for word", all(s_ in sm and s_ in md["reframe.md"] for s_ in fixed)
-              and all(line in md["reframe.md"] and line.replace("the 988 sentence above", "sentence 2") in sm and line in rules_text for line in mentor_text.POINT_TO)
+              and all(row in sm and row in rules_text for row in mentor_text.situation_rows())
               and not mentor_text.PHONE.search("".join(md.values())))
-        check("B-M1 and B-L14: each kind of stop names a person who fits, and an ordinary slow stretch is told apart from a disaster", all(w in "\n".join(mentor_text.POINT_TO) for w in (
-            "a domestic violence advocate or a counselor", "local emergency services if they are in danger now", "their doctor", "their insurer and local relief services",
-            "From a customer, a landlord, a lender or anyone else: a lawyer or a trusted adviser", "the police")) and "An ordinary slow stretch is not" in sm
-            and "An ordinary slow stretch is not on this list." in md["reframe.md"] and "that is ordinary business" in md["reframe.md"]
+        check("B-M1 and B-L14: each kind of stop names a person who fits, and an ordinary slow stretch is told apart from a disaster", all(w in "\n".join(mentor_text.situation_rows()) for w in (
+            "a domestic violence advocate or a counselor", "Local emergency services if they are in danger now", "Their doctor", "Their insurer and local relief services", "The police")) and "Ordinary business: a slow month" in sm
+            and "An ordinary slow stretch is not a stop." in md["reframe.md"] and "that is ordinary business" in md["reframe.md"]
             and "Is this a slow stretch, or did something happen to the shop?" in md["reframe.md"] and "A slow month" in rules_text)
         front = re.match(r"---\nname: (\S+)\ndescription: \|\n  (.+)\n---\n", sm)
         phrases = ("change my response", "e plus r equals o", "reframe what happened", "build my ask list", "i am afraid to ask", "log an ask")
@@ -591,7 +592,7 @@ def main():
               and mentor_text.SECOND_LOOK in rules_text and all("- " + line in rules_text for line in mentor_text.DRAFT_REVIEW) and "a backstop with known gaps" in rules_text
               and "You, the guide, decide whether an answer calls for a stop." in rules_text and "in any language and in any wording" in rules_text and "It is not proof that the draft is clean" in rules_text)
         check("B-M5, B-M7, B-L8, B-L10 and B-L11: no why that no question asked for, a way on after a skip, all five rules, the obstacle question, and files kept inside Mentors", all(
-            w in md["reframe.md"] for w in ("Leave `why` out.", '{"skipped": ["sort.act"]}', "never boxes to tick", "What is the thing inside you most likely to get in the way?",
+            w in md["reframe.md"] for w in ("Leave `why` and `who` out.", '{"skipped": ["sort.act"]}', "never boxes to tick", "What is the thing inside you most likely to get in the way?",
                                             "Mentors/jack-canfield/page-reframe-2027-01-05.json", "in fewer than 95 characters"))
             and all(w in md["ask-list.md"] for w in ("Ask as though you expect a yes. Begin with the belief that you can get it. Ask a person who is able to give it. Be clear and specific. And ask more than once, over time.",
                                                      "His fifth rule is to ask more than once, over time.", "What is the thing inside you most likely to get in the way of that first ask?",
@@ -945,6 +946,7 @@ def main():
 
     # ---- the second test pass (builds/mentor-sessions/reports/qa-m2.md): the backstop floors, the card checker, the log (qa2_checks.py) ----
     qa2_checks.checks(check, run, labels, write, tmp, rules_text, good_page, good_card, page_case, quiet)
+    qa3_checks.checks(check, run, labels, write, tmp, rules_text, {"jc": skill, "bt": bskill, "harv": hskill})  # the third test pass (qa-m3.md)
 
     # ---- scans: what must never be in these files ---------------------------------------------------------------------
     files = [p for d in [KIT, HERE] + [d_ for d_ in (skill, bskill, hskill) if d_] for p in sorted(d.rglob("*")) if p.is_file() and p.suffix in (".py", ".md", ".json", ".txt")]

@@ -53,7 +53,8 @@
    "by": "2027-01-07 8:00",
    "done_when": "Dana has said yes or no and I have written it down"
   },
-  "if_then": "If it is Thursday at 8 and the shop is still closed, then I will walk to Kessler Hardware and ask Dana."
+  "if_then": "If it is Thursday at 8 and the shop is still closed, then I will walk to Kessler Hardware and ask Dana.",
+  "obstacle": "I will tell myself the owner looks busy and walk back out."
  },
  "assumed": [],
  "unresolved": [],

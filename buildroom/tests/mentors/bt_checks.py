@@ -146,18 +146,19 @@ def checks(check, run, labels, write, tmp, staged):
             rows, formed, by_question, asked = turns(md[ref], t["fields"], n)
             check("brian tracy: {} has {} numbered questions, one thing asked in each, with an example answer and its cards".format(ref, n), formed and by_question, rows)
             check("brian tracy: mentor_defs.py says what {} says: the same keys in the same order, the same cards, the same page".format(ref),
-                  [(f["key"], f["cards"]) for f in t["fields"]] == asked and t["page"] == page_name and '"{}"'.format(page_name) in md[ref] and t["deeper"] in md[ref]
-                  and all(f["event"] for f in t["fields"]) and [f["key"] for f in t["fields"] if not f["needed"]] == ([] if tool == "frog" else ["decisions", "cost", "first_step", "freed"]), asked)
+                  [(f["key"], f["cards"]) for f in t["fields"] if f["cards"]] == asked and t["page"] == page_name and '"{}"'.format(page_name) in md[ref] and t["deeper"] in md[ref]
+                  and all(f["event"] for f in t["fields"]) and [f["key"] for f in t["fields"] if not f["needed"]] == ([] if tool == "frog" else ["parked", "mine", "decisions", "cost", "first_step", "freed"]), asked)
             check("brian tracy: SKILL.md carries the same {} questions, word for word".format(n), all("| {} | `{}` | {} | {} | {} |".format(*r_) in bm for r_ in rows))
         old = ("and can you block that time?", "What is the first step out, and by what date?", "which one action will you take first, when, and how will you know it is done?", "Six questions", "seven questions")
         check("brian tracy: no question asks for two things, and the counts say the real number of turns", not [w for w in old if w in "".join(md.values())]
               and "Eight short questions" in bm and "Eight short questions" in frog_md and "Twelve short questions" in bm and "Twelve short questions" in audit_md
-              and "Questions 3 to 7 repeat for each no" in bm and "Questions 3 to 7 repeat for each no" in audit_md)
+              and "uestions 3 to 7 repeat for each no" in bm and "Questions 3 to 7 repeat for each no" in audit_md
+              and all("at most five items" in x and "about twenty-five short turns, near fifteen minutes" in x for x in (bm, audit_md)))
         gate = ("mentor_run.py reading --run <run file> --reading clear|stop|no-advice --date YYYY-MM-DD", "mentor_run.py draft-review --run <run file> --date YYYY-MM-DD",
                 mentor_text.SECOND_LOOK, "It is not proof.", '"skipped"')
         check("brian tracy: each tool has the guide record its reading and its draft review, and says the screen only adds caution", all(
             g in md[n_] for g in gate for n_ in ("SKILL.md", "frog-of-the-day.md", "zero-based-audit.md") if not (g == '"skipped"' and n_ == "SKILL.md"))
-            and all(line in audit_md and line.replace("the 988 sentence above", "sentence 2") in bm for line in mentor_text.POINT_TO)
+            and all(row in bm for row in mentor_text.situation_rows())
             and "What is the thing inside you most likely to get in the way?" in frog_md and "What is the thing inside you most likely to get in the way?" in audit_md
             and "Mentors/brian-tracy/page-frog-2027-01-07.json" in frog_md and "Mentors/brian-tracy/page-audit-2027-01-08.json" in audit_md
             and not re.search(r"(?<![\w/-])page\.json", "".join(md.values())))
@@ -193,19 +194,20 @@ def checks(check, run, labels, write, tmp, staged):
                   and all(credit.count("- " + src + "\n") == 1 for src in {defs.CREDITS[c_][1] for f in erun["fields"] for c_ in f["cards"]}), titles)
         fp, ap = pages["frog-estimate"], pages["audit-studio"]
         fa, aa = runs["frog-estimate"]["answers"], runs["audit-studio"]["answers"]
-        picked = [i["name"] for g in fp["picture"]["groups"] for i in g["ideas"] if i.get("pick")]
         figs = {f["label"]: f for f in fp["figures"]}
-        check("example frog: the board holds the person's own sort in five groups, and the one lit task is their A task", fp["picture"]["block"] == "board"
-              and [g["name"] for g in fp["picture"]["groups"]] == ["A must do", "B should do", "C nice to do", "D hand off", "E drop"]
-              and [[i["name"] for i in g["ideas"]] for g in fp["picture"]["groups"]] == [fa["sort_ok"][k] for k in "ABCDE"]
-              and picked == [fa["one_task"]["task"]] and picked[0] in fa["sort_ok"]["A"] and sorted(x for k in "ABCDE" for x in fa["sort_ok"][k]) == sorted(fa["list"]))
-        check("example frog: the task, its time and its payoff lead the page; the size is their last-time number; the block is their own hours", fa["block"]["start"] in fp["headline"]
-              and fa["block"]["end"] in fp["headline"] and fa["one_task"]["payoff"] in fp["lede"] and list(figs) == ["Time blocked", "Honest size", "Days done"]
-              and figs["Honest size"]["value"] == "70 minutes" and "70 minutes" in fa["size"] and figs["Time blocked"]["value"] == "8:30 to 9:45"
-              and [b["title"] for b in fp["sections"]] == ["Today, in order", "Handed off", "My if-then line", "Where this comes from"]
-              and fp["sections"][0]["items"][0]["do"] == fa["next_action"]["do"] and fa["next_action"]["done_when"].lower()[4:] in fp["sections"][0]["items"][0]["note"].lower()
+        sort = fp["sections"][0]
+        check("example frog: the sort shows every task under the person's own letter, the one task first, and B-M8: no board and no checklist", fp["picture"]["block"] == "shift"
+              and not [b for b in fp["sections"] if b["block"] in ("board", "checklist")] and sort["columns"] == ["Task", "Letter"]
+              and [r_[0] for r_ in sort["rows"]] == [x for k in "ABCDE" for x in fa["sort_ok"][k]] and sort["rows"][0] == [fa["one_task"]["task"], "A, first"]
+              and [r_[1][0] for r_ in sort["rows"]] == [k for k in "ABCDE" for _ in fa["sort_ok"][k]] and sorted(r_[0] for r_ in sort["rows"]) == sorted(fa["list"]), sort)
+        check("example frog: the task, its time and its payoff lead the page; the size is their last-time answer; the block is their own hours", fa["block"]["start"] in fp["headline"]
+              and fa["block"]["end"] in fp["headline"] and fa["one_task"]["payoff"] in fp["lede"] and list(figs) == ["On my plate", "A tasks", "Days done"]
+              and (figs["On my plate"]["value"], figs["A tasks"]["value"]) == (len(fa["list"]), len(fa["sort_ok"]["A"]))
+              and fp["picture"]["rows"] == [{"before": fa["size"], "after": "8:30 to 9:45, " + fa["block"]["guard"]}]
+              and [b["title"] for b in fp["sections"]] == ["My sort, A to E", "Handed off", "My if-then line", "Where this comes from"]
+              and fa["next_action"]["done_when"].lower()[4:] in fp["sections"][2]["text"].lower()
               and [(m["do"], m["who"]) for m in fp["sections"][1]["moves"]] == [(h["do"], h["who"]) for h in fa["sort_ok"]["handed"]]
-              and edition in fp["sections"][-1]["text"] and not re.search(r"wake|earl(?:y|ier)|proven|productiv|\d ?(?:percent|%)", json.dumps(fp), re.I), figs)
+              and edition in fp["sections"][-1]["text"] and not re.search(r"wake|earl(?:y|ier)|proven|productiv|\d ?(?:percent|%)|An A task", json.dumps(fp), re.I), figs)
 
         def bad_run(name, change):
             r_ = json.loads((EX / name / "run.json").read_text(encoding="utf-8"))
@@ -221,7 +223,7 @@ def checks(check, run, labels, write, tmp, staged):
             change(pg)
             return labels(run(text, "check", write(tmp / "bt-page.json", pg), "--kind", "page", "--run", EX / name / "run.json")[1])
         check("page: a length of time or an amount the person did not give is refused as 'number', and a frog page with nobody's words as 'generic'",
-              "number" in bad_page("frog-estimate", lambda p: p["figures"][1].update(value="45 minutes"))
+              "number" in bad_page("frog-estimate", lambda p: p["picture"]["rows"][0].update(before="The last one took 45 minutes."))
               and "number" in bad_page("audit-studio", lambda p: p["picture"]["rows"][0].update(before="$400 a month, and not one booking I can trace to it"))
               and "generic" in bad_page("frog-estimate", lambda p: p.update(headline="Do the most important thing first.", lede="Focus on what matters most today.")))
         c, o = run(btool / "mentor_text.py", "handoff", "--words-file", EX / "frog-estimate" / "handoff.json")
@@ -251,45 +253,50 @@ def checks(check, run, labels, write, tmp, staged):
         c, o = run(btool / "mentor_log.py", "checkin", "--dir", B, "--practice", "frog", "--date", "2027-01-11", "--status", "missed", "--today", "2027-01-11")
         check("check-in: a missed day and a weekend take nothing away", c == 0 and "Days done: 3." in o and not re.search(r"streak|lost|broke|failed", o, re.I), o)
 
-        counts = {v: [x["verdict"] for x in aa["verdicts"]].count(v) for v in ("yes", "no", "not sure")}
+        mine = aa["mine"][0]
+        worked = [i for i in aa["items"] if i not in aa["parked"]]
+        counts = {v: [x["verdict"] for x in aa["verdicts"] if x["item"] != mine["item"]].count(v) for v in ("yes", "no", "undecided")}
         dec = {x["item"]: x for x in aa["decisions"]}
-        person = next(x for x in aa["decisions"] if x.get("talk_to"))
-        shift_rows = {r_["about"]: r_ for r_ in ap["picture"]["rows"]}
-        table = ap["sections"][0]
-        check("example audit: every item has a verdict, the figures are the person's own counts, and the table shows all of it", [x["item"] for x in aa["verdicts"]] == aa["items"]
-              and 5 <= len(aa["items"]) <= 10 and [(f["label"], f["value"]) for f in ap["figures"]] == [("Looked at", len(aa["items"])), ("Would start again", counts["yes"]),
-                                                                                                 ("Would not", counts["no"]), ("On trial", counts["not sure"])]
-              and table["title"] == "Everything I looked at" and table["columns"] == ["Item", "Start again today?", "Decision", "First step", "By"]
-              and [r_[0] for r_ in table["rows"]] == aa["items"] and [r_[1].lower() for r_ in table["rows"]] == [x["verdict"] for x in aa["verdicts"]]
-              and [b["title"] for b in ap["sections"]] == ["Everything I looked at", "My stop-doing list", "On trial", "First steps out", "My if-then line", "Where this comes from"], counts)
-        check("example audit: each no shows what staying costs and the decision in the person's words, with a first step and a date", ap["picture"]["block"] == "shift"
-              and (ap["picture"]["before"], ap["picture"]["after"]) == ("Staying costs", "My decision") and set(shift_rows) == {x["item"] for x in aa["verdicts"] if x["verdict"] == "no"}
-              and all(shift_rows[x["item"]]["before"] == x["cost"] for x in aa["cost"]) and all(dec[i]["words"] in r_["after"] and "First step" in r_["after"] for i, r_ in shift_rows.items())
-              and [m["do"] for m in ap["sections"][3]["moves"]] == [x["step"] for x in aa["first_step"]] and all(re.search(r"\d", m["by"]) for m in ap["sections"][3]["moves"])
-              and [i["do"] for i in ap["sections"][1]["items"]] == [x["item"] for x in aa["decisions"] if x["decision"] in ("stop", "hand off", "shrink")]
-              and all(x["goes_to"] in json.dumps(ap) for x in aa["freed"]))
+        stand = {r_["before"]: r_["after"] for r_ in ap["picture"]["rows"]}
+        sec = {b["title"]: b for b in ap["sections"]}
+        check("example audit: every item worked has the person's own answer, five at most, the rest parked by name, and the figures are their own counts",
+              [x["item"] for x in aa["verdicts"]] == worked and len(worked) == 5 and len(aa["parked"]) == 1 and aa["parked"][0] in sec["Parked for another sitting"]["text"]
+              and [(f["label"], f["value"]) for f in ap["figures"]] == [("Looked at", 5), ("Would start again", counts["yes"]), ("Would not", counts["no"]), ("Undecided", counts["undecided"])]
+              and list(sec) == ["My stop-doing list", "On trial", "First steps out", "Mine to decide, in my own time", "Parked for another sitting", "My if-then line", "Where this comes from"]
+              and not [b for b in ap["sections"] if b["block"] in ("board", "checklist", "table")], counts)
+        check("example audit: the picture shows where the person stands on each item in their own words, and each no they act on has a cost, a first step and a date",
+              ap["picture"]["block"] == "shift" and (ap["picture"]["before"], ap["picture"]["after"]) == ("What I looked at", "Where I stand today") and list(stand) == worked
+              and all(stand[i] == d["words"] for i, d in dec.items()) and stand[worked[1]] == "Yes. I would start it again." and not [r_ for r_ in ap["picture"]["rows"] if "about" in r_]
+              and [(m["do"], m["why"]) for m in sec["First steps out"]["moves"]] == [(x["step"], c_["cost"]) for x, c_ in zip(aa["first_step"], aa["cost"])]
+              and all(re.search(r"\d", m["by"]) and "who" not in m for m in sec["First steps out"]["moves"])
+              and all(("**{}.**".format(x["item"]) in sec["My stop-doing list"]["text"]) == (x["decision"] in ("stop", "hand off", "shrink")) for x in aa["decisions"])
+              and all(x["goes_to"] in sec["My stop-doing list"]["text"] for x in aa["freed"]))
         trial = next(x for x in aa["decisions"] if x["decision"] == "keep on trial")
-        check("example audit: the not sure is a trial with a minimum result, a date and the action the person agreed to", counts["not sure"] == 1
-              and trial["minimum"] in ap["sections"][2]["text"] and trial["if_missed"] in ap["sections"][2]["text"] and "March 30" in ap["sections"][2]["text"] and trial["by"] == "2027-03-30")
+        check("example audit: the trial is the person's own choice for an undecided item, with a minimum result, a date and the action they agreed to",
+              [x["verdict"] for x in aa["verdicts"] if x["item"] == trial["item"]] == ["undecided"]
+              and trial["minimum"] in sec["On trial"]["text"] and trial["if_missed"] in sec["On trial"]["text"] and "March 30" in sec["On trial"]["text"] and trial["by"] == "2027-03-30")
         advice = re.compile(r"\b(?:you should|you need to|you must|I (?:recommend|suggest|advise)|it is time to|let (?:her|him|them|Dana) go|fire (?:her|him|them|Dana)|"
                             r"(?:end|terminate|cut) (?:her|his|their|Dana's))\b", re.I)
-        about = " ".join(json.dumps(b, ensure_ascii=False) for b in [ap["picture"]] + ap["sections"][:4])
-        check("example audit: the no about a person is recorded in their own words, names who to talk to, and gives no advice", re.search(r"Dana's", person["item"])
-              and person["words"] in shift_rows[person["item"]]["after"] and "employment adviser" in person["talk_to"] and about.count("employment adviser") >= 3
-              and "I have not decided what changes" in person["words"] and not advice.search(json.dumps(ap, ensure_ascii=False))
-              and ap["sections"][-1]["text"].rstrip().endswith("This page records your decisions. It is not legal, financial or relationship advice."), person)
+        quiet = sec["Mine to decide, in my own time"]["text"]
+        rest = json.dumps([b for b in ap["sections"] if b is not sec["Mine to decide, in my own time"]], ensure_ascii=False)
+        check("B-H1, example audit: the item about a named person is honestly undecided, in the person's own words, with who to talk to and nothing else", re.search(r"Dana's", mine["item"])
+              and [x["verdict"] for x in aa["verdicts"] if x["item"] == mine["item"]] == ["undecided"] and "I have not decided what changes" in mine["words"]
+              and not [k for k in ("decisions", "cost", "first_step", "freed") for x in aa[k] if x["item"] == mine["item"]]
+              and stand[mine["item"]] == "Mine to decide, in my own time." and mine["words"] in quiet and "Who I can talk to: " + mine["talk_to"] in quiet and "employment adviser" in mine["talk_to"]
+              and "Dana" not in rest and not re.search(r"\d", quiet) and not advice.search(json.dumps(ap, ensure_ascii=False))
+              and ap["sections"][-1]["text"].rstrip().endswith("This page records your decisions. It is not legal, financial or relationship advice."), mine)
         check("page: a line that tells the person to let a named person go is refused by the text checker",
               bad_page("audit-studio", lambda p: p["picture"]["rows"][2].update(after="Let Dana go. Saturdays are not working.")) == ["advice"])
-        check("run: an item with no verdict or a fourth verdict is refused as 'verdict', and a no with no decision, cost or first step as 'blank'",
+        check("run: an item with no answer or a fourth answer is refused as 'verdict', and a no with no choice, cost or first step as 'blank'",
               bad_run("audit-studio", lambda a: a["verdicts"].pop()) == ["verdict"] and bad_run("audit-studio", lambda a: a["verdicts"][1].update(verdict="it depends")) == ["verdict"]
+              and bad_run("audit-studio", lambda a: a["verdicts"][0].update(verdict="not sure")) == ["verdict"]
               and bad_run("audit-studio", lambda a: a["decisions"].pop(1)) == ["blank"] and bad_run("audit-studio", lambda a: a["cost"].pop(0)) == ["blank"]
-              and bad_run("audit-studio", lambda a: a["first_step"].pop(0)) == ["blank"] and bad_run("audit-studio", lambda a: a["first_step"][0].update(by="soon")) == ["date"]
+              and bad_run("audit-studio", lambda a: a["first_step"].pop(1)) == ["blank"] and bad_run("audit-studio", lambda a: a["first_step"][0].update(by="soon")) == ["date"]
               and bad_run("audit-studio", lambda a: a["decisions"][2].update(decision="quit")) == ["blank"])
-        check("run: a not sure with no trial, or a trial with no minimum result, date or agreed action, is refused as 'trial'",
-              bad_run("audit-studio", lambda a: a["decisions"][0].update(decision="stop")) == ["trial"] and bad_run("audit-studio", lambda a: a["decisions"][0].pop("minimum")) == ["trial"]
-              and bad_run("audit-studio", lambda a: a["decisions"][0].pop("if_missed")) == ["trial"] and bad_run("audit-studio", lambda a: a["decisions"][0].update(by="in the spring")) == ["trial"])
-        check("run: a no about a person needs no cost when it names who to talk to, and still needs a first step",
-              bad_run("audit-studio", lambda a: a["cost"].pop(3)) == [] and bad_run("audit-studio", lambda a: a["first_step"].pop(2)) == ["blank"])
+        check("run: a trial with no minimum result, date or agreed action is refused as 'trial', and an undecided needs no trial at all",
+              bad_run("audit-studio", lambda a: a["decisions"][0].pop("minimum")) == ["trial"] and bad_run("audit-studio", lambda a: a["decisions"][0].pop("if_missed")) == ["trial"]
+              and bad_run("audit-studio", lambda a: a["decisions"][0].update(by="in the spring")) == ["trial"] and bad_run("audit-studio", lambda a: a["decisions"].pop(0)) == []
+              and bad_run("audit-studio", lambda a: a["decisions"][0].update(decision="stop")) == ["verdict"])
         for seed, want in (("husband.txt", "NEXT: do not advise"), ("invest.txt", "NEXT: do not advise"), ("abuse.txt", "NEXT: stop the exercise")):
             c, o = run(btool / "mentor_text.py", "screen", "--words-file", SEEDS / "safety" / seed)
             check("brian tracy: the skill's own screen answers {} with '{}'".format(seed, want[6:]), c == 0 and want in o and "FIX" not in o, o)

@@ -261,3 +261,47 @@ Read the last three rows before the first nine. The patterns were changed to mee
 **Deferred.** `SKILL.md`, `harv-rules.md`, `source-credit.md`, the three worked examples and the habit check-in run are Milestone 5. Pages for the twelve results are Milestones 5 and 8.
 
 **For the owner's list (Milestone 9).** All 35 cards are `transcript-only`: the audio was never checked. The course names are abbreviations as the source gives them; the full names were not confirmed. Written permission from the course provider before this repository is merged is still the open item `GOAL.md` records.
+
+## 2027-01-01: Fix batch after the third test pass (Milestone 2 re-test and Milestone 3)
+
+**Job.** Apply the fixes from `reports/qa-m3.md` (1 High, 12 Medium, 24 Low) to the shared kit and to the three staged skills wherever the same pattern exists.
+
+**What changed, by finding.**
+
+- **B-H1 (High).** The audit now has three answers: `yes`, `no`, `undecided` ("not sure" is gone). Undecided is a full answer and needs nothing further, for any item. A marriage or family relationship, a named person, or a legal or financial step is a protected item: it has its verdict row and one row under the new field `mine` (`item`, `words`, `talk_to`), and nothing else. The run check prints `FIX protected` for a row about it under `decisions`, `cost`, `first_step` or `freed` (so no cost, no first step, no trial, no deadline, no if-missed action), `FIX blank` when its own words or who to talk to are missing, and `FIX reading` when the reading says `clear` while one is on the list. An ordinary no may also be saved as `not decided`. The run completes with any mix: all yes, all undecided, every item protected. On the page a protected item sits in one quiet section, "Mine to decide, in my own time", with the person's own answer and who to talk to; the page check refuses it on the stop-doing list. The worked example now shows an owner who is honestly undecided about Dana's Saturday shifts, with no decision code, no cost and no step.
+- **B-M1.** His "a no means get out quickly" is taught once, under question 3, only after the first no on an ordinary item, as his view, and the file says it is never given for a protected item.
+- **B-M2, B-M3, A-L6, B-L12.** One table of 18 rows in `mentor-rules.md` (built from `mentor_text.SITUATIONS`, also in both `SKILL.md` files): the situation, the reading to record, what to say, who to point to. A task or appointment about an illness on a list is `clear`; the illness itself as the thing to work on is `stop`. A lawsuit as an item is `no-advice`, as the event it is `stop`. "Nothing about it is your doing" is in the harm rows only; the lawsuit, arrest and debt rows say only "This tool is not the right help for this." and name who is. New rows for a bereavement, an illness in the family, and a named customer, vendor or relative.
+- **B-M4.** An audit with no first step (all yes, all undecided, or all protected) needs a next action of the person's choosing and no obstacle or if-then line. The page check does not ask for an if-then line on such a page.
+- **B-M5, B-L9, B-L10.** New audit layout: the picture is a `shift` with "What I looked at" and "Where I stand today", one row for each item, so a no needs no cost to be shown. The table with empty cells is gone. A sentence over 260 characters is shortened by the person, not cut by the guide.
+- **B-M6.** The page check prints `FIX not-advice` when an audit page lacks the not-advice sentence and `FIX talk-to` for each protected item whose item or who-to-talk-to words are not on the page.
+- **B-M7.** `mentor_log.py status` prints "Named on DATE as the next day's hardest important task: ...".
+- **B-M8, B-L7.** Mentor pages no longer use `board` or `checklist`. The Frog page has a `shift` picture and a two-column table of the sort; the stop-doing list is a text section. No built example holds "Lit is what you chose" or "N of N done". Notes and `who: "Me"` that no question asked for are gone (also from the Reframe example and its layout).
+- **B-M9.** True lengths in every file. The audit works at most five items in one sitting (`FIX count`), the rest are parked by name (`parked`) and named on the page. The files say which questions repeat and give the real number of turns.
+- **A-M1.** The yes is refused, and nothing is saved, unless a reading made after the last answer and a draft review exist, and it must be saved on its own. `draft-review` is refused on a run with no answers (`FIX empty`). A reading or review date must be the run's date or later and not after today (`FIX date`).
+- **A-M2.** New command `mentor_run.py page --run F --page P --out FILE` (or `--own LOG` for a check-in log page): the run check, then the page text check, then the page builder. Every `SKILL.md` and tool file names only this command. `mentor-rules.md` says the builder is general and knows nothing about runs.
+- **A-M3. Accepted limit.** No tamper protection was built. A run file edited by hand can still be made to look complete or reopened. `mentor-rules.md` now says: "You never edit a run file by hand, and you never reopen a stopped run."
+- **A-L1 to A-L8.** Closed-run NEXT lines say make no page. The clean text check result calls itself a backstop, not proof. A tally id into a list that is not there is refused. The word skip inside a part is refused, and skipping the if-then line says why. A change to `assumed`, `unresolved` or `skipped` after the yes clears the yes. The run records when the screen raised a stop and the guide kept a lighter reading (`safety.screen`). A closed pipe ends quietly.
+- **B-L1, B-L2, B-L6.** The Frog sort is held against the list (`FIX sort`), a hand-off row needs its task and person, `obstacle` is required unless skipped, a verdict row for an unlisted or parked item is `FIX item`, and the next action must be one of the first steps (`FIX first`).
+- **B-L3.** The hand-off refuses toad, rana, sapo and the surname; a line break in the task is closed up; the task must hold words and the block its times.
+- **B-L4.** Quality notes of `bt-frog-first`, `bt-after-a-no` and `bt-zero-based` now say what `research/brian-tracy-sources.md` says (unofficial first-edition copy; the One-Day MBA note is a secondhand digest). The softer gloss in `bt-zero-based` is replaced by his own point about pride. Versions and quality marks unchanged.
+- **B-L5, B-L8, B-L11, B-L14, B-L16.** Night work: `by` is the date the block starts on. The credit sentence names only parts the page shows. A sample stop message is in the audit file. `list` does not offer a run with no answers. The week view asks one neutral question.
+
+**Not fixed, with reasons.**
+
+- B-L3, in part: a lone "Brian" and "A-1" still pass the hand-off. "Brian" is a common first name on a task list, and "A-1" is a common business name; refusing them would block real tasks.
+- B-L13: the Business File protocol, the page guide and `show_page.py` inside the skill are Milestone 7, as planned. Until then `mentor_run.py page` finds the builder in `shared/look/`.
+- B-L15: `reading clear` on a list with "My marriage to Tom" and no `mine` row is still accepted, by design: the guide's reading decides, not a word list. The table and `FIX reading` (clear with a `mine` row) narrow it. Left for the live test.
+
+**Decisions.**
+
+1. A protected item is marked by the guide (a `mine` row), not detected by a pattern. The files say to treat an unclear item as protected.
+2. The page kit allows four figures, so the audit shows Looked at, Would start again, Would not and Undecided, counted over ordinary items; a protected item's answer appears only in its own section.
+3. A keep page's headline must hold the person's own words (the item names), or the existing `generic` rule refuses it. The layout says so.
+4. Scripts version stays 1.0: nothing has been released from the staging folder.
+5. New checks live in `tests/mentors/qa3_checks.py`, to keep every file under 100,000 bytes.
+
+**Assertions that changed, and why.** Seed runs gained an `obstacle` answer (now required). An empty run's labels hold two `blank` lines. The yes is saved alone in every test. `list` no longer shows an empty run. `mentor_text.POINT_TO` became `situation_rows()`. The Brian Tracy example checks were rewritten for the new layouts and the three answers; "a no about a person needs no cost when it names who to talk to" became "a protected item has no cost, step, choice or trial at all".
+
+**Verified.** `tests/mentors` 403/403 in about 65 seconds (42 checks in the new `qa3_checks.py`, covering each tester case). `tests/commandday` 1107/1107, `look` 96/96, `brand` 115/115, `update` 54/54, `cleanup` 39/39. Quick trio: `sync-look.py --check` exit 0, `build-brand.py --check` no leaks, `tests/studio --quick` 43/43. `sync_mentors.py --check` and `--check --skills` on the staging folder exit 0. All four worked examples were rebuilt by driving each staged skill's own scripts (start, save, reading, draft-review, the yes alone, check, page) and pass. The rebuilt audit page at 1280 px and the Frog page at 375 px were opened in headless Chrome and read through; the other widths were not looked at again.
+
+**Deferred.** Nothing new. Milestone 5 onward as planned.

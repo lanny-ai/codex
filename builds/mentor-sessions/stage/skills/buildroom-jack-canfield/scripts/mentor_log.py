@@ -282,7 +282,12 @@ def cmd_status(a):
         return mt.usage("No single log found here. Name it with --practice.", "Run: python3 mentor_log.py status --dir DIR --practice P")
     log = load(path)
     print("\n".join(status_lines(log)))
-    print("NEXT: Say these numbers as they are." + (" Lead with days done." if log.get("entries") else ""))
+    e = log.get("entries") or {}
+    named = [d for d in sorted(e) if e[d].get("next")]
+    if named:  # the task the person named at their latest check-in for the day after it, so the next sitting can offer it
+        print("Named on {} as the next day's hardest important task: {}".format(named[-1], e[named[-1]]["next"]))
+    print("NEXT: Say these numbers as they are." + (" Lead with days done." if e else "")
+          + (" Offer the named task for today's list, in those words, and ask before you reuse it." if named else ""))
     return 0
 
 
@@ -303,7 +308,7 @@ def cmd_week(a):
         if got.count(DONE):
             print("These seven days: {} done of {}{}.".format(got.count(DONE), len(got) - got.count(REST),
                                                               ", {} rest day{}".format(got.count(REST), "" if got.count(REST) == 1 else "s") if got.count(REST) else ""))
-    print("NEXT: Ask what was done, what was missed and why, and one change for the next seven days.")
+    print("NEXT: Ask what was done and one change for the next seven days. About a day that was not done, ask at most one neutral question: what got in the way?")
     return 0
 
 
@@ -317,6 +322,9 @@ def cmd_tally(a):
                     "Check the date, then run tally again. Nothing was written down.")
     row = re.fullmatch(r"(\d{4}-\d{2}-\d{2}(?:-\d+)?)-(\d+)s?", a.id)
     asks = folder / "asks-{}.json".format(row.group(1)) if row else None
+    if asks and not asks.is_file() and list(folder.glob("asks-*.json")):  # an id in the form of a list row must point into a list that is saved here
+        return fail("id", "There is no ask list named {} here, so {} names no ask.".format(asks.name, a.id),
+                    "Find the ask in its list, then run tally with that list's date and the row number. Nothing was written down.")
     if asks and asks.is_file():  # an id that points into a saved ask list must name a row the list holds
         try:
             plan = json.loads(asks.read_text(encoding="utf-8"))["answers"].get("plan")
@@ -370,7 +378,7 @@ def cmd_page(a):
             "sections": [table]}
     Path(a.out).write_text(json.dumps(page, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print("Wrote {}.".format(a.out))
-    print("NEXT: " + mt.tell("Run: python3 mentor_text.py check {0} --own {2}, then python3 show_page.py check {0}, then build it as \"{1}.html\".".format(a.out, page["tool"], path)))
+    print("NEXT: " + mt.tell("Make the page with: python3 mentor_run.py page --own {2} --page {0} --out \"{1}.html\"".format(a.out, page["tool"], path)))
     return 0
 
 
@@ -429,4 +437,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    mt.finish(main)

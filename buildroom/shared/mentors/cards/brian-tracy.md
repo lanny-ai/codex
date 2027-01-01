@@ -43,7 +43,7 @@ Mentor: Brian Tracy
 Source: Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!
 Kind: talk transcript paraphrase, not a quotation
 Quality: solid
-Quality note: The idea and the routine are the same in three separate recordings and in the book.
+Quality note: The idea and the routine are the same in three separate recordings. The two sayings about starting with the harder task and not looking at it for long were read only in an unofficial copy of the first edition of his book, and are still to be checked against a licensed edition.
 Teaching: Brian Tracy uses a frog as his picture for your biggest and most important task, and usually the one you most want to put off. His rule is to do that task first each working day, before anything else, and to keep at it until it is finished all the way, not nearly finished. Of two important tasks, he says to start with the bigger and harder one. And he says not to spend long looking at it: begin. He teaches this as a habit that is built by repeating it every working day.
 Left out: The famous writer the frog saying is sometimes credited to, every figure for how much more gets done, and every promise about income.
 Boundary: Doing the most important task first, and finishing it, are his teaching. This tool puts the task in your own clearest hours, which it asks you for, and sizes it by how long a task like it took you last time. Those two steps are this tool's own structure, drawn from published research. The tool says only that doing it first helps protect the task from urgent and easy work.
@@ -108,8 +108,8 @@ Mentor: Brian Tracy
 Source: Brian Tracy, business seminar recording, zero-based thinking
 Kind: talk transcript paraphrase, not a quotation
 Quality: solid
-Quality note: He states the question several times in the seminar, and it matches his book and his audio program.
-Teaching: Zero-based thinking is a habit of deciding again. Look at anything you are committed to and ask: knowing what you now know, would you get into this again today, if you were starting fresh? He treats it as a question to keep asking for life, not a single review, and says he opens with it when he advises a company. He suggests lasting stress or frustration about some part of your work as the prompt to ask it. He also says it takes courage, because it is hard to admit that a choice that once made sense no longer does.
+Quality note: He states the question several times in the seminar. It matches the exercise in the first edition of his book, read in an unofficial copy, and a summary note made from the workbook of his One-Day MBA program, which is a secondhand digest and not his own words.
+Teaching: Zero-based thinking is a habit of deciding again. Look at anything you are committed to and ask: knowing what you now know, would you get into this again today, if you were starting fresh? He treats it as a question to keep asking for life, not a single review, and says he opens with it when he advises a company. He suggests lasting stress or frustration about some part of your work as the prompt to ask it. He also says it takes courage, because pride makes it hard to admit a mistake.
 Left out: His view that a no means the situation is past saving, his claims about what staying does to a person's health, and the claim that everyone who gets out wishes they had done it sooner.
 Boundary: The question is his teaching. Stress is a prompt to ask it, not a diagnosis. This tool asks the question and leaves the conclusion to you. It gives no view on a marriage, a named person, or a legal or financial step.
 
@@ -130,7 +130,7 @@ Mentor: Brian Tracy
 Source: Brian Tracy, business seminar recording, zero-based thinking
 Kind: talk transcript paraphrase, not a quotation
 Quality: transcript-only
-Quality note: Read from an automatic transcript of unscripted speech. The order of the questions is clear and the wording was not checked.
+Quality note: Read from an automatic transcript of unscripted speech. The order of the questions is clear and the wording was not checked. The sentence about his book was read only in an unofficial copy of the first edition, and is still to be checked against a licensed edition.
 Teaching: When the honest answer is no, he moves to a second question: how do you get out, and how fast? Then come the closing questions of the exercise. As a result, which actions will you start and which will you stop? Which one will you take immediately? How will you measure success, and by what date will it be complete? His book words the same moment more gently: there, a no marks the activity as one to abandon or to put off on purpose.
 Left out: His seminar view that a no means the situation is past saving, and his instructions to let customers and staff go at once.
 Boundary: The second question and the closing questions are his teaching. His own view is that a no means get out fast. This tool leaves the conclusion to you. The five choices (stop, hand off, shrink, renegotiate, keep on trial), the cost of staying, and a trial with a minimum result, a date and an agreed action are this tool's own structure, drawn from published research on decisions to stop.

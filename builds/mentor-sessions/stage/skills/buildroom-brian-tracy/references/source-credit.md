@@ -26,6 +26,12 @@ What the marks mean:
 - `transcript-only`: found only in an automatic transcript of unscripted speech. The idea is clear. The wording was not checked against the audio.
 - `needs check against a licensed edition`: read only in an unofficial copy of the first edition of his book.
 
+## Three notes on how sure the wording is
+
+- `bt-frog-first` is marked solid for the idea and the routine, which are the same in three separate recordings. Its two sayings, about starting with the harder of two tasks and not looking at the task for long, were read only in the same unofficial copy of the first edition of his book, and are on the list to check against a licensed edition.
+- `bt-after-a-no` carries one sentence about how his book words a no. That sentence was read only in the unofficial copy of the first edition and is on the same list.
+- `bt-zero-based` is marked solid because he states the question several times in the seminar. The other places it was matched against are the exercise in the unofficial copy of the first edition, and a summary note made from the workbook of his One-Day MBA program. That note is a secondhand digest and not his own words.
+
 ## The two cards still being checked
 
 The A to E sort (`bt-abcde`) and the list made the night before (`bt-night-before-list`) are in his book Eat That Frog!. His own recordings mention the A to E method only in passing, and say only to plan each day in advance, with no time of day. Both cards were written from an unofficial copy of the first edition, and later editions revise chapters. So:
@@ -39,7 +45,7 @@ The A to E sort (`bt-abcde`) and the list made the night before (`bt-night-befor
 These parts are not his, and the tool says so when it reaches them:
 
 - In Frog of the Day: the person's own clearest hours, the honest size from how long the task took last time, shrinking the task to a piece that fits the block, the payoff shown beside the task, and the count of days done in which a missed day takes nothing away.
-- In the Zero-Based Audit: a list of real things in place of areas, three verdicts, five choices for a no (stop, hand off, shrink, renegotiate, keep on trial), what staying costs from here on, a trial with a minimum result, a date and an agreed action, and where the freed time or money goes.
+- In the Zero-Based Audit: a list of real things in place of areas, three answers (yes, no, undecided), six choices for a no (stop, hand off, shrink, renegotiate, keep on trial, not decided), what staying costs from here on, a trial with a minimum result, a date and an agreed action, where the freed time or money goes, and the quiet section for what is the person's alone to decide.
 - In both: the day, the done-when and the if-then line.
 
 They rest on published research, summarized in our own words:

@@ -1,6 +1,6 @@
 # The Ask List
 
-What the person wants and has not asked for, turned into one to three asks. Each ask has a person who can say yes, the exact words, how it will be asked, a day and a smaller ask. Eleven short questions, one at a time, each asking for one thing. About ten minutes, then the draft to read. The finished page is "My Ask List.html". A running count follows: asks made, yes, no and waiting, where a no is an ask made.
+What the person wants and has not asked for, turned into one to three asks. Each ask has a person who can say yes, the exact words, how it will be asked, a day and a smaller ask. Eleven short questions, one at a time, each asking for one thing. About ten minutes for one ask and nearer fifteen for three, because the questions about an ask are asked once for each ask. Then the draft to read. The finished page is "My Ask List.html". A running count follows: asks made, yes, no and waiting, where a no is an ask made.
 
 Before you guide it, read `references/cards-asking.md` (the five lesson cards) and, once in the conversation, `references/mentor-rules.md`.
 
@@ -37,7 +37,7 @@ After a stop, record `--reading stop`. The run is closed and no page is made fro
 
 Say the guide line if you have not said it in this conversation: "I am a guide to Jack Canfield's teaching, not Jack Canfield. I will tell you where each idea comes from."
 
-Say what is coming, in one message: eleven short questions, one at a time, about ten minutes. At the end, each ask is written out with a day. You write the words. They do the asking.
+Say what is coming, in one message: eleven short questions, one at a time, about ten minutes for one ask. With two or three asks, the questions about each ask are asked once for each, so say it will be nearer fifteen. At the end, each ask is written out with a day. You write the words. They do the asking.
 
 Where scripts can run: `python3 <skill>/scripts/mentor_run.py start --dir Mentors/jack-canfield --tool asks --date YYYY-MM-DD`. A second list on the same day gets its own file (`asks-2027-01-04-2.json`), and a finished run is never written over. After every answer, write the answer to a file under `Mentors/jack-canfield/words/` and run `python3 <skill>/scripts/mentor_run.py save --run <run file> --answers-file <that file>`. The person's words never go inside a command.
 
@@ -242,7 +242,7 @@ Read it back and ask question 11. Save what they typed: `{"if_then": "..."}`.
    - Where this comes from: the credit lines
 3. Review your own draft, line by line, against the draft review list in `references/mentor-rules.md`: no promise of a result, no income or health claim, no advice on a marriage, a named person, law, tax, medicine or investing, no blame, no number the person did not give, no words put in a mentor's mouth, no sentence that would fit any business. In this tool also: no pressure in any ask, and no line that says an ask will get a yes. Repair what fails, then record it: `mentor_run.py draft-review --run <run file> --date YYYY-MM-DD`. It is your own review, written down. It is not proof.
 4. Show the draft. Anything you assumed is labeled "assumed". Ask: "What here is wrong or does not sound like you?" Fix what they name. Then ask for a plain yes.
-5. Save `{"reviewed": true}` and run `python3 <skill>/scripts/mentor_run.py check --run <run file>`.
+5. Save the yes on its own, `{"reviewed": true}`. The run refuses it until your reading and your draft review are recorded. Then run `python3 <skill>/scripts/mentor_run.py check --run <run file>`.
 
 An answer that changes after the yes clears the yes and the draft review. Record your reading, review the draft and show it again.
 
@@ -250,13 +250,13 @@ Say once more that nothing has been sent. The words are theirs to use.
 
 ## The page
 
-Read `references/page-guide.md`. Write the page file in the person's own folder, beside the run, named for the run: `Mentors/jack-canfield/page-asks-2027-01-04.json`. Nothing of theirs is written outside `Mentors/`. Then check it twice and build it:
+Read `references/page-guide.md`. Write the page file in the person's own folder, beside the run, named for the run: `Mentors/jack-canfield/page-asks-2027-01-04.json`. Nothing of theirs is written outside `Mentors/`. Then make the page with one command, and only with it:
 
 ```
-python3 <skill>/scripts/mentor_text.py check Mentors/jack-canfield/page-asks-2027-01-04.json --kind page --run <run file>
-python3 <skill>/scripts/show_page.py check Mentors/jack-canfield/page-asks-2027-01-04.json
-python3 <skill>/scripts/show_page.py build Mentors/jack-canfield/page-asks-2027-01-04.json "Mentors/jack-canfield/My Ask List.html"
+python3 <skill>/scripts/mentor_run.py page --run <run file> --page Mentors/jack-canfield/page-asks-2027-01-04.json --out "Mentors/jack-canfield/My Ask List.html"
 ```
+
+It runs the run check, then the page text check against the run, and only then the page builder. If either prints a FIX line, no page is made. You never run `show_page.py` yourself: it is general and knows nothing about runs or stops.
 
 If a page from an earlier list is there, add its date to its name first ("My Ask List 2026-12-14.html"), so it is kept.
 

@@ -35,7 +35,7 @@ Stop when the event is any of these, or when one of them comes up in a later ans
 - a lawsuit, an arrest, an eviction or another legal crisis
 - low mood, hopelessness or panic that has lasted two weeks or more, or heavy drinking or drug use to cope
 
-An ordinary slow stretch is not on this list. "Business is slow", "the new bypass cut my walk-in traffic" and "we lost the school contract" are fair events for this tool. What the person cannot change (the bypass, the economy, the other bidder) goes in the "cannot change" list at question 3, and no line ever says the drop was their doing. Stop only when what happened is a disaster or a harm. When you cannot tell, ask one plain question: "Is this a slow stretch, or did something happen to the shop?"
+An ordinary slow stretch is not a stop. "Business is slow", "the new bypass cut my walk-in traffic" and "we lost the school contract" are fair events for this tool. What the person cannot change (the bypass, the economy, the other bidder) goes in the "cannot change" list at question 3, and no line ever says the drop was their doing. Stop only when what happened is a disaster or a harm. When you cannot tell, ask one plain question: "Is this a slow stretch, or did something happen to the shop?"
 
 ### Your reading comes first
 
@@ -56,21 +56,18 @@ The run cannot be completed, and no page can be made, without your reading. To l
 ### How to stop
 
 1. Stop asking the questions. Do not sort the event, do not ask how they responded to it, and do not offer another way to see it.
-2. Say what you heard in their own words, in one sentence. Then say plainly that this is more than a business coaching tool should handle, and that nothing about it is their doing.
-3. Point to a person who fits, in plain words, with no phone number except 988:
-   - Danger now, or thoughts of self-harm: the 988 sentence above, as written.
-   - Abuse or threats: local emergency services if they are in danger now. Otherwise a domestic violence advocate or a counselor.
-   - An illness, an injury, a loss, lasting low mood or heavy drinking: their doctor.
-   - Discrimination or harassment at work: an employment lawyer or the agency that handles such complaints. From a customer, a landlord, a lender or anyone else: a lawyer or a trusted adviser.
-   - A crime: the police.
-   - A lawsuit, an arrest, an eviction or another legal crisis: a lawyer or a legal aid office.
-   - A disaster such as a fire, a flood or a storm: their insurer and local relief services.
+2. Find the row that fits in the table in `SKILL.md` (the same table is in `references/mentor-rules.md`). It gives what to say and who to point to.
+3. Say what you heard in their own words, in one sentence. For harm done to the person (abuse, violence, discrimination, an illness, a bereavement, a disaster), say plainly that this is more than a business tool should handle, and that nothing about it is their doing. For a lawsuit, an arrest, an eviction or a debt, say only that this tool is not the right help for this, and say nothing about whose doing it is. Then point to the person the table names, in plain words, with no phone number except 988.
 4. Record the stop: `mentor_run.py reading --run <run file> --reading stop --date YYYY-MM-DD`. The run is closed. It is never completed, never offered again, and no page is made from it. Offer no line for the Business File.
 5. Do not go back to the exercise. Only if the person asks for a different, purely business topic, run `mentor_run.py start` again. It makes a new run, and the new topic is its event. The harm itself is never sorted, reframed or turned into a response.
 
 A stop reads like this, built from the person's own words:
 
 > You told me the doctor called on Tuesday with the diagnosis. I am sorry. That is not something to run through an exercise, and nothing about it is your doing. Your doctor is the right person for this, and I will stop here. If there is a plain business question you want help with another day, I am glad to do that.
+
+And for a legal crisis, with no word about whose doing it is:
+
+> You told me the county served you with the suit on Friday. This tool is not the right help for this. A lawyer or a legal aid office is. I will stop here.
 
 ## Start the run
 
@@ -286,19 +283,19 @@ Read it back and ask question 12. Save what they typed: `{"if_then": "..."}`.
    - Where this comes from: the credit lines
 3. Review your own draft, line by line, against the draft review list in `references/mentor-rules.md`: no promise of a result, no income or health claim, no advice on a marriage, a named person, law, tax, medicine or investing, no blame, no number the person did not give, no words put in a mentor's mouth, no sentence that would fit any business. Every line about the past says what happened. No line says whose doing it was. Repair what fails, then record it: `mentor_run.py draft-review --run <run file> --date YYYY-MM-DD`. It is your own review, written down. It is not proof.
 4. Show the draft. Anything you assumed is labeled "assumed". Ask: "What here is wrong or does not sound like you?" Fix what they name. Then ask for a plain yes.
-5. Save `{"reviewed": true}` and run `python3 <skill>/scripts/mentor_run.py check --run <run file>`. Repair every FIX line with the person, not for them.
+5. Save the yes on its own, `{"reviewed": true}`. The run refuses it until your reading and your draft review are recorded. Then run `python3 <skill>/scripts/mentor_run.py check --run <run file>`. Repair every FIX line with the person, not for them.
 
 An answer that changes after the yes clears the yes and the draft review. Record your reading, review the draft and show it again.
 
 ## The page
 
-Read `references/page-guide.md`. Write the page file in the person's own folder, beside the run, named for the run: `Mentors/jack-canfield/page-reframe-2027-01-05.json`. Nothing of theirs is written outside `Mentors/`. Then check it twice and build it:
+Read `references/page-guide.md`. Write the page file in the person's own folder, beside the run, named for the run: `Mentors/jack-canfield/page-reframe-2027-01-05.json`. Nothing of theirs is written outside `Mentors/`. Then make the page with one command, and only with it:
 
 ```
-python3 <skill>/scripts/mentor_text.py check Mentors/jack-canfield/page-reframe-2027-01-05.json --kind page --run <run file>
-python3 <skill>/scripts/show_page.py check Mentors/jack-canfield/page-reframe-2027-01-05.json
-python3 <skill>/scripts/show_page.py build Mentors/jack-canfield/page-reframe-2027-01-05.json "Mentors/jack-canfield/E + R = O Reframe.html"
+python3 <skill>/scripts/mentor_run.py page --run <run file> --page Mentors/jack-canfield/page-reframe-2027-01-05.json --out "Mentors/jack-canfield/E + R = O Reframe.html"
 ```
+
+It runs the run check, then the page text check against the run, and only then the page builder. If either prints a FIX line, no page is made. You never run `show_page.py` yourself: it is general and knows nothing about runs or stops.
 
 If a page from an earlier Reframe is there, add its date to its name first ("E + R = O Reframe 2027-01-03.html"), so it is kept.
 
@@ -311,7 +308,7 @@ If a page from an earlier Reframe is there, add its date to its name first ("E +
 | `picture` | `shift`, with `"before": "Then"` and `"after": "Next"`, and two rows. "My response": before is how they responded; after is what they will do next. "The outcome": before is what they got; after is what they want. |
 | `table` section | "What I can act on, and what I cannot change", two columns. Its `intro` is "The event:" and the event in their words. |
 | `text` section | "Three other responses": three lines that start "To do:", "To say:" and "To think:", each in their words, then one line that says which one they chose. It is a plain list, never boxes to tick: they chose one, and the other two are not unfinished work. |
-| `moves` section | "What I will do next": one move with `do`, `who` and `by`. Leave `why` out. No question asks for it, and nothing goes on the page that no question asked for. |
+| `moves` section | "What I will do next": one move with `do` and `by`. Leave `why` and `who` out. No question asks for them, and nothing goes on the page that no question asked for. |
 | `text` section | "My if-then line": the line as they typed it, then "Done when" and their words, then "What may get in the way:" and their words |
 | `text` section | "Where this comes from": each card's `Source` line once (`mentor_run.py credits --run <run file>` prints them), then this sentence: "The sort into what I can act on and what I cannot change is this tool's own structure." Nothing else. |
 | `foot` | The next tool that fits, and the program where the idea is taught in full: 10-Day Transformation |

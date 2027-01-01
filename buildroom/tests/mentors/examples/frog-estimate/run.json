@@ -172,11 +172,11 @@
  "assumed": [],
  "unresolved": [],
  "skipped": [],
- "saves": 2,
+ "saves": 8,
  "safety": {
   "reading": "clear",
   "date": "2027-01-07",
-  "saves": 2
+  "saves": 8
  },
  "draft_review": true,
  "reviewed": true,

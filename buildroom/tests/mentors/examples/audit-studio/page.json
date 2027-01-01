@@ -3,13 +3,13 @@
  "business": "Larkspur Pottery Studio (made up)",
  "language": "en",
  "date": "2027-01-06",
- "headline": "Four things I would not start again today. The first one ends Monday, January 11.",
- "lede": "Monday at 8, I email Priya at the visitor guide to cancel the ad.",
+ "headline": "Two things I would not start again today. The first one ends Monday, January 11.",
+ "lede": "Monday at 8, I email Priya at the visitor guide to cancel before the spring issue.",
  "tone": "calm",
  "figures": [
   {
    "label": "Looked at",
-   "value": 6
+   "value": 5
   },
   {
    "label": "Would start again",
@@ -17,113 +17,45 @@
   },
   {
    "label": "Would not",
-   "value": 4
+   "value": 2
   },
   {
-   "label": "On trial",
+   "label": "Undecided",
    "value": 1
   }
  ],
  "picture": {
   "block": "shift",
-  "before": "Staying costs",
-  "after": "My decision",
+  "before": "What I looked at",
+  "after": "Where I stand today",
   "rows": [
    {
-    "about": "The ad in the Lake County visitor guide",
-    "before": "$310 a month, and not one booking I can trace to it",
-    "after": "I am done with the visitor guide ad. It does not run in the spring issue. First step: email Priya to cancel, Monday, January 11."
+    "before": "The Tuesday night wheel class",
+    "after": "I am not ready to close the Tuesday class, so it gets one more session to fill."
    },
    {
-    "about": "Delivering the wholesale orders myself every Friday",
-    "before": "3 hours every Friday afternoon, in the van",
-    "after": "The Friday deliveries go to a courier. I stop driving them myself. First step: ask Lakeshore Couriers for a price, Wednesday, January 13."
+    "before": "The kiln service plan with Harmon Kiln Repair",
+    "after": "Yes. I would start it again."
    },
    {
-    "about": "Dana's Saturday shifts at the front counter",
-    "before": "I redo the Saturday till count every Monday, and I dread the conversation",
-    "after": "Saturdays are not working the way they are set up. I have not decided what changes, and I will get advice before I say anything to Dana. First step: book a call with an employment adviser, Thursday, January 14."
+    "before": "The ad in the Lake County visitor guide",
+    "after": "I am done with the visitor guide ad. It does not run in the spring issue."
    },
    {
-    "about": "The second storage unit on Mill Road",
-    "before": "$95 a month for molds I have not opened since 2025",
-    "after": "I give up the Mill Road unit and keep only the molds I still pour. First step: sort the unit and give 30 days notice, Saturday, January 23."
+    "before": "Delivering the wholesale orders myself every Friday",
+    "after": "The Friday deliveries go to a courier. I stop driving them myself."
+   },
+   {
+    "before": "Dana's Saturday shifts at the front counter",
+    "after": "Mine to decide, in my own time."
    }
   ]
  },
  "sections": [
   {
-   "block": "table",
-   "title": "Everything I looked at",
-   "columns": [
-    "Item",
-    "Start again today?",
-    "Decision",
-    "First step",
-    "By"
-   ],
-   "rows": [
-    [
-     "The Tuesday night wheel class",
-     "Not sure",
-     "Keep on trial",
-     "On trial: 8 paid students a week",
-     "Tuesday, March 30"
-    ],
-    [
-     "The kiln service plan with Harmon Kiln Repair",
-     "Yes",
-     "",
-     "",
-     ""
-    ],
-    [
-     "The ad in the Lake County visitor guide",
-     "No",
-     "Stop",
-     "Email Priya at the visitor guide to cancel before the spring issue",
-     "Monday, January 11"
-    ],
-    [
-     "Delivering the wholesale orders myself every Friday",
-     "No",
-     "Hand off",
-     "Ask Lakeshore Couriers for a price on a Friday run",
-     "Wednesday, January 13"
-    ],
-    [
-     "The second storage unit on Mill Road",
-     "No",
-     "Stop",
-     "Sort the unit with my nephew and give the owner 30 days notice",
-     "Saturday, January 23"
-    ],
-    [
-     "Dana's Saturday shifts at the front counter",
-     "No",
-     "Renegotiate",
-     "Book a call with an employment adviser about the Saturday shifts",
-     "Thursday, January 14"
-    ]
-   ]
-  },
-  {
-   "block": "checklist",
+   "block": "text",
    "title": "My stop-doing list",
-   "items": [
-    {
-     "do": "The ad in the Lake County visitor guide",
-     "note": "Stop. The $310 goes to new photos for the Google listing."
-    },
-    {
-     "do": "Delivering the wholesale orders myself every Friday",
-     "note": "Hand off to a courier. Friday afternoons go to the pieces for the spring sale."
-    },
-    {
-     "do": "The second storage unit on Mill Road",
-     "note": "Stop. The $95 goes toward clay."
-    }
-   ]
+   "text": "- **The ad in the Lake County visitor guide.** Stop. The $310 goes to new photos for the Google listing.\n- **Delivering the wholesale orders myself every Friday.** Hand off. Friday afternoons go to the pieces for the spring sale."
   },
   {
    "block": "text",
@@ -137,28 +69,24 @@
     {
      "do": "Email Priya at the visitor guide to cancel before the spring issue",
      "why": "$310 a month, and not one booking I can trace to it",
-     "who": "Me",
      "by": "Monday, January 11"
     },
     {
      "do": "Ask Lakeshore Couriers for a price on a Friday run",
      "why": "3 hours every Friday afternoon, in the van",
-     "who": "Me",
      "by": "Wednesday, January 13"
-    },
-    {
-     "do": "Book a call with an employment adviser about the Saturday shifts",
-     "why": "My decision on Dana's Saturday shifts is mine to make. I talk to an employment adviser before anything is said to Dana.",
-     "who": "Me",
-     "by": "Thursday, January 14"
-    },
-    {
-     "do": "Sort the unit with my nephew and give the owner 30 days notice",
-     "why": "$95 a month for molds I have not opened since 2025",
-     "who": "Me and my nephew",
-     "by": "Saturday, January 23"
     }
    ]
+  },
+  {
+   "block": "text",
+   "title": "Mine to decide, in my own time",
+   "text": "**Dana's Saturday shifts at the front counter.** Saturdays are not working the way they are set up. I have not decided what changes, and I am not ready to.\n\nWho I can talk to: an employment adviser, before anything is said to Dana."
+  },
+  {
+   "block": "text",
+   "title": "Parked for another sitting",
+   "text": "- The second storage unit on Mill Road"
   },
   {
    "block": "text",
@@ -168,7 +96,7 @@
   {
    "block": "text",
    "title": "Where this comes from",
-   "text": "- Brian Tracy, business seminar recording, zero-based thinking\n- Brian Tracy, business seminar recording, zero-based thinking workbook exercise\n- Brian Tracy, business seminar recording and One-Day MBA audio program\n- Brian Tracy, One-Day MBA audio program, application questions\n\nThe five choices, the cost of staying, the trial and the if-then line are this tool's own structure.\n\nThis page records your decisions. It is not legal, financial or relationship advice."
+   "text": "- Brian Tracy, business seminar recording, zero-based thinking\n- Brian Tracy, business seminar recording, zero-based thinking workbook exercise\n- Brian Tracy, business seminar recording and One-Day MBA audio program\n- Brian Tracy, One-Day MBA audio program, application questions\n\nThe choices for a no, the cost of staying, the trial and the if-then line are this tool's own structure.\n\nThis page records your decisions. It is not legal, financial or relationship advice."
   }
  ],
  "foot": "A made-up business, used as a worked example. Next: Frog of the Day, to give Monday's email its own hour, and SOP Creator for the Friday courier run. The idea is taught in full in Brian Tracy's One-Day MBA audio program."

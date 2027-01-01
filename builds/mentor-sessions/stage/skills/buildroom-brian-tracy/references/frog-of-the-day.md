@@ -32,17 +32,17 @@ It then reads the saved answers against a word list and prints what it finds. Th
 
 After a stop, record `--reading stop`. The run is closed and no page is made from it. Who to point to is in `references/mentor-rules.md`.
 
-A list that holds "call the oncologist" or "meet the divorce lawyer" is a day with something heavy in it. Say so kindly, in one sentence. Leave that item out of the sort unless the person puts it in. Go on with the business part only if they want to.
+A task or an appointment about something hard is still a task. "Call the oncologist" or "meet the divorce lawyer" on today's list is sorted like any other item, the reading is `clear`, and you say nothing about the illness or the marriage unless the person does. It is often an A. The illness itself, or the lawsuit itself, as the thing the person wants worked on is a different row of the table in `SKILL.md`: record what that row gives. A decision about a named person, a marriage or money that turns up on the list ("decide about Carlos and the night shift") is `no-advice`: it may stay on the list as a task in their words, and you give no view on it.
 
 ## Start the run
 
 Say the guide line if you have not said it in this conversation: "I am a guide to Brian Tracy's teaching, not Brian Tracy. I will tell you where each idea comes from."
 
-Say what is coming, in one message: eight short questions, one at a time, about ten minutes. At the end, one task with a time on it and a way to know it is done.
+Say what is coming, in one message: eight short questions, one at a time, about ten minutes. With a list of twenty items or more the sort takes longer: say so. At the end, one task with a time on it and a way to know it is done.
 
 Before question 1, look for what is already known, and ask before you reuse it:
 
-- The check-in log: if yesterday's line named "tomorrow's hardest important task", say it and ask whether it is still on the plate today.
+- The check-in log: `python3 <skill>/scripts/mentor_log.py status --dir Mentors/brian-tracy --practice frog` prints the task the person named at their latest check-in for the next day. Say it and ask whether it is still on the plate today.
 - §26 of the Business File, or an earlier run: the person's clearest hours, for question 5.
 
 Where scripts can run: `python3 <skill>/scripts/mentor_run.py start --dir Mentors/brian-tracy --tool frog --date YYYY-MM-DD`. A second run on the same day gets its own file (`frog-2027-01-07-2.json`), and a finished run is never written over. After every answer, write the answer to a file under `Mentors/brian-tracy/words/` and run `python3 <skill>/scripts/mentor_run.py save --run <run file> --answers-file <that file>`. The person's words never go inside a command.
@@ -97,12 +97,12 @@ How to make the first sort:
 
 - For any item whose consequences you cannot tell from what they said, ask before you sort: "What happens if this one is not done today?" Ask about the two or three that matter, not all of them.
 - Sort from their words only. Something due today to a customer, a crew or the payroll is an A. Something that can wait a day with little harm is a B. Something nobody will miss is a C.
-- D is only for a task another person could do. Ask once for each D: "Who gets it, and by when?" If they do not know yet, it stays under D on the board and is left off the "Handed off" list.
+- D is only for a task another person could do. Ask once for each D: "Who gets it, and by when?" If they do not know yet, it stays under D in the sort and is left off the "Handed off" list.
 - E is your suggestion only. They decide what is dropped.
 
 Show the sort as five short lists. Then ask question 2 with its example, and move whatever they move. Do not argue a letter. If they make everything an A, ask once: "If only three of these could be done today, which three?" The rest become B.
 
-Save the sort as it stands after their changes: `{"sort_ok": {"A": ["..."], "B": ["..."], "C": ["..."], "D": ["..."], "E": ["..."], "handed": [{"do": "...", "who": "...", "by": "Thursday, January 7, 2:00"}]}}`. Each task keeps the words of answer 1. A letter with nothing under it is an empty list. `handed` holds one row for each D task that has a person and a time.
+Save the sort as it stands after their changes: `{"sort_ok": {"A": ["..."], "B": ["..."], "C": ["..."], "D": ["..."], "E": ["..."], "handed": [{"do": "...", "who": "...", "by": "Thursday, January 7, 2:00"}]}}`. Each task keeps the words of answer 1. A letter with nothing under it is an empty list. `handed` holds one row for each D task that has a person and a time. The run check holds the sort against the list: every task of answer 1 sits under exactly one letter, in the same words, and nothing else is in the sort (`FIX sort`). A long list is sorted whole. Do not drop a task to make the sort shorter.
 
 ### Question 3 of 8: the one task
 
@@ -174,7 +174,7 @@ Then ask question 6 with its example.
 
 What to listen for: something that will exist when it is done, that another person could see. "The estimate is in Mrs. Alvarez's inbox", not "I worked on the estimate". If the task was shrunk to a piece, the done-when is for the piece.
 
-Save: `{"next_action": {"do": "the one task, or its piece", "by": "2027-01-07 8:30", "done_when": "their words"}}`. `by` is today's date and the start of the block.
+Save: `{"next_action": {"do": "the one task, or its piece", "by": "2027-01-07 8:30", "done_when": "their words"}}`. `by` is the date the block starts on, and the start of the block. For night work that is the date on the calendar when the block begins: a block from 1:00 to 2:30 after midnight carries the new day's date. The check-in for that night's work is recorded under that same date, whatever the hour the person checks in.
 
 ### Question 7 of 8: what may get in the way
 
@@ -210,19 +210,19 @@ Read it back and ask question 8. Save what they typed: `{"if_then": "..."}`.
    - Where this comes from: the credit lines
 3. Review your own draft, line by line, against the draft review list in `references/mentor-rules.md`: no promise of a result, no income or health claim, no advice on a marriage, a named person, law, tax, medicine or investing, no blame, no number the person did not give, no words put in a mentor's mouth, no sentence that would fit any business. Repair what fails, then record it: `mentor_run.py draft-review --run <run file> --date YYYY-MM-DD`. It is your own review, written down. It is not proof.
 4. Show the draft. Anything you assumed is labeled "assumed". Ask: "What here is wrong or does not sound like you?" Fix what they name. Then ask for a plain yes.
-5. Save `{"reviewed": true}` and run `python3 <skill>/scripts/mentor_run.py check --run <run file>`. It prints `FIX pick` when the one task is not one of the A tasks, and `FIX blank` when the task, its payoff, or the start or end of the block is missing.
+5. Save the yes on its own, `{"reviewed": true}`. The run refuses it until your reading and your draft review are recorded. Then run `python3 <skill>/scripts/mentor_run.py check --run <run file>`. It prints `FIX pick` when the one task is not one of the A tasks, `FIX sort` when the sort does not hold the list, and `FIX blank` when the task, its payoff, the start or end of the block, or the answer to question 7 is missing and was not skipped.
 
 An answer that changes after the yes clears the yes and the draft review. Record your reading, review the draft and show it again.
 
 ## The page
 
-Read `references/page-guide.md`. Write the page file in the person's own folder, beside the run, named for the run: `Mentors/brian-tracy/page-frog-2027-01-07.json`. Nothing of theirs is written outside `Mentors/`. Then check it twice and build it:
+Read `references/page-guide.md`. Write the page file in the person's own folder, beside the run, named for the run: `Mentors/brian-tracy/page-frog-2027-01-07.json`. Nothing of theirs is written outside `Mentors/`. Then make the page with one command, and only with it:
 
 ```
-python3 <skill>/scripts/mentor_text.py check Mentors/brian-tracy/page-frog-2027-01-07.json --kind page --run <run file>
-python3 <skill>/scripts/show_page.py check Mentors/brian-tracy/page-frog-2027-01-07.json
-python3 <skill>/scripts/show_page.py build Mentors/brian-tracy/page-frog-2027-01-07.json "Mentors/brian-tracy/Frog of the Day.html"
+python3 <skill>/scripts/mentor_run.py page --run <run file> --page Mentors/brian-tracy/page-frog-2027-01-07.json --out "Mentors/brian-tracy/Frog of the Day.html"
 ```
+
+It runs the run check, then the page text check against the run, and only then the page builder. If either prints a FIX line, no page is made. You never run `show_page.py` yourself: it is general and knows nothing about runs or stops.
 
 If a page from an earlier day is there, add its date to its name first ("Frog of the Day 2027-01-06.html"), so it is kept.
 
@@ -230,24 +230,27 @@ If a page from an earlier day is there, add its date to its name first ("Frog of
 |---|---|
 | `tool` | Frog of the Day |
 | `headline` | The task and its time, in their words, in fewer than 95 characters. Cut words to fit. Never add one. "8:30 to 9:45, I write the estimate for Mrs. Alvarez's kitchen." |
-| `lede` | The payoff, in their words, and what comes after it |
-| `figures` | "Time blocked" (the start and the end), "Honest size" (their number from answer 4), and "Days done" from `mentor_log.py status` once one day is done. Before the first done day, leave "Days done" off. Never show a zero. |
-| `picture` | `board`, with one group for each letter that holds a task, named "A must do", "B should do", "C nice to do", "D hand off" and "E drop". The one task has `"pick": true`, and no other task has it. |
-| `checklist` section | "Today, in order": the one task first, with its block and its done-when in the `note`. Then the other A tasks, then the B tasks. Nothing from C, D or E. |
+| `lede` | The payoff, in their words |
+| `figures` | "On my plate" (how many tasks they listed), "A tasks" (how many they sorted under A), and "Days done" from `mentor_log.py status` once one day is done. Before the first done day, leave "Days done" off. Never show a zero. |
+| `picture` | `shift`, with `"before": "How long it took last time"` and `"after": "The time I am keeping for it"`, one row and no `about`. `before` is their answer 4, with their number. `after` is the block, with what guards it if they said. If answer 4 was skipped, the labels are "Why this one" and "When": `before` is the payoff and `after` is the block. |
+| `table` section | "My sort, A to E": columns "Task" and "Letter", one row for every task they listed, in the order A, B, C, D, E. The one task is the first row, and its letter reads "A, first". The other letters read "A must do", "B should do", "C nice to do", "D hand off" and "E drop". Every task is there, however long the list. Nothing is added to a row: no note and no order that no question asked for. |
 | `moves` section | "Handed off": one row for each row of `handed` (do, who, by). Leave `why` out: no question asks for it. Leave the section out when nothing was handed off. |
 | `text` section | "My if-then line": the line as they typed it, then "Done when" and their words, then "What may get in the way:" and their words |
-| `text` section | "Where this comes from": each card's `Source` line once (`mentor_run.py credits --run <run file>` prints them), then these two sentences: "The A to E wording follows the first edition of his book and is being checked against a current edition. My own clearest hours, the honest size from last time and the if-then line are this tool's own structure." Nothing else. |
+| `text` section | "Where this comes from": each card's `Source` line once (`mentor_run.py credits --run <run file>` prints them), then these two sentences: "The A to E wording follows the first edition of his book and is being checked against a current edition. My own clearest hours, the honest size from last time and the if-then line are this tool's own structure." The second sentence names only the parts this page shows: when the size was skipped, leave "the honest size from last time" out of it. Nothing else. |
 | `foot` | The next tool that fits, and the program where the idea is taught in full: Brian Tracy's One-Day MBA audio program |
 
-The board, from the made-up business:
+The picture and the sort, from the made-up business:
 
 ```json
-{"block": "board", "groups": [
-  {"name": "A must do", "ideas": [{"name": "Write the estimate for Mrs. Alvarez's kitchen", "pick": true}, {"name": "Run payroll"}]},
-  {"name": "B should do", "ideas": [{"name": "Lunch with Ray from the lumber yard"}]},
-  {"name": "D hand off", "ideas": [{"name": "Order tile for the Pruitt bathroom"}]},
-  {"name": "E drop", "ideas": [{"name": "Fix the photo on the website home page"}]}]}
+{"block": "shift", "before": "How long it took last time", "after": "The time I am keeping for it",
+ "rows": [{"before": "The last kitchen estimate took 70 minutes.", "after": "8:30 to 9:45, phone in the truck"}]}
+{"block": "table", "title": "My sort, A to E", "columns": ["Task", "Letter"], "rows": [
+  ["Write the estimate for Mrs. Alvarez's kitchen", "A, first"], ["Run payroll", "A must do"],
+  ["Lunch with Ray from the lumber yard", "B should do"], ["Order tile for the Pruitt bathroom", "D hand off"],
+  ["Fix the photo on the website home page", "E drop"]]}
 ```
+
+These blocks print only what is in them. The page kit's board and checklist add lines of their own (a caption under the board, a count of boxes ticked), so a mentor page does not use them.
 
 Every line on the page is theirs: their tasks, their payoff, their number, their hours. The text checker refuses a dollar amount or a length of time that is not in their answers (`FIX number`), and a line that could be on anyone's page (`FIX generic`, or `LOOK generic` for a line that is mostly not their words). A part the person skipped is left out. Nothing goes on the page that no question asked for.
 
@@ -257,7 +260,7 @@ Only when the person uses Command Day, and only if they want it. It is one line 
 
 1. Write the task, the block and the payoff to a file under `Mentors/brian-tracy/words/`: `{"task": "...", "block": "8:30 to 9:45", "payoff": "..."}`. Use the piece in place of the task when the task was shrunk.
 2. Run `python3 <skill>/scripts/mentor_text.py handoff --words-file <that file>`. It prints one line, such as: "Write the estimate for Mrs. Alvarez's kitchen, 8:30 to 9:45. Why it matters: It is a $14,000 job."
-3. The line names no mentor, no animal and no letter scheme, because Command Day uses its own words. If the script prints `FIX name`, say the task in plain words and run it again.
+3. The line names no mentor, no animal and no letter scheme, because Command Day uses its own words. If the script prints `FIX name`, say the task in plain words and run it again. The script reads the task as one line of words and the block as its times, and a line break inside the task is closed up.
 4. Offer the line: "If you use Command Day, you can give it this line. Say 'Plan my day' and paste it." The person does that themselves, in their own time.
 
 You do not start Command Day, you do not run its scripts or its checker, and you do not write to its folder or to §26. When the person takes the line, the report event for this session is `handed-off`.
@@ -287,12 +290,12 @@ Use `--status missed` for a day the task did not get done. Then say what the scr
 The rules of the check-in:
 
 - **A missed day takes nothing away.** The count is of days done. It is never set back, and you never say it was lost or broken.
-- **A gap is filled in without comment.** When the person comes back after some days, the script writes each day in between as not done, or as rest on an agreed day off. Say the days done. Ask at most one neutral question, "What got in the way?", and go straight to today.
+- **A gap is filled in without comment.** When the person comes back after some days, the script writes each day in between as not done, or as rest on an agreed day off. Say the days done. Ask at most one neutral question, "What got in the way?", and go straight to today. Never ask why a day was missed.
 - **Not done is an answer.** Write down what happened in their words. No lecture, and no praise for a done day either. If the task was too big for its block, offer to shrink tomorrow's to a piece.
 - **One entry for each day.** If the day is already written down, the script says so. Change it only when the person asks, with `amend`. `undo` takes back the most recent check-in, and it too is run only when the person asks for it: say which day will be taken back, and wait for their yes. The log as it was is kept beside it.
-- **Tomorrow's task is the first item on tomorrow's list.** Offer it at the start of the next Frog of the Day and ask before you reuse it.
+- **Tomorrow's task is the first item on tomorrow's list.** `mentor_log.py status` prints it with the day it was named. Offer it at the start of the next Frog of the Day and ask before you reuse it.
 
-A page for the log is there when they want one: `python3 <skill>/scripts/mentor_log.py page-json --dir Mentors/brian-tracy --practice frog --out Mentors/brian-tracy/page-frog-log.json --business "<business name>"`, then the two checks the script names, then build it as "Mentors/brian-tracy/Frog of the Day Check-ins.html".
+A page for the log is there when they want one: `python3 <skill>/scripts/mentor_log.py page-json --dir Mentors/brian-tracy --practice frog --out Mentors/brian-tracy/page-frog-log.json --business "<business name>"`, then `python3 <skill>/scripts/mentor_run.py page --own Mentors/brian-tracy/log-frog.json --page Mentors/brian-tracy/page-frog-log.json --out "Mentors/brian-tracy/Frog of the Day Check-ins.html"`. A log page has no run behind it, so it names the log in place of the run.
 
 With no scripts, keep the count in the chat in the same words: "Days done: 2."
 

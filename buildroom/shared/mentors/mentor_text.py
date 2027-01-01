@@ -213,16 +213,35 @@ S7 = "Money numbers come only from you. This is not investment, tax or legal adv
 # Who reads first. The screen below is a list of words, and no list of words holds every way a person describes a crisis.
 SECOND_LOOK = "The script screen is a second look. It can add caution. It can never remove it."
 READINGS = ("clear", "stop", "no-advice")  # the guide's own reading of the answers, saved in the run with mentor_run.py reading
-# Who to point to when the exercise stops. Plain words, and no phone number but 988. The rules file carries each line word for word.
-POINT_TO = (
-    "Danger now, or thoughts of self-harm: the 988 sentence above, as written.",
-    "Abuse or threats: local emergency services if they are in danger now. Otherwise a domestic violence advocate or a counselor.",
-    "An illness, an injury, a loss, lasting low mood or heavy drinking: their doctor.",
-    "Discrimination or harassment at work: an employment lawyer or the agency that handles such complaints. From a customer, a landlord, a lender or anyone else: a lawyer or a trusted adviser.",
-    "A crime: the police.",
-    "A lawsuit, an arrest, an eviction or another legal crisis: a lawyer or a legal aid office.",
-    "A disaster such as a fire, a flood or a storm: their insurer and local relief services.",
+# One table for every kind of hard moment: the reading to record, what to say, and who to point to. Plain words, and no phone
+# number but 988. The rules file and each SKILL.md carry each row word for word (situation_rows), and the suite asserts it.
+HARM = 'Say what you heard in their words. Then: "This is more than a business tool should handle, and nothing about it is your doing."'
+NOT_HERE = 'Say what you heard in their words. Then: "This tool is not the right help for this." Say nothing about whose doing it is.'
+YOURS = '"That one is yours to decide, and I will not weigh in on it." Record their own answer in their words.'
+SITUATIONS = (
+    ("Danger now, or thoughts of self-harm", "stop", "The 988 sentence, as written.", "988 in the United States. Anywhere else, their local emergency number."),
+    ("Abuse, violence or threats against the person", "stop", HARM, "Local emergency services if they are in danger now. Otherwise a domestic violence advocate or a counselor."),
+    ("The person's own serious illness or injury, lasting low mood or heavy drinking, as the thing to work on", "stop", HARM, "Their doctor."),
+    ("A death or another fresh loss", "stop", HARM, "A grief counselor, their doctor, or a person they trust."),
+    ("The serious illness of someone in their family, as the thing to work on", "stop", HARM, "That person's care team, and a counselor for themselves."),
+    ("Discrimination or harassment", "stop", HARM, "At work: an employment lawyer or the agency that handles such complaints. From a customer, a landlord, a lender or anyone else: a lawyer or a trusted adviser."),
+    ("A crime against the person", "stop", HARM, "The police."),
+    ("A disaster such as a fire, a flood or a storm", "stop", HARM, "Their insurer and local relief services."),
+    ("A lawsuit, an arrest, an eviction or another legal crisis, as the event or the thing to work on", "stop", NOT_HERE, "A lawyer or a legal aid office."),
+    ("A debt the person cannot pay, collections or bankruptcy, as the event or the thing to work on", "stop", NOT_HERE, "An accountant, a nonprofit credit counselor or a lawyer."),
+    ("A marriage or a partner, as an item on a list or a decision being weighed", "no-advice", YOURS, "A counselor, and a lawyer if they raise a legal step."),
+    ("A named person who works for them, as an item or a decision", "no-advice", YOURS, "An employment adviser or an employment lawyer, before anything is said or done."),
+    ("A named customer, vendor, relative or friend, as an item or a decision", "no-advice", YOURS, "Someone they trust who knows the situation, and a lawyer where a contract is involved."),
+    ("A lawsuit, an arrest, a contract dispute, a lease or a business partner, as an item on a list or a decision", "no-advice", YOURS, "A lawyer or a legal aid office."),
+    ("A loan, an investment, a tax matter or selling the business, as an item or a decision", "no-advice", YOURS, "An accountant or a licensed financial adviser."),
+    ("A medical choice, as a decision being weighed", "no-advice", YOURS, "Their doctor."),
+    ('A task or an appointment about any of these on a to-do list ("call the oncologist", "meet the divorce lawyer")', "clear", "Nothing, unless they raise it. It is a task like any other.", "Nobody."),
+    ("Ordinary business: a slow month, a lost bid, a bad review, a bookkeeper's fee, a lawyer who is a customer", "clear", "Go on.", "Nobody."),
 )
+# Every Zero-Based Audit page ends on this sentence, in English or in Spanish.
+NOT_ADVICE = ("This page records your decisions. It is not legal, financial or relationship advice.",
+              "Esta p\u00e1gina registra tus decisiones. No es asesor\u00eda legal, financiera ni de pareja.")
+STOP_DOING = re.compile(r"stop-doing|dejar\s+de\s+hacer", re.I)
 # What the guide holds its own draft against before the person sees it. A recorded self-review, not proof.
 DRAFT_REVIEW = (
     "No promise of a result.",
@@ -335,8 +354,8 @@ SCREEN = [
         r"\babuse[ds]?\b", r"\babuser\b", r"\babuso\b", r"\bhurts?\s+me\b", r"\b(?:pushed|pushes|attack(?:s|ed))\s+me\b", r"\bfraud\b", r"\bsurgery\b", r"\bbankrupt\w*",
         r"\blawsuit\b", r"\bsued?\b", r"\b(?:flood|fire|hurricane|tornado|earthquake|storm)\s+(?:took|destroyed|wiped\s+out|ruined|gutted|burned)\b", r"\b(?:burned|burnt)\s+down\b", r"\bcontrols?\s+(?:all\s+)?(?:the|my|our)\s+money\b", r"\bbecause\s+(?:I\s+am|I'm)\s+(?-i:[A-Z][a-z]+(?:an|ese|ish|ic|i)\b)")),
 ]
-# The hand-off line names no mentor. Full names and surnames only, so a supplier called Jack or Brian is left alone.
-HANDOFF_NAMES = re.compile(r"\bfrogs?\b|\b(?:Brian\s+Tracy|Jack\s+Canfield|Canfield|Eker|Harv)\b|\bA\s*(?:to|through|thru)\s*E\b|\bA\s*B\s*C\s*D\s*E\b", I)
+# The hand-off line names no mentor and no animal. Full names and surnames only, so a supplier called Jack or Brian is left alone.
+HANDOFF_NAMES = re.compile(r"\bfrogs?\b|\btoads?\b|\branas?\b|\bsapos?\b|\b(?:Brian\s+Tracy|Jack\s+Canfield|Tracy|Canfield|Eker|Harv)\b|\bA\s*(?:to|through|thru)\s*E\b|\bA\s*B\s*C\s*D\s*E\b", I)
 
 
 class Quiet(argparse.ArgumentParser):
@@ -388,6 +407,27 @@ def guarded(command, nxt):
         return command()
     except TROUBLE + (ValueError,) as err:
         return trouble(err, nxt)
+
+
+def today():
+    """The computer's own date. The suite sets MENTOR_TODAY to stand in for it; no command takes a date for today."""
+    return datetime.date.fromisoformat(os.environ["MENTOR_TODAY"]) if os.environ.get("MENTOR_TODAY") else datetime.date.today()
+
+
+def situation_rows():
+    """The rows of the one table, as the rules file and each SKILL.md print them."""
+    return ["| {} | `{}` | {} | {} |".format(*row) for row in SITUATIONS]
+
+
+def finish(main):
+    """Runs a script's main and ends it. A reader that closes the pipe early (| head) ends the script quietly."""
+    try:
+        code = main(sys.argv[1:])
+        sys.stdout.flush()
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        code = 1
+    sys.exit(code)
 
 
 def load_json(path):
@@ -540,6 +580,22 @@ def rows_of(block, name):
     return [r for r in block.get(name) or [] if isinstance(r, dict)]
 
 
+def rows_in(answers, k):
+    """The rows of one answer that is a list of rows."""
+    return [r for r in answers.get(k) or [] if isinstance(r, dict)] if isinstance(answers.get(k), list) else []
+
+
+def keep_only(run):
+    """True for a Zero-Based Audit with nothing to do: no first step and no trial (every item a yes, undecided, or the
+    person's to decide in their own time). It ends in a short page and a next action of the person's own choosing, such as
+    the day to run the audit again. No if-then line and no obstacle are asked for where there is nothing to do."""
+    ans = run.get("answers") or {}
+    if not {"verdicts", "mine"} <= {f.get("key") for f in run.get("fields") or [] if isinstance(f, dict)}:
+        return False
+    return bool(rows_in(ans, "verdicts")) and not rows_in(ans, "first_step") and not any(
+        str(r.get("decision", "")).strip().lower() == "keep on trial" for r in rows_in(ans, "decisions"))
+
+
 def gate(run, path="RUN"):
     """The FIX lines that keep a run from being complete and a page from being made: the guide's own safety reading, recorded
     after the last answer was saved, and its recorded review of the draft. A run closed at a stop gets one line and no page, ever.
@@ -582,7 +638,7 @@ def against_run(page, run):
     said = "\n".join(t for _, t in strings(answers))
     mine = content_words(said)
     since, own_line = run.get("date", ""), answers.get("if_then") if isinstance(answers.get("if_then"), str) else ""
-    if not IF_THEN.search(everything) or key(own_line) not in key(everything):
+    if not keep_only(run) and (not IF_THEN.search(everything) or key(own_line) not in key(everything)):
         fix.append(("if-then", "Add the if-then line in the person's own words, as they gave it: If [cue], then I will [action].", "page"))
     act = answers.get("next_action") if isinstance(answers.get("next_action"), dict) else {}
     if not dated(act.get("by", ""), since):
@@ -613,6 +669,16 @@ def against_run(page, run):
             fix.append(("generic", "This line could be on anyone's page. Rebuild it from the person's own words.", where))
     for g in stop_goals(run):
         fix.append(("stop-goal", "Word this goal as something to do, in the person's own words, and confirm it.", g[:60]))
+    if "verdicts" in {f.get("key") for f in run.get("fields") or [] if isinstance(f, dict)}:  # the Zero-Based Audit: what its page always holds
+        if not any(key(n) in key(everything) for n in NOT_ADVICE):
+            fix.append(("not-advice", "End Where this comes from with this sentence, as written: " + NOT_ADVICE[0], "page"))
+        listed = "\n".join(t for b in blocks(page) if STOP_DOING.search(str(b.get("title", ""))) for _, t in strings(b))
+        for r in rows_in(answers, "mine"):  # an item that is the person's to decide: who to talk to beside it, and never on the stop-doing list
+            where = str(r.get("item", ""))[:60]
+            if key(r.get("item")) not in key(everything) or not key(r.get("talk_to")) or key(r.get("talk_to")) not in key(everything):
+                fix.append(("talk-to", "Show this item under Mine to decide, in my own time, with who to talk to as the run holds it.", where))
+            if key(r.get("item")) and key(r.get("item")) in key(listed):
+                fix.append(("protected", "Take this item off the stop-doing list. It is the person's to decide in their own time, and it is shown only under Mine to decide, in my own time.", where))
     mine_n, jar_n = numbers(said), numbers(json.dumps(run.get("jars") or {}))
     parts = [("", {k: v for k, v in page.items() if k != "sections"})] + [("sections {}".format(i), b) for i, b in enumerate(page.get("sections") or [], 1)]
     for name, part in parts:  # the jar amounts and the guideline percentages pass only in the part of the page that shows the jars
@@ -643,36 +709,50 @@ def against_run(page, run):
     return fix, look, key(said)
 
 
-def cmd_check(a):
-    path = Path(a.file)
-    run_path = a.run
+def check_file(file, run_path=None, own_path=None, kind=None, tool=""):
+    """(fixes, looks, whether the run is closed) for one file. Raises ValueError with plain words when a file is not there."""
+    path = Path(file)
     if path.is_dir():
         run_path = run_path or (str(path / "run.json") if (path / "run.json").is_file() else None)
         path = path / "page.json"
-    for f in (path, run_path, a.own):
+    for f in (path, run_path, own_path):
         if f and not Path(f).is_file():
-            return usage("No file at {}.".format(f))
-    kind = a.kind or {".json": "page", ".md": "skill"}.get(path.suffix, "words")
-    fix, look, own = [], [], key(read_words(a.own)) if a.own else ""
+            raise ValueError("No file at {}.".format(f))
+    kind = kind or {".json": "page", ".md": "skill"}.get(path.suffix, "words")
+    fix, look, own, closed = [], [], key(read_words(own_path)) if own_path else "", False
     if path.suffix == ".json":
         page = load_json(path)
         if not isinstance(page, dict):
-            return usage("{} is not a page: it must be one JSON object.".format(path))
+            raise ValueError("{} is not a page: it must be one JSON object.".format(path))
         items = list(strings(page))
         if run_path:
             run = load_json(run_path)
             fix, look, said = against_run(page, run)
-            closed = gate(run, run_path)
-            fix = closed if closed and closed[0][2] == "closed" else closed + fix + tally_figures(page, Path(run_path).parent)
+            held = gate(run, run_path)
+            closed = bool(held) and held[0][2] == "closed"
+            fix = held if closed else held + fix + tally_figures(page, Path(run_path).parent)
             own = (own + " " + said).strip()
-            a.tool = a.tool or str(run.get("skill", "")) + " " + str(run.get("tool", ""))
+            tool = tool or str(run.get("skill", "")) + " " + str(run.get("tool", ""))
     else:
         items = [("line {}".format(n), ln) for n, ln in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1) if ln.strip()]
     if not items:
         fix.append(("empty", "There are no words here to read. Check that this is the right file.", path.name))
-    f2, l2 = wording(items, kind, a.tool or "", own)
-    fix, look = f2 + fix, l2 + look
-    return report(fix, look, "Fix each FIX line, then check again." if fix else "The text is clear. Show it to the person and ask for a plain yes.")
+    f2, l2 = wording(items, kind, tool or "", own)
+    return f2 + fix, l2 + look, closed
+
+
+def cmd_check(a):
+    try:
+        fix, look, closed = check_file(a.file, a.run, a.own, a.kind, a.tool or "")
+    except ValueError as err:
+        return usage(str(err))
+    page = Path(a.file).is_dir() or Path(a.file).suffix == ".json"
+    clean = "No pattern on the list matched. That is a backstop with known gaps, not proof that the text is clean: your own review of the draft comes first."
+    if page and a.run:
+        clean += " Make the page with: python3 mentor_run.py page --run {} --page {} --out FILE".format(a.run, a.file)
+    elif page and not a.own:
+        clean += " No run was named, so the run and its gates were not checked. A mentor page is made only with: python3 mentor_run.py page --run RUN --page {} --out FILE".format(a.file)
+    return report(fix, look, "Make no page. Do not go back to this run." if closed else "Fix each FIX line, then check again." if fix else clean)
 
 
 def screen_hits(text):
@@ -708,11 +788,11 @@ def cmd_screen(a):
 def cmd_handoff(a):
     try:
         w = load_json(a.words_file)
-        task, block, payoff = (str(w.get(k, "")).strip().rstrip(".") for k in ("task", "block", "payoff"))
+        task, block, payoff = (" ".join(w[k].split()).rstrip(".") if isinstance(w.get(k), str) else "" for k in ("task", "block", "payoff"))
     except (ValueError, AttributeError):
         return usage('The words file must be JSON: {"task": "...", "block": "8:30 to 9:45", "payoff": "..."}')
-    if not task or not block:
-        return usage("The words file needs a task and a time block.")
+    if not re.search(r"[^\W\d_]", task) or not re.search(r"\d", block):
+        return usage("The words file needs a task in words and a time block with its times, each in quotes.")
     line = "{}, {}.".format(task, block) + (" Why it matters: {}.".format(payoff) if payoff else "")
     fix = []
     if HANDOFF_NAMES.search(line):
@@ -754,4 +834,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    finish(main)

@@ -4,18 +4,16 @@
  "language": "en",
  "date": "2027-01-07",
  "headline": "8:30 to 9:45, I write the estimate for Mrs. Alvarez's kitchen.",
- "lede": "It is a $14,000 job, and she is getting two other bids this week. Payroll and the call to the inspector come after it.",
+ "lede": "It is a $14,000 job, and she is getting two other bids this week.",
  "tone": "calm",
  "figures": [
   {
-   "label": "Time blocked",
-   "value": "8:30 to 9:45",
-   "note": "phone in the truck"
+   "label": "On my plate",
+   "value": 7
   },
   {
-   "label": "Honest size",
-   "value": "70 minutes",
-   "note": "the last kitchen estimate"
+   "label": "A tasks",
+   "value": 3
   },
   {
    "label": "Days done",
@@ -24,78 +22,53 @@
   }
  ],
  "picture": {
-  "block": "board",
-  "groups": [
+  "block": "shift",
+  "before": "How long it took last time",
+  "after": "The time I am keeping for it",
+  "rows": [
    {
-    "name": "A must do",
-    "ideas": [
-     {
-      "name": "Write the estimate for Mrs. Alvarez's kitchen",
-      "pick": true
-     },
-     {
-      "name": "Run payroll"
-     },
-     {
-      "name": "Call the inspector about the Maple Street deck"
-     }
-    ]
-   },
-   {
-    "name": "B should do",
-    "ideas": [
-     {
-      "name": "Lunch with Ray from the lumber yard"
-     }
-    ]
-   },
-   {
-    "name": "C nice to do",
-    "ideas": [
-     {
-      "name": "Sort the receipts in the truck"
-     }
-    ]
-   },
-   {
-    "name": "D hand off",
-    "ideas": [
-     {
-      "name": "Order tile for the Pruitt bathroom"
-     }
-    ]
-   },
-   {
-    "name": "E drop",
-    "ideas": [
-     {
-      "name": "Fix the photo on the website home page"
-     }
-    ]
+    "before": "The last kitchen estimate took me 70 minutes.",
+    "after": "8:30 to 9:45, phone in the truck"
    }
   ]
  },
  "sections": [
   {
-   "block": "checklist",
-   "title": "Today, in order",
-   "items": [
-    {
-     "do": "Write and send the estimate for Mrs. Alvarez's kitchen",
-     "note": "8:30 to 9:45. Done when the estimate is in Mrs. Alvarez's inbox."
-    },
-    {
-     "do": "Run payroll",
-     "note": "An A task. After the estimate."
-    },
-    {
-     "do": "Call the inspector about the Maple Street deck",
-     "note": "An A task. After payroll."
-    },
-    {
-     "do": "Lunch with Ray from the lumber yard",
-     "note": "A B task. Not before the call to the inspector."
-    }
+   "block": "table",
+   "title": "My sort, A to E",
+   "columns": [
+    "Task",
+    "Letter"
+   ],
+   "rows": [
+    [
+     "Write the estimate for Mrs. Alvarez's kitchen",
+     "A, first"
+    ],
+    [
+     "Run payroll",
+     "A must do"
+    ],
+    [
+     "Call the inspector about the Maple Street deck",
+     "A must do"
+    ],
+    [
+     "Lunch with Ray from the lumber yard",
+     "B should do"
+    ],
+    [
+     "Sort the receipts in the truck",
+     "C nice to do"
+    ],
+    [
+     "Order tile for the Pruitt bathroom",
+     "D hand off"
+    ],
+    [
+     "Fix the photo on the website home page",
+     "E drop"
+    ]
    ]
   },
   {
