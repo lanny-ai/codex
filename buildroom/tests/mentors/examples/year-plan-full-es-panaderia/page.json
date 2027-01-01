@@ -1,0 +1,158 @@
+{
+ "tool": "Mi Plan del Año 2027",
+ "business": "Panadería La Espiga (inventada)",
+ "language": "es",
+ "date": "2027-01-02",
+ "headline": "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027.",
+ "lede": "Mi propósito, del ejercicio de propósito de vida de Jack Canfield: Soy constante y generosa: enseño a mis ayudantes a hacer la masa madre sin prisa y regalo el pan del día anterior, para que en mi barrio nadie se quede sin pan fresco.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "Mi meta, lista para el",
+   "value": "30 de junio de 2027"
+  },
+  {
+   "label": "Empiezo el",
+   "value": "Martes 5 de enero"
+  },
+  {
+   "label": "Mi repaso semanal",
+   "value": "El domingo a las 4"
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "title": "Mi primer paso, y mi frase si-entonces: cuándo y dónde lo voy a hacer",
+  "before": "Mi primer paso",
+  "after": "Mi frase si-entonces",
+  "rows": [
+   {
+    "before": "Martes 5 de enero antes de las 10: Llevar una canasta de muestra a la cafetería Nogal. Listo cuando: La dueña probó el pan y tengo su número de teléfono en mi libreta.",
+    "after": "Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "voices",
+   "title": "Lo que se interpone",
+   "intro": "De la hoja de planeación de Brian Tracy.",
+   "quotes": [
+    {
+     "words": "Me da pena ofrecer mi pan y que me digan que no.",
+     "who": "Lo que se interpone",
+     "source": "en mis palabras"
+    },
+    {
+     "words": "Sacar el costo de cada pieza. Hacer una lista de precios de mayoreo.",
+     "who": "Lo que voy a aprender",
+     "source": "en mis palabras"
+    },
+    {
+     "words": "Rosa, para cubrir el mostrador. Mi sobrino, para la lista de precios.",
+     "who": "A quién le voy a pedir ayuda",
+     "source": "en mis palabras"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Todos los pasos, en orden",
+   "intro": "Mis tres principales van en negritas, según la Ley de Tres de Brian Tracy: su regla de que tres de los pasos hacen la mayor parte del trabajo.",
+   "text": "1. **Llevar una canasta de muestra a la cafetería Nogal**\n2. Sacar el costo de cada pieza\n3. **Hacer la lista de precios de mayoreo**\n4. **Visitar otras dos cafeterías**\n5. Acordar los días de entrega"
+  },
+  {
+   "block": "text",
+   "title": "Mis metas",
+   "intro": "Del ejercicio de diez metas de Brian Tracy. Las dos en las que trabajo ahora van en negritas. La primera guía el año.",
+   "text": "- **Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027.**\n- Saco $3,000 al mes para mi casa desde el 1 de marzo de 2027.\n- **Cierro los lunes desde el 1 de febrero de 2027.**\n- Duermo siete horas cada noche desde el 15 de enero de 2027.\n- Como con mi mamá cada domingo desde el 10 de enero de 2027."
+  },
+  {
+   "block": "voices",
+   "title": "Mi día y mi semana",
+   "quotes": [
+    {
+     "words": "De 5 a 7 de la mañana, mientras leuda la masa",
+     "who": "Mis mejores horas, para la tarea más difícil primero",
+     "source": "de Eat That Frog! de Brian Tracy"
+    },
+    {
+     "words": "El domingo a las 4 de la tarde, después de cerrar",
+     "who": "Mi repaso semanal",
+     "source": "del Weekly Planning Power Hour de Jack Canfield"
+    },
+    {
+     "words": "Los lunes",
+     "who": "Mis días libres",
+     "source": "en mis palabras"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Cinco acciones pequeñas hacia mi meta",
+   "intro": "De la Regla de Cinco de Jack Canfield.",
+   "text": "- Apartar doce piezas para la canasta\n- Pedirle a Rosa que cubra el martes\n- Anotar el costo de la harina\n- Buscar la dirección de otras dos cafeterías\n- Imprimir mi tarjeta"
+  },
+  {
+   "block": "table",
+   "title": "El año pasado",
+   "intro": "De la hoja de trabajo de Jack Canfield y las dos preguntas de repaso de Brian Tracy.",
+   "columns": [
+    "Lo que salió bien",
+    "Lo que haría distinto"
+   ],
+   "rows": [
+    [
+     "Abrí los domingos desde agosto y el pan dulce se acaba antes de las 11.",
+     "Cobrar los pedidos grandes por adelantado."
+    ],
+    [
+     "Contraté a Rosa para el mostrador en marzo.",
+     "No aceptar pedidos para el mismo día."
+    ],
+    [
+     "Terminé de pagar el horno en noviembre.",
+     "Apuntar cada gasto la misma tarde."
+    ]
+   ]
+  },
+  {
+   "block": "table",
+   "title": "Lo que quiero en cada área",
+   "intro": "Del Ejercicio de Visión de Jack Canfield.",
+   "columns": [
+    "Área",
+    "Lo que quiero"
+   ],
+   "rows": [
+    [
+     "Finanzas",
+     "Sacar $3,000 al mes para mi casa"
+    ],
+    [
+     "Trabajo y negocio",
+     "Surtir a tres cafeterías del barrio"
+    ],
+    [
+     "Tiempo libre",
+     "Cerrar los lunes"
+    ],
+    [
+     "Salud",
+     "Dormir siete horas"
+    ],
+    [
+     "Relaciones",
+     "Comer con mi mamá los domingos"
+    ]
+   ]
+  },
+  {
+   "block": "text",
+   "title": "De dónde viene esto",
+   "text": "- Jack Canfield: el programa 10-Day Transformation y el programa Your Extraordinary Life.\n- Brian Tracy: charlas en vivo (2024 a 2025), seminario de negocios (grabación), el programa de audio One-Day MBA y su libro Eat That Frog!\n\nMis horas más despejadas, los días libres, las dos metas activas y la frase si-entonces son estructura propia de esta herramienta, de investigación publicada (Gollwitzer y Sheeran, 2006; Dalton y Spiller, 2012; Sharif y Shu, 2017; May, Hasher y Healey, 2023). No se le da crédito a ningún maestro por ellas."
+  }
+ ],
+ "foot": "Todo aquí está en mis palabras, menos los títulos y las fuentes. Lo que sigue: El martes 5 de enero, doy mi primer paso. Después digo \"Registra mi día en mi plan del año\"."
+}

@@ -82,7 +82,7 @@ def checks(check, run, labels, write, tmp, staged):
     check("brian tracy cards: the boundary notes the plan asks for are on the cards", all(w in bound[i] for i, w in (
         ("bt-law-of-three", "his rule of thumb, not a measurement"), ("bt-after-a-no", "leaves the conclusion to you"), ("bt-after-a-no", "keep on trial"),
         ("bt-ten-goals", "without any claim about how the mind registers it"), ("bt-frog-first", "helps protect the task from urgent and easy work"),
-        ("bt-abcde", "the wording follows the first edition of his book"))), bound)
+        ("bt-abcde", "you move anything it got wrong"))) and "edition" not in bound["bt-abcde"], bound)
 
     bskill = next((d for base in (ROOT / "skills", staged) if base.is_dir() for d in sorted(base.iterdir()) if d.name.endswith("-brian-tracy")), None)
     if bskill is None and not staged.parent.is_dir():
@@ -132,10 +132,10 @@ def checks(check, run, labels, write, tmp, staged):
             "I am a guide to Brian Tracy's teaching, not Brian Tracy. I will tell you where each idea comes from.", "What here is wrong or does not sound like you?",
             "If [cue], then I will [action].", "`buildroom_report`", "`handed-off`", "Scripts version: **{}**".format(mentor_text.VERSION))))
         frog_md, audit_md = md["frog-of-the-day.md"], md["zero-based-audit.md"]
-        edition = "A to E wording follows the first edition"
-        check("brian tracy: the frog asks for the person's own clearest hours and last-time size, says what doing it first is for, and marks the A to E wording", all(
+        edition = "Say nothing about editions, in the session or on the page."  # qa-m8 L8: no edition sentence on a page, a card note or a spoken line
+        check("brian tracy: the frog asks for the person's own clearest hours and last-time size, says what doing it first is for, and says nothing about editions", all(
             w in bm and w in frog_md for w in ("helps protect the task from urgent and easy work", "clearest hours", "last time", "Never tell anyone to wake earlier",
-                                               "first edition", "Days done: 2.")) and edition in frog_md and "If [the time and the place], then I will [the first move]." in frog_md
+                                               "Days done: 2.")) and edition in frog_md and "first edition" not in md["finish.md"] and "If [the time and the place], then I will [the first move]." in frog_md
             and "Never show a zero." in frog_md and "A missed day takes nothing away." in frog_md and "--practice frog" in frog_md and "--practice frog" in bm)
         check("brian tracy: the hand-off is words only: the owner says Plan my day, and the skill never runs or writes Command Day", all(
             w in frog_md for w in ("mentor_text.py handoff", "Plan my day", "You do not start Command Day", "you do not run its scripts or its checker", "`handed-off`"))
@@ -164,7 +164,8 @@ def checks(check, run, labels, write, tmp, staged):
         gate = ("mentor_run.py reading --run <run file> --reading clear|stop|no-advice --date YYYY-MM-DD", "mentor_run.py draft-review --run <run file> --date YYYY-MM-DD",
                 mentor_text.SECOND_LOOK, "It is not proof.", '"skipped"')
         check("brian tracy: each tool has the guide record its reading and its draft review, and says the screen only adds caution", all(
-            g in md[n_] for g in gate for n_ in ("SKILL.md", "frog-of-the-day.md", "zero-based-audit.md") if not (g == '"skipped"' and n_ == "SKILL.md"))
+            g in md[n_] for g in gate for n_ in ("SKILL.md", "frog-of-the-day.md", "zero-based-audit.md") if not (g == '"skipped"' and n_ == "SKILL.md") and not (g == mentor_text.SECOND_LOOK and n_ != "SKILL.md"))
+            and all("a second look that can add caution and never remove it" in md.alone(n_) for n_ in ("frog-of-the-day.md", "zero-based-audit.md"))  # the fixed sentence is in SKILL.md, which every path reads
             and all(row in bm for row in mentor_text.situation_rows())
             and "What is the thing inside you most likely to get in the way?" in frog_md and "What is the thing inside you most likely to get in the way?" in audit_md
             and "Mentors/brian-tracy/page-frog-2027-01-07.json" in frog_md and "Mentors/brian-tracy/page-audit-2027-01-08.json" in audit_md
@@ -214,7 +215,7 @@ def checks(check, run, labels, write, tmp, staged):
               and [b["title"] for b in fp["sections"]] == ["My sort, A to E", "Handed off", "My if-then line", "Where this comes from"]
               and fa["next_action"]["done_when"].lower()[4:] in fp["sections"][2]["text"].lower()
               and [(m["do"], m["who"]) for m in fp["sections"][1]["moves"]] == [(h["do"], h["who"]) for h in fa["sort_ok"]["handed"]]
-              and edition in fp["sections"][-1]["text"] and not re.search(r"wake|earl(?:y|ier)|proven|productiv|\d ?(?:percent|%)|An A task", json.dumps(fp), re.I), figs)
+              and "edition" not in json.dumps(fp).replace("(first edition), chapter", "") and not re.search(r"wake|earl(?:y|ier)|proven|productiv|\d ?(?:percent|%)|An A task", json.dumps(fp), re.I), figs)
 
         def bad_run(name, change):
             r_ = json.loads((EX / name / "run.json").read_text(encoding="utf-8"))

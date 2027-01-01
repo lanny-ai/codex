@@ -2,7 +2,7 @@
 
 Lesson `jars`, version 1. The result is the six Jars allocation plan. The person's own income split into his six jars, with a tax jar first when the income arrives gross, and where each jar will be held.
 
-Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it, and `references/mentor-rules.md` once in the conversation.
+Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it. `references/mentor-rules.md` is read after the last question, or when a hard moment comes.
 
 ## What is his, and what is this tool's
 

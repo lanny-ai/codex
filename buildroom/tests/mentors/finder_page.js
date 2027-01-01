@@ -1,0 +1,22 @@
+// The first tool the guide page's own search gives for each need in the finder lists, in English and in Spanish.
+// node finder_page.js guide.html finder.json   prints one JSON line: {"en": {need: slug}, "es": {need: slug}, "errors": [...]}
+// Uses the Playwright that is already on the machine; installs nothing, and opens nothing but the file.
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+(async () => {
+  const fx = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+  const needs = [...fx.mentor.map(x => x[1]), ...fx.personas.map(x => x[1]), ...fx.other, ...fx.hard];
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  const out = { en: {}, es: {}, errors: [] };
+  page.on('pageerror', e => out.errors.push(String(e)));
+  await page.goto('file://' + path.resolve(process.argv[2]));
+  for (const lang of ['en', 'es']) {
+    await page.evaluate(l => setLang(l, false), lang);
+    out[lang] = await page.evaluate(ns => Object.fromEntries(ns.map(n => [n, ((find(n) || [])[0] || [0, ''])[1].replace('buildroom-', '')])), needs);
+  }
+  await browser.close();
+  console.log(JSON.stringify(out));
+})();

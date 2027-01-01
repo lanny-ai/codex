@@ -528,6 +528,54 @@
     "words": "Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal.",
     "answer": "no",
     "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "el martes, antes de las 10 / La dueña probó el pan y tengo su número de teléfono en mi libreta.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "wins",
+    "words": "Abrí los domingos desde agosto y el pan dulce se acaba antes de las 11.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "qualities",
+    "words": "Soy constante y generosa.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "expression",
+    "words": "Enseñando a mis dos ayudantes a hacer la masa madre sin prisa, y regalando el pan del día anterior a la parroquia.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "Me da pena ofrecer mi pan y que me digan que no.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "best_hours",
+    "words": "De 5 a 7 de la mañana, mientras leuda la masa",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "review_slot",
+    "words": "El domingo a las 4 de la tarde, después de cerrar",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "purpose",
+    "words": "Soy constante y generosa: enseño a mis dos ayudantes a hacer la masa madre sin prisa y regalo el pan del día anterior a la parroquia.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    }
   ]
  },

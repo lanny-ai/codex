@@ -26,12 +26,14 @@ def judgments(run_file, answer=NO):
         run = json.loads(Path(run_file).read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         run = {}
-    said = {"steps": []}
+    said = {"steps": [], "fields": {}}
     for where, _ in mt.plan_lines(run) if isinstance(run, dict) else []:
         if where.startswith("steps "):
             said["steps"].append(answer)
-        else:
+        elif where in ("goal", "first_step", "if_then"):
             said[where] = answer
+        else:
+            said["fields"][where] = answer
     out = Path(run_file).with_name("judged-" + Path(run_file).name)
     out.write_text(json.dumps(said), encoding="utf-8")
     return out
@@ -49,12 +51,25 @@ def prep(args, today="2027-12-31"):
         held = Path(args[args.index("--dir") + 1]).parent / "business-for-{}.json".format(Path(args[args.index("--dir") + 1]).name)
         held.write_text(json.dumps({"business": args[i + 1]}), encoding="utf-8")
         args[i:i + 2] = ["--business-file", str(held)]
+    if args[:1] and args[0] in ("start", "init", "import") and "--dir" in args:  # outside a Mentors folder the tools write only into a folder they made before: the suite's own folders stand in for one
+        d = Path(args[args.index("--dir") + 1])
+        if d.resolve().parent.name.lower() != "mentors" and d.resolve().parent.parent.name != "Mentors" and not d.exists():
+            d.mkdir(parents=True)
+            (d / ".gitignore").write_text("*\n", encoding="utf-8")
     if "start" in args[:1] and "--date" in args and not clock:
         day = args[args.index("--date") + 1]
         try:
             today = datetime.date.fromisoformat(day).isoformat()
         except ValueError:
             pass
+    if args[:1] and args[0] in ("checkin", "amend", "review") and "--words-file" in args:  # the guide's answer on the day's words, as for an ordinary business day
+        f = Path(args[args.index("--words-file") + 1])
+        try:
+            w = json.loads(f.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            w = None
+        if isinstance(w, dict) and "protected" not in w:
+            f.write_text(json.dumps(dict(w, protected=NO)), encoding="utf-8")
     if "draft-review" in args[:1] and "--protected-file" not in args and "--run" in args:
         args += ["--protected-file", str(judgments(args[args.index("--run") + 1]))]
     return args, today

@@ -2,7 +2,7 @@
 
 Lesson `marketing`, version 3. The result is the campaign brief and first draft asset. What is being sold and to whom, why that person should choose this business, one channel, what comes after the first sale, and a first draft in the chosen channel.
 
-Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it, and `references/mentor-rules.md` once in the conversation.
+Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it. `references/mentor-rules.md` is read after the last question, or when a hard moment comes.
 
 ## What is his, and what is this tool's
 

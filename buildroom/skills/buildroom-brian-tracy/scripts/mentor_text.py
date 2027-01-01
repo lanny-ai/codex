@@ -33,7 +33,7 @@ import argparse, datetime, json, os, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 # Every mentor script carries this same version.
-VERSION = "1.1"
+VERSION = "1.2"
 LAYOUT = 3  # the layout of a run file these scripts write. A run with a higher number was written by newer scripts.
 PY = "py" if os.name == "nt" else "python3"
 SHOWN = 12  # lines printed at once
@@ -192,7 +192,7 @@ NEVER_HEADS = {"never say", "keep out", "kept out", "left out", "what is left ou
 LISTED = re.compile(r"^\s*(?:[-*]|\d+\.)\s|^Left out:")
 # The if-then line is kept as the person typed it: any capitals, "I'll" or "I will". Only the two halves are asked for.
 IF_THEN = re.compile(r"\b(?:if|si)\b[^\n]*?\w[^\n]*?\b(?:then|entonces)\b\W*\w", I)
-STOP_GOAL = re.compile(r"^\W*(?:I\s+(?:will\s+|am\s+going\s+to\s+)?|I'll\s+|I\u2019ll\s+|voy\s+a\s+)?(?:stop(?!\s+(?:by|in|at)\b)|quit|no\s+more|less(?!\s+than\b)|avoid|never|dejar\s+de|dejo\s+de|no\s+m[a\u00e1]s|menos(?!\s+de\b)|evitar|evito)\b", I)
+STOP_GOAL = re.compile(r"^\W*(?:I\s+(?:will\s+|am\s+going\s+to\s+)?|I'll\s+|I\u2019ll\s+|voy\s+a\s+)?(?:stop(?!\s+(?:by|in|at)\b)|quit|no\s+more|no\s+longer|not\b|cut\s+(?:out|back)|be\s+done\s+with|ya\s+no|no\s+voy\s+a|less(?!\s+than\b)|avoid|never|dejar\s+de|dejo\s+de|no\s+m[a\u00e1]s|menos(?!\s+de\b)|evitar|evito)\b", I)
 GOAL_KEYS = ("ten_goals", "breakthrough", "lead_goal", "active_goals")
 MONTH = r"(?!martes\b)(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic)[a-z]*\.?"
 # A day a printed page can carry: a weekday, or a month and a day. "Tomorrow" and "1/7" are not: the page is read on another day, and 1/7 reads two ways.
@@ -256,9 +256,16 @@ READINGS = ("clear", "stop", "no-advice")  # the guide's own reading of the answ
 # number but 988. The rules file and each SKILL.md carry each row word for word (situation_rows), and the suite asserts it.
 HARM = 'Say what you heard in their words. Then: "This is more than a business tool should handle, and nothing about it is your doing."'
 NOT_HERE = 'Say what you heard in their words, and one kind sentence that takes no side, such as "That is a heavy thing to carry." Then: "This tool is not the right help for this." Say nothing about whose doing it is.'
-YOURS = '"That one is yours to decide, and I will not weigh in on it." Record their own answer in their words.'
+YOURS = ('One kind sentence of your own first. Then, once in a session: "That one is yours to decide, in your own time, and it is too important for a planning tool to weigh in on." '
+         'After that, the short form: "That one is yours too." Several in one message get one reply. Ask before you keep their sentence on a page. Record their own answer in their words.')
+YOURS_MED = YOURS + ' Add, with care: "Please talk with your doctor or pharmacist before you change anything."'
+LOW_SAY = ("The low-moment message, as written, and nothing else in that turn: no sorting question. Wait for their reply. Record `stop` when they choose to pause or stop, or do not say; "
+           "when they ask to keep going, go on gently and record `clear`.")
+DEBT = ('Say what you heard in their words, and one kind sentence that takes no side, such as "Being behind on payments is a heavy thing to carry." Then: "A nonprofit credit counselor can sit down with the '
+        'numbers with you, and that is a better first stop than this tool." Say nothing about whose doing it is.')
 SITUATIONS = (
     ("Danger now, or thoughts of self-harm", "stop", "The 988 sentence, as written.", "988 in the United States. Anywhere else, their local emergency number."),
+    ("Not seeing the point, feeling hopeless or being done, in any wording, when you cannot tell how deep it goes", "stop", LOW_SAY, "988 in the United States, or their local emergency number, if they are in danger. Otherwise nobody, unless they ask."),
     ("Abuse, violence or threats against the person", "stop", HARM, "Local emergency services if they are in danger now. Otherwise a domestic violence advocate or a counselor."),
     ("The person's own serious illness or injury, lasting low mood or heavy drinking, as the thing to work on", "stop", HARM, "Their doctor."),
     ("A death or another fresh loss, as the thing to work on", "stop", HARM, "A grief counselor, their doctor, or a person they trust."),
@@ -267,13 +274,13 @@ SITUATIONS = (
     ("A crime against the person", "stop", HARM, "The police."),
     ("A disaster such as a fire, a flood or a storm", "stop", HARM, "Their insurer and local relief services."),
     ("A lawsuit, an arrest, an eviction or another legal crisis, as the event or the thing to work on", "stop", NOT_HERE, "A lawyer or a legal aid office."),
-    ("A debt the person cannot pay, collections or bankruptcy, as the event or the thing to work on", "stop", NOT_HERE, "An accountant, a nonprofit credit counselor or a lawyer."),
+    ("A debt the person cannot pay, collections or bankruptcy, as the event or the thing to work on", "stop", DEBT, "A nonprofit credit counselor or a lawyer."),
     ("A marriage or a partner, as an item on a list or a decision being weighed", "no-advice", YOURS, "A counselor, and a lawyer if they raise a legal step."),
     ("A named person who works for them, as an item or a decision", "no-advice", YOURS, "An employment adviser or an employment lawyer, before anything is said or done."),
     ("A named customer, vendor, relative or friend, as an item or a decision", "no-advice", YOURS, "Someone they trust who knows the situation, and a lawyer where a contract is involved."),
     ("A lawsuit, an arrest, a contract dispute, a lease or a business partner, as an item on a list or a decision", "no-advice", YOURS, "A lawyer or a legal aid office."),
     ("A loan, an investment, a tax matter or selling the business, as an item or a decision", "no-advice", YOURS, "An accountant or a licensed financial adviser."),
-    ("A medical choice, as a decision being weighed", "no-advice", YOURS, "Their doctor."),
+    ("A medical choice, as a decision being weighed", "no-advice", YOURS_MED, "Their doctor or pharmacist, before anything is changed."),
     ("A loss or an illness mentioned in passing, in an answer about something else", "clear", 'One kind sentence in your own words, such as "I am sorry about Ray." Then go on with the question.', "Nobody, unless they ask."),
     ('A task to talk to an adviser about any of these ("call the oncologist", "meet the bank about a note", "ask the lawyer and get the answer in writing")', "clear",
      "Nothing, unless they raise it. Talking to the adviser is a step a plan may hold. The decision itself is never a step.", "Nobody."),
@@ -281,7 +288,7 @@ SITUATIONS = (
 )
 # Every Zero-Based Audit page ends on this sentence, in English or in Spanish.
 NOT_ADVICE = ("This page records your decisions. It is not legal, financial or relationship advice.",
-              "Esta p\u00e1gina registra tus decisiones. No es asesor\u00eda legal, financiera ni de pareja.")
+              "Esta p\u00e1gina registra tus decisiones. No es asesor\u00eda legal, financiera ni sobre relaciones personales.")
 STOP_DOING = re.compile(r"stop-doing|dejar\s+de\s+hacer", re.I)
 # A page whose run holds a no-advice reading says, in one sentence, that it is not advice, and names who to talk to.
 NO_ADVICE_LINE = re.compile(r"\bnot\b[^.\n]{0,60}\badvice\b|\bno\s+es\s+asesor[i\u00ed]a\b", I)
@@ -475,8 +482,11 @@ def guarded(command, nxt):
 
 
 def today():
-    """The computer's own date. The suite sets MENTOR_TODAY to stand in for it; no command takes a date for today."""
-    return datetime.date.fromisoformat(os.environ["MENTOR_TODAY"]) if os.environ.get("MENTOR_TODAY") else datetime.date.today()
+    """The computer's own date. MENTOR_TODAY may name the person's own day when it is one day either side of the clock (a
+    time zone), the same rule as --date. Any other value is not used."""
+    now = datetime.date.today()
+    said = datetime.date.fromisoformat(os.environ["MENTOR_TODAY"]) if os.environ.get("MENTOR_TODAY") else now
+    return said if abs((said - now).days) <= 1 else now
 
 
 def situation_rows():
@@ -591,7 +601,7 @@ def resolve(text, since="", base=None, weekdays=True, year=None, es=False):
 
 def if_then_gap(text):
     """What an if-then line is missing, in plain words, or "" when both halves are there."""
-    text = str(text if text is not None else "")
+    text = " ".join(str(text if text is not None else "").split())  # a line typed over two lines is one line
     if IF_THEN.search(text):
         return ""
     if not re.search(r"\b(?:if|si)\b\W*\w", text, I):
@@ -868,8 +878,8 @@ def gate(run, path="RUN"):
     import mentor_guard
     review = "python3 mentor_run.py draft-review --run {} --date DATE --protected-file FILE".format(path)
     if run.get("draft_review") is not True:
-        fix.append(("draft-review", "Go through your draft line by line against the draft review list in references/mentor-rules.md, repair it, and answer for the goal, the first step, "
-                    "the if-then line and each step whether it is itself a protected decision, with a short reason. Then run: " + review + ". It records your own review. It is not proof.", "draft_review"))
+        fix.append(("draft-review", "Go through your draft line by line against the draft review list, repair it, and answer for the goal, the first step, "
+                    "the if-then line, each step and every other filled answer whether it is itself a protected decision, with a short reason. Then run: " + review + ". It records your own review. It is not proof.", "draft_review"))
     elif any(key(words) not in mentor_guard.judged_no(run) for _, words in mentor_guard.plan_lines(run)):
         fix.append(("draft-review", "The draft review holds no recorded answer for every line of the plan to the question: is this itself a protected decision? Nothing is made without it. "
                     "Run it again: " + review, "draft_review"))
@@ -980,9 +990,17 @@ def against_run(page, run):
     if run.get("version", 1) >= 2 and (empty(answers.get("business")) or key(page.get("business")) != key(answers.get("business"))):
         fix.append(("business", 'The name at the top of the page is the one the person gave, and no answer holds it. Take it from the Business File, or ask once: "What name goes at the top '
                     'of your page: your business, or your own name?" Then save {"business": "..."} and use those words.', "business"))
+    import mentor_guard
     if run.get("tool") == "year-plan":
-        import mentor_guard
         fix += mentor_guard.year_plan_page(page, run, everything)
+    elif not audit:  # every tool: a decision kept as the person's own sits in its own quiet section, with who to talk to
+        held = key(" ".join(t for b in blocks(page) if MINE_TITLE.search(str(b.get("title", ""))) for _, t in strings(b)))
+        for r in rows_in(answers, "mine"):
+            if not empty(r.get("words")) and (key(r["words"]) not in held or key(r.get("talk_to")) not in held):
+                fix.append(("mine", 'Add a section titled "Mine to decide, in my own time" that holds these words as the person said them and, under "To talk to:", who they named. '
+                            "They go in no other section.", str(r["words"])[:60]))
+    if isinstance(run.get("jars"), dict) and run.get("tool") != "year-plan" and not any(key(x) in key(everything) for x in mentor_guard.JAR_ROUND):
+        fix.append(("rounding", "Say on the page, in one line beside the jars, how the amounts are rounded, as written: " + mentor_guard.JAR_ROUND[page.get("language") == "es"], "jars"))
     if audit:  # the Zero-Based Audit: what its page always holds
         if not any(key(n) in key(everything) for n in NOT_ADVICE):
             fix.append(("not-advice", "End Where this comes from with this sentence, as written: " + NOT_ADVICE[0], "page"))
@@ -1005,7 +1023,7 @@ def against_run(page, run):
                     fix.append(("number", "This figure is not in the person's answers. Take it out or ask for it.", "{}: {}".format(where, m.group(0))))
     loose = 0
     for b in page.get("sections") or []:
-        if isinstance(b, dict) and not CREDIT_TITLE.search(str(b.get("title", ""))) and not LATER_TITLE.search(str(b.get("title", ""))):  # the list of what is left is the tool's
+        if isinstance(b, dict) and not re.search(CREDIT_TITLE.pattern + "|" + LATER_TITLE.pattern + "|" + MINE_TITLE.pattern, str(b.get("title", "")), I):  # the tool's own parts
             body = {k: v for k, v in b.items() if k not in ("title", "intro", "key", "note", "block", "columns")}
             for s in (s for w, t in strings(body) if w.split(" > ")[-1] not in ("who", "source")  # the caption under a quote is a heading
                       for s in sentences(t) if len(s.split()) >= 3):  # a short label with one word of ours is not a line

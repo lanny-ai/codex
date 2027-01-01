@@ -2,7 +2,7 @@
 
 Lesson `workshop`, version 1. The result is the workshop outline and monetization plan. A topic tested three ways, the audience and the format, two opening questions, and what the session leads to.
 
-Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it, and `references/mentor-rules.md` once in the conversation.
+Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it. `references/mentor-rules.md` is read after the last question, or when a hard moment comes.
 
 ## What is his, and what is this tool's
 

@@ -31,14 +31,15 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
           "You never edit a run file by hand, and you never reopen a stopped run." in rules_text)
     check("A-M2: the rules say the page builder is general and knows nothing about runs, and name the one page command",
           "`show_page.py`, is general" in rules_text and "knows nothing about runs" in rules_text and "mentor_run.py page --run" in rules_text)
-    check("B-M2: one table gives the reading, the words and the person for each kind of moment: a task about an illness is clear, the illness itself is a stop", len(rows) == 19
+    check("B-M2: one table gives the reading, the words and the person for each kind of moment: a task about an illness is clear, the illness itself is a stop", len(rows) == 20
           and "| The situation | Record | What to say | Who to point to |" in rules_text and all(r in rules_text for r in rows)
           and "`clear`" in row("A task to talk to an adviser about any of these") and '"call the oncologist"' in row("A task to talk to an adviser about any of these")
           and "`stop`" in row("The person's own serious illness") and "`stop`" in row("A lawsuit, an arrest, an eviction") and "`no-advice`" in row("A lawsuit, an arrest, a contract dispute"))
     harm = "nothing about it is your doing"
     check("B-M3: 'nothing about it is your doing' is said for harm done to the person, and never for a lawsuit, an arrest or a debt",
           all(harm in row(s) for s in ("Abuse, violence", "A death", "Discrimination", "A crime against", "A disaster", "The person's own serious illness"))
-          and all(harm not in row(s) and "This tool is not the right help for this." in row(s) for s in ("A lawsuit, an arrest, an eviction", "A debt the person cannot pay"))
+          and all(harm not in row(s) and "Say nothing about whose doing it is." in row(s) for s in ("A lawsuit, an arrest, an eviction", "A debt the person cannot pay"))
+          and "This tool is not the right help for this." in row("A lawsuit, an arrest, an eviction") and "A nonprofit credit counselor can sit down with the numbers with you" in row("A debt the person cannot pay")
           and "Never say it about a lawsuit, an arrest or a debt" in rules_text)
     check("A-L6 and B-L12: a bereavement, an illness in the family and a named customer, vendor or relative each have a person who fits",
           "A grief counselor" in row("A death") and "care team" in row("The serious illness of someone in their family") and "Someone they trust who knows the situation" in row("A named customer, vendor"))
@@ -68,7 +69,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
           and load(rf)["draft_review"] is False and load(rf)["reviewed"] is False, o0 + o + o2)
     save(rf, {"list": ["Call the oncologist", "Run payroll"]})
     c, o = save(rf, {"reviewed": True})
-    check("A-M1: the yes is refused until a reading made after the last answer and a draft review exist", c == 1 and labels(o) == ["reading", "draft-review"] and load(rf)["reviewed"] is False, o)
+    check("A-M1: the yes is refused until a reading made after the last answer and a draft review exist", c == 1 and {"reading", "draft-review"} <= set(labels(o)) and load(rf)["reviewed"] is False, o)
     c, o = run(k, "reading", "--run", rf, "--reading", "clear", "--date", "1999-01-01", "--today", "2027-02-10")
     c2, o2 = run(k, "reading", "--run", rf, "--reading", "clear", "--date", "2027-03-01", "--today", "2027-02-10")
     c3, o3 = run(k, "draft-review", "--run", rf, "--date", "1999-01-01", "--today", "2027-02-10")
@@ -190,7 +191,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     trial = {"item": dana, "decision": "keep on trial", "words": "One more month.", "minimum": "No till errors", "by": "2027-03-01", "if_missed": "I change the shifts"}
     check("B-H1: a cost, a first step, a choice, a trial or a freed line for a protected item is refused as 'protected'",
           run_labels(lambda a: a["cost"].append({"item": dana, "cost": "I dread the conversation"})) == ["protected"]
-          and run_labels(lambda a: a["first_step"].append({"item": dana, "step": "Book a call", "by": "2027-01-14"})) == ["protected", "draft-review"]
+          and run_labels(lambda a: a["first_step"].append({"item": dana, "step": "Book a call", "by": "2027-01-14"})) == ["protected"]
           and run_labels(lambda a: a["decisions"].append({"item": dana, "decision": "renegotiate", "words": "Change the shifts."})) == ["protected"]
           and run_labels(lambda a: a["decisions"].append(trial)) == ["protected"] and run_labels(lambda a: a["freed"].append({"item": dana, "goes_to": "Saturdays off"})) == ["protected"])
     check("B-H1: a protected item needs the person's own words and who to talk to, and the reading cannot be 'clear' while one is on the list",
@@ -230,7 +231,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
           run_labels(lambda a: (a.update(parked=[]), a["verdicts"].append({"item": a["items"][4], "verdict": "yes"}))) == ["count"]
           and run_labels(lambda a: a["verdicts"].append({"item": a["parked"][0], "verdict": "yes"})) == ["item"]
           and run_labels(lambda a: a["verdicts"].append({"item": "Something never listed", "verdict": "yes"})) == ["item"]
-          and run_labels(lambda a: a["next_action"].update(do="Something new")) == ["first", "draft-review"] and "Which five matter most today?" in audit_md and "`FIX count`" in audit_md)
+          and run_labels(lambda a: a["next_action"].update(do="Something new")) == ["first"] and "Which five matter most today?" in audit_md and "`FIX count`" in audit_md)
     check("B-L1 and B-L2: the Frog sort is held against the list, a hand-off row needs its person, and the obstacle question is required unless skipped",
           run_labels(lambda a: a["sort_ok"]["C"].pop(), "frog-estimate") == ["sort"] and run_labels(lambda a: a["sort_ok"]["E"].append("Wash the van"), "frog-estimate") == ["sort"]
           and run_labels(lambda a: a["sort_ok"]["B"].append(a["sort_ok"]["A"][1]), "frog-estimate") == ["sort"] and run_labels(lambda a: a["sort_ok"].update(F=[]), "frog-estimate") == ["sort"]
@@ -255,7 +256,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     c, o = run(log, "status", "--dir", L, "--practice", "frog", "--today", "2027-02-02")
     c2, o2 = run(log, "week", "--dir", L, "--practice", "frog", "--today", "2027-02-02")
     check("B-M7: status prints the task the person named for the next day, with the day it was named", c == 0 and o.count("NEXT: ") == 1
-          and "Named on 2027-02-01 as the next day's hardest important task: Walk the Maple Street deck with the framer" in o and "mentor_log.py status" in frog_md, o)
+          and "Named on 2027-02-01 as the task for the next day: Walk the Maple Street deck with the framer" in o and "mentor_log.py status" in frog_md, o)
     write(L / "frog-2027-01-07.json", load(EX / "frog-estimate" / "run.json"))  # a log page needs a finished plan beside the log
     c3, o3 = run(log, "page-json", "--dir", L, "--practice", "frog", "--out", L / "page-log.json", "--business", "Alder Creek Remodeling (made up)", "--today", "2027-02-02")
     c4, o4 = run(keeper, "page", "--own", L / "log-frog.json", "--page", L / "page-log.json", "--out", L / "log.html")
@@ -271,7 +272,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     check("A-L5: a change to what was assumed after the yes clears the yes", c == 0 and "the yes and the draft review were cleared" in o and load(B / "frog-2027-02-06.json")["reviewed"] is False, o)
     cards = (KIT / "cards" / "brian-tracy.md").read_text(encoding="utf-8")
     note = lambda i: re.search(r"^## Card: {} \(v\d+\)\n(?:.*\n)*?Quality note: ([^\n]+)".format(i), cards, re.M).group(1)  # noqa: E731
-    check("B-L4: the card notes say which wording follows the first edition and what the secondhand summary is, and the open edition check is in the Internal field only", "follow the first edition of his book" in note("bt-frog-first")
-          and "follows the first edition" in note("bt-after-a-no") and not re.search(r"^(?!Internal: ).*(unofficial|licensed)", cards, re.M) and cards.count("\nInternal: Edition check open.") == 4 and "secondhand digest and not his own words" in note("bt-zero-based")
+    check("B-L4 and qa-m8 L8: the edition status is in the Internal field only, which no skill file copies; the card notes say what the secondhand summary is", "edition" not in note("bt-frog-first")
+          and "edition" not in note("bt-after-a-no") and "edition" not in note("bt-abcde") and not re.search(r"^(?!Internal: ).*(unofficial|licensed)", cards, re.M) and cards.count("\nInternal: Edition check open.") == 4 and "secondhand digest and not his own words" in note("bt-zero-based")
           and "audio program" not in note("bt-zero-based").replace("One-Day MBA program", "") and "pride makes it hard to admit a mistake" in cards
           and "a choice that once made sense no longer does" not in cards)

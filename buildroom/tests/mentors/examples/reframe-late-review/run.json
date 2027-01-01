@@ -182,13 +182,61 @@
     "where": "first_step",
     "words": "Call Mr. Delgado and apologize for the two late arrivals",
     "answer": "no",
-    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    },
    {
     "where": "if_then",
     "words": "If it is Thursday at 9 and I am at my desk, then I will call Mr. Delgado before I open email.",
     "answer": "no",
-    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "2027-01-07 9:00 / I have spoken to him or left a message, and my reply is posted under the review",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "event",
+    "words": "On December 29 Mr. Delgado left us a two-star review on Google. He wrote that we showed up late twice for his furnace install. It stung to read.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "sort",
+    "words": "How we schedule the first job of the day / Calling ahead when a crew is running late / My reply to the review / Calling Mr. Delgado myself / The review is posted and people have read it / The crash on Route 9 that held the crew up on December 22 / What Mr. Delgado decides to do with his review",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "response",
+    "words": "I told my wife he was impossible to please. I did not call him or answer the review. I thought, people just want free work.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "outcome_got",
+    "words": "The review has sat there a week with no reply. Two customers brought it up on service calls.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "outcome_wanted",
+    "words": "My reply posted under the review, a real conversation with Mr. Delgado, and every customer called before a crew runs late, starting this month.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "other_responses",
+    "words": "Have the office text every customer 30 minutes before the crew arrives / Call Mr. Delgado, apologize for the two late arrivals, and ask what would make it right / A late crew is mine to fix, and one review is one customer telling me about two mornings",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "I will open email first and the morning will be gone.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    }
   ]
  }

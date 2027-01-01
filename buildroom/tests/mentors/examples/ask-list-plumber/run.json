@@ -191,13 +191,61 @@
     "where": "first_step",
     "words": "Ask Dave at Harmon Supply to give my card to homeowners who ask the counter for a plumber",
     "answer": "no",
-    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    },
    {
     "where": "if_then",
     "words": "If it is Tuesday morning and I am at the counter at Harmon Supply, then I will ask Dave before I pay for my order.",
     "answer": "no",
-    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "2027-01-05 / I have asked Dave and written down his answer, yes or no",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "wants",
+    "words": "A referral partner at Harmon Supply, so their counter sends me the homeowners who ask for a plumber / A written Google review from the Hendersons for the repipe we finished in November / A better rate on my commercial auto policy, which renews February 1",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "who",
+    "words": "Dave, the counter manager at Harmon Supply / Mrs. Henderson / Lori, my insurance agent",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "asks",
+    "words": "Dave, when a homeowner asks your counter for a plumber, would you give them my card? I will leave 50 cards and check back every Friday. If now is not a good time, just say so. / Mrs. Henderson, would you write a few lines on Google about the repipe we finished in November? It takes about five minutes, and I can text you the link today. If you would rather not, that is fine. / Lori, my commercial auto policy renews February 1. Would you quote it with two other carriers by January 22 and call me with the best rate? If that cannot be done this month, tell me and I will plan around it.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "guess",
+    "words": "Maybe 3 of 10.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "cost_of_no",
+    "words": "Nothing. I do not have the referrals, the review or the better rate today either.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "plan",
+    "words": "Dave, the counter manager at Harmon Supply / Give my card to homeowners who ask the Harmon Supply counter for a plumber / In person, at the counter / Tuesday, January 5, 2027, in the morning / Leave a stack of my cards on the counter / Mrs. Henderson / Write a few lines on Google about the repipe we finished in November / By phone, then I text the link / Friday, January 15, 2027 / Let me use two sentences from her thank-you text on my website / Lori, my insurance agent / Quote my commercial auto policy with two other carriers by January 22 / By phone / Wednesday, January 6, 2027 / Tell me the one change to the policy that would lower the rate",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "I will tell myself Dave looks busy, pay for my order and leave.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    }
   ]
  }

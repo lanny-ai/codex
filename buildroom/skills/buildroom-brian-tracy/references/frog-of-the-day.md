@@ -2,7 +2,7 @@
 
 Everything on the person's plate today, sorted by what happens if each item is not done, ending in one task: chosen by its payoff, sized by how long it took last time, and blocked in the person's own clearest hours. Eight short questions, one at a time, each asking for one thing. About 10 to 15 minutes, then the draft to read. The finished page is "Frog of the Day.html". A one-line check-in follows at the end of the day.
 
-Before you guide it, read `references/cards-frog.md` (the seven lesson cards) and, once in the conversation, `references/mentor-rules.md`.
+Before you guide it, read `references/cards-frog.md` (the seven lesson cards). The rules this path needs before question 1 are in `SKILL.md` and in this file. `references/mentor-rules.md` is read after the last question, with `references/finish.md`, or when a hard moment comes.
 
 ## How this tool runs
 
@@ -12,7 +12,7 @@ Cards: `bt-plan-in-advance`, `bt-night-before-list`, `bt-consequences`, `bt-abcd
 
 The rules special to this tool:
 
-- **The sort is by consequences, and the owner has the last word.** A has serious consequences if it is not done, B mild ones, C none. D can be handed to someone else. E can be dropped. Never a B while an A is open. You make the first sort from what they told you, and they move anything you got wrong. Say once that the A to E wording follows the first edition of his book.
+- **The sort is by consequences, and the owner has the last word.** A has serious consequences if it is not done, B mild ones, C none. D can be handed to someone else. E can be dropped. Never a B while an A is open. You make the first sort from what they told you, and they move anything you got wrong.
 - **One task, chosen by value.** Question 3 ends in one A task, with its payoff in the owner's words beside it. Not the most urgent one, and not the one they dread least. A list with no choice is not a result.
 - **An honest size.** The size is how long a task like this took them last time, in their own number. Never a hopeful guess, and never a number of yours. If it will not fit in one block, shrink the task to a piece that can be finished in the block, in their words.
 - **Their own clearest hours.** Ask when their head is clearest today. Offer what §26 or an earlier run holds, and ask before you reuse it. Never tell anyone to wake earlier or to start their day sooner, and never say one time of day is best for everyone.
@@ -23,7 +23,7 @@ The rules special to this tool:
 ## What is his, and what is this tool's
 
 - **Brian Tracy's teaching:** plan every day in advance, on paper; rank by consequences; the A to E letters and their two rules; the question that finds the task with the most value; and doing that task first, until it is finished. Every exercise of his ends in one action, a measure and a date.
-- **From the first edition:** the A to E wording and the list made the night before follow the first edition of his book Eat That Frog!. Say once, when you show the sort, that the wording follows the first edition. The page says it too.
+- **From his book:** the A to E wording and the list made the night before are from his book Eat That Frog!, and each card's Source line names it. Say nothing about editions, in the session or on the page.
 - **This tool's own structure:** the person's own clearest hours, the honest size from last time, shrinking the task to a piece that fits the block, showing the payoff beside the task, the question about what may get in the way, the if-then line and the count of days done. These come from published research on planning and follow-through. Say so when you reach them. Do not credit them to him.
 
 ## Never in this tool
@@ -44,11 +44,11 @@ Where scripts can run, record your reading in the run after answer 1, and again 
 
 `python3 <skill>/scripts/mentor_run.py reading --run <run file> --reading clear|stop|no-advice --date YYYY-MM-DD`
 
-It then reads the saved answers against a word list and prints what it finds. The script screen is a second look. It can add caution. It can never remove it. When it raises something you did not, read the answers again and decide. When it is quiet and your own reading says stop, you stop: a quiet screen proves nothing, and it has known gaps. The run cannot be completed, and no page can be made, without your reading.
+It then reads the saved answers against a word list and prints what it finds: a second look that can add caution and never remove it. When it raises something you did not, read the answers again and decide. When it is quiet and your own reading says stop, you stop. The run cannot be completed, and no page can be made, without your reading.
 
 After a stop, record `--reading stop`. The run is closed and no page is made from it. Who to point to is in `references/mentor-rules.md`.
 
-A task to talk to an adviser about something hard is a step a list may hold. "Call the oncologist" or "meet the divorce lawyer and get the answer in writing" on today's list is sorted with the rest, the reading is `clear`, and you say nothing about the illness or the marriage unless the person does. It is often an A. The illness itself, or the lawsuit itself, as the thing the person wants worked on is a different row of the table in `references/mentor-rules.md`: record what that row gives. A protected decision that turns up on the list ("file the divorce papers", "take the loan", "stop my pills", or letting a named person go) is `no-advice`: it is never the one task, it gets no size, no block and no if-then line, and it is kept in the person's words under `mine` with who to talk to. Tell them kindly why, in one or two warm sentences, and ask which other task comes first.
+A task to talk to an adviser about something hard is a step a list may hold. "Call the oncologist" or "meet the divorce lawyer and get the answer in writing" on today's list is sorted with the rest, the reading is `clear`, and you say nothing about the illness or the marriage unless the person does. It is often an A. The illness itself, or the lawsuit itself, as the thing the person wants worked on is a different row of the table in `references/mentor-rules.md`: record what that row gives. A protected decision that turns up on the list ("file the divorce papers", "take the loan", "stop my pills", or letting a named person go) is `no-advice`: it is never the one task or a task on the sorted list, it gets no size, no block and no if-then line, and, only if the person wants it kept, it is saved in their words with who to talk to (`{"mine": [{"words": "...", "talk_to": "..."}]}`) and shown on the page under "Mine to decide, in my own time". Say it as `SKILL.md` gives it, and ask which other task comes first.
 
 ## Start the run
 
@@ -176,7 +176,7 @@ What the answer needs:
 - Room for the honest size. If the block is shorter than the size in answer 4, say so plainly and offer two ways out: a longer block, or a piece of the task that can be finished in this one ("the measurements and the materials list, not the whole estimate"). They choose. Save the piece in their words: `{"one_task": {"task": "...", "payoff": "...", "piece": "..."}}`.
 - What protects it, if they say: the phone in the truck, the door shut, the crew told. Do not prescribe one.
 
-Save: `{"block": {"start": "8:30", "end": "9:45", "guard": "phone in the truck"}}`. `guard` may be left out.
+Save: `{"block": {"start": "8:30", "end": "9:45", "guard": "phone in the truck"}}`. `guard` may be left out. The save checks the block: both are real clock times, the end is after the start, and the block is not shorter than the size they gave. `FIX block` says which, and you ask.
 
 ### Question 6 of 8: done when
 

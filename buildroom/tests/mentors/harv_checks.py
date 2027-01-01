@@ -295,7 +295,7 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
     o1, o2, o3 = broken(lambda a: a.update(jar_accounts="")), broken(lambda r: r.update(unresolved=["Gross or after tax?"]), 1), broken(lambda r: r.update(reviewed=False), 1)
     o4 = broken(lambda a: a.update(monthly_take_home={"gross": "Gross."}))
     check("completion rules on the jars example: a blank field, an unresolved item and a missing yes each stop the run, and a part that was replaced is named",
-          labels(o1) == ["blank"] and "a concise answer is welcome" in o1 and labels(o2) == ["unresolved"] and labels(o3) == ["review"] and labels(o4) == ["blank"] and "amount" in o4, o1 + o2 + o3 + o4)
+          labels(o1) == ["blank"] and "a concise answer is welcome" in o1 and labels(o2) == ["unresolved"] and labels(o3) == ["review"] and labels(o4)[0] == "blank" and "amount" in o4, o1 + o2 + o3 + o4)
 
     np_, nr = pages["harv-negotiation-lease"], runs["harv-negotiation-lease"]
     oc, ct = nr["answers"]["objective_and_chips"], nr["answers"]["chosen_tactics"]

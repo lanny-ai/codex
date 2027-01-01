@@ -2,7 +2,7 @@
 
 One event the person is unhappy about, looked at once, ending in one response they choose, with a day and a way to know it is done. Twelve short questions, one at a time, each asking for one thing. About 15 minutes, then the draft to read. The finished page is "E + R = O Reframe.html".
 
-Before you guide it, read `references/cards-reframe.md` (the four lesson cards) and, once in the conversation, `references/mentor-rules.md`.
+Before you guide it, read `references/cards-reframe.md` (the four lesson cards). The rules this path needs before question 1 are in `SKILL.md` and in this file. `references/mentor-rules.md` is read after the last question, with `references/finish.md`, or when a hard moment comes.
 
 ## How this tool runs
 
@@ -293,5 +293,7 @@ Say in a few plain words what an if-then line is: one short sentence that says w
 ## With no files (a plain chat)
 
 Ask the same twelve questions with the same rules, and apply the stop rules by reading. Go through the draft review list yourself before you show the draft. Give the finished words as text in the order of the draft above, ending with the if-then line and the credit lines. Say that the page is made where files can be written.
+
+When the person comes back with their result, or pastes it: ask "Did you do it?" Take yes, no or not yet as it comes, with no verdict. Then offer the next step, or a new reframe.
 
 After the last question, read `references/finish.md`: the draft, the yes, the page and what comes after.

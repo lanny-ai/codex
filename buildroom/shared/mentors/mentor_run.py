@@ -61,7 +61,12 @@ Commands (DIR is the tool's folder, for example Mentors/brian-tracy):
         The one source for the jar amounts. The income is read from the person's own income answer in the run, and the split
         is saved in the run. --income is needed only when that answer holds more than one figure, and must be one of them.
         check refuses a jars run with no split, or with a split that does not match the income answer as it now stands.
-        A changed income answer clears the split, the draft review and the yes. On a finished run, jars is refused.
+        A changed income answer clears the split, the draft review and the yes. On a finished run, jars is refused unless
+        the amounts are missing or no longer match: then they are worked out, and the draft is shown again.
+        An income with cents is rounded to the nearest dollar; each jar is within one dollar of its exact share.
+  python3 mentor_run.py import --dir DIR --block-file FILE --date YYYY-MM-DD [--lang es]
+        My Year Plan only: brings a plan made in plain chat into a saved run of the short version, from the block the
+        person pasted (written to FILE as pasted). Every answer goes through save. Nothing is asked again.
         Without --run (a plain chat, or a look before a run exists): jars --income N --gross yes|no. Nothing is saved.
         N is a plain number of dollars, more than zero ("$7,500" is read as 7500). The tax share is from 0 to 99 percent,
         and it is the person's own: with --gross yes it is read from their answer or given as --tax-pct. When they do not
@@ -82,10 +87,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import mentor_text as mt  # noqa: E402
 import mentor_guard as mg  # noqa: E402
+import mentor_more as mm  # noqa: E402
+from mentor_more import AMOUNT, JARS, dollars, jars_rules, jars_said, split_jars  # noqa: E402,F401
 from mentor_guard import EXIT, JUDGED, LISTS, NEXT_PARTS, STATE, WHY, after_goal, blank, page_words, protected_rules, same_goal, shape_fix  # noqa: E402,F401
 
 VERSION = mt.VERSION
-EXTRA = ("if_then", "obstacle", "next_action", "active_goals", "business")  # answers every tool may hold beside its own fields
+EXTRA = ("if_then", "obstacle", "next_action", "active_goals", "business", "mine")  # answers every tool may hold beside its own fields
 SKIP_WORDS = {"skip", "skipped", "skip it", "pass", "i dont know", "dont know", "idk", "not sure yet", "no se", "paso", "saltar"}
 ANSWER_MAX = 4000  # characters in one answer, so a pasted document never becomes an answer
 CLOSED = "This run was closed at a stop. Nothing more is saved to it and no page is made from it."
@@ -97,14 +104,12 @@ WORKED = 5                                           # items worked in one sitti
 FUTURE = mt.re.compile(r"^\W*I\s*(?:will\b|'ll\b|am\s+going\s+to\b|'m\s+going\s+to\b|want\b|hope\b|would\s+like\b)", mt.re.I)  # a written goal reads as already true
 JARS_FROM = ("monthly_take_home", "tax_set_aside", "percentage_adjustments", "jars_income")  # the answers the jar amounts are worked out from
 PERSONAL = mt.re.compile(r"\b(?:divorc\w+|file\s+for|separat\w+|move\s+out|break\s+up|leave\s+(?:him|her|them|my)|separar\w*)\b", mt.re.I)  # a step out of a marriage or a home
-AMOUNT = mt.re.compile(r"\$?\s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
 PLAN_PARTS = ("obstacle", "skills", "people", "steps", "top_steps", "next_action", "if_then")  # My Year Plan: what belongs to the lead goal
 MONEY_STEP = mt.re.compile(r"\b(?:loans?|borrow\w*|mortgage|invest\w*|lawsuit|sue|custody|surgery|bankruptcy|IRS|tax\s+(?:return|filing)|pr[e\u00e9]stamo|invertir|demanda)\b", mt.re.I)
 NO_DAYS = mt.re.compile(r"\bnone\b|\bno\s+days?\b|\bevery\s+day\s+is\s+a\s+work|\bwork\s+every\s+day\b|\bningun[oa]?\b|\btrabajo\s+todos\b", mt.re.I)
 MARRIAGE = mt.re.compile(r"\b(?:divorc\w+|custody|break\s+up\s+with|(?:leave|leaving|separate\s+from|split\s+(?:up\s+)?(?:with|from))\s+(?:my\s+)?(?:" + mt.MATE + r"|him|her|marriage|family)|"
                          r"dejar\s+a\s+mi\s+" + mt.MATE + r")\b", mt.re.I)  # a goal to end a marriage or leave a family, however the run was read
 I_WILL = mt.re.compile(r"^\W*(?:I\s+will\b|I'll\b|I\u2019ll\b|Voy\s+a\b)", mt.re.I)
-JARS = ("Necessities", "Financial Freedom Account", "Long Term Savings for Spending", "Education", "Play", "Give")
 
 
 NO_NAME = ('The name for the top of the page is not saved yet. Take it from the Business File, or ask once: "What name goes at the top of your plan: your business, or your own name?" '
@@ -148,29 +153,6 @@ def plan_year(date):
     return date.year + 1 if date.month == 12 else date.year
 
 
-def dollars(text):
-    """A typed income figure as a number: "$7,500" is 7500. Anything that is not a plain amount, zero or more, raises ValueError."""
-    if not AMOUNT.fullmatch(str(text).strip()):  # "3,4" is not an amount: a comma sits before three digits
-        raise ValueError("not an amount")
-    n = float(str(text).replace("$", "").replace(",", "").strip())
-    if not math.isfinite(n) or n < 0 or n >= 1e12:
-        raise ValueError("not an amount")
-    return n
-
-
-def split_jars(income, gross, tax_pct=20, give=5):
-    """Whole dollars: cents are left off the income. The tax jar comes off first when income is before tax, to the nearest
-    dollar; what rounding leaves in the split goes to Necessities."""
-    income = int(income)
-    tax = round(income * tax_pct / 100) if gross and tax_pct is not None else 0
-    rest = income - tax
-    shares = [60 - give, 10, 10, 10, 10, give]
-    amounts = [rest * s // 100 for s in shares]
-    amounts[0] = rest - sum(amounts[1:])
-    return {"income": income, "gross": gross, "tax_pct": tax_pct if gross else None, "tax": tax, "to_split": rest,
-            "jars": [{"name": n, "percent": s, "amount": m} for n, s, m in zip(JARS, shares, amounts)]}
-
-
 def asked(run):
     """The fields this pass asks for."""
     return [f for f in run.get("fields") or [] if run.get("pass") != "event" or f.get("event")]
@@ -201,35 +183,6 @@ def dated_texts(ans):
     return out
 
 
-def jars_said(run, ans):
-    """(the person's own income answer, their tax share answer) when this run asks for the jars and the income is answered, or None."""
-    keys = {f["key"] for f in run.get("fields") or []}
-    a = ans.get("monthly_take_home") if "monthly_take_home" in keys else ans.get("jars_income") if "jars_income" in keys else None
-    amount = a.get("amount") if isinstance(a, dict) else a
-    if blank(amount):
-        return None
-    return str(amount), ans.get("tax_set_aside") if "monthly_take_home" in keys else a.get("tax_pct") if isinstance(a, dict) else None
-
-
-def jars_rules(run, ans):
-    """One source for money. The jar amounts in the run were worked out by the script from the income answer as it now stands."""
-    said, j = jars_said(run, ans), run.get("jars")
-    if not said:
-        return []
-    again = "Run: python3 mentor_run.py jars --run RUN --gross yes|no [--tax-pct N] [--give 5|10]"
-    if not isinstance(j, dict) or not isinstance(j.get("jars"), list):
-        return [("jars", "The jar amounts are worked out by the script from the person's own income answer, never by you, and they are not in this run yet. " + again, "jars")]
-    try:
-        fresh = split_jars(j["income"], bool(j["gross"]), j["tax_pct"], j["jars"][-1]["percent"])
-    except mt.TROUBLE + (ValueError,):
-        fresh = None
-    if fresh != j or float(j["income"]) not in mt.numbers(said[0]):
-        return [("jars", "The jar amounts in this run do not match the income answer as it now stands. " + again, "jars")]
-    if j["gross"] and (float(j["tax_pct"]) not in mt.numbers(said[1]) if j["tax_pct"] is not None else bool(mt.numbers(said[1]))):
-        return [("jars", "The tax share the amounts were worked out with is not the share in the person's answer. " + again, "jars")]
-    return []
-
-
 def question_order(run):
     """The keys of the tool's questions, in the order its table asks them. A tool whose table is not one row for each
     part of each field gives the order itself ("ask", and "ask_event" for the short pass); otherwise it is each field in
@@ -257,9 +210,20 @@ def next_question(run):
             return False
         v = ans.get(head)
         return blank(v) or bool(part and any(not isinstance(r, dict) or blank(r.get(part)) for r in (v if isinstance(v, list) else [v])))
+    def audit_open(k):  # the Zero-Based Audit: a no that is not the person's alone to decide has a choice, and a choice to act has its cost, its first step and where the freed time goes
+        head, _, part = k.partition(".")
+        mine = {mt.key(r.get("item")) for r in mt.rows_in(ans, "mine")}
+        has = lambda h, p="": {mt.key(r.get("item")) for r in mt.rows_in(ans, h) if not p or not blank(r.get(p))}  # noqa: E731
+        nos = [mt.key(r.get("item")) for r in mt.rows_in(ans, "verdicts") if mt.key(r.get("verdict")) == "no" and mt.key(r.get("item")) not in mine]
+        acts = [mt.key(r.get("item")) for r in mt.rows_in(ans, "decisions") if r.get("decision") in ACTS]
+        return head not in skipped and k not in skipped and any(i not in has(head, part) for i in (nos if head == "decisions" else acts))
     order = question_order(run)
     state = [open_(k.rstrip("?")) for k in order]
     for n, k in enumerate(order):
+        if k.endswith("?") and "verdicts" in ans and k.rstrip("?").split(".")[0] in ("decisions", "cost", "first_step", "freed"):
+            if audit_open(k.rstrip("?")):
+                return k.rstrip("?"), False
+            continue
         if state[n] and not (k.endswith("?") and not all(state[n + 1:])):  # a question that did not apply was passed once a later one has its answer
             return k.rstrip("?"), k.endswith("?")
     return "", False
@@ -268,7 +232,7 @@ def next_question(run):
 def tool_rules(run, ans):
     """The FIX lines that belong to one tool. Frog of the Day: every task on the list sits under one letter, and the one task
     is one of the A tasks. Zero-Based Audit: see audit_rules."""
-    fix, keys = jars_rules(run, ans), {f["key"] for f in run.get("fields") or []}
+    fix, keys = jars_rules(run, ans) + mm.block_rules(ans) + mm.day_gap(run), {f["key"] for f in run.get("fields") or []}
     rows = lambda k: mt.rows_in(ans, k)  # noqa: E731
     tactics = (ans.get("chosen_tactics") or {}).get("tactics") if isinstance(ans.get("chosen_tactics"), dict) else None
     if isinstance(tactics, list) and len(tactics) > 3:
@@ -599,8 +563,15 @@ def cmd_start(a):
                            for c in cards],
                "next": tool.get("next", ""), "deeper": tool.get("deeper", ""), "money": bool(tool.get("money")), **{k: list(tool[k]) for k in ("ask", "ask_event") if tool.get(k)}, "answers": {}, "assumed": [], "unresolved": [], "skipped": [],
                "saves": 0, "safety": {}, "draft_review": False, "reviewed": False}
+        known = mm.earlier_name(folder)
+        if known:  # the name at the top is asked once: a later tool reads it from the earlier run
+            run["answers"]["business"] = known[0]
+            run["lang"] = a.lang or known[1]
         write(path, run)
         print("Started {}: {}".format(tool["title"], path))
+        if known:
+            print('The name for the top of the page is already known from an earlier run in this Mentors folder: "{}"{}. Do not ask for it again.'.format(
+                mt.one_line(known[0])[:80], ", and the session is in Spanish" if run["lang"] == "es" and not a.lang else ""))
         for older in sorted(folder.glob("*.json")):  # start keeps a run opened the same day; an open run from an earlier day is named, so it can be offered
             try:
                 was = load(older)
@@ -613,8 +584,8 @@ def cmd_start(a):
                                  "{}or a plan for another year (start with --year). If a different person wants a plan of their own at this computer, give them their own folder, "
                                  "named for them: start --dir {}-NAME.".format("to finish the short plan (python3 mentor_run.py finish --run {}), ".format(path) if kept.get("pass") == "event" else "", a.dir.rstrip("/\\"))))
         return 0
-    print("NEXT: " + mt.tell('First the name for the top of the page: take it from the Business File, or ask once, then save {{"business": "..."}}. '
-                             "Then read the cards for the first question, teach, ask one question, then run: python3 mentor_run.py save --run {0} --answers-file FILE. "
+    print("NEXT: " + mt.tell(('' if not blank((kept or run)["answers"].get("business")) else 'First the name for the top of the page: take it from the Business File, or ask once, then save {"business": "..."}. Then ') +
+                             "read the cards for the first question, teach, ask one question, then run: python3 mentor_run.py save --run {0} --answers-file FILE. "
                              "After the first real answer, read it for what the person means and run: python3 mentor_run.py reading --run {0} --reading clear|stop|no-advice --date DATE".format(path)))
     return 0
 
@@ -637,19 +608,19 @@ def cmd_save(a):
         return mt.report(fix, [], "Fix the answers file, then save again. Nothing was saved.")
     fix += [("long", "Keep an answer to {} characters. Ask for the short form of it.".format(ANSWER_MAX), where) for where, text in mt.strings(new) if len(text) > ANSWER_MAX]
     skipped = [str(x) for x in (new.get("skipped") if isinstance(new.get("skipped"), list) else [new["skipped"]] if "skipped" in new else []) if not blank(x)]
-    fix += [("field", "The next action and the if-then line cannot be skipped: every result carries them. Say plainly that the page waits for them, and offer to pick the run up another day."
+    fix += [("field", "The next action and the if-then line cannot be skipped: every result carries them. Say plainly that the page waits for them, and offer to pick the run up later."
              if k.split(".")[0] in ("if_then", "next_action") else "A skipped question is named by its key, such as {}.".format(sorted(keys)[0]), k)
             for k in skipped if k.split(".")[0] not in keys | {"obstacle"}]
     if fix:
         return mt.report(fix, [], "Fix the answers file, then save again. Nothing was saved.")
     lines = lambda v: [str(x) for x in (v if isinstance(v, list) else [v]) if not blank(x)]  # noqa: E731
-    changed = [k for k, v in new.items() if (k not in STATE and run["answers"].get(k) != v) or (k in STATE and k != "reviewed" and lines(v) != (run.get(k) or []))]
+    changed = [k for k, v in new.items() if (k not in STATE and run["answers"].get(k) != v) or (k in STATE and k != "reviewed" and (lines(v) != (run.get(k) or []) if k != "skipped" else set(lines(v)) - set(run.get(k) or [])))]
     changed = [k for k in changed if k != "clear_plan"]
     if new.get("reviewed") is True:  # the yes is for the draft that was read and reviewed: it is saved alone, after both, whether or not an earlier yes is in the run
         held = [("review", "Save the answers first, then record your reading and your draft review, show the draft, and save the yes on its own.", k) for k in changed] \
-            or ([] if run.get("reviewed") is True else mt.gate(run, a.run))
+            or ([] if run.get("reviewed") is True else [x for x in problems(run, a.run) if x[0] != "review"])  # a yes that is taken is a yes a page can be made from
         if held:
-            return mt.report(held, [], "The yes is saved only after a reading made after the last answer and a draft review. Do those, show the draft, then save the yes alone. Nothing was saved.")
+            return mt.report(held, [], "The yes is saved only when nothing else is left to fix, after a reading made after the last answer and a draft review. Settle each line, show the draft, then save the yes alone. Nothing was saved.")
     if changed:  # a changed answer is read again, reviewed again and shown again
         cleared = run.get("reviewed") is True
         run.update(saves=run.get("saves", 0) + 1, reviewed=False, draft_review=False)
@@ -680,11 +651,16 @@ def cmd_save(a):
     if isinstance(run.get("jars"), dict) and any(k in JARS_FROM for k in changed):  # one source for money: the split is worked out again from the answer as it now stands
         del run["jars"]
         print("An answer the jar amounts were worked out from changed, so the amounts were cleared. Run jars again before the draft: python3 mentor_run.py jars --run {} --gross yes|no [--tax-pct N] [--give 5|10]".format(a.run))
+    was_by = (run["answers"].get("next_action") or {}).get("by") if isinstance(run["answers"].get("next_action"), dict) else None
+    if "if_then" in new:
+        run.pop("if_then_stale", None)
+    elif isinstance(new.get("next_action"), dict) and not blank(was_by) and not blank(run["answers"].get("if_then")) and mt.key(new["next_action"].get("by")) != mt.key(was_by):
+        run["if_then_stale"] = run["day_moved"] = True
     for k, v in new.items():
         if k == "clear_plan":
             continue
         if k in STATE:  # reviewed is true only when it is exactly true
-            run[k] = (v is True) if k == "reviewed" else lines(v)
+            run[k] = (v is True) if k == "reviewed" else lines(v) if k != "skipped" else list(dict.fromkeys((run.get(k) or []) + lines(v)))  # a skip adds to the list, and a skipped question is not asked again
         else:
             run["answers"][k] = v
     if changed:
@@ -704,6 +680,8 @@ def cmd_save(a):
         run["if_then_page"] = printed if printed != line else ""
         if printed != line and "if_then" in changed:
             print("The if-then line names a day by a word such as tomorrow. It is kept as typed, and the page prints it with the real day: {}".format(mt.one_line(printed)))
+    if jars_said(run, run["answers"]) and not isinstance(run.get("jars"), dict) and any(k in JARS_FROM for k in changed):
+        print("The income answer is in. Once you know whether it is before or after tax, work out the jars before the next question: python3 mentor_run.py jars --run {} --gross yes|no [--tax-pct N|unknown]".format(a.run))
     write(a.run, run)
     if run.get("reviewed") is not True:  # one copy of the last good save, so a file cut short later can be put back
         (Path(a.run).parent / "history").mkdir(exist_ok=True)
@@ -738,13 +716,18 @@ def said_now(run, changed, new=None):
     ans, out = run["answers"], []
     if any(f["key"] == "breakthrough" for f in run.get("fields") or []):
         out = [x for x in year_rules(run, ans) if x[0] in ("date", "form", "shape", "tense", "days", "area") and x[2].split()[0].rstrip(":") in changed]
-    if set(changed) & {"lead_goal", "breakthrough", "ten_goals", "next_action", "if_then", "steps", "first_step", "mine"}:
-        out += protected_rules(run, ans)
+    if changed:
+        out += [x for x in protected_rules(run, ans) if "mine" in changed or x[2].split(":")[0].split()[0] in set(changed) | {"goal", "first_step", "done_when"}]
     if set(changed) & set(mt.GOAL_KEYS):  # a goal to stop something is asked about at once, in the turn it was said
         out += [("stop-goal", "This goal is worded as something to stop. Ask the person to say what they will do in its place, in their own words, and save it that way.", g[:60]) for g in mt.stop_goals(run)]
     if set(changed) & {"next_action", "lead_goal", "breakthrough"}:
         out += after_goal(run, ans)
     out += page_words(run, {k: v for k, v in (new or {}).items() if k in changed})
+    out += (mm.day_gap(run) if set(changed) & {"next_action", "if_then"} else []) + (mm.block_rules(ans) if set(changed) & {"block", "size"} else [])
+    for k in changed:  # a row with a day of its own (a first step out, an ask) is read when it is said, like the first step of a plan
+        for n, r in enumerate(mt.rows_in(ans, k), 1):
+            if not blank(r.get("by")) and not mt.run_day(run, r["by"])[0]:
+                out.append(("date", "This row needs a day that can be found on a calendar. {} Ask which day.".format(mt.run_day(run, r["by"])[1]), "{} {}".format(k, n)))
     act = ans.get("next_action") if isinstance(ans.get("next_action"), dict) else {}
     if "next_action" in changed and not blank(act.get("by")) and not mt.run_day(run, act["by"])[0]:
         out.append(("date", "The first step needs a day that can be found on a calendar, from today on. {} Ask once: which day?".format(mt.run_day(run, act["by"])[1]), "next_action"))
@@ -820,7 +803,8 @@ def cmd_draft_review(a):
     lines, held, said = mg.plan_lines(run), [], None
     ask = ('For each line of the plan, answer one question in your own words, with a short reason: is this line itself a protected decision (the decision on a marriage, a family relationship or custody, '
            'a medical treatment or a medicine, a legal action, a tax position, a loan or an investment, or firing or disciplining a named person)? Write the answers to a file as JSON, '
-           '{"goal": "no, because ...", "first_step": "no, because ...", "if_then": "no, because ...", "steps": ["no, because ...", "..."]}, and give it as --protected-file. '
+           '{"goal": "no, because ...", "first_step": "no, because ...", "if_then": "no, because ...", "steps": ["no, because ...", "..."], "fields": {"done_when": "no, because ...", "obstacle": "..."}}, '
+           "and give it as --protected-file. Under fields, give one answer for every other answer that is filled in, by its key: it covers every line of that answer. "
            "A business goal that only mentions such a topic is a no. A step to talk to a banker, an accountant, a lawyer or a doctor and get their answer in writing is a no.")
     if lines:
         try:
@@ -829,10 +813,10 @@ def cmd_draft_review(a):
             said = None
         if not isinstance(said, dict):
             return mt.report([("draft-review", ask, "--protected-file")], [], "Write the file, then run draft-review again with --protected-file. Nothing was recorded.")
-        steps = said.get("steps") if isinstance(said.get("steps"), list) else []
+        steps, more = said.get("steps") if isinstance(said.get("steps"), list) else [], said.get("fields") if isinstance(said.get("fields"), dict) else {}
         for where, words in lines:
             n = int(where.split()[1]) if where.startswith("steps ") else 0
-            v = (steps[n - 1] if n <= len(steps) else None) if n else said.get(where)
+            v = (steps[n - 1] if n <= len(steps) else None) if n else said.get(where) if where in ("goal", "first_step", "if_then") else more.get(where)
             m = JUDGED.match(v) if isinstance(v, str) else None
             spot = "{}: {}".format(where.replace("steps ", "steps, line "), mt.one_line(words)[:60])
             if not m or len(m.group(2).split()) < 3:
@@ -842,6 +826,7 @@ def cmd_draft_review(a):
                             + " Then ask for another line in its place, and run your reading and the draft review again.", spot))
             else:
                 held.append({"where": where, "words": words, "answer": "no", "because": mt.one_line(m.group(2))[:300]})
+        fix = fix or protected_rules(dict(run, protected_review={"lines": held}), run["answers"])  # words kept under mine are refused here, before the yes
         if fix:
             return mt.report(fix, [], "Nothing was recorded. Settle each line above, then run draft-review again.")
     run.update(draft_review=True, draft_review_date=date, protected_review={"date": date, "lines": held})
@@ -965,13 +950,13 @@ def cmd_page(a):
 def cmd_finish(a):
     """My Year Plan, finished later: a plan made in the short pass becomes the full plan. Every answer is kept. The yes and the
     draft review are cleared, because the plan is about to grow, and a copy of the short plan is already in history. A question
-    the person skipped in the short pass is asked once more, and a first step whose day has passed is asked for again."""
+    the person skipped in the short pass stays skipped and is not asked again, and a first step whose day has passed is asked for again."""
     run = load(a.run)
     if run.get("stopped"):
         return mt.report([("reading", CLOSED, "closed")], [], "Make no page. Do not go back to this run.")
     was = run.get("pass") == "event"
     if was:
-        run.update({"pass": "full", "finished_from": "event", "event_later": run.get("later") or [], "later": [], "later_es": [], "later_page": [], "later_page_es": [], "skipped": [],
+        run.update({"pass": "full", "finished_from": "event", "event_later": run.get("later") or [], "later": [], "later_es": [], "later_page": [], "later_page_es": [],
                     "assumed": [], "finished_on": mt.today().isoformat(), "reviewed": False, "draft_review": False, "saves": run.get("saves", 0) + 1})
         write(a.run, run)
     ans = run.get("answers") or {}
@@ -1017,14 +1002,16 @@ def cmd_page_json(a):
 def cmd_credits(a):
     run = load(a.run)
     due = mt.due_credits(run)  # the cards of the questions that were asked and answered; a part left out or left for later is not credited
-    if a.short and mt.short_credits(run):
+    if not a.full and mt.short_credits(run):  # the one form a page carries: one line for each teacher, with the programs the cards come from
         print("\n".join(mt.short_credits(run)))
-        print("NEXT: Put these lines, word for word, under Where this comes from on the page: one line for each mentor used. Each card's full Source line is printed by credits without --short.")
+        print("NEXT: These are the lines the page carries under Where this comes from, word for word: one line for each teacher used. page-json puts them there. "
+              "Each card's own Source line is what you say in the chat as you teach it, and credits --full prints them all when the person asks for the list.")
         return 0
     for source in dict.fromkeys(c["source"] for c in due):  # two cards from one worksheet share a line
         print(source)
     print("Card versions: " + ", ".join("{} v{}".format(c["id"], c["version"]) for c in due) + ".")
-    print("NEXT: Put each Source line, word for word, under Where this comes from on the page.")
+    print("NEXT: " + ("This is the full list, for the person who asks for it. The page carries the shorter lines that credits prints without --full." if mt.short_credits(run) else
+                      "Put each Source line, word for word, under Where this comes from on the page."))
     return 0
 
 
@@ -1051,76 +1038,11 @@ def cmd_year(a):
 
 
 def cmd_jars(a):
-    run, said = None, None
-    if a.run:
-        run = load(a.run)
-        if run.get("stopped"):
-            return mt.report([("reading", CLOSED, "closed")], [], "Make no page. Do not go back to this run.")
-        if run.get("reviewed") is True:
-            return mt.report([("finished", "This run is finished, and its jar amounts are the ones the person read and said yes to. To change a figure, save the changed answer first: "
-                               "that clears the amounts and the yes, and the draft is shown again.", "jars")], [], "Nothing was changed. Save the changed answer, then run jars again.")
-        said = jars_said(run, run.get("answers") or {})
-        if not said:
-            return mt.report([("jars", "The jar amounts are worked out from the person's own income answer, and this run has none yet.", "jars")], [],
-                             "Ask for the income, save the answer, then run jars again. Nothing was saved.")
-        held = sorted(mt.numbers(said[0]))
-        if mt.re.search(r"(?:^|[\s($])[-\u2212]\s?\$?\d", said[0]) or mt.re.search(r"\d\s?k\b|\b(?:thousand|hundred|million|grand|mil|miles)\b", said[0], mt.re.I):
-            return mt.report([("jars", "The income answer is written in a way the script will not guess at: a minus sign, or words or a short form such as 7.5k or six thousand.", "jars")], [],
-                             "Ask for the figure as a plain number of dollars, such as 7500, and save that as the income answer. Then run jars again. Nothing was saved.")
-        if a.income is None and len(held) != 1:
-            return mt.report([("jars", "The income answer holds {} figure{}, so the script cannot tell which one to split.".format(len(held) or "no", "" if len(held) == 1 else "s"), "jars")], [],
-                             "Ask which one figure the page should show, such as a usual month or one payment. Do not pick or average it. Save the answer, "
-                             "then run jars again, with --income N when the answer still holds more than one figure. Nothing was saved.")
-    elif a.income is None:
-        return mt.usage("Name the run, so the income is read from the person's own answer: jars --run RUN --gross yes|no. With no run, give --income N.", "Run jars again with --run.")
-    try:
-        income = dollars(a.income) if a.income is not None else held[0]
-    except ValueError:
-        return mt.usage("The income must be a plain number of dollars, such as 7500.", "Ask for the income figure again, then run jars with it.")
-    ask = "Ask what share they set aside for tax. If they do not know, ask once more, and if they still do not know run jars with --tax-pct unknown: nothing is set aside for tax, and the page says to ask their tax preparer."
-    tax = None
-    if a.gross == "yes" and str(a.tax_pct).strip().lower() != "unknown":
-        own = sorted(mt.numbers(said[1])) if said else []
-        try:
-            tax = float(a.tax_pct) if a.tax_pct is not None else own[0] if len(own) == 1 else None
-        except ValueError:
-            return mt.usage("The tax share is a number from 0 to 99, or the word unknown.", ask)
-        if tax is None:  # never a share the person did not give
-            return mt.report([("jars", "The figure is before tax, and no tax share was given. The share is the person's own number, never one the tool picks.", "--tax-pct")], [], ask + " Nothing was saved.")
-        if not 0 <= tax < 100:
-            return mt.usage("The tax share must be from 0 to 99 percent.", "Ask what share to set aside for tax, then run jars again. An accountant sets the real figure.")
-    if run and income not in held:
-        return mt.report([("jars", "{:g} is not a figure in the person's income answer. The income comes only from that answer.".format(income), "--income")], [],
-                         "If the person gave a new figure, save it as the income answer first, then run jars again. Nothing was saved.")
-    if run and a.gross == "yes" and mt.numbers(said[1]) and tax not in mt.numbers(said[1]):
-        return mt.report([("jars", "{} is not the tax share in the person's answer.".format("Unknown" if tax is None else "{:g} percent".format(tax)), "--tax-pct")], [],
-                         "Run jars again with the share the person gave, as --tax-pct. Nothing was saved.")
-    j = split_jars(income, a.gross == "yes", tax, a.give)
-    if min(x["amount"] for x in j["jars"]) < 1:  # a page never shows a zero
-        return mt.usage("{} is too little to split into six jars in whole dollars: a jar would hold nothing.".format("This income" if j["income"] else "An income of zero"),
-                        "Say so plainly, and ask whether there is a larger figure to split, such as a month in place of one day. If not, set the jars down for another day.")
-    print("Income: {} ({} tax)".format(j["income"], "before" if j["gross"] else "after"))
-    if income != j["income"]:
-        print("Cents are left off: the jars are in whole dollars. Say so when you show the numbers.")
-    if j["gross"] and tax is None:
-        print("Tax: the person does not know their share, so nothing is set aside here and the split is on the full figure.")
-        print("Say this, and put it on the page beside the jars: " + mt.TAX_ASK[0])
-    elif j["gross"]:
-        print("Tax jar ({:g} percent, set aside first): {}".format(tax, j["tax"]))
-        print("To split: {}".format(j["to_split"]))
-        if tax < 20:
-            print("The tax share is the person's own figure. His guideline names 20 percent as the least: say that once, as his guideline, and that an accountant sets the real figure. Do not press.")
-    for jar in j["jars"]:
-        print("{} ({} percent): {}".format(jar["name"], jar["percent"], jar["amount"]))
-    print("The percentages are T. Harv Eker's guideline. The dollar amounts come from the income figure you gave.")
-    print(mt.S7)
-    if run:
-        if run.get("jars") != j:  # new amounts: the draft is reviewed again
-            run.update(jars=j, draft_review=False)
-            write(a.run, run)
-        print("Saved in the run. These are the only jar amounts the page may show.")
-    print("NEXT: Say the sentence about advice before you show the numbers. The tax share is for an accountant to set.")
-    return 0
+    return mm.cmd_jars(a, load, write)
+
+
+def cmd_import(a):
+    return mm.cmd_import(a, cmd_start, cmd_save, load)
 
 
 def main(argv):
@@ -1143,6 +1065,7 @@ def main(argv):
     for name in ("check", "credits", "finish"):
         sub.add_parser(name, add_help=False).add_argument("--run", required=True)
     sub.choices["credits"].add_argument("--short", action="store_true")
+    sub.choices["credits"].add_argument("--full", action="store_true")
     p = sub.add_parser("reading", add_help=False)
     p.add_argument("--run", required=True)
     p.add_argument("--reading", required=True, choices=mt.READINGS)
@@ -1161,6 +1084,12 @@ def main(argv):
     p.add_argument("--out", required=True)
     sub.add_parser("list", add_help=False).add_argument("--dir", required=True)
     sub.add_parser("year", add_help=False).add_argument("--date", required=True)
+    p = sub.add_parser("import", add_help=False)
+    p.add_argument("--dir", required=True)
+    p.add_argument("--block-file", required=True)
+    p.add_argument("--date", required=True)
+    p.add_argument("--year", type=int)
+    p.add_argument("--lang", choices=("en", "es"))
     p = sub.add_parser("jars", add_help=False)
     p.add_argument("--income")
     p.add_argument("--gross", required=True, choices=("yes", "no"))
@@ -1172,7 +1101,7 @@ def main(argv):
         if not a.cmd:
             raise SystemExit
         cmd = {"start": cmd_start, "save": cmd_save, "check": cmd_check, "credits": cmd_credits, "list": cmd_list, "year": cmd_year, "jars": cmd_jars,
-               "reading": cmd_reading, "draft-review": cmd_draft_review, "page": cmd_page, "page-json": cmd_page_json, "finish": cmd_finish}[a.cmd]
+               "reading": cmd_reading, "draft-review": cmd_draft_review, "page": cmd_page, "page-json": cmd_page_json, "finish": cmd_finish, "import": cmd_import}[a.cmd]
         if a.cmd in ("save", "reading", "draft-review", "finish", "jars") and getattr(a, "run", None):
             with mg.locked(a.run):  # one writer at a time, so two sessions on one plan never lose an answer
                 return cmd(a)
@@ -1188,7 +1117,7 @@ def main(argv):
         return mt.trouble(err, "Check that the run file or answers file named in the command is there and is the one this tool wrote, then run it again.")
     except (SystemExit, ValueError) as err:
         return mt.usage("That command was not understood{}.".format("" if isinstance(err, SystemExit) else ": " + str(err)),
-                        "Run: python3 mentor_run.py start, save, reading, draft-review, check, finish, page, credits, list, year, jars or version. Dates are written 2027-01-04.")
+                        "Run: python3 mentor_run.py start, save, reading, draft-review, check, finish, page-json, page, import, credits, list, year, jars or version. Dates are written 2027-01-04.")
 
 
 if __name__ == "__main__":

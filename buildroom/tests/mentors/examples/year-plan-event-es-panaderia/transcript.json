@@ -19,7 +19,7 @@
   {
    "n": 1,
    "key": "wins",
-   "question": "¿Qué es una cosa que te salió bien el año pasado?",
+   "question": "Dime una cosa que te salió bien el año pasado.",
    "answer": "Abrí los domingos desde agosto y el pan dulce se acaba antes de las 11.",
    "save": {
     "wins": [
@@ -30,7 +30,7 @@
   {
    "n": 2,
    "key": "qualities",
-   "question": "¿Cuáles son dos cualidades tuyas que más te gusta mostrar?",
+   "question": "¿Qué dos cualidades tuyas son las que más te gusta mostrar?",
    "answer": "Soy constante y generosa.",
    "save": {
     "qualities": "Soy constante y generosa."
@@ -39,7 +39,7 @@
   {
    "n": 3,
    "key": "expression",
-   "question": "¿Cómo te gusta más usarlas con otras personas?",
+   "question": "¿Cómo te gusta usarlas con los demás?",
    "answer": "Enseñando a mis dos ayudantes a hacer la masa madre sin prisa, y regalando el pan del día anterior a la parroquia.",
    "save": {
     "expression": "Enseñando a mis dos ayudantes a hacer la masa madre sin prisa, y regalando el pan del día anterior a la parroquia."
@@ -57,7 +57,7 @@
   {
    "n": 5,
    "key": "obstacle",
-   "question": "¿Qué es lo más grande que se interpone entre tú y esa meta?",
+   "question": "¿Cuál es el obstáculo más grande entre tú y esa meta?",
    "answer": "Me da pena ofrecer mi pan y que me digan que no.",
    "save": {
     "obstacle": "Me da pena ofrecer mi pan y que me digan que no."
@@ -120,7 +120,7 @@
   {
    "n": 11,
    "key": "review_slot",
-   "question": "¿Qué día y a qué hora vas a repasar la semana?",
+   "question": "¿Qué día y a qué hora vas a repasar tu semana?",
    "answer": "El domingo a las 4 de la tarde, después de cerrar.",
    "save": {
     "review_slot": "El domingo a las 4 de la tarde, después de cerrar"

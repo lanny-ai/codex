@@ -136,13 +136,49 @@
     "where": "first_step",
     "words": "Tape a card with my declaration to the inside of the till drawer",
     "answer": "no",
-    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    },
    {
     "where": "if_then",
     "words": "If I have cashed out the till, then I will open the credit union app before I touch the proofing baskets.",
     "answer": "no",
-    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "Sunday, January 10 / The card is in the drawer, and Inez has seen it",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "daily_practice",
+    "words": "After I cash out the till, I split the day's takings into my jars on the Harbor Credit Union app. / I give every dollar from the bakery a job. / Whatever the till took that day. On a closed day, five dollars from my own pocket.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "trigger_time",
+    "words": "Right after I cash out the till, before I wash the proofing baskets.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "start_date",
+    "words": "Monday, January 11",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "fallback_rule",
+    "words": "Say the declaration once and move one dollar to the tax pocket.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "By closing I am tired, and I will tell myself the split can wait for the morning bake.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    }
   ]
  }

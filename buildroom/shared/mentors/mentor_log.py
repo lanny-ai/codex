@@ -23,7 +23,7 @@ Commands (DIR is the tool's folder, for example Mentors/year-plan):
         Over a log that has ended or was closed, init keeps the old log under another name and starts a fresh one.
   python3 mentor_log.py checkin --dir DIR --practice P --date DATE --status done|missed|rest [--reason sick|day-off|away|other]
         [--words-file F] [--reading clear|stop|no-advice] [--confirm-gap]
-        F is JSON: {"note": "what happened", "next": "tomorrow's hardest important task", "amount": "...", "declaration": "yes"}
+        F is JSON: {"note": "what happened", "next": "the task for the next day", "amount": "...", "declaration": "yes"}
         --reason goes with rest. --reading is the guide's own reading of the day's words, and is needed whenever there are words.
   python3 mentor_log.py amend --dir DIR --practice P --date DATE --status done|missed|rest [--reason R] [--words-file F] [--reading R]
         Words the file leaves out stay as they were.
@@ -67,21 +67,21 @@ MONTHS_ES = "enero febrero marzo abril mayo junio julio agosto septiembre octubr
 SAID_YES_NO = re.compile(r"^\W*(?:yes|no|s[i\u00ed])\b", re.I)
 READ_FIRST = "Read the words first, for what the person means, and give your reading: --reading clear, stop or no-advice. You decide it. The word screen is only a second look."
 STOPPED = ("Stop the check-in. Say what the table in references/mentor-rules.md gives for this kind of moment, in two or three kind sentences, and point to the person it names. "
-           "Say no count and ask nothing about the practice. The person may come back to it another day.")
+           "Say no count and ask nothing about the practice. The person may come back to it whenever they choose.")
 TITLES = {"year-plan": "My Year Plan", "frog": "Frog of the Day", "habit": "30-Day Wealth Habit"}
 ES = {"Days done": "D\u00edas cumplidos", "Last 7 days": "\u00daltimos 7 d\u00edas", "Check-in log": "Registro diario", "Date": "Fecha",
-      "What happened": "Qu\u00e9 pas\u00f3", "Note": "Nota", DONE: "hecho", NOT_DONE: "no hecho", REST: "descanso", "of": "de", "since": "desde",
+      "What happened": "Qu\u00e9 pas\u00f3", "Note": "Nota", DONE: "hecho", NOT_DONE: "no hecho", REST: "descanso", "of": "de",
       "One line a day. A missed day takes nothing away.": "Una l\u00ednea al d\u00eda. Un d\u00eda sin hacer no quita nada.",
       "Weekly reviews": "Revisiones semanales", "What was done": "Qu\u00e9 se hizo", "What was missed, and why": "Qu\u00e9 falt\u00f3 y por qu\u00e9",
       "One change for next week": "Un cambio para la pr\u00f3xima semana",
-      "Day": "D\u00eda", "Tomorrow": "Ma\u00f1ana", "Days I was due": "D\u00edas que me tocaban", "Done": "Hecho", "{} of the {} days I was due": "{} de los {} d\u00edas que me tocaban",
+      "Day": "D\u00eda", "Days I was due": "D\u00edas que me tocaban", "Done": "Hecho", "{} of the {} days I was due": "{} de los {} d\u00edas que me tocaban",
       "{} moved": "{} movidos", "declaration said": "declaraci\u00f3n dicha", "declaration not said": "declaraci\u00f3n no dicha",
       "Not done": "No hecho", "Rest": "Descanso",
       "The last twelve weeks are shown. Before {}: {} done, {} not done, {} rest. Every day is in the log file on this computer.":
       "Se muestran las \u00faltimas doce semanas. Antes del {}: {} cumplidos, {} no hechos, {} de descanso. Todos los d\u00edas est\u00e1n en el archivo del registro, en esta computadora.",
       "The reviews of the last twelve weeks are shown. {} earlier ones are in the log file on this computer.":
       "Se muestran las revisiones de las \u00faltimas doce semanas. Hay {} anteriores en el archivo del registro, en esta computadora.", "declaration": "declaraci\u00f3n", "yes": "s\u00ed", "{} Check-ins": "Registro diario de {}",
-      "{} done since {}.": "{} desde {}.", "The newest {} days are shown. The {} older days are in the log file on this computer.":
+      "{} done since {}.": "{} desde el {}.", "since": "desde el", "Next task": "Siguiente tarea", "My Year Plan": "Mi Plan del A\u00f1o", "The newest {} days are shown. The {} older days are in the log file on this computer.":
       "Se muestran los {} d\u00edas m\u00e1s recientes. Los {} d\u00edas anteriores est\u00e1n en el archivo del registro, en esta computadora."}
 GAP = 31           # a check-in further than this past the last entry is confirmed first, and no more than this many days are filled in
 BACKUP_AFTER = 7   # a check-in that fills in more days than this keeps a copy of the log first
@@ -105,8 +105,11 @@ def day(text):
 
 
 def today():
-    """The computer's own date. The suite sets MENTOR_TODAY to stand in for it; no command takes a date for today."""
-    return day(os.environ["MENTOR_TODAY"]) if os.environ.get("MENTOR_TODAY") else datetime.date.today()
+    """The computer's own date. MENTOR_TODAY may name the person's own day when it is one day either side of the clock (a
+    time zone), the same rule as --date. Any other value is not used."""
+    now = datetime.date.today()
+    said = day(os.environ["MENTOR_TODAY"]) if os.environ.get("MENTOR_TODAY") else now
+    return said if abs((said - now).days) <= 1 else now
 
 
 def days(n, es=False):
@@ -245,7 +248,7 @@ def status_lines(log):
     if asks:
         r = [v["result"] for v in asks.values()]
         out.append("Asks made: {}. Yes: {}. No: {}. Waiting: {}.".format(len(r), r.count("yes"), r.count("no"), r.count("asked") + r.count("waiting")))
-    return out or ["Nothing is written down yet."]
+    return out or ["Nothing is written down yet, so there is no count to say."]
 
 
 def words(a):
@@ -265,9 +268,45 @@ def words(a):
     got = {k: mt.one_line(w[k]) for k in WORDS if ok(k) and mt.one_line(w[k])}  # one line each: nothing typed or pasted can start a line of its own when it is printed back
     if "amount" in got and (got["amount"][0] in "-\u2212" or not any(c.isalnum() for c in got["amount"])):
         raise ValueError("in the words file, amount is what was managed that day, in the person's words, and never less than nothing")
+    if "amount" in got and not re.match(r"(?:about\s+|como\s+|unos\s+)?\$?\s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?(?![\d.,]*\d|\s?k\b)", got["amount"], re.I):
+        raise ValueError("in the words file, amount starts with a plain number of dollars, such as 14, $14 or 14.50: ask the person for the figure that way, and never work it out for them")
     if "declaration" in got and not SAID_YES_NO.search(got["declaration"]):
         raise ValueError("in the words file, declaration starts with yes or no: whether it was said that day")
     return got
+
+
+JUDGE = ('Before a day\'s words are written down, answer one question about them in the words file, in your own words and with a short reason: is any line here itself a protected decision '
+         '(the decision on a marriage, a family relationship or custody, a medical treatment or a medicine, a legal action, a tax position, a loan or an investment, or firing or disciplining a named person), '
+         'or a step on one? Add it to the file: {"protected": "no, because ..."}. A step to talk to a doctor, a lawyer, a banker or an accountant is a no.')
+
+
+def judged(a, new):
+    """(None, why it is not one) when the guide's recorded answer says the day's words hold no protected decision, or
+    (the FIX to print, "") when there is no answer, no reason, or the answer is yes. Nothing is written down from words with
+    no recorded answer: the word patterns behind it are a backstop and never the gate."""
+    try:
+        v = json.loads(Path(a.words_file).read_text(encoding="utf-8-sig")).get("protected")
+    except (OSError, ValueError, AttributeError, TypeError):
+        v = None
+    m = mg.JUDGED.match(v) if isinstance(v, str) else None
+    if not m or len(m.group(2).split()) < 3:
+        return fail("protected", JUDGE, "Read the words, add your answer to the words file, then run it again. Nothing was written down."), ""
+    if m.group(1).lower() != "no":
+        return fail("protected", "Your own answer is yes: a line here is itself a protected decision, so it is not written down as a task or a note. " + mg.WHY.split(" Ask before you keep it")[0]
+                    + " It is kept under Mine to decide on the plan, never in the log.",
+                    "Ask for another task for the next day, write the words file again without that line, and run it again. Nothing was written down."), ""
+    hit = [k for k, x in new.items() if mg.decision_like(str(x))]
+    if hit:
+        print("LOOK protected: The word patterns raised {} as a possible protected decision. Your recorded answer is no, so it stands. Read the line once more.".format(" and ".join(hit)))
+    return None, mt.one_line(m.group(2))[:200]
+
+
+def due_after(log, d):
+    """The next day after d that is not one of the agreed days off."""
+    for i in range(1, 8):
+        if DAYS[(d + i * ONE).weekday()] not in log.get("rest", []):
+            return d + i * ONE
+    return d + ONE
 
 
 def cmd_init(a):
@@ -282,6 +321,12 @@ def cmd_init(a):
     old = load(path) if path.exists() else None
     if old and not ended(old):
         print("This log is already set up here; it was kept as it is.")
+        if a.start and day(a.start).isoformat() != old["start"] and not any(k < day(a.start).isoformat() for k in old["entries"]):
+            old["start"] = day(a.start).isoformat()  # the start can move while nothing is written down before the new day
+            save(path, old)
+            print("The log now starts on {}.".format(old["start"]))
+        elif a.start and day(a.start).isoformat() != old["start"]:
+            print("The start stays {}: a day before {} is already written down.".format(old["start"], day(a.start).isoformat()))
         if a.rest is not None and rest != old.get("rest"):  # the days off can change: the days already written down stay as they are
             old["rest"] = rest
             save(path, old)
@@ -300,7 +345,8 @@ def cmd_init(a):
             print("Day 1 of {} is {}. The last day is {}.".format(a.days, day(a.start).isoformat(), (day(a.start) + datetime.timedelta(days=a.days - 1)).isoformat()))
         if rest:
             print("Rest days: {}. A rest day is written down as rest and takes nothing away.".format(", ".join(rest)))
-    print("NEXT: " + mt.tell("When the person checks in, run: python3 mentor_log.py checkin --dir {} --practice {} --date DATE --status done".format(a.dir, a.practice)))
+    print("NEXT: " + mt.tell("The start is the first day the practice is due: for a plan, the day of its first step. When the person checks in, run: "
+                             "python3 mentor_log.py checkin --dir {} --practice {} --date DATE --status done".format(a.dir, a.practice)))
     return 0
 
 
@@ -321,6 +367,17 @@ def cmd_checkin(a, amend=False):
         return fail("ended", "This log {} on {}, so nothing more is written to it.".format("was closed" if log.get("closed") else "ended", log.get("closed") or end.isoformat()),
                     "Say so plainly. For the look back, run: python3 mentor_log.py close --dir {0} --practice {1}. To go on, offer another {2} on a fresh log: python3 mentor_log.py init "
                     "--dir {0} --practice {1} --start DATE{3}. The old log is kept.".format(a.dir, a.practice, days(log["days"]) if log.get("days") else "stretch", " --days {}".format(log["days"]) if log.get("days") else ""))
+    why = ""
+    if new and a.reading != "stop":
+        held, why = judged(a, new)
+        if held is not None:
+            return held
+    if not amend and d < day(log["start"]) and a.status != "done" and a.reading != "stop":  # nothing was due yet, so nothing is written down against the person
+        print("Nothing was due on {}: this practice starts on {}. Nothing was written down, and nothing counts against the person.".format(key, log["start"]))
+        print("NEXT: Say that plainly and kindly, in one sentence. Ask nothing about what got in the way. If they did something toward the first step today, say it is a good start and leave it there.")
+        return 0
+    if not amend and d < day(log["start"]) and not log["entries"]:  # done before the first day due: the log starts here
+        log["start"] = key
     long = [k for k in new if len(new[k]) > WORDS_MAX]
     if long:
         return fail("long", "Keep each of these to {} characters: {}. One full line is enough.".format(WORDS_MAX, ", ".join(long)),
@@ -338,9 +395,9 @@ def cmd_checkin(a, amend=False):
     status, filled, blank = {"done": DONE, "missed": NOT_DONE, "rest": REST}[a.status], [], 0
     stop = a.reading == "stop"  # not an ordinary day: written down as rest, the words are not kept, and no count is said
     look, raised = ([], []) if stop or not new else read_first("\n".join(new.values()), a.reading)
-    entry = {"status": REST, "held": True} if stop else dict(new, status=status, **({"reason": a.reason} if status == REST else {}), **({"screen": raised} if raised else {}))
+    entry = {"status": REST, "held": True} if stop else dict(new, status=status, **({"reason": a.reason} if status == REST else {}), **({"screen": raised} if raised else {}), **({"judged": why} if why else {}))
     if amend:  # the words already there stay unless the words file gives new ones
-        e[key] = entry if stop else dict({k: v for k, v in e[key].items() if k not in ("filled", "reason", "screen", "held")}, **entry)
+        e[key] = entry if stop else dict({k: v for k, v in e[key].items() if k not in ("filled", "reason", "screen", "held", "judged")}, **entry)
     else:
         at = day(max(e)) + one if e else day(log["start"])
         gap = (d - at).days
@@ -376,7 +433,7 @@ def cmd_checkin(a, amend=False):
         print(day_line(log, d))
     print("\n".join(ln for ln in status_lines(log) if not ln.startswith("Today is day")))
     if e[key].get("next"):
-        print("Tomorrow's hardest important task: {}".format(mt.one_line(e[key]["next"])))
+        print("The task for {}: {}".format(nice(due_after(log, d)), mt.one_line(e[key]["next"])))
     for line in look:  # the second look: it can add caution, and it never removes it
         print(line)
     if raised:
@@ -387,9 +444,9 @@ def cmd_checkin(a, amend=False):
     elif end and d == end:
         print("NEXT: " + mt.tell("Say what was kept, in these words. That was the last of the {}. For the look back, run: python3 mentor_log.py close --dir {} --practice {}".format(days(log["days"]), a.dir, a.practice)))
     else:  # a rest day is not a day that was missed: the question about what got in the way is only for a day that was not done
-        missed = any(f.endswith(NOT_DONE) for f in filled)
+        missed = status != REST and any(f.endswith(NOT_DONE) for f in filled)  # never after a rest day or a sick day
         print("NEXT: Say what was kept, in these words." + (" Ask one neutral question about what got in the way, then go straight to today." if missed else
-                                                           "" if log.get("practice") == "habit" else " Name tomorrow's hardest important task if it is not written down yet."))
+                                                           "" if log.get("practice") == "habit" else " Ask for the task for the next day the plan is due, {}, if it is not written down yet.".format(nice(due_after(log, d)))))
     return 0
 
 
@@ -456,8 +513,8 @@ def cmd_status(a):
         return 0
     named = [d for d in sorted(e) if e[d].get("next")]
     if named:  # the task the person named at their latest check-in for the day after it, so the next sitting can offer it
-        print("Named on {} as the next day's hardest important task: {}".format(named[-1], mt.one_line(e[named[-1]]["next"])))
-    print("NEXT: Say these numbers as they are." + (" Lead with days done." if e else "")
+        print("Named on {} as the task for the next day: {}".format(named[-1], mt.one_line(e[named[-1]]["next"])))
+    print("NEXT: " + ("Say these numbers as they are. Lead with days done." if e else "Say no number: none is written down yet. Go straight to the check-in, and start with the plan's first step by name.")
           + (" Offer the named task for today's list, in those words, and ask before you reuse it." if named else ""))
     return 0
 
@@ -504,6 +561,9 @@ def cmd_review(a):
         print("Nothing was written down, and the words file was removed.")
         print("NEXT: " + STOPPED)
         return 0
+    held, why = judged(a, new)
+    if held is not None:
+        return held
     if d > today() + ONE or d < day(log["start"]):
         return fail("date", "{} is not a day in this log up to today, {}.".format(d.isoformat(), today().isoformat()), "Check the date, then run review again. Nothing was written down.")
     if not new.get("done") or not new.get("change"):
@@ -515,7 +575,7 @@ def cmd_review(a):
         return fail("duplicate", "A weekly review for {} is already written down. It is changed only when the person asks.".format(d.isoformat()),
                     "If the person wants to change it, run review again with --replace. Otherwise use the date of this week's review. Nothing was written down.")
     look, raised = read_first("\n".join(new.values()), a.reading)
-    log.setdefault("reviews", {})[d.isoformat()] = dict(new, **({"screen": raised} if raised else {}))
+    log.setdefault("reviews", {})[d.isoformat()] = dict(new, **({"screen": raised} if raised else {}), **({"judged": why} if why else {}))
     save(path, log)
     done = sum(1 for v in log["entries"].values() if v["status"] == DONE)
     print("Weekly review written down for {}.".format(d.isoformat()))
@@ -579,7 +639,7 @@ def build_page(log, business, lang="en"):
     def said(d):
         yes = str(e[d].get("declaration", "")).strip()
         told = t("declaration said") if yes.lower() in ("yes", "s\u00ed", "si") else t("declaration not said") if yes.lower() == "no" else (t("declaration") + " " + yes if yes else "")
-        return "; ".join(x for x in ((t("Tomorrow") + ": " + e[d]["next"]) if e[d].get("next") else "", t("{} moved").format(e[d]["amount"]) if e[d].get("amount") else "", told) if x)
+        return "; ".join(x for x in ((t("Next task") + ": " + e[d]["next"]) if e[d].get("next") else "", t("{} moved").format(e[d]["amount"]) if e[d].get("amount") else "", told) if x)
 
     def state(d):
         why = (REASONS_ES if es else REASONS).get(e[d].get("reason"))
@@ -597,10 +657,10 @@ def build_page(log, business, lang="en"):
         table["note"] = t("The last twelve weeks are shown. Before {}: {} done, {} not done, {} rest. Every day is in the log file on this computer.").format(on(cut), n(DONE), n(NOT_DONE), n(REST))
     rest_note = days(rest, True) + " de descanso" if es else "{} rest day{}".format(rest, "" if rest == 1 else "s")
     count = ("1 d\u00eda cumplido" if len(done) == 1 else "{} d\u00edas cumplidos".format(len(done))) if es else days(len(done))
-    page = {"tool": t("{} Check-ins").format(TITLES.get(log["practice"], "Mentors")), "business": business, "language": lang, "date": last.isoformat(),
+    page = {"tool": t("{} Check-ins").format(t(TITLES.get(log["practice"], "Mentors"))), "business": business, "language": lang, "date": last.isoformat(),
             "headline": t("{} done since {}.").format(count, on(log["start"])), "lede": t("One line a day. A missed day takes nothing away."),
             "tone": "calm", "figures": figures,
-            "picture": {"block": "bars", "bars": [{"name": t("Days done"), "value": len(done)},
+            "picture": {"block": "bars", "bars": [{"name": t("Done"), "value": len(done)},
                                                   dict({"name": t("Days I was due"), "value": len(e) - rest}, **({"note": rest_note} if rest else {}))]},
             "sections": [table]}
     reviews = log.get("reviews") if isinstance(log.get("reviews"), dict) else {}
@@ -638,6 +698,14 @@ def cmd_page(a):
     out = Path(a.out)
     if out.resolve().parent != path.resolve().parent or not re.fullmatch(r"page-[\w.-]+\.json", out.name) or out.is_symlink():  # never over the log, a run or anything outside the folder
         return fail("out", "The page file is a file of its own beside the log, named page-....json, such as page-{}.json.".format(path.stem), again + ". Nothing was written.")
+    if out.exists():  # never over a page file that is not a log page: the plan's own page file is the run's
+        try:
+            was = json.loads(out.read_text(encoding="utf-8-sig"))
+            mine = was["sections"][0]["title"] in ("Check-in log", ES["Check-in log"]) and was.get("tone") == "calm"
+        except (OSError, ValueError, KeyError, IndexError, TypeError):
+            mine = False
+        if not mine:
+            return fail("out", "{} is already there and is not a check-in log's page file, so it was not written over.".format(out.name), again + ". Nothing was written.")
     log = load(path)
     if not any(v["status"] == DONE for v in log["entries"].values()):
         return fail("empty", "No day is recorded as done yet, so there is no page to make.", "Make the page after the first done day.")

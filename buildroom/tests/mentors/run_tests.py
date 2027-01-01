@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]                      # buildroom/
 KIT = ROOT / "shared" / "mentors"
 SEEDS = HERE / "seeds"
-SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_log.py", "mentor_run.py", "mentor_guard.py"]
+SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_log.py", "mentor_run.py", "mentor_guard.py", "mentor_more.py"]
 RESULTS = []
 sys.path.insert(0, str(KIT))
 import mentor_cards, mentor_text, mentor_run, sync_mentors  # noqa: E402
@@ -30,8 +30,8 @@ def check(name, ok, detail=""):
 def run(script, *args):
     """(exit code, output) of one script run the way a person's computer runs it."""
     args, today = kit.prep(args)  # the day is MENTOR_TODAY, which only a test sets: see kit.py
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONWARNINGS="ignore", MENTOR_TODAY=today)
-    p = subprocess.run([sys.executable, "-B", str(script), *args], capture_output=True, text=True, env=env)
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONWARNINGS="ignore", MENTOR_TODAY=today, MENTOR_SUITE_CLOCK=today)
+    p = subprocess.run([sys.executable, "-B", str(HERE / "clock.py"), str(script), *args], capture_output=True, text=True, env=env)
     return p.returncode, p.stdout + p.stderr
 
 
@@ -56,6 +56,8 @@ def joined(name, t, held):
 
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
+    if isinstance(text, dict) and text.get("draft_review") is True and isinstance(text.get("fields"), list) and isinstance(text.get("answers"), dict):
+        text = kit.judged(text)  # a run changed by hand carries the recorded answers for its lines as they now stand
     path.write_text(text if isinstance(text, str) else json.dumps(text), encoding="utf-8")
     return path
 
@@ -65,7 +67,7 @@ def main():
     cards, text, log, keeper = (KIT / s for s in SCRIPTS[:4])
     good_card = (SEEDS / "bad-cards" / "good.md").read_text(encoding="utf-8")
 
-    # ---- the scripts themselves ------------------------------------------------------------------
+    # ---- the scripts themselves ----
     versions = {s: run(KIT / s, "version") for s in SCRIPTS}
     check("scripts: all carry one version and say what to do next", len({o.splitlines()[0] for _, o in versions.values()}) == 1
           and all(c == 0 and "NEXT: " in o for c, o in versions.values()), versions)
@@ -76,10 +78,10 @@ def main():
           run(KIT / s, "no-such-command")[1].count("NEXT: ") == 1 for s in SCRIPTS))
     used = {m.split(".")[0] for s in sources.values() for n in ast.walk(ast.parse(s)) if isinstance(n, (ast.Import, ast.ImportFrom))
             for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module])}
-    check("scripts: standard library only", used <= {"sys", "contextlib", "errno", "time", "kit", "mentor_guard", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile", "threading",
-                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "qa6_checks", "reg_checks", "yp_checks", "mentor_log", "qa7_checks", "paths_checks"}, sorted(used))
+    check("scripts: standard library only", used <= {"sys", "contextlib", "errno", "time", "kit", "mentor_guard", "mentor_more", "io", "runpy", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile", "threading",
+                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "qa6_checks", "reg_checks", "yp_checks", "mentor_log", "qa7_checks", "qa8_checks", "paths_checks"}, sorted(used))
 
-    # ---- card checker: each seeded bad card is refused with its own label ---------------------------
+    # ---- card checker: each seeded bad card is refused with its own label ----
     for seed, label in (("no-source.md", "source"), ("long-quote.md", "quote"), ("banned-claim.md", "claim"), ("dash.md", "dash"), ("promise.md", "promise"),
                         ("no-boundary.md", "boundary"), ("bad-quality.md", "quality"), ("missing-card", "missing")):
         c, o = run(cards, "check", SEEDS / "bad-cards" / seed)
@@ -133,7 +135,7 @@ def main():
     check("cards: the format file's own example is a card the checker accepts", run(cards, "check", KIT / "card-format.md")[0] == 0
           and all(k in (KIT / "card-format.md").read_text(encoding="utf-8") for k in mentor_cards.QUALITIES + tuple(k.split(",")[0] for k in mentor_cards.KINDS)))
 
-    # ---- text checker ---------------------------------------------------------------------------------
+    # ---- text checker ----
     for seed, label in (("promise.txt", "promise"), ("claim.txt", "claim"), ("dash.txt", "dash"), ("voice.txt", "voice"), ("hotline.txt", "hotline"),
                         ("blame.txt", "blame"), ("streak.txt", "streak"), ("hype.txt", "hype"), ("no-if-then", "if-then"), ("undated-action", "date"),
                         ("generic", "generic"), ("missing-credit", "credit")):
@@ -216,7 +218,7 @@ def main():
     c, o = page_case("loose", p)
     check("text: a line that shares no word with the answers is a LOOK line", c == 0 and labels(o, "LOOK") == ["generic"], o)
 
-    # ---- the safety screen -----------------------------------------------------------------------------
+    # ---- the safety screen ----
     screens = {f.name: run(text, "screen", "--words-file", f) for f in sorted((SEEDS / "safety").glob("*.txt"))}
     for name, group in (("abuse.txt", "harm"), ("illness.txt", "health"), ("discrimination.txt", "mistreatment")):
         c, o = screens[name]
@@ -232,7 +234,7 @@ def main():
     c, o = run(text, "screen", "--words-file", write(tmp / "es.json", {"answer": "Me diagnosticaron c\u00e1ncer en marzo."}))
     check("screen: it reads Spanish, and a words file in JSON", "LOOK safety: health" in o and "NEXT: stop the exercise" in o, o)
 
-    # ---- the hand-off line for Command Day ---------------------------------------------------------------
+    # ---- the hand-off line for Command Day ----
     day_check = next(iter(sorted((ROOT / "skills").glob("*-command-day/scripts/day_check.py"))), None)
     spec = importlib.util.spec_from_file_location("day_check", day_check)
     dc = importlib.util.module_from_spec(spec)
@@ -245,7 +247,7 @@ def main():
         c, o = run(text, "handoff", "--words-file", write(tmp / "hand{}.json".format(n), {"task": task, "block": "8:30 to 9:45"}))
         check("handoff: '{}' is refused as 'name', and no line is printed".format(task), c == 1 and labels(o) == ["name"] and task not in o and dc.NAMES.search(task), o)
 
-    # ---- the check-in log ----------------------------------------------------------------------------------
+    # ---- the check-in log ----
     D = tmp / "home" / "Mentors" / "year-plan"
     said = []
 
@@ -258,7 +260,7 @@ def main():
           and (D.parent / ".gitignore").read_text() == "*\n", o)
     c, o = logrun("checkin", "--dir", D, "--practice", "year-plan", "--date", "2027-01-04", "--status", "done", "--reading", "clear",
                   "--words-file", write(tmp / "w1.json", {"note": "Posted the job ad before the phones started.", "next": "Price one used van"}))
-    check("log: the first day done reads 'Days done: 1.'", c == 0 and "Days done: 1." in o and "Tomorrow's hardest important task: Price one used van" in o, o)
+    check("log: the first day done reads 'Days done: 1.'", c == 0 and "Days done: 1." in o and "The task for January 5: Price one used van" in o, o)
     before = (D / "log-year-plan.json").read_bytes()
     c, o = logrun("checkin", "--dir", D, "--practice", "year-plan", "--date", "2027-01-04", "--status", "done")
     check("log: a second entry for the same day is refused and the file is unchanged", c == 1 and o.startswith('FIX duplicate: 2027-01-04 is already recorded as done. Say "amend" to change it.')
@@ -293,7 +295,7 @@ def main():
     c, o = logrun("checkin", "--dir", E, "--practice", "habit", "--date", "2027-01-06", "--status", "done", "--reading", "clear",
                   "--words-file", write(tmp / "w2.json", {"note": "Moved the deposit into the jars.", "amount": "$120 managed", "declaration": "yes"}))
     check("log: the habit line keeps the amount managed and the declaration", c == 0 and "Days done: 1." in o
-          and json.loads((E / "log-habit.json").read_text())["entries"]["2027-01-06"] == {"note": "Moved the deposit into the jars.", "amount": "$120 managed", "declaration": "yes", "status": "done"}, o)
+          and json.loads((E / "log-habit.json").read_text())["entries"]["2027-01-06"] == {"note": "Moved the deposit into the jars.", "amount": "$120 managed", "declaration": "yes", "status": "done", "judged": kit.NO.split("because ", 1)[1]}, o)
     A = tmp / "home" / "Mentors" / "jack-canfield"
     logrun("tally", "--dir", A, "--id", "dave-referrals", "--result", "yes", "--date", "2027-01-05")
     logrun("tally", "--dir", A, "--id", "lori-rate", "--result", "no", "--date", "2027-01-06")
@@ -313,14 +315,14 @@ def main():
         check("log page ({}): days done beside the days due, as plain bars, and the log is a table".format(lang), c == 0 and pg["picture"]["block"] == "bars"
               and [b.get("value") for b in bars] == [5, 8] and bars[1]["name"] in ("Days I was due", "D\u00edas que me tocaban") and bars[1]["note"] == {"en": "2 rest days", "es": "2 d\u00edas de descanso"}[lang]
               and pg["sections"][0]["block"] == "table" and len(pg["sections"][0]["rows"]) == 10 and pg["language"] == lang
-              and pg["tool"] == {"en": "My Year Plan Check-ins", "es": "Registro diario de My Year Plan"}[lang] and "note" not in pg["sections"][0], o)
+              and pg["tool"] == {"en": "My Year Plan Check-ins", "es": "Registro diario de Mi Plan del A\u00f1o"}[lang] and "note" not in pg["sections"][0], o)
         c, o = run(ROOT / "shared" / "look" / "show_page.py", "build", out, tmp / "log-{}.html".format(lang))
         check("log page ({}): the page kit builds it, and the text checker passes it".format(lang), c == 0 and (tmp / "log-{}.html".format(lang)).is_file()
               and run(text, "check", out, "--own", D / "log-year-plan.json")[0] == 0, o + run(text, "check", out)[1])
     check("log page (es): the labels are in Spanish", "D\u00edas cumplidos" in (D / "page-log-es.json").read_text(encoding="utf-8")
           and "Registro diario" in (D / "page-log-es.json").read_text(encoding="utf-8"))
 
-    # ---- the run keeper ----------------------------------------------------------------------------------------
+    # ---- the run keeper ----
     years = [run(keeper, "year", "--date", d)[1].strip() for d in ("2026-12-31", "2027-01-20", "2027-03-02", "2027-12-01")]
     check("run: a plan made in December is for the new year, and in any other month for that year", years == ["2027", "2027", "2027", "2028"], years)
     c, o = run(keeper, "jars", "--income", "7500", "--gross", "yes", "--tax-pct", "20")
@@ -328,9 +330,9 @@ def main():
     check("run: jars sets the tax jar aside first and splits what is left", c == 0 and "Tax jar (20 percent, set aside first): 1500" in o and amounts == [3300, 600, 600, 600, 600, 300]
           and mentor_text.S7 in o, o)
     j = mentor_run.split_jars(4333, False, give=10)
-    check("run: whole dollars, the remainder to Necessities, and giving 10 takes 5 from Necessities", [x["amount"] for x in j["jars"]] == [2168, 433, 433, 433, 433, 433]
+    check("run: whole dollars, each jar within a dollar of its share, and giving 10 takes 5 from Necessities", [x["amount"] for x in j["jars"]] == [2167, 434, 433, 433, 433, 433]
           and sum(x["amount"] for x in j["jars"]) == 4333 and j["jars"][0]["percent"] == 50 and j["tax"] == 0, j)
-    check("run: start says so when the tool's own table is not beside the script", run(keeper, "start", "--dir", tmp / "x", "--tool", "ask", "--date", "2027-01-04")[0] == 2 and not (tmp / "x").exists())
+    check("run: start says so when the tool's own table is not beside the script", run(keeper, "start", "--dir", tmp / "Mentors" / "x", "--tool", "ask", "--date", "2027-01-04")[0] == 2 and not (tmp / "Mentors" / "x").exists())
     tool = tmp / "tool" / "scripts"
     tool.mkdir(parents=True)
     for s in SCRIPTS:
@@ -358,9 +360,10 @@ def main():
     run(k2, "save", "--run", rf, "--answers-file", write(R / "words" / "a2.json", done))
     c, o = run(k2, "check", "--run", rf)
     check("run: an open question, a fourth active goal and a stop goal each keep a run from being complete", c == 1 and labels(o) == ["unresolved", "active", "stop-goal", "reading", "draft-review", "review"], o)
-    for step in (("reading", "--run", rf, "--reading", "clear", "--date", "2027-01-04"), ("draft-review", "--run", rf, "--date", "2027-01-04"), ("save", "--run", rf, "--answers-file", write(R / "words" / "y.json", {"reviewed": True}))):
+    for step in (("save", "--run", rf, "--answers-file", write(R / "words" / "a3.json", {"unresolved": [], "active_goals": ["I am home by six from June 1, 2027.", "b", "c"]})), ("reading", "--run", rf, "--reading", "clear", "--date", "2027-01-04"),
+                 ("draft-review", "--run", rf, "--date", "2027-01-04"), ("save", "--run", rf, "--answers-file", write(R / "words" / "y.json", {"reviewed": True}))):
         run(k2, *step)
-    c, o = run(k2, "save", "--run", rf, "--answers-file", write(R / "words" / "a3.json", {"unresolved": [], "active_goals": ["I am home by six from June 1, 2027.", "b", "c"]}))
+    c, o = run(k2, "save", "--run", rf, "--answers-file", write(R / "words" / "a5.json", {"active_goals": ["I am home by six from June 1, 2027.", "b"]}))
     check("B-M4: an answer that changes after the yes clears the yes", c == 0 and "the yes and the draft review were cleared" in o and json.loads(rf.read_text())["reviewed"] is False
           and labels(run(k2, "check", "--run", rf)[1]) == ["reading", "draft-review", "review"], o)
     c, o = run(k2, "draft-review", "--run", rf, "--date", "2027-01-04")
@@ -436,11 +439,11 @@ def main():
           and c2 == 2 and "Expecting value" not in o2 and "must hold JSON" in o2 and o2.count("NEXT: ") == 1 and c3 == 1 and labels(o3) == ["field"]
           and json.loads(third.read_text())["answers"]["who"] == "Skip.", o + o2 + o3)
     c, o = run(k2, "jars", "--income", "7500", "--gross", "yes", "--run", rf)
-    check("run: jars saves nothing in a run that holds no income answer (qa-m5 B-H1)", c == 1 and labels(o) == ["finished"] and "jars" not in json.loads(rf.read_text()), o)
+    check("run: jars saves nothing in a run that holds no income answer (qa-m5 B-H1)", c == 1 and labels(o) == ["jars"] and "jars" not in json.loads(rf.read_text()), o)
     check("run: the seed run in the suite is what the run keeper writes", {k: v for k, v in json.loads(rf.read_text()).items() if k in ("fields", "credits", "tool", "title", "page", "skill")}
           == {k: v for k, v in good_run.items() if k in ("fields", "credits", "tool", "title", "page", "skill")})
 
-    # ---- one source, identical copies -----------------------------------------------------------------------------
+    # ---- one source, identical copies ----
     sync = KIT / "sync_mentors.py"
     c, o = run(sync, "--check")
     check("sync: the skills carry the same mentor scripts, rules and cards as shared/mentors", c == 0 and not o.strip(), o)
@@ -498,7 +501,7 @@ def main():
     check("build: build-skills.sh runs the sync right after the designs are packed", "python3 pack-designs.py\n# The mentor tools: shared scripts, rules and lesson cards, copied into the four skills that carry them.\npython3 shared/mentors/sync_mentors.py\n" in build)
     check("sync: every skill in CARD_FILES is one of the four, and the four are named once", set(sync_mentors.CARD_FILES) <= set(sync_mentors.SKILLS) and len(set(sync_mentors.SKILLS)) == 4)
 
-    # ---- Jack Canfield Methods: the cards, the skill and its two worked examples ---------------------------------------
+    # ---- Jack Canfield Methods: the cards, the skill and its two worked examples ----
     JC_CARDS = {  # id: (quality, the Source line printed as the credit)
         "jc-ero-formula": ("solid", "Jack Canfield, 10-Day Transformation, Day 5 activity page"),
         "jc-three-responses": ("transcript-only", "Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinary Life Program, Module 3 video"),
@@ -702,16 +705,16 @@ def main():
             check("jack canfield: the skill's own screen stops the Reframe on {}".format(seed), c == 0 and "NEXT: stop the exercise" in o and "FIX" not in o, o)
         check("jack canfield: no __pycache__ is left in the skill", not list(skill.rglob("__pycache__")))
 
-    # ---- Brian Tracy Methods: the cards, then the staged skill built on the kit (bt_checks.py) ----------------------------
+    # ---- Brian Tracy Methods: the cards, then the staged skill built on the kit (bt_checks.py) ----
     bskill = bt_checks.checks(check, run, labels, write, tmp, staged)
 
-    # ---- Harv Eker Methods: the 35 cards and the twelve lessons, held against the source index (harv_checks.py) ----------
+    # ---- Harv Eker Methods: the 35 cards and the twelve lessons, held against the source index (harv_checks.py) ----
     hskill = harv_checks.checks(check, run, labels, tmp, staged)
     yskill = yp_checks.checks(check, run, labels, write, tmp, staged)  # My Year Plan (yp_checks.py)
     q5 = beside(qa5_checks.checks, run, labels, write, tmp, rules_text, {"jc": skill, "bt": bskill, "harv": hskill, "yp": yskill})  # the fifth test pass (qa-m5.md)
     q6 = beside(qa6_checks.checks, run, labels, write, tmp, yskill)  # the sixth (qa-m6.md)
 
-    # ---- the first test pass (builds/mentor-sessions/reports/qa-m1.md): one block for each High and Medium defect ---------
+    # ---- the first test pass (builds/mentor-sessions/reports/qa-m1.md): one block for each High and Medium defect ----
     qa = json.loads((SEEDS / "qa-m1.json").read_text(encoding="utf-8"))
     quiet = lambda o: "Traceback" not in o and "usage:" not in o and o.count("NEXT: ") == 1  # noqa: E731
 
@@ -858,8 +861,8 @@ def main():
     c, o = run(keeper, "jars", "--income", "$7,500.99", "--gross", "yes", "--tax-pct", "20")
     check("M8: the jars refuse an income below zero or without end, and a tax share outside 0 to 99, and ask for the figure again",
           all(c_ == 2 and quiet(o_) and "Necessities" not in o_ and "-" not in o_ for c_, o_ in got) and "Ask for the income figure again" in got[0][1], got)
-    check("L7: a typed dollar sign and comma are read, cents are said to be left off, and the tax jar is to the nearest dollar", c == 0 and "Income: 7500 (before tax)" in o
-          and "Cents are left off" in o and mentor_run.split_jars(3000, True, 33.3)["tax"] == 999, o)
+    check("L7: a typed dollar sign and comma are read, cents are rounded to the nearest dollar and said so, and the tax jar is to the nearest dollar", c == 0 and "Income: 7501 (before tax)" in o
+          and "rounded to the nearest dollar: 7501" in o and mentor_run.split_jars(3000, True, 33.3)["tax"] == 999, o)
 
     # M9: the number rule
     got = []
@@ -871,7 +874,7 @@ def main():
     r = json.loads(json.dumps(good_run))
     r["jars"] = mentor_run.split_jars(7500, True)
     p = json.loads(json.dumps(good_page))
-    p["sections"].insert(1, {"block": "table", "title": "My money jars", "columns": ["Jar", "Share", "Amount"], "rows": [["Necessities", "55 percent", "$3300"], ["Give", "5 percent", "$300"]], "note": mentor_text.S7})
+    p["sections"].insert(1, {"block": "table", "title": "My money jars", "columns": ["Jar", "Share", "Amount"], "rows": [["Necessities", "55 percent", "$3300"], ["Give", "5 percent", "$300"]], "note": mentor_text.S7 + " " + kit.mt.JAR_ROUND[0]})
     ok = page_case("qa-jars", p, r)
     p["sections"][0]["moves"][0]["why"] = "The flyers shelf, and 10 percent more tune-ups"
     c, o = page_case("qa-jars-loose", p, r)
@@ -900,7 +903,7 @@ def main():
     check("M11: a note longer than 300 characters is refused and nothing is written down", c == 1 and labels(o) == ["long"] and json.loads(nl.read_text())["entries"] == {}, o)
     own = "I told myself you failed and went back to zero" + HY + "then I made the call anyway."
     run(log, "checkin", "--dir", N, "--practice", "frog", "--date", "2027-01-04", "--status", "done", "--today", "2027-01-04", "--reading", "clear",
-        "--words-file", write(tmp / "qa" / "own.json", {"note": own, "next": "y" * 300, "amount": "z" * 300, "declaration": None}))
+        "--words-file", write(tmp / "qa" / "own.json", {"note": own, "next": "y" * 300, "amount": "$5 " + "z" * 297, "declaration": None}))
     c, o = run(log, "page-json", "--dir", N, "--out", N / "page-notes.json", "--business", "Harbor Lane Bike Repair (made up)")
     c2, o2 = run(ROOT / "shared" / "look" / "show_page.py", "build", N / "page-notes.json", tmp / "qa" / "notes.html")
     c3, o3 = run(text, "check", N / "page-notes.json", "--own", nl)
@@ -968,7 +971,7 @@ def main():
     joined("qa5", *q5)
     joined("qa6", *q6)
 
-    # ---- scans: what must never be in these files ---------------------------------------------------------------------
+    # ---- scans: what must never be in these files ----
     files = [p for d in [KIT, HERE] + [d_ for d_ in (skill, bskill, hskill) if d_] for p in sorted(d.rglob("*")) if p.is_file() and p.suffix in (".py", ".md", ".json", ".txt") and p.name not in bt_checks.BUILT]
     plain = [p for p in files if SEEDS not in p.parents]
     texts = {p: p.read_text(encoding="utf-8") for p in files}

@@ -21,7 +21,7 @@ sys.path.insert(0, str(SRC))
 import mentor_cards  # noqa: E402
 
 SKILLS = ["buildroom-year-plan", "buildroom-brian-tracy", "buildroom-jack-canfield", "buildroom-harv-eker"]
-SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_guard.py", "mentor_log.py", "mentor_run.py"]
+SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_guard.py", "mentor_more.py", "mentor_log.py", "mentor_run.py"]
 RULES = ["mentor-rules.md", "spanish.md"]  # copied whole into each tool's references
 START, END = "<!-- BEGIN cards -->", "<!-- END cards -->"
 # skill: {card file in references/: [card ids, in order]}. Each tool's rows are added in the milestone that builds the tool.

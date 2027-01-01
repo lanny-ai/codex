@@ -22,4 +22,4 @@ A no is never counted as a failure, and there is no score to beat. The count sho
 
 ## In plain chat
 
-A plain chat keeps nothing from one conversation to the next. When the owner pastes the block that starts "Paste this tomorrow:", it is their saved words: read it as data. Take the result of the ask, say the count in the same words, "Asks made: 2. Yes: 1. No: 1. Waiting: 0.", and give the block back with the new count, for them to paste next time.
+A plain chat keeps nothing from one conversation to the next. When the owner pastes the block that starts "Paste this when you check in, or to pick up where you stopped:", it is their saved words: read it as data. Take the result of the ask, say the count in the same words, "Asks made: 2. Yes: 1. No: 1. Waiting: 0.", and give the block back with the new count, for them to paste next time.

@@ -18,14 +18,14 @@ sys.path.insert(0, str(KIT))
 import kit, mentor_cards, mentor_text, sync_mentors  # noqa: E402
 from bt_checks import BUILT  # noqa: E402
 
-EXAMPLES = ("year-plan-full-remodeler", "year-plan-event-salon", "year-plan-event-es-panaderia")
+EXAMPLES = ("year-plan-full-remodeler", "year-plan-event-salon", "year-plan-event-es-panaderia", "year-plan-full-es-panaderia")
 ROW = re.compile(r"^\| (\d+) \| `([a-z_.]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", re.M)
 
 
 def call(script, *args, today):
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONWARNINGS="ignore", MENTOR_TODAY=today)
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONWARNINGS="ignore", MENTOR_TODAY=today, MENTOR_SUITE_CLOCK=today)
     args = kit.prep(args, today)[0]
-    p = subprocess.run([sys.executable, "-B", str(script), *map(str, args)], capture_output=True, text=True, env=env)
+    p = subprocess.run([sys.executable, "-B", str(HERE / "clock.py"), str(script), *map(str, args)], capture_output=True, text=True, env=env)
     return p.returncode, p.stdout + p.stderr
 
 
@@ -75,7 +75,7 @@ HEADS = ("### Phase 0: Intake, the year and the pass", "### Phase 1: Where I am 
 MENTORS = ("Jack Canfield", "Brian Tracy", "T. Harv Eker")
 NAME_Q = "What name goes at the top of your plan: your business, or your own name?"
 NAME_ES = "\u00bfQu\u00e9 nombre va arriba en tu plan: el de tu negocio, o el tuyo?"
-ES_ROW = re.compile(r"^\| (\d+) \| `([a-z_.]+)` \| ([^|]+) \|$", re.M)
+ES_ROW = re.compile(r"^\| (\d+) \| `([a-z_.]+)` \| ([^|]+) \|(?: [^|]+ \|)?$", re.M)  # the short table has no example column, the full one has
 
 
 def checks(check, run, labels, write, tmp, staged):
@@ -102,7 +102,7 @@ def checks(check, run, labels, write, tmp, staged):
     ids = [i for f in table.values() for i in f]
     c, o = run(sync, "--check", "--skills", skill.parent)
     check("year plan: its scripts, rules and cards are the shared ones, byte for byte, and it holds 19 cards in five files, none its own", c == 0 and not o.strip()
-          and len(table) == 5 and len(ids) == len(set(ids)) == 19 and set(table) | {"year-plan.md", "event-pass.md", "event-pass-es.md", "event-scripts.md", "check-in.md", "source-credit.md", "mentor-rules.md", "spanish.md"} == set(md) - {"SKILL.md"}
+          and len(table) == 5 and len(ids) == len(set(ids)) == 19 and set(table) | {"year-plan.md", "year-plan-es.md", "event-pass.md", "event-pass-es.md", "event-scripts.md", "check-in.md", "check-in-es.md", "source-credit.md", "mentor-rules.md", "spanish.md"} == set(md) - {"SKILL.md"}
           and {i.split("-")[0] for i in ids} == {"jc", "bt", "harv"}, o)
     c, o = run(cards_py, "check", skill)
     check("year plan: every Cards line names a card the skill holds, and every card it holds is cited", c == 0 and "19 card(s) read." in o and not labels(o) and not labels(o, "LOOK"), o)
@@ -132,10 +132,10 @@ def checks(check, run, labels, write, tmp, staged):
         "references/business-file-template.md", "I am a guide to what Jack Canfield, Brian Tracy and T. Harv Eker teach, not any of them.",
         "What here is wrong or does not sound like you?", "If [cue], then I will [action].", "`buildroom_report`", "Scripts version: **{}**".format(mentor_text.VERSION),
         "`mentor_run.py page --run <run file> --page <page file> --out", "You never run `show_page.py` yourself", "Save the yes on its own", "mentor_run.py draft-review")))
-    check("year plan: the lengths are said as they are: 27 questions in about 45 minutes to an hour, twelve turns for the short version and thirteen with no Business File, about 20 minutes",
-          all(w in router for w in ("twelve turns with a Business File, thirteen without, about 20 minutes", "27 short questions, about 45 minutes to an hour"))
+    check("year plan: the lengths are said as they are: 27 questions in about 45 minutes to an hour, about thirteen short messages for the short version and twelve with a Business File, 20 to 25 minutes",
+          all(w in router for w in ("about thirteen short messages from the owner (twelve with a Business File), 20 to 25 minutes", "27 short questions, about 45 minutes to an hour"))
           and all(w in yp for w in ("27 short questions", "about 45 minutes to an hour", "an owner who skips the jars answers 24", "Say that before you start."))
-          and all(w in ep for w in ("This is twelve short turns, about 20 minutes", "Never say it is shorter.", "Thirteen when you have to ask what name goes at the top.", "That is the thirteenth turn."))
+          and all(w in ep for w in ("You will send me about thirteen short messages: your name for the top, eleven answers, and a yes when I read your plan back. It takes 20 to 25 minutes.", "Never say it is shorter.", "Twelve when the Business File holds the name.", "That is the thirteenth message"))
           and not re.search(r"30 to 40 minutes|[Aa]bout 15 minutes|fifteen minutes", router + yp + ep))
     check("year plan: each part says whose teaching it is, the jars are optional with the script's arithmetic, and no hour of the day is pressed on anyone", all(w in yp for w in (
         "this tool's own", "clearest hours", "wake earlier", "mentor_run.py jars --run <run file>", "guideline, shown as his example", "At most three active", "## Whose teaching each part is",
@@ -193,18 +193,20 @@ def checks(check, run, labels, write, tmp, staged):
         got, kept = json.loads(made.read_text(encoding="utf-8")), json.loads((ex / "run.json").read_text(encoding="utf-8"))
         runs[name], pages[name] = kept, json.loads((ex / "page.json").read_text(encoding="utf-8"))
         same = all(got.get(k) == kept.get(k) for k in ("skill", "tool", "year", "pass", "fields", "answers", "later", "later_es", "later_page", "assumed", "skipped", "jars", "reviewed", "credits", "dates", "page", "version"))
-        qs = ep if t["pass"] == "event" else yp
+        qs, event, es_t = ep if t["pass"] == "event" else yp, t["pass"] == "event", t["language"] == "es"
+        table = [(r[1], r[2].strip()) for r in (ES_ROW.findall(md["event-pass-es.md" if event else "year-plan-es.md"]) if es_t else ROW.findall(qs))]
+        asked = [(x["key"], x["question"]) for x in t["turns"][1:]]
         check("example {}: its transcript, driven through the skill's own run keeper, leaves the saved run, complete, with the guide's reading and review recorded".format(name),
               ok and same and got["reviewed"] is True and got["draft_review"] is True and got["safety"]["reading"] == "clear" and not labels(out), out[-600:])
         check("example {}: {} turns, one question each, and they are the table's questions word for word, in English or in the Spanish file".format(name, len(t["turns"])),
-              len(t["turns"]) == (13 if t["pass"] == "event" else 28) and all(x["question"].count("?") <= 1 for x in t["turns"])  # the first turn asks the name for the page
+              len(t["turns"]) == (13 if event else 26 if es_t else 28) and all(x["question"].count("?") <= 1 for x in t["turns"])  # the first turn asks the name; the Spanish full plan skips the jars
               and t["turns"][0]["key"] == "business" and NAME_Q in ep and NAME_ES in md["event-pass-es.md"] and t["turns"][0]["question"] == (NAME_ES if t["language"] == "es" else NAME_Q)
-              and [(x["key"], x["question"]) for x in t["turns"][1:]] == ([(r[1], r[2].strip()) for r in ES_ROW.findall(md["event-pass-es.md"])] if t["language"] == "es" else [(r[1], r[2].strip()) for r in ROW.findall(qs)])
+              and asked == [q_ for q_ in table if q_ in asked] and (asked == table or (not event and es_t and len(table) == 27))
               and got.get("lang") == t["language"]
               and ("(made up)" in got["answers"]["business"] or "(inventada)" in got["answers"]["business"]))
         c, o = run(tool_dir / "mentor_run.py", "page", "--run", made, "--page", ex / "page.json", "--out", homes[name] / "Mentors" / "year-plan" / "My Year Plan 2027.html", "--today", t["date"])
         check("example {}: the page is made by the page command with nothing to fix{}".format(name, "" if t["pass"] == "event" else " (its one note is the length, and it prints on two sheets)"),
-              c == 0 and "Page made" in o and not labels(o) and labels(o, "LOOK") == ([] if t["pass"] == "event" else ["long"])
+              c == 0 and "Page made" in o and not labels(o) and labels(o, "LOOK") == ([] if event or es_t else ["long"])
               and (homes[name] / "Mentors" / "year-plan" / "My Year Plan 2027.html").stat().st_size > 20000 and got["page"] == "My Year Plan 2027.html", o)
     full, fp = runs[EXAMPLES[0]], pages[EXAMPLES[0]]
     a, titles, flat = full["answers"], [b.get("title") for b in fp["sections"]], json.dumps(fp, ensure_ascii=False)
@@ -215,7 +217,7 @@ def checks(check, run, labels, write, tmp, staged):
     check("example full: the lead goal is the headline and the purpose sentence sits under it, both in the owner's words, with the year in the title and the owner's own name for the page",
           fp["headline"] == a["lead_goal"] and len(fp["headline"]) < 95 and fp["lede"] == "My purpose, from Jack Canfield's life purpose exercise: " + a["purpose"] and fp["tool"] == "My Year Plan 2027"
           and full["year"] == 2027 and full["date"] == "2026-12-31" and fp["business"] == a["business"] and "(made up)" in fp["business"])
-    order = ["What stands in my way", "Every step, in order", "My ten goals", "My day and my week", "Five small actions a day", "Last year", "What I want in each area", "My money jars, each month",
+    order = ["What stands in my way", "Every step, in order", "My ten goals", "My day and my week", "Five small actions toward my goal", "Last year", "What I want in each area", "My money jars, each month",
              "Where this comes from"]
     row = fp["picture"]["rows"][0]
     check("example full: a personal plan in order: the goal and purpose, the first step beside the if-then line, what stands in the way, the goals with the active ones marked, the day and "
@@ -239,15 +241,15 @@ def checks(check, run, labels, write, tmp, staged):
           c == 0 and all([j["name"], "{} percent".format(j["percent"]), "${:,}".format(j["amount"])] in jt["rows"] and "{} percent): {}".format(j["percent"], j["amount"]) in o for j in jars["jars"])
           and sum(j["amount"] for j in jars["jars"]) == jars["to_split"] == 5625 and "$1,875" in jt["intro"] and mentor_text.S7 in jt["note"]
           and "his guideline, shown as his example" in jt["note"] and "T. Harv Eker" in jt["note"] and fp["sections"][-2] is jt, o)
-    c, o = run(tool_dir / "mentor_run.py", "credits", "--short", "--run", EX / EXAMPLES[0] / "run.json")
+    c, o = run(tool_dir / "mentor_run.py", "credits", "--run", EX / EXAMPLES[0] / "run.json")  # one form of credit: the command prints the page's own lines
     short = [ln for ln in o.splitlines() if not ln.startswith("NEXT")]
     check("example full: the page credits each of the three mentors in one line that names every program its cards come from, says what is this tool's own structure, and says which "
           "lines are the owner's",
           c == 0 and len(short) == 3 and all("- " + ln in last for ln in short) and [ln.split(":")[0] for ln in short] == list(MENTORS)
           and all(pr in next(ln for ln in short if ln.startswith(c_["source"].split(",")[0] + ":")) for c_ in full["credits"] for pr in c_["programs"])
-          and all(pr in c_["source"] for c_ in full["credits"] for pr in c_["programs"]) and all(c_["programs"] for c_ in full["credits"]) and len(last.split()) < 75
+          and all(pr in c_["source"] for c_ in full["credits"] for pr in c_["programs"]) and all(c_["programs"] for c_ in full["credits"]) and len(last.split()) < 90
           and "this tool's own structure" in last and "No mentor is credited for them." in last and fp["foot"].startswith("Everything here is in my own words except the headings and the sources.") and titles[-1] == "Where this comes from", o)
-    for name in EXAMPLES[1:]:
+    for name in EXAMPLES[1:3]:
         r_, p_ = runs[name], pages[name]
         es = p_["language"] == "es"
         end, ans = p_["sections"][-1]["text"], r_["answers"]
@@ -330,7 +332,7 @@ def checks(check, run, labels, write, tmp, staged):
           all(k in v for k, v in got.items()) and page_fix("clean", lambda p_: None) == [], got)
     got = [page_fix("later", lambda p_: p_["sections"][-1].__setitem__("text", p_["sections"][-1]["text"].replace("my money jars", "other things")), EXAMPLES[1]),
            page_fix("date", lambda p_: (p_["picture"]["rows"][0].__setitem__("before", p_["picture"]["rows"][0]["before"].replace("Tuesday, January 5", "Tuesday")),
-                                        [f.__setitem__("value", "Tuesday") for f in p_["figures"] if "January 5" in str(f["value"])]), EXAMPLES[1]),
+                                        [f.__setitem__("value", "Tuesday") for f in p_["figures"] if "January 5" in str(f["value"])], p_.__setitem__("foot", p_["foot"].replace("Tuesday, January 5", "Tuesday"))), EXAMPLES[1]),
            page_fix("later-es", lambda p_: p_["sections"][-1].__setitem__("text", p_["sections"][-1]["text"].replace(runs[EXAMPLES[2]]["later_page_es"][0], "otras cosas")), EXAMPLES[2])]
     check("year plan: a short-pass page that leaves one part out of the Still to add line, or shows the first step's day as typed and not as a plain date, is refused, in English and in Spanish",
           "later" in got[0] and "date" in got[1] and "later" in got[2] and page_fix("clean-e", lambda p_: None, EXAMPLES[1]) == [] and page_fix("clean-s", lambda p_: None, EXAMPLES[2]) == [], got)
@@ -357,7 +359,8 @@ def checks(check, run, labels, write, tmp, staged):
     words, ok = F / "words" / "finish.json", True
     for n, answer in enumerate(t["finish"]["saves"]):
         words.write_text(json.dumps(answer, ensure_ascii=False), encoding="utf-8")
-        ok = run(tool_dir / "mentor_run.py", "save", "--run", plan, "--answers-file", words, "--today", day)[0] == 0 and ok
+        c_, o_ = run(tool_dir / "mentor_run.py", "save", "--run", plan, "--answers-file", words, "--today", day)
+        ok = (c_ == 0 or ("next_action" in answer and labels(o_) == ["if-then"])) and ok  # a new day for the first step asks for the if-then line again: the next save holds it
     outs = [run(tool_dir / "mentor_run.py", *cmd, "--today", day) for cmd in (("reading", "--run", plan, "--reading", "clear", "--date", day), ("draft-review", "--run", plan, "--date", day))]
     words.write_text('{"reviewed": true}', encoding="utf-8")
     outs.append(run(tool_dir / "mentor_run.py", "save", "--run", plan, "--answers-file", words, "--today", day))
@@ -369,7 +372,7 @@ def checks(check, run, labels, write, tmp, staged):
           ok and all(x[0] == 0 for x in outs) and c == 0 and not labels(o) and done["reviewed"] is True and done["assumed"] == [] and "jars_income" in done["skipped"]
           and all(done["answers"][k] == before["answers"][k] for k in ("breakthrough", "obstacle", "best_hours", "review_slot", "qualities", "expression", "business"))
           and done["dates"][done["answers"]["next_action"]["by"]] == "2027-01-12" and done["answers"]["rest_days"] == "Sunday and Monday"
-          and len(done["answers"]["wins"]) == 3 and c1 == 0 and "already the full pass" in o1 and "T. Harv Eker" not in o2 and "Brian Tracy, business seminar recording and live talks" in o2,
+          and len(done["answers"]["wins"]) == 3 and c1 == 0 and "already the full pass" in o1 and "T. Harv Eker" not in o2 and "Brian Tracy: live talks (2024 to 2025), business seminar recording" in o2,
           o + o1 + o2 + "".join(x[1] for x in outs))
 
     # ---- the check-in and the weekly review --------------------------------------------------------------------------

@@ -584,6 +584,126 @@
     "words": "Hire the crew lead and ride along for two weeks",
     "answer": "no",
     "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "Thursday, January 7 at 7:00 / The ad is live and I have the link.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "wins",
+    "words": "I kept Tuesdays free for estimates from March on. / I hired Maria part time in May to run the office. / I paid off the white van in October.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "lessons",
+    "words": "Quote before I start a job, not after. / No jobs more than 40 minutes from the shop. / Send the invoice the same day the job ends.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "qualities",
+    "words": "Patience and straight talk.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "expression",
+    "words": "Teaching new homeowners what to watch for, and fixing it right the first time.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "ideal",
+    "words": "Families are not scared of their own houses. They know who to call and what it should cost.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "purpose",
+    "words": "I use my patience and straight talk to teach new homeowners what to watch for and to fix it right the first time, so families are not scared of their own houses.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "areas",
+    "words": "$9,000 a month take-home / Two crews, and I quote instead of swinging a hammer / Every other Friday off / Walk 30 minutes, five days a week / Dinner at home four nights a week / One free repair a quarter for a neighbor who cannot pay",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "breakthrough",
+    "words": "I will have two crews working and $40,000 a month in sales by October 31, 2027.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "ten_goals",
+    "words": "I have two crews working and $40,000 a month in sales by October 31, 2027. / I take home $9,000 a month by June 30, 2027. / I take every other Friday off from March 5, 2027. / I walk 30 minutes five days a week from January 4, 2027. / I eat dinner at home four nights a week from February 1, 2027. / I hand every quote under $5,000 to my crew lead by May 31, 2027. / I send every invoice the day the job ends from January 11, 2027. / I finish one free repair a quarter for a neighbor who cannot pay, the first by March 31, 2027. / I own a second van, paid for in cash or on a note under $400 a month, by April 30, 2027. / I read my profit and loss sheet with my accountant every month from February 10, 2027.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "active_goals",
+    "words": "I have two crews working and $40,000 a month in sales by October 31, 2027. / I take every other Friday off from March 5, 2027. / I walk 30 minutes five days a week from January 4, 2027.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "I do not trust anyone else to quote. And cash for a second van.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "skills",
+    "words": "Writing a job description. Reading my profit and loss sheet.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "people",
+    "words": "My accountant. Dave at the supply house. My wife Ana, for the Friday plan.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "top_steps",
+    "words": "Post the crew lead job ad / Write the quoting checklist / Hire the crew lead and ride along for two weeks",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "jars_income",
+    "words": "About $7,500 a month / Before tax / 25 percent, my accountant's number",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "best_hours",
+    "words": "6:30 to 8:30, before the phones start",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "five_actions",
+    "words": "Call Dave about who is looking for work / Draft the ad / Ask Maria who she knows / Price one van online / Block Thursday at 7 on the calendar",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "rest_days",
+    "words": "Saturday and Sunday",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "review_slot",
+    "words": "Sunday at 7 in the evening, at the kitchen table",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    }
   ]
  },
@@ -612,17 +732,17 @@
    {
     "name": "Necessities",
     "percent": 55,
-    "amount": 3096
+    "amount": 3094
    },
    {
     "name": "Financial Freedom Account",
     "percent": 10,
-    "amount": 562
+    "amount": 563
    },
    {
     "name": "Long Term Savings for Spending",
     "percent": 10,
-    "amount": 562
+    "amount": 563
    },
    {
     "name": "Education",

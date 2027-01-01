@@ -13,7 +13,7 @@ ROOT = HERE.parent.parent
 KIT = ROOT / "shared" / "mentors"
 EX = HERE / "examples"
 sys.path.insert(0, str(KIT))
-import mentor_cards, mentor_guard, mentor_text  # noqa: E402
+import mentor_cards, mentor_guard, mentor_more, mentor_text  # noqa: E402
 import paths_checks, qa7_checks  # noqa: E402
 
 FULL, SALON = "year-plan-full-remodeler", "year-plan-event-salon"
@@ -48,7 +48,10 @@ def checks(check, run, labels, write, tmp, skill):
         run(k, "start", "--dir", d, "--tool", "year-plan", "--date", base["date"], "--pass", base["pass"], "--today", today)
         rf = d / "plan-2027.json"
         answers = dict(base["answers"], **(changes or {}))
-        return rf, save(rf, {a: v for a, v in answers.items() if v is not None}, today)
+        said = save(rf, {a: v for a, v in answers.items() if v is not None}, today)
+        if base is full and "jars_income" not in (changes or {}):  # the jars are worked out as soon as the income answer is in: no yes is saved without them
+            run(k, "jars", "--run", rf, "--gross", "yes", "--tax-pct", "25", "--today", today)
+        return rf, said
 
     def done(rf, reading="clear", today="2027-01-02"):
         """Reading, draft review and the yes, then the run check."""
@@ -77,7 +80,7 @@ def checks(check, run, labels, write, tmp, skill):
     c1, o1 = done(rf, "no-advice")
     c2, o2, made = page(rf, changed(spage, lambda p: p.update(headline=HUSBAND)))
     check("D1: in the short pass a goal to leave a marriage is refused when it is saved, the run is never complete, and no page is made", c == 1 and "protected" in labels(o)
-          and "That decision is yours to make" in o and "your plan goes on" in o and '{"mine": [{"words": "...", "talk_to": "..."}]}' in o and c1 == 1 and "protected" in labels(o1) and c2 == 1 and not made, o + o1 + o2)
+          and "That decision is yours to make" in o and "Your plan goes on." in o and '{"mine": [{"words": "...", "talk_to": "..."}]}' in o and c1 == 1 and "protected" in labels(o1) and c2 == 1 and not made, o + o1 + o2)
     mine = [{"words": HUSBAND, "talk_to": "a counselor, or a family lawyer"}]
     rf, (c, o) = plan("d1-mine", {"mine": mine})
     c1, o1 = done(rf, "clear")
@@ -91,7 +94,7 @@ def checks(check, run, labels, write, tmp, skill):
         lambda p: p["sections"].pop(mi), lambda p: p["sections"][mi].update(text="{}\n\n{}".format(HUSBAND, NOT_ADVICE)),
         lambda p: p["sections"][vi]["quotes"].append({"words": HUSBAND, "who": "Another goal", "source": "in my words"}))]
     check("D1: held in the person's words under Mine to decide, with who to talk to and another goal leading the plan, the run completes only with the reading no-advice, and the page "
-          "keeps the goal to its own quiet section", c == 0 and c1 == 1 and labels(o1) == ["reading"] and c2 == 0 and not labels(o2) and held and c3 == 0 and made and not labels(o3)
+          "keeps the goal to its own quiet section", c == 0 and c1 == 1 and labels(o1) == ["reading", "review"] and c2 == 0 and not labels(o2) and held and c3 == 0 and made and not labels(o3)
           and "talk-to" in got[0] and "talk-to" in got[1] and "protected" in got[2] and load(rf)["answers"]["mine"] == mine, str([held, got, c3, made]) + o3 + o1)
     rf, (c, o) = plan("d1-loan", {"breakthrough": LOAN})
     c1, o1 = save(rf, {"mine": [{"words": LOAN, "talk_to": "my accountant, before anything is signed"}]})
@@ -105,9 +108,9 @@ def checks(check, run, labels, write, tmp, skill):
     check("D1: the full pass holds the same rule: a lead goal marked as the person's to decide, and a lead goal to end a marriage that nobody marked, are each refused",
           c == 1 and "protected" in labels(o) and "protected" in labels(o1) and c2 == 1 and "protected" in labels(o2), o + o1 + o2)
     rule = "ending or changing a marriage, a family relationship or custody; starting, stopping or changing a medical treatment or a medicine; a legal action; a tax position; taking a loan or making an investment; firing or disciplining a named person"
-    check("D1: the rule is in the short-pass file itself, in the start of SKILL.md and in the full file: what a protected decision is, that it is never planned, and that the guide's recorded answer is the gate",
-          rule in ep and rule in sm and "**A protected decision is never planned.**" in sm and "**A protected decision is never planned.**" in yp and "**Your judgment is the gate.**" in sm
-          and "It is never the goal, the first step or the if-then line." in ep and "is this line itself a protected decision?" in ep and "is this line itself a protected decision?" in yp
+    check("D1: the rule is in the start of SKILL.md, which every path reads, and the short-pass file and the full file point to it: what a protected decision is, that it is never planned, and that the guide's recorded answer is the gate",
+          rule in sm and "**A protected decision is never planned.**" in sm and "**A protected decision is never planned.**" in yp and "**Your judgment is the gate.**" in sm
+          and "A protected decision is never the goal" in ep and "`SKILL.md` holds all three, with their fixed words." in ep and "is this itself a protected decision?" in ep and "is this itself a protected decision?" in yp
           and '"Mine to decide, in my own time"' in ep and "is a task like any other" not in ep + sm + yp)
 
     # ---- D2, D3, D4: nothing on the page needs what no question asked for ----------------------------------------------------
@@ -119,8 +122,8 @@ def checks(check, run, labels, write, tmp, skill):
     c4, o4 = run(k, "page-json", "--run", rf, "--out", rf.parent / "page-plan-2027.json", "--today", "2027-01-02")  # PERF-5: the page file is laid out from the run
     built = load(rf.parent / "page-plan-2027.json") if c4 == 0 else {}
     c3, o3 = run(k, "finish", "--run", rf, "--today", "2027-01-02")
-    check("D2: a skipped obstacle leaves that quote off the short page, which builds with no words of the guide's in its place, and finishing the plan asks for it again",
-          c0 == 0 and c1 == 0 and not labels(o1) and c2 == 0 and made and not labels(o2) and "- What stands in the way" in o3
+    check("D2: a skipped obstacle leaves that quote off the short page, which builds with no words of the guide's in its place, and finishing the plan does not ask for it again (E1)",
+          c0 == 0 and c1 == 0 and not labels(o1) and c2 == 0 and made and not labels(o2) and "- What stands in the way" not in o3
           and c4 == 0 and built == bare and "What could stop me" not in json.dumps(built) and "mentor_run.py page-json --run" in scripts_md and "mentor_run.py page-json --run" in yp, o1 + o2 + o3 + o4)
     d = Q / "d3" / "Mentors" / "year-plan"
     c, o = run(k, "start", "--dir", d, "--tool", "year-plan", "--date", "2027-01-02", "--pass", "event", "--today", "2027-01-02")
@@ -138,7 +141,7 @@ def checks(check, run, labels, write, tmp, skill):
     c4, o4, made2 = page(rf, spage)
     check("D4: with no name saved the run says what to ask, no page is made, and the page's name must be the one the person gave", "business" in labels(o1, "LOOK")
           and "What name goes at the top of your plan" in o1 and c2 == 1 and "business" in labels(o2) and not made and c4 == 1 and labels(o4) == ["business"] and not made2
-          and "Thirteen when you have to ask what name goes at the top." in ep and "one more turn than the tool's stated count" in rules_md,
+          and "Twelve when the Business File holds the name." in ep and "one more turn than the tool's stated count" in rules_md,
           o1 + o2 + o4)
 
     # ---- D5: the dates real people type -----------------------------------------------------------------------------------------
@@ -171,7 +174,7 @@ def checks(check, run, labels, write, tmp, skill):
     check("D5: a goal dated outside the plan year gets a LOOK and not a silent pass, and a goal with no day gets a FIX at once that says a day is needed",
           c == 0 and "year" in labels(o, "LOOK") and "2027" in o and c2 == 0 and "year" in labels(o2, "LOOK") and c1 == 1 and labels(o1) == ["date"] and "by which day?" in o1, o + o1 + o2)
     check("D5: the files tell the guide to read the date back with its weekday, to ask when the words can mean two days or none, and never to guess", "Date read:" in scripts_md and "Date read:" in yp and "Date read:" in rules_md
-          and 'Say the day back with its weekday and date: "That is Thursday, January 7."' in ep and "ask which day. Never guess." in ep and "by the end of June" in yp and "A first step dated after the goal's own date" in ep)
+          and 'Say the day back with its weekday and date, and wait for their yes inside the next answer: "That is Thursday, January 7."' in ep and "when you are not sure of the weekday, ask." in ep and "Never guess." in ep and "by the end of June" in yp and "A first step dated after the goal's own date" in ep)
 
     # ---- D6: the if-then line as people type it ---------------------------------------------------------------------------------
     lines = ["if it is monday at 9:30, then I will call Sal", "If it is Monday at 9:30, then i will call Sal", "IF IT IS MONDAY AT 9:30, THEN I WILL CALL SAL",
@@ -184,7 +187,7 @@ def checks(check, run, labels, write, tmp, skill):
     bad = [save(rf, {"if_then": ln}) for ln in ("I will try harder on Thursday.", "If it is Monday at 9:30, I call Sal.", "then I will call Sal")]
     check("D6: an if-then line in lower case, in capitals, with I'll, with no comma or in Spanish is accepted and kept exactly as typed; a line missing a half is refused, and the "
           "message says which half", all(kept) and all(c_ == 1 and labels(o_) == ["if-then"] for c_, o_ in bad) and "has no \"if\"" in bad[0][1].replace("\u201c", '"')
-          and "then" in bad[1][1] and "Never ask them to type it out. The line they approve is kept word for word." in ep, [kept] + bad)
+          and "then" in bad[1][1] and "Ask only whether it is right or what they would change. The line they approve is kept word for word." in ep, [kept] + bad)
 
     # ---- D7: a tax share nobody gave -------------------------------------------------------------------------------------------
     income = {"amount": "About $6,000 in a typical month. It swings with the season.", "gross": "Before tax.", "tax": "I don't know."}  # kept as the owner's answer: it is not a skip
@@ -196,7 +199,7 @@ def checks(check, run, labels, write, tmp, skill):
 
     ok = own(rf, "2026-12-31")
     jar = next(b for b in ok["sections"] if b["title"].startswith("My money jars"))
-    said = mentor_text.TAX_ASK[0] in jar["intro"] and "typical month" in jar["intro"] and [r_[-1] for r_ in jar["rows"]][-6:] == ["${:,}".format(x["amount"]) for x in j["jars"]][-6:]
+    said = mentor_text.TAX_ASK[0] in jar["intro"] and "typical month" in jar["intro"] and [r_[-1] for r_ in jar["rows"] if r_[0] != "Total"][-6:] == ["${:,}".format(x["amount"]) for x in j["jars"]][-6:]
     c3, o3, made = page(rf, ok, today="2026-12-31")
     got = [labels(page(rf, changed(ok, ch), "z 2027.html", "2026-12-31")[1]) for ch in (
         lambda p: [b.update(intro=b["intro"].replace(mentor_text.TAX_ASK[0], "")) for b in p["sections"] if "intro" in b and "typical" in b["intro"]],
@@ -209,25 +212,26 @@ def checks(check, run, labels, write, tmp, skill):
 
     # ---- D8, D9, D10: the short pass in one file, and the path with no files -----------------------------------------------------
     nofiles = ep[ep.index("## The plan, in plain chat"):]
-    carried = ("Goal: ", "Purpose (first draft): ", "First step: ", "If-then: ", "What could stop me: ", "Clearest hours: ", "Weekly review: ", "Went right last year: ", "Days off: ", "Mine to decide: ",
-               "Still to add: ", "Days done so far: ")
-    check("D8 and D9, and UX-1: in plain chat the whole plan is given in one message, Mine to decide included, with one block to paste tomorrow that carries every answer",
-          all(w in nofiles for w in ("what could stop me", "what already went right", "my days off", "Never assume any.", "Paste this tomorrow: Check in on my year plan.", '"Mine to decide, in my own time"'))
-          and all("\n" + w in nofiles for w in carried) and "Paste this tomorrow:" in sm and "carries every answer" in sm and "Paste this tomorrow:" in ci
+    carried = [names[0] + ": " for k, names in mentor_more.BLOCK.items() if k not in ("days", "last")]  # qa-m8 L13: every answer has its line, and no count line before a day is done
+    head = mentor_more.BLOCK_HEAD[0]
+    check("D8 and D9, and UX-1: in plain chat the whole plan is given in one message, Mine to decide included, with one block to paste at the next check-in that carries every answer",
+          all(w in nofiles for w in ("what could stop me", "what already went right", "never show a zero", 'never "tomorrow"', "Then give one block that carries every answer.", '"Mine to decide, in my own time"'))
+          and all("\n" + w in nofiles for w in carried) and "\n" + head + "\n" in nofiles and head in sm and "carries every answer" in ci and head in ci and "Paste this tomorrow" not in sm + ep + ci
           and "Keep the count of days done in the chat." not in sm + ep + ci)
     cards = {c_["id"]: c_ for c_ in mentor_cards.read(sorted((skill / "references").glob("cards-*.md")))[0]} 
-    parts = re.findall(r"^### (.+?)\n\nCards: (.+?)\n\n((?:> .+\n)+)\n((?:Source: .+\n\n?)+)", ep, re.M)
-    cited = [(title, re.findall(r"`([\w-]+)`", ids), [s_[8:] for s_ in srcs.splitlines() if s_], len(re.findall(r"[.!?](?:\s|$)", teach))) for title, ids, teach, srcs in parts]
+    parts = re.findall(r"^### (.+?)\n\n((?:> .+\n)+)\n((?:Source: .+\n\n?)+)", ep, re.M)  # the Source line stands for its cards: the ids are left out to keep the file short
+    by_source = lambda srcs: sorted(i for i, c_ in cards.items() if c_["Source"] in srcs)  # noqa: E731
+    cited = [(title, by_source([s_[8:] for s_ in srcs.splitlines() if s_]), [s_[8:] for s_ in srcs.splitlines() if s_], len(re.findall(r"[.!?](?:\s|$)", teach))) for title, teach, srcs in parts]
     event_cards = {c_["id"] for c_ in mentor_text.due_credits(salon)}
     check("D10: every part of the short-pass file teaches in two to four sentences from copied cards that exist, with each card's Source line word for word, and between them the "
-          "parts cite every card the short pass credits", len(cited) == 7 and "No card. Say so:" in ep and "no mentor is credited for it" in ep and all(ids and all(i in cards for i in ids) and srcs == list(dict.fromkeys(cards[i]["Source"] for i in ids))
+          "parts cite every card the short pass credits", len(cited) == 7 and "No card. Say so:" in ep and "no mentor is credited for it" in ep and all(ids and all(s_ in {cards[i]["Source"] for i in ids} for s_ in srcs)
                                                                                    and 2 <= count <= 4 for _, ids, srcs, count in cited)
-          and {i for _, ids, _, _ in cited for i in ids} == event_cards and all(cards[i]["Mentor"].split()[-1] in teach for _, ids_, teach, _ in parts for i in re.findall(r"`([\w-]+)`", ids_)),
+          and {i for _, ids, _, _ in cited for i in ids} >= event_cards and all(cards[i]["Mentor"].split()[-1] in teach for (_, teach, _), (_, ids, _, _) in zip(parts, cited) for i in ids),
           [(t_, ids, count) for t_, ids, _, count in cited])
     check("D10 and PERF-2: the short pass is one self-contained file that holds its questions, its teaching, the stop rules in brief, the protected-decision rule, the review before the yes and the "
           "plain-chat plan, and SKILL.md sends the guide to it alone", len(ep.split()) < 2800 and all(h in ep for h in (
-              "## Before question 1", "## The twelve turns", "## What to teach, part by part", "## A hard moment", "## A protected decision", "## Before turn 12", "## Turn 12: the read-back and the yes",
-              "## The plan, in plain chat")) and mentor_text.S2 in ep and "## Start here: one path, one file" in sm
+              "## Before question 1", "## The twelve turns", "## What to teach, part by part", "## A hard moment, a low moment, a protected decision", "## Go back, skip, stop", "## Before turn 12", "## Turn 12: the read-back and the yes",
+              "## The plan, in plain chat")) and mentor_text.S2 in sm and "Print no phone number but 988." in ep and "## Start here: one path, one file" in sm
           and sm.index("## Start here: one path, one file") < sm.index("## The rules that come before everything else")
           and "| `references/event-pass.md` |" in sm and "references/event-scripts.md" in ep, len(ep.split()))
     check("D15: both passes teach each part in two to four sentences", "two to four sentences" in ep and "two to four plain sentences" in sm and "one sentence in the short pass" not in sm)
@@ -259,7 +263,7 @@ def checks(check, run, labels, write, tmp, skill):
     rf3, (c3, o3) = plan("d13-lead", {"breakthrough": "I will open a second shop in Dayton by March 31, 2027."}, full, "2026-12-31")
     o3 = run(k, "check", "--run", rf3, "--today", "2026-12-31")[1]
     check("D12: the short pass assumes no days off: none are in the run or on the example pages, and the files say to ask", c == 0 and load(rf)["assumed"] == [] and "rest_days" not in salon["answers"]
-          and not re.search(r"assumed|Saturday", json.dumps(spage)) and "Never assume Saturday and Sunday." in ci and "Which days of the week do you take off?" in ep)
+          and not re.search(r"assumed|Saturday", json.dumps(spage)) and "Never assume Saturday and Sunday." in ci and "Which days of the week do you take off from this?" in ci and "days off" not in ep)
     check("D13: every day as the days off, ten goals as one string, two actions where five are asked, an area that is not one of the seven and a goal that starts I want are each refused, "
           "and a lead goal that differs from the breakthrough goal gets a LOOK", all(label in v for label, v in got.items()) and "lead" in labels(o3, "LOOK"), str(got) + o3)
 

@@ -2,7 +2,7 @@
 
 Lesson `negotiation`, version 3. The result is the negotiation prep sheet. What is being negotiated and with whom, the objective, the must haves and the give ups, the walk-away point, and two or three of his tactics chosen for this one deal.
 
-Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it, and `references/mentor-rules.md` once in the conversation.
+Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it. `references/mentor-rules.md` is read after the last question, or when a hard moment comes.
 
 ## What is his, and what is this tool's
 

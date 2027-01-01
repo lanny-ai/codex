@@ -10,7 +10,7 @@ Read this after the last question of the Reframe or the Ask List, with `referenc
 4. Show the draft. Ask: "What here is wrong or does not sound like you?" Fix it. Then ask for a plain yes. The yes means they read the draft. It is not proof of anything.
 5. Save the yes on its own, `{"reviewed": true}`. The run refuses it until your reading and your draft review are both recorded. Then run `mentor_run.py check --run <run file>` and repair every FIX line with the owner. An answer that changes after the yes clears the yes and the draft review: read, review and show the draft again.
 
-The file for step 3 holds one answer for each line, each starting with no or yes and a short reason: `{"first_step": "no, because it is a call to a customer", "if_then": "no, because ..."}`. Give it as `--protected-file`. A yes is refused: move that line under `mine`, and ask for another.
+The file for step 3 holds one answer for each line, each starting with no or yes and a short reason: `{"first_step": "no, because it is a call to a customer", "if_then": "no, because ..."}`. Every other answer that is filled in gets one answer too, under `fields`, all of its lines together: `"fields": {"plan": "no, because ...", "...": "..."}`. `draft-review` names any you left out. Give the file as `--protected-file`. A yes is refused: take that line out, keep it under `mine` only if the owner wants it kept (`{"mine": [{"words": "...", "talk_to": "..."}]}`, on the page under "Mine to decide, in my own time"), and ask for another. A line the word patterns stop passes once your "no, because" is recorded.
 
 ## Page, Business File offer, next tool
 

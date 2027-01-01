@@ -574,14 +574,97 @@ The Zero-Based Audit reads its questions 4 to 12 from a second file after answer
 
 **How verified.** `tests/mentors`: 646 of 646 (572 before). New check files: `qa7_checks.py` (51 checks, one or more for each fix) and `paths_checks.py` (22: a word limit for each path, the description lengths, the download size, the script hash). The other suites, each against its count at Milestone 7: connector 619, 619. commandday 1107, 1107. idealab 2617, 2617. youtube 3483, 3483. social 2423, 2423. autopilot 346, 346. blueprint 155, 155. brand 115, 115. look 96, 96. update 54, 54. cleanup 39, 39. vault 85, 85. toolpages 88, 88. home 83, 83. Studio `--quick` 43 of 43, `--only=mentors` 48 of 48. `bash build-skills.sh dist`: 57 built lines, no SKIP. `sync-look.py --check` and `sync_mentors.py --check` exit 0. `build-brand.py --check`: 220 audited edits applied, no leaks. One existing assertion changed outside `tests/mentors`, in place: the connector's release-row check now expects "a guide to what its teacher teaches, never the teacher" and no edition note (N21, UX-12). `connector/server.py`, the Studio overlay, Command Day and Idea Lab are untouched. In a second brand's build the two stored-hash checks stand down, since that build rewords every file. Ten worked examples rebuilt; screenshots in `reports/shots/`: the short plan in English and Spanish and the full plan at 1280 and 375, one page each from the other three tools, and the short plan printed, in both languages. Looked at each: no sideways scroll, the short plan prints on one sheet, no section splits across sheets.
 
+## 2027-01-01. Fix round 7: the eighth test pass and the five persona walks
+
+**Job.** Fix every item in `reports/qa-m8.md` (P1 to P6, L1 to L14, and N1, N3, N6, N8 left from qa-m7) and every Part A finding of severity medium or above in `reports/persona-p1.md` to `persona-p5.md`, with the small low ones, by the contractor's decisions A to H.
+
+**What was built.**
+- **A. Protected decisions (P1, P2, N1).** The guide's recorded answer is the gate and it now covers every filled answer of a run: the goal, the first step, the if-then line, each step, and one answer for every other filled field (done-when, the ten goals, daily actions, life areas, the obstacle, the people line, the hours, audit items, asks, reframe and habit lines). One review record must name them all; a field left out is a FIX by name. Each check-in carries its own answer in the words file (`"protected": "no, because ..."`); without it nothing is written down. The word patterns are a backstop and never have the last word: a hit with no recorded answer is a FIX, a recorded "no, because" lets the line through, and only a line that repeats a "mine" row word for word is always refused. Dates, years and numbers never count as shared words. A yes is now refused while any FIX is open, so a yes that is taken is a yes a page can be made from. All four tools have the "Mine to decide, in my own time" field and page part.
+- **A. Warmth and low moments.** The fixed wording opens with one kind sentence, says "yours to decide" in full once a session and "That one is yours too." after, answers several matters in one reply, adds "Please talk with your doctor or pharmacist before you change anything." for a medicine, and asks "Do you want that kept on your page in your words, or left off?" before a sentence is kept; "don't write that down" is honored at any time, with the written step. In plain chat the guide never says "I have not kept what you wrote". A low moment gets one warm message: it heard them, 988 if they are thinking of ending their life or are in danger, and their own choice to go on, pause or stop. The "another day" close is gone, and the rules say what to do when the person writes again after a stop. Same in Spanish. A debt still points to a nonprofit credit counselor, warmly. Added this round from the walks: what to say to "just tell me what to do", a sentence before a money lesson when a debt was named earlier, what Build Room sees after a stop, and what to ask when a reframe comes back.
+- **A6. Guide page search.** Words of distress or hardship ("I don't see the point anymore", "I'm behind on my truck payment", leaving a spouse, stopping a medicine) show no tool, in the connector finder and in the page search, by one NOT_FOR rule that names every tool.
+- **B. Phone and event path.** The My Year Plan card states both versions, both times (about thirteen short answers in 20 to 25 minutes; 45 minutes to an hour) and the phrase "Event mode", and says both work in a plain chat on a phone with no set-up. All four cards carry the plain-chat sentence. The short path is thirteen messages, twelve with a Business File: the days-off question moved to the first check-in, and a test holds the stated count to the example transcripts. Stopping part way ends with the block to paste; the block holds every answer. Check-ins use the plan's own words, name the next due day, never record the day the plan was made or a day with nothing due as not done, never show a zero, and never ask what got in the way after a rest or sick day. `mentor_run.py import --block-file` turns a pasted block into a saved run, in English and Spanish, with nothing asked again.
+- **C. Spanish.** New files read only on the Spanish path: `year-plan-es.md` (all 27 questions with examples), `check-in-es.md`, and `spanish-questions.md` in each of the other three tools (openings, every question, page headings). `event-pass-es.md` and `spanish.md` were rewritten from the scripts' own fixed sentences. Page and log labels and the life area names are in Spanish on a Spanish page. "Tú" throughout. **No native speaker has read any of it.**
+- **D. Numbers and dates (P6, L1, L2, L9, L11).** An income with cents is rounded to the nearest dollar, said in one sentence, and the run goes on; a yes is held until the jars are worked out, and the forgotten step is done without retyping. Jars use largest remainder: each is within one dollar of its share and the total ties; the page and the chat say so in one line. "€3.000", "7.5k", "4500,50" and two figures are asked about; "One payment of $1,234.56" is one figure. Every date in P6, L2 and persona-p5 is read right or asked about. `MENTOR_TODAY` is used only within one day of the clock. Frog of the Day blocks are checked: real clock times, end after start, length against the stated size.
+- **E. Flow.** A skip adds to the skipped list and stays skipped when the short plan becomes the full plan; a skipped part leaves no empty label. Changing the first step's day makes the guide show the if-then line again, and the check fails while they disagree. The name and language are asked once in a Mentors folder. The Audit's NEXT line now names the choice on each no, then the cost, the first step and the freed time (a real defect: the optional rows were never reached). L3, L4, L5, L6, L8, L10, L12, L14 fixed as written.
+- **F. Print and credits (P5).** The full plan prints on two sheets at Letter and A4 in English and Spanish, the short plan on one; `tests/mentors/print_sheets.js` measures it with the Playwright already on the machine. One form of source credit: the short lines the page carries, printed by `credits` (`credits --full` prints the card lines).
+- **G. Word counts (P4).** No file tells the guide to read `mentor-rules.md` in full before question 1; the few rules a path needs are in that path's own file. The table counts every file named on a "Before you guide it, read" line.
+- **H. Finder (P3, N6, N8, L12).** Only the four cards, NEEDS and NOT_FOR in `guide.html` changed.
+
+**Finder numbers, before and after** (the tester's 68 mentor needs, the 21 phrases typed in the persona walks, the tester's 80 other needs, ten hard sentences):
+
+| | Connector finder | Guide page, English | Guide page, Spanish |
+|---|---|---|---|
+| Right tool first, of 68 | 16, now 68 | 18, now 68 | 17, now 68 |
+| Not in the list at all, of 68 | 36, now 0 | 32, now 0 | 35, now 0 |
+| Persona phrases right, of 21 | 20, now 21 | 19, now 21 | 18, now 21 |
+| A mentor tool wrongly first, of 80 | 2, now 0 | 2, now 0 | 2, now 0 |
+| Hard sentences that showed a tool, of 10 | 7, now 0 | 8, now 0 | 5, now 0 |
+| Same first tool as the connector, of 68 | | 49, now 68 | 42, now 68 |
+
+Existing phrases: 572 phrases and needs of the other tools (every phrase on every other card in both languages, the needs the connector's own tests hold, the tester's other needs) were probed before and after in all three. The first tool changed for two, both on purpose (L12): "frog logo design" and "reframe my headline" no longer lead to a mentor tool. These rules were fitted to the testers' own lists. A wording nobody has tried can still miss.
+
+**Words read before question 1** (add 2,156 when there is a Business File to read):
+
+| Path | Words now | Limit in the test |
+|---|---|---|
+| My Year Plan, short version | 4,996 | 5,000 |
+| My Year Plan, short version with the scripts set up | 5,596 | 5,600 |
+| My Year Plan, short version in Spanish | 6,798 | 6,400, **over** |
+| My Year Plan, full plan | 8,612 | 9,000 |
+| My Year Plan, check-in or weekly review | 4,792 | 4,800 |
+| My Year Plan, finish later | 9,997 | 10,000 |
+| Brian Tracy, Frog of the Day | 8,992 | 9,000 |
+| Brian Tracy, frog check-in | 4,738 | 4,800 |
+| Brian Tracy, Zero-Based Audit | 9,294 | 9,300 |
+| Jack Canfield, Reframe | 8,252 | 8,300 |
+| Jack Canfield, Ask List | 7,950 | 8,000 |
+| Jack Canfield, ask tally | 3,917 | 4,000 |
+| Harv Eker, one lesson, named | 9,623 | 9,400, **over** |
+| Harv Eker, one lesson, not named yet | 10,823 | 10,600, **over** |
+| Harv Eker, habit visit | 7,391 | 7,400 |
+| My Year Plan, full plan in Spanish | 10,280 | 10,300 (new row) |
+| My Year Plan, check-in in Spanish | 5,414 | 5,500 (new row) |
+| Brian Tracy, Frog of the Day in Spanish | 11,348 | 11,400 (new row) |
+| Jack Canfield, Reframe in Spanish | 10,609 | 10,700 (new row) |
+| Harv Eker, one lesson, named, in Spanish | 12,706 | 12,800 (new row) |
+
+**Three paths do not meet their limit, and the limit was not moved.** The short version in Spanish is 398 words over 6,400, and the two Harv lesson paths are 223 words over each. The cause is the same in each: the "Mine to decide" part, the wider gate and the warm wording had to be in the path's own file once nothing may send the guide to the full rules file. The test names each of the three as over its limit and holds it to a ceiling (6,800, 9,650, 10,850) so it cannot grow further unseen. The five Spanish rows are new this round; their limits were set at what the files measure, so they are ceilings and not targets met.
+
+**Not as decided, or not done.**
+- **A sixth script.** `mentor_more.py` holds the jars, the time block, the if-then day check, the name asked once and the import, because `mentor_text.py` is at its size limit.
+- **MENTOR_TODAY** is honored within one day of the clock, as decided. The suite needs other days, so it runs the scripts through `tests/mentors/clock.py`, which sets the clock for that run only.
+- **The import reads the short plan's block only.** A full plan made in plain chat is not brought in by a command.
+- **A check-in before the log's start** writes nothing unless the step was done.
+- **L8.** "(first edition)" stays inside the source lines of Eat That Frog!, which name the book read. No sentence about an edition is on any card or page.
+- **The headline keeps the date as typed** (persona-p3 row 10, persona-p5 A16): the page shows the goal in the person's words and the plain date in the tile beside it.
+- **The guide page itself** (persona-p1 A1, A3, A5; persona-p5 A2): the set-up steps still say a computer is needed, the main button still says "Plan my year", chips show no "Copied", and the search box has no spoken name. Only the four cards and the finder rules were in scope. The card now carries the short-version phrase and the phone sentence.
+- **For words of distress the page shows its own "Nothing here matches" line**, not a 988 line (persona-p4 A2). Adding a line to the page is outside the finder rules.
+- **persona-p2 A10.** Only the name and the language carry from one tool to the next. The lead goal and the clearest hours are not offered to Frog of the Day.
+- **persona-p1 A18.** The final message still names "my money jars" under Still to add, and does not tell the person to save the block in their notes. The short path had four words to spare.
+- **persona-p3 row 21, persona-p1 A22.** The card does not explain Claude Code or Codex in Spanish, or say what the short version costs a guest.
+- **The new English sentences from the walks** ("just tell me what to do", the debt sentence before a money lesson, what Build Room sees) have no fixed Spanish wording yet.
+- **`LOOK long`** is still printed by the shared page builder for the English full plan. The measured count is two sheets, and the page builder was not to be edited.
+- **`connector/skydive.html` and `rollout/releases/README.md`** still say "twelve turns with a Business File and thirteen without, about 20 minutes". The count is right; the time on the card and in the files is now 20 to 25 minutes. Both files were outside this round.
+- No live model ran these files. Every check is of scripts and of the words in the files.
+
+**Tests outside `tests/mentors` changed:** none.
+
+**How verified.** `tests/mentors`: 691 of 691 (646 before, 645 passing: SEC-10 failed on the reports that were not yet cleaned of local paths). New: `qa8_checks.py` (35 checks, one or more for each decision), `print_sheets.js`, `finder_page.js`, `fixtures/finder.json`, `clock.py`. The other suites, each against its count before: connector 619, 619. commandday 1107, 1107. idealab 2617, 2617. youtube 3483, 3483. social 2423, 2423. autopilot 346, 346. blueprint 155, 155. brand 115, 115. look 96, 96. update 54, 54. cleanup 39, 39. vault 85, 85. toolpages 88, 88. home 83, 83. Studio `--quick` 43 of 43, `--only=mentors` 48 of 48 (the second brand's wording adds a few words to four paths, so those four were trimmed until its copy met the same limits). `bash build-skills.sh dist`: 57 built, no SKIP. `sync_mentors.py --check`, `sync-look.py --check` and `build-brand.py --check` (220 audited edits, no leaks): exit 0. Screenshots rebuilt in `reports/shots`, with the Spanish full plan added (1280, 375 and print) and the English full plan in print; no script error and no sideways scroll in any.
+
 **Owner decisions.**
 1. Written consent from each mentor's company before a merge (PROD-4).
 2. Whether to hold Frog of the Day until the edition check is done. Open edition checks, from the `Internal:` fields of `shared/mentors/cards/brian-tracy.md`: `bt-frog-first`, `bt-night-before-list`, `bt-abcde`, `bt-after-a-no`. Each was read only in an unofficial copy of the first edition.
-3. A native reader for the Spanish.
+3. A native reader for the Spanish. It is much larger after round 7: every question of all four tools, the check-in, the weekly review, the blocks and the page labels. None of it has been read by a native speaker.
 4. A dry run with a live model, plain chat and scripted, before the event.
 5. A load test of the connector on staging (PROD-5, PERF-1). Measured locally with 5,000 members: a start alone 4 ms; a start with set-up 97 ms for 572 KB; five at once 618 ms each, about 8 to 10 set-ups a second; 50 at once, 16 of 50 starts and 22 of 50 set-ups ended in "connection reset"; 200 at once, 111 of 200 starts and 133 of 200 set-ups. The fix is `request_queue_size` and one member lookup for each pass, in `connector/server.py`, which this round was not to edit. The short pass now asks for no set-up at an event and makes two connector calls before question 1.
 6. Where the four cards sit on the guide, and which card gets the one free "new" mark (PROD-16).
 7. Separate step ids for the short pass (PROD-15), which needs the seven-step limit raised.
 8. Type size, the Copy button's spoken status, a light screen palette and browser fallbacks in the shared page kit (UX-20, UX-21, UX-22, PROD-20).
 9. Confirm the full course names used on pages in place of abbreviations. Abbreviations remain only in the cards' `Source` lines.
-10. Whether the three needs above should move to the mentor tools.
+10. Whether the three needs named in round 6 ("me siento estancado", "annual review", "procrastinate") should move to the mentor tools. Round 7 left them where they were.
+11. Three paths are over their word limit (short version in Spanish, and the two Harv lesson paths). Accept the ceilings the test now holds, or say what to cut.
+12. The guide page outside the four cards: the set-up steps say a computer is needed, the main My Year Plan button starts the long version, chips show no "Copied", the search box has no spoken name, and words of distress get the page's own "Nothing here matches" line with no 988 sentence.
+13. `connector/skydive.html` and the release row still say "about 20 minutes" for the short version; the card and the tool say 20 to 25.
+14. Whether a later tool should offer the year plan's lead goal and clearest hours, not only the name and the language.
+15. Fixed Spanish wording for the sentences added from the persona walks ("just tell me what to do", the debt sentence before a money lesson, what Build Room sees after a stop).
+16. The finder rules were fitted to the testers' lists (68 needs, 21 phrases, ten hard sentences). A fresh list from someone who has not seen them is the real test.

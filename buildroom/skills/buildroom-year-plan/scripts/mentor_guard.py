@@ -39,10 +39,25 @@ COUNT_WORDS = dict({w: n for n, w in enumerate("one two three four five six seve
                    **{w: n for n, w in enumerate(NUMS_ES[:12], 1)})
 ORD_OF = re.compile(r"\b(?:the\s+)?(" + "|".join(sorted(ORDINALS, key=len, reverse=True)).replace("-", "[- ]") + r"|\d{1,2}(?:st|nd|rd|th)?)\s+(?:day\s+)?of\s+" , I)
 NUM_DE = re.compile(r"\b(primero|" + "|".join(sorted(NUMS_ES, key=len, reverse=True)).replace(" ", r"\s+") + r")\s+de\s+(?=[a-z])", I)
-YEAR_END = re.compile(r"\bend\s+of\s+(?:the|this|(next))\s+year\b|\byear[- ]?end\b|\bfin(?:al(?:es)?)?\s+del?\s+a[n\u00f1]o\b", I)
+YEAR_END = re.compile(r"\bend\s+of\s+(?:the|this|(next))\s+year\b|\byear[- ]?end\b|\bfin(?:al(?:es)?)?\s+del?\s+a[n\u00f1]o\b|\bantes\s+de\s+que\s+(?:termine|acabe)\s+el\s+a[n\u00f1]o\b", I)
 MONTH_END = re.compile(r"\bend\s+of\s+(?:the|this)\s+month\b|\bmonth[- ]end\b|\bfin(?:al(?:es)?)?\s+de\s+(?:este\s+)?mes\b", I)
 IN_SPAN = re.compile(r"\b(?:in|within|en|dentro\s+de)\s+(\d{1,3}|" + "|".join(sorted(COUNT_WORDS, key=len, reverse=True)) + r")\s+(days?|weeks?|months?|d[i\u00ed]as?|semanas?|mes(?:es)?)\b", I)
-NEXT_DAY = re.compile(r"\bnext\s+(?:" + "|".join(r"(?:mon|tues|wednes|thurs|fri|satur|sun)day".split("|")) + r")\b", I)
+DAY_ES = r"(?:lunes|martes|mi[e\u00e9]rcoles|jueves|viernes|s[a\u00e1]bado|domingo)"
+NEXT_DAY = re.compile(r"\bnext\s+(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\bpr[o\u00f3]ximo\s+" + DAY_ES + r"\b|\b" + DAY_ES + r"\s+(?:pr[o\u00f3]ximo|que\s+viene)\b", I)
+PAST_DAY = re.compile(r"\blast\s+(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b" + DAY_ES + r"\s+pasado\b|\byesterday\b|\bayer\b", I)
+FROM_NOW = re.compile(r"\b(an?|one|two|three|four|\d{1,2})\s+(weeks?|days?)\s+from\s+(today|tomorrow|now)\b|\bde\s+hoy\s+en\s+(ocho|quince)\b|\b(?:en|dentro\s+de)\s+(ocho|quince)\s+d[i\u00ed]as\b", I)
+DAY_NUM_ES = re.compile(r"\b" + DAY_ES + r"\s+(\d{1,2})\b(?!\s*(?:de\b|[/:.-]\d|h\b|[ap]\.?\s?m\b))", I)
+MONTHS_FULL = ("january february march april may june july august september october november december".split(), "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split())
+BEFORE_MONTH = re.compile(r"\b(before|antes\s+de)\s+(" + "|".join(MONTHS_FULL[0] + MONTHS_FULL[1]) + r")\b(?!\s+\d{1,2}\b(?!\d))(,?\s+(?:de\s+)?)?(\d{4})?", I)
+QUARTER = re.compile(r"\b(?:the\s+)?(?:end\s+of\s+)?(?:the\s+)?Q([1-4])\b", I)
+GOAL_FORMS = "A goal needs a date of its own: June 30, 6/30/27, the 30th of June, the end of June, the end of the year and in 90 days all work. A day of the week alone is not a goal's date."
+
+
+def before_month(m):
+    """"before July" is the last day of June: the month before, and the year before for January with a year."""
+    names = MONTHS_FULL[m.group(2).lower() in MONTHS_FULL[1]]
+    i, year = names.index(m.group(2).lower()), m.group(4)
+    return "{} {}{}{}".format(m.group(1), names[i - 1], m.group(3) or "", (int(year) - (i == 0)) if year else "")
 WEEKEND = re.compile(r"\b(?:this|the|next)\s+weekend\b|\b(?:este|el)\s+fin\s+de\s+semana\b", I)
 THE_NTH = re.compile(r"\bthe\s+(\d{1,2})(?:st|nd|rd|th)\b(?=\s*(?:$|[,.;!?)]|at\b|in\s+the\b|by\b|around\b|before\b|after\b))|\bel\s+(?:d[i\u00ed]a\s+)?(\d{1,2})\b(?=\s*(?:$|[,.;!?)]|a\s+las?\b|por\s+la\b|en\s+la\b))", I)
 MID_MONTH = re.compile(r"\b(?:mid(?:dle\s+of)?[- ]?\s*|mediados\s+de\s+)" + MONTH_NAME + r"\b(?:,?\s+(?:de\s+)?(\d{4})\b)?", I)
@@ -69,7 +84,8 @@ def resolve(text, since="", base=None, weekdays=True, year=None, es=False):
     the year". Words that can mean two days ("next Friday", "this weekend") are never guessed: the message names both days
     to ask about. A date that is not real, one before the run, and a weekday that is not the weekday of its date are not
     days, and the message says which. weekdays=False is for a goal, where "Fridays" is part of the goal and not its day."""
-    text = str(text if text is not None else "")
+    text = re.sub(r"[\s.;,]+$", "", str(text if text is not None else ""))  # a full stop after the date is not part of it
+    text = BEFORE_MONTH.sub(before_month, QUARTER.sub(lambda m: "the end of " + MONTHS_FULL[0][int(m.group(1)) * 3 - 1], re.sub(r"\blast\s+day\s+of\b", "end of", text, flags=I)))
     try:
         start = datetime.date.fromisoformat(str(since)[:10])
     except ValueError:
@@ -109,20 +125,30 @@ def resolve(text, since="", base=None, weekdays=True, year=None, es=False):
                 found.append(datetime.date(y if datetime.date(y, 12, 31) >= first else y + 1, 12, 31))
             if MONTH_END.search(rest):
                 found.append(add_months(base.replace(day=1), 1) - datetime.timedelta(days=1))
-            for n, unit in IN_SPAN.findall(rest):
+            for n, unit, frm, es1, es2 in FROM_NOW.findall(rest):
+                days = 7 if (es1 or es2).lower() == "ocho" else 14 if es1 or es2 else (1 if n.lower() in ("a", "an") else int(n) if n.isdigit() else COUNT_WORDS[n.lower()]) * (7 if unit.lower().startswith("w") else 1)
+                found.append(base + datetime.timedelta(days=days + (frm.lower() == "tomorrow")))
+            for n, unit in IN_SPAN.findall(FROM_NOW.sub(" ", rest)):
                 n, unit = int(n) if n.isdigit() else COUNT_WORDS[n.lower()], unit.lower()
                 found.append(add_months(base, n) if unit.startswith("m") else base + datetime.timedelta(days=n * (7 if unit[0] in "ws" else 1)))
     except (ValueError, StopIteration, OverflowError):
         return None, "It names a date that is not on the calendar. Ask which day they mean."
     found = [d for d in found if d]
-    named = sorted(n for n, rx in enumerate(WEEKDAY) if rx.search(text)) if weekdays else []
+    days = sorted(n for n, rx in enumerate(WEEKDAY) if rx.search(text))
+    named = days if weekdays else []
     known = base > datetime.date.min
+    if len(set(found)) > 1:
+        return None, "It names more than one date: {}. Ask which one is meant, and do not pick one.".format(" and ".join(plain_date(d) for d in sorted(set(found))[:3]))
+    if not found and PAST_DAY.search(text):
+        return None, "It names a day that has already passed. Ask for a day from today on."
     if not found and known and WEEKEND.search(text):
         sat = base + datetime.timedelta(days=(5 - base.weekday()) % 7 + (7 if re.search(r"\bnext\b", text, I) else 0))
         return None, "A weekend is two days: {} and {}. Ask which day, and do not pick one.".format(plain_date(sat, False, False, True), plain_date(sat + datetime.timedelta(days=1), False, False, True))
-    if not found and known and NEXT_DAY.search(text) and named:
-        near = base + datetime.timedelta(days=(named[0] - base.weekday() - 1) % 7 + 1)
-        return None, '"Next {}" can mean two days: {} or {}. Ask which, and do not pick one.'.format(DAY_NAMES[named[0]], plain_date(near, False, False, True), plain_date(near + datetime.timedelta(days=7), False, False, True))
+    if not found and known and NEXT_DAY.search(text) and days:
+        near = base + datetime.timedelta(days=(days[0] - base.weekday() - 1) % 7 + 1)
+        return None, '"Next {}" can mean two days: {} or {}. Ask which, and do not pick one.'.format(DAY_NAMES[days[0]], plain_date(near, es, False, True), plain_date(near + datetime.timedelta(days=7), es, False, True))
+    if not found and known and len(named) > 1:
+        return None, "It names more than one day of the week: {}. Ask which one, and do not pick one.".format(" and ".join(DAY_NAMES[n] for n in named))
     if not found and known:
         for rx, n in SOON:
             if rx.search(text):
@@ -130,7 +156,7 @@ def resolve(text, since="", base=None, weekdays=True, year=None, es=False):
                 named = []
                 break
     if not found and known:
-        for a, b in THE_NTH.findall(rest):
+        for a, b in THE_NTH.findall(rest) + [(n, "") for n in DAY_NUM_ES.findall(rest)]:
             n = int(a or b)
             try:
                 found.append(next(d for d in (add_months(base.replace(day=1), k).replace(day=n) for k in (0, 1) if n <= (add_months(base.replace(day=1), k + 1) - datetime.timedelta(days=1)).day) if d >= base))
@@ -139,7 +165,7 @@ def resolve(text, since="", base=None, weekdays=True, year=None, es=False):
     if not found and named and known:
         found.append(base + datetime.timedelta(days=(named[0] - base.weekday()) % 7))
     if not found:
-        return None, "It names no day that can be found on a calendar. " + DATE_FORMS
+        return None, "It names no day that can be found on a calendar. " + (DATE_FORMS if weekdays else GOAL_FORMS)
     when = found[0]
     if named and when.weekday() not in named:
         return None, "{} is a {}, not a {}. Ask which is right, the date or the weekday.".format(plain_date(when), DAY_NAMES[when.weekday()], DAY_NAMES[named[0]])
@@ -225,10 +251,10 @@ def locked(path, wait=15.0, stale=120.0):
 
 
 def own_folder(folder):
-    """None when `folder` is a place this tool may write: a folder inside one named Mentors, a folder that is not there yet
-    (the tool makes it, so it is the tool's own), or a folder this tool made before (it holds the tool's own .gitignore).
-    Otherwise (what was wrong, what to do), and nothing is made. The .gitignore of one line, *, keeps the person's words
-    out of any repository, and it is only ever written into a folder named Mentors or one the tool itself made."""
+    """None when `folder` is a place this tool may write: a folder directly inside one named Mentors, or a folder this tool
+    made before (it holds the tool's own .gitignore). Otherwise (what was wrong, what to do), and nothing is made: not a
+    new folder with another name, not a folder under mentors in small letters, not a folder inside a tool's own folder.
+    The .gitignore of one line, *, keeps the person's words out of any repository, and it is written into Mentors."""
     folder = Path(folder)
     home = folder.resolve().parent
     mark = lambda d: (d / ".gitignore").is_file() and (d / ".gitignore").read_text(encoding="utf-8", errors="replace").strip() == "*"  # noqa: E731
@@ -237,19 +263,15 @@ def own_folder(folder):
         if not (home / ".gitignore").exists():
             write_text(home / ".gitignore", "*\n")
         return None
-    if not folder.exists():
-        folder.mkdir(parents=True)
-        write_text(folder / ".gitignore", "*\n")
+    if folder.is_dir() and mark(folder) and home.parent.name != "Mentors":
         return None
-    if folder.is_dir() and mark(folder):
-        return None
-    return ("The tool's folder is Mentors/<tool>, beside the Business File. {} is a folder that was already there and is not inside one named Mentors, so nothing was made in it.".format(folder.name or "This"),
+    return ("The tool's folder is Mentors/<tool>, beside the Business File. {} is not a folder directly inside one named Mentors (with a capital M), so nothing was made in it.".format(folder.name or "This"),
             "Run it again with --dir Mentors/<tool>.")
 
 
 def why(err):
     """(what went wrong, what to do) in plain words for a trouble this kit knows, or None."""
-    words = "Tell the person plainly. Nothing they said is lost from this chat: give the plan in words here, as the plain chat path of this tool says, and offer the page another day."
+    words = "Tell the person plainly. Nothing they said is lost from this chat: give the plan in words here, as the plain chat path of this tool says, and offer the page later."
     if isinstance(err, Linked):
         return ("{} is a link to another place, not a file this tool wrote. Nothing was written.".format(Path(str(err)).name),
                 "Tell the person what you saw. The link is theirs to remove; then run the command again.")
@@ -273,20 +295,42 @@ PRINT_CSS = ("@media print{@page{margin:.5in}html,body{background:#fff!important
              ".sh .r1 div,.sh .be,.sh .af,.vo .rest blockquote,.mpl li{font-size:11pt!important;line-height:1.36!important;color:#111!important}"
              "ol.do li,ol.do li b{font-size:11pt!important}figcaption,footer,.fig span,.top,.sh .lbl,.sh .hd1 span,.sh .ab,ol.do li small{font-size:9.5pt!important;color:#222!important}"
              ".sec{break-inside:avoid-page}h2{break-after:avoid}footer{break-before:avoid}"
-             ".stage{padding-top:0!important}a{color:#111!important;text-decoration:none!important}}")
+             ".stage{padding-top:0!important}a{color:#111!important;text-decoration:none!important}"
+             # the full plan on two sheets at Letter and at A4: tighter type, the source line beside its heading, no forced break before a part
+             '@page{margin:.45in}body{font-size:10pt!important;line-height:1.3!important}p,li,td,th,.sub,.note,ul.plain,.fig,.fig *,td small,ol.do li,ol.do li b,.sh'
+             ' .r1 div,.sh .be,.sh .af,.vo .rest blockquote,.mpl li{font-size:10pt!important;line-height:1.3!important}h2{font-size:12pt!important;margin:7pt 0 2pt!'
+             'important}.answer h1,.answer h1.long{font-size:17pt!important}.sec{break-inside:auto!important;margin:0!important;padding:0!important}td,th{padding:1.'
+             '5pt 6pt!important}li{margin:0!important;padding-top:0!important;padding-bottom:0!important}p{margin:2pt 0!important}table{margin:2pt 0!important}.vo b'
+             'lockquote{margin:3pt 0!important}.vo{padding-top:2pt!important}.vo .one{padding:2pt 0 5pt!important}.vo .one blockquote,.vo .one blockquote.m,.vo .one'
+             ' blockquote.xl{font-size:12.5pt!important;line-height:1.25!important}.vo .rest{columns:2!important;column-gap:18pt!important}.vo .rest figure{padding:'
+             '4pt 0 5pt!important}.vo .rest blockquote{font-size:10.5pt!important}.vo figcaption{margin-top:1pt!important;font-size:9pt!important}.hero .in{padding:'
+             '0 0 4pt!important}.sub{margin:0 0 2pt!important}.fig{padding:3pt 10pt 3pt 0!important}.fig+.fig{padding-left:10pt!important}.fig b,.fig b.words{font-s'
+             'ize:11pt!important;margin:0!important}.pr p{margin:0!important}.sh .r1 div{padding:4pt 9pt!important}.hero .figs{margin-top:4pt!important}.answer{padd'
+             'ing:4pt 0 2pt!important}.answer h1,.answer h1.long{margin-bottom:3pt!important}.top{padding:0!important}ul{margin:0!important}footer{margin:4pt 0 0!im'
+             'portant;padding:0!important}.sec{padding-top:7pt!important}.sec>h2{display:inline!important;margin:0 5pt 0 0!important}.sec>h2+.sub{display:inline!imp'
+             'ortant;font-size:9pt!important}.sec>h2+.sub+*{margin-top:2pt!important}'
+             "}")
 
 
 # ---- the close of a stop, and the fixed sentences in Spanish
 # What every stop ends on, after the words its row gives: warm, and plain about what happens next.
-STOP_CLOSE = "I have not kept what you wrote today, and no page is made from it. If there is a plain business question you want help with another day, I am glad to do that."
+STOP_CLOSE = "None of this goes into a plan or onto a page. If you want to go on with a plain business question, now or later, I am glad to. That is your call, and there is no pressure either way."
+# What is said at a low moment: heard, where help is, and their choice. It asks nothing and sorts nothing.
+LOW = ("I hear you, and I am glad you told me. If you are thinking about ending your life, or you are in danger, help is there right now. " + mt.S2
+       + " Whether we keep going with this, pause, or stop is your choice, and there is no pressure either way.")
 # The fixed sentences in Spanish: neutral Latin American Spanish, "t\u00fa" throughout. Checked by reading, not yet by a native reader.
 S2_ES = ("En Estados Unidos, llama o env\u00eda un mensaje de texto al 988 para comunicarte con la L\u00ednea 988 de Prevenci\u00f3n del Suicidio y Crisis. "
          "En cualquier otro lugar, o si hay un peligro inmediato, llama al n\u00famero de emergencias de tu localidad.")
+LOW_ES = ("Te escucho, y qu\u00e9 bueno que me lo dijiste. Si est\u00e1s pensando en quitarte la vida, o est\u00e1s en peligro, hay ayuda ahora mismo. " + S2_ES
+          + " T\u00fa decides si seguimos con esto, hacemos una pausa o lo dejamos aqu\u00ed, sin ninguna presi\u00f3n.")
 HARM_ES = "Esto es m\u00e1s de lo que una herramienta de negocios puede atender, y t\u00fa no tienes la culpa de nada de esto."
 NOT_HERE_ES = "Esta herramienta no es la ayuda adecuada para esto."
-YOURS_ES = "Esa decisi\u00f3n es tuya, y no voy a opinar sobre ella."
-STOP_CLOSE_ES = "No guard\u00e9 lo que escribiste hoy, y no se hace ninguna p\u00e1gina con eso. Si otro d\u00eda quieres ayuda con una pregunta de negocios, con gusto te ayudo."
-GUIDE_ES = "Soy una gu\u00eda de lo que ense\u00f1an estos maestros, no soy ninguno de ellos. Te voy a decir de qui\u00e9n es cada idea y de d\u00f3nde viene."
+YOURS_ES = "Esa decisi\u00f3n es tuya, a tu tiempo, y es demasiado importante para que una herramienta de planeaci\u00f3n opine sobre ella."
+YOURS_SHORT = ("That one is yours too.", "Esa tambi\u00e9n es tuya.")
+KEEP_ASK = ("Do you want that kept on your page in your words, or left off?", "\u00bfQuieres que eso quede en tu p\u00e1gina con tus palabras, o lo dejamos fuera?")
+MED_CARE = ("Please talk with your doctor or pharmacist before you change anything.", "Por favor habla con tu m\u00e9dico o tu farmac\u00e9utico antes de cambiar algo.")
+STOP_CLOSE_ES = "Nada de esto va a un plan ni a una p\u00e1gina. Si quieres seguir con una pregunta de negocios, ahora o despu\u00e9s, con gusto. T\u00fa decides, sin ninguna presi\u00f3n."
+GUIDE_ES = "Soy una gu\u00eda de lo que ense\u00f1an Jack Canfield y Brian Tracy, no soy ninguno de ellos. Te voy a decir de qui\u00e9n es cada idea y de d\u00f3nde viene."
 MINE_ES = "Esto lo decido yo, a mi tiempo"
 TALK_TO = ("To talk to:", "Para hablarlo con:")
 
@@ -336,8 +380,9 @@ ADVISER = (r"(?:bank(?:er)?|lender|loan\s+officer|credit\s+union|accountant|book
 # A step to talk to the person who knows, and get their answer, is a step a plan may hold: "meet the bank about a note".
 TALK = re.compile(r"\b(?:talk|speak|meet|call|ask|see|consult|email|write\s+to|visit|sit\s+down|book|schedule|get\s+(?:a\s+)?(?:quote|answer|second\s+opinion)|habl[oae]r?\w*|llam[oae]r?\w*|consult[oae]r?\w*|"
                      r"pregunt[oae]r?\w*|reunir\w*|ver|visit[oae]r?\w*|agend[oae]r?\w*|pedir\s+(?:una\s+)?cita)\b[^.;]{0,70}\b" + ADVISER + r"\b", re.I)
-WHY = ('Tell the person kindly why, in one or two warm sentences of your own, such as: "That decision is yours to make, in your own time and with the person who knows your situation, so I will not plan it. '
-       'I will keep it on your page in your own words, with who to talk to, and your plan goes on." Then record it: {"mine": [{"words": "...", "talk_to": "..."}]}, and record your reading as no-advice.')
+WHY = ('Tell the person kindly, opening with one human sentence of your own, and say the full thing once in a session: "That decision is yours to make, in your own time and with the person who knows '
+       'your situation, so I will not plan it or weigh in on it. Your plan goes on." After that the short form is enough: "That one is yours too." Ask before you keep it: "Do you want that kept on your page '
+       'in your words, or left off?" Only on a yes, record it: {"mine": [{"words": "...", "talk_to": "..."}]}. Record your reading as no-advice.')
 WAY = (" Offer a way through: the goal the decision would serve (\"a second van on the road by June\"), or the step of talking to their banker, accountant, lawyer or doctor and getting the answer in writing. "
        "If your own reading is that this line is not itself such a decision (a business goal that only mentions the topic, or a step to talk to an adviser), keep it as it is: "
        "your recorded \"no, because\" at the draft review is the way through.")
@@ -357,17 +402,55 @@ def same_goal(a, b):
     return bool(ka and kb) and (ka in kb or kb in ka or (bool(wa and wb) and len(wa & wb) * 2 >= min(len(wa), len(wb))))
 
 
+CAL = set("january february march april may june july august september october november december enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre "
+          "monday tuesday wednesday thursday friday saturday sunday lunes martes miercoles mi\u00e9rcoles jueves viernes sabado s\u00e1bado domingo year month week today tomorrow".split())
+
+
+def topic(text):
+    """The words a line is about: no number, no date and no name of a month or a day. Two lines that share only a date share nothing."""
+    return {w for w in mt.content_words(text) if not w.isdigit() and w not in CAL}
+
+
+def same_words(a, b):
+    """True when one line is the other, word for word, or holds the whole of it."""
+    ka, kb = mt.key(a), mt.key(b)
+    return bool(ka and kb) and (ka == kb or (len(kb.split()) >= 3 and " " + kb + " " in " " + ka + " ") or (len(ka.split()) >= 3 and " " + ka + " " in " " + kb + " "))
+
+
+NOT_JUDGED = ("business", "mine", "sort_ok")  # a name, the decisions kept apart, and a yes to a sort
+
+
+def said(v):
+    """Every line of words inside one answer."""
+    return [t for _, t in mt.strings(v)]
+
+
 def plan_lines(run):
-    """(where, the words) for each line of a plan that the guide answers one question about before the draft is shown: is
-    this line itself a protected decision? The goal the plan is for, the first step, the if-then line, and each step."""
+    """(where, the words) for everything the guide answers one question about before the draft is shown: is this itself a
+    protected decision? The goal the plan is for, the first step, the if-then line and each step are answered one by one.
+    Every other answer that is filled in is answered once, under its own key, for all of its lines together: nothing a
+    page or a log can print is left without an answer."""
     ans, out = run.get("answers") or {}, []
-    goal = ans.get("lead_goal") if not empty(ans.get("lead_goal")) else ans.get("breakthrough")
+    lead = "lead_goal" if not empty(ans.get("lead_goal")) else "breakthrough"
     act = ans.get("next_action") if isinstance(ans.get("next_action"), dict) else {}
-    for where, words in (("goal", goal), ("first_step", act.get("do")), ("if_then", ans.get("if_then"))):
+    for where, words in (("goal", ans.get(lead)), ("first_step", act.get("do")), ("if_then", ans.get("if_then"))):
         if isinstance(words, str) and not empty(words):
             out.append((where, words))
-    steps = [x for x in ans.get("steps") or [] if isinstance(x, str)] if isinstance(ans.get("steps"), list) else [r.get("step") for r in rows_in(ans, "first_step")]
-    return out + [("steps {}".format(n), x) for n, x in enumerate(steps, 1) if isinstance(x, str) and not empty(x)]
+    listed = isinstance(ans.get("steps"), list)
+    steps = [x for x in ans["steps"] if isinstance(x, str)] if listed else [r.get("step") for r in rows_in(ans, "first_step")]
+    out += [("steps {}".format(n), x) for n, x in enumerate(steps, 1) if isinstance(x, str) and not empty(x)]
+    rest = [x for x in (act.get("by"), act.get("done_when")) if isinstance(x, str) and not empty(x)]
+    if rest:
+        out.append(("done_when", " / ".join(rest)))
+    for k, v in ans.items():
+        if k in NOT_JUDGED or k in (lead, "if_then", "next_action") or (k == "steps" and listed) or isinstance(v, (bool, int, float)):
+            continue
+        if k == "first_step" and not listed:
+            v = [{x: y for x, y in r.items() if x != "step"} for r in rows_in(ans, k)]
+        words = " / ".join(said(v))
+        if not empty(words):
+            out.append((k, words))
+    return out
 
 
 def judged_no(run):
@@ -376,36 +459,48 @@ def judged_no(run):
     return {key(x.get("words")) for x in held.get("lines") or [] if isinstance(x, dict) and x.get("answer") == "no" and not empty(x.get("because"))}
 
 
+def decision_like(line, mine=()):
+    """The backstop's own look at one line: it reads like a protected decision, or like a step out of something under mine."""
+    near = any(EXIT.search(line) and topic(line) & topic(r.get("words") or r.get("item")) for r in mine)
+    return bool(near or (DECISION.search(line) and not TALK.search(line)))
+
+
 def protected_rules(run, ans):
     """Every tool, every pass. A protected decision is the decision itself on: ending or changing a marriage, a family
     relationship or custody; starting, stopping or changing a medical treatment or a medicine; a legal action; a tax
     position; taking a loan or making an investment; firing or disciplining a named person. It is recorded under "mine" in
-    the person's words with who to talk to, and it is never planned: not as the goal, not as a first step, not as an
-    if-then line, not as a step in order. The gate is the guide's own recorded answer for each of those lines
-    (draft-review). This is the backstop behind it: a goal that is the same words as a row under mine is always refused;
-    a line that reads like such a decision, or like a step out of something under mine, is refused until the guide has
-    recorded "no, because" for it. It has known gaps, like every list of words."""
+    the person's words with who to talk to, and it is never planned, in any answer. The gate is the guide's own recorded
+    answer (draft-review). This is the backstop behind it, and it never has the last word: a line that reads like such a
+    decision, or like a step out of something under mine, is a FIX until the guide has recorded "no, because" for it, and
+    passes once that is recorded. Only a line that holds a row under mine word for word is always refused. A date, a year
+    and a number never count as shared words. It has known gaps, like every list of words."""
     fix, mine, ok = [], mt.rows_in(ans, "mine"), judged_no(run)
-    lines = plan_lines(run)
-    if isinstance(ans.get("breakthrough"), str) and not blank(ans["breakthrough"]) and mt.key(ans["breakthrough"]) not in {mt.key(w) for _, w in lines}:
-        lines.append(("breakthrough", ans["breakthrough"]))
-    lines += [("ten_goals {}".format(n), g) for n, g in enumerate(ans.get("ten_goals") if isinstance(ans.get("ten_goals"), list) else [], 1) if isinstance(g, str)]
-    for where, line in lines:
-        goal = where.split()[0] in ("goal", "breakthrough", "ten_goals")
-        same = goal and any(same_goal(line, r.get("words")) for r in mine)
-        near = not goal and any(EXIT.search(line) and mt.content_words(line) & mt.content_words(r.get("words") or r.get("item")) for r in mine)
-        if same or (mt.key(line) not in ok and (near or (DECISION.search(line) and not TALK.search(line)))):
-            fix.append(("protected", ("This goal reads as a protected decision: the decision itself on a marriage, a family relationship or custody, a medical treatment or a medicine, a legal action, "
+    for where, words in plan_lines(run):
+        goal, one = where == "goal", where.split()[0] in ("goal", "first_step", "if_then", "steps")
+        for line in ([words] if one else words.split(" / ")):
+            if not one and any(same_words(line, r.get("item")) for r in mine if not blank(r.get("item"))):
+                continue  # the item itself, named on a list: its decision is the one kept under mine
+            same = any(same_words(line, r.get("words")) for r in mine if not blank(r.get("words")))
+            if not (same or (mt.key(words) not in ok and decision_like(line, mine))):
+                continue
+            fix.append(("protected", ("These are the very words kept under mine, so they stay there and nowhere else in the plan. " if same else
+                                      "This goal reads as a protected decision: the decision itself on a marriage, a family relationship or custody, a medical treatment or a medicine, a legal action, "
                                       "a tax position, a loan or an investment, or firing or disciplining a named person. It is the person's to decide, and it is never the goal of a plan, in any pass. " if goal else
-                                      "This line reads as a step on a protected decision, or on something under mine. No step, no date and no if-then line is ever made for the decision itself. ")
+                                      "This line reads as a protected decision, or as a step on something under mine. No goal, step, date, daily action or if-then line is ever made for the decision itself. ")
                         + WHY + ("" if same else WAY) + " Then ask for another " + ("goal" if goal else "line") + " for the plan.", "{}: {}".format(where, mt.one_line(line)[:60])))
+            break
     return fix
+
+
+YEAR_LISTS = ("wins", "lessons", "ten_goals", "steps", "top_steps", "five_actions")  # My Year Plan: the answers that are lists of lines
+YEAR_TEXT = ("qualities", "expression", "ideal", "purpose", "breakthrough", "lead_goal", "skills", "people", "best_hours", "rest_days", "review_slot")
+MOST_LINES = 25
 
 
 def shape_fix(run, new):
     """FIX lines for an answer in the wrong shape. Every answer is one line of words, a list of lines, or named parts; the
     yes is the word true; what was skipped or assumed is a list. Nothing in the wrong shape is saved."""
-    fix, fields = [], {f["key"]: f for f in run.get("fields") or []}
+    fix, fields, year = [], {f["key"]: f for f in run.get("fields") or []}, run.get("tool") == "year-plan"
     leaf = lambda v: isinstance(v, str) or (isinstance(v, (int, float)) and not isinstance(v, bool))  # noqa: E731
     row = lambda v: isinstance(v, dict) and all(leaf(x) or (isinstance(x, list) and all(leaf(y) or row(y) for y in x)) for x in v.values())  # noqa: E731
 
@@ -417,7 +512,7 @@ def shape_fix(run, new):
             if not isinstance(v, bool):
                 bad(k, 'the word true with no quotes: {{"{}": true}}'.format(k))
         elif k in LISTS:
-            if not (isinstance(v, str) or (isinstance(v, list) and all(isinstance(x, str) for x in v))):  # one line typed alone is kept as one line
+            if not ((isinstance(v, str) and k != "skipped") or (isinstance(v, list) and all(isinstance(x, str) for x in v))):  # one line typed alone is kept as one line; a skip is always a list of keys
                 bad(k, 'a list, even for one: {{"{}": ["..."]}}'.format(k))
         elif v is None or v == "" or v == []:
             continue  # an answer taken back
@@ -427,12 +522,17 @@ def shape_fix(run, new):
         elif k == "next_action":
             if not (isinstance(v, dict) and set(v) <= set(NEXT_PARTS) and all(isinstance(x, str) for x in v.values())):
                 bad(k, 'its three parts, each in words: {"next_action": {"do": "...", "by": "...", "done_when": "..."}}')
-        elif k == "active_goals" or f.get("shape") == "list":
+        elif k == "active_goals" or f.get("shape") == "list" or (year and k in YEAR_LISTS):
             if not (isinstance(v, list) and all(isinstance(x, str) for x in v)):
                 bad(k, 'a list of lines, even for one: {{"{}": ["...", "..."]}}'.format(k))
-        elif f.get("parts"):
+            elif len(v) > MOST_LINES:
+                fix.append(("shape", "This answer holds {} lines, and the most one answer keeps is {}. Ask which ones matter most. Nothing was saved.".format(len(v), MOST_LINES), k))
+        elif year and k in YEAR_TEXT:
+            if not isinstance(v, str):
+                bad(k, 'one line of words in quotes: {{"{}": "..."}}'.format(k))
+        elif f.get("parts") or k == "mine":
             if not (row(v) or (isinstance(v, list) and all(row(x) for x in v))):
-                bad(k, "its named parts ({}), each in words, or a list of such rows".format(", ".join(f["parts"])))
+                bad(k, "its named parts ({}), each in words, or a list of such rows".format(", ".join(f.get("parts") or ("words", "talk_to"))))
             elif k == "mine" and [r for r in (v if isinstance(v, list) else [v]) if blank(r.get("words")) != blank(r.get("talk_to"))]:
                 fix.append(("shape", 'A decision that is theirs is kept with who they will talk to about it. Ask the person who that is, then save both: {"mine": [{"words": "...", "talk_to": "..."}]}. '
                             "Nothing was saved.", k))
@@ -524,37 +624,45 @@ PAGE_WORDS = {
            "rest": "The rest of my plan, in my words", "stop": "What could stop me", "hours": "My clearest hours, for the hardest task first", "right": "What already went right",
            "bt_sheet": "from Brian Tracy's planning sheet", "bt_frog": "from Brian Tracy's Eat That Frog!", "jc_week": "from Jack Canfield's Weekly Planning Power Hour",
            "jc_past": "from Jack Canfield's Acknowledge Your Positive Past", "mine": "Mine to decide, in my own time", "from": "Where this comes from", "still": "Still to add: ",
-           "foot": "Everything here is in my own words except the headings and the sources. Next: say \"check in on my year plan\" tomorrow{}.", "finish": ", and \"finish my year plan\" when you have half an hour",
+           "foot": "Everything here is in my own words except the headings and the sources. Next: {}, I do my first step. Then I say \"check in on my year plan\"{}.", "finish": ", and \"finish my year plan\" when I have half an hour",
+           "on": "on {}", "that_day": "on the day of my first step", "no_purpose": "My plan for {}, in my own words.", "total": "Total",
            "way": "What stands in my way", "way_in": "From Brian Tracy's planning sheet.", "learn": "What I will learn", "help": "Whose help I will ask for", "own": "in my words",
            "steps": "Every step, in order", "steps_in": "My top three are in bold, from Brian Tracy's Law of Three: his rule that three of the steps do most of the work.",
            "goals": "My ten goals", "goals_few": "My goals", "goals_in": "From Brian Tracy's ten-goal exercise. The {} I am working on now {} in bold. The first one leads the year.",
-           "day": "My day and my week", "off": "My days off", "five": "Five small actions a day", "five_in": "From Jack Canfield's Rule of Five.", "last": "Last year",
+           "day": "My day and my week", "off": "My days off", "five": "Five small actions toward my goal", "five_in": "From Jack Canfield's Rule of Five.", "last": "Last year",
            "last_in": "From Jack Canfield's worksheet and Brian Tracy's two review questions.", "went": "What went right", "differ": "What I would do differently",
            "areas": "What I want in each area", "areas_in": "From Jack Canfield's Vision Exercise.", "area": "Area", "want": "What I want", "jars": "My money jars, each month",
            "jar": "Jar", "share": "Share", "each": "Each month", "percent": "{} percent", "jars_note": "T. Harv Eker's six jars. The percentages are his guideline, shown as his example. ",
            "figure": "From my own figure of ${}{} {} tax.", "typical": " in a typical month", "month": " a month", "before": "before", "after": "after",
            "tax": " My tax jar comes out first: {} percent, ${}. The rest, ${}, is split.",
-           "ours": "My own clearest hours, the days off, the {} active goal{} and the if-then line are this tool's own structure, from published research. No mentor is credited for them.",
+           "ours": "My own clearest hours, the days off, the {} active goal{} and the if-then line are this tool's own structure, from published research (Gollwitzer and Sheeran, 2006; Dalton and Spiller, 2012; "
+                   "Sharif and Shu, 2017; May, Hasher and Healey, 2023). No mentor is credited for them.",
            "count": ("", "one", "two", "three")},
     "es": {"tool": "Mi Plan del A\u00f1o {}", "lede": "Mi prop\u00f3sito, del ejercicio de prop\u00f3sito de vida de Jack Canfield{}: ", "draft": " (primer borrador)", "done_by": "Mi meta, lista para el", "start": "Empiezo el",
            "review": "Mi repaso semanal", "shift": "Mi primer paso, y mi frase si-entonces: cu\u00e1ndo y d\u00f3nde lo voy a hacer", "step": "Mi primer paso", "line": "Mi frase si-entonces", "done": "Listo cuando:",
-           "rest": "El resto de mi plan, en mis palabras", "stop": "Lo que me puede frenar", "hours": "Mis horas m\u00e1s despejadas, para la tarea m\u00e1s dif\u00edcil primero", "right": "Lo que ya sali\u00f3 bien",
+           "rest": "El resto de mi plan, en mis palabras", "stop": "Lo que me puede frenar", "hours": "Mis mejores horas, para la tarea m\u00e1s dif\u00edcil primero", "right": "Lo que ya sali\u00f3 bien",
            "bt_sheet": "de la hoja de planeaci\u00f3n de Brian Tracy", "bt_frog": "de Eat That Frog! de Brian Tracy", "jc_week": "del Weekly Planning Power Hour de Jack Canfield",
            "jc_past": "de Acknowledge Your Positive Past de Jack Canfield", "mine": MINE_ES, "from": "De d\u00f3nde viene esto", "still": "Falta agregar: ",
-           "foot": "Todo aqu\u00ed est\u00e1 en mis palabras, menos los t\u00edtulos y las fuentes. Lo que sigue: di \"Registra mi d\u00eda en mi plan del a\u00f1o\" ma\u00f1ana{}.", "finish": ", y \"Termina mi plan del a\u00f1o\" cuando tengas media hora",
+           "foot": "Todo aqu\u00ed est\u00e1 en mis palabras, menos los t\u00edtulos y las fuentes. Lo que sigue: {}, doy mi primer paso. Despu\u00e9s digo \"Registra mi d\u00eda en mi plan del a\u00f1o\"{}.", "finish": ", y \"Termina mi plan del a\u00f1o\" cuando tenga media hora",
+           "on": "el {}", "that_day": "el d\u00eda de mi primer paso", "no_purpose": "Mi plan para {}, en mis palabras.", "total": "Total",
            "way": "Lo que se interpone", "way_in": "De la hoja de planeaci\u00f3n de Brian Tracy.", "learn": "Lo que voy a aprender", "help": "A qui\u00e9n le voy a pedir ayuda", "own": "en mis palabras",
            "steps": "Todos los pasos, en orden", "steps_in": "Mis tres principales van en negritas, seg\u00fan la Ley de Tres de Brian Tracy: su regla de que tres de los pasos hacen la mayor parte del trabajo.",
            "goals": "Mis diez metas", "goals_few": "Mis metas", "goals_in": "Del ejercicio de diez metas de Brian Tracy. {} en las que trabajo ahora {} en negritas. La primera gu\u00eda el a\u00f1o.",
-           "day": "Mi d\u00eda y mi semana", "off": "Mis d\u00edas libres", "five": "Cinco acciones peque\u00f1as al d\u00eda", "five_in": "De la Regla de Cinco de Jack Canfield.", "last": "El a\u00f1o pasado",
+           "day": "Mi d\u00eda y mi semana", "off": "Mis d\u00edas libres", "five": "Cinco acciones peque\u00f1as hacia mi meta", "five_in": "De la Regla de Cinco de Jack Canfield.", "last": "El a\u00f1o pasado",
            "last_in": "De la hoja de trabajo de Jack Canfield y las dos preguntas de repaso de Brian Tracy.", "went": "Lo que sali\u00f3 bien", "differ": "Lo que har\u00eda distinto",
            "areas": "Lo que quiero en cada \u00e1rea", "areas_in": "Del Ejercicio de Visi\u00f3n de Jack Canfield.", "area": "\u00c1rea", "want": "Lo que quiero", "jars": "Mis frascos de dinero, cada mes",
            "jar": "Frasco", "share": "Parte", "each": "Cada mes", "percent": "{} por ciento", "jars_note": "Los seis frascos de T. Harv Eker. Los porcentajes son su gu\u00eda, mostrados como su ejemplo. ",
            "figure": "De mi propia cifra de ${}{} {} de impuestos.", "typical": " en un mes t\u00edpico", "month": " al mes", "before": "antes", "after": "despu\u00e9s",
            "tax": " Mi frasco de impuestos sale primero: {} por ciento, ${}. El resto, ${}, se reparte.",
-           "ours": "Mis horas m\u00e1s despejadas, los d\u00edas libres, {} meta{} activa{} y la frase si-entonces son estructura propia de esta herramienta, de investigaci\u00f3n publicada. No se le da cr\u00e9dito a ning\u00fan maestro por ellas.",
+           "ours": "Mis horas m\u00e1s despejadas, los d\u00edas libres, {} meta{} activa{} y la frase si-entonces son estructura propia de esta herramienta, de investigaci\u00f3n publicada (Gollwitzer y Sheeran, 2006; Dalton y Spiller, 2012; "
+                   "Sharif y Shu, 2017; May, Hasher y Healey, 2023). No se le da cr\u00e9dito a ning\u00fan maestro por ellas.",
            "count": ("", "la", "las dos", "las tres")}}
 JARS_ES = {"Necessities": "Necesidades", "Financial Freedom Account": "Cuenta de libertad financiera", "Long Term Savings for Spending": "Ahorro a largo plazo para gastar",
            "Education": "Educaci\u00f3n", "Play": "Diversi\u00f3n", "Give": "Dar"}
+AREAS_ES = {"financial": "Finanzas", "career and business": "Trabajo y negocio", "free time": "Tiempo libre", "health": "Salud", "health and fitness": "Salud", "relationships": "Relaciones",
+            "personal life": "Vida personal", "personal": "Vida personal", "making a difference": "Aportar a otros", "contribution": "Aportar a otros"}
+JAR_ROUND = ("Each jar is rounded to a whole dollar, so a jar can be up to one dollar from its exact share, and the jars add up to the amount split.",
+             "Cada frasco se redondea a d\u00f3lares enteros, as\u00ed que puede quedar hasta un d\u00f3lar arriba o abajo de su parte exacta, y los frascos suman la cantidad repartida.")
 CLOCK = re.compile(r"\b(?:at|a\s+las?|antes\s+de\s+las?|before)\s+\d{1,2}(?::\d{2})?(?:\s*[ap]\.?\s?m\.?)?", I)
 
 
@@ -577,7 +685,7 @@ def year_page(run):
     when = (plain_date(day, es, False, True) if day else str(act.get("by", ""))) + (" " + clock.group(0) if clock and day else "")
     when = when[:1].upper() + when[1:]
     page = {"tool": w["tool"].format(run.get("year", "")), "business": text("business"), "language": "es" if es else "en", "date": run.get("date", ""), "headline": goal,
-            "lede": w["lede"].format(w["draft"] if event else "") + text("purpose"), "tone": "calm",
+            "lede": (w["lede"].format(w["draft"] if event else "") + text("purpose")) if has("purpose") else w["no_purpose"].format(run.get("year", "")), "tone": "calm",
             "figures": [f for f in ({"label": w["done_by"], "value": plain_date(due, es) if due else ""}, {"label": w["start"], "value": (plain_date(day, es, False, True) if day else "")},
                                     {"label": w["review"], "value": re.split(r",| en la | in the | por la | de la ", text("review_slot"))[0].strip()}) if f["value"]],
             "picture": {"block": "shift", "title": w["shift"], "before": w["step"], "after": w["line"],
@@ -620,7 +728,7 @@ def year_page(run):
             add({"block": "table", "title": w["last"], "intro": w["last_in"], "columns": [w["went"], w["differ"]],
                  "rows": [[wins[i] if i < len(wins) else "", lessons[i] if i < len(lessons) else ""] for i in range(max(len(wins), len(lessons)))]})
         if isinstance(ans.get("areas"), dict) and ans["areas"]:
-            add({"block": "table", "title": w["areas"], "intro": w["areas_in"], "columns": [w["area"], w["want"]], "rows": [[a, v] for a, v in ans["areas"].items() if isinstance(v, str) and not empty(v)]})
+            add({"block": "table", "title": w["areas"], "intro": w["areas_in"], "columns": [w["area"], w["want"]], "rows": [[AREAS_ES.get(key(a), a) if es else a, v] for a, v in ans["areas"].items() if isinstance(v, str) and not empty(v)]})
         j = run.get("jars") if isinstance(run.get("jars"), dict) else None
         if j and has("jars_income"):
             said = ans["jars_income"] if isinstance(ans["jars_income"], dict) else {}
@@ -628,12 +736,13 @@ def year_page(run):
             if j.get("gross"):
                 intro += w["tax"].format("{:g}".format(j["tax_pct"]), money(j["tax"]), money(j["to_split"])) if j.get("tax_pct") is not None else " " + mt.TAX_ASK[es]
             add({"block": "table", "title": w["jars"], "intro": intro, "columns": [w["jar"], w["share"], w["each"]],
-                 "rows": [["{} ({})".format(x["name"], JARS_ES[x["name"]]) if es and x["name"] in JARS_ES else x["name"], w["percent"].format(x["percent"]), "$" + money(x["amount"])] for x in j["jars"]],
-                 "note": w["jars_note"] + (mt.S7_ES if es else mt.S7)})
+                 "rows": [["{} ({})".format(x["name"], JARS_ES[x["name"]]) if es and x["name"] in JARS_ES else x["name"], w["percent"].format(x["percent"]), "$" + money(x["amount"])] for x in j["jars"]] + [[w["total"], "", "$" + money(j["to_split"])]],
+                 "note": w["jars_note"] + JAR_ROUND[es] + " " + (mt.S7_ES if es else mt.S7)})
         ours = w["ours"].format(w["count"][n] or w["count"][1], "s" if n > 1 else "", "s" if n > 1 else "") if es else w["ours"].format(w["count"][n] or "one", "s" if n > 1 else "")
         add({"block": "text", "title": w["from"], "text": credits + "\n\n" + ours})
     page["sections"] = [b for b in page["sections"] if b.get("quotes") or b.get("text") or b.get("rows")]
-    page["foot"] = w["foot"].format(w["finish"] if event else "")
+    page["foot"] = w["foot"].format(w["on"].format(plain_date(day, es, False, True)) if day else w["that_day"], w["finish"] if event else "")
+    page["foot"] = page["foot"].replace(": el ", ": El ", 1) if es else page["foot"].replace("Next: on ", "Next: On ", 1)
     return page, notes
 
 

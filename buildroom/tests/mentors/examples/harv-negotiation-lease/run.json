@@ -163,13 +163,49 @@
     "where": "first_step",
     "words": "Email Mr. Okafor to ask for a meeting about the renewal",
     "answer": "no",
-    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    },
    {
     "where": "if_then",
     "words": "If Mr. Okafor names a rent, then I will say I need a day to look at it before I answer.",
     "answer": "no",
-    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "Monday, January 11 / A day and a time for the meeting are in my calendar",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "situation",
+    "words": "The renewal of my lease on the shop at 412 Larch Street. It ends on March 31. / Mr. Okafor, the property manager for the landlord. / The rent, how long the lease runs, who pays for the new roll-up door, and the two parking spaces out back.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "objective_and_chips",
+    "words": "Three more years at the $2,400 a month I pay now. / The rent stays at $2,400 a month / The right to renew once more after the three years / The new roll-up door / The second parking space / The sign on the side wall",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "walk_away",
+    "words": "A rent above $2,550 a month. / Take the unit on Fenner Avenue that I walked through in December.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "chosen_tactics",
+    "words": "Do not go first / Protect your position / Ask for help / I ask what rent they had in mind for the renewal before I say a number. / I ask for the door, the second parking space and the sign, and I give those up to hold the rent. / I ask how they can help me stay on Larch Street for three more years. / Thank you for making the time. I want to stay on Larch Street, and I would like to hear what you have in mind for the renewal.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "I will take the first number he says, just to have it over with.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    }
   ]
  }

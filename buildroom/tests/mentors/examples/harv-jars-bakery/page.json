@@ -28,17 +28,17 @@
   "bars": [
    {
     "name": "Necessities",
-    "value": 2234,
+    "value": 2231,
     "note": "55 percent"
    },
    {
     "name": "Financial Freedom Account",
-    "value": 405,
+    "value": 406,
     "note": "10 percent"
    },
    {
     "name": "Long Term Savings for Spending",
-    "value": 405,
+    "value": 406,
     "note": "10 percent"
    },
    {
@@ -53,7 +53,7 @@
    },
    {
     "name": "Give",
-    "value": 202,
+    "value": 203,
     "note": "5 percent"
    }
   ]
@@ -75,17 +75,17 @@
     ],
     [
      "Necessities",
-     "$2,234",
+     "$2,231",
      "Harbor Credit Union pocket"
     ],
     [
      "Financial Freedom Account",
-     "$405",
+     "$406",
      "Harbor Credit Union pocket"
     ],
     [
      "Long Term Savings for Spending",
-     "$405",
+     "$406",
      "Harbor Credit Union pocket"
     ],
     [
@@ -100,10 +100,11 @@
     ],
     [
      "Give",
-     "$202",
+     "$203",
      "Harbor Credit Union pocket"
     ]
-   ]
+   ],
+   "note": "Each jar is rounded to a whole dollar, so a jar can be up to one dollar from its exact share, and the jars add up to the amount split."
   },
   {
    "block": "text",

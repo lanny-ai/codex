@@ -2,7 +2,7 @@
 
 What the person wants and has not asked for, turned into one to three asks. Each ask has a person who can say yes, the exact words, how it will be asked, a day and a smaller ask. Eleven short questions, one at a time, each asking for one thing. About 15 minutes for one ask and nearer 25 for three, because the questions about an ask are asked once for each ask. Then the draft to read. The finished page is "My Ask List.html". A running count follows: asks made, yes, no and waiting, where a no is an ask made.
 
-Before you guide it, read `references/cards-asking.md` (the five lesson cards) and, once in the conversation, `references/mentor-rules.md`.
+Before you guide it, read `references/cards-asking.md` (the five lesson cards). The rules this path needs before question 1 are in `SKILL.md` and in this file. `references/mentor-rules.md` is read after the last question, with `references/finish.md`, or when a hard moment comes.
 
 **This tool drafts words only. It sends nothing and contacts no one.** Say so at the start, in those words. The person does the asking.
 

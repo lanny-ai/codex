@@ -137,17 +137,17 @@
    {
     "name": "Necessities",
     "percent": 55,
-    "amount": 2234
+    "amount": 2231
    },
    {
     "name": "Financial Freedom Account",
     "percent": 10,
-    "amount": 405
+    "amount": 406
    },
    {
     "name": "Long Term Savings for Spending",
     "percent": 10,
-    "amount": 405
+    "amount": 406
    },
    {
     "name": "Education",
@@ -162,7 +162,7 @@
    {
     "name": "Give",
     "percent": 5,
-    "amount": 202
+    "amount": 203
    }
   ]
  },
@@ -174,13 +174,55 @@
     "where": "first_step",
     "words": "Open the six savings pockets at Harbor Credit Union and name each one",
     "answer": "no",
-    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    },
    {
     "where": "if_then",
     "words": "If the Saturday deposit lands in the bakery account, then I will move the tax share first and split the rest before I count the till.",
     "answer": "no",
-    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "Friday, January 8 / All six show in the credit union app with their jar names",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "monthly_take_home",
+    "words": "About $5,200 a month from the bakery, after I pay Inez and Tobias at the counter. / Gross. I pay my own tax each quarter.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "tax_set_aside",
+    "words": "22 percent. That is the share my accountant told me to hold back.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "jar_accounts",
+    "words": "A savings pocket at Harbor Credit Union for the tax jar and for every jar but Play. Play is a coffee tin on the shelf above the flour bins.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "percentage_adjustments",
+    "words": "His example split, with Give at 5 percent.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "ltss_goals",
+    "words": "A second deck oven. Then a new awning over the front window.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "I will tell myself to wait until after the Valentine's orders, when more is coming in.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    }
   ]
  }

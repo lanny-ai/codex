@@ -2,7 +2,7 @@
 
 Lesson `leadership`, version 1. The result is the leadership commitment and talk outline. The one result the person is leading toward, what they now own, a decision made, and an outline for their next talk or meeting.
 
-Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it, and `references/mentor-rules.md` once in the conversation.
+Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it. `references/mentor-rules.md` is read after the last question, or when a hard moment comes.
 
 ## What is his, and what is this tool's
 

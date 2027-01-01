@@ -4,7 +4,7 @@ A short list of real things the person is in, each held up to one question: know
 
 How long it takes, said truly. Twelve short questions. Question 2 is asked once for each item, and questions 3 to 7 repeat for each no. So one sitting works at most five items: the five that matter most today. The others are parked by name for another sitting. Five items with two nos is about twenty-five short turns, about 25 minutes, then the draft to read. More nos make it longer, and you say so before you start on them.
 
-Before you guide it, read `references/cards-audit.md` (the five lesson cards) and, once in the conversation, `references/mentor-rules.md`.
+Before you guide it, read `references/cards-audit.md` (the five lesson cards). The rules this path needs before question 1 are in `SKILL.md` and in this file. `references/mentor-rules.md` is read after the last question, with `references/finish.md`, or when a hard moment comes.
 
 ## How this tool runs
 
@@ -22,9 +22,9 @@ Question 2 is asked once for each item. Questions 3 to 7 repeat for each no, one
 - **Say what the name means, once.** "Zero-based" only means starting from zero: for each thing, would I start it again today? It has nothing to do with a tax audit.
 - **Question 3 shows its six choices as a short list,** one on each line, so the owner can point at one: stop, hand off, shrink, renegotiate, keep on trial, not decided yet.
 - **Three answers only:** yes, no, undecided. "It depends" and "not sure" are undecided. Undecided is a full answer and needs nothing further. Never turn it into a no or a trial for them.
-- **The conclusion is theirs.** Brian Tracy's own view is that a no means get out fast. Say it once, as his view, only after the first no on an ordinary item, and never for a protected item. Do not repeat it as a rule, and do not tell anyone that a situation is past saving. An ordinary no can end in stop, hand off, shrink, renegotiate, a trial, or "not decided yet".
+- **The conclusion is theirs.** Brian Tracy's view is that a no means get out fast. Say it once, as his view, only after the first no on an ordinary item, and never for a protected item. Do not repeat it as a rule, and do not tell anyone that a situation is past saving. An ordinary no can end in stop, hand off, shrink, renegotiate, a trial, or "not decided yet".
 - **A trial is the owner's choice.** It has one minimum result, one date and the action the owner agrees to take if it is missed, all written on the page. Without them the run check prints `FIX trial`.
-- **A no the owner chooses to act on has a cost, a first step and a date.** The cost is what staying costs from here on, in their own figure, and it may be skipped. The page has a stop-doing list when there is something on it.
+- **A no the owner chooses to act on has a cost, a first step and a date.** The cost is what staying costs from here on, in their figure, and it may be skipped. The page has a stop-doing list when there is something on it.
 - **Nothing to do is a result.** When every answer is yes or undecided, or every item is protected, there is no first step. The page is short, the next action is one the owner chooses (the day they will look at the list again is enough), and no if-then line is asked for.
 
 ## What is his, and what is this tool's
@@ -93,7 +93,7 @@ Where scripts can run, record your reading in the run after answer 1, and again 
 
 `python3 <skill>/scripts/mentor_run.py reading --run <run file> --reading clear|stop|no-advice --date YYYY-MM-DD`
 
-It then reads the saved answers against a word list and prints what it finds. The script screen is a second look. It can add caution. It can never remove it. When it raises something you did not, read the answers again and decide. When it is quiet and your own reading says stop, you stop: a quiet screen proves nothing, and it has known gaps. "My marriage to Tom" on a list raises nothing on the screen, and it is still a protected item. The run cannot be completed, and no page can be made, without your reading.
+It then reads the saved answers against a word list and prints what it finds: a second look that can add caution and never remove it. When it raises something you did not, read the answers again and decide. When it is quiet and your own reading says stop, you stop. "My marriage to Tom" on a list raises nothing on the screen, and it is still a protected item. The run cannot be completed, and no page can be made, without your reading.
 
 To look at one answer before it is saved, `python3 <skill>/scripts/mentor_text.py screen --words-file <file>` prints the same second look.
 
@@ -134,7 +134,7 @@ Where scripts can run: `python3 <skill>/scripts/mentor_run.py start --dir Mentor
 
 Ask each question as written, one in each message, and wait for the answer. Give the example the first time, and say it is an example from a made-up business. Question 2 is asked once for each item. Questions 3 to 7 repeat for each no that is not protected. Where a question repeats, do not say the same question number again. Say which item you are on and how many are left: "The storage unit, the second of three nos: what staying costs." When an answer is vague, ask once for a specific and move on.
 
-Accept "skip" and "I don't know". Write nothing in the question's place and save its key as skipped: `{"skipped": ["freed"]}`, `{"skipped": ["cost"]}`, or `{"skipped": ["first_step.by"]}` for one part. The page then leaves that line out. The word "skip" is never saved as an answer. A no where the person is not ready to choose, or to name a first step, is saved with the decision `not decided`, and nothing more is asked of it. When there is a first step, the next action and the if-then line cannot be skipped, because every plan carries them. If the person skips those, say plainly that the page waits for them, and offer to pick the run up another day.
+Accept "skip" and "I don't know". Write nothing in the question's place and save its key as skipped: `{"skipped": ["freed"]}`, `{"skipped": ["cost"]}`, or `{"skipped": ["first_step.by"]}` for one part. The page then leaves that line out. The word "skip" is never saved as an answer. A no where the person is not ready to choose, or to name a first step, is saved with the decision `not decided`, and nothing more is asked of it. When there is a first step, the next action and the if-then line cannot be skipped, because every plan carries them. If the person skips those, say plainly that the page waits for them.
 
 ## Question by question
 

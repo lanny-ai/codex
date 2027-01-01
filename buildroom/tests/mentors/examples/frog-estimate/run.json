@@ -208,13 +208,49 @@
     "where": "first_step",
     "words": "Write and send the estimate for Mrs. Alvarez's kitchen",
     "answer": "no",
-    "because": "it is a piece of the owner's own work, and it decides nothing on a protected matter"
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    },
    {
     "where": "if_then",
     "words": "If it is 8:30 and I have parked at the shop, then I will leave my phone in the truck and open the Alvarez estimate.",
     "answer": "no",
-    "because": "it names a time and the owner's own next action, and it decides nothing on a protected matter"
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "2027-01-07 8:30 / The estimate is in Mrs. Alvarez's inbox",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "list",
+    "words": "Write the estimate for Mrs. Alvarez's kitchen / Run payroll / Call the inspector about the Maple Street deck / Order tile for the Pruitt bathroom / Lunch with Ray from the lumber yard / Sort the receipts in the truck / Fix the photo on the website home page",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "one_task",
+    "words": "Write the estimate for Mrs. Alvarez's kitchen / It is a $14,000 job, and she is getting two other bids this week",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "size",
+    "words": "The last kitchen estimate took me 70 minutes.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "block",
+    "words": "8:30 / 9:45 / phone in the truck",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "I will check my phone for the inspector's call and lose the hour.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    }
   ]
  }

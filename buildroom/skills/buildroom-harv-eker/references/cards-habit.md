@@ -2,7 +2,7 @@
 
 Lesson `habit`, version 1. The result is the 30-day wealth habit plan and check-in log. One small daily money practice for 30 days, with a declaration, a trigger, a minimum version for a hard day, and a dated check-in log.
 
-Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it, and `references/mentor-rules.md` once in the conversation.
+Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it. `references/mentor-rules.md` is read after the last question, or when a hard moment comes.
 
 ## What is his, and what is this tool's
 

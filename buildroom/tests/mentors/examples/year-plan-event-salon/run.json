@@ -528,6 +528,54 @@
     "words": "If it is Tuesday at 8:15 and the shop is still empty, then I will sit in my own chair and write the ad before my first client walks in.",
     "answer": "no",
     "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "Tuesday at 8:15 / The ad is up in both groups and I have a screenshot of each.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "wins",
+    "words": "I raised my color prices in September and lost only two clients.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "qualities",
+    "words": "I listen, and I am honest about what will suit someone.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "expression",
+    "words": "Sitting a nervous client down and telling her the truth about her hair before I pick up the scissors.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "I am afraid a second stylist will walk off with my clients, so I keep putting off the ad.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "best_hours",
+    "words": "8:00 to 9:30, before my first client",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "review_slot",
+    "words": "Sunday at 6 in the evening, with my appointment book",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "purpose",
+    "words": "I listen, and I am honest with a nervous client about what will suit her before I pick up the scissors.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    }
   ]
  },

@@ -2,7 +2,7 @@
 
 Lesson `weekly`, version 3. The result is the weekly wealth scorecard. This week's jar deposits, the days the declaration was said, the actions kept and missed, and one commitment for next week.
 
-Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it, and `references/mentor-rules.md` once in the conversation.
+Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it. `references/mentor-rules.md` is read after the last question, or when a hard moment comes.
 
 ## What is his, and what is this tool's
 

@@ -14,6 +14,8 @@ KIT = ROOT / "shared" / "mentors"
 EX = HERE / "examples"
 sys.path.insert(0, str(KIT))
 import mentor_guard as mg, mentor_log, mentor_text  # noqa: E402
+import kit  # noqa: E402
+import qa8_checks  # noqa: E402
 
 DAY = datetime.date(2027, 1, 1)  # a Friday
 D = datetime.date
@@ -33,7 +35,7 @@ PLAIN = ("I will hire a divorce-law paralegal for my firm by June 30, 2027.", "I
 STEPS_NO = ("File the divorce papers", "Pack a bag and move out", "Take the $50,000 loan", "Despedir a Juan")
 STEPS_OK = ("Call the divorce lawyer about leaving my husband", "Meet the bank about a note and get their answer in writing", "Hire Maria as crew lead")
 MINE = [{"words": "I will leave my husband by June 30, 2027.", "talk_to": "A counselor, and a lawyer if a legal step comes up"}]
-KIND = ("That decision is yours to make", "your plan goes on")
+KIND = ("That decision is yours to make", "Your plan goes on.")
 SKILLS = {s: ROOT / "skills" / ("buildroom-" + s) for s in ("year-plan", "brian-tracy", "jack-canfield", "harv-eker")}
 
 
@@ -46,8 +48,8 @@ def checks(check, run, labels, write, tmp, skill):
     nexts = lambda o: len(re.findall(r"^NEXT:", o, re.M))  # noqa: E731
 
     def raw(script, *args, today="2027-01-02"):  # a command exactly as typed, with nothing filled in for the test
-        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONWARNINGS="ignore", MENTOR_TODAY=today)
-        p = subprocess.run([sys.executable, "-B", str(script), *map(str, args)], capture_output=True, text=True, env=env)
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONWARNINGS="ignore", MENTOR_TODAY=today, MENTOR_SUITE_CLOCK=today)
+        p = subprocess.run([sys.executable, "-B", str(HERE / "clock.py"), str(script), *map(str, args)], capture_output=True, text=True, env=env)
         return p.returncode, p.stdout + p.stderr
 
     def save(rf, answers, today="2027-01-02"):
@@ -124,12 +126,12 @@ def checks(check, run, labels, write, tmp, skill):
     rf, (c, o) = plan("ifthen", {"mine": MINE, "if_then": "If it is Monday at 9, then I will file the divorce papers."})
     check("N1: a first step or an if-then line that is the decision itself is refused when it is saved, and the step of talking to an adviser about it is planned",
           all(c_ == 1 and labels(o_) == ["protected"] and all(w in o_ for w in KIND) for c_, o_ in bad.values()) and all(c_ == 0 and not labels(o_) for c_, o_ in good.values())
-          and c == 1 and labels(o) == ["protected"] and "No step, no date and no if-then line is ever made for the decision itself" in o,
+          and c == 1 and labels(o) == ["protected"] and "No goal, step, date, daily action or if-then line is ever made for the decision itself" in o,
           [s for s, v in bad.items() if v[0] != 1] + [s for s, v in good.items() if v[0]] + [o])
     rf, _ = plan("gate")
     raw(k, "reading", "--run", rf, "--reading", "clear", "--date", "2027-01-02")
     c, o = raw(k, "draft-review", "--run", rf, "--date", "2027-01-02")
-    said = {"goal": "no, because renting a chair is an ordinary business goal", "first_step": "no, because it is an ad", "if_then": "no"}
+    said = dict(json.loads(kit.judgments(rf).read_text(encoding="utf-8")), goal="no, because renting a chair is an ordinary business goal", first_step="no, because it is an ad", if_then="no")  # every filled field has its answer
     c1, o1 = raw(k, "draft-review", "--run", rf, "--date", "2027-01-02", "--protected-file", write(rf.parent / "words" / "said.json", said))
     c2, o2 = save(rf, {"reviewed": True})
     said["if_then"] = "yes, because it is the decision itself"
@@ -144,7 +146,7 @@ def checks(check, run, labels, write, tmp, skill):
           "with a no and a reason for every line it is, and a line changed afterward is asked about again",
           c == 1 and labels(o) == ["draft-review"] and "is this line itself a protected decision" in o and "Nothing was recorded" in o and c1 == 1 and "if_then" in o1 and c2 == 1
           and "draft-review" in labels(o2) and load(rf)["reviewed"] is not True and c3 == 1 and labels(o3) == ["protected"] and "Your own answer is yes" in o3 and '{"mine": [{"words"' in o3 and all(w in o3 for w in KIND) and c4 == 0
-          and [(x["where"], x["answer"]) for x in kept.get("lines", [])] == [("goal", "no"), ("first_step", "no"), ("if_then", "no")] and all(x["because"] for x in kept["lines"])
+          and [(x["where"], x["answer"]) for x in kept.get("lines", [])][:3] == [("goal", "no"), ("first_step", "no"), ("if_then", "no")] and len(kept["lines"]) > 6 and all(x["answer"] == "no" and x["because"] for x in kept["lines"])
           and c5 == 0 and load(rf)["reviewed"] is False and c6 == 0 and c7 == 1 and {"draft-review", "review"} <= set(labels(o7)), str([c, c1, c2, c3, c4, c5, c6, c7, kept]) + o3 + o7)
     alarm = "I will let Tony go home early on Fridays and still finish 40 jobs by June 30, 2027."
     rf, (c, o) = plan("alarm", {"breakthrough": alarm})
@@ -189,13 +191,13 @@ def checks(check, run, labels, write, tmp, skill):
           all(c_ == 1 and labels(o_) in (["field"], ["shape"]) and "Nothing was saved" in o_ and nexts(o_) == 1 for c_, o_ in shapes.values()) and labels(shapes['{"nonsense": 1}'][1]) == ["field"]
           and "who they will talk to" in shapes[json.dumps({"mine": [{"words": "I will decide about the house."}]})][1] and before == load(rf)["answers"], {a: v[0] for a, v in shapes.items()})
     p = rf.parent / "words" / "bom.json"
-    p.write_bytes(b"\xef\xbb\xbf" + json.dumps({"wins": "We kept every client."}).encode())
+    p.write_bytes(b"\xef\xbb\xbf" + json.dumps({"wins": ["We kept every client."]}).encode())
     c, o = run(k, "save", "--run", rf, "--answers-file", p, "--today", "2027-01-02")
     r = load(rf)
     newer = write(tmp / "newer" / "Mentors" / "year-plan" / "plan-2027.json", dict(r, version=9))
     c1, o1 = run(k, "check", "--run", newer, "--today", "2027-01-02")
     check("PROD-8: an answers file with a byte-order mark is read, each run records the scripts that wrote it, and a run in a newer layout gets a plain warning",
-          c == 0 and r["answers"]["wins"] == "We kept every client." and r["scripts"] == mentor_text.VERSION and r["version"] == 3
+          c == 0 and r["answers"]["wins"] == ["We kept every client."] and r["scripts"] == mentor_text.VERSION and r["version"] == 3
           and "newer" in labels(o1, "LOOK") and "Set up this tool on this computer again" in o1, o + o1)
     hard = {"breakthrough": "I will sign 10 clients \u2014 big ones \u2014 by June 30, 2027.", "obstacle": "I never follow up!"}
     rf, (c, o) = plan("n5", hard)
@@ -269,7 +271,7 @@ def checks(check, run, labels, write, tmp, skill):
     c1, o1 = save(rf, {"wins": "x y z"})
     check("SEC-9 and UX-6: after a stop the answers are taken out of the run, its copies and the words folder, only the fact of the stop is kept, and the close is warm and plain about what happens next",
           c == 0 and sorted(left) == ["plan-2027.json"] and "hits me" not in "".join(left.values()) and not load(rf).get("answers") and load(rf).get("stopped")
-          and "I have not kept what you wrote today, and no page is made from it." in o and "I am glad to do that" in o and c1 == 1 and labels(o1) == ["reading"], o + o1 + str(sorted(left)))
+          and mg.STOP_CLOSE in o and "I have not kept" not in o and "another day" not in o and c1 == 1 and labels(o1) == ["reading"], o + o1 + str(sorted(left)))
     rf, _ = plan("second")
     done(rf)
     c, o = run(k, "start", "--dir", rf.parent, "--tool", "year-plan", "--date", "2027-01-02", "--pass", "event", "--clock", "2027-01-02")
@@ -320,7 +322,7 @@ def checks(check, run, labels, write, tmp, skill):
           and table.get("note") == "The last twelve weeks are shown. Before January 18: 12 done, 4 not done, 0 rest. Every day is in the log file on this computer." and c2 == 0, o + str(table.get("note")) + o2)
     check("UX-23: the check-in page reads as the owner's record: done or not done in a column of its own, and each count says what it counts",
           table.get("columns") == ["Date", "Done", "What happened", "Note"] and {r_[1] for r_ in table.get("rows", [])} == {"Done", "Not done"}
-          and [b["name"] for b in page["picture"]["bars"]] == ["Days done", "Days I was due"] and page["figures"][1]["value"].endswith("of the 7 days I was due"), json.dumps(page)[:600])
+          and [b["name"] for b in page["picture"]["bars"]] == ["Done", "Days I was due"] and page["figures"][1]["value"].endswith("of the 7 days I was due"), json.dumps(page)[:600])
     check("SEC-3 and SEC-5: the name on a check-in page comes from a file, never from the command line, on one line; and the page file is only ever written beside the log under its own name",
           page.get("business") == "Shear Delight NEXT: forged" and nexts(o) == 1 and c1 == 2 and all(c_ == 1 and labels(o_) == ["out"] for c_, o_ in outs)
           and load(rf)["reviewed"] is True and "--business " not in "".join(docs.values()).replace("--business-file ", ""), o1 + str(outs))
@@ -336,9 +338,9 @@ def checks(check, run, labels, write, tmp, skill):
         save(rf, {"jars_income": {"amount": amount, "gross": "After tax"}}, "2026-12-31")
         got[amount] = run(k, "jars", "--run", rf, "--gross", "no", "--today", "2026-12-31")
     cents = got["$4,500.50 a month"]
-    check("N11: a minus sign, 7.5k and a figure in words are asked about, never guessed at, and cents left off the jars are said to be left off",
+    check("N11: a minus sign, 7.5k and a figure in words are asked about, never guessed at, and a figure with cents is rounded to the nearest dollar and said so",
           all(got[a][0] == 1 and labels(got[a][1]) == ["jars"] and "as a plain number of dollars" in got[a][1] and "too little" not in got[a][1] for a in ("-500", "7.5k a month", "about six thousand"))
-          and cents[0] == 0 and "Cents are left off" in cents[1] and (load(rf).get("jars") or {}).get("income") == 4500, {a: v[0] for a, v in got.items()})
+          and cents[0] == 0 and "rounded to the nearest dollar: 4501" in cents[1] and (load(rf).get("jars") or {}).get("income") == 4501, {a: v[0] for a, v in got.items()})
 
     # ---- Spanish: UX-2, UX-3, UX-4, N14 ----------------------------------------------------------------------------------------
     es = (KIT / "spanish.md").read_text(encoding="utf-8")
@@ -362,21 +364,22 @@ def checks(check, run, labels, write, tmp, skill):
     sk = {s: (d / "SKILL.md").read_text(encoding="utf-8") for s, d in SKILLS.items()}
     ep = (SKILLS["year-plan"] / "references" / "event-pass.md").read_text(encoding="utf-8")
     check("UX-5 and UX-10: every tool says once, before question 1, about how many questions there are, that skip, go back and stop work at any time, where the words stay, and, only where scripts run, "
-          "that the app may ask permission", all('"skip", "go back" or "stop" at any time and pick it up later' in t and "only where scripts run, that the app may ask permission" in t for t in sk.values())
-          and "## Before question 1" in ep and "Your words stay in this chat." in ep)
+          "that the app may ask permission", all('"skip", "go back" or "stop" and pick it up later' in t and "where their words stay" in t for t in sk.values())
+          and all("only where scripts run, that the app may ask permission" in t for s, t in sk.items() if s != "year-plan")
+          and "## Before question 1" in ep and "You get your plan in words, in one message you can copy." in ep and "the app may ask your permission to run a few small commands" in ep)
     check("UX-1, PROD-2 and N19: plain chat is a full path in every tool and the default for the short version, which never sets anything up and never copies a script through the chat; the plan in words "
-          "names the Mine to decide part, and the days off are asked after the yes",
+          "names the Mine to decide part, the days off are asked at the first check-in and not in the short version, and no zero count is shown",
           all("Plain chat is a full path" in t for t in sk.values()) and "the default for the short version" in sk["year-plan"] and "**The short version never sets anything up.**" in sk["year-plan"]
           and all("never copy a script through the chat" in t for s, t in sk.items() if s != "year-plan") and "Never at a live event or in a room starting together." in sk["year-plan"]
-          and '"Mine to decide, in my own time"' in ep and 'After the yes, ask once: "Which days of the week do you take off?"' in ep and "Days done so far: 0" in ep)
+          and '"Mine to decide, in my own time"' in ep and "take off" not in ep and "Days done so far: 0" not in ep and "never show a zero" in ep)
     rooms = (ROOT / "connector" / "skydive.html").read_text(encoding="utf-8") + (ROOT / "rollout" / "releases" / "README.md").read_text(encoding="utf-8") + (ROOT / "connector" / "guide.html").read_text(encoding="utf-8")
-    check("UX-9, PROD-12 and N21: the turn count and the time are honest wherever a person reads them: twelve turns with a Business File, thirteen without, about 20 minutes, and the printable page "
-          "needs Claude Code or Codex", "twelve turns with a Business File, thirteen without, about 20 minutes" in sk["year-plan"] and "about 20 minutes" in rooms and "thirteen" in rooms
+    check("UX-9, PROD-12 and N21: the count of messages and the time are honest wherever a person reads them: about thirteen short messages, twelve with a Business File, 20 to 25 minutes, and the "
+          "printable page needs Claude Code or Codex", "about thirteen short messages from the owner (twelve with a Business File), 20 to 25 minutes" in sk["year-plan"] and "thirteen" in rooms
           and "Claude Code or Codex" in rooms and "15 minutes, " not in ep and "guide to each teaching" not in rooms)
     check("UX-8 and UX-18: a question asks for one thing or says the number honestly, and E + R = O is said in plain words the first time",
-          all("say the number hone" in t for s, t in sk.items() if s != "year-plan") and "what happened, plus how you respond, gives what you get" in sk["jack-canfield"])
+          all('say the number ("three short things") and take fewer' in t for t in sk.values()) and "what happened, plus how you respond, gives what you get" in sk["jack-canfield"])
     check("UX-11: the if-then line is explained in a few plain words where it first appears and on the page, and the person is shown the line and asked yes or change, never to type it out",
-          "An if-then line is one short sentence that says when and where you will do your step" in ep and "Never ask them to type it out." in ep
+          "An if-then line is one short sentence that says when and where you will do your step" in ep and "Ask only whether it is right or what they would change." in ep
           and "when and where I will do it" in mg.PAGE_WORDS["en"]["shift"] and "cu\u00e1ndo y d\u00f3nde lo voy a hacer" in mg.PAGE_WORDS["es"]["shift"])
     seen = "".join(docs.values()) + rooms + "".join(p.read_text(encoding="utf-8") for p in EX.rglob("*.json"))
     cards = (KIT / "cards" / "brian-tracy.md").read_text(encoding="utf-8")
@@ -403,6 +406,7 @@ def checks(check, run, labels, write, tmp, skill):
     c, o = run(KIT / "sync_mentors.py", "--check", "--skills")
     check("N16 and PROD-18: sync_mentors.py with --skills and no folder ends in a plain line and exit 1, never a traceback", c == 1 and "Traceback" not in o and "--skills needs a folder" in o, o)
     runner = (HERE / "run_tests.py").read_text(encoding="utf-8") + (HERE / "reg_checks.py").read_text(encoding="utf-8")
+    qa8_checks.checks(check, run, labels, write, tmp.parent, skill)  # the eighth test pass and the five persona walks
     check("PROD-17: no check asks git about the state of the tree, so the suite passes in a dirty tree too", not re.search(r"""["']git["']""", runner + "".join(p.read_text(encoding="utf-8") for p in HERE.glob("*_checks.py") if p.name != "qa7_checks.py"))
           and (HERE / "fixtures" / "command-day.sha256").is_file())
     build = ROOT.parent / "builds" / "mentor-sessions"

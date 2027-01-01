@@ -2,7 +2,7 @@
 
 Lesson `idea`, version 1. The result is the scored idea shortlist. A field the person loves, the problems in it, ways to improve what already sells, and a shortlist of three ideas with the person's own scores.
 
-Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it, and `references/mentor-rules.md` once in the conversation.
+Load this file only when the person has chosen this lesson. Read the three cards at the end before you guide it. `references/mentor-rules.md` is read after the last question, or when a hard moment comes.
 
 ## What is his, and what is this tool's
 
