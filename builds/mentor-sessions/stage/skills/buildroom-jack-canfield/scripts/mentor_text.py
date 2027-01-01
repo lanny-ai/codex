@@ -159,9 +159,10 @@ ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 DONE_WHEN = re.compile(r"\bdone\s+when\b|\blisto\s+cuando\b|\bhecho\s+cuando\b", I)
 ASSUMED = re.compile(r"\bassumed\b|\bsupuest[oa]s?\b", I)
 NUM = r"(\d[\d,]*(?:\.\d+)?)"
-# An amount on a page: dollars, a percentage, or a count of customers or sales. Group 2 is the percentage.
+# An amount on a page: dollars, a percentage, a count of customers or sales, or a length of time. Group 2 is the percentage.
 MONEY = re.compile(r"\$\s?" + NUM + "|" + NUM + r"\s?(?:%|percent\b|por\s+ciento\b)|" + NUM + r"\s?(?:dollars|d[o\u00f3]lares|bucks|USD)\b|" +
-                   NUM + r"\s+(?:new\s+|more\s+|extra\s+)?(?:customers|clients|leads|sales|orders|bookings|clientes|ventas|pedidos)\b", I)
+                   NUM + r"\s+(?:new\s+|more\s+|extra\s+)?(?:customers|clients|leads|sales|orders|bookings|clientes|ventas|pedidos)\b|" +
+                   NUM + r"\s?(?:minutes?|mins?|hours?|hrs?|minutos?|horas?)\b", I)
 GUIDELINE = {55.0, 50.0, 20.0, 10.0, 5.0}  # the jar percentages a lesson card states as the mentor's guideline
 JAR_TALK = re.compile(r"\bjars?\b|\bfrascos?\b|\bNecessities\b|\bFinancial Freedom\b", I)
 CREDIT_TITLE = re.compile(r"where\s+this\s+comes\s+from|de\s+d[o\u00f3]nde\s+viene", I)

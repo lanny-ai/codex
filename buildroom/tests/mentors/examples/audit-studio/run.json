@@ -1,0 +1,260 @@
+{
+ "version": 1,
+ "skill": "brian-tracy",
+ "tool": "audit",
+ "title": "Zero-Based Audit",
+ "result": "A stop-doing list, with a first step and a date for each no",
+ "page": "Zero-Based Audit.html",
+ "date": "2027-01-06",
+ "year": 2027,
+ "pass": "full",
+ "fields": [
+  {
+   "key": "items",
+   "label": "What I am in right now",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-zero-based",
+    "bt-zero-based-areas"
+   ]
+  },
+  {
+   "key": "verdicts",
+   "label": "Would I start this again today",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-zero-based"
+   ],
+   "parts": [
+    "item",
+    "verdict"
+   ]
+  },
+  {
+   "key": "decisions",
+   "label": "My decision",
+   "needed": false,
+   "event": true,
+   "cards": [
+    "bt-after-a-no"
+   ],
+   "parts": [
+    "item",
+    "decision",
+    "words"
+   ]
+  },
+  {
+   "key": "cost",
+   "label": "What staying costs",
+   "needed": false,
+   "event": true,
+   "cards": [
+    "bt-after-a-no"
+   ],
+   "parts": [
+    "item",
+    "cost"
+   ]
+  },
+  {
+   "key": "first_step",
+   "label": "The first step out",
+   "needed": false,
+   "event": true,
+   "cards": [
+    "bt-after-a-no",
+    "bt-standing-closer"
+   ],
+   "parts": [
+    "item",
+    "step",
+    "by"
+   ]
+  },
+  {
+   "key": "freed",
+   "label": "Where the freed time or money goes",
+   "needed": false,
+   "event": true,
+   "cards": [
+    "bt-stop-doing"
+   ],
+   "parts": [
+    "item",
+    "goes_to"
+   ]
+  },
+  {
+   "key": "next_action",
+   "label": "The one action that comes first",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-standing-closer"
+   ]
+  }
+ ],
+ "later": [],
+ "credits": [
+  {
+   "id": "bt-zero-based",
+   "version": 1,
+   "source": "Brian Tracy, business seminar recording, zero-based thinking"
+  },
+  {
+   "id": "bt-zero-based-areas",
+   "version": 1,
+   "source": "Brian Tracy, business seminar recording, zero-based thinking workbook exercise"
+  },
+  {
+   "id": "bt-after-a-no",
+   "version": 1,
+   "source": "Brian Tracy, business seminar recording, zero-based thinking"
+  },
+  {
+   "id": "bt-standing-closer",
+   "version": 1,
+   "source": "Brian Tracy, business seminar recording and One-Day MBA audio program"
+  },
+  {
+   "id": "bt-stop-doing",
+   "version": 1,
+   "source": "Brian Tracy, One-Day MBA audio program, application questions"
+  }
+ ],
+ "next": "Frog of the Day for the first step out; SOP Creator or Hiring Kit for a hand off; Cash Check for an expense",
+ "deeper": "One-Day MBA audio program",
+ "answers": {
+  "items": [
+   "The Tuesday night wheel class",
+   "The kiln service plan with Harmon Kiln Repair",
+   "The ad in the Lake County visitor guide",
+   "Delivering the wholesale orders myself every Friday",
+   "The second storage unit on Mill Road",
+   "Dana's Saturday shifts at the front counter"
+  ],
+  "verdicts": [
+   {
+    "item": "The Tuesday night wheel class",
+    "verdict": "not sure"
+   },
+   {
+    "item": "The kiln service plan with Harmon Kiln Repair",
+    "verdict": "yes"
+   },
+   {
+    "item": "The ad in the Lake County visitor guide",
+    "verdict": "no"
+   },
+   {
+    "item": "Delivering the wholesale orders myself every Friday",
+    "verdict": "no"
+   },
+   {
+    "item": "The second storage unit on Mill Road",
+    "verdict": "no"
+   },
+   {
+    "item": "Dana's Saturday shifts at the front counter",
+    "verdict": "no"
+   }
+  ],
+  "decisions": [
+   {
+    "item": "The Tuesday night wheel class",
+    "decision": "keep on trial",
+    "words": "I am not ready to close the Tuesday class, so it gets one more session to fill.",
+    "minimum": "8 paid students a week",
+    "by": "2027-03-30",
+    "if_missed": "I close the Tuesday class and give the night to glazing orders"
+   },
+   {
+    "item": "The ad in the Lake County visitor guide",
+    "decision": "stop",
+    "words": "I am done with the visitor guide ad. It does not run in the spring issue."
+   },
+   {
+    "item": "Delivering the wholesale orders myself every Friday",
+    "decision": "hand off",
+    "words": "The Friday deliveries go to a courier. I stop driving them myself."
+   },
+   {
+    "item": "The second storage unit on Mill Road",
+    "decision": "stop",
+    "words": "I give up the Mill Road unit and keep only the molds I still pour."
+   },
+   {
+    "item": "Dana's Saturday shifts at the front counter",
+    "decision": "renegotiate",
+    "words": "Saturdays are not working the way they are set up. I have not decided what changes, and I will get advice before I say anything to Dana.",
+    "talk_to": "An employment adviser, before anything is said to Dana"
+   }
+  ],
+  "cost": [
+   {
+    "item": "The ad in the Lake County visitor guide",
+    "cost": "$310 a month, and not one booking I can trace to it"
+   },
+   {
+    "item": "Delivering the wholesale orders myself every Friday",
+    "cost": "3 hours every Friday afternoon, in the van"
+   },
+   {
+    "item": "The second storage unit on Mill Road",
+    "cost": "$95 a month for molds I have not opened since 2025"
+   },
+   {
+    "item": "Dana's Saturday shifts at the front counter",
+    "cost": "I redo the Saturday till count every Monday, and I dread the conversation"
+   }
+  ],
+  "first_step": [
+   {
+    "item": "The ad in the Lake County visitor guide",
+    "step": "Email Priya at the visitor guide to cancel before the spring issue",
+    "by": "Monday 2027-01-11"
+   },
+   {
+    "item": "Delivering the wholesale orders myself every Friday",
+    "step": "Ask Lakeshore Couriers for a price on a Friday run",
+    "by": "Wednesday 2027-01-13"
+   },
+   {
+    "item": "Dana's Saturday shifts at the front counter",
+    "step": "Book a call with an employment adviser about the Saturday shifts",
+    "by": "Thursday 2027-01-14"
+   },
+   {
+    "item": "The second storage unit on Mill Road",
+    "step": "Sort the unit with my nephew and give the owner 30 days notice",
+    "by": "Saturday 2027-01-23"
+   }
+  ],
+  "freed": [
+   {
+    "item": "The ad in the Lake County visitor guide",
+    "goes_to": "The $310 goes to new photos for the Google listing"
+   },
+   {
+    "item": "Delivering the wholesale orders myself every Friday",
+    "goes_to": "Friday afternoons go to the pieces for the spring sale"
+   },
+   {
+    "item": "The second storage unit on Mill Road",
+    "goes_to": "The $95 goes toward clay"
+   }
+  ],
+  "next_action": {
+   "do": "Email Priya at the visitor guide to cancel the ad",
+   "by": "2027-01-11 8:00",
+   "done_when": "I have her reply that the spring issue runs without my ad"
+  },
+  "if_then": "If it is Monday at 8 and I have just unlocked the studio, then I will email Priya before I load the kiln."
+ },
+ "assumed": [],
+ "unresolved": [],
+ "reviewed": true
+}

@@ -19,6 +19,7 @@ SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_log.py", "mentor_run.py"
 RESULTS = []
 sys.path.insert(0, str(KIT))
 import mentor_cards, mentor_text, mentor_run, sync_mentors  # noqa: E402
+import bt_checks  # noqa: E402
 
 
 def check(name, ok, detail=""):
@@ -60,7 +61,7 @@ def main():
     used = {m.split(".")[0] for s in sources.values() for n in ast.walk(ast.parse(s)) if isinstance(n, (ast.Import, ast.ImportFrom))
             for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module])}
     check("scripts: standard library only", used <= {"sys", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile",
-                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors"}, sorted(used))
+                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks"}, sorted(used))
 
     # ---- card checker: each seeded bad card is refused with its own label ---------------------------
     for seed, label in (("no-source.md", "source"), ("long-quote.md", "quote"), ("banned-claim.md", "claim"), ("dash.md", "dash"), ("promise.md", "promise"),
@@ -572,6 +573,9 @@ def main():
             check("jack canfield: the skill's own screen stops the Reframe on {}".format(seed), c == 0 and "NEXT: stop the exercise" in o and "FIX" not in o, o)
         check("jack canfield: no __pycache__ is left in the skill", not list(skill.rglob("__pycache__")))
 
+    # ---- Brian Tracy Methods: the cards, then the staged skill built on the kit (bt_checks.py) ----------------------------
+    bskill = bt_checks.checks(check, run, labels, write, tmp, staged)
+
     # ---- the first test pass (builds/mentor-sessions/reports/qa-m1.md): one block for each High and Medium defect ---------
     qa = json.loads((SEEDS / "qa-m1.json").read_text(encoding="utf-8"))
     quiet = lambda o: "Traceback" not in o and "usage:" not in o and o.count("NEXT: ") == 1  # noqa: E731
@@ -824,7 +828,7 @@ def main():
           and mentor_text.IF_THEN.search("Si es jueves a las 8 entonces caminar\u00e9 a la ferreter\u00eda"), o + o2 + o3)
 
     # ---- scans: what must never be in these files ---------------------------------------------------------------------
-    files = [p for d in [KIT, HERE] + ([skill] if skill else []) for p in sorted(d.rglob("*")) if p.is_file() and p.suffix in (".py", ".md", ".json", ".txt")]
+    files = [p for d in [KIT, HERE] + [d_ for d_ in (skill, bskill) if d_] for p in sorted(d.rglob("*")) if p.is_file() and p.suffix in (".py", ".md", ".json", ".txt")]
     plain = [p for p in files if SEEDS not in p.parents]
     texts = {p: p.read_text(encoding="utf-8") for p in files}
     rel = lambda p: str(p.relative_to(ROOT.parent))  # noqa: E731

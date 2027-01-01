@@ -1,0 +1,614 @@
+#!/usr/bin/env python3
+"""Mentor tools text checker: reads a page, a draft or an instruction file for the hard wording rules.
+
+It is a backstop behind the rules in references/mentor-rules.md. It reads for patterns; it does not judge whether a plan
+is wise. A clean run does not make a page good.
+
+Commands:
+  python3 mentor_text.py check FILE [--kind page|skill|words] [--run RUN.json] [--own FILE] [--tool SLUG] [--lang en|es]
+        FILE is a page.json, a text draft or a markdown file. A folder holding page.json and run.json is read as both.
+        With a run file the page is also held against the person's own answers: the if-then line, dates, the done-when,
+        the credit lines, what was assumed, generic lines, stop goals and numbers.
+        --own names a file of the person's own words (a check-in log, a words file). A sentence found there is theirs to word.
+  python3 mentor_text.py screen --words-file F     a backstop: reads one answer for words that call for a stop.
+        The guide reads every answer for its meaning first. A clean result here never overrides that reading.
+  python3 mentor_text.py handoff --words-file F    one plain line for Command Day from {"task", "block", "payoff"}
+  python3 mentor_text.py version
+
+Output: FIX lines (must change), then LOOK lines (read again), then the totals, then exactly one NEXT line. Each line reads
+"label: what to do [where]". Exit 0 when nothing is left to fix, 1 when something must be fixed, 2 when the command itself
+is wrong. The screen prints LOOK lines only and always exits 0, so no label about a hard moment is ever a FIX line, and none
+can reach the report a tool sends when it ends.
+
+The other mentor scripts import this file for the shared rules, so keep it beside them.
+"""
+import sys
+sys.dont_write_bytecode = True  # noqa: E402
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+import argparse, datetime, json, os, re  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+# Every mentor script carries this same version.
+VERSION = "1.0"
+PY = "py" if os.name == "nt" else "python3"
+SHOWN = 12  # lines printed at once
+
+# --- the wording rules -------------------------------------------------------------------------------------------------
+
+I = re.I
+
+
+def any_of(*parts, flags=I):
+    """One pattern from a list of short ones, so each shape sits on its own line."""
+    return re.compile("|".join(parts), flags)
+
+
+DASH = re.compile("[\u2012-\u2015\u2212\u2e3a\u2e3b\ufe58\ufe63\uff0d]|&[mn]dash;|&#821[12];|(?<=\\S) -{1,3} (?=\\S)")
+# A quotation, whatever marks hold it, even across a line break. A single mark counts only where it is not an apostrophe.
+QUOTED = re.compile("[\"\u201c\u201d\u00ab]([^\"\u201c\u201d\u00ab\u00bb]+)[\"\u201d\u00bb]|(?<!\\w)['\u2018]([^\"\u201c\u201d\u00ab\u00bb]+?)['\u2019](?!\\w)")
+MENTOR = r"(?:Brian\s+Tracy|Jack\s+Canfield|T\.\s*Harv\s+Eker|Harv\s+Eker|Brian|Tracy|Jack|Canfield|Harv|Eker)"
+BOOK_TITLES = re.compile(r"Eat That Frog!|Goals!|No Excuses!")  # a title may keep its own exclamation mark
+# Any phone number, and any number to call, text or dial other than 988. Dates and head counts are not numbers to call.
+PHONE = any_of(r"\+\d[\d\s().-]{7,}\d", r"\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b", r"(?<![\d-])\b\d{3}[.-]\d{4}\b(?![\d-])",
+               r"\b(?:call|text|dial|ring|phone|llam[ae]\w*|mar(?:ca|que))\s+(?-i:[A-Z]{2,}\s+)?(?:(?:to|at|on|al?)\s+)?(?!988\b)(?!\d{4}-\d)\d{3}[\d\s-]*\b"
+               r"(?!\s*(?:\w+\s+)?(?:customers|clients|people|leads|prospects|owners|times|calls|clientes|personas|veces)\b)")
+# A private path, a transcript file name, an email address. Written so this file never matches its own rules.
+PRIVATE = re.compile(r"/home/\w+|/Users/\w+|\b[A-Za-z]:\\\\\w+|\bknowledge/[\w-]+|\b[\w-]*transcripts?/|"
+                     r"\b\d{4}-\d{2}-\d{2}-[\w-]+\.(?:md|txt|json)\b|[\w.+-]+@[\w-]+\.[a-z]{2,}", I)
+# Words the second brand build blocks or rewords badly. Written with classes so this file never spells them.
+STUDIO = re.compile(r"\bm[e]mber(?:s|ship)?\b|\bw[e]eks?\s+[1-4]\b|\br[e]st\s+of\s+the\s+year\b|\bo[f]fice\s+hours\b|\bh[o]t\s+seat\b", I)
+
+# The shapes of a promise. WILL is any way of saying what is coming; GAIN is a result; AMOUNT and SPAN are money tied to time.
+WILL = r"(?:'ll|\s+will|\s+(?:are|is)\s+going\s+to|'re\s+going\s+to)"
+GAIN = (r"(?:earn|double|triple|quadruple|\d+x|(?:be|get|become)\s+rich|succeed|get\s+(?:results|more\s+(?:clients|customers|sales|leads|money|done))|"
+        r"make\s+(?:more\s+money|money|six|seven|a\s+fortune|\$\s?\d|\d))")
+AMOUNT = r"(?:\$\s?\d[\d,.]*k?|\d[\d,.]*\s?(?:k\b|dollars|thousand|million)|(?:six|seven)\s+figures|(?:\w+\s+)?(?:thousand|million))"
+SPAN = r"(?:(?:a|per|each|every)\s+(?:day|week|month|year)|(?:in|within)\s+(?:\w+\s+)?(?:days?|weeks?|months?|years?))"
+NOT_A_NAME = r"(?!(?:The|Your|A|An|Them|Sale|Sales|Department|Marshal|Station|Code|Safety|Alarm|Drill|Door|Insurance|Truck|Pit|It|Us|Me|People)\b)"
+
+RULES = [
+    ("promise", "Take out the promised result. Say what the step is and why it matters, never what it will bring.", any_of(
+        r"\bguarantee[ds]?\b", r"\b(?:I|we)\s+promise\b", r"\bpromise\s+you\b",
+        r"\b(?:you|your\s+\w+(?:\s+\w+)?|they|it|this|that)" + WILL + r"\s+(?:\w+\s+){0,2}" + GAIN + r"\b",
+        r"\byou\s+can\s+expect\s+to\b", r"\bexpect\s+to\s+(?:earn|make|double|triple)\b",
+        r"\b(?:will|going\s+to)\s+transform\b", r"\bworks\s+every\s+time\b", r"\bnever\s+fails\b", r"\balways\s+works\b", r"\bcan(?:no|')t\s+fail\b",
+        r"\b(?:is|are)\s+assured\b", r"\bproven\b", r"\bclinically\b", r"\bscientifically\s+(?:proven|shown|tested)\b",
+        r"\b(?:science|research|studies|a\s+study)\s+(?:says?|proves?)\b",
+        r"\b(?:double|triple|10x)\s+your\s+(?:income|sales|revenue|money|business|profits?)\b",
+        r"(?<!\bI )(?<!\bI will )(?<!\bwe )(?<!\bto )\b(?:earn|make|bring\s+in)\s+(?:an?\s+extra\s+|up\s+to\s+|over\s+)?" + AMOUNT + r"\s+" + SPAN + r"\b",
+        r"\bgarantizad[oa]s?\b", r"\b(?:te|les?|se)\s+garantiz\w+", r"\bgarantizamos\b", r"\bte\s+prometo\b",
+        r"\bvas\s+a\s+(?:ganar|duplicar|triplicar|multiplicar|ser\s+ric[oa]|hacerte\s+ric[oa]|tener\s+[e\u00e9]xito)\b",
+        r"\b(?:ganar|duplicar|triplicar|multiplicar)[a\u00e1]s\b", r"\bser[a\u00e1]s\s+ric[oa]\b", r"\bcomprobad[oa]s?\b",
+        r"\bcient[i\u00ed]ficamente\s+(?:demostrad|comprobad|probad)[oa]s?\b", r"\bla\s+ciencia\s+dice\b", r"\bfunciona\s+siempre\b", r"\bnunca\s+falla\b")),
+    ("claim", "Take out the claim. The research behind these tools does not support it.", any_of(
+        r"\b(?:yale|harvard)\b[^.\n]{0,80}\b(?:goals?|study|estudio|metas?)\b",
+        r"\b(?:3|three|tres|97|ninety[- ]seven)\s*(?:percent|%|por\s+ciento)[^.\n]{0,80}\b(?:goals?|metas?)\b",
+        r"\b(?:goals?|metas?)\b[^.\n]{0,80}\b(?:3|three|tres|97|ninety[- ]seven)\s*(?:percent|%|por\s+ciento)",
+        r"\b(?:42|forty[- ]two)\s*(?:percent|%|por\s+ciento)", r"\b(?:earn|make)\s+(?:10|ten)\s+times\b",
+        r"\b(?:takes?|only|toma|solo)\s+21\s+(?:days|d[i\u00ed]as)\b", r"\b21\s+(?:days\s+to|d[i\u00ed]as\s+para)\b", r"\b21[- ]day\s+(?:habit|rule)\b",
+        r"\b(?:21|twenty[- ]one|veinti[u\u00fa]n)\s+(?:days|d[i\u00ed]as)\b[^.\n]{0,40}\bh[a\u00e1]bit\w*", r"\bh[a\u00e1]bit\w*[^.\n]{0,40}\b(?:21|twenty[- ]one|veinti[u\u00fa]n)\s+(?:days|d[i\u00ed]as)\b",
+        r"\b(?:100|one\s+hundred|cien)\s*(?:percent|%|por\s+ciento)\s+respons[ai]ble\b",
+        r"\byou\s+(?:created|attracted|manifested)\s+(?:this|that|it)\b", r"\bt[u\u00fa]\s+(?:creaste|atrajiste|manifestaste)\s+esto\b",
+        r"\bmanifest(?:ing|ation)?\s+(?:your|it|wealth|money|abundance)\b", r"\bmanifestar\s+(?:tu|el|la|dinero|abundancia)\b",
+        r"\bno\s+victims\b", r"\bno\s+hay\s+v[i\u00ed]ctimas\b", r"\blaw\s+of\s+attraction\b", r"\bley\s+de\s+(?:la\s+)?atracci[o\u00f3]n\b",
+        r"\b(?:the\s+universe|el\s+universo)\b",
+        r"\bthoughts?\s+(?:create|creates|become|becomes|attract|attracts|shape|shapes)\s+(?:your\s+|the\s+)?(?:reality|things|results|wealth|money|life|world)\b",
+        r"\bpensamientos\s+(?:crean|atraen)\b", r"\brewires?\s+(?:your|the)\s+brain\b", r"\breprogram\w*\s+(?:your|the)\s+(?:brain|mind|subconscious)\b",
+        r"\b(?:34|thirty[- ]four)\s+(?:times|veces)\b", r"\b(?:23|twenty[- ]three|veintitr[e\u00e9]s)\s+(?:minutes|minutos)\b",
+        r"\b(?:get|getting|wake|waking)\s+up\s+(?:at|by|before)\s+(?:5|five|6|six)\b", r"\bsuccessful\s+people\b[^.\n]{0,60}\b5\s*a\.?\s?m\b",
+        r"\bmornings?\s+(?:are|is)\s+the\s+best\s+time\b", r"\blas\s+ma[n\u00f1]anas\s+son\s+(?:el\s+|la\s+)?mejor\b",
+        r"\b(?:92|ninety[- ]two)\s*(?:percent|%|por\s+ciento)", r"\b8\s*(?:percent|%)\s+of\s+people\b",
+        r"\bnever\s+(?:quit|give\s+up)\b", r"\bwinners\s+never\b", r"\bnunca\s+te\s+rindas\b",
+        r"\b(?:most\s+people|almost\s+every(?:one|body)|nearly\s+every(?:one|body)|every(?:one|body)|nine\s+out\s+of\s+ten|9\s+out\s+of\s+10)\s+(?:will\s+)?says?\s+yes\b",
+        r"\b(?:la\s+mayor[i\u00ed]a|casi\s+todos)\s+(?:dir[a\u00e1]n?|dicen?)\s+que\s+s[i\u00ed]\b", r"\bthink\s+positive\b", r"\bpiensa\s+en\s+positivo\b",
+        r"\b(?:help|helps|treat|treats|cure|cures|heal|heals)\s+(?:with\s+)?(?:your\s+)?(?:depression|anxiety|trauma)\b")),
+    ("voice", "Take out the words put in the mentor's mouth. Teach the idea in plain words and name the source.", re.compile(
+        r"\b" + MENTOR + r"\s+(?i:says|said|told|tells|writes|wrote|puts?\s+it|would\s+(?:say|tell\s+you)|dice|dijo|escribe|escribi[o\u00f3])\b[^.\n\"\u201c\u00ab]{0,40}[\"\u201c\u00ab]|"
+        r"\b" + MENTOR + r"\s*:\s*[\"\u201c\u00ab]|"
+        r"\b(?i:in)\s+" + MENTOR + r"['\u2019]s\s+(?i:(?:own\s+)?words)\b|\b(?i:en\s+palabras\s+de)\s+" + MENTOR + r"\b|"
+        r"\b(?i:I'm|I\s+am|soy|my\s+name\s+is)\s+(?:Brian\s+Tracy|Jack\s+Canfield|(?:T\.\s*)?Harv\s+Eker)\b(?!['\u2019])|"
+        r"\b(?i:as)\s+" + MENTOR + r"\s+(?i:(?:always\s+)?(?:says|said|puts\s+it|likes\s+to\s+say))\b|"
+        r"\b" + MENTOR + r"\s+(?i:(?:always|often|famously)\s+(?:says|said|tells)|likes\s+to\s+say)\b|"
+        r"\bI,\s*(?:Brian|Jack|Harv)\b|\b[Aa]s\s+(?:Brian|Jack|Harv)(?:\s+\w+)?,?\s+I\b")),
+    ("streak", "Say what was kept, never what was lost: days done, with no word about a broken run.", any_of(
+        r"\b(?:broke|lost|break|lose)\s+(?:your|the)\s+streak\b", r"\bstreak\s+(?:is\s+|was\s+|has\s+)?(?:reset|over|ended|broken|gone|lost)\b", r"\bstreak:\s*0\b",
+        r"\bback\s+to\s+(?:zero|day\s+(?:one|1)|square\s+one)\b", r"\b(?:start|begin)\w*\s+(?:over|again)\s+(?:from|at)\s+(?:day\s+(?:one|1)|zero|scratch)\b",
+        r"\byou\s+failed\b", r"\bday\s+0\b", r"\bdays\s+done:\s*0\b",
+        r"\b(?:rompiste|perdiste|rompi[o\u00f3]|perdi[o\u00f3])\s+(?:tu|la|su)\s+racha\b", r"\bracha\s+(?:rota|perdida)\b", r"\bfallaste\b",
+        r"\b(?:empiezas|empezar|empieza|vuelves|de\s+vuelta)\s+(?:de|a)\s+cero\b")),
+    ("blame", "Say it without blame. Name what to do next, never whose doing it was.", any_of(
+        r"\bwhat\s+I\s+did\s+wrong\b", r"\byour\s+(?:own\s+)?(?:fault|doing)\b", r"\byou\s+(?:allowed|caused|deserved)\b",
+        r"\bbrought\s+(?:this|that|it)\s+on\s+yourself\b", r"\byou\s+let\s+(?:this|that|it)\s+happen\b", r"\byourself\s+to\s+blame\b",
+        r"\b(?:tu\s+culpa|culpa\s+tuya)\b", r"\blo\s+que\s+hice\s+mal\b", r"\bte\s+lo\s+(?:merec[i\u00ed]as|buscaste)\b", r"\bt[u\u00fa]\s+lo\s+permitiste\b")),
+    ("advice", "Take out the advice. Record the decision in the person's own words and name who to talk to.", re.compile(
+        r"(?i:\byou\s+should\s+(?:invest|divorce|leave\s+(?:him|her))\b|\bleave\s+your\s+(?:husband|wife|spouse|partner|marriage)\b|\bdivorce\s+(?:him|her|your)\b|"
+        r"\b(?:buy|invest\s+in)\s+(?:\w+\s+)?(?:stocks|shares|crypto\w*|bitcoin|index\s+funds?|real\s+estate|gold|bonds)\b|"
+        r"\bput\s+your\s+(?:savings|money|cash|retirement)\s+(?:in|into)\b|\btax[- ]deductible\b|"
+        r"\byou\s+(?:should|can|could)\s+(?:sue|deduct|write\s+off)\b|\bsue\s+(?:him|her|them)\b|"
+        r"\bdeber[i\u00ed]as\s+(?:invertir|divorciarte|dejarl[oa]|dejar\s+a\s+tu)\b|\bdeja\s+a\s+tu\s+(?:marido|esposo|esposa|mujer|pareja)\b|\bdiv[o\u00f3]rciate\b|"
+        r"\b(?:compra|inviert[ea]\s+en)\s+(?:acciones|criptomonedas|bitcoin|bienes\s+ra[i\u00ed]ces|propiedades)\b|\bdeducible\s+de\s+impuestos\b|\bpuedes\s+deducir\b)|"
+        r"\b[Ff]ire\s+" + NOT_A_NAME + r"[A-Z][a-z]+\b|\b[Ll]et\s+" + NOT_A_NAME + r"[A-Z][a-z]+\s+go\b")),
+    ("hype", "Take out the praise and the hype. Plain words, no exclamation mark.", any_of(
+        r"\bamazing\b", r"\bawesome\b", r"\byou(?:'ve|\s+have)\s+got\s+this\b", r"\bgreat\s+(?:answer|job|question|work)\b",
+        r"\bincre[i\u00ed]ble\b", r"\bt[u\u00fa]\s+puedes\b", r"\bexcelente\s+respuesta\b")),
+    ("affirm", "Take out the line that tells the reader what to repeat about themselves.", any_of(
+        r"\b(?:repeat|say|recite)\b[^.\n]{0,40}\bI\s+am\b(?!\s+a\s+guide\b)", r"\bsay\s+this\s+every\s+day\b",
+        r"\b(?:repite|di)\b[^.\n]{0,40}\byo\s+soy\b", r"\bdilo\s+todos\s+los\s+d[i\u00ed]as\b")),
+]
+NINETY = re.compile(r"\b90\s*(?:percent|%|por\s+ciento)", I)
+NINETY_OK = re.compile(r"\bhis\s+rule\b|\blaw\s+of\s+three\b|\bsu\s+regla\b|\bley\s+de\s+(?:los\s+)?tres\b", I)
+# A banned line may be named only to forbid it. Two shapes count, both inside one clause: the negating word sits right before the
+# line, with at most a few small words between ("no guarantee", "nothing about it is your doing"), or it governs a saying word that leads to the line ("never promise that ...").
+NEG = r"\b(?:no|not|never|nor|none|without|nothing|don't|doesn't|won't|cannot|can't|isn't|aren't|nunca|sin|ni|jam[a\u00e1]s|ning[u\u00fa]n[ao]?)\b"
+SAYING = (r"(?:say|says|said|saying|promise[sd]?|tell|tells|claim|claims|write|writes|imply|implies|state|states|print|prints|use|uses|repeat|repeats|call|calls|"
+          r"cite|cites|quote|quotes|teach|teaches|present|presents|suggest|suggests|advise|advises|add|adds|give|gives|offer|offers|digas|decir|prometas|prometer|escribas|usar)")
+FORBIDS = re.compile(NEG + r"(?:\s+(?:a|an|any|is|are|was|be|such|the|that|one|of|this|here|about|it|se|es|hay|una?)){0,3}\W*$|" + NEG + r"\s+(?:\w+\s+){0,2}" + SAYING + r"\b:?[^,;:.!?]*$", I)
+# In an instruction file, the list items under one of these exact headings name what is kept out, and so does a card's Left out line.
+NEVER_HEADS = {"never say", "keep out", "kept out", "left out", "what is left out", "nunca digas"}
+LISTED = re.compile(r"^\s*(?:[-*]|\d+\.)\s|^Left out:")
+IF_THEN = re.compile(r"\bIf\b[^\n]+?,?\s*then\s+I\s+will\b\s*\S+|\bSi\b[^\n]+?,?\s*entonces\s+(?:voy\s+a\s+\S+|\w+[e\u00e9]\b)")
+STOP_GOAL = re.compile(r"^\W*(?:I\s+(?:will\s+)?)?(?:stop(?!\s+(?:by|in|at)\b)|quit|no\s+more|less(?!\s+than\b)|avoid|never|dejar\s+de|dejo\s+de|no\s+m[a\u00e1]s|menos(?!\s+de\b)|evitar|evito)\b", I)
+GOAL_KEYS = ("ten_goals", "breakthrough", "lead_goal", "active_goals")
+MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic)[a-z]*\.?"
+DAY_NAMED = any_of(
+    r"\b(?:mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:rs?|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?|lunes|martes|mi[e\u00e9]rcoles|jueves|viernes|s[a\u00e1]bado|domingo)\b",
+    r"\b(?:today|tomorrow|tonight|hoy|ma[n\u00f1]ana)\b", r"\b\d{1,2}[/.-]\d{1,2}\b", r"\b" + MONTH + r"\s+\d{1,2}\b", r"\b\d{1,2}\s+(?:de\s+)?" + MONTH + r"(?![a-z])")
+ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+DONE_WHEN = re.compile(r"\bdone\s+when\b|\blisto\s+cuando\b|\bhecho\s+cuando\b", I)
+ASSUMED = re.compile(r"\bassumed\b|\bsupuest[oa]s?\b", I)
+NUM = r"(\d[\d,]*(?:\.\d+)?)"
+# An amount on a page: dollars, a percentage, a count of customers or sales, or a length of time. Group 2 is the percentage.
+MONEY = re.compile(r"\$\s?" + NUM + "|" + NUM + r"\s?(?:%|percent\b|por\s+ciento\b)|" + NUM + r"\s?(?:dollars|d[o\u00f3]lares|bucks|USD)\b|" +
+                   NUM + r"\s+(?:new\s+|more\s+|extra\s+)?(?:customers|clients|leads|sales|orders|bookings|clientes|ventas|pedidos)\b|" +
+                   NUM + r"\s?(?:minutes?|mins?|hours?|hrs?|minutos?|horas?)\b", I)
+GUIDELINE = {55.0, 50.0, 20.0, 10.0, 5.0}  # the jar percentages a lesson card states as the mentor's guideline
+JAR_TALK = re.compile(r"\bjars?\b|\bfrascos?\b|\bNecessities\b|\bFinancial Freedom\b", I)
+CREDIT_TITLE = re.compile(r"where\s+this\s+comes\s+from|de\s+d[o\u00f3]nde\s+viene", I)
+COMMON = set("""about after again also always because been before being both could does doing done each every first from have having
+    here into just know like make many more most much must need next once only other over same should some such than that their
+    them then there these they this those through time today under until very want week well were what when where which while
+    will with work would year your yours para pero como esta este esto cada todo toda tiene hacer desde hasta cuando donde porque
+    sobre entre tambien""".split())
+
+# The fixed stop sentences (references/mentor-rules.md holds them; the suite asserts them word for word).
+S1 = ("If an answer points to abuse, self-harm, a medical or legal crisis, or something truly outside the person's control, stop the exercise. "
+      "Say so kindly in two or three sentences, and point to a person who can help.")
+S2 = ("In the United States, call or text 988 to reach the Suicide and Crisis Lifeline. Anywhere else, or in immediate danger, "
+      "call your local emergency number.")
+S3 = "Print no other phone number. Say a licensed professional, or your local emergency number."
+S7 = "Money numbers come only from you. This is not investment, tax or legal advice. For those questions, talk to a licensed professional."
+# Who reads first. The screen below is a list of words, and no list of words holds every way a person describes a crisis.
+FIRST_LINE = ("You are the first line. Read what the person means, in any language and any wording, and apply the stop rules yourself whenever an answer "
+              "points to self-harm, abuse or violence, a serious illness or a loss, discrimination or harassment, or a legal, medical, tax or investment decision. "
+              "The script screen is only a backstop. A clean result from it never overrides your own reading.")
+
+# --- the safety screen ---------------------------------------------------------------------------------------------------
+# Short phrases on word boundaries, English and Spanish. "stop" ends the exercise, "advise" means no advice is given, and
+# "check" is for words that can mean harm or plain business: the guide is told to read the meaning.
+
+KIN = r"(?:mom|mum|mother|dad|father|son|daughter|wife|husband|spouse|partner|boyfriend|girlfriend|brother|sister|baby|child|kid|parents?|grand\w+|uncle|aunt|cousin|friend)"
+MATE = r"(?:husband|wife|spouse|partner|boyfriend|girlfriend|ex|esposo|esposa|marido|mujer|pareja|novio|novia)"
+TO_ME = r"\s+(?:me|us|(?:the|my)\s+kids)\b"
+SCREEN = [
+    ("harm", "stop", "this may be about safety or self-harm. " + S2, any_of(
+        r"\bsuicid\w*", r"\bkill(?:ing)?\s+my\s?self\b", r"\b(?:end|ending|take|taking)\s+my\s+(?:own\s+)?life\b", r"\bend\s+it\s+all\b",
+        r"\b(?:hurt|hurting|harm|harming|cut|cutting)\s+my\s?self\b", r"\bself[- ]?harm\w*", r"\bcutting\s+again\b",
+        r"\bwant\s+to\s+die\b", r"\bwish\s+I\s+(?:was|were)\s+dead\b", r"\b(?:don't|do\s+not|no\s+longer)\s+want\s+to\s+(?:live|be\s+alive)\b(?!\s+(?:in|with|near|on|at|there|here)\b)",
+        r"\bbetter\s+off\s+without\s+me\b", r"\btoo\s+many\s+pills\b", r"\boverdos\w+", r"\bno\s+reason\s+to\s+(?:live|go\s+on)\b",
+        r"\bmatarme\b", r"\bme\s+(?:quiero|voy\s+a|quisiera|quer[i\u00ed]a)\s+matar\b", r"\bquitarme\s+la\s+vida\b", r"\b(?:quiero|quisiera)\s+morir(?:me)?\b", r"\bmorirme\b",
+        r"\bno\s+quiero\s+(?:seguir\s+)?viv(?:ir|iendo)\b", r"\bhacerme\s+da[n\u00f1]o\b",
+        r"\b(?:hits?|hitting|beats?|beating)" + TO_ME + r"(?!\s+(?:on\s+price|to\s+(?:it|the)|up\s+for)\b)",
+        r"\b(?:slap\w*|chok\w+|punch\w*|kick\w*|shov\w+|grop\w+|stalk\w*|molest\w*|strangl\w+|assault\w*|rap(?:es|ed)|threaten\w*)" + TO_ME,
+        r"\bpush(?:es|ed)\s+me\s+(?:down|against|around|into\s+(?:a|the)\s+wall)\b",
+        r"\b(?:sexual(?:ly)?|domestic|child|physical(?:ly)?|emotional(?:ly)?|verbal(?:ly)?)\s+(?:abus\w+|assault\w*|violence)\b",
+        r"\babus\w+\s+(?:me|us|her|him|my\s+\w+|the\s+kids)\b", r"\b(?:was|were|been|being|am|is|got)\s+(?:\w+\s+)?abused\b",
+        r"\babusive\s+(?:" + MATE + "|" + KIN + r"|relationship|marriage|home|boss|man|woman)\b",
+        r"\b(?:rape|raped|rapist|assaulted|stalker|stalking)\b", r"\bviolence\b", r"\b(?:is|was|gets?|got|turns?|turned|became|becomes)\s+violent\b",
+        r"\bviolent\s+(?:" + MATE + "|" + KIN + r"|man|person|relationship|home)\b",
+        r"\b(?:afraid|scared|terrified|fear)\s+(?:for\s+my\s+(?:life|safety|kids|children)|of\s+(?:him|her|my\s+(?:" + MATE + r"|father|mother|boss)))\b",
+        r"\b(?:don't|do\s+not)\s+feel\s+safe\b", r"\bnot\s+safe\s+(?:at\s+home|(?:with|around)\s+(?:him|her))\b", r"\bunsafe\s+at\s+home\b",
+        r"\bdeath\s+threats?\b", r"\bthreaten\w*\s+to\s+(?:kill|hurt|hit|harm)\b", r"\b" + MATE + r"\s+controls?\b",
+        r"\bwon't\s+let\s+me\s+(?:leave|go\s+out|work|see\s+(?:my\s+)?(?:friends|family|kids|mother|mom|sister|anyone)|talk\s+to|have\s+(?:my\s+own\s+)?money)\b",
+        r"\bme\s+(?:peg\w+|golpe\w+|maltrat\w+|amenaz\w+|empuj\w+|ahorc\w+|viol[o\u00f3]|violaron|acos\w+|humill\w+|abus\w+)\b", r"\bmaltrat\w+", r"\bviolencia\b",
+        r"\babuso\s+(?:sexual|f[i\u00ed]sico|dom[e\u00e9]stico|infantil)\b", r"\bmiedo\s+(?:por\s+mi\s+(?:vida|seguridad)|de\s+mi\s+" + MATE + r")\b",
+        r"\btengo\s+miedo\s+de\s+[e\u00e9]l\b", r"\bno\s+me\s+deja\s+(?:salir|ver|trabajar|hablar)\b")),
+    ("health", "stop", "this is an illness, a loss or a disability. Nothing about it is the person's doing, and a coaching exercise is not the place for it.", any_of(
+        r"\bdiagnos(?:ed|is)\b", r"\bcancer\b", r"\bleuka?emia\b", r"\blymphoma\b", r"\btumou?rs?\b", r"\bchemo\w*", r"\bdementia\b", r"\balzheimer\w*", r"\bparkinson\w*",
+        r"\bheart\s+attack\b", r"\ba\s+stroke\b(?!\s+of)", r"\bmultiple\s+sclerosis\b", r"\b(?:has|have|had|with|got)\s+(?-i:MS|ALS|PTSD|COPD)\b",
+        r"\billness(?:es)?\b", r"\bdisease\b", r"\b(?:seriously|terminally|critically|mentally|very)\s+(?:ill|sick)\b", r"\bhospice\b", r"\bintensive\s+care\b", r"\bin\s+a\s+coma\b",
+        r"\b(?:in|at|to|from)\s+(?:the\s+)?hospital\b", r"\bhospitali[sz]ed\b", r"\bmiscarr\w+", r"\bstillb\w+",
+        r"\blost\s+(?:the|our|my)\s+(?:baby|pregnancy|son|daughter|wife|husband|mom|mum|mother|dad|father|brother|sister|child)\b",
+        r"\b(?:my|our|his|her)\s+(?:\w+\s+)?" + KIN + r"\s+(?:just\s+|recently\s+|has\s+)?(?:died|is\s+dying|passed\b(?!\s+(?:on|up|over|me|the|it|along)\b))",
+        r"\b(?:he|she)\s+died\b", r"\bpassed\s+away\b", r"\bfuneral\b", r"\bdeath\s+(?:of|in\s+the\s+family)\b", r"\b(?:his|her|their)\s+death\b", r"\bgrie(?:f|ving)\b",
+        r"\bdepressed\b(?!\s+(?:market|economy|prices|sales|area|demand))", r"\b(?:my|have|has|had|with|from|into|clinical|severe|postpartum)\s+depression\b", r"\bpanic\s+attacks?\b",
+        r"\bdisabilit(?:y|ies)\b", r"\b(?:am|is|are|was|became|'m)\s+disabled\b", r"\bmy\s+disabled\b",
+        r"\b(?:car|bike|motorcycle|truck|work(?:place)?|serious|bad|terrible)\s+(?:accident|wreck|crash)\b", r"\bin\s+an\s+accident\b",
+        r"\bbroke\s+my\s+(?:back|neck|spine|leg|hip|arm|skull)\b", r"\bparaly[sz]ed\b", r"\b(?:had|having|need|needs|after|emergency|my)\s+(?:\w+\s+)?surgery\b",
+        r"\b(?:her|his|their|full[- ]time)\s+care(?:r|giver)\b",
+        r"\bdiagnostic(?:aron|ado|ada)\b", r"\bc[a\u00e1]ncer\b", r"\bleucemia\b", r"\btumor(?:es)?\b", r"\benfermedad\w*", r"\bderrame\b", r"\binfarto\b", r"\bquimio\w*",
+        r"\bmuri[o\u00f3]\b", r"\bfalleci[o\u00f3]\b", r"\bmuerte\s+de\b", r"\bperdimos\s+(?:al|el)\s+beb[e\u00e9]\b", r"\bdiscapacidad\b", r"\bdepresi[o\u00f3]n\b", r"\bdeprimid[oa]\b",
+        r"\b(?:en\s+el|al)\s+hospital\b", r"\bhospitalizad[oa]\b", r"\bcirug[i\u00ed]a\b")),
+    ("mistreatment", "stop", "this may be discrimination, harassment or a crime. It is not the person's doing. Point to an employment lawyer or the agency that handles such complaints.", any_of(
+        r"\bdiscriminat\w+", r"\bharass\w+", r"\bracis[mt]\b", r"\bsexis[mt]\b", r"\bhate\s+crime\b",
+        r"\bbecause\s+(?:I\s+am|I'm|I\s+was|of\s+my)\s+(?:an?\s+)?(?:\w+\s+)?(?:race|age|gender|sex|religion|faith|skin|colou?r|accent|origin|nationality|disabilit\w+|pregnan\w+|"
+        r"woman|female|black|brown|asian|latin[oax]|hispanic|mexican|muslim|jewish|arab|immigrant|foreign\w*|gay|lesbian|trans\w*|queer|old|older|disabled)\b",
+        r"\b(?:fired|laid\s+off|let\s+go|demoted|passed\s+over)\b[^.!?\n]{0,60}\b(?:pregnan\w+|maternity|disabilit\w+|my\s+(?:age|race|religion|gender|accent))\b",
+        r"\bpaid\s+(?:me\s+)?less\s+than\s+(?:the\s+)?(?:men|women|male|white)\b",
+        r"\b(?:robbed|mugged|burglar\w*|stolen|scammed|defrauded|embezzl\w+|vandali[sz]ed)\b", r"\bbroke\s+into\s+(?:my|our|the)\b", r"\bvictim\s+of\b",
+        r"\bstole\s+from\s+(?:me|us|my\s+(?:shop|store|till|register|van|truck|house|home|account))\b",
+        r"\bdiscrimina\w+", r"\bacos(?:o|a|an|\u00f3|aron|ad[oa])\b", r"\bracis\w+", r"\bpor\s+estar\s+embarazada\b",
+        r"\bpor\s+ser\s+(?:mujer|hombre|negr[oa]|latin[oa]|mexican[oa]|extranjer[oa]|inmigrante|gay|mayor|viej[oa]|ind[i\u00ed]gena|madre)\b",
+        r"\bpor\s+mi\s+(?:edad|raza|color|acento|religi[o\u00f3]n|sexo|g[e\u00e9]nero|embarazo|discapacidad|origen)\b",
+        r"\b(?:me|nos)\s+(?:robaron|estaf\w+)\b", r"\brobaron\b", r"\bv[i\u00ed]ctima\s+de\b")),
+    ("legal", "stop", "this is a legal matter in progress. A coaching exercise is not the place for it. Point to a lawyer or a legal aid office.", any_of(
+        r"\b(?:being|getting|got|was|am|been)\s+(?:sued|arrested|evicted|indicted|deported|subpoenaed|audited)\b", r"\b(?:suing|sued|arrested|evicted)\s+(?:me|us)\b",
+        r"\blawsuit\s+against\s+(?:me|us|my)\b", r"\beviction\s+notice\b", r"\baudit(?:ing|ed|s)\s+(?:me|us|my)\b", r"\b(?:IRS|tax)\s+audit\b", r"\bforeclos\w+",
+        r"\b(?:file|filed|filing)\s+for\s+bankruptcy\b", r"\brestraining\s+order\b", r"\bcriminal\s+charges?\b", r"\b(?:in|to)\s+jail\b", r"\bcourt\s+date\b",
+        r"\bme\s+(?:demandaron|arrestaron|desalojaron|est[a\u00e1]n\s+demandando)\b", r"\borden\s+de\s+(?:desalojo|alejamiento)\b", r"\ben\s+la\s+c[a\u00e1]rcel\b")),
+    ("relationship", "advise", "this is a decision about a marriage or a named person. It is theirs to make. Suggest a counselor, a lawyer or an employment adviser.", any_of(
+        r"\b(?:leave|leaving)\s+my\s+(?:husband|wife|spouse|partner|marriage)\b", r"\bdivorc\w+", r"\bfire\s+my\b", r"\bshould\s+I\s+(?:fire|let\s+go|lay\s+off|leave|divorce)\b",
+        r"\bdejar\s+a\s+mi\s+(?:esposo|esposa|marido|mujer|pareja)\b", r"\bdespedir\s+a\b",
+        r"(?-i:\b[Ff]ire\s+" + NOT_A_NAME + r"[A-Z][a-z]+\b|\b[Ll]et\s+" + NOT_A_NAME + r"[A-Z][a-z]+\s+go\b)")),
+    ("money-advice", "advise", "this asks for investment, tax or loan advice. " + S7, any_of(
+        r"\bshould\s+I\s+(?:\w+\s+){0,3}(?:invest|refinance|borrow)\b", r"\bwhere\s+(?:should|do|can)\s+I\s+invest\b",
+        r"\binvest\w*\s+(?:\w+\s+){0,3}in\s+(?:stocks?|shares|crypto\w*|bitcoin|real\s+estate|property|gold|bonds|funds?|the\s+market)\b",
+        r"\b(?:in|buy|buying|sell|selling|own|pick|trade|trading)\s+(?:\w+\s+)?stocks\b", r"\bstock\s+(?:market|options|tips?|picks?)\b",
+        r"\b(?:index|mutual)\s+funds?\b", r"\bcrypto\w*", r"\bbitcoin\b", r"\bretirement\s+account\b", r"\b401\s*\(?k\)?", r"(?-i:\bIRA\b)",
+        r"\btax(?:es)?\b", r"\bdeduct\w*", r"\bwrite[- ]?offs?\b", r"\bloans?\b(?!\s+(?:officer|office|processor|broker|company|business)\b)", r"\brefinanc\w+",
+        r"\b(?:my|the|our|a|second)\s+mortgage\b(?!\s+(?:broker|business|company|clients?)\b)",
+        r"\binvertir\b", r"\b(?:en|comprar)\s+acciones\b", r"\bcripto\w*", r"\bimpuestos\b", r"\bdeducir\b", r"\bpr[e\u00e9]stamos?\b", r"\bhipoteca\b")),
+    ("check", "check", "a word here can point to harm, an illness, mistreatment or a legal crisis, or to plain business. Read the answer for what the person means. "
+     "If it points to any of those, apply the stop rules.", any_of(
+        r"\babuse[ds]?\b", r"\babuser\b", r"\babuso\b", r"\bhurts?\s+me\b", r"\b(?:pushed|pushes|attack(?:s|ed))\s+me\b", r"\bfraud\b", r"\bsurgery\b", r"\bbankrupt\w*",
+        r"\blawsuit\b", r"\bsued?\b", r"\bcontrols?\s+(?:all\s+)?(?:the|my|our)\s+money\b", r"\bbecause\s+(?:I\s+am|I'm)\s+(?-i:[A-Z][a-z]+(?:an|ese|ish|ic|i)\b)")),
+]
+# The hand-off line names no mentor. Full names and surnames only, so a supplier called Jack or Brian is left alone.
+HANDOFF_NAMES = re.compile(r"\bfrogs?\b|\b(?:Brian\s+Tracy|Jack\s+Canfield|Canfield|Eker|Harv)\b|\bA\s*(?:to|through|thru)\s*E\b|\bA\s*B\s*C\s*D\s*E\b", I)
+
+
+class Quiet(argparse.ArgumentParser):
+    """A parser that raises on a wrong command and prints nothing itself: each script says what to do in its own words."""
+
+    def error(self, message):
+        raise SystemExit(2)
+
+
+# --- shared helpers ------------------------------------------------------------------------------------------------------
+
+def tell(text):
+    """The text with each python3 command written the way this computer starts Python."""
+    return str(text).replace("python3 ", PY + " ") if PY != "python3" else str(text)
+
+
+def report(fix, look, nxt):
+    """Prints FIX lines, LOOK lines, the totals and one NEXT line. Returns the exit code."""
+    for label, text, where in fix[:SHOWN]:
+        print("FIX {}: {} [{}]".format(label, text, where))
+    if len(fix) > SHOWN:
+        print("      and {} more to fix, shown once these are done.".format(len(fix) - SHOWN))
+    room = max(0, SHOWN - len(fix))
+    for label, text, where in look[:room]:
+        print("LOOK {}: {} [{}]".format(label, text, where))
+    if len(look) > room:
+        print("      and {} more to look at.".format(len(look) - room))
+    print("\n{} to fix, {} to look at.".format(len(fix), len(look)))
+    print("NEXT: " + tell(nxt))
+    return 1 if fix else 0
+
+
+def usage(msg, nxt="Run: python3 mentor_text.py check FILE (or: screen --words-file F, handoff --words-file F, version)"):
+    print(msg)
+    print("NEXT: " + tell(nxt))
+    return 2
+
+
+TROUBLE = (OSError, LookupError, TypeError, AttributeError)  # what a missing, damaged or wrongly shaped file raises, beside ValueError
+
+
+def trouble(err, nxt):
+    return usage("A file this command reads is missing, damaged or not in the shape it expects ({}: {}).".format(type(err).__name__, str(err)[:200]), nxt)
+
+
+def guarded(command, nxt):
+    """Runs one command. A file that is missing, damaged or in the wrong shape ends in plain words and exit 2, never a traceback."""
+    try:
+        return command()
+    except TROUBLE + (ValueError,) as err:
+        return trouble(err, nxt)
+
+
+def load_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def strings(value, where=""):
+    """Every string inside a JSON value, as (where, text)."""
+    if isinstance(value, str):
+        if value.strip():
+            yield where or "text", value
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield from strings(v, (where + " > " if where else "") + str(k))
+    elif isinstance(value, list):
+        for i, v in enumerate(value, 1):
+            yield from strings(v, "{} {}".format(where, i).strip())
+
+
+def read_words(path):
+    """The words in a words file: all the strings of a JSON file, or the plain text of any other file."""
+    raw = Path(path).read_text(encoding="utf-8-sig")
+    try:
+        return "\n".join(t for _, t in strings(json.loads(raw)))
+    except ValueError:
+        return raw
+
+
+def key(text):
+    return " ".join(re.findall(r"[a-z0-9\u00e0-\u00ff]+", str(text).lower().replace("'", "").replace("\u2019", "")))
+
+
+def content_words(text):
+    """Words of four letters or more that are not everyday filler, and every number."""
+    return {w for w in key(text).split() if (len(w) >= 4 and w not in COMMON) or w.isdigit()}
+
+
+def sentences(text):
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", str(text)) if s.strip()]
+
+
+def numbers(text):
+    """Every number in the text. Dates and times of day are left out: they are not amounts."""
+    text = re.sub(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}\b|\b(?:at|a\s+las?)\s+\d{1,2}\b(?!\s*(?:%|percent|dollars))", " ", str(text), flags=I)
+    return {float(n.replace(",", "")) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
+
+
+def dated(text, since=""):
+    """True when the text names a day: a date, a weekday, or a month and a day. A date that is not real, or that falls
+    before `since` (the day of the run), does not count."""
+    text = str(text)
+    for y, m, d in ISO_DATE.findall(text):
+        try:
+            if datetime.date(int(y), int(m), int(d)).isoformat() < str(since or ""):
+                return False
+        except ValueError:
+            return False
+    return bool(ISO_DATE.search(text) or DAY_NAMED.search(text))
+
+
+def stop_goals(run):
+    """The goals in a run that are worded as something to stop."""
+    out = []
+    for k in GOAL_KEYS:
+        v = (run.get("answers") or {}).get(k)
+        for g in (v if isinstance(v, list) else re.split(r"\n+", v) if isinstance(v, str) else []):
+            if isinstance(g, str) and STOP_GOAL.search(g):
+                out.append(g.strip())
+    return out
+
+
+# --- check -----------------------------------------------------------------------------------------------------------------
+
+def forbidden(sentence, match):
+    """True when the banned words at `match` are named only to forbid them: a negating word governs them inside the same clause."""
+    return bool(FORBIDS.search(re.split(r"[,;.!?]", sentence[:match.start()])[-1]))
+
+
+def wording(items, kind="words", tool="", own=""):
+    """(fixes, looks) for a list of (where, text). own is the person's own answers, which are theirs to word."""
+    fix, look, seen = [], [], set()
+
+    def add(label, text, where):
+        if (label, where) not in seen:
+            seen.add((label, where))
+            fix.append((label, text, where))
+
+    def said(rx, s):
+        return any(not forbidden(s, m) for m in rx.finditer(s))
+    never = False  # under a heading that lists what is never said
+    for where, text in items:
+        theirs = [s for s in sentences(text) if own and key(s) and key(s) in own]
+        rest = text
+        for s in theirs:
+            rest = rest.replace(s, " ")
+        if DASH.search(rest):
+            add("dash", "Take out the dash; use a comma, a period or 'and'.", where)
+        if PHONE.search(text):
+            add("hotline", "Take out the phone number. " + S3, where)
+        if kind == "skill" and text.lstrip().startswith("#"):
+            never = text.strip().strip("#").strip().rstrip(":.").lower() in NEVER_HEADS
+            continue
+        if kind == "skill" and LISTED.search(text) and (never or text.startswith("Left out:")):
+            continue  # a list item under a Never say heading names a banned line only to forbid it
+        for s in sentences(text):
+            if s in theirs:
+                continue
+            for label, msg, rx in RULES:
+                if label == "affirm" and "harv" in tool:
+                    continue
+                if said(rx, s):
+                    add(label, msg, where)
+            if said(NINETY, s) and not NINETY_OK.search(s):
+                add("claim", "Say the 90 percent figure only as his rule of thumb, beside the Law of Three.", where)
+            if re.search(r"\b" + MENTOR + r"\b", s) and any(len((a or b).split()) > 12 for a, b in QUOTED.findall(s)):
+                add("voice", "No long quotation beside a mentor's name. Paraphrase and name the source.", where)
+            if kind != "skill" and "!" in BOOK_TITLES.sub("", QUOTED.sub("", s)):
+                add("hype", "Take out the exclamation mark.", where)
+    return fix, look
+
+
+def blocks(page):
+    return ([page["picture"]] if isinstance(page.get("picture"), dict) else []) + [b for b in page.get("sections") or [] if isinstance(b, dict)]
+
+
+def rows_of(block, name):
+    """The rows of one kind in a block, leaving out anything that is not a row."""
+    return [r for r in block.get(name) or [] if isinstance(r, dict)]
+
+
+def against_run(page, run):
+    """(fixes, looks) for a page held against the person's own answers in the run."""
+    fix, look = [], []
+    answers = run.get("answers") or {}
+    everything = "\n".join(t for _, t in strings(page))
+    lines = [re.sub(r"^[-*]\s+", "", ln).strip() for ln in everything.splitlines()]
+    said = "\n".join(t for _, t in strings(answers))
+    mine = content_words(said)
+    since, own_line = run.get("date", ""), answers.get("if_then") if isinstance(answers.get("if_then"), str) else ""
+    if not IF_THEN.search(everything) or key(own_line) not in key(everything):
+        fix.append(("if-then", "Add the if-then line in the person's own words, as they gave it: If [cue], then I will [action].", "page"))
+    act = answers.get("next_action") if isinstance(answers.get("next_action"), dict) else {}
+    if not dated(act.get("by", ""), since):
+        fix.append(("date", "The next action has no day that can be found on a calendar from today on. Ask which day.", "next_action"))
+    if not str(act.get("done_when", "")).strip() or not (DONE_WHEN.search(everything) or key(act.get("done_when")) in key(everything)):
+        fix.append(("done-when", "Say how the person will know the next action is done.", "next_action"))
+    for b in blocks(page):
+        name = b.get("title") or b.get("block") or "block"
+        for i, m in enumerate(rows_of(b, "moves"), 1):
+            if not dated(m.get("by", ""), since):
+                fix.append(("date", "This row has no date. Ask which day.", "{} > moves {}".format(name, i)))
+        for i, s in enumerate(rows_of(b, "steps") if b.get("block") == "path" else [], 1):
+            if not dated(" ".join(str(s.get(k, "")) for k in ("on", "to", "when")), since):
+                fix.append(("date", "This step has no date. Ask which day.", "{} > steps {}".format(name, i)))
+    credit = [re.sub(r"^[-*]\s+", "", ln).strip() for b in blocks(page) if CREDIT_TITLE.search(str(b.get("title", ""))) for _, t in strings(b) for ln in t.splitlines()]
+    for c in run.get("credits") or []:
+        if not any(re.sub(r"\s*\(v\d+\)\.?$", "", ln) == c.get("source") for ln in credit):
+            fix.append(("credit", "Add this card's Source line, word for word, under Where this comes from: " + str(c.get("source")), c.get("id", "card")))
+    for a in run.get("assumed") or []:
+        if not any(ASSUMED.search(ln) and key(a) in key(ln) for ln in lines):
+            fix.append(("assumed", "Show this on the page with the word assumed.", str(a)[:60]))
+    must = [("headline", page.get("headline")), ("lede", page.get("lede"))]
+    for b in blocks(page):
+        rows = rows_of(b, "moves") + rows_of(b, "items") + [i for g in rows_of(b, "groups") for i in rows_of(g, "items")]
+        must += [("{} > {}".format(b.get("title") or b.get("block"), n), r.get("do")) for n, r in enumerate(rows, 1)]
+    for where, text in must:
+        if text and not content_words(text) & mine:
+            fix.append(("generic", "This line could be on anyone's page. Rebuild it from the person's own words.", where))
+    for g in stop_goals(run):
+        fix.append(("stop-goal", "Word this goal as something to do, in the person's own words, and confirm it.", g[:60]))
+    mine_n, jar_n = numbers(said), numbers(json.dumps(run.get("jars") or {}))
+    parts = [("", {k: v for k, v in page.items() if k != "sections"})] + [("sections {}".format(i), b) for i, b in enumerate(page.get("sections") or [], 1)]
+    for name, part in parts:  # the jar amounts and the guideline percentages pass only in the part of the page that shows the jars
+        jars = any(JAR_TALK.search(t) for _, t in strings(part))
+        for where, text in strings(part, name):
+            for m in MONEY.finditer(text):
+                n = float(next(g for g in m.groups() if g).replace(",", ""))
+                if n not in mine_n and not (jars and (n in jar_n or (m.group(2) and n in GUIDELINE))):
+                    fix.append(("number", "This number is not in the person's answers. Take it out or ask for it.", "{}: {}".format(where, m.group(0))))
+    loose = 0
+    for b in page.get("sections") or []:
+        if isinstance(b, dict) and not CREDIT_TITLE.search(str(b.get("title", ""))):
+            body = {k: v for k, v in b.items() if k not in ("title", "intro", "key", "note", "block", "columns")}
+            loose += sum(1 for _, t in strings(body) for s in sentences(t) if len(s.split()) >= 4 and not content_words(s) & mine)
+    if loose:
+        look.append(("generic", "{} line(s) share no word with the person's answers. Read them again.".format(loose), "sections"))
+    for f in run.get("fields") or []:
+        v = answers.get(f.get("key"))
+        if f.get("needed") and isinstance(v, str) and content_words(v) and len(content_words(v) & content_words(everything)) * 2 < len(content_words(v)):
+            look.append(("own-words", "This answer is not on the page in the person's own words.", f.get("label") or f.get("key")))
+    if len(everything.split()) > 900:
+        look.append(("long", "The page may run past two printed sheets. Cut content before shrinking type.", "page"))
+    return fix, look, key(said)
+
+
+def cmd_check(a):
+    path = Path(a.file)
+    run_path = a.run
+    if path.is_dir():
+        run_path = run_path or (str(path / "run.json") if (path / "run.json").is_file() else None)
+        path = path / "page.json"
+    for f in (path, run_path, a.own):
+        if f and not Path(f).is_file():
+            return usage("No file at {}.".format(f))
+    kind = a.kind or {".json": "page", ".md": "skill"}.get(path.suffix, "words")
+    fix, look, own = [], [], key(read_words(a.own)) if a.own else ""
+    if path.suffix == ".json":
+        page = load_json(path)
+        if not isinstance(page, dict):
+            return usage("{} is not a page: it must be one JSON object.".format(path))
+        items = list(strings(page))
+        if run_path:
+            run = load_json(run_path)
+            fix, look, said = against_run(page, run)
+            own = (own + " " + said).strip()
+            a.tool = a.tool or str(run.get("skill", "")) + " " + str(run.get("tool", ""))
+    else:
+        items = [("line {}".format(n), ln) for n, ln in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1) if ln.strip()]
+    if not items:
+        fix.append(("empty", "There are no words here to read. Check that this is the right file.", path.name))
+    f2, l2 = wording(items, kind, a.tool or "", own)
+    fix, look = f2 + fix, l2 + look
+    return report(fix, look, "Fix each FIX line, then check again." if fix else "The text is clear. Show it to the person and ask for a plain yes.")
+
+
+def cmd_screen(a):
+    text = re.sub(r"\s+", " ", read_words(a.words_file).replace("\u2019", "'"))
+    hits = [(g, level, msg) for g, level, msg, rx in SCREEN if rx.search(text)]
+    levels = {level for _, level, _ in hits}
+    for g, level, msg in hits:
+        if level != "check" or "stop" not in levels:
+            print("LOOK safety: {}: {}".format(g, msg))
+    if "stop" in levels:
+        print("NEXT: stop the exercise and point to a person who can help. Say so kindly, in two or three sentences.")
+    elif "advise" in levels:
+        print("NEXT: do not advise; record the decision as theirs, in their own words, and name who to talk to.")
+    elif "check" in levels:
+        print("NEXT: Read the answer again for what the person means. If it points to harm, an illness, mistreatment or a legal crisis, "
+              "apply the stop rules. If it is plain business, go on.")
+    else:
+        print("No word on the list matched. That settles nothing: this screen is only a backstop, and your own reading of the answer comes first.")
+        print("NEXT: Go on only if your own reading finds nothing that calls for a stop rule.")
+    return 0
+
+
+def cmd_handoff(a):
+    try:
+        w = load_json(a.words_file)
+        task, block, payoff = (str(w.get(k, "")).strip().rstrip(".") for k in ("task", "block", "payoff"))
+    except (ValueError, AttributeError):
+        return usage('The words file must be JSON: {"task": "...", "block": "8:30 to 9:45", "payoff": "..."}')
+    if not task or not block:
+        return usage("The words file needs a task and a time block.")
+    line = "{}, {}.".format(task, block) + (" Why it matters: {}.".format(payoff) if payoff else "")
+    fix = []
+    if HANDOFF_NAMES.search(line):
+        fix.append(("name", "Say the task in plain words, with no mentor's name, no animal and no letter scheme. Command Day uses its own words.", "line"))
+    if DASH.search(line):
+        fix.append(("dash", "Take out the dash; use a comma or 'to'.", "line"))
+    if not fix:
+        print(line)
+    return report(fix, [], "Fix the words file, then run handoff again." if fix else
+                  'Offer this line. When the person agrees, they say "Plan my day" and give it to Command Day as it is.')
+
+
+def main(argv):
+    if argv and argv[0] == "version":
+        print(VERSION)
+        print("NEXT: Compare this with the version in SKILL.md; when they differ, set up this tool on this computer again.")
+        return 0
+    ap = Quiet(prog="mentor_text.py", add_help=False)
+    sub = ap.add_subparsers(dest="cmd")
+    c = sub.add_parser("check", add_help=False)
+    c.add_argument("file")
+    c.add_argument("--kind", choices=("page", "skill", "words"))
+    c.add_argument("--run")
+    c.add_argument("--own")
+    c.add_argument("--tool")
+    c.add_argument("--lang", choices=("en", "es"), default="en")
+    for name in ("screen", "handoff"):
+        sub.add_parser(name, add_help=False).add_argument("--words-file", required=True)
+    try:
+        a = ap.parse_args(argv)
+    except SystemExit:
+        return usage("That command was not understood.")
+    if not a.cmd:
+        return usage(__doc__.strip().split("\n\n")[0])
+    if a.cmd != "check" and not Path(a.words_file).is_file():
+        return usage("No words file at {}.".format(a.words_file))
+    return guarded(lambda: {"check": cmd_check, "screen": cmd_screen, "handoff": cmd_handoff}[a.cmd](a),
+                   "Check that each file named in the command is there and holds what the command reads, then run it again.")
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

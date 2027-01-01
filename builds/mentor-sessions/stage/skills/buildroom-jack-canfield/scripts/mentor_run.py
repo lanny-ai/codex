@@ -10,6 +10,8 @@ Commands (DIR is the tool's folder, for example Mentors/brian-tracy):
         "if_then" (one line), "next_action" ({"do", "by", "done_when"}), "active_goals" (a list), "assumed" (a list),
         "unresolved" (a list), "reviewed" (true once the person has read the draft and said yes)
         A field the tool lists with "parts" takes an object, or a list of objects, that has every part.
+        Zero-Based Audit: a verdict is yes, no or not sure; a decision is stop, hand off, shrink, renegotiate or keep on trial.
+        A trial's row in "decisions" also holds "minimum", "by" and "if_missed".
   python3 mentor_run.py check --run FILE
   python3 mentor_run.py credits --run FILE
   python3 mentor_run.py list --dir DIR
@@ -33,6 +35,9 @@ import mentor_text as mt  # noqa: E402
 VERSION = mt.VERSION
 EXTRA = ("if_then", "next_action", "active_goals")  # answers every tool may hold beside its own fields
 STATE = ("assumed", "unresolved", "reviewed")       # kept beside the answers
+VERDICTS = ("yes", "no", "not sure")                 # the Zero-Based Audit: would I start this again today?
+TRIAL = "keep on trial"
+DECISIONS = ("stop", "hand off", "shrink", "renegotiate", TRIAL)
 JARS = ("Necessities", "Financial Freedom Account", "Long Term Savings for Spending", "Education", "Play", "Give")
 
 
@@ -80,6 +85,36 @@ def asked(run):
     return [f for f in run.get("fields") or [] if run.get("pass") != "event" or f.get("event")]
 
 
+def tool_rules(run, ans):
+    """The FIX lines that belong to one tool. Frog of the Day: the one task is one of the A tasks. Zero-Based Audit: every
+    item has one of three verdicts, every no has a decision, and a trial has a minimum result, a date and an agreed action."""
+    fix, keys = [], {f["key"] for f in run.get("fields") or []}
+    rows = lambda k: [r for r in ans.get(k) or [] if isinstance(r, dict)] if isinstance(ans.get(k), list) else []  # noqa: E731
+    if {"sort_ok", "one_task"} <= keys and isinstance(ans.get("one_task"), dict) and not blank(ans["one_task"].get("task")):
+        a_tasks = ans["sort_ok"].get("A") if isinstance(ans.get("sort_ok"), dict) else None
+        if mt.key(ans["one_task"]["task"]) not in {mt.key(t) for t in a_tasks or []}:
+            fix.append(("pick", "The one task must be one of the A tasks, in the same words. Ask which A task it is, or move it to A with the person.", "one_task"))
+    if {"verdicts", "decisions"} <= keys and rows("verdicts"):
+        by_item = {k: {mt.key(r.get("item")): r for r in rows(k)} for k in ("decisions", "cost", "first_step")}
+        if isinstance(ans.get("items"), list) and len(rows("verdicts")) != len(ans["items"]):
+            fix.append(("verdict", "Each item on the list needs one verdict: yes, no or not sure.", "verdicts"))
+        for v in rows("verdicts"):
+            item, said = mt.key(v.get("item")), str(v.get("verdict", "")).strip().lower()
+            where, d = str(v.get("item", ""))[:60], by_item["decisions"].get(mt.key(v.get("item"))) or {}
+            choice = str(d.get("decision", "")).strip().lower()
+            if said not in VERDICTS:
+                fix.append(("verdict", "The verdict is yes, no or not sure. Ask which of the three it is.", where))
+            elif said != "yes" and choice not in DECISIONS:
+                fix.append(("blank", "This one needs a decision: {}. Ask which; a concise answer is welcome.".format(", ".join(DECISIONS)), where))
+            elif said == "not sure" and choice != TRIAL:
+                fix.append(("trial", "A not sure becomes a trial, or the person changes the verdict to yes or no.", where))
+            elif choice == TRIAL and (blank(d.get("minimum")) or blank(d.get("if_missed")) or not mt.dated(d.get("by", ""), run.get("date", ""))):
+                fix.append(("trial", "A trial needs one minimum result, one date, and the action the person agrees to take if it is missed.", where))
+            elif said == "no" and choice != TRIAL and (item not in by_item["first_step"] or (item not in by_item["cost"] and blank(d.get("talk_to")))):
+                fix.append(("blank", "This no needs what staying in it costs, and a first step out with a date. Ask for them; a concise answer is welcome.", where))
+    return fix
+
+
 def problems(run):
     """The FIX lines that keep a run from being complete."""
     fix, ans = [], run.get("answers") or {}
@@ -95,6 +130,7 @@ def problems(run):
                     fix.append(("blank", "This part is missing: {}. Ask for it; a concise answer is welcome.".format(p), where))
             if "by" in f["parts"] and isinstance(row, dict) and not blank(row.get("by")) and not mt.dated(row["by"], run.get("date", "")):
                 fix.append(("date", "This row needs a date. Ask which day.", where))
+    fix += tool_rules(run, ans)
     later = set(run.get("later") or [])
     for f in run.get("fields") or []:
         if f not in asked(run) and blank(ans.get(f["key"])) and (f.get("label") or f["key"]) not in later:

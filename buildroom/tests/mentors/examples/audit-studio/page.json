@@ -1,0 +1,175 @@
+{
+ "tool": "Zero-Based Audit",
+ "business": "Larkspur Pottery Studio (made up)",
+ "language": "en",
+ "date": "2027-01-06",
+ "headline": "Four things I would not start again today. The first one ends Monday, January 11.",
+ "lede": "Monday at 8, I email Priya at the visitor guide to cancel the ad.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "Looked at",
+   "value": 6
+  },
+  {
+   "label": "Would start again",
+   "value": 1
+  },
+  {
+   "label": "Would not",
+   "value": 4
+  },
+  {
+   "label": "On trial",
+   "value": 1
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "before": "Staying costs",
+  "after": "My decision",
+  "rows": [
+   {
+    "about": "The ad in the Lake County visitor guide",
+    "before": "$310 a month, and not one booking I can trace to it",
+    "after": "I am done with the visitor guide ad. It does not run in the spring issue. First step: email Priya to cancel, Monday, January 11."
+   },
+   {
+    "about": "Delivering the wholesale orders myself every Friday",
+    "before": "3 hours every Friday afternoon, in the van",
+    "after": "The Friday deliveries go to a courier. I stop driving them myself. First step: ask Lakeshore Couriers for a price, Wednesday, January 13."
+   },
+   {
+    "about": "Dana's Saturday shifts at the front counter",
+    "before": "I redo the Saturday till count every Monday, and I dread the conversation",
+    "after": "Saturdays are not working the way they are set up. I have not decided what changes, and I will get advice before I say anything to Dana. First step: book a call with an employment adviser, Thursday, January 14."
+   },
+   {
+    "about": "The second storage unit on Mill Road",
+    "before": "$95 a month for molds I have not opened since 2025",
+    "after": "I give up the Mill Road unit and keep only the molds I still pour. First step: sort the unit and give 30 days notice, Saturday, January 23."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "table",
+   "title": "Everything I looked at",
+   "columns": [
+    "Item",
+    "Start again today?",
+    "Decision",
+    "First step",
+    "By"
+   ],
+   "rows": [
+    [
+     "The Tuesday night wheel class",
+     "Not sure",
+     "Keep on trial",
+     "On trial: 8 paid students a week",
+     "Tuesday, March 30"
+    ],
+    [
+     "The kiln service plan with Harmon Kiln Repair",
+     "Yes",
+     "",
+     "",
+     ""
+    ],
+    [
+     "The ad in the Lake County visitor guide",
+     "No",
+     "Stop",
+     "Email Priya at the visitor guide to cancel before the spring issue",
+     "Monday, January 11"
+    ],
+    [
+     "Delivering the wholesale orders myself every Friday",
+     "No",
+     "Hand off",
+     "Ask Lakeshore Couriers for a price on a Friday run",
+     "Wednesday, January 13"
+    ],
+    [
+     "The second storage unit on Mill Road",
+     "No",
+     "Stop",
+     "Sort the unit with my nephew and give the owner 30 days notice",
+     "Saturday, January 23"
+    ],
+    [
+     "Dana's Saturday shifts at the front counter",
+     "No",
+     "Renegotiate",
+     "Book a call with an employment adviser about the Saturday shifts",
+     "Thursday, January 14"
+    ]
+   ]
+  },
+  {
+   "block": "checklist",
+   "title": "My stop-doing list",
+   "items": [
+    {
+     "do": "The ad in the Lake County visitor guide",
+     "note": "Stop. The $310 goes to new photos for the Google listing."
+    },
+    {
+     "do": "Delivering the wholesale orders myself every Friday",
+     "note": "Hand off to a courier. Friday afternoons go to the pieces for the spring sale."
+    },
+    {
+     "do": "The second storage unit on Mill Road",
+     "note": "Stop. The $95 goes toward clay."
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "On trial",
+   "text": "**The Tuesday night wheel class.** I am not ready to close the Tuesday class, so it gets one more session to fill.\n\n- Minimum result: 8 paid students a week\n- By: Tuesday, March 30\n- If it is missed: I close the Tuesday class and give the night to glazing orders"
+  },
+  {
+   "block": "moves",
+   "title": "First steps out",
+   "moves": [
+    {
+     "do": "Email Priya at the visitor guide to cancel before the spring issue",
+     "why": "$310 a month, and not one booking I can trace to it",
+     "who": "Me",
+     "by": "Monday, January 11"
+    },
+    {
+     "do": "Ask Lakeshore Couriers for a price on a Friday run",
+     "why": "3 hours every Friday afternoon, in the van",
+     "who": "Me",
+     "by": "Wednesday, January 13"
+    },
+    {
+     "do": "Book a call with an employment adviser about the Saturday shifts",
+     "why": "My decision on Dana's Saturday shifts is mine to make. I talk to an employment adviser before anything is said to Dana.",
+     "who": "Me",
+     "by": "Thursday, January 14"
+    },
+    {
+     "do": "Sort the unit with my nephew and give the owner 30 days notice",
+     "why": "$95 a month for molds I have not opened since 2025",
+     "who": "Me and my nephew",
+     "by": "Saturday, January 23"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "My if-then line",
+   "text": "If it is Monday at 8 and I have just unlocked the studio, then I will email Priya before I load the kiln.\n\nDone when I have her reply that the spring issue runs without my ad."
+  },
+  {
+   "block": "text",
+   "title": "Where this comes from",
+   "text": "- Brian Tracy, business seminar recording, zero-based thinking\n- Brian Tracy, business seminar recording, zero-based thinking workbook exercise\n- Brian Tracy, business seminar recording and One-Day MBA audio program\n- Brian Tracy, One-Day MBA audio program, application questions\n\nThe five choices, the cost of staying, the trial and the if-then line are this tool's own structure.\n\nThis page is a guide to Brian Tracy's teaching, written in my own words. It is not a quotation, and he did not write it.\n\nThis page records your decisions. It is not legal, financial or relationship advice."
+  }
+ ],
+ "foot": "A made-up business, used as a worked example. Next: Frog of the Day, to give Monday's email its own hour, and SOP Creator for the Friday courier run. The idea is taught in full in Brian Tracy's One-Day MBA audio program."
+}

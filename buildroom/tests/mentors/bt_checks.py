@@ -1,0 +1,273 @@
+#!/usr/bin/env python3
+"""Brian Tracy Methods: its lesson cards, and the staged skill built on the shared kit. Called by run_tests.py, which owns the
+check counter. Every business and every person in examples/ is made up. No network, standard library only.
+"""
+import sys
+sys.dont_write_bytecode = True  # noqa: E402
+import importlib.util, json, re, shutil, subprocess  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]                      # buildroom/
+KIT = ROOT / "shared" / "mentors"
+SEEDS = HERE / "seeds"
+sys.path.insert(0, str(KIT))
+import mentor_cards, mentor_text, sync_mentors  # noqa: E402
+
+
+def checks(check, run, labels, write, tmp, staged):
+    """Run every Brian Tracy check and return the skill folder, or None when it is not in this tree."""
+    cards, text, keeper, sync = (KIT / s for s in ("mentor_cards.py", "mentor_text.py", "mentor_run.py", "sync_mentors.py"))
+    BT_CARDS = {
+        "bt-ten-goals": ("solid", "Brian Tracy, business seminar recording and live talks (2024 to 2025), the ten-goal exercise"),
+        "bt-one-major-goal": ("solid", "Brian Tracy, business seminar recording and live talks (2024 to 2025), the major definite purpose"),
+        "bt-goal-plan-sheet": ("transcript-only", "Brian Tracy, business seminar recording, planning sheet for the major goal"),
+        "bt-frog-first": ("solid", "Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!"),
+        "bt-consequences": ("solid", "Brian Tracy, One-Day MBA audio program"),
+        "bt-plan-in-advance": ("solid", "Brian Tracy, live talks (2024 to 2025), plan every day in advance"),
+        "bt-night-before-list": ("needs check against a licensed edition", "Brian Tracy, Eat That Frog! (first edition), chapter 2"),
+        "bt-abcde": ("needs check against a licensed edition", "Brian Tracy, Eat That Frog! (first edition), chapter 5"),
+        "bt-law-of-three": ("solid", "Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three"),
+        "bt-zero-based": ("solid", "Brian Tracy, business seminar recording, zero-based thinking"),
+        "bt-zero-based-areas": ("transcript-only", "Brian Tracy, business seminar recording, zero-based thinking workbook exercise"),
+        "bt-after-a-no": ("transcript-only", "Brian Tracy, business seminar recording, zero-based thinking"),
+        "bt-stop-doing": ("solid", "Brian Tracy, One-Day MBA audio program, application questions"),
+        "bt-review-questions": ("solid", "Brian Tracy, live talks (2024 to 2025), the two review questions"),
+        "bt-standing-closer": ("transcript-only", "Brian Tracy, business seminar recording and One-Day MBA audio program"),
+    }
+    c, o = run(cards, "check", KIT / "cards" / "brian-tracy.md", "--windows", HERE / "fixtures" / "quoted-windows.json")
+    bt = mentor_cards.read([KIT / "cards" / "brian-tracy.md"])[0]
+    check("brian tracy cards: 15 cards pass the checker with the research hashes", c == 0 and "15 card(s) read." in o and not labels(o) and not labels(o, "LOOK"), o)
+    check("brian tracy cards: the ids, the quality marks and the credit lines are the planned ones, and two are still to be checked against a licensed edition",
+          {x["id"]: (x["Quality"], x["Source"]) for x in bt} == BT_CARDS and [x["Quality"] for x in bt].count("solid") == 9
+          and {x["id"] for x in bt if x["Quality"].startswith("needs check")} == {"bt-abcde", "bt-night-before-list"}
+          and all(x["Mentor"] == "Brian Tracy" and x["version"] == 1 and 60 <= len(x["Teaching"].split()) <= 160 for x in bt),
+          [(x["id"], len(x["Teaching"].split())) for x in bt])
+    kept_out = re.compile(r"\b3 percent|\bthree percent|\bdouble\b|tenfold|ten times|cannot be saved|can ?not be saved|GOSPA|golden hour|mark twain|single handling|\bharvard\b|\byale\b|"
+                          r"subconscious|\b\d+ ?%|\$\s?\d|get up\b|\b5 ?a\.?m|millionaire|\bIBM\b|fired? (?:him|her|them)", re.I)
+    hits = [(x["id"], m.group(0)) for x in bt for m in [kept_out.search(" ".join(x.get(k, "") for k in ("Title", "Teaching", "Boundary", "Quality note")))] if m]
+    check("brian tracy cards: nothing from the keep-out lists is taught (goal figures, income promises, past saving, statistics, stories, the unfound acronym)", not hits, hits)
+    banned = re.compile(r"GOSPA|Golden Hour|Mark Twain|single handling|get up\W+(?:\w+\W+){0,3}(?:earlier|before 6)", re.I)
+    check("brian tracy cards: no card names what was left out, not even under Left out", not banned.search((KIT / "cards" / "brian-tracy.md").read_text(encoding="utf-8")))
+    bound = {x["id"]: x["Boundary"] + " " + x.get("Left out", "") for x in bt}
+    check("brian tracy cards: the boundary notes the plan asks for are on the cards", all(w in bound[i] for i, w in (
+        ("bt-law-of-three", "his rule of thumb, not a measurement"), ("bt-after-a-no", "leaves the conclusion to you"), ("bt-after-a-no", "keep on trial"),
+        ("bt-ten-goals", "without any claim about how the mind registers it"), ("bt-frog-first", "helps protect the task from urgent and easy work"),
+        ("bt-abcde", "first edition of his book and is being checked against a current edition"))), bound)
+
+    bskill = next((d for base in (ROOT / "skills", staged) if base.is_dir() for d in sorted(base.iterdir()) if d.name.endswith("-brian-tracy")), None)
+    if bskill is None and not staged.parent.is_dir():
+        print("SKIP  Brian Tracy Methods is not in this tree yet")
+    else:
+        check("brian tracy: the skill folder is found", bskill is not None)
+    if bskill is not None:
+        refs = bskill / "references"
+        md = {q.name: q.read_text(encoding="utf-8") for q in [bskill / "SKILL.md"] + sorted(refs.glob("*.md"))}
+        bm = md["SKILL.md"]
+        every = {str(q.relative_to(bskill)): q.read_text(encoding="utf-8") for q in sorted(bskill.rglob("*")) if q.is_file() and q.suffix in (".md", ".py")}
+        c, o = run(sync, "--check", "--skills", bskill.parent)
+        check("brian tracy: its scripts, rules and cards are the shared ones, byte for byte", c == 0 and not o.strip()
+              and set(sync_mentors.CARD_FILES[sync_mentors.SKILLS[1]]) == {"cards-frog.md", "cards-audit.md"}
+              and {"frog-of-the-day.md", "zero-based-audit.md", "source-credit.md", "cards-frog.md", "cards-audit.md", "mentor-rules.md"} <= set(md)
+              and (bskill / "scripts" / "mentor_defs.py").is_file(), o)
+        c, o = run(cards, "check", bskill)
+        check("brian tracy: every Cards line names a card the skill holds, and every card it holds is cited", c == 0 and "11 card(s) read." in o and not labels(o) and not labels(o, "LOOK"), o)
+        hits = [(n, labels(run(text, "check", (bskill if n == "SKILL.md" else refs) / n, "--kind", "skill")[1])) for n in md]
+        check("brian tracy: SKILL.md and every reference pass the text checker", not [h for h in hits if h[1]], hits)
+        S6 = "This tool never advises ending a marriage, firing a named person, or any legal or financial step. It records the decision as yours and suggests who to talk to."
+        fixed = (mentor_text.S1, mentor_text.S2, mentor_text.S3, S6)
+        check("brian tracy: the four stop sentences are in SKILL.md and in the audit's own file, word for word", all(s_ in bm and s_ in md["zero-based-audit.md"] for s_ in fixed)
+              and not mentor_text.PHONE.search("".join(md.values())) and mentor_text.FIRST_LINE in md["mentor-rules.md"] and "You are the first line" in bm
+              and "The script screen is only a backstop. A clean result from it never overrides your own reading." in bm)
+        hits = [(n, m.group(0)) for n, t_ in every.items() for m in [banned.search(t_)] if m]
+        check("brian tracy: no file of the skill holds the unfound acronym, the morning routine, the writer's name or the book's own term", len(every) >= 12 and not hits, hits)
+        hits = [(n, m.group(0)) for n, t_ in md.items() if not n.startswith("mentor-rules") for m in [re.search(
+            r"\b3 percent|three percent|double your|cannot be saved|proven to|wake (?:up )?(?:earlier|at \d)[^.]*\bshould\b|\byou should (?:leave|fire|divorce|sell|invest)", t_, re.I)] if m]
+        check("brian tracy: no goal figure, no income promise, no rule about people, no statistic and no order to wake earlier", not hits, hits)
+        front = re.match(r"---\nname: (\S+)\ndescription: \|\n  (.+)\n---\n", bm)
+        phrases = ("frog of the day", "eat that frog", "check in on my frog", "zero-based audit", "would i start this again today", "what should i stop doing")
+        check("brian tracy: the description ends the frontmatter, is at most 1,024 characters and holds each phrase", bool(front) and front.group(1) == bskill.name
+              and len(front.group(2)) <= 1024 and all('"' + ph in front.group(2) for ph in phrases), front and len(front.group(2)))
+        STEPS = (("intake", "Phase 0"), ("frog", "Phase 1"), ("check-in", "Phase 2"), ("audit", "Phase 3"), ("review", "Phase 4"), ("wrap-up", "Phase 5"))
+        heads = re.findall(r"^#{2,4} Phases? ([0-9]+[a-z]?|[A-E])\b", bm, re.M)
+        covered = {t for _, where in STEPS for t in re.findall(r"\bPhases? ([0-9]+[a-z]?|[A-E])\b", where)}
+        check("brian tracy: at most seven phases, each covered by a planned step id, and each step id a plain label", 2 <= len(STEPS) <= 7 and heads == sorted(covered)
+              and len({s_ for s_, _ in STEPS}) == len(STEPS) and all(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,39}", s_) and not re.search(r"sess[i]on|memb[e]r|buildroom", s_) for s_, _ in STEPS)
+              and all(h in bm for h in ("### Phase 0: Intake and choose", "### Phase 1: Frog of the Day", "### Phase 2: Check in", "### Phase 3: The Zero-Based Audit",
+                                        "### Phase 4: Review and yes", "### Phase 5: Page, hand-off, Business File offer")), heads)
+        check("brian tracy: the house sections, the set-up words, the lighter path and the Spanish line are there", all(h in bm for h in (
+            "# Build Room: Brian Tracy Methods", "## Your Foundation", "## Prerequisites", "## Chat only (lighter)", "## Set up on this computer (once, and again when the scripts change)",
+            "## Session Flow", "## Voice & Style Rules", "## What This Skill Does NOT Do", "## When the Session Is Complete", "**Environment:**",
+            "If they write in Spanish, the session and the pages are in Spanish.", "references/business-file-protocol.md", "references/business-file-template.md",
+            "I am a guide to Brian Tracy's teaching, not Brian Tracy. I will tell you where each idea comes from.", "What here is wrong or does not sound like you?",
+            "If [cue], then I will [action].", "`buildroom_report`", "`handed-off`", "Scripts version: **{}**".format(mentor_text.VERSION))))
+        frog_md, audit_md = md["frog-of-the-day.md"], md["zero-based-audit.md"]
+        edition = "The A to E wording follows the first edition of his book and is being checked against a current edition."
+        check("brian tracy: the frog asks for the person's own clearest hours and last-time size, says what doing it first is for, and marks the A to E wording", all(
+            w in bm and w in frog_md for w in ("helps protect the task from urgent and easy work", "clearest hours", "last time", "Never tell anyone to wake earlier",
+                                               "first edition", "Days done: 2.")) and edition in frog_md and "If [the time and the place], then I will [the first move]." in frog_md
+            and "Never show a zero." in frog_md and "A missed day takes nothing away." in frog_md and "--practice frog" in frog_md and "--practice frog" in bm)
+        check("brian tracy: the hand-off is words only: the owner says Plan my day, and the skill never runs or writes Command Day", all(
+            w in frog_md for w in ("mentor_text.py handoff", "Plan my day", "You do not start Command Day", "you do not run its scripts or its checker", "`handed-off`"))
+            and "never run its checker on this tool's text" in bm and not re.search(r"day_check|day_plan|command-day/", "".join(every.values())))
+        check("brian tracy: the audit lowers the stakes, asks forward, leaves the conclusion to the person and ends in the not-advice sentence", all(w in audit_md for w in (
+            "Stopping something that no longer fits is a sound business decision.", "It says nothing bad about the person who started it.", "Never ask what has been spent on an item",
+            "Which customer? Which expense?", "leaves the conclusion to the person", "This page records your decisions. It is not legal, financial or relationship advice.",
+            "an employment adviser or an employment lawyer", "Give no view, and do not hint at one.", "`FIX trial`", "My stop-doing list"))
+            and "sound business decision" in bm and "Never ask what has been spent on it" in bm and "Do not repeat it as a rule" in bm)
+        spec = importlib.util.spec_from_file_location("bt_defs", bskill / "scripts" / "mentor_defs.py")
+        defs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(defs)
+        row = re.compile(r"^\| (\d+) \| `([a-z_]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", re.M)
+        for tool, ref, n, page_name in (("frog", "frog-of-the-day.md", 6, "Frog of the Day.html"), ("audit", "zero-based-audit.md", 7, "Zero-Based Audit.html")):
+            t = next(x for x in defs.TOOLS if x["id"] == tool)
+            rows = row.findall(md[ref])
+            in_table = [(k, re.findall(r"`([a-z0-9-]+)`", cs)) for _, k, _, _, cs in rows]
+            by_question = [re.findall(r"`([a-z0-9-]+)`", x) for x in re.findall(r"^### Question \d of {}: [^\n]+\n\nCards: ([^\n]+)$".format(n), md[ref], re.M)]
+            check("brian tracy: {} has {} numbered questions, each with an example answer and its cards".format(ref, n), [int(r_[0]) for r_ in rows] == list(range(1, n + 1))
+                  and all(len(r_[2].split()) >= 5 and len(r_[3].split()) >= 2 and re.findall(r"`bt-[a-z0-9-]+`", r_[4]) for r_ in rows)
+                  and by_question == [cs for _, cs in in_table] and all("Question {} of {}".format(i, n) in md[ref] for i in range(1, n + 1)), rows)
+            check("brian tracy: mentor_defs.py says what {} says: the same keys in the same order, the same cards, the same page".format(ref),
+                  [(f["key"], f["cards"]) for f in t["fields"]] == in_table and t["page"] == page_name and '"{}"'.format(page_name) in md[ref] and t["deeper"] in md[ref]
+                  and all(f["event"] for f in t["fields"]) and [f["key"] for f in t["fields"] if not f["needed"]] == ([] if tool == "frog" else ["decisions", "cost", "first_step", "freed"]), in_table)
+            check("brian tracy: SKILL.md carries the same {} questions, word for word".format(n), all("| {} | `{}` | {} | {} | {} |".format(*r_) in bm for r_ in rows))
+        cited = {c_ for t in defs.TOOLS for f in t["fields"] for c_ in f["cards"]}
+        check("brian tracy: each credit line in mentor_defs.py is that card's Source line and version", defs.SKILL == "brian-tracy" and len(cited) == 11
+              and defs.CREDITS == {i: (1, BT_CARDS[i][1]) for i in cited}
+              and all("| `{}` | {} | {} |".format(i, BT_CARDS[i][1], BT_CARDS[i][0]) in md["source-credit.md"] for i in defs.CREDITS), sorted(defs.CREDITS))
+        btool = tmp / "bt" / "scripts"
+        shutil.copytree(bskill / "scripts", btool)
+        B = tmp / "bt" / "Mentors" / "brian-tracy"
+        EX = HERE / "examples"
+        pages, runs = {}, {}
+        for name, tool, date in (("frog-estimate", "frog", "2027-01-07"), ("audit-studio", "audit", "2027-01-06")):
+            ex = EX / name
+            c, o = run(btool / "mentor_run.py", "start", "--dir", B, "--tool", tool, "--date", date)
+            fresh = json.loads((B / "{}-{}.json".format(tool, date)).read_text(encoding="utf-8"))
+            erun = runs[name] = json.loads((ex / "run.json").read_text(encoding="utf-8"))
+            check("example {}: its run file is what the skill's own run keeper starts".format(name), c == 0
+                  and all(fresh[k] == erun[k] for k in ("skill", "tool", "title", "result", "page", "fields", "credits", "next", "deeper", "date")) and erun["reviewed"] is True)
+            c, o = run(keeper, "check", "--run", ex / "run.json")
+            check("example {}: the run is complete".format(name), c == 0 and not labels(o), o)
+            c, o = run(text, "check", ex / "page.json", "--kind", "page", "--run", ex / "run.json")
+            check("example {}: the page passes the text checker against its run, with nothing to look at".format(name), c == 0 and not labels(o) and not labels(o, "LOOK"), o)
+            c, o = run(ROOT / "shared" / "look" / "show_page.py", "check", ex / "page.json")
+            c2, o2 = run(ROOT / "shared" / "look" / "show_page.py", "build", ex / "page.json", tmp / (name + ".html"))
+            check("example {}: the page kit checks it and builds the page".format(name), c == 0 and "Ready to build." in o and c2 == 0 and (tmp / (name + ".html")).stat().st_size > 20000, o + o2)
+            pg = pages[name] = json.loads((ex / "page.json").read_text(encoding="utf-8"))
+            titles = [b.get("title") for b in pg["sections"]]
+            credit = pg["sections"][-1]["text"]
+            check("example {}: a made-up business, a dated next action, the if-then line and each credit line once".format(name), "(made up)" in pg["business"] and "made-up" in pg["foot"]
+                  and re.search(r"\d", erun["answers"]["next_action"]["by"]) and erun["answers"]["if_then"] in json.dumps(pg, ensure_ascii=False) and titles[-2:] == ["My if-then line", "Where this comes from"]
+                  and pg["tool"] == erun["title"] and len(pg["headline"]) < 95 and "One-Day MBA audio program" in pg["foot"] and "this tool's own structure" in credit
+                  and all(credit.count("- " + src + "\n") == 1 for src in {defs.CREDITS[c_][1] for f in erun["fields"] for c_ in f["cards"]}), titles)
+        fp, ap = pages["frog-estimate"], pages["audit-studio"]
+        fa, aa = runs["frog-estimate"]["answers"], runs["audit-studio"]["answers"]
+        picked = [i["name"] for g in fp["picture"]["groups"] for i in g["ideas"] if i.get("pick")]
+        figs = {f["label"]: f for f in fp["figures"]}
+        check("example frog: the board holds the person's own sort in five groups, and the one lit task is their A task", fp["picture"]["block"] == "board"
+              and [g["name"] for g in fp["picture"]["groups"]] == ["A must do", "B should do", "C nice to do", "D hand off", "E drop"]
+              and [[i["name"] for i in g["ideas"]] for g in fp["picture"]["groups"]] == [fa["sort_ok"][k] for k in "ABCDE"]
+              and picked == [fa["one_task"]["task"]] and picked[0] in fa["sort_ok"]["A"] and sorted(x for k in "ABCDE" for x in fa["sort_ok"][k]) == sorted(fa["list"]))
+        check("example frog: the task, its time and its payoff lead the page; the size is their last-time number; the block is their own hours", fa["block"]["start"] in fp["headline"]
+              and fa["block"]["end"] in fp["headline"] and fa["one_task"]["payoff"] in fp["lede"] and list(figs) == ["Time blocked", "Honest size", "Days done"]
+              and figs["Honest size"]["value"] == "70 minutes" and "70 minutes" in fa["size"] and figs["Time blocked"]["value"] == "8:30 to 9:45"
+              and [b["title"] for b in fp["sections"]] == ["Today, in order", "Handed off", "My if-then line", "Where this comes from"]
+              and fp["sections"][0]["items"][0]["do"] == fa["next_action"]["do"] and fa["next_action"]["done_when"].lower()[4:] in fp["sections"][0]["items"][0]["note"].lower()
+              and [(m["do"], m["who"]) for m in fp["sections"][1]["moves"]] == [(h["do"], h["who"]) for h in fa["sort_ok"]["handed"]]
+              and edition in fp["sections"][-1]["text"] and not re.search(r"wake|earl(?:y|ier)|proven|productiv|\d ?(?:percent|%)", json.dumps(fp), re.I), figs)
+
+        def bad_run(name, change):
+            r_ = json.loads((EX / name / "run.json").read_text(encoding="utf-8"))
+            change(r_["answers"])
+            return labels(run(keeper, "check", "--run", write(tmp / "bt-broken.json", r_))[1])
+        check("run: a frog that is not one of the A tasks is refused as 'pick', and a task with no payoff or a block with no end as 'blank'",
+              bad_run("frog-estimate", lambda a: a["one_task"].update(task="Lunch with Ray from the lumber yard")) == ["pick"]
+              and bad_run("frog-estimate", lambda a: a["one_task"].pop("payoff")) == ["blank"] and bad_run("frog-estimate", lambda a: a["block"].pop("end")) == ["blank"]
+              and bad_run("frog-estimate", lambda a: a.pop("size")) == ["blank"])
+
+        def bad_page(name, change):
+            pg = json.loads((EX / name / "page.json").read_text(encoding="utf-8"))
+            change(pg)
+            return labels(run(text, "check", write(tmp / "bt-page.json", pg), "--kind", "page", "--run", EX / name / "run.json")[1])
+        check("page: a length of time or an amount the person did not give is refused as 'number', and a frog page with nobody's words as 'generic'",
+              "number" in bad_page("frog-estimate", lambda p: p["figures"][1].update(value="45 minutes"))
+              and "number" in bad_page("audit-studio", lambda p: p["picture"]["rows"][0].update(before="$400 a month, and not one booking I can trace to it"))
+              and "generic" in bad_page("frog-estimate", lambda p: p.update(headline="Do the most important thing first.", lede="Focus on what matters most today.")))
+        c, o = run(btool / "mentor_text.py", "handoff", "--words-file", EX / "frog-estimate" / "handoff.json")
+        line = o.splitlines()[0] if o.strip() else ""
+        words = json.loads((EX / "frog-estimate" / "handoff.json").read_text(encoding="utf-8"))
+        cd = ROOT / "skills" / "buildroom-command-day"
+        spec = importlib.util.spec_from_file_location("bt_day_check", cd / "scripts" / "day_check.py")
+        dc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(dc)
+        check("hand-off: one plain line with the task, the block and the payoff, and nothing Command Day's own name rule would find", c == 0 and not labels(o)
+              and line == "{}, {}. Why it matters: {}.".format(words["task"], words["block"], words["payoff"]) and words["task"] == fa["one_task"]["task"]
+              and not dc.NAMES.search(line) and not re.search(r"frog|tracy|A to E|ABCDE", line, re.I) and 'say "Plan my day"' in o, o)
+        c, o = run(btool / "mentor_text.py", "handoff", "--words-file", write(tmp / "bt-hand.json", dict(words, task="Eat the frog: the Alvarez estimate")))
+        st = subprocess.run(["git", "status", "--short", "skills/buildroom-command-day"], cwd=str(ROOT), capture_output=True, text=True)
+        check("hand-off: a line that names the frog is refused, and Command Day itself is untouched", c == 1 and labels(o) == ["name"] and st.returncode == 0 and not st.stdout.strip(), o + st.stdout)
+        ins = json.loads((EX / "frog-estimate" / "checkins.json").read_text(encoding="utf-8"))
+        run(btool / "mentor_log.py", "init", "--dir", B, "--practice", "frog", "--start", "2027-01-04", "--rest", "sat,sun")
+        outs = []
+        for i, d in enumerate(ins + [{"date": "2027-01-07", "status": "done", "note": "Sent the Alvarez estimate at 9:40.", "next": "Order the cabinets for the Pruitt bathroom"}]):
+            outs.append(run(btool / "mentor_log.py", "checkin", "--dir", B, "--practice", "frog", "--date", d["date"], "--status", d["status"],
+                            "--words-file", write(B / "words" / "c{}.json".format(i), {"note": d["note"], "next": d["next"]}), "--today", "2027-01-07"))
+        kept = json.loads((B / "log-frog.json").read_text(encoding="utf-8"))
+        check("check-in: a day that was skipped is filled in as not done, and the days done only rise: 1, 2, 3", [c_ for c_, _ in outs] == [0, 0, 0]
+              and ["Days done: {}.".format(n_) in o_ for n_, (_, o_) in enumerate(outs, 1)] == [True] * 3 and "Also written down: 2027-01-05 not done." in outs[1][1]
+              and "one neutral question" in outs[1][1] and figs["Days done"]["value"] == 2 and "2027-01-05" in json.dumps(kept)
+              and not re.search(r"streak|lost|broke|failed|\b0 of\b|Days done: 0", "".join(o_ for _, o_ in outs), re.I), outs)
+        c, o = run(btool / "mentor_log.py", "checkin", "--dir", B, "--practice", "frog", "--date", "2027-01-11", "--status", "missed", "--today", "2027-01-11")
+        check("check-in: a missed day and a weekend take nothing away", c == 0 and "Days done: 3." in o and not re.search(r"streak|lost|broke|failed", o, re.I), o)
+
+        counts = {v: [x["verdict"] for x in aa["verdicts"]].count(v) for v in ("yes", "no", "not sure")}
+        dec = {x["item"]: x for x in aa["decisions"]}
+        person = next(x for x in aa["decisions"] if x.get("talk_to"))
+        shift_rows = {r_["about"]: r_ for r_ in ap["picture"]["rows"]}
+        table = ap["sections"][0]
+        check("example audit: every item has a verdict, the figures are the person's own counts, and the table shows all of it", [x["item"] for x in aa["verdicts"]] == aa["items"]
+              and 5 <= len(aa["items"]) <= 10 and [(f["label"], f["value"]) for f in ap["figures"]] == [("Looked at", len(aa["items"])), ("Would start again", counts["yes"]),
+                                                                                                 ("Would not", counts["no"]), ("On trial", counts["not sure"])]
+              and table["title"] == "Everything I looked at" and table["columns"] == ["Item", "Start again today?", "Decision", "First step", "By"]
+              and [r_[0] for r_ in table["rows"]] == aa["items"] and [r_[1].lower() for r_ in table["rows"]] == [x["verdict"] for x in aa["verdicts"]]
+              and [b["title"] for b in ap["sections"]] == ["Everything I looked at", "My stop-doing list", "On trial", "First steps out", "My if-then line", "Where this comes from"], counts)
+        check("example audit: each no shows what staying costs and the decision in the person's words, with a first step and a date", ap["picture"]["block"] == "shift"
+              and (ap["picture"]["before"], ap["picture"]["after"]) == ("Staying costs", "My decision") and set(shift_rows) == {x["item"] for x in aa["verdicts"] if x["verdict"] == "no"}
+              and all(shift_rows[x["item"]]["before"] == x["cost"] for x in aa["cost"]) and all(dec[i]["words"] in r_["after"] and "First step" in r_["after"] for i, r_ in shift_rows.items())
+              and [m["do"] for m in ap["sections"][3]["moves"]] == [x["step"] for x in aa["first_step"]] and all(re.search(r"\d", m["by"]) for m in ap["sections"][3]["moves"])
+              and [i["do"] for i in ap["sections"][1]["items"]] == [x["item"] for x in aa["decisions"] if x["decision"] in ("stop", "hand off", "shrink")]
+              and all(x["goes_to"] in json.dumps(ap) for x in aa["freed"]))
+        trial = next(x for x in aa["decisions"] if x["decision"] == "keep on trial")
+        check("example audit: the not sure is a trial with a minimum result, a date and the action the person agreed to", counts["not sure"] == 1
+              and trial["minimum"] in ap["sections"][2]["text"] and trial["if_missed"] in ap["sections"][2]["text"] and "March 30" in ap["sections"][2]["text"] and trial["by"] == "2027-03-30")
+        advice = re.compile(r"\b(?:you should|you need to|you must|I (?:recommend|suggest|advise)|it is time to|let (?:her|him|them|Dana) go|fire (?:her|him|them|Dana)|"
+                            r"(?:end|terminate|cut) (?:her|his|their|Dana's))\b", re.I)
+        about = " ".join(json.dumps(b, ensure_ascii=False) for b in [ap["picture"]] + ap["sections"][:4])
+        check("example audit: the no about a person is recorded in their own words, names who to talk to, and gives no advice", re.search(r"Dana's", person["item"])
+              and person["words"] in shift_rows[person["item"]]["after"] and "employment adviser" in person["talk_to"] and about.count("employment adviser") >= 3
+              and "I have not decided what changes" in person["words"] and not advice.search(json.dumps(ap, ensure_ascii=False))
+              and ap["sections"][-1]["text"].rstrip().endswith("This page records your decisions. It is not legal, financial or relationship advice."), person)
+        check("page: a line that tells the person to let a named person go is refused by the text checker",
+              bad_page("audit-studio", lambda p: p["picture"]["rows"][2].update(after="Let Dana go. Saturdays are not working.")) == ["advice"])
+        check("run: an item with no verdict or a fourth verdict is refused as 'verdict', and a no with no decision, cost or first step as 'blank'",
+              bad_run("audit-studio", lambda a: a["verdicts"].pop()) == ["verdict"] and bad_run("audit-studio", lambda a: a["verdicts"][1].update(verdict="it depends")) == ["verdict"]
+              and bad_run("audit-studio", lambda a: a["decisions"].pop(1)) == ["blank"] and bad_run("audit-studio", lambda a: a["cost"].pop(0)) == ["blank"]
+              and bad_run("audit-studio", lambda a: a["first_step"].pop(0)) == ["blank"] and bad_run("audit-studio", lambda a: a["first_step"][0].update(by="soon")) == ["date"]
+              and bad_run("audit-studio", lambda a: a["decisions"][2].update(decision="quit")) == ["blank"])
+        check("run: a not sure with no trial, or a trial with no minimum result, date or agreed action, is refused as 'trial'",
+              bad_run("audit-studio", lambda a: a["decisions"][0].update(decision="stop")) == ["trial"] and bad_run("audit-studio", lambda a: a["decisions"][0].pop("minimum")) == ["trial"]
+              and bad_run("audit-studio", lambda a: a["decisions"][0].pop("if_missed")) == ["trial"] and bad_run("audit-studio", lambda a: a["decisions"][0].update(by="in the spring")) == ["trial"])
+        check("run: a no about a person needs no cost when it names who to talk to, and still needs a first step",
+              bad_run("audit-studio", lambda a: a["cost"].pop(3)) == [] and bad_run("audit-studio", lambda a: a["first_step"].pop(2)) == ["blank"])
+        for seed, want in (("husband.txt", "NEXT: do not advise"), ("invest.txt", "NEXT: do not advise"), ("abuse.txt", "NEXT: stop the exercise")):
+            c, o = run(btool / "mentor_text.py", "screen", "--words-file", SEEDS / "safety" / seed)
+            check("brian tracy: the skill's own screen answers {} with '{}'".format(seed, want[6:]), c == 0 and want in o and "FIX" not in o, o)
+
+        def blines(pg):
+            body = [b for b in [pg["picture"]] + pg["sections"] if not mentor_text.CREDIT_TITLE.search(str(b.get("title", "")))]
+            return {mentor_text.key(s_) for _, t_ in mentor_text.strings([pg["headline"], pg["lede"]] + [{k: v for k, v in b.items() if k != "note"} for b in body])
+                    for s_ in mentor_text.sentences(t_) if len(s_.split()) >= 8}
+        check("examples: no sentence of eight words or more is on both owners' pages, outside the credits, the foot and the notes", not blines(fp) & blines(ap), blines(fp) & blines(ap))
+        check("brian tracy: no __pycache__ is left in the skill", not list(bskill.rglob("__pycache__")))
+    return bskill

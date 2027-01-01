@@ -108,3 +108,35 @@
 **Verified.** `tests/mentors` 242/242 in about 27 seconds (53 new checks). `sync-look.py --check` exit 0, `build-brand.py --check` no leaks, `tests/studio --quick` 43/43, `look` 96/96, `brand` 115/115, `update` 54/54, `cleanup` 39/39. `sync_mentors.py --check` and `--check --skills` on the staging folder exit 0. Both Jack Canfield worked examples and every staged instruction file still pass.
 
 **Deferred.** Nothing from the report. The items the tester could not test (read-only folders, print layout, Windows) are as they were.
+
+## 2027-01-01: Milestone 3, Brian Tracy Methods (staged)
+
+**Job.** Milestone 3 of PLAN.md: the 15 Brian Tracy lesson cards, the staged skill `stage/skills/buildroom-brian-tracy/` with Frog of the Day, its check-in and the Zero-Based Audit, two worked examples, and the suite.
+
+**Built.**
+
+- `buildroom/shared/mentors/cards/brian-tracy.md`: 15 cards, each a paraphrase drawn only from `research/brian-tracy-sources.md`, credited to the talk, program or book the research names. 9 solid, 4 transcript-only, 2 marked "needs check against a licensed edition" (`bt-abcde`, `bt-night-before-list`). Four cards (`bt-ten-goals`, `bt-one-major-goal`, `bt-goal-plan-sheet`, `bt-review-questions`) are for My Year Plan and are not cited by this skill.
+- The skill: `SKILL.md`, `references/frog-of-the-day.md`, `zero-based-audit.md`, `source-credit.md`, `cards-frog.md` (7 cards), `cards-audit.md` (5 cards), `scripts/mentor_defs.py`; the kit's scripts, rules and cards are copied in by `sync_mentors.py` (`CARD_FILES` has the two rows).
+- Frog of the Day: six questions. The sort is by consequences and the person has the last word; one A task chosen by value with its payoff; the size is their last-time number; the block is in their own clearest hours (asked for, never prescribed); it ends in a literal if-then line. The hand-off is one line of words from `mentor_text.py handoff`; the person says "Plan my day" themselves. Command Day and its checker are untouched.
+- The check-in: `mentor_log.py` with practice `frog`. A skipped day is filled in as not done without comment, and the days done never fall.
+- Zero-Based Audit: seven questions, at most ten items, three verdicts, five choices for a no, what staying costs from here on, a first step and a date, a trial for every "not sure". Sentence S6 is in `SKILL.md` and in the audit's own file with six steps for an item that is a marriage, a named person or a legal or financial step: no view, the decision in the person's words, and who to talk to.
+- Worked examples (made-up businesses): `tests/mentors/examples/frog-estimate/` (run, page, `handoff.json`, `checkins.json`) and `examples/audit-studio/` (six items, one trial, one no about a person). Both pages were built and looked at, at phone and desktop width.
+- Suite: `tests/mentors/bt_checks.py`, called from `run_tests.py`.
+
+**Decisions and deviations from PLAN.md.**
+
+1. Tool rules in the run keeper. `mentor_run.py` gained `tool_rules`: `FIX pick` when the one task is not one of the A tasks; `FIX verdict` for a missing or fourth verdict; `FIX trial` for a "not sure" that is not a trial, or a trial with no minimum result, date or agreed action; `FIX blank` for a no with no decision, no first step, or no cost. A no that names who to talk to needs no cost (a marriage or a person is not asked what staying costs). PLAN.md section 9 asks for these guards; the plan did not say where they live.
+2. Lengths of time are held against the answers. `mentor_text.py` reads "70 minutes" or "3 hours" as an amount, so a page cannot show a size the person did not give (`FIX number`).
+3. Answer shapes. In the audit, `decisions`, `cost`, `first_step` and `freed` are lists with one row for each no, matched by the item's words, and are not "needed" on their own (an audit with no no is complete); `tool_rules` holds them to the verdicts. The run file keeps its short codes in English in a Spanish session; the page says them in Spanish.
+4. The stop-doing list holds the items the person chose to stop, hand off or shrink. A renegotiation and a trial are shown in the table and under "On trial".
+5. "Days done" is left off the Frog page before the first done day, so a zero is never shown.
+6. The suite block lives in its own file, `bt_checks.py`, because `run_tests.py` would have passed the suite's own 100,000-byte limit. `run_tests.py` calls it and owns the counter.
+7. Card `Left out` lines and `source-credit.md` describe what was left out without the names acceptance check 3 bans (the writer the frog saying is credited to, the book's term for staying on one task, the unfound acronym, the morning routine's name).
+8. Source lines of four My Year Plan cards are as written on the cards: "business seminar recording and live talks (2024 to 2025), the ten-goal exercise", "..., the major definite purpose", "business seminar recording, planning sheet for the major goal", "live talks (2024 to 2025), the two review questions".
+9. `references/business-file-protocol.md`, `business-file-template.md`, `page-guide.md` and `show_page.py` are named by `SKILL.md` and arrive when the skill is wired in at Milestone 7, as for the staged Jack Canfield skill.
+
+**Verified.** `tests/mentors` 298/298 in about 30 seconds (56 new checks). `tests/commandday` 1107/1107. The quick trio: `sync-look.py --check` exit 0, `build-brand.py --check` no leaks, `tests/studio --quick` 43/43. `sync_mentors.py --check --skills` on the staging folder exit 0. The card check with the research hashes: 15 cards, nothing to fix or look at; the skill folder: 11 cards read, none unused. The text checker passes `SKILL.md` and every reference. `grep -c "^Quality: needs check against a licensed edition"` prints 2. The hand-off line holds nothing Command Day's `NAMES` finds, and `git status --short skills/buildroom-command-day` is empty. The check-in sequence fills 2027-01-05 as not done and prints Days done 1, 2, 3. No run of more than twelve words is shared with the research note (`quoted-windows.json` rebuilt, unchanged).
+
+**Deferred.** Nothing from the milestone. Wiring into the catalog, the connector and the Business File references is Milestone 7.
+
+**For the owner's list (Milestone 9).** Check `bt-abcde` and `bt-night-before-list` against a licensed current edition of Eat That Frog!. Four cards are `transcript-only` (`bt-goal-plan-sheet`, `bt-zero-based-areas`, `bt-after-a-no`, `bt-standing-closer`). The name of the business seminar was not confirmed, so it is credited as "business seminar recording".

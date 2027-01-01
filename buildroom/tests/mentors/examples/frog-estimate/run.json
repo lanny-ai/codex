@@ -1,0 +1,174 @@
+{
+ "version": 1,
+ "skill": "brian-tracy",
+ "tool": "frog",
+ "title": "Frog of the Day",
+ "result": "One task, sized honestly and blocked in your own clearest hours",
+ "page": "Frog of the Day.html",
+ "date": "2027-01-07",
+ "year": 2027,
+ "pass": "full",
+ "fields": [
+  {
+   "key": "list",
+   "label": "Everything on my plate today",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-plan-in-advance",
+    "bt-night-before-list"
+   ]
+  },
+  {
+   "key": "sort_ok",
+   "label": "The sort, A to E",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-consequences",
+    "bt-abcde"
+   ]
+  },
+  {
+   "key": "one_task",
+   "label": "The one task",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-law-of-three",
+    "bt-frog-first"
+   ],
+   "parts": [
+    "task",
+    "payoff"
+   ]
+  },
+  {
+   "key": "size",
+   "label": "How long it took last time",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-frog-first"
+   ]
+  },
+  {
+   "key": "block",
+   "label": "The time block",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-frog-first"
+   ],
+   "parts": [
+    "start",
+    "end"
+   ]
+  },
+  {
+   "key": "next_action",
+   "label": "How I will know it is done",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-standing-closer"
+   ]
+  }
+ ],
+ "later": [],
+ "credits": [
+  {
+   "id": "bt-plan-in-advance",
+   "version": 1,
+   "source": "Brian Tracy, live talks (2024 to 2025), plan every day in advance"
+  },
+  {
+   "id": "bt-night-before-list",
+   "version": 1,
+   "source": "Brian Tracy, Eat That Frog! (first edition), chapter 2"
+  },
+  {
+   "id": "bt-consequences",
+   "version": 1,
+   "source": "Brian Tracy, One-Day MBA audio program"
+  },
+  {
+   "id": "bt-abcde",
+   "version": 1,
+   "source": "Brian Tracy, Eat That Frog! (first edition), chapter 5"
+  },
+  {
+   "id": "bt-law-of-three",
+   "version": 1,
+   "source": "Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three"
+  },
+  {
+   "id": "bt-frog-first",
+   "version": 1,
+   "source": "Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!"
+  },
+  {
+   "id": "bt-standing-closer",
+   "version": 1,
+   "source": "Brian Tracy, business seminar recording and One-Day MBA audio program"
+  }
+ ],
+ "next": "The Zero-Based Audit when the list was too long for one day; My Year Plan when there is no goal behind the task",
+ "deeper": "One-Day MBA audio program",
+ "answers": {
+  "list": [
+   "Write the estimate for Mrs. Alvarez's kitchen",
+   "Run payroll",
+   "Call the inspector about the Maple Street deck",
+   "Order tile for the Pruitt bathroom",
+   "Lunch with Ray from the lumber yard",
+   "Sort the receipts in the truck",
+   "Fix the photo on the website home page"
+  ],
+  "sort_ok": {
+   "A": [
+    "Write the estimate for Mrs. Alvarez's kitchen",
+    "Run payroll",
+    "Call the inspector about the Maple Street deck"
+   ],
+   "B": [
+    "Lunch with Ray from the lumber yard"
+   ],
+   "C": [
+    "Sort the receipts in the truck"
+   ],
+   "D": [
+    "Order tile for the Pruitt bathroom"
+   ],
+   "E": [
+    "Fix the photo on the website home page"
+   ],
+   "handed": [
+    {
+     "do": "Order tile for the Pruitt bathroom",
+     "who": "Marcus",
+     "by": "today, 2:00"
+    }
+   ]
+  },
+  "one_task": {
+   "task": "Write the estimate for Mrs. Alvarez's kitchen",
+   "payoff": "It is a $14,000 job, and she is getting two other bids this week"
+  },
+  "size": "The last kitchen estimate took me 70 minutes.",
+  "block": {
+   "start": "8:30",
+   "end": "9:45",
+   "guard": "phone in the truck"
+  },
+  "next_action": {
+   "do": "Write and send the estimate for Mrs. Alvarez's kitchen",
+   "by": "2027-01-07 8:30",
+   "done_when": "The estimate is in Mrs. Alvarez's inbox"
+  },
+  "if_then": "If it is 8:30 and I have parked at the shop, then I will leave my phone in the truck and open the Alvarez estimate."
+ },
+ "assumed": [],
+ "unresolved": [],
+ "reviewed": true
+}
