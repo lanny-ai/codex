@@ -7,11 +7,11 @@ Load this file only when the person has chosen this lesson. Read the three cards
 ## What is his, and what is this tool's
 
 - **T. Harv Eker's teaching:** clarity as the absence of obstacles; the three kinds of message and the approval question; the guidelines for a mission; mission and vision as two things, and the routes a vision can take.
-- **This tool's own structure:** the order of the questions, the written summary of the messages, the one-sentence format, the test of the draft against his guidelines, and the vision written as a paragraph. The next action, the question about what may get in the way and the if-then line are this tool's own as well. Say so when you reach them, and do not credit them to him.
+- **This tool's own structure:** the order of the questions, the written summary of the messages, the one-sentence format, the test of the draft against his guidelines, and the vision kept as the person's own picture and the vehicle they chose. The next action, the question about what may get in the way and the if-then line are this tool's own as well. Say so when you reach them, and do not credit them to him.
 
 ## The steps
 
-Teach the clearing card first. Then ask about the career messages, then whether the person's life follows them or rebels against them, then the approval question, one at a time. Teach the mission card next and help the person test a draft sentence against his guidelines: an action they control, serving others, bigger than a role or a job, and not about money. Teach the vision card last and ask for the snapshot three to five years out, then which vehicle fits: paid work or a business, a nonprofit, part time beside a job, or earning to fund the mission. Draft a one-sentence mission and a short vision paragraph, read them back, and revise until the person says it feels right. Close with the next action.
+Teach the clearing card first. Then ask about the career messages, then whether the person's life follows them or rebels against them, then the approval question, one at a time. Teach the mission card next and help the person test a draft sentence against his guidelines: an action they control, serving others, bigger than a role or a job, and not about money. Teach the vision card last and ask for the snapshot three to five years out, then which vehicle fits: paid work or a business, a nonprofit, part time beside a job, or earning to fund the mission. Read back the one-sentence mission, then the picture and the vehicle in the person's own words, and revise until the person says it feels right. Write no vision paragraph of your own: the picture is their answer to question 5, as they gave it. Close with the next action.
 
 ## Keep to this
 

@@ -238,7 +238,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
           and c == 0 and o.splitlines()[0] == "Write the Alvarez estimate, 8:30 to 9:45. Why it matters: it is a big job." and hand(task="5", block="6")[0] == 2, o)
     L = tmp / "q3" / "log"
     run(log, "init", "--dir", L, "--practice", "frog", "--start", "2027-02-01", "--today", "2027-02-02")
-    run(log, "checkin", "--dir", L, "--practice", "frog", "--date", "2027-02-01", "--status", "done", "--today", "2027-02-02",
+    run(log, "checkin", "--dir", L, "--practice", "frog", "--date", "2027-02-01", "--status", "done", "--today", "2027-02-02", "--reading", "clear",
         "--words-file", write(L / "words" / "c.json", {"note": "Sent the bid.", "next": "Walk the Maple Street deck with the framer"}))
     c, o = run(log, "status", "--dir", L, "--practice", "frog", "--today", "2027-02-02")
     c2, o2 = run(log, "week", "--dir", L, "--practice", "frog", "--today", "2027-02-02")

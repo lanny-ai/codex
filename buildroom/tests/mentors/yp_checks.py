@@ -338,7 +338,7 @@ def checks(check, run, labels, write, tmp, staged):
     counts, ok = [], c == 0
     for d in json.loads((EX / EXAMPLES[0] / "checkins.json").read_text(encoding="utf-8")):
         write(L / "words" / "c.json", {k: d[k] for k in ("note", "next")})
-        c, o = run(log, "checkin", "--dir", L, "--practice", "year-plan", "--date", d["date"], "--status", d["status"], "--words-file", L / "words" / "c.json", "--today", d["date"])
+        c, o = run(log, "checkin", "--dir", L, "--practice", "year-plan", "--date", d["date"], "--status", d["status"], "--reading", "clear", "--words-file", L / "words" / "c.json", "--today", d["date"])
         ok = ok and c == 0
         counts.append(int(re.search(r"Days done: (\d+)", o).group(1)) if "Days done" in o else 0)
     entries = json.loads((L / "log-year-plan.json").read_text(encoding="utf-8"))["entries"]
@@ -350,10 +350,10 @@ def checks(check, run, labels, write, tmp, staged):
           and c1 == 1 and labels(o1) == ["duplicate"] and "Days done: 4" in o2 and "Finish the quoting checklist" in o2 and not re.search(r"streak|broken|lost|reset|\b0\b", o2, re.I)
           and not re.search(r"Days done: 0|\b0 days", o0), o2 + o0)
     write(L / "words" / "r.json", {"done": "The ad is live and two people answered.", "missed": "The quoting checklist. A burst pipe took Wednesday.", "change": "Block Friday morning for the checklist."})
-    c, o = run(log, "review", "--dir", L, "--practice", "year-plan", "--date", "2027-01-10", "--words-file", L / "words" / "r.json", "--today", "2027-01-12")
+    c, o = run(log, "review", "--dir", L, "--practice", "year-plan", "--date", "2027-01-10", "--reading", "clear", "--words-file", L / "words" / "r.json", "--today", "2027-01-12")
     write(L / "words" / "r2.json", {"done": "Something."})
-    c1, o1 = run(log, "review", "--dir", L, "--practice", "year-plan", "--date", "2027-01-10", "--words-file", L / "words" / "r2.json", "--today", "2027-01-12")
-    c2, o2 = run(log, "review", "--dir", L, "--practice", "year-plan", "--date", "2027-02-10", "--words-file", L / "words" / "r.json", "--today", "2027-01-12")
+    c1, o1 = run(log, "review", "--dir", L, "--practice", "year-plan", "--date", "2027-01-10", "--reading", "clear", "--words-file", L / "words" / "r2.json", "--today", "2027-01-12")
+    c2, o2 = run(log, "review", "--dir", L, "--practice", "year-plan", "--date", "2027-02-10", "--reading", "clear", "--words-file", L / "words" / "r.json", "--today", "2027-01-12")
     c3, o3 = run(log, "week", "--dir", L, "--practice", "year-plan", "--ending", "2027-01-10", "--today", "2027-01-12")
     saved = json.loads((L / "log-year-plan.json").read_text(encoding="utf-8"))
     check("weekly review: what was done, what was missed and why, and one change are saved with the log, a review with no change or a date after today is refused, and the days are kept",
@@ -368,7 +368,7 @@ def checks(check, run, labels, write, tmp, staged):
     check("check-in: the instructions start the log with the agreed days off, use the shared log for the day and the week, and offer restart points without lowering the count", all(
         w in ci for w in ("mentor_log.py init --dir Mentors/year-plan --practice year-plan --start YYYY-MM-DD --rest sat,sun", "mentor_log.py checkin --dir Mentors/year-plan --practice year-plan",
                           "mentor_log.py review --dir Mentors/year-plan --practice year-plan", "mentor_run.py finish --run", "mentor_run.py page --own Mentors/year-plan/log-year-plan.json",
-                          "A day off is rest.", "The days done stay.", "One change, not a list.", "This tool sends nothing.", "Nothing you answered is asked again."))
+                          "A rest day never counts against anyone.", "A stop in a check-in.", "Read the day's words first.", "The days done stay.", "One change, not a list.", "This tool sends nothing.", "Nothing you answered is asked again."))
         and "--practice year-plan" in sm and "Days done: 2." in sm and "mentor_run.py finish --run <run file>" in sm)
     return skill
 

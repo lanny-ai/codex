@@ -147,7 +147,7 @@ For an owner who comes back at the end of the day, or the next morning. Read `re
 
 Cards: `bt-frog-first`, `bt-plan-in-advance`
 
-One line: done or not, one sentence on what happened, and tomorrow's hardest important task. Record it with `mentor_log.py checkin --dir Mentors/brian-tracy --practice frog --date YYYY-MM-DD --status done|missed --words-file <file>` and say what the script prints, in its words: "Days done: 2." A day that was missed is filled in as not done, with no comment from you. Ask at most one neutral question about what got in the way, then go straight to today. Never say a count was lost, broken or set back. `amend` and `undo` are run only when the owner asks for them.
+One line: done or not, one sentence on what happened, and tomorrow's hardest important task. Read the day's words first, for what the owner means, then record it with your reading: `mentor_log.py checkin --dir Mentors/brian-tracy --practice frog --date YYYY-MM-DD --status done|missed|rest --reading clear|stop|no-advice --words-file <file>`, and say what the script prints, in its words: "Days done: 2." On a stop, the day is written down as rest, the words are not kept, no count is said, and you follow the situation table. A day that was missed is filled in as not done, with no comment from you, and a rest day (an agreed day off, or `--status rest --reason sick`) never counts against the owner. Ask about what got in the way at most once, only when the script's NEXT line says to, then go straight to today. Never say a count was lost, broken or set back. `amend` and `undo` are run only when the owner asks for them.
 
 ### Phase 3: The Zero-Based Audit
 

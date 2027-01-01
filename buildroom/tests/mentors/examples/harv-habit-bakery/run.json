@@ -68,6 +68,7 @@
   }
  ],
  "later": [],
+ "later_es": [],
  "credits": [
   {
    "id": "harv-habit-1",
@@ -87,6 +88,7 @@
  ],
  "next": "Weekly wealth review",
  "deeper": "SOIP and the jars series",
+ "money": true,
  "answers": {
   "daily_practice": {
    "practice": "After I cash out the till, I split the day's takings into my jars on the Harbor Credit Union app.",
@@ -107,11 +109,11 @@
  "assumed": [],
  "unresolved": [],
  "skipped": [],
- "saves": 11,
+ "saves": 7,
  "safety": {
   "reading": "clear",
   "date": "2027-01-08",
-  "saves": 11,
+  "saves": 7,
   "screen": [
    "advise"
   ]

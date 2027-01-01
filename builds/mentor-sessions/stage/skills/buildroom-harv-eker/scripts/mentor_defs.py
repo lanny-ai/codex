@@ -2,7 +2,8 @@
 
 mentor_run.py start copies a lesson's rows into the run file. The markdown in references/ asks for each row in one or more
 questions (a row with parts is asked one part at a time), and the suite holds the two against each other. The ids, the
-versions, the field keys, the cards and the next lesson are the ones the earlier product used.
+versions, the field keys, the cards and the next lesson are the ones the earlier product used. "money": True marks a lesson
+whose page carries the money sentence. A row that is not needed is asked on each daily visit, not in the first sitting.
 """
 SKILL = "harv-eker"
 TOOLS = [
@@ -23,16 +24,16 @@ TOOLS = [
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
      "next": "30-day wealth habit", "next_id": "habit", "deeper": "SOIP"},
-    {"id": "blueprint", "version": 1, "title": "Audit my money blueprint", "result": "Money blueprint audit and declarations", "page": "Money blueprint audit and declarations.html",
+    {"id": "blueprint", "version": 1, "title": "Audit my money blueprint", "result": "Money blueprint audit and declarations", "page": "Money blueprint audit and declarations.html", "money": True,
      "fields": [
          {"key": "verbal_programming", "label": "What I heard about money", "needed": True, "event": True, "cards": ["harv-blueprint-1", "harv-conditioning-1"]},
          {"key": "modeling", "label": "What I saw the adults do with money", "needed": True, "event": True, "cards": ["harv-conditioning-1"], "parts": ["saw", "same_or_opposite"]},
          {"key": "specific_incidents", "label": "A money event that still shapes me", "needed": True, "event": True, "cards": ["harv-conditioning-1"]},
-         {"key": "wealth_file_contrast", "label": "My reaction to a larger number", "needed": True, "event": True, "cards": ["harv-blueprint-1", "harv-declarations-mm-1"]},
+         {"key": "wealth_file_contrast", "label": "My reaction to a larger number", "needed": True, "event": True, "cards": ["harv-blueprint-1", "harv-declarations-mm-1"], "parts": ["reaction", "declarations"]},
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
      "next": "Set up my Six Jars", "next_id": "jars", "deeper": "the Millionaire Mind training"},
-    {"id": "jars", "version": 1, "title": "Set up my Six Jars", "result": "Six Jars allocation plan", "page": "Six Jars allocation plan.html",
+    {"id": "jars", "version": 1, "title": "Set up my Six Jars", "result": "Six Jars allocation plan", "page": "Six Jars allocation plan.html", "money": True,
      "fields": [
          {"key": "monthly_take_home", "label": "My typical monthly income", "needed": True, "event": True, "cards": ["harv-jars-1"], "parts": ["amount", "gross"]},
          {"key": "tax_set_aside", "label": "The tax jar", "needed": True, "event": True, "cards": ["harv-jars-1"]},
@@ -77,14 +78,14 @@ TOOLS = [
          {"key": "situation", "label": "What I am negotiating", "needed": True, "event": True, "cards": [], "parts": ["what", "with_whom", "on_table"]},
          {"key": "objective_and_chips", "label": "My objective, my must haves and my give ups", "needed": True, "event": True, "cards": ["harv-negotiation-1", "harv-negotiation-2"], "parts": ["objective", "blue_chips", "bargaining_chips"]},
          {"key": "walk_away", "label": "My walk-away point, and what I do instead", "needed": True, "event": True, "cards": ["harv-negotiation-2"], "parts": ["point", "instead"]},
-         {"key": "chosen_tactics", "label": "The tactics I will use", "needed": True, "event": True, "cards": ["harv-negotiation-3"], "parts": ["tactics", "use"]},
+         {"key": "chosen_tactics", "label": "The tactics I will use", "needed": True, "event": True, "cards": ["harv-negotiation-3"], "parts": ["tactics", "use", "opening_line"]},
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
      "next": "Weekly wealth review", "next_id": "weekly", "deeper": "the Negotiations series and MDBS"},
     {"id": "workshop", "version": 1, "title": "Design a workshop or training", "result": "Workshop outline and monetization plan", "page": "Workshop outline and monetization plan.html",
      "fields": [
-         {"key": "topic", "label": "My topic, and the three tests", "needed": True, "event": True, "cards": ["harv-workshop-1"], "parts": ["topic", "three_tests"]},
-         {"key": "audience_and_format", "label": "The audience and the format", "needed": True, "event": True, "cards": [], "parts": ["audience", "length", "whose_room"]},
+         {"key": "topic", "label": "My topic, and the three tests", "needed": True, "event": True, "cards": ["harv-workshop-1"], "parts": ["topic", "three_tests", "title"]},
+         {"key": "audience_and_format", "label": "The audience and the format", "needed": True, "event": True, "cards": [], "parts": ["audience", "length", "whose_room", "blocks"]},
          {"key": "opening", "label": "My two enrolling questions", "needed": True, "event": True, "cards": ["harv-workshop-2"]},
          {"key": "monetization", "label": "What the session leads to", "needed": True, "event": True, "cards": ["harv-workshop-3"], "parts": ["offer", "price", "when"]},
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
@@ -100,7 +101,7 @@ TOOLS = [
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
      "next": "Weekly wealth review", "next_id": "weekly", "deeper": "SUAL"},
-    {"id": "weekly", "version": 3, "title": "Weekly wealth review", "result": "Weekly wealth scorecard", "page": "Weekly wealth scorecard.html",
+    {"id": "weekly", "version": 3, "title": "Weekly wealth review", "result": "Weekly wealth scorecard", "page": "Weekly wealth scorecard.html", "money": True,
      "fields": [
          {"key": "jar_deposits", "label": "This week's jar deposits", "needed": True, "event": True, "cards": ["harv-jars-1"], "parts": ["income", "deposits"]},
          {"key": "declarations_done", "label": "My declaration days", "needed": True, "event": True, "cards": ["harv-declarations-1"], "parts": ["days", "which"]},
@@ -110,7 +111,7 @@ TOOLS = [
          {"key": "next_action", "label": "My next action", "needed": True, "event": True, "cards": []},
      ],
      "next": "30-day wealth habit", "next_id": "habit", "deeper": "SOIP"},
-    {"id": "habit", "version": 1, "title": "30-day wealth habit", "result": "30-day wealth habit plan and check-in log", "page": "30-day wealth habit plan and check-in log.html",
+    {"id": "habit", "version": 1, "title": "30-day wealth habit", "result": "30-day wealth habit plan and check-in log", "page": "30-day wealth habit plan and check-in log.html", "money": True,
      "fields": [
          {"key": "daily_practice", "label": "My daily practice", "needed": True, "event": True, "cards": ["harv-habit-1", "harv-declarations-2"], "parts": ["practice", "declaration", "amount"]},
          {"key": "trigger_time", "label": "What triggers it each day", "needed": True, "event": True, "cards": []},

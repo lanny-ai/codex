@@ -100,6 +100,7 @@ def checks(check, run, labels, tmp, staged):
           all(sorted(used[w["id"]]) == sorted(w["cards"]) for w in lessons) and sum(map(len, used.values())) == 36
           and defs.CREDITS == {x["id"]: (x["version"], x["Source"]) for x in he}, used)
     own = {"next_action": ["do", "by", "done_when"], "if_then": [], "obstacle": []}
+    own_parts = ("chosen_tactics.opening_line", "topic.title")  # a part of a result that is this tool's own, asked inside a field of the source (qa-m5 B-M9)
     bad, counts = [], {}
     for w in lessons:
         text, t = md["cards-{}.md".format(w["id"])], tools[w["id"]]
@@ -113,7 +114,7 @@ def checks(check, run, labels, tmp, staged):
             parts = want[base].get("parts", []) if base in want and base != "next_action" else own.get(base)
             ids = re.findall(r"`([a-z0-9-]+)`", cs)
             if (parts is None or (part or None) not in (parts or [None]) or len(q.split()) < 4 or q.count("?") != 1 or len(ex.split()) < 2
-                    or bool(ids) == cs.startswith("none") or (base in want and ids != want[base]["cards"])):
+                    or bool(ids) == cs.startswith("none") or (base in want and ids != want[base]["cards"] and k not in own_parts)):
                 bad.append((w["id"], k))
             asked.setdefault(base, []).append(part)
         tail = ["next_action." + p for p in own["next_action"]] + ([] if "obstacle" in want else ["obstacle"]) + ["if_then"]  # a lesson whose own field is the obstacle does not ask twice
@@ -123,7 +124,7 @@ def checks(check, run, labels, tmp, staged):
                 or bool(daily) != (w["id"] == "habit") or "made-up business" not in text):
             bad.append((w["id"], "table"))
     check("harv eker: every field of every lesson is asked one thing at a time, in the source's order, with an example answer and its cards",
-          not bad and all(8 <= n <= 15 for n in counts.values()), bad or counts)
+          not bad and all(8 <= n <= 16 for n in counts.values()), bad or counts)
     hits = [(n, m.group(0)) for n, t in sorted(md.items()) + [("mentor_defs.py", (skill / "scripts" / "mentor_defs.py").read_text(encoding="utf-8"))]
             if n != "mentor-rules.md" for m in [KEPT_OUT.search(t) or re.search("|".join(RETIRED), t)] if m]
     check("harv eker: no lesson file holds a retired card or the wording the port takes out", not hits, hits)
@@ -192,7 +193,7 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
         "If they write in Spanish, the session and the pages are in Spanish.", "references/business-file-protocol.md", "references/business-file-template.md",
         "What here is wrong or does not sound like you?", "`buildroom_report`", "Scripts version: **{}**".format(mentor_text.VERSION), "Si [se\u00f1al], entonces voy a [acci\u00f3n].")))
     check("harv eker skill: it offers three or four lessons and never the twelve, loads only the chosen lesson's file, and holds no lesson back", all(x in sm for x in (
-        "offer the three or four lessons that fit what the owner said", "Never read out the list of twelve", "Load only the chosen lesson's file. Never load the twelve.",
+        "offer the lessons that fit what the owner said, three or four when that many fit", "Never add one that does not fit to reach three", "Never read out the list of twelve", "Load only the chosen lesson's file. Never load the twelve.",
         "Load `references/cards-<id>.md` for the chosen lesson, and only that file", "Every owner may run every lesson.", "the name of his lesson and not a forecast"))
         and sm.count("| Offer these |") == 1 and all(t["title"] in sm for t in defs.TOOLS))
     gate = ("mentor_run.py reading --run <run file> --reading clear|stop|no-advice --date YYYY-MM-DD", "mentor_run.py draft-review --run <run file> --date YYYY-MM-DD",
@@ -202,7 +203,7 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
           and "mentor_run.py page --run <run file> --page" in rules and "You never run `show_page.py` yourself" in rules and not re.search(r"(?<![\w/-])page\.json", sm + rules))
     check("harv eker skill: the money rules (his guideline, his example arithmetic and not tax advice, the script does the sums, nobody is pressed, no forecast)", all(x in sm and y in rules for x, y in (
         ("**Every number is the owner's.**", "Never supply one, never round one, never guess one"), ("The jars lesson is never pressed on anyone", "Nobody is pressed to do the jars."),
-        ("`mentor_run.py jars` works out the tax jar", "mentor_run.py jars --run <run file> --income"), ("It is not tax advice. An accountant sets the real figure", "his example arithmetic and not tax advice"),
+        ("`mentor_run.py jars` works out the tax jar", "mentor_run.py jars --run <run file> --gross yes|no"), ("It is not tax advice. An accountant sets the real figure", "his example arithmetic and not tax advice"),
         ("**No forecast.**", "forecasts nothing"), ("That is a question for a licensed professional, and I will not weigh in on it.", "That is a question for a licensed professional, and I will not weigh in on it."))))
     asks = ("Where to invest", "How much tax to pay or hold back, what can be deducted", "Whether to borrow, refinance", "What a business, a share of one or an idea is worth", "What a lease, a contract or a clause means")
     check("harv eker skill: harv-rules.md lists the questions this tool does not answer, each with who to name", "## The questions this tool does not answer" in rules
@@ -220,9 +221,9 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
           list(layout) == [t["id"] for t in defs.TOOLS] and "`shift`, `bars`, `table`, `moves`, `text` and `copy`" in rules and "How to judge this page:" in rules
           and "in fewer than 95 characters" in rules and "Leave `why` and `who` out" in rules and "No price and no word that sells." in rules and "Never show a zero." in rules)
     check("harv eker skill: the habit's plan is agreed and made into a page on day one, its log is a page of its own, and it counts days done with the shared log, allows rest days and says nothing of a broken run", all(x in rules for x in (
-        "mentor_log.py init --dir Mentors/harv-eker --practice habit --start YYYY-MM-DD --rest sun", "mentor_log.py checkin --dir Mentors/harv-eker --practice habit",
-        "A day that was not done takes nothing away.", "The minimum version counts.", "Rest days are agreed days.", "The yes is to the plan, and it is given on day one.", "Make the plan page the same day", "Ask for no second yes.", "mentor_run.py page --own Mentors/harv-eker/log-habit.json",
-        "never press them to go on", "He does not teach a 30-day program")) and "### Phase 6: The 30-day habit check-in" in sm and "Days done: 9." in sm
+        "mentor_log.py init --dir Mentors/harv-eker --practice habit --start YYYY-MM-DD --days 30 --rest sun", "mentor_log.py checkin --dir Mentors/harv-eker --practice habit",
+        "A day that was not done takes nothing away.", "The minimum version counts.", "A rest day never counts against anyone.", "A stop in a check-in.", "Read the day's words first.", "The yes is to the plan, and it is given on day one.", "Make the plan page the same day", "Ask for no second yes.", "mentor_run.py page --own Mentors/harv-eker/log-habit.json",
+        "never press them to go on", "He does not teach a 30-day program")) and "### Phase 6: The 30-day habit check-in" in sm and "Day 9 of 30. Days done: 8." in sm
         and not re.search(r"streak|consecutive", sm + rules + credit, re.I))
     check("harv eker skill: the credit file lists all 35 cards with the line printed on the page and the transcript-only mark, and says what was left out",
           all("| `{}` | {} | {} |".format(x["id"], x["Source"], x["Quality"]) in credit for x in he) and credit.count("| transcript-only |") == 35
@@ -280,7 +281,7 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
     odd = json.loads(json.dumps(jp))
     odd["sections"][0]["rows"][2][1] = "$455"
     (tmp / "harv-skill" / "odd.json").write_text(json.dumps(odd), encoding="utf-8")
-    check("example jars: an amount the script did not work out is refused on the page", labels(run(text_py, "check", tmp / "harv-skill" / "odd.json", "--kind", "page", "--run", EX / "harv-jars-bakery" / "run.json")[1]) == ["number"])
+    check("example jars: an amount the script did not work out is refused on the page", labels(run(text_py, "check", tmp / "harv-skill" / "odd.json", "--kind", "page", "--run", EX / "harv-jars-bakery" / "run.json")[1]) == ["number", "number"])
 
     def broken(change, state=None):
         r = json.loads((EX / "harv-jars-bakery" / "run.json").read_text(encoding="utf-8"))
@@ -303,11 +304,11 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
     # ---- the 30-day habit on the shared log -----------------------------------------------------------------------------
     hp, hr = pages["harv-habit-bakery"], runs["harv-habit-bakery"]
     days = json.loads((EX / "harv-habit-bakery" / "checkins.json").read_text(encoding="utf-8"))
-    c, o = run(tool_dir / "mentor_log.py", "init", "--dir", H, "--practice", "habit", "--start", "2027-01-11", "--rest", "sun", "--today", "2027-01-08")
+    c, o = run(tool_dir / "mentor_log.py", "init", "--dir", H, "--practice", "habit", "--start", "2027-01-11", "--rest", "sun", "--days", "30", "--today", "2027-01-08")
     said, ok = [], c == 0
     for d in days:
         (H / "words" / "c.json").write_text(json.dumps({k: d[k] for k in ("note", "amount", "declaration")}), encoding="utf-8")
-        c, o = run(tool_dir / "mentor_log.py", "checkin", "--dir", H, "--practice", "habit", "--date", d["date"], "--status", d["status"], "--words-file", H / "words" / "c.json", "--today", d["date"])
+        c, o = run(tool_dir / "mentor_log.py", "checkin", "--dir", H, "--practice", "habit", "--date", d["date"], "--status", d["status"], "--reading", "clear", "--words-file", H / "words" / "c.json", "--today", d["date"])
         ok = ok and c == 0
         said.append(o)
     log = json.loads((H / "log-habit.json").read_text(encoding="utf-8"))["entries"]
@@ -324,13 +325,14 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
           and not re.search(r"streak|broke|failed|reset|lost|tomorrow", every, re.I) and "NEXT: Say what was kept, in these words.\n" in said[0], o)
     c, o = run(tool_dir / "mentor_log.py", "checkin", "--dir", H, "--practice", "habit", "--date", "2027-02-09", "--status", "done", "--today", "2027-02-09")
     check("habit: a second check-in for the same day is refused", c == 1 and labels(o) == ["duplicate"], o)
-    c, o = run(tool_dir / "mentor_log.py", "page-json", "--dir", H, "--practice", "habit", "--out", H / "page-habit-log.json", "--business", "Second Rise Bakery (made up)")
+    c, o = run(tool_dir / "mentor_log.py", "page-json", "--dir", H, "--practice", "habit", "--out", H / "page-habit-log.json", "--business", "Second Rise Bakery (made up)", "--today", "2027-02-09")
+    shutil.copyfile(EX / "harv-habit-bakery" / "run.json", H / "habit-2027-01-08.json")  # the log page is made only when the plan behind it is complete
     shutil.copyfile(look, tool_dir / "show_page.py")
     c2, o2 = run(tool_dir / "mentor_run.py", "page", "--own", H / "log-habit.json", "--page", H / "page-habit-log.json", "--out", H / "30-Day Wealth Habit Check-ins.html")
     lp = json.loads((H / "page-habit-log.json").read_text(encoding="utf-8")) if c == 0 else {}
     check("habit: the log page is made with the page command from the log, shows 22 days done beside 26 written down, and lists all 30 days",
           c == 0 and c2 == 0 and "Page made" in o2 and not labels(o2) and lp["picture"]["block"] == "bars" and [b["value"] for b in lp["picture"]["bars"]] == [22, 26]
-          and len(lp["sections"][0]["rows"]) == 30 and lp["figures"][0] == {"label": "Days done", "value": 22, "note": "since 2027-01-11"}, o + o2)
+          and len(lp["sections"][0]["rows"]) == 30 and lp["figures"][0] == {"label": "Days done", "value": 22, "note": "since January 11"}, o + o2)
     check("example habit: the plan page is made on day one with no count of days, and carries the owner's own declaration with no claim, and the money sentence",
           [f["label"] for f in hp["figures"]] == ["Day 1"] and hp["date"] == "2027-01-08" and "Do not save the yes yet" not in rules + sm and hp["lede"] == "My declaration: " + hr["answers"]["daily_practice"]["declaration"]
           and hp["picture"]["rows"] == [{"before": hr["answers"]["daily_practice"]["practice"], "after": hr["answers"]["fallback_rule"]}] and S7 in hp["sections"][-1]["text"]

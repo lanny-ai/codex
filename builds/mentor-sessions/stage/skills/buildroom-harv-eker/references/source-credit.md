@@ -6,7 +6,7 @@ This tool is a guide to twelve lessons T. Harv Eker teaches in his courses. Ever
 
 The 35 cards were carried over from an earlier guided product built on his courses, with the id, the version and the credit that product gave each one. Each is a paraphrase of a course transcript. The transcripts themselves were not read again for this tool, and the original audio was never checked, so every card carries the same mark.
 
-The courses are named by their abbreviations, as the source gives them. The full names were not confirmed, so they are not spelled out, here or on a page.
+The courses are named by their abbreviations, as the source gives them. The full names were not confirmed, so they are not spelled out, here or on a page. The one place a name is written out is a Source line that the source itself titles that way, such as the clip title in the credit of `harv-habit-1`: a Source line is printed word for word.
 
 Every card in use is credited to T. Harv Eker by the source. A lesson whose speaker the source could not identify was left out, and so was everything that was the earlier product's own teaching and not his.
 

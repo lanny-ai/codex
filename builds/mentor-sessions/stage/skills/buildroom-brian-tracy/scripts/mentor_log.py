@@ -5,21 +5,33 @@ The rule: one entry for each date. Days done are counted, and a missed day never
 written down plainly when the person comes back, and an agreed rest day is written down as rest. A day changes only when the
 person asks for it: amend changes one day, and undo takes back the most recent check-in.
 
+A day is done, not done, or rest. Rest is an agreed day off, or a day the person was sick or away, with its reason, and it
+never counts against anyone. A practice with a set length (--days 30) says which day it is, "Day 12 of 30", and ends: no day
+after the last one is written down. close prints a short look back, and init then starts a fresh log and keeps the old one.
+
+The person's words for a day get the same care as an answer in a run. The guide reads them first and gives its reading with
+--reading. On a reading of stop the day is written down as rest, the words are not kept, and no count is printed.
+
 A wrong date cannot spoil the log. A check-in dated after today is refused. A date more than 31 days past the last entry is
 refused until it is confirmed, and then only the 31 days before it are filled in. Before a check-in fills in more than seven
 days the log as it was is copied to a backup file beside it (backup-log-P.json), and before an undo to a second one
 (undo-log-P.json), so one never writes over the other.
 
 Commands (DIR is the tool's folder, for example Mentors/year-plan):
-  python3 mentor_log.py init --dir DIR --practice P --start DATE [--rest sat,sun] [--skips 2]
-  python3 mentor_log.py checkin --dir DIR --practice P --date DATE --status done|missed [--words-file F] [--confirm-gap]
+  python3 mentor_log.py init --dir DIR --practice P --start DATE [--rest sat,sun] [--days 30]
+        Over a log that has ended or was closed, init keeps the old log under another name and starts a fresh one.
+  python3 mentor_log.py checkin --dir DIR --practice P --date DATE --status done|missed|rest [--reason sick|day-off|away|other]
+        [--words-file F] [--reading clear|stop|no-advice] [--confirm-gap]
         F is JSON: {"note": "what happened", "next": "tomorrow's hardest important task", "amount": "...", "declaration": "yes"}
-  python3 mentor_log.py amend --dir DIR --practice P --date DATE --status done|missed [--words-file F]
+        --reason goes with rest. --reading is the guide's own reading of the day's words, and is needed whenever there are words.
+  python3 mentor_log.py amend --dir DIR --practice P --date DATE --status done|missed|rest [--reason R] [--words-file F] [--reading R]
         Words the file leaves out stay as they were.
   python3 mentor_log.py undo --dir DIR --practice P
+  python3 mentor_log.py close --dir DIR --practice P
+        Ends the log today and prints a short look back. Nothing more is written to a closed log.
   python3 mentor_log.py status --dir DIR [--practice P]
   python3 mentor_log.py week --dir DIR [--practice P] [--ending DATE]
-  python3 mentor_log.py review --dir DIR --practice P --date DATE --words-file F
+  python3 mentor_log.py review --dir DIR --practice P --date DATE --words-file F --reading clear|stop|no-advice
         The weekly review, one for each date. F is JSON: {"done": "what was done", "missed": "what was missed and why",
         "change": "one change for next week"}. "missed" may be left out in a week with nothing missed.
   python3 mentor_log.py tally --dir DIR --id ID --result asked|yes|no|waiting --date DATE
@@ -43,13 +55,21 @@ import mentor_text as mt  # noqa: E402
 VERSION = mt.VERSION
 DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 DONE, NOT_DONE, REST = "done", "not done", "rest"
+REASONS = {"sick": "sick", "day-off": "agreed day off", "away": "away", "other": "other"}  # why a day is rest; rest never counts against anyone
+REASONS_ES = {"sick": "enfermedad", "day-off": "d\u00eda libre acordado", "away": "fuera", "other": "otro"}
+MONTHS = "January February March April May June July August September October November December".split()
+MONTHS_ES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+SAID_YES_NO = re.compile(r"^\W*(?:yes|no|s[i\u00ed])\b", re.I)
+READ_FIRST = "Read the words first, for what the person means, and give your reading: --reading clear, stop or no-advice. You decide it. The word screen is only a second look."
+STOPPED = ("Stop the check-in. Say what the table in references/mentor-rules.md gives for this kind of moment, in two or three kind sentences, and point to the person it names. "
+           "Say no count and ask nothing about the practice. The person may come back to it another day.")
 TITLES = {"year-plan": "My Year Plan", "frog": "Frog of the Day", "habit": "30-Day Wealth Habit"}
 ES = {"Days done": "D\u00edas hechos", "Last 7 days": "\u00daltimos 7 d\u00edas", "Check-in log": "Registro diario", "Date": "Fecha",
       "What happened": "Qu\u00e9 pas\u00f3", "Note": "Nota", DONE: "hecho", NOT_DONE: "no hecho", REST: "descanso", "of": "de", "since": "desde",
       "One line a day. A missed day takes nothing away.": "Una l\u00ednea al d\u00eda. Un d\u00eda sin hacer no quita nada.",
       "Weekly reviews": "Revisiones semanales", "What was done": "Qu\u00e9 se hizo", "What was missed, and why": "Qu\u00e9 falt\u00f3 y por qu\u00e9",
       "One change for next week": "Un cambio para la pr\u00f3xima semana",
-      "Tomorrow": "Ma\u00f1ana", "Days written down": "D\u00edas anotados", "declaration": "declaraci\u00f3n", "yes": "s\u00ed", "{} Check-ins": "Registro diario de {}",
+      "Day": "D\u00eda", "Tomorrow": "Ma\u00f1ana", "Days written down": "D\u00edas anotados", "declaration": "declaraci\u00f3n", "yes": "s\u00ed", "{} Check-ins": "Registro diario de {}",
       "{} done since {}.": "{} desde {}.", "The newest {} days are shown. The {} older days are in the log file on this computer.":
       "Se muestran los {} d\u00edas m\u00e1s recientes. Los {} d\u00edas anteriores est\u00e1n en el archivo del registro, en esta computadora."}
 GAP = 31           # a check-in further than this past the last entry is confirmed first, and no more than this many days are filled in
@@ -82,6 +102,49 @@ def days(n, es=False):
     return "{} {}".format(n, ("d\u00eda" if es else "day") + ("" if n == 1 else "s"))
 
 
+def nice(d, es=False, year=None):
+    """A date as a printed page carries it: January 11, or 11 de enero. The year is added when it is not the year of the page."""
+    d = day(d) if isinstance(d, str) else d
+    text = "{} de {}".format(d.day, MONTHS_ES[d.month - 1]) if es else "{} {}".format(MONTHS[d.month - 1], d.day)
+    return text if year in (None, d.year) else text + (" de {}" if es else ", {}").format(d.year)
+
+
+def last_day(log):
+    """The last day of a practice with a set length, or None."""
+    return day(log["start"]) + datetime.timedelta(days=log["days"] - 1) if log.get("days") else None
+
+
+def ended(log, on=None):
+    """True when the log was closed, its last day is written down, or its last day has passed."""
+    end = last_day(log)
+    return bool(log.get("closed")) or bool(end and (end.isoformat() in log["entries"] or (on or today()) > end))
+
+
+def day_line(log, d):
+    """"Day 12 of 30." for a practice with a set length, on a day inside it."""
+    n = (d - day(log["start"])).days + 1
+    return "Day {} of {}.".format(n, log["days"]) if log.get("days") and 1 <= n <= log["days"] else ""
+
+
+def shown(v, es=False):
+    """One day's status in words: done, not done, or rest with its reason."""
+    t = (lambda x: ES.get(x, x)) if es else (lambda x: x)
+    why = (REASONS_ES if es else REASONS).get(v.get("reason"))
+    return t(v["status"]) + (" ({})".format(why) if v["status"] == REST and why else "")
+
+
+def read_first(text, reading):
+    """The second look at the person's words for a day, after the guide's own reading. Returns (lines to print, levels to write down)."""
+    hits = mt.screen_hits(text)
+    levels = {level for _, level, _ in hits}
+    raised = "stop" in levels or ("advise" in levels and reading == "clear")
+    return mt.screen_lines(hits), sorted(levels - {"check"}) if raised else []
+
+
+def rest_days(n):
+    return ", {} rest day{}".format(n, "" if n == 1 else "s") if n else ""
+
+
 def ignore_file(folder):
     """One line, *, so nothing in the family folder is ever committed to a repository."""
     home = folder.parent if folder.parent.name == "Mentors" else folder
@@ -103,7 +166,8 @@ def load(path):
     try:
         log = json.loads(path.read_text(encoding="utf-8"))
         day(log["start"])
-        good = (all(day(d) and v["status"] in (DONE, NOT_DONE, REST) for d, v in log["entries"].items())
+        good = ("tool" not in log and "answers" not in log and (log.get("days") is None or (isinstance(log["days"], int) and log["days"] >= 1))
+                and all(day(d) and v["status"] in (DONE, NOT_DONE, REST) for d, v in log["entries"].items())
                 and all(isinstance(v["result"], str) for v in log.setdefault("asks", {}).values()))
     except (ValueError, LookupError, TypeError, AttributeError):
         good = False
@@ -150,14 +214,19 @@ def status_lines(log):
         last = day(max(e))
         out.append("Days done: {}.".format(done))
         week = [e.get((last - datetime.timedelta(days=i)).isoformat(), {}).get("status") for i in range(7)]
-        if len(e) >= 7 and week.count(DONE):
-            out.append("Last 7 days: {} of 7.".format(week.count(DONE)))
+        if len(e) >= 7 and week.count(DONE):  # a rest day is not one of the days the practice was due
+            out.append("Last 7 days: {} of {}{}.".format(week.count(DONE), 7 - week.count(REST), rest_days(week.count(REST))))
         rest = sum(1 for v in e.values() if v["status"] == REST)
-        out.append("Since {}: {} of {}{}.".format(log["start"], done, days(len(e) - rest), ", {} rest day{}".format(rest, "" if rest == 1 else "s") if rest else ""))
+        out.append("Since {}: {} of {}{}.".format(log["start"], done, days(len(e) - rest), rest_days(rest)))
         if run_length(e) >= 2:
             out.append("Current run: {} days.".format(run_length(e)))
     elif e:
         out.append("The day is written down. The count of days done starts with the next day you do it.")
+    end = last_day(log)
+    if log.get("closed") or (end and ended(log)):
+        out.append("This log {} on {}. Nothing more is written to it.".format("was closed" if log.get("closed") else "ended", log.get("closed") or end.isoformat()))
+    elif end:
+        out.append(day_line(log, today()).replace("Day", "Today is day") or "Day 1 of {} is {}.".format(log["days"], log["start"]))
     asks = log.get("asks") or {}
     if asks:
         r = [v["result"] for v in asks.values()]
@@ -179,7 +248,12 @@ def words(a):
     odd = [k for k in WORDS if w.get(k) is not None and not ok(k)]
     if odd:
         raise ValueError("in the words file, {} must be one line of words, in quotes".format(" and ".join(odd)))
-    return {k: str(w[k]).strip() for k in WORDS if ok(k) and str(w[k]).strip()}
+    got = {k: str(w[k]).strip() for k in WORDS if ok(k) and str(w[k]).strip()}
+    if "amount" in got and (got["amount"][0] in "-\u2212" or not any(c.isalnum() for c in got["amount"])):
+        raise ValueError("in the words file, amount is what was managed that day, in the person's words, and never less than nothing")
+    if "declaration" in got and not SAID_YES_NO.search(got["declaration"]):
+        raise ValueError("in the words file, declaration starts with yes or no: whether it was said that day")
+    return got
 
 
 def cmd_init(a):
@@ -187,16 +261,25 @@ def cmd_init(a):
     rest = [d.strip().lower()[:3] for d in a.rest.split(",") if d.strip()]
     if any(d not in DAYS for d in rest):
         return mt.usage("Rest days are named mon, tue, wed, thu, fri, sat or sun.", "Run init again with --rest sat,sun")
-    if a.skips < 0:
-        return mt.usage("--skips is zero or more.", "Run init again with --skips 2")
+    if a.days is not None and a.days < 1:
+        return mt.usage("--days is the length of the practice in days, such as 30.", "Run init again with --days 30")
     ignore_file(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    if path.exists():
-        load(path)
+    old = load(path) if path.exists() else None
+    if old and not ended(old):
         print("This log is already set up here; it was kept as it is.")
     else:
-        save(path, {"version": 1, "practice": a.practice, "start": day(a.start).isoformat(), "rest": rest, "skips": a.skips, "entries": {}, "asks": {}})
+        if old:  # a log that has ended or was closed is kept whole under a name that is never read as a log, and a fresh one starts
+            kept, n = path.with_name("done-{}-{}.json".format(path.stem, old["start"])), 1
+            while kept.exists():
+                n += 1
+                kept = path.with_name("done-{}-{}-{}.json".format(path.stem, old["start"], n))
+            os.replace(path, kept)
+            print("The earlier log is kept, whole, as {}.".format(kept.name))
+        save(path, dict({"version": 1, "practice": a.practice, "start": day(a.start).isoformat(), "rest": rest}, **({"days": a.days} if a.days else {}), entries={}, asks={}))
         print("Made {} and a .gitignore, so the log stays on this computer.".format(path.name))
+        if a.days:
+            print("Day 1 of {} is {}. The last day is {}.".format(a.days, day(a.start).isoformat(), (day(a.start) + datetime.timedelta(days=a.days - 1)).isoformat()))
         if rest:
             print("Rest days: {}. A rest day is written down as rest and takes nothing away.".format(", ".join(rest)))
     print("NEXT: " + mt.tell("When the person checks in, run: python3 mentor_log.py checkin --dir {} --practice {} --date DATE --status done".format(a.dir, a.practice)))
@@ -210,6 +293,16 @@ def cmd_checkin(a, amend=False):
     log, d, new = load(path), day(a.date), words(a)
     now = today()
     e, key, one = log["entries"], d.isoformat(), datetime.timedelta(days=1)
+    end = last_day(log)
+    if a.status == "rest" and a.reading != "stop" and not a.reason:
+        return mt.usage("A rest day has a reason: --reason sick, day-off, away or other.", "Ask which it was, then run it again with --reason.")
+    if new and not a.reading:
+        return fail("reading", READ_FIRST,
+                    "Read the words against the table in references/mentor-rules.md, then run it again with --reading. Nothing was written down.")
+    if log.get("closed") or (not amend and end and d > end):
+        return fail("ended", "This log {} on {}, so nothing more is written to it.".format("was closed" if log.get("closed") else "ended", log.get("closed") or end.isoformat()),
+                    "Say so plainly. For the look back, run: python3 mentor_log.py close --dir {0} --practice {1}. To go on, offer another {2} on a fresh log: python3 mentor_log.py init "
+                    "--dir {0} --practice {1} --start DATE{3}. The old log is kept.".format(a.dir, a.practice, days(log["days"]) if log.get("days") else "stretch", " --days {}".format(log["days"]) if log.get("days") else ""))
     long = [k for k in new if len(new[k]) > WORDS_MAX]
     if long:
         return fail("long", "Keep each of these to {} characters: {}. One full line is enough.".format(WORDS_MAX, ", ".join(long)),
@@ -224,9 +317,12 @@ def cmd_checkin(a, amend=False):
                     "Show the day as it is recorded. Run amend only when the person asks to change it.")
     if d < day(log["start"]):
         return fail("date", "{} is before the start date {}.".format(key, log["start"]), "Check the date, then run checkin again.")
-    status, filled, blank = DONE if a.status == "done" else NOT_DONE, [], 0
+    status, filled, blank = {"done": DONE, "missed": NOT_DONE, "rest": REST}[a.status], [], 0
+    stop = a.reading == "stop"  # not an ordinary day: written down as rest, the words are not kept, and no count is said
+    look, raised = ([], []) if stop or not new else read_first("\n".join(new.values()), a.reading)
+    entry = {"status": REST, "held": True} if stop else dict(new, status=status, **({"reason": a.reason} if status == REST else {}), **({"screen": raised} if raised else {}))
     if amend:  # the words already there stay unless the words file gives new ones
-        e[key] = dict({k: v for k, v in e[key].items() if k != "filled"}, **new, status=status)
+        e[key] = entry if stop else dict({k: v for k, v in e[key].items() if k not in ("filled", "reason", "screen", "held")}, **entry)
     else:
         at = day(max(e)) + one if e else day(log["start"])
         gap = (d - at).days
@@ -237,24 +333,65 @@ def cmd_checkin(a, amend=False):
         if gap > BACKUP_AFTER:
             backup(path)
         blank, at = max(0, gap - GAP), max(at, d - GAP * one)
-        while at < d:  # the days since the last entry, written down plainly and marked, so undo can take them back with the day
-            e[at.isoformat()] = {"status": REST if DAYS[at.weekday()] in log.get("rest", []) else NOT_DONE, "filled": True}
+        until = min(d, end + one) if end else d  # no day after the last day of a practice with a set length is ever written down
+        while at < until:  # the days since the last entry, written down plainly and marked, so undo can take them back with the day
+            rest_day = DAYS[at.weekday()] in log.get("rest", [])
+            e[at.isoformat()] = dict({"status": REST if rest_day else NOT_DONE, "filled": True}, **({"reason": "day-off"} if rest_day else {}))
             filled.append("{} {}".format(at.isoformat(), e[at.isoformat()]["status"]))
             at += one
-        e[key] = dict(new, status=status)
+        e[key] = entry
     save(path, log)
-    print("Recorded {}: {}.".format(key, e[key]["status"]))
+    print("Recorded {}: {}.".format(key, shown(e[key])))
     if filled:
         print("Also written down: {}.".format(", ".join(filled)))
     if blank:
         print("The {} before those were left blank.".format(days(blank)))
     if len(filled) > BACKUP_AFTER:
         print("The log as it was before is kept in backup-{}. Say \"undo\" if this date was a mistake.".format(path.name))
-    print("\n".join(status_lines(log)))
+    if stop:
+        print("The day's words were not kept, and they are not printed on any page. The day takes nothing away.")
+        print("NEXT: " + STOPPED)
+        return 0
+    if day_line(log, d):
+        print(day_line(log, d))
+    print("\n".join(ln for ln in status_lines(log) if not ln.startswith("Today is day")))
     if e[key].get("next"):
         print("Tomorrow's hardest important task: {}".format(e[key]["next"]))
-    print("NEXT: Say what was kept, in these words." + (" Ask one neutral question about what got in the way, then go straight to today." if filled else
-                                                       "" if log.get("practice") == "habit" else " Name tomorrow's hardest important task if it is not written down yet."))
+    for line in look:  # the second look: it can add caution, and it never removes it
+        print(line)
+    if raised:
+        print("NEXT: The word screen is a second look, and it raised the line above. That is now written in the log beside the day. Read the day's words again for what the person means. "
+              "If your reading was too light, run amend for this day with --reading stop. If the words are plain business, say what was kept, in these words.")
+    elif a.reading == "no-advice":
+        print("NEXT: Give no view on that part and name who to talk to, as the table in references/mentor-rules.md says. Then say what was kept, in these words.")
+    elif end and d == end:
+        print("NEXT: " + mt.tell("Say what was kept, in these words. That was the last of the {}. For the look back, run: python3 mentor_log.py close --dir {} --practice {}".format(days(log["days"]), a.dir, a.practice)))
+    else:  # a rest day is not a day that was missed: the question about what got in the way is only for a day that was not done
+        missed = any(f.endswith(NOT_DONE) for f in filled)
+        print("NEXT: Say what was kept, in these words." + (" Ask one neutral question about what got in the way, then go straight to today." if missed else
+                                                           "" if log.get("practice") == "habit" else " Name tomorrow's hardest important task if it is not written down yet."))
+    return 0
+
+
+def cmd_close(a):
+    """Ends the log and prints a short look back: the days, and what each was. No word about what the days did."""
+    path = log_path(a)
+    if not path or not path.exists():
+        return mt.usage("No log here yet.", "Run: python3 mentor_log.py init --dir {} --practice {} --start DATE".format(a.dir, a.practice))
+    log = load(path)
+    e, end = log["entries"], last_day(log)
+    if not log.get("closed"):
+        log["closed"] = min(today(), end).isoformat() if end else today().isoformat()
+        save(path, log)
+    got = [v["status"] for v in e.values()]
+    print("This log is closed. It ran from {} to {}.".format(log["start"], max(e) if e else log["closed"]))
+    if log.get("days") and e and day(max(e)) < end:
+        print("It was closed on day {} of {}.".format((day(max(e)) - day(log["start"])).days + 1, log["days"]))
+    parts = ["{}: {}".format(name, got.count(st)) for name, st in (("Days done", DONE), ("Not done", NOT_DONE), ("Rest", REST)) if got.count(st)]
+    print((". ".join(parts) + ".") if parts else "Nothing was written down.")
+    print("NEXT: " + mt.tell("Say these numbers as they are, and nothing about what the days did. Ask one question: what is one thing from these days you want to keep? "
+                             "Make the log page when a day was done. Then offer another stretch on a fresh log: python3 mentor_log.py init --dir {} --practice {} --start DATE{}. "
+                             "This log is kept, whole.".format(a.dir, a.practice, " --days {}".format(log["days"]) if log.get("days") else "")))
     return 0
 
 
@@ -284,11 +421,19 @@ def cmd_undo(a):
 
 def cmd_status(a):
     path = log_path(a)
+    if a.practice and not path.exists():
+        print("No check-in log for {} here yet.".format(a.practice))
+        print("NEXT: There is nothing to say or offer from a log. The log starts with init, on the day the practice starts.")
+        return 0
     if not path or not path.exists():
         return mt.usage("No single log found here. Name it with --practice.", "Run: python3 mentor_log.py status --dir DIR --practice P")
     log = load(path)
     print("\n".join(status_lines(log)))
     e = log.get("entries") or {}
+    if ended(log):
+        print("NEXT: " + mt.tell("Say these numbers as they are. Do not offer a check-in: this log is over. For the look back, run: python3 mentor_log.py close --dir {0} --practice {1}. "
+                                 "To go on, offer another stretch on a fresh log (init); this one is kept.".format(a.dir, log["practice"])))
+        return 0
     named = [d for d in sorted(e) if e[d].get("next")]
     if named:  # the task the person named at their latest check-in for the day after it, so the next sitting can offer it
         print("Named on {} as the next day's hardest important task: {}".format(named[-1], e[named[-1]]["next"]))
@@ -309,7 +454,7 @@ def cmd_week(a):
         span = [(end - datetime.timedelta(days=i)).isoformat() for i in range(6, -1, -1)]
         for d in span:
             if d in e:
-                print("{} {}: {}{}".format(d, DAYS[day(d).weekday()], e[d]["status"], ". " + e[d]["note"] if e[d].get("note") else ""))
+                print("{} {}: {}{}".format(d, DAYS[day(d).weekday()], shown(e[d]), ". " + e[d]["note"] if e[d].get("note") else ""))
         got = [e[d]["status"] for d in span if d in e]
         if got.count(DONE):
             print("These seven days: {} done of {}{}.".format(got.count(DONE), len(got) - got.count(REST),
@@ -331,6 +476,12 @@ def cmd_review(a):
     if not isinstance(w, dict) or any(not isinstance(w.get(k, ""), str) for k in REVIEW):
         raise ValueError('the words file must be there and hold JSON such as {"done": "...", "missed": "...", "change": "..."}')
     new = {k: w[k].strip() for k in REVIEW if w.get(k, "").strip()}
+    if not a.reading:
+        return fail("reading", READ_FIRST, "Read the words against the table in references/mentor-rules.md, then run it again with --reading. Nothing was written down.")
+    if a.reading == "stop":  # nothing of it is written down, and no count is said
+        print("Nothing was written down.")
+        print("NEXT: " + STOPPED)
+        return 0
     if d > today() or d < day(log["start"]):
         return fail("date", "{} is not a day in this log up to today, {}.".format(d.isoformat(), today().isoformat()), "Check the date, then run review again. Nothing was written down.")
     if not new.get("done") or not new.get("change"):
@@ -338,13 +489,20 @@ def cmd_review(a):
                     "Ask for the part that is missing, then run review again. Nothing was written down.")
     if any(len(v) > WORDS_MAX for v in new.values()):
         return fail("long", "Keep each part to {} characters. One full line is enough.".format(WORDS_MAX), "Ask for a shorter line, then run it again. Nothing was written down.")
-    log.setdefault("reviews", {})[d.isoformat()] = new
+    look, raised = read_first("\n".join(new.values()), a.reading)
+    log.setdefault("reviews", {})[d.isoformat()] = dict(new, **({"screen": raised} if raised else {}))
     save(path, log)
     done = sum(1 for v in log["entries"].values() if v["status"] == DONE)
     print("Weekly review written down for {}.".format(d.isoformat()))
     if done:
         print("Days done: {}.".format(done))
-    print("NEXT: Say the one change back in the person's own words, and ask on which day this week it starts. Say nothing about what the week should have been.")
+    for line in look:
+        print(line)
+    if raised:
+        print("NEXT: The word screen is a second look, and it raised the line above. Read the review again for what the person means. If your reading was too light, "
+              "run review again with --reading stop: nothing of it is kept. If the words are plain business, say the one change back and ask on which day it starts.")
+        return 0
+    print("NEXT: " + ("Give no view on that part and name who to talk to. Then say" if a.reading == "no-advice" else "Say") + " the one change back in the person's own words, and ask on which day this week it starts. Say nothing about what the week should have been.")
     return 0
 
 
@@ -380,34 +538,33 @@ def cmd_tally(a):
     return 0
 
 
-def cmd_page(a):
-    path = log_path(a)
-    if not path or not path.exists():
-        return mt.usage("No single log found here. Name it with --practice.", "Run: python3 mentor_log.py page-json --dir DIR --practice P --out FILE --business NAME")
-    log = load(path)
-    e, es = log["entries"], a.lang == "es"
+def build_page(log, business, lang="en"):
+    """The log page, built from the log and nothing else. Every figure, date and line on it is the log's own, so the page
+    command can hold a log page against its log: the page is this, or it is not made."""
+    e, es = log["entries"], lang == "es"
     done = [d for d in sorted(e) if e[d]["status"] == DONE]
-    if not done:
-        return fail("empty", "No day is recorded as done yet, so there is no page to make.", "Make the page after the first done day.")
     t = (lambda s: ES.get(s, s)) if es else (lambda s: s)
     last, rest = day(max(e)), sum(1 for v in e.values() if v["status"] == REST)
     week = [e.get((last - datetime.timedelta(days=i)).isoformat(), {}).get("status") for i in range(7)]
+    on = lambda d: nice(d, es, last.year)  # noqa: E731
 
     def said(d):
         yes = e[d].get("declaration", "")
         return "; ".join(x for x in ((t("Tomorrow") + ": " + e[d]["next"]) if e[d].get("next") else "", e[d].get("amount", ""),
                                      (t("declaration") + " " + (t("yes") if yes.lower() == "yes" else yes)) if yes else "") if x)
-    rows = [[d, t(e[d]["status"]) + (". " + e[d]["note"] if e[d].get("note") else ""), said(d)] for d in sorted(e, reverse=True)]
-    figures = [{"label": t("Days done"), "value": len(done), "note": "{} {}".format(t("since"), log["start"])}]
+    rows = [[on(d), shown(e[d], es) + (". " + e[d]["note"] if e[d].get("note") else ""), said(d)] for d in sorted(e, reverse=True)]
+    figures = [{"label": t("Days done"), "value": len(done), "note": "{} {}".format(t("since"), on(log["start"]))}]
     if len(e) >= 7 and week.count(DONE):
-        figures.append({"label": t("Last 7 days"), "value": "{} {} 7".format(week.count(DONE), t("of"))})
+        figures.append({"label": t("Last 7 days"), "value": "{} {} {}".format(week.count(DONE), t("of"), 7 - week.count(REST))})
+    if log.get("days"):  # which day of the practice the newest line is
+        figures.append({"label": t("Day"), "value": "{} {} {}".format((last - day(log["start"])).days + 1, t("of"), log["days"])})
     table = {"block": "table", "title": t("Check-in log"), "columns": [t("Date"), t("What happened"), t("Note")], "rows": rows[:SHOWN]}
     if len(rows) > SHOWN:
         table["note"] = t("The newest {} days are shown. The {} older days are in the log file on this computer.").format(SHOWN, len(rows) - SHOWN)
     rest_note = days(rest, True) + " de descanso" if es else "{} rest day{}".format(rest, "" if rest == 1 else "s")
     count = ("1 d\u00eda hecho" if len(done) == 1 else "{} d\u00edas hechos".format(len(done))) if es else days(len(done))
-    page = {"tool": t("{} Check-ins").format(TITLES.get(log["practice"], "Mentors")), "business": a.business, "language": a.lang, "date": last.isoformat(),
-            "headline": t("{} done since {}.").format(count, log["start"]), "lede": t("One line a day. A missed day takes nothing away."),
+    page = {"tool": t("{} Check-ins").format(TITLES.get(log["practice"], "Mentors")), "business": business, "language": lang, "date": last.isoformat(),
+            "headline": t("{} done since {}.").format(count, on(log["start"])), "lede": t("One line a day. A missed day takes nothing away."),
             "tone": "calm", "figures": figures,
             "picture": {"block": "bars", "bars": [{"name": t("Days done"), "value": len(done)},
                                                   dict({"name": t("Days written down"), "value": len(e) - rest}, **({"note": rest_note} if rest else {}))]},
@@ -415,9 +572,20 @@ def cmd_page(a):
     reviews = log.get("reviews") if isinstance(log.get("reviews"), dict) else {}
     if reviews:
         page["sections"].append({"block": "table", "title": t("Weekly reviews"), "columns": [t("Date"), t("What was done"), t("What was missed, and why"), t("One change for next week")],
-                                 "rows": [[d] + [str(reviews[d].get(k, "")) for k in REVIEW] for d in sorted(reviews, reverse=True)]})
+                                 "rows": [[on(d)] + [str(reviews[d].get(k, "")) for k in REVIEW] for d in sorted(reviews, reverse=True)]})
+    return page
+
+
+def cmd_page(a):
+    path = log_path(a)
+    if not path or not path.exists():
+        return mt.usage("No single log found here. Name it with --practice.", "Run: python3 mentor_log.py page-json --dir DIR --practice P --out FILE --business NAME")
+    log = load(path)
+    if not any(v["status"] == DONE for v in log["entries"].values()):
+        return fail("empty", "No day is recorded as done yet, so there is no page to make.", "Make the page after the first done day.")
+    page = build_page(log, a.business, a.lang)
     Path(a.out).write_text(json.dumps(page, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print("Wrote {}.".format(a.out))
+    print("Wrote {}. It is the log as it stands: do not change it by hand. The page command holds it against the log.".format(a.out))
     print("NEXT: " + mt.tell("Make the page with: python3 mentor_run.py page --own {2} --page {0} --out \"{1}.html\"".format(a.out, page["tool"], path)))
     return 0
 
@@ -429,22 +597,25 @@ def main(argv):
         return 0
     ap = mt.Quiet(prog="mentor_log.py", add_help=False)
     sub = ap.add_subparsers(dest="cmd")
-    for name in ("init", "checkin", "amend", "undo", "status", "week", "review", "tally", "page-json"):
+    for name in ("init", "checkin", "amend", "undo", "close", "status", "week", "review", "tally", "page-json"):
         p = sub.add_parser(name, add_help=False)
         p.add_argument("--dir", required=True)
         if name != "tally":
-            p.add_argument("--practice", required=name in ("init", "checkin", "amend", "undo", "review"))
+            p.add_argument("--practice", required=name in ("init", "checkin", "amend", "undo", "close", "review"))
         if name == "init":
             p.add_argument("--start", required=True)
             p.add_argument("--rest", default="")
-            p.add_argument("--skips", type=int, default=2)
+            p.add_argument("--days", type=int)
         if name == "review":
             p.add_argument("--date", required=True)
             p.add_argument("--words-file", required=True)
+            p.add_argument("--reading", choices=mt.READINGS)
         if name in ("checkin", "amend"):
             p.add_argument("--date", required=True)
-            p.add_argument("--status", required=True, choices=("done", "missed"))
+            p.add_argument("--status", required=True, choices=("done", "missed", "rest"))
+            p.add_argument("--reason", choices=tuple(REASONS))
             p.add_argument("--words-file")
+            p.add_argument("--reading", choices=mt.READINGS)
         if name == "checkin":
             p.add_argument("--confirm-gap", action="store_true")
         if name == "week":
@@ -457,14 +628,14 @@ def main(argv):
             p.add_argument("--out", required=True)
             p.add_argument("--business", required=True)
             p.add_argument("--lang", choices=("en", "es"), default="en")
-    again = "Run: python3 mentor_log.py init, checkin, amend, undo, status, week, review, tally, page-json or version. Dates are written 2027-01-04."
+    again = "Run: python3 mentor_log.py init, checkin, amend, undo, close, status, week, review, tally, page-json or version. Dates are written 2027-01-04."
     try:
         a = ap.parse_args(argv)
         if not a.cmd:
             raise SystemExit
         if getattr(a, "practice", None) is not None and not PRACTICE.match(a.practice):
             raise ValueError("--practice is a short name in small letters, digits and hyphens, such as year-plan")
-        run = {"init": cmd_init, "checkin": cmd_checkin, "amend": lambda x: cmd_checkin(x, True), "undo": cmd_undo, "status": cmd_status, "week": cmd_week,
+        run = {"init": cmd_init, "checkin": cmd_checkin, "amend": lambda x: cmd_checkin(x, True), "undo": cmd_undo, "close": cmd_close, "status": cmd_status, "week": cmd_week,
                "review": cmd_review, "tally": cmd_tally, "page-json": cmd_page}[a.cmd]
         return run(a)
     except Damaged as err:

@@ -19,7 +19,7 @@ SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_log.py", "mentor_run.py"
 RESULTS = []
 sys.path.insert(0, str(KIT))
 import mentor_cards, mentor_text, mentor_run, sync_mentors  # noqa: E402
-import bt_checks, harv_checks, qa2_checks, qa3_checks, yp_checks  # noqa: E402
+import bt_checks, harv_checks, qa2_checks, qa3_checks, qa5_checks, yp_checks  # noqa: E402
 
 
 def check(name, ok, detail=""):
@@ -67,7 +67,7 @@ def main():
     used = {m.split(".")[0] for s in sources.values() for n in ast.walk(ast.parse(s)) if isinstance(n, (ast.Import, ast.ImportFrom))
             for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module])}
     check("scripts: standard library only", used <= {"sys", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile",
-                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "yp_checks"}, sorted(used))
+                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "yp_checks", "mentor_log"}, sorted(used))
 
     # ---- card checker: each seeded bad card is refused with its own label ---------------------------
     for seed, label in (("no-source.md", "source"), ("long-quote.md", "quote"), ("banned-claim.md", "claim"), ("dash.md", "dash"), ("promise.md", "promise"),
@@ -246,7 +246,7 @@ def main():
     c, o = logrun("init", "--dir", D, "--practice", "year-plan", "--start", "2027-01-04", "--rest", "sat,sun")
     check("log: init makes the log and an ignore file for the whole Mentors folder", c == 0 and (D / "log-year-plan.json").is_file()
           and (D.parent / ".gitignore").read_text() == "*\n", o)
-    c, o = logrun("checkin", "--dir", D, "--practice", "year-plan", "--date", "2027-01-04", "--status", "done",
+    c, o = logrun("checkin", "--dir", D, "--practice", "year-plan", "--date", "2027-01-04", "--status", "done", "--reading", "clear",
                   "--words-file", write(tmp / "w1.json", {"note": "Posted the job ad before the phones started.", "next": "Price one used van"}))
     check("log: the first day done reads 'Days done: 1.'", c == 0 and "Days done: 1." in o and "Tomorrow's hardest important task: Price one used van" in o, o)
     before = (D / "log-year-plan.json").read_bytes()
@@ -260,7 +260,7 @@ def main():
     c, o = logrun("checkin", "--dir", D, "--practice", "year-plan", "--date", "2027-01-11", "--status", "done")
     e = json.loads((D / "log-year-plan.json").read_text())["entries"]
     check("log: agreed rest days are written down as rest, and days done never go down", c == 0 and "Days done: 3." in o and e["2027-01-08"]["status"] == "not done"
-          and e["2027-01-09"]["status"] == e["2027-01-10"]["status"] == "rest" and "Since 2027-01-04: 3 of 6 days, 2 rest days." in o and "Last 7 days: 2 of 7." in o, o)
+          and e["2027-01-09"]["status"] == e["2027-01-10"]["status"] == "rest" and "Since 2027-01-04: 3 of 6 days, 2 rest days." in o and "Last 7 days: 2 of 5, 2 rest days." in o, o)
     c, o = logrun("checkin", "--dir", D, "--practice", "year-plan", "--date", "2027-01-12", "--status", "done")
     check("log: a run of days is shown only once it is two or more", "Current run: 2 days." in o and "Current run" not in "".join(said[:-1]), o)
     c, o = logrun("checkin", "--dir", D, "--practice", "year-plan", "--date", "2027-01-13", "--status", "missed")
@@ -271,7 +271,7 @@ def main():
     c, o = logrun("week", "--dir", D)
     check("log: the week lists each day and what was kept", c == 0 and "2027-01-08 fri: not done" in o and "2027-01-09 sat: rest" in o and "These seven days: 4 done of 5, 2 rest days." in o, o)
     c, o = logrun("status", "--dir", D)
-    check("log: status leads with days done", c == 0 and o.startswith("Days done: 5.\nLast 7 days: 4 of 7.\nSince 2027-01-04: 5 of 8 days, 2 rest days.\nCurrent run: 3 days."), o)
+    check("log: status leads with days done", c == 0 and o.startswith("Days done: 5.\nLast 7 days: 4 of 5, 2 rest days.\nSince 2027-01-04: 5 of 8 days, 2 rest days.\nCurrent run: 3 days."), o)
     c, o = logrun("checkin", "--dir", D, "--practice", "year-plan", "--date", "2027-01-03", "--status", "done")
     check("log: a day before the start date is refused", c == 1 and labels(o) == ["date"], o)
     E = tmp / "home" / "Mentors" / "harv-eker"
@@ -280,7 +280,7 @@ def main():
     check("log: a log whose first days were missed shows no zero at all", c == 0 and not re.search(r"\b0\b", o.replace("2027-01-0", "")) and "Days done" not in o, o)
     c, o = logrun("page-json", "--dir", E, "--out", tmp / "none.json", "--business", "Harbor Lane Bike Repair (made up)")
     check("log: no page is made before the first done day", c == 1 and labels(o) == ["empty"] and not (tmp / "none.json").exists(), o)
-    c, o = logrun("checkin", "--dir", E, "--practice", "habit", "--date", "2027-01-06", "--status", "done",
+    c, o = logrun("checkin", "--dir", E, "--practice", "habit", "--date", "2027-01-06", "--status", "done", "--reading", "clear",
                   "--words-file", write(tmp / "w2.json", {"note": "Moved the deposit into the jars.", "amount": "$120 managed", "declaration": "yes"}))
     check("log: the habit line keeps the amount managed and the declaration", c == 0 and "Days done: 1." in o
           and json.loads((E / "log-habit.json").read_text())["entries"]["2027-01-06"] == {"note": "Moved the deposit into the jars.", "amount": "$120 managed", "declaration": "yes", "status": "done"}, o)
@@ -339,7 +339,7 @@ def main():
     c, o = run(k2, "save", "--run", rf, "--answers-file", write(R / "words" / "a1.json", {"want": "A shelf by the door at Kessler Hardware.", "favorite_color": "green"}))
     check("run: an answer for a field the tool does not have is refused, and nothing is saved", c == 1 and labels(o) == ["field"] and json.loads(rf.read_text()) == started, o)
     c, o = run(k2, "save", "--run", rf, "--answers-file", write(R / "words" / "a1.json", {"want": "No."}))
-    check("run: a short answer is welcome, and the next question is named", c == 0 and "Saved. 1 of 2 needed answers are in." in o and "mentor_run.py reading --run" in o and "Then ask the next question: Who can say yes." in o
+    check("run: a short answer is welcome, and the next question is named", c == 0 and "Saved. 1 of 2 needed answers are in." in o and "mentor_run.py reading --run" in o and "Then ask the next question, the row `who` of" in o
           and o.count("NEXT: ") == 1, o)
     c, o = run(k2, "check", "--run", rf)
     check("run: an open run lists what is missing, each with its own label", c == 1 and labels(o) == ["blank", "blank", "if-then", "date", "done-when", "reading", "draft-review", "review"]
@@ -425,8 +425,8 @@ def main():
     check("B-L12: an answer over 4,000 characters is refused as 'long', a file that is not JSON gets a plain message, and nothing is saved", c == 1 and labels(o) == ["long"]
           and c2 == 2 and "Expecting value" not in o2 and "must hold JSON" in o2 and o2.count("NEXT: ") == 1 and c3 == 1 and labels(o3) == ["field"]
           and json.loads(third.read_text())["answers"]["who"] == "Skip.", o + o2 + o3)
-    run(k2, "jars", "--income", "7500", "--gross", "yes", "--run", rf)
-    check("run: jars can record its arithmetic in the run, so the page's numbers can be traced", json.loads(rf.read_text())["jars"]["jars"][0] == {"name": "Necessities", "percent": 55, "amount": 3300})
+    c, o = run(k2, "jars", "--income", "7500", "--gross", "yes", "--run", rf)
+    check("run: jars saves nothing in a run that holds no income answer (qa-m5 B-H1)", c == 1 and labels(o) == ["finished"] and "jars" not in json.loads(rf.read_text()), o)
     check("run: the seed run in the suite is what the run keeper writes", {k: v for k, v in json.loads(rf.read_text()).items() if k in ("fields", "credits", "tool", "title", "page", "skill")}
           == {k: v for k, v in good_run.items() if k in ("fields", "credits", "tool", "title", "page", "skill")})
 
@@ -696,7 +696,7 @@ def main():
 
     # ---- Harv Eker Methods: the 35 cards and the twelve lessons, held against the source index (harv_checks.py) ----------
     hskill = harv_checks.checks(check, run, labels, tmp, staged)
-    yp_checks.checks(check, run, labels, write, tmp, staged)  # My Year Plan (yp_checks.py)
+    yskill = yp_checks.checks(check, run, labels, write, tmp, staged)  # My Year Plan (yp_checks.py)
 
     # ---- the first test pass (builds/mentor-sessions/reports/qa-m1.md): one block for each High and Medium defect ---------
     qa = json.loads((SEEDS / "qa-m1.json").read_text(encoding="utf-8"))
@@ -858,7 +858,7 @@ def main():
     r = json.loads(json.dumps(good_run))
     r["jars"] = mentor_run.split_jars(7500, True)
     p = json.loads(json.dumps(good_page))
-    p["sections"].insert(1, {"block": "table", "title": "My money jars", "columns": ["Jar", "Share", "Amount"], "rows": [["Necessities", "55 percent", "$3300"], ["Give", "5 percent", "$300"]]})
+    p["sections"].insert(1, {"block": "table", "title": "My money jars", "columns": ["Jar", "Share", "Amount"], "rows": [["Necessities", "55 percent", "$3300"], ["Give", "5 percent", "$300"]], "note": mentor_text.S7})
     ok = page_case("qa-jars", p, r)
     p["sections"][0]["moves"][0]["why"] = "The flyers shelf, and 10 percent more tune-ups"
     c, o = page_case("qa-jars-loose", p, r)
@@ -883,10 +883,10 @@ def main():
     N = tmp / "home" / "Mentors" / "notes"
     nl = N / "log-frog.json"
     run(log, "init", "--dir", N, "--practice", "frog", "--start", "2027-01-04")
-    c, o = run(log, "checkin", "--dir", N, "--practice", "frog", "--date", "2027-01-04", "--status", "done", "--today", "2027-01-04", "--words-file", write(tmp / "qa" / "long.json", {"note": "x" * 301}))
+    c, o = run(log, "checkin", "--dir", N, "--practice", "frog", "--date", "2027-01-04", "--status", "done", "--today", "2027-01-04", "--reading", "clear", "--words-file", write(tmp / "qa" / "long.json", {"note": "x" * 301}))
     check("M11: a note longer than 300 characters is refused and nothing is written down", c == 1 and labels(o) == ["long"] and json.loads(nl.read_text())["entries"] == {}, o)
     own = "I told myself you failed and went back to zero" + HY + "then I made the call anyway."
-    run(log, "checkin", "--dir", N, "--practice", "frog", "--date", "2027-01-04", "--status", "done", "--today", "2027-01-04",
+    run(log, "checkin", "--dir", N, "--practice", "frog", "--date", "2027-01-04", "--status", "done", "--today", "2027-01-04", "--reading", "clear",
         "--words-file", write(tmp / "qa" / "own.json", {"note": own, "next": "y" * 300, "amount": "z" * 300, "declaration": None}))
     c, o = run(log, "page-json", "--dir", N, "--out", tmp / "qa" / "notes.json", "--business", "Harbor Lane Bike Repair (made up)")
     c2, o2 = run(ROOT / "shared" / "look" / "show_page.py", "build", tmp / "qa" / "notes.json", tmp / "qa" / "notes.html")
@@ -894,7 +894,7 @@ def main():
     check("M11: a log page with the longest notes still builds, and the person's own words are theirs to word when the log is named", c == 0 and c2 == 0 and c3 == 0 and not labels(o3)
           and "--own" in o and sorted(labels(run(text, "check", tmp / "qa" / "notes.json")[1])) == ["dash", "streak"] and "None" not in nl.read_text(), o + o2 + o3)
     pg = json.loads((tmp / "qa" / "notes.json").read_text(encoding="utf-8"))
-    check("L3, L5: one day reads as one day, and the page has no goal line and no red", pg["headline"] == "1 day done since 2027-01-04." and pg["picture"]["block"] == "bars"
+    check("L3, L5: one day reads as one day, and the page has no goal line and no red", pg["headline"] == "1 day done since January 4." and pg["picture"]["block"] == "bars"
           and "Since 2027-01-04: 1 of 1 day." in run(log, "status", "--dir", N)[1] and "only ever go up" not in json.dumps(pg) and "goal" not in (tmp / "qa" / "notes.html").read_text(encoding="utf-8").lower().split("<body")[1])
     run(log, "amend", "--dir", N, "--practice", "frog", "--date", "2027-01-04", "--status", "done")
     check("L1: amend with no words file keeps the day's note", json.loads(nl.read_text())["entries"]["2027-01-04"]["note"] == own)
@@ -952,6 +952,7 @@ def main():
     # ---- the second test pass (builds/mentor-sessions/reports/qa-m2.md): the backstop floors, the card checker, the log (qa2_checks.py) ----
     qa2_checks.checks(check, run, labels, write, tmp, rules_text, good_page, good_card, page_case, quiet)
     qa3_checks.checks(check, run, labels, write, tmp, rules_text, {"jc": skill, "bt": bskill, "harv": hskill})  # the third test pass (qa-m3.md)
+    qa5_checks.checks(check, run, labels, write, tmp, rules_text, {"jc": skill, "bt": bskill, "harv": hskill, "yp": yskill})  # the fifth (qa-m5.md)
 
     # ---- scans: what must never be in these files ---------------------------------------------------------------------
     files = [p for d in [KIT, HERE] + [d_ for d_ in (skill, bskill, hskill) if d_] for p in sorted(d.rglob("*")) if p.is_file() and p.suffix in (".py", ".md", ".json", ".txt")]

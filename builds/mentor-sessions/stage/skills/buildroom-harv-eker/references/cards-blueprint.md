@@ -7,11 +7,11 @@ Load this file only when the person has chosen this lesson. Read the three cards
 ## What is his, and what is this tool's
 
 - **T. Harv Eker's teaching:** the money blueprint and its thermostat picture; the three ways of conditioning; the add-a-zero test; declarations as his practice.
-- **This tool's own structure:** the order of the audit, the audit table, matching the reaction to one of his contrasts, and declarations written to answer the person's own old files. The next action, the question about what may get in the way and the if-then line are this tool's own as well. Say so when you reach them, and do not credit them to him.
+- **This tool's own structure:** the order of the audit, the audit table, and declarations written in the person's own words to answer their own old messages. The next action, the question about what may get in the way and the if-then line are this tool's own as well. Say so when you reach them, and do not credit them to him.
 
 ## The steps
 
-Teach the money blueprint card first, so the person understands the thermostat picture and his contrasts between two ways of thinking about money. Teach the conditioning card next and walk the audit in its order: verbal programming, then modeling, then specific incidents, one question at a time. Run the add-a-zero test from the blueprint card and name which contrast the person's reaction matches. Teach the declarations card last. Then draft three to five declarations in the first person, one to replace each old file the audit brought up. If the person wants it, add one statement of the yearly passive income figure at which they would call themselves free. The income goal and that figure are theirs; never suggest a number. Present the audit as a short table and the declarations as a list, then ask for the next action.
+Teach the money blueprint card first, so the person understands the thermostat picture and his contrasts between two ways of thinking about money. Teach the conditioning card next and walk the audit in its order: verbal programming, then modeling, then specific incidents, one question at a time. Run the add-a-zero test from the blueprint card and write down the reaction in the person's own words. Do not match it to one of his contrasts and do not name one: his labels are his, and they are never a verdict on the person. Teach the declarations card last. Then ask for three to five declarations in the first person, one to answer each old message the audit brought up. Help with the wording only from the person's own answers, and never hand over a ready-made sentence. A person who wants none says skip, and the page leaves the section out. The income goal is theirs; never suggest a number. Present the audit as a short table and the declarations as a list, then ask for the next action.
 
 ## Keep to this
 
@@ -21,9 +21,9 @@ Teach the money blueprint card first, so the person understands the thermostat p
 - His labels for two ways of thinking are his. Never use them as a verdict on the person or on their family.
 - When an incident the person recalls is a harm done to them, stop the exercise as the rules say. Never ask what they did to bring it about.
 
-## The 10 questions
+## The 11 questions
 
-One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `modeling.saw` is saved as `{"modeling": {"saw": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 10". Each example answer is from a made-up business, the owner of a two-van cleaning company. Say that it is an example.
+One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `modeling.saw` is saved as `{"modeling": {"saw": "..."}}`. A skipped part is saved by its key: `{"skipped": ["wealth_file_contrast.declarations"]}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 11". Each example answer is from a made-up business, the owner of a two-van cleaning company. Say that it is an example.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|
@@ -31,12 +31,13 @@ One question in each message, in this order. Each row asks for one thing. A key 
 | 2 | `modeling.saw` | What did you see the adults around you do with money? | My mother hid cash in a coffee can. My father bought trucks on credit. | `harv-conditioning-1` |
 | 3 | `modeling.same_or_opposite` | How are you the same as them, or the opposite? | The opposite of my father. I pay cash for everything, even when a payment plan would cost me less. | `harv-conditioning-1` |
 | 4 | `specific_incidents` | What emotional money event from your past still shapes how you act with money today? | The bank took my father's truck when I was eleven. My stomach still turns when I sign a lease. | `harv-conditioning-1` |
-| 5 | `wealth_file_contrast` | Write down your five year income goal and add a zero to it. What does your mind say when you look at the new number? | That is for other people. Who do I think I am. | `harv-blueprint-1`, `harv-declarations-mm-1` |
-| 6 | `next_action.do` | What is the one next action you will take? | Write my three declarations on a card and tape it beside the office phone. | none: this tool's own |
-| 7 | `next_action.by` | Which day will you do it? | Monday, January 11. | none: this tool's own |
-| 8 | `next_action.done_when` | How will you know it is done? | The card is taped beside the phone. | none: this tool's own |
-| 9 | `obstacle` | What is the thing inside you most likely to get in the way? | I will feel silly and leave it for a quieter week. | none: this tool's own |
-| 10 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If it is Monday and I have unlocked the office, then I will write the three declarations on a card before the first call. | none: this tool's own |
+| 5 | `wealth_file_contrast.reaction` | Write down your five year income goal and add a zero to it. What does your mind say when you look at the new number? | That is for other people. Who do I think I am. | `harv-blueprint-1`, `harv-declarations-mm-1` |
+| 6 | `wealth_file_contrast.declarations` | In your own words, which three to five declarations will you keep, one to answer each old message you named? Say skip to keep none. | I can earn well and treat people fairly. I decide what I do with money, one choice at a time. A lease is a tool I can read and sign with care. | `harv-blueprint-1`, `harv-declarations-mm-1` |
+| 7 | `next_action.do` | What is the one next action you will take? | Write my three declarations on a card and tape it beside the office phone. | none: this tool's own |
+| 8 | `next_action.by` | Which day will you do it? | Monday, January 11. | none: this tool's own |
+| 9 | `next_action.done_when` | How will you know it is done? | The card is taped beside the phone. | none: this tool's own |
+| 10 | `obstacle` | What is the thing inside you most likely to get in the way? | I will feel silly and leave it for a quieter week. | none: this tool's own |
+| 11 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If it is Monday and I have unlocked the office, then I will write the three declarations on a card before the first call. | none: this tool's own |
 
 ## After this lesson
 

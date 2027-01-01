@@ -117,6 +117,7 @@
   }
  ],
  "later": [],
+ "later_es": [],
  "credits": [
   {
    "id": "bt-zero-based",
@@ -146,6 +147,21 @@
  ],
  "next": "Frog of the Day for the first step out; SOP Creator or Hiring Kit for a hand off; Cash Check for an expense",
  "deeper": "One-Day MBA audio program",
+ "money": false,
+ "ask": [
+  "items",
+  "verdicts",
+  "decisions?",
+  "cost?",
+  "first_step.step?",
+  "first_step.by?",
+  "freed?",
+  "next_action.do",
+  "next_action.by",
+  "next_action.done_when",
+  "obstacle",
+  "if_then"
+ ],
  "answers": {
   "items": [
    "The Tuesday night wheel class",

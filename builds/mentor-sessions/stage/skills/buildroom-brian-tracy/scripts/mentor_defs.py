@@ -6,7 +6,7 @@ cards is the tool's own and has no numbered question: the audit's parked items, 
 """
 SKILL = "brian-tracy"
 TOOLS = [
-    {"id": "frog", "title": "Frog of the Day", "result": "One task, sized honestly and blocked in your own clearest hours", "page": "Frog of the Day.html",
+    {"id": "frog", "title": "Frog of the Day", "result": "One task, sized honestly and blocked in your own clearest hours", "ask": ["list", "sort_ok", "one_task", "size", "block", "next_action.done_when", "obstacle", "if_then"], "page": "Frog of the Day.html",
      "fields": [
          {"key": "list", "label": "Everything on my plate today", "needed": True, "event": True, "cards": ["bt-plan-in-advance", "bt-night-before-list"]},
          {"key": "sort_ok", "label": "The sort, A to E", "needed": True, "event": True, "cards": ["bt-consequences", "bt-abcde"]},
@@ -19,7 +19,7 @@ TOOLS = [
      ],
      "next": "The Zero-Based Audit when the list was too long for one day; My Year Plan when there is no goal behind the task",
      "deeper": "One-Day MBA audio program"},
-    {"id": "audit", "title": "Zero-Based Audit", "result": "Where I stand on each thing I am in, with a first step and a date for each no I chose to act on", "page": "Zero-Based Audit.html",
+    {"id": "audit", "title": "Zero-Based Audit", "ask": ["items", "verdicts", "decisions?", "cost?", "first_step.step?", "first_step.by?", "freed?", "next_action.do", "next_action.by", "next_action.done_when", "obstacle", "if_then"], "result": "Where I stand on each thing I am in, with a first step and a date for each no I chose to act on", "page": "Zero-Based Audit.html",
      "fields": [
          {"key": "items", "label": "What I am in right now", "needed": True, "event": True, "cards": ["bt-zero-based", "bt-zero-based-areas"]},
          {"key": "parked", "label": "Parked for another sitting", "needed": False, "event": True, "cards": []},

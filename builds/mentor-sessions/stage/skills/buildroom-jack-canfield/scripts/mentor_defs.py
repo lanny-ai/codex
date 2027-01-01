@@ -5,7 +5,7 @@ questions (a row with parts is asked one part at a time), and the suite holds th
 """
 SKILL = "jack-canfield"
 TOOLS = [
-    {"id": "reframe", "title": "E + R = O Reframe", "result": "One event, and the response you choose next", "page": "E + R = O Reframe.html",
+    {"id": "reframe", "title": "E + R = O Reframe", "ask": ["event", "sort.act", "sort.cannot", "response", "outcome_got", "outcome_wanted", "other_responses", "next_action.do", "next_action.by", "next_action.done_when", "obstacle", "if_then"], "result": "One event, and the response you choose next", "page": "E + R = O Reframe.html",
      "fields": [
          {"key": "event", "label": "The event", "needed": True, "event": True, "cards": ["jc-ero-formula"]},
          {"key": "sort", "label": "What I can act on, and what I cannot change", "needed": True, "event": True, "cards": ["jc-ero-formula"],
@@ -19,7 +19,7 @@ TOOLS = [
      ],
      "next": "The Ask List when the response you chose is a request; otherwise Frog of the Day in Brian Tracy Methods",
      "deeper": "10-Day Transformation"},
-    {"id": "asks", "title": "The Ask List", "result": "Each ask written out, with a person, a day and a smaller ask", "page": "My Ask List.html",
+    {"id": "asks", "title": "The Ask List", "ask": ["wants", "who", "asks", "guess", "cost_of_no", "plan.how", "plan.by", "plan.smaller", "next_action.done_when", "obstacle", "if_then"], "result": "Each ask written out, with a person, a day and a smaller ask", "page": "My Ask List.html",
      "fields": [
          {"key": "wants", "label": "What I want and have not asked for", "needed": True, "event": True, "cards": ["jc-ask-exercise"]},
          {"key": "who", "label": "Who can say yes", "needed": True, "event": True, "cards": ["jc-how-to-ask"]},

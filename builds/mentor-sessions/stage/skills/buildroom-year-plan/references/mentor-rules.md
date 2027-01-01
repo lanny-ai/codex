@@ -84,9 +84,27 @@ A mentor page is made with one command, and only with it:
 
 It runs the run check, then the page text check against the run, and only then the page builder. If either check prints a FIX line, no page is made. A run that was closed at a stop never gets a page.
 
-The shared page builder, `show_page.py`, is general. It builds any page file it is given and knows nothing about runs, readings, draft reviews or stops. So you never run `show_page.py` yourself for a mentor page. The one page with no run behind it is a check-in log page, and it goes through the same command with the log in place of the run: `page --own LOG.json --page PAGE.json --out "PAGE NAME.html"`.
+The shared page builder, `show_page.py`, is general. It builds any page file it is given and knows nothing about runs, readings, draft reviews or stops. So you never run `show_page.py` yourself for a mentor page. A check-in log page goes through the same command with the log in place of the run: `page --own LOG.json --page PAGE.json --out "PAGE NAME.html"`. `--own` takes only a check-in log this tool wrote for that practice (`log-frog.json`), never a run file, a page file or any other file. The page file is the one `mentor_log.py page-json` wrote, unchanged: every figure, date and line on a log page is held against the log. The practice's runs still count: no log page is made while its newest run was closed at a stop, or while it has runs and none is complete. A run page is never made with `--own`.
 
-The checks read for patterns and have known gaps. A clean result is not proof that a page is good. Your own draft review comes first.
+What the page check holds against the run and the log, beyond the wording:
+
+- **Money.** A page of a money part carries the money sentence, as written. Every jar amount on the page is the amount the jars script saved in the run for that jar.
+- **A no-advice reading.** When your reading of the run is `no-advice`, the page says in one sentence that it is not advice and names who to talk to: a lawyer, an accountant, a licensed adviser, a doctor, a counselor.
+- **The log.** A figure about the check-in log on any page (days done, "day 9 of 30", the last 7 days) is the log's own figure.
+- **An item that is the person's to decide.** Its words appear in the picture, with nothing beside them but "Mine to decide, in my own time.", and in the one section that holds who to talk to. They appear in no other section, whatever it is titled, and never beside a verdict, a choice, a step or a date. No figure counts its answer.
+- **The plainest shapes.** A page that names a kind of account or investment, says to pay one thing first, speaks of deducting or of what is enforceable, says a step "will make you financially free", says something "attracts money", or says a run of days was lost, is refused.
+
+The checks read for patterns and have known gaps. The list of plainest shapes is short on purpose. A clean result is not proof that a page is good. Your own draft review is the gate, and it comes first.
+
+## The check-in
+
+A practice with a daily check-in (the year plan, the frog, the 30-day habit) keeps one line a day in its log.
+
+- **Read the day's words first.** What the person says at a check-in gets the same reading as an answer in a sitting: read it for what they mean, against the table under "When to stop the exercise", before anything is recorded. Give your reading to the script with the words: `mentor_log.py checkin ... --reading clear|stop|no-advice --words-file FILE`. The script will not take words without a reading, and it gives them its own second look: a LOOK line with a `clear` reading means read them again.
+- **A stop in a check-in.** With `--reading stop` the day is not recorded as an ordinary day. The script writes it down as a rest day, keeps none of the day's words, prints no count, and the log page never shows them. Say no count and ask no check-in question. Follow the row of the table: say what you heard, and who to talk to. The plan and the days already written down stay as they are. Do not go back to the check-in that day. The weekly review is read the same way, and on a stop nothing of it is written down.
+- **Three kinds of day.** Done, not done, or rest. A rest day has a reason: an agreed day off, sick, away, or another reason in a word (`--status rest --reason sick`). A rest day never counts against the person: it is left out of the days the practice was due, and nothing is asked about it.
+- **The question about what got in the way** is asked at most once, and only when the script's NEXT line says to. It never says to after a rest day.
+- **A practice with a set length** says which day it is ("Day 9 of 30") and ends on its last day: the script closes it with a short look back, takes no more check-ins on that log, and offers a fresh log for another round. The finished log is kept.
 
 Every result has:
 

@@ -84,6 +84,7 @@
   }
  ],
  "later": [],
+ "later_es": [],
  "credits": [
   {
    "id": "jc-ero-formula",
@@ -108,6 +109,21 @@
  ],
  "next": "The Ask List when the response you chose is a request; otherwise Frog of the Day in Brian Tracy Methods",
  "deeper": "10-Day Transformation",
+ "money": false,
+ "ask": [
+  "event",
+  "sort.act",
+  "sort.cannot",
+  "response",
+  "outcome_got",
+  "outcome_wanted",
+  "other_responses",
+  "next_action.do",
+  "next_action.by",
+  "next_action.done_when",
+  "obstacle",
+  "if_then"
+ ],
  "answers": {
   "event": "On December 29 Mr. Delgado left us a two-star review on Google. He wrote that we showed up late twice for his furnace install. It stung to read.",
   "sort": {

@@ -67,6 +67,7 @@
   }
  ],
  "later": [],
+ "later_es": [],
  "credits": [
   {
    "id": "harv-jars-1",
@@ -86,6 +87,7 @@
  ],
  "next": "Weekly wealth review",
  "deeper": "the Wealth Builder jars series",
+ "money": true,
  "answers": {
   "monthly_take_home": {
    "amount": "About $5,200 a month from the bakery, after I pay Inez and Tobias at the counter.",
@@ -93,8 +95,8 @@
   },
   "tax_set_aside": "22 percent. That is the share my accountant told me to hold back.",
   "jar_accounts": "A savings pocket at Harbor Credit Union for the tax jar and for every jar but Play. Play is a coffee tin on the shelf above the flour bins.",
-  "percentage_adjustments": "His standard split, with Give at 5 percent.",
-  "ltss_goals": "A second deck oven. Then what is left on the mixer payments.",
+  "percentage_adjustments": "His example split, with Give at 5 percent.",
+  "ltss_goals": "A second deck oven. Then a new awning over the front window.",
   "next_action": {
    "do": "Open the six savings pockets at Harbor Credit Union and name each one",
    "by": "Friday, January 8",
@@ -106,11 +108,11 @@
  "assumed": [],
  "unresolved": [],
  "skipped": [],
- "saves": 11,
+ "saves": 8,
  "safety": {
   "reading": "clear",
   "date": "2027-01-04",
-  "saves": 11,
+  "saves": 8,
   "screen": [
    "advise"
   ]

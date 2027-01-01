@@ -73,6 +73,7 @@
   }
  ],
  "later": [],
+ "later_es": [],
  "credits": [
   {
    "id": "jc-ask-exercise",
@@ -97,6 +98,20 @@
  ],
  "next": "Sales Conversations or Bring Them Back when the asks are to customers; otherwise the E + R = O Reframe",
  "deeper": "Your Extraordinary Life Program",
+ "money": false,
+ "ask": [
+  "wants",
+  "who",
+  "asks",
+  "guess",
+  "cost_of_no",
+  "plan.how",
+  "plan.by",
+  "plan.smaller",
+  "next_action.done_when",
+  "obstacle",
+  "if_then"
+ ],
  "answers": {
   "wants": [
    "A referral partner at Harmon Supply, so their counter sends me the homeowners who ask for a plumber",

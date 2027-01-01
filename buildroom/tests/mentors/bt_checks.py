@@ -243,7 +243,7 @@ def checks(check, run, labels, write, tmp, staged):
         run(btool / "mentor_log.py", "init", "--dir", B, "--practice", "frog", "--start", "2027-01-04", "--rest", "sat,sun")
         outs = []
         for i, d in enumerate(ins + [{"date": "2027-01-07", "status": "done", "note": "Sent the Alvarez estimate at 9:40.", "next": "Order the cabinets for the Pruitt bathroom"}]):
-            outs.append(run(btool / "mentor_log.py", "checkin", "--dir", B, "--practice", "frog", "--date", d["date"], "--status", d["status"],
+            outs.append(run(btool / "mentor_log.py", "checkin", "--dir", B, "--practice", "frog", "--date", d["date"], "--status", d["status"], "--reading", "clear",
                             "--words-file", write(B / "words" / "c{}.json".format(i), {"note": d["note"], "next": d["next"]}), "--today", "2027-01-07"))
         kept = json.loads((B / "log-frog.json").read_text(encoding="utf-8"))
         check("check-in: a day that was skipped is filled in as not done, and the days done only rise: 1, 2, 3", [c_ for c_, _ in outs] == [0, 0, 0]

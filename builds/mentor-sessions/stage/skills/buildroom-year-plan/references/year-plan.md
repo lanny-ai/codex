@@ -142,11 +142,14 @@ Cards: `harv-jars-1`, `harv-jars-2`, `harv-jars-3`
 - Say the money sentence first, as written: "Money numbers come only from you. This is not investment, tax or legal advice. For those questions, talk to a licensed professional."
 - **Question 21** is asked once. On skip, or when they would sooner not talk about income today, save `{"skipped": ["jars_income"]}`, say nothing about it, and go to question 24. Tell them the count is now 24.
 - **Question 22.** Before tax or after tax. **Question 23** is asked only when the figure is before tax: the share they set aside for tax. Say that their accountant sets the real number. Save the parts together: `{"jars_income": {"amount": "...", "gross": "...", "tax_pct": "..."}}`.
-- Then let the script do the arithmetic, and read the split back as it printed it:
+- Then let the script do the arithmetic, and read the split back as it printed it. It reads the income from the answer you just saved, and saves the amounts in the run:
 
 ```
-python3 <skill>/scripts/mentor_run.py jars --run <run file> --income 7500 --gross yes --tax-pct 25
+python3 <skill>/scripts/mentor_run.py jars --run <run file> --gross yes --tax-pct 25
 ```
+
+- There is one source for the money. The amounts on the page are the ones the script saved, jar by jar, and the page check holds them to it. If the person changes the figure or the tax share, save the changed answer and run `jars` again: the change clears the amounts, your draft review and the yes. When the answer holds more than one figure ("$7,500 most months, $4,000 in winter"), ask which one the page should show. Never pick or average it.
+- Name the six jars and their shares once, as his example. Say what a jar is for only where a card says it: the Financial Freedom Account (`harv-jars-2`) and the Give jar (`harv-jars-3`). The other four are named with their shares and nothing more. Never say which debt to pay, or that a jar is for debt.
 
 - Say that the percentages are T. Harv Eker's guideline, shown as his example, and that the amounts come from their own figure. Give no view on what to do with any jar.
 

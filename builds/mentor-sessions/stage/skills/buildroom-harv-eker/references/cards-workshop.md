@@ -11,7 +11,7 @@ Load this file only when the person has chosen this lesson. Read the three cards
 
 ## The steps
 
-Teach `harv-workshop-1` first and test the topic against know, love and wanted before moving on. Ask about the audience, the length and whose room it is. Teach `harv-workshop-2` and have the person write two short, positive enrolling questions built on a benefit. Teach `harv-workshop-3` and ask what the session leads to, placing offers at sensible points such as lunch and the close. One question at a time. Draft a workshop outline (title, audience, opening with the two enrolling questions, main teaching blocks, offer points) and a monetization plan that lists the entry event, the offers, the prices and the program that follows.
+Teach `harv-workshop-1` first and test the topic against know, love and wanted before moving on. Ask for the title the person will give the session. Ask about the audience, the length and whose room it is, then for the two or three main things they will teach, in order. Teach `harv-workshop-2` and have the person write two short, positive enrolling questions built on a benefit. Teach `harv-workshop-3` and ask what the session leads to, placing offers at sensible points such as lunch and the close. One question at a time. Draft a workshop outline (their title, the audience, the opening with the two enrolling questions, their main teaching blocks, and when the offer is made) and a monetization plan that holds what the session leads to: the offer, its price and when it is made. Every part of both is an answer to a numbered question. Add no block, no offer and no program the person did not name.
 
 ## Keep to this
 
@@ -19,26 +19,28 @@ Teach `harv-workshop-1` first and test the topic against know, love and wanted b
 - The outline makes no promise of a result to the audience.
 - That the market wants the topic is the person's own evidence. Ask what they have seen or heard; do not supply it.
 
-## The 14 questions
+## The 16 questions
 
-One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `topic.topic` is saved as `{"topic": {"topic": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 14". Each example answer is from a made-up business, a dog trainer. Say that it is an example.
+One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `topic.topic` is saved as `{"topic": {"topic": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 16". Each example answer is from a made-up business, a dog trainer. Say that it is an example.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|
 | 1 | `topic.topic` | What topic will you teach? | Loose-leash walking for dogs that pull. | `harv-workshop-1` |
 | 2 | `topic.three_tests` | How does it meet all three tests: you know it, you love it, and the market wants it? | I have taught it for eight years. It is my favorite class. Pulling is the first thing callers mention. | `harv-workshop-1` |
-| 3 | `audience_and_format.audience` | Who is the audience? | People who adopted a dog in the last year. | none: this tool's own |
-| 4 | `audience_and_format.length` | How long is the session? | Ninety minutes. | none: this tool's own |
-| 5 | `audience_and_format.whose_room` | Will it run as your own event, or as a talk to another group? | A talk at the shelter's adopter night. | none: this tool's own |
-| 6 | `opening` | What two enrolling questions will you ask in the first minute? | How many of you would like a walk that feels like a walk? And how many of you have a dog that walks you? | `harv-workshop-2` |
-| 7 | `monetization.offer` | What will you offer at or after the session? | A small group class of four sessions. | `harv-workshop-3` |
-| 8 | `monetization.price` | At what price will you offer it? | $180 for the four sessions. | `harv-workshop-3` |
-| 9 | `monetization.when` | When in the session will you offer it? | In the last ten minutes, after the demo dog walks the room. | `harv-workshop-3` |
-| 10 | `next_action.do` | What is the one next action you will take? | Ask the shelter director for a slot at the February adopter night. | none: this tool's own |
-| 11 | `next_action.by` | Which day will you do it? | Wednesday, January 13. | none: this tool's own |
-| 12 | `next_action.done_when` | How will you know it is done? | She has given me a date, or a no. | none: this tool's own |
-| 13 | `obstacle` | What is the thing inside you most likely to get in the way? | I will tell myself that I need better slides first. | none: this tool's own |
-| 14 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If it is Wednesday and the morning class has ended, then I will call the shelter director before lunch. | none: this tool's own |
+| 3 | `topic.title` | What title will you give the session? | Walk, Don't Pull: loose-leash walking in four steps. | none: this tool's own |
+| 4 | `audience_and_format.audience` | Who is the audience? | People who adopted a dog in the last year. | none: this tool's own |
+| 5 | `audience_and_format.length` | How long is the session? | Ninety minutes. | none: this tool's own |
+| 6 | `audience_and_format.whose_room` | Will it run as your own event, or as a talk to another group? | A talk at the shelter's adopter night. | none: this tool's own |
+| 7 | `audience_and_format.blocks` | What are the two or three main things you will teach, in order? | Why dogs pull. The stop-and-wait step. Practice in pairs with the demo dog. | none: this tool's own |
+| 8 | `opening` | What two enrolling questions will you ask in the first minute? | How many of you would like a walk that feels like a walk? And how many of you have a dog that walks you? | `harv-workshop-2` |
+| 9 | `monetization.offer` | What will you offer at or after the session? | A small group class of four sessions. | `harv-workshop-3` |
+| 10 | `monetization.price` | At what price will you offer it? | $180 for the four sessions. | `harv-workshop-3` |
+| 11 | `monetization.when` | When in the session will you offer it? | In the last ten minutes, after the demo dog walks the room. | `harv-workshop-3` |
+| 12 | `next_action.do` | What is the one next action you will take? | Ask the shelter director for a slot at the February adopter night. | none: this tool's own |
+| 13 | `next_action.by` | Which day will you do it? | Wednesday, January 13. | none: this tool's own |
+| 14 | `next_action.done_when` | How will you know it is done? | She has given me a date, or a no. | none: this tool's own |
+| 15 | `obstacle` | What is the thing inside you most likely to get in the way? | I will tell myself that I need better slides first. | none: this tool's own |
+| 16 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If it is Wednesday and the morning class has ended, then I will call the shelter director before lunch. | none: this tool's own |
 
 ## After this lesson
 

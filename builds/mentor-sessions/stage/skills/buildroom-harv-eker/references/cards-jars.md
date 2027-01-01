@@ -6,19 +6,28 @@ Load this file only when the person has chosen this lesson. Read the three cards
 
 ## What is his, and what is this tool's
 
-- **T. Harv Eker's teaching:** separation, with a job for each dollar; the six jars and their guideline percentages; the tax jar first for income that arrives gross; the rules of the Financial Freedom Account and the Give jar.
+- **T. Harv Eker's teaching:** separation, with a job for each dollar; six jars with guideline percentages; the tax jar first for income that arrives gross; the rules of the Financial Freedom Account and the Give jar.
+- **What the cards hold, and what they do not:** `harv-jars-1` holds the method, `harv-jars-2` the Financial Freedom Account, and `harv-jars-3` the Give jar and the move of 5 percent from Necessities. No card here describes what goes in Necessities, Long Term Savings for Spending, Education or Play. Their names and shares are the split his Wealth Builder jars series uses, shown as his example. Teach nothing more about those four.
 - **This tool's own structure:** the arithmetic on the person's own income figure, the table, and the question of where each jar is held. The next action, the question about what may get in the way and the if-then line are this tool's own as well. Say so when you reach them, and do not credit them to him.
 
 ## The steps
 
-Teach `harv-jars-1` first: separation, money after tax, and the tax jar at a minimum of 20 percent of gross. Ask one question at a time, starting with the income, then whether it is gross, then take out the tax jar if needed. Walk the six jars as the series teaches them. Necessities 55 percent: rent, food, utilities, daily spending. Financial Freedom Account 10 percent (`harv-jars-2`): never spent, live on the eggs. Long Term Savings for Spending 10 percent: labeled purchases, and debt paid down beyond the minimums. Education 10 percent. Play 10 percent: spent in full each month, or at most each quarter. Give 5 percent (`harv-jars-3`), or 10 percent with the extra taken from Necessities. Run `mentor_run.py jars` for the arithmetic; do not do it in your head. Draft a table that shows each jar's percentage, its dollar amount from the person's own income, and where it will be held. Close with the next action, such as opening the accounts or splitting the next payment.
+Teach `harv-jars-1` first: separation, money after tax, and the tax jar at a minimum of 20 percent of gross. Ask one question at a time, starting with the income, then whether it is gross, then the tax share if it is.
+
+Name the six jars and their shares once, in one or two sentences, as the example split of his Wealth Builder jars series: Necessities 55 percent, Financial Freedom Account 10 percent, Long Term Savings for Spending 10 percent, Education 10 percent, Play 10 percent and Give 5 percent. Then teach only the two jars that have a card. The Financial Freedom Account (`harv-jars-2`) is never spent, and the person lives only on what it earns. Give (`harv-jars-3`) is 5 percent, or 10 percent with the extra 5 taken from Necessities and from no other jar. For Necessities, Long Term Savings for Spending, Education and Play, say the name and the share and stop there: no card here says what belongs in them, so what each one pays for is the person's to say. If they ask, say the Wealth Builder jars series teaches each jar in full.
+
+When the split is chosen, run `mentor_run.py jars --run <run file> --gross yes|no --tax-pct <their share> --give 5|10`. It reads the income from the answer saved in the run, works out each jar, and saves the amounts in the run. Do not do the arithmetic yourself, and never type an amount the script did not print. Draft a table that shows each jar's percentage, its dollar amount, and where it will be held. Close with the next action, such as opening the accounts or splitting the next payment.
+
+**Income that changes from month to month.** Say so when you hear it. The person picks the one figure the page will show: a usual month, a slow month, or one payment. Never pick it, average it or round it for them. Offer the split for one payment as well: the percentages are the same for every payment that comes in, and the if-then line can say so. The page says which figure it is, in their words.
+
+**When the split feels like too much to start with.** Do not offer smaller shares: the cards describe no such split, and the script works out only his two. Say that the 30-day wealth habit lesson starts with a small sum, as he teaches it there, and offer it. The jars page can wait.
 
 ## Keep to this
 
 - Money numbers come only from you. This is not investment, tax or legal advice. For those questions, talk to a licensed professional.
 - The percentages are his guideline, shown as his. The tax jar share is his guideline and not tax advice; an accountant sets the real figure.
-- Where to invest the Financial Freedom Account, what can be deducted, and whether to borrow are questions this tool does not answer. Name a licensed professional.
-- Every dollar amount on the page comes from the person's own income figure. Never supply an income, and never round it for them.
+- Where to invest the Financial Freedom Account, what can be deducted, whether to borrow, and which debt to pay first are questions this tool does not answer. Name a licensed professional. When a person labels a jar for a debt, that is their own label: write it down as they said it, and add no view on it.
+- Every dollar amount on the page comes from the person's own income answer, through the script. Never supply an income, and never round it for them. If they change the income, save the changed answer: the script clears the amounts, the draft review and the yes, and you run `jars` again and show the draft again.
 
 ## The 11 questions
 
@@ -30,8 +39,8 @@ One question in each message, in this order. Each row asks for one thing. A key 
 | 2 | `monthly_take_home.gross` | Does it arrive after tax, or gross? | Gross. I work for myself. | `harv-jars-1` |
 | 3 | `tax_set_aside` | If your income arrives gross, what percentage will you move to a tax jar first, with 20 percent as the least in his guideline? | 25 percent. That is the figure my accountant gave me. | `harv-jars-1` |
 | 4 | `jar_accounts` | Where will each jar live: a separate bank account, a sub account, or a physical jar? | Sub accounts at my credit union for five of them. A real jar on the shelf for Play. | `harv-jars-2` |
-| 5 | `percentage_adjustments` | Will you use his standard split, give 10 percent with Necessities at 50, or start smaller while you build the habit? | The standard split, with Give at 5 percent. | `harv-jars-3` |
-| 6 | `ltss_goals` | What one or two big purchases or debt paydowns will your Long Term Savings jar be labeled for? | A second grooming van. Then what is left on the card balance. | `harv-jars-3` |
+| 5 | `percentage_adjustments` | Will you use his example split, with Give at 5 percent, or give 10 percent with Necessities at 50? | His example split, with Give at 5 percent. | `harv-jars-3` |
+| 6 | `ltss_goals` | What one or two things will your Long Term Savings jar be labeled for? | A second grooming van. Then a new dryer. | `harv-jars-3` |
 | 7 | `next_action.do` | What is the one next action you will take? | Open five sub accounts at the credit union and name each one. | none: this tool's own |
 | 8 | `next_action.by` | Which day will you do it? | Friday, January 8. | none: this tool's own |
 | 9 | `next_action.done_when` | How will you know it is done? | All five show in my banking app with their names. | none: this tool's own |
@@ -66,8 +75,8 @@ Source: T. Harv Eker, Wealth Builder course, Financial Freedom Account (FFA) Jar
 Kind: course transcript paraphrase, not a quotation
 Quality: transcript-only
 Quality note: Paraphrase of a course transcript, reviewed. The original audio was not checked.
-Teaching: The first jar is the Financial Freedom Account, and his guideline gives it 10 percent of what comes in. This money is never spent. It is only saved or invested, so that it grows into what he calls a golden goose. He lists the kinds of places such money can go, from ordinary savings and investment accounts to income property and small businesses that earn without the owner working in them, such as a laundromat or storage units. It does not pay for starting a business you work in, such as a restaurant, because that is earned income and not passive income. He calls spending the principal the biggest mistake people make, even at retirement age. You live only on the eggs: interest, dividends, profits and other passive income. When something bought with jar money is later sold for more, the amount first paid goes back into the jar and only the gain is yours to use. At death the goose passes whole to family or to a charity, who live on the eggs in turn.
-Left out: His list of particular investment products, and the figures in his share price example.
+Teaching: The first jar is the Financial Freedom Account, and his guideline gives it 10 percent of what comes in. This money is never spent. It is only saved or invested, so that it grows into what he calls a golden goose. It does not pay for starting a business you work in, because that is earned income and not passive income. In his teaching the principal is never spent, at any age. You live only on the eggs: interest, dividends, profits and other passive income. When something bought with jar money is later sold for more, the amount first paid goes back into the jar and only the gain is yours to use. At death the goose passes whole to family or to a charity, who live on the eggs in turn.
+Left out: His list of the kinds of places this money can go, his particular investment products, and the figures in his share price example.
 Boundary: The jar and its rule are his teaching. This tool works out your dollar amount for this jar and asks where it will be held. Choosing particular investments is outside both his lesson and this tool; that is a question for a licensed professional.
 
 ## Card: harv-jars-3 (v1)

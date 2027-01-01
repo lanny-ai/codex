@@ -11,7 +11,7 @@ Load this file only when the person has chosen this lesson. Read the three cards
 
 ## The steps
 
-Teach `harv-habit-1` first, so the person sees that in his teaching the habit matters more than the amount. Teach `harv-declarations-2` and help the person choose one declaration. Then ask for the daily practice, the amount, the trigger or time, the start date and the fallback rule, one question at a time. Teach `harv-action-1` when setting the fallback rule, so that the practice does not depend on mood. Draft a one-page 30-day plan. On each daily visit, record one dated line with the check-in script: done or not, the amount managed, and declaration yes or no. Then report the days done. Days done are never taken away: a day with no check-in is written down as not done when the person comes back, with no comment. The plan is agreed on the first day: the person reads it, says yes, and gets the plan page that day. The check-in log has a page of its own, which grows by a line a day.
+Teach `harv-habit-1` first, so the person sees that in his teaching the habit matters more than the amount. Teach `harv-declarations-2` and help the person choose one declaration. Then ask for the daily practice, the amount, the trigger or time, the start date and the fallback rule, one question at a time. Teach `harv-action-1` when setting the fallback rule, so that the practice does not depend on mood. Draft a one-page 30-day plan. On each daily visit, read the day's words first, then record one dated line with the check-in script: done, not done or rest, the amount managed, and declaration yes or no. Then report the day and the days done, as the script prints them: "Day 9 of 30. Days done: 8." Days done are never taken away: a day with no check-in is written down as not done when the person comes back, with no comment, and a rest day is never counted against anyone. Day 30 is the last day: the script closes the 30 days with a short look back, and the person may start another 30 on a fresh log. The plan is agreed on the first day: the person reads it, says yes, and gets the plan page that day. The check-in log has a page of its own, which grows by a line a day.
 
 ## Keep to this
 
@@ -23,12 +23,12 @@ Teach `harv-habit-1` first, so the person sees that in his teaching the habit ma
 
 ## The 11 questions
 
-One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `daily_practice.practice` is saved as `{"daily_practice": {"practice": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 11". Each example answer is from a made-up business, a seamstress who works part time. Say that it is an example.
+One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `daily_practice.practice` is saved as `{"daily_practice": {"practice": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 11". Each example answer is from a made-up business, a seamstress who works part time. Say that it is an example. The example declaration in row 2 shows the shape only. Never offer it, or any ready-made sentence, as a choice: build the declaration with the person from their own practice and their own words, as `harv-declarations-2` describes.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|
 | 1 | `daily_practice.practice` | What is the daily practice you will do for 30 days? | Each evening I split the day's cash into my jars. | `harv-habit-1`, `harv-declarations-2` |
-| 2 | `daily_practice.declaration` | Which declaration will you say? | I look after every dollar that comes to me. | `harv-habit-1`, `harv-declarations-2` |
+| 2 | `daily_practice.declaration` | In your own words, what declaration will you say about this practice? Say skip to have none. | Each evening I split the day's cash, whatever the amount. | `harv-habit-1`, `harv-declarations-2` |
 | 3 | `daily_practice.amount` | What amount will you manage through your jars each day, even if it is only a few dollars? | Whatever came in that day. On a day with nothing, one dollar. | `harv-habit-1`, `harv-declarations-2` |
 | 4 | `trigger_time` | What time of day or existing routine will trigger the practice each day? | Right after I close the sewing machine for the night. | none: this tool's own |
 | 5 | `start_date` | What date does day 1 start? | Monday, January 4. | none: this tool's own |
@@ -41,7 +41,7 @@ One question in each message, in this order. Each row asks for one thing. A key 
 
 ## Each daily visit
 
-These three are not asked in the first sitting. Ask them on each visit from day 1, one at a time, and record the answers with the check-in script (`mentor_log.py`, practice `habit`), not in the run file. Then report the days done.
+These three are not asked in the first sitting. Ask them on each visit from day 1, one at a time. Read the day's words for what the person means before you record anything, as "Each daily visit" in `references/harv-rules.md` says, then record the answers with the check-in script (`mentor_log.py`, practice `habit`), not in the run file. Then report the day and the days done. A day is done, not done, or rest with its reason (sick, an agreed day off, away, or another reason in a word). The amount is a number of dollars, and the declaration answer starts with yes or no.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|

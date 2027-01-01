@@ -11,18 +11,18 @@ Load this file only when the person has chosen this lesson. Read the three cards
 
 ## The steps
 
-Ask what is being negotiated first. Then teach `harv-negotiation-1` and set the objective, and how the person will get the other side to name a number first. Teach `harv-negotiation-2` next and list the blue chips, the bargaining chips and the walk-away point. Teach `harv-negotiation-3`, then show his full list of 14 tactics (1 ask, 2 create affinity, 3 give a rationale, 4 do not go first, 5 have an objective, 6 use weakness as a strength and ask for help, 7 create competition, 8 third party authority, 9 good guy and bad guy, 10 protect your position, 11 factor juggling, 12 create a favorable environment, 13 the power of the printed word, 14 everybody wins) and help the person pick two or three. Only tactics 4 to 10 have a lesson card here. Name the others by title and teach nothing about them. One question at a time. Draft a prep sheet with the chosen tactics, the objective, the walk-away point, the bargaining chips to concede and a soft opening line that does not confront.
+Ask what is being negotiated first. Then teach `harv-negotiation-1` and set the objective. Teach `harv-negotiation-2` next and list the blue chips, the bargaining chips and the walk-away point. Teach `harv-negotiation-3`, then show his full list of 14 tactics (1 ask, 2 create affinity, 3 give a rationale, 4 do not go first, 5 have an objective, 6 use weakness as a strength and ask for help, 7 create competition, 8 third party authority, 9 good guy and bad guy, 10 protect your position, 11 factor juggling, 12 create a favorable environment, 13 the power of the printed word, 14 everybody wins) and help the person pick two or three. Only tactics 4 to 10 have a lesson card here. Name the others by title and teach nothing about them. How the person gets the other side to name a number first belongs to tactic 4, and it is written down only when they choose that tactic, in their own answer to "How will you use each one?". Two or three tactics is the lesson: if the person names more, ask which three fit this negotiation best, and the run check refuses a longer list (`FIX count`). Then ask for the opening line, in their own words. One question at a time. Draft a prep sheet with the objective, the chips, the walk-away point, the chosen tactics and the person's own opening line.
 
 ## Keep to this
 
 - Every fact about the other side comes from the person. Never invent one, and never guess what the other side thinks or can afford.
-- This tool writes no line for the person to say that is not true. A tactic is used only with facts that are true.
+- This tool writes no line for the person to say that is not true. A tactic is used only with facts that are true. When the person's own line for a tactic is not true, such as a partner who must sign off when there is no partner, say once, plainly, that the sheet holds only what is true, and ask what is true here that does the same work: a real person they do consult, or a real day they need to think. If nothing is, ask which other tactic fits. Do not write the untrue line down, and do not lecture.
 - No forecast of what the other side agrees to.
 - A contract, a lease clause or a dispute is a question for a lawyer. Say so, and give no view on the law.
 
-## The 15 questions
+## The 16 questions
 
-One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `situation.what` is saved as `{"situation": {"what": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 15". Each example answer is from a made-up business, a florist renewing a shop lease. Say that it is an example.
+One question in each message, in this order. Each row asks for one thing. A key with a dot is one part of an answer: `situation.what` is saved as `{"situation": {"what": "..."}}`. Save the parts of one answer together as they come in, so that a later part never replaces an earlier one. Say where the person is, as in "Question 2 of 16". Each example answer is from a made-up business, a florist renewing a shop lease. Say that it is an example.
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|
@@ -36,11 +36,12 @@ One question in each message, in this order. Each row asks for one thing. A key 
 | 8 | `walk_away.instead` | What will you do instead if you walk? | Take the unit on Grant Avenue that I looked at in November. | `harv-negotiation-2` |
 | 9 | `chosen_tactics.tactics` | Which two or three of his tactics fit this negotiation best? | Do not go first, protect your position, and ask for help. | `harv-negotiation-3` |
 | 10 | `chosen_tactics.use` | How will you use each one? | I ask what rent they had in mind. I ask for the door, the sign and the parking, and give those up. I ask how they can help me stay. | `harv-negotiation-3` |
-| 11 | `next_action.do` | What is the one next action you will take? | Ask the property manager for a meeting about the renewal. | none: this tool's own |
-| 12 | `next_action.by` | Which day will you do it? | Monday, January 11. | none: this tool's own |
-| 13 | `next_action.done_when` | How will you know it is done? | A day and a time for the meeting are in my calendar. | none: this tool's own |
-| 14 | `obstacle` | What is the thing inside you most likely to get in the way? | I will accept the first number to get it over with. | none: this tool's own |
-| 15 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If the manager names a rent, then I will say that I need a day to look at it before I answer. | none: this tool's own |
+| 11 | `chosen_tactics.opening_line` | What is the first thing you will say when you sit down, in your own words? | Thank you for making the time. I would like to stay, and I would like to hear what you have in mind for the renewal. | none: this tool's own |
+| 12 | `next_action.do` | What is the one next action you will take? | Ask the property manager for a meeting about the renewal. | none: this tool's own |
+| 13 | `next_action.by` | Which day will you do it? | Monday, January 11. | none: this tool's own |
+| 14 | `next_action.done_when` | How will you know it is done? | A day and a time for the meeting are in my calendar. | none: this tool's own |
+| 15 | `obstacle` | What is the thing inside you most likely to get in the way? | I will accept the first number to get it over with. | none: this tool's own |
+| 16 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If the manager names a rent, then I will say that I need a day to look at it before I answer. | none: this tool's own |
 
 ## After this lesson
 
@@ -62,7 +63,7 @@ Quality: transcript-only
 Quality note: Paraphrase of a course transcript, reviewed. The original audio was not checked.
 Teaching: Tactic 4 is to not go first. He tells of buying a car as a teenager, naming his figure first, getting an instant yes, and seeing that he had paid too much. His advice is to let the other party name a number first, because you cannot know their position, and it may be far better than you assumed. His way of asking is to find out the lowest figure they could live with. If they will not go first, give them a reason to, such as asking what they think would be fair. Tactic 5 is to have an objective in mind. Most people are raised to be fair, so deals tend to settle near the middle. In his example, an item priced at $1,000 is worth $800 to you, so an opening near $600 is what lands at your target. He words it softly, as a figure he had been thinking of, with a question about whether they can work with it, so that it invites a counter and does not insult.
 Left out: The prices in his car story.
-Boundary: The two tactics are his teaching, which he gives by example. This tool adds a written opening line and a worked-out opening number on the prep sheet. It never invents a fact about the other side.
+Boundary: The two tactics are his teaching, which he gives by example. This tool asks for your own opening line and writes it on the prep sheet. Every number on the sheet is yours: the tool works none out. It never invents a fact about the other side.
 
 ## Card: harv-negotiation-2 (v1)
 Title: Negotiations, Tactics 9 and 10

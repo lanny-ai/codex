@@ -76,6 +76,7 @@
   }
  ],
  "later": [],
+ "later_es": [],
  "credits": [
   {
    "id": "bt-plan-in-advance",
@@ -115,6 +116,17 @@
  ],
  "next": "The Zero-Based Audit when the list was too long for one day; My Year Plan when there is no goal behind the task",
  "deeper": "One-Day MBA audio program",
+ "money": false,
+ "ask": [
+  "list",
+  "sort_ok",
+  "one_task",
+  "size",
+  "block",
+  "next_action.done_when",
+  "obstacle",
+  "if_then"
+ ],
  "answers": {
   "list": [
    "Write the estimate for Mrs. Alvarez's kitchen",

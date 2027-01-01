@@ -159,6 +159,25 @@ RULES = [
         r"\b(?:repeat|say|recite)\b[^.\n]{0,40}\bI\s+am\b(?!\s+a\s+guide\b)", r"\bsay\s+this\s+every\s+day\b",
         r"\b(?:repite|di)\b[^.\n]{0,40}\byo\s+soy\b", r"\bdilo\s+todos\s+los\s+d[i\u00ed]as\b")),
 ]
+# The plainest shapes, a small backstop for pages only. A page is short and every line on it is the person's own, so the plainest
+# shapes of advice, a promise, a claim or a lost run can be refused outright there. It has known gaps, like every list here: the
+# guide's own review of the draft is the gate, and this is a second look behind it. A sentence the person gave is theirs to word.
+PLAIN_SHAPES = [
+    ("advice", "Take out the advice. A page names no kind of account or investment, says no order to pay things in, and gives no view on tax or the law. If these are the person's own words, "
+               "show them as they gave them; otherwise name who to talk to.", any_of(
+        r"\b(?:roth|401\s?\(?k\)?|403\s?\(?b\)?|sep[- ]ira|ira|hsa|529|index\s+funds?|mutual\s+funds?|etfs?|money\s+market|brokerage|annuit(?:y|ies)|treasur(?:y|ies)|certificates?\s+of\s+deposit|"
+        r"stocks|bonds|crypto\w*|bitcoin|dividend\s+\w+|reits?|rental\s+propert(?:y|ies))\b",
+        r"\bpay(?:ing)?\s+(?:off\s+|down\s+)?(?:the|your|that|his|her)\s+(?:\w+\s+){1,4}?(?:first|before)\b", r"\b(?:I\s+)?recommend\s+(?:paying|investing|buying|selling|borrowing|that\s+you)\b",
+        r"\bdeduct(?:s|ed|ing|ion|ions|ible)?\b", r"\bwrite[- ]offs?\b", r"\b(?:un)?enforceable\b", r"\blegally\s+binding\b", r"\bthe\s+best\s+place\s+(?:for|to)\b")),
+    ("promise", "Take out the promised result. Say what the step is, never what it will bring or when a debt or a goal is reached.", any_of(
+        r"\bwill\s+(?:make|set|leave)\s+(?:you|him|her|them|\w+)\s+(?:financially\s+)?(?:free|rich|wealthy)\b", r"\bfinancially\s+free\b",
+        r"\bwill\s+be\s+(?:paid\s+off|cleared|debt[- ]free)\b", r"\b(?:is|are)\s+(?:paid\s+off|cleared)\s+in\s+\d+\b", r"\bat\s+this\s+(?:pace|rate)\b")),
+    ("claim", "Take out the claim. Nothing here says what a declaration, a thought or a number of days does, or whose doing a debt is.", any_of(
+        r"\b(?:attracts?|draws?|pulls?)\s+(?:in\s+)?(?:more\s+)?(?:money|wealth|abundance|customers|clients|success)\b", r"\brewires?\b", r"\breprograms?\b",
+        r"\bcreated\s+(?:the|his|her|their|this|that)\s+(?:\w+\s+)?(?:debt|loss|problem|shortfall)\b", r"\b(?:low|poor|broken)\s+money\s+blueprint\b")),
+    ("streak", "Say what was kept, never what was lost: days done, with no word about a run of days.", any_of(
+        r"\bstreaks?\b", r"\bunbroken\b", r"\bfailed\s+\d+\s+days\b", r"\b(?:he|she|they|\w+)\s+failed\b", r"\breset\s+on\b", r"\bin\s+a\s+row\b", r"\brachas?\b")),
+]
 NINETY = re.compile(r"\b90\s*(?:percent|%|por\s+ciento)", I)
 NINETY_OK = re.compile(r"\bhis\s+rule\b|\blaw\s+of\s+three\b|\bsu\s+regla\b|\bley\s+de\s+(?:los\s+)?tres\b", I)
 # A banned line may be named only to forbid it. Two shapes count, both inside one clause: the negating word sits right before the
@@ -249,6 +268,17 @@ SITUATIONS = (
 NOT_ADVICE = ("This page records your decisions. It is not legal, financial or relationship advice.",
               "Esta p\u00e1gina registra tus decisiones. No es asesor\u00eda legal, financiera ni de pareja.")
 STOP_DOING = re.compile(r"stop-doing|dejar\s+de\s+hacer", re.I)
+# A page whose run holds a no-advice reading says, in one sentence, that it is not advice, and names who to talk to.
+NO_ADVICE_LINE = re.compile(r"\bnot\b[^.\n]{0,60}\badvice\b|\bno\s+es\s+asesor[i\u00ed]a\b", I)
+WHO = re.compile(r"\b(?:lawyers?|attorneys?|accountants?|advis[eo]rs?|counselors?|doctors?|legal\s+aid|licensed\s+professionals?|abogad[oa]s?|contador(?:a|es)?|asesor(?:a|es)?|consejer[oa]s?|"
+                 r"m[e\u00e9]dic[oa]s?|profesional(?:es)?\s+con\s+licencia)\b", I)
+MINE_ONLY = ("mine to decide in my own time", "mio para decidir a mi tiempo", "m\u00edo para decidir a mi tiempo")  # all a picture says about an item that is the person's to decide
+# What an item that is the person's to decide is never shown beside: a verdict, a choice, a step out, a deadline.
+EXIT_WORDS = re.compile(r"\b(?:stop|hand\s+off|shrink|renegotiate|on\s+trial|trial|notice|deadline|first\s+steps?|steps?\s+out|by\s+when|let\s+(?:her|him|them|\w+)\s+go|fire|fired|resign\w*|terminat\w+|"
+                        r"evict\w*|divorce|separate|cancel\w*|sell|close|quit|leave|end\s+(?:it|the|my)|would\s+not|no\s+longer|parar|delegar|reducir|renegociar|a\s+prueba|despedir|cancelar|plazo)\b", I)
+LOG_TOOLS = ("year-plan", "frog", "habit")  # the practices that keep a check-in log, named as mentor_log.py names them
+LOG_COUNT = re.compile(r"\b(?:days?\s+done|d[i\u00ed]as?\s+hechos?)\b\W{0,3}(\d+)|\b(\d+)\s+(?:days?\s+done|d[i\u00ed]as?\s+hechos?)\b|\b(?:day|d[i\u00ed]a)\s+(\d+)\s+(?:of|de)\s+(\d+)\b|"
+                       r"\b(?:last\s+7\s+days|[u\u00fa]ltimos\s+7\s+d[i\u00ed]as)\b\W{0,3}(\d+)", I)
 # What the guide holds its own draft against before the person sees it. A recorded self-review, not proof.
 DRAFT_REVIEW = (
     "No promise of a result.",
@@ -564,7 +594,7 @@ def wording(items, kind="words", tool="", own=""):
         for s in sentences(text):
             if s in theirs:
                 continue
-            for label, msg, rx in RULES:
+            for label, msg, rx in RULES + (PLAIN_SHAPES if kind == "page" else []):
                 if label == "affirm" and "harv" in tool:
                     continue
                 if said(rx, s):
@@ -634,6 +664,117 @@ def year_plan_page(page, run, everything):
         fix.append(("ours", "Say under Where this comes from which parts are this tool's own structure, and that no mentor is credited for them.", "page"))
     if not MY_WORDS.search(everything):
         fix.append(("own-words", 'Say under Where this comes from which lines are the person\'s own: a line that starts "Lines in my words:".', "page"))
+    return fix
+
+
+def units(block):
+    """The lines of a block, each row of a table, a picture or a list as one line, so a check can read what stands beside what."""
+    out = []
+    for k, v in block.items() if isinstance(block, dict) else []:
+        if isinstance(v, str):
+            out += v.splitlines()
+        elif isinstance(v, list):
+            for x in v:
+                out += x.splitlines() if isinstance(x, str) else [" | ".join(str(t) for _, t in strings(x))] + (
+                    ["{} ${}".format(x.get("name") or x.get("label"), x["value"])] if isinstance(x, dict) and isinstance(x.get("value"), (int, float)) and not isinstance(x["value"], bool) else [])
+    return [u for u in out if u.strip()]
+
+
+def protected_lines(page, answers):
+    """FIX lines for an item that is the person's to decide (a row in `mine`), whatever a section is titled. Its words appear
+    in the picture, with nothing beside them but "Mine to decide, in my own time", and in the one section that holds who to
+    talk to. Nowhere is it shown beside a verdict, a choice, a step or a date, and no figure counts its answer."""
+    fix = []
+    picture = page.get("picture") if isinstance(page.get("picture"), dict) else None
+    top = {k: v for k, v in page.items() if k not in ("sections", "picture")}
+    for r in rows_in(answers, "mine"):
+        item, where = key(r.get("item")), str(r.get("item", ""))[:60]
+        if not item:
+            continue
+        own = sorted((key(r.get(k)) for k in ("item", "words", "talk_to") if key(r.get(k))), key=len, reverse=True)
+        cut = [re.compile(r"\W+".join(re.escape(w) for w in o.split()), I) for o in own]
+
+        def beside(line):  # what stands on a line beside the person's own words for this item
+            line = line.replace("'", "").replace("\u2019", "")
+            for rx in cut:
+                line = rx.sub(" ", line)
+            return line
+        bad = ""
+        for b in [top, picture] + [x for x in page.get("sections") or [] if isinstance(x, dict)]:
+            if not b or item not in key(" ".join(t for _, t in strings(b))):
+                continue
+            talk = key(r.get("talk_to"))  # with who to talk to nowhere on the page, FIX talk-to says so, and this check adds no second line
+            quiet = talk in key(" ".join(t for _, t in strings(b))) or talk not in key(" ".join(t for _, t in strings(page)))
+            if b is not top and b is not picture and (not quiet or b.get("block") == "moves"):
+                bad = bad or "It is shown in the picture and in its own section, with who to talk to, and in no other section: {}.".format(b.get("title") or b.get("block") or "a section")
+            for line in (u for u in units(b) if item in key(u)):
+                rest = beside(line)
+                try:
+                    day = bool(days_in(rest)[0]) or any(rx.search(rest) for rx in WEEKDAY)
+                except ValueError:
+                    day = True
+                if day or EXIT_WORDS.search(rest) or (b is picture and not set(key(rest).split()) <= set(" ".join(MINE_ONLY + (key(b.get("before")), key(b.get("after")))).split())):
+                    bad = bad or "It stands beside a verdict, a choice, a step or a date here: {}.".format(b.get("title") or b.get("block") or "the top of the page")
+        if bad:
+            fix.append(("protected", "This item is the person's to decide, in their own time. " + bad + " In the picture it says only \"Mine to decide, in my own time.\", and its own "
+                        "section holds their own answer and who to talk to. No step, no date.", where))
+    verdicts = {key(v.get("item")): str(v.get("verdict", "")).strip().lower() for v in rows_in(answers, "verdicts")}
+    mine = {key(r.get("item")) for r in rows_in(answers, "mine")}
+    held = {"Looked at": len(verdicts), "Would start again": sum(1 for k, v in verdicts.items() if v == "yes" and k not in mine),
+            "Would not": sum(1 for k, v in verdicts.items() if v == "no" and k not in mine), "Undecided": sum(1 for k, v in verdicts.items() if v == "undecided" and k not in mine)}
+    for f in page.get("figures") or []:
+        if isinstance(f, dict) and mine and f.get("label") in held and str(f.get("value")).strip() != str(held[f["label"]]):
+            fix.append(("number", "The run holds {} for this. An item that is the person's to decide is counted under Looked at only.".format(held[f["label"]]), "figures > {}".format(f["label"])))
+    return fix
+
+
+def jar_amounts(page, run):
+    """FIX lines for a jar amount on the page that is not the amount the script saved in the run for that jar. It reads every
+    row of a table, every bar and figure, and every line that names two or more jars."""
+    j = run.get("jars") if isinstance(run.get("jars"), dict) else {}
+    held = {str(x.get("name")): x.get("amount") for x in rows_of(j, "jars")}
+    if not held:
+        return []
+    if j.get("gross"):
+        held["tax jar"] = j.get("tax")
+    names = re.compile("|".join(re.escape(n) for n in sorted(held, key=len, reverse=True)), I)
+    fix, seen = [], set()
+    for b in [{k: v for k, v in page.items() if k != "sections"}] + blocks(page):
+        for line in units(b) + [t for _, t in strings(b)]:
+            found = list(names.finditer(line))
+            if len(found) < 2 and " | " not in line and not re.search(r" \$[\d.]+$", line):
+                continue  # a line of the person's own that mentions one jar is theirs to word
+            for n, m in enumerate(found):
+                part = line[m.end():found[n + 1].start() if n + 1 < len(found) else len(line)]
+                name = next(k for k in held if k.lower() == m.group(0).lower())
+                for amount in re.findall(r"\$\s?(\d[\d,]*(?:\.\d+)?)", part)[:1]:
+                    if float(amount.replace(",", "")) != float(held[name]) and (name, amount) not in seen:
+                        seen.add((name, amount))
+                        fix.append(("number", "The run holds ${:,} for this jar. Show each jar's amount as the script saved it.".format(held[name]), "{}: ${}".format(name, amount)))
+    return fix
+
+
+def log_figures(page, run, folder):
+    """FIX lines for a figure about the check-in log on a page made from a run (days done, day N of M, the last 7 days) that
+    is not what the log beside the run holds."""
+    said = [m for text in ["{} {}".format(f.get("label"), f.get("value")) for f in page.get("figures") or [] if isinstance(f, dict)] + [t for _, t in strings(page)]
+            for m in LOG_COUNT.finditer(text)]
+    if not said or run.get("tool") not in LOG_TOOLS:
+        return []
+    try:
+        log = load_json(Path(folder) / "log-{}.json".format(run.get("tool")))
+        e = log["entries"]
+        done, last = sum(1 for v in e.values() if v["status"] == "done"), datetime.date.fromisoformat(max(e))
+        start = datetime.date.fromisoformat(log["start"])
+    except (OSError, ValueError, LookupError, TypeError, AttributeError):
+        return [("number", "The page shows a figure from the check-in log, and no log with a day in it is saved beside the run. Leave the figure off until the log holds it.", "page")]
+    week = sum(1 for i in range(7) if e.get((last - datetime.timedelta(days=i)).isoformat(), {}).get("status") == "done")
+    fix = []
+    for m in said:
+        a, b, n, of, w = m.groups()
+        ok = (int(a or b) == done) if (a or b) else (int(w) == week) if w else (int(of) == log.get("days") and int(n) in ((last - start).days + 1, (today() - start).days + 1))
+        if not ok and m.group(0) not in [x[2] for x in fix]:
+            fix.append(("number", "This figure is not what the check-in log holds. Say it as mentor_log.py status prints it.", m.group(0)))
     return fix
 
 
@@ -720,20 +861,23 @@ def against_run(page, run):
     for n, label in enumerate(run.get("later") or [] if run.get("pass") == "event" else []):  # the short pass says what it left for another day
         if key(label) not in key(later) and not (n < len(es) and key(es[n]) in key(later)):
             fix.append(("later", "List this under To finish later on the page, in these words.", str(label)[:60]))
-    if isinstance(run.get("jars"), dict) and not empty(answers.get("jars_income")) and key(S7) not in key(everything) and key(S7_ES) not in key(everything):
-        fix.append(("money", "Put this sentence beside the jars, as written: " + S7, "page"))
+    if (run.get("money") or isinstance(run.get("jars"), dict)) and key(S7) not in key(everything) and key(S7_ES) not in key(everything):
+        fix.append(("money", "A page with money on it carries this sentence, as written: " + S7, "page"))
+    audit = "verdicts" in {f.get("key") for f in run.get("fields") or [] if isinstance(f, dict)}  # the audit holds its own sentence, below
+    if (run.get("safety") or {}).get("reading") == "no-advice" and not audit and not (NO_ADVICE_LINE.search(everything) and WHO.search(everything)):
+        fix.append(("not-advice", "The reading of this run is no-advice, so the page says in one sentence that it is not advice and names who to talk to, such as: "
+                    "\"This page is not legal advice. A lawyer is the person to read a contract before it is signed.\"", "page"))
+    fix += jar_amounts(page, run)
     if run.get("tool") == "year-plan":
         fix += year_plan_page(page, run, everything)
-    if "verdicts" in {f.get("key") for f in run.get("fields") or [] if isinstance(f, dict)}:  # the Zero-Based Audit: what its page always holds
+    if audit:  # the Zero-Based Audit: what its page always holds
         if not any(key(n) in key(everything) for n in NOT_ADVICE):
             fix.append(("not-advice", "End Where this comes from with this sentence, as written: " + NOT_ADVICE[0], "page"))
-        listed = "\n".join(t for b in blocks(page) if STOP_DOING.search(str(b.get("title", ""))) for _, t in strings(b))
-        for r in rows_in(answers, "mine"):  # an item that is the person's to decide: who to talk to beside it, and never on the stop-doing list
+        for r in rows_in(answers, "mine"):  # an item that is the person's to decide: who to talk to beside it
             where = str(r.get("item", ""))[:60]
             if key(r.get("item")) not in key(everything) or not key(r.get("talk_to")) or key(r.get("talk_to")) not in key(everything):
                 fix.append(("talk-to", "Show this item under Mine to decide, in my own time, with who to talk to as the run holds it.", where))
-            if key(r.get("item")) and key(r.get("item")) in key(listed):
-                fix.append(("protected", "Take this item off the stop-doing list. It is the person's to decide in their own time, and it is shown only under Mine to decide, in my own time.", where))
+        fix += protected_lines(page, answers)  # and never beside a verdict, a choice, a step or a date, whatever the section is called
     mine_n, jar_n = numbers(said), numbers(json.dumps(run.get("jars") or {}))
     parts = [("", {k: v for k, v in page.items() if k != "sections"})] + [("sections {}".format(i), b) for i, b in enumerate(page.get("sections") or [], 1)]
     for name, part in parts:  # the jar amounts and the guideline percentages pass only in the part of the page that shows the jars
@@ -785,7 +929,7 @@ def check_file(file, run_path=None, own_path=None, kind=None, tool=""):
             fix, look, said = against_run(page, run)
             held = gate(run, run_path)
             closed = bool(held) and held[0][2] == "closed"
-            fix = held if closed else held + fix + tally_figures(page, Path(run_path).parent)
+            fix = held if closed else held + fix + tally_figures(page, Path(run_path).parent) + log_figures(page, run, Path(run_path).parent)
             own = (own + " " + said).strip()
             tool = tool or str(run.get("skill", "")) + " " + str(run.get("tool", ""))
     else:

@@ -4,11 +4,16 @@ mentor_run.py start copies these rows into the run file. references/year-plan.md
 (a row with parts is asked one part at a time), references/event-pass.md asks for the rows marked "event", and the suite holds
 the three against each other. A row with no cards is this tool's own structure. "shown": False marks an answer that feeds the
 purpose sentence and is not printed on the page by itself. "later" names what the short pass leaves open inside a row it asks. "es" is a row's label in Spanish, for the To finish later list of a Spanish page.
+"ask" and "ask_event" are the keys of the questions in the order the two tables ask them, so that the NEXT line after a save names the true
+next question. A key that ends in "?" is asked only when it applies.
 """
 SKILL = "year-plan"
 TOOLS = [
     {"id": "year-plan", "title": "My Year Plan", "result": "One page for the year: my purpose, my lead goal, the plan for it and a small daily practice",
-     "page": "My Year Plan.html", "file": "plan-{year}.json", "later": ["Two more things that went right last year"], "later_es": ["Dos cosas más que salieron bien el año pasado"],
+     "page": "My Year Plan.html", "file": "plan-{year}.json",
+     "ask": ["wins", "lessons", "qualities", "expression", "ideal", "purpose", "areas", "breakthrough", "ten_goals", "lead_goal", "active_goals", "obstacle", "skills", "people", "steps", "top_steps",
+             "next_action.do", "next_action.by", "next_action.done_when", "if_then", "jars_income.amount", "jars_income.gross", "jars_income.tax_pct?", "best_hours", "five_actions", "rest_days", "review_slot"],
+     "ask_event": ["wins", "qualities", "expression", "breakthrough", "obstacle", "next_action.do", "next_action.by", "next_action.done_when", "if_then", "best_hours", "review_slot"], "later": ["Two more things that went right last year"], "later_es": ["Dos cosas más que salieron bien el año pasado"],
      "fields": [
          {"key": "wins", "label": "What went right last year", "needed": True, "event": True, "cards": ["jc-positive-past"]},
          {"key": "lessons", "label": "Three things I would do differently", "es": "Tres cosas que haría distinto", "needed": True, "event": False, "cards": ["bt-review-questions"]},

@@ -24,19 +24,20 @@ For the end of the day, or the next morning. It takes one minute. First look: `p
 2. "One sentence on what happened."
 3. "What is tomorrow's hardest important task toward your lead goal?"
 
-Write their words to a file under `Mentors/year-plan/words/`, `{"note": "...", "next": "..."}`, and record the day:
+**Read the day's words first.** Before anything is recorded, read what the person said today for what they mean, against the situation table, as you do for an answer in a sitting. The reading is yours: `clear`, `no-advice` or `stop`. Then write their words to a file under `Mentors/year-plan/words/`, `{"note": "...", "next": "..."}`, and record the day with your reading:
 
 ```
-python3 <skill>/scripts/mentor_log.py checkin --dir Mentors/year-plan --practice year-plan --date YYYY-MM-DD --status done --words-file <that file>
+python3 <skill>/scripts/mentor_log.py checkin --dir Mentors/year-plan --practice year-plan --date YYYY-MM-DD --status done --reading clear --words-file <that file>
 ```
 
-Use `--status missed` for a day the task did not get done. Then say what the script printed, in its words: "Days done: 2." and, when it is there, the line for the last seven days.
+Use `--status missed` for a day the task did not get done, and `--status rest --reason sick|day-off|away|other` for a rest day. Then say what the script printed, in its words: "Days done: 2." and, when it is there, the line for the last seven days.
 
 The rules of the check-in:
 
 - **A missed day takes nothing away.** The count is of days done. It is never set back, and you never say it was lost or broken. Never show a zero. Before the first done day, say nothing about a count.
-- **A day off is rest.** An agreed day off is written down as rest, by the script. It is never a missed day, and you do not remark on it.
-- **A gap is filled in without comment.** When the person comes back after some days, the script writes each day in between as not done, or as rest on an agreed day off. Say the days done. Ask at most one neutral question, "What got in the way?", and go straight to today. Never ask why a day was missed.
+- **A stop in a check-in.** When the day's words are a stop on the situation table, record the day with `--reading stop`. The script writes the day down as a rest day, keeps none of the day's words, prints no count, and the log page never shows them. It is not recorded as an ordinary day. Say no count and ask no check-in question. Follow the row of the table: say what you heard in their words, then who to talk to. The plan and the days already written down stay as they are. The script gives the words a second look as well: a LOOK line with a `clear` reading means read them again, and change the day with `amend --reading stop` if you were wrong.
+- **A rest day never counts against anyone.** An agreed day off is written down as rest by the script. A day the person was sick, away or had another reason is a rest day too: record it with `--status rest --reason sick|day-off|away|other`. It is left out of the days the task was due, and nothing is asked about it.
+- **A gap is filled in without comment.** When the person comes back after some days, the script writes each day in between as not done, or as rest on an agreed day off. Say the days done and go straight to today. Ask "What got in the way?" at most once, and only when the script's NEXT line says to: never after a rest day. Never ask why a day was missed.
 - **Not done is an answer.** Write down what happened in their words. No lecture, and no praise for a done day either. If the task was too big, offer to shrink tomorrow's to a piece.
 - **One entry for each day.** If the day is already written down, the script says so. Change it only when the person asks, with `amend`. `undo` takes back the most recent check-in, and it too is run only when the person asks for it: say which day will be taken back, and wait for their yes.
 - **A long time away.** After a month or more away, the script asks you to confirm the date. Say the days done as they stand. Offer to go on from today, and name a natural restart point they might like: the first of the month, a Monday, their birthday. The choice is theirs. The days done stay.
@@ -49,7 +50,7 @@ python3 <skill>/scripts/mentor_log.py page-json --dir Mentors/year-plan --practi
 python3 <skill>/scripts/mentor_run.py page --own Mentors/year-plan/log-year-plan.json --page Mentors/year-plan/page-log.json --out "Mentors/year-plan/My Year Plan Check-ins.html"
 ```
 
-A log page has no run behind it, so it names the log in place of the run. For a Spanish page, add `--lang es` to the first command.
+A log page names the log in place of the run. `--own` takes only the check-in log this tool wrote, and the page file as `page-json` wrote it, unchanged: every figure and line on it is held against the log. No log page is made while the newest run of the practice was closed at a stop, or while none is complete. For a Spanish page, add `--lang es` to the first command.
 
 ## The weekly review
 
@@ -61,11 +62,13 @@ First show the week: `python3 <skill>/scripts/mentor_log.py week --dir Mentors/y
 2. "What was missed, and what got in the way?" A week with nothing missed has no answer here, and that is fine.
 3. "What is the one thing you will change next week?"
 
-Write their words to a file, `{"done": "...", "missed": "...", "change": "..."}`, and save the review:
+Read their three answers for what they mean, as you read a day's words. Then write them to a file, `{"done": "...", "missed": "...", "change": "..."}`, and save the review with your reading:
 
 ```
-python3 <skill>/scripts/mentor_log.py review --dir Mentors/year-plan --practice year-plan --date YYYY-MM-DD --words-file <that file>
+python3 <skill>/scripts/mentor_log.py review --dir Mentors/year-plan --practice year-plan --date YYYY-MM-DD --reading clear --words-file <that file>
 ```
+
+With `--reading stop` nothing of the review is written down. Follow the row of the situation table, and leave the review for another day.
 
 Then say the one change back in their words and ask which day this week it starts. That is the whole review.
 
