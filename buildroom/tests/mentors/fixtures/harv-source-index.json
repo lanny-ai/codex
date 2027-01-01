@@ -1,0 +1,463 @@
+{
+ "about": "Ids, versions, titles and credits of the earlier Harv Eker product's lessons and of its cards still in use. No card text.",
+ "lessons": [
+  {
+   "id": "direction",
+   "version": 3,
+   "title": "Get clear on my purpose",
+   "result": "Mission and vision statement",
+   "fields": [
+    "career_messages",
+    "approval_source",
+    "mission_statement",
+    "vision_snapshot",
+    "next_action"
+   ],
+   "cards": [
+    "harv-clearing-1",
+    "harv-mission-1",
+    "harv-vision-1"
+   ],
+   "next": "focus",
+   "deeper": "GRDWYL"
+  },
+  {
+   "id": "focus",
+   "version": 3,
+   "title": "Get unstuck",
+   "result": "Obstacle and action brief",
+   "fields": [
+    "obstacle",
+    "reframe",
+    "action",
+    "next_action"
+   ],
+   "cards": [
+    "harv-falseself-1",
+    "harv-mindfrick-1",
+    "harv-unconditional-1"
+   ],
+   "next": "habit",
+   "deeper": "SOIP"
+  },
+  {
+   "id": "blueprint",
+   "version": 1,
+   "title": "Audit my money blueprint",
+   "result": "Money blueprint audit and declarations",
+   "fields": [
+    "verbal_programming",
+    "modeling",
+    "specific_incidents",
+    "wealth_file_contrast",
+    "next_action"
+   ],
+   "cards": [
+    "harv-blueprint-1",
+    "harv-conditioning-1",
+    "harv-declarations-mm-1"
+   ],
+   "next": "jars",
+   "deeper": "the Millionaire Mind training"
+  },
+  {
+   "id": "jars",
+   "version": 1,
+   "title": "Set up my Six Jars",
+   "result": "Six Jars allocation plan",
+   "fields": [
+    "monthly_take_home",
+    "tax_set_aside",
+    "jar_accounts",
+    "percentage_adjustments",
+    "ltss_goals",
+    "next_action"
+   ],
+   "cards": [
+    "harv-jars-1",
+    "harv-jars-2",
+    "harv-jars-3"
+   ],
+   "next": "weekly",
+   "deeper": "the Wealth Builder jars series"
+  },
+  {
+   "id": "idea",
+   "version": 1,
+   "title": "Find a million-dollar idea",
+   "result": "Scored idea shortlist",
+   "fields": [
+    "field_you_love",
+    "problems_noticed",
+    "improvement_angles",
+    "timing_and_hunger",
+    "shortlist_scores",
+    "next_action"
+   ],
+   "cards": [
+    "harv-idea-1",
+    "harv-idea-2",
+    "harv-idea-3"
+   ],
+   "next": "offer",
+   "deeper": "MDBS"
+  },
+  {
+   "id": "offer",
+   "version": 3,
+   "title": "Build my offer",
+   "result": "Offer one-pager",
+   "fields": [
+    "who",
+    "problem_and_promise",
+    "front_end",
+    "back_end",
+    "price_logic",
+    "next_action"
+   ],
+   "cards": [
+    "harv-offer-1",
+    "harv-offer-2",
+    "harv-offer-3"
+   ],
+   "next": "marketing",
+   "deeper": "MDBS and SOMT"
+  },
+  {
+   "id": "marketing",
+   "version": 3,
+   "title": "Market my offer",
+   "result": "Campaign brief and first draft asset",
+   "fields": [
+    "offer_and_buyer",
+    "usp",
+    "medium",
+    "back_end",
+    "draft_asset",
+    "next_action"
+   ],
+   "cards": [
+    "harv-marketing-1",
+    "harv-marketing-2",
+    "harv-marketing-3"
+   ],
+   "next": "workshop",
+   "deeper": "TWM"
+  },
+  {
+   "id": "negotiation",
+   "version": 3,
+   "title": "Prepare a negotiation",
+   "result": "Negotiation prep sheet",
+   "fields": [
+    "situation",
+    "objective_and_chips",
+    "walk_away",
+    "chosen_tactics",
+    "next_action"
+   ],
+   "cards": [
+    "harv-negotiation-1",
+    "harv-negotiation-2",
+    "harv-negotiation-3"
+   ],
+   "next": "weekly",
+   "deeper": "the Negotiations series and MDBS"
+  },
+  {
+   "id": "workshop",
+   "version": 1,
+   "title": "Design a workshop or training",
+   "result": "Workshop outline and monetization plan",
+   "fields": [
+    "topic",
+    "audience_and_format",
+    "opening",
+    "monetization",
+    "next_action"
+   ],
+   "cards": [
+    "harv-workshop-1",
+    "harv-workshop-2",
+    "harv-workshop-3"
+   ],
+   "next": "marketing",
+   "deeper": "SOMT"
+  },
+  {
+   "id": "leadership",
+   "version": 1,
+   "title": "Lead and communicate",
+   "result": "Leadership commitment and talk outline",
+   "fields": [
+    "objective",
+    "accountability_gap",
+    "pending_decision",
+    "talk_main_point",
+    "talk_outline",
+    "next_action"
+   ],
+   "cards": [
+    "harv-leadership-1",
+    "harv-leadership-2",
+    "harv-leadership-3"
+   ],
+   "next": "weekly",
+   "deeper": "SUAL"
+  },
+  {
+   "id": "weekly",
+   "version": 3,
+   "title": "Weekly wealth review",
+   "result": "Weekly wealth scorecard",
+   "fields": [
+    "jar_deposits",
+    "declarations_done",
+    "actions_kept",
+    "actions_missed",
+    "next_week_commitment",
+    "next_action"
+   ],
+   "cards": [
+    "harv-jars-1",
+    "harv-declarations-1",
+    "harv-accountability-1"
+   ],
+   "next": "habit",
+   "deeper": "SOIP"
+  },
+  {
+   "id": "habit",
+   "version": 1,
+   "title": "30-day wealth habit",
+   "result": "30-day wealth habit plan and check-in log",
+   "fields": [
+    "daily_practice",
+    "trigger_time",
+    "start_date",
+    "fallback_rule",
+    "checkin_log",
+    "next_action"
+   ],
+   "cards": [
+    "harv-habit-1",
+    "harv-declarations-2",
+    "harv-action-1"
+   ],
+   "next": "weekly",
+   "deeper": "SOIP and the jars series"
+  }
+ ],
+ "cards": [
+  {
+   "id": "harv-clearing-1",
+   "version": 1,
+   "title": "GRDWYL, Module 1 Lesson 3",
+   "attribution": "T. Harv Eker, GRDWYL course"
+  },
+  {
+   "id": "harv-mission-1",
+   "version": 1,
+   "title": "GRDWYL, Module 4 Lesson 3",
+   "attribution": "T. Harv Eker, GRDWYL course"
+  },
+  {
+   "id": "harv-vision-1",
+   "version": 1,
+   "title": "GRDWYL, Module 5 Lesson 1",
+   "attribution": "T. Harv Eker, GRDWYL course"
+  },
+  {
+   "id": "harv-falseself-1",
+   "version": 1,
+   "title": "SOIP, Module 1 Lesson 3",
+   "attribution": "T. Harv Eker, SOIP course"
+  },
+  {
+   "id": "harv-mindfrick-1",
+   "version": 1,
+   "title": "SOIP, Module 3 Lesson 1",
+   "attribution": "T. Harv Eker, SOIP course"
+  },
+  {
+   "id": "harv-unconditional-1",
+   "version": 1,
+   "title": "SOIP, Module 2 Lesson 4",
+   "attribution": "T. Harv Eker, SOIP course"
+  },
+  {
+   "id": "harv-blueprint-1",
+   "version": 1,
+   "title": "T. Harv Eker at NAC Sydney 2011 (money blueprint segment)",
+   "attribution": "T. Harv Eker, NAC 2011 course"
+  },
+  {
+   "id": "harv-conditioning-1",
+   "version": 1,
+   "title": "MMC Clip 31, Change Programming and Conditioning",
+   "attribution": "T. Harv Eker, MMC course"
+  },
+  {
+   "id": "harv-declarations-mm-1",
+   "version": 1,
+   "title": "Multi-Millionaire Mind Training, October 2025 (declaration segments)",
+   "attribution": "T. Harv Eker, Multi-Millionaire Mind Training course"
+  },
+  {
+   "id": "harv-jars-1",
+   "version": 1,
+   "title": "Wealth Builder, Intro to the Jars (Video 1)",
+   "attribution": "T. Harv Eker, Wealth Builder course"
+  },
+  {
+   "id": "harv-jars-2",
+   "version": 1,
+   "title": "Wealth Builder, Financial Freedom Account (FFA) Jar",
+   "attribution": "T. Harv Eker, Wealth Builder course"
+  },
+  {
+   "id": "harv-jars-3",
+   "version": 1,
+   "title": "Wealth Builder, Give Jar",
+   "attribution": "T. Harv Eker, Wealth Builder course"
+  },
+  {
+   "id": "harv-idea-1",
+   "version": 1,
+   "title": "MDBS, Module 4 Lesson 1",
+   "attribution": "T. Harv Eker, MDBS course"
+  },
+  {
+   "id": "harv-idea-2",
+   "version": 1,
+   "title": "MDBS, Module 4 Lesson 2",
+   "attribution": "T. Harv Eker, MDBS course"
+  },
+  {
+   "id": "harv-idea-3",
+   "version": 1,
+   "title": "MDBS, Module 4 Lesson 3",
+   "attribution": "T. Harv Eker, MDBS course"
+  },
+  {
+   "id": "harv-offer-1",
+   "version": 1,
+   "title": "MDBS, Module 3 Lesson 6",
+   "attribution": "T. Harv Eker, MDBS course"
+  },
+  {
+   "id": "harv-offer-2",
+   "version": 1,
+   "title": "SOMT, Module 5 Video 1.1",
+   "attribution": "T. Harv Eker, SOMT course"
+  },
+  {
+   "id": "harv-offer-3",
+   "version": 1,
+   "title": "MDBS, Module 1 Lesson 5",
+   "attribution": "T. Harv Eker, MDBS course"
+  },
+  {
+   "id": "harv-marketing-1",
+   "version": 1,
+   "title": "TWM, Module 2 Lesson 2",
+   "attribution": "T. Harv Eker, TWM course"
+  },
+  {
+   "id": "harv-marketing-2",
+   "version": 1,
+   "title": "TWM, Module 3 Lesson 1",
+   "attribution": "T. Harv Eker, TWM course"
+  },
+  {
+   "id": "harv-marketing-3",
+   "version": 1,
+   "title": "TWM, Module 5 Lesson 1",
+   "attribution": "T. Harv Eker, TWM course"
+  },
+  {
+   "id": "harv-negotiation-1",
+   "version": 1,
+   "title": "Negotiations, Tactics 4 and 5",
+   "attribution": "T. Harv Eker, Negotiations course"
+  },
+  {
+   "id": "harv-negotiation-2",
+   "version": 1,
+   "title": "Negotiations, Tactics 9 and 10",
+   "attribution": "T. Harv Eker, Negotiations course"
+  },
+  {
+   "id": "harv-negotiation-3",
+   "version": 1,
+   "title": "Negotiations, Tactics 6, 7 and 8",
+   "attribution": "T. Harv Eker, Negotiations course"
+  },
+  {
+   "id": "harv-workshop-1",
+   "version": 1,
+   "title": "SOMT, Module 2 Lesson 1",
+   "attribution": "T. Harv Eker, SOMT course"
+  },
+  {
+   "id": "harv-workshop-2",
+   "version": 1,
+   "title": "SOMT, Module 3 Lesson 2",
+   "attribution": "T. Harv Eker, SOMT course"
+  },
+  {
+   "id": "harv-workshop-3",
+   "version": 1,
+   "title": "SOMT, Module 7 Lesson 6",
+   "attribution": "T. Harv Eker, SOMT course"
+  },
+  {
+   "id": "harv-leadership-1",
+   "version": 1,
+   "title": "SUAL, Module 1 Lesson 1",
+   "attribution": "T. Harv Eker, SUAL course"
+  },
+  {
+   "id": "harv-leadership-2",
+   "version": 1,
+   "title": "SUAL, Module 3 Lesson 1",
+   "attribution": "T. Harv Eker, SUAL course"
+  },
+  {
+   "id": "harv-leadership-3",
+   "version": 1,
+   "title": "SUAL, Module 2 Lesson 1",
+   "attribution": "T. Harv Eker, SUAL course"
+  },
+  {
+   "id": "harv-declarations-1",
+   "version": 1,
+   "title": "Tough Love, Clip 003 (May 2014), creating your own declaration",
+   "attribution": "T. Harv Eker, Tough Love course"
+  },
+  {
+   "id": "harv-accountability-1",
+   "version": 1,
+   "title": "SOIP, Module 5 Lesson 3",
+   "attribution": "T. Harv Eker, SOIP course"
+  },
+  {
+   "id": "harv-habit-1",
+   "version": 1,
+   "title": "Wealth Wisdom Bootcamp, Clip 25, The Habit of Managing Money",
+   "attribution": "T. Harv Eker, WWB course"
+  },
+  {
+   "id": "harv-declarations-2",
+   "version": 1,
+   "title": "MDBS Web Class, How declarations work",
+   "attribution": "T. Harv Eker, MDBS course"
+  },
+  {
+   "id": "harv-action-1",
+   "version": 1,
+   "title": "SOIP, Module 2 Lesson 3",
+   "attribution": "T. Harv Eker, SOIP course"
+  }
+ ]
+}

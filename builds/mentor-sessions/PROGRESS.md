@@ -207,3 +207,57 @@ Read the last three rows before the first nine. The patterns were changed to mee
 **Verified.** `tests/mentors` 335/335 in about 45 seconds (37 new checks). `tests/commandday` 1107/1107, `look` 96/96, `brand` 115/115, `update` 54/54, `cleanup` 39/39. The quick trio: `sync-look.py --check` exit 0, `build-brand.py --check` no leaks, `tests/studio --quick` passes. `sync_mentors.py --check` and `--check --skills` on the staging folder exit 0. All four worked examples were rebuilt through the skill's own keeper (reading, draft review, yes) and pass the run check, the page text check and the page build.
 
 **Deferred.** A live conversation with a model is still untested; whether a guide records a true reading can only be judged from the text. That belongs in the next test pass.
+
+## 2027-01-01: Milestone 4, Harv Eker port: cards and workflows
+
+**Job.** Milestone 4 of PLAN.md: the 35 T. Harv Eker lesson cards and the twelve lessons in Build Room form, with the test that holds them against the source. No `SKILL.md` yet; the skill is Milestone 5.
+
+**Built.**
+
+- `buildroom/shared/mentors/cards/harv-eker.md`: 35 cards. Each keeps the source's id, version and credit. `Title` is the source's lesson label with the spaced hyphen written as a comma. `Source` is the source's credit followed by the part ("T. Harv Eker, SOIP course, Module 2 Lesson 3"). `Kind` is "course transcript paraphrase, not a quotation". `Quality` is `transcript-only`, with the plan's note. `Boundary` is the source's boundary note, addressed to "you", with a sentence added where the tool needs a guard.
+- `stage/skills/buildroom-harv-eker/references/workflows.md` (the list of twelve, when to offer which, the four lines a page is judged by) and twelve `cards-<id>.md`. Each holds what is his and what is the tool's, the steps text, a "Keep to this" list, the question table with an example answer for every question, the next lesson, the course it draws on, and its three cards between the markers.
+- `stage/skills/buildroom-harv-eker/scripts/mentor_defs.py`: the twelve lessons as data (id, version, title, result, page, fields, cards, next, the course named) and the 35 credit lines. The kit's scripts and `mentor-rules.md` were copied in by `sync_mentors.py`.
+- `sync_mentors.py`: the twelve `CARD_FILES` rows for this skill.
+- `tests/mentors/make_fixtures.py --harv DIR` and `tests/mentors/fixtures/harv-source-index.json` (ids, versions, titles, credits, field keys, card ids, next, result names, the course named; no card text). The private folder is named only on the command line.
+- `tests/mentors/harv_checks.py`, called from `run_tests.py`: 27 new checks.
+
+**How the cards were changed on the way in (each is on the card, under `Left out` or `Boundary`).**
+
+- No card says what a declaration does. His account of why it works (energy, a vibration in the body) is left out on three cards, and each says "This tool makes no claim about what a declaration does."
+- Claims dropped, practice kept: what the habit practice signals beyond the person (`harv-habit-1`), that money follows a way of thinking (`harv-blueprint-1`), that support appears once a person commits (`harv-unconditional-1`), that people teach others how to treat them (`harv-accountability-1`), his line on investing (`harv-idea-2`), the accountants' line about profit (`harv-offer-3`).
+- His income and wealth stories are out: how fast his store made him wealthy and what a competitor earned (`harv-idea-1`), the totals of the two speakers (`harv-offer-3`), the car prices (`harv-negotiation-1`), the pen prices (`harv-negotiation-3`), the advertisement price (`harv-marketing-1`), the share price example and the list of investment products (`harv-jars-2`).
+- Figures kept, each on a line that says "his example": the tax jar arithmetic (`harv-jars-1`), the ladder of price points (`harv-offer-1`), the opening number (`harv-negotiation-1`), and ten dollars as an amount to start with (`harv-habit-1`, in words).
+- Guards added to boundaries: the tax jar share is not tax advice; choosing investments is a question for a licensed professional; a score or a price ladder forecasts nothing; the accountability question is never asked about a harm done to the person; acting in spite of fear never means ignoring a danger or a health need; the tool never invents a fact about the other side and writes no line that is not true; a reflective exercise is not care from a licensed professional.
+- The unidentified-instructor distinction: all 35 cards in use are credited to T. Harv Eker by the source. The one lesson whose speaker the source could not identify is among the seven retired cards and was not ported, and neither was the earlier product's own teaching. The card file says so at its top. The suite asserts that no retired id is in `shared/mentors` or the skill.
+- His coined word is on one card, once, in quotation marks, as his word.
+
+**Decisions and deviations from PLAN.md (the plan's intent is kept in each).**
+
+1. One thing in each turn. The source's field prompts often ask two or three things at once. The kit now says one question means one thing, so a compound field has `parts`, each asked in its own turn (`monthly_take_home.amount`, then `monthly_take_home.gross`). The field keys and their order are the source's, untouched; the parts live inside the answer. Each lesson ends, as every mentor tool does, with the next action in three turns, the question about what may get in the way, and the if-then line. Counts: 10 to 15 questions (negotiation is the longest at 15, because its source fields hold eleven separate things).
+2. `focus` has a field named `obstacle`, which is also the key every tool uses for "what may get in the way". In that lesson the field is the obstacle, so the extra question is not asked twice.
+3. `habit`, field `checkin_log`: kept in the field list so the keys match the source, marked not needed, and asked on each daily visit through `mentor_log.py` (practice `habit`), not in the first sitting. The lesson file has a second table for it. The source's count of consecutive days is gone; the file says days done are never taken away.
+4. `weekly`, field `actions_missed`: asked as "what did you do or not do that led to it?", as the plan says.
+5. `offer`, field `problem_and_promise`: the second part is asked as "What result do you commit to deliver?" and the file says the promise is something the person controls and delivers, never a result the customer is sure to get.
+6. A private-names rule and one of his terms. The suite's private scan (the owner's own list) refuses the phrase he uses for the yearly passive income figure at which a person is free. The scan was left as it is. The card describes the figure in plain words and says he gives it a name of its own; the blueprint lesson asks for "one statement of the yearly passive income figure at which they would call themselves free". The course provider's abbreviation is on no card, so nothing was dropped from the scan (decision 7 of Milestone 1 was not needed).
+7. The fixture stores titles with the comma already in place, because the suite's own scan refuses a spaced hyphen in any test file. It also stores the course each lesson draws on, so that field of the source is tested too.
+8. Acceptance check 4 (no dollar amount off a "his example" line) is applied to cards and to the text of the lesson files. The example-answer column of a question table is exempt: those amounts belong to a made-up business and each file says so.
+9. Brand names in his examples are described, not named (a pizza chain, "well-known companies built on one idea each"). The negotiator he credits for one idea, Herb Cohen, is named, because the credit is his.
+10. `mentor_defs.py` carries three keys the other skills do not: `version`, `next_id` and `deeper` as the course name. `next` is the next lesson's title. The run keeper ignores keys it does not know.
+11. "workflow" is written "lesson" in what a person reads; the file names the plan gives (`workflows.md`, `cards-<id>.md`) are kept.
+12. The cards stay close to the earlier product's paraphrase, by design (`GOAL.md` H1: the cards carry over). That paraphrase is the owner's own text, not the mentor's words. The transcripts themselves were not read for this milestone, so no card was compared with them.
+13. No checker rule was changed. The card checker refused "he says," before a clause (it reads as the start of spoken words); the cards say "in his view" or "his advice is".
+
+**Verified.**
+
+- Acceptance check 1: `mentor_cards.py check shared/mentors/cards/harv-eker.md` prints `35 card(s) read.`, nothing to fix or look at. On the skill folder: 35 cards, none missing, none unused.
+- Check 2: the suite's source-index checks pass (12 lessons, 35 cards, 36 references, `harv-jars-1` twice; ids, versions, titles, results, field keys, cards in order, next).
+- Check 3: the grep for the seven retired ids over `shared/mentors` and the staging folder finds nothing.
+- Check 4: the grep for the six banned wordings over the card file, the lesson files and `mentor_defs.py` finds nothing.
+- Check 5: every question has an example answer; every card has its five lines (asserted in the suite).
+- Check 6: `git status --short` in the source repository prints nothing.
+- `tests/mentors` 362/362 in about 45 seconds (27 new). `sync_mentors.py --check --skills` on the staging folder exit 0. Every lesson file passes `mentor_text.py check --kind skill`. The quick trio: `sync-look.py --check` exit 0, `build-brand.py --check` no leaks, `tests/studio --quick` 43/43. Extra: `tests/studio --only=mentors` 48/48, so the new card checks also pass on the second brand's output.
+- By hand: `mentor_run.py start` on each of the twelve lessons writes a run file with the source's fields (also in the suite).
+
+**Deferred.** `SKILL.md`, `harv-rules.md`, `source-credit.md`, the three worked examples and the habit check-in run are Milestone 5. Pages for the twelve results are Milestones 5 and 8.
+
+**For the owner's list (Milestone 9).** All 35 cards are `transcript-only`: the audio was never checked. The course names are abbreviations as the source gives them; the full names were not confirmed. Written permission from the course provider before this repository is merged is still the open item `GOAL.md` records.

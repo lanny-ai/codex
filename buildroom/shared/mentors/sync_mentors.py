@@ -33,6 +33,20 @@ CARD_FILES = {
         "cards-reframe.md": ["jc-ero-formula", "jc-three-responses", "jc-day5-exercise", "jc-excuses-into-action"],
         "cards-asking.md": ["jc-how-to-ask", "jc-ask-exercise", "jc-next", "jc-before-after", "jc-feedback-1-to-10"],
     },
+    "buildroom-harv-eker": {  # one file for each of the twelve lessons, three cards each; harv-jars-1 is in two of them
+        "cards-direction.md": ["harv-clearing-1", "harv-mission-1", "harv-vision-1"],
+        "cards-focus.md": ["harv-falseself-1", "harv-mindfrick-1", "harv-unconditional-1"],
+        "cards-blueprint.md": ["harv-blueprint-1", "harv-conditioning-1", "harv-declarations-mm-1"],
+        "cards-jars.md": ["harv-jars-1", "harv-jars-2", "harv-jars-3"],
+        "cards-idea.md": ["harv-idea-1", "harv-idea-2", "harv-idea-3"],
+        "cards-offer.md": ["harv-offer-1", "harv-offer-2", "harv-offer-3"],
+        "cards-marketing.md": ["harv-marketing-1", "harv-marketing-2", "harv-marketing-3"],
+        "cards-negotiation.md": ["harv-negotiation-1", "harv-negotiation-2", "harv-negotiation-3"],
+        "cards-workshop.md": ["harv-workshop-1", "harv-workshop-2", "harv-workshop-3"],
+        "cards-leadership.md": ["harv-leadership-1", "harv-leadership-2", "harv-leadership-3"],
+        "cards-weekly.md": ["harv-jars-1", "harv-declarations-1", "harv-accountability-1"],
+        "cards-habit.md": ["harv-habit-1", "harv-declarations-2", "harv-action-1"],
+    },
 }
 
 

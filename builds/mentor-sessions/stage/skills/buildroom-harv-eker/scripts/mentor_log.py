@@ -1,0 +1,432 @@
+#!/usr/bin/env python3
+"""Mentor tools check-in log: one line a day for a daily practice, and a count of asks made.
+
+The rule: one entry for each date. Days done are counted, and a missed day never lowers the count. A day that was missed is
+written down plainly when the person comes back, and an agreed rest day is written down as rest. A day changes only when the
+person asks for it: amend changes one day, and undo takes back the most recent check-in.
+
+A wrong date cannot spoil the log. A check-in dated after today is refused. A date more than 31 days past the last entry is
+refused until it is confirmed, and then only the 31 days before it are filled in. Before a check-in fills in more than seven
+days the log as it was is copied to a backup file beside it (backup-log-P.json), and before an undo to a second one
+(undo-log-P.json), so one never writes over the other.
+
+Commands (DIR is the tool's folder, for example Mentors/year-plan):
+  python3 mentor_log.py init --dir DIR --practice P --start DATE [--rest sat,sun] [--skips 2]
+  python3 mentor_log.py checkin --dir DIR --practice P --date DATE --status done|missed [--words-file F] [--confirm-gap]
+        F is JSON: {"note": "what happened", "next": "tomorrow's hardest important task", "amount": "...", "declaration": "yes"}
+  python3 mentor_log.py amend --dir DIR --practice P --date DATE --status done|missed [--words-file F]
+        Words the file leaves out stay as they were.
+  python3 mentor_log.py undo --dir DIR --practice P
+  python3 mentor_log.py status --dir DIR [--practice P]
+  python3 mentor_log.py week --dir DIR [--practice P] [--ending DATE]
+  python3 mentor_log.py tally --dir DIR --id ID --result asked|yes|no|waiting --date DATE
+        ID is the ask's run and row: 2027-01-04-1 is row 1 of asks-2027-01-04.json, and 2027-01-04-2-1 is row 1 of the second
+        list made that day. The smaller ask of a row has its own id, the row's id with an s: 2027-01-04-1s.
+  python3 mentor_log.py page-json --dir DIR [--practice P] --out FILE --business "..." [--lang es]
+  python3 mentor_log.py version
+
+Output ends with exactly one NEXT line. Exit 0 when it worked, 1 when something must be fixed (a FIX line says what),
+2 when the command itself is wrong.
+"""
+import sys
+sys.dont_write_bytecode = True  # noqa: E402
+import datetime, json, os, re, shutil  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import mentor_text as mt  # noqa: E402
+
+VERSION = mt.VERSION
+DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+DONE, NOT_DONE, REST = "done", "not done", "rest"
+TITLES = {"year-plan": "My Year Plan", "frog": "Frog of the Day", "habit": "30-Day Wealth Habit"}
+ES = {"Days done": "D\u00edas hechos", "Last 7 days": "\u00daltimos 7 d\u00edas", "Check-in log": "Registro diario", "Date": "Fecha",
+      "What happened": "Qu\u00e9 pas\u00f3", "Note": "Nota", DONE: "hecho", NOT_DONE: "no hecho", REST: "descanso", "of": "de", "since": "desde",
+      "One line a day. A missed day takes nothing away.": "Una l\u00ednea al d\u00eda. Un d\u00eda sin hacer no quita nada.",
+      "Tomorrow": "Ma\u00f1ana", "Days written down": "D\u00edas anotados", "declaration": "declaraci\u00f3n", "yes": "s\u00ed", "{} Check-ins": "Registro diario de {}",
+      "{} done since {}.": "{} desde {}.", "The newest {} days are shown. The {} older days are in the log file on this computer.":
+      "Se muestran los {} d\u00edas m\u00e1s recientes. Los {} d\u00edas anteriores est\u00e1n en el archivo del registro, en esta computadora."}
+GAP = 31           # a check-in further than this past the last entry is confirmed first, and no more than this many days are filled in
+BACKUP_AFTER = 7   # a check-in that fills in more days than this keeps a copy of the log first
+WORDS = ("note", "next", "amount", "declaration")
+WORDS_MAX = 300    # characters in each of them, so a log page can always be built
+PRACTICE = re.compile(r"[a-z0-9][a-z0-9-]{0,39}$")
+SHOWN = 200        # days on the log page
+
+
+class Damaged(Exception):
+    """The log file is empty, cut short or not a check-in log."""
+
+
+def day(text):
+    try:
+        return datetime.date.fromisoformat(text)
+    except ValueError:
+        raise ValueError("{} is not a date. A date is written 2027-01-04".format(str(text)[:20])) from None
+
+
+def today():
+    """The computer's own date. The suite sets MENTOR_TODAY to stand in for it; no command takes a date for today."""
+    return day(os.environ["MENTOR_TODAY"]) if os.environ.get("MENTOR_TODAY") else datetime.date.today()
+
+
+def days(n, es=False):
+    """The count with its word, so one day never reads as 1 days."""
+    return "{} {}".format(n, ("d\u00eda" if es else "day") + ("" if n == 1 else "s"))
+
+
+def ignore_file(folder):
+    """One line, *, so nothing in the family folder is ever committed to a repository."""
+    home = folder.parent if folder.parent.name == "Mentors" else folder
+    home.mkdir(parents=True, exist_ok=True)
+    if not (home / ".gitignore").exists():
+        (home / ".gitignore").write_text("*\n", encoding="utf-8")
+
+
+def log_path(a):
+    folder = Path(a.dir)
+    if getattr(a, "practice", None):
+        return folder / "log-{}.json".format(a.practice)
+    found = sorted(folder.glob("log-*.json"))
+    return found[0] if len(found) == 1 else None
+
+
+def load(path):
+    """The log in the file. A file that cannot be read as a check-in log raises Damaged, so no command guesses at it."""
+    try:
+        log = json.loads(path.read_text(encoding="utf-8"))
+        day(log["start"])
+        good = (all(day(d) and v["status"] in (DONE, NOT_DONE, REST) for d, v in log["entries"].items())
+                and all(isinstance(v["result"], str) for v in log.setdefault("asks", {}).values()))
+    except (ValueError, LookupError, TypeError, AttributeError):
+        good = False
+    if not good:
+        raise Damaged(path)
+    return log
+
+
+def save(path, log):
+    """Written whole to a second file, then moved into place, so a crash never leaves half a log."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(log, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def backup(path):
+    """One copy of the log as it is now, beside it. The name does not start with log-, so it is never read as a log."""
+    copy = path.with_name("backup-" + path.name)
+    shutil.copyfile(path, copy)
+    return copy
+
+
+def fail(label, text, nxt):
+    print("FIX {}: {}".format(label, text))
+    print("NEXT: " + mt.tell(nxt))
+    return 1
+
+
+def run_length(entries):
+    """Done days in a row ending at the latest entry. A rest day does not end the run."""
+    n = 0
+    for d in sorted(entries, reverse=True):
+        if entries[d]["status"] == NOT_DONE:
+            break
+        n += entries[d]["status"] == DONE
+    return n
+
+
+def status_lines(log):
+    """What was kept, in plain words. Never a zero, never a word about a broken run."""
+    out, e = [], log.get("entries") or {}
+    done = sum(1 for v in e.values() if v["status"] == DONE)
+    if done:
+        last = day(max(e))
+        out.append("Days done: {}.".format(done))
+        week = [e.get((last - datetime.timedelta(days=i)).isoformat(), {}).get("status") for i in range(7)]
+        if len(e) >= 7 and week.count(DONE):
+            out.append("Last 7 days: {} of 7.".format(week.count(DONE)))
+        rest = sum(1 for v in e.values() if v["status"] == REST)
+        out.append("Since {}: {} of {}{}.".format(log["start"], done, days(len(e) - rest), ", {} rest day{}".format(rest, "" if rest == 1 else "s") if rest else ""))
+        if run_length(e) >= 2:
+            out.append("Current run: {} days.".format(run_length(e)))
+    elif e:
+        out.append("The day is written down. The count of days done starts with the next day you do it.")
+    asks = log.get("asks") or {}
+    if asks:
+        r = [v["result"] for v in asks.values()]
+        out.append("Asks made: {}. Yes: {}. No: {}. Waiting: {}.".format(len(r), r.count("yes"), r.count("no"), r.count("asked") + r.count("waiting")))
+    return out or ["Nothing is written down yet."]
+
+
+def words(a):
+    """The person's words for one day, from the words file. Each is one line of words; the amount may be a number. A list or a number where words belong is refused."""
+    if not getattr(a, "words_file", None):
+        return {}
+    try:
+        w = json.loads(Path(a.words_file).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        w = None
+    if not isinstance(w, dict):
+        raise ValueError('the words file must be there and hold JSON such as {"note": "what happened", "next": "the task for tomorrow"}')
+    ok = lambda k: isinstance(w.get(k), str) or (k == "amount" and isinstance(w.get(k), (int, float)) and not isinstance(w[k], bool))  # noqa: E731
+    odd = [k for k in WORDS if w.get(k) is not None and not ok(k)]
+    if odd:
+        raise ValueError("in the words file, {} must be one line of words, in quotes".format(" and ".join(odd)))
+    return {k: str(w[k]).strip() for k in WORDS if ok(k) and str(w[k]).strip()}
+
+
+def cmd_init(a):
+    folder, path = Path(a.dir), log_path(a)
+    rest = [d.strip().lower()[:3] for d in a.rest.split(",") if d.strip()]
+    if any(d not in DAYS for d in rest):
+        return mt.usage("Rest days are named mon, tue, wed, thu, fri, sat or sun.", "Run init again with --rest sat,sun")
+    if a.skips < 0:
+        return mt.usage("--skips is zero or more.", "Run init again with --skips 2")
+    ignore_file(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        load(path)
+        print("This log is already set up here; it was kept as it is.")
+    else:
+        save(path, {"version": 1, "practice": a.practice, "start": day(a.start).isoformat(), "rest": rest, "skips": a.skips, "entries": {}, "asks": {}})
+        print("Made {} and a .gitignore, so the log stays on this computer.".format(path.name))
+        if rest:
+            print("Rest days: {}. A rest day is written down as rest and takes nothing away.".format(", ".join(rest)))
+    print("NEXT: " + mt.tell("When the person checks in, run: python3 mentor_log.py checkin --dir {} --practice {} --date DATE --status done".format(a.dir, a.practice)))
+    return 0
+
+
+def cmd_checkin(a, amend=False):
+    path = log_path(a)
+    if not path or not path.exists():
+        return mt.usage("No log here yet.", "Run: python3 mentor_log.py init --dir {} --practice {} --start DATE".format(a.dir, a.practice))
+    log, d, new = load(path), day(a.date), words(a)
+    now = today()
+    e, key, one = log["entries"], d.isoformat(), datetime.timedelta(days=1)
+    long = [k for k in new if len(new[k]) > WORDS_MAX]
+    if long:
+        return fail("long", "Keep each of these to {} characters: {}. One full line is enough.".format(WORDS_MAX, ", ".join(long)),
+                    "Ask for a shorter line, then run it again. Nothing was written down.")
+    if not amend and d > now:
+        return fail("date", "{} is after today, {}. A check-in is for today or for a day that has passed.".format(key, now.isoformat()),
+                    "Check the year and the day, then run it again with the right date. Nothing was written down.")
+    if amend and key not in e:
+        return fail("date", "{} is not written down yet. Use checkin for a new day.".format(key), "Run checkin for that date.")
+    if not amend and key in e:
+        return fail("duplicate", '{} is already recorded as {}. Say "amend" to change it.'.format(key, e[key]["status"]),
+                    "Show the day as it is recorded. Run amend only when the person asks to change it.")
+    if d < day(log["start"]):
+        return fail("date", "{} is before the start date {}.".format(key, log["start"]), "Check the date, then run checkin again.")
+    status, filled, blank = DONE if a.status == "done" else NOT_DONE, [], 0
+    if amend:  # the words already there stay unless the words file gives new ones
+        e[key] = dict({k: v for k, v in e[key].items() if k != "filled"}, **new, status=status)
+    else:
+        at = day(max(e)) + one if e else day(log["start"])
+        gap = (d - at).days
+        if gap > GAP and not a.confirm_gap:
+            return fail("gap", "{} is {} days past {}. That is a long way, so nothing was written down.".format(key, gap, "the last day in the log" if e else "the start date"),
+                        "Check the year and the day with the person. If the date is right, run it again with --confirm-gap: the {} days before it are filled in, "
+                        "and the days before those are left blank.".format(GAP))
+        if gap > BACKUP_AFTER:
+            backup(path)
+        blank, at = max(0, gap - GAP), max(at, d - GAP * one)
+        while at < d:  # the days since the last entry, written down plainly and marked, so undo can take them back with the day
+            e[at.isoformat()] = {"status": REST if DAYS[at.weekday()] in log.get("rest", []) else NOT_DONE, "filled": True}
+            filled.append("{} {}".format(at.isoformat(), e[at.isoformat()]["status"]))
+            at += one
+        e[key] = dict(new, status=status)
+    save(path, log)
+    print("Recorded {}: {}.".format(key, e[key]["status"]))
+    if filled:
+        print("Also written down: {}.".format(", ".join(filled)))
+    if blank:
+        print("The {} before those were left blank.".format(days(blank)))
+    if len(filled) > BACKUP_AFTER:
+        print("The log as it was before is kept in backup-{}. Say \"undo\" if this date was a mistake.".format(path.name))
+    print("\n".join(status_lines(log)))
+    if e[key].get("next"):
+        print("Tomorrow's hardest important task: {}".format(e[key]["next"]))
+    print("NEXT: Say what was kept, in these words. " + ("Ask one neutral question about what got in the way, then go straight to today." if filled else
+                                                        "Name tomorrow's hardest important task if it is not written down yet."))
+    return 0
+
+
+def cmd_undo(a):
+    path = log_path(a)
+    if not path or not path.exists():
+        return mt.usage("No log here yet.", "Run: python3 mentor_log.py init --dir {} --practice {} --start DATE".format(a.dir, a.practice))
+    log = load(path)
+    e = log["entries"]
+    if not e:
+        return fail("empty", "Nothing is written down yet, so there is nothing to take back.", "Run checkin for the first day.")
+    copy, last = path.with_name("undo-" + path.name), max(e)
+    shutil.copyfile(path, copy)
+    was, also = e.pop(last), 0
+    while e and e[max(e)].get("filled"):  # the missed days that were filled in by that same check-in go with it
+        del e[max(e)]
+        also += 1
+    save(path, log)
+    print("Took back {}: {}.".format(last, was["status"]))
+    if also:
+        print("Also took back the {} filled in with it.".format(days(also)))
+    print("\n".join(status_lines(log)))
+    print("The log as it was before is kept in {}.".format(copy.name))
+    print("NEXT: Ask for the right date, then run checkin again.")
+    return 0
+
+
+def cmd_status(a):
+    path = log_path(a)
+    if not path or not path.exists():
+        return mt.usage("No single log found here. Name it with --practice.", "Run: python3 mentor_log.py status --dir DIR --practice P")
+    log = load(path)
+    print("\n".join(status_lines(log)))
+    print("NEXT: Say these numbers as they are." + (" Lead with days done." if log.get("entries") else ""))
+    return 0
+
+
+def cmd_week(a):
+    path = log_path(a)
+    if not path or not path.exists():
+        return mt.usage("No single log found here. Name it with --practice.", "Run: python3 mentor_log.py week --dir DIR --practice P")
+    e = load(path)["entries"]
+    if not e:
+        print("Nothing is written down yet.")
+    else:
+        end = day(a.ending) if a.ending else day(max(e))
+        span = [(end - datetime.timedelta(days=i)).isoformat() for i in range(6, -1, -1)]
+        for d in span:
+            if d in e:
+                print("{} {}: {}{}".format(d, DAYS[day(d).weekday()], e[d]["status"], ". " + e[d]["note"] if e[d].get("note") else ""))
+        got = [e[d]["status"] for d in span if d in e]
+        if got.count(DONE):
+            print("These seven days: {} done of {}{}.".format(got.count(DONE), len(got) - got.count(REST),
+                                                              ", {} rest day{}".format(got.count(REST), "" if got.count(REST) == 1 else "s") if got.count(REST) else ""))
+    print("NEXT: Ask what was done, what was missed and why, and one change for the next seven days.")
+    return 0
+
+
+def cmd_tally(a):
+    folder = Path(a.dir)
+    path = folder / "log-asks.json"
+    if not re.fullmatch(r"[\w.-]{1,60}", a.id):
+        return mt.usage("--id is a short label with no spaces, for example 2027-01-04-1.", "Run tally again with the ask's id.")
+    if day(a.date) > today():
+        return fail("date", "{} is after today, {}. An ask is logged on the day it was made or later.".format(a.date, today().isoformat()),
+                    "Check the date, then run tally again. Nothing was written down.")
+    row = re.fullmatch(r"(\d{4}-\d{2}-\d{2}(?:-\d+)?)-(\d+)s?", a.id)
+    asks = folder / "asks-{}.json".format(row.group(1)) if row else None
+    if asks and asks.is_file():  # an id that points into a saved ask list must name a row the list holds
+        try:
+            plan = json.loads(asks.read_text(encoding="utf-8"))["answers"].get("plan")
+        except (ValueError, LookupError, TypeError, AttributeError):
+            plan = None
+        if isinstance(plan, list) and not 1 <= int(row.group(2)) <= len(plan):
+            return fail("id", "{} holds {} ask{}, so there is no row {}.".format(asks.name, len(plan), "" if len(plan) == 1 else "s", row.group(2)),
+                        "Find the ask in the list, then run tally with its row number. Nothing was written down.")
+    ignore_file(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    log = load(path) if path.exists() else {"version": 1, "practice": "asks", "start": day(a.date).isoformat(), "rest": [], "entries": {}, "asks": {}}
+    log["asks"][a.id] = {"result": a.result, "date": day(a.date).isoformat()}
+    save(path, log)
+    print("Recorded {}: {}.".format(a.id, a.result))
+    print("\n".join(status_lines(log)))
+    print("NEXT: Say the count as it is. A no is an ask made. Ask which ask comes next. If the smaller ask was made too, log it under its own id, this id with an s.")
+    return 0
+
+
+def cmd_page(a):
+    path = log_path(a)
+    if not path or not path.exists():
+        return mt.usage("No single log found here. Name it with --practice.", "Run: python3 mentor_log.py page-json --dir DIR --practice P --out FILE --business NAME")
+    log = load(path)
+    e, es = log["entries"], a.lang == "es"
+    done = [d for d in sorted(e) if e[d]["status"] == DONE]
+    if not done:
+        return fail("empty", "No day is recorded as done yet, so there is no page to make.", "Make the page after the first done day.")
+    t = (lambda s: ES.get(s, s)) if es else (lambda s: s)
+    last, rest = day(max(e)), sum(1 for v in e.values() if v["status"] == REST)
+    week = [e.get((last - datetime.timedelta(days=i)).isoformat(), {}).get("status") for i in range(7)]
+
+    def said(d):
+        yes = e[d].get("declaration", "")
+        return "; ".join(x for x in ((t("Tomorrow") + ": " + e[d]["next"]) if e[d].get("next") else "", e[d].get("amount", ""),
+                                     (t("declaration") + " " + (t("yes") if yes.lower() == "yes" else yes)) if yes else "") if x)
+    rows = [[d, t(e[d]["status"]) + (". " + e[d]["note"] if e[d].get("note") else ""), said(d)] for d in sorted(e, reverse=True)]
+    figures = [{"label": t("Days done"), "value": len(done), "note": "{} {}".format(t("since"), log["start"])}]
+    if len(e) >= 7 and week.count(DONE):
+        figures.append({"label": t("Last 7 days"), "value": "{} {} 7".format(week.count(DONE), t("of"))})
+    table = {"block": "table", "title": t("Check-in log"), "columns": [t("Date"), t("What happened"), t("Note")], "rows": rows[:SHOWN]}
+    if len(rows) > SHOWN:
+        table["note"] = t("The newest {} days are shown. The {} older days are in the log file on this computer.").format(SHOWN, len(rows) - SHOWN)
+    rest_note = days(rest, True) + " de descanso" if es else "{} rest day{}".format(rest, "" if rest == 1 else "s")
+    count = ("1 d\u00eda hecho" if len(done) == 1 else "{} d\u00edas hechos".format(len(done))) if es else days(len(done))
+    page = {"tool": t("{} Check-ins").format(TITLES.get(log["practice"], "Mentors")), "business": a.business, "language": a.lang, "date": last.isoformat(),
+            "headline": t("{} done since {}.").format(count, log["start"]), "lede": t("One line a day. A missed day takes nothing away."),
+            "tone": "calm", "figures": figures,
+            "picture": {"block": "bars", "bars": [{"name": t("Days done"), "value": len(done)},
+                                                  dict({"name": t("Days written down"), "value": len(e) - rest}, **({"note": rest_note} if rest else {}))]},
+            "sections": [table]}
+    Path(a.out).write_text(json.dumps(page, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("Wrote {}.".format(a.out))
+    print("NEXT: " + mt.tell("Run: python3 mentor_text.py check {0} --own {2}, then python3 show_page.py check {0}, then build it as \"{1}.html\".".format(a.out, page["tool"], path)))
+    return 0
+
+
+def main(argv):
+    if argv and argv[0] == "version":
+        print(VERSION)
+        print("NEXT: Compare this with the version in SKILL.md; when they differ, set up this tool on this computer again.")
+        return 0
+    ap = mt.Quiet(prog="mentor_log.py", add_help=False)
+    sub = ap.add_subparsers(dest="cmd")
+    for name in ("init", "checkin", "amend", "undo", "status", "week", "tally", "page-json"):
+        p = sub.add_parser(name, add_help=False)
+        p.add_argument("--dir", required=True)
+        if name != "tally":
+            p.add_argument("--practice", required=name in ("init", "checkin", "amend", "undo"))
+        if name == "init":
+            p.add_argument("--start", required=True)
+            p.add_argument("--rest", default="")
+            p.add_argument("--skips", type=int, default=2)
+        if name in ("checkin", "amend"):
+            p.add_argument("--date", required=True)
+            p.add_argument("--status", required=True, choices=("done", "missed"))
+            p.add_argument("--words-file")
+        if name == "checkin":
+            p.add_argument("--confirm-gap", action="store_true")
+        if name == "week":
+            p.add_argument("--ending")
+        if name == "tally":
+            p.add_argument("--id", required=True)
+            p.add_argument("--result", required=True, choices=("asked", "yes", "no", "waiting"))
+            p.add_argument("--date", required=True)
+        if name == "page-json":
+            p.add_argument("--out", required=True)
+            p.add_argument("--business", required=True)
+            p.add_argument("--lang", choices=("en", "es"), default="en")
+    again = "Run: python3 mentor_log.py init, checkin, amend, undo, status, week, tally, page-json or version. Dates are written 2027-01-04."
+    try:
+        a = ap.parse_args(argv)
+        if not a.cmd:
+            raise SystemExit
+        if getattr(a, "practice", None) is not None and not PRACTICE.match(a.practice):
+            raise ValueError("--practice is a short name in small letters, digits and hyphens, such as year-plan")
+        run = {"init": cmd_init, "checkin": cmd_checkin, "amend": lambda x: cmd_checkin(x, True), "undo": cmd_undo, "status": cmd_status, "week": cmd_week,
+               "tally": cmd_tally, "page-json": cmd_page}[a.cmd]
+        return run(a)
+    except Damaged as err:
+        path = Path(str(err))
+        print("FIX damaged: {} cannot be read. It is empty, cut short or not a check-in log. Nothing was changed.".format(path.name))
+        print("NEXT: Keep the damaged file under another name. Then {}.".format(
+            "copy backup-{} over it".format(path.name) if path.with_name("backup-" + path.name).is_file() else "run init again to start a new log, and check in from today"))
+        return 1
+    except (SystemExit, ValueError) as err:
+        return mt.usage("That command was not understood{}.".format(": " + str(err) if isinstance(err, ValueError) else ""), again)
+    except mt.TROUBLE as err:
+        return mt.trouble(err, again)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
