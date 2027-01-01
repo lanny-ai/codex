@@ -46,7 +46,7 @@ What each printed here:
   It took about 3 seconds.
 - `tests/mentors/run_tests.py`: ends with
   ```
-  724/724 checks passed
+  768/768 checks passed
   ```
   On a busy shared machine it took 4 minutes 44 seconds here. Budget for that.
 

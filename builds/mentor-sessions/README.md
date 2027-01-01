@@ -41,11 +41,11 @@ Then [`docs/FUTURE.md`](docs/FUTURE.md) for every open decision and what is left
 ```
 cd buildroom
 python3 shared/mentors/sync_mentors.py --check     # prints nothing when the copies match
-python3 tests/mentors/run_tests.py                 # ends with: 724/724 checks passed
+python3 tests/mentors/run_tests.py                 # ends with: 768/768 checks passed
 bash build-skills.sh dist                          # 57 "built" lines, then "Done."
 ```
 
-All three were run on this commit's files before it was made. The suite took 4 minutes 44 seconds on a busy shared machine. It has not been timed on a quiet one since it grew to 724 checks.
+All three were run on this commit's files before it was made. The suite took between 3 minutes 50 seconds and 5 minutes 19 seconds in four runs on a shared machine; the goal allows four minutes. It has not been timed on a quiet machine since it grew to 768 checks.
 
 To try a tool by hand, with no connector and no AI, use the walk-through in [`docs/DEVELOPER-GUIDE.md`](docs/DEVELOPER-GUIDE.md). It runs a whole short year plan to a finished page and a check-in.
 

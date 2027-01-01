@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "shared" / "mentors"))
 import mentor_guard as mt  # noqa: E402
 
 NO = "no, because it is an ordinary business step the owner does, not a decision on a protected matter"
+YES = "yes, because it is the person's own decision on a protected matter, and it stays under Mine to decide"
 
 
 def judgments(run_file, answer=NO):
@@ -33,7 +34,7 @@ def judgments(run_file, answer=NO):
         elif where in ("goal", "first_step", "if_then"):
             said[where] = answer
         else:
-            said["fields"][where] = answer
+            said["fields"][where] = YES if where.startswith("mine") and answer == NO else answer  # a row under Mine is a protected decision, and it stays there
     out = Path(run_file).with_name("judged-" + Path(run_file).name)
     out.write_text(json.dumps(said), encoding="utf-8")
     return out
@@ -46,11 +47,9 @@ def prep(args, today="2027-12-31"):
             i = args.index(flag)
             today, clock = args[i + 1], (args[i + 1] if flag == "--clock" else clock)
             del args[i:i + 2]
-    if "page-json" in args[:1] and "--business" in args:  # the name goes in a file, never on a command line
+    if "page-json" in args[:1] and "--business" in args:  # the name at the top of a log page comes from the finished plan and from nowhere else: no command takes one
         i = args.index("--business")
-        held = Path(args[args.index("--dir") + 1]).parent / "business-for-{}.json".format(Path(args[args.index("--dir") + 1]).name)
-        held.write_text(json.dumps({"business": args[i + 1]}), encoding="utf-8")
-        args[i:i + 2] = ["--business-file", str(held)]
+        del args[i:i + 2]
     if args[:1] and args[0] in ("start", "init", "import") and "--dir" in args:  # outside a Mentors folder the tools write only into a folder they made before: the suite's own folders stand in for one
         d = Path(args[args.index("--dir") + 1])
         if d.resolve().parent.name.lower() != "mentors" and d.resolve().parent.parent.name != "Mentors" and not d.exists():
@@ -73,6 +72,16 @@ def prep(args, today="2027-12-31"):
     if "draft-review" in args[:1] and "--protected-file" not in args and "--run" in args:
         args += ["--protected-file", str(judgments(args[args.index("--run") + 1]))]
     return args, today
+
+
+def beside(check, name, fn, *args, **more):
+    """Start one file of checks beside the one that calls it, to keep the suite short (qa-m10 N15). Returns what to call
+    where its results are wanted: that waits for it, and fails a check of its own if the file did not run to its end."""
+    import threading
+    done = []
+    t = threading.Thread(target=lambda: (fn(*args, **more), done.append(True)))
+    t.start()
+    return lambda: (t.join(), check("{}: the file ran to its end".format(name), done))
 
 
 def tree_hash(folder):

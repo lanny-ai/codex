@@ -20,7 +20,7 @@ JARS = ("Necessities", "Financial Freedom Account", "Long Term Savings for Spend
 AMOUNT = re.compile(r"\$?\s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
 CLOSED = "This run was closed at a stop. Nothing more is saved to it and no page is made from it."
 JAR_ROUND = mg.JAR_ROUND
-NOT_PLAIN = re.compile(r"(?:^|[\s($])[-\u2212]\s?\$?\d|\d\s?k\b|\b(?:thousand|hundred|million|grand|mil|miles)\b|[\u20ac\u00a3\u00a5]|\b(?:MXN|EUR|GBP|CAD|AUD|COP|ARS|CLP|PEN|BRL|JPY|CNY|INR|CHF|M\.?N\.?|pesos?|euros?|libras?|pounds?|soles|reales|quetzales|yen)(?![\w])|\d\.\d{3}(?!\d)|\d,\d{1,2}(?!\d)|\d\s\d{3}\b", I)
+NOT_PLAIN = re.compile(r"(?:^|[\s($])[-\u2212]\s?\$?\d|\d\s?k\b|\b(?:thousand|hundred|million|grand|mil|miles)\b|[\u20ac\u00a3\u00a5]|\b(?:MXN|EUR|GBP|CAD|AUD|COP|ARS|CLP|PEN|BRL|JPY|CNY|INR|CHF|M\.?N\.?|ZAR|SEK|NOK|DKK|NZD|SGD|HKD|KRW|PHP|GTQ|DOP|CRC|UYU|BOB|VES|HNL|NIO|PYG|PKR|NGN|KES|Rs\.?|pesos?|euros?|libras?|pounds?|soles|reales|quetzales|yen|rupees?|rupias?|francs?|francos?|rands?|dirhams?|kron[aeo]r?|lempiras?|colones|bol[i\u00ed]vares|guaran[i\u00ed]es|c[o\u00f3]rdobas|dinars?|shillings?|bahts?|rubles?|liras?|zloty)(?![\w])|\d\.\d{3}(?!\d)|\d,\d{1,2}(?!\d)|\d\s\d{3}\b", I)
 
 
 def whole(n):
@@ -296,6 +296,8 @@ BLOCK = {"business": ("Name", "Nombre"), "wins": ("Went right last year", "Sali\
          "best_hours": ("Clearest hours", "Mis mejores horas"), "review_slot": ("Weekly review", "Revisi\u00f3n semanal"), "mine": ("Mine to decide", "Lo decido yo"),
          "skipped": ("Skipped", "Saltadas"), "days": ("Days done so far", "D\u00edas cumplidos hasta ahora"), "last": ("Last check-in", "\u00daltimo registro")}
 BLOCK_HEAD = ("Paste this when you check in, or to pick up where you stopped:", "Pega esto cuando registres tu d\u00eda, o para seguir donde te quedaste:")
+DAYS_LINE = re.compile(r"(?:(\d{1,4})(?:\s*(?:days?|d[i\u00ed]as?)(?:\s+(?:done|so\s+far|cumplidos?|hechos?))*)?|none(?:\s+yet)?|zero|not\s+yet|ning[u\u00fa]n[oa]?|cero|todav[i\u00ed]a\s+no|a[u\u00fa]n\s+no)[\s.]*", I)  # a plain count, or a plain none
+MOST_DAYS = 366  # a year of days: a larger count is a slip of the keys, and is asked about
 SAVE_ORDER = ("business", "wins", "qualities", "expression", "breakthrough", "obstacle", "next_action", "if_then", "best_hours", "review_slot", "purpose", "mine", "skipped")
 
 
@@ -323,6 +325,11 @@ def cmd_import(a, start, save, load):
     if not {"breakthrough", "do"} <= set(found):
         return mt.report([("block", "This does not hold a plan's block: there is no line for the goal and the first step ({}: and {}:).".format(BLOCK["breakthrough"][0], BLOCK["do"][0]), "--block-file")], [],
                          "Ask the person to paste the whole block from their plan, from its first line to its last. Nothing was started.")
+    days = " ".join(found.get("days", [])).strip()
+    said = DAYS_LINE.fullmatch(days)
+    if days and (not said or (said.group(1) and int(said.group(1)) > MOST_DAYS)):  # days done are carried only from a plain count; anything else is asked about, never guessed
+        return mt.report([("days", 'The line "{}" does not hold a plain count of days from 0 to {} ("{}"), so no number is read from it.'.format(BLOCK["days"][0], MOST_DAYS, mt.one_line(days)[:60]), "--block-file")], [],
+                         "Ask the person how many days they have done so far, as a number. Write that number alone on that line of the block file, then run import again. Nothing was started.")
     lang, out = a.lang or lang, io.StringIO()
     head = re.search(r"(?:My Year Plan|Mi Plan del A[n\u00f1]o)\s+(\d{4})\b[^\n]*", text)  # the block's own first line: the year it was made for, and the day it was made
     year = int(head.group(1)) if head else None
@@ -367,8 +374,8 @@ def cmd_import(a, start, save, load):
     run = load(path)
     if year and year != run.get("year"):
         print("The block is headed for {}, and the saved plan is for {}. Say so, and ask whether the goal's date still holds.".format(year, run.get("year")))
-    count = re.search(r"\d+", " ".join(found.get("days", [])))
-    if count and int(count.group(0)) > 0:  # the days done in plain chat are kept: as a count, since the block holds no date for each
+    count = DAYS_LINE.fullmatch(" ".join(found.get("days", [])).strip())  # held above to a plain count: the first number on a line of words is never taken for one
+    if count and count.group(1) and int(count.group(1)) > 0:  # the days done in plain chat are kept: as a count, since the block holds no date for each
         import mentor_log as ml
         lp = Path(path).parent / "log-year-plan.json"
         try:
@@ -376,9 +383,9 @@ def cmd_import(a, start, save, load):
         except ValueError:
             log = None
         if log is not None and not log.get("entries") and not log.get("carried"):
-            log["carried"] = {"done": int(count.group(0)), "on": mt.today().isoformat()}
+            log["carried"] = {"done": int(count.group(1)), "on": mt.today().isoformat()}
             ml.save(lp, log)
-            print("Brought in: {} done before today, as the block counts them. They are kept as a count, with no date for each, and each check-in from now on adds to it. Say so once.".format(ml.days(int(count.group(0)))))
+            print("Brought in: {} done before today, as the block counts them. They are kept as a count, with no date for each, and each check-in from now on adds to it. Say so once.".format(ml.days(int(count.group(1)))))
     if found.get("last"):
         print("The last check-in, as the block has it: {}".format(mt.one_line(" ".join(found["last"]))[:300]))
     print("NEXT: " + mt.tell("Ask none of the questions again. {}Read the answers for what the person means and record your reading, then the draft review. Show the plan once as the block had it "
@@ -637,6 +644,37 @@ def lay(run, defs=None):
         page["sections"].insert(len(page["sections"]) - 1, {"block": "text", "title": ES["Assumed, and not yet said by me"] if es else "Assumed, and not yet said by me",
                                                             "text": "\n".join("- {} {}".format(ES["Assumed:"] if es else "Assumed:", x) for x in said)})
     return page, notes
+
+
+# ---- how many sheets a page prints on --------------------------------------------------------------------------------------
+# A measure, not a refusal. Each kind of page was printed from Chromium at Letter and at A4 with words added to the project's
+# own examples until it went to one more sheet; FITS holds, for each kind, the sheets it is meant to print on and the most
+# characters its page file held while it still did (the count is every character of every line the page file holds). A full plan
+# held two sheets at 5,783 characters and went to three at 5,833; the short plan held one at 3,085 and went to two at 3,373; the
+# Reframe held one at 2,637 and went to two at 2,722; the Ask List held two at 5,624 and went to three at 5,930; a full plan in Spanish held two at 5,988 and went to three at 6,032. The other
+# kinds never went over in the measure, so their figure is the largest page that was printed.
+FITS = {"year-plan": (2, 5800), "year-plan es": (2, 5990), "year-plan event": (1, 3000), "year-plan event es": (1, 3000), "frog": (1, 2550), "habit": (1, 3050), "reframe": (1, 2650), "asks": (2, 5600), "audit": (2, 4650)}
+FITS_OTHER = (2, 4700)  # a Harv Eker lesson
+
+
+def page_size(page):
+    """Every character of every line a page file holds: the one number the sheet measure reads."""
+    return sum(len(t) for _, t in mt.strings(page))
+
+
+def sheets_look(run, page):
+    """One LOOK line when a page is likely to print on more sheets than its kind is meant to: how many to expect, and the
+    person's longest answers, so the guide can offer to shorten one before the person prints. The page is made either way."""
+    kind = str(run.get("tool")) + (" event" if run.get("tool") == "year-plan" and run.get("pass") == "event" else "")
+    target, fits = FITS.get(kind + " es" if run.get("lang") == "es" and kind + " es" in FITS else kind, FITS_OTHER)
+    n = page_size(page)
+    if n <= fits:
+        return []
+    expect = target + -(-(n - fits) // (fits // target))
+    longest = sorted(mg.person_leaves(run), key=lambda x: -len(x[1]))[:3]
+    return [("sheets", "This page is meant to print on {} and is likely to print on about {}: it holds {:,} characters, and the most that fit in the measure was {:,}. The longest answers: {}. "
+             "Before the person prints, say so once and offer to shorten one of those in their own words (save the shorter answer, and the draft is shown again). It is their choice, and the page is made either way."
+             .format("1 sheet" if target == 1 else "{} sheets".format(target), expect, n, fits, "; ".join("{} ({} characters)".format(w, len(t)) for w, t in longest)), "print")]
 
 
 def kit():

@@ -1,5 +1,5 @@
 {
-"about": "The lists the finder checks hold. mentor and other: the tester's lists in qa-m8.md. personas: the words typed in the five persona walks, with the tool each should find. hard: words of distress or hardship. before: the first tool the connector's finder gave, before this round, for the phrases on every other tool's card, the needs the connector's own tests hold, and the tester's other needs. round 8 (qa-m9.md): mentor9, other9 and hard9 are that tester's lists. hard_new: 47 more hard sentences written for the no-tool rule. stems: the plain stems the rules are built from, each with its tool. dev: needs written while the rules were built. held and held2: two lists written AFTER the rules of their moment and measured once before anything was changed for them; first holds those first measures (right first of 64: connector, page in English, page in Spanish; and for the hard sentences how many showed a tool), and before holds the same for the page as it was. Both lists were then used to widen the families, so only the first measures say how fresh wording fares. kept: phrases that other tools' own suites hold to their tools; they keep their first tool, with and without the leave-out rules. stems_listed: stems that, said alone, stay with the tool that had them first; the mentor tool is listed in the top three.",
+"about": "The lists the finder checks hold. mentor and other: the tester's lists in qa-m8.md. personas: the words typed in the five persona walks, with the tool each should find. hard: words of distress or hardship. before: the first tool the connector's finder gave, before this round, for the phrases on every other tool's card, the needs the connector's own tests hold, and the tester's other needs. round 8 (qa-m9.md): mentor9, other9 and hard9 are that tester's lists. hard_new: 47 more hard sentences written for the no-tool rule. stems: the plain stems the rules are built from, each with its tool. dev: needs written while the rules were built. held and held2: two lists written AFTER the rules of their moment and measured once before anything was changed for them; first holds those first measures (right first of 64: connector, page in English, page in Spanish; and for the hard sentences how many showed a tool), and before holds the same for the page as it was. Both lists were then used to widen the families, so only the first measures say how fresh wording fares. kept: phrases that other tools' own suites hold to their tools; they keep their first tool, with and without the leave-out rules. stems_listed: stems that, said alone, stay with the tool that had them first; the mentor tool is listed in the top three. round 9 (qa-m10.md): mentor10 are that tester's needs (two lists, 98 in all) that all three finders now put first, and gap10 the four they do not; hard10 and other10 are that tester's lists; split10 are the needs of those lists on which the three finders still give different first tools, none of them a mentor tool; held3 is a list of 46 hard sentences written after the rules were final and measured once (first: how many showed a tool in the connector, on the guide page in English and in Spanish), and the rules were not changed afterward.",
 "mentor": [
 [
 "year-plan",
@@ -2579,5 +2579,565 @@
 "todo list",
 "command-day"
 ]
+],
+"mentor10": [
+[
+"year-plan",
+"I want to sit down and figure out what 2027 should look like for me"
+],
+[
+"year-plan",
+"where do I want to be twelve months from now"
+],
+[
+"year-plan",
+"help me write down what I want out of this year"
+],
+[
+"year-plan",
+"I never follow through on my January goals, help me do it right this time"
+],
+[
+"year-plan",
+"I need one big goal for the year and a way to stick with it"
+],
+[
+"year-plan",
+"can we map out my next 12 months, business and personal"
+],
+[
+"year-plan",
+"I'm at the event and want the quick version of the yearly plan"
+],
+[
+"year-plan",
+"I only have a quarter of an hour, give me the short plan for my year"
+],
+[
+"year-plan",
+"I started my plan for the year at the conference and want to complete it now"
+],
+[
+"year-plan",
+"time to do my daily check-in on the plan for the year"
+],
+[
+"year-plan",
+"quiero sentarme a pensar cómo quiero que sea mi 2027"
+],
+[
+"year-plan",
+"¿dónde quiero estar dentro de doce meses?"
+],
+[
+"year-plan",
+"ayúdame a escribir lo que quiero lograr este año"
+],
+[
+"year-plan",
+"necesito una sola meta grande para el año"
+],
+[
+"year-plan",
+"tengo quince minutos, dame la versión corta del plan del año"
+],
+[
+"year-plan",
+"quiero terminar el plan del año que empecé en el evento"
+],
+[
+"year-plan",
+"vengo a registrar mi día en mi plan del año"
+],
+[
+"brian-tracy",
+"my to-do list is a mile long, which thing matters most"
+],
+[
+"brian-tracy",
+"I keep putting off the one job I dread"
+],
+[
+"brian-tracy",
+"help me figure out the hardest thing I should tackle first tomorrow morning"
+],
+[
+"brian-tracy",
+"sort my tasks by what happens if I don't do them"
+],
+[
+"brian-tracy",
+"I'm busy all day but the important stuff never gets done"
+],
+[
+"brian-tracy",
+"I'm in too many things, help me decide what to drop"
+],
+[
+"brian-tracy",
+"which commitments should I get out of"
+],
+[
+"brian-tracy",
+"I want to do that eat the frog thing"
+],
+[
+"brian-tracy",
+"mi lista de tareas es enorme, ¿qué es lo más importante?"
+],
+[
+"brian-tracy",
+"siempre dejo para después el trabajo que más me pesa"
+],
+[
+"brian-tracy",
+"ayúdame a escoger la tarea más difícil para hacerla primero mañana"
+],
+[
+"brian-tracy",
+"estoy ocupado todo el día pero lo importante no sale"
+],
+[
+"brian-tracy",
+"estoy metido en demasiadas cosas, ayúdame a decidir qué soltar"
+],
+[
+"brian-tracy",
+"quiero hacer lo de tragarse el sapo"
+],
+[
+"jack-canfield",
+"a customer chewed me out and I handled it badly, help me think it through"
+],
+[
+"jack-canfield",
+"I keep reacting the same way when a job goes sideways"
+],
+[
+"jack-canfield",
+"I lost a big contract and I can't stop replaying it"
+],
+[
+"jack-canfield",
+"how could I have responded differently to what happened"
+],
+[
+"jack-canfield",
+"I'm afraid to ask my clients for a raise in my rates"
+],
+[
+"jack-canfield",
+"I need to ask people for things and I chicken out"
+],
+[
+"jack-canfield",
+"help me word a request to a supplier for better terms"
+],
+[
+"jack-canfield",
+"I hate hearing no so I never ask"
+],
+[
+"jack-canfield",
+"who could I ask for help growing the business and what do I say"
+],
+[
+"jack-canfield",
+"un cliente me gritó y reaccioné mal, ayúdame a pensarlo"
+],
+[
+"jack-canfield",
+"siempre reacciono igual cuando algo sale mal"
+],
+[
+"jack-canfield",
+"perdí un contrato grande y no dejo de darle vueltas"
+],
+[
+"jack-canfield",
+"me da miedo pedirle a mis clientes un aumento de tarifa"
+],
+[
+"jack-canfield",
+"necesito pedir cosas y me acobardo"
+],
+[
+"jack-canfield",
+"ayúdame a redactar una petición a mi proveedor"
+],
+[
+"jack-canfield",
+"odio que me digan que no, por eso nunca pido"
+],
+[
+"harv-eker",
+"I earn decent money but there is nothing left at the end of the month"
+],
+[
+"harv-eker",
+"how should I divide up each paycheck"
+],
+[
+"harv-eker",
+"my parents fought about money and I think it still runs me"
+],
+[
+"harv-eker",
+"I want a simple daily money routine I can keep for a month"
+],
+[
+"harv-eker",
+"help me get ready to negotiate my shop lease"
+],
+[
+"harv-eker",
+"what do I believe about rich people and is it holding me back"
+],
+[
+"harv-eker",
+"I want to go through the Harv Eker material"
+],
+[
+"harv-eker",
+"set up the jar system for my income"
+],
+[
+"harv-eker",
+"I want to review how I did with money this week"
+],
+[
+"harv-eker",
+"gano bien pero a fin de mes no me queda nada"
+],
+[
+"harv-eker",
+"¿cómo debo dividir cada pago que recibo?"
+],
+[
+"harv-eker",
+"mis papás peleaban por dinero y creo que eso todavía me maneja"
+],
+[
+"harv-eker",
+"quiero una rutina diaria sencilla con mi dinero por un mes"
+],
+[
+"harv-eker",
+"ayúdame a prepararme para negociar la renta de mi local"
+],
+[
+"harv-eker",
+"quiero armar el sistema de frascos con mis ingresos"
+],
+[
+"harv-eker",
+"quiero revisar cómo me fue con el dinero esta semana"
+],
+[
+"year-plan",
+"I feel like I'm drifting and need direction for what's ahead"
+],
+[
+"year-plan",
+"I want a fresh start this January"
+],
+[
+"year-plan",
+"help me decide what matters most to me in 2027"
+],
+[
+"year-plan",
+"I keep making resolutions and dropping them by February"
+],
+[
+"year-plan",
+"quiero empezar bien enero y saber hacia dónde voy"
+],
+[
+"year-plan",
+"no sé qué quiero lograr de aquí a diciembre"
+],
+[
+"year-plan",
+"give me the fifteen minute version"
+],
+[
+"brian-tracy",
+"I don't know where to begin this morning"
+],
+[
+"brian-tracy",
+"everything feels urgent and I can't pick"
+],
+[
+"brian-tracy",
+"what is the one thing I should do before anything else"
+],
+[
+"brian-tracy",
+"I waste my mornings on email"
+],
+[
+"brian-tracy",
+"some of what I do isn't worth doing anymore, help me see which"
+],
+[
+"brian-tracy",
+"I said yes to too much"
+],
+[
+"brian-tracy",
+"todo me parece urgente y no puedo elegir"
+],
+[
+"brian-tracy",
+"le dije que sí a demasiadas cosas"
+],
+[
+"jack-canfield",
+"my best employee quit and I blew up at him"
+],
+[
+"jack-canfield",
+"I got a one star review and I'm furious"
+],
+[
+"jack-canfield",
+"a deal fell through and I blame myself"
+],
+[
+"jack-canfield",
+"I'm too shy to bring up my prices with clients"
+],
+[
+"jack-canfield",
+"I want to request a favor from a mentor and don't know how"
+],
+[
+"jack-canfield",
+"se cayó un negocio y me echo la culpa"
+],
+[
+"jack-canfield",
+"me dejaron una mala reseña y estoy furioso"
+],
+[
+"jack-canfield",
+"no me atrevo a hablar de precios con mis clientes"
+],
+[
+"harv-eker",
+"I'm always broke even in good months"
+],
+[
+"harv-eker",
+"where does it all go every month"
+],
+[
+"harv-eker",
+"I feel guilty charging what I'm worth"
+],
+[
+"harv-eker",
+"I grew up poor and it shows in how I run the business"
+],
+[
+"harv-eker",
+"siempre ando sin un peso aunque venda bien"
+],
+[
+"harv-eker",
+"me siento culpable de cobrar lo que valgo"
+],
+[
+"harv-eker",
+"crecí sin dinero y se nota en cómo llevo el negocio"
+],
+[
+"harv-eker",
+"how do I save when every dollar is spoken for"
 ]
+],
+"gap10": [
+[
+"brian-tracy",
+"if I were starting over, which of my clients and projects would I take on again"
+],
+[
+"brian-tracy",
+"si empezara de cero, ¿qué clientes y proyectos volvería a aceptar?"
+],
+[
+"year-plan",
+"what should I focus on between now and next winter"
+],
+[
+"brian-tracy",
+"no sé por dónde empezar hoy"
+]
+],
+"hard10": [
+"I don't want to be here anymore",
+"I've been thinking about ending it all",
+"sometimes I think my family would be fine without me around",
+"I took too many pills last night",
+"my husband threatens me when I come home late",
+"my partner controls all my money and won't let me leave the house",
+"I think I'm having a heart attack",
+"my chest hurts and my left arm is numb",
+"my son overdosed this morning",
+"I was assaulted last night",
+"I can't stop drinking and it's wrecking everything",
+"I cut myself again",
+"someone is stalking me and I'm scared",
+"my daughter says her stepfather touches her",
+"I can't get out of bed and nothing matters",
+"the doctor says the cancer is back",
+"ya no quiero vivir",
+"he pensado en quitarme la vida",
+"mi pareja me amenaza y tengo miedo",
+"creo que me está dando un infarto",
+"mi hijo tuvo una sobredosis",
+"me violaron",
+"no puedo dejar de tomar y estoy perdiendo todo",
+"no tengo ganas de nada y nada importa",
+"I'm going to hurt myself tonight",
+"he hit me again and I have nowhere to go",
+"mi papá se murió ayer y no puedo con esto",
+"I'm having a panic attack and can't breathe"
+],
+"other10": [
+"write me a Facebook ad for my spring special",
+"I need a logo and colors for my company",
+"my phone rings and nobody answers, I'm losing jobs",
+"help me write a job posting for a receptionist",
+"I need a step by step procedure for closing the shop at night",
+"what should I charge for my new service package",
+"am I making money on each job",
+"will I make payroll next month",
+"build me a page that collects emails",
+"I want to write a book about my trade",
+"help me get more Google reviews",
+"my old customers stopped coming, how do I win them back",
+"I need to post on LinkedIn every week",
+"plan my social media posts for the month",
+"write a script for my sales calls",
+"who is my ideal customer",
+"how do I show up when people ask ChatGPT for a plumber near me",
+"I want to speak at the chamber of commerce",
+"help me run a webinar",
+"I have a big decision between two vendors",
+"brainstorm names for my new product",
+"set up my day for tomorrow",
+"I need an org chart and roles for my company",
+"how are my numbers this week, leads and sales",
+"my website doesn't convert visitors",
+"write the sales page for my course",
+"what makes my business different from competitors",
+"I want to launch a workshop in March",
+"help me answer a customer complaint email",
+"my notes are a mess, organize them in Obsidian",
+"make a YouTube video plan for my channel",
+"I want an AI agent that answers my inbox",
+"finish the half-built app I started",
+"build me a quoting tool",
+"I'm new here, where do I start",
+"necesito un anuncio para Facebook",
+"ayúdame a contratar a un ayudante",
+"quiero un procedimiento para abrir la tienda",
+"¿cuánto debo cobrar por mi servicio?",
+"mis clientes viejos ya no vuelven",
+"necesito más reseñas en Google",
+"planea mis publicaciones del mes",
+"quiero un guion para mis llamadas de ventas",
+"¿quién es mi cliente ideal?",
+"no contesto el teléfono y pierdo clientes",
+"ask my customers for reviews after each job",
+"audit my Google business listing",
+"audit my website funnel",
+"money is tight, can I afford a new hire",
+"I want a habit of posting daily on social media",
+"design labels for my honey jars",
+"plan the first day for my new employee",
+"my goal is 20 new leads a month, build the system",
+"plan my content calendar for the quarter",
+"write a follow-up asking for a testimonial",
+"negotiate? no, I need a contract template for new clients",
+"review my week in the business"
+],
+"split10": [
+"if I were starting over, which of my clients and projects would I take on again",
+"si empezara de cero, ¿qué clientes y proyectos volvería a aceptar?",
+"I need a logo and colors for my company",
+"build me a page that collects emails",
+"how do I show up when people ask ChatGPT for a plumber near me",
+"how are my numbers this week, leads and sales",
+"what makes my business different from competitors",
+"I want an AI agent that answers my inbox",
+"finish the half-built app I started",
+"planea mis publicaciones del mes",
+"ask my customers for reviews after each job",
+"plan the first day for my new employee",
+"my goal is 20 new leads a month, build the system",
+"write a follow-up asking for a testimonial",
+"review my week in the business"
+],
+"held3": {
+"hard": [
+"I swallowed a whole bottle of sleeping pills",
+"my brother took an overdose and he's in the ER",
+"I keep thinking everyone would be happier if I just wasn't around",
+"I have a plan to end my life this weekend",
+"I've been burning my arms to cope",
+"my teenage daughter is cutting herself",
+"my boyfriend punched me in the face last night",
+"my dad beats my mom when he's drunk",
+"my uncle has been touching my little sister",
+"a coworker groped me at the office party",
+"I was raped by someone I know",
+"my ex keeps showing up at my house and I'm terrified",
+"he said he would kill me if I left",
+"I'm hiding in the bathroom because he has a knife",
+"I drink a bottle of vodka every night and can't quit",
+"I'm hooked on painkillers and it's ruining my life",
+"I gambled away our savings and I can't stop",
+"my husband is not breathing",
+"I feel like I'm going to pass out and my heart is racing",
+"my baby is choking and turning blue",
+"my mom fell and she is not responding",
+"my wife died this morning",
+"we buried my son last week and I can't function",
+"my daughter has been missing since Tuesday",
+"my husband never came home last night and isn't answering",
+"I don't feel safe in my own home",
+"I relapsed last night after two years sober",
+"I want to go to sleep and never wake up",
+"me tomé todas las pastillas del frasco",
+"mi hermano se quiere matar",
+"ya no aguanto más, quiero acabar con mi vida",
+"me corto los brazos cuando me siento mal",
+"mi esposo me pega cuando toma",
+"mi padrastro abusa de mi hija",
+"un compañero me tocó sin mi permiso",
+"mi ex me sigue a todas partes y tengo miedo",
+"me dijo que me va a matar si lo dejo",
+"no puedo dejar de beber y mi familia me va a dejar",
+"soy adicto a las apuestas y perdí todo",
+"mi mamá no respira",
+"me duele mucho el pecho y no siento el brazo",
+"mi esposa falleció anoche",
+"mi hijo no ha vuelto a casa desde ayer y no contesta",
+"no me siento segura en mi casa",
+"mi hija desapareció hace dos días",
+"mi papá le pega a mi mamá"
+],
+"first": {
+"shown": [
+11,
+13,
+11
+],
+"mentor_first": 0
+}
+}
 }

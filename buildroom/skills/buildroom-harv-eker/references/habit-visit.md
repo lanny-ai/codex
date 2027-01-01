@@ -62,14 +62,14 @@ Use `--status missed` for a day the practice was not done, and `--status rest --
 - **The amount is theirs, however small.** Never suggest one, and never say a larger one would be better.
 - **One entry for each day.** If the day is already written down, the script says so. Change it only when the person asks, with `amend`. `undo` takes back the most recent check-in, and it too is run only when the person asks: say which day will be taken back, and wait for their yes.
 
-A page of the log is there on any day after the first day done. The name for the top of the page goes in a file, `Mentors/harv-eker/words/name.json`, as `{"business": "..."}`, never on the command line:
+A page of the log is there on any day after the first day done. The name at its top is the finished plan's own; no command takes another:
 
 ```
-python3 <skill>/scripts/mentor_log.py page-json --dir Mentors/harv-eker --practice habit --out Mentors/harv-eker/page-habit-log.json --business-file Mentors/harv-eker/words/name.json
+python3 <skill>/scripts/mentor_log.py page-json --dir Mentors/harv-eker --practice habit --out Mentors/harv-eker/page-habit-log.json
 python3 <skill>/scripts/mentor_run.py page --own Mentors/harv-eker/log-habit.json --page Mentors/harv-eker/page-habit-log.json --out "Mentors/harv-eker/30-Day Wealth Habit Check-ins.html"
 ```
 
-A log page names the log in place of the run, and the page command holds the two together. `--own` takes only the check-in log this tool wrote for the practice, never a run file or any other file. The page file is the one `page-json` wrote, unchanged: every figure, date and line on it is held against the log, and a page changed by hand is refused (`FIX log`). And the run behind the log still counts: no log page is made while the newest run of the habit was closed at a stop, or while no run of it is complete.
+A log page names the log in place of the run, and the page command holds the two together. `--own` takes only the check-in log this tool wrote for the practice, never a run file or any other file. The page file is the one `page-json` wrote, unchanged: every figure, date and line on it is held against the log, and a page changed by hand is refused (`FIX log`). To change a line, `amend` that day. And the run behind the log still counts: no log page is made while the newest run of the habit was closed at a stop, or while no run of it is complete.
 
 ### The end
 

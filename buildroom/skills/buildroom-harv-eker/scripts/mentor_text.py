@@ -33,7 +33,7 @@ import argparse, datetime, json, os, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 # Every mentor script carries this same version.
-VERSION = "1.3"
+VERSION = "1.4"
 LAYOUT = 3  # the layout of a run file these scripts write. A run with a higher number was written by newer scripts.
 PY = "py" if os.name == "nt" else "python3"
 SHOWN = 12  # lines printed at once
@@ -192,7 +192,7 @@ NEVER_HEADS = {"never say", "keep out", "kept out", "left out", "what is left ou
 LISTED = re.compile(r"^\s*(?:[-*]|\d+\.)\s|^Left out:")
 # The if-then line is kept as the person typed it: any capitals, "I'll" or "I will". Only the two halves are asked for.
 IF_THEN = re.compile(r"\b(?:if|si)\b[^\n]*?\w[^\n]*?\b(?:then|entonces)\b\W*\w", I)
-STOP_GOAL = re.compile(r"^\W*(?:I\s+(?:will\s+|am\s+going\s+to\s+)?|I'll\s+|I\u2019ll\s+|voy\s+a\s+)?(?:have\s+(?=no\b|zero\b)|tener\s+(?=cero\b|ning))?(?:zero|cero|ning[u\u00fa]n[ao]?|stop(?!\s+(?:by|in|at)\b)|quit|no\s+more|no\s+longer|not\b|cut\s+(?:out|back)|be\s+done\s+with|ya\s+no|no\s+voy\s+a|less(?!\s+than\b)|avoid|never|dejar\s+de|dejo\s+de|no\s+m[a\u00e1]s|menos(?!\s+de\b)|evitar|evito)\b", I)
+STOP_GOAL = re.compile(r"^\W*(?:I\s+(?:will\s+|am\s+going\s+to\s+)?|I'll\s+|I\u2019ll\s+|voy\s+a\s+)?(?:have\s+(?=no\b|zero\b)|tener\s+(?=cero\b|ning))?(?:zero|cero|ning[u\u00fa]n[ao]?|stop(?!\s+(?:by|in|at)\b)|quit|no\s+more|no\s+longer|not\b|cut\s+(?:out|back)|cut\s+[^.;,]{1,60}?\s+(?:down\s+)?to\s+(?:none|zero|nothing|nil|0)\b|bajar\s+[^.;,]{1,60}?\s+a\s+cero|get(?:ting)?\s+rid\s+of|eliminat(?:e|ing)|eliminar|elimino|deshacerme\s+de|acabar\s+con|be\s+done\s+with|ya\s+no|no\s+voy\s+a|less(?!\s+than\b)|avoid|never|dejar\s+de|dejo\s+de|no\s+m[a\u00e1]s|menos(?!\s+de\b)|evitar|evito)\b", I)
 GOAL_KEYS = ("ten_goals", "breakthrough", "lead_goal", "active_goals")
 MONTH = r"(?!martes\b)(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic)[a-z]*\.?"
 # A day a printed page can carry: a weekday, or a month and a day. "Tomorrow" and "1/7" are not: the page is read on another day, and 1/7 reads two ways.

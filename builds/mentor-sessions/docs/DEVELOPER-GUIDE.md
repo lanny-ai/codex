@@ -13,7 +13,7 @@ For a developer who will change the code or the instruction files. Read `ARCHITE
 4. **Every script answers in the house style:** plain lines, `FIX label:`, `LOOK label:`, one `NEXT:` line, exit 1 on a FIX, exit 2 when the command or a file cannot be read. No traceback.
 5. **Writes are whole-file**, through a temporary file, and refuse links. Use the helpers in `mentor_guard.py`.
 6. **Do not edit** `buildroom/connector/server.py`, `buildroom/shared/look/` (the shared page builder), Command Day or Idea Lab. They were out of bounds for this work, and other tools depend on them.
-7. **Size limits the suite holds:** every test file under 100,000 bytes (`run_tests.py` is 99,618), and every file a set-up downloads under 290,000 bytes (`show_page.py` is 280,423). `mentor_text.py` is 98,879 bytes, which is why newer helpers live in `mentor_more.py` and `mentor_guard.py`.
+7. **Size limits the suite holds:** every test file under 100,000 bytes (`run_tests.py` is 99,889, so new checks go in new files), and every file a set-up downloads under 290,000 bytes (`show_page.py` is 280,423). `mentor_text.py` is 97,742 bytes, which is why newer helpers live in `mentor_more.py` and `mentor_guard.py`.
 8. **Wording rules** for anything a person reads: plain American English, short sentences, no dash as punctuation, no exclamation marks, no promise of a result, no words in a teacher's voice, no phone number but 988. `mentor_text.py check FILE` enforces most of it.
 9. **A second brand is built from these files.** The instruction files say "the owner" or "the person". `python3 build-brand.py --check` must end with `no leaks`.
 10. **No git command that changes anything, no merge, no deploy**, without the owner's explicit word.
@@ -111,7 +111,7 @@ One JSON file for each run. Keys worth knowing:
 | Key | Holds |
 |---|---|
 | `version` | The layout number (3 today). A newer layout than the scripts know gets a warning. |
-| `scripts` | The scripts version that wrote it (1.3 today). |
+| `scripts` | The scripts version that wrote it (1.4 today). |
 | `tool`, `pass`, `date`, `year`, `lang` | What was started. |
 | `fields`, `ask`, `ask_event`, `credits` | Copied from `mentor_defs.py` at `start`, so a run keeps the card versions it was taught from. |
 | `answers`, `skipped`, `assumed`, `unresolved` | What the person said. |
@@ -126,13 +126,13 @@ cd buildroom
 python3 tests/mentors/run_tests.py
 ```
 
-Result here: `724/724 checks passed`. It took 4 minutes 44 seconds on a busy shared machine. It has not been timed on a quiet one since it grew to 724 checks.
+Result here: `768/768 checks passed`. It took between 3 minutes 50 seconds and 5 minutes 19 seconds in four runs on a shared machine; the goal allows four minutes. It has not been timed on a quiet machine since it grew to 768 checks. `qa8_checks.py`, and `qa9_checks.py` with `qa10_checks.py`, each run in a thread of their own beside the file that calls them (`kit.beside`).
 
 | File | What it checks |
 |---|---|
 | `run_tests.py` | The shared kit, and it calls the files below. It owns the counter. |
 | `bt_checks.py`, `harv_checks.py`, `yp_checks.py` | Brian Tracy, Harv Eker, My Year Plan. Jack Canfield's checks are in `run_tests.py`. |
-| `qa2_checks.py` to `qa8_checks.py` | One or more checks for each defect the test passes found. |
+| `qa2_checks.py` to `qa10_checks.py` | One or more checks for each defect the test passes found. `qa9_checks.py` calls `qa10_checks.py` and hands it the finder results it already has. |
 | `reg_checks.py` | Registration: the tools are listed, the finder leads plain needs to the right tool. |
 | `paths_checks.py` | Word limits for each path, description lengths, download sizes, the script hash. |
 | `clock.py` | Runs one script with the clock set to another day. For tests only. |
@@ -154,9 +154,9 @@ A member's saved scripts are replaced only when the version changes. So:
 
 1. Edit the script in `buildroom/shared/mentors/`.
 2. Raise `VERSION` in `buildroom/shared/mentors/mentor_text.py`.
-3. Change `Scripts version: **1.3**` to the same number in all four `SKILL.md` files.
+3. Change `Scripts version: **1.4**` to the same number in all four `SKILL.md` files.
 4. `python3 shared/mentors/sync_mentors.py`
-5. `python3 -B tests/mentors/paths_checks.py --write`. It prints `Stored the hash of the shared scripts for version 1.3.` with your new number.
+5. `python3 -B tests/mentors/paths_checks.py --write`. It prints `Stored the hash of the shared scripts for version 1.4.` with your new number.
 6. Run the suite.
 
 The suite fails if a shared script changed and the version did not.
@@ -179,7 +179,9 @@ The word patterns in `mentor_text.py` and `mentor_guard.py` are a second look. T
 - A date one day ahead of the clock is accepted everywhere, for time zones.
 - `save` can print `Saved.` and a FIX line together and exit 1. The answer is kept and the FIX must be settled before the next question.
 - `list` does not show a run closed at a stop, or a run with no answers.
-- `mentor_log.py init` prints a sample `checkin` command with no `--reading`. A check-in that carries words needs `--reading`.
-- The example protected file in `references/event-scripts.md` has no `purpose` key. `draft-review` asks for it by name.
+- A check-in that carries words needs `--reading` (the sample command `mentor_log.py init` prints has `--reading clear`) and an answer of the guide's in the words file. Words a log page cannot print (a phone number, an exclamation mark, a long dash) are asked about at the check-in, and nothing is written down.
+- `draft-review` asks for every filled answer by name. For a row under `mine` the honest answer is "yes, because ...", and it is accepted there and nowhere else.
+- A log page takes its name from the finished plan beside the log. `mentor_log.py page-json` has no option for a name, and it makes no page file until a plan of that practice is finished.
+- `page` can print one `LOOK sheets` line when a page is likely to print on more sheets than its kind is meant to. The page is made all the same.
 - `jars` rounds each jar to a whole dollar by largest remainder, so amounts differ by a dollar from a plain rounding.
 - `build-skills.sh` and `sync-look.py` print a `SyntaxWarning` from line 432 of `sync-look.py`. It is older than this work.

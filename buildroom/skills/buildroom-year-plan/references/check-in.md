@@ -56,7 +56,7 @@ python3 <skill>/scripts/mentor_log.py page-json --dir Mentors/year-plan --practi
 python3 <skill>/scripts/mentor_run.py page --own Mentors/year-plan/log-year-plan.json --page Mentors/year-plan/page-log-year-plan.json --out "Mentors/year-plan/My Year Plan Check-ins.html"
 ```
 
-The page file is used as `page-json` wrote it, unchanged: every line on it is held against the log. It shows the last twelve weeks day by day. No log page is made before the first done day, or while the newest run was closed at a stop. For a Spanish page, add `--lang es` to the first command.
+The page file is used as `page-json` wrote it, unchanged: every line on it is held against the log, and the name at its top is the finished plan's own. To change a line, `amend` that day. It shows the last twelve weeks day by day. No log page is made before the first done day, or while the newest run was closed at a stop. For a Spanish page, add `--lang es` to the first command.
 
 ## The weekly review
 

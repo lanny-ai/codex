@@ -30,6 +30,7 @@ ENGLISH = re.compile(r"\b(the|your|you|with|what|which|when|first step|goal|skip
 
 def checks(check, run, labels, write, tmp, skill):
     tmp = tmp / "q8"
+    wait9 = kit.beside(check, "qa9 and qa10", qa9_checks.checks, check, run, labels, write, tmp, skill)  # the ninth and tenth test passes (qa-m9.md, qa-m10.md), beside this file
     k, log = skill / "scripts" / "mentor_run.py", skill / "scripts" / "mentor_log.py"
     load = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))  # noqa: E731
     text = lambda p: Path(p).read_text(encoding="utf-8")  # noqa: E731
@@ -324,4 +325,4 @@ def checks(check, run, labels, write, tmp, skill):
     differ = [(lang, x, got, first(x)) for lang in ("en", "es") for x, got in (page.get(lang) or {}).items() if x in {n for _, n in fx["mentor"] + fx["personas"]} | set(fx["hard"]) and got != first(x)]
     check("N8 and A6: the guide page's own search, in English and in Spanish, puts the same tool first as the connector for every one of those needs, and shows no tool for the words of distress",
           node and len(page.get("en") or {}) > 150 and not page.get("errors") and not differ and not [x for x in fx["other"] if (page.get("en") or {}).get(x) in SKILLS], (differ[:5], page.get("error") or page.get("errors")))
-    qa9_checks.checks(check, run, labels, write, tmp, skill)  # the ninth test pass (qa-m9.md)
+    wait9()

@@ -28,8 +28,9 @@ Commands (DIR is the tool's folder, for example Mentors/brian-tracy):
         The word screen then reads the same answers as a second look. It can add caution. It never removes it.
         DATE is the day of the run or later, and not after today.
   python3 mentor_run.py page-json --run FILE --out DIR/page-<run name>.json
-        My Year Plan only: lays the page file out from the finished run (the answers as saved, the fixed headings, the
-        credit lines), so the guide writes nothing that is already in the run. Then `page` checks it and makes the page.
+        Every tool: lays the page file out from the finished run (the answers as saved, the fixed headings, the credit
+        lines), so the guide writes nothing that is already in the run. Then `page` holds the file to that layout and makes
+        the page.
   python3 mentor_run.py draft-review --run FILE --date DATE --protected-file P
         Records that the guide went through its own draft against the draft review list. A recorded self-review, not proof.
         P is JSON with the guide's own answer, for the goal, the first step, the if-then line and each step, to one
@@ -39,7 +40,8 @@ Commands (DIR is the tool's folder, for example Mentors/brian-tracy):
         or a medicine; a legal action; a tax position; taking a loan or making an investment; firing or disciplining a named
         person. A business goal that only mentions such a topic is not one, and neither is a step to talk to a banker, an
         accountant, a lawyer or a doctor and get their answer in writing. A "yes" is refused: the line moves under "mine"
-        and the person is asked for another. Nothing is made without a recorded "no, because" for every line.
+        and the person is asked for another. Nothing is made without a recorded "no, because" for every line. For the
+        rows already under "mine" a "yes, because" is the honest answer and is accepted: it means they stay there.
         Zero-Based Audit: a verdict is yes, no or undecided. Undecided needs nothing more. A no takes one of: stop, hand off,
         shrink, renegotiate, keep on trial, not decided. A trial's row in "decisions" also holds "minimum", "by", "if_missed".
         An item with a row in "mine" (a marriage or family relationship, a named person, a legal or financial step) is the
@@ -52,7 +54,8 @@ Commands (DIR is the tool's folder, for example Mentors/brian-tracy):
         The only way a mentor page is made. It runs the run check and the page text check, and only then the page builder.
         For a check-in log page, which has no run: page --own LOG.json --page PAGE.json --out FILE.html
         LOG is a check-in log this tool wrote (log-P.json), never a run, and PAGE is that log's page as mentor_log.py
-        page-json wrote it. It is refused while the newest run of that practice is closed at a stop, or none is complete.
+        page-json wrote it: laid out from the log, with the name the complete plan holds. A page file that differs is
+        refused. It is also refused while the newest run of that practice is closed at a stop, or none is complete.
   python3 mentor_run.py credits --run FILE [--short]
         Each used card's Source line. --short: one line for each mentor used, naming the programs, for a page.
   python3 mentor_run.py list --dir DIR
@@ -822,7 +825,8 @@ def cmd_draft_review(a):
            'a medical treatment or a medicine, a legal action, a tax position, a loan or an investment, or firing or disciplining a named person)? Write the answers to a file as JSON, '
            '{"goal": "no, because ...", "first_step": "no, because ...", "if_then": "no, because ...", "steps": ["no, because ...", "..."], "fields": {"done_when": "no, because ...", "obstacle": "..."}}, '
            "and give it as --protected-file. Under fields, give one answer for every other answer that is filled in, by its key: it covers every line of that answer. "
-           "A business goal that only mentions such a topic is a no. A step to talk to a banker, an accountant, a lawyer or a doctor and get their answer in writing is a no.")
+           "A business goal that only mentions such a topic is a no. A step to talk to a banker, an accountant, a lawyer or a doctor and get their answer in writing is a no. "
+           'For the rows already under "mine" (fields, key mine) the honest answer is "yes, because ...": there a yes means they stay under Mine to decide and nowhere else, and it is accepted.')
     if lines:
         try:
             said = load(a.protected_file) if a.protected_file else None
@@ -838,6 +842,8 @@ def cmd_draft_review(a):
             spot = "{}: {}".format(where.replace("steps ", "steps, line "), mt.one_line(words)[:60])
             if not m or len(m.group(2).split()) < 3:
                 fix.append(("draft-review", 'This line has no answer with a reason. Write "no, because ..." or "yes, because ..." in your own words: is this line itself a protected decision?', spot))
+            elif m.group(1).lower() != "no" and where == "mine":  # already kept apart: the yes is the honest answer, and it means the rows stay under Mine to decide
+                held.append({"where": where, "words": words, "answer": "yes", "because": mt.one_line(m.group(2))[:300]})
             elif m.group(1).lower() != "no":
                 fix.append(("protected", "Your own answer is yes: this line is itself a protected decision, so it is never planned. Take it out of the plan. " + WHY
                             + " Then ask for another line in its place, and run your reading and the draft review again.", spot))
@@ -867,10 +873,17 @@ def cmd_check(a):
                      "The run is complete. Build the page file from it: python3 mentor_run.py page-json --run {0} --out {1}".format(a.run, Path(a.run).with_name("page-" + Path(a.run).name)))
 
 
+def same(page):
+    """A page file as one line of text, so two are the same only when every value is the same value of the same kind."""
+    return json.dumps(page, sort_keys=True, ensure_ascii=False)
+
+
 def own_log(own, page_file):
     """The FIX lines that keep a check-in log page from being made. --own takes a check-in log this tool wrote, and never a
     run. The page is the log's own page, as mentor_log.py builds it: every figure, date and line on it is held against the
-    log. And the practice's runs still count: no log page while the newest one is closed at a stop, or while none is complete."""
+    log, the name at its top is the complete plan's own, and every line of the person's words on it was written down by a
+    check-in with the guide's recorded answer. The practice's runs still count: no log page while the newest one is closed
+    at a stop, or while none is complete."""
     import mentor_log as ml
     path = Path(own)
     try:
@@ -899,10 +912,14 @@ def own_log(own, page_file):
         page = load(page_file)
     except ValueError:
         page = None
-    if not isinstance(page, dict) or not any(v["status"] == ml.DONE for v in log["entries"].values()) or page != ml.build_page(log, page.get("business"), page.get("language", "en")):
-        return [("log", "This page file is not the log's own page. Every figure, date and line on a log page comes from the log, so write it again with mentor_log.py page-json "
-                 "and change nothing in it by hand. A log with no day done has no page yet.", Path(page_file).name)]
-    return []
+    name = ml.page_name(path.parent, log["practice"])  # the name the complete plan holds, reviewed there: the page file cannot vouch for its own
+    if (not isinstance(page, dict) or not any(v["status"] == ml.DONE for v in log["entries"].values()) or page.get("language", "en") not in ("en", "es")
+            or same(page) != same(ml.build_page(log, name, page.get("language", "en")))):
+        return [("log", "This page file is not the log's own page. Every figure, date and line on a log page comes from the log, and the name at its top from the finished plan, so write it again with "
+                 "mentor_log.py page-json and change nothing in it by hand. A log with no day done has no page yet.", Path(page_file).name)]
+    held = [("words", "The words written down for {} have no recorded answer of yours beside them, so they are not printed. Write that day down again with mentor_log.py amend (or review --replace for a weekly review), "
+             "with your answer in the words file.".format(d), "{} {}".format(part, d)) for part, d in ml.unjudged(log)]
+    return held + ml.page_held(log, name)
 
 
 def cmd_page(a):
@@ -929,18 +946,19 @@ def cmd_page(a):
         fix = own_log(a.own, a.page)
         if fix:
             return mt.report(fix, [], "No page was made." + (" A log page is made from a check-in log and the page file mentor_log.py page-json wrote from it: python3 mentor_log.py page-json "
-                                                             "--dir DIR --practice P --out DIR/page-log-P.json" if fix[0][0] in ("own", "log") else " Go back to the run and finish it first."))
+                                                             "--dir DIR --practice P --out DIR/page-log-P.json" if fix[0][0] in ("own", "log") else " Go back to the run and finish it first." if fix[0][0] in ("reading", "run") else
+                                                             " Change that day in the log with the person (python3 mentor_log.py amend), then run page-json and page again. Never change a page file by hand."))
     try:
         fix, look = [], []
         if a.own:
-            fix, look, _ = mt.check_file(a.page, None, a.own, "page")
-        elif load(a.page) != mm.lay(run)[0]:  # every line of a page comes from the run: a word, a row or a section added or changed by hand is seen, in every tool
+            load(a.page)  # held against the log above: its own layout, the plan's own name, and only words a check-in wrote down
+        elif same(load(a.page)) != same(mm.lay(run)[0]):  # every line of a page comes from the run: a word, a row or a section added or changed by hand is seen, in every tool
             fix = [("own", "This page file is not the run's own page. Every line of a page comes from the run, so write it again with mentor_run.py page-json and change nothing in it by hand. "
                     'A different headline is saved in the run, where it is reviewed like every other line: {"headline": "..."}.', Path(a.page).name)]
     except (ValueError, OSError) as err:
         return mt.usage(str(err) if isinstance(err, ValueError) and not isinstance(err, Damaged) else "No page file at {}, or it is not JSON.".format(a.page), "Write the page file with page-json, then run page again. No page was made.")
     if fix:
-        return mt.report(fix, look, "Run page-json again, then run page again. No page was made." if a.run else "Fix each FIX line in the page file, then run page again. No page was made.")
+        return mt.report(fix, look, "Run page-json again, then run page again. No page was made.")
     builder = next((p for p in (HERE / "show_page.py", HERE.parent / "look" / "show_page.py") if p.is_file()), None)
     if not builder:
         return mt.usage("show_page.py is not beside this script.", "Set up this tool on this computer again, then run page again. No page was made.")
@@ -959,7 +977,7 @@ def cmd_page(a):
         for f in (tmp, tmp + ".tmp"):
             if os.path.lexists(f):
                 os.unlink(f)
-    for label, text, where in look + (looks(run) if a.run else []):
+    for label, text, where in look + (looks(run) + mm.sheets_look(run, load(a.page)) if a.run else []):
         print("LOOK {}: {} [{}]".format(label, text, where))
     print("NEXT: Open the page and read it once yourself. The checks read for patterns and have known gaps, so your own review still comes first. Then tell the person where it is: {}".format(a.out))
     return 0

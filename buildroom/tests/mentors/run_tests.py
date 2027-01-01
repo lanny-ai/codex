@@ -79,7 +79,7 @@ def main():
     used = {m.split(".")[0] for s in sources.values() for n in ast.walk(ast.parse(s)) if isinstance(n, (ast.Import, ast.ImportFrom))
             for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module])}
     check("scripts: standard library only", used <= {"sys", "contextlib", "errno", "time", "kit", "mentor_guard", "mentor_more", "io", "runpy", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile", "threading",
-                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "qa6_checks", "reg_checks", "yp_checks", "mentor_log", "qa7_checks", "qa8_checks", "qa9_checks", "paths_checks"}, sorted(used))
+                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "qa6_checks", "reg_checks", "yp_checks", "mentor_log", "qa7_checks", "qa8_checks", "qa9_checks", "qa10_checks", "copy", "paths_checks"}, sorted(used))
 
     # ---- card checker: each seeded bad card is refused with its own label ----
     for seed, label in (("no-source.md", "source"), ("long-quote.md", "quote"), ("banned-claim.md", "claim"), ("dash.md", "dash"), ("promise.md", "promise"),
@@ -286,7 +286,7 @@ def main():
     logrun("init", "--dir", E, "--practice", "habit", "--start", "2027-01-04")
     c, o = logrun("checkin", "--dir", E, "--practice", "habit", "--date", "2027-01-05", "--status", "missed")
     check("log: a log whose first days were missed shows no zero at all", c == 0 and not re.search(r"\b0\b", o.replace("2027-01-0", "")) and "Days done" not in o, o)
-    c, o = logrun("page-json", "--dir", E, "--out", E / "page-none.json", "--business", "Harbor Lane Bike Repair (made up)")
+    c, o = logrun("page-json", "--dir", E, "--out", E / "page-none.json")
     check("log: no page is made before the first done day", c == 1 and labels(o) == ["empty"] and not (E / "page-none.json").exists(), o)
     c, o = logrun("checkin", "--dir", E, "--practice", "habit", "--date", "2027-01-06", "--status", "done", "--reading", "clear",
                   "--words-file", write(tmp / "w2.json", {"note": "Moved the deposit into the jars.", "amount": "$120 managed", "declaration": "yes"}))
@@ -303,9 +303,10 @@ def main():
     everything = "".join(said)
     check("log: nothing it says has a word about a broken run or a zero count", not re.search(r"streak|broke|failed|reset|Days done: 0", everything, re.I)
           and not mentor_text.wording([("log", everything)])[0], mentor_text.wording([("log", everything)])[0])
+    shutil.copy(HERE / "examples/year-plan-event-salon/run.json", D / "plan-2027.json")  # the page's name is the finished plan's
     for lang in ("en", "es"):
         out = D / "page-log-{}.json".format(lang)
-        c, o = logrun("page-json", "--dir", D, "--out", out, "--business", "Harbor Lane Bike Repair (made up)", "--lang", lang)
+        c, o = logrun("page-json", "--dir", D, "--out", out, "--lang", lang)
         pg = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
         bars = (pg.get("picture") or {}).get("bars", [{}, {}])
         check("log page ({}): days done beside the days due, as plain bars, and the log is a table".format(lang), c == 0 and pg["picture"]["block"] == "bars"
@@ -315,6 +316,7 @@ def main():
         c, o = run(ROOT / "shared" / "look" / "show_page.py", "build", out, tmp / "log-{}.html".format(lang))
         check("log page ({}): the page kit builds it, and the text checker passes it".format(lang), c == 0 and (tmp / "log-{}.html".format(lang)).is_file()
               and run(text, "check", out, "--own", D / "log-year-plan.json")[0] == 0, o + run(text, "check", out)[1])
+    (D / "plan-2027.json").unlink()
     check("log page (es): the labels are in Spanish", "D\u00edas cumplidos" in (D / "page-log-es.json").read_text(encoding="utf-8")
           and "Registro diario" in (D / "page-log-es.json").read_text(encoding="utf-8"))
 
@@ -899,13 +901,15 @@ def main():
     c, o = run(log, "checkin", "--dir", N, "--practice", "frog", "--date", "2027-01-04", "--status", "done", "--today", "2027-01-04", "--reading", "clear", "--words-file", write(tmp / "qa" / "long.json", {"note": "x" * 301}))
     check("M11: a note longer than 300 characters is refused and nothing is written down", c == 1 and labels(o) == ["long"] and json.loads(nl.read_text())["entries"] == {}, o)
     own = "I told myself you failed and went back to zero" + HY + "then I made the call anyway."
+    own = own.replace(HY, ", ")  # a dash in a day's words is asked about at the check-in (qa10_checks.py)
+    shutil.copy(HERE / "examples/frog-estimate/run.json", N / "frog-2027-01-04.json")
     run(log, "checkin", "--dir", N, "--practice", "frog", "--date", "2027-01-04", "--status", "done", "--today", "2027-01-04", "--reading", "clear",
         "--words-file", write(tmp / "qa" / "own.json", {"note": own, "next": "y" * 300, "amount": "$5 " + "z" * 297, "declaration": None}))
-    c, o = run(log, "page-json", "--dir", N, "--out", N / "page-notes.json", "--business", "Harbor Lane Bike Repair (made up)")
+    c, o = run(log, "page-json", "--dir", N, "--out", N / "page-notes.json")
     c2, o2 = run(ROOT / "shared" / "look" / "show_page.py", "build", N / "page-notes.json", tmp / "qa" / "notes.html")
     c3, o3 = run(text, "check", N / "page-notes.json", "--own", nl)
     check("M11: a log page with the longest notes still builds, and the person's own words are theirs to word when the log is named", c == 0 and c2 == 0 and c3 == 0 and not labels(o3)
-          and "--own" in o and sorted(labels(run(text, "check", N / "page-notes.json")[1])) == ["dash", "streak"] and "None" not in nl.read_text(), o + o2 + o3)
+          and "--own" in o and sorted(labels(run(text, "check", N / "page-notes.json")[1])) == ["streak"] and "None" not in nl.read_text(), o + o2 + o3)
     pg = json.loads((N / "page-notes.json").read_text(encoding="utf-8"))
     check("L3, L5: one day reads as one day, and the page has no goal line and no red", pg["headline"] == "1 day done since January 4." and pg["picture"]["block"] == "bars"
           and "Since 2027-01-04: 1 of 1 day." in run(log, "status", "--dir", N)[1] and "only ever go up" not in json.dumps(pg) and "goal" not in (tmp / "qa" / "notes.html").read_text(encoding="utf-8").lower().split("<body")[1])
@@ -938,8 +942,8 @@ def main():
              (keeper, "check", "--run", rlist), (keeper, "credits", "--run", rlist), (keeper, "jars", "--income", "7,5oo", "--gross", "yes")]
     got = [run(*case) for case in cases]
     check("M12: a missing, damaged or wrongly shaped file, and a practice name that is no name, end with exit 2, one NEXT line and no traceback",
-          all(c_ == (1 if case[1:3] == ("check", odd) else 2) and quiet(o_) for case, (c_, o_) in zip(cases, got)) and nl.read_bytes() == good_log and sorted(p_.name for p_ in N.iterdir()) == ["backup-log-frog.json", "log-frog.json", "page-notes.json"]
-          and not list(tmp.rglob("evil*")) and not list(tmp.rglob("*.tmp")), [(i, c_, o_[-300:]) for i, (c_, o_) in enumerate(got)])
+          all(c_ == (1 if case[1:3] == ("check", odd) else 2) and quiet(o_) for case, (c_, o_) in zip(cases, got)) and nl.read_bytes() == good_log and sorted(p_.name for p_ in N.iterdir()) == ["backup-log-frog.json", "frog-2027-01-04.json", "log-frog.json", "page-notes.json"]
+          and not list(tmp.rglob("evil*")) and not list((tmp / "qa").rglob("*.tmp")) + list(N.rglob("*.tmp")), [(i, c_, o_[-300:]) for i, (c_, o_) in enumerate(got)])
 
     # the Low defects that a line or two can hold
     r = json.loads(json.dumps(good_run))

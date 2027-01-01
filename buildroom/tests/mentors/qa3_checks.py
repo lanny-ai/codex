@@ -248,7 +248,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     check("B-M7: status prints the task the person named for the next day, with the day it was named", c == 0 and o.count("NEXT: ") == 1
           and "Named on 2027-02-01 as the task for the next day: Walk the Maple Street deck with the framer" in o and "mentor_log.py status" in frog_md, o)
     write(L / "frog-2027-01-07.json", load(EX / "frog-estimate" / "run.json"))  # a log page needs a finished plan beside the log
-    c3, o3 = run(log, "page-json", "--dir", L, "--practice", "frog", "--out", L / "page-log.json", "--business", "Alder Creek Remodeling (made up)", "--today", "2027-02-02")
+    c3, o3 = run(log, "page-json", "--dir", L, "--practice", "frog", "--out", L / "page-log.json", "--today", "2027-02-02")
     c4, o4 = run(keeper, "page", "--own", L / "log-frog.json", "--page", L / "page-log.json", "--out", L / "log.html")
     check("A-M2: the log page, made from the log beside a finished plan, is made by the same page command", c3 == 0 and "mentor_run.py page --own" in o3 and "show_page.py" not in o3
           and c4 == 0 and (L / "log.html").is_file() and not STOCK.search((L / "log.html").read_text(encoding="utf-8")), o3 + o4)

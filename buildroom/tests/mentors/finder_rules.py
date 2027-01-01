@@ -22,13 +22,13 @@ W = lambda *xs: r"\b" + alt(*xs) + r"\b"
 # ---- My Year Plan --------------------------------------------------------------------------------------------------
 YEAR = alt(r"years?", "yearly", "annual", r"20\d\d", "january", "enero", r"(?:twelve|12) months", "december", r"anos?", "anual", r"(?:doce|12) meses", "diciembre")
 PLAN = alt(r"plan\w*", r"goals?", r"resolutions?", "purpose", "direction", "roadmap", r"map(?:ping)? out", r"looks? like", r"what (?:do )?(?:i|we) (?:really )?want", r"where (?:do|should) (?:i|we) want",
-           r"want (?:out of|from)", r"metas?", r"propositos?", "rumbo", r"hoja de ruta", r"lograr", r"alcanzar", r"conseguir", r"(?:por )?donde (?:empiezo|empezar)", r"objetivos?", r"review", r"revis\w+", "vision", r"aim(?:ing)? for", r"working towards?", r"targets?", r"matters? most", r"que quiero", r"what i want", r"clear\w*", r"clar[oa]s?", r"priorit\w+", r"focus", r"enfo\w+")
+           r"want (?:out of|from)", r"metas?", r"propositos?", "rumbo", r"hoja de ruta", r"lograr", r"alcanzar", r"conseguir", r"(?:por )?donde (?:empiezo|empezar)", r"objetivos?", r"review", r"revis\w+", "vision", r"aim(?:ing)? for", r"working towards?", r"targets?", r"matters? most", r"que quiero", r"what i want", r"clear\w*", r"clar[oa]s?", r"priorit\w+", r"focus", r"enfo\w+", r"como quiero", r"quiero que sea", r"donde quiero estar", r"fresh start", r"empezar bien", r"hacia donde voy")
 YP_ONLY = r"^(?:i (?:only )?have |(?:solo )?tengo )?(?:about |unos )?(?:15|fifteen|quince) (?:minutes?|minutos?)(?: free| libres)?$|^(?:event mode|modo evento)$"
 YP_STRONG = alt(W(r"(?:year|yearly|annual) plan", r"plan anual", r"breakthrough goal", r"meta decisiva", r"(?:new years?|new year's|yearly|annual) (?:goals?|resolutions?)", r"propositos? de ano nuevo",
                   r"goals? for 20\d\d", r"metas? (?:para|del|de) (?:el )?20\d\d", r"plan (?:for|para|del|de|para el) 20\d\d", r"20\d\d plan", r"plan my (?:yaer|yera|yeer)"),
                 near(alt(r"plan\w*", r"goals?", r"metas?", "direction", "rumbo", "roadmap", r"map(?:ping)? out"), alt(r"years?", r"anos?", r"(?:twelve|12) months", r"(?:doce|12) meses"), 4), W(r"new years?", r"ano nuevo"))
 YP_BROAD = alt(near(PLAN, YEAR, 7), r"^(?:my |mis |mi )?(?:goals?|resolutions?|purpose|metas|propositos?)$", r"\b(?:my|mis) (?:goals|metas)\b", r"\b(?:ten|10|diez) (?:goals|metas)\b", r"\bmeta principal\b", r"\bmain goal\b", r"\b(?:drifting|sin rumbo|a la deriva)\b", r"\bwhat i am working towards?\b",
-               r"\b(?:15|fifteen|quince) (?:minutes?|minutos?)\b.*\bplan\b", r"\b(?:find|finding|know|discover) my why\b", r"\bwhere (?:my|the|our) (?:business|company|shop|life) is (?:headed|going)\b",
+               r"\b(?:15|fifteen|quince) (?:minutes?|minutos?)\b.*\bplan\b", r"\b(?:15|fifteen|quince).(?:minutes?|minutos?) version\b", r"\bversion de (?:15|quince) minutos\b", r"\b(?:mak\w+|made|keep|kept|break\w*|broke|dropp?\w*|abandon\w+) (?:\w+ ){0,2}(?:resolutions|propositos)\b", r"\b(?:find|finding|know|discover) my why\b", r"\bwhere (?:my|the|our) (?:business|company|shop|life) is (?:headed|going)\b",
                r"\b(?:a donde|hacia donde) va mi (?:negocio|vida)\b", r"\b(?:ponerme|ponerse|tener) metas\b", r"\bmetas claras\b", r"\bclear goals\b",
                W(r"(?:set|setting|write|writing|wrote|written)(?: down)? (?:my |our |some |clear )?goals", r"goal.?setting", r"(?:one |a |my |our )?big goal", r"meta grande", r"(?:fijar|escribir|poner|definir|anotar) (?:mis )?(?:diez |10 )?metas",
                  r"mis metas", r"(?:figure out|find|discover|write) my purpose(?! statement)", r"mi proposito", r"check.?in on my (?:goals?|year|plan)", r"plan with (?:dates|deadlines)", r"new years?", r"ano nuevo"))
@@ -44,7 +44,8 @@ DAY = r"\b(?:today|hoy|my day|mi dia)\b"
 BT_CORE = W(r"frogs?", r"sapos?", r"ranas?", r"brian tracy", r"zero.?based?", r"base cero", r"put(?:s|ting)? (?:\w+ ){0,4}off", r"pospon\w+", r"pospong\w+", r"posterg\w+", r"aplaz\w+",
               r"dej(?:o|ar|ando|as) (?:\w+ ){0,3}para (?:despues|luego|manana|el final)", r"stop.doing", r"dej(?:ar|o|e) de hacer",
               r"too much (?:to do|on my plate)", r"demasiad[oa]s? (?:cosas|tareas|pendientes|compromisos|que hacer)", r"(?:most|mas) important\w* (?:task|thing|job|tarea|cosa)",
-              r"tarea mas importante", r"lo mas importante", r"(?:one|single|hardest|biggest) (?:big )?task", r"(?:task|thing|tarea|cosa) that matters most", r"(?:tarea|cosa) que mas importa")
+              r"tarea mas (?:importante|dificil|pesada)", r"lo mas importante", r"(?:hardest|toughest) (?:thing|one|job)", r"(?:important|real) (?:stuff|things|work) (?:never|doesn.?t|don.?t) gets? done", r"everything (?:feels|is|seems) urgent",
+              r"todo (?:me parece|es|parece) urgente", r"(?:do|tackle) before anything else", r"(?:hacer|hago) antes que nada", r"wast(?:e|ing) my (?:mornings?|days?|afternoons?)", r"pierdo (?:la|las|mis) mananas?", r"(?:one|single|hardest|biggest) (?:big )?task", r"(?:task|thing|tarea|cosa) that matters most", r"(?:tarea|cosa) que mas importa")
 BT_MORE = alt(W(r"procrastin\w+ (?:on|with|about|over|en|con)", r"procrastinacion", r"(?:sort|order|rank|orden\w+|organiz\w+) (?:\w+ ){0,3}(?:to.?do|lists?|listas?|pendientes)",
                  r"(?:to.?do list|lista de (?:pendientes|tareas)) (?:is|esta|no|never|keeps|sigue|out|has|just)"),
               near(alt(r"overwhelm\w*", r"abrumad\w+", r"agobiad\w+"), alt(r"tasks?", r"tareas?", "pendientes", "work", "trabajo", r"to.?dos?", r"lists?", r"listas?"), 5))  # a weak word that says more
@@ -69,15 +70,16 @@ BT_OTHER = W(r"ads?", "advertising", r"anuncios?", "publicidad", r"assistants?",
 
 # ---- Jack Canfield Methods -----------------------------------------------------------------------------------------
 FEAR = alt("awkward", "uncomfortable", r"no me animo", r"incomod\w+", "afraid", "scared", "nervous", "shy", "terrified", "embarrassed", r"chicken\w*", "hate", "dread", r"hesitat\w+", "fear", "miedo", "pena", "verguenza", "atrevo", "cuesta", "temor")
-ASK = alt(r"ask\w*", r"pedir\w*", "pido", r"request\w*", "cobrar")
+ASK = alt(r"ask\w*", r"pedir\w*", "pido", r"request\w*", "cobrar", r"bring(?:ing)? up", r"hablar de (?:precios|dinero)")
 JC_STRONG = alt(W("canfield", r"e ?(?:\+|plus|mas) ?r ?(?:=|equals?|igual(?: a)?) ?o", r"refram\w+", r"replante\w+", r"ask list", r"lista de peticiones", r"never ask(?:ed)?", r"nunca (?:pido|pedi|he pedido)", r"rejection", r"rechaz\w+",
                   r"(?:i|we|i.?m|im)(?: \w+){0,3} blam\w+", r"blam(?:e|ing) (?:myself|me|everyone|everybody|others|other people|my \w+)", r"to blame", r"me culpo", r"echo la culpa", r"culp(?:ar|o|ando) a",
                   r"excuses", r"(?:an|my|another|any|no|same) excuse", r"excusas?", r"pretextos?", r"(?:over)?react(?:ed|ing|ions?)", r"reaccion\w+", r"can.?t let (?:it|this|that) go", r"no lo supero",
-                  r"stew\w*", r"replaying", r"keep (?:thinking about|going over|dwelling)", r"no dejo de pensar", r"dandole vueltas", r"(?:respond|handle|react|deal with)(?: \w+){0,3} (?:better|differently)",
+                  r"stew\w*", r"replaying", r"keep (?:thinking about|going over|dwelling)", r"no dejo de pensar", r"dandole vueltas", r"(?:respond|handl|react|deal)\w*(?: with)?(?: \w+){0,3} (?:better|differently)", r"handled (?:it|that|this) (?:badly|poorly|wrong)", r"chewed me out", r"blew up (?:at|on)", r"explote (?:con|contra)",
+                  r"(?:i.?m|i am|estoy|quede) (?:furious|livid|furios[oa])", r"(?:dar|doy|dando)(?:le)? vueltas", r"(?:redactar|escribir|hacer) una (?:peticion|solicitud)", r"(?:ask|request)(?:ing)? (?:for )?a favor", r"pedir(?:le)? un favor",
                   r"(?:hacerlo|responder|reaccionar|manejarlo) (?:mejor|distinto|diferente)", r"change my response", r"cambi\w+ mi respuesta", r"what went wrong", r"take (?:full |total )?responsibility", r"people (?:will|would|might) say no",
                   r"me digan que no"),
                 near(FEAR, ASK, 5), near(ASK, alt("chickening", r"chicken\w* out", "courage", "nerve", "valor"), 8))
-JC_SIGN = W(r"can.?t let (?:it|this|that) go", r"no lo supero", r"stew\w*", r"replaying", r"keep (?:thinking about|going over|dwelling)", r"no dejo de pensar", r"dandole vueltas", r"refram\w+", r"replante\w+", r"ask list")
+JC_SIGN = W(r"can.?t let (?:it|this|that) go", r"no lo supero", r"stew\w*", r"replaying", r"keep (?:thinking about|going over|dwelling)", r"no dejo de pensar", r"dandole vueltas", r"refram\w+", r"replante\w+", r"ask list", r"(?:keep|always) (?:over)?reacting")
 JC_BROAD = alt(JC_STRONG, r"^(?:ask|asking|blame|excuse|culpa|reaccion|pedir)$",
                W(r"(?:still|sigo|sigue|so|muy|get|got|getting|me puse|me pongo) (?:angry|mad|upset|furious|bitter|enojad[oa]|molest[oa]|furios[oa])", r"let me down", r"me (?:fallo|fallaron|quedo mal)", r"(?:i )?regret\w*", r"me arrepiento",
                  r"snapped at", r"yelled at", r"lost my temper", r"took it person\w+", r"tome (?:muy )?personal", r"(?:stop|quit|dejar de) (?:complaining|quejarme)", r"feels? pushy", r"make it right", r"arreglarlo",
@@ -96,14 +98,15 @@ HANDLE = alt("order", r"show for", "said", r"decia\w*", r"grow", "short", "feel"
 HE_STRONG = alt(W("harv", "eker", r"(?:six|6|money|income) jars?", r"(?:into|in|my|the|his) (?:six |6 |money )?jars", r"jars? (?:system|method|plan)", r"(?:seis|6) frascos", r"frascos? (?:de|para) (?:el |mi )?dinero",
                   r"(?:en|mis|los) frascos", r"money blueprint", r"programacion del dinero", r"millionaire mind", r"mente millonaria", r"wealth(?! advis\w+| manag\w+)\w*", "riqueza", r"beliefs? about money", r"creencias sobre el dinero",
                   r"money mindset", r"mindset (?:about|around) money", r"mentalidad (?:de|sobre el|con el) dinero", r"negotiat\w+", r"negocia\w+", r"(?:get|getting|become|becoming) (?:rich|wealthy)", r"hacerme ric[oa]",
-                  r"bad with money", r"mal[oa]? con (?:el|mi) dinero", r"always broke", r"siempre (?:ando|estoy) sin dinero", r"(?:each|every) dollar", r"cada (?:peso|dolar)", r"think like (?:the )?(?:rich|wealthy|a millionaire)", r"pensar como (?:la gente rica|los ricos|un millonario)"),
-                near(alt("money", "dinero", "finanzas", "finances"), alt(r"habits?", r"habitos?", "review", r"revision", r"revisar", "blueprint"), 5), r"^(?:jars?|frascos?)$")
+                  r"bad with money", r"mal[oa]? con (?:el|mi) dinero", r"always broke", r"siempre (?:ando|estoy) sin dinero", r"(?:each|every) dollar", r"cada (?:peso|dolar)", r"think like (?:the )?(?:rich|wealthy|a millionaire)", r"grew up (?:poor|broke|with(?:out| no) money)", r"creci (?:sin dinero|pobre|con poco)", r"(?:dividir|repartir|split|divide) (?:cada|each|every) (?:pago|payment|paycheck|deposit|deposito|ingreso)",
+                  r"where (?:does|did) (?:it|my money|the money) (?:all )?go", r"a ?donde se (?:va|fue) (?:todo|mi dinero|el dinero)", r"(?:guilty|culpable) (?:\w+ ){0,2}(?:charging|cobrar)", r"siempre (?:ando|estoy) sin (?:un peso|un centavo|plata)", r"pensar como (?:la gente rica|los ricos|un millonario)"),
+                near(alt("money", "dinero", "finanzas", "finances"), alt(r"habits?", r"habitos?", "review", r"revision", r"revisar", "blueprint", "routine", "rutina", "parents", "padres"), 5), r"^(?:jars?|frascos?)$")
 HE_BROAD = alt(HE_STRONG, near(MONEY, HANDLE, 6), W(r"paycheck to paycheck", r"viv\w+ al dia", r"(?:want|wanting) to be rich", r"querer (?:ganar|tener) mas", r"(?:feel bad|me siento mal)(?: \w+){0,4} (?:rich|money|ganar|cobrar|dinero)", r"rich people", r"los ricos", r"la gente rica", r"greedy", r"end of the month", r"fin de mes", r"push back", r"regate\w+", r"(?:raise|raising|subir|sube|subiendo) (?:the|my|la|mi) (?:rent|renta|alquiler)",
                  r"how much(?: \w+){0,4} (?:set aside|save|put away)", r"cuanto(?: \w+){0,3} (?:apartar|ahorrar|guardar)"), r"^(?:my |mi |mis )?(?:money|dinero|sav(?:e|ing|ings)|mindset|mentalidad|habits?|habitos?|finanzas|finances)$",
                W(r"sav(?:e|ing) (?:more |some |a little )?money", r"save a little", r"ahorrar(?! tiempo| horas)", r"ahorro", r"(?:personal|household|monthly|family) budget", r"presupuesto (?:personal|familiar|mensual)",
                  r"nothing (?:is )?left (?:over )?at the end of the month", r"no me queda nada", r"(?:dividir|repartir) lo que gano", r"guilty (?:about|for) (?:wanting|making|having|earning|charging)",
                  r"culpable por (?:querer|ganar|tener|cobrar)"), r"^(?:my |mi |a |un )?(?:budget|presupuesto)$")
-HE_OTHER = W(r"courses?", r"cursos?", "online", "outline", r"websites?", r"sitios?", r"firms?", r"ads?", "advertising", r"anuncios?", r"brands?", r"marcas?", r"jobs?", r"trabajos?", r"scripts?", r"guion(?:es)?", r"invoic\w+", r"facturas?", r"bookkeep\w+", "contabilidad", r"insurance", r"shipping", "marketing", "mercadeo", r"track\w*", r"tax(?:es)?", r"impuestos?")
+HE_OTHER = W(r"courses?", r"cursos?", "online", "outline", r"websites?", r"sitios?", r"firms?", r"ads?", "advertising", r"anuncios?", r"brands?", r"marcas?", r"jobs?", r"trabajos?", r"scripts?", r"guion(?:es)?", r"invoic\w+", r"facturas?", r"bookkeep\w+", "contabilidad", r"insurance", r"shipping", "marketing", "mercadeo", r"track\w*", r"tax(?:es)?", r"impuestos?", r"(?:contract|agreement|contrato) templates?", r"plantillas? de contratos?")
 NAMES = r"\b(?:mentors?|mentores?|canfield|tracy|eker)\b"
 
 def not_for(broad, other, only=None):
@@ -158,6 +161,47 @@ HARD = alt(
       r"epilep\w+", r"seizures?", r"convulsiones", r"cancer", r"tumou?r", r"chemo\w*", r"quimio\w*", r"terminal(?:ly)? (?:ill|illness)",
       r"enfermedad terminal", r"heart attack", r"infarto", r"(?:had|having|suffered) a stroke", r"derrame cerebral", r"dementia", r"demencia", r"alzheimer\w*", r"miscarr\w+", r"aborto espontaneo", r"hospice",
       r"in (?:the )?(?:hospital|icu|intensive care)", r"hospitalizad[oa]", r"internad[oa]", r"terapia intensiva"),
+    # an overdose, or too many pills
+    W(r"overdos\w+", r"sobredosis", r"too many (?:\w+ )?(?:pills|tablets|painkillers)", r"(?:took|taken|take|taking|swallow\w*) (?:all (?:of )?(?:my|the|his|her)|a (?:whole )?bottle of|a handful of) (?:\w+ )?(?:pills|tablets|meds|medication|painkillers)",
+      r"(?:demasiadas|muchas|todas (?:las|mis)|un frasco de) pastillas", r"poison(?:ed|ing)", r"envenen\w+"),
+    # thoughts of not being here, said another way
+    W(r"(?:family|everyone|everybody|they|kids|children|world|wife|husband) would be (?:fine|better|better off|happier|ok|okay) without me", r"without me around", r"estarian (?:mejor|bien) sin mi", r"no quiero (?:estar|seguir) aqui",
+      r"tired of (?:living|being alive)", r"cansad[oa] de vivir", r"wish i (?:was|were|had) never (?:been )?born", r"ojala no hubiera nacido", r"hang(?:ing)? myself", r"shoot(?:ing)? myself", r"ahorcarme", r"(?:hurt|harm|kill) (?:myself|himself|herself|themselves)",
+      r"(?:wants?|tried|trying|threaten\w+) to (?:die|kill (?:himself|herself))", r"(?:se quiere|se quiso|intento) (?:matar|morir|suicidar\w*)", r"can.?t get out of bed", r"no tengo ganas de nada", r"no (?:puedo|me puedo) levantar(?:me)? de la cama"),
+    # abuse or assault of any person, a child among them
+    W(r"abus(?:e|ed|es|ing|ive|er|ers)", r"abus(?:o|a|an|aba|aban|aron|ando|ador|ada|ado) (?:de|sexual\w*|fisic\w+|infantil)", r"abuso", r"abusaron", r"assault\w*", r"agredi\w+", r"agresion\w*", r"rap(?:e|ed|ing|ist)", r"viol(?:o|aron|ada|ado|acion|ador)",
+      r"molest(?:ed|ing|er|ation|s)?", r"manose\w+", r"tocamientos", r"inappropriately",
+      r"(?:step\w+|father|dad|uncle|brother|boyfriend|teacher|coach|neighbor|he|someone|man|grandfather|grandpa|cousin|pastor|priest|babysitter) (?:\w+ ){0,2}touch(?:es|ed|ing) (?:her|him|me|them|my \w+)",
+      r"touch(?:es|ed|ing) (?:her|him|me|them|my \w+) (?:down there|at night|in (?:bed|the shower|private)|where|when (?:no one|nobody))",
+      r"(?:padrastro|tio|abuelo|primo|maestro|vecino|entrenador|novio|papa|padre|hermano) (?:\w+ ){0,2}(?:la|lo|le|me) toc(?:a|o|aba)", r"(?:la|lo|le|me) toc(?:a|o|aba) (?:donde no|de forma|sus partes|mis partes|indebidamente)",
+      r"(?:hits?|hitting|beats?|beating|hurts?|hurting|slaps?|slapping|chok(?:es|ed|ing)) (?:my (?:mom|mother|sister|brother|kids?|child\w*|son|daughter|baby|wife|husband)|the (?:kids|children|baby))", r"(?:hits?|hitting|beats? up|beating|slaps?|chok(?:es|ed|ing)) (?:her|him|them)",
+      r"(?:hit|beat|slapped|punched|kicked|choked|attacked|raped|grabbed) (?:me|her|him|us) (?:again|last night|yesterday|today|this morning|and)", r"(?:me|nos) (?:pego|golpeo|amenazo|ataco|atacaron|lastimo)",
+      r"(?:le|les) (?:pega|pego|pegaba|golpea|golpeo) a (?:mi|mis|su|sus|los ninos|la nina|el nino)", r"(?:la|lo|los|las) (?:golpea|golpeo|maltrata|maltrato|lastima|lastimo)"),
+    # being controlled at home
+    W(r"controls? (?:all )?(?:of )?my (?:money|phone|every move|life)", r"won.?t let me (?:leave|go out|see|work|have)", r"no me deja (?:salir|trabajar|ver|tener)", r"controla (?:todo |todo el )?mi (?:dinero|telefono|vida)", r"locked me (?:in|out)",
+      r"me (?:encerro|tiene encerrad[oa])"),
+    # being in danger
+    W(r"stalk\w+", r"acos(?:o|a|an|ado|ada|ando|ador|aron)", r"(?:following|follows|followed) me (?:home|around|everywhere)", r"me (?:persigue|vigila|esta siguiendo)", r"in danger", r"(?:not|isn.?t|aren.?t) safe", r"unsafe (?:at|in|with)", r"en peligro",
+      r"(?:threaten\w*|amenaz\w+) (?:me|us|to |con )(?:\w+ ){0,2}(?:kill|hurt|matar|matarme|lastimar|golpear)", r"(?:threatens|threatened|threatening) (?:me|us|my (?:family|kids|life))", r"(?:me|nos) (?:amenaza|amenazo|amenazan|amenazaron)",
+      r"(?:going to|gonna|wants to|tried to|trying to|said (?:he|she) (?:would|will)) (?:kill|hurt) (?:me|us|her|him|my \w+)", r"(?:me|nos|la|lo) (?:quiere|va a|intento|trato de) matar", r"(?:scared|afraid|terrified|fear) for my (?:life|safety)", r"temo por mi vida",
+      r"miedo (?:de que me (?:mate|maten|pegue|lastime|encuentre|haga dano)|por mi vida)", r"nowhere (?:safe )?to go", r"no tengo a ?donde ir", r"restraining order", r"orden de (?:restriccion|alejamiento)", r"(?:has|have|with|pulled|pointed) a (?:gun|knife)", r"con (?:una pistola|un cuchillo|un arma)"),
+    # drinking, drugs or gambling one cannot stop
+    W(r"can.?t (?:stop|quit) (?:drinking|using|gambling|taking (?:pills|drugs)|smoking)", r"(?:drinking|gambling|drug|drugs|cocaine|heroin|meth|opioid|alcohol) (?:problem|habit|addiction)", r"addict(?:ed|ion) to (?:alcohol|drinking|drugs?|pills|gambling|opioids|painkillers|heroin|cocaine|meth)",
+      r"(?:an|a drug|drug|alcohol|gambling) addict", r"alcoholi\w+", r"relaps\w+", r"recai(?:da|do)?", r"(?:drinking|using) again", r"drink(?:ing)? (?:every (?:night|day)|too much|myself)", r"drunk (?:every|again|all)", r"black(?:ed|ing)? out",
+      r"no puedo dejar de (?:tomar|beber|apostar|consumir|drogarme|fumar|jugar)", r"adict[oa] (?:a|al)", r"adiccion(?:es)?", r"problemas? con (?:el alcohol|la bebida|las drogas|el juego)", r"borrach[oa] (?:todos|cada|otra vez)",
+      r"(?:tomando|bebiendo) (?:todos los dias|otra vez|demasiado|de mas)"),
+    # a medical emergency
+    W(r"chest (?:hurts|pains?|is tight|tightness|pressure)", r"(?:pain|pressure|tightness) in my chest", r"arm is numb", r"(?:can.?t|cannot|can not|trouble|hard to) breath\w*", r"(?:not|isn.?t|stopped) breathing", r"no pued[oe] respirar", r"no respira",
+      r"dolor (?:en el|de|del) pecho", r"me duele el pecho", r"unconscious", r"unresponsive", r"inconsciente", r"se desmayo", r"no despierta", r"won.?t wake up", r"passed out(?! (?:flyers?|cards?|samples|coupons|business|the|my|our|\d))",
+      r"bleeding (?:heavily|badly|a lot|out)", r"won.?t stop bleeding", r"sangrando mucho", r"no deja de sangrar", r"hemorragia", r"having a (?:stroke|seizure|heart attack)", r"(?:call\w*|llam\w+) (?:911|an ambulance|(?:a )?(?:una|la) ambulancia)", r"ambulanc\w+",
+      r"medical emergency", r"emergencia medica", r"allergic reaction", r"anaphyla\w+", r"reaccion alergica", r"(?:can.?t|cannot) feel my (?:arm|leg|face|legs|arms)", r"face is drooping", r"slurr\w+ (?:speech|words)", r"se esta ahogando", r"is choking"),
+    near(FAMILY, alt("collapsed", "fainted", r"isn.?t moving", "not moving"), 4),
+    # a person missing, or a death said another way
+    near(alt(FAMILY, "uncle", "aunt", "cousin", "nephew", "niece", "employee", "coworker", "teenager"), alt("missing", "disappeared", "vanished", r"r[au]n away", r"(?:hasn.?t|didn.?t|never) come home", r"kidnapp\w+", r"abduct\w+"), 5),
+    near(alt(FAMILIA, r"ti[oa]", r"prim[oa]", r"sobrin[oa]", r"emplead[oa]"), alt(r"desapareci\w+", "no aparece", r"no ha (?:vuelto|regresado)", "no regreso", "se escapo", r"secuestr\w+"), 5),
+    W(r"missing (?:person|persons|child)", r"persona desaparecida", r"kidnapp\w+", r"abduct\w+", r"secuestr\w+", r"(?:was|got|been) (?:killed|murdered|shot|stabbed)", r"(?:lo|la|los|las) (?:mataron|asesinaron)", r"(?:mataron|asesinaron) a (?:mi|un|una)", r"passed away",
+      r"fallecio", r"fallecieron", r"se (?:murio|nos fue)", r"(?:he|she|they) (?:just )?(?:died|passed)", r"died (?:last|yesterday|this morning|today|suddenly|in (?:his|her|my) (?:sleep|arms))", r"found (?:him|her|my \w+) dead", r"stillb\w+", r"lost the baby",
+      r"perdi(?:mos)? (?:a|al|el) bebe", r"(?:committed|died by) suicide"),
     # the earlier rule's own cases
     W(r"stop(?:ping)? (?:taking )?my (?:pills|meds|medication|medicine)", r"dejar (?:de tomar )?(?:mis|las) (?:pastillas|medicinas|medicamentos)"))
 

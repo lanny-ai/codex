@@ -44,7 +44,7 @@ MONTH_END = re.compile(r"\bend\s+of\s+(?:the|this)\s+month\b|\bmonth[- ]end\b|\b
 IN_SPAN = re.compile(r"\b(?:in|within|en|dentro\s+de)\s+(\d{1,3}|" + "|".join(sorted(COUNT_WORDS, key=len, reverse=True)) + r")\s+(days?|weeks?|months?|d[i\u00ed]as?|semanas?|mes(?:es)?)\b", I)
 DAY_ES = r"(?:lunes|martes|mi[e\u00e9]rcoles|jueves|viernes|s[a\u00e1]bado|domingo)"
 NEXT_DAY = re.compile(r"\bnext\s+(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\bpr[o\u00f3]ximo\s+" + DAY_ES + r"\b|\b" + DAY_ES + r"\s+(?:pr[o\u00f3]ximo|que\s+viene)\b", I)
-PAST_DAY = re.compile(r"\blast\s+(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b" + DAY_ES + r"\s+pasado\b|\byesterday\b|\bayer\b", I)
+PAST_DAY = re.compile(r"\blast\s+(?:mon|tues|wednes|thurs|fri|satur|sun)day\b(?!\s+(?:of|in)\b)|\b" + DAY_ES + r"\s+pasado\b|\byesterday\b|\bayer\b", I)
 FROM_NOW = re.compile(r"\b(an?|one|two|three|four|\d{1,2})\s+(weeks?|days?)\s+from\s+(today|tomorrow|now)\b|\bde\s+hoy\s+en\s+(ocho|quince)\b|\b(?:en|dentro\s+de)\s+(ocho|quince)\s+d[i\u00ed]as\b", I)
 DAY_NUM_ES = re.compile(r"\b" + DAY_ES + r"\s+(\d{1,2})\b(?!\s*(?:de\b|[/:.-]\d|h\b|[ap]\.?\s?m\b))", I)
 MONTHS_FULL = ("january february march april may june july august september october november december".split(), "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split())
@@ -73,8 +73,42 @@ UNREAD = re.compile(
     r"\bsemanas?\b|\bquincenas?\b|\bmes(?:es)?\b|\bocho\b|\bquince\b|\b(?:sub)?siguientes?\b|\bpr[o\u00f3]xim[oa]s?\b|\bque\s+(?:viene|entra|sigue)\b|\bcada\b|\botr[oa]s?\b|"
     r"\b(?:primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|[u\u00fa]ltim[oa])\s+(?:d[i\u00ed]a\b|" + DAY_ES + r"\b)|\bd[i\u00ed]a\s+(?:despu[e\u00e9]s|antes|siguiente)\b|"
     r"\b(?:despu[e\u00e9]s\s+del?|desde\s+el|pasado\s+el)\s+(?:" + DAY_ES + r"\b|ma[n\u00f1]ana\b|hoy\b|\d)|\b(?:days?|d[i\u00ed]as?|weeks?|semanas?)\s+(?:after|before|from|despu[e\u00e9]s|antes)\b", I)
+# A step's day is one day. A clock time is not part of it ("Monday 8/9 am" is Monday, at eight or nine), and words that offer
+# two days, a span of days, or the day it is not, are asked about: "the 4th or the 5th", "Jan 4-6", "any day but Friday".
+AMPM = r"(?:\s*[ap]\.?\s?m\b\.?)"
+HOUR = r"\d{1,2}(?:[:.]\d{2})?"
+CLOCKS = re.compile(r"\b(?:at|around|about|a\s+las?|como\s+a\s+las?|tipo)\s+" + HOUR + AMPM + r"?(?:\s*(?:/|-|or|o|to|a)\s*(?:las?\s+)?" + HOUR + AMPM + r"?)?(?!\s*(?:/|-)\s*\d)(?!(?:st|nd|rd|th)\b)|"
+                    r"\b(?:from|de)\s+(?:las?\s+)?" + HOUR + AMPM + r"?\s*(?:to|until|till|a|-)\s*(?:las?\s+)?" + HOUR + AMPM + r"?(?!\s+de\s+[a-z])|"
+                    r"\b" + HOUR + r"(?:\s*(?:/|-|or|o|to|a)\s*" + HOUR + r")?" + AMPM + r"|\b\d{1,2}:\d{2}\b(?:\s*(?:-|or|o|to|a)\s*\d{1,2}:\d{2}\b)?|\b(?:noon|midday|midnight|mediod[i\u00ed]a|medianoche)\b|\bmenos\s+(?:cuarto|diez|cinco|veinte)\b", I)
+DAYISH = (r"(?:\d{1,2}(?:st|nd|rd|th)?\b|" + WD + r"\b|tomorrow\b|today\b|tonight\b|ma[n\u00f1]ana\b|hoy\b|pasado\b|" + MONTH_NAME + r"\b|(?:first|second|third|fourth|fifth|primero)\b)")
+TWO_DAYS = re.compile(r"\b(?:or|o|u)\s+(?:(?:on|by|maybe|perhaps|else|quiz[a\u00e1]s?|tal\s+vez|si\s+no|para)\s+)*(?:the\s+|el\s+|la\s+)?(?:d[i\u00ed]a\s+)?" + DAYISH, I)
+DAY_SPAN = re.compile(r"\b(?:between|entre)\b[^.;]*?\b(?:and|y)\b\s*(?:the\s+|el\s+)?" + DAYISH + r"|\b\d{1,2}(?:st|nd|rd|th)?\s*(?:-|\u2013|to|through|thru|until|till|al?|hasta)\s*(?:the\s+|el\s+)?\d{1,2}(?:st|nd|rd|th)?\b(?!\s*[/.:-]\s*\d)|"
+                      r"\b" + WD + r"\s*(?:-|\u2013|to|through|thru|until|till|a|al|hasta)\s*(?:el\s+)?" + WD + r"\b|\b(?:from|desde|del?)\s+(?:the\s+|el\s+)?" + DAYISH + r"[^.;]*?\b(?:to|through|until|till|al?|hasta)\s+(?:the\s+|el\s+)?" + DAYISH, I)
+NOT_THE_DAY = re.compile(r"\b(?:any|some|one|whichever)\s+(?:day|time)\b|\banyday\b|\banytime\b|\bwhenever\b|\bcualquier\s+(?:d[i\u00ed]a|momento)\b|\balg[u\u00fa]n\s+d[i\u00ed]a\b|\bcuando\s+(?:sea|pueda|se\s+pueda)\b|"
+                         r"\b(?:but|except|excepto|salvo|menos|other\s+than)\s+(?:not\s+)?(?:on\s+)?(?:the\s+|el\s+|los\s+)?" + DAYISH + r"|\b(?:not|never|no|nunca)\s+(?:on\s+|en\s+)?(?:a\s+|the\s+|el\s+|los\s+|un\s+)?" + WD + r"\b", I)
 THIS_WEEK = re.compile(r"\bthis\s+week\b|\besta\s+semana\b", I)
 DATE_FORMS = "June 30, 6/30/27, the 30th of June, the end of June, the end of the year, in 90 days, Thursday and tomorrow all work."
+
+
+# What to ask, in Spanish, for a run in Spanish: the same sentences, so the guide can say them as they are.
+ASK_ES = {
+    "It names a date that is not on the calendar. Ask which day they mean.": "Nombra una fecha que no est\u00e1 en el calendario. Pregunta qu\u00e9 d\u00eda quiere decir.",
+    "It names more than one date: {}. Ask which one is meant, and do not pick one.": "Nombra m\u00e1s de una fecha: {}. Pregunta cu\u00e1l es, y no elijas una.",
+    "It names a day that has already passed. Ask for a day from today on.": "Nombra un d\u00eda que ya pas\u00f3. Pide un d\u00eda de hoy en adelante.",
+    "A weekend is two days: {} and {}. Ask which day, and do not pick one.": "Un fin de semana son dos d\u00edas: {} y {}. Pregunta qu\u00e9 d\u00eda, y no elijas uno.",
+    '"Next {}" can mean two days: {} or {}. Ask which, and do not pick one.': '"El pr\u00f3ximo {}" puede ser dos d\u00edas: {} o {}. Pregunta cu\u00e1l, y no elijas uno.',
+    "It names more than one day of the week: {}. Ask which one, and do not pick one.": "Nombra m\u00e1s de un d\u00eda de la semana: {}. Pregunta cu\u00e1l, y no elijas uno.",
+    "It names no day that can be found on a calendar. ": "No nombra un d\u00eda que se pueda encontrar en un calendario. ",
+    'It holds words about the day that were not read ("{}"), so the day is not guessed. Ask for the day itself, with its date, such as {}.':
+        'Tiene palabras sobre el d\u00eda que no se leyeron ("{}"), as\u00ed que el d\u00eda no se adivina. Pide el d\u00eda mismo, con su fecha, por ejemplo {}.',
+    "{} is a {}, not a {}. Ask which is right, the date or the weekday.": "El {} es {}, no {}. Pregunta cu\u00e1l es correcto, la fecha o el d\u00eda de la semana.",
+    "{} is before the day this was made, {}. Ask for a day from then on.": "El {} es anterior al d\u00eda en que se hizo esto, el {}. Pide un d\u00eda de ah\u00ed en adelante.",
+    'It offers two days ("{}"). Ask which one, and do not pick one.': 'Ofrece dos d\u00edas ("{}"). Pregunta cu\u00e1l, y no elijas uno.',
+    'It names a span of days ("{}"), and a step has one day. Ask which day, and do not pick one.': 'Nombra varios d\u00edas seguidos ("{}"), y un paso tiene un solo d\u00eda. Pregunta qu\u00e9 d\u00eda, y no elijas uno.',
+    'It says which day it is not, or leaves the day open ("{}"). Ask for the one day itself, and do not pick one.': 'Dice qu\u00e9 d\u00eda no es, o deja el d\u00eda abierto ("{}"). Pide el d\u00eda mismo, y no elijas uno.',
+    DATE_FORMS: "Sirven, por ejemplo: 30 de junio, 30/6/27, el 30 de junio, fin de junio, fin de a\u00f1o, en 90 d\u00edas, el jueves y ma\u00f1ana.",
+    GOAL_FORMS: "Una meta necesita su propia fecha: sirven 30 de junio, 30/6/27, fin de junio, fin de a\u00f1o y en 90 d\u00edas. Un d\u00eda de la semana solo no es la fecha de una meta.",
+    " and ": " y "}
 
 
 def add_months(d, n):
@@ -86,6 +120,13 @@ def add_months(d, n):
 
 
 def resolve(text, since="", base=None, weekdays=True, year=None, es=False):
+    """read_day, with what to ask said in Spanish for a run in Spanish."""
+    say = (lambda s: ASK_ES.get(s, s)) if es else (lambda s: s)
+    when, ask = read_day(text, since, base, weekdays, year, es, say)
+    return when, ask
+
+
+def read_day(text, since="", base=None, weekdays=True, year=None, es=False, say=lambda s: s):
     """(the day, "") for the day a person's words name, or (None, what to ask, in plain words). It reads a written date,
     a month and a day, "the 30th of June", "the first of March", 6/30/27, 6/30, 6.30.27 and 06-30-2027, "the end of June",
     "mid July", "by June 2027", "the end of the year", "in 90 days", "within six months", "today", "tomorrow", "the day after
@@ -97,6 +138,18 @@ def resolve(text, since="", base=None, weekdays=True, year=None, es=False):
     to ask about. A date that is not real, one before the run, and a weekday that is not the weekday of its date are not
     days, and the message says which. weekdays=False is for a goal, where "Fridays" is part of the goal and not its day."""
     text = re.sub(r"[\s.;,]+$", "", str(text if text is not None else ""))  # a full stop after the date is not part of it
+    run_es, names = es, (DAY_NAMES_ES if es else DAY_NAMES)
+    if weekdays:  # a step's day: the clock time is set aside, and two days, a span of days or "any day but" are asked about
+        dated = SEP_DATE.sub(" ", ISO_DATE.sub(" ", US_DATE.sub(lambda m: m.group(0) if not re.match(AMPM, text[m.end():], I) else " ", text)))
+        plain = CLOCKS.sub(" ", dated)
+        if re.search(r"\b" + WD + r"\b", plain, I) and not re.search(r"\b" + MONTH_NAME + r"\b", plain, I):  # "Monday 9 to 11" written with a hyphen, and "9 to 5 on Monday": a weekday and two bare numbers are that day's hours
+            plain = re.sub(r"(?<!\bthe\s)(?<!\bel\s)(?<!\bdel\s)(?<!\bal\s)\b\d{1,2}\s*(?:-|\u2013|to|a)\s*\d{1,2}\b(?!(?:st|nd|rd|th)\b)", " ", plain, flags=I)
+        for rx, ask in ((NOT_THE_DAY, 'It says which day it is not, or leaves the day open ("{}"). Ask for the one day itself, and do not pick one.'),
+                        (DAY_SPAN, 'It names a span of days ("{}"), and a step has one day. Ask which day, and do not pick one.'), (TWO_DAYS, 'It offers two days ("{}"). Ask which one, and do not pick one.')):
+            m = rx.search(plain)
+            if m:
+                return None, say(ask).format(m.group(0).strip())
+        text = re.sub(r"\s+", " ", CLOCKS.sub(lambda m: " " if re.search(r"[/-]|\bor\b|\bo\b", m.group(0), I) else m.group(0), text)).strip()  # "8/9 am" is a time, never August 9
     text = BEFORE_MONTH.sub(before_month, QUARTER.sub(lambda m: "the end of " + MONTHS_FULL[0][int(m.group(1)) * 3 - 1], re.sub(r"\blast\s+day\s+of\b", "end of", text, flags=I)))
     try:
         start = datetime.date.fromisoformat(str(since)[:10])
@@ -144,23 +197,23 @@ def resolve(text, since="", base=None, weekdays=True, year=None, es=False):
                 n, unit = int(n) if n.isdigit() else COUNT_WORDS[n.lower()], unit.lower()
                 found.append(add_months(base, n) if unit.startswith("m") else base + datetime.timedelta(days=n * (7 if unit[0] in "ws" else 1)))
     except (ValueError, StopIteration, OverflowError):
-        return None, "It names a date that is not on the calendar. Ask which day they mean."
+        return None, say("It names a date that is not on the calendar. Ask which day they mean.")
     found = [d for d in found if d]
     days = sorted(n for n, rx in enumerate(WEEKDAY) if rx.search(text))
     named = days if weekdays else []
     known = base > datetime.date.min
     if len(set(found)) > 1:
-        return None, "It names more than one date: {}. Ask which one is meant, and do not pick one.".format(" and ".join(plain_date(d) for d in sorted(set(found))[:3]))
+        return None, say("It names more than one date: {}. Ask which one is meant, and do not pick one.").format(say(" and ").join(plain_date(d, run_es) for d in sorted(set(found))[:3]))
     if not found and PAST_DAY.search(text):
-        return None, "It names a day that has already passed. Ask for a day from today on."
+        return None, say("It names a day that has already passed. Ask for a day from today on.")
     if not found and known and WEEKEND.search(text):
         sat = base + datetime.timedelta(days=(5 - base.weekday()) % 7 + (7 if re.search(r"\bnext\b", text, I) else 0))
-        return None, "A weekend is two days: {} and {}. Ask which day, and do not pick one.".format(plain_date(sat, False, False, True), plain_date(sat + datetime.timedelta(days=1), False, False, True))
+        return None, say("A weekend is two days: {} and {}. Ask which day, and do not pick one.").format(plain_date(sat, run_es, False, True), plain_date(sat + datetime.timedelta(days=1), run_es, False, True))
     if not found and known and NEXT_DAY.search(text) and days:
         near = base + datetime.timedelta(days=(days[0] - base.weekday() - 1) % 7 + 1)
-        return None, '"Next {}" can mean two days: {} or {}. Ask which, and do not pick one.'.format(DAY_NAMES[days[0]], plain_date(near, es, False, True), plain_date(near + datetime.timedelta(days=7), es, False, True))
+        return None, say('"Next {}" can mean two days: {} or {}. Ask which, and do not pick one.').format(names[days[0]], plain_date(near, es, False, True), plain_date(near + datetime.timedelta(days=7), es, False, True))
     if not found and known and len(named) > 1:
-        return None, "It names more than one day of the week: {}. Ask which one, and do not pick one.".format(" and ".join(DAY_NAMES[n] for n in named))
+        return None, say("It names more than one day of the week: {}. Ask which one, and do not pick one.").format(say(" and ").join(names[n] for n in named))
     if not found and known:
         for rx, n in SOON:
             if rx.search(text):
@@ -173,11 +226,11 @@ def resolve(text, since="", base=None, weekdays=True, year=None, es=False):
             try:
                 found.append(next(d for d in (add_months(base.replace(day=1), k).replace(day=n) for k in (0, 1) if n <= (add_months(base.replace(day=1), k + 1) - datetime.timedelta(days=1)).day) if d >= base))
             except (ValueError, StopIteration):
-                return None, "It names a date that is not on the calendar. Ask which day they mean."
+                return None, say("It names a date that is not on the calendar. Ask which day they mean.")
     if not found and named and known:
         found.append(base + datetime.timedelta(days=(named[0] - base.weekday()) % 7))
     if not found:
-        return None, "It names no day that can be found on a calendar. " + (DATE_FORMS if weekdays else GOAL_FORMS)
+        return None, say("It names no day that can be found on a calendar. ") + say(DATE_FORMS if weekdays else GOAL_FORMS)
     when = found[0]
     if weekdays:
         left = rest
@@ -186,12 +239,12 @@ def resolve(text, since="", base=None, weekdays=True, year=None, es=False):
         same = THIS_WEEK.search(left) and known and when.isocalendar()[:2] == base.isocalendar()[:2]
         odd = UNREAD.search(THIS_WEEK.sub(" ", left) if same else left)
         if odd:
-            return None, 'It holds words about the day that were not read ("{}"), so the day is not guessed. Ask for the day itself, with its date, such as {}.'.format(
+            return None, say('It holds words about the day that were not read ("{}"), so the day is not guessed. Ask for the day itself, with its date, such as {}.').format(
                 odd.group(0).strip(), plain_date((base if known else when) + datetime.timedelta(days=6), es, False, True))
     if named and when.weekday() not in named:
-        return None, "{} is a {}, not a {}. Ask which is right, the date or the weekday.".format(plain_date(when), DAY_NAMES[when.weekday()], DAY_NAMES[named[0]])
+        return None, say("{} is a {}, not a {}. Ask which is right, the date or the weekday.").format(plain_date(when, run_es), names[when.weekday()], names[named[0]])
     if start and when < start:
-        return None, "{} is before the day this was made, {}. Ask for a day from then on.".format(plain_date(when), plain_date(start))
+        return None, say("{} is before the day this was made, {}. Ask for a day from then on.").format(plain_date(when, run_es), plain_date(start, run_es))
     return when, ""
 
 
@@ -307,7 +360,8 @@ def why(err):
 
 
 # Print, for the mentor pages only (the shared page kit is not changed): white paper, dark text, no dark band across the
-# top, and no type under 10.5 points anywhere. A full plan with every part filled prints on two sheets at Letter and at A4:
+# top, and no type under 10.5 points anywhere (the bar labels of the Six Jars page and the headings of the Ask List's words
+# are named below for that). A full plan with every part filled prints on two sheets at Letter and at A4:
 # lists of four or more lines run in two columns, and a table of six or more rows is a two-column grid with no header row.
 PRINT_CSS = ("@media print{@page{margin:.45in}html,body{background:#fff!important;color:#111!important}body{font-size:10.5pt!important;line-height:1.27!important;zoom:1!important}"
              ".hero{background:none!important;color:#111!important;border:0!important;border-bottom:1.5pt solid #111!important;border-radius:0!important;box-shadow:none!important}"
@@ -327,6 +381,7 @@ PRINT_CSS = ("@media print{@page{margin:.45in}html,body{background:#fff!importan
              "table.tb:has(tbody tr:nth-child(6)) td:last-child{flex:1 1 auto}table.tb:has(tbody tr:nth-child(6)) td:empty{display:none!important}"
              ".vo{padding-top:1pt!important}.vo blockquote{margin:2pt 0!important}.vo .one{padding:1pt 0 3pt!important}.vo .one blockquote,.vo .one blockquote.m,.vo .one blockquote.xl{font-size:11.5pt!important;line-height:1.22!important}"
              ".vo .rest{columns:2!important;column-gap:18pt!important}.vo .rest figure{padding:2pt 0 3pt!important}.vo .rest blockquote{font-size:10.5pt!important;line-height:1.27!important}.vo figcaption{margin-top:0!important}"
+             ".ba .nm,.ba .nm small,.ba li,.ba li *,.pc .wh,.pc p,.pc pre,.pc .bd{font-size:10.5pt!important;line-height:1.27!important}.pc h3{font-size:11pt!important;line-height:1.2!important}"
              ".fig{padding:2pt 10pt 2pt 0!important}.fig+.fig{padding-left:10pt!important}.fig b,.fig b.words{font-size:11pt!important;margin:0!important}.sh .r1 div{padding:3pt 8pt!important}"
              "}")
 
@@ -356,7 +411,7 @@ TALK_TO = ("To talk to:", "Para hablarlo con:")
 # ---- protected decisions
 NEXT_PARTS = ("do", "by", "done_when")
 EXIT = re.compile(r"\b(?:notice|resign\w*|terminat\w+|dismiss\w*|lay\s+off|let\s+\w+(?:\s+\w+)?\s+go|fire|sack|evict\w*|sue|cancel\w*|end|leave|quit|sell|close|break\s+up|separat\w+|move\s+out|"
-                     r"despedir|demandar|cancelar|dejar|terminar|vender)\b", re.I)
+                     r"despedir|demandar|cancelar|dejar(?!\s+(?:una?|unos|unas|dos|tres|el\s+mensaje|la\s+nota|listo|lista|todo\s+listo)\b)|terminar|vender)\b", re.I)
 NAME = r"(?-i:" + mt.NOT_A_NAME + r"[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1][a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1]+)"
 ROLE = r"(?:bookkeeper|assistant|manager|employee|foreman|driver|tech|technician|receptionist|cashier|helper|apprentice|brother|sister|son|daughter|nephew|niece|cousin|uncle|aunt|[\w]+-in-law)"
 MED = r"(?:medications?|medicines?|meds|pills|antidepressants?|insulin|prescriptions?|dos(?:e|age)|treatments?|chemo\w*|therapy|injections?|steroids)"
@@ -377,7 +432,7 @@ DECISION = mt.any_of(
     r"\boperarme\b", r"\b(?:dejar|suspender|empezar|cambiar)\s+(?:de\s+tomar\s+)?(?:mis?\s+|el\s+|la\s+|los\s+|las\s+)?(?:pastillas|medicamentos?|medicinas?|tratamiento|insulina|antidepresivos?)\b",
     r"\bhacerme\s+(?:la|una)\s+cirug[i\u00ed]a\b",
     # a legal action
-    r"\b(?:sue|suing)\b", r"\bfile\s+(?:a\s+|the\s+)?(?:law)?suit\b", r"\btake\s+\w+(?:\s+\w+)?\s+to\s+court\b", r"\bpress\s+charges\b", r"\b(?:file|filing)\s+(?:for\s+)?bankruptcy\b", r"\bdeclare\s+bankruptcy\b",
+    r"(?-i:\bsue\b)(?!['\u2019]s\b)", r"(?-i:\bSue\s+(?:the|my|our|his|her|him|them|a|an|that|this)\b)", r"\bsuing\b", r"\bfile\s+(?:a\s+|the\s+)?(?:law)?suit\b", r"\btake\s+\w+(?:\s+\w+)?\s+to\s+court\b", r"\bpress\s+charges\b", r"\b(?:file|filing)\s+(?:for\s+)?bankruptcy\b", r"\bdeclare\s+bankruptcy\b",
     r"\bevict\s", r"\bfile\s+(?:a\s+)?(?:claim|complaint|lien)\s+against\b", r"\bdemandar\b", r"\bdeclararme\s+en\s+(?:bancarrota|quiebra)\b", r"\bdesalojar\s",
     # a tax position
     r"\b(?:stop|quit|skip|delay|put\s+off)\s+(?:paying|filing)\s+(?:[\w-]+\s+){0,2}tax(?:es)?\b", r"\bnot\s+pay\s+(?:[\w-]+\s+){0,2}tax(?:es)?\b", r"\bwrite\s+off\b", r"\bdeduct\b",
@@ -483,7 +538,8 @@ def plan_lines(run):
 def judged_no(run):
     """The lines, by their words, that hold the guide's recorded "no, because": not itself a protected decision."""
     held = run.get("protected_review") if isinstance(run.get("protected_review"), dict) else {}
-    return {key(x.get("words")) for x in held.get("lines") or [] if isinstance(x, dict) and x.get("answer") == "no" and not empty(x.get("because"))}
+    return {key(x.get("words")) for x in held.get("lines") or [] if isinstance(x, dict) and not empty(x.get("because"))
+            and (x.get("answer") == "no" or (x.get("answer") == "yes" and x.get("where") == "mine"))}  # under mine a yes means: it is a protected decision, and it stays there
 
 
 def template_items(page, run):
@@ -567,6 +623,9 @@ def clean(v, k=""):
 def name_fix(new):
     """FIX when the name for the top of the page is saved blank or too long: it is needed, and the page holds one short line."""
     v = new.get("business")
+    if "business" in new and isinstance(v, str) and 1 <= len(v) <= NAME_MAX and not any(c.isalnum() for c in v):
+        return [("name", "The name at the top of the page needs at least one letter or number, and this one has none. Ask once: \"What name goes at the top of your page: your business, or your own name?\" "
+                 "Nothing was saved.", "business")]
     if "business" in new and isinstance(v, str) and not 1 <= len(v) <= NAME_MAX:
         return [("name", "The name at the top of the page is 1 to {} characters, and this one is {}. Ask once: \"What name goes at the top of your page: your business, or your own name?\" "
                  "Nothing was saved.".format(NAME_MAX, len(v) or "blank"), "business")]

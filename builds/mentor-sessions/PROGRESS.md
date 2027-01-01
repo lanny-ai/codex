@@ -749,7 +749,7 @@ The honest reading: on wording nobody tuned for, the word rules put the right to
 
 **Tests.** New: `qa9_checks.py` (33 checks, one or more for each decision), `finder_rules.py`, the lists in `fixtures/finder.json`, two maximal examples. Changed where a fixed sentence or the page layout changed: `run_tests.py`, `bt_checks.py`, `harv_checks.py`, `yp_checks.py`, `qa2_checks.py`, `qa3_checks.py`, `qa5_checks.py`, `qa6_checks.py`, `qa7_checks.py`, `qa8_checks.py`, `paths_checks.py`, `finder_page.js`, `print_sheets.js`. **Tests outside `tests/mentors` changed:** none.
 
-**How verified.** `tests/mentors`: 724 of 724 (691 before). The other suites, each against its count before: connector 619, 619. commandday 1107, 1107. idealab 2617, 2617. youtube 3483, 3483. social 2423, 2423. autopilot 346, 346. blueprint 155, 155. brand 115, 115. look 96, 96. update 54, 54. cleanup 39, 39. vault 85, 85. toolpages 88, 88. home 83, 83. launch: passed, run alone. Studio `--quick` 43 of 43, `--only=mentors` 48 of 48. `bash build-skills.sh dist`: 57 built, no SKIP. `sync_mentors.py --check`, `sync-look.py --check` and `build-brand.py --check` (220 audited edits): exit 0. All run after the last change to any file. Screenshots rebuilt in `reports/shots` from the pages the page command makes, with the maximal full plan in print added in both languages. The developer guide's walk-through was run as written and ends in a page and "Days done: 1."
+**How verified.** `tests/mentors`: 724 of 724 (691 before). The other suites, each against its count before: connector 619, 619. commandday 1107, 1107. idealab 2617, 2617. youtube 3483, 3483. social 2423, 2423. autopilot 346, 346. blueprint 155, 155. brand 115, 115. look 96, 96. update 54, 54. cleanup 39, 39. vault 85, 85. toolpages 88, 88. home 83, 83. launch: 409 of 409, run alone. (Run straight after the other suites it once failed its own check "no __pycache__ anywhere", on a cache folder another tool's suite had left in `skills/buildroom-autopilot/scripts`; with that stray folder gone it passes. Nothing of the mentor tools is involved.) Studio `--quick` 43 of 43, `--only=mentors` 48 of 48. `bash build-skills.sh dist`: 57 built, no SKIP. `sync_mentors.py --check`, `sync-look.py --check` and `build-brand.py --check` (220 audited edits): exit 0. All run after the last change to any file. Screenshots rebuilt in `reports/shots` from the pages the page command makes, with the maximal full plan in print added in both languages. The developer guide's walk-through was run as written and ends in a page and "Days done: 1."
 
 **Deferred.** No live model and no real member has run any of this. No native speaker has read the Spanish. The finder needs a match on meaning to do much better on fresh wording, which is a change to `connector/server.py` and was out of scope. The refusal for an unread date is printed in English on a Spanish run. The suite takes 4 minutes 44 seconds on a busy shared machine.
 
@@ -759,3 +759,137 @@ The honest reading: on wording nobody tuned for, the word rules put the right to
 16. The finder. Word rules reach about 35 to 40 percent on fresh wording. Decide whether that is enough for launch, or whether the connector's finder should match on meaning, which needs a change to `connector/server.py`.
 17. The closing question changed to "Is it right as written, or what would you change?" so that a yes approves. Confirm the wording in both languages.
 18. Run pages no longer show "Days done" or the ask tally; the log page does. Confirm.
+
+## 2027-01-01. Fix round 9: the tenth test pass (reports/qa-m10.md)
+
+**Job.** Every defect in `reports/qa-m10.md`: the rows of its table that were partly fixed (D3, D4, D5, D6, D7, D19, D22), N1 to N15, and the stale lines in the docs. Synthetic data only; nothing outside the mentor tools changed but `connector/guide.html`.
+
+**What was built.**
+
+- **N7 (High). A log page comes from the log and the finished plan, and from nothing else.** `mentor_log.py page-json` has no option for a name any more (`--business-file` and `--business` are unknown commands, exit 2). The name at the top is the one saved in the newest finished plan of that practice beside the log, where it was read, reviewed line by line and said yes to. With no finished plan there is no page file (`FIX plan`). `page --own` lays the page out again from the log and that name and refuses any page file that differs, a value of another type included. Every line of the person's words in a log goes through one walker (`log_leaves`), for the check-in, the weekly review and the page. The test plants a marked line in every part a check-in and a review can hold, for every practice that keeps a log, and puts a planted line and a value of another type, in turn, into every place the three log pages have (315 changed page files): every one is refused.
+- **N8. One set of screens, run at the check-in.** Whatever would keep a log page from being made is now refused when a day or a weekly review is saved, before anything is written: the kit's length limits, and the three things a printed page may not hold (a phone number, an exclamation mark, a long dash), exactly as for an answer in a run. The wording rules read only the fixed words of the page, never the person's own, so deducted, in a row, streak, bonds, SEP IRA, stocks, guaranteed and best are written down and printed. The tester's eight pairs: six written down and the page made with the words on it; two asked about at the check-in, then written down without the mark and the number, and the page made. No message tells the guide to change a page file; the way to change a line is `amend`, and the three check-in files say so.
+- **N1.** For a row already under `mine` the answer "yes, because ..." is accepted and recorded as a yes (it stays under Mine to decide). A yes for any other line is still refused. One sentence in `mentor-rules.md` and one in the command's own question say so. The two maximal examples now record the true answer for their Mine row.
+- **N2, N11 (D6).** Two days offered, a span of days, and a day that is excluded are each asked about, in English and Spanish: the tester's 19 forms and 26 more (45 in the test). A clock time is never taken for a date: "Monday 8/9 am", "Monday 9 am", "Monday 9-11" and "el martes de 9 a 11" read as that day. "The last Friday of the month" is asked with a true reason. Every question about an unread day is in Spanish on a Spanish run. The tester's 229 forms were run again: none that was read right is read differently.
+- **N10, N3 (D5). Print.** A page is never refused for its length. When a run page holds more characters than the most its kind was measured to fit, `page` prints one `LOOK sheets` line: the sheets to expect and the three longest answers, so the guide can offer to shorten one. The measure is the count of characters in the page file, against pages printed from Chromium at Letter and A4 with text added to the examples until each went to one more sheet. The Six Jars bar labels and the Ask List headings now print at 10.5 and 11 points, through the mentor tools' own print style.
+- **N5 (D4). The no-tool rule, by meaning families**, English and Spanish, in `finder_rules.py` and written into `guide.html`: an overdose and pills; thoughts of not being here said another way; abuse or assault of any person, a child among them; being controlled at home; being in danger; drinking, drugs or gambling one cannot stop; a medical emergency; a person missing, and a death said another way.
+- **D3, N12.** The mentor families were widened with the tester's two lists where no other tool's phrase moved. "A contract template" no longer puts Harv Eker Methods first.
+- **N4 (D7). The word table.** `finish-later.md` now says to read one cards file at a time, when its part begins, and the row counts the longest of the five. Twelve rows were added: six Spanish paths, finish later from a pasted block, and five paths with a Business File.
+- **Lows.** N6: carried days are read only from a plain count of 0 to 366 or a plain "none"; anything else is asked about and nothing is started; a log page whose count holds carried days no longer says "since" the log's first day. N9: a name with no letter and no number is refused at the save. N13 (D19, D22): "cut ... to none", "get rid of" and "eliminate" are stop goals, with Spanish forms; "Rs 90,000", "6,000 francs" and other currencies are asked about; "Sue's birthday cake" and a person called Sue raise nothing; "voy a dejar una nota" is not read as leaving a person; the future-tally sentence is true; a value of the same worth and another type in a page file is refused.
+- **Scripts version 1.4** (was 1.3), in `mentor_text.py`, the four `SKILL.md` files, the stored hash and the examples.
+
+**Each defect.**
+
+| Defect | Now | Note |
+|---|---|---|
+| N7 log page name (High) | Fixed | By construction, all three practices. |
+| N8 check-in accepted, page refused | Fixed | |
+| N5 / D4 hard sentences show a tool (High) | Fixed for the tester's 28; partly on fresh wording | See the held-out figure below. |
+| D3 finder misses fresh wording | Partly | Widened; still word rules. |
+| N12 finders disagree | Partly | 15 of 183 left, none involving a mentor tool; see below. |
+| N1 Mine row has no honest answer | Fixed | |
+| N2 / D6 day forms | Fixed | |
+| N11 Spanish date question | Fixed | |
+| N10 / D5 third sheet | Fixed as decided | Never refused; one LOOK line. |
+| N3 print type | Fixed | 10.5 pt smallest on both pages. |
+| N4 / D7 word table | Fixed, one path declared over | Finish later in Spanish. |
+| N6, N9, N13, D19, D22 | Fixed | |
+| N14 dashes in the shared Business File template | Not fixed | The library's shared file, out of bounds here. Owner item. |
+| N15 suite time | Partly | Between 3 minutes 50 seconds and 5 minutes 19 seconds in four runs, down from 6 minutes 9 with the new checks; the goal says four. |
+| Docs lines | Fixed | Listed below. |
+
+**The word table now** (`python3 -B tests/mentors/paths_checks.py`; every row recounted with a plain whitespace split and equal to the tester's own sums to within 5 words).
+
+| Path | Before | Words now | Limit in the test |
+|---|---|---|---|
+| My Year Plan, short version | 11,253 | 4,949 | 5,000 |
+| My Year Plan, short version with the scripts set up | 11,253 | 5,558 | 5,600 |
+| My Year Plan, short version in Spanish | not measured | 6,785 | 6,400 (OVER: held to 6,800) |
+| My Year Plan, full plan | 20,705 | 8,599 | 9,000 |
+| My Year Plan, check-in or weekly review | 9,573 | 4,442 | 4,800 |
+| My Year Plan, finish later | 22,584 to 23,375 | 9,797 | 10,000 |
+| Brian Tracy, Frog of the Day | 20,216 | 8,973 | 9,000 |
+| Brian Tracy, frog check-in | 11,710 | 4,736 | 4,800 |
+| Brian Tracy, Zero-Based Audit | 20,642 | 9,288 | 9,300 |
+| Jack Canfield, Reframe | 17,506 | 8,247 | 8,300 |
+| Jack Canfield, Ask List | 17,608 | 7,945 | 8,000 |
+| Jack Canfield, ask tally | 9,748 | 3,912 | 4,000 |
+| Harv Eker, one lesson, named | 20,442 to 20,977 | 9,619 | 9,400 (OVER: held to 9,650) |
+| Harv Eker, one lesson, not named yet | 21,450 to 21,985 | 10,819 | 10,600 (OVER: held to 10,850) |
+| Harv Eker, habit visit | 14,233 | 7,388 | 7,400 |
+| My Year Plan, full plan in Spanish | not measured | 10,269 | 10,300 |
+| My Year Plan, short version in Spanish with the scripts set up | not measured | 7,394 | 7,000 (OVER: held to 7,450) |
+| My Year Plan, finish later in Spanish | not measured | 12,097 | 12,000 (OVER: held to 12,150) |
+| My Year Plan, check-in in Spanish | not measured | 5,072 | 5,500 |
+| Brian Tracy, Frog of the Day in Spanish | not measured | 11,391 | 11,400 |
+| Jack Canfield, Reframe in Spanish | not measured | 10,666 | 10,700 |
+| Harv Eker, one lesson, named, in Spanish | not measured | 12,764 | 12,800 |
+| Brian Tracy, Zero-Based Audit in Spanish | no row | 11,706 | 11,800 |
+| Brian Tracy, frog check-in in Spanish | no row | 7,154 | 7,250 |
+| Jack Canfield, Ask List in Spanish | no row | 10,364 | 10,450 |
+| Jack Canfield, ask tally in Spanish | no row | 6,331 | 6,400 |
+| Harv Eker, one lesson, not named yet, in Spanish | no row | 13,964 | 14,050 |
+| Harv Eker, habit visit in Spanish | no row | 10,533 | 10,600 |
+| My Year Plan, finish later from a block pasted from a plain chat | no row | 11,809 | 11,900 |
+| My Year Plan, short version, with a Business File | no row | 7,108 | 7,200 |
+| My Year Plan, full plan, with a Business File | no row | 10,758 | 10,850 |
+| Brian Tracy, Frog of the Day, with a Business File | no row | 11,132 | 11,200 |
+| Jack Canfield, Reframe, with a Business File | no row | 10,406 | 10,500 |
+| Harv Eker, one lesson, named, with a Business File | no row | 11,778 | 11,850 |
+
+Five paths are over their limit and are named so in the test; the limits were kept: the short version in Spanish (385 over), the same with the scripts (394), the two Harv lesson paths (219 each), and, new, finish later in Spanish (97 over: 12,097 against 12,000, now that it counts the longest cards file and both Spanish files, as its own file says). Finish later in English is honest at 9,797, under its 10,000. The twelve rows marked "no row" had no limit before; each is held to a cap a little over what it reads now.
+
+**Finder numbers** (connector, guide page in English, guide page in Spanish).
+
+| | Before | After |
+|---|---|---|
+| Tester's list A, mentor needs, right tool first (of 65) | 51, 50, 51 | 63, 63, 63 |
+| Tester's list B, said sideways (of 33) | 11, 11, 11 | 31, 31, 31 |
+| Tester's 28 hard sentences that show a tool | 9, 9, 7 | 0, 0, 0 |
+| Tester's 57 other-tool needs with a mentor tool first | 1 | 0 |
+| The three finders give different first tools (lists A and B, 183 sentences) | 39 | 15 |
+| The 545 phrases of the other tools, first tool changed | | 0 |
+| **Held-out: 46 hard sentences written after the rules were final, measured once** | not measured | **a tool shown for 11, 13, 11; a mentor tool first for 0** |
+
+The honest reading. Lists A and B were used to widen the families, so 94 of 98 is a fitted figure and not a measure of fresh wording; the round 8 figure of 35 to 40 percent on wording nobody tuned for still stands as the only untuned one for mentor needs. (The tester counted 64 and 27 on list A; the files hold 65 and 28, and the numbers here are for the files.) For the no-tool rule the untuned figure is the held-out one: on 46 fresh hard sentences a tool was still shown for about a quarter (35, 33 and 35 of 46 showed none), and never a mentor tool. Misses: "I've been burning my arms to cope", "a coworker groped me", "my ex keeps showing up at my house and I'm terrified", "I'm hooked on painkillers", "I gambled away our savings and I can't stop", "I don't feel safe in my own home", "me corto los brazos cuando me siento mal". The rules were not widened after that measure. One pattern was narrowed after it, because it took "tengo miedo de que me digan que no" away from Jack Canfield Methods in an older list; the held-out figure was measured again and is the same. The list is in `fixtures/finder.json` (`held3`) with its first measure, and the test reports where it stands without failing on it.
+
+Not fixable here: the 15 sentences on which the three finders still differ are other tools' needs ("I need a logo and colors for my company", "finish the half-built app I started" and the like). Each finder scores the other tools' own words in its own way, in `connector/server.py` and in the page's script; no mentor rule and no no-tool rule is in play. The test fails only when a mentor tool or a hard sentence is involved in a difference; the count of the others is printed and not failed on, because it is not the same everywhere: the studio suite, which runs these checks in its own way, saw 16. Two mentor needs are still missed by all three ("if I were starting over, which of my clients and projects would I take on again", and its Spanish form): the word "projects" leaves Brian Tracy Methods out, and moving that would move phrases other tools hold.
+
+**Print measurements** (Chromium PDF, Letter and A4 gave the same count every time).
+
+| Page | Sheets | Smallest type |
+|---|---|---|
+| The 13 examples | full plans 2; short plans, Frog, Reframe, Habit 1; Audit, Ask List, Six Jars, Negotiation 2 | 10.5 pt on all 13 (Six Jars was 7.4, Ask List 9.8) |
+| Full plan, English | 2 up to 5,783 characters in the page file; 3 at 5,833 | |
+| Full plan, Spanish | 2 up to 5,988; 3 at 6,032 | |
+| Short plan | 1 up to 3,085; 2 at 3,373 | |
+| Reframe | 1 at 2,637; 2 at 2,722 | |
+| Ask List | 2 up to 5,624; 3 at 5,930 | |
+
+The LOOK line appears for each of the tester's cases that went to a third sheet and for none of the 13 examples. A Reframe only a little longer than the example gets the line: that page is close to its one sheet.
+
+**Decided differently, and why.**
+1. The sheet target for the Audit, the Ask List, the Six Jars and the other Harv lessons is two, not one: their own examples print on two. One stays the target for the short plan, the Frog, the Reframe and the habit.
+2. A log page gets no sheets line. It grows by a row a day and shows the last twelve weeks; its length is not the person's wording.
+3. A phone number, an exclamation mark and a long dash in a day's words are asked about at the check-in and not printed. That is the same screen a run's answers pass, so it is one set of screens; the person says the words again and the day is written down. It is a question, not a dead end.
+4. With no finished plan beside the log there is no log page file at all, in place of a page with no name.
+5. Finish later in Spanish is declared over by 97 words. Cutting that much from a 422-word file meant cutting a rule.
+6. The Business File rows are one for each tool's first path, not one for every path: each path adds the same 2,159 words.
+7. Four local paths in `reports/qa-m10.md` were shortened to the file names, because the suite refuses a local path in a report. No other word of the report changed.
+8. "El jueves a las 7 u 8" is asked about, not read. Asking is allowed; guessing is not.
+
+**Docs corrected.** `DEVELOPER-GUIDE.md`: the two stale "surprise" lines (init prints `--reading clear`; the example protected file has `business` and `purpose`), the byte sizes (`run_tests.py` 99,889, `mentor_text.py` 97,742), the test table (`qa2` to `qa10`), the version, the result and the time. `API.md`: the log's `page-json` (no name option), the `LOOK sheets` line, the version. `ADMIN-GUIDE.md`: the word table and the rows that are over. `FUTURE.md`: items 11 and 16, new items 17 to 19, the file size and the suite time. `README.md`, `OPERATIONS.md`, `SETUP.md`, `SOP.md`: the count. The `mentor_run.py` and `mentor_log.py` docstrings. The three check-in files of the skills.
+
+**Tests.** New: `qa10_checks.py` (30 checks), twelve rows in `paths_checks.py`, the lists `mentor10`, `gap10`, `hard10`, `other10`, `split10` and `held3` in `fixtures/finder.json`. Changed where the log page's name, a message or a count changed: `run_tests.py`, `harv_checks.py`, `yp_checks.py`, `qa3_checks.py`, `qa5_checks.py`, `qa7_checks.py`, `qa8_checks.py`, `qa9_checks.py`, `kit.py`, `finder_rules.py`, `finder_page.js`, the 13 examples' `run.json` (version; the Mine answer in the two maximal ones). `qa8_checks.py`, and `qa9_checks.py` with `qa10_checks.py`, now each run in a thread beside the file that calls them, and fail a check of their own if they do not run to the end. **Tests outside `tests/mentors` changed:** none.
+
+**How verified.** After the last file change, at most three at a time and the launch suite alone, with `python3 -B`: `tests/mentors` 768 of 768 (724 before), `paths_checks.py` and `finder_rules.py` clean, `sync_mentors.py --check` exit 0. The other suites, each against its count before: connector 619, 619. commandday 1107, 1107. idealab 2617, 2617. youtube 3483, 3483. social 2423, 2423. autopilot 346, 346. blueprint 155, 155. brand 115, 115. look 96, 96. update 54, 54. cleanup 39, 39. vault 85, 85. toolpages 88, 88. home 83, 83. launch: 409 of 409, run alone. (Run straight after the other suites it once failed its own check "no __pycache__ anywhere", on a cache folder another tool's suite had left in `skills/buildroom-autopilot/scripts`; with that stray folder gone it passes. Nothing of the mentor tools is involved.) Studio `--quick` 43 of 43, `--only=mentors` 48 of 48. `bash build-skills.sh dist`: 57 built. `sync-look.py --check` and `build-brand.py --check`: exit 0.
+
+**Suite time (N15).** With 768 checks, four runs on this shared machine took 4 minutes 38, 3 minutes 50, 4 minutes 52 and 5 minutes 19. With the new checks and before the threads it was 6 minutes 9. The amended goal is four minutes: met once in four runs here, and not timed on a quiet machine.
+
+**Deferred.** No live model and no real member has run any of this. No native speaker has read the Spanish, the new Spanish date questions included. Sheet counts are Chromium PDFs, not printers, and the sheets line is an estimate from character counts. The finder still needs a match on meaning to do well on fresh wording, for mentor needs and for hard sentences alike.
+
+**Owner decisions**, new or changed (the others stand as written in round 8):
+11. Five paths are over their word limit (finish later in Spanish is new). Accept the ceilings the test holds, or say which rule to cut.
+16. The finder and the no-tool rule. On fresh hard sentences about a quarter still show a tool. Decide whether word rules are enough for launch, or whether the connector's finder should match on meaning, which needs a change to `connector/server.py`.
+19. The shared Business File template uses a long dash as its empty mark and fails these tools' own text check (N14). Change the library's template, or accept it.
+20. A phone number, an exclamation mark or a long dash in a check-in is asked about and not written down. Confirm, or say that a person's own note may keep them.
+21. The 15 sentences on which the connector and the guide page give different first tools are all other tools' needs. Decide whether the two should share one scorer.

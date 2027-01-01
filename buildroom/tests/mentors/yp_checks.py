@@ -403,7 +403,7 @@ def checks(check, run, labels, write, tmp, staged):
     check("weekly review: what was done, what was missed and why, and one change are saved with the log, a review with no change or a date after today is refused, and the days are kept",
           c == 0 and "Weekly review written down for 2027-01-10." in o and o.count("NEXT: ") == 1 and saved["reviews"]["2027-01-10"]["change"] == "Block Friday morning for the checklist."
           and c1 == 1 and labels(o1) == ["blank"] and c2 == 1 and labels(o2) == ["date"] and saved["entries"] == entries and c3 == 0 and "3 done of 5" in o3, o + o1 + o2 + o3)
-    c, o = run(log, "page-json", "--dir", L, "--practice", "year-plan", "--out", L / "page-log.json", "--business", "Ridgeline Home Repair (made up)")
+    c, o = run(log, "page-json", "--dir", L, "--practice", "year-plan", "--out", L / "page-log.json")
     c1, o1 = run(tool_dir / "mentor_run.py", "page", "--own", L / "log-year-plan.json", "--page", L / "page-log.json", "--out", L / "My Year Plan Check-ins.html", "--today", "2027-01-12")
     lp = json.loads((L / "page-log.json").read_text(encoding="utf-8")) if c == 0 else {}
     check("check-in: the log page is made with the page command from the log, shows 4 days done, lists all nine days and the weekly review",

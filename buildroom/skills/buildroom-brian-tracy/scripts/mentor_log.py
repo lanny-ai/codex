@@ -39,9 +39,11 @@ Commands (DIR is the tool's folder, for example Mentors/year-plan):
   python3 mentor_log.py tally --dir DIR --id ID --result asked|yes|no|waiting --date DATE
         ID is the ask's run and row: 2027-01-04-1 is row 1 of asks-2027-01-04.json, and 2027-01-04-2-1 is row 1 of the second
         list made that day. The smaller ask of a row has its own id, the row's id with an s: 2027-01-04-1s.
-  python3 mentor_log.py page-json --dir DIR [--practice P] --out DIR/page-log-P.json [--business-file F] [--lang es]
-        The name at the top comes from the finished plan saved beside the log, or from F, JSON {"business": "..."}. The
-        person's words never go on a command line. --out is a page file of its own in DIR, named page-....json.
+  python3 mentor_log.py page-json --dir DIR [--practice P] --out DIR/page-log-P.json [--lang es]
+        The page is laid out from the log and from nothing else. The name at the top is the one the finished plan of this
+        practice holds, saved beside the log and reviewed there; no file and no command line can give another. Every line
+        of the person's words on it is a line a check-in wrote down with the guide's recorded answer. --out is a page file
+        of its own in DIR, named page-....json.
   python3 mentor_log.py version
 
 Output ends with exactly one NEXT line. Exit 0 when it worked, 1 when something must be fixed (a FIX line says what),
@@ -56,6 +58,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import mentor_text as mt  # noqa: E402
 import mentor_guard as mg  # noqa: E402
+import mentor_more as mm  # noqa: E402
 
 VERSION = mt.VERSION
 DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
@@ -81,7 +84,7 @@ ES = {"Days done": "D\u00edas cumplidos", "{} of them counted in plain chat befo
       "Se muestran las \u00faltimas doce semanas. Antes del {}: {} cumplidos, {} no hechos, {} de descanso. Todos los d\u00edas est\u00e1n en el archivo del registro, en esta computadora.",
       "The reviews of the last twelve weeks are shown. {} earlier ones are in the log file on this computer.":
       "Se muestran las revisiones de las \u00faltimas doce semanas. Hay {} anteriores en el archivo del registro, en esta computadora.", "declaration": "declaraci\u00f3n", "yes": "s\u00ed", "{} Check-ins": "Registro diario de {}",
-      "{} done since {}.": "{} desde el {}.", "since": "desde el", "Next task": "Siguiente tarea", "My Year Plan": "Mi Plan del A\u00f1o", "The newest {} days are shown. The {} older days are in the log file on this computer.":
+      "{} done since {}.": "{} desde el {}.", "{} done.": "{}.", "since": "desde el", "Next task": "Siguiente tarea", "My Year Plan": "Mi Plan del A\u00f1o", "The newest {} days are shown. The {} older days are in the log file on this computer.":
       "Se muestran los {} d\u00edas m\u00e1s recientes. Los {} d\u00edas anteriores est\u00e1n en el archivo del registro, en esta computadora."}
 GAP = 31           # a check-in further than this past the last entry is confirmed first, and no more than this many days are filled in
 BACKUP_AFTER = 7   # a check-in that fills in more days than this keeps a copy of the log first
@@ -309,6 +312,84 @@ def judged(a, new):
     return None, mt.one_line(m.group(2))[:200]
 
 
+MACHINE = ("status", "reason", "screen", "judged", "filled", "held")  # what the script itself writes beside a day's words
+
+
+def log_leaves(log):
+    """(where, the words) for every line of words the person supplied that a log holds: each part of each day's words and
+    of each weekly review, whatever its key. This is the one list. The check-in, the review and the log page are all built
+    on it, so a new part cannot reach a page without the checks a check-in runs."""
+    out = []
+    for part in ("entries", "reviews"):
+        held = log.get(part) if isinstance(log.get(part), dict) else {}
+        for d in sorted(held):
+            if isinstance(held[d], dict):
+                out += [("{} {} > {}".format(part, d, w), t) for k, v in held[d].items() if k not in MACHINE for w, t in mt.strings(v if isinstance(v, (str, list, dict)) else str(v), k)]
+    return out
+
+
+def unjudged(log):
+    """The days and reviews that hold words of the person's with no recorded answer of the guide's beside them."""
+    out = []
+    for part in ("entries", "reviews"):
+        held = log.get(part) if isinstance(log.get(part), dict) else {}
+        out += [(part, d) for d in sorted(held) if isinstance(held[d], dict) and any(k not in MACHINE for k in held[d]) and not (isinstance(held[d].get("judged"), str) and held[d]["judged"].strip())]
+    return out
+
+
+def page_name(folder, practice):
+    """The name at the top of a log page: the one saved in the newest complete plan of this practice beside the log, where
+    it was read, reviewed line by line and said yes to. No file and no command line gives another. "" when there is none."""
+    runs = []
+    for p in sorted(Path(folder).glob("*.json")):
+        try:
+            r = json.loads(p.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(r, dict) and r.get("tool") == practice and isinstance(r.get("fields"), list) and isinstance(r.get("answers"), dict):
+            runs.append((str(r.get("date", "")), p.name, r, p))
+    for _, _, r, p in sorted(runs, key=lambda x: x[:2], reverse=True):
+        if r.get("reviewed") is True and not r.get("stopped") and not mt.gate(r, p) and isinstance(r["answers"].get("business"), str):
+            return mt.one_line(r["answers"]["business"])
+    return ""
+
+
+def page_held(log, name=""):
+    """The FIX lines that would keep this log's page from being made, as (label, what to do, where). A check-in, an amend
+    and a weekly review run this on the log as it would stand, before anything is written, so a day that is written down
+    is a day its page can print. The person's own words are held to what a page can print (no phone number, no long dash,
+    no exclamation mark, nothing too long for its place), exactly as an answer in a run is; the wording rules read only the
+    fixed words around them."""
+    fix, seen = [], set()
+    for where, text in log_leaves(log):
+        for label, said, _ in mg.page_words({}, {"words": text}):
+            fix.append((label, said, where))
+    if not (log.get("entries") or {}):
+        return fix
+    kit = mm.kit()
+    for lang in ("en", "es"):
+        page = build_page(log, name or "Name", lang)  # the name is the finished plan's own and is judged there; a stand-in holds its place when there is none yet
+        for ln in (kit.check(page)[0] if kit else []):
+            where, _, what = ln.partition(": ")
+            m, n = mm.LONG.search(what), mm.MANY.search(what)
+            fix.append(("long", "The page holds {} characters in this place, and these words are {}. Ask the person for a shorter way to say it, in their own words.".format(m.group(2), m.group(1)), where) if m else
+                       ("long", "The page holds {} lines in this place, and there are {}.".format(n.group(2), n.group(1)), where) if n else
+                       ("character" if "cannot be printed" in what else "page", "These words hold a character that cannot be printed. Ask for them again, typed plainly." if "cannot be printed" in what else what, where))
+        fix += mt.wording(mg.template_items(page, {"answers": {"words": [t for _, t in log_leaves(log)], "business": name}}), "page")[0]
+    return [x for x in fix if not (x[:2] in seen or seen.add(x[:2]))]
+
+
+def held_now(log, what="day"):
+    """Prints the FIX lines for words a log page could not print, and returns 1; None when there are none."""
+    held = page_held(log, "")
+    if not held:
+        return None
+    for label, text, where in held:
+        print("FIX {}: {} [{}]".format(label, mt.one_line(text), mt.one_line(where)))
+    print("NEXT: " + mt.tell("Ask the person for the {}'s words again as each line says, write the words file again their way, and run it again. Nothing was written down.".format(what)))
+    return 1
+
+
 def due_after(log, d):
     """The next day after d that is not one of the agreed days off."""
     for i in range(1, 8):
@@ -405,7 +486,7 @@ def cmd_checkin(a, amend=False):
     look, raised = ([], []) if stop or not new else read_first("\n".join(new.values()), a.reading)
     entry = {"status": REST, "held": True} if stop else dict(new, status=status, **({"reason": a.reason} if status == REST else {}), **({"screen": raised} if raised else {}), **({"judged": why} if why else {}))
     if amend:  # the words already there stay unless the words file gives new ones
-        e[key] = entry if stop else dict({k: v for k, v in e[key].items() if k not in ("filled", "reason", "screen", "held", "judged")}, **entry)
+        e[key] = entry if stop else dict({k: v for k, v in e[key].items() if k not in ("filled", "reason", "screen", "held") + (("judged",) if why else ())}, **entry)
     else:
         at = day(max(e)) + one if e else day(log["start"])
         gap = (d - at).days
@@ -423,6 +504,8 @@ def cmd_checkin(a, amend=False):
             filled.append("{} {}".format(at.isoformat(), e[at.isoformat()]["status"]))
             at += one
         e[key] = entry
+    if not stop and new and held_now(log):  # what a log page could not print is asked about now, never after the day is written down
+        return 1
     save(path, log)
     print("Recorded {}: {}.".format(key, shown(e[key])))
     if filled:
@@ -584,6 +667,8 @@ def cmd_review(a):
                     "If the person wants to change it, run review again with --replace. Otherwise use the date of this week's review. Nothing was written down.")
     look, raised = read_first("\n".join(new.values()), a.reading)
     log.setdefault("reviews", {})[d.isoformat()] = dict(new, **({"screen": raised} if raised else {}), **({"judged": why} if why else {}))
+    if held_now(log, "review"):
+        return 1
     save(path, log)
     done = sum(1 for v in log["entries"].values() if v["status"] == DONE)
     print("Weekly review written down for {}.".format(d.isoformat()))
@@ -605,7 +690,7 @@ def cmd_tally(a):
     if not re.fullmatch(r"[\w.-]{1,60}", a.id):
         return mt.usage("--id is a short label with no spaces, for example 2027-01-04-1.", "Run tally again with the ask's id.")
     if day(a.date) > today() + ONE:
-        return fail("date", "{} is after today, {}. An ask is logged on the day it was made or later.".format(a.date, today().isoformat()),
+        return fail("date", "{} is after today, {}. An ask is logged once it has been made: for today, or for a day that has passed.".format(a.date, today().isoformat()),
                     "Check the date, then run tally again. Nothing was written down.")
     row = re.fullmatch(r"(\d{4}-\d{2}-\d{2}(?:-\d+)?)-(\d+)s?", a.id)
     asks = folder / "asks-{}.json".format(row.group(1)) if row else None
@@ -670,8 +755,8 @@ def build_page(log, business, lang="en"):
         table["note"] = t("The last twelve weeks are shown. Before {}: {} done, {} not done, {} rest. Every day is in the log file on this computer.").format(on(cut), n(DONE), n(NOT_DONE), n(REST))
     rest_note = days(rest, True) + " de descanso" if es else "{} rest day{}".format(rest, "" if rest == 1 else "s")
     count = ("1 d\u00eda cumplido" if len(done) + before == 1 else "{} d\u00edas cumplidos".format(len(done) + before)) if es else days(len(done) + before)
-    page = {"tool": t("{} Check-ins").format(t(TITLES.get(log["practice"], "Mentors"))), "business": business, "language": lang, "date": last.isoformat(),
-            "headline": t("{} done since {}.").format(count, on(log["start"])), "lede": t("One line a day. A missed day takes nothing away."),
+    page = {"tool": t("{} Check-ins").format(t(TITLES.get(log["practice"], "Mentors"))), **({"business": business} if business else {}), "language": lang, "date": last.isoformat(),
+            "headline": t("{} done.").format(count) if before else t("{} done since {}.").format(count, on(log["start"])), "lede": t("One line a day. A missed day takes nothing away."),
             "tone": "calm", "figures": figures,
             "picture": {"block": "bars", "bars": [{"name": t("Done"), "value": len(done) + before},
                                                   dict({"name": t("Days I was due"), "value": len(e) - rest + before}, **({"note": rest_note} if rest else {}))]},
@@ -685,22 +770,6 @@ def build_page(log, business, lang="en"):
             block["note"] = t("The reviews of the last twelve weeks are shown. {} earlier ones are in the log file on this computer.").format(len(reviews) - len(recent))
         page["sections"].append(block)
     return page
-
-
-def name_for(folder, given):
-    """The name at the top of a log page: from the file given ({"business": "..."}), or from the newest finished plan saved
-    beside the log. It is read from a file, never from a command line."""
-    if given:
-        held = json.loads(Path(given).read_text(encoding="utf-8-sig"))
-        return mt.one_line(held.get("business", "")) if isinstance(held, dict) else ""
-    for p in sorted(Path(folder).glob("*.json"), key=lambda q: q.stat().st_mtime, reverse=True):
-        try:
-            r = json.loads(p.read_text(encoding="utf-8-sig"))
-        except (OSError, ValueError):
-            continue
-        if isinstance(r, dict) and r.get("reviewed") is True and isinstance(r.get("answers"), dict) and isinstance(r["answers"].get("business"), str):
-            return mt.one_line(r["answers"]["business"])
-    return ""
 
 
 def cmd_page(a):
@@ -722,9 +791,21 @@ def cmd_page(a):
     log = load(path)
     if not any(v["status"] == DONE for v in log["entries"].values()):
         return fail("empty", "No day is recorded as done yet, so there is no page to make.", "Make the page after the first done day.")
-    page = build_page(log, name_for(path.parent, a.business_file), a.lang)
+    name = page_name(path.parent, log["practice"])
+    if not name:
+        return fail("plan", "The page carries the business name the finished plan beside this log holds, and no finished plan of this practice is in {}.".format(a.dir),
+                    "Finish the plan first (mentor_run.py check names what is missing), then run page-json again. Nothing was written.")
+    held = [("words", "The words written down for {} have no recorded answer of yours beside them. Write them down again with amend (or review --replace for a weekly review), "
+             "with your answer in the words file.".format(d), "{} {}".format(part, d)) for part, d in unjudged(log)] + page_held(log, name)
+    if held:
+        for label, text, where in held:
+            print("FIX {}: {} [{}]".format(label, mt.one_line(text), mt.one_line(where)))
+        print("NEXT: " + mt.tell("Change that day in the log, with the person: python3 mentor_log.py amend --dir {} --practice {} --date DATE --status done --words-file FILE --reading clear. "
+                                 "Then run page-json again. Nothing was written.".format(a.dir, log["practice"])))
+        return 1
+    page = build_page(log, name, a.lang)
     mg.write_json(out, page)
-    print("Wrote {}. It is the log as it stands: do not change it by hand. The page command holds it against the log.".format(a.out))
+    print("Wrote {}. It is the log as it stands, with the name the finished plan holds: do not change it by hand. The page command holds it against the log.".format(a.out))
     print("NEXT: " + mt.tell("Make the page with: python3 mentor_run.py page --own {2} --page {0} --out \"{1}.html\"".format(a.out, Path(path).parent / page["tool"], path)))
     return 0
 
@@ -766,7 +847,6 @@ def main(argv):
             p.add_argument("--date", required=True)
         if name == "page-json":
             p.add_argument("--out", required=True)
-            p.add_argument("--business-file")
             p.add_argument("--lang", choices=("en", "es"), default="en")
     again = "Run: python3 mentor_log.py init, checkin, amend, undo, close, status, week, review, tally, page-json or version. Dates are written 2027-01-04."
     try:

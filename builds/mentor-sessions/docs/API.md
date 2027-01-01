@@ -18,7 +18,7 @@ The mentor tools have no web API. This page is a short reference for the scripts
 
 | Command | What it does |
 |---|---|
-| `version` | Prints the scripts version (1.3). |
+| `version` | Prints the scripts version (1.4). |
 | `year --date D` | Prints the year a plan made on that date covers. December gives the next year. |
 | `list --dir Mentors/<tool>` | Lists runs: open, reviewed, and short-pass plans with parts to finish. Stopped and empty runs are not listed. |
 | `start --dir Mentors/<tool> --tool ID --date D [--pass full\|event] [--year Y] [--lang en\|es]` | Starts a run, or keeps the run that is already open. `--pass event` is the short year plan. |
@@ -29,7 +29,7 @@ The mentor tools have no web API. This page is a short reference for the scripts
 | `credits --run FILE [--full]` | Prints the source lines the page carries. `--full` prints each card's own line and version. |
 | `jars --run FILE --gross yes\|no [--tax-pct N\|unknown] [--give 5\|10]` | Works out the six jars from the income answer in the run and saves the split. With `--income N` and no `--run` it only prints. |
 | `page-json --run FILE --out FILE` | Lays the page file out from the run, in all four tools. A different top line is a saved answer, `{"headline": "..."}`, reviewed like any other line. |
-| `page --run FILE --page FILE --out FILE.html` | Checks the run, refuses a page file that differs from the run's own layout (`FIX own`), checks the page text, then makes the page. `--out` must be inside the run's own folder. |
+| `page --run FILE --page FILE --out FILE.html` | Checks the run, refuses a page file that differs from the run's own layout (`FIX own`), checks the page text, then makes the page. `--out` must be inside the run's own folder. When the page is likely to print on more sheets than its kind is meant to (one for a short plan, a Frog, a Reframe or a habit; two for a full plan and the rest), it prints one `LOOK sheets` line with the sheets to expect and the longest answers, and makes the page all the same. |
 | `page --own LOGFILE --page FILE --out FILE.html` | The same for a check-in log page. |
 | `import --dir Mentors/year-plan --block-file FILE --date D [--lang es]` | Turns a pasted short-plan block into a saved run. |
 | `finish --run FILE` | Turns a short year plan into the full plan and lists what is left to ask. |
@@ -63,7 +63,7 @@ The yes, `{"reviewed": true}`, is saved on its own, after a reading and a draft 
 | `review --dir DIR --practice P --date D --reading R --words-file F [--replace]` | Saves a weekly review. |
 | `close --dir DIR --practice P` | Closes a log, such as the 30 days of the habit. |
 | `tally --dir Mentors/jack-canfield --id RUNDATE-ROW --result asked\|yes\|no\|waiting --date D` | Logs one ask. Prints "Asks made: 1. Yes: 0. No: 1. Waiting: 0." |
-| `page-json --dir DIR --practice P --out FILE [--lang es]` | Writes the log's page file. |
+| `page-json --dir DIR --practice P --out FILE [--lang es]` | Writes the log's page file. The name at its top is the finished plan's own: there is no option for a name, and no page file is written until a plan of that practice is finished. |
 
 Practices: `year-plan`, `frog`, `habit`.
 

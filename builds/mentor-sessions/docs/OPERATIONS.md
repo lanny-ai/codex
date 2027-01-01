@@ -17,7 +17,7 @@ In a plain chat there is nothing to operate. The guide follows the files and the
 | When | Check | Command (from `buildroom/`) | Healthy result |
 |---|---|---|---|
 | Before any change and after it | Shared copies match | `python3 shared/mentors/sync_mentors.py --check` | Prints nothing, exit 0 |
-| Before any change and after it | The suite | `python3 tests/mentors/run_tests.py` | `724/724 checks passed` |
+| Before any change and after it | The suite | `python3 tests/mentors/run_tests.py` | `768/768 checks passed` |
 | After a wording change | Word counts | `python3 -B tests/mentors/paths_checks.py` | No row says OVER except the four known ones |
 | Before a merge | The build | `bash build-skills.sh dist` | 57 `built` lines, then `Done.` |
 | Before a merge | The other brand | `python3 build-brand.py --check` | ends with `no leaks` |
@@ -85,7 +85,7 @@ Never edit a run file by hand. There is no tamper protection, and a hand-edited 
 | `FIX dash: Take out the dash; use a comma, a period or 'and'. [line 1]` | A dash in an instruction file. | Remove it. |
 | `ERROR studio.json: include path not found: railway.json` | `build-brand.py --check` was run on a copy of `buildroom/` alone. | Run it in a full checkout. |
 | `<unknown>:432: SyntaxWarning: invalid escape sequence '\;'` | An old warning from `sync-look.py`. Harmless today. | Nothing. It is listed in `FUTURE.md`. |
-| The suite takes more than two minutes | It is a long suite, and the machine may be busy. It took 4 minutes 44 seconds here on a shared machine. | Nothing, if it ends with `724/724 checks passed`. |
+| The suite takes more than two minutes | It is a long suite, and the machine may be busy. It took between 3 minutes 50 seconds and 5 minutes 19 seconds here on a shared machine. | Nothing, if it ends with `768/768 checks passed`. |
 | Two checks about printed sheets or the guide page search fail | Node or Playwright is missing. | See `SETUP.md`. |
 
 ## The connector under load

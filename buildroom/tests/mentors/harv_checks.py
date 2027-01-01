@@ -330,8 +330,8 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
           and not re.search(r"streak|broke|failed|reset|lost|tomorrow", every, re.I) and "NEXT: Say what was kept, in these words.\n" in said[0], o)
     c, o = run(tool_dir / "mentor_log.py", "checkin", "--dir", H, "--practice", "habit", "--date", "2027-02-09", "--status", "done", "--today", "2027-02-09")
     check("habit: a second check-in for the same day is refused", c == 1 and labels(o) == ["duplicate"], o)
-    c, o = run(tool_dir / "mentor_log.py", "page-json", "--dir", H, "--practice", "habit", "--out", H / "page-habit-log.json", "--business", "Second Rise Bakery (made up)", "--today", "2027-02-09")
-    shutil.copyfile(EX / "harv-habit-bakery" / "run.json", H / "habit-2027-01-08.json")  # the log page is made only when the plan behind it is complete
+    shutil.copyfile(EX / "harv-habit-bakery" / "run.json", H / "habit-2027-01-08.json")  # the log page is made only when the plan behind it is complete, and the name at its top is that plan's own
+    c, o = run(tool_dir / "mentor_log.py", "page-json", "--dir", H, "--practice", "habit", "--out", H / "page-habit-log.json", "--today", "2027-02-09")
     shutil.copyfile(look, tool_dir / "show_page.py")
     c2, o2 = run(tool_dir / "mentor_run.py", "page", "--own", H / "log-habit.json", "--page", H / "page-habit-log.json", "--out", H / "30-Day Wealth Habit Check-ins.html")
     lp = json.loads((H / "page-habit-log.json").read_text(encoding="utf-8")) if c == 0 else {}

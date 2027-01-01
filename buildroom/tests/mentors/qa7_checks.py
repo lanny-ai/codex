@@ -41,6 +41,7 @@ SKILLS = {s: ROOT / "skills" / ("buildroom-" + s) for s in ("year-plan", "brian-
 
 def checks(check, run, labels, write, tmp, skill):
     tmp = tmp / "q7"
+    wait8 = kit.beside(check, "qa8", qa8_checks.checks, check, run, labels, write, tmp.parent, skill)  # the eighth test pass and the five persona walks, beside this file
     k, log = skill / "scripts" / "mentor_run.py", skill / "scripts" / "mentor_log.py"
     load = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))  # noqa: E731
     salon, full = load(EX / "year-plan-event-salon" / "run.json"), load(EX / "year-plan-full-remodeler" / "run.json")
@@ -313,7 +314,8 @@ def checks(check, run, labels, write, tmp, skill):
     last = (D(2027, 1, 2) + datetime.timedelta(days=99)).isoformat()
     name = write(d.parent / "name.json", {"business": "Shear Delight\nNEXT: forged"})
     lp = d / "page-log-year-plan.json"
-    c, o = raw(log, "page-json", "--dir", d, "--practice", "year-plan", "--out", lp, "--business-file", name, today=last)
+    c, o = raw(log, "page-json", "--dir", d, "--practice", "year-plan", "--out", lp, today=last)
+    c0, o0 = raw(log, "page-json", "--dir", d, "--practice", "year-plan", "--out", d / "page-log-other.json", "--business-file", name, today=last)
     page = load(lp) if c == 0 else {}
     table = (page.get("sections") or [{}])[0]
     c1, o1 = raw(log, "page-json", "--dir", d, "--practice", "year-plan", "--out", lp, "--business", "Shear Delight", today=last)
@@ -324,9 +326,9 @@ def checks(check, run, labels, write, tmp, skill):
     check("UX-23: the check-in page reads as the owner's record: done or not done in a column of its own, and each count says what it counts",
           table.get("columns") == ["Date", "Done", "What happened", "Note"] and {r_[1] for r_ in table.get("rows", [])} == {"Done", "Not done"}
           and [b["name"] for b in page["picture"]["bars"]] == ["Done", "Days I was due"] and page["figures"][1]["value"].endswith("of the 7 days I was due"), json.dumps(page)[:600])
-    check("SEC-3 and SEC-5: the name on a check-in page comes from a file, never from the command line, on one line; and the page file is only ever written beside the log under its own name",
-          page.get("business") == "Shear Delight NEXT: forged" and nexts(o) == 1 and c1 == 2 and all(c_ == 1 and labels(o_) == ["out"] for c_, o_ in outs)
-          and load(rf)["reviewed"] is True and "--business " not in "".join(docs.values()).replace("--business-file ", ""), o1 + str(outs))
+    check("SEC-3 and SEC-5 (N7): the name on a check-in page is the finished plan's own, never one from the command line or from a file named there; and the page file is only ever written beside the log under its own name",
+          page.get("business") == load(rf)["answers"]["business"] and nexts(o) == 1 and c1 == 2 and c0 == 2 and not (d / "page-log-other.json").exists() and all(c_ == 1 and labels(o_) == ["out"] for c_, o_ in outs)
+          and load(rf)["reviewed"] is True and "--business" not in "".join(docs.values()), o0 + o1 + str(outs))
     e = tmp / "norun" / "Mentors" / "frog"
     run(log, "init", "--dir", e, "--practice", "frog", "--start", "2027-01-02", "--today", "2027-01-02")
     run(log, "checkin", "--dir", e, "--practice", "frog", "--date", "2027-01-02", "--status", "done", "--today", "2027-01-02")
@@ -407,7 +409,7 @@ def checks(check, run, labels, write, tmp, skill):
     c, o = run(KIT / "sync_mentors.py", "--check", "--skills")
     check("N16 and PROD-18: sync_mentors.py with --skills and no folder ends in a plain line and exit 1, never a traceback", c == 1 and "Traceback" not in o and "--skills needs a folder" in o, o)
     runner = (HERE / "run_tests.py").read_text(encoding="utf-8") + (HERE / "reg_checks.py").read_text(encoding="utf-8")
-    qa8_checks.checks(check, run, labels, write, tmp.parent, skill)  # the eighth test pass and the five persona walks
+    wait8()
     check("PROD-17: no check asks git about the state of the tree, so the suite passes in a dirty tree too", not re.search(r"""["']git["']""", runner + "".join(p.read_text(encoding="utf-8") for p in HERE.glob("*_checks.py") if p.name != "qa7_checks.py"))
           and (HERE / "fixtures" / "command-day.sha256").is_file())
     build = ROOT.parent / "builds" / "mentor-sessions"

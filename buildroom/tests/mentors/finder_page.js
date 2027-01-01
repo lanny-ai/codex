@@ -9,7 +9,8 @@ const { chromium } = require('playwright');
   const fx = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
   const sets = [fx.dev, fx.held, fx.held2].filter(Boolean);
   const needs = [...new Set([...fx.mentor, ...fx.personas, ...(fx.mentor9 || []), ...(fx.stems || []), ...sets.flatMap(x => x.mentor)].map(x => x[1]).concat((fx.kept || []).map(x => x[0]))
-    .concat(fx.other, fx.hard, fx.other9 || [], fx.hard9 || [], fx.hard_new || [], ...sets.map(x => x.other), ...sets.map(x => x.hard || [])))];
+    .concat(fx.other, fx.hard, fx.other9 || [], fx.hard9 || [], fx.hard_new || [], ...sets.map(x => x.other), ...sets.map(x => x.hard || []))
+    .concat((fx.mentor10 || []).concat(fx.gap10 || []).map(x => x[1]), fx.hard10 || [], fx.other10 || [], (fx.held3 || {}).hard || []))];
   const browser = await chromium.launch();
   const page = await browser.newPage();
   const out = { en: {}, es: {}, errors: [] };

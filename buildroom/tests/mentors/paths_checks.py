@@ -19,6 +19,8 @@ sys.path.insert(0, str(KIT))
 import mentor_text, sync_mentors  # noqa: E402
 
 R = "references/"
+ES = [R + "spanish.md", R + "spanish-questions.md"]
+BF = R + "business-file-protocol.md"
 # path: (tool, the files read before question 1, the most words they may hold, what the path was at the seventh test pass)
 PATHS = {
     "My Year Plan, short version": ("year-plan", ["SKILL.md", R + "event-pass.md"], 5000, "11,253"),
@@ -26,8 +28,9 @@ PATHS = {
     "My Year Plan, short version in Spanish": ("year-plan", ["SKILL.md", R + "event-pass.md", R + "event-pass-es.md"], 6400, "not measured"),
     "My Year Plan, full plan": ("year-plan", ["SKILL.md", R + "year-plan.md", R + "cards-now-purpose.md"], 9000, "20,705"),
     "My Year Plan, check-in or weekly review": ("year-plan", ["SKILL.md", R + "check-in.md"], 4800, "9,573"),
-    # finish later reads its own short file since the ninth test pass, and the cards file of the first part that is left is counted (qa-m9 D7)
-    "My Year Plan, finish later": ("year-plan", ["SKILL.md", R + "finish-later.md", R + "year-plan.md", R + "cards-now-purpose.md"], 10000, "22,584 to 23,375"),
+    # finish later reads its own short file since the ninth test pass. Since the tenth (qa-m10 N4) that file says to read one cards file at a time, when its
+    # part begins, and the row counts the longest of the five, since any part may be the first one left.
+    "My Year Plan, finish later": ("year-plan", ["SKILL.md", R + "finish-later.md", R + "year-plan.md", R + "cards-*.md"], 10000, "22,584 to 23,375"),
     "Brian Tracy, Frog of the Day": ("brian-tracy", ["SKILL.md", R + "cards-frog.md", R + "frog-of-the-day.md"], 9000, "20,216"),
     "Brian Tracy, frog check-in": ("brian-tracy", ["SKILL.md", R + "check-in.md"], 4800, "11,710"),
     "Brian Tracy, Zero-Based Audit": ("brian-tracy", ["SKILL.md", R + "cards-audit.md", R + "zero-based-audit.md"], 9300, "20,642"),
@@ -40,18 +43,33 @@ PATHS = {
     # The Spanish paths, counted since the eighth test pass: each reads its English path and the Spanish file or files SKILL.md names for it.
     "My Year Plan, full plan in Spanish": ("year-plan", ["SKILL.md", R + "year-plan.md", R + "cards-now-purpose.md", R + "year-plan-es.md"], 10300, "not measured"),
     "My Year Plan, short version in Spanish with the scripts set up": ("year-plan", ["SKILL.md", R + "event-pass.md", R + "event-pass-es.md", R + "event-scripts.md"], 7000, "not measured"),
-    "My Year Plan, finish later in Spanish": ("year-plan", ["SKILL.md", R + "finish-later.md", R + "year-plan.md", R + "cards-now-purpose.md", R + "year-plan-es.md", R + "check-in-es.md"], 12000, "not measured"),
+    "My Year Plan, finish later in Spanish": ("year-plan", ["SKILL.md", R + "finish-later.md", R + "year-plan.md", R + "cards-*.md", R + "year-plan-es.md", R + "check-in-es.md"], 12000, "not measured"),
     "My Year Plan, check-in in Spanish": ("year-plan", ["SKILL.md", R + "check-in.md", R + "check-in-es.md"], 5500, "not measured"),
     "Brian Tracy, Frog of the Day in Spanish": ("brian-tracy", ["SKILL.md", R + "cards-frog.md", R + "frog-of-the-day.md", R + "spanish.md", R + "spanish-questions.md"], 11400, "not measured"),
     "Jack Canfield, Reframe in Spanish": ("jack-canfield", ["SKILL.md", R + "cards-reframe.md", R + "reframe.md", R + "spanish.md", R + "spanish-questions.md"], 10700, "not measured"),
     "Harv Eker, one lesson, named, in Spanish": ("harv-eker", ["SKILL.md", R + "harv-rules.md", R + "cards-*.md", R + "spanish.md", R + "spanish-questions.md"], 12800, "not measured"),
+    # Rows the tenth test pass found missing (qa-m10 N4). None had a limit before: each is held to a cap a little over what it reads now, so it cannot grow unseen.
+    "Brian Tracy, Zero-Based Audit in Spanish": ("brian-tracy", ["SKILL.md", R + "cards-audit.md", R + "zero-based-audit.md"] + ES, 11800, "no row"),
+    "Brian Tracy, frog check-in in Spanish": ("brian-tracy", ["SKILL.md", R + "check-in.md"] + ES, 7250, "no row"),
+    "Jack Canfield, Ask List in Spanish": ("jack-canfield", ["SKILL.md", R + "cards-asking.md", R + "ask-list.md"] + ES, 10450, "no row"),
+    "Jack Canfield, ask tally in Spanish": ("jack-canfield", ["SKILL.md", R + "tally.md"] + ES, 6400, "no row"),
+    "Harv Eker, one lesson, not named yet, in Spanish": ("harv-eker", ["SKILL.md", R + "workflows.md", R + "harv-rules.md", R + "cards-*.md"] + ES, 14050, "no row"),
+    "Harv Eker, habit visit in Spanish": ("harv-eker", ["SKILL.md", R + "habit-visit.md"] + ES, 10600, "no row"),
+    "My Year Plan, finish later from a block pasted from a plain chat": ("year-plan", ["SKILL.md", R + "finish-later.md", R + "year-plan.md", R + "cards-*.md", R + "check-in.md"], 11900, "no row"),
+    # With a Business File in the folder, a path reads the protocol for it too (2,159 words, the same file in all four tools). One row for each tool's first path; every other path adds the same.
+    "My Year Plan, short version, with a Business File": ("year-plan", ["SKILL.md", R + "event-pass.md", BF], 7200, "no row"),
+    "My Year Plan, full plan, with a Business File": ("year-plan", ["SKILL.md", R + "year-plan.md", R + "cards-now-purpose.md", BF], 10850, "no row"),
+    "Brian Tracy, Frog of the Day, with a Business File": ("brian-tracy", ["SKILL.md", R + "cards-frog.md", R + "frog-of-the-day.md", BF], 11200, "no row"),
+    "Jack Canfield, Reframe, with a Business File": ("jack-canfield", ["SKILL.md", R + "cards-reframe.md", R + "reframe.md", BF], 10500, "no row"),
+    "Harv Eker, one lesson, named, with a Business File": ("harv-eker", ["SKILL.md", R + "harv-rules.md", R + "cards-*.md", BF], 11850, "no row"),
 }
 # Paths that do not meet their limit, said plainly here, in the table and in PROGRESS.md. The limit stays the number above.
 # Each is held to the cap here so that it cannot grow further unseen. Why: the Spanish short path holds every fixed sentence
 # in Spanish (with the scripts it reads the scripts file too: that row is counted since the ninth test pass), and the Harv
 # Eker paths carry the longer rules for hard moments, low moments and protected decisions, and the rounding rules for the jars.
+# Finish later in Spanish is over since the tenth test pass counted it as its file says (the longest cards file, and both Spanish files).
 OVER = {"My Year Plan, short version in Spanish": 6800, "My Year Plan, short version in Spanish with the scripts set up": 7450,
-        "Harv Eker, one lesson, named": 9650, "Harv Eker, one lesson, not named yet": 10850}
+        "Harv Eker, one lesson, named": 9650, "Harv Eker, one lesson, not named yet": 10850, "My Year Plan, finish later in Spanish": 12150}
 RETURN = ("check-in or weekly review", "frog check-in", "ask tally", "habit visit")
 DOWNLOAD = 290_000  # the connector refuses a file over 300,000 bytes
 STORED = HERE / "fixtures" / "scripts.sha256"

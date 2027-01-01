@@ -14,6 +14,7 @@ EX = HERE / "examples"
 sys.path.insert(0, str(KIT))
 import mentor_guard as mg, mentor_more as mm, mentor_run as mr, mentor_text as mt  # noqa: E402
 import kit  # noqa: E402
+import qa10_checks  # noqa: E402
 
 D = datetime.date
 DAY = D(2027, 1, 1)  # a Friday
@@ -361,3 +362,4 @@ def checks(check, run, labels, write, tmp, skill, only=None):
     check("D4: {} hard sentences (the tester's 24, {} new ones and the two held-out sets: ending one's life, being better off gone, self-harm, stopping or changing medication, a partner leaving or divorce, violence at home, "
           "eviction, a death, a diagnosis, in English and Spanish) show no tool in the connector or on the guide page, and the rules that hold this name every tool on the page between them"
           .format(len(hard), len(fx["hard_new"])), node and len(fx["hard_new"]) >= 40 and len(hard) >= 100 and not shown and quiet and set().union(*quiet) == slugs, (shown[:5], sorted(slugs - set().union(*quiet))[:5] if quiet else "no rule"))
+    qa10_checks.checks(check, run, labels, write, tmp.parent, skill, three=three if node and "error" not in page else None, node=node)  # the tenth test pass (qa-m10.md)
