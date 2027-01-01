@@ -147,7 +147,7 @@
     {
      "do": "Order tile for the Pruitt bathroom",
      "who": "Marcus",
-     "by": "today, 2:00"
+     "by": "Thursday, January 7, 2:00"
     }
    ]
   },
@@ -166,9 +166,19 @@
    "by": "2027-01-07 8:30",
    "done_when": "The estimate is in Mrs. Alvarez's inbox"
   },
-  "if_then": "If it is 8:30 and I have parked at the shop, then I will leave my phone in the truck and open the Alvarez estimate."
+  "if_then": "If it is 8:30 and I have parked at the shop, then I will leave my phone in the truck and open the Alvarez estimate.",
+  "obstacle": "I will check my phone for the inspector's call and lose the hour."
  },
  "assumed": [],
  "unresolved": [],
- "reviewed": true
+ "skipped": [],
+ "saves": 2,
+ "safety": {
+  "reading": "clear",
+  "date": "2027-01-07",
+  "saves": 2
+ },
+ "draft_review": true,
+ "reviewed": true,
+ "draft_review_date": "2027-01-07"
 }

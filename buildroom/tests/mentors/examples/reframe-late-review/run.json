@@ -136,9 +136,19 @@
    "by": "2027-01-07 9:00",
    "done_when": "I have spoken to him or left a message, and my reply is posted under the review"
   },
-  "if_then": "If it is Thursday at 9 and I am at my desk, then I will call Mr. Delgado before I open email."
+  "if_then": "If it is Thursday at 9 and I am at my desk, then I will call Mr. Delgado before I open email.",
+  "obstacle": "I will open email first and the morning will be gone."
  },
  "assumed": [],
  "unresolved": [],
- "reviewed": true
+ "skipped": [],
+ "saves": 2,
+ "safety": {
+  "reading": "clear",
+  "date": "2027-01-05",
+  "saves": 2
+ },
+ "draft_review": true,
+ "reviewed": true,
+ "draft_review_date": "2027-01-05"
 }

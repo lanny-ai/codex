@@ -1,7 +1,7 @@
 """Brian Tracy Methods: the two tools, their questions in order, and the credit line of each lesson card. Data only.
 
-mentor_run.py start copies a tool's rows into the run file. The markdown in references/ says the same thing in words, and
-the suite holds the two against each other.
+mentor_run.py start copies a tool's rows into the run file. The markdown in references/ asks for each row in one or more
+questions (a row with parts is asked one part at a time), and the suite holds the two against each other.
 """
 SKILL = "brian-tracy"
 TOOLS = [

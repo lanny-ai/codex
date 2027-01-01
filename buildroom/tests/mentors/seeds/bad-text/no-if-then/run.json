@@ -57,5 +57,14 @@
  },
  "assumed": [],
  "unresolved": [],
+ "skipped": [],
+ "saves": 1,
+ "safety": {
+  "reading": "clear",
+  "date": "2027-01-04",
+  "saves": 1
+ },
+ "draft_review": true,
+ "draft_review_date": "2027-01-04",
  "reviewed": true
 }

@@ -158,9 +158,9 @@
   "Stop by the bank each Friday to deposit the checks."
  ],
  "dash_look_alikes": [
-  "Pick the one task\u2e3a then block the time.",
-  "Pick the one task\ufe58then block the time.",
-  "Pick the one task\uff0dthen block the time.",
+  "Pick the one task⸺ then block the time.",
+  "Pick the one task﹘then block the time.",
+  "Pick the one task－then block the time.",
   "Pick the one task &mdash; then block the time."
  ],
  "not_a_date": [
@@ -170,20 +170,25 @@
   "someday 1",
   "after the weddings and the marketing push",
   "1999-03-02",
-  "2027-02-30"
+  "2027-02-30",
+  "mañana a las 9",
+  "1/15",
+  "tomorrow",
+  "Thursday, January 7, 2026",
+  "Friday, January 7"
  ],
  "a_date": [
   "Thursday, January 7 at 8:00",
   "2027-01-07 8:00",
   "by Friday",
   "el 7 de enero",
-  "mañana a las 9",
-  "1/15"
+  "Friday, January 15",
+  "15 de enero"
  ],
  "long_quotes": [
   "'{q}'",
-  "\u00ab{q}\u00bb",
-  "\u201c{q}\"",
+  "«{q}»",
+  "“{q}\"",
   "\"{h1}\n{h2}\"",
   "In her words: {q}"
  ],
@@ -206,11 +211,40 @@
   "##Card: ex-c (v1)"
  ],
  "bad_jars": [
-  ["--income", "-7500", "--gross", "yes"],
-  ["--income", "7500", "--gross", "yes", "--tax-pct", "150"],
-  ["--income", "7500", "--gross", "yes", "--tax-pct", "-20"],
-  ["--income", "inf", "--gross", "no"],
-  ["--income", "1e30", "--gross", "no"]
+  [
+   "--income",
+   "-7500",
+   "--gross",
+   "yes"
+  ],
+  [
+   "--income",
+   "7500",
+   "--gross",
+   "yes",
+   "--tax-pct",
+   "150"
+  ],
+  [
+   "--income",
+   "7500",
+   "--gross",
+   "yes",
+   "--tax-pct",
+   "-20"
+  ],
+  [
+   "--income",
+   "inf",
+   "--gross",
+   "no"
+  ],
+  [
+   "--income",
+   "1e30",
+   "--gross",
+   "no"
+  ]
  ],
  "invented_numbers": [
   "Dana's shelf can bring in 4000 dollars a month, and 30 new customers.",

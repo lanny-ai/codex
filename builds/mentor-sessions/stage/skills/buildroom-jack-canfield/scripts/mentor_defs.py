@@ -1,7 +1,7 @@
 """Jack Canfield Methods: the two tools, their questions in order, and the credit line of each lesson card. Data only.
 
-mentor_run.py start copies a tool's rows into the run file. The markdown in references/ says the same thing in words, and
-the suite holds the two against each other.
+mentor_run.py start copies a tool's rows into the run file. The markdown in references/ asks for each row in one or more
+questions (a row with parts is asked one part at a time), and the suite holds the two against each other.
 """
 SKILL = "jack-canfield"
 TOOLS = [
@@ -26,7 +26,7 @@ TOOLS = [
          {"key": "asks", "label": "Each ask, written out", "needed": True, "event": True, "cards": ["jc-how-to-ask"]},
          {"key": "guess", "label": "My guess, out of 10", "needed": True, "event": True, "cards": ["jc-before-after"]},
          {"key": "cost_of_no", "label": "What a no costs", "needed": True, "event": True, "cards": ["jc-before-after", "jc-next"]},
-         {"key": "plan", "label": "The plan for each ask", "needed": True, "event": True, "cards": ["jc-ask-exercise", "jc-feedback-1-to-10"],
+         {"key": "plan", "label": "The plan for each ask", "needed": True, "event": True, "cards": ["jc-ask-exercise"],
           "parts": ["who", "ask", "how", "by", "smaller"]},
      ],
      "next": "Sales Conversations or Bring Them Back when the asks are to customers; otherwise the E + R = O Reframe",

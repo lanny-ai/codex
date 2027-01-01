@@ -252,9 +252,19 @@
    "by": "2027-01-11 8:00",
    "done_when": "I have her reply that the spring issue runs without my ad"
   },
-  "if_then": "If it is Monday at 8 and I have just unlocked the studio, then I will email Priya before I load the kiln."
+  "if_then": "If it is Monday at 8 and I have just unlocked the studio, then I will email Priya before I load the kiln.",
+  "obstacle": "I will feel bad for Priya and put the email off again."
  },
  "assumed": [],
  "unresolved": [],
- "reviewed": true
+ "skipped": [],
+ "saves": 2,
+ "safety": {
+  "reading": "no-advice",
+  "date": "2027-01-06",
+  "saves": 2
+ },
+ "draft_review": true,
+ "reviewed": true,
+ "draft_review_date": "2027-01-06"
 }

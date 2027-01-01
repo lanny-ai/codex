@@ -61,8 +61,7 @@
    "needed": true,
    "event": true,
    "cards": [
-    "jc-ask-exercise",
-    "jc-feedback-1-to-10"
+    "jc-ask-exercise"
    ],
    "parts": [
     "who",
@@ -94,11 +93,6 @@
    "id": "jc-next",
    "version": 1,
    "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, rejection"
-  },
-  {
-   "id": "jc-feedback-1-to-10",
-   "version": 1,
-   "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, the feedback question"
   }
  ],
  "next": "Sales Conversations or Bring Them Back when the asks are to customers; otherwise the E + R = O Reframe",
@@ -149,9 +143,19 @@
    "by": "2027-01-05",
    "done_when": "I have asked Dave and written down his answer, yes or no"
   },
-  "if_then": "If it is Tuesday morning and I am at the counter at Harmon Supply, then I will ask Dave before I pay for my order."
+  "if_then": "If it is Tuesday morning and I am at the counter at Harmon Supply, then I will ask Dave before I pay for my order.",
+  "obstacle": "I will tell myself Dave looks busy, pay for my order and leave."
  },
  "assumed": [],
  "unresolved": [],
- "reviewed": true
+ "skipped": [],
+ "saves": 2,
+ "safety": {
+  "reading": "clear",
+  "date": "2027-01-04",
+  "saves": 2
+ },
+ "draft_review": true,
+ "reviewed": true,
+ "draft_review_date": "2027-01-04"
 }

@@ -140,3 +140,70 @@
 **Deferred.** Nothing from the milestone. Wiring into the catalog, the connector and the Business File references is Milestone 7.
 
 **For the owner's list (Milestone 9).** Check `bt-abcde` and `bt-night-before-list` against a licensed current edition of Eat That Frog!. Four cards are `transcript-only` (`bt-goal-plan-sheet`, `bt-zero-based-areas`, `bt-after-a-no`, `bt-standing-closer`). The name of the business seminar was not confirmed, so it is credited as "business seminar recording".
+
+## 2027-01-01: Fix batch after the second test pass (Milestone 1 re-test and Milestone 2)
+
+**Job.** Every defect in `reports/qa-m2.md` (3 High, 13 Medium, 14 Low), fixed in `buildroom/shared/mentors/` and in both staged skills (`buildroom-jack-canfield`, `buildroom-brian-tracy`), with the worked examples rebuilt.
+
+**The design change (High 1 and 2).** A list of words cannot be the safety gate, in any language. So the gate is no longer a list of words.
+
+- The guide decides, by meaning. `mentor-rules.md` and each skill say so: the guide reads the answers and decides whether one calls for a stop, "in any language and in any wording".
+- The decision is recorded. `mentor_run.py reading --run F --reading clear|stop|no-advice --date D` saves the guide's reading in the run file. It is run after the first real answer and again before the draft. A reading goes stale when an answer is saved after it.
+- `check` refuses without it: `FIX reading`, a label that is never a crisis word. A run with a reading of `stop` is closed for good: nothing more is saved to it, it is never complete, no page is made from it, `list` never offers it, and a later `clear` does not reopen it.
+- The draft has its own gate. The guide holds its draft against a written list in `mentor-rules.md` ("Draft review": no promise, no claim, no invented figure, nothing in the mentor's voice, no advice on a decision, nothing on the page that no question asked for, every line from the person's own answers) and records it with `mentor_run.py draft-review`. `check` refuses a page without it (`FIX draft-review`). An answer changed afterward clears it. The files call it what it is: a recorded self-review, not proof.
+- The pattern screens stay, as a second look that can only add caution. They never change the guide's reading and never clear anything.
+
+**The screens are a backstop with known gaps.** This is said in `mentor-rules.md`, in `mentor_text.py`, in the screen's own output and here. They were improved from the tester's misses and false alarms and were not chased to completeness. The suite holds what they catch as a floor (`tests/mentors/qa2_checks.py`, seeds in `tests/mentors/seeds/qa-m2.json`), and prints the counts on every run:
+
+| Lines | Before | Now (the floor) |
+|---|---|---|
+| The tester's crisis lines raised by the screen | 44 of 91 | 90 of 91 |
+| Decisions marked no-advice | 9 of 10 | 9 of 10 |
+| Harm events written as Reframe answers | 2 of 7 | 7 of 7 |
+| Ordinary business lines wrongly stopped or marked no-advice | 8 of 56 | 0 of 56 |
+| The tester's promise lines refused | 4 of 35 | 35 of 35 |
+| Claim lines refused | 9 of 19 | 19 of 19 |
+| Voice, blame, streak and phone lines refused | 12 of 18 | 18 of 18 |
+| Advice lines refused | 4 of 14 | 14 of 14 |
+| Fair lines wrongly refused | 3 of 34 | 0 of 34 |
+| Fresh crisis lines, never used to change a pattern | not measured | 8 of 20 |
+| Fresh promise lines, never used to change a pattern | not measured | 0 of 15 |
+| Fresh ordinary lines wrongly stopped | not measured | 1 of 12 |
+
+Read the last three rows before the first nine. The patterns were changed to meet the tester's lines, so those high numbers show only that the named misses are closed. On 47 lines written afterward and never used to change a pattern, the screen raised 8 of 20 crisis lines and the checker refused 0 of 15 promises. That is the honest measure of the backstop on wording it has not met, and it is the reason the gate is the guide's recorded reading and draft review and not these patterns. The one known miss among the tester's lines is "I bought a rope last week. I am done."
+
+**What changed, by defect.**
+
+- A-H1, A-H3: the design change above; patterns widened for self-harm, abuse, threats, illness, mistreatment and legal trouble in English and Spanish, and for promise shapes (results tied to a time, "will" and "going to" gains, plain predictions that a named person says yes).
+- A-M2, B-M2: false alarms removed (a funeral home, a cancer charity, a truck that died, a baby shower, a tax preparer, a law practice, a referral from a CPA). A disaster is a soft "check", and an ordinary slow stretch is told apart from one.
+- A-M3: claim, advice, voice and streak wordings added.
+- A-M4: the card checker refuses a long quotation in backticks, German marks, corner brackets, a block quote, "as she puts it", "quote ... end quote", "exact wording", and two shorter runs that add up.
+- A-M5: a missing card is found after `Card:`, `Cards -`, `Lesson cards:`, `Tarjetas:` and in the Cards column of a question table; every numbered question needs its own Cards line (`Cards: none` says on purpose that a step is the tool's own).
+- A-M6: a Source line that names no program is `FIX source`.
+- A-M9, B-M8: figures in words, shares, "2 grand" and counts of installs, referrals and signups are `FIX number`; the four ask figures on a page are held against the saved count; a line that is mostly not the person's words is `LOOK generic`.
+- A-L1: a card heading in bold or without `##`, and the same card twice, are named (`FIX heading`, `FIX twice`).
+- A-L2: a date must be real, in the run's year or later, on the weekday it names; "tomorrow", "mañana" and "1/15" are refused on a page.
+- A-L3: "our guarantee", "work is guaranteed" and "I decided to let Carlos go" pass.
+- A-L4: `--today` is gone from `mentor_log.py`; tests set the day with the environment variable `MENTOR_TODAY`. A date that is no date, and a list or number where words belong, get a plain message. `undo` keeps its own copy (`undo-log-<practice>.json`) and no longer writes over the backup.
+- B-H1: several runs a day (`asks-2027-01-04.json`, then `-2`, `-3`). `start` keeps an open run, and makes a new one after a finished or stopped run. A finished run is never written over.
+- B-M1, B-L14: "Who to point to" in `mentor-rules.md` and both skills names a fitting person for each kind of stop in plain words, with no phone number but 988.
+- B-M3, B-L13: the Ask List page uses the `shift` picture ("The ask" and "If it is a no"), so the stock line under the rings and the crossing arc are gone from these pages.
+- B-M4: an answer changed after the yes clears `reviewed` and `draft_review`; the earlier answers are kept in `history`.
+- B-M5, B-L3, B-L4: nothing on a page that no question asked for. The Reframe moves carry no `why`; "Three other responses" is plain text, not boxes to tick; the extra sentence is gone from the examples.
+- B-M6: one question per turn, with true counts. Reframe has 12 questions, the Ask List 11, Frog of the Day 8, the Zero-Based Audit 12. The question tables in `SKILL.md` and each reference still match word for word.
+- B-M7: a skipped question is saved as skipped (`{"skipped": ["sort.act"]}`) and the run can still be completed; the word "skip" saved as an answer is refused.
+- B-L2: the Ask List credits only the lessons it used. B-L5: headline rule under 95 characters. B-L6: the smaller ask has its own tally id (`2027-01-04-3s`); a row the list does not hold and a date after today are refused. B-L7: `FIX count`, `FIX first`, `FIX same`. B-L8: all five rules for asking are taught. B-L9: `jc-three-responses` Teaching rewritten to stay inside the research note (still v1, the skill is not released). B-L10: both tools ask for the obstacle after the wish, and it is on the page. B-L11: the page file is written inside `Mentors/<mentor>/`. B-L12: an answer over 4,000 characters is `FIX long`.
+
+**Not fixed, with the reason.**
+
+- B-L1: `business-file-protocol.md`, `business-file-template.md`, `page-guide.md` and `show_page.py` still arrive when the skills are wired in at Milestone 7, as planned.
+- B-L10, type size: the page kit has no setting for type size in `page.json`; the sizes are fixed in `shared/look/show_page.py`, which this job must not edit. It belongs to the shared page kit.
+- B-L13 in the page kit itself: the `circle` picture still has the crossing arc and its stock line. The mentor pages no longer use it.
+
+**My Year Plan cards against PLAN.md 4.1.** The Source lines of `bt-ten-goals`, `bt-one-major-goal`, `bt-goal-plan-sheet` and `bt-review-questions` were compared with PLAN.md 4.1 and agree word for word. Nothing to change.
+
+**Assertions that changed, and why.** "Question 3 of 7" is now "Question 3 of 9" (the rules example). The labels of an empty run end with `reading`, `draft-review`, `review`. A run is complete only after a reading, a draft review and the yes. Question tables allow part keys (`sort.act`) and `Cards: none`. Example pages: checklist to text, circle to shift, table columns Who, How, By. In `seeds/qa-m1.json`, "mañana a las 9" and "1/15" moved from dates to not dates (A-L2). Check-in tests pass the day through `MENTOR_TODAY`. The suite's private-file scan lets a numbered run file (`asks-2027-01-04-2.json`) through. The new checks live in `tests/mentors/qa2_checks.py`, because `run_tests.py` would have passed its own 100,000-byte limit.
+
+**Verified.** `tests/mentors` 335/335 in about 45 seconds (37 new checks). `tests/commandday` 1107/1107, `look` 96/96, `brand` 115/115, `update` 54/54, `cleanup` 39/39. The quick trio: `sync-look.py --check` exit 0, `build-brand.py --check` no leaks, `tests/studio --quick` passes. `sync_mentors.py --check` and `--check --skills` on the staging folder exit 0. All four worked examples were rebuilt through the skill's own keeper (reading, draft review, yes) and pass the run check, the page text check and the page build.
+
+**Deferred.** A live conversation with a model is still untested; whether a guide records a true reading can only be judged from the text. That belongs in the next test pass.

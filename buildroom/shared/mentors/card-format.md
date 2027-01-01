@@ -52,7 +52,11 @@ Cards: `ex-how-to-ask`
 
 Every part that teaches has one such line. The checker refuses a step that cites a card the tool does not hold.
 
-Write the line in that form. The checker also reads a Cards line written another way (small letters, bold, ids with no backticks), so a card it names and the tool does not hold is still found. It refuses a Cards line that names no card (`cite`), a file that asks numbered questions with no Cards line (`cite`), a heading that reads like a card heading and is not in the form above (`heading`), and a check that finds no card at all (`empty`).
+Write the line in that form. The checker also reads a Cards line written another way (small letters, bold, "Card:", "Lesson cards:", ids with no backticks) and the Cards column of a question table, so a card it names and the tool does not hold is still found. It refuses a Cards line that names no card (`cite`), a numbered question with no Cards line of its own (`cite`), a heading that reads like a card heading and is not in the form above (`heading`), the same card twice in one file (`twice`), and a check that finds no card at all (`empty`).
+
+A question that teaches from no card, because the step is the tool's own structure, says so on purpose: `Cards: none`.
+
+The checker reads for patterns and has known gaps. It refuses a long quotation in the forms it knows (quotation marks, backticks, a block quote, "as she puts it"). A paraphrase is still yours to write and to read again.
 
 ## What the checker refuses
 

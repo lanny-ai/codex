@@ -7,19 +7,21 @@ person asks for it: amend changes one day, and undo takes back the most recent c
 
 A wrong date cannot spoil the log. A check-in dated after today is refused. A date more than 31 days past the last entry is
 refused until it is confirmed, and then only the 31 days before it are filled in. Before a check-in fills in more than seven
-days, and before an undo, the log as it was is copied to one backup file beside it (backup-log-P.json).
+days the log as it was is copied to a backup file beside it (backup-log-P.json), and before an undo to a second one
+(undo-log-P.json), so one never writes over the other.
 
 Commands (DIR is the tool's folder, for example Mentors/year-plan):
   python3 mentor_log.py init --dir DIR --practice P --start DATE [--rest sat,sun] [--skips 2]
   python3 mentor_log.py checkin --dir DIR --practice P --date DATE --status done|missed [--words-file F] [--confirm-gap]
         F is JSON: {"note": "what happened", "next": "tomorrow's hardest important task", "amount": "...", "declaration": "yes"}
-        --today DATE stands in for the computer's own date. It is there for tests.
   python3 mentor_log.py amend --dir DIR --practice P --date DATE --status done|missed [--words-file F]
         Words the file leaves out stay as they were.
   python3 mentor_log.py undo --dir DIR --practice P
   python3 mentor_log.py status --dir DIR [--practice P]
   python3 mentor_log.py week --dir DIR [--practice P] [--ending DATE]
   python3 mentor_log.py tally --dir DIR --id ID --result asked|yes|no|waiting --date DATE
+        ID is the ask's run and row: 2027-01-04-1 is row 1 of asks-2027-01-04.json, and 2027-01-04-2-1 is row 1 of the second
+        list made that day. The smaller ask of a row has its own id, the row's id with an s: 2027-01-04-1s.
   python3 mentor_log.py page-json --dir DIR [--practice P] --out FILE --business "..." [--lang es]
   python3 mentor_log.py version
 
@@ -58,7 +60,15 @@ class Damaged(Exception):
 
 
 def day(text):
-    return datetime.date.fromisoformat(text)
+    try:
+        return datetime.date.fromisoformat(text)
+    except ValueError:
+        raise ValueError("{} is not a date. A date is written 2027-01-04".format(str(text)[:20])) from None
+
+
+def today():
+    """The computer's own date. The suite sets MENTOR_TODAY to stand in for it; no command takes a date for today."""
+    return day(os.environ["MENTOR_TODAY"]) if os.environ.get("MENTOR_TODAY") else datetime.date.today()
 
 
 def days(n, es=False):
@@ -150,7 +160,7 @@ def status_lines(log):
 
 
 def words(a):
-    """The person's words for one day, from the words file. Only plain words and numbers are taken."""
+    """The person's words for one day, from the words file. Each is one line of words; the amount may be a number. A list or a number where words belong is refused."""
     if not getattr(a, "words_file", None):
         return {}
     try:
@@ -159,7 +169,11 @@ def words(a):
         w = None
     if not isinstance(w, dict):
         raise ValueError('the words file must be there and hold JSON such as {"note": "what happened", "next": "the task for tomorrow"}')
-    return {k: str(w[k]).strip() for k in WORDS if isinstance(w.get(k), (str, int, float)) and not isinstance(w[k], bool) and str(w[k]).strip()}
+    ok = lambda k: isinstance(w.get(k), str) or (k == "amount" and isinstance(w.get(k), (int, float)) and not isinstance(w[k], bool))  # noqa: E731
+    odd = [k for k in WORDS if w.get(k) is not None and not ok(k)]
+    if odd:
+        raise ValueError("in the words file, {} must be one line of words, in quotes".format(" and ".join(odd)))
+    return {k: str(w[k]).strip() for k in WORDS if ok(k) and str(w[k]).strip()}
 
 
 def cmd_init(a):
@@ -188,14 +202,14 @@ def cmd_checkin(a, amend=False):
     if not path or not path.exists():
         return mt.usage("No log here yet.", "Run: python3 mentor_log.py init --dir {} --practice {} --start DATE".format(a.dir, a.practice))
     log, d, new = load(path), day(a.date), words(a)
-    today = day(a.today) if getattr(a, "today", None) else datetime.date.today()
+    now = today()
     e, key, one = log["entries"], d.isoformat(), datetime.timedelta(days=1)
     long = [k for k in new if len(new[k]) > WORDS_MAX]
     if long:
         return fail("long", "Keep each of these to {} characters: {}. One full line is enough.".format(WORDS_MAX, ", ".join(long)),
                     "Ask for a shorter line, then run it again. Nothing was written down.")
-    if not amend and d > today:
-        return fail("date", "{} is after today, {}. A check-in is for today or for a day that has passed.".format(key, today.isoformat()),
+    if not amend and d > now:
+        return fail("date", "{} is after today, {}. A check-in is for today or for a day that has passed.".format(key, now.isoformat()),
                     "Check the year and the day, then run it again with the right date. Nothing was written down.")
     if amend and key not in e:
         return fail("date", "{} is not written down yet. Use checkin for a new day.".format(key), "Run checkin for that date.")
@@ -246,7 +260,8 @@ def cmd_undo(a):
     e = log["entries"]
     if not e:
         return fail("empty", "Nothing is written down yet, so there is nothing to take back.", "Run checkin for the first day.")
-    copy, last = backup(path), max(e)
+    copy, last = path.with_name("undo-" + path.name), max(e)
+    shutil.copyfile(path, copy)
     was, also = e.pop(last), 0
     while e and e[max(e)].get("filled"):  # the missed days that were filled in by that same check-in go with it
         del e[max(e)]
@@ -265,8 +280,9 @@ def cmd_status(a):
     path = log_path(a)
     if not path or not path.exists():
         return mt.usage("No single log found here. Name it with --practice.", "Run: python3 mentor_log.py status --dir DIR --practice P")
-    print("\n".join(status_lines(load(path))))
-    print("NEXT: Say these numbers as they are. Lead with days done.")
+    log = load(path)
+    print("\n".join(status_lines(log)))
+    print("NEXT: Say these numbers as they are." + (" Lead with days done." if log.get("entries") else ""))
     return 0
 
 
@@ -296,6 +312,19 @@ def cmd_tally(a):
     path = folder / "log-asks.json"
     if not re.fullmatch(r"[\w.-]{1,60}", a.id):
         return mt.usage("--id is a short label with no spaces, for example 2027-01-04-1.", "Run tally again with the ask's id.")
+    if day(a.date) > today():
+        return fail("date", "{} is after today, {}. An ask is logged on the day it was made or later.".format(a.date, today().isoformat()),
+                    "Check the date, then run tally again. Nothing was written down.")
+    row = re.fullmatch(r"(\d{4}-\d{2}-\d{2}(?:-\d+)?)-(\d+)s?", a.id)
+    asks = folder / "asks-{}.json".format(row.group(1)) if row else None
+    if asks and asks.is_file():  # an id that points into a saved ask list must name a row the list holds
+        try:
+            plan = json.loads(asks.read_text(encoding="utf-8"))["answers"].get("plan")
+        except (ValueError, LookupError, TypeError, AttributeError):
+            plan = None
+        if isinstance(plan, list) and not 1 <= int(row.group(2)) <= len(plan):
+            return fail("id", "{} holds {} ask{}, so there is no row {}.".format(asks.name, len(plan), "" if len(plan) == 1 else "s", row.group(2)),
+                        "Find the ask in the list, then run tally with its row number. Nothing was written down.")
     ignore_file(folder)
     folder.mkdir(parents=True, exist_ok=True)
     log = load(path) if path.exists() else {"version": 1, "practice": "asks", "start": day(a.date).isoformat(), "rest": [], "entries": {}, "asks": {}}
@@ -303,7 +332,7 @@ def cmd_tally(a):
     save(path, log)
     print("Recorded {}: {}.".format(a.id, a.result))
     print("\n".join(status_lines(log)))
-    print("NEXT: Say the count as it is. A no is an ask made. Ask which ask comes next.")
+    print("NEXT: Say the count as it is. A no is an ask made. Ask which ask comes next. If the smaller ask was made too, log it under its own id, this id with an s.")
     return 0
 
 
@@ -366,7 +395,6 @@ def main(argv):
             p.add_argument("--status", required=True, choices=("done", "missed"))
             p.add_argument("--words-file")
         if name == "checkin":
-            p.add_argument("--today")
             p.add_argument("--confirm-gap", action="store_true")
         if name == "week":
             p.add_argument("--ending")

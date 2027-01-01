@@ -59,22 +59,9 @@
    ]
   },
   {
-   "block": "checklist",
+   "block": "text",
    "title": "Three other responses",
-   "items": [
-    {
-     "do": "Call Mr. Delgado, apologize for the two late arrivals, and ask what would make it right",
-     "note": "To say. My choice for Thursday."
-    },
-    {
-     "do": "Have the office text every customer 30 minutes before the crew arrives",
-     "note": "To do."
-    },
-    {
-     "do": "A late crew is mine to fix, and one review is one customer telling me about two mornings",
-     "note": "To think."
-    }
-   ]
+   "text": "To do: Have the office text every customer 30 minutes before the crew arrives.\n\nTo say: Call Mr. Delgado, apologize for the two late arrivals, and ask what would make it right.\n\nTo think: A late crew is mine to fix, and one review is one customer telling me about two mornings.\n\nI chose the one to say, for Thursday."
   },
   {
    "block": "moves",
@@ -82,7 +69,6 @@
    "moves": [
     {
      "do": "Call Mr. Delgado and apologize for the two late arrivals",
-     "why": "So Mr. Delgado hears it from me, and my reply is posted under the review",
      "who": "Me",
      "by": "Thursday, January 7 at 9:00"
     }
@@ -91,12 +77,12 @@
   {
    "block": "text",
    "title": "My if-then line",
-   "text": "If it is Thursday at 9 and I am at my desk, then I will call Mr. Delgado before I open email.\n\nDone when I have spoken to him or left a message, and my reply is posted under the review."
+   "text": "If it is Thursday at 9 and I am at my desk, then I will call Mr. Delgado before I open email.\n\nDone when I have spoken to him or left a message, and my reply is posted under the review.\n\nWhat may get in the way: I will open email first and the morning will be gone."
   },
   {
    "block": "text",
    "title": "Where this comes from",
-   "text": "- Jack Canfield, 10-Day Transformation, Day 5 activity page\n- Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinary Life Program, Module 3 video\n- Jack Canfield, 10-Day Transformation, Worksheet 1, Transform Your Excuses into Action\n\nThe sort into what I can act on and what I cannot change is this tool's own structure.\n\nThis page is a guide to Jack Canfield's teaching, written in my own words. It is not a quotation, and he did not write it."
+   "text": "- Jack Canfield, 10-Day Transformation, Day 5 activity page\n- Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinary Life Program, Module 3 video\n- Jack Canfield, 10-Day Transformation, Worksheet 1, Transform Your Excuses into Action\n\nThe sort into what I can act on and what I cannot change is this tool's own structure."
   }
  ],
  "foot": "A made-up business, used as a worked example. Next: Frog of the Day, to give Thursday's call its own hour. The idea is taught in full in Jack Canfield's 10-Day Transformation."

@@ -15,6 +15,29 @@ sys.path.insert(0, str(KIT))
 import mentor_cards, mentor_text, sync_mentors  # noqa: E402
 
 
+ROW = re.compile(r"^\| (\d+) \| `([a-z_.]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", re.M)
+OWN = {"next_action": ["do", "by", "done_when"], "obstacle": [], "if_then": []}  # asked by every tool, beside its own fields
+
+
+def turns(text, fields, n):
+    """What a tool's question table says, held against its fields. A field with parts may be asked one part at a time
+    (`sort.act`, then `sort.cannot`), so that each turn asks for one thing. Returns (rows, each turn is well formed, the
+    Cards line under each question heading says what the table says, the fields the table asks for with their cards)."""
+    rows, want = ROW.findall(text), {f["key"]: f for f in fields}
+    ids = lambda cs: re.findall(r"`([a-z0-9-]+)`", cs)  # noqa: E731
+    formed = [int(r[0]) for r in rows] == list(range(1, n + 1)) and [r[1] for r in rows[-2:]] == ["obstacle", "if_then"]
+    asked = []
+    for _, k, q, ex, cs in rows:
+        base, _, part = k.partition(".")
+        parts = want[base].get("parts", OWN.get(base, [])) if base in want else OWN.get(base)
+        formed = (formed and parts is not None and (not part or part in parts) and len(q.split()) >= 4 and q.count("?") <= 1 and len(ex.split()) >= 2
+                  and bool(ids(cs)) != cs.startswith("none") and all("Question {} of {}".format(i, n) in text for i in range(1, n + 1)))
+        if base in want and (base, ids(cs)) not in asked:
+            asked.append((base, ids(cs)))
+    by_question = [ids(x) for x in re.findall(r"^### Question \d+ of {}: [^\n]+\n\nCards: ([^\n]+)$".format(n), text, re.M)]
+    return rows, formed, by_question == [ids(r[4]) for r in rows], asked
+
+
 def checks(check, run, labels, write, tmp, staged):
     """Run every Brian Tracy check and return the skill folder, or None when it is not in this tree."""
     cards, text, keeper, sync = (KIT / s for s in ("mentor_cards.py", "mentor_text.py", "mentor_run.py", "sync_mentors.py"))
@@ -118,19 +141,26 @@ def checks(check, run, labels, write, tmp, staged):
         spec = importlib.util.spec_from_file_location("bt_defs", bskill / "scripts" / "mentor_defs.py")
         defs = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(defs)
-        row = re.compile(r"^\| (\d+) \| `([a-z_]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", re.M)
-        for tool, ref, n, page_name in (("frog", "frog-of-the-day.md", 6, "Frog of the Day.html"), ("audit", "zero-based-audit.md", 7, "Zero-Based Audit.html")):
+        for tool, ref, n, page_name in (("frog", "frog-of-the-day.md", 8, "Frog of the Day.html"), ("audit", "zero-based-audit.md", 12, "Zero-Based Audit.html")):
             t = next(x for x in defs.TOOLS if x["id"] == tool)
-            rows = row.findall(md[ref])
-            in_table = [(k, re.findall(r"`([a-z0-9-]+)`", cs)) for _, k, _, _, cs in rows]
-            by_question = [re.findall(r"`([a-z0-9-]+)`", x) for x in re.findall(r"^### Question \d of {}: [^\n]+\n\nCards: ([^\n]+)$".format(n), md[ref], re.M)]
-            check("brian tracy: {} has {} numbered questions, each with an example answer and its cards".format(ref, n), [int(r_[0]) for r_ in rows] == list(range(1, n + 1))
-                  and all(len(r_[2].split()) >= 5 and len(r_[3].split()) >= 2 and re.findall(r"`bt-[a-z0-9-]+`", r_[4]) for r_ in rows)
-                  and by_question == [cs for _, cs in in_table] and all("Question {} of {}".format(i, n) in md[ref] for i in range(1, n + 1)), rows)
+            rows, formed, by_question, asked = turns(md[ref], t["fields"], n)
+            check("brian tracy: {} has {} numbered questions, one thing asked in each, with an example answer and its cards".format(ref, n), formed and by_question, rows)
             check("brian tracy: mentor_defs.py says what {} says: the same keys in the same order, the same cards, the same page".format(ref),
-                  [(f["key"], f["cards"]) for f in t["fields"]] == in_table and t["page"] == page_name and '"{}"'.format(page_name) in md[ref] and t["deeper"] in md[ref]
-                  and all(f["event"] for f in t["fields"]) and [f["key"] for f in t["fields"] if not f["needed"]] == ([] if tool == "frog" else ["decisions", "cost", "first_step", "freed"]), in_table)
+                  [(f["key"], f["cards"]) for f in t["fields"]] == asked and t["page"] == page_name and '"{}"'.format(page_name) in md[ref] and t["deeper"] in md[ref]
+                  and all(f["event"] for f in t["fields"]) and [f["key"] for f in t["fields"] if not f["needed"]] == ([] if tool == "frog" else ["decisions", "cost", "first_step", "freed"]), asked)
             check("brian tracy: SKILL.md carries the same {} questions, word for word".format(n), all("| {} | `{}` | {} | {} | {} |".format(*r_) in bm for r_ in rows))
+        old = ("and can you block that time?", "What is the first step out, and by what date?", "which one action will you take first, when, and how will you know it is done?", "Six questions", "seven questions")
+        check("brian tracy: no question asks for two things, and the counts say the real number of turns", not [w for w in old if w in "".join(md.values())]
+              and "Eight short questions" in bm and "Eight short questions" in frog_md and "Twelve short questions" in bm and "Twelve short questions" in audit_md
+              and "Questions 3 to 7 repeat for each no" in bm and "Questions 3 to 7 repeat for each no" in audit_md)
+        gate = ("mentor_run.py reading --run <run file> --reading clear|stop|no-advice --date YYYY-MM-DD", "mentor_run.py draft-review --run <run file> --date YYYY-MM-DD",
+                mentor_text.SECOND_LOOK, "It is not proof.", '"skipped"')
+        check("brian tracy: each tool has the guide record its reading and its draft review, and says the screen only adds caution", all(
+            g in md[n_] for g in gate for n_ in ("SKILL.md", "frog-of-the-day.md", "zero-based-audit.md") if not (g == '"skipped"' and n_ == "SKILL.md"))
+            and all(line in audit_md and line.replace("the 988 sentence above", "sentence 2") in bm for line in mentor_text.POINT_TO)
+            and "What is the thing inside you most likely to get in the way?" in frog_md and "What is the thing inside you most likely to get in the way?" in audit_md
+            and "Mentors/brian-tracy/page-frog-2027-01-07.json" in frog_md and "Mentors/brian-tracy/page-audit-2027-01-08.json" in audit_md
+            and not re.search(r"(?<![\w/-])page\.json", "".join(md.values())))
         cited = {c_ for t in defs.TOOLS for f in t["fields"] for c_ in f["cards"]}
         check("brian tracy: each credit line in mentor_defs.py is that card's Source line and version", defs.SKILL == "brian-tracy" and len(cited) == 11
               and defs.CREDITS == {i: (1, BT_CARDS[i][1]) for i in cited}

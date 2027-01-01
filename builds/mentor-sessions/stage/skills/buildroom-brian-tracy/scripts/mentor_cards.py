@@ -2,9 +2,10 @@
 """Mentor tools card checker: reads the lesson cards and the steps that cite them.
 
 A lesson card is a paraphrase of one idea a mentor teaches, with where it came from and how sure we are. The format is in
-shared/mentors/card-format.md. A step cites its cards on a line that starts "Cards:" with the ids in backticks. A Cards line
-written another way (small letters, bold, in a quote block, ids with no backticks) is still read, so a card it names and the
-tool does not hold is still found.
+shared/mentors/card-format.md. A step cites its cards on a line that starts "Cards:" with the ids in backticks, or in the
+Cards column of a question table. A Cards line written another way (small letters, bold, in a quote block, "Card:", "Lesson
+cards:", ids with no backticks) is still read, so a card it names and the tool does not hold is still found. Every question
+heading needs a Cards line of its own; a step that teaches from no card says "Cards: none".
 
 Commands:
   python3 mentor_cards.py check [PATH ...] [--windows FILE]
@@ -30,14 +31,19 @@ VERSION = mt.VERSION
 HEAD = re.compile(r"^## Card: ([a-z0-9-]+) \(v(\d+)\)\s*$")
 FIELDS = ("Title", "Mentor", "Source", "Kind", "Quality", "Quality note", "Teaching", "Left out", "Boundary")
 FIELD = re.compile(r"^(" + "|".join(FIELDS) + r"):\s*(.*)$")
-NEAR_HEAD = re.compile(r"^\s*#{1,6}\s*Card\b", re.I)  # a line that is meant as a card heading
-CITE = re.compile(r"^[\s>]*(?:[-*]\s+)?\**cards\**\s*:\**(.*)$", re.I)
+NEAR_HEAD = re.compile(r"^\s*#{1,6}\s*Card\b|^[\s>*_-]*Card\s*:?\s*[\w-]+\s*\(v\d+\)", re.I)  # a line that is meant as a card heading
+CITE = re.compile(r"^[\s>]*(?:[-*]\s+)?\**(?:lesson\s+)?(?:cards?|tarjetas?)\**\s*(?::|\s-)\**(.*)$", re.I)
+CELLS = lambda line: [c.strip() for c in line.strip().strip("|").split("|")]  # noqa: E731
 CITED = re.compile(r"`([^`]+)`|\b([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)\b")
 QUESTION = re.compile(r"^#{2,4}\s+(?:Question|Pregunta)\s+\d", re.I)
-AS_SPOKEN = re.compile(r"\bin\s+(?:her|his|their|\w+['\u2019]s)\s+(?:own\s+)?words\b|\b(?:she|he)\s+(?:says|said|writes|wrote)\s*:", re.I)
+AS_SPOKEN = re.compile(r"\bin\s+(?:her|his|their|\w+['\u2019]s)\s+(?:own\s+)?words\b|\b(?:she|he)\s+(?:says|said|writes|wrote)\s*[:,]\s*(?:quote\b)?|"
+                       r"\bas\s+(?:she|he|\w+)\s+(?:puts|put)\s+it\b|\b(?:exact|own)\s+wording\b|\bend\s+quote\b|\bword\s+for\s+word\b", re.I)
+# Other ways to mark borrowed words: backticks, low and high German marks, corner brackets.
+MARKED = re.compile("`([^`]+)`|[\u201e\u201a]([^\u201c\u2018\u201d]+)[\u201c\u2018\u201d]|[\u300c\u300e]([^\u300d\u300f]+)[\u300d\u300f]")
+GENERIC_PROGRAM = re.compile(r"^(?:an?|some|various|several|many|the\s+usual|assorted)\b", re.I)
 FAULTS = {"heading": ("heading", "This reads like a card heading and is not in the form '## Card: id (v1)', so the card under it is not read."),
           "cite": ("cite", "This Cards line names no card. Give each id in backticks."),
-          "uncited": ("cite", "This file asks its questions with no Cards line. Each part that teaches names its cards.")}
+          "uncited": ("cite", "This question has no Cards line. Each question names the cards it teaches from, on a line that starts 'Cards:'.")}
 KINDS = ["{}, not a quotation".format(k) for k in ("worksheet paraphrase", "scripted audio paraphrase", "talk transcript paraphrase",
                                                    "course transcript paraphrase", "book paraphrase")]
 QUALITIES = ("solid", "transcript-only", "needs check against a licensed edition")
@@ -63,25 +69,36 @@ def read(paths):
         files += sorted(p.rglob("*.md")) if p.is_dir() else [p]
     cards, cites, faults = [], [], []
     for f in files:
-        card, field, asked, lines = None, None, 0, 0
+        card, field, asked, column = None, None, 0, None
         for n, line in enumerate(f.read_text(encoding="utf-8-sig").splitlines(), 1):
             h = HEAD.match(line)
             if NEAR_HEAD.match(line) and not h:
                 faults.append((f.name, n, "heading"))
-            asked = asked or (n if QUESTION.match(line) else 0)
+            if QUESTION.match(line) or h:  # the question before this one ends here
+                if asked:
+                    faults.append((f.name, asked, "uncited"))
+                asked = 0 if h else n
             if h:
-                card = {"id": h.group(1), "version": int(h.group(2)), "file": f.name, "line": n, "raw": [line]}
+                card = {"id": h.group(1), "version": int(h.group(2)), "file": f.name, "path": str(f), "line": n, "raw": [line]}
                 cards.append(card)
                 field = None
                 continue
             if line.startswith("#") or line.startswith("<!--") or line.startswith("```"):
                 card = None
-            c = CITE.match(line)
+            c, ids = CITE.match(line), None
             if c:
-                lines += 1
-                ids = [a or b for a, b in CITED.findall(c.group(1))]
+                ids, asked = [a or b for a, b in CITED.findall(c.group(1))], 0
+            elif line.lstrip().startswith("|"):  # a question table: the ids in its Cards column are cites too
+                cells = CELLS(line)
+                if column is None:
+                    column = next((i for i, x in enumerate(cells) if x.lower() in ("cards", "card", "tarjetas")), None)
+                elif column < len(cells) and not set(cells[column]) <= set("-: "):
+                    ids = [a or b for a, b in CITED.findall(cells[column])]
+            else:
+                column = None
+            if ids is not None:
                 cites += [(f.name, n, i) for i in ids]
-                if not ids:
+                if not ids and not re.search(r"\bnone\b", line, re.I):  # "Cards: none" says so on purpose: the step is the tool's own
                     faults.append((f.name, n, "cite"))
             if card:
                 card["raw"].append(line)
@@ -91,7 +108,7 @@ def read(paths):
                     card[field] = m.group(2).strip()
                 elif field and line.strip():
                     card[field] += " " + line.strip()
-        if asked and not lines:
+        if asked:
             faults.append((f.name, asked, "uncited"))
     for c in cards:
         c["text"] = "\n".join(c.pop("raw")).strip()
@@ -106,7 +123,7 @@ def card_problems(c, hashes):
         fix.append((label, text, where))
     mentor, source = c.get("Mentor", ""), c.get("Source", "")
     program = source[len(mentor) + 1:].split(",")[0] if mentor and source.startswith(mentor + ",") else ""
-    if sum(ch.isalnum() for ch in program) < 4:  # the mentor first, then a program or book with a real name
+    if sum(ch.isalnum() for ch in program) < 4 or GENERIC_PROGRAM.match(program.strip()):  # the mentor first, then a program or book with a real name
         add("source", "Write the Source line as: Mentor name, program or book, part. The mentor's name comes first and the program is named in full.")
     if c.get("Kind") not in KINDS:
         add("kind", "Kind must be one of: " + "; ".join(KINDS) + ".")
@@ -117,7 +134,9 @@ def card_problems(c, hashes):
     n = len(c.get("Teaching", "").split())
     if n < 40 or n > 200:
         add("teaching", "Teaching has {} words. Write the paraphrase in 40 to 200 of our own words.".format(n))
-    if any(len((a or b).split()) > 12 for a, b in mt.QUOTED.findall(c["text"])) or windows(c["text"]) & hashes or AS_SPOKEN.search(c.get("Teaching", "")):
+    runs = [len((a or b).split()) for a, b in mt.QUOTED.findall(c["text"])] + [len("".join(m).split()) for m in MARKED.findall(c["text"])]
+    block = sum(len(line.lstrip("> ").split()) for line in c["text"].splitlines() if line.lstrip().startswith(">"))
+    if max(runs + [block]) > 12 or sum(n for n in runs if n >= 5) > 12 or windows(c["text"]) & hashes or AS_SPOKEN.search(c.get("Teaching", "")):
         add("quote", "A run of more than twelve words is quoted or copied from a source, or the card gives words as the mentor's own. Paraphrase it.")
     ours = [("card", "\n".join(c.get(k, "") for k in ("Title", "Source", "Quality note", "Teaching", "Boundary")))]
     fix += [(label, text, where) for label, text, _ in mt.wording(ours, "card")[0] if label in ("claim", "promise")]
@@ -138,7 +157,9 @@ def check(paths, hashes=frozenset()):
         fix.append(("empty", "No lesson card was found here. A card starts with a line in the form '## Card: id (v1)'.", ", ".join(Path(p).name for p in paths)))
     for c in cards:
         fix += card_problems(c, hashes)
-        if first.setdefault(c["id"], c)["text"] != c["text"]:
+        if first.setdefault(c["id"], c) is not c and first[c["id"]]["path"] == c["path"]:
+            fix.append(("twice", "This file holds the card {} twice. Keep one.".format(c["id"]), "{} line {}".format(c["file"], c["line"])))
+        if first[c["id"]]["text"] != c["text"]:
             fix.append(("copy", "This card has different text in {}. Every copy is written from shared/mentors/cards.".format(first[c["id"]]["file"]),
                         "{} in {}".format(c["id"], c["file"])))
         if mt.STUDIO.search(c["text"]):

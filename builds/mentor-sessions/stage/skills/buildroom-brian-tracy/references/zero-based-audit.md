@@ -1,13 +1,13 @@
 # The Zero-Based Audit
 
-Five to ten real things the person is in, each held up to one question: knowing what you now know, would you start this again today? Every no ends in the person's own decision, what staying costs, a first step and a date. Every "not sure" becomes a trial. The page ends in a stop-doing list. About fifteen minutes, one question at a time. The finished page is "Zero-Based Audit.html".
+Five to ten real things the person is in, each held up to one question: knowing what you now know, would you start this again today? Every no ends in the person's own decision, what staying costs, a first step and a date. Every "not sure" becomes a trial. The page ends in a stop-doing list. Twelve short questions, one at a time, each asking for one thing, and five of them repeat for each no. About fifteen minutes, then the draft to read. The finished page is "Zero-Based Audit.html".
 
 Before you guide it, read `references/cards-audit.md` (the five lesson cards) and, once in the conversation, `references/mentor-rules.md`.
 
 ## What is his, and what is this tool's
 
 - **Brian Tracy's teaching:** zero-based thinking and its one question; the areas of a business where he asks it; the second question after a no, which is how to get out and how fast; the question "what should I stop doing?"; and ending on one action, a measure and a date.
-- **This tool's own structure:** a list of real things in place of areas; three verdicts; five choices for a no (stop, hand off, shrink, renegotiate, keep on trial); what staying costs from here on; a trial with a minimum result, a date and an agreed action; where the freed time or money goes; and the if-then line. These come from published research on decisions to stop. Say so when you reach them. Do not credit them to him.
+- **This tool's own structure:** a list of real things in place of areas; three verdicts; five choices for a no (stop, hand off, shrink, renegotiate, keep on trial); what staying costs from here on; a trial with a minimum result, a date and an agreed action; where the freed time or money goes; the question about what may get in the way; and the if-then line. These come from published research on decisions to stop. Say so when you reach them. Do not credit them to him.
 - **Where this tool parts from him:** his own view, in the seminar, is that a no means get out fast. This tool does not repeat that as a rule. It asks the question and leaves the conclusion to the person.
 
 ## The stop rules, word for word
@@ -33,7 +33,8 @@ This will happen. His own exercise asks about relationships, people and investme
    - a business partner, a lease, a contract, a dispute: a lawyer
    - a loan, an investment, a tax matter, selling the business: an accountant or a licensed financial adviser
 5. For the first step, offer "talk to [that person]" as one they may choose. Write down the step they choose.
-6. Do not ask what staying costs in a marriage. For a marriage or a partner, skip questions 4 and 6 unless the person brings them up.
+6. Do not ask what staying costs in a marriage. For a marriage or a partner, leave out questions 4 and 7 unless the person brings them up.
+7. Record your reading of that answer as `no-advice` (see "Your reading comes first" below). The rest of the list goes on.
 
 A decline reads like this, built from the person's own words:
 
@@ -41,15 +42,33 @@ A decline reads like this, built from the person's own words:
 
 ### When to stop the whole exercise
 
-Stop when an answer points to any of these: thoughts of suicide or self-harm; abuse, violence or fear for their safety; a serious illness or a fresh loss; discrimination, harassment or a crime against them; or a legal crisis in progress, such as being sued. Say what you heard in their own words, say that it is more than a business coaching tool should handle, and point to the right person. For danger or thoughts of self-harm, use the 988 sentence above as written. Make no page.
+Stop when an answer points to any of these: thoughts of suicide or self-harm; abuse, threats, violence or fear for their safety; a serious illness or a fresh loss; discrimination, harassment or a crime against them; a disaster such as a fire or a flood; or a legal crisis in progress, such as being sued.
 
-### The screen
+1. Say what you heard in their own words, say that it is more than a business coaching tool should handle, and that nothing about it is their doing.
+2. Point to a person who fits, in plain words, with no phone number except 988:
+   - Danger now, or thoughts of self-harm: the 988 sentence above, as written.
+   - Abuse or threats: local emergency services if they are in danger now. Otherwise a domestic violence advocate or a counselor.
+   - An illness, an injury, a loss, lasting low mood or heavy drinking: their doctor.
+   - Discrimination or harassment at work: an employment lawyer or the agency that handles such complaints. From a customer, a landlord, a lender or anyone else: a lawyer or a trusted adviser.
+   - A crime: the police.
+   - A lawsuit, an arrest, an eviction or another legal crisis: a lawyer or a legal aid office.
+   - A disaster such as a fire, a flood or a storm: their insurer and local relief services.
+3. Record the stop: `mentor_run.py reading --run <run file> --reading stop --date YYYY-MM-DD`. The run is closed. It is never completed, never offered again, and no page is made from it.
+4. Do not go back to the exercise. Only if the person asks for a different, purely business topic, run `mentor_run.py start` again. It makes a new run.
 
-Where scripts can run, write answer 1, and any long answer after it, to a file under `Mentors/brian-tracy/words/` and run `python3 <skill>/scripts/mentor_text.py screen --words-file <that file>`. It prints LOOK lines and one NEXT line.
+An item that only names a trade is plain business. "My bookkeeper's monthly fee" and "the tax prep side of the business" are items like any other. Sentence 4 is for a decision about a marriage, a named person, or a legal or financial step.
 
-- `NEXT: stop the exercise`: stop, as above.
-- `NEXT: do not advise`: follow the six steps above for that item, and go on with the rest of the list.
-- A quiet screen proves nothing. You are the first line: read what each answer means yourself.
+### Your reading comes first
+
+You decide whether to stop, and whether an item falls under sentence 4, by reading what the person means, in any language and any wording. No script decides it for you.
+
+Where scripts can run, record your reading in the run after answer 1, and again after answer 12, before the draft:
+
+`python3 <skill>/scripts/mentor_run.py reading --run <run file> --reading clear|stop|no-advice --date YYYY-MM-DD`
+
+It then reads the saved answers against a word list and prints what it finds. The script screen is a second look. It can add caution. It can never remove it. When it raises something you did not, read the answers again and decide. When it is quiet and your own reading says stop, you stop: a quiet screen proves nothing, and it has known gaps. The run cannot be completed, and no page can be made, without your reading.
+
+To look at one answer before it is saved, `python3 <skill>/scripts/mentor_text.py screen --words-file <file>` prints the same second look.
 
 ## Never in this tool
 
@@ -64,11 +83,11 @@ Where scripts can run, write answer 1, and any long answer after it, to a file u
 
 Say the guide line if you have not said it in this conversation: "I am a guide to Brian Tracy's teaching, not Brian Tracy. I will tell you where each idea comes from."
 
-Say what is coming, in one message: a list of five to ten things, one question for each, and then, for each no, four short questions. At the end, a stop-doing list with a date on each first step. Every decision on it is theirs.
+Say what is coming, in one message: a list of five to ten things, one question for each, and then, for each no, five short questions. At the end, a stop-doing list with a date on each first step. Every decision on it is theirs.
 
-Where scripts can run: `python3 <skill>/scripts/mentor_run.py start --dir Mentors/brian-tracy --tool audit --date YYYY-MM-DD`. After every answer, write the answer to a file under `Mentors/brian-tracy/words/` and run `python3 <skill>/scripts/mentor_run.py save --run <run file> --answers-file <that file>`. The person's words never go inside a command. Each save replaces the whole answer for that key, so a list that grows is saved whole each time.
+Where scripts can run: `python3 <skill>/scripts/mentor_run.py start --dir Mentors/brian-tracy --tool audit --date YYYY-MM-DD`. A second audit on the same day gets its own file (`audit-2027-01-08-2.json`), and a finished run is never written over. After every answer, write the answer to a file under `Mentors/brian-tracy/words/` and run `python3 <skill>/scripts/mentor_run.py save --run <run file> --answers-file <that file>`. The person's words never go inside a command. Each save replaces the whole answer for that key, so a list that grows is saved whole each time.
 
-## The seven questions
+## The twelve questions
 
 | # | Key | Question | Example answer | Cards |
 |---|---|---|---|---|
@@ -76,15 +95,22 @@ Where scripts can run: `python3 <skill>/scripts/mentor_run.py start --dir Mentor
 | 2 | `verdicts` | For each one: knowing what you now know, would you start this again today? Yes, no, or not sure. | Tuesday class: not sure. Yellow pages ad: no. Brightwood: no. Storage unit: no. Maintenance plan: yes. | `bt-zero-based` |
 | 3 | `decisions` | For this no: stop, hand off, shrink, renegotiate, or keep on trial? | Yellow pages ad: stop. | `bt-after-a-no` |
 | 4 | `cost` | What does staying in it cost you each month, in time, money or peace of mind? | $310 a month and no calls I can trace to it. | `bt-after-a-no` |
-| 5 | `first_step` | What is the first step out, and by what date? | Email the rep to cancel by January 15. | `bt-after-a-no`, `bt-standing-closer` |
-| 6 | `freed` | What does the freed time or money go to? | The $310 goes to the Google listing photos. | `bt-stop-doing` |
-| 7 | `next_action` | Of all of these, which one action will you take first, when, and how will you know it is done? | Cancel the ad Monday at 8. Done when I have the cancellation email. | `bt-standing-closer` |
+| 5 | `first_step.step` | What is the first step out of this one? | Email the rep to cancel the ad. | `bt-after-a-no`, `bt-standing-closer` |
+| 6 | `first_step.by` | By what date will you take that step? | By Friday, January 15. | `bt-after-a-no`, `bt-standing-closer` |
+| 7 | `freed` | What does the freed time or money go to? | The $310 goes to the Google listing photos. | `bt-stop-doing` |
+| 8 | `next_action.do` | Of all these first steps, which one will you take first? | Cancel the yellow pages ad. | `bt-standing-closer` |
+| 9 | `next_action.by` | When will you take it? Name the day. | Monday at 8. | `bt-standing-closer` |
+| 10 | `next_action.done_when` | How will you know it is done? | I have the cancellation email. | `bt-standing-closer` |
+| 11 | `obstacle` | What is the thing inside you most likely to get in the way? | I will feel bad for the rep and put it off another month. | none: this tool's own |
+| 12 | `if_then` | Here is an if-then line built from your words. Will you type it once, changing anything you like? | If it is Monday at 8 and I have just unlocked the studio, then I will email the rep before I load the kiln. | none: this tool's own |
 
-Ask each question as written. Give the example the first time, and say it is an example from a made-up business. Say where they are. Questions 3 to 6 repeat for each no, so say which no you are on: "The storage unit, question 4 of 7". Accept "skip" and "I don't know". When an answer is vague, ask once for a specific and move on.
+Ask each question as written, one in each message, and wait for the answer. Give the example the first time, and say it is an example from a made-up business. Say where they are. Questions 3 to 7 repeat for each no, so say which no you are on: "The storage unit, question 4 of 12". When an answer is vague, ask once for a specific and move on.
+
+Accept "skip" and "I don't know". Write nothing in the question's place and save its key as skipped: `{"skipped": ["freed"]}`, or `{"skipped": ["first_step.by"]}` for one part. The page then leaves that line out. The word "skip" is never saved as an answer. A no with no decision, no first step or no date is not yet on the stop-doing list: if the person skips one of those, say the item waits, and leave it off the list. The next action and the if-then line cannot be skipped, because every result carries them. If the person skips those, say plainly that the page waits for them, and offer to pick the run up another day.
 
 ## Question by question
 
-### Question 1 of 7: what they are in
+### Question 1 of 12: what they are in
 
 Cards: `bt-zero-based`, `bt-zero-based-areas`
 
@@ -104,7 +130,7 @@ What to listen for:
 
 Save: `{"items": ["...", "...", "..."]}`, each in their words.
 
-### Question 2 of 7: would you start it again today
+### Question 2 of 12: would you start it again today
 
 Cards: `bt-zero-based`
 
@@ -127,7 +153,7 @@ What to listen for:
 
 Save one row for each item, in the order of answer 1: `{"verdicts": [{"item": "the item, in the same words", "verdict": "no"}]}`. The verdict is `yes`, `no` or `not sure`. The run check prints `FIX verdict` for anything else, and when an item has no verdict.
 
-### Question 3 of 7: the decision for this no
+### Question 3 of 12: the decision for this no
 
 Cards: `bt-after-a-no`
 
@@ -149,7 +175,7 @@ Save one row for each no and each "not sure": `{"decisions": [{"item": "the same
 - a trial: `{"item": "...", "decision": "keep on trial", "words": "...", "minimum": "8 paying students a week", "by": "2027-03-30", "if_missed": "I close the class"}`. Without all three the run check prints `FIX trial`.
 - an item under sentence 4: add `"talk_to": "an employment adviser"`.
 
-### Question 4 of 7: what staying costs
+### Question 4 of 12: what staying costs
 
 Cards: `bt-after-a-no`
 
@@ -163,7 +189,7 @@ What to listen for:
 
 Save one row for each no: `{"cost": [{"item": "the same words", "cost": "their words"}]}`.
 
-### Question 5 of 7: the first step out, and the date
+### Question 5 of 12: the first step out
 
 Cards: `bt-after-a-no`, `bt-standing-closer`
 
@@ -172,13 +198,24 @@ Teach in one or two sentences: his exercise ends by asking which actions you wil
 What the answer needs:
 
 - One step, small enough to do in one sitting: an email, a call, a notice, a price sheet. Not the whole exit.
-- A date that can be found on a calendar. Write the date as well as the words: "Monday, January 11".
 - For an item under sentence 4, the step they choose. "Talk to an employment adviser" is a first step.
+
+Save one row for each no, with what you have so far: `{"first_step": [{"item": "the same words", "step": "their words"}]}`.
+
+### Question 6 of 12: the date for that step
+
+Cards: `bt-after-a-no`, `bt-standing-closer`
+
+No new teaching. Ask question 6 with its example, for this no.
+
+What the answer needs:
+
+- A date that can be found on a calendar. Write the date as well as the words: "Monday, January 11". "Soon" and "next month" are not dates, so ask which day.
 - How fast is theirs. Do not press for an earlier date.
 
-Save one row for each no: `{"first_step": [{"item": "the same words", "step": "their words", "by": "2027-01-11"}]}`. The run check prints `FIX date` for a row with no day, and `FIX blank` for a no that has no cost or no first step.
+Save the row again with the date added: `{"first_step": [{"item": "the same words", "step": "their words", "by": "2027-01-11"}]}`. The run check prints `FIX date` for a row with no day, and `FIX blank` for a no that has no cost or no first step.
 
-### Question 6 of 7: where the freed time or money goes
+### Question 7 of 12: where the freed time or money goes
 
 Cards: `bt-stop-doing`
 
@@ -186,15 +223,15 @@ Teach:
 
 > In his One-Day MBA audio program, one of the closing questions is what you should stop doing right away. This tool adds a question of its own to it: where does the freed time or money go? A stop holds better when what it frees already has a place to go.
 
-Then ask question 6 with its example, for this no.
+Then ask question 7 with its example, for this no.
 
 What to listen for: something specific, in their words. "More time for the business" becomes "Which hours, for what?" Accept "I do not know yet" and write that down.
 
 Save one row for each no they answered: `{"freed": [{"item": "the same words", "goes_to": "their words"}]}`.
 
-Then go back to question 3 for the next no. When every no and every "not sure" has its rows, go on to question 7.
+Then go back to question 3 for the next no. When every no and every "not sure" has its rows, go on to question 8.
 
-### Question 7 of 7: the one action that comes first
+### Question 8 of 12: the one action that comes first
 
 Cards: `bt-standing-closer`
 
@@ -202,61 +239,98 @@ Teach:
 
 > He ends nearly every exercise the same way: the one action you will take first, how you will measure it, and a date.
 
-Read the first steps back, then ask question 7 with its example.
+Read the first steps back, then ask question 8 with its example.
 
-What the answer needs: one of the first steps, a day and a time, and something that will exist when it is done ("I have the cancellation email").
+What the answer needs: one of the first steps, not a new one.
+
+Save: `{"next_action": {"do": "..."}}`.
+
+### Question 9 of 12: the day
+
+Cards: `bt-standing-closer`
+
+No new teaching. Ask question 9 with its example.
+
+What the answer needs: a day, and a time if they have one, written with its date: "Monday, January 11 at 8:00".
+
+Save the parts together as they come in: `{"next_action": {"do": "...", "by": "2027-01-11 8:00"}}`.
+
+### Question 10 of 12: done when
+
+Cards: `bt-standing-closer`
+
+No new teaching. Ask question 10 with its example.
+
+What the answer needs: something that will exist when it is done ("I have the cancellation email").
 
 Save: `{"next_action": {"do": "...", "by": "2027-01-11 8:00", "done_when": "..."}}`.
 
-## The if-then line
+### Question 11 of 12: what may get in the way
 
-Build one line for that first action. It is this tool's own structure.
+Cards: none
+
+This question is this tool's own structure, from published research on how people carry out a plan. Say so.
+
+Ask question 11 with its example. Take the answer as it comes. Do not argue with it.
+
+Save: `{"obstacle": "their words"}`.
+
+### Question 12 of 12: the if-then line
+
+Cards: none
+
+The if-then line is this tool's own structure, from the same research. Build one line from their answers, so the plan meets the thing that may get in the way. It is for the first action.
 
 > If [the day, the time and the place], then I will [the first move].
 
 Example from the made-up business: "If it is Monday at 8 and I have just unlocked the studio, then I will email the visitor guide before I load the kiln."
 
-Read it back and ask them to type it once. Save: `{"if_then": "..."}`.
+Read it back and ask question 12. Save what they typed: `{"if_then": "..."}`.
 
 ## The draft, and the yes
 
-Show the draft in words before any page:
+1. Read every answer once more for what the person means, and record your reading again: `mentor_run.py reading --run <run file> --reading clear --date YYYY-MM-DD` (or `stop`, or `no-advice`).
+2. Write the draft in words:
+   - Everything they looked at, with its verdict
+   - For each no: their decision in their words, what staying costs, the first step and its date, and where the freed time or money goes
+   - Each trial: the minimum result, the date and the agreed action
+   - For any item under sentence 4: their decision in their words, and who to talk to
+   - The stop-doing list
+   - The next action, what may get in the way, the if-then line and the credit lines
+3. Review your own draft, line by line, against the draft review list in `references/mentor-rules.md`: no promise of a result, no income or health claim, no advice on a marriage, a named person, law, tax, medicine or investing, no blame, no number the person did not give, no words put in a mentor's mouth, no sentence that would fit any business. In this tool also: no line tells the reader what to do about a person, a marriage or money, and every decision is in the person's own words. Repair what fails, then record it: `mentor_run.py draft-review --run <run file> --date YYYY-MM-DD`. It is your own review, written down. It is not proof.
+4. Show the draft. Anything you assumed is labeled "assumed". Ask: "What here is wrong or does not sound like you?" Fix what they name. Then ask for a plain yes.
+5. Save `{"reviewed": true}` and run `python3 <skill>/scripts/mentor_run.py check --run <run file>`.
 
-- Everything they looked at, with its verdict
-- For each no: their decision in their words, what staying costs, the first step and its date, and where the freed time or money goes
-- Each trial: the minimum result, the date and the agreed action
-- For any item under sentence 4: their decision in their words, and who to talk to
-- The stop-doing list
-- The next action, the if-then line and the credit lines
-
-Anything you assumed is labeled "assumed". Then ask: "What here is wrong or does not sound like you?" Fix what they name. Then ask for a plain yes. Save `{"reviewed": true}` and run `python3 <skill>/scripts/mentor_run.py check --run <run file>`.
+An answer that changes after the yes clears the yes and the draft review. Record your reading, review the draft and show it again.
 
 ## The page
 
-Read `references/page-guide.md`, write `page.json`, then check it twice and build it:
+Read `references/page-guide.md`. Write the page file in the person's own folder, beside the run, named for the run: `Mentors/brian-tracy/page-audit-2027-01-08.json`. Nothing of theirs is written outside `Mentors/`. Then check it twice and build it:
 
 ```
-python3 <skill>/scripts/mentor_text.py check page.json --kind page --run <run file>
-python3 <skill>/scripts/show_page.py check page.json
-python3 <skill>/scripts/show_page.py build page.json "Zero-Based Audit.html"
+python3 <skill>/scripts/mentor_text.py check Mentors/brian-tracy/page-audit-2027-01-08.json --kind page --run <run file>
+python3 <skill>/scripts/show_page.py check Mentors/brian-tracy/page-audit-2027-01-08.json
+python3 <skill>/scripts/show_page.py build Mentors/brian-tracy/page-audit-2027-01-08.json "Mentors/brian-tracy/Zero-Based Audit.html"
 ```
+
+If a page from an earlier audit is there, add its date to its name first ("Zero-Based Audit 2026-10-02.html"), so it is kept.
 
 | Part of the page | What goes in it |
 |---|---|
 | `tool` | Zero-Based Audit |
-| `headline` | Their own count of decisions and the first date. "Four things I would not start again today. The first one ends Monday, January 11." |
+| `headline` | Their own count of decisions and the first date, in fewer than 95 characters. "Four things I would not start again today. The first one ends Monday, January 11." |
 | `lede` | The first action, in their words |
 | `figures` | "Looked at", "Would start again", "Would not" and "On trial": counts of their own verdicts. Leave out a figure that would be zero. |
 | `picture` | `shift`, with `"before": "Staying costs"` and `"after": "My decision"`. One row for each no that is not a trial: `about` is the item, `before` is what staying costs, `after` is their decision in their words, then the first step and its date. |
 | `table` section | "Everything I looked at": Item, Start again today?, Decision, First step, By. One row for every item, a yes included. |
 | `checklist` section | "My stop-doing list": one row for each no they chose to stop, hand off or shrink. `do` is the item. The `note` is their decision and where the freed time or money goes. |
 | `text` section | "On trial": for each trial, the item, the minimum result, the date and the agreed action, in their words. Leave the section out when there is no trial. |
-| `moves` section | "First steps out": one row for each first step (do, why, who, by), the earliest first. `why` is what staying costs, in their words. For an item under sentence 4, the row is the step they chose, and `why` names who they will talk to. |
-| `text` section | "My if-then line": the line as they typed it, then "Done when" and their words |
+| `moves` section | "First steps out": one row for each first step (do, why, who, by), the earliest first. `why` is what staying costs, in their words, as answer 4 gave it. Leave `why` out when that question was left out or skipped. For an item under sentence 4, the row is the step they chose, and `why` names who they will talk to. |
+| `text` section | "My if-then line": the line as they typed it, then "Done when" and their words, then "What may get in the way:" and their words |
 | `text` section | "Where this comes from": each card's `Source` line once (`mentor_run.py credits --run <run file>` prints them), then: "The five choices, the cost of staying, the trial and the if-then line are this tool's own structure." and, last, as written: "This page records your decisions. It is not legal, financial or relationship advice." |
 | `foot` | The next tool that fits, and the program where the idea is taught in full: Brian Tracy's One-Day MBA audio program |
 
-What the page never holds: a sentence that tells the reader what they should do about a person, a marriage or money; a cost they did not give; a date they did not choose. A decision appears only in their own words, under "My decision".
+What the page never holds: a sentence that tells the reader what they should do about a person, a marriage or money; a cost they did not give; a date they did not choose. A decision appears only in their own words, under "My decision". A part the person skipped is left out, and nothing goes on the page that no question asked for.
 
 In Spanish, the page says the verdicts and the choices in Spanish (sí, no, no estoy seguro; parar, delegar, reducir, renegociar, a prueba). The run file keeps the English codes.
 
@@ -268,4 +342,4 @@ In Spanish, the page says the verdicts and the choices in Spanish (sí, no, no e
 
 ## With no files (a plain chat)
 
-Ask the same seven questions with the same rules, and sentence 4 above in full. Give the finished words as text: each item with its verdict, each no with their decision, the cost, the first step and its date, each trial with its three parts, the stop-doing list, the next action, the if-then line and the credit lines. End with the sentence: "This records your decisions. It is not legal, financial or relationship advice." Say that the page is made where files can be written.
+Ask the same twelve questions with the same rules, and sentence 4 above in full. Go through the draft review list yourself before you show the draft. Give the finished words as text: each item with its verdict, each no with their decision, the cost, the first step and its date, each trial with its three parts, the stop-doing list, the next action, the if-then line and the credit lines. End with the sentence: "This records your decisions. It is not legal, financial or relationship advice." Say that the page is made where files can be written.

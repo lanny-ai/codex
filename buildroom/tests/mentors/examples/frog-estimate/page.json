@@ -104,21 +104,20 @@
    "moves": [
     {
      "do": "Order tile for the Pruitt bathroom",
-     "why": "Marcus can order the tile, so it does not need me",
      "who": "Marcus",
-     "by": "Today, 2:00"
+     "by": "Thursday, January 7, 2:00"
     }
    ]
   },
   {
    "block": "text",
    "title": "My if-then line",
-   "text": "If it is 8:30 and I have parked at the shop, then I will leave my phone in the truck and open the Alvarez estimate.\n\nDone when the estimate is in Mrs. Alvarez's inbox."
+   "text": "If it is 8:30 and I have parked at the shop, then I will leave my phone in the truck and open the Alvarez estimate.\n\nDone when the estimate is in Mrs. Alvarez's inbox.\n\nWhat may get in the way: I will check my phone for the inspector's call and lose the hour."
   },
   {
    "block": "text",
    "title": "Where this comes from",
-   "text": "- Brian Tracy, live talks (2024 to 2025), plan every day in advance\n- Brian Tracy, Eat That Frog! (first edition), chapter 2\n- Brian Tracy, One-Day MBA audio program\n- Brian Tracy, Eat That Frog! (first edition), chapter 5\n- Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three\n- Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!\n- Brian Tracy, business seminar recording and One-Day MBA audio program\n\nThe A to E wording follows the first edition of his book and is being checked against a current edition. My own clearest hours, the honest size from last time and the if-then line are this tool's own structure.\n\nThis page is a guide to Brian Tracy's teaching, written in my own words. It is not a quotation, and he did not write it."
+   "text": "- Brian Tracy, live talks (2024 to 2025), plan every day in advance\n- Brian Tracy, Eat That Frog! (first edition), chapter 2\n- Brian Tracy, One-Day MBA audio program\n- Brian Tracy, Eat That Frog! (first edition), chapter 5\n- Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three\n- Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!\n- Brian Tracy, business seminar recording and One-Day MBA audio program\n\nThe A to E wording follows the first edition of his book and is being checked against a current edition. My own clearest hours, the honest size from last time and the if-then line are this tool's own structure."
   }
  ],
  "foot": "A made-up business, used as a worked example. Next: the check-in tonight, one line. The idea is taught in full in Brian Tracy's One-Day MBA audio program."

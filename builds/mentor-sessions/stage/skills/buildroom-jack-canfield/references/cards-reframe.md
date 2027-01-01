@@ -32,7 +32,7 @@ Source: Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinar
 Kind: talk transcript paraphrase, not a quotation
 Quality: transcript-only
 Quality note: He gives the same three in a live talk and in a course video. Both were read as automatic transcripts, so the idea is clear and the wording was not checked against the audio.
-Teaching: He names three kinds of response. The first is your behavior: what you say and what you do. The second is the thoughts you think about the event. The third is the pictures you hold in your mind. When an outcome disappoints you, he suggests looking at all three, because a change in any one of them is a different response. A new thing to do, a new thing to say, and a new way to think about what happened each count as a change.
+Teaching: He names three kinds of response, and he teaches that the response is the one part of the formula a person controls. The first kind is your behavior: what you say and what you do. The second is the thoughts you think about the event. The third is the pictures you hold in your mind. When you do not like an outcome, he teaches changing the response.
 Left out: The demonstrations presented as proof that a negative thought weakens the body.
 Boundary: The three kinds of response are his teaching. Asking for one thing to do, one thing to say and one thing to think is this tool's own structure. The tool works with behavior and thoughts only, and asks no one to hold a picture in mind.
 
@@ -44,7 +44,7 @@ Kind: worksheet paraphrase, not a quotation
 Quality: solid
 Quality note: The exercise is printed on the Day 5 activity page.
 Teaching: The Day 5 activity starts with one recent outcome you were not happy with, and asks how a different response on your part could have led somewhere better. Then it looks ahead. Pick an event that is coming and that worries you, lay out the responses open to you, and choose the one most likely to bring the outcome you want. He adds two habits. Tell a friend you trust about the event and your planned response, and ask what they think. And slow down enough to consider your response before you react.
-Boundary: One outcome, the look back, the look ahead, the trusted friend and slowing down are his exercise. The seven questions, the day and the way you will know it is done are this tool's own structure.
+Boundary: One outcome, the look back, the look ahead, the trusted friend and slowing down are his exercise. The questions this tool asks, the day and the way you will know it is done are this tool's own structure.
 
 ## Card: jc-excuses-into-action (v1)
 Title: Excuses into action
