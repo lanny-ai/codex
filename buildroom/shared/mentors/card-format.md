@@ -28,7 +28,7 @@ Boundary: The five rules are her teaching. Writing each ask with a person, a day
 | `## Card: id (v1)` | The id (lower-case letters, digits and hyphens) and the version. Raise the version when the teaching changes. |
 | `Title` | A short name for the idea. |
 | `Mentor` | The mentor's name as it is printed for credit. |
-| `Source` | The credit line, printed word for word on every page taught from this card: the mentor, the program or book, and the part. |
+| `Source` | The credit line, printed word for word on every page taught from this card: the mentor's name first, then the program or book by its full name, then the part. |
 | `Kind` | One of: worksheet paraphrase; scripted audio paraphrase; talk transcript paraphrase; course transcript paraphrase; book paraphrase. Each is followed by ", not a quotation". |
 | `Quality` | Exactly one of the three marks below. |
 | `Quality note` | Why the card has that mark. |
@@ -52,6 +52,8 @@ Cards: `ex-how-to-ask`
 
 Every part that teaches has one such line. The checker refuses a step that cites a card the tool does not hold.
 
+Write the line in that form. The checker also reads a Cards line written another way (small letters, bold, ids with no backticks), so a card it names and the tool does not hold is still found. It refuses a Cards line that names no card (`cite`), a file that asks numbered questions with no Cards line (`cite`), a heading that reads like a card heading and is not in the form above (`heading`), and a check that finds no card at all (`empty`).
+
 ## What the checker refuses
 
-`missing`, `source`, `kind`, `quality`, `boundary`, `teaching`, `quote`, `claim`, `promise`, `dash`, `copy`, `private` and `voice` are FIX lines. `unused` and `studio` are LOOK lines. Run `python3 shared/mentors/mentor_cards.py check` to see them.
+`missing`, `source`, `kind`, `quality`, `boundary`, `teaching`, `quote`, `claim`, `promise`, `dash`, `copy`, `private`, `voice`, `heading`, `cite` and `empty` are FIX lines. `unused` and `studio` are LOOK lines. Run `python3 shared/mentors/mentor_cards.py check` to see them.

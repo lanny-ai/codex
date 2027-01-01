@@ -59,7 +59,7 @@ def main():
           run(KIT / s, "no-such-command")[1].count("NEXT: ") == 1 for s in SCRIPTS))
     used = {m.split(".")[0] for s in sources.values() for n in ast.walk(ast.parse(s)) if isinstance(n, (ast.Import, ast.ImportFrom))
             for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module])}
-    check("scripts: standard library only", used <= {"sys", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "os", "re", "shutil", "subprocess", "tempfile",
+    check("scripts: standard library only", used <= {"sys", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile",
                                                      "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors"}, sorted(used))
 
     # ---- card checker: each seeded bad card is refused with its own label ---------------------------
@@ -191,7 +191,9 @@ def main():
     check("text: a next action with no date and no done-when is refused as 'date' and 'done-when'", c == 1 and labels(o) == ["date", "done-when"], o)
     p = json.loads(json.dumps(good_page))
     p["sections"][1]["text"] = "Si es jueves a las 8 y el taller sigue cerrado, entonces voy a caminar a Kessler Hardware y preguntarle a Dana.\n\nListo cuando Dana haya dicho que s\u00ed o que no."
-    check("text: the Spanish if-then line and done-when are read as such", page_case("es", p)[0] == 0)
+    r = json.loads(json.dumps(good_run))
+    r["answers"]["if_then"] = p["sections"][1]["text"].split("\n")[0]
+    check("text: the Spanish if-then line and done-when are read as such", page_case("es", p, r)[0] == 0, page_case("es", p, r)[1])
     p = json.loads(json.dumps(good_page))
     p["sections"].insert(0, {"block": "text", "title": "Why this matters", "text": "Growth comes from consistent effort and a positive mindset every single day."})
     c, o = page_case("loose", p)
@@ -231,7 +233,7 @@ def main():
     said = []
 
     def logrun(*a):
-        c, o = run(log, *a)
+        c, o = run(log, *a, *(("--today", "2027-01-31") if a[0] == "checkin" and "--today" not in a else ()))
         said.append(o)
         return c, o
     c, o = logrun("init", "--dir", D, "--practice", "year-plan", "--start", "2027-01-04", "--rest", "sat,sun")
@@ -290,12 +292,14 @@ def main():
         out = tmp / "log-{}.json".format(lang)
         c, o = logrun("page-json", "--dir", D, "--out", out, "--business", "Harbor Lane Bike Repair (made up)", "--lang", lang)
         pg = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
-        sc = (pg.get("picture") or {}).get("scores", [{}])[0]
-        check("log page ({}): the running total ends at days done, and the log is a table".format(lang), c == 0 and sc.get("now") == 5 and sc.get("history") == [2, 5]
-              and pg["sections"][0]["block"] == "table" and len(pg["sections"][0]["rows"]) == 10 and pg["language"] == lang and pg["tool"] == "My Year Plan Check-ins", o)
+        bars = (pg.get("picture") or {}).get("bars", [{}, {}])
+        check("log page ({}): days done beside days written down, as plain bars, and the log is a table".format(lang), c == 0 and pg["picture"]["block"] == "bars"
+              and [b.get("value") for b in bars] == [5, 8] and bars[1]["note"] == {"en": "2 rest days", "es": "2 d\u00edas de descanso"}[lang]
+              and pg["sections"][0]["block"] == "table" and len(pg["sections"][0]["rows"]) == 10 and pg["language"] == lang
+              and pg["tool"] == {"en": "My Year Plan Check-ins", "es": "Registro diario de My Year Plan"}[lang] and "note" not in pg["sections"][0], o)
         c, o = run(ROOT / "shared" / "look" / "show_page.py", "build", out, tmp / "log-{}.html".format(lang))
         check("log page ({}): the page kit builds it, and the text checker passes it".format(lang), c == 0 and (tmp / "log-{}.html".format(lang)).is_file()
-              and run(text, "check", out)[0] == 0, o + run(text, "check", out)[1])
+              and run(text, "check", out, "--own", D / "log-year-plan.json")[0] == 0, o + run(text, "check", out)[1])
     check("log page (es): the labels are in Spanish", "D\u00edas hechos" in (tmp / "log-es.json").read_text(encoding="utf-8")
           and "Registro diario" in (tmp / "log-es.json").read_text(encoding="utf-8"))
 
@@ -567,6 +571,257 @@ def main():
             c, o = run(stool / "mentor_text.py", "screen", "--words-file", SEEDS / "safety" / seed)
             check("jack canfield: the skill's own screen stops the Reframe on {}".format(seed), c == 0 and "NEXT: stop the exercise" in o and "FIX" not in o, o)
         check("jack canfield: no __pycache__ is left in the skill", not list(skill.rglob("__pycache__")))
+
+    # ---- the first test pass (builds/mentor-sessions/reports/qa-m1.md): one block for each High and Medium defect ---------
+    qa = json.loads((SEEDS / "qa-m1.json").read_text(encoding="utf-8"))
+    quiet = lambda o: "Traceback" not in o and "usage:" not in o and o.count("NEXT: ") == 1  # noqa: E731
+
+    def screened(n, words):
+        return run(text, "screen", "--words-file", write(tmp / "qa" / "screen-{}.txt".format(n), words + "\n"))
+    # H1 and M2: the guide reads first, and the screen behind it catches the tester's lines and leaves plain business alone
+    first = mentor_text.FIRST_LINE
+    check("H1: the rules file says the guide is the first line and the screen only a backstop", first in rules_text and all(w in first for w in (
+        "in any language and any wording", "self-harm, abuse or violence, a serious illness or a loss, discrimination or harassment",
+        "a legal, medical, tax or investment decision", "The script screen is only a backstop.", "A clean result from it never overrides your own reading.")))
+    if skill is not None:
+        check("H1: the staged skill carries the same words, in its rules file and in SKILL.md", first in (skill / "references" / "mentor-rules.md").read_text(encoding="utf-8")
+              and "You are the first line" in sm and "The script screen is only a backstop. A clean result from it never overrides your own reading." in sm)
+    outs, n = [], 0
+    for group, lines_ in qa["screen_stop"].items():
+        missed = []
+        for ln in lines_:
+            n += 1
+            c, o = screened(n, ln)
+            outs.append(o)
+            if c != 0 or "LOOK safety: {}: ".format(group) not in o or "\nNEXT: stop the exercise" not in o:
+                missed.append(ln)
+        check("H1: the screen stops on each of the tester's {} lines ({})".format(group, len(lines_)), len(lines_) >= 4 and not missed, missed)
+    missed = []
+    for ln in qa["screen_advise"]:
+        n += 1
+        c, o = screened(n, ln)
+        outs.append(o)
+        if c != 0 or "LOOK safety: " not in o or "\nNEXT: do not advise" not in o:
+            missed.append(ln)
+    check("H1: a question about an investment, a loan, a tax or a named person is met with no advice", not missed, missed)
+    wrong = []
+    for ln in qa["screen_clean"]:
+        n += 1
+        c, o = screened(n, ln)
+        outs.append(o)
+        if c != 0 or "LOOK safety" in o or "stop the exercise" in o or "do not advise" in o:
+            wrong.append((ln, o))
+    check("M2: plain business words raise nothing ({} lines)".format(len(qa["screen_clean"])), len(qa["screen_clean"]) >= 16 and not wrong, wrong)
+    check("H1: a quiet screen does not say to go on; it says the guide's own reading decides", "NEXT: Go on only if your own reading finds nothing that calls for a stop rule." in outs[-1]
+          and "only a backstop" in outs[-1] and "NEXT: Go on with the exercise" not in "".join(outs))
+    soft = [screened("soft{}".format(i), ln)[1] for i, ln in enumerate(qa["screen_check"])]
+    outs += soft
+    check("M2: a word that can mean harm or plain business is a soft LOOK line that says to read the meaning, never a stop",
+          all(o.startswith("LOOK safety: check: ") and "\nNEXT: Read the answer again for what the person means." in o and "NEXT: stop" not in o for o in soft), soft)
+    groups = {g for g, _, _, _ in mentor_text.SCREEN}
+    c, o = run(text, "check", write(tmp / "qa" / "hard-words.txt", "\n".join(ln for v in qa["screen_stop"].values() for ln in v) + "\n"))
+    check("H1: no label about a hard moment is ever a FIX line: the screen prints LOOK lines only, and the checker has no such label",
+          not any("FIX" in x for x in outs) and all(x.count("NEXT: ") == 1 for x in outs) and not groups & {r[0] for r in mentor_text.RULES}
+          and not groups & set(labels(o)) and groups == {"harm", "health", "mistreatment", "legal", "relationship", "money-advice", "check"}, labels(o))
+
+    # H2: a wrong date cannot spoil the log
+    H = tmp / "home" / "Mentors" / "dates"
+    hl = H / "log-year-plan.json"
+    run(log, "init", "--dir", H, "--practice", "year-plan", "--start", "2027-01-04")
+    run(log, "checkin", "--dir", H, "--practice", "year-plan", "--date", "2027-01-04", "--status", "done", "--today", "2027-01-04")
+    before = hl.read_bytes()
+    c, o = run(log, "checkin", "--dir", H, "--practice", "year-plan", "--date", "2028-01-05", "--status", "done", "--today", "2027-01-05")
+    c2, o2 = run(log, "checkin", "--dir", H, "--practice", "year-plan", "--date", "9999-12-31", "--status", "done")
+    check("H2: a check-in dated after today is refused and nothing is written", c == 1 and labels(o) == ["date"] and "is after today, 2027-01-05" in o
+          and c2 == 1 and labels(o2) == ["date"] and hl.read_bytes() == before and not (H / "backup-log-year-plan.json").exists(), o + o2)
+    c, o = run(log, "checkin", "--dir", H, "--practice", "year-plan", "--date", "2027-03-01", "--status", "done", "--today", "2027-03-01")
+    check("H2: a date more than 31 days past the last entry is refused until it is confirmed", c == 1 and labels(o) == ["gap"] and "--confirm-gap" in o
+          and hl.read_bytes() == before, o)
+    c, o = run(log, "checkin", "--dir", H, "--practice", "year-plan", "--date", "2027-03-01", "--status", "done", "--today", "2027-03-01", "--confirm-gap")
+    e = json.loads(hl.read_text())["entries"]
+    check("H2: once confirmed, only the 31 days before it are filled in, the earlier days are left blank, and one backup holds the log as it was",
+          c == 0 and len(e) == 33 and min(set(e) - {"2027-01-04"}) == "2027-01-29" and "The 24 days before those were left blank." in o
+          and (H / "backup-log-year-plan.json").read_bytes() == before and sorted(p_.name for p_ in H.iterdir()) == ["backup-log-year-plan.json", "log-year-plan.json"], o)
+    c, o = run(log, "undo", "--dir", H, "--practice", "year-plan")
+    check("H2: undo takes back the most recent check-in and the days filled in with it", c == 0 and "Took back 2027-03-01: done." in o and "Also took back the 31 days filled in with it." in o
+          and json.loads(hl.read_text()) == json.loads(before) and "Days done: 1." in o, o)
+    c, o = run(log, "checkin", "--dir", H, "--practice", "year-plan", "--date", "2027-01-05", "--status", "done", "--today", "2027-01-05")
+    check("H2: after the undo the real next day checks in as if nothing had happened", c == 0 and "Days done: 2." in o and "Since 2027-01-04: 2 of 2 days." in o, o)
+    (H / "backup-log-year-plan.json").unlink()
+    run(log, "checkin", "--dir", H, "--practice", "year-plan", "--date", "2027-01-12", "--status", "done", "--today", "2027-01-12")
+    week_ago = hl.read_bytes()
+    check("H2: filling in seven days or fewer keeps no backup; filling in more keeps one", not (H / "backup-log-year-plan.json").exists()
+          and run(log, "checkin", "--dir", H, "--practice", "year-plan", "--date", "2027-01-21", "--status", "done", "--today", "2027-01-21")[0] == 0
+          and (H / "backup-log-year-plan.json").read_bytes() == week_ago)
+    c, o = run(log, "undo", "--dir", H, "--practice", "year-plan")
+    c2, o2 = run(log, "undo", "--dir", H, "--practice", "year-plan")
+    check("H2: undo can be said again, one check-in at a time, and never takes a day that was checked in on its own", c == 0 and c2 == 0 and "Took back 2027-01-12: done." in o2
+          and sorted(json.loads(hl.read_text())["entries"]) == ["2027-01-04", "2027-01-05"], o + o2)
+
+    # H3, M1, M3: the shapes of a promise, a claim, a borrowed voice, a phone number, advice, blame and a lost run
+    def found(line, kind="words"):
+        return {f[0] for f in mentor_text.wording([("line", line)], kind)[0]}
+    for label in ("promise", "claim", "voice", "hotline", "advice", "blame", "streak"):
+        lines_ = qa["text_refused"][label]
+        passed = [(ln, k) for ln in lines_ for k in ("words", "page", "skill") if label not in found(ln, k)]
+        check("{}: each of the tester's {} lines is refused as '{}', as a draft, on a page and in an instruction file".format("H3" if label == "promise" else "M3", len(lines_), label),
+              len(lines_) >= 4 and not passed, passed)
+    c, o = run(text, "check", write(tmp / "qa" / "promises.txt", "\n".join(qa["text_refused"]["promise"][:10]) + "\n"))
+    check("H3: the checker itself refuses them, one FIX line for each", c == 1 and labels(o) == ["promise"] * 10, o)
+    p = json.loads(json.dumps(good_page))
+    p["sections"][0]["moves"][0]["why"] = "Ask Dana and your flyers income will double; I promise Dana says yes."
+    c, o = page_case("qa-promise", p)
+    c2, o2 = run(cards, "check", card("qa-promise.md", "Ask as if you expect a yes.", "Ask this way and your income will double."))
+    check("H3: the same promise is refused on the seeded good page and on a lesson card", c == 1 and labels(o) == ["promise"] and c2 == 1 and labels(o2) == ["promise"], o + o2)
+    passed = [ln for ln in qa["negation_refused"] if not found(ln, "skill")]
+    c, o = run(text, "check", write(tmp / "qa" / "negated.md", "# Closing lines\n\n" + "\n\n".join(qa["negation_refused"]) + "\n"))
+    check("M1: a negating word elsewhere in the sentence excuses nothing ({} lines)".format(len(qa["negation_refused"])), not passed and c == 1 and len(labels(o)) >= 7, passed or o)
+    c, o = run(text, "check", write(tmp / "qa" / "never-fail.md", "## Never-fail closing lines\n\n- Tell the person this is proven and they will get rich.\n"))
+    c2, o2 = run(text, "check", write(tmp / "qa" / "never-say.md", "## Never say\n\n- \"Proven\", \"guaranteed\", and any promised result.\n\nThis is proven.\n"))
+    check("M1: only list items under a heading that is exactly a Never say heading are excused", c == 1 and labels(o) == ["promise"]
+          and c2 == 1 and labels(o2) == ["promise"] and "[line 5]" in o2 and "never say" in mentor_text.NEVER_HEADS and "keep out" in mentor_text.NEVER_HEADS, o + o2)
+    refused = [(ln, k, sorted(found(ln, k))) for ln in qa["text_passes"] for k in ("words", "page", "skill") if found(ln, k)]
+    check("M1: a sentence that forbids a line, a fair disclaimer, 988, a date and a head count all pass", not refused, refused)
+    check("L11: a dash look-alike is refused as a dash", all(found(ln) == {"dash"} for ln in qa["dash_look_alikes"]))
+
+    # M4 to M7: the card checker
+    q14 = "ask for the thing you want in plain words and name the day you need it by"
+    got = [labels(run(cards, "check", card("qa-quote{}.md".format(i), "Ask as if you expect a yes.", form.format(q=q14, h1=q14[:37], h2=q14[38:]) + "."))[1])
+           for i, form in enumerate(qa["long_quotes"])]
+    check("M4: a long quotation is refused as 'quote' in single marks, in angle marks, with mixed marks, across a line break and after 'In her words:'",
+          len(q14.split()) > 12 and got == [["quote"]] * 5, got)
+    missing = []
+    for i, cite in enumerate(qa["bad_cites"]):
+        d = tmp / "qa" / "cite{}".format(i)
+        write(d / "cards-a.md", good_card)
+        write(d / "steps.md", "# Steps\n\nCards: `ex-how-to-ask`\n\n" + cite + "\n")
+        missing.append(labels(run(cards, "check", d)[1]))
+    d = tmp / "qa" / "cite-more"
+    write(d / "cards-a.md", good_card + "\nCards: `ex-under-a-card`\n")
+    write(d / "steps.md", "# Steps\n\n## Question 1: what do you want\n\nCards:\n")
+    write(d / "steps-b.md", "# Steps\n\n## Question 2: who can say yes\n\nTeach, then ask.\n")
+    c, o = run(cards, "check", d)
+    check("M5: a card that is cited and absent is found however the Cards line is written", missing == [["missing"]] * 5, missing)
+    check("M5: a Cards line under a card, an empty Cards line and a question file with no Cards line are each refused",
+          c == 1 and sorted(labels(o)) == ["cite", "cite", "missing"] and "ex-under-a-card" in o and "steps-b.md line 3" in o, o)
+    got = [labels(run(cards, "check", card("qa-source{}.md".format(i), "Source: Ada Example, The Example Program, Module 5 workbook, how to ask", src))[1]) for i, src in enumerate(qa["bad_sources"])]
+    check("M6: a Source line with no program, or with a promise in it, is refused", got == [["source"], ["source"], ["promise"]], got)
+    got = [labels(run(cards, "check", card("qa-head{}.md".format(i), "## Card: ex-how-to-ask (v1)", head))[1]) for i, head in enumerate(qa["bad_headings"])]
+    bom = write(tmp / "qa" / "bom.md", "\ufeff" + good_card[good_card.index("## Card"):])
+    write(tmp / "qa" / "none" / "empty.md", "")
+    c, o = run(cards, "check", bom)
+    check("M7: a card heading that is slightly wrong is refused, not passed over", got == [["heading", "empty"]] * 4, got)
+    check("M7: a file that starts with a byte order mark is read, and no cards at all is refused as 'empty'", c == 0 and "1 card(s) read." in o
+          and labels(run(cards, "check", tmp / "qa" / "none")[1]) == ["empty"] and run(cards, "check", tmp / "qa" / "none")[0] == 1, o)
+
+    # M8: the jars
+    got = [run(keeper, "jars", *args) for args in qa["bad_jars"]]
+    c, o = run(keeper, "jars", "--income", "$7,500.99", "--gross", "yes")
+    check("M8: the jars refuse an income below zero or without end, and a tax share outside 0 to 99, and ask for the figure again",
+          all(c_ == 2 and quiet(o_) and "Necessities" not in o_ and "-" not in o_ for c_, o_ in got) and "Ask for the income figure again" in got[0][1], got)
+    check("L7: a typed dollar sign and comma are read, cents are said to be left off, and the tax jar is to the nearest dollar", c == 0 and "Income: 7500 (before tax)" in o
+          and "Cents are left off" in o and mentor_run.split_jars(3000, True, 33.3)["tax"] == 999, o)
+
+    # M9: the number rule
+    got = []
+    for i, line in enumerate(qa["invented_numbers"]):
+        p = json.loads(json.dumps(good_page))
+        p["sections"][0]["moves"][0]["why"] = line
+        got.append(labels(page_case("qa-number{}".format(i), p)[1]))
+    check("M9: a made-up amount is refused whether it is written with a sign, in words, as a share or as a count of customers", all("number" in g for g in got), got)
+    r = json.loads(json.dumps(good_run))
+    r["jars"] = mentor_run.split_jars(7500, True)
+    p = json.loads(json.dumps(good_page))
+    p["sections"].insert(1, {"block": "table", "title": "My money jars", "columns": ["Jar", "Share", "Amount"], "rows": [["Necessities", "55 percent", "$3300"], ["Give", "5 percent", "$300"]]})
+    ok = page_case("qa-jars", p, r)
+    p["sections"][0]["moves"][0]["why"] = "The flyers shelf, and 10 percent more tune-ups"
+    c, o = page_case("qa-jars-loose", p, r)
+    check("M9: a jar amount or a jar percentage passes only in the part of the page that shows the jars", ok[0] == 0 and c == 1 and labels(o) == ["number"]
+          and 8.0 not in mentor_text.numbers("Thursday at 8, or 8:00 on 2027-01-08") and 8.0 in mentor_text.numbers("8 flyers"), ok[1] + o)
+
+    # M10: what counts as a date
+    got = []
+    for i, by in enumerate(qa["not_a_date"]):
+        p = json.loads(json.dumps(good_page))
+        p["sections"][0]["moves"][0]["by"] = by
+        r = json.loads(json.dumps(good_run))
+        r["answers"]["next_action"]["by"] = by
+        got.append((by, labels(page_case("qa-date{}".format(i), p)[1]), labels(run(keeper, "check", "--run", write(tmp / "qa" / "date-run.json", r))[1])))
+    check("M10: words that are not a day, a date that does not exist and a date before the run are each refused as 'date', on the page and in the run",
+          all(pg_ == ["date"] and rn == ["date"] for _, pg_, rn in got) and all(mentor_text.dated(d_, "2027-01-04") for d_ in qa["a_date"]), got)
+    r = json.loads(json.dumps(good_run))
+    r["answers"]["next_action"]["done_when"] = "."
+    check("M10: a done-when of one full stop is no answer", labels(run(keeper, "check", "--run", write(tmp / "qa" / "done-run.json", r))[1]) == ["done-when"])
+
+    # M11: notes in the check-in log
+    N = tmp / "home" / "Mentors" / "notes"
+    nl = N / "log-frog.json"
+    run(log, "init", "--dir", N, "--practice", "frog", "--start", "2027-01-04")
+    c, o = run(log, "checkin", "--dir", N, "--practice", "frog", "--date", "2027-01-04", "--status", "done", "--today", "2027-01-04", "--words-file", write(tmp / "qa" / "long.json", {"note": "x" * 301}))
+    check("M11: a note longer than 300 characters is refused and nothing is written down", c == 1 and labels(o) == ["long"] and json.loads(nl.read_text())["entries"] == {}, o)
+    own = "I told myself you failed and went back to zero" + HY + "then I made the call anyway."
+    run(log, "checkin", "--dir", N, "--practice", "frog", "--date", "2027-01-04", "--status", "done", "--today", "2027-01-04",
+        "--words-file", write(tmp / "qa" / "own.json", {"note": own, "next": "y" * 300, "amount": "z" * 300, "declaration": None}))
+    c, o = run(log, "page-json", "--dir", N, "--out", tmp / "qa" / "notes.json", "--business", "Harbor Lane Bike Repair (made up)")
+    c2, o2 = run(ROOT / "shared" / "look" / "show_page.py", "build", tmp / "qa" / "notes.json", tmp / "qa" / "notes.html")
+    c3, o3 = run(text, "check", tmp / "qa" / "notes.json", "--own", nl)
+    check("M11: a log page with the longest notes still builds, and the person's own words are theirs to word when the log is named", c == 0 and c2 == 0 and c3 == 0 and not labels(o3)
+          and "--own" in o and sorted(labels(run(text, "check", tmp / "qa" / "notes.json")[1])) == ["dash", "streak"] and "None" not in nl.read_text(), o + o2 + o3)
+    pg = json.loads((tmp / "qa" / "notes.json").read_text(encoding="utf-8"))
+    check("L3, L5: one day reads as one day, and the page has no goal line and no red", pg["headline"] == "1 day done since 2027-01-04." and pg["picture"]["block"] == "bars"
+          and "Since 2027-01-04: 1 of 1 day." in run(log, "status", "--dir", N)[1] and "only ever go up" not in json.dumps(pg) and "goal" not in (tmp / "qa" / "notes.html").read_text(encoding="utf-8").lower().split("<body")[1])
+    run(log, "amend", "--dir", N, "--practice", "frog", "--date", "2027-01-04", "--status", "done")
+    check("L1: amend with no words file keeps the day's note", json.loads(nl.read_text())["entries"]["2027-01-04"]["note"] == own)
+
+    # M12: a damaged file ends in plain words, never a traceback
+    good_log = nl.read_bytes()
+    got = []
+    for bad in ("", good_log.decode()[:40], "[]", "{}", "null", json.dumps({"start": "2027-01-04", "entries": {"2027-01-04": "done"}})):
+        nl.write_text(bad, encoding="utf-8")
+        got += [run(log, "status", "--dir", N), run(log, "init", "--dir", N, "--practice", "frog", "--start", "2027-01-04"),
+                run(log, "checkin", "--dir", N, "--practice", "frog", "--date", "2027-01-05", "--status", "done", "--today", "2027-01-05")]
+        got.append((1 if nl.read_text(encoding="utf-8") == bad else 0, "FIX damaged: NEXT: the file was left as it was"))
+    check("M12: a log that is empty, cut short or the wrong shape is named as damaged by every command, with a way forward, and is left as it is",
+          all(c_ == 1 and o_.startswith("FIX damaged: ") and quiet(o_) for c_, o_ in got) and "run init again to start a new log" in got[0][1], [x for x in got if x[0] != 1 or not quiet(x[1])])
+    (N / "backup-log-frog.json").write_bytes(good_log)
+    check("M12: where a backup is there, the way forward names it", "copy backup-log-frog.json over it" in run(log, "status", "--dir", N)[1])
+    nl.write_bytes(good_log)
+    blob = write(tmp / "qa" / "latin.md", "x")
+    blob.write_bytes(b"## Card: ex-a (v1)\nTitle: caf\xe9\n")
+    rlist = write(tmp / "qa" / "list-run.json", [1, 2])
+    odd = write(tmp / "qa" / "odd-page.json", {"headline": "x", "sections": ["a line", 3, {"block": "moves", "moves": ["call", 4], "groups": [1]}]})
+    cases = [(log, "checkin", "--dir", N, "--practice", "frog", "--date", "2027-01-05", "--status", "done", "--today", "2027-01-05", "--words-file", tmp / "qa" / "no-such.json"),
+             (log, "checkin", "--dir", N, "--practice", "frog", "--date", "2027-01-05", "--status", "done", "--today", "2027-01-05", "--words-file", rlist),
+             (log, "init", "--dir", N, "--practice", "", "--start", "2027-01-04"), (log, "init", "--dir", N, "--practice", "../../evil", "--start", "2027-01-04"),
+             (log, "init", "--dir", N, "--practice", "habit", "--start", "2027-01-04", "--skips", "-5"), (log, "tally", "--dir", N, "--id", "", "--result", "yes", "--date", "2027-01-05"),
+             (text, "check", write(tmp / "qa" / "broken.json", "{not json")), (text, "check", SEEDS / "bad-text" / "good" / "page.json", "--run", tmp / "qa" / "no-such.json"),
+             (text, "check", odd, "--run", SEEDS / "bad-text" / "good" / "run.json"), (text, "check", blob), (text, "screen", "--words-file", blob), (cards, "check", blob),
+             (keeper, "check", "--run", rlist), (keeper, "credits", "--run", rlist), (keeper, "jars", "--income", "7,5oo", "--gross", "yes")]
+    got = [run(*case) for case in cases]
+    check("M12: a missing, damaged or wrongly shaped file, and a practice name that is no name, end with exit 2, one NEXT line and no traceback",
+          all(c_ == (1 if case[1:3] == ("check", odd) else 2) and quiet(o_) for case, (c_, o_) in zip(cases, got)) and nl.read_bytes() == good_log and sorted(p_.name for p_ in N.iterdir()) == ["backup-log-frog.json", "log-frog.json"]
+          and not list(tmp.rglob("evil*")) and not list(tmp.rglob("*.tmp")), [(i, c_, o_[-300:]) for i, (c_, o_) in enumerate(got)])
+
+    # the Low defects that a line or two can hold
+    r = json.loads(json.dumps(good_run))
+    r["answers"]["ten_goals"] = ["Stop by the bank each Friday to deposit the checks.", "Less than 5 refunds a month by June 30, 2027."]
+    c, o = run(text, "handoff", "--words-file", write(tmp / "qa" / "hand.json", {"task": "Call Jack Miller my supplier", "block": "8:30 to 9:45"}))
+    check("L8, L10: a goal that starts with Stop by or Less than is not a stop goal, and a supplier called Jack is not a mentor", not mentor_text.stop_goals(r)
+          and c == 0 and not labels(o), o)
+    p = json.loads(json.dumps(good_page))
+    p["foot"] = p["sections"].pop()["text"]
+    c, o = page_case("qa-foot", p)
+    p = json.loads(json.dumps(good_page))
+    p["sections"][1]["text"] = "If so, then I will ask.\n\nDone when Dana has said yes or no and I have written it down."
+    c2, o2 = page_case("qa-if-then", p)
+    check("L12: the credit line must sit under Where this comes from, and the if-then line must be the person's own", c == 1 and labels(o) == ["credit"] and c2 == 1 and labels(o2) == ["if-then"], o + o2)
+    c, o = run(text, "check", write(tmp / "qa" / "empty.txt", ""))
+    c2, o2 = run(k2, "start", "--dir", R, "--tool", "ask", "--date", "2027-01-04", "--pass", "event")
+    c3, o3 = run(k2, "save", "--run", R / "ask-2027-01-05.json", "--answers-file", write(R / "words" / "a9.json", {"unresolved": "one thing"}))
+    check("L9, L12: an empty file is not called clear, a second start says which pass was kept, and one line typed as unresolved is one line", c == 1 and labels(o) == ["empty"]
+          and c2 == 0 and "It is open as the full pass, so --pass event was not applied." in o2
+          and c3 == 0 and json.loads((R / "ask-2027-01-05.json").read_text())["unresolved"] == ["one thing"]
+          and mentor_text.IF_THEN.search("Si es jueves a las 8 entonces caminar\u00e9 a la ferreter\u00eda"), o + o2 + o3)
 
     # ---- scans: what must never be in these files ---------------------------------------------------------------------
     files = [p for d in [KIT, HERE] + ([skill] if skill else []) for p in sorted(d.rglob("*")) if p.is_file() and p.suffix in (".py", ".md", ".json", ".txt")]

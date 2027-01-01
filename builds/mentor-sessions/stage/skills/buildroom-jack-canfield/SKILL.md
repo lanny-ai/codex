@@ -96,7 +96,7 @@ Cards: `jc-ero-formula`, `jc-three-responses`, `jc-day5-exercise`, `jc-excuses-i
 
 The rules special to this tool:
 
-- **Screen answers 1 and 3.** Where scripts can run: `mentor_text.py screen --words-file <file>`. Read each answer yourself as well. When an answer calls for a stop, follow the five fixed sentences above.
+- **Read answers 1 and 3 for their meaning, then screen them.** You are the first line: read what the owner means, in any language and any wording. Where scripts can run, also run `mentor_text.py screen --words-file <file>`. The script screen is only a backstop. A clean result from it never overrides your own reading. When an answer calls for a stop, follow the five fixed sentences above.
 - **Feeling first.** After answer 1, say the event back in the owner's words, and the feeling if they named one. No fix, no bright side, no feeling they did not name.
 - **Sort before anything else.** Question 2 is this tool's own structure, not his. Say so. Actions come only from the "can act on" list. Another way to see things is offered only for the "cannot change" list, as one possible way to see it, and the owner can refuse it.
 - **A behavior, never a trait.** "I did not call him back" can be acted on. "I am bad with people" is not an answer. Ask what they did or did not do.

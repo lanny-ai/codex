@@ -2,7 +2,9 @@
 """Mentor tools card checker: reads the lesson cards and the steps that cite them.
 
 A lesson card is a paraphrase of one idea a mentor teaches, with where it came from and how sure we are. The format is in
-shared/mentors/card-format.md. A step cites its cards on a line that starts "Cards:" with the ids in backticks.
+shared/mentors/card-format.md. A step cites its cards on a line that starts "Cards:" with the ids in backticks. A Cards line
+written another way (small letters, bold, in a quote block, ids with no backticks) is still read, so a card it names and the
+tool does not hold is still found.
 
 Commands:
   python3 mentor_cards.py check [PATH ...] [--windows FILE]
@@ -28,7 +30,14 @@ VERSION = mt.VERSION
 HEAD = re.compile(r"^## Card: ([a-z0-9-]+) \(v(\d+)\)\s*$")
 FIELDS = ("Title", "Mentor", "Source", "Kind", "Quality", "Quality note", "Teaching", "Left out", "Boundary")
 FIELD = re.compile(r"^(" + "|".join(FIELDS) + r"):\s*(.*)$")
-CITE = re.compile(r"^\s*(?:[-*]\s+)?Cards:(.*)$")
+NEAR_HEAD = re.compile(r"^\s*#{1,6}\s*Card\b", re.I)  # a line that is meant as a card heading
+CITE = re.compile(r"^[\s>]*(?:[-*]\s+)?\**cards\**\s*:\**(.*)$", re.I)
+CITED = re.compile(r"`([^`]+)`|\b([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)\b")
+QUESTION = re.compile(r"^#{2,4}\s+(?:Question|Pregunta)\s+\d", re.I)
+AS_SPOKEN = re.compile(r"\bin\s+(?:her|his|their|\w+['\u2019]s)\s+(?:own\s+)?words\b|\b(?:she|he)\s+(?:says|said|writes|wrote)\s*:", re.I)
+FAULTS = {"heading": ("heading", "This reads like a card heading and is not in the form '## Card: id (v1)', so the card under it is not read."),
+          "cite": ("cite", "This Cards line names no card. Give each id in backticks."),
+          "uncited": ("cite", "This file asks its questions with no Cards line. Each part that teaches names its cards.")}
 KINDS = ["{}, not a quotation".format(k) for k in ("worksheet paraphrase", "scripted audio paraphrase", "talk transcript paraphrase",
                                                    "course transcript paraphrase", "book paraphrase")]
 QUALITIES = ("solid", "transcript-only", "needs check against a licensed edition")
@@ -47,15 +56,19 @@ def windows(text):
 
 
 def read(paths):
-    """(cards, cites) found in the markdown files under the paths. A card is a dict; a cite is (file, line number, id)."""
+    """(cards, cites, faults) found in the markdown files under the paths. A card is a dict; a cite is (file, line number, id);
+    a fault is (file, line number, kind) for a heading or a Cards line that cannot be read as one."""
     files = []
     for p in map(Path, paths):
         files += sorted(p.rglob("*.md")) if p.is_dir() else [p]
-    cards, cites = [], []
+    cards, cites, faults = [], [], []
     for f in files:
-        card, field = None, None
-        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+        card, field, asked, lines = None, None, 0, 0
+        for n, line in enumerate(f.read_text(encoding="utf-8-sig").splitlines(), 1):
             h = HEAD.match(line)
+            if NEAR_HEAD.match(line) and not h:
+                faults.append((f.name, n, "heading"))
+            asked = asked or (n if QUESTION.match(line) else 0)
             if h:
                 card = {"id": h.group(1), "version": int(h.group(2)), "file": f.name, "line": n, "raw": [line]}
                 cards.append(card)
@@ -64,8 +77,12 @@ def read(paths):
             if line.startswith("#") or line.startswith("<!--") or line.startswith("```"):
                 card = None
             c = CITE.match(line)
-            if c and not card:
-                cites += [(f.name, n, i) for i in re.findall(r"`([a-z0-9-]+)`", c.group(1))]
+            if c:
+                lines += 1
+                ids = [a or b for a, b in CITED.findall(c.group(1))]
+                cites += [(f.name, n, i) for i in ids]
+                if not ids:
+                    faults.append((f.name, n, "cite"))
             if card:
                 card["raw"].append(line)
                 m = FIELD.match(line)
@@ -74,9 +91,11 @@ def read(paths):
                     card[field] = m.group(2).strip()
                 elif field and line.strip():
                     card[field] += " " + line.strip()
+        if asked and not lines:
+            faults.append((f.name, asked, "uncited"))
     for c in cards:
         c["text"] = "\n".join(c.pop("raw")).strip()
-    return cards, cites
+    return cards, cites, faults
 
 
 def card_problems(c, hashes):
@@ -86,8 +105,9 @@ def card_problems(c, hashes):
     def add(label, text):
         fix.append((label, text, where))
     mentor, source = c.get("Mentor", ""), c.get("Source", "")
-    if not source or not mentor or mentor not in source or not any(p.strip() for p in source.replace(mentor, "", 1).split(",")):
-        add("source", "Add a Source line that names the mentor and the program or book, for example: Mentor name, program, part.")
+    program = source[len(mentor) + 1:].split(",")[0] if mentor and source.startswith(mentor + ",") else ""
+    if sum(ch.isalnum() for ch in program) < 4:  # the mentor first, then a program or book with a real name
+        add("source", "Write the Source line as: Mentor name, program or book, part. The mentor's name comes first and the program is named in full.")
     if c.get("Kind") not in KINDS:
         add("kind", "Kind must be one of: " + "; ".join(KINDS) + ".")
     if c.get("Quality") not in QUALITIES or not c.get("Quality note"):
@@ -97,9 +117,9 @@ def card_problems(c, hashes):
     n = len(c.get("Teaching", "").split())
     if n < 40 or n > 200:
         add("teaching", "Teaching has {} words. Write the paraphrase in 40 to 200 of our own words.".format(n))
-    if any(len((a or b).split()) > 12 for a, b in mt.QUOTED.findall(c["text"])) or windows(c["text"]) & hashes:
-        add("quote", "A run of more than twelve words is quoted or copied from a source. Paraphrase it.")
-    ours = [("card", "\n".join(c.get(k, "") for k in ("Title", "Quality note", "Teaching", "Boundary")))]
+    if any(len((a or b).split()) > 12 for a, b in mt.QUOTED.findall(c["text"])) or windows(c["text"]) & hashes or AS_SPOKEN.search(c.get("Teaching", "")):
+        add("quote", "A run of more than twelve words is quoted or copied from a source, or the card gives words as the mentor's own. Paraphrase it.")
+    ours = [("card", "\n".join(c.get(k, "") for k in ("Title", "Source", "Quality note", "Teaching", "Boundary")))]
     fix += [(label, text, where) for label, text, _ in mt.wording(ours, "card")[0] if label in ("claim", "promise")]
     if mt.DASH.search(c["text"]):
         add("dash", "Take out the dash; use a comma, a period or 'and'.")
@@ -112,8 +132,10 @@ def card_problems(c, hashes):
 
 def check(paths, hashes=frozenset()):
     """(fixes, looks, cards) for everything under the paths."""
-    cards, cites = read(paths)
-    fix, look, first = [], [], {}
+    cards, cites, faults = read(paths)
+    fix, look, first = [FAULTS[kind] + ("{} line {}".format(f, n),) for f, n, kind in faults], [], {}
+    if not cards:
+        fix.append(("empty", "No lesson card was found here. A card starts with a line in the form '## Card: id (v1)'.", ", ".join(Path(p).name for p in paths)))
     for c in cards:
         fix += card_problems(c, hashes)
         if first.setdefault(c["id"], c)["text"] != c["text"]:
@@ -138,6 +160,10 @@ def usage(msg):
 
 
 def main(argv):
+    return mt.guarded(lambda: command(argv), "Check that each path holds markdown files saved as UTF-8 text, then run it again.")
+
+
+def command(argv):
     cmd, rest = (argv[0] if argv else ""), argv[1:]
     if cmd == "version":
         print(VERSION)

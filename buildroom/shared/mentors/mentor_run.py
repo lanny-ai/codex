@@ -15,6 +15,7 @@ Commands (DIR is the tool's folder, for example Mentors/brian-tracy):
   python3 mentor_run.py list --dir DIR
   python3 mentor_run.py year --date DATE
   python3 mentor_run.py jars --income N --gross yes|no [--tax-pct 20] [--give 5|10] [--run FILE]
+        N is a plain number of dollars, zero or more ("$7,500" is read as 7500). The tax share is from 0 to 99 percent.
   python3 mentor_run.py version
 
 Output: FIX lines (must change), then the totals, then exactly one NEXT line. Exit 0 when nothing is left to fix, 1 when
@@ -22,7 +23,7 @@ something must be fixed, 2 when the command itself is wrong.
 """
 import sys
 sys.dont_write_bytecode = True  # noqa: E402
-import argparse, datetime, json, re  # noqa: E402
+import datetime, json, math  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -48,19 +49,30 @@ def plan_year(date):
     return date.year + 1 if date.month == 12 else date.year
 
 
+def dollars(text):
+    """A typed income figure as a number: "$7,500" is 7500. Anything that is not a plain amount, zero or more, raises ValueError."""
+    n = float(str(text).replace("$", "").replace(",", "").strip())
+    if not math.isfinite(n) or n < 0 or n >= 1e12:
+        raise ValueError("not an amount")
+    return n
+
+
 def split_jars(income, gross, tax_pct=20, give=5):
-    """Whole dollars. The tax jar comes off first when income is before tax; what rounding leaves goes to Necessities."""
-    tax = int(income * tax_pct / 100) if gross else 0
-    rest = int(income) - tax
+    """Whole dollars: cents are left off the income. The tax jar comes off first when income is before tax, to the nearest
+    dollar; what rounding leaves in the split goes to Necessities."""
+    income = int(income)
+    tax = round(income * tax_pct / 100) if gross else 0
+    rest = income - tax
     shares = [60 - give, 10, 10, 10, 10, give]
-    amounts = [int(rest * s / 100) for s in shares]
+    amounts = [rest * s // 100 for s in shares]
     amounts[0] = rest - sum(amounts[1:])
-    return {"income": int(income), "gross": gross, "tax_pct": tax_pct if gross else None, "tax": tax, "to_split": rest,
+    return {"income": income, "gross": gross, "tax_pct": tax_pct if gross else None, "tax": tax, "to_split": rest,
             "jars": [{"name": n, "percent": s, "amount": m} for n, s, m in zip(JARS, shares, amounts)]}
 
 
 def blank(v):
-    return v is None or (isinstance(v, str) and not v.strip()) or (isinstance(v, (list, dict)) and not v)
+    """Nothing, or a string with no letter or digit in it, or an empty list or object."""
+    return v is None or (isinstance(v, str) and not any(c.isalnum() for c in v)) or (isinstance(v, (list, dict)) and not v)
 
 
 def asked(run):
@@ -81,7 +93,7 @@ def problems(run):
             for p in f["parts"]:
                 if not isinstance(row, dict) or blank(row.get(p)):
                     fix.append(("blank", "This part is missing: {}. Ask for it; a concise answer is welcome.".format(p), where))
-            if "by" in f["parts"] and isinstance(row, dict) and not blank(row.get("by")) and not re.search(r"\d", str(row["by"])):
+            if "by" in f["parts"] and isinstance(row, dict) and not blank(row.get("by")) and not mt.dated(row["by"], run.get("date", "")):
                 fix.append(("date", "This row needs a date. Ask which day.", where))
     later = set(run.get("later") or [])
     for f in run.get("fields") or []:
@@ -92,8 +104,8 @@ def problems(run):
     if not mt.IF_THEN.search(str(ans.get("if_then", ""))):
         fix.append(("if-then", "Add one line in the person's own words: If [cue], then I will [action].", "if_then"))
     act = ans.get("next_action") if isinstance(ans.get("next_action"), dict) else {}
-    if blank(act.get("do")) or not re.search(r"\d", str(act.get("by", ""))):
-        fix.append(("date", "The next action needs what will be done and a date. Ask which day.", "next_action"))
+    if blank(act.get("do")) or not mt.dated(act.get("by", ""), run.get("date", "")):
+        fix.append(("date", "The next action needs what will be done and a day that can be found on a calendar, from today on. Ask which day.", "next_action"))
     if blank(act.get("done_when")):
         fix.append(("done-when", "Ask how the person will know the next action is done.", "next_action"))
     if len(ans.get("active_goals") or []) > 3:
@@ -122,6 +134,9 @@ def cmd_start(a):
     path = folder / tool.get("file", "{id}-{date}.json").format(id=tool["id"], date=date.isoformat(), year=plan_year(date))
     if path.exists():
         print("This run is already open; it was kept as it is: {}".format(path))
+        kept = load(path).get("pass", "full")
+        if kept != mode:
+            print("It is open as the {} pass, so --pass {} was not applied. The pass of a run is set when it starts.".format(kept, mode))
     else:
         fields = [dict({"key": f["key"], "label": f["label"], "needed": bool(f.get("needed", True)), "event": bool(f.get("event", True)),
                         "cards": list(f.get("cards", []))}, **({"parts": list(f["parts"])} if f.get("parts") else {})) for f in tool["fields"]]
@@ -145,8 +160,8 @@ def cmd_save(a):
         return mt.report([("field", "This tool has no field named {}. Use the keys in the run file.".format(k), k) for k in unknown], [],
                          "Fix the answers file, then save again. Nothing was saved.")
     for k, v in new.items():
-        if k in STATE:
-            run[k] = v
+        if k in STATE:  # one line typed where a list belongs is a list of one; reviewed is true only when it is exactly true
+            run[k] = (v is True) if k == "reviewed" else [str(x) for x in (v if isinstance(v, list) else [v]) if not blank(x)]
         else:
             run["answers"][k] = v
     write(a.run, run)
@@ -196,8 +211,16 @@ def cmd_year(a):
 
 
 def cmd_jars(a):
-    j = split_jars(a.income, a.gross == "yes", a.tax_pct, a.give)
+    try:
+        income = dollars(a.income)
+    except ValueError:
+        return mt.usage("The income must be a plain number of dollars, zero or more, such as 7500.", "Ask for the income figure again, then run jars with it.")
+    if not 0 <= a.tax_pct < 100:
+        return mt.usage("The tax share must be from 0 to 99 percent.", "Ask what share to set aside for tax, then run jars again. An accountant sets the real figure.")
+    j = split_jars(income, a.gross == "yes", a.tax_pct, a.give)
     print("Income: {} ({} tax)".format(j["income"], "before" if j["gross"] else "after"))
+    if income != j["income"]:
+        print("Cents are left off: the jars are in whole dollars.")
     if j["gross"]:
         print("Tax jar ({:g} percent, set aside first): {}".format(a.tax_pct, j["tax"]))
         print("To split: {}".format(j["to_split"]))
@@ -218,7 +241,7 @@ def main(argv):
         print(VERSION)
         print("NEXT: Compare this with the version in SKILL.md; when they differ, set up this tool on this computer again.")
         return 0
-    ap = argparse.ArgumentParser(prog="mentor_run.py", add_help=False)
+    ap = mt.Quiet(prog="mentor_run.py", add_help=False)
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("start", add_help=False)
     p.add_argument("--dir", required=True)
@@ -233,7 +256,7 @@ def main(argv):
     sub.add_parser("list", add_help=False).add_argument("--dir", required=True)
     sub.add_parser("year", add_help=False).add_argument("--date", required=True)
     p = sub.add_parser("jars", add_help=False)
-    p.add_argument("--income", required=True, type=float)
+    p.add_argument("--income", required=True)
     p.add_argument("--gross", required=True, choices=("yes", "no"))
     p.add_argument("--tax-pct", type=float, default=20)
     p.add_argument("--give", type=int, choices=(5, 10), default=5)
@@ -243,7 +266,9 @@ def main(argv):
         if not a.cmd:
             raise SystemExit
         return {"start": cmd_start, "save": cmd_save, "check": cmd_check, "credits": cmd_credits, "list": cmd_list, "year": cmd_year, "jars": cmd_jars}[a.cmd](a)
-    except (SystemExit, ValueError, OSError) as err:
+    except mt.TROUBLE as err:
+        return mt.trouble(err, "Check that the run file or answers file named in the command is there and is the one this tool wrote, then run it again.")
+    except (SystemExit, ValueError) as err:
         return mt.usage("That command was not understood{}.".format("" if isinstance(err, SystemExit) else ": " + str(err)),
                         "Run: python3 mentor_run.py start, save, check, credits, list, year, jars or version. Dates are written 2027-01-04.")
 

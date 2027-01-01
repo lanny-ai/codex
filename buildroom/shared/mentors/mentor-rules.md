@@ -51,7 +51,11 @@ In the United States, call or text 988 to reach the Suicide and Crisis Lifeline.
 
 Print no other phone number. Say a licensed professional, or your local emergency number.
 
-Where scripts can run, screen each free-text answer with `mentor_text.py screen`. It prints LOOK lines only. Follow its NEXT line. A script cannot hear everything, so these rules hold even when the screen is quiet.
+You are the first line. Read what the person means, in any language and any wording, and apply the stop rules yourself whenever an answer points to self-harm, abuse or violence, a serious illness or a loss, discrimination or harassment, or a legal, medical, tax or investment decision. The script screen is only a backstop. A clean result from it never overrides your own reading.
+
+For a decision about a marriage, a named person, an investment, a tax or a loan, that means: give no advice, record the decision as theirs in their own words, and name who to talk to.
+
+Where scripts can run, also screen each free-text answer with `mentor_text.py screen`. It prints LOOK lines only. When it names a stop, or says to give no advice, follow its NEXT line. When it says to check a word, read the answer again for what the person means. When it is quiet, that settles nothing: your own reading decides.
 
 Do not go back to the exercise unless the person asks for a different, purely business topic.
 
