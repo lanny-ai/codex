@@ -6,6 +6,7 @@
 !studio/connector/usage.py
 !studio/connector/billing.py
 !studio/connector/bonus_check.py
+!studio/connector/community.py
 !studio/connector/dashboard.html
 !studio/connector/guide.html
 !studio/connector/plans.html

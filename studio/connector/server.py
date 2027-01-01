@@ -29,6 +29,7 @@ sys.path.insert(0, str(HERE))
 import join  # noqa: E402  (sign-up and approvals, same folder)
 import billing  # noqa: E402  (access that follows payment, same folder)
 import bonus_check  # noqa: E402  (the bonus page asks whether an order earned the event bonuses, same folder)
+import community  # noqa: E402  (the private community follows the payment, same folder)
 import usage  # noqa: E402  (the owner dashboard's numbers, same folder)
 SERVER_NAME = "studio"
 SERVER_VERSION = "0.1.0-pilot"
@@ -610,6 +611,7 @@ def plans_page(tools):
         page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S)
     page = re.sub(r'<meta name="description"[^\n]*', lambda m: re.sub(r"<!--.*?-->", "", m[0]), page)  # a link preview shows this line as written
     page = page.replace("{{SUPPORT}}", addr[6:] if show["support"] else "")
+    page = community.blocks(page)  # the 60-day program and the guarantee, each only when it is set up
     for mark, value in (("{{PROMO_END}}", end_text), ("{{PROMO_END_ISO}}", end_iso), ("{{TRIAL_URL}}", trial), ("{{MONTH_URL}}", month), ("{{YEAR_URL}}", year), ("{{MANAGE_URL}}", manage), ("{{TOOLS}}", str(tools))):
         page = page.replace(mark, value.replace("&", "&amp;"))
     return page
@@ -634,6 +636,7 @@ def welcome_page(tools):
         good = url.startswith("https://") and not re.search(r"[\s\"'<>]", url) and (name != "event" or billing.file_on())
         page = re.sub(r"<!--/?%s-->" % name if good else r"<!--%s-->.*?<!--/%s-->" % (name, name), "", page, flags=re.S)
         page = page.replace("{{%s_URL}}" % name.upper(), url.replace("&", "&amp;") if good else "")
+    page = community.blocks(page)
     return page.replace("{{SUPPORT}}", addr[6:].replace("&", "&amp;") if on else "").replace("{{TOOLS}}", str(tools))
 
 
@@ -1358,6 +1361,7 @@ def make_handler(app):
             host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or ""
             out = app.billing.handle(event, f"https://{host}" if host else None)
             app.bonus.note(event)
+            app.door.poke()
             return self._send(200, {"received": True, **out})
 
         def _claim(self):
@@ -1384,6 +1388,12 @@ def make_handler(app):
                     out["free_days"] = True
                 if email and app.bonus.state(email) == "yes":  # paid the event price in time: show the bonus card
                     out["bonus"] = True
+                if email and community.on():  # let into the community: the page opens with it, and holds the builds until Day 1
+                    for _ in range(3):        # the order is marked a moment after the link is ready
+                        if app.door.state(email):
+                            out["community"] = True
+                            break
+                        time.sleep(0.2)
             return self._send(200, out, {"Cache-Control": "no-store"})
 
         def do_DELETE(self):
@@ -1468,6 +1478,7 @@ def build_app(builders, skills, releases, log):
     app.join = join.Join(store, source.listed_emails)
     app.billing = payments
     app.bonus = bonus_check.Check(payments, "builders")
+    app.door = community.Door(payments, "builders", source.all_members, source.grace_days)
     return app
 
 
@@ -1481,6 +1492,7 @@ def main(argv=None):
     ap.add_argument("--log", default=os.environ.get("BUILDROOM_USAGE_LOG", str(HERE / "usage.jsonl")))
     a = ap.parse_args(argv)
     app = build_app(a.builders, a.skills, a.releases, a.log)
+    app.door.start()  # lets paid buyers into the community; does nothing until its settings are in
     # A live room opens the page in the same few seconds. Python queues only 5 new connections by default and drops the rest.
     ThreadingHTTPServer.request_queue_size = 128
     httpd = ThreadingHTTPServer((a.host, a.port), make_handler(app))

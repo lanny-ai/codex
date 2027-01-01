@@ -2462,6 +2462,120 @@ console.log(JSON.stringify(out));await b.close();})();
                     else:
                         os.environ[k] = v
 
+            # ---- the private community follows the payment (community.py) ---------------------
+            import community
+            from datetime import datetime as _dt, timezone as _tz
+            ckeys = ("COMMUNITY_TEST", "COMMUNITY_URL", "COMMUNITY_IN_HOOK", "COMMUNITY_OUT_HOOK", "REFUND_CONTACT", "BONUS_SKUS", "BONUS_PRICES", "BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL", "BUILDROOM_GHL_OFFER_URL", "BUILDROOM_EVENT_FILE_URL",
+                     "BUILDROOM_BILLING_MODE", "BUILDROOM_BILLING_PROVISION", "BUILDROOM_CHECKOUT_SKUS")
+            ckeep = {k: os.environ.get(k) for k in ckeys}
+            try:
+                for k in ckeys:
+                    os.environ.pop(k, None)
+                os.environ.update(BONUS_SKUS="all", BONUS_PRICES="12700,99700", BUILDROOM_BILLING_MODE="enforce", BUILDROOM_BILLING_PROVISION="on",
+                                  BUILDROOM_CHECKOUT_SKUS="studio_month:31,studio_annual:365")
+                wpage = lambda: urllib.request.urlopen(bp + "/welcome", timeout=10).read().decode()  # noqa: E731
+                told, works_now = [], [True]
+                door = papp.door
+                door.send = lambda url, body: (told.append((url.rsplit("/", 1)[1], dict(body))), works_now[0])[1]
+                IN, OUT = "https://crm.example.test/hook/in", "https://crm.example.test/hook/out"
+
+                def order(who, cents=12700, sid=None, at=None):
+                    o = build(who + "@example.com", sid=sid or "cs_test_c" + who, cust="cus_c" + who, name="Pat Lee Buyer")
+                    o["amount_subtotal"] = cents
+                    hook(ev("checkout.session.completed", o, created=at))
+
+                def said(who):
+                    return [u for u, b in told if b["email"] == who + "@example.com"]
+                order("early")
+                check("community, off: nothing is sent and the page after paying says nothing about it",
+                      door.sync() == (0, 0) and not told and "community" not in claim("cs_test_cearly") and "5 Minutes to Freedom" not in wpage() and "<!--five-->" not in wpage())
+                os.environ.update(COMMUNITY_URL="https://club.example.test/login-with-code?redirect=/communities/groups/five/home", COMMUNITY_IN_HOOK=IN)
+                check("community: one address missing, or one that is not https, and it stays off", not community.on() and (os.environ.update(COMMUNITY_OUT_HOOK="http://crm.example.test/out") or not community.on()))
+                os.environ["COMMUNITY_OUT_HOOK"] = OUT
+                door.sync()
+                check("community: someone who paid before it was switched on is let in the moment it is, with their name", said("early") == ["in"]
+                      and next(b for u, b in told if b["email"] == "early@example.com") == {"email": "early@example.com", "first_name": "Pat", "last_name": "Lee Buyer", "access": "in"}, told[:3])
+                n = len(told)
+                door.sync()
+                check("community: nobody is told twice", len(told) == n)
+                order("old", 4700)
+                door.sync()
+                check("community: another price does not open it, and that page stays as it was", not said("old") and "community" not in claim("cs_test_cold"))
+                order("year", 99700)
+                works_now[0] = False
+                r1 = door.sync()
+                works_now[0] = True
+                r2 = door.sync()
+                check("community: a message that did not get through goes again", r1 == (0, 1) and r2 == (1, 0) and said("year") == ["in", "in"], (r1, r2))
+                c = claim("cs_test_cyear")
+                check("community: their page after paying opens with it, and shows only part of their email", c.get("community") is True and c.get("state") == "ok" and c.get("email") == "ye***@example.com", c)
+                csub = lambda who, st, typ="deleted": hook(ev("customer.subscription." + typ, {"object": "subscription", "customer": "cus_c" + who, "status": st, "items": sub("x")["items"]}))  # noqa: E731
+                csub("early", "active", "updated")
+                door.sync()
+                check("community: a cancel set for the end of the month changes nothing today", said("early") == ["in"])
+                csub("early", "canceled")
+                door.sync()
+                check("community: canceled at once, they still keep the days they paid for", brec("early@example.com").get("status") == "lapsed" and said("early") == ["in"])
+                real_today = door.today
+                door.today = lambda: real_today() + timedelta(days=40)
+                os.environ["COMMUNITY_URL"] = os.environ["COMMUNITY_URL"]
+                door.sync()
+                check("community: when those days are over they come out", said("early") == ["in", "out"], said("early"))
+                door.today = real_today
+                hook(ev("charge.refunded", {"object": "charge", "customer": "cus_cyear", "refunded": True, "amount": 99700, "description": "Subscription creation", "billing_details": {"email": "year@example.com"}}))
+                told_year = len(said("year"))
+                door.sync()
+                check("community: a full refund takes them out right away", said("year")[told_year:] == ["out"] and "community" not in claim("cs_test_cyear"), said("year"))
+                order("year", 12700, sid="cs_test_cyear2", at=int(time.time()) + 9000)
+                door.sync()
+                check("community: if they buy again they are let in again", said("year")[-1] == "in")
+                post(bp + "/admin/billing", {"action": "manual", "email": "year@example.com", "on": True}, akey)
+                n = len(told)
+                csub("year", "canceled")
+                door.sync()
+                check("community: someone set by hand is left to the hand", len(told) == n)
+                for i in range(60):
+                    order("room%d" % i)
+                n = len(told)
+                got = door.sync()
+                check("community: a full room buying at once all get in, each told once", got == (60, 0) and len(told) - n == 60 and len({b["email"] for _, b in told[n:]}) == 60, got)
+                # the pages
+                os.environ.update(BUILDROOM_GHL_OFFER_URL="https://sale.example.test/ghl", BUILDROOM_EVENT_FILE_URL="https://event.example.test/my-file",
+                                  BUILDROOM_PLAN_MONTH_URL="https://buy.example.test/month", BUILDROOM_PLAN_YEAR_URL="https://buy.example.test/year")
+                real_before = community.before_start
+                community.before_start = lambda now=None: True
+                wp, pl = wpage(), urllib.request.urlopen(bp + "/plans", timeout=10).read().decode()
+                check("community: the page after paying goes community, set up, then wait for January 11, and the Go High Level button says to wait",
+                      0 < wp.index('id="community" hidden') < wp.index('id="steps" hidden') < wp.index('id="dayone" hidden') < wp.index('id="ghl"') and "Wait for Monday, January 11 to press this." in wp
+                      and "On January 11, start my 60 free days" in wp and 'href="https://club.example.test/login-with-code?redirect=/communities/groups/five/home"' in wp and "{{" not in wp)
+                check("community: no private address and no dash on any page", "hook/" not in wp + pl and not re.search("[\u2013\u2014]", wp + pl))
+                check("plans page: the program and its start day show, and the guarantee waits for an address to write to",
+                      "5 Minutes to Freedom is part of Studio" in pl and "Everyone starts together on Monday, January 11" in pl and "money back" not in pl)
+                os.environ["REFUND_CONTACT"] = "refunds@example.test"
+                pl = urllib.request.urlopen(bp + "/plans", timeout=10).read().decode()
+                check("plans page: with that address, his guarantee stands under both buy buttons, beside the prices and in the questions",
+                      pl.count("30-day, no questions asked, no hassle, money back guarantee") == 5 and "counts from the day you join" in pl and "mailto:refunds@example.test" in pl and "{{" not in pl)
+                community.before_start = lambda now=None: False
+                wp, pl = wpage(), urllib.request.urlopen(bp + "/plans", timeout=10).read().decode()
+                check("community: from January 11 on, nothing tells a new buyer to wait for a day that has passed", "January 11" not in wp and "January 11" not in pl and "5 Minutes to Freedom" in wp and "5 Minutes to Freedom" in pl)
+                community.before_start = real_before
+                edge = _dt(2027, 1, 11, 8, tzinfo=_tz.utc)
+                check("community: the waiting ends at midnight Pacific on January 11", community.before_start(edge - timedelta(seconds=1)) and not community.before_start(edge))
+                n, naps = len(told), []
+                os.environ["COMMUNITY_TEST"] = "pat@example.com 600 240"
+                check("community: with the community on, a made-up buyer is never sent", door.rehearse(naps.append) == 0 and len(told) == n)
+                os.environ.pop("COMMUNITY_URL")
+                check("community: before it is on, one made-up buyer goes in, out, in and out, then it stops", door.rehearse(naps.append) == 4 and naps == [2, 2, 600, 240]
+                      and [u for u, _ in told[n:]] == ["in", "out", "in", "out"] and {b["email"] for _, b in told[n:]} == {"pat@example.com"} and door.sync() == (0, 0))
+                os.environ["COMMUNITY_TEST"] = "someone@real-person.test 600 240"
+                check("community: a real address is never used for that", door.rehearse(naps.append) == 0)
+            finally:
+                for k, v in ckeep.items():
+                    if v is None:
+                        os.environ.pop(k, None)
+                    else:
+                        os.environ[k] = v
+
             # ---- the public plans page (plans.html) ------------------------------------------
             def page(path):
                 try:
@@ -2502,9 +2616,9 @@ console.log(JSON.stringify(out));await b.close();})();
             check("plans page: no other file can be asked for through the picture address",
                   art("../server.py")[0] == "HTTP 404" and art("plans.html")[0] == "HTTP 404" and art("nothing.jpg")[0] == "HTTP 404")
             check("plans page: both prices, no trial, and it says plainly that both plans renew",
-                  "$127 <small>a month</small>" in pl and "$997 <small>a year</small>" in pl and "There is no free trial." in pl
+                  pl.index("$997 <small>for the year</small>") < pl.index("$127 <small>a month</small>") and "Cancel any time." in pl and "There is no free trial." in pl
                   and "every month after that until you cancel" in pl and "every year after that until you cancel" in pl
-                  and not re.search(r"\$(1|47|67|497)\b", pl) and "$527 less than 12 months" in pl and "{{TRIAL_URL}}" not in pl)
+                  and not re.search(r"\$(1|47|67|497)\b(?!,)", pl) and "12 months at $127 is $1,524, so the year saves you <b>$527</b>." in pl and 12 * 127 - 997 == 527 and "{{TRIAL_URL}}" not in pl)
             check("plans page: the tool count is the live one", ("adds %d guided tools" % n_tools) in pl and ("All %d tools" % n_tools) in pl, n_tools)
             guide_names = set(re.findall(r'\n \["\w+","[\w-]+","([^"]+)"', page("/guide")))
             named = re.findall(r'<b class="t">([^<]+)</b>', pl)
@@ -2623,7 +2737,7 @@ console.log(JSON.stringify(out));await b.close();})();
         check("usage: standard library only", all(l.split()[1].split(".")[0] in {"json", "re", "datetime", "pathlib"}
               for l in (CON / "usage.py").read_text().splitlines() if l.startswith(("import ", "from "))))
         check("server: no third-party imports (runs on any Python host)",
-              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage", "bonus_check", "billing"}
+              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage", "bonus_check", "community", "billing"}
                   for l in src.splitlines() if l.startswith(("import ", "from "))
                   for m in (l.split()[1:2] if l.startswith("from ") else l.split("#")[0][7:].split(","))))
         check("server: the request log is silenced (paths can carry keys)", "def log_message" in src)
