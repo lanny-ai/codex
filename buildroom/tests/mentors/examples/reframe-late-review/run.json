@@ -1,0 +1,144 @@
+{
+ "version": 1,
+ "skill": "jack-canfield",
+ "tool": "reframe",
+ "title": "E + R = O Reframe",
+ "result": "One event, and the response you choose next",
+ "page": "E + R = O Reframe.html",
+ "date": "2027-01-05",
+ "year": 2027,
+ "pass": "full",
+ "fields": [
+  {
+   "key": "event",
+   "label": "The event",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-ero-formula"
+   ]
+  },
+  {
+   "key": "sort",
+   "label": "What I can act on, and what I cannot change",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-ero-formula"
+   ],
+   "parts": [
+    "act",
+    "cannot"
+   ]
+  },
+  {
+   "key": "response",
+   "label": "What I did, said and thought",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-three-responses",
+    "jc-day5-exercise"
+   ]
+  },
+  {
+   "key": "outcome_got",
+   "label": "The outcome I got",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-day5-exercise"
+   ]
+  },
+  {
+   "key": "outcome_wanted",
+   "label": "The outcome I want",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-day5-exercise"
+   ]
+  },
+  {
+   "key": "other_responses",
+   "label": "Three other responses",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-excuses-into-action"
+   ],
+   "parts": [
+    "do",
+    "say",
+    "think"
+   ]
+  },
+  {
+   "key": "next_action",
+   "label": "What I will do next",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-excuses-into-action"
+   ]
+  }
+ ],
+ "later": [],
+ "credits": [
+  {
+   "id": "jc-ero-formula",
+   "version": 1,
+   "source": "Jack Canfield, 10-Day Transformation, Day 5 activity page"
+  },
+  {
+   "id": "jc-three-responses",
+   "version": 1,
+   "source": "Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinary Life Program, Module 3 video"
+  },
+  {
+   "id": "jc-day5-exercise",
+   "version": 1,
+   "source": "Jack Canfield, 10-Day Transformation, Day 5 activity page"
+  },
+  {
+   "id": "jc-excuses-into-action",
+   "version": 1,
+   "source": "Jack Canfield, 10-Day Transformation, Worksheet 1, Transform Your Excuses into Action"
+  }
+ ],
+ "next": "The Ask List when the response you chose is a request; otherwise Frog of the Day in Brian Tracy Methods",
+ "deeper": "10-Day Transformation",
+ "answers": {
+  "event": "On December 29 Mr. Delgado left us a two-star review on Google. He wrote that we showed up late twice for his furnace install. It stung to read.",
+  "sort": {
+   "act": [
+    "How we schedule the first job of the day",
+    "Calling ahead when a crew is running late",
+    "My reply to the review",
+    "Calling Mr. Delgado myself"
+   ],
+   "cannot": [
+    "The review is posted and people have read it",
+    "The crash on Route 9 that held the crew up on December 22",
+    "What Mr. Delgado decides to do with his review"
+   ]
+  },
+  "response": "I told my wife he was impossible to please. I did not call him or answer the review. I thought, people just want free work.",
+  "outcome_got": "The review has sat there a week with no reply. Two customers brought it up on service calls.",
+  "outcome_wanted": "My reply posted under the review, a real conversation with Mr. Delgado, and every customer called before a crew runs late, starting this month.",
+  "other_responses": {
+   "do": "Have the office text every customer 30 minutes before the crew arrives",
+   "say": "Call Mr. Delgado, apologize for the two late arrivals, and ask what would make it right",
+   "think": "A late crew is mine to fix, and one review is one customer telling me about two mornings"
+  },
+  "next_action": {
+   "do": "Call Mr. Delgado and apologize for the two late arrivals",
+   "by": "2027-01-07 9:00",
+   "done_when": "I have spoken to him or left a message, and my reply is posted under the review"
+  },
+  "if_then": "If it is Thursday at 9 and I am at my desk, then I will call Mr. Delgado before I open email."
+ },
+ "assumed": [],
+ "unresolved": [],
+ "reviewed": true
+}

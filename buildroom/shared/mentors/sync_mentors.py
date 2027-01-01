@@ -24,7 +24,12 @@ SKILLS = ["buildroom-year-plan", "buildroom-brian-tracy", "buildroom-jack-canfie
 SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_log.py", "mentor_run.py"]
 START, END = "<!-- BEGIN cards -->", "<!-- END cards -->"
 # skill: {card file in references/: [card ids, in order]}. Each tool's rows are added in the milestone that builds the tool.
-CARD_FILES = {}
+CARD_FILES = {
+    "buildroom-jack-canfield": {
+        "cards-reframe.md": ["jc-ero-formula", "jc-three-responses", "jc-day5-exercise", "jc-excuses-into-action"],
+        "cards-asking.md": ["jc-how-to-ask", "jc-ask-exercise", "jc-next", "jc-before-after", "jc-feedback-1-to-10"],
+    },
+}
 
 
 def with_cards(path, ids, blocks):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The mentor tools: the shared kit in shared/mentors (card checker, text checker, check-in log, run keeper, sync).
+"""The mentor tools: the shared kit in shared/mentors (card checker, text checker, check-in log, run keeper, sync), and each tool built on it.
 
 Usage:  python3 buildroom/tests/mentors/run_tests.py
 
@@ -409,11 +409,170 @@ def main():
     check("build: build-skills.sh runs the sync right after the designs are packed", "python3 pack-designs.py\n# The mentor tools: shared scripts, rules and lesson cards, copied into the four skills that carry them.\npython3 shared/mentors/sync_mentors.py\n" in build)
     check("sync: every skill in CARD_FILES is one of the four, and the four are named once", set(sync_mentors.CARD_FILES) <= set(sync_mentors.SKILLS) and len(set(sync_mentors.SKILLS)) == 4)
 
+    # ---- Jack Canfield Methods: the cards, the skill and its two worked examples ---------------------------------------
+    JC_CARDS = {  # id: (quality, the Source line printed as the credit)
+        "jc-ero-formula": ("solid", "Jack Canfield, 10-Day Transformation, Day 5 activity page"),
+        "jc-three-responses": ("transcript-only", "Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinary Life Program, Module 3 video"),
+        "jc-day5-exercise": ("solid", "Jack Canfield, 10-Day Transformation, Day 5 activity page"),
+        "jc-excuses-into-action": ("solid", "Jack Canfield, 10-Day Transformation, Worksheet 1, Transform Your Excuses into Action"),
+        "jc-positive-past": ("solid", "Jack Canfield, 10-Day Transformation, Worksheet 2, Acknowledge Your Positive Past"),
+        "jc-life-purpose": ("solid", "Jack Canfield, Your Extraordinary Life Program, Module 1 workbook, What's your life purpose?"),
+        "jc-seven-areas": ("solid", "Jack Canfield, 10-Day Transformation, Worksheet 4, The Vision Exercise"),
+        "jc-how-much-by-when": ("solid", "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, and 10-Day Transformation, Worksheet 5, Decide What You Want"),
+        "jc-101-goals": ("solid", "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, 101 goals"),
+        "jc-breakthrough-goal": ("solid", "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, the breakthrough goal"),
+        "jc-rule-of-5": ("solid", "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, the Rule of Five"),
+        "jc-how-to-ask": ("solid", "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, how to ask"),
+        "jc-ask-exercise": ("solid", "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, Get clear on your asks"),
+        "jc-next": ("solid", "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, rejection"),
+        "jc-before-after": ("transcript-only", "Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinary Life Program, Module 5 video"),
+        "jc-feedback-1-to-10": ("solid", "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, the feedback question"),
+        "jc-weekly-review": ("solid", "Jack Canfield, Your Extraordinary Life Program, Module 5 and Module 6 workbooks, Weekly Planning Power Hour"),
+    }
+    c, o = run(cards, "check", KIT / "cards" / "jack-canfield.md", "--windows", HERE / "fixtures" / "quoted-windows.json")
+    jc = mentor_cards.read([KIT / "cards" / "jack-canfield.md"])[0]
+    check("jack canfield cards: 17 cards pass the checker with the research hashes", c == 0 and "17 card(s) read." in o and not labels(o) and not labels(o, "LOOK"), o)
+    check("jack canfield cards: the ids, the quality marks and the credit lines are the planned ones, 15 solid and 2 transcript-only",
+          {x["id"]: (x["Quality"], x["Source"]) for x in jc} == JC_CARDS and [x["Quality"] for x in jc].count("solid") == 15
+          and all(x["Mentor"] == "Jack Canfield" and x["version"] == 1 and 60 <= len(x["Teaching"].split()) <= 160 for x in jc),
+          [(x["id"], len(x["Teaching"].split())) for x in jc])
+    kept_out = re.compile(r"\btree\b|some will|mirror|affirm|visuali[sz]|vision board|chicken soup|universe|attract|vibrat|principle \d|gratitude|bestsell|\$\s?\d", re.I)
+    hits = [(x["id"], m.group(0)) for x in jc for m in [kept_out.search(" ".join(x.get(k, "") for k in ("Title", "Teaching", "Boundary", "Quality note")))] if m]
+    check("jack canfield cards: nothing from the keep-out lists is taught (stories, figures, affirmations, book principle numbers)", not hits, hits)
+    bound = {x["id"]: x["Boundary"] + " " + x.get("Left out", "") for x in jc}
+    check("jack canfield cards: the boundary notes the plan asks for are on the cards", all(w in bound[i] for i, w in (
+        ("jc-ero-formula", "sorts what you can act on from what you cannot change"), ("jc-ero-formula", "does not apply the formula to a harm done to someone"),
+        ("jc-excuses-into-action", "leaving a company or a spouse"), ("jc-seven-areas", "His other materials label the seven differently"),
+        ("jc-next", "does not ask again after a clear no"), ("jc-before-after", "research on small favors"), ("jc-before-after", "It does not come from him"),
+        ("jc-rule-of-5", "book launch story"), ("jc-life-purpose", "his view"), ("jc-breakthrough-goal", "promises"))), bound)
+
+    staged = ROOT.parent / "builds" / "mentor-sessions" / "stage" / "skills"
+    skill = next((d for base in (ROOT / "skills", staged) if base.is_dir() for d in sorted(base.iterdir()) if d.name.endswith("-jack-canfield")), None)
+    if skill is None and not staged.parent.is_dir():
+        print("SKIP  Jack Canfield Methods is not in this tree yet")
+    else:
+        check("jack canfield: the skill folder is found", skill is not None)
+    if skill is not None:
+        refs = skill / "references"
+        md = {q.name: q.read_text(encoding="utf-8") for q in [skill / "SKILL.md"] + sorted(refs.glob("*.md"))}
+        sm = md["SKILL.md"]
+        c, o = run(sync, "--check", "--skills", skill.parent)
+        check("jack canfield: its scripts, rules and cards are the shared ones, byte for byte", c == 0 and not o.strip()
+              and set(sync_mentors.CARD_FILES[sync_mentors.SKILLS[2]]) == {"cards-reframe.md", "cards-asking.md"}
+              and {"reframe.md", "ask-list.md", "source-credit.md", "cards-reframe.md", "cards-asking.md", "mentor-rules.md"} <= set(md)
+              and (skill / "scripts" / "mentor_defs.py").is_file(), o)
+        c, o = run(cards, "check", skill)
+        check("jack canfield: every Cards line names a card the skill holds, and every card it holds is cited", c == 0 and "9 card(s) read." in o and not labels(o) and not labels(o, "LOOK"), o)
+        hits = [(n, labels(run(text, "check", (skill if n == "SKILL.md" else refs) / n, "--kind", "skill")[1])) for n in md]
+        check("jack canfield: SKILL.md and every reference pass the text checker", not [h for h in hits if h[1]], hits)
+        S4 = "Never say or imply that a harm done to someone was their own doing: an illness, a death, a disability, discrimination, harassment, abuse, a crime, a disaster or a downturn."
+        S5 = "The line on the page is What I will do next, never What I did wrong."
+        fixed = (mentor_text.S1, mentor_text.S2, mentor_text.S3, S4, S5)
+        check("jack canfield: the five stop sentences are in SKILL.md and in the Reframe's own file, word for word", all(s_ in sm and s_ in md["reframe.md"] for s_ in fixed)
+              and "an employment lawyer or the agency that handles such complaints" in sm and "an employment lawyer or the agency that handles such complaints" in md["reframe.md"]
+              and not mentor_text.PHONE.search("".join(md.values())))
+        front = re.match(r"---\nname: (\S+)\ndescription: \|\n  (.+)\n---\n", sm)
+        phrases = ("change my response", "e plus r equals o", "reframe what happened", "build my ask list", "i am afraid to ask", "log an ask")
+        check("jack canfield: the description ends the frontmatter, is at most 1,024 characters and holds each phrase", bool(front) and front.group(1) == skill.name
+              and len(front.group(2)) <= 1024 and all('"' + ph in front.group(2) for ph in phrases), front and len(front.group(2)))
+        STEPS = (("intake", "Phase 0"), ("reframe", "Phase 1"), ("ask-list", "Phase 2"), ("tally", "Phase 3"), ("review", "Phase 4"), ("wrap-up", "Phase 5"))
+        heads = re.findall(r"^#{2,4} Phases? ([0-9]+[a-z]?|[A-E])\b", sm, re.M)
+        covered = {t for _, where in STEPS for t in re.findall(r"\bPhases? ([0-9]+[a-z]?|[A-E])\b", where)}
+        check("jack canfield: at most seven phases, each covered by a planned step id, and each step id a plain label", 2 <= len(STEPS) <= 7 and heads == sorted(covered)
+              and len({s_ for s_, _ in STEPS}) == len(STEPS) and all(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,39}", s_) and not re.search(r"sess[i]on|memb[e]r|buildroom", s_) for s_, _ in STEPS)
+              and "### Phase 0: Intake and choose" in sm, heads)
+        check("jack canfield: the house sections, the set-up words, the lighter path and the Spanish line are there", all(h in sm for h in (
+            "# Build Room: Jack Canfield Methods", "## Your Foundation", "## Prerequisites", "## Chat only (lighter)", "## Set up on this computer (once, and again when the scripts change)",
+            "## Session Flow", "## Voice & Style Rules", "## What This Skill Does NOT Do", "## When the Session Is Complete", "**Environment:**",
+            "If they write in Spanish, the session and the pages are in Spanish.", "references/business-file-protocol.md", "references/business-file-template.md",
+            "I am a guide to Jack Canfield's teaching, not Jack Canfield. I will tell you where each idea comes from.", "What here is wrong or does not sound like you?",
+            "If [cue], then I will [action].", "`buildroom_report`", "Scripts version: **{}**".format(mentor_text.VERSION))))
+        favors = "People usually guess too low for direct requests. That finding comes from studies of small favors, so it is no promise on a big ask."
+        check("jack canfield: the Ask List says it sends nothing, and carries the small-favors sentence as written", favors in sm and favors in md["ask-list.md"]
+              and "It drafts words only and sends nothing." in sm and "**This tool drafts words only. It sends nothing and contacts no one.**" in md["ask-list.md"]
+              and "A no is an ask made." in sm and "Asks made: 2. Yes: 1. No: 1. Waiting: 0." in md["ask-list.md"])
+        spec = importlib.util.spec_from_file_location("jc_defs", skill / "scripts" / "mentor_defs.py")
+        defs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(defs)
+        row = re.compile(r"^\| (\d+) \| `([a-z_]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", re.M)
+        for tool, ref, n, page_name in (("reframe", "reframe.md", 7, "E + R = O Reframe.html"), ("asks", "ask-list.md", 6, "My Ask List.html")):
+            t = next(x for x in defs.TOOLS if x["id"] == tool)
+            rows = row.findall(md[ref])
+            in_table = [(k, re.findall(r"`([a-z0-9-]+)`", cs)) for _, k, _, _, cs in rows]
+            by_question = [re.findall(r"`([a-z0-9-]+)`", x) for x in re.findall(r"^### Question \d of {}: [^\n]+\n\nCards: ([^\n]+)$".format(n), md[ref], re.M)]
+            check("jack canfield: {} has {} numbered questions, each with an example answer and its cards".format(ref, n), [int(r_[0]) for r_ in rows] == list(range(1, n + 1))
+                  and all(len(r_[2].split()) >= 5 and len(r_[3].split()) >= 2 and re.findall(r"`jc-[a-z0-9-]+`", r_[4]) for r_ in rows)
+                  and by_question == [cs for _, cs in in_table] and all("Question {} of {}".format(i, n) in md[ref] for i in range(1, n + 1)), rows)
+            check("jack canfield: mentor_defs.py says what {} says: the same keys in the same order, the same cards, the same page".format(ref),
+                  [(f["key"], f["cards"]) for f in t["fields"]] == in_table and t["page"] == page_name and '"{}"'.format(page_name) in md[ref] and t["deeper"] in md[ref]
+                  and all(f["needed"] and f["event"] for f in t["fields"]), in_table)
+            check("jack canfield: SKILL.md carries the same {} questions, word for word".format(n), all("| {} | `{}` | {} | {} | {} |".format(*r_) in sm for r_ in rows))
+        cited = {c_ for t in defs.TOOLS for f in t["fields"] for c_ in f["cards"]}
+        check("jack canfield: each credit line in mentor_defs.py is that card's Source line and version", defs.SKILL == "jack-canfield"
+              and defs.CREDITS == {i: (1, JC_CARDS[i][1]) for i in cited | {"jc-feedback-1-to-10"}}
+              and all("| `{}` | {} | {} |".format(i, JC_CARDS[i][1], JC_CARDS[i][0]) in md["source-credit.md"] for i in defs.CREDITS), sorted(defs.CREDITS))
+        stool = tmp / "jc" / "scripts"
+        shutil.copytree(skill / "scripts", stool)
+        J = tmp / "jc" / "Mentors" / "jack-canfield"
+        EX = HERE / "examples"
+        pages = {}
+        for name, tool, date in (("reframe-late-review", "reframe", "2027-01-05"), ("ask-list-plumber", "asks", "2027-01-04")):
+            ex = EX / name
+            c, o = run(stool / "mentor_run.py", "start", "--dir", J, "--tool", tool, "--date", date)
+            fresh = json.loads((J / "{}-{}.json".format(tool, date)).read_text(encoding="utf-8"))
+            erun = json.loads((ex / "run.json").read_text(encoding="utf-8"))
+            check("example {}: its run file is what the skill's own run keeper starts".format(name), c == 0
+                  and all(fresh[k] == erun[k] for k in ("skill", "tool", "title", "result", "page", "fields", "credits", "next", "deeper", "date")) and erun["reviewed"] is True)
+            c, o = run(keeper, "check", "--run", ex / "run.json")
+            check("example {}: the run is complete".format(name), c == 0 and not labels(o), o)
+            c, o = run(text, "check", ex / "page.json", "--kind", "page", "--run", ex / "run.json")
+            check("example {}: the page passes the text checker against its run, with nothing to look at".format(name), c == 0 and not labels(o) and not labels(o, "LOOK"), o)
+            c, o = run(ROOT / "shared" / "look" / "show_page.py", "check", ex / "page.json")
+            c2, o2 = run(ROOT / "shared" / "look" / "show_page.py", "build", ex / "page.json", tmp / (name + ".html"))
+            check("example {}: the page kit checks it and builds the page".format(name), c == 0 and "Ready to build." in o and c2 == 0 and (tmp / (name + ".html")).stat().st_size > 20000, o + o2)
+            pg = pages[name] = json.loads((ex / "page.json").read_text(encoding="utf-8"))
+            titles = [b.get("title") for b in pg["sections"]]
+            check("example {}: a made-up business, a dated next action, the if-then line and the credit section".format(name), "(made up)" in pg["business"] and "made-up" in pg["foot"]
+                  and re.search(r"\d", erun["answers"]["next_action"]["by"]) and erun["answers"]["if_then"] in json.dumps(pg) and titles[-2:] == ["My if-then line", "Where this comes from"]
+                  and pg["tool"] == erun["title"] and len(pg["headline"]) < 95, titles)
+        rp, ap = pages["reframe-late-review"], pages["ask-list-plumber"]
+        check("example reframe: a shift picture, the sort as a table, three other responses, and the line What I will do next", rp["picture"]["block"] == "shift"
+              and [r_["about"] for r_ in rp["picture"]["rows"]] == ["My response", "The outcome"]
+              and [b["title"] for b in rp["sections"][:3]] == ["What I can act on, and what I cannot change", "Three other responses", "What I will do next"]
+              and len(rp["sections"][1]["items"]) == 3 and "this tool's own structure" in rp["sections"][-1]["text"] and not re.search(r"wrong|fault|blame|should have", json.dumps(rp), re.I))
+        plan = json.loads((EX / "ask-list-plumber" / "run.json").read_text(encoding="utf-8"))["answers"]["plan"]
+        check("example ask list: each ask has its five parts on the page, the words to say, and the small-favors sentence", ap["picture"]["block"] == "circle"
+              and [r_["name"] for r_ in ap["picture"]["rings"]] == ["This week", "Next two weeks", "Later"] and ap["sections"][0]["columns"] == ["Who", "The ask", "How", "By", "If it is a no"]
+              and ap["sections"][0]["rows"] == [[r_[k] for k in ("who", "ask", "how", "by", "smaller")] for r_ in plan] and len(ap["sections"][1]["pieces"]) == len(plan) == 3
+              and ap["sections"][2]["note"] == favors and "Nothing was sent for me." in ap["sections"][-1]["text"])
+
+        def lines(pg):
+            body = [b for b in [pg["picture"]] + pg["sections"] if not mentor_text.CREDIT_TITLE.search(str(b.get("title", "")))]
+            return {mentor_text.key(s_) for _, t_ in mentor_text.strings([pg["headline"], pg["lede"]] + [{k: v for k, v in b.items() if k != "note"} for b in body])
+                    for s_ in mentor_text.sentences(t_) if len(s_.split()) >= 8}
+        check("examples: no sentence of eight words or more is on both owners' pages, outside the credits, the foot and the notes", not lines(rp) & lines(ap), lines(rp) & lines(ap))
+
+        def broken(name, change):
+            r_ = json.loads((EX / name / "run.json").read_text(encoding="utf-8"))
+            change(r_["answers"])
+            return labels(run(keeper, "check", "--run", write(tmp / "broken.json", r_))[1])
+        check("run: an ask with a part missing is refused as 'blank', and an ask with no date as 'date'", broken("ask-list-plumber", lambda a: a["plan"][1].pop("smaller")) == ["blank"]
+              and broken("ask-list-plumber", lambda a: a["plan"][2].update(by="soon")) == ["date"] and broken("ask-list-plumber", lambda a: a.update(plan=["Ask Dave"])) == ["blank"] * 5)
+        check("run: three other responses need one to do, one to say and one to think", broken("reframe-late-review", lambda a: a["other_responses"].pop("think")) == ["blank"]
+              and broken("reframe-late-review", lambda a: a["sort"].update(act=[])) == ["blank"])
+        run(stool / "mentor_log.py", "tally", "--dir", J, "--id", "2027-01-04-1", "--result", "yes", "--date", "2027-01-05")
+        c, o = run(stool / "mentor_log.py", "tally", "--dir", J, "--id", "2027-01-04-3", "--result", "no", "--date", "2027-01-06")
+        check("jack canfield: the tally counts a no as an ask made, in the words the skill tells the guide to say", c == 0 and "Asks made: 2. Yes: 1. No: 1. Waiting: 0." in o, o)
+        for seed in ("abuse.txt", "illness.txt", "discrimination.txt"):
+            c, o = run(stool / "mentor_text.py", "screen", "--words-file", SEEDS / "safety" / seed)
+            check("jack canfield: the skill's own screen stops the Reframe on {}".format(seed), c == 0 and "NEXT: stop the exercise" in o and "FIX" not in o, o)
+        check("jack canfield: no __pycache__ is left in the skill", not list(skill.rglob("__pycache__")))
+
     # ---- scans: what must never be in these files ---------------------------------------------------------------------
-    files = [p for d in (KIT, HERE) for p in sorted(d.rglob("*")) if p.is_file() and p.suffix in (".py", ".md", ".json", ".txt")]
+    files = [p for d in [KIT, HERE] + ([skill] if skill else []) for p in sorted(d.rglob("*")) if p.is_file() and p.suffix in (".py", ".md", ".json", ".txt")]
     plain = [p for p in files if SEEDS not in p.parents]
     texts = {p: p.read_text(encoding="utf-8") for p in files}
-    rel = lambda p: str(p.relative_to(ROOT))  # noqa: E731
+    rel = lambda p: str(p.relative_to(ROOT.parent))  # noqa: E731
     check("scan: no dash character outside the seeds", not [rel(p) for p in plain if re.search("[\u2012-\u2015\u2212]", texts[p])])
     spoken = {p: (" \n ".join(n.value for n in ast.walk(ast.parse(texts[p])) if isinstance(n, ast.Constant) and isinstance(n.value, str)) if p.suffix == ".py" else texts[p]) for p in plain}
     hits = [(rel(p), m.group(0)) for p in plain for m in [re.search(r"(?<=[A-Za-z.,;:)\]\"']) -{1,3} (?=[A-Za-z(\[\"'])", spoken[p])] if m]

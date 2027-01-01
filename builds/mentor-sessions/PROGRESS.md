@@ -39,3 +39,43 @@
 13. The new files avoid the words the second brand rewords ("member" and the rest), and the checker spells them with character classes. The suite asserts it.
 
 **Deferred to later milestones, as planned.** `CARD_FILES` is empty until each tool is built. The tool-specific run rules named in PLAN.md section 9 (`FIX trial`, the picked task, the five parts of an ask) belong to the milestones that build those tools. `tests/mentors/fixtures/harv-source-index.json` is Milestone 4. `make_fixtures.py` should be run again whenever the research notes change.
+
+## 2027-01-01: Milestone 2, Jack Canfield Methods (staged)
+
+**Built.**
+
+- `buildroom/shared/mentors/cards/jack-canfield.md`: all 17 cards (15 solid, 2 transcript-only), each with attribution to the program and worksheet, a quality note, the paraphrase, what was left out, and the boundary between his teaching and the tool's own structure.
+- `builds/mentor-sessions/stage/skills/buildroom-jack-canfield/`: `SKILL.md`, `references/reframe.md`, `ask-list.md`, `source-credit.md`, `cards-reframe.md` (4 cards), `cards-asking.md` (5 cards), `scripts/mentor_defs.py`, plus the synced copies (four scripts, `mentor-rules.md`).
+- `sync_mentors.py`: the `CARD_FILES` rows for this skill.
+- `mentor_run.py`: a field may list `parts`; `check` then prints `FIX blank` for a missing part and `FIX date` for a `by` with no date. `credits` prints a shared Source line once.
+- `tests/mentors/examples/reframe-late-review/` and `examples/ask-list-plumber/` (each `run.json` and `page.json`, made-up businesses). Both run files were made by driving the staged skill's own `mentor_run.py start` and `save`.
+- `tests/mentors/run_tests.py`: 40 new checks (189 in all, about 11 seconds).
+
+**Verified.** Every acceptance check of Milestone 2 was run by hand and is asserted in the suite.
+
+- `sync_mentors.py --skills $STAGE`, then `--check --skills $STAGE`: exit 0.
+- `mentor_cards.py check shared/mentors/cards/jack-canfield.md --windows ...`: `17 card(s) read.`, no FIX. On the skill folder: 9 cards, no FIX, no unused card.
+- `mentor_text.py check --kind skill` on `SKILL.md` and each reference: no FIX.
+- Both examples: `mentor_run.py check` exit 0; `mentor_text.py check --kind page --run` exit 0 with nothing to look at; `show_page.py check` and `build` pass. Both pages were also opened at 390 and 1100 pixels wide with no sideways scroll (a hand check; the browser checks in the suite are Milestone 8).
+- `tests/mentors` 189/189. Quick trio: `sync-look.py --check` exit 0, `build-brand.py --check` no leaks, `tests/studio/run_tests.py --quick` passes.
+- By hand, not in the suite (the research notes are not committed): no card shares a run of ten or more words with the Jack Canfield research note. `quoted-windows.json` was rebuilt and is unchanged (65 hashes).
+
+**Decisions and deviations from PLAN.md (the plan's intent is kept in each).**
+
+1. The tool ids are `reframe` and `asks`, so the run files are `reframe-YYYY-MM-DD.json` and `asks-YYYY-MM-DD.json`, as section 2 of the plan names them.
+2. Answer shapes. `sort` is `{"act": [...], "cannot": [...]}`. `other_responses` is `{"do", "say", "think"}`, which is how the script holds the rule "one to do, one to say, one to think". `plan` is a list with one row for each ask: `{"who", "ask", "how", "by", "smaller"}`. `asks` (question 3) holds the full words for each ask; `plan[].ask` is the one-sentence ask. `next_action` is question 7 of the Reframe and, for the Ask List, is built in the review phase from the ask with the earliest day.
+3. An ask's id in the tally is the run's date and the row number (`2027-01-04-1`), so no word the person wrote goes into a command.
+4. Ask List figures. Before any ask is logged the page shows "Asks written" and "First ask", so it never opens on a row of zeros. The four counts of the plan (Asks made, Yes, No, Waiting) are shown once one ask is logged.
+5. The two small-favors sentences sit in the `note` of "What a no costs", not in its text: the checker and the Milestone 8 slop rule both leave block notes out, and the sentence is the same on every owner's page by design.
+6. On the Reframe page the event is the `intro` of the sort table (a picture's `intro` is not drawn by the page kit), and the `shift` picture is labeled "Then" and "Next".
+7. The question tables are in `SKILL.md` as well as in the two reference files, so the skill file alone carries every question, its example and the stop sentences. The suite asserts the rows are the same, word for word. S1 to S5 are in `SKILL.md` and in `reframe.md`.
+8. Both card files say "the pictures you hold in your mind" is one of his three responses, and that this tool works with behavior and thoughts only (no visualization, as `GOAL.md` rules).
+9. A disaster or a downturn as the event stops the exercise like any other harm (S1 and S4). The person may then ask for a purely business topic beside it, which starts a new run; the harm itself is never sorted or reframed.
+10. His Day 5 suggestion to tell a trusted friend is said once as his suggestion and is not stored: the tool contacts no one and the seven questions stay seven.
+11. The house heading is written `## Voice & Style Rules`, as the existing skills write it.
+12. The suite finds the skill by its name ending, in `skills/` or in the staging folder, so the same checks hold after Milestone 7 moves it. In a tree with neither (the second brand's output before Milestone 7) it prints one SKIP line.
+13. `show_page.py` and the three files the build writes are not in the staged skill; Milestone 7 adds them. The examples are built with `shared/look/show_page.py`.
+
+**Deferred.** Browser checks and screenshots in the suite, `transcript.json` for examples, and the traceability note are Milestone 8. Registration (guide phrases, `usage.STEPS`, finder rules, Spanish card text) is Milestone 7; the suite already holds the planned `STEPS` tuple against the phase headings. A Spanish worked example is planned for the Year Plan, not here.
+
+**For the owner's list (Milestone 9).** Two cards are `transcript-only` (`jc-three-responses`, `jc-before-after`): the idea is clear, the wording was read from automatic transcripts and not checked against the audio.

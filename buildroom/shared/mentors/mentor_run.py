@@ -9,6 +9,7 @@ Commands (DIR is the tool's folder, for example Mentors/brian-tracy):
   python3 mentor_run.py save --run FILE --answers-file A     A is JSON: field keys with answers, and any of
         "if_then" (one line), "next_action" ({"do", "by", "done_when"}), "active_goals" (a list), "assumed" (a list),
         "unresolved" (a list), "reviewed" (true once the person has read the draft and said yes)
+        A field the tool lists with "parts" takes an object, or a list of objects, that has every part.
   python3 mentor_run.py check --run FILE
   python3 mentor_run.py credits --run FILE
   python3 mentor_run.py list --dir DIR
@@ -73,6 +74,15 @@ def problems(run):
     for f in asked(run):
         if f.get("needed") and blank(ans.get(f["key"])):
             fix.append(("blank", "Add an answer; a concise answer is welcome.", f.get("label") or f["key"]))
+    for f in asked(run):  # an answer made of named parts (each ask: who, the ask, how, by, the smaller ask) needs every part
+        rows = ans.get(f["key"])
+        for n, row in enumerate([] if blank(rows) or not f.get("parts") else rows if isinstance(rows, list) else [rows], 1):
+            where = "{} {}".format(f.get("label") or f["key"], n)
+            for p in f["parts"]:
+                if not isinstance(row, dict) or blank(row.get(p)):
+                    fix.append(("blank", "This part is missing: {}. Ask for it; a concise answer is welcome.".format(p), where))
+            if "by" in f["parts"] and isinstance(row, dict) and not blank(row.get("by")) and not re.search(r"\d", str(row["by"])):
+                fix.append(("date", "This row needs a date. Ask which day.", where))
     later = set(run.get("later") or [])
     for f in run.get("fields") or []:
         if f not in asked(run) and blank(ans.get(f["key"])) and (f.get("label") or f["key"]) not in later:
@@ -113,8 +123,8 @@ def cmd_start(a):
     if path.exists():
         print("This run is already open; it was kept as it is: {}".format(path))
     else:
-        fields = [{"key": f["key"], "label": f["label"], "needed": bool(f.get("needed", True)), "event": bool(f.get("event", True)),
-                   "cards": list(f.get("cards", []))} for f in tool["fields"]]
+        fields = [dict({"key": f["key"], "label": f["label"], "needed": bool(f.get("needed", True)), "event": bool(f.get("event", True)),
+                        "cards": list(f.get("cards", []))}, **({"parts": list(f["parts"])} if f.get("parts") else {})) for f in tool["fields"]]
         cards = list(dict.fromkeys(c for f in fields for c in f["cards"]))
         run = {"version": 1, "skill": getattr(mentor_defs, "SKILL", ""), "tool": tool["id"], "title": tool["title"], "result": tool["result"], "page": tool["page"],
                "date": date.isoformat(), "year": plan_year(date), "pass": mode, "fields": fields,
@@ -159,8 +169,8 @@ def cmd_check(a):
 
 def cmd_credits(a):
     run = load(a.run)
-    for c in run.get("credits") or []:
-        print(c["source"])
+    for source in dict.fromkeys(c["source"] for c in run.get("credits") or []):  # two cards from one worksheet share a line
+        print(source)
     print("Card versions: " + ", ".join("{} v{}".format(c["id"], c["version"]) for c in run.get("credits") or []) + ".")
     print("NEXT: Put each Source line, word for word, under Where this comes from on the page.")
     return 0

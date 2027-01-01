@@ -1,0 +1,103 @@
+{
+ "tool": "E + R = O Reframe",
+ "business": "Cedar Ridge Heating and Air (made up)",
+ "language": "en",
+ "date": "2027-01-05",
+ "headline": "Thursday at 9, I call Mr. Delgado and apologize for the two late arrivals.",
+ "lede": "One two-star review, what I did about it then, and what I will do about it on Thursday.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "By",
+   "value": "Thursday 9:00",
+   "note": "January 7"
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "before": "Then",
+  "after": "Next",
+  "rows": [
+   {
+    "about": "My response",
+    "before": "I told my wife he was impossible to please. I did not call him or answer the review. I thought, people just want free work.",
+    "after": "Call Mr. Delgado and apologize for the two late arrivals, Thursday, January 7 at 9:00."
+   },
+   {
+    "about": "The outcome",
+    "before": "The review has sat there a week with no reply. Two customers brought it up on service calls.",
+    "after": "My reply posted under the review, a real conversation with Mr. Delgado, and every customer called before a crew runs late, starting this month."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "table",
+   "title": "What I can act on, and what I cannot change",
+   "intro": "The event: On December 29 Mr. Delgado left us a two-star review on Google. He wrote that we showed up late twice for his furnace install. It stung to read.",
+   "columns": [
+    "I can act on",
+    "I cannot change"
+   ],
+   "rows": [
+    [
+     "How we schedule the first job of the day",
+     "The review is posted and people have read it"
+    ],
+    [
+     "Calling ahead when a crew is running late",
+     "The crash on Route 9 that held the crew up on December 22"
+    ],
+    [
+     "My reply to the review",
+     "What Mr. Delgado decides to do with his review"
+    ],
+    [
+     "Calling Mr. Delgado myself",
+     ""
+    ]
+   ]
+  },
+  {
+   "block": "checklist",
+   "title": "Three other responses",
+   "items": [
+    {
+     "do": "Call Mr. Delgado, apologize for the two late arrivals, and ask what would make it right",
+     "note": "To say. My choice for Thursday."
+    },
+    {
+     "do": "Have the office text every customer 30 minutes before the crew arrives",
+     "note": "To do."
+    },
+    {
+     "do": "A late crew is mine to fix, and one review is one customer telling me about two mornings",
+     "note": "To think."
+    }
+   ]
+  },
+  {
+   "block": "moves",
+   "title": "What I will do next",
+   "moves": [
+    {
+     "do": "Call Mr. Delgado and apologize for the two late arrivals",
+     "why": "So Mr. Delgado hears it from me, and my reply is posted under the review",
+     "who": "Me",
+     "by": "Thursday, January 7 at 9:00"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "My if-then line",
+   "text": "If it is Thursday at 9 and I am at my desk, then I will call Mr. Delgado before I open email.\n\nDone when I have spoken to him or left a message, and my reply is posted under the review."
+  },
+  {
+   "block": "text",
+   "title": "Where this comes from",
+   "text": "- Jack Canfield, 10-Day Transformation, Day 5 activity page\n- Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinary Life Program, Module 3 video\n- Jack Canfield, 10-Day Transformation, Worksheet 1, Transform Your Excuses into Action\n\nThe sort into what I can act on and what I cannot change is this tool's own structure.\n\nThis page is a guide to Jack Canfield's teaching, written in my own words. It is not a quotation, and he did not write it."
+  }
+ ],
+ "foot": "A made-up business, used as a worked example. Next: Frog of the Day, to give Thursday's call its own hour. The idea is taught in full in Jack Canfield's 10-Day Transformation."
+}

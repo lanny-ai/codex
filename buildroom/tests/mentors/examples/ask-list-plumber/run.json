@@ -1,0 +1,157 @@
+{
+ "version": 1,
+ "skill": "jack-canfield",
+ "tool": "asks",
+ "title": "The Ask List",
+ "result": "Each ask written out, with a person, a day and a smaller ask",
+ "page": "My Ask List.html",
+ "date": "2027-01-04",
+ "year": 2027,
+ "pass": "full",
+ "fields": [
+  {
+   "key": "wants",
+   "label": "What I want and have not asked for",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-ask-exercise"
+   ]
+  },
+  {
+   "key": "who",
+   "label": "Who can say yes",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-how-to-ask"
+   ]
+  },
+  {
+   "key": "asks",
+   "label": "Each ask, written out",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-how-to-ask"
+   ]
+  },
+  {
+   "key": "guess",
+   "label": "My guess, out of 10",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-before-after"
+   ]
+  },
+  {
+   "key": "cost_of_no",
+   "label": "What a no costs",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-before-after",
+    "jc-next"
+   ]
+  },
+  {
+   "key": "plan",
+   "label": "The plan for each ask",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-ask-exercise",
+    "jc-feedback-1-to-10"
+   ],
+   "parts": [
+    "who",
+    "ask",
+    "how",
+    "by",
+    "smaller"
+   ]
+  }
+ ],
+ "later": [],
+ "credits": [
+  {
+   "id": "jc-ask-exercise",
+   "version": 1,
+   "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, Get clear on your asks"
+  },
+  {
+   "id": "jc-how-to-ask",
+   "version": 1,
+   "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, how to ask"
+  },
+  {
+   "id": "jc-before-after",
+   "version": 1,
+   "source": "Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinary Life Program, Module 5 video"
+  },
+  {
+   "id": "jc-next",
+   "version": 1,
+   "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, rejection"
+  },
+  {
+   "id": "jc-feedback-1-to-10",
+   "version": 1,
+   "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, the feedback question"
+  }
+ ],
+ "next": "Sales Conversations or Bring Them Back when the asks are to customers; otherwise the E + R = O Reframe",
+ "deeper": "Your Extraordinary Life Program",
+ "answers": {
+  "wants": [
+   "A referral partner at Harmon Supply, so their counter sends me the homeowners who ask for a plumber",
+   "A written Google review from the Hendersons for the repipe we finished in November",
+   "A better rate on my commercial auto policy, which renews February 1"
+  ],
+  "who": [
+   "Dave, the counter manager at Harmon Supply",
+   "Mrs. Henderson",
+   "Lori, my insurance agent"
+  ],
+  "asks": [
+   "Dave, when a homeowner asks your counter for a plumber, would you give them my card? I will leave 50 cards and check back every Friday. If now is not a good time, just say so.",
+   "Mrs. Henderson, would you write a few lines on Google about the repipe we finished in November? It takes about five minutes, and I can text you the link today. If you would rather not, that is fine.",
+   "Lori, my commercial auto policy renews February 1. Would you quote it with two other carriers by January 22 and call me with the best rate? If that cannot be done this month, tell me and I will plan around it."
+  ],
+  "guess": "Maybe 3 of 10.",
+  "cost_of_no": "Nothing. I do not have the referrals, the review or the better rate today either.",
+  "plan": [
+   {
+    "who": "Dave, the counter manager at Harmon Supply",
+    "ask": "Give my card to homeowners who ask the Harmon Supply counter for a plumber",
+    "how": "In person, at the counter",
+    "by": "Tuesday, January 5, 2027, in the morning",
+    "smaller": "Leave a stack of my cards on the counter"
+   },
+   {
+    "who": "Mrs. Henderson",
+    "ask": "Write a few lines on Google about the repipe we finished in November",
+    "how": "By phone, then I text the link",
+    "by": "Friday, January 15, 2027",
+    "smaller": "Let me use two sentences from her thank-you text on my website"
+   },
+   {
+    "who": "Lori, my insurance agent",
+    "ask": "Quote my commercial auto policy with two other carriers by January 22",
+    "how": "By phone",
+    "by": "Wednesday, January 6, 2027",
+    "smaller": "Tell me the one change to the policy that would lower the rate"
+   }
+  ],
+  "next_action": {
+   "do": "Ask Dave at Harmon Supply to give my card to homeowners who ask the counter for a plumber",
+   "by": "2027-01-05",
+   "done_when": "I have asked Dave and written down his answer, yes or no"
+  },
+  "if_then": "If it is Tuesday morning and I am at the counter at Harmon Supply, then I will ask Dave before I pay for my order."
+ },
+ "assumed": [],
+ "unresolved": [],
+ "reviewed": true
+}
