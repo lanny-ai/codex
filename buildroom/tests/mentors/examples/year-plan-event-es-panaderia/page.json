@@ -1,0 +1,79 @@
+{
+ "tool": "Mi Plan del Año 2027",
+ "business": "Panadería La Espiga (inventada)",
+ "language": "es",
+ "date": "2027-01-02",
+ "headline": "Voy a vender 120 panes al día a tres cafeterías del barrio antes del 30 de junio de 2027.",
+ "lede": "Mi propósito, primer borrador: Soy constante y generosa: enseño a mis dos ayudantes a hacer la masa madre sin prisa y regalo el pan del día anterior a la parroquia.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "Meta principal para",
+   "value": "30 de junio"
+  },
+  {
+   "label": "Primer paso",
+   "value": "martes 5 de enero"
+  },
+  {
+   "label": "Revisión semanal",
+   "value": "domingo a las 4"
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "before": "Lo que se interpone",
+  "after": "Mi primer paso",
+  "rows": [
+   {
+    "before": "Me da pena ofrecer mi pan y que me digan que no.",
+    "after": "El martes 5 de enero, antes de las 10: Llevar una canasta de muestra a la cafetería Nogal. Listo cuando: La dueña probó el pan y tengo su número de teléfono en mi libreta."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "text",
+   "title": "Mi frase si-entonces",
+   "text": "**Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal.**"
+  },
+  {
+   "block": "table",
+   "title": "Mi práctica diaria",
+   "columns": [
+    "Parte",
+    "En mis palabras"
+   ],
+   "rows": [
+    [
+     "Horas despejadas",
+     "De 5 a 7 de la mañana, mientras leuda la masa"
+    ],
+    [
+     "Revisión semanal",
+     "El domingo a las 4 de la tarde, después de cerrar"
+    ],
+    [
+     "Días libres",
+     "sábado y domingo (supuesto)"
+    ],
+    [
+     "Salió bien",
+     "Abrí los domingos desde agosto y el pan dulce se acaba antes de las 11."
+    ]
+   ],
+   "note": "Brian Tracy: la tarea importante más difícil primero, aquí en mis horas más despejadas. Jack Canfield: la revisión semanal, y un logro que ya tengo."
+  },
+  {
+   "block": "text",
+   "title": "Para terminar después: di \"terminar mi plan del año\"",
+   "text": "Tres cosas que haría distinto; El mundo como yo lo quisiera, la tercera pregunta del propósito; Lo que quiero en cada una de las siete áreas de la vida; Mis diez metas escritas; La meta de las diez que más cambia; Las metas activas ahora, tres como máximo; Lo que voy a necesitar aprender; De quién voy a necesitar ayuda; Todos los pasos, en orden; Los tres pasos que más importan; Los frascos de dinero con mi propia cifra de ingresos (opcional); Cinco acciones pequeñas hacia la meta principal; Mis días libres de la práctica diaria; Dos cosas más que salieron bien el año pasado."
+  },
+  {
+   "block": "text",
+   "title": "De dónde viene esto",
+   "text": "- Jack Canfield, 10-Day Transformation, Worksheet 2, Acknowledge Your Positive Past\n- Jack Canfield, Your Extraordinary Life Program, Module 1 workbook, What's your life purpose?\n- Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, the breakthrough goal\n- Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, and 10-Day Transformation, Worksheet 5, Decide What You Want\n- Brian Tracy, business seminar recording, planning sheet for the major goal\n- Brian Tracy, business seminar recording and One-Day MBA audio program\n- Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!\n- Brian Tracy, live talks (2024 to 2025), plan every day in advance\n- Jack Canfield, Your Extraordinary Life Program, Module 5 and Module 6 workbooks, Weekly Planning Power Hour\n\nMi propósito es un primer borrador hecho con dos de las tres preguntas de propósito de Jack Canfield. Mis horas más despejadas, los días libres y la frase si-entonces son estructura propia de esta herramienta, tomada de investigación publicada. No se le atribuyen a ningún mentor.\n\nLíneas en mis palabras: el titular, mi propósito, mi primer paso y cada respuesta de la tabla. Los títulos, las notas y los créditos son de la herramienta. Supuesto: Días libres de la práctica diaria: sábado y domingo."
+  }
+ ],
+ "foot": "Un negocio inventado, usado como ejemplo. Sigue: di \"registrar mi plan del año\" mañana."
+}

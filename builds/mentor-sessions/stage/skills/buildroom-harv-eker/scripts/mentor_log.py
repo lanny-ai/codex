@@ -19,6 +19,9 @@ Commands (DIR is the tool's folder, for example Mentors/year-plan):
   python3 mentor_log.py undo --dir DIR --practice P
   python3 mentor_log.py status --dir DIR [--practice P]
   python3 mentor_log.py week --dir DIR [--practice P] [--ending DATE]
+  python3 mentor_log.py review --dir DIR --practice P --date DATE --words-file F
+        The weekly review, one for each date. F is JSON: {"done": "what was done", "missed": "what was missed and why",
+        "change": "one change for next week"}. "missed" may be left out in a week with nothing missed.
   python3 mentor_log.py tally --dir DIR --id ID --result asked|yes|no|waiting --date DATE
         ID is the ask's run and row: 2027-01-04-1 is row 1 of asks-2027-01-04.json, and 2027-01-04-2-1 is row 1 of the second
         list made that day. The smaller ask of a row has its own id, the row's id with an s: 2027-01-04-1s.
@@ -44,12 +47,15 @@ TITLES = {"year-plan": "My Year Plan", "frog": "Frog of the Day", "habit": "30-D
 ES = {"Days done": "D\u00edas hechos", "Last 7 days": "\u00daltimos 7 d\u00edas", "Check-in log": "Registro diario", "Date": "Fecha",
       "What happened": "Qu\u00e9 pas\u00f3", "Note": "Nota", DONE: "hecho", NOT_DONE: "no hecho", REST: "descanso", "of": "de", "since": "desde",
       "One line a day. A missed day takes nothing away.": "Una l\u00ednea al d\u00eda. Un d\u00eda sin hacer no quita nada.",
+      "Weekly reviews": "Revisiones semanales", "What was done": "Qu\u00e9 se hizo", "What was missed, and why": "Qu\u00e9 falt\u00f3 y por qu\u00e9",
+      "One change for next week": "Un cambio para la pr\u00f3xima semana",
       "Tomorrow": "Ma\u00f1ana", "Days written down": "D\u00edas anotados", "declaration": "declaraci\u00f3n", "yes": "s\u00ed", "{} Check-ins": "Registro diario de {}",
       "{} done since {}.": "{} desde {}.", "The newest {} days are shown. The {} older days are in the log file on this computer.":
       "Se muestran los {} d\u00edas m\u00e1s recientes. Los {} d\u00edas anteriores est\u00e1n en el archivo del registro, en esta computadora."}
 GAP = 31           # a check-in further than this past the last entry is confirmed first, and no more than this many days are filled in
 BACKUP_AFTER = 7   # a check-in that fills in more days than this keeps a copy of the log first
 WORDS = ("note", "next", "amount", "declaration")
+REVIEW = ("done", "missed", "change")  # the weekly review
 WORDS_MAX = 300    # characters in each of them, so a log page can always be built
 PRACTICE = re.compile(r"[a-z0-9][a-z0-9-]{0,39}$")
 SHOWN = 200        # days on the log page
@@ -312,6 +318,36 @@ def cmd_week(a):
     return 0
 
 
+def cmd_review(a):
+    """The weekly review: what was done, what was missed and why, and one change for next week, in the person's words."""
+    path = log_path(a)
+    if not path or not path.exists():
+        return mt.usage("No log here yet.", "Run: python3 mentor_log.py init --dir {} --practice {} --start DATE".format(a.dir, a.practice))
+    log, d = load(path), day(a.date)
+    try:
+        w = json.loads(Path(a.words_file).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        w = None
+    if not isinstance(w, dict) or any(not isinstance(w.get(k, ""), str) for k in REVIEW):
+        raise ValueError('the words file must be there and hold JSON such as {"done": "...", "missed": "...", "change": "..."}')
+    new = {k: w[k].strip() for k in REVIEW if w.get(k, "").strip()}
+    if d > today() or d < day(log["start"]):
+        return fail("date", "{} is not a day in this log up to today, {}.".format(d.isoformat(), today().isoformat()), "Check the date, then run review again. Nothing was written down.")
+    if not new.get("done") or not new.get("change"):
+        return fail("blank", "A weekly review holds what was done and one change for next week. What was missed, and why, is there when something was.",
+                    "Ask for the part that is missing, then run review again. Nothing was written down.")
+    if any(len(v) > WORDS_MAX for v in new.values()):
+        return fail("long", "Keep each part to {} characters. One full line is enough.".format(WORDS_MAX), "Ask for a shorter line, then run it again. Nothing was written down.")
+    log.setdefault("reviews", {})[d.isoformat()] = new
+    save(path, log)
+    done = sum(1 for v in log["entries"].values() if v["status"] == DONE)
+    print("Weekly review written down for {}.".format(d.isoformat()))
+    if done:
+        print("Days done: {}.".format(done))
+    print("NEXT: Say the one change back in the person's own words, and ask on which day this week it starts. Say nothing about what the week should have been.")
+    return 0
+
+
 def cmd_tally(a):
     folder = Path(a.dir)
     path = folder / "log-asks.json"
@@ -376,6 +412,10 @@ def cmd_page(a):
             "picture": {"block": "bars", "bars": [{"name": t("Days done"), "value": len(done)},
                                                   dict({"name": t("Days written down"), "value": len(e) - rest}, **({"note": rest_note} if rest else {}))]},
             "sections": [table]}
+    reviews = log.get("reviews") if isinstance(log.get("reviews"), dict) else {}
+    if reviews:
+        page["sections"].append({"block": "table", "title": t("Weekly reviews"), "columns": [t("Date"), t("What was done"), t("What was missed, and why"), t("One change for next week")],
+                                 "rows": [[d] + [str(reviews[d].get(k, "")) for k in REVIEW] for d in sorted(reviews, reverse=True)]})
     Path(a.out).write_text(json.dumps(page, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print("Wrote {}.".format(a.out))
     print("NEXT: " + mt.tell("Make the page with: python3 mentor_run.py page --own {2} --page {0} --out \"{1}.html\"".format(a.out, page["tool"], path)))
@@ -389,15 +429,18 @@ def main(argv):
         return 0
     ap = mt.Quiet(prog="mentor_log.py", add_help=False)
     sub = ap.add_subparsers(dest="cmd")
-    for name in ("init", "checkin", "amend", "undo", "status", "week", "tally", "page-json"):
+    for name in ("init", "checkin", "amend", "undo", "status", "week", "review", "tally", "page-json"):
         p = sub.add_parser(name, add_help=False)
         p.add_argument("--dir", required=True)
         if name != "tally":
-            p.add_argument("--practice", required=name in ("init", "checkin", "amend", "undo"))
+            p.add_argument("--practice", required=name in ("init", "checkin", "amend", "undo", "review"))
         if name == "init":
             p.add_argument("--start", required=True)
             p.add_argument("--rest", default="")
             p.add_argument("--skips", type=int, default=2)
+        if name == "review":
+            p.add_argument("--date", required=True)
+            p.add_argument("--words-file", required=True)
         if name in ("checkin", "amend"):
             p.add_argument("--date", required=True)
             p.add_argument("--status", required=True, choices=("done", "missed"))
@@ -414,7 +457,7 @@ def main(argv):
             p.add_argument("--out", required=True)
             p.add_argument("--business", required=True)
             p.add_argument("--lang", choices=("en", "es"), default="en")
-    again = "Run: python3 mentor_log.py init, checkin, amend, undo, status, week, tally, page-json or version. Dates are written 2027-01-04."
+    again = "Run: python3 mentor_log.py init, checkin, amend, undo, status, week, review, tally, page-json or version. Dates are written 2027-01-04."
     try:
         a = ap.parse_args(argv)
         if not a.cmd:
@@ -422,7 +465,7 @@ def main(argv):
         if getattr(a, "practice", None) is not None and not PRACTICE.match(a.practice):
             raise ValueError("--practice is a short name in small letters, digits and hyphens, such as year-plan")
         run = {"init": cmd_init, "checkin": cmd_checkin, "amend": lambda x: cmd_checkin(x, True), "undo": cmd_undo, "status": cmd_status, "week": cmd_week,
-               "tally": cmd_tally, "page-json": cmd_page}[a.cmd]
+               "review": cmd_review, "tally": cmd_tally, "page-json": cmd_page}[a.cmd]
         return run(a)
     except Damaged as err:
         path = Path(str(err))

@@ -1,0 +1,236 @@
+{
+ "business": "Copper Comb Salon (made up)",
+ "tool": "year-plan",
+ "date": "2027-01-02",
+ "pass": "event",
+ "language": "en",
+ "reading": "clear",
+ "before_review": {
+  "purpose": "I listen, and I am honest with a nervous client about what will suit her before I pick up the scissors.",
+  "assumed": [
+   "Days off from the daily practice: Saturday and Sunday"
+  ]
+ },
+ "turns": [
+  {
+   "n": 1,
+   "key": "wins",
+   "question": "What is one thing that went right for you last year? A small one counts.",
+   "answer": "I raised my color prices in September and lost only two clients.",
+   "save": {
+    "wins": [
+     "I raised my color prices in September and lost only two clients."
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "key": "qualities",
+   "question": "Which two of your own qualities do you most enjoy expressing?",
+   "answer": "I listen, and I am honest about what will suit someone.",
+   "save": {
+    "qualities": "I listen, and I am honest about what will suit someone."
+   }
+  },
+  {
+   "n": 3,
+   "key": "expression",
+   "question": "How do you most enjoy using those two with other people?",
+   "answer": "Sitting a nervous client down and telling her the truth about her hair before I pick up the scissors.",
+   "save": {
+    "expression": "Sitting a nervous client down and telling her the truth about her hair before I pick up the scissors."
+   }
+  },
+  {
+   "n": 4,
+   "key": "breakthrough",
+   "question": "Which one goal, if you reached it, would move the most other things forward this year? Say it in one sentence that starts \"I will\", with how much and by when.",
+   "answer": "I will have a second stylist renting my empty chair for $900 a month by April 30, 2027.",
+   "save": {
+    "breakthrough": "I will have a second stylist renting my empty chair for $900 a month by April 30, 2027."
+   }
+  },
+  {
+   "n": 5,
+   "key": "obstacle",
+   "question": "What is the biggest thing standing between you and that goal, including the one inside you?",
+   "answer": "I am afraid a second stylist will walk off with my clients, so I keep putting off the ad.",
+   "save": {
+    "obstacle": "I am afraid a second stylist will walk off with my clients, so I keep putting off the ad."
+   }
+  },
+  {
+   "n": 6,
+   "key": "next_action.do",
+   "question": "What is the first step?",
+   "answer": "Write the chair rental ad and post it in the two beauty school groups.",
+   "save": {
+    "next_action": {
+     "do": "Write the chair rental ad and post it in the two beauty school groups"
+    }
+   }
+  },
+  {
+   "n": 7,
+   "key": "next_action.by",
+   "question": "Which day this week will you do it?",
+   "answer": "Tuesday, January 5 at 8:15.",
+   "save": {
+    "next_action": {
+     "do": "Write the chair rental ad and post it in the two beauty school groups",
+     "by": "Tuesday, January 5 at 8:15"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "key": "next_action.done_when",
+   "question": "How will you know it is done?",
+   "answer": "The ad is up in both groups and I have a screenshot of each.",
+   "save": {
+    "next_action": {
+     "do": "Write the chair rental ad and post it in the two beauty school groups",
+     "by": "Tuesday, January 5 at 8:15",
+     "done_when": "The ad is up in both groups and I have a screenshot of each."
+    }
+   }
+  },
+  {
+   "n": 9,
+   "key": "if_then",
+   "question": "Here is an if-then line built from your words. Will you type it once, changing anything you like?",
+   "answer": "If it is Tuesday at 8:15 and the shop is still empty, then I will sit in my own chair and write the ad before my first client walks in.",
+   "save": {
+    "if_then": "If it is Tuesday at 8:15 and the shop is still empty, then I will sit in my own chair and write the ad before my first client walks in."
+   }
+  },
+  {
+   "n": 10,
+   "key": "best_hours",
+   "question": "When in the day is your head clearest?",
+   "answer": "8:00 to 9:30, before my first client.",
+   "save": {
+    "best_hours": "8:00 to 9:30, before my first client"
+   }
+  },
+  {
+   "n": 11,
+   "key": "review_slot",
+   "question": "Which day and time will you look back at the week?",
+   "answer": "Sunday at 6 in the evening, with my appointment book.",
+   "save": {
+    "review_slot": "Sunday at 6 in the evening, with my appointment book"
+   }
+  },
+  {
+   "n": 12,
+   "key": "reviewed",
+   "question": "Here is your page in words. What is wrong or does not sound like you? If nothing is, say yes.",
+   "answer": "Yes.",
+   "save": {
+    "reviewed": true
+   }
+  }
+ ],
+ "finish": {
+  "date": "2027-01-09",
+  "saves": [
+   {
+    "wins": [
+     "I raised my color prices in September and lost only two clients.",
+     "I paid off the dryer chairs in June.",
+     "I took two full weeks off in August and the shop was fine."
+    ]
+   },
+   {
+    "lessons": [
+     "Take a deposit for every color correction.",
+     "Stop booking a cut in the last half hour of the day.",
+     "Order color once a month, not every week."
+    ]
+   },
+   {
+    "ideal": "Every woman who sits in a chair hears the truth about her hair and leaves feeling like herself."
+   },
+   {
+    "purpose": "I listen and I am honest with a nervous client about what will suit her, so she hears the truth about her hair and leaves feeling like herself."
+   },
+   {
+    "areas": {
+     "Financial": "$5,500 a month take-home",
+     "Career and Business": "A second stylist in the empty chair",
+     "Free Time": "Mondays closed",
+     "Health": "Swim two mornings a week"
+    },
+    "skipped": [
+     "areas.Relationships",
+     "areas.Personal Life",
+     "areas.Making a Difference"
+    ]
+   },
+   {
+    "ten_goals": [
+     "I have a second stylist renting my empty chair for $900 a month by April 30, 2027.",
+     "I take home $5,500 a month by September 30, 2027.",
+     "I close the shop on Mondays from February 1, 2027.",
+     "I swim two mornings a week from January 11, 2027.",
+     "I teach one free color class for beauty school students by May 15, 2027.",
+     "I have a written chair rental agreement, read by a lawyer, by March 1, 2027.",
+     "I post two before and after photos a week from January 18, 2027.",
+     "I have three months of rent in the shop savings account by December 15, 2027.",
+     "I take my mother to the coast for a week by August 31, 2027.",
+     "I book every color client for her next visit before she leaves, from January 12, 2027."
+    ]
+   },
+   {
+    "lead_goal": "I have a second stylist renting my empty chair for $900 a month by April 30, 2027."
+   },
+   {
+    "active_goals": [
+     "I have a second stylist renting my empty chair for $900 a month by April 30, 2027.",
+     "I close the shop on Mondays from February 1, 2027."
+    ]
+   },
+   {
+    "skills": "How a chair rental agreement works. How to interview a stylist."
+   },
+   {
+    "people": "My lawyer. Dee at the beauty school front desk."
+   },
+   {
+    "steps": [
+     "Write the chair rental ad and post it in the two beauty school groups",
+     "Ask my lawyer for a chair rental agreement",
+     "Meet each stylist who answers for coffee",
+     "Have the best two work a Saturday beside me",
+     "Sign the agreement and hand over a key"
+    ]
+   },
+   {
+    "top_steps": [
+     "Write the chair rental ad and post it in the two beauty school groups",
+     "Ask my lawyer for a chair rental agreement",
+     "Have the best two work a Saturday beside me"
+    ]
+   },
+   {
+    "skipped": [
+     "jars_income"
+    ]
+   },
+   {
+    "five_actions": [
+     "Take a photo of the empty chair",
+     "Write down what the chair costs me each month",
+     "Text Dee at the beauty school",
+     "Draft the ad",
+     "Put Tuesday at 8:15 in my appointment book"
+    ]
+   },
+   {
+    "rest_days": "Sunday and Monday",
+    "assumed": []
+   }
+  ]
+ }
+}

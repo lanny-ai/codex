@@ -1,0 +1,79 @@
+{
+ "tool": "My Year Plan 2027",
+ "business": "Copper Comb Salon (made up)",
+ "language": "en",
+ "date": "2027-01-02",
+ "headline": "I will have a second stylist renting my empty chair for $900 a month by April 30, 2027.",
+ "lede": "My purpose, first draft: I listen, and I am honest with a nervous client about what will suit her before I pick up the scissors.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "Lead goal by",
+   "value": "April 30"
+  },
+  {
+   "label": "First step",
+   "value": "Tuesday, January 5"
+  },
+  {
+   "label": "Weekly review",
+   "value": "Sunday at 6"
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "before": "What stands in the way",
+  "after": "My first step",
+  "rows": [
+   {
+    "before": "I am afraid a second stylist will walk off with my clients, so I keep putting off the ad.",
+    "after": "Tuesday, January 5 at 8:15: Write the chair rental ad and post it in the two beauty school groups. Done when: The ad is up in both groups and I have a screenshot of each."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "text",
+   "title": "My if-then line",
+   "text": "**If it is Tuesday at 8:15 and the shop is still empty, then I will sit in my own chair and write the ad before my first client walks in.**"
+  },
+  {
+   "block": "table",
+   "title": "My daily practice",
+   "columns": [
+    "Part",
+    "In my words"
+   ],
+   "rows": [
+    [
+     "Clearest hours",
+     "8:00 to 9:30, before my first client"
+    ],
+    [
+     "Weekly review",
+     "Sunday at 6 in the evening, with my appointment book"
+    ],
+    [
+     "Days off",
+     "Saturday and Sunday (assumed)"
+    ],
+    [
+     "Went right",
+     "I raised my color prices in September and lost only two clients."
+    ]
+   ],
+   "note": "Brian Tracy: the hardest important task first, here in my own clearest hours. Jack Canfield: the weekly review, and a win I already have."
+  },
+  {
+   "block": "text",
+   "title": "To finish later: say \"finish my year plan\"",
+   "text": "Three things I would do differently; The world as I would have it, the third purpose question; What I want in each of the seven areas of life; My ten written goals; The one goal of the ten that changes the most; The goals that are active now, three at most; What I will need to learn; Whose help I will need; Every step, in order; The three steps that matter most; The money jars from my own income figure (optional); Five small actions toward the lead goal; My days off from the daily practice; Two more things that went right last year."
+  },
+  {
+   "block": "text",
+   "title": "Where this comes from",
+   "text": "- Jack Canfield, 10-Day Transformation, Worksheet 2, Acknowledge Your Positive Past\n- Jack Canfield, Your Extraordinary Life Program, Module 1 workbook, What's your life purpose?\n- Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, the breakthrough goal\n- Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, and 10-Day Transformation, Worksheet 5, Decide What You Want\n- Brian Tracy, business seminar recording, planning sheet for the major goal\n- Brian Tracy, business seminar recording and One-Day MBA audio program\n- Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!\n- Brian Tracy, live talks (2024 to 2025), plan every day in advance\n- Jack Canfield, Your Extraordinary Life Program, Module 5 and Module 6 workbooks, Weekly Planning Power Hour\n\nMy purpose is a first draft from two of Jack Canfield's three purpose questions. My own clearest hours, the days off and the if-then line are this tool's own structure, from published research. No mentor is credited for them.\n\nLines in my words: the headline, my purpose, my first step and every answer in the table. The headings, notes and credits are the tool's. Assumed: Days off from the daily practice: Saturday and Sunday."
+  }
+ ],
+ "foot": "A made-up business, used as a worked example. Next: say \"check in on my year plan\" tomorrow."
+}

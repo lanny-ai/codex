@@ -130,7 +130,7 @@ Row labels in a table are one or two words ("Heard", "Saw", "Trigger", "Audience
 | `workshop` | `shift`, "My topic" and "What the session leads to": one row, the topic, then the offer with its price and when it is made | `table` "The session", columns "Part" and "In my words": Audience, Length, Room, Tests. `text` "My two enrolling questions". |
 | `leadership` | `shift`, "What I was blaming" and "What I decided": one row, `accountability_gap` and `pending_decision` | `text` "The one result I am leading toward". `text` "My next talk": the main point, the messages in order, one on each line, and how they will get attention. |
 | `weekly` | `shift`, "What I missed, and what led to it" and "My one commitment for next week": one row. When nothing was missed, the labels are "What I kept" and "My one commitment for next week". | `table` "This week's scorecard", columns "Part" and "In my words": Income, Deposits, Declaration, Kept. A miss is written as missing, never as a failure. |
-| `habit` | `shift`, "My daily practice" and "My minimum version, for a hard day": one row | `table` "My 30-day plan", columns "Part" and "In my words": Trigger, Amount, Day 1. Lede: "My declaration:" and their sentence, when they chose one. Figures: "Day 1", and "Days done" as the check-in script printed it. |
+| `habit` | `shift`, "My daily practice" and "My minimum version, for a hard day": one row | `table` "My 30-day plan", columns "Part" and "In my words": Trigger, Amount, Day 1. Lede: "My declaration:" and their sentence, when they chose one. Figures: "Day 1" only. The plan page is made on day one and shows no count of days: the days done are on the log page. |
 
 Every line on the page is theirs. The text checker refuses a dollar amount, a percentage or a count that is not in their answers (`FIX number`). On the jars page, the amounts the script saved in the run and his guideline percentages pass as well, in the part of the page that shows the jars. A line that could be on anyone's page is refused (`FIX generic`), and a section that is mostly not their words is pointed out (`LOOK generic`): rebuild it from their answers. The checks read for patterns and have known gaps. Your own review of the draft comes first.
 
@@ -141,9 +141,10 @@ The habit lesson (`references/cards-habit.md`) has a first sitting and then one 
 ### The first day
 
 1. Ask the eleven questions of the lesson, and record your reading.
-2. Show the plan in words: the practice, the declaration if they chose one, the amount, the trigger, day 1, the minimum version, the next action and the if-then line. Correct it with the person. It is theirs to copy today.
-3. Do not save the yes yet. The run stays open while the 30 days run, and it is completed at the end, after the person has read the whole log.
-4. Ask which days are days off, and start the log:
+2. Show the plan in words: the practice, the declaration if they chose one, the amount, the trigger, day 1, the minimum version, the next action and the if-then line. Correct it with the person.
+3. Review the draft and record the review. Ask: "What here is wrong or does not sound like you?" Then ask for the yes, and save it on its own. The yes is to the plan, and it is given on day one.
+4. Make the plan page the same day, "30-day wealth habit plan and check-in log.html", from the run. It shows the plan and no count of days: the days are on the log page. Its credit section ends: "Every day I write down goes on the page 30-Day Wealth Habit Check-ins."
+5. Ask which days are days off, and start the log:
 
 ```
 python3 <skill>/scripts/mentor_log.py init --dir Mentors/harv-eker --practice habit --start YYYY-MM-DD --rest sun
@@ -181,10 +182,9 @@ A log page has no run behind it, so it names the log in place of the run.
 
 On day 30, or on the day the person says they are finishing (never press them to go on), show them the whole log, and say the days done as `mentor_log.py status` prints them. Then:
 
-1. Read the answers again and record your reading. Write the draft: the plan, with the days done beside it. Review it and record the review.
-2. Ask: "What here is wrong or does not sound like you?" Then ask for the yes, and save it on its own.
-3. Make the two pages: the plan, "30-day wealth habit plan and check-in log.html", from the run, and the log page as above. The plan's credit section ends: "Every day I wrote down is on the page 30-Day Wealth Habit Check-ins."
-4. Offer the next lesson, the Weekly wealth review, and name the course once.
+1. Make the log page as above. It is the record of the 30 days, and it is separate from the plan page made on day one.
+2. Ask for no second yes. The plan was agreed on day one, and the log is the person's own record, line by line. If the plan itself has changed, save the new answer to the run, which clears the yes, and review, show and make the plan page again.
+3. Offer the next lesson, the Weekly wealth review, and name the course once.
 
 Say nothing about what the 30 days did. The person has the log and can read it.
 

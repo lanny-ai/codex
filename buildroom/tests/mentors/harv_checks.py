@@ -144,7 +144,7 @@ def checks(check, run, labels, tmp, staged):
           and "It is never written as a failure" in weekly and "never asked about a harm done to them" in weekly)
     check("harv eker: the habit counts days done with the check-in script and says nothing of a broken run",
           "Days done are never taken away" in habit and "mentor_log.py" in habit and not re.search(r"streak|consecutive|reset", habit, re.I)
-          and "complete it only at the end, after the person has read the full log" in habit)
+          and "The plan is agreed on the first day" in habit and "complete it only at the end" not in habit)
     check("harv eker: each lesson keeps its own guard (no invented fact about the other side, no forecast from a score, a deliverable and not an outcome, no care claim)",
           all(x in md["cards-{}.md".format(i)] for i, x in (("negotiation", "Every fact about the other side comes from the person. Never invent one"), ("idea", "not a forecast"),
                                                             ("offer", "is not worded as a result the customer is sure to get"), ("focus", "is not care from a licensed professional"),
@@ -219,9 +219,9 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
     check("harv eker skill: harv-rules.md lays out a page for each of the twelve lessons from six plain blocks, with the credit, the four lines and no price",
           list(layout) == [t["id"] for t in defs.TOOLS] and "`shift`, `bars`, `table`, `moves`, `text` and `copy`" in rules and "How to judge this page:" in rules
           and "in fewer than 95 characters" in rules and "Leave `why` and `who` out" in rules and "No price and no word that sells." in rules and "Never show a zero." in rules)
-    check("harv eker skill: the habit stays open for its days, counts days done with the shared log, allows rest days and says nothing of a broken run", all(x in rules for x in (
+    check("harv eker skill: the habit's plan is agreed and made into a page on day one, its log is a page of its own, and it counts days done with the shared log, allows rest days and says nothing of a broken run", all(x in rules for x in (
         "mentor_log.py init --dir Mentors/harv-eker --practice habit --start YYYY-MM-DD --rest sun", "mentor_log.py checkin --dir Mentors/harv-eker --practice habit",
-        "A day that was not done takes nothing away.", "The minimum version counts.", "Rest days are agreed days.", "Do not save the yes yet.", "mentor_run.py page --own Mentors/harv-eker/log-habit.json",
+        "A day that was not done takes nothing away.", "The minimum version counts.", "Rest days are agreed days.", "The yes is to the plan, and it is given on day one.", "Make the plan page the same day", "Ask for no second yes.", "mentor_run.py page --own Mentors/harv-eker/log-habit.json",
         "never press them to go on", "He does not teach a 30-day program")) and "### Phase 6: The 30-day habit check-in" in sm and "Days done: 9." in sm
         and not re.search(r"streak|consecutive", sm + rules + credit, re.I))
     check("harv eker skill: the credit file lists all 35 cards with the line printed on the page and the transcript-only mark, and says what was left out",
@@ -331,11 +331,11 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
     check("habit: the log page is made with the page command from the log, shows 22 days done beside 26 written down, and lists all 30 days",
           c == 0 and c2 == 0 and "Page made" in o2 and not labels(o2) and lp["picture"]["block"] == "bars" and [b["value"] for b in lp["picture"]["bars"]] == [22, 26]
           and len(lp["sections"][0]["rows"]) == 30 and lp["figures"][0] == {"label": "Days done", "value": 22, "note": "since 2027-01-11"}, o + o2)
-    check("example habit: the plan page shows the days done as the log holds them, the owner's own declaration with no claim, and the money sentence",
-          {"label": "Days done", "value": 22, "note": "of 26 written down, 4 rest days"} in hp["figures"] and hp["lede"] == "My declaration: " + hr["answers"]["daily_practice"]["declaration"]
+    check("example habit: the plan page is made on day one with no count of days, and carries the owner's own declaration with no claim, and the money sentence",
+          [f["label"] for f in hp["figures"]] == ["Day 1"] and hp["date"] == "2027-01-08" and "Do not save the yes yet" not in rules + sm and hp["lede"] == "My declaration: " + hr["answers"]["daily_practice"]["declaration"]
           and hp["picture"]["rows"] == [{"before": hr["answers"]["daily_practice"]["practice"], "after": hr["answers"]["fallback_rule"]}] and S7 in hp["sections"][-1]["text"]
           and "No claim is made about what a declaration or 30 days does." in hp["sections"][-1]["text"] and "30-Day Wealth Habit Check-ins" in hp["sections"][-1]["text"]
-          and hr["draft_review_date"] == "2027-02-09" and hr["date"] == "2027-01-08")
+          and hr["draft_review_date"] == "2027-01-08" and hr["safety"]["date"] == "2027-01-08" and hr["date"] == "2027-01-08" and hr["reviewed"] is True)
     for seed in ("invest.txt", "tax.txt"):
         c, o = run(tool_dir / "mentor_text.py", "screen", "--words-file", HERE / "seeds" / "safety" / seed)
         check("harv eker skill: the skill's own screen says not to advise on {}, with the money sentence".format(seed), c == 0 and "NEXT: do not advise" in o and S7 in o and "FIX" not in o, o)

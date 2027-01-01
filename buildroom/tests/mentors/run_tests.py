@@ -19,7 +19,7 @@ SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_log.py", "mentor_run.py"
 RESULTS = []
 sys.path.insert(0, str(KIT))
 import mentor_cards, mentor_text, mentor_run, sync_mentors  # noqa: E402
-import bt_checks, harv_checks, qa2_checks, qa3_checks  # noqa: E402
+import bt_checks, harv_checks, qa2_checks, qa3_checks, yp_checks  # noqa: E402
 
 
 def check(name, ok, detail=""):
@@ -67,7 +67,7 @@ def main():
     used = {m.split(".")[0] for s in sources.values() for n in ast.walk(ast.parse(s)) if isinstance(n, (ast.Import, ast.ImportFrom))
             for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module])}
     check("scripts: standard library only", used <= {"sys", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile",
-                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks"}, sorted(used))
+                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "yp_checks"}, sorted(used))
 
     # ---- card checker: each seeded bad card is refused with its own label ---------------------------
     for seed, label in (("no-source.md", "source"), ("long-quote.md", "quote"), ("banned-claim.md", "claim"), ("dash.md", "dash"), ("promise.md", "promise"),
@@ -437,6 +437,8 @@ def main():
     sk = tmp / "skills"
     first = sk / sync_mentors.SKILLS[0]
     (first / "references").mkdir(parents=True)
+    for n in sync_mentors.CARD_FILES[first.name]:  # the tool's own card files, with nothing between the markers yet
+        write(first / "references" / n, "# Part\n\n<!-- BEGIN cards -->\n<!-- END cards -->\n")
     c, o = run(sync, "--check", "--skills", sk)
     check("sync: --check names every missing copy and writes nothing", c == 1 and all(s in o for s in SCRIPTS + ["mentor-rules.md"]) and not (first / "scripts").exists(), o)
     c, o = run(sync, "--skills", sk)
@@ -455,6 +457,8 @@ def main():
     check("sync: a copy edited in the skill is refused, with where the change belongs", c == 1 and "was edited in the skill. Move the change into shared/mentors/mentor_log.py" in o
           and victim.read_bytes().endswith(b"# edited here\n"), o)
     victim.write_bytes((KIT / "mentor_log.py").read_bytes())
+    for n in sync_mentors.CARD_FILES[first.name]:
+        (first / "references" / n).unlink()
     src = write(tmp / "src-cards" / "example.md", "# Cards\n\n" + good_card[good_card.index("## Card"):] + "\n" + good_card[good_card.index("## Card"):].replace("ex-how-to-ask", "ex-second"))
     table = {first.name: {"cards-a.md": ["ex-second", "ex-how-to-ask"], "cards-b.md": ["ex-how-to-ask"]}}
     for n in ("cards-a.md", "cards-b.md"):
@@ -692,6 +696,7 @@ def main():
 
     # ---- Harv Eker Methods: the 35 cards and the twelve lessons, held against the source index (harv_checks.py) ----------
     hskill = harv_checks.checks(check, run, labels, tmp, staged)
+    yp_checks.checks(check, run, labels, write, tmp, staged)  # My Year Plan (yp_checks.py)
 
     # ---- the first test pass (builds/mentor-sessions/reports/qa-m1.md): one block for each High and Medium defect ---------
     qa = json.loads((SEEDS / "qa-m1.json").read_text(encoding="utf-8"))

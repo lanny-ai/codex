@@ -340,3 +340,49 @@ Read the last three rows before the first nine. The patterns were changed to mee
 - The nine lessons without a saved example were each driven once in scratch from the example answers in their lesson file, with the layout in `harv-rules.md`: all nine runs completed and all nine pages built with no FIX and no LOOK. The jars and negotiation pages were opened in a browser at 1280 and 390 pixels and read.
 
 **Deferred.** `show_page.py` and the page guide, protocol and template reach the staged skill at Milestone 7, as planned. The nine scratch pages are not saved as examples (the plan asks for three).
+
+## 2027-01-01: Milestone 6, My Year Plan (staged), and the Harv habit plan page on day one
+
+**Job.** Milestone 6 from PLAN.md: the skill `buildroom-year-plan`, staged in `builds/mentor-sessions/stage/skills/`. Also one change to the staged Harv skill, decided by the contractor: the 30-day habit gives its plan page on day one.
+
+**Built.**
+- `stage/skills/buildroom-year-plan/`: `SKILL.md` (seven phases: intake with the year and the pass, where I am now and purpose, what I want and ten goals, the plan and the jars, the practice with the review and the yes, the page, coming back), `scripts/mentor_defs.py` (one tool, 22 saved answers, plan file `plan-<year>.json`), and the synced kit scripts and rules.
+- References: `year-plan.md` (the full pass, 27 rows, question by question, the page layout), `event-pass.md` (the short pass, complete in itself, with the twelve turns in Spanish), `check-in.md` (the daily check-in, the weekly review, "finish my year plan"), `source-credit.md` (19 cards, what is this tool's own with the research behind it, what was left out), and five card files holding 19 copied cards (8 Jack Canfield, 8 Brian Tracy, 3 T. Harv Eker). No new teaching was written.
+- Three worked examples in `buildroom/tests/mentors/examples/`, all made up and all driven through the skill's own scripts: `year-plan-full-remodeler` (full pass with jars, plus `checkins.json`), `year-plan-event-salon` (short pass, plus the answers that finish it later), `year-plan-event-es-panaderia` (short pass in Spanish). Each holds `transcript.json` (every question, answer and save), `run.json` and `page.json`. `python3 tests/mentors/yp_checks.py --write <skill>` re-drives the transcripts and rewrites the runs.
+- `tests/mentors/yp_checks.py`: 44 checks, called from `run_tests.py`.
+
+**The honest lengths.**
+- The short pass is twelve turns for the person: eleven single questions (one win, two qualities, how they use them, the breakthrough goal, what stands in the way, the first step, its day, done when, the if-then line, clearest hours, the weekly review slot), then the read-back with the yes. A change in the read-back is one more turn. SKILL.md and `event-pass.md` say exactly that.
+- Left for later, and listed by name on the short page (14 labels): two more wins, what to do differently, the third purpose question, the seven areas, the ten goals, the lead goal among them, the active goals, what to learn, whose help, every step, the top three steps, the jars, five actions, the days off. The purpose sentence is built from answers 2 and 3 and shown as a first draft. Saturday and Sunday are saved as assumed days off and shown with the word.
+- The full pass is 27 rows (24 when the jars are skipped, 26 when the figure is after tax), 30 to 40 minutes. The plan said 21 questions and about 25 minutes; splitting every compound question into single ones gave 27, and the skill says the real length.
+
+**The page.** The lead goal is the headline and the purpose sentence is the lede, both in the person's words. Then a `shift` picture (what stands in the way, my first step), and tables for each part with a one-line note saying whose teaching it is. The credit section prints each used card's Source line, one sentence on what is this tool's own structure, and a line starting "Lines in my words:". Rendered with headless Chrome and read at 390 and 1280 pixels and as a printed PDF: the full page is 2 sheets, each short-pass page is 1 sheet. Fixes made after looking: the jars went from bars to one compact line of amounts, the list of what is left went from a table to one paragraph, notes and the footer were cut, row labels shortened, so the full page fits two sheets and the short page fits one.
+
+**Changes to files this milestone did not create.**
+1. `shared/mentors/mentor_run.py`: `start --year` (this year or the next) and the plan file named by year; `year --date`; `finish --run` (a short-pass plan becomes the full pass, answers kept, yes cleared, what is left printed); `credits` prints only the cards of questions asked and answered; `list` marks a short-pass plan; the Spanish labels of what is left (`later_es`); rules for the Year Plan answers (`FIX tense`, `count`, `lead`, `active`, `purpose`, `jars`, `first`, `top`, and a dated breakthrough goal and review slot).
+2. `shared/mentors/mentor_text.py`: credits are owed only for cards of questions asked and answered (`due_credits`); Year Plan page rules (`FIX year`, `lead`, `purpose`, `ours`, `own-words`, `later`, `money`); the seven area names, the word percent beside jars, and assumed items count as the run's own labels; the section that lists what is left is not counted as generic lines; `martes` is no longer read as the month of March.
+3. `shared/mentors/mentor_log.py`: new command `review` (the weekly review: done, missed, one change), and the log page shows the weekly reviews when there are any. Other commands are unchanged.
+4. `shared/mentors/sync_mentors.py`: the Year Plan's five card files in `CARD_FILES`. The kit was re-synced into the four staged skills.
+5. `tests/mentors/run_tests.py`: the sync test now makes the first tool's card files before syncing (the first tool in the list has card files now); the hook and import for `yp_checks`.
+6. Harv habit, plan page on day one: `buildroom-harv-eker/SKILL.md` (the paragraph before Phase 6, Phase 6 first day and log page, the completion text), `references/harv-rules.md` (first day: review, yes and plan page on day one; the end: log page only, no second yes; the habit layout row has no "Days done" figure), `references/cards-habit.md` (the steps sentence), the example `harv-habit-bakery` (reading, draft review and yes dated 2027-01-08; page dated day one with the "Day 1" figure only), and four assertions in `harv_checks.py` that had required the old behavior.
+
+**Deviations from the plan, and why.**
+1. The short pass does not ask for three more goals or five actions, as the plan's event table did. Twelve single questions could not carry them, so the twelve most important were kept and the others are listed to finish later.
+2. Credits follow use: a plan with the jars skipped, and every short-pass page, does not name T. Harv Eker in the credits. The full example credits all three. The short page names his jars in the list to finish later.
+3. The optional note to another person moved from the sitting to an offer inside the weekly review. The tool sends nothing.
+4. The weekly review is saved in the check-in log (`mentor_log.py review`), not in a run.
+5. The full example prints `LOOK long` (over 900 words). It is two printed sheets, which was checked by printing. The note was left in place as a true reminder.
+6. Pages use only `shift`, `table` and `text`, for the reason found in the earlier test passes.
+
+**Verified.**
+- `tests/mentors/run_tests.py`: 486/486. `tests/commandday`: 1107/1107. Quick trio: `sync-look.py --check` exit 0, `build-brand.py --check` no leaks, `tests/studio --quick` 43/43. Also `look` 96/96, `brand` 115/115, `update` 54/54, `cleanup` 39/39.
+- `sync_mentors.py --check --skills` exit 0. `mentor_cards.py check` on the skill: 19 cards, 0 to fix. `mentor_text.py check --kind skill` on SKILL.md and all ten references: 0 to fix, 0 to look at.
+- Each example transcript, driven through the skill's own scripts, leaves the saved run; each page is made by `mentor_run.py page` with no FIX.
+- Jars on the full page equal `mentor_run.py jars --income 7500 --gross yes --tax-pct 25` (tax 1875; 3096, 562, 562, 562, 562, 281).
+- Seeded faults are each refused with their label: eleven on the run, ten on the full page, three on the short pages (English and Spanish).
+- Finish later: the salon's short plan is finished with only the open parts asked, jars skipped, first answers untouched.
+- Check-in: five visits over nine days give nine lines (rest on the agreed days off, not done on the days away), days done 1, 2, 2, 3, 4, a duplicate refused, the weekly review saved and shown on the log page.
+
+**Deferred.** `show_page.py`, the page guide, the protocol and the template reach the staged skill at Milestone 7, as planned. Screenshots were read and not saved to the repository. The finished-later salon plan has no saved full page (the plan asks for two examples; three are saved).
+
+**For the owner.** At the event, set up the scripts on each computer before the room starts; where that is not possible the skill falls back to the chat path and the page is made later. The A to E and night-before cards are not used by this tool.

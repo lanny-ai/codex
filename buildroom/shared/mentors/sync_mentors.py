@@ -25,6 +25,13 @@ SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_log.py", "mentor_run.py"
 START, END = "<!-- BEGIN cards -->", "<!-- END cards -->"
 # skill: {card file in references/: [card ids, in order]}. Each tool's rows are added in the milestone that builds the tool.
 CARD_FILES = {
+    "buildroom-year-plan": {  # copies only: My Year Plan has no card of its own
+        "cards-now-purpose.md": ["jc-positive-past", "bt-review-questions", "jc-life-purpose"],
+        "cards-goals.md": ["jc-seven-areas", "jc-how-much-by-when", "jc-breakthrough-goal", "jc-101-goals", "bt-ten-goals", "bt-one-major-goal"],
+        "cards-plan.md": ["bt-goal-plan-sheet", "bt-law-of-three", "bt-standing-closer"],
+        "cards-jars.md": ["harv-jars-1", "harv-jars-2", "harv-jars-3"],
+        "cards-practice.md": ["bt-frog-first", "bt-plan-in-advance", "jc-rule-of-5", "jc-weekly-review"],
+    },
     "buildroom-brian-tracy": {
         "cards-frog.md": ["bt-plan-in-advance", "bt-night-before-list", "bt-consequences", "bt-abcde", "bt-law-of-three", "bt-frog-first", "bt-standing-closer"],
         "cards-audit.md": ["bt-zero-based", "bt-zero-based-areas", "bt-after-a-no", "bt-stop-doing", "bt-standing-closer"],

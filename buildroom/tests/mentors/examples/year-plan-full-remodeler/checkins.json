@@ -1,0 +1,7 @@
+[
+ {"date": "2027-01-04", "status": "done", "note": "Drafted the crew lead ad and sent it to Maria to read.", "next": "Price one used van online"},
+ {"date": "2027-01-05", "status": "done", "note": "Priced three vans. The 2019 one fits the note I want.", "next": "Write the first page of the quoting checklist"},
+ {"date": "2027-01-06", "status": "missed", "note": "A burst pipe at the Hale house took the whole day.", "next": "Post the crew lead job ad"},
+ {"date": "2027-01-07", "status": "done", "note": "The ad is live and I have the link.", "next": "Call Dave about who is looking for work"},
+ {"date": "2027-01-12", "status": "done", "note": "Two people answered the ad. I called both.", "next": "Finish the quoting checklist"}
+]

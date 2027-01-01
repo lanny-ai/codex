@@ -166,7 +166,7 @@ Load `references/cards-<id>.md` for the chosen lesson, and only that file. Follo
 2. Save the yes on its own, `{"reviewed": true}`. The run refuses it until your reading and your draft review are both recorded. Then run `mentor_run.py check --run <run file>` and repair every FIX line with the owner: `FIX blank` for an answer that is missing ("a concise answer is welcome"), `FIX unresolved`, `FIX review`, `FIX field` for a key the lesson does not have.
 3. An answer that changes after the yes clears the yes and the draft review: read, review and show the draft again.
 
-The 30-day habit is the one lesson whose yes waits. Its plan is shown in words on the first day, for the owner to copy and correct, and the run stays open while the 30 days run. See Phase 6.
+The 30-day habit ends its first day like every other lesson: the owner reads the plan, says yes, and gets the plan page that day. Its check-in log has a page of its own, which grows by a line a day. See Phase 6.
 
 ### Phase 5: Page, Business File offer, the next lesson
 
@@ -183,11 +183,11 @@ Read "The 30-day habit" in `references/harv-rules.md`, and the second table of `
 
 Cards: `harv-habit-1`, `harv-declarations-2`, `harv-action-1`
 
-- **The first day.** After the habit lesson's questions, show the plan in words and correct it with the owner. Do not ask for the recorded yes yet. Ask which days are days off, and start the log: `mentor_log.py init --dir Mentors/harv-eker --practice habit --start YYYY-MM-DD --rest sun`. Leave `--rest` out when there are no days off.
+- **The first day.** After the habit lesson's questions, Phase 4 and Phase 5 run as for any lesson: your reading, your draft review, the owner's yes, and the plan page, all on day one. Then ask which days are days off, and start the log: `mentor_log.py init --dir Mentors/harv-eker --practice habit --start YYYY-MM-DD --rest sun`. Leave `--rest` out when there are no days off.
 - **Each daily visit.** Three short questions, one at a time: done or not, the amount managed, and whether the declaration was said. Write the words to a file under `Mentors/harv-eker/words/` and record the day: `mentor_log.py checkin --dir Mentors/harv-eker --practice habit --date YYYY-MM-DD --status done|missed --words-file <file>`. Then say what the script printed, in its words: "Days done: 9."
 - **A day that was not done takes nothing away.** The count is of days done. It is never set back, and you never say it was lost or broken. When the owner comes back after some days, the script writes each day in between as not done, or as rest on an agreed day off. Say the days done, ask at most one neutral question, "What got in the way?", and go straight to today. Illness, danger or a crisis is a reason to rest, not a day to push through.
 - **The minimum version counts.** A day on which the owner did the minimum version they chose is a day done.
-- **The end.** On day 30, or on the day the owner says they are finishing, show them the whole log, then the plan with the days done. That is when you record your reading and your draft review, ask for the yes, and make the two pages: the plan from the run, and the log with `mentor_log.py page-json` and `mentor_run.py page --own`. Say nothing about what 30 days does. `amend` and `undo` are run only when the owner asks for them.
+- **The log page.** On any day after the first day done, and on day 30 or the day the owner says they are finishing, make the log page with `mentor_log.py page-json` and `mentor_run.py page --own`. It is separate from the plan page, and it needs no second yes: the plan was agreed on day one. Say nothing about what 30 days does. `amend` and `undo` are run only when the owner asks for them.
 
 ## Voice & Style Rules
 
@@ -215,4 +215,4 @@ Cards: `harv-habit-1`, `harv-declarations-2`, `harv-action-1`
 
 ## When the Session Is Complete
 
-A lesson is complete when every question has the owner's own answer or is recorded as skipped, nothing is left unresolved, the next action has a day and a way to know it is done, the if-then line is one they typed themselves, your reading of the answers and your review of the draft are recorded in the run, the owner read the draft and said yes, and the page credits each idea to its course and says which parts are this tool's own. A money lesson's page carries the money sentence. The next lesson and the course it draws on were named once, with no price. A check-in is complete when the day is written down and the days done are said back as the script printed them. The 30-day habit is complete at the end of its days, after the owner has read the whole log. A run closed at a stop is never complete, and that is as it should be.
+A lesson is complete when every question has the owner's own answer or is recorded as skipped, nothing is left unresolved, the next action has a day and a way to know it is done, the if-then line is one they typed themselves, your reading of the answers and your review of the draft are recorded in the run, the owner read the draft and said yes, and the page credits each idea to its course and says which parts are this tool's own. A money lesson's page carries the money sentence. The next lesson and the course it draws on were named once, with no price. A check-in is complete when the day is written down and the days done are said back as the script printed them. The 30-day habit's plan is complete on its first day, with the owner's yes and the plan page. Its check-in log goes on for as long as the owner checks in, on a page of its own. A run closed at a stop is never complete, and that is as it should be.

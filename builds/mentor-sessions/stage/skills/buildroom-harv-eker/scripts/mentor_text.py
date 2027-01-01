@@ -173,7 +173,7 @@ LISTED = re.compile(r"^\s*(?:[-*]|\d+\.)\s|^Left out:")
 IF_THEN = re.compile(r"\bIf\b[^\n]+?,?\s*then\s+I\s+will\b\s*\S+|\bSi\b[^\n]+?,?\s*entonces\s+(?:voy\s+a\s+\S+|\w+[e\u00e9]\b)")
 STOP_GOAL = re.compile(r"^\W*(?:I\s+(?:will\s+)?)?(?:stop(?!\s+(?:by|in|at)\b)|quit|no\s+more|less(?!\s+than\b)|avoid|never|dejar\s+de|dejo\s+de|no\s+m[a\u00e1]s|menos(?!\s+de\b)|evitar|evito)\b", I)
 GOAL_KEYS = ("ten_goals", "breakthrough", "lead_goal", "active_goals")
-MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic)[a-z]*\.?"
+MONTH = r"(?!martes\b)(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic)[a-z]*\.?"
 # A day a printed page can carry: a weekday, or a month and a day. "Tomorrow" and "1/7" are not: the page is read on another day, and 1/7 reads two ways.
 WEEKDAYS = [r"mon(?:day)?|lunes", r"tue(?:s|sday)?|martes", r"wed(?:nesday)?|mi[e\u00e9]rcoles", r"thu(?:rs?|rsday)?|jueves", r"fri(?:day)?|viernes", r"sat(?:urday)?|s[a\u00e1]bado", r"sun(?:day)?|domingo"]
 WEEKDAY = [re.compile(r"\b(?:" + d + r")\b", I) for d in WEEKDAYS]
@@ -196,6 +196,13 @@ STAT = any_of(r"\b" + NUMW + r"\s+(?:out\s+of|in)\s+" + NUMW + r"\b", r"\b" + NU
               r"\bby\s+(?:a\s+)?(?:half|third|quarter)\b")
 GUIDELINE = {55.0, 50.0, 20.0, 10.0, 5.0}  # the jar percentages a lesson card states as the mentor's guideline
 JAR_TALK = re.compile(r"\bjars?\b|\bfrascos?\b|\bNecessities\b|\bFinancial Freedom\b", I)
+S7_ES = "Los n\u00fameros de dinero vienen solo de ti. Esto no es asesor\u00eda de inversi\u00f3n, de impuestos ni legal. Para esas preguntas, habla con un profesional con licencia."
+LATER_TITLE = re.compile(r"finish\s+later|terminar\s+(?:despu[e\u00e9]s|m[a\u00e1]s\s+tarde)", I)
+OURS = re.compile(r"own\s+structure|estructura\s+propia", I)
+MY_WORDS = re.compile(r"^(?:Lines\s+in\s+my\s+words|L[i\u00ed]neas\s+en\s+mis\s+palabras):", I | re.M)
+# The seven areas on Jack Canfield's vision worksheet: his labels, so a table row that names one is not a stranger's line.
+AREAS = ("Financial", "Career and Business", "Free Time", "Health", "Relationships", "Personal Life", "Making a Difference",
+         "Finanzas", "Carrera y Negocio", "Tiempo Libre", "Salud", "Relaciones", "Vida Personal", "Hacer una Diferencia")
 CREDIT_TITLE = re.compile(r"where\s+this\s+comes\s+from|de\s+d[o\u00f3]nde\s+viene", I)
 COMMON = set("""about after again also always because been before being both could does doing done each every first from have having
     here into just know like make many more most much must need next once only other over same should some such than that their
@@ -596,6 +603,40 @@ def keep_only(run):
         str(r.get("decision", "")).strip().lower() == "keep on trial" for r in rows_in(ans, "decisions"))
 
 
+def empty(v):
+    """Nothing, or a string with no letter or digit in it, or an empty list or object."""
+    return v is None or (isinstance(v, str) and not any(c.isalnum() for c in v)) or (isinstance(v, (list, dict)) and not v)
+
+
+def due_credits(run):
+    """The credits a page owes: the cards of the questions this pass asked that the person did not skip. A question that is
+    optional and has no answer (the money jars, left out), or that waits under To finish later, was not taught, so its cards
+    are not credited."""
+    ans, skipped, live = run.get("answers") or {}, set(run.get("skipped") or []), set()
+    for f in run.get("fields") or []:
+        if (run.get("pass") != "event" or f.get("event")) and f.get("key") not in skipped and (f.get("needed") or not empty(ans.get(f.get("key")))):
+            live |= set(f.get("cards") or [])
+    return [c for c in run.get("credits") or [] if c.get("id") in live]
+
+
+def year_plan_page(page, run, everything):
+    """FIX lines for a My Year Plan page: the year, the lead goal and the purpose at the top in the person's words, what is
+    this tool's own, which lines are theirs, and the money sentence beside the jars."""
+    fix, ans = [], run.get("answers") or {}
+    if str(run.get("year", "")) not in str(page.get("tool", "")):
+        fix.append(("year", "The plan is for {}. Put that year in the page's tool line: My Year Plan {}.".format(run.get("year"), run.get("year")), "tool"))
+    goal = ans.get("lead_goal") if not empty(ans.get("lead_goal")) else ans.get("breakthrough")
+    if not empty(goal) and not set(key(page.get("headline")).split()) <= set(key(goal).split()):
+        fix.append(("lead", "The headline is the lead goal in the person's own words. Cut words to fit. Never add one.", "headline"))
+    if not empty(ans.get("purpose")) and key(ans["purpose"]) not in key(page.get("lede")):
+        fix.append(("purpose", "The lede is the purpose sentence, as the person left it.", "lede"))
+    if not OURS.search(everything):
+        fix.append(("ours", "Say under Where this comes from which parts are this tool's own structure, and that no mentor is credited for them.", "page"))
+    if not MY_WORDS.search(everything):
+        fix.append(("own-words", 'Say under Where this comes from which lines are the person\'s own: a line that starts "Lines in my words:".', "page"))
+    return fix
+
+
 def gate(run, path="RUN"):
     """The FIX lines that keep a run from being complete and a page from being made: the guide's own safety reading, recorded
     after the last answer was saved, and its recorded review of the draft. A run closed at a stop gets one line and no page, ever.
@@ -637,8 +678,11 @@ def against_run(page, run):
     lines = [re.sub(r"^[-*]\s+", "", ln).strip() for ln in everything.splitlines()]
     said = "\n".join(t for _, t in strings(answers))
     mine = content_words(said)
+    if "areas" in {f.get("key") for f in run.get("fields") or [] if isinstance(f, dict)}:
+        mine |= content_words(" ".join(AREAS))
     if isinstance(run.get("jars"), dict):  # the jar names are the mentor's labels: where the run holds the arithmetic, a row that names a jar is not a stranger's line
-        mine |= content_words(" ".join(str(j.get("name", "")) for j in rows_of(run["jars"], "jars")))
+        mine |= content_words(" ".join(str(j.get("name", "")) for j in rows_of(run["jars"], "jars")) + " percent")
+    mine |= content_words(" ".join(str(x) for x in run.get("assumed") or []) + " assumed supuesto")  # a thing the person has not said yet is shown with the word assumed, and is no stranger's line
     since, own_line = run.get("date", ""), answers.get("if_then") if isinstance(answers.get("if_then"), str) else ""
     if not keep_only(run) and (not IF_THEN.search(everything) or key(own_line) not in key(everything)):
         fix.append(("if-then", "Add the if-then line in the person's own words, as they gave it: If [cue], then I will [action].", "page"))
@@ -656,7 +700,7 @@ def against_run(page, run):
             if not dated(" ".join(str(s.get(k, "")) for k in ("on", "to", "when")), since):
                 fix.append(("date", "This step has no date. Ask which day.", "{} > steps {}".format(name, i)))
     credit = [re.sub(r"^[-*]\s+", "", ln).strip() for b in blocks(page) if CREDIT_TITLE.search(str(b.get("title", ""))) for _, t in strings(b) for ln in t.splitlines()]
-    for c in run.get("credits") or []:
+    for c in due_credits(run):
         if not any(re.sub(r"\s*\(v\d+\)\.?$", "", ln) == c.get("source") for ln in credit):
             fix.append(("credit", "Add this card's Source line, word for word, under Where this comes from: " + str(c.get("source")), c.get("id", "card")))
     for a in run.get("assumed") or []:
@@ -671,6 +715,15 @@ def against_run(page, run):
             fix.append(("generic", "This line could be on anyone's page. Rebuild it from the person's own words.", where))
     for g in stop_goals(run):
         fix.append(("stop-goal", "Word this goal as something to do, in the person's own words, and confirm it.", g[:60]))
+    later = "\n".join(t for b in blocks(page) if LATER_TITLE.search(str(b.get("title", ""))) for _, t in strings(b))
+    es = run.get("later_es") or []
+    for n, label in enumerate(run.get("later") or [] if run.get("pass") == "event" else []):  # the short pass says what it left for another day
+        if key(label) not in key(later) and not (n < len(es) and key(es[n]) in key(later)):
+            fix.append(("later", "List this under To finish later on the page, in these words.", str(label)[:60]))
+    if isinstance(run.get("jars"), dict) and not empty(answers.get("jars_income")) and key(S7) not in key(everything) and key(S7_ES) not in key(everything):
+        fix.append(("money", "Put this sentence beside the jars, as written: " + S7, "page"))
+    if run.get("tool") == "year-plan":
+        fix += year_plan_page(page, run, everything)
     if "verdicts" in {f.get("key") for f in run.get("fields") or [] if isinstance(f, dict)}:  # the Zero-Based Audit: what its page always holds
         if not any(key(n) in key(everything) for n in NOT_ADVICE):
             fix.append(("not-advice", "End Where this comes from with this sentence, as written: " + NOT_ADVICE[0], "page"))
@@ -695,7 +748,7 @@ def against_run(page, run):
                     fix.append(("number", "This figure is not in the person's answers. Take it out or ask for it.", "{}: {}".format(where, m.group(0))))
     loose = 0
     for b in page.get("sections") or []:
-        if isinstance(b, dict) and not CREDIT_TITLE.search(str(b.get("title", ""))):
+        if isinstance(b, dict) and not CREDIT_TITLE.search(str(b.get("title", ""))) and not LATER_TITLE.search(str(b.get("title", ""))):  # the list of what is left is the tool's
             body = {k: v for k, v in b.items() if k not in ("title", "intro", "key", "note", "block", "columns")}
             for s in (s for _, t in strings(body) for s in sentences(t) if len(s.split()) >= 3):  # a short label with one word of ours is not a line
                 words = content_words(s)
@@ -704,7 +757,7 @@ def against_run(page, run):
         look.append(("generic", "{} line(s) are mostly not the person's own words. Read them again: would the line fit any business?".format(loose), "sections"))
     for f in run.get("fields") or []:
         v = answers.get(f.get("key"))
-        if f.get("needed") and isinstance(v, str) and content_words(v) and len(content_words(v) & content_words(everything)) * 2 < len(content_words(v)):
+        if f.get("needed") and f.get("shown", True) and isinstance(v, str) and content_words(v) and len(content_words(v) & content_words(everything)) * 2 < len(content_words(v)):
             look.append(("own-words", "This answer is not on the page in the person's own words.", f.get("label") or f.get("key")))
     if len(everything.split()) > 900:
         look.append(("long", "The page may run past two printed sheets. Cut content before shrinking type.", "page"))
