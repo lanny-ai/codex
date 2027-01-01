@@ -113,6 +113,12 @@ details p{color:var(--ink2);font-size:16px}
 video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:#000;margin-top:14px}
 footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
 #later{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}#later p{margin:0 0 12px;color:var(--ink2);font-size:17px}
+/* The 60-day program: .prog shows only for someone let into the community, .std only for everyone else */
+.go{display:inline-block;font:800 12.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#1a1206;background:var(--gold2);padding:7px 10px;border-radius:999px;margin:0 0 12px}
+.hold{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:16px 18px;margin:0 0 18px;font-size:16.5px;line-height:1.5}
+.hold b{display:block;font:800 17px/1.3 var(--display);margin-bottom:3px}
+.quick{background:var(--okbg);border-radius:12px;padding:16px 18px;margin:16px 0 20px;color:var(--ink2)}
+.quick b{color:var(--ink)}
 [hidden]{display:none!important}
 @media(max-width:640px){
   .card{padding:22px}
@@ -136,7 +142,8 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
     </div>
     <div class="seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1a1206" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h1>You're in. <em>Welcome to the Studio.</em></h1>
-    <p>Thank you. Your order is complete. Below is your personal link and three short steps to start your first build.</p>
+    <p class="std">Thank you. Your order is complete. Below is your personal link and three short steps to start your first build.</p>
+    <!--five--><p class="prog" hidden>Thank you. Your order is complete, and you're in 5 Minutes to Freedom. <!--prestart-->Three things to do now, then we all start together on Monday, January 11.<!--/prestart--><!--noprestart-->Here is everything you need.<!--/noprestart--></p><!--/five-->
   </div>
 </header>
 
@@ -152,7 +159,17 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
     <div id="later" hidden><p><b>On your phone?</b> Studio is set up on a computer. Send yourself this page and open it there. It brings you back here any time.</p><button class="btn line small" id="self" type="button">Send this page to myself</button></div>
   </section>
 
+  <!--five--><section class="card" id="community" hidden aria-labelledby="cm">
+    <span class="go">Do this first</span>
+    <h2 id="cm">Come into the community</h2>
+    <p class="lead">You're already on the list. This is where we do the 60 days together, and where every weekly live recording is kept.</p>
+    <p class="quick"><b>The quickest way is the email we just sent you.</b> It's called <b>Welcome to 5 Minutes to Freedom</b>. Press <b>View Group</b> in it and you're in, with nothing to type.</p>
+    <a class="btn gold" id="cmgo" href="{{COMMUNITY_URL}}" target="_blank" rel="noopener">Open the community</a>
+    <p class="small" style="margin-top:14px">This button works any time, on your phone too. If it asks who you are, type the email you just paid with<span id="cmwho"></span> and it sends you a code. You don't need a password.</p>
+  </section><!--/five-->
+
   <section class="card" id="steps" hidden aria-labelledby="lk">
+    <!--five--><span class="go prog" hidden>Then set up Studio</span><!--/five-->
     <h2 id="lk">Your personal link</h2>
     <p class="lead">This one link connects the Claude desktop app or ChatGPT to every AI Momentum Studio tool.</p>
     <div class="keybox"><div class="key" id="link"></div><button class="btn gold" id="copy" type="button">Copy link</button></div>
@@ -167,14 +184,16 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
     <ol class="steps">
       <li><h3>Add the connector</h3><p>In the Claude desktop app, open <b>Customize</b>, then <b>Connectors</b> (on some versions: <b>Settings</b>, then <b>Connectors</b>). Click <b>Add custom connector</b>.</p></li>
       <li><h3>Paste your link</h3><p>Name it <b>AI Momentum Studio</b> and paste your link into Claude, not into your browser. If Claude asks how to sign in, choose <b>No sign in</b>, then click <b>Add</b> or <b>Connect</b> and allow it.</p></li>
-      <li><h3>Start your first build</h3><p>Open a new chat, switch <b>AI Momentum Studio</b> on in the tools menu under the message box, and type:</p><span class="say">I'm new here. Help me get started.</span></li>
+      <li class="std"><h3>Start your first build</h3><p>Open a new chat, switch <b>AI Momentum Studio</b> on in the tools menu under the message box, and type:</p><span class="say">I'm new here. Help me get started.</span></li>
+      <!--five--><li class="prog" hidden><h3>Check that it works</h3><p>Open a new chat, switch <b>AI Momentum Studio</b> on in the tools menu under the message box, and type:</p><span class="say">Check my AI Momentum Studio status.</span><!--prestart--><p>If it says you're active, you're done. Stop there for now. Your first line comes on Monday, January 11.</p><!--/prestart--></li><!--/five-->
     </ol>
     </div>
     <div role="tabpanel" id="pane-gpt" aria-labelledby="tab-gpt" hidden>
     <ol class="steps">
       <li><h3>Add a custom MCP server</h3><p>In ChatGPT on the web, open <b>Plugins</b> and choose to add a <b>custom MCP server</b>. On some versions this is under <b>Settings</b>, then <b>Apps</b>, then <b>Create</b>.</p></li>
       <li><h3>Paste your link</h3><p>Name it <b>AI Momentum Studio</b> and paste your link as the server URL. For authentication, choose <b>No authentication</b>, accept the notice and create it.</p></li>
-      <li><h3>Start your first build</h3><p>Open a new chat, type <b>@</b> and pick <b>AI Momentum Studio</b>, then type:</p><span class="say">I'm new here. Help me get started.</span></li>
+      <li class="std"><h3>Start your first build</h3><p>Open a new chat, type <b>@</b> and pick <b>AI Momentum Studio</b>, then type:</p><span class="say">I'm new here. Help me get started.</span></li>
+      <!--five--><li class="prog" hidden><h3>Check that it works</h3><p>Open a new chat, type <b>@</b> and pick <b>AI Momentum Studio</b>, then type:</p><span class="say">Check my AI Momentum Studio status.</span><!--prestart--><p>If it says you're active, you're done. Stop there for now. Your first line comes on Monday, January 11.</p><!--/prestart--></li><!--/five-->
     </ol>
     <p class="small">Custom MCP servers depend on your ChatGPT plan and workspace settings, and OpenAI changes these menus from time to time. If you do not see the option, <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt" rel="noopener" target="_blank">OpenAI's guide</a> has the current steps.</p>
     </div>
@@ -190,6 +209,13 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
     </details>
   </section>
 
+  <!--five--><!--prestart--><section class="card prog" id="dayone" hidden aria-labelledby="d1">
+    <span class="go">Then wait for Day 1</span>
+    <h2 id="d1">We start together on Monday, January 11</h2>
+    <p class="lead">That's when you get your first line. You copy it, paste it into AI Momentum Studio, and it goes to work. Most days take about five minutes, and a few take longer.</p>
+    <p class="small" style="margin-top:10px">There's no need to start building early. Say hello in the community, get Studio set up, and you're ready.</p>
+  </section><!--/prestart--><!--/five-->
+
   <!--bonus--><section class="card" id="bonus" hidden aria-labelledby="bh">
     <h2 id="bh">Your event bonuses</h2>
     <p class="lead"><b>Liftoff</b> is the 12-week plan to your first paying customer, with short lessons and recorded clinics. <b>Built for Freedom</b> is all three days of recordings, yours for life.</p>
@@ -201,9 +227,9 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
     <h2 id="ev">Were you at the live event? Your plan is already written.</h2>
     <p class="lead">Your business file holds what you told us and the plan built from it. Studio starts from there, so you do not answer the same questions twice.</p>
     <ol class="steps">
-      <li><h3>Get your business file</h3><p>Save it in a new folder on your computer. Keep the name it has.</p><p style="margin-top:12px"><a class="btn dark small" id="evl" href="{{EVENT_URL}}" target="_blank" rel="noopener">Get my business file</a></p></li>
-      <li><h3>Open that folder in Claude</h3><p>In the Claude desktop app, open <b>Cowork</b> and choose the folder. Switch <b>AI Momentum Studio</b> on, as in the steps above.</p></li>
-      <li><h3>Say three words</h3><p>It drafts who you serve, what you say and what you sell, shows you one page to check, then writes the rest.</p><span class="say">Run my plan</span></li>
+      <li><h3>Get your business file</h3><p>Save it in a new folder on your computer. Keep the name it has.</p><!--five--><!--prestart--><p class="prog" hidden>Then leave it there. You'll use it once we start on January 11.</p><!--/prestart--><!--/five--><p style="margin-top:12px"><a class="btn dark small" id="evl" href="{{EVENT_URL}}" target="_blank" rel="noopener">Get my business file</a></p></li>
+      <li class="std"><h3>Open that folder in Claude</h3><p>In the Claude desktop app, open <b>Cowork</b> and choose the folder. Switch <b>AI Momentum Studio</b> on, as in the steps above.</p></li>
+      <li class="std"><h3>Say three words</h3><p>It drafts who you serve, what you say and what you sell, shows you one page to check, then writes the rest.</p><span class="say">Run my plan</span></li>
     </ol>
   </section>
 
@@ -212,7 +238,10 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
     <p class="lead">Get your own Go High Level account for your emails, texts and follow-up. <b>It's $0 today with a card. After 60 days it's $47 a month until you cancel.</b></p>
     <p style="margin:0 0 14px">Texts, calls, emails and some AI features cost extra as you use them, even during the free days.</p>
     <p class="small" style="margin-bottom:18px">This is separate from Studio, so canceling one doesn't cancel the other. To cancel Go High Level, write to <a href="mailto:lanny@aimomentumlabs.com">lanny@aimomentumlabs.com</a> before your 60 days end.</p>
-    <a class="btn gold" href="{{GHL_URL}}" target="_blank" rel="noopener">Start my 60 free days</a>
+    <!--five--><!--prestart--><p class="hold prog" hidden><b>Wait for Monday, January 11 to press this.</b>Your 60 free days start counting the day you sign up. Start them on January 11 and they cover all 60 days of the program.</p><!--/prestart--><!--/five-->
+    <a class="btn gold std" href="{{GHL_URL}}" target="_blank" rel="noopener">Start my 60 free days</a>
+    <!--five--><a class="btn line prog" hidden href="{{GHL_URL}}" target="_blank" rel="noopener"><!--prestart-->On January 11, start my 60 free days<!--/prestart--><!--noprestart-->Start my 60 free days<!--/noprestart--></a>
+    <!--prestart--><p class="small prog" hidden style="margin-top:14px">This page is kept on this device. Come back to it on January 11 at <b id="back"></b>, or send it to yourself with the button at the top.</p><!--/prestart--><!--/five-->
   </section>
 
   <!--/ghl-->  <section class="card" aria-labelledby="hv">
@@ -241,7 +270,10 @@ const $=id=>document.getElementById(id);
 const keep={get(){try{const k=JSON.parse(localStorage.getItem('aim-checkout')||'null');return k&&Date.now()-k.at<60*864e5?k.id:''}catch(e){return ''}},set(v){try{localStorage.setItem('aim-checkout',JSON.stringify({id:v,at:Date.now()}))}catch(e){}}};
 const sid=new URLSearchParams(location.search).get('session_id')||keep.get();
 const HELP=$('hv')?document.querySelector('.trust div:last-child p').innerHTML:'';
-let tries=0;
+let tries=0,prog=false;
+function program(who){if(prog||!$('community'))return;prog=true;
+  document.querySelectorAll('.std').forEach(e=>{e.hidden=true;});document.querySelectorAll('.prog').forEach(e=>{e.hidden=false;});
+  if(who)$('cmwho').textContent=' ('+who+')';if($('back'))$('back').textContent=location.host+'/welcome';$('community').hidden=false;}
 function step(id,state){const li=$(id);li.className=state;}
 function note(kind,title,text,buttons){
   const o=$('out');o.className='note '+kind;o.innerHTML='';
@@ -264,15 +296,16 @@ async function go(replace){
     if(j.state==='slow_down'){step('t2','');note('wait','Please wait a few minutes',j.message||'Too many tries. Wait ten minutes and try again.');return;}
     if(j.state==='stopped'){step('t2','');step('t3','');note('bad','Your access needs a quick check','Your account is not active right now, so we cannot show a link here. We will fix it with you.');$('out').appendChild(help());return;}
     step('t2','done');keep.set(sid);$('later').hidden=false;
+    if(j.community)program(j.email);
     if(j.bonus&&$('bonus'))$('bonus').hidden=false;
     if(j.file&&$('evl')){$('evl').href=j.file;$('event').hidden=false;}
     if(j.free_days&&$('ghl'))$('ghl').hidden=false;
     if(j.state==='sent'){step('t3','done');
       note('ok','Your link was already sent or shown','If you set it up in Claude or ChatGPT, you do not need to do anything. A new link switches your old one off, and you would add the new one again.',[btn('Give me a new link','line',()=>go(true))]);return;}
     if(j.key){step('t3','done');$('t2s').textContent='Done.';$('t3').querySelector('small').textContent='Shown below.';
-      note('ok','All set','Your link is ready below. Copy it, then follow the three steps.');
+      note('ok','All set',prog?'Start with the community, just below. Your personal link is under it.':'Your link is ready below. Copy it, then follow the three steps.');
       $('link').textContent=location.origin+'/mcp/'+j.key;$('steps').hidden=false;history.replaceState(null,'',location.pathname);
-      setTimeout(()=>$(matchMedia('(pointer:coarse)').matches?'out':'steps').scrollIntoView({behavior:'smooth',block:'start'}),400);return;}
+      setTimeout(()=>$(matchMedia('(pointer:coarse)').matches?'out':prog?'community':'steps').scrollIntoView({behavior:'smooth',block:'start'}),400);return;}
     throw new Error('no state');
   }catch(e){step('t2','');
     note('wait','We could not reach the server','Your payment is safe. Check your connection and try again.',[btn('Try again','dark',()=>{tries=0;waiting();go(false);})]);}

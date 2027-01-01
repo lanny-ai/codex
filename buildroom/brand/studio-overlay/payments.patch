@@ -1,13 +1,14 @@
 diff --git a/.dockerignore b/.dockerignore
-index 964befb..0d67bb2 100644
+index 964befb..c76d449 100644
 --- a/.dockerignore
 +++ b/.dockerignore
-@@ -4,8 +4,15 @@
+@@ -4,8 +4,16 @@
  !buildroom/connector/members.py
  !buildroom/connector/join.py
  !buildroom/connector/usage.py
 +!buildroom/connector/billing.py
 +!buildroom/connector/bonus_check.py
++!buildroom/connector/community.py
  !buildroom/connector/dashboard.html
  !buildroom/connector/guide.html
 +!buildroom/connector/plans.html
@@ -19,7 +20,7 @@ index 964befb..0d67bb2 100644
  !buildroom/connector/skydive.html
  !buildroom/connector/example-*.html
 diff --git a/buildroom/connector/Dockerfile b/buildroom/connector/Dockerfile
-index b98dfd4..b396444 100644
+index b98dfd4..0e36bcb 100644
 --- a/buildroom/connector/Dockerfile
 +++ b/buildroom/connector/Dockerfile
 @@ -3,7 +3,7 @@
@@ -27,7 +28,7 @@ index b98dfd4..b396444 100644
  ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 BUILDROOM_USAGE_LOG=stdout
  WORKDIR /app
 -COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
-+COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/bonus_check.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/plans.html buildroom/connector/welcome.html buildroom/connector/upgrade.html buildroom/connector/upgrade.json buildroom/connector/plans-hero.jpg buildroom/connector/plans-file.jpg buildroom/connector/plans-desk.jpg buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
++COPY buildroom/connector/server.py buildroom/connector/members.py buildroom/connector/join.py buildroom/connector/usage.py buildroom/connector/billing.py buildroom/connector/bonus_check.py buildroom/connector/community.py buildroom/connector/dashboard.html buildroom/connector/guide.html buildroom/connector/plans.html buildroom/connector/welcome.html buildroom/connector/upgrade.html buildroom/connector/upgrade.json buildroom/connector/plans-hero.jpg buildroom/connector/plans-file.jpg buildroom/connector/plans-desk.jpg buildroom/connector/start.html buildroom/connector/skydive.html buildroom/connector/example-review.html buildroom/connector/example-build.html buildroom/connector/example-onepage.html buildroom/connector/example-offer-page.html buildroom/connector/example-sales-script.html buildroom/connector/example-referrals.html /app/buildroom/connector/
  COPY buildroom/skills /app/buildroom/skills
  COPY buildroom/rollout/releases/README.md /app/buildroom/rollout/releases/README.md
  RUN useradd --create-home --uid 10001 connector && chown -R connector /app
@@ -113,19 +114,20 @@ index 555a9a3..4a172a3 100644
  const [s,j]=await api('POST',{email:t.dataset.e,decision:t.dataset.d});if(j.key){$('sendlink').textContent=location.origin+'/mcp/'+j.key;$('sendwho').textContent=t.dataset.e;$('sendmail').href=mail(t.dataset.e,t.dataset.n||'',location.origin+'/mcp/'+j.key);$('sent').hidden=false;$('sent').scrollIntoView({behavior:'smooth',block:'center'});}else if(s!==200){alert(j.error||'That did not work. Try again.');}load();});
  $('sendcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sendlink').textContent);$('sendcopy').textContent='Copied';}catch(e){$('sendcopy').textContent='Select the link and copy it';}});
 diff --git a/buildroom/connector/server.py b/buildroom/connector/server.py
-index 25db27b..64934bc 100644
+index 25db27b..6ed038d 100644
 --- a/buildroom/connector/server.py
 +++ b/buildroom/connector/server.py
-@@ -27,6 +27,8 @@ from pathlib import Path
+@@ -27,6 +27,9 @@ from pathlib import Path
  HERE = Path(__file__).resolve().parent
  sys.path.insert(0, str(HERE))
  import join  # noqa: E402  (sign-up and approvals, same folder)
 +import billing  # noqa: E402  (access that follows payment, same folder)
 +import bonus_check  # noqa: E402  (the bonus page asks whether an order earned the event bonuses, same folder)
++import community  # noqa: E402  (the private community follows the payment, same folder)
  import usage  # noqa: E402  (the host dashboard's numbers, same folder)
  SERVER_NAME = "buildroom"
  SERVER_VERSION = "0.1.0-pilot"
-@@ -34,7 +36,8 @@ PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
+@@ -34,7 +37,8 @@ PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
  GRACE_DAYS_DEFAULT = 7
  MAX_BODY = 1_000_000
  # Media for the public pages (the setup video and its poster). Kept on the data volume, never in the repository.
@@ -135,7 +137,7 @@ index 25db27b..64934bc 100644
  MAX_MEDIA = 80_000_000
  
  
-@@ -79,9 +82,10 @@ class AllowlistSource:
+@@ -79,9 +83,10 @@ class AllowlistSource:
  
      name = "allowlist"
  
@@ -147,7 +149,7 @@ index 25db27b..64934bc 100644
          self._cache, self._mtime = {}, None
  
      def listed_emails(self):
-@@ -89,6 +93,18 @@ class AllowlistSource:
+@@ -89,6 +94,18 @@ class AllowlistSource:
          self._load()
          return {e.get("email", "") for e in self._cache.values()}
  
@@ -166,7 +168,7 @@ index 25db27b..64934bc 100644
      def _load(self):
          env = os.environ.get("BUILDROOM_MEMBERS_JSON")
          if env:  # hosted pilot: the list lives in a host setting (hashes only), pasted from `members.py export`
-@@ -131,14 +147,17 @@ class AllowlistSource:
+@@ -131,14 +148,17 @@ class AllowlistSource:
                  break
          if not member:
              return False, None, "unknown"
@@ -186,7 +188,7 @@ index 25db27b..64934bc 100644
          return True, member, "ok"
  
  
-@@ -153,9 +172,9 @@ class NotBuiltYet:
+@@ -153,9 +173,9 @@ class NotBuiltYet:
          raise RuntimeError(f"The {self.name} membership source is not built yet; use allowlist for the pilot.")
  
  
@@ -198,7 +200,7 @@ index 25db27b..64934bc 100644
      if kind in ("gohighlevel", "mightynetworks"):
          return NotBuiltYet(kind)
      raise SystemExit(f"Unknown BUILDROOM_MEMBER_SOURCE: {kind}")
-@@ -479,6 +498,37 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
+@@ -479,6 +499,37 @@ INSTRUCTIONS = ("Build Room OS: the current version of every Build Room session.
                  "shared only if the member has said yes: ask once, at a natural moment after they have a real number, "
                  "tell them exactly what is shared, and record their answer with buildroom_sharing.")
  
@@ -236,7 +238,7 @@ index 25db27b..64934bc 100644
  REFUSALS = {
      "unknown": "This Build Room OS link is not working. It may be an old link, because each new link switches the one before it off. "
                 "Get a new link at guide.aimomentumlabs.com/join and add it to your AI app in place of this one.",
-@@ -486,6 +536,8 @@ REFUSALS = {
+@@ -486,6 +537,8 @@ REFUSALS = {
                     "To reactivate it, ask the Build Room team.",
      "expired": "Your Build Room access has expired, so new sessions are paused. Your Business File and everything you made stay with you. "
                 "To renew it, ask the Build Room team.",
@@ -245,7 +247,7 @@ index 25db27b..64934bc 100644
  }
  REFUSALS_ES = {
      "unknown": "Este enlace de Build Room OS no funciona. Puede ser un enlace antiguo, porque cada enlace nuevo desactiva el anterior. "
-@@ -494,6 +546,8 @@ REFUSALS_ES = {
+@@ -494,6 +547,8 @@ REFUSALS_ES = {
                     "se quedan contigo. Para reactivarla, pídeselo al equipo de Build Room.",
      "expired": "Tu acceso a Build Room venció, así que las sesiones nuevas están en pausa. Tu Business File y todo lo que creaste se quedan contigo. "
                 "Para renovarlo, pídeselo al equipo de Build Room.",
@@ -254,7 +256,7 @@ index 25db27b..64934bc 100644
  }
  
  
-@@ -504,6 +558,120 @@ def refusal_text(reason, lang="en"):
+@@ -504,6 +559,122 @@ def refusal_text(reason, lang="en"):
      return table.get(reason, table["unknown"]) + " " + join.help_text(lang)
  
  
@@ -308,6 +310,7 @@ index 25db27b..64934bc 100644
 +        page = re.sub(r"<!--%s-->.*?<!--/%s-->" % (drop, drop), "", page, flags=re.S)
 +    page = re.sub(r'<meta name="description"[^\n]*', lambda m: re.sub(r"<!--.*?-->", "", m[0]), page)  # a link preview shows this line as written
 +    page = page.replace("{{SUPPORT}}", addr[6:] if show["support"] else "")
++    page = community.blocks(page)  # the 60-day program and the guarantee, each only when it is set up
 +    for mark, value in (("{{PROMO_END}}", end_text), ("{{PROMO_END_ISO}}", end_iso), ("{{TRIAL_URL}}", trial), ("{{MONTH_URL}}", month), ("{{YEAR_URL}}", year), ("{{MANAGE_URL}}", manage), ("{{TOOLS}}", str(tools))):
 +        page = page.replace(mark, value.replace("&", "&amp;"))
 +    return page
@@ -332,6 +335,7 @@ index 25db27b..64934bc 100644
 +        good = url.startswith("https://") and not re.search(r"[\s\"'<>]", url) and (name != "event" or billing.file_on())
 +        page = re.sub(r"<!--/?%s-->" % name if good else r"<!--%s-->.*?<!--/%s-->" % (name, name), "", page, flags=re.S)
 +        page = page.replace("{{%s_URL}}" % name.upper(), url.replace("&", "&amp;") if good else "")
++    page = community.blocks(page)
 +    return page.replace("{{SUPPORT}}", addr[6:].replace("&", "&amp;") if on else "").replace("{{TOOLS}}", str(tools))
 +
 +
@@ -375,7 +379,7 @@ index 25db27b..64934bc 100644
  def text_result(text, is_error=False):
      return {"content": [{"type": "text", "text": text}], "isError": is_error}
  
-@@ -587,12 +755,41 @@ class App:
+@@ -587,12 +758,41 @@ class App:
                                 + "\n\nThis ranking only compares words, so judge by meaning. Tell the member, in a line each, the one that fits best "
                                   "and up to two others worth knowing about, then start the one they choose with buildroom_start_session. "
                                   "If one clearly fits, name it and offer to start it now. If none of these fits, call buildroom_list_sessions before saying so.")
@@ -417,7 +421,7 @@ index 25db27b..64934bc 100644
              files = c.files(d)
              body = (d / "SKILL.md").read_text(encoding="utf-8")
              note = ("\n\n---\nFiles for this session (load with buildroom_get_file when the instructions say to):\n"
-@@ -611,6 +808,8 @@ class App:
+@@ -611,6 +811,8 @@ class App:
              self._pending = {"run": run}
              if "set up on this computer" in body.lower():
                  note += setup_note(key, base, d.name, files)
@@ -426,7 +430,7 @@ index 25db27b..64934bc 100644
              return text_result(body + note)
          if name == "buildroom_get_file":
              d = c.skill_dir(args.get("skill"))
-@@ -673,20 +872,20 @@ class App:
+@@ -673,20 +875,20 @@ class App:
              ver = want if want in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
              return ok({"protocolVersion": ver, "capabilities": {"tools": {"listChanged": False}},
                         "serverInfo": {"name": SERVER_NAME, "title": "Build Room OS", "version": SERVER_VERSION},
@@ -451,7 +455,7 @@ index 25db27b..64934bc 100644
              with self.lock:
                  self._pending = None
                  result = self.call_tool(member, name, params.get("arguments"), key, base)
-@@ -956,6 +1155,30 @@ def make_handler(app):
+@@ -956,6 +1158,30 @@ def make_handler(app):
                      return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                  except OSError:
                      return self._send(404, {"error": "not found"})
@@ -482,7 +486,7 @@ index 25db27b..64934bc 100644
              if route == "/start":
                  # Step-by-step setup for a new member. The video block shows only once a video has been uploaded.
                  try:
-@@ -974,6 +1197,26 @@ def make_handler(app):
+@@ -974,6 +1200,26 @@ def make_handler(app):
                      return self._send(404, {"error": "not found"})
              if route.startswith("/media/"):
                  return self._media(route[len("/media/"):])
@@ -509,7 +513,7 @@ index 25db27b..64934bc 100644
              if route in ("", "/guide"):
                  # The public Quick Start Guide: one file, so it is current the moment a release merges.
                  try:
-@@ -985,6 +1228,11 @@ def make_handler(app):
+@@ -985,6 +1231,11 @@ def make_handler(app):
              if route == "/admin/api":
                  status, obj = app.join.admin("GET", route, self._admin_key(), {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -521,7 +525,7 @@ index 25db27b..64934bc 100644
              if route == "/admin/dashboard":
                  try:
                      return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
-@@ -1091,6 +1339,51 @@ def make_handler(app):
+@@ -1091,6 +1342,58 @@ def make_handler(app):
              tmp.replace(f)
              return self._send(200, {"ok": True, "name": name, "bytes": n})
  
@@ -542,6 +546,7 @@ index 25db27b..64934bc 100644
 +            host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or ""
 +            out = app.billing.handle(event, f"https://{host}" if host else None)
 +            app.bonus.note(event)
++            app.door.poke()
 +            return self._send(200, {"received": True, **out})
 +
 +        def _claim(self):
@@ -568,12 +573,18 @@ index 25db27b..64934bc 100644
 +                    out["free_days"] = True
 +                if email and app.bonus.state(email) == "yes":  # paid the event price in time: show the bonus card
 +                    out["bonus"] = True
++                if email and community.on():  # let into the community: the page opens with it, and holds the builds until Day 1
++                    for _ in range(3):        # the order is marked a moment after the link is ready
++                        if app.door.state(email):
++                            out["community"] = True
++                            break
++                        time.sleep(0.2)
 +            return self._send(200, out, {"Cache-Control": "no-store"})
 +
          def do_DELETE(self):
              self._send(405, extra={"Allow": "POST"})
  
-@@ -1106,6 +1399,37 @@ def make_handler(app):
+@@ -1106,6 +1409,37 @@ def make_handler(app):
                  body = self._json_body()
                  status, obj = app.join.admin("POST", route, self._admin_key(), body if isinstance(body, dict) else {})
                  return self._send(status, obj, {"Cache-Control": "no-store"})
@@ -611,7 +622,7 @@ index 25db27b..64934bc 100644
              if not self._is_mcp_path():
                  return self._send(404, {"error": "not found"})
              key = self._key()
-@@ -1133,9 +1457,15 @@ def make_handler(app):
+@@ -1133,9 +1467,16 @@ def make_handler(app):
  
  def build_app(members, skills, releases, log):
      store = join.Store(os.environ.get("BUILDROOM_DATA_DIR"))
@@ -625,11 +636,20 @@ index 25db27b..64934bc 100644
      app.join = join.Join(store, source.listed_emails)
 +    app.billing = payments
 +    app.bonus = bonus_check.Check(payments, "builders")
++    app.door = community.Door(payments, "builders", source.all_members, source.grace_days)
      return app
  
  
+@@ -1149,6 +1490,7 @@ def main(argv=None):
+     ap.add_argument("--log", default=os.environ.get("BUILDROOM_USAGE_LOG", str(HERE / "usage.jsonl")))
+     a = ap.parse_args(argv)
+     app = build_app(a.members, a.skills, a.releases, a.log)
++    app.door.start()  # lets paid buyers into the community; does nothing until its settings are in
+     # A live room opens the page in the same few seconds. Python queues only 5 new connections by default and drops the rest.
+     ThreadingHTTPServer.request_queue_size = 128
+     httpd = ThreadingHTTPServer((a.host, a.port), make_handler(app))
 diff --git a/buildroom/tests/connector/run_tests.py b/buildroom/tests/connector/run_tests.py
-index 73738bc..5e5fd9e 100644
+index 73738bc..caa5c90 100644
 --- a/buildroom/tests/connector/run_tests.py
 +++ b/buildroom/tests/connector/run_tests.py
 @@ -1425,6 +1425,11 @@ console.log(JSON.stringify(out));await b.close();})();
@@ -644,7 +664,7 @@ index 73738bc..5e5fd9e 100644
  
          # ---- sign-up: instant for clear payers, admin approval for the rest ----------------
          import hashlib as _h
-@@ -1887,18 +1892,747 @@ console.log(JSON.stringify(out));await b.close();})();
+@@ -1887,18 +1892,853 @@ console.log(JSON.stringify(out));await b.close();})();
                  else:
                      os.environ[k] = v
  
@@ -1218,6 +1238,112 @@ index 73738bc..5e5fd9e 100644
 +                    else:
 +                        os.environ[k] = v
 +
++            # ---- the private community follows the payment (community.py) ---------------------
++            import community
++            from datetime import datetime as _dt, timezone as _tz
++            ckeys = ("COMMUNITY_URL", "COMMUNITY_IN_HOOK", "COMMUNITY_OUT_HOOK", "REFUND_CONTACT", "BONUS_SKUS", "BONUS_PRICES", "BUILDROOM_PLAN_MONTH_URL", "BUILDROOM_PLAN_YEAR_URL", "BUILDROOM_GHL_OFFER_URL", "BUILDROOM_EVENT_FILE_URL",
++                     "BUILDROOM_BILLING_MODE", "BUILDROOM_BILLING_PROVISION", "BUILDROOM_CHECKOUT_SKUS")
++            ckeep = {k: os.environ.get(k) for k in ckeys}
++            try:
++                for k in ckeys:
++                    os.environ.pop(k, None)
++                os.environ.update(BONUS_SKUS="all", BONUS_PRICES="12700,99700", BUILDROOM_BILLING_MODE="enforce", BUILDROOM_BILLING_PROVISION="on",
++                                  BUILDROOM_CHECKOUT_SKUS="studio_month:31,studio_annual:365")
++                wpage = lambda: urllib.request.urlopen(bp + "/welcome", timeout=10).read().decode()  # noqa: E731
++                told, works_now = [], [True]
++                door = papp.door
++                door.send = lambda url, body: (told.append((url.rsplit("/", 1)[1], dict(body))), works_now[0])[1]
++                IN, OUT = "https://crm.example.test/hook/in", "https://crm.example.test/hook/out"
++
++                def order(who, cents=12700, sid=None, at=None):
++                    o = session(who + "@example.com", sid=sid or "cs_test_c" + who, cust="cus_c" + who, name="Pat Lee Buyer")
++                    o["amount_subtotal"] = cents
++                    hook(ev("checkout.session.completed", o, created=at))
++
++                def said(who):
++                    return [u for u, b in told if b["email"] == who + "@example.com"]
++                order("early")
++                check("community, off: nothing is sent and the page after paying says nothing about it",
++                      door.sync() == (0, 0) and not told and "community" not in claim("cs_test_cearly") and "5 Minutes to Freedom" not in wpage() and "<!--five-->" not in wpage())
++                os.environ.update(COMMUNITY_URL="https://club.example.test/login-with-code?redirect=/communities/groups/five/home", COMMUNITY_IN_HOOK=IN)
++                check("community: one address missing, or one that is not https, and it stays off", not community.on() and (os.environ.update(COMMUNITY_OUT_HOOK="http://crm.example.test/out") or not community.on()))
++                os.environ["COMMUNITY_OUT_HOOK"] = OUT
++                door.sync()
++                check("community: someone who paid before it was switched on is let in the moment it is, with their name", said("early") == ["in"]
++                      and next(b for u, b in told if b["email"] == "early@example.com") == {"email": "early@example.com", "first_name": "Pat", "last_name": "Lee Buyer", "access": "in"}, told[:3])
++                n = len(told)
++                door.sync()
++                check("community: nobody is told twice", len(told) == n)
++                order("old", 4700)
++                door.sync()
++                check("community: another price does not open it, and that page stays as it was", not said("old") and "community" not in claim("cs_test_cold"))
++                order("year", 99700)
++                works_now[0] = False
++                r1 = door.sync()
++                works_now[0] = True
++                r2 = door.sync()
++                check("community: a message that did not get through goes again", r1 == (0, 1) and r2 == (1, 0) and said("year") == ["in", "in"], (r1, r2))
++                c = claim("cs_test_cyear")
++                check("community: their page after paying opens with it, and shows only part of their email", c.get("community") is True and c.get("state") == "ok" and c.get("email") == "ye***@example.com", c)
++                csub = lambda who, st, typ="deleted": hook(ev("customer.subscription." + typ, {"object": "subscription", "customer": "cus_c" + who, "status": st, "items": sub("x")["items"]}))  # noqa: E731
++                csub("early", "active", "updated")
++                door.sync()
++                check("community: a cancel set for the end of the month changes nothing today", said("early") == ["in"])
++                csub("early", "canceled")
++                door.sync()
++                check("community: canceled at once, they still keep the days they paid for", brec("early@example.com").get("status") == "lapsed" and said("early") == ["in"])
++                real_today = door.today
++                door.today = lambda: real_today() + timedelta(days=40)
++                os.environ["COMMUNITY_URL"] = os.environ["COMMUNITY_URL"]
++                door.sync()
++                check("community: when those days are over they come out", said("early") == ["in", "out"], said("early"))
++                door.today = real_today
++                hook(ev("charge.refunded", {"object": "charge", "customer": "cus_cyear", "refunded": True, "amount": 99700, "description": "Subscription creation", "billing_details": {"email": "year@example.com"}}))
++                told_year = len(said("year"))
++                door.sync()
++                check("community: a full refund takes them out right away", said("year")[told_year:] == ["out"] and "community" not in claim("cs_test_cyear"), said("year"))
++                order("year", 12700, sid="cs_test_cyear2", at=int(time.time()) + 9000)
++                door.sync()
++                check("community: if they buy again they are let in again", said("year")[-1] == "in")
++                post(bp + "/admin/billing", {"action": "manual", "email": "year@example.com", "on": True}, akey)
++                n = len(told)
++                csub("year", "canceled")
++                door.sync()
++                check("community: someone set by hand is left to the hand", len(told) == n)
++                for i in range(60):
++                    order("room%d" % i)
++                n = len(told)
++                got = door.sync()
++                check("community: a full room buying at once all get in, each told once", got == (60, 0) and len(told) - n == 60 and len({b["email"] for _, b in told[n:]}) == 60, got)
++                # the pages
++                os.environ.update(BUILDROOM_GHL_OFFER_URL="https://sale.example.test/ghl", BUILDROOM_EVENT_FILE_URL="https://event.example.test/my-file",
++                                  BUILDROOM_PLAN_MONTH_URL="https://buy.example.test/month", BUILDROOM_PLAN_YEAR_URL="https://buy.example.test/year")
++                real_before = community.before_start
++                community.before_start = lambda now=None: True
++                wp, pl = wpage(), urllib.request.urlopen(bp + "/plans", timeout=10).read().decode()
++                check("community: the page after paying goes community, set up, then wait for January 11, and the Go High Level button says to wait",
++                      0 < wp.index('id="community" hidden') < wp.index('id="steps" hidden') < wp.index('id="dayone" hidden') < wp.index('id="ghl"') and "Wait for Monday, January 11 to press this." in wp
++                      and "On January 11, start my 60 free days" in wp and 'href="https://club.example.test/login-with-code?redirect=/communities/groups/five/home"' in wp and "{{" not in wp)
++                check("community: no private address and no dash on any page", "hook/" not in wp + pl and not re.search("[\u2013\u2014]", wp + pl))
++                check("plans page: the program and its start day show, and the guarantee waits for an address to write to",
++                      "5 Minutes to Freedom is part of Studio" in pl and "Everyone starts together on Monday, January 11" in pl and "money back" not in pl)
++                os.environ["REFUND_CONTACT"] = "refunds@example.test"
++                pl = urllib.request.urlopen(bp + "/plans", timeout=10).read().decode()
++                check("plans page: with that address, his guarantee stands under both buy buttons, beside the prices and in the questions",
++                      pl.count("30-day, no questions asked, no hassle, money back guarantee") == 5 and "counts from the day you join" in pl and "mailto:refunds@example.test" in pl and "{{" not in pl)
++                community.before_start = lambda now=None: False
++                wp, pl = wpage(), urllib.request.urlopen(bp + "/plans", timeout=10).read().decode()
++                check("community: from January 11 on, nothing tells a new buyer to wait for a day that has passed", "January 11" not in wp and "January 11" not in pl and "5 Minutes to Freedom" in wp and "5 Minutes to Freedom" in pl)
++                community.before_start = real_before
++                edge = _dt(2027, 1, 11, 8, tzinfo=_tz.utc)
++                check("community: the waiting ends at midnight Pacific on January 11", community.before_start(edge - timedelta(seconds=1)) and not community.before_start(edge))
++            finally:
++                for k, v in ckeep.items():
++                    if v is None:
++                        os.environ.pop(k, None)
++                    else:
++                        os.environ[k] = v
++
 +            # ---- the public plans page (plans.html) ------------------------------------------
 +            def page(path):
 +                try:
@@ -1258,9 +1384,9 @@ index 73738bc..5e5fd9e 100644
 +            check("plans page: no other file can be asked for through the picture address",
 +                  art("../server.py")[0] == "HTTP 404" and art("plans.html")[0] == "HTTP 404" and art("nothing.jpg")[0] == "HTTP 404")
 +            check("plans page: both prices, no trial, and it says plainly that both plans renew",
-+                  "$127 <small>a month</small>" in pl and "$997 <small>a year</small>" in pl and "There is no free trial." in pl
++                  pl.index("$997 <small>for the year</small>") < pl.index("$127 <small>a month</small>") and "Cancel any time." in pl and "There is no free trial." in pl
 +                  and "every month after that until you cancel" in pl and "every year after that until you cancel" in pl
-+                  and not re.search(r"\$(1|47|67|497)\b", pl) and "$527 less than 12 months" in pl and "{{TRIAL_URL}}" not in pl)
++                  and not re.search(r"\$(1|47|67|497)\b(?!,)", pl) and "12 months at $127 is $1,524, so the year saves you <b>$527</b>." in pl and 12 * 127 - 997 == 527 and "{{TRIAL_URL}}" not in pl)
 +            check("plans page: the tool count is the live one", ("adds %d guided tools" % n_tools) in pl and ("All %d tools" % n_tools) in pl, n_tools)
 +            guide_names = set(re.findall(r'\n \["\w+","[\w-]+","([^"]+)"', page("/guide")))
 +            named = re.findall(r'<b class="t">([^<]+)</b>', pl)
@@ -1380,7 +1506,7 @@ index 73738bc..5e5fd9e 100644
                for l in (CON / "usage.py").read_text().splitlines() if l.startswith(("import ", "from "))))
          check("server: no third-party imports (runs on any Python host)",
 -              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage"}
-+              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage", "bonus_check", "billing"}
++              all(m.strip().split(".")[0] in {"argparse", "base64", "functools", "hashlib", "hmac", "json", "os", "re", "secrets", "sys", "threading", "time", "datetime", "http", "pathlib", "join", "usage", "bonus_check", "community", "billing"}
                    for l in src.splitlines() if l.startswith(("import ", "from "))
                    for m in (l.split()[1:2] if l.startswith("from ") else l.split("#")[0][7:].split(","))))
          check("server: the request log is silenced (paths can carry keys)", "def log_message" in src)
