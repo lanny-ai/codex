@@ -19,7 +19,7 @@ SCRIPTS = ["mentor_cards.py", "mentor_text.py", "mentor_log.py", "mentor_run.py"
 RESULTS = []
 sys.path.insert(0, str(KIT))
 import mentor_cards, mentor_text, mentor_run, sync_mentors  # noqa: E402
-import bt_checks, harv_checks, qa2_checks, qa3_checks, qa5_checks, qa6_checks, yp_checks  # noqa: E402
+import bt_checks, harv_checks, qa2_checks, qa3_checks, qa5_checks, qa6_checks, reg_checks, yp_checks  # noqa: E402
 
 
 def check(name, ok, detail=""):
@@ -82,7 +82,7 @@ def main():
     used = {m.split(".")[0] for s in sources.values() for n in ast.walk(ast.parse(s)) if isinstance(n, (ast.Import, ast.ImportFrom))
             for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module])}
     check("scripts: standard library only", used <= {"sys", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile", "threading",
-                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "qa6_checks", "yp_checks", "mentor_log"}, sorted(used))
+                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "qa6_checks", "reg_checks", "yp_checks", "mentor_log"}, sorted(used))
 
     # ---- card checker: each seeded bad card is refused with its own label ---------------------------
     for seed, label in (("no-source.md", "source"), ("long-quote.md", "quote"), ("banned-claim.md", "claim"), ("dash.md", "dash"), ("promise.md", "promise"),
@@ -548,7 +548,7 @@ def main():
         check("jack canfield: the skill folder is found", skill is not None)
     if skill is not None:
         refs = skill / "references"
-        md = {q.name: q.read_text(encoding="utf-8") for q in [skill / "SKILL.md"] + sorted(refs.glob("*.md"))}
+        md = {q.name: q.read_text(encoding="utf-8") for q in [skill / "SKILL.md"] + sorted(refs.glob("*.md")) if q.name not in bt_checks.BUILT}
         sm = md["SKILL.md"]
         c, o = run(sync, "--check", "--skills", skill.parent)
         check("jack canfield: its scripts, rules and cards are the shared ones, byte for byte", c == 0 and not o.strip()
@@ -973,7 +973,7 @@ def main():
     joined("qa6", *q6)
 
     # ---- scans: what must never be in these files ---------------------------------------------------------------------
-    files = [p for d in [KIT, HERE] + [d_ for d_ in (skill, bskill, hskill) if d_] for p in sorted(d.rglob("*")) if p.is_file() and p.suffix in (".py", ".md", ".json", ".txt")]
+    files = [p for d in [KIT, HERE] + [d_ for d_ in (skill, bskill, hskill) if d_] for p in sorted(d.rglob("*")) if p.is_file() and p.suffix in (".py", ".md", ".json", ".txt") and p.name not in bt_checks.BUILT]
     plain = [p for p in files if SEEDS not in p.parents]
     texts = {p: p.read_text(encoding="utf-8") for p in files}
     rel = lambda p: str(p.relative_to(ROOT.parent))  # noqa: E731
@@ -994,6 +994,7 @@ def main():
     check("scan: every instruction file passes the text checker", md and not [h for h in hits if h[1]], hits)
     ignore = ROOT.parent / "builds" / "mentor-sessions" / ".gitignore"
     check("scan: the research notes and the goal file stay out of commits", not ignore.parent.is_dir() or {"research/", "GOAL.md"} <= set(ignore.read_text(encoding="utf-8").split()))
+    reg_checks.checks(check, run, tmp)  # the four tools in their home, in the lists and in the finder (reg_checks.py)
     shutil.rmtree(tmp, ignore_errors=True)
     check("scan: no __pycache__ is left in shared/mentors or tests/mentors", not [p for d in (KIT, HERE) for p in d.rglob("__pycache__")])
 

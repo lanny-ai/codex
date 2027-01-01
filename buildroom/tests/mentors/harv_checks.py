@@ -13,6 +13,7 @@ ROOT = HERE.parents[1]                      # buildroom/
 KIT = ROOT / "shared" / "mentors"
 sys.path.insert(0, str(KIT))
 import mentor_cards, mentor_text, sync_mentors  # noqa: E402
+from bt_checks import BUILT  # noqa: E402
 
 ROW = re.compile(r"^\| (\d+) \| `([a-z_.]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", re.M)
 # Cards the earlier product had stopped using. None may come back, under any file.
@@ -76,7 +77,7 @@ def checks(check, run, labels, tmp, staged):
     if skill is None:
         return None
     refs = skill / "references"
-    md = {q.name: q.read_text(encoding="utf-8") for q in sorted(refs.glob("*.md"))}
+    md = {q.name: q.read_text(encoding="utf-8") for q in sorted(refs.glob("*.md")) if q.name not in BUILT}
     spec = importlib.util.spec_from_file_location("harv_defs", skill / "scripts" / "mentor_defs.py")
     defs = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(defs)

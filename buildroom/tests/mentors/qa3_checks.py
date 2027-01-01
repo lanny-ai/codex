@@ -13,6 +13,7 @@ KIT = ROOT / "shared" / "mentors"
 EX = HERE / "examples"
 sys.path.insert(0, str(KIT))
 import mentor_text  # noqa: E402
+from bt_checks import BUILT  # noqa: E402
 
 NOT_ADVICE = "This page records your decisions. It is not legal, financial or relationship advice."
 STOCK = re.compile(r"Lit is what you chose|\d+ of \d+ done|Nobody here yet|nearest the light", re.I)
@@ -122,7 +123,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     c3, o3 = run(keeper, "page", "--page", EX / "frog-estimate" / "page.json", "--out", tmp / "q3" / "norun.html")
     check("A-M2: the page command makes no page from a run that is not complete, from a page the text check refuses, or with no run named", (c, c2, c3) == (1, 1, 2)
           and "No page was made." in o and "No page was made." in o2 and not [x for x in ("half", "bad", "norun") if (tmp / "q3" / (x + ".html")).exists()], o + o2 + o3)
-    docs = {str(q.relative_to(d.parent)): q.read_text(encoding="utf-8") for d in skills.values() if d for q in [d / "SKILL.md"] + sorted((d / "references").glob("*.md")) if q.is_file()}
+    docs = {str(q.relative_to(d.parent)): q.read_text(encoding="utf-8") for d in skills.values() if d for q in [d / "SKILL.md"] + sorted((d / "references").glob("*.md")) if q.is_file() and q.name not in BUILT}
     direct = [nm for nm, t in docs.items() if re.search(r"show_page\.py\W+(?:build|check)\b|mentor_text\.py check [^\n]*--kind page", t)]
     tool_files = [nm for nm in docs if nm.split("/")[-1] in ("reframe.md", "ask-list.md", "frog-of-the-day.md", "zero-based-audit.md")]
     check("A-M2: no instruction file tells the guide to run the page builder or the page check by hand, and each tool file names the one page command", not direct

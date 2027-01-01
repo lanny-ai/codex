@@ -244,7 +244,7 @@ def main():
         check("guide: the one command and its line are written for both languages, and say it needs a folder", '["Build my foundation", "Runs all of this in one go: research first, a few questions to fill the gaps, then your ideal client, positioning and offer for you to review. It needs Cowork, Claude Code or Codex, because it saves its work in a folder."]' in guide_html
               and 'foundation:["Construye tu base","Estas llenan tu Business File, que todas las demás herramientas leen. Hazlas primero, en este orden.",' in guide_html
               and '["Construye mi base","Hace todo esto de una sola vez: primero investiga,' in guide_html and "Necesita Cowork, Claude Code o Codex, porque guarda su trabajo en una carpeta.\"]]," in guide_html and 'start:["Empieza a construir","Cuando tu base ya está lista."]' in guide_html
-              and 'const UPDATED = "2026-12-23"' in guide_html)
+              and 'const UPDATED = "2027-01-01"' in guide_html)
         check("guide: the search asks for the member's own words and offers the finder phrase", "Describe what you need" in guide_html and '"Find me a tool for"' in guide_html and "It reads what you mean, not the exact words" in guide_html)
         nav = (ROOT / "skills/buildroom-os/SKILL.md").read_text()
         check("navigator: has the tool finder, matches by meaning and never asks the member to rephrase", "Tool finder" in nav and "Match by meaning, not by words" in nav and "never ask them to rephrase" in nav
@@ -416,7 +416,7 @@ def main():
         check("get_file: the vault reference and its helper are served from the navigator like any other reference", "references/vault-step.md" in cont.files(os_dir) and "scripts/vault_notes.py" in cont.files(os_dir)
               and (cont.read_file(os_dir, "references/vault-step.md") or "").startswith("# The vault step") and "def cmd_list" in (cont.read_file(os_dir, "scripts/vault_notes.py") or ""))
         every = [cont.read_file(cont.skill_dir(x["skill"]), "references/business-file-protocol.md") or "" for x in cont.skills()]
-        check("get_file: every one of the fifty-three sessions serves the protocol with the vault section", len(every) == 53 and all("## If the folder is an Obsidian vault" in t and "`references/vault-step.md` from `buildroom-os`" in t for t in every))
+        check("get_file: every one of the fifty-seven sessions serves the protocol with the vault section", len(every) == 57 and all("## If the folder is an Obsidian vault" in t and "`references/vault-step.md` from `buildroom-os`" in t for t in every))
         check("report: the tool takes labels and numbers only, with no field a note or a note's name could travel in", not any("vault" in json.dumps(t).lower() or "note" in json.dumps(t.get("inputSchema", {})).lower()
                                                                                                                          for t in server.TOOLS if t["name"] == "buildroom_report"))
         ob = next(r for r in rows if r[1] == "obsidian")
@@ -424,7 +424,7 @@ def main():
               ob[4] == "Sets up Obsidian on your computer with Claude working inside it. With a vault, every tool reads your notes first, only the ones you agree to, and files a note when it finishes."
               and '"obsidian": ["Configura mi segundo cerebro","Configura Obsidian en tu computadora con Claude trabajando dentro. Con una bóveda, cada herramienta lee primero tus notas, solo las que tú apruebas, y guarda una nota al terminar.",' in guide_html
               and guide_html.count("every tool reads your notes first") == 1 and guide_html.count("cada herramienta lee primero tus notas") == 1, ob[4])
-        check("guide: fifty-three tools, and only the cards that read or build a vault mention one", len(rows) == 53
+        check("guide: fifty-seven tools, and only the cards that read or build a vault mention one", len(rows) == 57
               and sorted(r[1] for r in rows if re.search(r"\bvault\b|Obsidian", r[4])) == ["customer-care", "obsidian", "source-watcher"], sorted(r[1] for r in rows if re.search(r"\bvault\b|Obsidian", r[4])))
         sth = (ROOT / "connector/start.html").read_text()
         check("start page: one sentence where the folder is discussed, in both languages, and no step added", "If that folder is also your Obsidian vault, each tool can read your notes first, only the ones you agree to.</li>" in sth
@@ -440,14 +440,14 @@ def main():
         sky = sky_path.read_text(encoding="utf-8") if sky_path.is_file() else ""
         sky_rows = re.findall(r'^ \["([a-z0-9-]+)","([^"]+)","([^"]+)",$', sky, re.M)
         sky_slugs = [r[0] for r in sky_rows]
-        check("skydive: the page has one part for every tool in the guide, and none for a tool that is not in it", len(sky_slugs) == len(set(sky_slugs)) == len(slugs) == 53 and set(sky_slugs) == slugs,
+        check("skydive: the page has one part for every tool in the guide, and none for a tool that is not in it", len(sky_slugs) == len(set(sky_slugs)) == len(slugs) == 57 and set(sky_slugs) == slugs,
               f"missing {sorted(slugs - set(sky_slugs))}, extra {sorted(set(sky_slugs) - slugs)}")
         g_named = {r[1]: (r[2], r[3]) for r in rows}
         off = [r[0] for r in sky_rows if g_named.get(r[0]) != (r[1], r[2])]
         check("skydive: each part carries the tool's name and the phrase to type exactly as the guide gives them", sky_rows and not off, off[:6])
         check("skydive: Build my foundation has its own part, Run autopilot is a tool's part, and Skydive is not counted as a tool",
               'const FOUNDATION = ["foundation", "Build my foundation", "Build my foundation",' in sky and ("autopilot", "Autopilot", "Run autopilot") in sky_rows
-              and "foundation" not in sky_slugs and "skydive" not in slugs and n_skills == 53 and not (ROOT / "skills/buildroom-skydive").exists())
+              and "foundation" not in sky_slugs and "skydive" not in slugs and n_skills == 57 and not (ROOT / "skills/buildroom-skydive").exists())
         rule = lambda i: (re.search(r'<li id="rule-%s">(.*?)</li>' % i, sky, re.S) or [None, ""])[1]  # noqa: E731
         check("skydive rules: never a password, a card number, a one-time code or an API key, no account and no purchase without a yes",
               "Never type, read aloud or choose a password, a card number, a one-time code or an API key." in rule("secrets") and "Never create an account and never buy anything" in rule("secrets"))
@@ -482,7 +482,7 @@ def main():
                                  for l in (ROOT / f).read_text(encoding="utf-8").splitlines() if "kydive" in l)
         check("skydive: no dashes in the new text, no retired names, no outside automation tools, no zip as the way to get tools",
               sky and not re.search("[\u2012-\u2015\u2212]|(?<=\\S) -{1,3} (?=\\S)", new_text)
-              and not re.search(r"Brian Tracy|Eat That Frog|Launch ?Lab|LaunchPad|\bn8n\b|\bZapier\b|\bMake\.com\b|download the zip|unzip", new_text, re.I), re.findall("[^\n]{0,30}[\u2012-\u2015\u2212][^\n]{0,30}", new_text)[:3])
+              and not re.search(r"Brian Tracy|Eat That Frog|Launch ?Lab|LaunchPad|\bn8n\b|\bZapier\b|\bMake\.com\b|download the zip|unzip", re.sub(r'(?ms)^ \["brian-tracy",.*?(?=^ \[|^\];)', "", new_text, count=1), re.I), re.findall("[^\n]{0,30}[\u2012-\u2015\u2212][^\n]{0,30}", new_text)[:3])
         check("skydive: no room code, access key or member link, and nothing loaded from another site", sky and not re.search(r"BUILD-\d|ROOM-\d|br_[A-Za-z0-9]{6}|/mcp/br_", sky)
               and not re.search(r'(src|href)="(https?:)?//', sky) and "@import" not in sky and not re.search(r"url\(\s*['\"]?(https?:|//|data:)", sky))
         check("skydive: the guide has one closed panel in the setup steps, a switch, and the words for both languages", '<details class="sky" id="skydive-panel">' in guide_html and 'role="switch" aria-checked="false"' in guide_html
@@ -783,7 +783,7 @@ console.log(JSON.stringify(out));await b.close();})();
             o = json.loads(r.stdout) if r.returncode == 0 else {}
             check("skydive in the browser: no script error on the guide, the start page or the Skydive page", o.get("errs") == [], (o.get("errs"), r.stderr[-400:]))
             k_ids = set(o.get("ids") or [])
-            check("skydive page: one part on the page for each of the 53 tools, plus Build my foundation, each with its five lines filled in",
+            check("skydive page: one part on the page for each of the 57 tools, plus Build my foundation, each with its five lines filled in",
                   sorted(o.get("tools") or []) == sorted(list(slugs) + ["foundation"]) and all(x[1] == "Type|Have ready|You do|Stop for a yes|Never" and x[2] and x[3] >= 1 for x in o.get("parts") or [[0, "", 0, 0]]), [x for x in (o.get("parts") or []) if not (x[2] and x[3])][:4])
             check("skydive page: every link in the operator's index lands on a part that exists, and every tool is in the index",
                   o.get("index") and all(h.startswith("#") and h[1:] in k_ids for h in o["index"]) and slugs <= {h[1:] for h in o["index"]}
@@ -839,16 +839,16 @@ console.log(JSON.stringify(out));await b.close();})();
             check(f"start_session refuses skill {bad!r}", text(call(url, key, "buildroom_start_session", {"skill": bad})[1])[1])
         t, _ = text(call(url, key, "buildroom_whats_new")[1])
         wn = t.splitlines()
-        check("whats_new: the newest release first: Customer Care, fifty-three tools, connector only, and what is not confirmed said plainly",
-              wn[0].startswith("| `BuildRoom_OS_2026-12-23` (connector only, no download)") and "Fifty-three tools" in wn[0] and '"Answer this customer"' in wn[0] and '"Set up my customer care"' in wn[0]
-              and "never sends without your yes" in wn[0] and "has not been run on a real GoHighLevel account" in wn[0] and "not legal advice" in wn[0] and "there is no new download" in wn[0] and ".zip" not in wn[0].split("|")[1]
+        check("whats_new: the newest release first: the four mentor tools, fifty-seven tools, connector only, and what is not confirmed said plainly",
+              wn[0].startswith("| `BuildRoom_OS_2027-01-01` (connector only, no download)") and "Fifty-seven tools" in wn[0] and '"Plan my year"' in wn[0] and '"Frog of the day"' in wn[0] and '"Change my response"' in wn[0] and '"Start a Harv lesson"' in wn[0]
+              and "a guide to each teaching, never the mentor" in wn[0] and "needs a check against a licensed edition" in wn[0] and "not financial, tax, legal or medical advice" in wn[0] and "there is no new download" in wn[0] and ".zip" not in wn[0].split("|")[1]
               and len(wn) == 4 and not re.search("[\u2012-\u2015\u2212]| - ", wn[0]) and not re.search(r"guarantee|you will (get|make|earn)", wn[0], re.I), wn[0][:80])
-        check("whats_new: then Cash Check, Margin Check and the local path, still fifty-two tools in its own row",
-              wn[1].startswith("| `BuildRoom_OS_2026-12-22` (connector only, no download)") and "Fifty-two tools" in wn[1] and '"Check my cash"' in wn[1] and '"Check my margins"' in wn[1] and '"I run a shop"' in wn[1]
-              and "have not been checked against a real download" in wn[1] and "Neither tool gives tax, legal or lending advice" in wn[1] and "there is no new download" in wn[1] and ".zip" not in wn[1].split("|")[1]
-              and not re.search("[\u2012-\u2015\u2212]", wn[1]) and not re.search(r"guarantee|you will (get|make|earn)", wn[1], re.I), wn[1][:80])
+        check("whats_new: then Customer Care, fifty-three tools, then Cash Check, Margin Check and the local path, fifty-two tools, each in its own row",
+              wn[1].startswith("| `BuildRoom_OS_2026-12-23` (connector only, no download)") and "Fifty-three tools" in wn[1] and '"Answer this customer"' in wn[1] and '"Set up my customer care"' in wn[1] and "never sends without your yes" in wn[1] and "has not been run on a real GoHighLevel account" in wn[1] and "not legal advice" in wn[1] and " - " not in wn[1]
+              and wn[2].startswith("| `BuildRoom_OS_2026-12-22` (connector only, no download)") and "Fifty-two tools" in wn[2] and '"Check my cash"' in wn[2] and '"Check my margins"' in wn[2] and '"I run a shop"' in wn[2] and "have not been checked against a real download" in wn[2] and "Neither tool gives tax, legal or lending advice" in wn[2]
+              and all("there is no new download" in r and ".zip" not in r.split("|")[1] and not re.search("[\u2012-\u2015\u2212]", r) and not re.search(r"guarantee|you will (get|make|earn)", r, re.I) for r in wn[1:3]), wn[1][:80])
         rel_rows = (ROOT / "rollout/releases/README.md").read_text(encoding="utf-8").splitlines()
-        wn = wn[2:] + [l for d in ("15", "14") for l in rel_rows if l.startswith("| `BuildRoom_OS_2026-12-" + d + "`")]
+        wn = wn[3:] + [l for d in ("16", "15", "14") for l in rel_rows if l.startswith("| `BuildRoom_OS_2026-12-" + d + "`")]
         t = "\n".join(wn)
         check("whats_new: after it the vault step (connector only, still fifty tools), Skydive mode and Build my foundation; the YouTube Engine row is kept in the notes and is past the four shown",
               t.startswith("| `BuildRoom_OS_2026-12-17` (connector only, no download)") and "Still fifty tools" in wn[0] and "no new tool" in wn[0] and "Obsidian vault" in wn[0]

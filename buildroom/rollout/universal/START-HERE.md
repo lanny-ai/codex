@@ -15,7 +15,7 @@ cd BuildRoom_OS
 claude
 ```
 
-The fifty-three skills are picked up automatically from `.claude/skills/`. Say:
+The fifty-seven skills are picked up automatically from `.claude/skills/`. Say:
 
 > I'm new to the Build Room — set me up.
 
@@ -63,7 +63,7 @@ The skills read and write `BUILDROOM_BUSINESS_FILE.md` in this folder automatica
 | `tools/Rent_Calculator.html` | Open in a browser: what your undocumented processes cost you. Copies a §9 block into your file. |
 | `tools/Business_File_Viewer.html` | Open in a browser: paste your Business File, see every section's status, your progress, the one session to run next, and your Build Plan. |
 | `tools/Brainstorm_Board.html` | Open in a browser: frame, diverge, cluster, dot-vote, decide, then "Copy for Claude." |
-| `skills/` | The fifty-three skills, readable. `.claude/skills/` and `.codex/skills/` are identical copies the tools discover on their own. |
+| `skills/` | The fifty-seven skills, readable. `.claude/skills/` and `.codex/skills/` are identical copies the tools discover on their own. |
 | `CLAUDE.md`, `AGENTS.md` | Tell Claude Code and Codex what this folder is. Don't delete them. |
 
 ## Updating to a new release
@@ -108,6 +108,10 @@ Or open Claude Code in this folder and say: "Update Build Room OS from my Downlo
 | "Build my LinkedIn engine" (or "write my LinkedIn posts", "who should I message on LinkedIn today", "how is my LinkedIn doing") | A profile that converts, three posts a week in your own words, carousels, a 20-minute daily conversation routine, a pipeline and a weekly scorecard; you post and send everything yourself |
 | "Build my social engine" (or "help me with my Instagram", "what should I post on Facebook?", "what do I say to this DM?", "how is my Instagram doing?") | Instagram and Facebook in about 20 minutes a day: today's post in your own words with its finished images and caption, a bio that works like a landing page, Reel scripts, Facebook groups, what to say when someone replies, and a weekly scorecard (images need Claude Code or Codex; in a plain chat you make the pictures in Canva or on your phone); you approve and publish every post yourself (GoHighLevel scheduling is optional and in beta) |
 | "Plan my day" (or "what should I work on today?", "just tell me what to do today", "close my day", "plan my week", "run my CEO Day") | A calm, realistic day in about ten minutes each morning: your calendar read where your Claude can, the one task that pays most today and why, room to breathe and your best hours protected, work handed to AI or your GoHighLevel automations after you say yes, an evening close, a weekly review and a monthly CEO Day. It never moves a meeting with other people |
+| "Plan my year" (or "my year plan", "event mode", "finish my year plan", "check in on my year plan") | A plan for your year on one page you can print: your purpose, one lead goal, a first step with a day on it and an if-then line in your own words, then a daily check-in that counts the days done. A guide to what Jack Canfield, Brian Tracy and T. Harv Eker teach, never their voice. The short pass is about 15 minutes; the full one 30 to 40 |
+| "Frog of the day" (or "eat that frog", "check in on my frog", "zero-based audit", "what should I stop doing?") | Brian Tracy Methods: today's list sorted, the one task to start first, blocked in your own clearest hours; or an audit of what you are in that asks "would I start this again today?" and records your decisions |
+| "Change my response" (or "reframe what happened", "build my ask list", "I am afraid to ask", "log an ask") | Jack Canfield Methods: one event you are unhappy about and the one response you choose next; or a short list of clear asks, each with a person, the words and a day. It drafts words only and sends nothing |
+| "Start a Harv lesson" (or "set up my six jars", "audit my money blueprint", "start my 30-day wealth habit", "prepare a negotiation") | Harv Eker Methods: one of twelve lessons from his courses, a few short questions and one page at the end. Money numbers come only from you, and it gives no investment, tax or legal advice |
 | "Build my YouTube engine" (or "what should I make a video about?", "plan my YouTube video", "plan my Shorts", "how is my YouTube doing?") | Your channel set up like a landing page, topics from the questions your buyers really ask, and for each video an upload pack on one page with the YouTube Studio steps. The Video Director makes the video; you upload it yourself. Plan on 6 to 12 months of steady publishing before you judge it |
 | "Plan my launch" (or "help me run a challenge", "I want to do a 3-day bootcamp", "is my launch ready", "how did my launch do") | A live event that sells: the launch math, the format, the one belief, invitation and reminder emails, the calendar file, the run-of-show, the close, a launch gate that catches a broken checkout before your audience does, follow-up by where each person stopped, and a debrief saved to your Obsidian vault |
 | "Build my webinar" (or "rehearse my webinar", "how did my webinar go", "why didn't my webinar sell") | The webinar itself, live and in your own voice: a 60-minute talk minute by minute that says up front there will be an offer, slides you can read from across the room with your notes in them, the sheet for whoever runs the chat, the registration page words, a one-page "what's on offer", a check before you go live, and a scorecard after every rehearsal and every run |

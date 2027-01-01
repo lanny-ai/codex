@@ -7,7 +7,7 @@ note after. It runs on the member's computer, reads nothing aloud and sends noth
         [--max N] [--exclude NAME ...] [--names-only] [--today YYYY-MM-DD] [--json]
   vault_notes.py note   [FOLDER] --session SLUG --summary "one line" [--made FILE ...] [--drew-on NOTE ...]
         [--sections "§5" ...] [--title "..."] [--date YYYY-MM-DD]      write one session note in memory/
-  vault_notes.py topics [--markdown]                   what each of the 53 sessions looks for
+  vault_notes.py topics [--markdown]                   what each of the 57 sessions looks for
 
 What `list` touches: every folder VAULT.md or --exclude puts off limits is never entered. For the notes that are
 left in standing permission mode it reads the file name, the folder, the date, the front matter at the top (tags, type, title, date) and the
@@ -162,7 +162,7 @@ KINDS = {
     "local": ("services, hours, seasons and customer notes", r"services?\b|hours|season|holiday|customer|regulars?\b|visit|appointment"),
 }
 
-# What each of the 53 sessions looks for, from the inputs its own instructions name. Most useful kind first.
+# What each of the 57 sessions looks for, from the inputs its own instructions name. Most useful kind first.
 TOPICS = {
     "ad-studio": ["ads", "proof", "offers", "clients"],
     "agent-forge": ["sops", "ideas"],
@@ -174,6 +174,7 @@ TOPICS = {
     "brainstorm-capture": ["ideas", "calls", "decisions"],
     "brand-kit": ["brand", "positioning"],
     "bring-them-back": ["local", "emails", "offers"],
+    "brian-tracy": ["tasks", "decisions"],
     "build-it": ["ideas", "sops"],
     "cash-check": ["numbers", "local"],
     "command-day": ["tasks", "decisions"],
@@ -188,9 +189,11 @@ TOPICS = {
     "finish-it": ["ideas", "decisions"],
     "funnel-map": ["numbers", "emails", "pages", "offers"],
     "funnel-scorecard": ["numbers", "ads", "events"],
+    "harv-eker": ["numbers", "decisions", "values"],
     "hiring-kit": ["team", "sops"],
     "idea-lab": ["ideas", "clients", "calls"],
     "ideal-client-avatar": ["calls", "clients", "objections", "proof"],
+    "jack-canfield": ["decisions", "values"],
     "lead-capture": ["pages", "faq", "clients", "emails"],
     "leadgen": ["outreach", "clients", "proof", "content"],
     "linkedin": ["content", "voice", "proof", "clients"],
@@ -216,6 +219,7 @@ TOPICS = {
     "video-director": ["video", "proof", "voice", "content"],
     "webinar-builder": ["events", "talks", "objections", "proof", "faq"],
     "website-design-studio": ["brand", "pages", "proof"],
+    "year-plan": ["decisions", "values", "tasks"],
     "youtube-engine": ["video", "faq", "content", "calls"],
 }
 # Sessions with vault steps of their own: those steps are the vault read, so this script lists nothing for them.

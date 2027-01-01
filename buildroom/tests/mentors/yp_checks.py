@@ -16,6 +16,7 @@ KIT = ROOT / "shared" / "mentors"
 EX = HERE / "examples"
 sys.path.insert(0, str(KIT))
 import mentor_cards, mentor_text, sync_mentors  # noqa: E402
+from bt_checks import BUILT  # noqa: E402
 
 EXAMPLES = ("year-plan-full-remodeler", "year-plan-event-salon", "year-plan-event-es-panaderia")
 ROW = re.compile(r"^\| (\d+) \| `([a-z_.]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", re.M)
@@ -82,7 +83,7 @@ def checks(check, run, labels, write, tmp, staged):
         print("SKIP  My Year Plan is not in this tree yet")
         return None
     refs = skill / "references"
-    md = {q.name: q.read_text(encoding="utf-8") for q in [skill / "SKILL.md"] + sorted(refs.glob("*.md"))}
+    md = {q.name: q.read_text(encoding="utf-8") for q in [skill / "SKILL.md"] + sorted(refs.glob("*.md")) if q.name not in BUILT}
     sm, yp, ep, ci, credit = (md[n] for n in ("SKILL.md", "year-plan.md", "event-pass.md", "check-in.md", "source-credit.md"))
     spec = importlib.util.spec_from_file_location("yp_defs", skill / "scripts" / "mentor_defs.py")
     defs = importlib.util.module_from_spec(spec)
@@ -101,7 +102,7 @@ def checks(check, run, labels, write, tmp, staged):
     check("year plan: every Cards line names a card the skill holds, and every card it holds is cited", c == 0 and "19 card(s) read." in o and not labels(o) and not labels(o, "LOOK"), o)
     hits = [(n, labels(run(text_py, "check", (skill if n == "SKILL.md" else refs) / n, "--kind", "skill")[1])) for n in md]
     check("year plan: SKILL.md and every reference pass the text checker", not [h for h in hits if h[1]], hits)
-    every = {str(q.relative_to(skill)): q.read_text(encoding="utf-8") for q in sorted(skill.rglob("*")) if q.is_file() and q.suffix in (".md", ".py")}
+    every = {str(q.relative_to(skill)): q.read_text(encoding="utf-8") for q in sorted(skill.rglob("*")) if q.is_file() and q.suffix in (".md", ".py") and q.name not in BUILT}
     hits = [(n, m.group(0)) for n, t_ in every.items() if not n.startswith(("scripts/mentor_text", "references/mentor-rules")) for m in [BANNED.search(t_)] if m]
     check("year plan: no file holds a phrase that is kept out (a program by weeks, a teacher's year review, a run of days, a claim about the mind, a promise)", len(every) >= 15 and not hits, hits)
 

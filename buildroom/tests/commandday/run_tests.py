@@ -245,7 +245,7 @@ def business_file_tests():
           and re.search(r"`File version: 1\.(1[5-9]|[2-9]\d)`", spec) is not None)
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
     copies = [p for p in skills if (p / "references/business-file-template.md").exists()]
-    check("sync: every skill (52, Command Day included) carries the template", len(skills) == 53 and len(copies) == 53 and SK in copies, len(copies))
+    check("sync: every skill (52, Command Day included) carries the template", len(skills) == 57 and len(copies) == 57 and SK in copies, len(copies))
     bad = [p.name for p in copies if rd(p / "references/business-file-template.md") != tpl]
     check("sync: every skill's template copy equals the template", not bad, bad[:5])
     proto = rd(ROOT / "shared/business-file-protocol.md")
@@ -1563,8 +1563,8 @@ def guide_list(guide, name):
 def registration_tests():
     guide = rd(ROOT / "connector/guide.html")
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()]
-    check("registration: 52 skills on disk", len(skills) == 53, len(skills))
-    check("guide: the headline count is the number of tools", '<span id="n1">53</span>' in guide)
+    check("registration: 52 skills on disk", len(skills) == 57, len(skills))
+    check("guide: the headline count is the number of tools", '<span id="n1">57</span>' in guide)
     row = re.search(r'^ \["run","command-day",.*?\]\],$', guide, re.M)
     entry = json.loads(row.group(0).strip().rstrip(",")) if row else []
     check("guide: the Command Day card in Run the business, marked new, phrase 'Plan my day'",
@@ -1642,10 +1642,10 @@ def registration_tests():
           and '- Command Day → "Plan my day" · "What should I work on today" · "Just tell me what to do today" · "Close my day" · "Plan my week" · "Run my CEO Day" · "Delegate this to AI" · "Hand this to an automation" · "Set up my morning plan"' in road)
     check("navigator: the progress view runs to §27", "§14–§27" in rd(ROOT / "skills/buildroom-os/SKILL.md"))
     cl, sh = rd(ROOT / "rollout/universal/CLAUDE.md"), rd(ROOT / "rollout/universal/START-HERE.md")
-    check("CLAUDE.md: fifty-three skills, the list entry, §1–§27 and the Your day rule", "Fifty-three skills live in this folder" in cl
+    check("CLAUDE.md: fifty-seven skills, the list entry, §1–§27 and the Your day rule", "Fifty-seven skills live in this folder" in cl
           and "`buildroom-command-day` (§26, §13, §8; folder `command-day/`)" in cl and "§1–§27" in cl and "§1–§25" not in cl
           and "- **Your day:** planning the day, the evening close, the weekly review and CEO Day go through `buildroom-command-day`; focus blocks go on the member's own calendar only after a yes; it never moves, cancels or declines a meeting with other people; a scheduled run reads and drafts only." in cl)
-    check("START-HERE: fifty-three skills twice, twenty-seven sections, the phrase", sh.count("fifty-three skills") == 2 and "forty-eight" not in sh
+    check("START-HERE: fifty-seven skills twice, twenty-seven sections, the phrase", sh.count("fifty-seven skills") == 2 and "forty-eight" not in sh
           and "twenty-seven sections" in sh and '| "Plan my day"' in sh)
     for doc in ("README.md", "rollout/MEMBER-README.md"):
         line = next((l for l in rd(ROOT / doc).splitlines() if l.startswith("| `buildroom-command-day` |")), "")
@@ -1659,7 +1659,7 @@ def registration_tests():
         print("SKIP  One Pager: not in this copy (the Studio build leaves it out)")
     check("Viewer: §26 is in the section map", '26:{t:"Daily Operating Rhythm",skill:"Command Day",say:"Plan my day"' in rd(ROOT / "rollout/Business_File_Viewer.html"))
     proto = rd(ROOT / "shared/business-file-protocol.md")
-    check("protocol: 53 standalone sessions, and every skill's copy matches", "53 standalone sessions" in proto
+    check("protocol: 57 standalone sessions, and every skill's copy matches", "57 standalone sessions" in proto
           and all(rd(d / "references/business-file-protocol.md") == proto for d in skills))
     stale = [str(p.relative_to(ROOT)) for p in (ROOT / "connector/guide.html", ROOT / "rollout/universal/CLAUDE.md", ROOT / "rollout/universal/START-HERE.md",
                                                 ROOT / "shared/business-file-protocol.md", ROOT / "rollout/BuildRoom_OS_One_Pager.html")
@@ -1669,11 +1669,11 @@ def registration_tests():
     check("Key Ring: knows calendly (CALENDLY_TOKEN, checked with GET /users/me, base from the process for tests)", '"calendly": {' in kr and '"env": "CALENDLY_TOKEN"' in kr
           and '"CALENDLY_API_BASE", "https://api.calendly.com", "/users/me"' in kr and "`calendly`" in rd(ROOT / "skills/buildroom-os/references/key-ring.md"))
     rel = [l for l in rd(ROOT / "rollout/releases/README.md").splitlines() if l.startswith("| `BuildRoom_OS_")]
-    top = rel[6] if len(rel) > 6 else ""  # seventh since Customer Care (2026-12-23); the money tools, the vault step, Skydive mode, the foundation and the YouTube Engine sit above it
+    top = rel[7] if len(rel) > 7 else ""  # eighth since the mentor tools (2027-01-01); Customer Care, the money tools, the vault step, Skydive mode, the foundation and the YouTube Engine sit above it
     check("release: the Command Day row, now seventh and unchanged: forty-nine tools, connector only, no zip", top.startswith("| `BuildRoom_OS_2026-12-10` (connector only, no download) | 2026-12-10 | Forty-nine tools")
           and "Command Day (\"Plan my day\")" in top and ".zip" not in top and "no new download" in top, top[:100])
     check("release: the Command Day row has no dash and no promise", top and not DASH_CHARS.search(top) and not ASCII_DASH.search(top) and not PROMISE.search(top))
-    check("release: the 2026-11-21 row is unchanged and eighth", len(rel) > 7 and rel[7].startswith("| `BuildRoom_OS_2026-11-21.zip` | 2026-11-21 | Forty-seven skills."))
+    check("release: the 2026-11-21 row is unchanged and eighth", len(rel) > 8 and rel[8].startswith("| `BuildRoom_OS_2026-11-21.zip` | 2026-11-21 | Forty-seven skills."))
     app = server.Content(ROOT / "skills", ROOT / "rollout/releases/README.md")
     check("buildroom_whats_new shows four rows at most, so the Command Day row (fifth) has left it and stays in the release notes", len(app.whats_new().splitlines()) == 4 and top not in app.whats_new().splitlines() and top in rel)
 

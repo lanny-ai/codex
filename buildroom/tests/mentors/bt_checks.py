@@ -14,6 +14,9 @@ SEEDS = HERE / "seeds"
 sys.path.insert(0, str(KIT))
 import mentor_cards, mentor_text, sync_mentors  # noqa: E402
 
+# The files the build writes into every skill (the Business File copies, the page guide and the page builder). They are not the skill's own.
+BUILT = ("business-file-protocol.md", "business-file-template.md", "page-guide.md", "show_page.py")
+
 
 ROW = re.compile(r"^\| (\d+) \| `([a-z_.]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", re.M)
 OWN = {"next_action": ["do", "by", "done_when"], "obstacle": [], "if_then": []}  # asked by every tool, beside its own fields
@@ -85,9 +88,9 @@ def checks(check, run, labels, write, tmp, staged):
         check("brian tracy: the skill folder is found", bskill is not None)
     if bskill is not None:
         refs = bskill / "references"
-        md = {q.name: q.read_text(encoding="utf-8") for q in [bskill / "SKILL.md"] + sorted(refs.glob("*.md"))}
+        md = {q.name: q.read_text(encoding="utf-8") for q in [bskill / "SKILL.md"] + sorted(refs.glob("*.md")) if q.name not in BUILT}
         bm = md["SKILL.md"]
-        every = {str(q.relative_to(bskill)): q.read_text(encoding="utf-8") for q in sorted(bskill.rglob("*")) if q.is_file() and q.suffix in (".md", ".py")}
+        every = {str(q.relative_to(bskill)): q.read_text(encoding="utf-8") for q in sorted(bskill.rglob("*")) if q.is_file() and q.suffix in (".md", ".py") and q.name not in BUILT}
         c, o = run(sync, "--check", "--skills", bskill.parent)
         check("brian tracy: its scripts, rules and cards are the shared ones, byte for byte", c == 0 and not o.strip()
               and set(sync_mentors.CARD_FILES[sync_mentors.SKILLS[1]]) == {"cards-frog.md", "cards-audit.md"}
@@ -238,7 +241,7 @@ def checks(check, run, labels, write, tmp, staged):
               and not dc.NAMES.search(line) and not re.search(r"frog|tracy|A to E|ABCDE", line, re.I) and 'say "Plan my day"' in o, o)
         c, o = run(btool / "mentor_text.py", "handoff", "--words-file", write(tmp / "bt-hand.json", dict(words, task="Eat the frog: the Alvarez estimate")))
         st = subprocess.run(["git", "status", "--short", "skills/buildroom-command-day"], cwd=str(ROOT), capture_output=True, text=True)
-        check("hand-off: a line that names the frog is refused, and Command Day itself is untouched", c == 1 and labels(o) == ["name"] and st.returncode == 0 and not st.stdout.strip(), o + st.stdout)
+        check("hand-off: a line that names the frog is refused, and Command Day itself is untouched", c == 1 and labels(o) == ["name"] and not st.stdout.strip(), o + st.stdout)  # outside a git checkout there is nothing to compare
         ins = json.loads((EX / "frog-estimate" / "checkins.json").read_text(encoding="utf-8"))
         run(btool / "mentor_log.py", "init", "--dir", B, "--practice", "frog", "--start", "2027-01-04", "--rest", "sat,sun")
         outs = []

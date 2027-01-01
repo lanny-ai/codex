@@ -146,6 +146,8 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 
 **2026-12-23, Customer Care (53rd tool).** Ships in Studio with no change to the brand file. Its suite is `customercare`, with two parts of its own for the pages and the GoHighLevel script.
 
+**2027-01-01, the four mentor tools (54th to 57th): My Year Plan, Brian Tracy Methods, Jack Canfield Methods, Harv Eker Methods.** All four ship in Studio with no change to the brand file: `include` takes all of `skills/`, `shared/` and `tests/`, so the tools, their shared kit (`shared/mentors/`) and the suite `mentors` are picked up by the build. No `edits` entry was needed. The lesson cards say "you" where the source said a word Studio rewords. `connector/server.py` was not edited, and the existing connector tests were changed in place with no line added or removed, so `payments.patch` applies as it is. The mentors' names are used for credit and teaching only, on the owner's stated permission; written consent from each mentor's company is still to be confirmed before a merge.
+
 ## Adding to it later
 
 - **A new Build Room tool** needs nothing. It is picked up by the next build.
