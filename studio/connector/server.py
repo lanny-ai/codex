@@ -30,6 +30,7 @@ import join  # noqa: E402  (sign-up and approvals, same folder)
 import billing  # noqa: E402  (access that follows payment, same folder)
 import bonus_check  # noqa: E402  (the bonus page asks whether an order earned the event bonuses, same folder)
 import community  # noqa: E402  (the private community follows the payment, same folder)
+import upsells  # noqa: E402  (the offers a buyer sees once, after paying and before the welcome page, same folder)
 import usage  # noqa: E402  (the owner dashboard's numbers, same folder)
 SERVER_NAME = "studio"
 SERVER_VERSION = "0.1.0-pilot"
@@ -38,8 +39,8 @@ GRACE_DAYS_DEFAULT = 7
 MAX_BODY = 1_000_000
 # Media for the public pages (the setup video and its poster). Kept on the data volume, never in the repository.
 MEDIA_TYPES = {"setup.mp4": "video/mp4", "setup.jpg": "image/jpeg", "welcome.mp4": "video/mp4", "welcome.jpg": "image/jpeg",
-               "upgrade.mp4": "video/mp4", "upgrade.jpg": "image/jpeg"}
-MAX_MEDIA = 80_000_000
+               **upsells.MEDIA}
+MAX_MEDIA = upsells.MAX_MEDIA
 
 
 def media_path(name):
@@ -640,33 +641,6 @@ def welcome_page(tools):
     return page.replace("{{SUPPORT}}", addr[6:].replace("&", "&amp;") if on else "").replace("{{TOOLS}}", str(tools))
 
 
-def upgrade_page(offer):
-    """The one-time upgrade a buyer sees before their welcome page (upgrade.html), or None when it is off. The video
-    shows once one has been uploaded (PUT /admin/media/upgrade.mp4). The price-rise line goes away on its date, and
-    the line about the trial ending shows only when upgrade.json ends it."""
-    if not offer:
-        return None
-    try:
-        page = (HERE / "upgrade.html").read_text(encoding="utf-8")
-    except OSError:
-        return None
-    mp4, jpg = media_path("upgrade.mp4"), media_path("upgrade.jpg")
-    if not (mp4 and mp4.is_file()):
-        page = re.sub(r"<!--video-->.*?<!--/video-->", "", page, flags=re.S)
-    elif not (jpg and jpg.is_file()):
-        page = page.replace(' poster="/media/upgrade.jpg"', "")
-    try:
-        rise = datetime.fromisoformat(offer.get("price_rise_until") or "")
-        rise_on = datetime.now(timezone.utc) < (rise if rise.tzinfo else rise.replace(tzinfo=timezone.utc))
-    except (TypeError, ValueError):
-        rise_on = False
-    if not rise_on:
-        page = re.sub(r"<!--rise-->.*?<!--/rise-->", "", page, flags=re.S)
-    if not offer.get("end_trial"):
-        page = re.sub(r"<!--endtrial-->.*?<!--/endtrial-->", "", page, flags=re.S)
-    return page
-
-
 def refusal(reason, lang="en"):
     """refusal_text, with the card link for a payment that did not go through."""
     table = REFUSALS_ES if lang == "es" else REFUSALS
@@ -1045,14 +1019,14 @@ def make_handler(app):
             p = self.path.split("?")[0].strip("/").split("/")
             return p[0] == "mcp" and len(p) <= 2
 
-        def _page(self, html):
+        def _page(self, html, fonts=False):
             body = html.encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Referrer-Policy", "no-referrer")
-            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'")
+            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'" + ("; font-src data:" if fonts else ""))
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -1160,22 +1134,16 @@ def make_handler(app):
                     return self._page((HERE / f"example-{route[9:]}.html").read_text(encoding="utf-8"))
                 except OSError:
                     return self._send(404, {"error": "not found"})
-            if route == "/welcome" and "next=1" not in self.path.split("?", 1)[-1].split("&") and billing.upgrade_offer():
-                # A buyer sees the one-time upgrade first. The upgrade page sends them straight on when it is not for them.
+            if route == "/welcome" and "next=1" not in self.path.split("?", 1)[-1].split("&"):
+                # A buyer sees what else there is first, one time. That page lets everyone through to this one, whatever they answer.
                 sid = billing.query_param(self.path, "session_id") or ""
-                if sid.startswith("cs_") and re.fullmatch(r"[A-Za-z0-9_]{10,220}", sid):
+                if upsells.SOURCE.fullmatch(sid) and app.upsells.offers():
                     return self._send(302, None, {"Location": "/upgrade?session_id=" + sid})
             if route == "/upgrade":
-                page = upgrade_page(billing.upgrade_offer())
-                if not page:
-                    qs = self.path.split("?", 1)[1] if "?" in self.path else ""
-                    return self._send(302, None, {"Location": "/welcome?" + ("&".join(x for x in qs.split("&") if x.startswith("session_id=")) + "&next=1").lstrip("&")})
-                return self._page(page)
-            if route == "/upgrade/offer":
-                if app.join.limited(self._ip(), 120):
-                    return self._send(429, {"state": "slow_down"})
-                state, info = app.billing.upgrade_look(billing.query_param(self.path, "session_id"), billing.query_param(self.path, "paid"))
-                return self._send(200, {"state": state, **info}, {"Cache-Control": "no-store"})
+                return self._upgrade()
+            if route.startswith("/upgrade/look/"):
+                page = app.upsells.look(route[len("/upgrade/look/"):], self.path)
+                return self._page(page, fonts=True) if page else self._send(404, {"error": "not found"})
             if route == "/welcome":
                 # The welcome video shows only once one has been uploaded (PUT /admin/media/welcome.mp4), and its poster likewise.
                 html, mp4, jpg = welcome_page(len(app.content.skills())), media_path("welcome.mp4"), media_path("welcome.jpg")
@@ -1237,7 +1205,7 @@ def make_handler(app):
                 if not app.join.admin_ok(self._admin_key()):
                     return self._send(401, {"error": "Admin key required."})
                 src = app.source
-                return self._send(200, app.billing.view(src.grace_days(), src.all_members()), {"Cache-Control": "no-store"})
+                return self._send(200, {**app.billing.view(src.grace_days(), src.all_members()), "offers": app.upsells.view()}, {"Cache-Control": "no-store"})
             if route == "/admin/dashboard":
                 try:
                     return self._page((HERE / "dashboard.html").read_text(encoding="utf-8"))
@@ -1361,8 +1329,22 @@ def make_handler(app):
             host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or ""
             out = app.billing.handle(event, f"https://{host}" if host else None)
             app.bonus.note(event)
+            app.upsells.note(event)
             app.door.poke()
             return self._send(200, {"received": True, **out})
+
+        def _upgrade(self):
+            """What this buyer is offered next, or the welcome page. Any trouble ends at the welcome page."""
+            sid = billing.query_param(self.path, "session_id") or ""
+            on = "/welcome?" + (f"session_id={sid}&" if re.fullmatch(r"cs_[A-Za-z0-9_]{7,217}", sid) else "") + "next=1"
+            page = None
+            try:
+                if not app.join.limited("upgrade " + self._ip(), 120):
+                    kind, info = app.upsells.step(sid, billing.query_param(self.path, "paid"), billing.query_param(self.path, "back") == "1")
+                    page = app.upsells.page(kind, info, sid) if kind != "welcome" else None
+            except Exception as e:
+                print("upgrade " + json.dumps({"page": type(e).__name__}), flush=True)
+            return self._page(page, fonts=True) if page else self._send(302, None, {"Location": on})
 
         def _claim(self):
             """The page a buyer lands on after paying asks for their link, with the Checkout session ID Stripe gave them."""
@@ -1420,6 +1402,9 @@ def make_handler(app):
                     sent, why = app.billing.resend(body.get("email"), f"https://{host}" if host else None)
                     return self._send(200 if sent else 400, {"ok": True, "message": "A new link was emailed. The old one no longer works."} if sent
                                       else {"error": "The email was not sent: " + str(why) + "."})
+                if isinstance(body, dict) and body.get("action") == "computer":  # an order's computer goes back to be promised again, or comes to it
+                    done = app.upsells.give(body.get("key"), body.get("on"))
+                    return self._send(200 if done else 400, {"ok": True} if done else {"error": "Nothing to change."})
                 done = app.billing.admin(body if isinstance(body, dict) else {})
                 return self._send(200 if done else 400, {"ok": True} if done else {"error": "Nothing to change."})
             if route == "/webhooks/stripe":
@@ -1432,15 +1417,20 @@ def make_handler(app):
                 body = self._json_body()
                 state, mark = app.billing.pass_check(body.get("pass") if isinstance(body, dict) else None)
                 return self._send(200, {"state": state, **({"purchase": mark} if mark else {})}, {"Cache-Control": "no-store"})
-            if route in ("/upgrade/buy", "/upgrade/decline"):
-                if app.join.limited(self._ip()):
-                    return self._send(429, {"state": "error", "message": "Too many tries. Wait ten minutes and try again."})
+            if route == "/upgrade/offer":  # an open page asks, every half minute, if what it shows is still true
                 body = self._json_body()
-                sid = body.get("session_id") if isinstance(body, dict) else None
+                body = body if isinstance(body, dict) else {}
+                slow = app.join.limited("upgrade offer " + self._ip(), 1200)
+                return self._send(200, {"state": "same"} if slow else app.upsells.terms(body.get("session_id"), body.get("offer"), body.get("computer")), {"Cache-Control": "no-store"})
+            if route in ("/upgrade/buy", "/upgrade/decline"):
+                body = self._json_body()
+                body = body if isinstance(body, dict) else {}
                 if route == "/upgrade/decline":
-                    app.billing.upgrade_decline(sid)
+                    app.upsells.decline(body.get("session_id"), body.get("offer"))
                     return self._send(200, {"ok": True})
-                state, info = app.billing.upgrade_buy(sid, self._base())
+                if app.join.limited("upgrade buy " + self._ip()):
+                    return self._send(429, {"state": "error", "message": "That's a lot of tries. Please wait ten minutes, or keep going with the link below. Nothing about your order changes."})
+                state, info = app.upsells.buy(body.get("session_id"), body.get("offer"), body.get("cents"), self._base(), body.get("computer"))
                 return self._send(200, {"state": state, **info}, {"Cache-Control": "no-store"})
             if not self._is_mcp_path():
                 return self._send(404, {"error": "not found"})
@@ -1479,6 +1469,7 @@ def build_app(builders, skills, releases, log):
     app.billing = payments
     app.bonus = bonus_check.Check(payments, "builders")
     app.door = community.Door(payments, "builders", source.all_members, source.grace_days)
+    app.upsells = upsells.Upsells(payments)
     return app
 
 
@@ -1492,6 +1483,7 @@ def main(argv=None):
     ap.add_argument("--log", default=os.environ.get("BUILDROOM_USAGE_LOG", str(HERE / "usage.jsonl")))
     a = ap.parse_args(argv)
     app = build_app(a.builders, a.skills, a.releases, a.log)
+    app.upsells.start()  # fetches the offer videos when told where they are, and sends the owner any message still waiting
     app.door.start()  # lets paid buyers into the community; does nothing until its settings are in
     # A live room opens the page in the same few seconds. Python queues only 5 new connections by default and drops the rest.
     ThreadingHTTPServer.request_queue_size = 128

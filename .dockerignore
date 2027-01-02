@@ -13,6 +13,9 @@
 !studio/connector/welcome.html
 !studio/connector/upgrade.html
 !studio/connector/upgrade.json
+!studio/connector/upsells.py
+!studio/connector/upgrade-first.md
+!studio/connector/upgrade-platinum.md
 !studio/connector/plans-*.jpg
 !studio/connector/start.html
 !studio/connector/skydive.html
