@@ -111,6 +111,8 @@ p,dd,li span{text-wrap:pretty}
 .paying svg{flex:none;width:30px;height:30px}.paying b{font-weight:800}
 .slip .btn{margin-top:22px}
 .slip .fine{margin-top:16px}.slip .btn+.bad+.fine,.slip .btn+.fine{margin-top:30px}
+.news{margin-top:22px;padding:14px 18px;background:var(--sun);color:var(--ink);font:800 19px/1.4 var(--ui);border-radius:10px;text-align:left}
+.hasvid .hero .news,.hero .news{max-width:920px;margin-left:auto;margin-right:auto}
 .bad{margin-top:24px;padding:14px 18px;background:#fdeceb;color:#8a1d10;font:800 19px/1.4 var(--ui);border-radius:10px}
 
 .faq{padding:68px 0 76px}
@@ -186,22 +188,24 @@ h1{font-size:min(108px,8vw);margin-top:48px}
 </defs></svg>
 <!--look--><p class="lookbar">Preview, only for you. Nothing is charged here.</p><!--/look-->
 <!--offer-->
-<div class="strip"><div class="wrap"><svg aria-hidden="true"><use href="#ok"/></svg><span>{{STRIP}}</span></div></div>
+<div class="strip" data-part="strip"><div class="wrap"><svg aria-hidden="true"><use href="#ok"/></svg><span>{{STRIP}}</span></div></div>
 <main>
 <section class="dark hero<!--video--> hasvid<!--/video-->"><div class="wrap">
   <div class="mark"><strong>5 Minutes to Freedom</strong>by AI Momentum Labs</div>
-  <h1>{{HEADLINE}}</h1>
+  <h1 data-part="h1">{{HEADLINE}}</h1>
   <!--video--><div class="vid" id="vid"><div class="screen" id="screen">
-    <!--loop--><video class="loop" id="loop" muted loop playsinline autoplay aria-hidden="true" tabindex="-1" poster="/media/{{VIDEO}}.jpg" src="/media/{{VIDEO}}-loop.mp4"></video><!--/loop-->
-    <video class="main" id="film" controls playsinline preload="none" controlslist="nodownload" poster="/media/{{VIDEO}}.jpg" src="/media/{{VIDEO}}.mp4"></video>
+    <!--loop--><video class="loop" id="loop" muted loop playsinline autoplay aria-hidden="true" tabindex="-1" poster="/media/{{PICTURE}}.jpg" src="/media/{{LOOP}}.mp4"></video><!--/loop-->
+    <video class="main" id="film" controls playsinline preload="none" controlslist="nodownload" poster="/media/{{PICTURE}}.jpg" src="/media/{{VIDEO}}.mp4"></video>
     <button class="play" id="play" type="button" aria-label="Play the video"><span class="disc"><svg aria-hidden="true"><use href="#tri"/></svg></span><span class="say"><b>Watch this before you choose</b><!--length-->{{LENGTH}}, with captions<!--/length--></span></button>
   </div><!--vnote--><p class="vidnote">{{VIDEO_NOTE}}</p><!--/vnote--></div><!--/video-->
-  <div class="act"><a class="btn" id="toorder" href="#order"><span>{{BUTTON}}</span><svg class="arrow" aria-hidden="true"><use href="#go"/></svg></a>
+  <p class="news" data-news role="status" hidden></p>
+  <div class="act" data-part="act"><a class="btn" id="toorder" href="#order"><span>{{BUTTON}}</span><svg class="arrow" aria-hidden="true"><use href="#go"/></svg></a>
   <p class="fine">{{UNDER_THE_BUTTON}}</p>
   <a class="no" data-no href="{{WELCOME}}">{{NO}}</a></div>
-  <p class="lead">{{LEAD}}</p>
-  <!--week--><ul class="week" aria-label="Your week">{{WEEK}}</ul><!--/week-->
+  <div data-part="more"><p class="lead">{{LEAD}}</p>
+  <!--week--><ul class="week" aria-label="Your week">{{WEEK}}</ul><!--/week--></div>
 </div></section>
+<div data-part="rest">
 <!--story--><section class="story"><div class="wrap"><h2>{{STORY_HEADING}}</h2><div>{{STORY}}</div></div></section><!--/story-->
 <section class="gets"><div class="wrap"><h2>What you get</h2><dl>{{CARDS}}</dl></div></section>
 <!--guarantee--><section class="pledge"><div class="wrap"><h2>{{GUARANTEE_HEADING}}</h2><div><p class="vow">{{GUARANTEE}}</p><p>{{GUARANTEE_NOTE}}</p></div></div></section><!--/guarantee-->
@@ -211,6 +215,7 @@ h1{font-size:min(108px,8vw);margin-top:48px}
   <p class="price">{{PRICE}}</p><p class="per">{{PRICE_NOTE}}</p><p class="renews">{{RENEWAL}}</p>
   <!--saved--><p class="paying"><svg aria-hidden="true"><use href="#cc"/></svg><span><!--cardname-->One press charges your <b>{{CARD}}</b>, the card you just used.<!--/cardname--><!--nocardname-->One press charges the payment method you just used.<!--/nocardname--></span></p><!--/saved-->
   <!--notsaved--><p class="paying"><svg aria-hidden="true"><use href="#cc"/></svg><span>You'll pay on Stripe's secure page, then come straight back here.</span></p><!--/notsaved-->
+  <p class="news" data-news role="status" hidden></p>
   <button class="btn" id="buy" type="button"><span id="buyt">{{ORDER_BUTTON}}</span><svg class="arrow" aria-hidden="true"><use href="#go"/></svg><i class="spin" aria-hidden="true"></i></button>
   <p class="bad" id="bad" role="alert" hidden></p>
   {{SMALL_PRINT}}
@@ -218,6 +223,7 @@ h1{font-size:min(108px,8vw);margin-top:48px}
   <a class="no" data-no href="{{WELCOME}}">{{NO}}</a>
 </div></div></section>
 <section class="faq"><div class="wrap"><h2>Fair questions</h2><dl>{{ASKS}}</dl></div></section>
+</div>
 </main>
 <!--/offer-->
 <!--done-->
@@ -232,35 +238,72 @@ h1{font-size:min(108px,8vw);margin-top:48px}
 <footer><div class="wrap">5 Minutes to Freedom by AI Momentum Labs. Payments by Stripe. Questions? Email lanny@aimomentumlabs.com.</div></footer>
 <!--offer--><script>
 (function(){
-const $=id=>document.getElementById(id),SID='{{SID}}',OFFER='{{OFFER}}',CENTS={{CENTS}},LOOK=<!--look-->true||<!--/look-->false,welcome='{{WELCOME}}'.replace(/&amp;/g,'&');
-const again=()=>location.replace('/upgrade?'+new URLSearchParams({session_id:SID}));
-const send=(path,body)=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({session_id:SID,offer:OFFER},body||{}))});
-// The top button shows the order first. Only the button on the order charges anyone.
-$('toorder').addEventListener('click',()=>{setTimeout(()=>$('orderh').focus({preventScroll:true}),600);});
-const buy=$('buy'),label=$('buyt').textContent,bad=$('bad');
-function free(text){buy.disabled=false;$('buyt').textContent=label;if(text){bad.textContent=text;bad.hidden=false;}}
-buy.addEventListener('click',async()=>{
-  if(buy.disabled)return;
-  buy.disabled=true;$('buyt').textContent='One moment';bad.hidden=true;
+const $=id=>document.getElementById(id),SID='{{SID}}',OFFER='{{OFFER}}',LOOK=<!--look-->true||<!--/look-->false,welcome='{{WELCOME}}'.replace(/&amp;/g,'&');
+let now={CENTS:{{CENTS}},COMPUTER:{{COMPUTER}}},busy=false,left=false;
+const here='/upgrade?'+new URLSearchParams({session_id:SID}),again=()=>{left=true;location.replace(here);};
+const send=(path,body)=>fetch(path,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({session_id:SID,offer:OFFER},body||{}))});
+const label=$('buyt').textContent;
+function free(text){busy=false;$('buy').disabled=false;$('buyt').textContent=label;if(text){$('bad').textContent=text;$('bad').hidden=false;}}
+function tell(text){document.querySelectorAll('[data-news]').forEach(x=>{x.textContent=text;x.hidden=false;});}
+function keep(text){try{text?sessionStorage.setItem('news',text):sessionStorage.removeItem('news');}catch(e){}}
+try{const n=sessionStorage.getItem('news');keep();if(n)tell(n);}catch(e){}
+// The computer this page showed is gone: put in the page as it is now, and the other cut of the video, without starting it over.
+async function swap(pressed){
+  const text=(pressed?'Nothing was charged. ':'')+'The included computers are all taken, so this page now shows what you get without one. The price is the same.';
+  keep(text);
+  let d;try{const r=await fetch(here,{cache:'no-store'});d=new DOMParser().parseFromString(await r.text(),'text/html');}catch(e){return again();}
+  const s=[...d.querySelectorAll('script')].map(x=>x.textContent).find(x=>x.includes("OFFER='"+OFFER+"'")),m=s&&s.match(/let now=\{CENTS:(\d+),COMPUTER:(true|false)\}/);
+  const film=$('film'),next=d.getElementById('film');
+  if(m&&+m[1]!==now.CENTS)keep();
+  if(!m||+m[1]!==now.CENTS||!film!==!next)return again();
+  now={CENTS:+m[1],COMPUTER:m[2]==='true'};
+  document.querySelectorAll('[data-part]').forEach(x=>{const y=d.querySelector('[data-part="'+x.dataset.part+'"]');if(y)x.replaceWith(y);});
+  if(film&&film.getAttribute('src')!==next.getAttribute('src')){
+    const at=Math.max(0,film.currentTime-15),on=!film.hidden&&!film.paused&&!film.ended,old=$('loop'),l=d.getElementById('loop');
+    film.poster=next.poster;film.src=next.getAttribute('src');
+    if(old)l?old.src=l.getAttribute('src'):old.remove();
+    if(at>0)film.addEventListener('loadedmetadata',()=>{film.currentTime=Math.min(at,Math.max(0,film.duration-1));},{once:true});
+    if(on){const p=film.play();if(p&&p.catch)p.catch(()=>{});}else if(at>0)film.load();
+  }
+  busy=false;
+  keep();tell(text);
+}
+async function check(){
+  if(LOOK||busy||left||!now.COMPUTER||document.hidden)return;
+  try{const r=await send('/upgrade/offer',{computer:true});const j=await r.json();if(j.state==='changed'&&!busy&&!left){busy=true;await swap(false);}}catch(e){}
+}
+document.addEventListener('visibilitychange',check);window.addEventListener('focus',check);window.addEventListener('online',check);
+setInterval(check,20000+Math.random()*10000);
+async function buy(){
+  if(busy||$('buy').disabled)return;
+  busy=true;$('buy').disabled=true;$('buyt').textContent='One moment';$('bad').hidden=true;
   if(LOOK)return setTimeout(()=>free('This is the preview, so nothing was charged.'),700);
-  let j;try{const r=await send('/upgrade/buy',{cents:CENTS});j=await r.json();}
+  let j;try{const r=await send('/upgrade/buy',{cents:now.CENTS,computer:now.COMPUTER});j=await r.json();}
   catch(e){return free("We couldn't reach the payment system, so we don't know yet if that went through. Please press the button once more. You can't be charged twice for this.");}
-  if(j.state==='checkout'&&/^https:\/\//.test(j.url||'')){$('buyt').textContent='Opening Stripe';location.href=j.url;return;}
+  if(j.state==='checkout'&&/^https:\/\//.test(j.url||'')){$('buyt').textContent='Opening Stripe';left=true;location.href=j.url;return;}
+  if(j.state==='changed'&&now.COMPUTER&&j.computer===false)return swap(true);
   if(j.state==='paid'||j.state==='changed')return again();
-  if(j.state==='on')return location.replace(welcome);
+  if(j.state==='on'){left=true;return location.replace(welcome);}
   free(j.message||"That didn't go through, and nothing was charged. You can try again, or keep going with the link below.");
-});
-document.querySelectorAll('[data-no]').forEach(a=>a.addEventListener('click',async e=>{
-  e.preventDefault();if(LOOK)return;
-  const late=setTimeout(()=>location.replace(welcome),6000);
+}
+async function no(){
+  if(LOOK||left)return;
+  left=true;const late=setTimeout(()=>location.replace(welcome),6000);
   try{const r=await send('/upgrade/decline');clearTimeout(late);if(r.ok)again();else location.replace(welcome);}catch(x){location.replace(welcome);}
-}));
-window.addEventListener('pageshow',e=>{if(e.persisted){free();if(!LOOK)again();}});
-const play=$('play'),film=$('film'),loop=$('loop'),scr=$('screen');
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('#buy,#toorder,[data-no]');if(!t)return;
+  if(t.id==='buy')return buy();
+  // The top button shows the order first. Only the button on the order charges anyone.
+  if(t.id==='toorder')return setTimeout(()=>$('orderh').focus({preventScroll:true}),600);
+  e.preventDefault();no();
+});
+window.addEventListener('pageshow',e=>{if(e.persisted){left=false;free();if(!LOOK)again();}});
+const play=$('play'),film=$('film'),scr=$('screen');
 if(play){
   film.controls=false;
-  const start=()=>{const o=scr.querySelector('.over');if(o)o.remove();play.hidden=true;film.hidden=false;film.controls=true;if(loop){loop.pause();loop.hidden=true;}if(film.currentTime)film.currentTime=0;const p=film.play();if(p&&p.catch)p.catch(()=>{});film.focus({preventScroll:true});};
-  if(loop){film.hidden=true;if(matchMedia('(prefers-reduced-motion:reduce)').matches){loop.removeAttribute('autoplay');loop.pause();}}
+  const start=()=>{const o=scr.querySelector('.over'),loop=$('loop');if(o)o.remove();play.hidden=true;film.hidden=false;film.controls=true;if(loop){loop.pause();loop.hidden=true;}if(film.currentTime)film.currentTime=0;const p=film.play();if(p&&p.catch)p.catch(()=>{});film.focus({preventScroll:true});};
+  const loop=$('loop');if(loop){film.hidden=true;if(matchMedia('(prefers-reduced-motion:reduce)').matches){loop.removeAttribute('autoplay');loop.pause();}}
   play.addEventListener('click',start);
   film.addEventListener('error',()=>{$('vid').hidden=true;});
   film.addEventListener('ended',()=>{

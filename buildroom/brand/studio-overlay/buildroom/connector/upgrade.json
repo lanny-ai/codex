@@ -1,5 +1,5 @@
 {
-  "about": "What a buyer is offered once, in this order, right after paying for 5 Minutes to Freedom and before their welcome page. upsells.py explains how an offer is switched on and what it needs. 'after' holds the dashboard labels on the two payment links that count; older, cheaper links carry other labels or none, so their buyers go straight to the welcome page. 'cents' is the price on the page; the price id in the host setting must match it in Stripe. null means not decided: the offer stays off. Copied into the Studio build as it is (see 'verbatim' in brand/studio.json), because it names the other programs on purpose.",
+  "about": "What a buyer is offered once, in this order, right after paying for 5 Minutes to Freedom and before their welcome page. upsells.py explains how an offer is switched on and what it needs. 'after' holds the dashboard labels on the two payment links that count; older, cheaper links carry other labels or none, so their buyers go straight to the welcome page. 'cents' is the price on the page; the price id in the host setting must match it in Stripe. null means not decided: the offer stays off. 'computers' is how many there were to begin with; the host setting it names goes before the number here. 'video' is a name without .mp4, or one for each kind of buyer. Copied into the Studio build as it is (see 'verbatim' in brand/studio.json), because it names the other programs on purpose.",
   "after": ["tag_studio_yearly", "tag_studio_monthly"],
   "hours": 72,
   "offers": [
@@ -22,11 +22,15 @@
       "dashboard": "tag_platinum_yearly",
       "needs": "build_room",
       "plans": {
-        "with": {"cents": null, "price_setting": "UPGRADE_PRICE_PLATINUM_WITH"},
-        "without": {"cents": null, "price_setting": "UPGRADE_PRICE_PLATINUM_WITHOUT"}
+        "with": {"cents": 699700, "price_setting": "UPGRADE_PRICE_PLATINUM_WITH"},
+        "without": {"cents": 899700, "price_setting": "UPGRADE_PRICE_PLATINUM_WITHOUT"}
       },
       "words": "upgrade-platinum.md",
-      "video": "platinum",
+      "video": {
+        "with": {"computer": "platinum-computer-after-yes", "no computer": "platinum-after-yes"},
+        "without": {"computer": "platinum-computer-after-no", "no computer": "platinum-after-no"}
+      },
+      "computers": {"count": 3, "setting": "UPGRADE_COMPUTERS", "on_the_order": "Mac mini included"},
       "length": ""
     }
   ]

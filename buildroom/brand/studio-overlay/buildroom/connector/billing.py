@@ -729,7 +729,7 @@ class Billing:
         return {"mode": mode(), "one_file": one_file_on(), "members": rows, "manual": d["manual"], "review": list(reversed(d["review"]))[:50],
                 "log": list(reversed(d["log"]))[:50],
                 "upgrades": sorted(({"email": u.get("email"), "at": u.get("at"), "via": u.get("via"), "name": u.get("name"),
-                                     "ended": u.get("ended"), "told": not u.get("tell")} for u in d["upgrades"].values()), key=lambda u: u["at"] or "", reverse=True)[:100]}
+                                     "ended": u.get("ended"), "told": not u.get("tell"), "key": k, "computer": u.get("computer"), "missed": bool(u.get("missed"))} for k, u in d["upgrades"].items()), key=lambda u: u["at"] or "", reverse=True)[:100]}
 
     def admin(self, body):
         action, email = body.get("action"), norm(body.get("email"))

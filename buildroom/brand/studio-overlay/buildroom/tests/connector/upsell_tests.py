@@ -9,7 +9,7 @@ def run(helpers, session):
     from fake_stripe import FakeStripe
     check("upgrade: the form encoding Stripe needs", billing.stripe_form({"a": 1, "m": {"k": "v"}, "l": [{"p": {"q": 2}}], "t": True, "n": None})
           == [("a", "1"), ("m[k]", "v"), ("l[0][p][q]", "2"), ("t", "true")])
-    ukeys = ("UPGRADE_BUILD_ROOM", "UPGRADE_PLATINUM", "UPGRADE_PRICE_BUILD_ROOM", "UPGRADE_PRICE_PLATINUM_WITH", "UPGRADE_PRICE_PLATINUM_WITHOUT", "UPGRADE_HOOK_URL", "UPGRADE_LOOK", "UPGRADE_MEDIA",
+    ukeys = ("UPGRADE_BUILD_ROOM", "UPGRADE_PLATINUM", "UPGRADE_PRICE_BUILD_ROOM", "UPGRADE_PRICE_PLATINUM_WITH", "UPGRADE_PRICE_PLATINUM_WITHOUT", "UPGRADE_HOOK_URL", "UPGRADE_LOOK", "UPGRADE_MEDIA", "UPGRADE_COMPUTERS",
              "STRIPE_API_KEY", "BUILDROOM_BILLING_MODE", "BUILDROOM_BILLING_PROVISION", "BUILDROOM_CHECKOUT_SKUS", "BUILDROOM_STRIPE_PRODUCTS", "BUILDROOM_EVENT_FILE_URL", "BONUS_SKUS", "BONUS_PRICES",
              "COMMUNITY_URL", "COMMUNITY_IN_HOOK", "COMMUNITY_OUT_HOOK", "COMMUNITY_TEST")
     ukeep, ureal = {k: os.environ.get(k) for k in ukeys}, (papp.billing.fetch, papp.billing.post, papp.billing.send, papp.door.send, papp.upsells.here)
@@ -19,7 +19,7 @@ def run(helpers, session):
         os.environ.update(BUILDROOM_BILLING_MODE="enforce", BUILDROOM_BILLING_PROVISION="on", BUILDROOM_CHECKOUT_SKUS="studio_month:31,studio_year:365", BUILDROOM_STRIPE_PRODUCTS="prod_BR,prod_BR2",
                           BUILDROOM_EVENT_FILE_URL="https://event.example.test/my-file", BONUS_SKUS="all", BONUS_PRICES="12700,99700", COMMUNITY_URL="https://club.example.test/in",
                           COMMUNITY_IN_HOOK="https://crm.example.test/in", COMMUNITY_OUT_HOOK="https://crm.example.test/out")
-        fs = FakeStripe({"price_testroom1": (199700, "prod_room"), "price_testplatwith": (300000, "prod_plat"), "price_testplatwithout": (400000, "prod_plat"), "price_testfirst": (199700, "prod_BR")})
+        fs = FakeStripe({"price_testroom1": (199700, "prod_room"), "price_testplatwith": (699700, "prod_plat"), "price_testplatwithout": (899700, "prod_plat"), "price_testfirst": (199700, "prod_BR")})
         papp.billing.fetch, papp.billing.post = fs.get, fs.post
         door_told, owner = [], []
         papp.door.send = lambda url, body: (door_told.append((url.rsplit("/", 1)[1], body["email"])), True)[1]
@@ -30,7 +30,8 @@ def run(helpers, session):
         ucopy.mkdir()
         for f in ("upgrade.html", "upgrade.json", "upgrade-first.md", "upgrade-platinum.md"):
             (ucopy / f).write_text((CON / f).read_text())
-        ups = papp.upsells
+        ups, ahead = papp.upsells, [0]
+        ups.clock = fs.clock = lambda: time.time() + ahead[0]   # a test can move the clock on
         ups.here = ucopy
         ujson = json.loads((ucopy / "upgrade.json").read_text())
 
@@ -56,7 +57,7 @@ def run(helpers, session):
             at, h = go(path)
             if at.startswith("/welcome?session_id=cs_") and at.endswith("&next=1"):
                 return "welcome"
-            return "room" if "OFFER='build_room'" in h else ("platinum with" if "CENTS=300000" in h else "platinum without") if "OFFER='platinum'" in h else "done" if "All of it is yours" in h else at
+            return "room" if "OFFER='build_room'" in h else ("platinum with" if "CENTS:699700" in h else "platinum without") if "OFFER='platinum'" in h else "done" if "All of it is yours" in h else at
 
         def deliver():
             while fs.events:
@@ -71,8 +72,8 @@ def run(helpers, session):
             hook(ev("checkout.session.completed", o))
             return sid, "/welcome?session_id=" + sid
 
-        def press(sid, offer="build_room", cents=199700):
-            return post(bp + "/upgrade/buy", {"session_id": sid, "offer": offer, "cents": cents})[1]
+        def press(sid, offer="build_room", cents=199700, computer=None):
+            return post(bp + "/upgrade/buy", {"session_id": sid, "offer": offer, "cents": cents, **({} if computer is None else {"computer": computer})})[1]
 
         def no(sid, offer="build_room"):
             return post(bp + "/upgrade/decline", {"session_id": sid, "offer": offer})[0]
@@ -126,7 +127,7 @@ def run(helpers, session):
         stored = (pdata / "billing.json").read_text()
         check("upgrade: written down without a card number, a key or the order's address", "4242" not in json.dumps(ups_rec("yearly")) and sid not in stored and "rk_test" not in stored)
         bv = json.loads(urllib.request.urlopen(urllib.request.Request(bp + "/admin/billing", headers={"Authorization": "Bearer " + akey})).read())
-        check("upgrade: the owner's payments page lists it, and says which offers are on", bv["upgrades"][0]["email"] == "yearly@example.com" and [o["on"] for o in bv["offers"]] == [True, False] and "no price is set" in bv["offers"][1]["why"], bv["offers"])
+        check("upgrade: the owner's payments page lists it, and says which offers are on", bv["upgrades"][0]["email"] == "yearly@example.com" and [o["on"] for o in bv["offers"]] == [True, False] and "switched off" in bv["offers"][1]["why"], bv["offers"])
 
         sid, land = first("month", "tag_studio_monthly", 12700)
         check("upgrade, monthly buyer: sees it, says no, and goes on to everything they paid for", sees(land) == "room" and no(sid) == 200 and sees(land) == "welcome" and whole("month", sid))
@@ -221,46 +222,54 @@ def run(helpers, session):
 
         # Platinum after it
         os.environ.update(UPGRADE_PLATINUM="on", UPGRADE_PRICE_PLATINUM_WITH="price_testplatwith", UPGRADE_PRICE_PLATINUM_WITHOUT="price_testplatwithout")
+        os.environ["UPGRADE_COMPUTERS"] = "50"
+        real_words = (ucopy / "upgrade-platinum.md").read_text()
+        (ucopy / "upgrade-platinum.md").write_text(real_words.replace("You've got the start. Platinum is the rest.", "TODO"))
         sid, land = first("half")
-        check("platinum, switched on with no prices or words yet: skipped, and no page mentions it", sees(land) == "room" and "latinum" not in go(land)[1] and no(sid) == 200 and sees(land) == "welcome" and "words still missing" in ups.view()[1]["why"])
-        ujson["offers"][1]["plans"]["with"]["cents"], ujson["offers"][1]["plans"]["without"]["cents"] = 300000, 400000
+        check("platinum, switched on with a part still to write: skipped, and no page mentions it", sees(land) == "room" and "latinum" not in go(land)[1] and no(sid) == 200 and sees(land) == "welcome" and "words still missing: headline" in ups.view()[1]["why"])
+        (ucopy / "upgrade-platinum.md").write_text(real_words.replace("[with] The Build Room is yours. So is 5 Minutes to Freedom.", ""))
+        check("platinum: a part that is empty for one kind of buyer keeps it off, and the owner's page says for whom", "strip (with, computer)" in ups.view()[1]["why"], ups.view()[1]["why"])
+        ujson["offers"][1]["plans"]["with"]["cents"] = None
         (ucopy / "upgrade.json").write_text(json.dumps(ujson))
-        w = (ucopy / "upgrade-platinum.md").read_text()
-        w = w.replace("## what you get\nTODO", "## what you get\n- A call | With <b>owners</b>.\n- [with] The Build Room, too | You keep it.\n- [without] The Build Room, included | It comes with it.").replace("## questions\nTODO", "## questions\n- Is it for me? | Maybe.").replace("## order list\nTODO", "## order list\n- A call | Weekly.")
-        (ucopy / "upgrade-platinum.md").write_text(w.replace("TODO", "Words for {PRICE}"))
-        check("platinum: with its prices and words in, it is on", [o["on"] for o in ups.view()] == [True, True], ups.view())
+        check("platinum: no price, no page", "no price is set (with)" in ups.view()[1]["why"])
+        ujson["offers"][1]["plans"]["with"]["cents"] = 699700
+        (ucopy / "upgrade.json").write_text(json.dumps(ujson))
+        (ucopy / "upgrade-platinum.md").write_text(real_words.replace("## what you get\n", "## what you get\n- A call | With <b>owners</b>.\n"))
+        check("platinum: with its words and prices in, it is on", [o["on"] for o in ups.view()] == [True, True], ups.view())
 
         def walk(who, a, b, **kw):
             """Answer both pages. Returns what the buyer saw."""
             sid, land = first(who, **kw)
             saw = [sees(land)]
             for offer, yes in (("build_room", a), ("platinum", b)):
-                cents = 199700 if offer == "build_room" else 300000 if "with" == saw[-1].split()[-1] else 400000
+                cents = 199700 if offer == "build_room" else 699700 if "with" == saw[-1].split()[-1] else 899700
                 press(sid, offer, cents) if yes else no(sid, offer)
                 saw.append(sees("/upgrade?session_id=" + sid))
             deliver()
             return saw, [c[1] for c in fs.charges if c[0] == "cus_" + who], whole(who, sid) and (sees(land) in ("welcome", "done"))
-        for who, a, b, saw, paid in (("yy", 1, 1, ["room", "platinum with", "done"], [199700, 300000]), ("yn", 1, 0, ["room", "platinum with", "done"], [199700]),
-                                     ("ny", 0, 1, ["room", "platinum without", "done"], [400000]), ("nn", 0, 0, ["room", "platinum without", "welcome"], [])):
+        for who, a, b, saw, paid in (("yy", 1, 1, ["room", "platinum with", "done"], [199700, 699700]), ("yn", 1, 0, ["room", "platinum with", "done"], [199700]),
+                                     ("ny", 0, 1, ["room", "platinum without", "done"], [899700]), ("nn", 0, 0, ["room", "platinum without", "welcome"], [])):
             got = walk(who, a, b)
             check(f"both offers, {'yes' if a else 'no'} then {'yes' if b else 'no'}: the right pages, the right charges, and everything they paid for first", got == (saw, paid, True), got)
         sid, land = first("words")
         h = go(land)[1]
         press(sid)
         h2 = go(land)[1]
-        check("both offers: the first page now says one more is coming, and Platinum knows they took the Build Room", "You see one more page, then your welcome page." in h and "The Build Room is yours." in h2 and "The Build Room, too" in h2 and "Build Room, included" not in h2)
-        check("platinum page: its words can't break the page", "With &lt;b&gt;owners&lt;/b&gt;." in h2 and "Words for $3,000" in h2 and "TODO" not in h2 and "{PRICE}" not in h2)
+        check("both offers: the first page now says one more is coming, and Platinum knows they took the Build Room", "You see one more page, then your welcome page." in h and "The Build Room is yours. So is 5 Minutes to Freedom." in h2 and "You just added it." in h2 and "with the Build Room included" not in h2)
+        check("platinum page: its words can't break the page", "With &lt;b&gt;owners&lt;/b&gt;." in h2 and "Yes, add Platinum for $6,997" in h2 and not re.search("[\u2013\u2014]|<!--|\\[with|\\[no comp|\\[comp", h2) and "TODO" not in h2 and "{PRICE}" not in h2)
         check("both offers: the finish lists only what they took", "Platinum: added" not in (no(sid, "platinum"), go(land)[1])[1] and "The Build Room: added" in go(land)[1])
         sid, land = first("platconfirm", card="confirm")
         no(sid) if sees(land) == "room" else None
         sees(land)
-        back = fs.pay_page(press(sid, "platinum", 400000)["url"]).split(".test", 1)[1]
+        back = fs.pay_page(press(sid, "platinum", 899700)["url"]).split(".test", 1)[1]
         check("platinum, the bank wants a confirmation: paid on Stripe's page and written down", sees(back) == "done" and [u["offer"] for u in ups_rec("platconfirm")] == ["platinum"] and whole("platconfirm", sid))
-        check("platinum: a page opened before the Build Room was added can't charge the other price", (lambda s_: (sees(s_[1]), press(s_[0]), press(s_[0], "platinum", 400000)))(first("swap"))[2] == {"state": "changed"})
+        check("platinum: a page opened before the Build Room was added can't charge the other price", (lambda s_: (sees(s_[1]), press(s_[0]), press(s_[0], "platinum", 899700)))(first("swap"))[2]["state"] == "changed")
         os.environ["UPGRADE_BUILD_ROOM"] = "off"
         sid, land = first("platonly")
         check("platinum alone: it is the first page, at the price without the Build Room", sees(land) == "platinum without" and no(sid, "platinum") == 200 and sees(land) == "welcome" and whole("platonly", sid))
         os.environ["UPGRADE_BUILD_ROOM"] = "on"
+
+        computers(locals())
 
         # a full room, the owner's messages, the owner's copy, the videos
         room = [first(f"full{i:02d}") for i in range(40)]
@@ -285,7 +294,7 @@ def run(helpers, session):
         check("upgrade: the owner's message goes again until it gets through, then never again", len(mine) >= 2 and mine[-1]["event"] == "upgrade_paid" and mine[-1]["price"] == "$1,997" and ups_rec("hook")[0]["tell"] == [] and ups.tell() == 0, mine)
         os.environ["UPGRADE_LOOK"] = "a-long-word-only-the-owner-has"
         look = lambda q="", w="a-long-word-only-the-owner-has": go("/upgrade/look/" + w + q)[1]  # noqa: E731
-        check("upgrade: the owner's copy opens with the right word only, shows each page, and can't charge", "LOOK=true" in look() and "CENTS=300000" in look("?offer=platinum&plan=with") and "All of it is yours" in look("?offer=done") and "SID=''" in look() and look(w="wrong-word-wrong-word-x") == "", [look()[:80], "LOOK=true" in look(), "CENTS=300000" in look("?offer=platinum&plan=with"), "All of it is yours" in look("?offer=done"), "SID=''" in look(), look(w="wrong-word-wrong-word-x")[:80]])
+        check("upgrade: the owner's copy opens with the right word only, shows each page, and can't charge", "LOOK=true" in look() and "CENTS:699700" in look("?offer=platinum&plan=with") and "All of it is yours" in look("?offer=done") and "SID=''" in look() and look(w="wrong-word-wrong-word-x") == "", [look()[:80], "LOOK=true" in look(), "CENTS:699700" in look("?offer=platinum&plan=with"), "All of it is yours" in look("?offer=done"), "SID=''" in look(), look(w="wrong-word-wrong-word-x")[:80]])
         (pdata / "media").mkdir(exist_ok=True)
         import hashlib as _hl
         src = tmp / "film.mp4"
@@ -302,9 +311,267 @@ def run(helpers, session):
         for f in ("upgrade.mp4", "upgrade.jpg"):
             (pdata / "media" / f).unlink()
         ups.here = CON
-        check("upgrade, as shipped: the Build Room's words are complete, and Platinum waits for its prices and words", upsells.words(CON / "upgrade-first.md")[1] == [] and "no price is set" in ups.view()[1]["why"] if "TODO" in (CON / "upgrade-platinum.md").read_text() else True)
+        check("upgrade, as shipped: both offers' words are complete, and the prices are the ones Lanny said", [upsells.words(CON / f)[1] for f in ("upgrade-first.md", "upgrade-platinum.md")] == [[], []]
+              and [[p["cents"] for p in o["plans"].values()] for o in upsells.config()["offers"]] == [[199700], [699700, 899700]] and upsells.config()["offers"][1]["computers"]["count"] == 3)
     finally:
         papp.billing.fetch, papp.billing.post, papp.billing.send, papp.door.send, papp.upsells.here = ureal
+        papp.upsells.clock = time.time
         for k, v in ukeep.items():
             os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
         papp.join.hits.clear()
+
+
+def computers(here):
+    """The last few computers: never promised twice, never lost, and always true on the page before anyone pays."""
+    globals().update({k: here[k] for k in ("ups", "fs", "ahead", "go", "sees", "deliver", "first", "press", "no", "whole", "ups_rec", "owner", "ucopy", "upsells")})
+    lim, papp.join.limited = papp.join.limited, lambda *a, **k: False
+    try:
+        _computers()
+    finally:
+        papp.join.limited = lim
+        ahead[0], fs.pause = 0, 0
+        os.environ["UPGRADE_COMPUTERS"] = "50"
+
+
+def _computers():
+    P = lambda sid, computer=True, cents=899700: press(sid, "platinum", cents, computer)  # noqa: E731
+    disk = lambda: json.loads((pdata / "billing.json").read_text())  # noqa: E731
+    plat = lambda who: [u for u in ups_rec(who) if u["offer"] == "platinum"]  # noqa: E731
+    count = lambda: ups.view()[1]["computers"]  # noqa: E731
+    paid = lambda who: [c[1] for c in fs.charges if c[0] == "cus_" + who]  # noqa: E731
+    asks = lambda sid: post(bp + "/upgrade/offer", {"session_id": sid, "offer": "platinum", "computer": True})[1]  # noqa: E731
+    admin = lambda body: post(bp + "/admin/billing", body, akey)  # noqa: E731
+
+    def stock(n):
+        """Exactly n left from here on."""
+        c = count()
+        os.environ["UPGRADE_COMPUTERS"] = str(c["promised"] + c["held"] + n)
+
+    def at_platinum(who, yes=False, **kw):
+        sid, land = first(who, **kw)
+        sees(land)
+        press(sid) if yes else no(sid)
+        return sid, go("/upgrade?session_id=" + sid)[1]
+    shows = lambda h: ("COMPUTER:true" in h, "included for the first three people" in h, "A Mac mini of your own, with at least 16 GB" in h)  # noqa: E731
+    WITH, GONE = (True, True, False), (False, False, True)
+    del os.environ["UPGRADE_COMPUTERS"]
+    check("computers: the number in the file counts when there is no setting", count()["start"] == 3)
+    os.environ["UPGRADE_COMPUTERS"] = "three"
+    check("computers: a setting that isn't a number promises nobody anything", count()["start"] == 0 and count()["left"] == 0)
+
+    # first, second, third, fourth, at both prices
+    stock(3)
+    saw = []
+    for who, yes in (("comp1", True), ("comp2", False), ("comp3", True), ("comp4", False)):
+        sid, h = at_platinum(who, yes)
+        saw.append((shows(h), P(sid, shows(h)[0], 699700 if yes else 899700)["state"], plat(who)[0]["computer"], paid(who)[-1]))
+    check("computers: the first three are promised one, both prices together, and the fourth sees and gets the words without it",
+          saw == [(WITH, "paid", True, 699700), (WITH, "paid", True, 899700), (WITH, "paid", True, 699700), (GONE, "paid", False, 899700)] and count()["left"] == 0, saw)
+    done = go("/upgrade?session_id=cs_test_u" + "comp2".ljust(12, "x"))[1], go("/upgrade?session_id=cs_test_u" + "comp4".ljust(12, "x"))[1]
+    check("computers: the page after a yes says it only to those who were promised one", "Your Mac mini: included" in done[0] and "included with Platinum" in done[0] and "Mac mini" not in done[1] and "Platinum: added" in done[1])
+    sub = lambda who: fs.subs[plat(who)[0]["subscription"]]  # noqa: E731
+    ask = [c[1] for c in fs.calls if c[0] == "subscriptions" and c[1]["customer"] in ("cus_comp3", "cus_comp4") and c[1]["metadata"]["offer_sku"] == "platinum_year"]
+    check("computers: the order in Stripe says it too", [a["metadata"]["computer"] for a in ask] == ["yes", "no"] and ask[0]["description"].endswith(", Mac mini included") and "Mac mini" not in ask[1]["description"], ask)
+    wait_for(lambda: {b["email"]: b["computer"] for _, b in owner if b["offer_sku"] == "platinum"}.get("comp4@example.com") == "no")
+    told = {b["email"]: b["computer"] for _, b in owner if b["offer_sku"] == "platinum"}
+    check("computers: the message to the owner says who was promised one", told.get("comp1@example.com") == "yes" and told.get("comp4@example.com") == "no", told)
+
+    # a page left open
+    stock(1)
+    (a, ha), (b, hb) = at_platinum("open1"), at_platinum("open2")
+    r0, r1, n = asks(b), P(a), len(fs.charges)
+    r2, r3 = asks(b), P(b)
+    check("computers, page left open when the last one goes: the open page hears it, and a press charges nothing", shows(hb) == WITH and r0 == {"state": "same"} and r1 == {"state": "paid"} and r2 == {"state": "changed", "computer": False}
+          and r3 == {"state": "changed", "computer": False} and len(fs.charges) == n and plat("open2") == [], (r0, r1, r2, r3))
+    h = go("/upgrade?session_id=" + b)[1]
+    check("computers: the page then shows the new terms, and a fresh press is one charge with no promise", shows(h) == GONE and P(b, False) == {"state": "paid"} and paid("open2") == [899700] and plat("open2")[0]["computer"] is False)
+    check("computers: a page from before this was built, which says nothing of what it showed, is not charged without one", (lambda s: P(s, None))(at_platinum("oldpage")[0]) == {"state": "changed", "computer": False} and paid("oldpage") == [])
+    stock(1)
+    (a, ha), (b, hb) = at_platinum("late1"), at_platinum("late2")
+    P(a)
+    d = disk()
+    d["upgrade_seen"][billing.session_hash(b)]["platinum"]["at"] -= 3600
+    (pdata / "billing.json").write_text(json.dumps(d))
+    check("computers: someone who watched for an hour still gets the new page, not the door", P(b)["state"] == "changed" and sees("/upgrade?session_id=" + b) == "platinum without")
+    check("computers: the answer to an open page is never kept by a browser", urllib.request.urlopen(urllib.request.Request(bp + "/upgrade/offer", data=b"{}", headers={"Content-Type": "application/json"})).headers["Cache-Control"].startswith("no-store"))
+
+    # two at once, ten at once
+    for many in (2, 10):
+        stock(1)
+        ids = [at_platinum(f"rush{many}x{i}")[0] for i in range(many)]
+        got, n, fs.pause = [], len(fs.charges), 0.05
+        ths = [threading.Thread(target=lambda s=s: got.append(P(s)["state"])) for s in ids]
+        [x.start() for x in ths]
+        [x.join() for x in ths]
+        fs.pause = 0
+        who = [u for u in disk()["upgrades"].values() if u["email"].startswith(f"rush{many}x")]
+        check(f"computers, {many} press at once for the last one: one is charged and promised it, nobody else is charged", sorted(got) == ["changed"] * (many - 1) + ["paid"] and len(fs.charges) == n + 1 and [u["computer"] for u in who] == [True] and count()["left"] == 0, got)
+
+    # the last one, and the card fails
+    stock(1)
+    sid, h = at_platinum("lastno", card="declined")
+    r = P(sid)
+    page = fs.pages[r["url"].rsplit("/", 1)[1]]["ask"]
+    other, h2 = at_platinum("lastother")
+    check("computers, the last one and a declined card: it stays set aside while Stripe's page can be paid, and that page says what comes with it", r["state"] == "checkout" and count()["held"] == 1 and shows(h2) == GONE
+          and "with a Mac mini included" in page["custom_text"]["submit"]["message"] and page["payment_method_types"] == ["card"] and page["subscription_data"]["metadata"]["computer"] == "yes"
+          and 1800 <= page["expires_at"] - time.time() <= 1900 and list(disk()["upgrade_open"].values())[0]["until"] >= page["expires_at"], page)
+    back = go(page["cancel_url"].split(".test", 1)[1] if ".test" in page["cancel_url"] else page["cancel_url"].split("/upgrade", 1)[0] and "/upgrade" + page["cancel_url"].split("/upgrade", 1)[1])[1]
+    check("computers: back without paying, it is free at once, the old payment page is dead, and both buyers can have it", count() == {**count(), "held": 0, "left": 1} and fs.pay_page(r["url"]) is None and shows(back) == WITH and shows(go("/upgrade?session_id=" + other)[1]) == WITH)
+    P(other)
+    check("computers: the one who came back finds it gone, before paying", P(sid) == {"state": "changed", "computer": False} and paid("lastno") == [] and plat("lastother")[0]["computer"] is True)
+
+    # the last one on Stripe's page: paid, and not paid
+    stock(1)
+    sid, h = at_platinum("pagepaid", card="confirm")
+    url = P(sid)["url"]
+    other, h2 = at_platinum("pagewait")
+    n = len(fs.charges)
+    check("computers, Stripe's page: pressed again, and from a page that was reloaded, it is the same one", P(sid).get("url") == url and shows(go("/upgrade?session_id=" + sid)[1]) == WITH and P(sid).get("url") == url)
+    r = P(other, False)
+    ahead[0] = 29 * 60
+    fs.pay_page(url)
+    ahead[0] = 45 * 60
+    asked = ups.sweep() or count()
+    check("computers, the last one paid on Stripe's page at the last minute, the tab closed and no message from Stripe: found, written down, still promised", [u["computer"] for u in plat("pagepaid")] == [True] and asked["held"] == 0 and asked["left"] == 0 and len(fs.charges) == n + 2, (plat("pagepaid"), asked))
+    deliver()
+    check("computers: Stripe's message afterwards changes nothing", len(plat("pagepaid")) == 1 and count()["left"] == 0)
+    check("computers: who bought while the last one was set aside has none, and the owner can see that", r == {"state": "paid"} and plat("pagewait")[0]["computer"] is False and plat("pagewait")[0]["missed"] is True)
+    ahead[0] = 0
+    stock(1)
+    sid, h = at_platinum("pageout", card="none")
+    url = P(sid)["url"]
+    ahead[0] = 32 * 60
+    fs.down = True
+    ups.sweep()
+    kept = count() if False else {"held": len([1 for x in disk()["upgrade_open"].values() if x["computer"]])}
+    fs.down = False
+    ahead[0] = 34 * 60
+    ups.sweep()
+    check("computers, the last one and a payment page nobody paid: kept while Stripe can't be asked, free once it says so, and that page can't be paid any more", kept["held"] == 1 and count()["held"] == 0 and count()["left"] == 1 and fs.pay_page(url) is None and plat("pageout") == [])
+    ahead[0] = 0
+    sid, h = at_platinum("pageword", card="none")
+    url = P(sid)["url"]
+    fs.time_out(url)
+    hook(ev("checkout.session.expired", {"object": "checkout.session", "id": url.rsplit("/", 1)[1], "status": "expired"}))
+    check("computers: Stripe's own word that the page expired frees it too", count()["held"] == 0 and count()["left"] == 1)
+    sid, h = at_platinum("pageno", card="none")
+    P(sid)
+    no(sid, "platinum")
+    check("computers: a no after looking at the payment page frees it", count()["left"] == 1 and sees("/upgrade?session_id=" + sid) == "welcome" and whole("pageno", sid))
+
+    # no answer, a key without the right, a restart in the middle
+    sid, h = at_platinum("lostlast")
+    real, fs.post = fs.post, None
+    papp.billing.post = lambda path, p, key=None: (real(path, p, key), (0, {}))[1]   # Stripe does it, and every answer is lost
+    n, r = len(fs.charges), P(sid)
+    held = count()["held"]
+    papp.billing.post = fs.post = real
+    fresh = upsells.Upsells(papp.billing, clock=ups.clock, here=ucopy)               # the server starts again: nothing but the disk
+    ahead[0] = 11 * 60
+    fresh.sweep()
+    check("computers, charged but the answer lost, and the server restarts: one charge, found in Stripe, written down and promised", r["state"] == "error" and "can't be charged twice" in r["message"] and held == 1 and len(fs.charges) == n + 1
+          and [u["computer"] for u in plat("lostlast")] == [True] and count()["left"] == 0 and count()["held"] == 0, (r, plat("lostlast"), count()))
+    ahead[0] = 0
+    stock(1)
+    sid, h = at_platinum("downlast")
+    papp.billing.post = lambda *a: (0, {})
+    r = P(sid)
+    papp.billing.post = real
+    check("computers, Stripe never heard it: still set aside, and the second press pays once", r["state"] == "error" and count()["held"] == 1 and P(sid) == {"state": "paid"} and paid("downlast") == [899700] and plat("downlast")[0]["computer"] is True)
+    stock(1)
+    sid, h = at_platinum("denied")
+    fs.deny = True
+    r = P(sid)
+    fs.deny = False
+    check("computers: a key that may not charge frees it at once", "nothing was charged" in r["message"] and count()["held"] == 0 and count()["left"] == 1)
+    d = disk()
+    gone = next(k for k, u in d["upgrades"].items() if u["email"] == "downlast@example.com" and u["offer"] == "platinum")
+    d["upgrades"].pop(gone)
+    (pdata / "billing.json").write_text(json.dumps(d))
+    n = len(fs.charges)
+    check("upgrade: a record that got lost is not a second charge: Stripe is asked first, and it is written down again", P("cs_test_u" + "downlast".ljust(12, "x")) == {"state": "paid"} and len(fs.charges) == n and plat("downlast")[0]["computer"] is True)
+
+    # refunds, the owner's button, the number
+    stock(0)
+    s = sub("downlast")
+    hook(ev("charge.refunded", {"object": "charge", "id": "ch_plat", "customer": "cus_downlast", "amount": 899700, "amount_refunded": 899700, "refunded": True, "description": "Subscription creation", "billing_details": {"email": "downlast@example.com"}}))
+    hook(ev("customer.subscription.deleted", {**s, "status": "canceled"}))
+    check("computers: a refund and a cancel give nothing back", count()["left"] == 0 and plat("downlast")[0]["ended"] and plat("downlast")[0]["computer"] is True)
+    rows = json.loads(urllib.request.urlopen(urllib.request.Request(bp + "/admin/billing", headers={"Authorization": "Bearer " + akey})).read())["upgrades"]
+    key = next(u["key"] for u in rows if u["email"] == "downlast@example.com" and u["computer"] is True)
+    check("computers: only the owner's key frees one, once", post(bp + "/admin/billing", {"action": "computer", "key": key, "on": False}, "nope")[0] == 401 and admin({"action": "computer", "key": key, "on": False})[0] == 200
+          and count()["left"] == 1 and admin({"action": "computer", "key": key, "on": False})[0] == 400 and count()["left"] == 1)
+    key = next(u["key"] for u in rows if u["email"] == "pagewait@example.com" and u["computer"] is False)
+    check("computers: the owner can give one to an order that missed it", admin({"action": "computer", "key": key, "on": True})[0] == 200 and count()["left"] == 0 and plat("pagewait")[0]["computer"] is True)
+    now = int(os.environ["UPGRADE_COMPUTERS"])
+    os.environ["UPGRADE_COMPUTERS"] = str(now + 2)
+    up = count()["left"]
+    os.environ["UPGRADE_COMPUTERS"] = str(now - 1)
+    down = count()["left"]
+    os.environ["UPGRADE_COMPUTERS"] = str(now)
+    check("computers: the number can be raised and lowered with a setting, and never goes below none", (up, down) == (2, 0))
+    os.environ["UPGRADE_COMPUTERS"] = str(now + 1)
+    fresh = upsells.Upsells(papp.billing, clock=ups.clock, here=ucopy)
+    check("computers: the count is the same after a restart", fresh.view()[1]["computers"] == count() and count()["left"] == 1 and count()["promised"] == now)
+
+    # a second payment for the same thing can't pass unseen
+    sid = "cs_test_u" + "comp2".ljust(12, "x")
+    two = fs._start("cus_comp2", "price_testplatwithout", sub("comp2")["metadata"])
+    deliver()
+    rev = [x for x in json.loads((pdata / "billing.json").read_text())["review"] if x["type"] == "upgrade paid twice"]
+    check("upgrade: if Stripe ever reports a second yearly payment for one offer, it is put under Needs a look", len(rev) == 1 and two["id"] in rev[0]["note"] and len(plat("comp2")) == 1, rev)
+
+    # the price changes under an open attempt (a Build Room yes in another tab)
+    stock(1)
+    sid, land = first("twotabs", card="confirm")
+    sees(land)
+    d = disk()
+    d["upgrade_seen"][billing.session_hash(sid)]["platinum"] = {"at": time.time()}
+    (pdata / "billing.json").write_text(json.dumps(d))
+    u1 = P(sid)["url"]
+    fs.pay_page(press(sid)["url"])
+    deliver()
+    r = P(sid, True, 699700)
+    check("computers, two tabs: the payment page at the other price is called off before the right one opens", r["state"] == "checkout" and r["url"] != u1 and fs.pay_page(u1) is None and fs.pay_page(r["url"]) and (deliver() or paid("twotabs") == [199700, 699700]), (r, paid("twotabs")))
+
+    # one person, two first orders, both payment pages wanted
+    stock(2)
+    s1, _ = at_platinum("twice", card="confirm")
+    u1 = P(s1)["url"]
+    s2 = fs.first_order("cs_test_u" + "twiceagain".ljust(12, "x"), "twice", card="confirm")
+    sees("/welcome?session_id=" + s2)
+    no(s2)
+    sees("/upgrade?session_id=" + s2)
+    r = P(s2)
+    check("upgrade: one person with two first orders can't pay twice for the same offer", r["state"] == "checkout" and r["url"] != u1 and fs.pay_page(u1) is None and fs.pay_page(r["url"]) and (deliver() or P(s1) == {"state": "paid"}) and paid("twice") == [899700] and count()["left"] == 1, (r, paid("twice"), count()))
+    fs.prices["price_testroom1"]["recurring"]["trial_period_days"] = 7
+    ups.prices.clear()
+    why = ups.view()[0]["why"]
+    del fs.prices["price_testroom1"]["recurring"]["trial_period_days"]
+    ups.prices.clear()
+    check("upgrade: a Stripe price with free days on it keeps the offer off", "free days" in why)
+
+    # the videos
+    (pdata / "media").mkdir(exist_ok=True)
+    look = lambda plan, c: go(f"/upgrade/look/a-long-word-only-the-owner-has?offer=platinum&plan={plan}&computer={c}")[1]  # noqa: E731
+    os.environ["UPGRADE_LOOK"] = "a-long-word-only-the-owner-has"
+    film = lambda plan, c: (re.findall(r'id="film"[^>]* poster="/media/([\w-]+)\.jpg" src="/media/([\w-]+)\.mp4"', look(plan, c)) or [None])[0]  # noqa: E731
+    put = lambda *n: [(pdata / "media" / x).write_bytes(b"x") for x in n]  # noqa: E731
+    put("platinum.jpg", "platinum-computer-after-yes.mp4", "platinum-computer-after-no.mp4")
+    only = [film(p, c) for p in ("with", "without") for c in ("yes", "no")]
+    put("platinum-after-yes.mp4", "platinum-after-no.mp4", "platinum-after-no.jpg")
+    every = [film(p, c) for p in ("with", "without") for c in ("yes", "no")]
+    (pdata / "media" / "platinum-computer-after-yes.mp4").unlink()
+    check("computers, the videos: each buyer gets the cut that is true for them, and the computer cut never plays once none is left", only == [("platinum", "platinum-computer-after-yes"), None, ("platinum", "platinum-computer-after-no"), None]
+          and every == [("platinum", "platinum-computer-after-yes"), ("platinum", "platinum-after-yes"), ("platinum", "platinum-computer-after-no"), ("platinum-after-no", "platinum-after-no")] and film("with", "yes") == ("platinum", "platinum-after-yes"), (only, every))
+    stock(0)
+    sid, h = at_platinum("filmgone")
+    os.environ["UPGRADE_BUILD_ROOM"] = "off"
+    sid, land = first("nofirst")
+    alone = go(land)[1]
+    os.environ["UPGRADE_BUILD_ROOM"] = "on"
+    check("computers, the videos: with the Build Room page off, the cut that says they just said no to it doesn't play", "OFFER='platinum'" in alone and 'id="film"' not in alone and "CENTS:899700" in alone)
+    check("computers, the videos: a real page after the last one has the plain cut, and its address is never kept by a browser with the page", "computer-after" not in h and "/media/platinum-after-no.mp4" in h)
+    for f in (pdata / "media").glob("platinum*"):
+        f.unlink()
