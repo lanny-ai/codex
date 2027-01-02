@@ -153,3 +153,7 @@ Read file by file, not found and replaced. The full list with reasons is `edits`
 - **A real phrase the leak check mistakes for the live program** (a made-up business's own "Wednesday", a count of posts per week) gets an `except` on that pattern, with the reason. A leak stops the automatic release, so Studio stays on its last version until it is fixed: this happened on 2026-12-10 when the Social Engine was added.
 - **A new name that must not change** goes in `keep`, with the reason.
 - **Another brand** is another file beside `studio.json`.
+
+## The offers after the first order
+
+Right after someone pays for the Studio on one of the two live payment links, they can be shown up to two offers, once, before their welcome page. They are set up in `studio-overlay/buildroom/connector/upgrade.json`, each page's words are in its own file beside it (`upgrade-first.md`, `upgrade-platinum.md`), and `upsells.py` says how each is switched on. An offer with a missing price, missing words or a Stripe price that doesn't match stays off, and the buyer goes straight to the welcome page. The pages' checks are in `studio-overlay/buildroom/tests/connector/upsell_tests.py`.

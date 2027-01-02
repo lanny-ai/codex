@@ -7,7 +7,7 @@
 //   [with] at the start of a line (or right after "- ") shows it only to someone who just added the Build Room.
 //   [without] shows it only to someone who said no to the Build Room.
 //   Lists: "- Name | What it is." In "week", a live call is "- Tuesday | * Name of the call / When".
-//   Leave a part out to leave it off the page: week, story heading, story, guarantee heading, guarantee, guarantee note, usual price.
+//   Leave a part out to leave it off the page: video note, week, story heading, story, guarantee heading, guarantee, guarantee note, usual price.
 //   No long dashes. Plain text only.
 
 ## strip
@@ -28,6 +28,9 @@ TODO
 
 ## no
 No thanks. Take me to my welcome page
+
+## video note
+Presented by AI Lanny, an AI version of Lanny Morton.
 
 ## week
 TODO

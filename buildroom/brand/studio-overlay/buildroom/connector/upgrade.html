@@ -40,7 +40,8 @@ a{color:inherit}
 .mark strong{display:block;font:800 21px/1.2 var(--ui);letter-spacing:-.01em;color:#fff}
 h1{font-size:clamp(40px,11.4vw,60px);margin-top:30px}
 .lead{font:400 23px/1.42 var(--ui);color:#eef2ff}
-.hero .lead{margin-top:26px}
+p,dd,li span{text-wrap:pretty}
+.hero .lead{margin-top:26px;text-wrap:balance}
 .act{margin-top:26px}
 .act .fine{margin-top:22px;color:var(--soften)}
 
@@ -57,11 +58,12 @@ h1{font-size:clamp(40px,11.4vw,60px);margin-top:30px}
 
 /* the video */
 .vid{margin-top:22px}
+.hasvid .act{text-align:center}
 .screen{position:relative;aspect-ratio:16/9;background:#0b1330;overflow:hidden;border-radius:12px;box-shadow:0 0 0 1px rgba(150,176,255,.28),0 24px 60px rgba(0,0,0,.5)}
 .screen video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
 .screen video.main{object-fit:contain;background:#000}
 .play{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;color:#fff;display:block;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.disc{position:absolute;left:73%;top:42%;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;background:linear-gradient(#ffb23d,#ff9900 58%);box-shadow:0 6px 0 var(--buy-edge),0 18px 40px rgba(0,0,0,.5),0 0 0 6px #fff;display:grid;place-items:center;transition:transform .16s ease-out}
+.disc{position:absolute;left:50%;top:44%;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;background:linear-gradient(#ffb23d,#ff9900 58%);box-shadow:0 6px 0 var(--buy-edge),0 18px 40px rgba(0,0,0,.5),0 0 0 6px #fff;display:grid;place-items:center;transition:transform .16s ease-out}
 .disc svg{width:52%;height:52%}
 .disc::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:5px solid #fff;animation:ring 2s ease-out infinite}
 .play:hover .disc{transform:scale(1.08)}.play:active .disc{transform:scale(.96)}
@@ -134,9 +136,10 @@ h1{font-size:84px}
 .act{max-width:600px}
 .hasvid .act{margin-left:auto;margin-right:auto;text-align:center}
 .hasvid h1{font-size:58px}
+.hasvid .vid{max-width:clamp(560px,calc((100vh - 395px)*16/9),920px);margin-left:auto;margin-right:auto}
 .disc{width:128px;height:128px;margin:-64px 0 0 -64px}
 .say{padding:13px 20px 15px;font-size:18px}.say b{display:inline;font-size:23px;margin-right:12px}
-.over p{font-size:34px}.over .btn{font-size:23px;padding:21px 26px;margin-top:18px}.over .no{margin-top:14px}
+.over p{font-size:34px}.over .btn{font-size:23px;max-width:540px;padding:21px 26px;margin-top:18px}.over .no{margin-top:14px}
 .week{grid-template-columns:repeat(5,1fr);gap:8px;align-items:stretch}
 .week li{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:150px;padding:16px 16px 18px;justify-content:space-between}
 .week .call strong{font-size:27px;margin-bottom:6px}
@@ -153,7 +156,7 @@ h1{font-size:84px}
 .hero{padding:24px 0 76px}
 h1{font-size:min(108px,8vw);margin-top:48px}
 .hasvid h1{font-size:min(62px,4.5vw);margin-top:14px}
-.hasvid .vid{max-width:min(900px,calc((100vh - 330px)*1.778));min-width:620px;margin:22px auto 0}
+.hasvid .vid{max-width:min(900px,calc((100vh - 395px)*1.778));min-width:620px;margin:22px auto 0}
 .hasvid .lead{margin-top:40px}
 .week{margin-top:60px}
 .week .call strong{font-size:32px}
@@ -167,6 +170,7 @@ h1{font-size:min(108px,8vw);margin-top:48px}
 .pledge .vow{font-size:40px}
 .order{padding:100px 0 108px}
 .order .wrap{display:grid;grid-template-columns:38% 1fr;column-gap:64px;align-items:start}
+.order h2{position:sticky;top:56px}
 .order h2{font-size:96px;line-height:.9}
 .slip{margin-top:0}
 .faq{padding:100px 0 108px}
@@ -191,7 +195,7 @@ h1{font-size:min(108px,8vw);margin-top:48px}
     <!--loop--><video class="loop" id="loop" muted loop playsinline autoplay aria-hidden="true" tabindex="-1" poster="/media/{{VIDEO}}.jpg" src="/media/{{VIDEO}}-loop.mp4"></video><!--/loop-->
     <video class="main" id="film" controls playsinline preload="none" controlslist="nodownload" poster="/media/{{VIDEO}}.jpg" src="/media/{{VIDEO}}.mp4"></video>
     <button class="play" id="play" type="button" aria-label="Play the video"><span class="disc"><svg aria-hidden="true"><use href="#tri"/></svg></span><span class="say"><b>Watch this before you choose</b><!--length-->{{LENGTH}}, with captions<!--/length--></span></button>
-  </div><p class="vidnote">Presented by AI Lanny, an AI version of Lanny Morton. The live calls are with people.</p></div><!--/video-->
+  </div><!--vnote--><p class="vidnote">{{VIDEO_NOTE}}</p><!--/vnote--></div><!--/video-->
   <div class="act"><a class="btn" id="toorder" href="#order"><span>{{BUTTON}}</span><svg class="arrow" aria-hidden="true"><use href="#go"/></svg></a>
   <p class="fine">{{UNDER_THE_BUTTON}}</p>
   <a class="no" data-no href="{{WELCOME}}">{{NO}}</a></div>
@@ -219,7 +223,7 @@ h1{font-size:min(108px,8vw);margin-top:48px}
 <!--done-->
 <main class="dark plain"><div class="wrap">
   <div class="mark"><strong>5 Minutes to Freedom</strong>by AI Momentum Labs</div>
-  <h1>You're in. All of it is yours.</h1>
+  <h1>You're in.<br>All of it is yours.</h1>
   <p class="lead">Thank you. Your payment went through. Lanny's team will email your access and the call details to the address you paid with<!--gotmail-->, {{EMAIL}}<!--/gotmail-->.</p>
   <ul><li><svg aria-hidden="true"><use href="#ok"/></svg><span>5 Minutes to Freedom: ready on the next page</span></li>{{GOT}}</ul>
   <a class="btn" href="{{WELCOME}}"><span>Take me to 5 Minutes to Freedom</span><svg class="arrow" aria-hidden="true"><use href="#go"/></svg></a>
@@ -254,7 +258,8 @@ document.querySelectorAll('[data-no]').forEach(a=>a.addEventListener('click',asy
 window.addEventListener('pageshow',e=>{if(e.persisted){free();if(!LOOK)again();}});
 const play=$('play'),film=$('film'),loop=$('loop'),scr=$('screen');
 if(play){
-  const start=()=>{const o=scr.querySelector('.over');if(o)o.remove();play.hidden=true;film.hidden=false;if(loop){loop.pause();loop.hidden=true;}if(film.currentTime)film.currentTime=0;const p=film.play();if(p&&p.catch)p.catch(()=>{});film.focus({preventScroll:true});};
+  film.controls=false;
+  const start=()=>{const o=scr.querySelector('.over');if(o)o.remove();play.hidden=true;film.hidden=false;film.controls=true;if(loop){loop.pause();loop.hidden=true;}if(film.currentTime)film.currentTime=0;const p=film.play();if(p&&p.catch)p.catch(()=>{});film.focus({preventScroll:true});};
   if(loop){film.hidden=true;if(matchMedia('(prefers-reduced-motion:reduce)').matches){loop.removeAttribute('autoplay');loop.pause();}}
   play.addEventListener('click',start);
   film.addEventListener('error',()=>{$('vid').hidden=true;});

@@ -59,7 +59,7 @@ def dollars(cents):
 
 
 def esc(text):
-    return html.escape(str(text), quote=True)
+    return re.sub(r"(\d) (AM|PM)\b", r"\1&nbsp;\2", html.escape(str(text), quote=True))  # a time never breaks over two lines
 
 
 # -- the offers, as set up
@@ -492,7 +492,7 @@ class Upsells:
             vals.update(CENTS=str(info["cents"]), PRICE=dollars(info["cents"]), OFFER=o["id"], CARD=info.get("card") or "", LENGTH=str(o.get("length") or ""), VIDEO=o.get("video", ""))
             video = bool(self.media(o.get("video", "") + ".mp4") and self.media(o.get("video", "") + ".jpg"))
             keep.update(video=video, loop=video and bool(self.media(o["video"] + "-loop.mp4")), length=bool(o.get("length")), saved=bool(info.get("saved")),
-                        notsaved=not info.get("saved"), cardname=bool(info.get("card")), nocardname=not info.get("card"), story=bool(get("story")),
+                        notsaved=not info.get("saved"), cardname=bool(info.get("card")), nocardname=not info.get("card"), vnote=bool(get("video note")), story=bool(get("story")),
                         guarantee=bool(get("guarantee")), week=bool(get("week")), was=bool(get("usual price")))
             parts = {k.upper().replace(" ", "_"): esc(" ".join(get(k).split())) for k in LINES}
             parts["WEEK"] = "".join(f'<li class="{"call" if v.startswith("*") else ""}"><b>{esc(k)}</b><span>' + (
@@ -512,7 +512,7 @@ class Upsells:
 
 TICK = '<svg aria-hidden="true"><use href="#ok"/></svg>'
 LINES = ("strip", "headline", "lead", "button", "under the button", "no", "guarantee heading", "guarantee", "guarantee note", "story heading",
-         "order heading", "usual price", "price note", "renewal", "order button", "access")
+         "video note", "order heading", "usual price", "price note", "renewal", "order button", "access")
 
 
 def pairs(text):

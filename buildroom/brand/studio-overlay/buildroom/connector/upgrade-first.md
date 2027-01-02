@@ -18,6 +18,9 @@ Yes, add the Build Room for {PRICE}
 ## no
 No thanks. Keep going
 
+## video note
+Presented by AI Lanny, an AI version of Lanny Morton. The live calls are with people.
+
 ## week
 - Monday | * Office hours / Live, 1 PM Pacific
 - Tuesday | Your five minutes
