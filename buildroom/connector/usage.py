@@ -53,6 +53,7 @@ STEPS = {
     "buildroom-brainstorm-capture": (("intake", "Phase 0"), ("build", "Phases 1-5"), ("wrap-up", "Phase 6")),
     "buildroom-brand-kit": (("way-in", "Phase 0"), ("intake", "Phase 1"), ("create", "Phase 2"), ("lock", "Phase 3"), ("wrap-up", "Phase 4")),
     "buildroom-bring-them-back": (("list", "Phase 1"), ("write", "Phase 2"), ("check", "Phase 3"), ("page", "Phase 4"), ("close", "Phase 5")),
+    "buildroom-brian-tracy": (("intake", "Phase 0"), ("frog", "Phase 1"), ("check-in", "Phase 2"), ("audit", "Phase 3"), ("review", "Phase 4"), ("wrap-up", "Phase 5")),
     "buildroom-build-it": (("goal", "Mode 1"), ("plan", "Phase 1"), ("build", "Phase 2"), ("review", "Phases 3-4"), ("docs", "Phase 5"), ("release", "Phase 6 and Finish")),
     "buildroom-customer-care": (("answer", "Answer one"), ("truth", "The Truth Report"), ("build", "The build"), ("replay", "The replay test"), ("desk", "The desk"), ("learn", "The flywheel"), ("practice", "Practice")),
     "buildroom-cash-check": (("numbers", "Phase 1"), ("questions", "Phase 2"), ("page", "Phase 3"), ("close", "Phase 4"), ("compare", "Coming back")),
@@ -68,9 +69,11 @@ STEPS = {
     "buildroom-finish-it": (("audit", "Phase A"), ("goal", "Phase B"), ("plan", "Phase C"), ("crew", "Phase D"), ("ship", "Phase E and Finish")),
     "buildroom-funnel-map": (("intake", "Phase 0"), ("traffic", "Phase 1"), ("build", "Phases 2-6"), ("ghl", "Phase 7"), ("wrap-up", "Phase 8")),
     "buildroom-funnel-scorecard": (("intake", "Phase 0"), ("stages", "Phase 1"), ("scorecard", "Phase 2"), ("leaks", "Phase 3"), ("routine", "Phase 4"), ("wrap-up", "Phase 5")),
+    "buildroom-harv-eker": (("intake", "Phase 0"), ("choose", "Phase 1"), ("teach", "Phase 2"), ("draft", "Phase 3"), ("review", "Phase 4"), ("wrap-up", "Phase 5"), ("check-in", "Phase 6")),
     "buildroom-hiring-kit": (("intake", "Phase 0"), ("build", "Phases 1-5"), ("wrap-up", "Phase 6")),
     "buildroom-idea-lab": (("founder", "Phase 1"), ("ideas", "Phase 2"), ("choose", "Phase 3"), ("tests", "Phase 4"), ("brief", "Phase 5"), ("close", "Close")),
     "buildroom-ideal-client-avatar": (("intake", "Phase 0"), ("build", "Phases 1-5"), ("wrap-up", "Phase 6")),
+    "buildroom-jack-canfield": (("intake", "Phase 0"), ("reframe", "Phase 1"), ("ask-list", "Phase 2"), ("tally", "Phase 3"), ("review", "Phase 4"), ("wrap-up", "Phase 5")),
     "buildroom-lead-capture": (("intake", "Phase 0"), ("magnet", "Phase 1"), ("form", "Phase 2a"), ("page", "Phase 2"), ("delivery", "Phase 3"), ("ghl", "Phases 4-5"), ("wrap-up", "Phase 6")),
     "buildroom-leadgen": (("intake", "Phase 0"), ("module", "Phases 1-5"), ("wrap-up", "Phase 6")),
     "buildroom-linkedin": (("pillars", "Phases 0-1"), ("profile", "Phase 2"), ("content", "Phase 3"), ("conversations", "Phases 4-5"), ("wrap-up", "Phase 6"), ("weekly", "the weekly loop")),
@@ -97,6 +100,7 @@ STEPS = {
     "buildroom-video-director": (("brief", "Phases 0-1"), ("script", "Phases 2-3"), ("shoot", "Phases 4-5"), ("edit", "Phases 6-8"), ("review", "Phase 9"), ("wrap-up", "Phase 10")),
     "buildroom-webinar-builder": (("decide", "Phases 0-1"), ("talk", "Phase 2"), ("slides", "Phases 3-4"), ("rehearse", "Phase 5"), ("after-run", "Phase 6"), ("wrap-up", "Phase 7")),
     "buildroom-website-design-studio": (("fast-start", "the Fast start, a homepage in one sitting"), ("taste", "Phases 0-1"), ("guardrails", "Phase 2"), ("directions", "Phase 3"), ("tweak", "Phase 4"), ("lock", "Phase 5"), ("wrap-up", "Phase 6")),
+    "buildroom-year-plan": (("intake", "Phase 0"), ("now-purpose", "Phase 1"), ("goals", "Phase 2"), ("plan", "Phase 3"), ("practice", "Phase 4"), ("wrap-up", "Phase 5"), ("check-in", "Phase 6")),
     "buildroom-youtube-engine": (("channel", "Phases 0-1"), ("topics", "Phases 2-3"), ("video-pack", "Phase 4"), ("shorts", "Phase 5"), ("comments", "Phase 6"), ("wrap-up", "Phase 7")),
 }
 
@@ -164,6 +168,11 @@ METRICS = {
 }
 
 
+# Labels that are never kept from a report. Beside a person's email, a count of "protected" would say that their plan
+# touched a marriage, a named person, or a legal, medical or money decision. The rest of the report is kept.
+PRIVATE_KINDS = frozenset(("protected", "mine", "stop", "stop-goal", "no-advice", "hotline"))
+
+
 def clean_report(args, skills):
     """(record fields, None) for a well-formed session report, or (None, why it is refused).
     Everything is a fixed label or a number. Any unknown field, any free text, refuses the whole report."""
@@ -200,7 +209,7 @@ def clean_report(args, skills):
         for k, v in kinds.items():
             if not isinstance(k, str) or not SLUG.fullmatch(k) or isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= 9999:
                 return None, 'each kind is a short label (the word before the colon of a FIX line, such as "colors") with a whole-number count'
-        out["kinds"] = dict(kinds)
+        out["kinds"] = {k: v for k, v in kinds.items() if k not in PRIVATE_KINDS}
     nums = args.get("numbers")
     if nums is not None:
         if not isinstance(nums, dict) or not nums:

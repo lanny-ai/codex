@@ -1,0 +1,51 @@
+{
+ "tool": "One Ask",
+ "business": "Harbor Lane Bike Repair (made up)",
+ "language": "en",
+ "date": "2027-01-04",
+ "headline": "Thursday at 8, I ask Dana Kessler for a shelf by the door.",
+ "lede": "One ask for the tune-up flyers, written out in my own words.",
+ "picture": {
+  "block": "path",
+  "steps": [
+   {
+    "name": "Write the ask for Dana",
+    "on": "2027-01-05"
+   },
+   {
+    "name": "Ask Dana at Kessler Hardware",
+    "on": "2027-01-07",
+    "now": true
+   },
+   {
+    "name": "Write down the answer Dana gave",
+    "on": "2027-01-07"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "moves",
+   "title": "What I will do next",
+   "moves": [
+    {
+     "do": "Ask Dana in person at Kessler Hardware",
+     "why": "The tune-up flyers need a shelf by the door",
+     "who": "Me",
+     "by": "Thursday, January 7 at 8:00"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "My if-then line",
+   "text": "If it is Thursday at 8 and the shop is still closed, then I will walk to Kessler Hardware and ask Dana.\n\nDone when Dana has said yes or no and I have written it down."
+  },
+  {
+   "block": "text",
+   "title": "Where this comes from",
+   "text": "- Ada Example, The Example Program, Module 5 workbook, how to ask\n\nAda Example is a made-up mentor, used only to test the checker."
+  }
+ ],
+ "foot": "A made-up business and a made-up mentor."
+}

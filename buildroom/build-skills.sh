@@ -10,6 +10,8 @@ python3 sync-vault.py
 python3 sync-look.py
 # The Website Design Studio starting designs, packed into a script so the one set-up command saves them.
 python3 pack-designs.py
+# The mentor tools: shared scripts, rules and lesson cards, copied into the four skills that carry them.
+python3 shared/mentors/sync_mentors.py
 
 # Skills that carry the shared media toolkit (ledger, generation adapter, provider sign-up).
 MEDIA_SKILLS="buildroom-ad-studio buildroom-video-director buildroom-website-design-studio buildroom-linkedin buildroom-social-engine"

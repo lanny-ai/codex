@@ -1,0 +1,109 @@
+{
+ "tool": "Prepare a negotiation",
+ "business": "Tandem Cycle Works (made up)",
+ "language": "en",
+ "date": "2027-01-06",
+ "headline": "Three more years at the $2,400 a month I pay now.",
+ "lede": "The renewal of my lease on the shop at 412 Larch Street. It ends on March 31. Mr. Okafor, the property manager for the landlord.",
+ "tone": "calm",
+ "picture": {
+  "block": "shift",
+  "before": "My next action",
+  "after": "My if-then line",
+  "rows": [
+   {
+    "before": "Monday, January 11: Email Mr. Okafor to ask for a meeting about the renewal",
+    "after": "If Mr. Okafor names a rent, then I will say I need a day to look at it before I answer."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "table",
+   "title": "My aim, and my walk-away point",
+   "columns": [
+    "What I am aiming for",
+    "Where I walk away, and what I do instead"
+   ],
+   "rows": [
+    [
+     "Three more years at the $2,400 a month I pay now.",
+     "A rent above $2,550 a month. Take the unit on Fenner Avenue that I walked through in December."
+    ]
+   ]
+  },
+  {
+   "block": "text",
+   "title": "What is on the table",
+   "text": "The rent, how long the lease runs, who pays for the new roll-up door, and the two parking spaces out back."
+  },
+  {
+   "block": "table",
+   "title": "My chips",
+   "columns": [
+    "Term",
+    "Kind"
+   ],
+   "rows": [
+    [
+     "The rent stays at $2,400 a month",
+     "Must have"
+    ],
+    [
+     "The right to renew once more after the three years",
+     "Must have"
+    ],
+    [
+     "The new roll-up door",
+     "Can give up"
+    ],
+    [
+     "The second parking space",
+     "Can give up"
+    ],
+    [
+     "The sign on the side wall",
+     "Can give up"
+    ]
+   ]
+  },
+  {
+   "block": "table",
+   "title": "The tactics I chose",
+   "columns": [
+    "Tactic",
+    "How I will use it"
+   ],
+   "rows": [
+    [
+     "Do not go first",
+     "I ask what rent they had in mind for the renewal before I say a number."
+    ],
+    [
+     "Protect your position",
+     "I ask for the door, the second parking space and the sign, and I give those up to hold the rent."
+    ],
+    [
+     "Ask for help",
+     "I ask how they can help me stay on Larch Street for three more years."
+    ]
+   ]
+  },
+  {
+   "block": "text",
+   "title": "My opening line",
+   "text": "Thank you for making the time. I want to stay on Larch Street, and I would like to hear what you have in mind for the renewal."
+  },
+  {
+   "block": "text",
+   "title": "My next action",
+   "text": "**Monday, January 11:** Email Mr. Okafor to ask for a meeting about the renewal\n\nDone when: A day and a time for the meeting are in my calendar\n\nWhat may get in the way: I will take the first number he says, just to have it over with."
+  },
+  {
+   "block": "text",
+   "title": "Where this comes from",
+   "text": "- T. Harv Eker, Negotiations course, Tactics 4 and 5\n- T. Harv Eker, Negotiations course, Tactics 9 and 10\n- T. Harv Eker, Negotiations course, Tactics 6, 7 and 8\n\nThe tactics, the must haves (his blue chips) and the give ups (his bargaining chips) are T. Harv Eker's teaching. The prep sheet, the walk-away point, what I do instead, the choice of tactics, my opening line, the next action and the if-then line are this tool's own structure. Every fact about the other side on this sheet is one I gave.\n\nThis sheet is preparation for a conversation. It is not legal advice. A lawyer is the person to read a lease or a contract before it is signed."
+  }
+ ],
+ "foot": "Everything here is in my own words except the headings and the sources. Next: Weekly wealth review. This lesson draws on the Negotiations series."
+}

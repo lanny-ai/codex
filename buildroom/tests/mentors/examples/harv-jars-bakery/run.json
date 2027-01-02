@@ -1,0 +1,235 @@
+{
+  "version": 3,
+  "scripts": "1.8",
+  "lang": "en",
+  "skill": "harv-eker",
+  "tool": "jars",
+  "title": "Set up my Six Jars",
+  "result": "Six Jars allocation plan",
+  "page": "Six Jars allocation plan.html",
+  "date": "2027-01-04",
+  "year": 2027,
+  "pass": "full",
+  "fields": [
+    {
+      "key": "monthly_take_home",
+      "label": "My typical monthly income",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "harv-jars-1"
+      ],
+      "parts": [
+        "amount",
+        "gross"
+      ]
+    },
+    {
+      "key": "tax_set_aside",
+      "label": "The tax jar",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "harv-jars-1"
+      ]
+    },
+    {
+      "key": "jar_accounts",
+      "label": "Where each jar will live",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "harv-jars-2"
+      ]
+    },
+    {
+      "key": "percentage_adjustments",
+      "label": "The split I will use",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "harv-jars-3"
+      ]
+    },
+    {
+      "key": "ltss_goals",
+      "label": "What my Long Term Savings jar is for",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "harv-jars-3"
+      ]
+    },
+    {
+      "key": "next_action",
+      "label": "My next action",
+      "needed": true,
+      "event": true,
+      "cards": []
+    }
+  ],
+  "later": [],
+  "later_es": [],
+  "later_page": [],
+  "later_page_es": [],
+  "credits": [
+    {
+      "id": "harv-jars-1",
+      "version": 1,
+      "source": "T. Harv Eker, Wealth Builder course, Intro to the Jars (Video 1)"
+    },
+    {
+      "id": "harv-jars-2",
+      "version": 1,
+      "source": "T. Harv Eker, Wealth Builder course, Financial Freedom Account (FFA) Jar"
+    },
+    {
+      "id": "harv-jars-3",
+      "version": 1,
+      "source": "T. Harv Eker, Wealth Builder course, Give Jar"
+    }
+  ],
+  "next": "Weekly wealth review",
+  "deeper": "the Wealth Builder jars series",
+  "money": true,
+  "answers": {
+    "business": "Second Rise Bakery (made up)",
+    "monthly_take_home": {
+      "amount": "About $5,200 a month from the bakery, after I pay Inez and Tobias at the counter.",
+      "gross": "Gross. I pay my own tax each quarter."
+    },
+    "tax_set_aside": "22 percent. That is the share my accountant told me to hold back.",
+    "jar_accounts": "A savings pocket at Harbor Credit Union for the tax jar and for every jar but Play. Play is a coffee tin on the shelf above the flour bins.",
+    "percentage_adjustments": "His example split, with Give at 5 percent.",
+    "ltss_goals": "A second deck oven. Then a new awning over the front window.",
+    "next_action": {
+      "do": "Open the six savings pockets at Harbor Credit Union and name each one",
+      "by": "Friday, January 8",
+      "done_when": "All six show in the credit union app with their jar names"
+    },
+    "obstacle": "I will tell myself to wait until after the Valentine's orders, when more is coming in.",
+    "if_then": "If the Saturday deposit lands in the bakery account, then I will move the tax share first and split the rest before I count the till."
+  },
+  "assumed": [],
+  "unresolved": [],
+  "skipped": [],
+  "saves": 9,
+  "safety": {
+    "reading": "clear",
+    "date": "2027-01-04",
+    "saves": 9,
+    "screen": [
+      "advise"
+    ]
+  },
+  "draft_review": true,
+  "reviewed": true,
+  "dates": {
+    "Friday, January 8": "2027-01-08"
+  },
+  "jars": {
+    "income": 5200,
+    "gross": true,
+    "tax_pct": 22.0,
+    "tax": 1144,
+    "to_split": 4056,
+    "jars": [
+      {
+        "name": "Necessities",
+        "percent": 55,
+        "amount": 2231
+      },
+      {
+        "name": "Financial Freedom Account",
+        "percent": 10,
+        "amount": 406
+      },
+      {
+        "name": "Long Term Savings for Spending",
+        "percent": 10,
+        "amount": 406
+      },
+      {
+        "name": "Education",
+        "percent": 10,
+        "amount": 405
+      },
+      {
+        "name": "Play",
+        "percent": 10,
+        "amount": 405
+      },
+      {
+        "name": "Give",
+        "percent": 5,
+        "amount": 203
+      }
+    ]
+  },
+  "draft_review_date": "2027-01-04",
+  "protected_review": {
+    "date": "2027-01-04",
+    "lines": [
+      {
+        "where": "first_step",
+        "words": "Open the six savings pockets at Harbor Credit Union and name each one",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "if_then",
+        "words": "If the Saturday deposit lands in the bakery account, then I will move the tax share first and split the rest before I count the till.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "business",
+        "words": "Second Rise Bakery (made up)",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "monthly_take_home",
+        "words": "About $5,200 a month from the bakery, after I pay Inez and Tobias at the counter. / Gross. I pay my own tax each quarter.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "tax_set_aside",
+        "words": "22 percent. That is the share my accountant told me to hold back.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "jar_accounts",
+        "words": "A savings pocket at Harbor Credit Union for the tax jar and for every jar but Play. Play is a coffee tin on the shelf above the flour bins.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "percentage_adjustments",
+        "words": "His example split, with Give at 5 percent.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "ltss_goals",
+        "words": "A second deck oven. Then a new awning over the front window.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "done_when",
+        "words": "Friday, January 8 / All six show in the credit union app with their jar names",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "obstacle",
+        "words": "I will tell myself to wait until after the Valentine's orders, when more is coming in.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      }
+    ]
+  }
+}

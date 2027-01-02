@@ -1,0 +1,69 @@
+{
+ "tool": "My Year Plan 2027",
+ "business": "Copper Comb Salon (made up)",
+ "language": "en",
+ "date": "2027-01-02",
+ "headline": "I will have a second stylist renting my empty chair for $900 a month by April 30, 2027.",
+ "lede": "My purpose, from Jack Canfield's life purpose exercise (first draft): I listen, and I am honest with a nervous client about what will suit her before I pick up the scissors.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "My goal, done by",
+   "value": "April 30, 2027"
+  },
+  {
+   "label": "I start on",
+   "value": "Tuesday, January 5"
+  },
+  {
+   "label": "My weekly review",
+   "value": "Sunday at 6"
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "title": "My first step, and my if-then line: when and where I will do it",
+  "before": "My first step",
+  "after": "My if-then line",
+  "rows": [
+   {
+    "before": "Tuesday, January 5 at 8:15: Write the chair rental ad and post it in the two beauty school groups. Done when: The ad is up in both groups and I have a screenshot of each.",
+    "after": "If it is Tuesday at 8:15 and the shop is still empty, then I will sit in my own chair and write the ad before my first client walks in."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "voices",
+   "title": "The rest of my plan, in my words",
+   "quotes": [
+    {
+     "words": "I am afraid a second stylist will walk off with my clients, so I keep putting off the ad.",
+     "who": "What could stop me",
+     "source": "from Brian Tracy's planning sheet"
+    },
+    {
+     "words": "8:00 to 9:30, before my first client",
+     "who": "My clearest hours, for the hardest task first",
+     "source": "from Brian Tracy's Eat That Frog!"
+    },
+    {
+     "words": "Sunday at 6 in the evening, with my appointment book",
+     "who": "My weekly review",
+     "source": "from Jack Canfield's Weekly Planning Power Hour"
+    },
+    {
+     "words": "I raised my color prices in September and lost only two clients.",
+     "who": "What already went right",
+     "source": "from Jack Canfield's Acknowledge Your Positive Past"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Where this comes from",
+   "text": "- Jack Canfield: 10-Day Transformation and Your Extraordinary Life Program.\n- Brian Tracy: business seminar recording, One-Day MBA audio program, live talks (2024 to 2025) and his book Eat That Frog!\n\nStill to add: my ten goals, the full plan for my lead goal, my money jars, five daily actions."
+  }
+ ],
+ "foot": "Everything here is in my own words except the headings and the sources. Next: On Tuesday, January 5, I do my first step. Then I say \"check in on my year plan\", and \"finish my year plan\" when I have half an hour."
+}

@@ -1,0 +1,299 @@
+{
+ "tool": "year-plan",
+ "date": "2027-01-02",
+ "pass": "full",
+ "language": "es",
+ "reading": "clear",
+ "turns": [
+  {
+   "key": "business",
+   "question": "¿Qué nombre va arriba en tu plan: el de tu negocio, o el tuyo?",
+   "save": {
+    "business": "Panadería La Espiga (inventada)"
+   },
+   "answer": "Panadería La Espiga (inventada)"
+  },
+  {
+   "key": "wins",
+   "question": "Dime tres cosas que te salieron bien el año pasado. Las pequeñas también cuentan.",
+   "save": {
+    "wins": [
+     "Abrí los domingos desde agosto y el pan dulce se acaba antes de las 11.",
+     "Contraté a Rosa para el mostrador en marzo.",
+     "Terminé de pagar el horno en noviembre."
+    ]
+   },
+   "n": 1,
+   "answer": "Abrí los domingos desde agosto y el pan dulce se acaba antes de las 11. Contraté a Rosa para el mostrador en marzo. Terminé de pagar el horno en noviembre."
+  },
+  {
+   "key": "lessons",
+   "question": "¿Qué tres cosas harías distinto, con lo que sabes ahora?",
+   "save": {
+    "lessons": [
+     "Cobrar los pedidos grandes por adelantado.",
+     "No aceptar pedidos para el mismo día.",
+     "Apuntar cada gasto la misma tarde."
+    ]
+   },
+   "n": 2,
+   "answer": "Cobrar los pedidos grandes por adelantado. No aceptar pedidos para el mismo día. Apuntar cada gasto la misma tarde."
+  },
+  {
+   "key": "qualities",
+   "question": "¿Qué dos cualidades tuyas son las que más te gusta mostrar?",
+   "save": {
+    "qualities": "Soy constante y generosa."
+   },
+   "n": 3,
+   "answer": "Soy constante y generosa."
+  },
+  {
+   "key": "expression",
+   "question": "¿Cómo te gusta usarlas con los demás?",
+   "save": {
+    "expression": "Enseñando a mis dos ayudantes a hacer la masa madre sin prisa, y regalando el pan del día anterior a la parroquia."
+   },
+   "n": 4,
+   "answer": "Enseñando a mis dos ayudantes a hacer la masa madre sin prisa, y regalando el pan del día anterior a la parroquia."
+  },
+  {
+   "key": "ideal",
+   "question": "Si el mundo a tu alrededor funcionara como tú crees que debe, ¿cómo se vería?",
+   "save": {
+    "ideal": "En mi barrio nadie se queda sin pan fresco, y los negocios chicos se compran entre ellos."
+   },
+   "n": 5,
+   "answer": "En mi barrio nadie se queda sin pan fresco, y los negocios chicos se compran entre ellos."
+  },
+  {
+   "key": "purpose",
+   "question": "Aquí está una oración hecha solo con tus palabras. ¿Qué le cambiarías?",
+   "save": {
+    "purpose": "Soy constante y generosa: enseño a mis ayudantes a hacer la masa madre sin prisa y regalo el pan del día anterior, para que en mi barrio nadie se quede sin pan fresco."
+   },
+   "n": 6,
+   "answer": "Soy constante y generosa: enseño a mis ayudantes a hacer la masa madre sin prisa y regalo el pan del día anterior, para que en mi barrio nadie se quede sin pan fresco."
+  },
+  {
+   "key": "areas",
+   "question": "La hoja de visión de Jack Canfield nombra siete áreas de la vida: finanzas, trabajo y negocio, tiempo libre, salud, relaciones, vida personal y aportar a otros. ¿Qué es lo que más quieres este año en cada una? Puedes saltar las que no apliquen.",
+   "save": {
+    "areas": {
+     "Financial": "Sacar $3,000 al mes para mi casa",
+     "Career and Business": "Surtir a tres cafeterías del barrio",
+     "Free Time": "Cerrar los lunes",
+     "Health": "Dormir siete horas",
+     "Relationships": "Comer con mi mamá los domingos"
+    },
+    "skipped": [
+     "areas.Personal Life",
+     "areas.Making a Difference"
+    ]
+   },
+   "n": 7,
+   "answer": "Financial: Sacar $3,000 al mes para mi casa. Career and Business: Surtir a tres cafeterías del barrio. Free Time: Cerrar los lunes. Health: Dormir siete horas. Relationships: Comer con mi mamá los domingos"
+  },
+  {
+   "key": "breakthrough",
+   "question": "¿Cuál es la meta que, si la alcanzaras, haría avanzar más cosas este año?",
+   "save": {
+    "breakthrough": "Voy a vender 120 panes al día a tres cafeterías del barrio antes del 30 de junio de 2027."
+   },
+   "n": 8,
+   "answer": "Voy a vender 120 panes al día a tres cafeterías del barrio antes del 30 de junio de 2027."
+  },
+  {
+   "key": "ten_goals",
+   "question": "Escribe diez metas para este año. Empieza cada una en presente, como si ya fuera cierta, y ponle fecha.",
+   "save": {
+    "ten_goals": [
+     "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027.",
+     "Saco $3,000 al mes para mi casa desde el 1 de marzo de 2027.",
+     "Cierro los lunes desde el 1 de febrero de 2027.",
+     "Duermo siete horas cada noche desde el 15 de enero de 2027.",
+     "Como con mi mamá cada domingo desde el 10 de enero de 2027."
+    ],
+    "skipped": [
+     "ten_goals.rest"
+    ]
+   },
+   "n": 9,
+   "answer": "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027. Saco $3,000 al mes para mi casa desde el 1 de marzo de 2027. Cierro los lunes desde el 1 de febrero de 2027. Duermo siete horas cada noche desde el 15 de enero de 2027. Como con mi mamá cada domingo desde el 10 de enero de 2027."
+  },
+  {
+   "key": "lead_goal",
+   "question": "Si pudieras tener solo una de las diez en 24 horas, ¿cuál cambiaría más cosas?",
+   "save": {
+    "lead_goal": "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027."
+   },
+   "n": 10,
+   "answer": "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027."
+  },
+  {
+   "key": "active_goals",
+   "question": "¿Cuál o cuáles dos de las otras siguen activas ahora? Las demás quedan escritas y esperan.",
+   "save": {
+    "active_goals": [
+     "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027.",
+     "Cierro los lunes desde el 1 de febrero de 2027."
+    ]
+   },
+   "n": 11,
+   "answer": "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027. Cierro los lunes desde el 1 de febrero de 2027."
+  },
+  {
+   "key": "obstacle",
+   "question": "¿Cuál es el obstáculo más grande entre tú y esa meta?",
+   "save": {
+    "obstacle": "Me da pena ofrecer mi pan y que me digan que no."
+   },
+   "n": 12,
+   "answer": "Me da pena ofrecer mi pan y que me digan que no."
+  },
+  {
+   "key": "skills",
+   "question": "¿Qué vas a necesitar saber o hacer mejor?",
+   "save": {
+    "skills": "Sacar el costo de cada pieza. Hacer una lista de precios de mayoreo."
+   },
+   "n": 13,
+   "answer": "Sacar el costo de cada pieza. Hacer una lista de precios de mayoreo."
+  },
+  {
+   "key": "people",
+   "question": "¿De quién vas a necesitar ayuda?",
+   "save": {
+    "people": "Rosa, para cubrir el mostrador. Mi sobrino, para la lista de precios."
+   },
+   "n": 14,
+   "answer": "Rosa, para cubrir el mostrador. Mi sobrino, para la lista de precios."
+  },
+  {
+   "key": "steps",
+   "question": "Dime todos los pasos que se te ocurran hacia esa meta, en cualquier orden.",
+   "save": {
+    "steps": [
+     "Llevar una canasta de muestra a la cafetería Nogal",
+     "Sacar el costo de cada pieza",
+     "Hacer la lista de precios de mayoreo",
+     "Visitar otras dos cafeterías",
+     "Acordar los días de entrega"
+    ]
+   },
+   "n": 15,
+   "answer": "Llevar una canasta de muestra a la cafetería Nogal. Sacar el costo de cada pieza. Hacer la lista de precios de mayoreo. Visitar otras dos cafeterías. Acordar los días de entrega."
+  },
+  {
+   "key": "top_steps",
+   "question": "¿Cuáles tres de esos pasos harían más por la meta?",
+   "save": {
+    "top_steps": [
+     "Llevar una canasta de muestra a la cafetería Nogal",
+     "Hacer la lista de precios de mayoreo",
+     "Visitar otras dos cafeterías"
+    ]
+   },
+   "n": 16,
+   "answer": "Llevar una canasta de muestra a la cafetería Nogal. Hacer la lista de precios de mayoreo. Visitar otras dos cafeterías."
+  },
+  {
+   "key": "next_action.do",
+   "question": "¿Cuál es el primer paso?",
+   "save": {
+    "next_action": {
+     "do": "Llevar una canasta de muestra a la cafetería Nogal"
+    }
+   },
+   "n": 17,
+   "answer": "Llevar una canasta de muestra a la cafetería Nogal"
+  },
+  {
+   "key": "next_action.by",
+   "question": "¿Qué día de esta semana lo vas a hacer?",
+   "save": {
+    "next_action": {
+     "do": "Llevar una canasta de muestra a la cafetería Nogal",
+     "by": "el martes 5 de enero, antes de las 10"
+    }
+   },
+   "n": 18,
+   "answer": "el martes 5 de enero, antes de las 10"
+  },
+  {
+   "key": "next_action.done_when",
+   "question": "¿Cómo vas a saber que ya quedó hecho?",
+   "save": {
+    "next_action": {
+     "do": "Llevar una canasta de muestra a la cafetería Nogal",
+     "by": "el martes 5 de enero, antes de las 10",
+     "done_when": "La dueña probó el pan y tengo su número de teléfono en mi libreta."
+    }
+   },
+   "n": 19,
+   "answer": "La dueña probó el pan y tengo su número de teléfono en mi libreta."
+  },
+  {
+   "key": "if_then",
+   "question": "Aquí está tu frase si-entonces, hecha con tus palabras. ¿Está bien así, o qué le cambiarías?",
+   "save": {
+    "if_then": "Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal."
+   },
+   "n": 20,
+   "answer": "Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal."
+  },
+  {
+   "key": "jars_income.amount",
+   "question": "Esta parte es opcional. Si quieres ver tu propio número repartido en los seis frascos de T. Harv Eker, ¿cuánto entra en un mes típico? Di saltar para seguir.",
+   "save": {
+    "skipped": [
+     "jars_income"
+    ]
+   },
+   "n": 21,
+   "answer": "Saltar."
+  },
+  {
+   "key": "best_hours",
+   "question": "¿A qué hora del día tienes la cabeza más despejada?",
+   "save": {
+    "best_hours": "De 5 a 7 de la mañana, mientras leuda la masa"
+   },
+   "n": 22,
+   "answer": "De 5 a 7 de la mañana, mientras leuda la masa"
+  },
+  {
+   "key": "five_actions",
+   "question": "¿Qué cinco cosas pequeñas podrías hacer en las próximas 24 horas hacia esa meta?",
+   "save": {
+    "five_actions": [
+     "Apartar doce piezas para la canasta",
+     "Pedirle a Rosa que cubra el martes",
+     "Anotar el costo de la harina",
+     "Buscar la dirección de otras dos cafeterías",
+     "Imprimir mi tarjeta"
+    ]
+   },
+   "n": 23,
+   "answer": "Apartar doce piezas para la canasta. Pedirle a Rosa que cubra el martes. Anotar el costo de la harina. Buscar la dirección de otras dos cafeterías. Imprimir mi tarjeta."
+  },
+  {
+   "key": "rest_days",
+   "question": "¿Qué días de la semana descansas de esta práctica?",
+   "save": {
+    "rest_days": "Los lunes"
+   },
+   "n": 24,
+   "answer": "Los lunes"
+  },
+  {
+   "key": "review_slot",
+   "question": "¿Qué día y a qué hora vas a repasar tu semana?",
+   "save": {
+    "review_slot": "El domingo a las 4 de la tarde, después de cerrar"
+   },
+   "n": 25,
+   "answer": "El domingo a las 4 de la tarde, después de cerrar"
+  }
+ ]
+}

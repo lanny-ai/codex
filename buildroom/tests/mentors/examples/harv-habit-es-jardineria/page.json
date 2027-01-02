@@ -1,0 +1,75 @@
+{
+ "tool": "Hábito de riqueza de 30 días",
+ "business": "Jardinería Robles (inventada)",
+ "language": "es",
+ "date": "2027-01-08",
+ "headline": "Al cerrar la ruta, reparto lo cobrado del día en mis frascos en la app de la Cooperativa del Valle.",
+ "lede": "Mi declaración: Le doy un trabajo a cada dólar que entra por la ruta.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "El primer día",
+   "value": "Lunes 11 de enero"
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "before": "Mi siguiente paso",
+  "after": "Mi frase si-entonces",
+  "rows": [
+   {
+    "before": "Domingo 10 de enero: Pegar una tarjeta con mi declaración en el tablero de la camioneta",
+    "after": "Si ya cerré la ruta, entonces voy a abrir la app de la cooperativa antes de tocar las podadoras."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "table",
+   "title": "Mi práctica diaria, y mi versión mínima",
+   "columns": [
+    "Mi práctica diaria",
+    "Mi versión mínima, para un día difícil"
+   ],
+   "rows": [
+    [
+     "Al cerrar la ruta, reparto lo cobrado del día en mis frascos en la app de la Cooperativa del Valle.",
+     "Decir la declaración una vez y pasar un dólar al apartado de impuestos."
+    ]
+   ]
+  },
+  {
+   "block": "table",
+   "title": "Mi plan de 30 días",
+   "columns": [
+    "Parte",
+    "En mis palabras"
+   ],
+   "rows": [
+    [
+     "Señal",
+     "Al cerrar la ruta, antes de lavar las podadoras."
+    ],
+    [
+     "Cantidad",
+     "Lo que se cobró ese día. En un día sin ruta, cinco dólares de mi bolsa."
+    ],
+    [
+     "El primer día",
+     "Lunes 11 de enero"
+    ]
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Mi siguiente paso",
+   "text": "**Domingo 10 de enero:** Pegar una tarjeta con mi declaración en el tablero de la camioneta\n\nListo cuando: La tarjeta está en el tablero, y Chuy ya la vio\n\nLo que me puede frenar: Al cerrar ya estoy cansado, y me voy a decir que el reparto puede esperar a mañana."
+  },
+  {
+   "block": "text",
+   "title": "De dónde viene esto",
+   "text": "- T. Harv Eker, curso WWB, Wealth Wisdom Bootcamp, clip 25, The Habit of Managing Money\n- T. Harv Eker, curso MDBS, clase web, How declarations work\n- T. Harv Eker, curso SOIP, módulo 2, lección 3\n\nEmpezar en pequeño con los frascos, cómo hacer una declaración y actuar con ganas o sin ellas son enseñanza de T. Harv Eker. Los 30 días, la señal diaria, la versión mínima, la cuenta de días cumplidos, el siguiente paso y la frase si-entonces son estructura propia de esta herramienta. No se afirma nada sobre lo que hace una declaración ni 30 días. Cada día que anoto va a la página de registros del hábito de 30 días.\n\nLos números de dinero vienen solo de ti. Esto no es asesoría de inversión, de impuestos ni legal. Para esas preguntas, habla con un profesional con licencia."
+  }
+ ],
+ "foot": "Todo aquí está en mis palabras, menos los títulos y las fuentes. Lo que sigue: Repaso semanal de mi dinero. Esta lección se apoya en la serie de frascos de Wealth Builder."
+}

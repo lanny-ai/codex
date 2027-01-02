@@ -1,0 +1,30 @@
+[
+ {
+  "date": "2027-01-11",
+  "status": "done",
+  "note": "Repartí lo del día en la camioneta, antes de lavar.",
+  "amount": "$260",
+  "declaration": "yes"
+ },
+ {
+  "date": "2027-01-12",
+  "status": "done",
+  "note": "Lo hice mientras Beto guardaba las podadoras.",
+  "amount": "$340",
+  "declaration": "yes"
+ },
+ {
+  "date": "2027-01-13",
+  "status": "missed",
+  "note": "Llovió todo el día y no hubo ruta. Se me pasó.",
+  "amount": "",
+  "declaration": "no"
+ },
+ {
+  "date": "2027-01-14",
+  "status": "done",
+  "note": "Día largo. Hice la versión mínima.",
+  "amount": "$1",
+  "declaration": "yes"
+ }
+]

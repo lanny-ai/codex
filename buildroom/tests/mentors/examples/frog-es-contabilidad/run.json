@@ -1,0 +1,270 @@
+{
+ "version": 3,
+ "scripts": "1.8",
+ "lang": "es",
+ "skill": "brian-tracy",
+ "tool": "frog",
+ "title": "Frog of the Day",
+ "result": "One task, sized honestly and blocked in your own clearest hours",
+ "page": "Frog of the Day.html",
+ "date": "2027-01-07",
+ "year": 2027,
+ "pass": "full",
+ "fields": [
+  {
+   "key": "list",
+   "label": "Everything on my plate today",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-plan-in-advance",
+    "bt-night-before-list"
+   ]
+  },
+  {
+   "key": "sort_ok",
+   "label": "The sort, A to E",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-consequences",
+    "bt-abcde"
+   ]
+  },
+  {
+   "key": "one_task",
+   "label": "The one task",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-law-of-three",
+    "bt-frog-first"
+   ],
+   "parts": [
+    "task",
+    "payoff"
+   ]
+  },
+  {
+   "key": "size",
+   "label": "How long it took last time",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-frog-first"
+   ]
+  },
+  {
+   "key": "block",
+   "label": "The time block",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-frog-first"
+   ],
+   "parts": [
+    "start",
+    "end"
+   ]
+  },
+  {
+   "key": "next_action",
+   "label": "How I will know it is done",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-standing-closer"
+   ]
+  }
+ ],
+ "later": [],
+ "later_es": [],
+ "later_page": [],
+ "later_page_es": [],
+ "credits": [
+  {
+   "id": "bt-plan-in-advance",
+   "version": 1,
+   "source": "Brian Tracy, live talks (2024 to 2025), plan every day in advance"
+  },
+  {
+   "id": "bt-night-before-list",
+   "version": 1,
+   "source": "Brian Tracy, Eat That Frog! (first edition), chapter 2"
+  },
+  {
+   "id": "bt-consequences",
+   "version": 1,
+   "source": "Brian Tracy, One-Day MBA audio program"
+  },
+  {
+   "id": "bt-abcde",
+   "version": 1,
+   "source": "Brian Tracy, Eat That Frog! (first edition), chapter 5"
+  },
+  {
+   "id": "bt-law-of-three",
+   "version": 1,
+   "source": "Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three"
+  },
+  {
+   "id": "bt-frog-first",
+   "version": 1,
+   "source": "Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!"
+  },
+  {
+   "id": "bt-standing-closer",
+   "version": 1,
+   "source": "Brian Tracy, business seminar recording and One-Day MBA audio program"
+  }
+ ],
+ "next": "The Zero-Based Audit when the list was too long for one day; My Year Plan when there is no goal behind the task",
+ "deeper": "One-Day MBA audio program",
+ "money": false,
+ "ask": [
+  "list",
+  "sort_ok",
+  "one_task",
+  "size",
+  "block",
+  "next_action.done_when",
+  "obstacle",
+  "if_then"
+ ],
+ "answers": {
+  "business": "Contabilidad Pastizal (inventada)",
+  "list": [
+   "Contestar el aviso de impuesto sobre ventas de Bicicletas Pradera",
+   "Correr la nómina de los tres clientes del viernes",
+   "Llamar a la señora Ibarra por los recibos que faltan",
+   "Pedir tóner para la impresora",
+   "Comida con Raúl, el del despacho de seguros",
+   "Ordenar el archivero de 2025",
+   "Cambiar la foto del perfil del despacho"
+  ],
+  "sort_ok": {
+   "A": [
+    "Contestar el aviso de impuesto sobre ventas de Bicicletas Pradera",
+    "Correr la nómina de los tres clientes del viernes",
+    "Llamar a la señora Ibarra por los recibos que faltan"
+   ],
+   "B": [
+    "Comida con Raúl, el del despacho de seguros"
+   ],
+   "C": [
+    "Ordenar el archivero de 2025"
+   ],
+   "D": [
+    "Pedir tóner para la impresora"
+   ],
+   "E": [
+    "Cambiar la foto del perfil del despacho"
+   ],
+   "handed": [
+    {
+     "do": "Pedir tóner para la impresora",
+     "who": "Jimena",
+     "by": "hoy a las 3:00"
+    }
+   ]
+  },
+  "one_task": {
+   "task": "Contestar el aviso de impuesto sobre ventas de Bicicletas Pradera",
+   "payoff": "Vence el lunes, y un atraso le cuesta al cliente $350 de multa"
+  },
+  "size": "El último aviso me llevó unos 90 minutos.",
+  "block": {
+   "start": "9:00",
+   "end": "10:45",
+   "guard": "correo cerrado"
+  },
+  "next_action": {
+   "do": "Contestar y subir la respuesta al aviso de Bicicletas Pradera",
+   "by": "2027-01-07 9:00",
+   "done_when": "La respuesta está subida al portal del estado"
+  },
+  "if_then": "Si son las 9:00 y estoy en mi escritorio, entonces voy a cerrar el correo y abrir el reporte de ventas de Bicicletas Pradera.",
+  "obstacle": "Voy a abrir el correo y ponerme a contestar a otros clientes."
+ },
+ "assumed": [],
+ "unresolved": [],
+ "skipped": [],
+ "saves": 9,
+ "safety": {
+  "reading": "clear",
+  "date": "2027-01-07",
+  "saves": 9
+ },
+ "draft_review": true,
+ "reviewed": true,
+ "protected_review": {
+  "date": "2027-01-07",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Contestar y subir la respuesta al aviso de Bicicletas Pradera",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "Si son las 9:00 y estoy en mi escritorio, entonces voy a cerrar el correo y abrir el reporte de ventas de Bicicletas Pradera.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "business",
+    "words": "Contabilidad Pastizal (inventada)",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "list",
+    "words": "Contestar el aviso de impuesto sobre ventas de Bicicletas Pradera / Correr la nómina de los tres clientes del viernes / Llamar a la señora Ibarra por los recibos que faltan / Pedir tóner para la impresora / Comida con Raúl, el del despacho de seguros / Ordenar el archivero de 2025 / Cambiar la foto del perfil del despacho",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "sort_ok",
+    "words": "Contestar el aviso de impuesto sobre ventas de Bicicletas Pradera / Correr la nómina de los tres clientes del viernes / Llamar a la señora Ibarra por los recibos que faltan / Comida con Raúl, el del despacho de seguros / Ordenar el archivero de 2025 / Pedir tóner para la impresora / Cambiar la foto del perfil del despacho / Pedir tóner para la impresora / Jimena / hoy a las 3:00",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "one_task",
+    "words": "Contestar el aviso de impuesto sobre ventas de Bicicletas Pradera / Vence el lunes, y un atraso le cuesta al cliente $350 de multa",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "size",
+    "words": "El último aviso me llevó unos 90 minutos.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "block",
+    "words": "9:00 / 10:45 / correo cerrado",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "2027-01-07 9:00 / La respuesta está subida al portal del estado",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "Voy a abrir el correo y ponerme a contestar a otros clientes.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   }
+  ]
+ },
+ "dates": {
+  "2027-01-07 9:00": "2027-01-07"
+ },
+ "if_then_page": "",
+ "draft_review_date": "2027-01-07"
+}

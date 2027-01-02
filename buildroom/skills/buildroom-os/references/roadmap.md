@@ -109,6 +109,16 @@ Run anytime, every working day. It reads §1, §3, §12, §17 and §25 to name t
 |---|---|---|---|
 | Command Day (the morning plan: one top task with its payoff and source, two or three next, blocks at about 70% of free time with buffers and peak hours protected; just tell me; the evening close; the weekly review; a monthly CEO Day with a kill list and a 30-day decision lock; handoffs to AI, a read-and-draft scheduled task, GoHighLevel workflows and tasks, Agent Forge or Build It) | `buildroom-command-day` | §26, §13 rows | §1 (best with §3 §12 §17 §25) |
 
+### Mentor tools: My Year Plan and three teachers' methods
+Run anytime. Each one is a guide to what the teacher teaches and never speaks as the teacher. None promises a result, and none gives investment, tax, legal, medical or relationship advice. Plans, answers and check-in logs stay in `Mentors/` beside the Business File. The file itself gets one §8 row, at most one offered line in §1 and at most one §13 row.
+
+| Session | Skill | Builds (file §) | Requires |
+|---|---|---|---|
+| My Year Plan (a purpose sentence, what the member wants this year, one breakthrough goal, ten written goals with one lead goal and at most three active, the plan and the first step for the lead goal, the money jars if wanted, a daily practice and a weekly review → one printable page named for the plan's year; a short pass of twelve turns for a live event, finished later with "Finish my year plan"; a daily check-in that counts the days done) | `buildroom-year-plan` | §8, an offered §1 line, a §13 row; folder `Mentors/year-plan/` | none (reads §1 to §4, §17 and §26 where present) |
+| Brian Tracy Methods (Frog of the Day: today's list sorted A to E, one task to start first, sized by last time and blocked in the member's own clearest hours, with a check-in; the Zero-Based Audit: "would I start this again today?" for up to five things at a sitting, with a first step and a date for each no the member acts on) | `buildroom-brian-tracy` | §8, an offered §1 line, a §13 row; folder `Mentors/brian-tracy/` | none (reads §1 to §4, §17 and §26 where present) |
+| Jack Canfield Methods (the E + R = O Reframe: one event and the one response the member chooses next; the Ask List: one to three clear asks, each with a person, the words, a day and a smaller ask, and a count of asks made; it drafts words and sends nothing) | `buildroom-jack-canfield` | §8, an offered §1 line, a §13 row; folder `Mentors/jack-canfield/` | none (reads §1 to §4, §17 and §26 where present) |
+| Harv Eker Methods (twelve lessons, one at a sitting: purpose, getting unstuck, the money blueprint, the six jars from the member's own income figure, a business idea, an offer, marketing, a negotiation, a workshop, leading, a weekly wealth review, and a 30-day wealth habit with a daily check-in) | `buildroom-harv-eker` | §8, an offered §1 line, a §13 row; folder `Mentors/harv-eker/` | none (reads §1 to §4, §17 and §26 where present) |
+
 ### Launch sequence — Event Launcher
 Run once there is a decided offer (§3) and a list or audience to invite; repeat each quarter or each cohort. The debrief from each launch feeds the next.
 
@@ -237,6 +247,10 @@ When routing, give the member the exact words to start the session:
 - Margin Check (anytime) → "Check my margins" · "Which items make money" · "What should I charge for this" · "Should I raise my prices" · "What does this cost me"
 - Bring Them Back (anytime) → "Bring them back" · "Win back past customers" · "Set up a customer reminder" · "Ask for referrals" · "Plan my seasonal promotions"
 - Customer Care (anytime) → "Answer this customer" · "Set up my customer care" · "Customer care today" · "Who is waiting on me" · "What did I promise" · "What did you learn from my customers" · "A customer is angry" · "Let me practice an angry customer"
+- My Year Plan (anytime) → "Plan my year" · "My year plan" · "Set my goals for the year" · "Event mode" · "I have 15 minutes for my year plan" · "Finish my year plan" · "Check in on my year plan" · "Year plan weekly review"
+- Brian Tracy Methods (anytime) → "Frog of the day" · "Eat that frog" · "What is my frog today?" · "Check in on my frog" · "Zero-based audit" · "Would I start this again today?" · "What should I stop doing?"
+- Jack Canfield Methods (anytime) → "Change my response" · "E plus R equals O" · "Reframe what happened" · "Build my ask list" · "My ask list" · "I am afraid to ask" · "Log an ask"
+- Harv Eker Methods (anytime) → "Start a Harv lesson" · "Set up my six jars" · "Money jars" · "Audit my money blueprint" · "Start my 30-day wealth habit" · "30 day money habit" · "Weekly wealth review" · "Prepare a negotiation" · "Check in on my wealth habit"
 
 ## Themes on the 2026 roadmap (sessions arriving through the year)
 

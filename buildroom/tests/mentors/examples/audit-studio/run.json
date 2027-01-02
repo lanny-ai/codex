@@ -1,0 +1,384 @@
+{
+  "version": 3,
+  "scripts": "1.8",
+  "lang": "en",
+  "skill": "brian-tracy",
+  "tool": "audit",
+  "title": "Zero-Based Audit",
+  "result": "Where I stand on each thing I am in, with a first step and a date for each no I chose to act on",
+  "page": "Zero-Based Audit.html",
+  "date": "2027-01-06",
+  "year": 2027,
+  "pass": "full",
+  "fields": [
+    {
+      "key": "items",
+      "label": "What I am in right now",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "bt-zero-based",
+        "bt-zero-based-areas"
+      ]
+    },
+    {
+      "key": "parked",
+      "label": "Parked for another sitting",
+      "needed": false,
+      "event": true,
+      "cards": []
+    },
+    {
+      "key": "verdicts",
+      "label": "Would I start this again today",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "bt-zero-based"
+      ],
+      "parts": [
+        "item",
+        "verdict"
+      ]
+    },
+    {
+      "key": "mine",
+      "label": "Mine to decide, in my own time",
+      "needed": false,
+      "event": true,
+      "cards": [],
+      "parts": [
+        "item",
+        "words",
+        "talk_to"
+      ]
+    },
+    {
+      "key": "decisions",
+      "label": "My decision",
+      "needed": false,
+      "event": true,
+      "cards": [
+        "bt-after-a-no"
+      ],
+      "parts": [
+        "item",
+        "decision",
+        "words"
+      ]
+    },
+    {
+      "key": "cost",
+      "label": "What staying costs",
+      "needed": false,
+      "event": true,
+      "cards": [
+        "bt-after-a-no"
+      ],
+      "parts": [
+        "item",
+        "cost"
+      ]
+    },
+    {
+      "key": "first_step",
+      "label": "The first step out",
+      "needed": false,
+      "event": true,
+      "cards": [
+        "bt-after-a-no",
+        "bt-standing-closer"
+      ],
+      "parts": [
+        "item",
+        "step",
+        "by"
+      ]
+    },
+    {
+      "key": "freed",
+      "label": "Where the freed time or money goes",
+      "needed": false,
+      "event": true,
+      "cards": [
+        "bt-stop-doing"
+      ],
+      "parts": [
+        "item",
+        "goes_to"
+      ]
+    },
+    {
+      "key": "next_action",
+      "label": "The one action that comes first",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "bt-standing-closer"
+      ]
+    }
+  ],
+  "later": [],
+  "later_es": [],
+  "later_page": [],
+  "later_page_es": [],
+  "credits": [
+    {
+      "id": "bt-zero-based",
+      "version": 1,
+      "source": "Brian Tracy, business seminar recording, zero-based thinking"
+    },
+    {
+      "id": "bt-zero-based-areas",
+      "version": 1,
+      "source": "Brian Tracy, business seminar recording, zero-based thinking workbook exercise"
+    },
+    {
+      "id": "bt-after-a-no",
+      "version": 1,
+      "source": "Brian Tracy, business seminar recording, zero-based thinking"
+    },
+    {
+      "id": "bt-standing-closer",
+      "version": 1,
+      "source": "Brian Tracy, business seminar recording and One-Day MBA audio program"
+    },
+    {
+      "id": "bt-stop-doing",
+      "version": 1,
+      "source": "Brian Tracy, One-Day MBA audio program, application questions"
+    }
+  ],
+  "next": "Frog of the Day for the first step out; SOP Creator or Hiring Kit for a hand off; Cash Check for an expense",
+  "deeper": "One-Day MBA audio program",
+  "money": false,
+  "ask": [
+    "items",
+    "verdicts",
+    "decisions?",
+    "cost?",
+    "first_step.step?",
+    "first_step.by?",
+    "freed?",
+    "next_action.do",
+    "next_action.by",
+    "next_action.done_when",
+    "obstacle",
+    "if_then"
+  ],
+  "answers": {
+    "business": "Larkspur Pottery Studio (made up)",
+    "items": [
+      "The Tuesday night wheel class",
+      "The kiln service plan with Harmon Kiln Repair",
+      "The ad in the Lake County visitor guide",
+      "Delivering the wholesale orders myself every Friday",
+      "The second storage unit on Mill Road",
+      "Dana's Saturday shifts at the front counter"
+    ],
+    "parked": [
+      "The second storage unit on Mill Road"
+    ],
+    "verdicts": [
+      {
+        "item": "The Tuesday night wheel class",
+        "verdict": "undecided"
+      },
+      {
+        "item": "The kiln service plan with Harmon Kiln Repair",
+        "verdict": "yes"
+      },
+      {
+        "item": "The ad in the Lake County visitor guide",
+        "verdict": "no"
+      },
+      {
+        "item": "Delivering the wholesale orders myself every Friday",
+        "verdict": "no"
+      },
+      {
+        "item": "Dana's Saturday shifts at the front counter",
+        "verdict": "undecided"
+      }
+    ],
+    "mine": [
+      {
+        "item": "Dana's Saturday shifts at the front counter",
+        "words": "Saturdays are not working the way they are set up. I have not decided what changes, and I am not ready to.",
+        "talk_to": "an employment adviser, before anything is said to Dana"
+      }
+    ],
+    "decisions": [
+      {
+        "item": "The Tuesday night wheel class",
+        "decision": "keep on trial",
+        "words": "I am not ready to close the Tuesday class, so it gets one more session to fill.",
+        "minimum": "8 paid students a week",
+        "by": "2027-03-30",
+        "if_missed": "I close the Tuesday class and give the night to glazing orders"
+      },
+      {
+        "item": "The ad in the Lake County visitor guide",
+        "decision": "stop",
+        "words": "I am done with the visitor guide ad. It does not run in the spring issue."
+      },
+      {
+        "item": "Delivering the wholesale orders myself every Friday",
+        "decision": "hand off",
+        "words": "The Friday deliveries go to a courier. I stop driving them myself."
+      }
+    ],
+    "cost": [
+      {
+        "item": "The ad in the Lake County visitor guide",
+        "cost": "$310 a month, and not one booking I can trace to it"
+      },
+      {
+        "item": "Delivering the wholesale orders myself every Friday",
+        "cost": "3 hours every Friday afternoon, in the van"
+      }
+    ],
+    "first_step": [
+      {
+        "item": "The ad in the Lake County visitor guide",
+        "step": "Email Priya at the visitor guide to cancel before the spring issue",
+        "by": "Monday 2027-01-11"
+      },
+      {
+        "item": "Delivering the wholesale orders myself every Friday",
+        "step": "Ask Lakeshore Couriers for a price on a Friday run",
+        "by": "Wednesday 2027-01-13"
+      }
+    ],
+    "freed": [
+      {
+        "item": "The ad in the Lake County visitor guide",
+        "goes_to": "The $310 goes to new photos for the Google listing"
+      },
+      {
+        "item": "Delivering the wholesale orders myself every Friday",
+        "goes_to": "Friday afternoons go to the pieces for the spring sale"
+      }
+    ],
+    "next_action": {
+      "do": "Email Priya at the visitor guide to cancel before the spring issue",
+      "by": "2027-01-11 8:00",
+      "done_when": "I have her reply that the spring issue runs without my ad"
+    },
+    "obstacle": "I will feel bad for Priya and put the email off again.",
+    "if_then": "If it is Monday at 8 and I have just unlocked the studio, then I will email Priya before I load the kiln."
+  },
+  "assumed": [],
+  "unresolved": [],
+  "skipped": [],
+  "saves": 12,
+  "safety": {
+    "reading": "no-advice",
+    "date": "2027-01-06",
+    "saves": 12
+  },
+  "draft_review": true,
+  "reviewed": true,
+  "dates": {
+    "2027-01-11 8:00": "2027-01-11",
+    "2027-03-30": "2027-03-30",
+    "Monday 2027-01-11": "2027-01-11",
+    "Wednesday 2027-01-13": "2027-01-13"
+  },
+  "draft_review_date": "2027-01-06",
+  "protected_review": {
+    "date": "2027-01-06",
+    "lines": [
+      {
+        "where": "first_step",
+        "words": "Email Priya at the visitor guide to cancel before the spring issue",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "if_then",
+        "words": "If it is Monday at 8 and I have just unlocked the studio, then I will email Priya before I load the kiln.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "steps 1",
+        "words": "Email Priya at the visitor guide to cancel before the spring issue",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "steps 2",
+        "words": "Ask Lakeshore Couriers for a price on a Friday run",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "business",
+        "words": "Larkspur Pottery Studio (made up)",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "items",
+        "words": "The Tuesday night wheel class / The kiln service plan with Harmon Kiln Repair / The ad in the Lake County visitor guide / Delivering the wholesale orders myself every Friday / The second storage unit on Mill Road / Dana's Saturday shifts at the front counter",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "parked",
+        "words": "The second storage unit on Mill Road",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "verdicts",
+        "words": "The Tuesday night wheel class / undecided / The kiln service plan with Harmon Kiln Repair / yes / The ad in the Lake County visitor guide / no / Delivering the wholesale orders myself every Friday / no / Dana's Saturday shifts at the front counter / undecided",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "mine",
+        "words": "Dana's Saturday shifts at the front counter / Saturdays are not working the way they are set up. I have not decided what changes, and I am not ready to. / an employment adviser, before anything is said to Dana",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "decisions",
+        "words": "The Tuesday night wheel class / keep on trial / I am not ready to close the Tuesday class, so it gets one more session to fill. / 8 paid students a week / 2027-03-30 / I close the Tuesday class and give the night to glazing orders / The ad in the Lake County visitor guide / stop / I am done with the visitor guide ad. It does not run in the spring issue. / Delivering the wholesale orders myself every Friday / hand off / The Friday deliveries go to a courier. I stop driving them myself.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "cost",
+        "words": "The ad in the Lake County visitor guide / $310 a month, and not one booking I can trace to it / Delivering the wholesale orders myself every Friday / 3 hours every Friday afternoon, in the van",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "first_step",
+        "words": "The ad in the Lake County visitor guide / Monday 2027-01-11 / Delivering the wholesale orders myself every Friday / Wednesday 2027-01-13",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "freed",
+        "words": "The ad in the Lake County visitor guide / The $310 goes to new photos for the Google listing / Delivering the wholesale orders myself every Friday / Friday afternoons go to the pieces for the spring sale",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "done_when",
+        "words": "2027-01-11 8:00 / I have her reply that the spring issue runs without my ad",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "obstacle",
+        "words": "I will feel bad for Priya and put the email off again.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      }
+    ]
+  }
+}

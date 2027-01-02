@@ -1,0 +1,198 @@
+{
+  "version": 3,
+  "scripts": "1.8",
+  "lang": "en",
+  "skill": "harv-eker",
+  "tool": "habit",
+  "title": "30-day wealth habit",
+  "result": "30-day wealth habit plan and check-in log",
+  "page": "30-day wealth habit plan and check-in log.html",
+  "date": "2027-01-08",
+  "year": 2027,
+  "pass": "full",
+  "fields": [
+    {
+      "key": "daily_practice",
+      "label": "My daily practice",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "harv-habit-1",
+        "harv-declarations-2"
+      ],
+      "parts": [
+        "practice",
+        "declaration",
+        "amount"
+      ]
+    },
+    {
+      "key": "trigger_time",
+      "label": "What triggers it each day",
+      "needed": true,
+      "event": true,
+      "cards": []
+    },
+    {
+      "key": "start_date",
+      "label": "Day 1",
+      "needed": true,
+      "event": true,
+      "cards": []
+    },
+    {
+      "key": "fallback_rule",
+      "label": "My minimum version",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "harv-action-1"
+      ]
+    },
+    {
+      "key": "checkin_log",
+      "label": "The daily check-in log",
+      "needed": false,
+      "event": true,
+      "cards": [],
+      "parts": [
+        "done",
+        "amount",
+        "declaration"
+      ]
+    },
+    {
+      "key": "next_action",
+      "label": "My next action",
+      "needed": true,
+      "event": true,
+      "cards": []
+    }
+  ],
+  "later": [],
+  "later_es": [],
+  "later_page": [],
+  "later_page_es": [],
+  "credits": [
+    {
+      "id": "harv-habit-1",
+      "version": 1,
+      "source": "T. Harv Eker, WWB course, Wealth Wisdom Bootcamp, Clip 25, The Habit of Managing Money"
+    },
+    {
+      "id": "harv-declarations-2",
+      "version": 1,
+      "source": "T. Harv Eker, MDBS course, Web Class, How declarations work"
+    },
+    {
+      "id": "harv-action-1",
+      "version": 1,
+      "source": "T. Harv Eker, SOIP course, Module 2 Lesson 3"
+    }
+  ],
+  "next": "Weekly wealth review",
+  "deeper": "the Wealth Builder jars series",
+  "money": true,
+  "answers": {
+    "business": "Second Rise Bakery (made up)",
+    "daily_practice": {
+      "practice": "After I cash out the till, I split the day's takings into my jars on the Harbor Credit Union app.",
+      "declaration": "I give every dollar from the bakery a job.",
+      "amount": "Whatever the till took that day. On a closed day, five dollars from my own pocket."
+    },
+    "trigger_time": "Right after I cash out the till, before I wash the proofing baskets.",
+    "start_date": "Monday, January 11",
+    "fallback_rule": "Say the declaration once and move one dollar to the tax pocket.",
+    "next_action": {
+      "do": "Tape a card with my declaration to the inside of the till drawer",
+      "by": "Sunday, January 10",
+      "done_when": "The card is in the drawer, and Inez has seen it"
+    },
+    "obstacle": "By closing I am tired, and I will tell myself the split can wait for the morning bake.",
+    "if_then": "If I have cashed out the till, then I will open the credit union app before I touch the proofing baskets.",
+    "headline": "After I cash out the till, I split the day's takings into my jars."
+  },
+  "assumed": [],
+  "unresolved": [],
+  "skipped": [],
+  "saves": 8,
+  "safety": {
+    "reading": "clear",
+    "date": "2027-01-08",
+    "saves": 8,
+    "screen": [
+      "advise"
+    ]
+  },
+  "draft_review": true,
+  "reviewed": true,
+  "dates": {
+    "Sunday, January 10": "2027-01-10"
+  },
+  "draft_review_date": "2027-01-08",
+  "protected_review": {
+    "date": "2027-01-08",
+    "lines": [
+      {
+        "where": "first_step",
+        "words": "Tape a card with my declaration to the inside of the till drawer",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "if_then",
+        "words": "If I have cashed out the till, then I will open the credit union app before I touch the proofing baskets.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "business",
+        "words": "Second Rise Bakery (made up)",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "daily_practice",
+        "words": "After I cash out the till, I split the day's takings into my jars on the Harbor Credit Union app. / I give every dollar from the bakery a job. / Whatever the till took that day. On a closed day, five dollars from my own pocket.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "trigger_time",
+        "words": "Right after I cash out the till, before I wash the proofing baskets.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "start_date",
+        "words": "Monday, January 11",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "fallback_rule",
+        "words": "Say the declaration once and move one dollar to the tax pocket.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "done_when",
+        "words": "Sunday, January 10 / The card is in the drawer, and Inez has seen it",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "obstacle",
+        "words": "By closing I am tired, and I will tell myself the split can wait for the morning bake.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "headline",
+        "words": "After I cash out the till, I split the day's takings into my jars.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      }
+    ]
+  }
+}

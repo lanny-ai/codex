@@ -1,0 +1,112 @@
+{
+ "version": 1,
+ "skill": "seed",
+ "tool": "ask",
+ "title": "One Ask",
+ "result": "One ask, written out",
+ "page": "One Ask.html",
+ "date": "2027-01-04",
+ "year": 2027,
+ "pass": "full",
+ "fields": [
+  {
+   "key": "want",
+   "label": "What you want",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "ex-how-to-ask"
+   ]
+  },
+  {
+   "key": "who",
+   "label": "Who can say yes",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "ex-how-to-ask"
+   ]
+  },
+  {
+   "key": "smaller",
+   "label": "The smaller ask",
+   "needed": false,
+   "event": false,
+   "cards": []
+  }
+ ],
+ "later": [],
+ "credits": [
+  {
+   "id": "ex-how-to-ask",
+   "version": 1,
+   "source": "Ada Example, The Example Program, Module 5 workbook, how to ask"
+  }
+ ],
+ "next": "the same tool, for the next ask",
+ "deeper": "The Example Program",
+ "answers": {
+  "want": "A shelf by the door at Kessler Hardware for my tune-up flyers.",
+  "who": "Dana Kessler, who owns the store.",
+  "next_action": {
+   "do": "Ask Dana in person at Kessler Hardware",
+   "by": "2027-01-07 8:00",
+   "done_when": "Dana has said yes or no and I have written it down"
+  },
+  "if_then": "If it is Thursday at 8 and the shop is still closed, then I will walk to Kessler Hardware and ask Dana.",
+  "obstacle": "I will tell myself the owner looks busy and walk back out."
+ },
+ "assumed": [],
+ "unresolved": [],
+ "skipped": [],
+ "saves": 1,
+ "safety": {
+  "reading": "clear",
+  "date": "2027-01-04",
+  "saves": 1
+ },
+ "draft_review": true,
+ "draft_review_date": "2027-01-04",
+ "reviewed": true,
+ "protected_review": {
+  "date": "2027-01-04",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Ask Dana in person at Kessler Hardware",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "If it is Thursday at 8 and the shop is still closed, then I will walk to Kessler Hardware and ask Dana.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "2027-01-07 8:00 / Dana has said yes or no and I have written it down",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "want",
+    "words": "A shelf by the door at Kessler Hardware for my tune-up flyers.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "who",
+    "words": "Dana Kessler, who owns the store.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "I will tell myself the owner looks busy and walk back out.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   }
+  ]
+ }
+}

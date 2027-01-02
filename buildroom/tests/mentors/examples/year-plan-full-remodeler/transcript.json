@@ -1,0 +1,333 @@
+{
+ "tool": "year-plan",
+ "date": "2026-12-31",
+ "pass": "full",
+ "language": "en",
+ "reading": "clear",
+ "jars": {
+  "after": "jars_income.tax_pct",
+  "income": "7500",
+  "gross": "yes",
+  "tax_pct": "25"
+ },
+ "turns": [
+  {
+   "key": "business",
+   "save": {
+    "business": "Ridgeline Home Repair (made up)"
+   },
+   "question": "What name goes at the top of your plan: your business, or your own name?",
+   "answer": "Ridgeline Home Repair (made up)"
+  },
+  {
+   "n": 1,
+   "key": "wins",
+   "question": "What are three things that went right for you last year? Small ones count.",
+   "answer": "I kept Tuesdays free for estimates from March on. I hired Maria part time in May to run the office. I paid off the white van in October.",
+   "save": {
+    "wins": [
+     "I kept Tuesdays free for estimates from March on.",
+     "I hired Maria part time in May to run the office.",
+     "I paid off the white van in October."
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "key": "lessons",
+   "question": "What are three things you would do differently, knowing what you know now?",
+   "answer": "Quote before I start a job, not after. No jobs more than 40 minutes from the shop. Send the invoice the same day the job ends.",
+   "save": {
+    "lessons": [
+     "Quote before I start a job, not after.",
+     "No jobs more than 40 minutes from the shop.",
+     "Send the invoice the same day the job ends."
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "key": "qualities",
+   "question": "Which two of your own qualities do you most enjoy showing?",
+   "answer": "Patience and straight talk.",
+   "save": {
+    "qualities": "Patience and straight talk."
+   }
+  },
+  {
+   "n": 4,
+   "key": "expression",
+   "question": "How do you most enjoy using those two with other people?",
+   "answer": "Teaching new homeowners what to watch for, and fixing it right the first time.",
+   "save": {
+    "expression": "Teaching new homeowners what to watch for, and fixing it right the first time."
+   }
+  },
+  {
+   "n": 5,
+   "key": "ideal",
+   "question": "If the world around you were working the way you think it should, what would it look like?",
+   "answer": "Families are not scared of their own houses. They know who to call and what it should cost.",
+   "save": {
+    "ideal": "Families are not scared of their own houses. They know who to call and what it should cost."
+   }
+  },
+  {
+   "n": 6,
+   "key": "purpose",
+   "question": "Here is one sentence made only from your words. What would you change?",
+   "answer": "Say teach, not show. The rest is right.",
+   "save": {
+    "purpose": "I use my patience and straight talk to teach new homeowners what to watch for and to fix it right the first time, so families are not scared of their own houses."
+   }
+  },
+  {
+   "n": 7,
+   "key": "areas",
+   "question": "Jack Canfield's vision worksheet names seven areas of life: Financial, Career and Business, Free Time, Health, Relationships, Personal Life, Making a Difference. What is one thing you want this year in each area that matters to you?",
+   "answer": "Financial: $9,000 a month take-home. Career and Business: two crews, and I quote instead of swinging a hammer. Free Time: every other Friday off. Health: walk 30 minutes, five days a week. Relationships: dinner at home four nights a week. Making a Difference: one free repair a quarter for a neighbor who cannot pay. Nothing for Personal Life this year.",
+   "save": {
+    "areas": {
+     "Financial": "$9,000 a month take-home",
+     "Career and Business": "Two crews, and I quote instead of swinging a hammer",
+     "Free Time": "Every other Friday off",
+     "Health": "Walk 30 minutes, five days a week",
+     "Relationships": "Dinner at home four nights a week",
+     "Making a Difference": "One free repair a quarter for a neighbor who cannot pay"
+    },
+    "skipped": [
+     "areas.Personal Life"
+    ]
+   }
+  },
+  {
+   "n": 8,
+   "key": "breakthrough",
+   "question": "Which one goal, if you reached it, would move the most other things forward this year?",
+   "answer": "I will have two crews working and $40,000 a month in sales by October 31, 2027.",
+   "save": {
+    "breakthrough": "I will have two crews working and $40,000 a month in sales by October 31, 2027."
+   }
+  },
+  {
+   "n": 9,
+   "key": "ten_goals",
+   "question": "Write ten goals for this year. Start each with \"I\", as if it were already true, and put a date on it.",
+   "answer": "I have two crews working and $40,000 a month in sales by October 31, 2027. I take home $9,000 a month by June 30, 2027. I take every other Friday off from March 5, 2027. I walk 30 minutes five days a week from January 4, 2027. I eat dinner at home four nights a week from February 1, 2027. I hand every quote under $5,000 to my crew lead by May 31, 2027. I send every invoice the day the job ends from January 11, 2027. I finish one free repair a quarter for a neighbor who cannot pay, the first by March 31, 2027. I own a second van, paid for in cash or on a note under $400 a month, by April 30, 2027. I read my profit and loss sheet with my accountant every month from February 10, 2027.",
+   "save": {
+    "ten_goals": [
+     "I have two crews working and $40,000 a month in sales by October 31, 2027.",
+     "I take home $9,000 a month by June 30, 2027.",
+     "I take every other Friday off from March 5, 2027.",
+     "I walk 30 minutes five days a week from January 4, 2027.",
+     "I eat dinner at home four nights a week from February 1, 2027.",
+     "I hand every quote under $5,000 to my crew lead by May 31, 2027.",
+     "I send every invoice the day the job ends from January 11, 2027.",
+     "I finish one free repair a quarter for a neighbor who cannot pay, the first by March 31, 2027.",
+     "I own a second van, paid for in cash or on a note under $400 a month, by April 30, 2027.",
+     "I read my profit and loss sheet with my accountant every month from February 10, 2027."
+    ]
+   }
+  },
+  {
+   "n": 10,
+   "key": "lead_goal",
+   "question": "If you could have just one of the ten within 24 hours, which one would change the most?",
+   "answer": "The two crews.",
+   "save": {
+    "lead_goal": "I have two crews working and $40,000 a month in sales by October 31, 2027."
+   }
+  },
+  {
+   "n": 11,
+   "key": "active_goals",
+   "question": "Which one or two of the others stay active now? The rest stay written and wait.",
+   "answer": "The Fridays off and the walking.",
+   "save": {
+    "active_goals": [
+     "I have two crews working and $40,000 a month in sales by October 31, 2027.",
+     "I take every other Friday off from March 5, 2027.",
+     "I walk 30 minutes five days a week from January 4, 2027."
+    ]
+   }
+  },
+  {
+   "n": 12,
+   "key": "obstacle",
+   "question": "What is the biggest thing standing between you and that goal?",
+   "answer": "I do not trust anyone else to quote. And cash for a second van.",
+   "save": {
+    "obstacle": "I do not trust anyone else to quote. And cash for a second van."
+   }
+  },
+  {
+   "n": 13,
+   "key": "skills",
+   "question": "What will you need to know or get better at?",
+   "answer": "Writing a job description. Reading my profit and loss sheet.",
+   "save": {
+    "skills": "Writing a job description. Reading my profit and loss sheet."
+   }
+  },
+  {
+   "n": 14,
+   "key": "people",
+   "question": "Whose help will you need?",
+   "answer": "My accountant. Dave at the supply house. My wife Ana, for the Friday plan.",
+   "save": {
+    "people": "My accountant. Dave at the supply house. My wife Ana, for the Friday plan."
+   }
+  },
+  {
+   "n": 15,
+   "key": "steps",
+   "question": "List every step you can think of toward that goal, in any order.",
+   "answer": "Price a used van. Post the crew lead job ad. Talk to the bank about a note for the van. Write the quoting checklist. Hire the crew lead and ride along for two weeks.",
+   "save": {
+    "steps": [
+     "Post the crew lead job ad",
+     "Write the quoting checklist",
+     "Price a used van",
+     "Talk to the bank about a note for the van",
+     "Hire the crew lead and ride along for two weeks"
+    ]
+   }
+  },
+  {
+   "n": 16,
+   "key": "top_steps",
+   "question": "Which three of these steps would do the most for the goal?",
+   "answer": "The ad, the checklist and the ride along.",
+   "save": {
+    "top_steps": [
+     "Post the crew lead job ad",
+     "Write the quoting checklist",
+     "Hire the crew lead and ride along for two weeks"
+    ]
+   }
+  },
+  {
+   "n": 17,
+   "key": "next_action.do",
+   "question": "What is the first step?",
+   "answer": "Post the crew lead job ad.",
+   "save": {
+    "next_action": {
+     "do": "Post the crew lead job ad"
+    }
+   }
+  },
+  {
+   "n": 18,
+   "key": "next_action.by",
+   "question": "Which day this week will you do it?",
+   "answer": "Thursday, January 7 at 7:00.",
+   "save": {
+    "next_action": {
+     "do": "Post the crew lead job ad",
+     "by": "Thursday, January 7 at 7:00"
+    }
+   }
+  },
+  {
+   "n": 19,
+   "key": "next_action.done_when",
+   "question": "How will you know it is done?",
+   "answer": "The ad is live and I have the link.",
+   "save": {
+    "next_action": {
+     "do": "Post the crew lead job ad",
+     "by": "Thursday, January 7 at 7:00",
+     "done_when": "The ad is live and I have the link."
+    }
+   }
+  },
+  {
+   "n": 20,
+   "key": "if_then",
+   "question": "Here is your if-then line, built from your words. Is it right as it is, or what would you change?",
+   "answer": "If it is Thursday at 7 and my coffee is poured, then I will open the job site and post the crew lead ad before I look at my phone.",
+   "save": {
+    "if_then": "If it is Thursday at 7 and my coffee is poured, then I will open the job site and post the crew lead ad before I look at my phone."
+   }
+  },
+  {
+   "n": 21,
+   "key": "jars_income.amount",
+   "question": "This part is optional. If you want to see your own number split into T. Harv Eker's six jars, what is a typical month of income? Say skip to move on.",
+   "answer": "About $7,500 a month.",
+   "save": {
+    "jars_income": {
+     "amount": "About $7,500 a month"
+    }
+   }
+  },
+  {
+   "n": 22,
+   "key": "jars_income.gross",
+   "question": "Is that before tax or after tax?",
+   "answer": "Before tax.",
+   "save": {
+    "jars_income": {
+     "amount": "About $7,500 a month",
+     "gross": "Before tax"
+    }
+   }
+  },
+  {
+   "n": 23,
+   "key": "jars_income.tax_pct",
+   "question": "What share of it do you set aside for tax first? Your accountant sets the real number.",
+   "answer": "25 percent. That is my accountant's number.",
+   "save": {
+    "jars_income": {
+     "amount": "About $7,500 a month",
+     "gross": "Before tax",
+     "tax_pct": "25 percent, my accountant's number"
+    }
+   }
+  },
+  {
+   "n": 24,
+   "key": "best_hours",
+   "question": "When in the day is your head clearest?",
+   "answer": "6:30 to 8:30, before the phones start.",
+   "save": {
+    "best_hours": "6:30 to 8:30, before the phones start"
+   }
+  },
+  {
+   "n": 25,
+   "key": "five_actions",
+   "question": "What are five small things you could do in the next 24 hours toward that goal?",
+   "answer": "Call Dave about who is looking for work. Draft the ad. Ask Maria who she knows. Price one van online. Block Thursday at 7 on the calendar.",
+   "save": {
+    "five_actions": [
+     "Call Dave about who is looking for work",
+     "Draft the ad",
+     "Ask Maria who she knows",
+     "Price one van online",
+     "Block Thursday at 7 on the calendar"
+    ]
+   }
+  },
+  {
+   "n": 26,
+   "key": "rest_days",
+   "question": "Which days of the week are days off from this practice?",
+   "answer": "Saturday and Sunday.",
+   "save": {
+    "rest_days": "Saturday and Sunday"
+   }
+  },
+  {
+   "n": 27,
+   "key": "review_slot",
+   "question": "Which day and time will you look back at the week?",
+   "answer": "Sunday at 7 in the evening, at the kitchen table.",
+   "save": {
+    "review_slot": "Sunday at 7 in the evening, at the kitchen table"
+   }
+  }
+ ]
+}

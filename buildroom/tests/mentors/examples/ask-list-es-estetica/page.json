@@ -1,0 +1,105 @@
+{
+ "tool": "Mi lista de peticiones",
+ "business": "Estética Azucena (inventada)",
+ "language": "es",
+ "date": "2027-01-04",
+ "headline": "Pedirle a doña Carmen que dé mi tarjeta a las novias que pregunten por peinado y maquillaje",
+ "lede": "Mi siguiente paso, para el martes 5 de enero.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "Peticiones escritas",
+   "value": 3
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "before": "Mi siguiente paso",
+  "after": "Mi frase si-entonces",
+  "rows": [
+   {
+    "before": "Martes 5 de enero: Pedirle a doña Carmen que dé mi tarjeta a las novias que pregunten por peinado y maquillaje",
+    "after": "Si es martes en la mañana y estoy en Novias Alborada, entonces voy a pedírselo a doña Carmen antes de hablar de otra cosa."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "text",
+   "title": "Lo que quiero y no he pedido",
+   "text": "- Que la tienda de novias de la esquina me recomiende con sus clientas para peinado y maquillaje\n- Una reseña escrita en Google de la señora Valdivia por el peinado de la boda de su hija en noviembre\n- Un mejor precio en el tinte que compro cada mes"
+  },
+  {
+   "block": "table",
+   "title": "Cada petición",
+   "columns": [
+    "Quién",
+    "La petición",
+    "Cómo",
+    "Para cuándo",
+    "Si es un no"
+   ],
+   "rows": [
+    [
+     "Doña Carmen, la dueña de Novias Alborada",
+     "Dar mi tarjeta a las novias que pregunten por peinado y maquillaje en Novias Alborada",
+     "En persona, en su tienda",
+     "martes 5 de enero de 2027, en la mañana",
+     "Dejar un montón de mis tarjetas en su mostrador"
+    ],
+    [
+     "La señora Valdivia",
+     "Escribir unas líneas en Google sobre el peinado de la boda de su hija en noviembre",
+     "Por teléfono, y luego le mando el enlace",
+     "viernes 15 de enero de 2027",
+     "Dejarme usar dos frases de su mensaje de agradecimiento en mi página"
+    ],
+    [
+     "Iván, mi proveedor de tintes",
+     "Cotizar mi pedido de 24 tubos de tinte con precio de mayoreo para el 22 de enero",
+     "Por teléfono",
+     "miércoles 6 de enero de 2027",
+     "Decirme qué cantidad tendría que pedir para que baje el precio"
+    ]
+   ]
+  },
+  {
+   "block": "copy",
+   "title": "Las palabras",
+   "pieces": [
+    {
+     "kind": "plain",
+     "name": "Petición 1",
+     "body": "Doña Carmen, cuando una novia le pregunte por peinado y maquillaje, ¿le daría mi tarjeta? Le dejo 50 tarjetas y paso cada viernes a ver cómo va. Si ahorita no es buen momento, dígamelo con confianza."
+    },
+    {
+     "kind": "plain",
+     "name": "Petición 2",
+     "body": "Señora Valdivia, ¿me escribiría unas líneas en Google sobre el peinado de la boda de su hija en noviembre? Le toma unos cinco minutos, y hoy mismo le mando el enlace. Si prefiere no hacerlo, no pasa nada."
+    },
+    {
+     "kind": "plain",
+     "name": "Petición 3",
+     "body": "Iván, compro tinte contigo cada mes. ¿Me cotizas el pedido de 24 tubos con precio de mayoreo para el 22 de enero y me llamas con el mejor precio? Si este mes no se puede, dime y me organizo."
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Lo que cuesta un no",
+   "text": "Nada. Hoy tampoco tengo las recomendaciones, la reseña ni el mejor precio.\n\nMi cálculo antes de pedir: Tal vez 3 de 10.",
+   "note": "La gente suele calcular de menos cuando pide algo de frente. Ese hallazgo viene de estudios sobre favores pequeños, así que no promete nada para una petición grande."
+  },
+  {
+   "block": "text",
+   "title": "Mi siguiente paso",
+   "text": "**Martes 5 de enero:** Pedirle a doña Carmen que dé mi tarjeta a las novias que pregunten por peinado y maquillaje\n\nListo cuando: Ya se lo pedí a doña Carmen y anoté su respuesta, sí o no\n\nLo que me puede frenar: Me voy a decir que doña Carmen se ve ocupada, la saludo y me voy."
+  },
+  {
+   "block": "text",
+   "title": "De dónde viene esto",
+   "text": "- Jack Canfield, Your Extraordinary Life Program, cuaderno del módulo 5, Get clear on your asks\n- Jack Canfield, Your Extraordinary Life Program, cuaderno del módulo 5, cómo pedir\n- Jack Canfield, 10-Day Transformation, audio del día 5 y Your Extraordinary Life Program, video del módulo 5\n- Jack Canfield, Your Extraordinary Life Program, cuaderno del módulo 5, el rechazo\n\nLas cinco partes de cada petición, el cálculo sobre 10 y la cuenta son estructura propia de esta herramienta. Estas son mis palabras para usar. No se envió nada por mí."
+  }
+ ],
+ "foot": "Todo aquí está en mis palabras, menos los títulos y las fuentes. Lo que sigue: Sales Conversations o Bring Them Back cuando las peticiones son a clientes; si no, el Replanteo E + R = O. La idea se enseña completa en el programa Your Extraordinary Life de Jack Canfield."
+}

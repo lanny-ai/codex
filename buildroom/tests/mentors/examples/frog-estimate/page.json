@@ -1,0 +1,97 @@
+{
+ "tool": "Frog of the Day",
+ "business": "Alder Creek Remodeling (made up)",
+ "language": "en",
+ "date": "2027-01-07",
+ "headline": "8:30 to 9:45: Write the estimate for Mrs. Alvarez's kitchen",
+ "lede": "It is a $14,000 job, and she is getting two other bids this week",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "On my plate",
+   "value": 7
+  },
+  {
+   "label": "A tasks",
+   "value": 3
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "before": "How long it took last time",
+  "after": "The time I am keeping for it",
+  "rows": [
+   {
+    "before": "The last kitchen estimate took me 70 minutes.",
+    "after": "8:30 to 9:45, phone in the truck"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "table",
+   "title": "My sort, A to E",
+   "columns": [
+    "Task",
+    "Letter"
+   ],
+   "rows": [
+    [
+     "Write the estimate for Mrs. Alvarez's kitchen",
+     "A, first"
+    ],
+    [
+     "Run payroll",
+     "A must do"
+    ],
+    [
+     "Call the inspector about the Maple Street deck",
+     "A must do"
+    ],
+    [
+     "Lunch with Ray from the lumber yard",
+     "B should do"
+    ],
+    [
+     "Sort the receipts in the truck",
+     "C nice to do"
+    ],
+    [
+     "Order tile for the Pruitt bathroom",
+     "D hand off"
+    ],
+    [
+     "Fix the photo on the website home page",
+     "E drop"
+    ]
+   ]
+  },
+  {
+   "block": "table",
+   "title": "Handed off",
+   "columns": [
+    "Task",
+    "To",
+    "By"
+   ],
+   "rows": [
+    [
+     "Order tile for the Pruitt bathroom",
+     "Marcus",
+     "Thursday, January 7, 2:00"
+    ]
+   ]
+  },
+  {
+   "block": "text",
+   "title": "My next action",
+   "text": "**Thursday, January 7:** Write and send the estimate for Mrs. Alvarez's kitchen\n\nDone when: The estimate is in Mrs. Alvarez's inbox\n\nIf it is 8:30 and I have parked at the shop, then I will leave my phone in the truck and open the Alvarez estimate.\n\nWhat may get in the way: I will check my phone for the inspector's call and lose the hour."
+  },
+  {
+   "block": "text",
+   "title": "Where this comes from",
+   "text": "- Brian Tracy, live talks (2024 to 2025), plan every day in advance\n- Brian Tracy, Eat That Frog! (first edition), chapter 2\n- Brian Tracy, One-Day MBA audio program\n- Brian Tracy, Eat That Frog! (first edition), chapter 5\n- Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three\n- Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!\n- Brian Tracy, business seminar recording and One-Day MBA audio program\n\nMy own clearest hours, the honest size from last time and the if-then line are this tool's own structure."
+  }
+ ],
+ "foot": "Everything here is in my own words except the headings and the sources. Next: The Zero-Based Audit when the list was too long for one day; My Year Plan when there is no goal behind the task. The idea is taught in full in Brian Tracy's One-Day MBA audio program."
+}

@@ -113,6 +113,7 @@ From each session's own inputs. The helper holds the same table (`vault_notes.py
 | `brainstorm` | ideas, brainstorms and project notes; decisions, plans and goals | shared step |
 | `brainstorm-capture` | ideas, brainstorms and project notes; call notes and transcripts; decisions, plans and goals | shared step |
 | `brand-kit` | brand guides, colors and fonts; positioning, competitors and messaging | shared step |
+| `brian-tracy` | tasks, open loops and weekly reviews; decisions, plans and goals | shared step |
 | `bring-them-back` | services, hours, seasons and customer notes; emails and sequences you have sent; past offers, proposals and pricing | shared step |
 | `build-it` | ideas, brainstorms and project notes; processes, checklists and how you do things | shared step |
 | `cash-check` | funnel numbers, metrics and reports; services, hours, seasons and customer notes | shared step |
@@ -128,9 +129,11 @@ From each session's own inputs. The helper holds the same table (`vault_notes.py
 | `finish-it` | ideas, brainstorms and project notes; decisions, plans and goals | shared step |
 | `funnel-map` | funnel numbers, metrics and reports; emails and sequences you have sent; past sales pages and page copy; past offers, proposals and pricing | shared step |
 | `funnel-scorecard` | funnel numbers, metrics and reports; past ads and what ran; past events, webinars and launches | shared step |
+| `harv-eker` | funnel numbers, metrics and reports; decisions, plans and goals; values, vision and what matters to you | shared step |
 | `hiring-kit` | roles, hiring and training notes; processes, checklists and how you do things | shared step |
 | `idea-lab` | ideas, brainstorms and project notes; client notes, intake forms and client stories; call notes and transcripts | shared step |
 | `ideal-client-avatar` | call notes and transcripts; client notes, intake forms and client stories; objections and lost deals; testimonials, client wins and results | shared step |
+| `jack-canfield` | decisions, plans and goals; values, vision and what matters to you | shared step |
 | `lead-capture` | past sales pages and page copy; FAQs and the questions people ask; client notes, intake forms and client stories; emails and sequences you have sent | shared step |
 | `leadgen` | outreach messages, referral asks and partner notes; client notes, intake forms and client stories; testimonials, client wins and results; posts, content ideas and drafts | shared step |
 | `linkedin` | posts, content ideas and drafts; your own stories, talks and writing; testimonials, client wins and results; client notes, intake forms and client stories | shared step |
@@ -156,6 +159,7 @@ From each session's own inputs. The helper holds the same table (`vault_notes.py
 | `video-director` | video scripts and footage notes; testimonials, client wins and results; your own stories, talks and writing; posts, content ideas and drafts | shared step |
 | `webinar-builder` | past events, webinars and launches; talks, podcasts and speaking; objections and lost deals; testimonials, client wins and results; FAQs and the questions people ask | shared step |
 | `website-design-studio` | brand guides, colors and fonts; past sales pages and page copy; testimonials, client wins and results | own steps: its own Design/ folder and taste vault |
+| `year-plan` | decisions, plans and goals; values, vision and what matters to you; tasks, open loops and weekly reviews | shared step |
 | `youtube-engine` | video scripts and footage notes; FAQs and the questions people ask; posts, content ideas and drafts; call notes and transcripts | shared step |
 
 ## 8. File what you made

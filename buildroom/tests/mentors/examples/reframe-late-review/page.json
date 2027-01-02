@@ -1,0 +1,91 @@
+{
+ "tool": "E + R = O Reframe",
+ "business": "Cedar Ridge Heating and Air (made up)",
+ "language": "en",
+ "date": "2027-01-05",
+ "headline": "Call Mr. Delgado and apologize for the two late arrivals",
+ "lede": "My next action, for Thursday, January 7.",
+ "tone": "calm",
+ "picture": {
+  "block": "shift",
+  "before": "My next action",
+  "after": "My if-then line",
+  "rows": [
+   {
+    "before": "Thursday, January 7: Call Mr. Delgado and apologize for the two late arrivals",
+    "after": "If it is Thursday at 9 and I am at my desk, then I will call Mr. Delgado before I open email."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "text",
+   "title": "The event",
+   "text": "On December 29 Mr. Delgado left us a two-star review on Google. He wrote that we showed up late twice for his furnace install. It stung to read."
+  },
+  {
+   "block": "table",
+   "title": "What I can act on, and what I cannot change",
+   "columns": [
+    "I can act on",
+    "I cannot change"
+   ],
+   "rows": [
+    [
+     "How we schedule the first job of the day",
+     "The review is posted and people have read it"
+    ],
+    [
+     "Calling ahead when a crew is running late",
+     "The crash on Route 9 that held the crew up on December 22"
+    ],
+    [
+     "My reply to the review",
+     "What Mr. Delgado decides to do with his review"
+    ],
+    [
+     "Calling Mr. Delgado myself",
+     ""
+    ]
+   ]
+  },
+  {
+   "block": "table",
+   "title": "Then, and next",
+   "columns": [
+    "Part",
+    "In my words"
+   ],
+   "rows": [
+    [
+     "My response then",
+     "I told my wife he was impossible to please. I did not call him or answer the review. I thought, people just want free work."
+    ],
+    [
+     "The outcome I got",
+     "The review has sat there a week with no reply. Two customers brought it up on service calls."
+    ],
+    [
+     "The outcome I want",
+     "My reply posted under the review, a real conversation with Mr. Delgado, and every customer called before a crew runs late, starting this month."
+    ]
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Three other responses",
+   "text": "To do: Have the office text every customer 30 minutes before the crew arrives\n\nTo say: Call Mr. Delgado, apologize for the two late arrivals, and ask what would make it right\n\nTo think: A late crew is mine to fix, and one review is one customer telling me about two mornings"
+  },
+  {
+   "block": "text",
+   "title": "My next action",
+   "text": "**Thursday, January 7:** Call Mr. Delgado and apologize for the two late arrivals\n\nDone when: I have spoken to him or left a message, and my reply is posted under the review\n\nWhat may get in the way: I will open email first and the morning will be gone."
+  },
+  {
+   "block": "text",
+   "title": "Where this comes from",
+   "text": "- Jack Canfield, 10-Day Transformation, Day 5 activity page\n- Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinary Life Program, Module 3 video\n- Jack Canfield, 10-Day Transformation, Worksheet 1, Transform Your Excuses into Action\n\nThe sort into what I can act on and what I cannot change is this tool's own structure."
+  }
+ ],
+ "foot": "Everything here is in my own words except the headings and the sources. Next: The Ask List when the response you chose is a request; otherwise Frog of the Day in Brian Tracy Methods. The idea is taught in full in Jack Canfield's 10-Day Transformation."
+}

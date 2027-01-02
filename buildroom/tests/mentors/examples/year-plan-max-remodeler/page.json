@@ -1,0 +1,219 @@
+{
+ "tool": "My Year Plan 2027",
+ "business": "Ridgeline Home Repair (made up)",
+ "language": "en",
+ "date": "2026-12-31",
+ "headline": "I have two crews working and $40,000 a month in sales by October 31, 2027.",
+ "lede": "My purpose, from Jack Canfield's life purpose exercise: I use my patience and straight talk to teach new homeowners what to watch for and to fix it right the first time, so families are not scared of their own houses.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "My goal, done by",
+   "value": "October 31, 2027"
+  },
+  {
+   "label": "I start on",
+   "value": "Thursday, January 7"
+  },
+  {
+   "label": "My weekly review",
+   "value": "Sunday at 7"
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "title": "My first step, and my if-then line: when and where I will do it",
+  "before": "My first step",
+  "after": "My if-then line",
+  "rows": [
+   {
+    "before": "Thursday, January 7 at 7:00: Post the crew lead job ad. Done when: The ad is live and I have the link.",
+    "after": "If it is Thursday at 7 and my coffee is poured, then I will open the job site and post the crew lead ad before I look at my phone."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "voices",
+   "title": "What stands in my way",
+   "intro": "From Brian Tracy's planning sheet.",
+   "quotes": [
+    {
+     "words": "I do not trust anyone else to quote. And cash for a second van.",
+     "who": "What stands in my way",
+     "source": "in my words"
+    },
+    {
+     "words": "Writing a job description. Reading my profit and loss sheet.",
+     "who": "What I will learn",
+     "source": "in my words"
+    },
+    {
+     "words": "My accountant. Dave at the supply house. My wife Ana, for the Friday plan.",
+     "who": "Whose help I will ask for",
+     "source": "in my words"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Every step, in order",
+   "intro": "My top three are in bold, from Brian Tracy's Law of Three: his rule that three of the steps do most of the work.",
+   "text": "1. **Post the crew lead job ad**\n2. **Write the quoting checklist**\n3. Price a used van\n4. Talk to the bank about a note for the van\n5. **Hire the crew lead and ride along for two weeks**"
+  },
+  {
+   "block": "text",
+   "title": "My ten goals",
+   "intro": "From Brian Tracy's ten-goal exercise. The three I am working on now are in bold. The first one leads the year.",
+   "text": "- **I have two crews working and $40,000 a month in sales by October 31, 2027.**\n- I take home $9,000 a month by June 30, 2027.\n- **I take every other Friday off from March 5, 2027.**\n- **I walk 30 minutes five days a week from January 4, 2027.**\n- I eat dinner at home four nights a week from February 1, 2027.\n- I hand every quote under $5,000 to my crew lead by May 31, 2027.\n- I send every invoice the day the job ends from January 11, 2027.\n- I finish one free repair a quarter for a neighbor who cannot pay, the first by March 31, 2027.\n- I own a second van, paid for in cash or on a note under $400 a month, by April 30, 2027.\n- I read my profit and loss sheet with my accountant every month from February 10, 2027."
+  },
+  {
+   "block": "text",
+   "title": "Mine to decide, in my own time",
+   "text": "Whether to bring my brother-in-law in as a partner\n\nTo talk to: My accountant, and a business lawyer\n\nThis page records your decisions. It is not legal, financial or relationship advice."
+  },
+  {
+   "block": "voices",
+   "title": "My day and my week",
+   "quotes": [
+    {
+     "words": "6:30 to 8:30, before the phones start",
+     "who": "My clearest hours, for the hardest task first",
+     "source": "from Brian Tracy's Eat That Frog!"
+    },
+    {
+     "words": "Sunday at 7 in the evening, at the kitchen table",
+     "who": "My weekly review",
+     "source": "from Jack Canfield's Weekly Planning Power Hour"
+    },
+    {
+     "words": "Saturday and Sunday",
+     "who": "My days off",
+     "source": "in my words"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Five small actions toward my goal",
+   "intro": "From Jack Canfield's Rule of Five.",
+   "text": "- Call Dave about who is looking for work\n- Draft the ad\n- Ask Maria who she knows\n- Price one van online\n- Block Thursday at 7 on the calendar"
+  },
+  {
+   "block": "table",
+   "title": "Last year",
+   "intro": "From Jack Canfield's worksheet and Brian Tracy's two review questions.",
+   "columns": [
+    "What went right",
+    "What I would do differently"
+   ],
+   "rows": [
+    [
+     "I kept Tuesdays free for estimates from March on.",
+     "Quote before I start a job, not after."
+    ],
+    [
+     "I hired Maria part time in May to run the office.",
+     "No jobs more than 40 minutes from the shop."
+    ],
+    [
+     "I paid off the white van in October.",
+     "Send the invoice the same day the job ends."
+    ]
+   ]
+  },
+  {
+   "block": "table",
+   "title": "What I want in each area",
+   "intro": "From Jack Canfield's Vision Exercise.",
+   "columns": [
+    "Area",
+    "What I want"
+   ],
+   "rows": [
+    [
+     "Financial",
+     "$9,000 a month take-home"
+    ],
+    [
+     "Career and Business",
+     "Two crews, and I quote instead of swinging a hammer"
+    ],
+    [
+     "Free Time",
+     "Every other Friday off"
+    ],
+    [
+     "Health",
+     "Walk 30 minutes, five days a week"
+    ],
+    [
+     "Relationships",
+     "Dinner at home four nights a week"
+    ],
+    [
+     "Personal Life",
+     "Finish the cedar canoe I started with my dad"
+    ],
+    [
+     "Making a Difference",
+     "One free repair a quarter for a neighbor who cannot pay"
+    ]
+   ]
+  },
+  {
+   "block": "table",
+   "title": "My money jars, each month",
+   "intro": "From my own figure of $7,500 a month before tax. My tax jar comes out first: 25 percent, $1,875. The rest, $5,625, is split.",
+   "columns": [
+    "Jar",
+    "Share",
+    "Each month"
+   ],
+   "rows": [
+    [
+     "Necessities",
+     "55 percent",
+     "$3,094"
+    ],
+    [
+     "Financial Freedom Account",
+     "10 percent",
+     "$563"
+    ],
+    [
+     "Long Term Savings for Spending",
+     "10 percent",
+     "$563"
+    ],
+    [
+     "Education",
+     "10 percent",
+     "$562"
+    ],
+    [
+     "Play",
+     "10 percent",
+     "$562"
+    ],
+    [
+     "Give",
+     "5 percent",
+     "$281"
+    ],
+    [
+     "Total",
+     "",
+     "$5,625"
+    ]
+   ],
+   "note": "T. Harv Eker's six jars. The percentages are his guideline, shown as his example. Each jar is rounded to a whole dollar, so a jar can be up to one dollar from its exact share, and the jars add up to the amount split. Money numbers come only from you. This is not investment, tax or legal advice. For those questions, talk to a licensed professional."
+  },
+  {
+   "block": "text",
+   "title": "Where this comes from",
+   "text": "- Jack Canfield: 10-Day Transformation and Your Extraordinary Life Program.\n- Brian Tracy: live talks (2024 to 2025), business seminar recording, One-Day MBA audio program and his book Eat That Frog!\n- T. Harv Eker: Wealth Builder course.\n\nMy own clearest hours, the days off, the three active goals and the if-then line are this tool's own structure, from published research (Gollwitzer and Sheeran, 2006; Dalton and Spiller, 2012; Sharif and Shu, 2017; May, Hasher and Healey, 2023). No mentor is credited for them."
+  }
+ ],
+ "foot": "Everything here is in my own words except the headings and the sources. Next: On Thursday, January 7, I do my first step. Then I say \"check in on my year plan\"."
+}

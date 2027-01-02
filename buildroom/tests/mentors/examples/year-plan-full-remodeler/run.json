@@ -1,0 +1,771 @@
+{
+  "version": 3,
+  "scripts": "1.8",
+  "lang": "en",
+  "skill": "year-plan",
+  "tool": "year-plan",
+  "title": "My Year Plan",
+  "result": "One page for the year: my purpose, my lead goal, the plan for it and a small daily practice",
+  "page": "My Year Plan 2027.html",
+  "date": "2026-12-31",
+  "year": 2027,
+  "pass": "full",
+  "fields": [
+    {
+      "key": "wins",
+      "label": "What went right last year",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "jc-positive-past"
+      ]
+    },
+    {
+      "key": "lessons",
+      "label": "Three things I would do differently",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-review-questions"
+      ]
+    },
+    {
+      "key": "qualities",
+      "label": "My two qualities",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "jc-life-purpose"
+      ],
+      "shown": false
+    },
+    {
+      "key": "expression",
+      "label": "How I use them with other people",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "jc-life-purpose"
+      ],
+      "shown": false
+    },
+    {
+      "key": "ideal",
+      "label": "The world as I would have it, the third purpose question",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "jc-life-purpose"
+      ],
+      "shown": false
+    },
+    {
+      "key": "purpose",
+      "label": "My purpose in one sentence",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "jc-life-purpose"
+      ]
+    },
+    {
+      "key": "areas",
+      "label": "What I want in each of the seven areas of life",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "jc-seven-areas",
+        "jc-101-goals"
+      ]
+    },
+    {
+      "key": "breakthrough",
+      "label": "My breakthrough goal",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "jc-breakthrough-goal",
+        "jc-how-much-by-when"
+      ]
+    },
+    {
+      "key": "mine",
+      "label": "Mine to decide, in my own time",
+      "needed": false,
+      "event": true,
+      "cards": [],
+      "parts": [
+        "words",
+        "talk_to"
+      ]
+    },
+    {
+      "key": "ten_goals",
+      "label": "My ten written goals",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-ten-goals"
+      ]
+    },
+    {
+      "key": "lead_goal",
+      "label": "The one goal of the ten that changes the most",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-one-major-goal"
+      ]
+    },
+    {
+      "key": "active_goals",
+      "label": "The goals that are active now, three at most",
+      "needed": true,
+      "event": false,
+      "cards": []
+    },
+    {
+      "key": "obstacle",
+      "label": "What stands in the way",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "bt-goal-plan-sheet"
+      ]
+    },
+    {
+      "key": "skills",
+      "label": "What I will need to learn",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-goal-plan-sheet"
+      ]
+    },
+    {
+      "key": "people",
+      "label": "Whose help I will need",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-goal-plan-sheet"
+      ]
+    },
+    {
+      "key": "steps",
+      "label": "Every step, in order",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-goal-plan-sheet"
+      ]
+    },
+    {
+      "key": "top_steps",
+      "label": "The three steps that matter most",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-law-of-three"
+      ]
+    },
+    {
+      "key": "next_action",
+      "label": "My first step, its day and how I will know it is done",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "bt-standing-closer"
+      ]
+    },
+    {
+      "key": "jars_income",
+      "label": "The money jars from my own income figure (optional)",
+      "needed": false,
+      "event": false,
+      "cards": [
+        "harv-jars-1",
+        "harv-jars-2",
+        "harv-jars-3"
+      ],
+      "parts": [
+        "amount",
+        "gross"
+      ]
+    },
+    {
+      "key": "best_hours",
+      "label": "My clearest hours",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "bt-frog-first",
+        "bt-plan-in-advance"
+      ]
+    },
+    {
+      "key": "five_actions",
+      "label": "Five small actions toward the lead goal",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "jc-rule-of-5"
+      ]
+    },
+    {
+      "key": "rest_days",
+      "label": "My days off from the daily practice",
+      "needed": true,
+      "event": false,
+      "cards": []
+    },
+    {
+      "key": "review_slot",
+      "label": "My weekly review, its day and time",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "jc-weekly-review"
+      ]
+    }
+  ],
+  "later": [],
+  "later_es": [],
+  "later_page": [],
+  "later_page_es": [],
+  "credits": [
+    {
+      "id": "jc-positive-past",
+      "version": 1,
+      "source": "Jack Canfield, 10-Day Transformation, Worksheet 2, Acknowledge Your Positive Past",
+      "programs": [
+        "10-Day Transformation"
+      ]
+    },
+    {
+      "id": "bt-review-questions",
+      "version": 1,
+      "source": "Brian Tracy, live talks (2024 to 2025), the two review questions",
+      "programs": [
+        "live talks (2024 to 2025)"
+      ]
+    },
+    {
+      "id": "jc-life-purpose",
+      "version": 1,
+      "source": "Jack Canfield, Your Extraordinary Life Program, Module 1 workbook, What's your life purpose?",
+      "programs": [
+        "Your Extraordinary Life Program"
+      ]
+    },
+    {
+      "id": "jc-seven-areas",
+      "version": 1,
+      "source": "Jack Canfield, 10-Day Transformation, Worksheet 4, The Vision Exercise",
+      "programs": [
+        "10-Day Transformation"
+      ]
+    },
+    {
+      "id": "jc-101-goals",
+      "version": 1,
+      "source": "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, 101 goals",
+      "programs": [
+        "Your Extraordinary Life Program"
+      ]
+    },
+    {
+      "id": "jc-breakthrough-goal",
+      "version": 1,
+      "source": "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, the breakthrough goal",
+      "programs": [
+        "Your Extraordinary Life Program"
+      ]
+    },
+    {
+      "id": "jc-how-much-by-when",
+      "version": 1,
+      "source": "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, and 10-Day Transformation, Worksheet 5, Decide What You Want",
+      "programs": [
+        "Your Extraordinary Life Program",
+        "10-Day Transformation"
+      ]
+    },
+    {
+      "id": "bt-ten-goals",
+      "version": 1,
+      "source": "Brian Tracy, business seminar recording and live talks (2024 to 2025), the ten-goal exercise",
+      "programs": [
+        "business seminar recording",
+        "live talks (2024 to 2025)"
+      ]
+    },
+    {
+      "id": "bt-one-major-goal",
+      "version": 1,
+      "source": "Brian Tracy, business seminar recording and live talks (2024 to 2025), the major definite purpose",
+      "programs": [
+        "business seminar recording",
+        "live talks (2024 to 2025)"
+      ]
+    },
+    {
+      "id": "bt-goal-plan-sheet",
+      "version": 1,
+      "source": "Brian Tracy, business seminar recording, planning sheet for the major goal",
+      "programs": [
+        "business seminar recording"
+      ]
+    },
+    {
+      "id": "bt-law-of-three",
+      "version": 1,
+      "source": "Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three",
+      "programs": [
+        "One-Day MBA audio program",
+        "business seminar recording"
+      ]
+    },
+    {
+      "id": "bt-standing-closer",
+      "version": 1,
+      "source": "Brian Tracy, business seminar recording and One-Day MBA audio program",
+      "programs": [
+        "business seminar recording",
+        "One-Day MBA audio program"
+      ]
+    },
+    {
+      "id": "harv-jars-1",
+      "version": 1,
+      "source": "T. Harv Eker, Wealth Builder course, Intro to the Jars (Video 1)",
+      "programs": [
+        "Wealth Builder course"
+      ]
+    },
+    {
+      "id": "harv-jars-2",
+      "version": 1,
+      "source": "T. Harv Eker, Wealth Builder course, Financial Freedom Account (FFA) Jar",
+      "programs": [
+        "Wealth Builder course"
+      ]
+    },
+    {
+      "id": "harv-jars-3",
+      "version": 1,
+      "source": "T. Harv Eker, Wealth Builder course, Give Jar",
+      "programs": [
+        "Wealth Builder course"
+      ]
+    },
+    {
+      "id": "bt-frog-first",
+      "version": 1,
+      "source": "Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!",
+      "programs": [
+        "live talks (2024 to 2025)",
+        "his book Eat That Frog!"
+      ]
+    },
+    {
+      "id": "bt-plan-in-advance",
+      "version": 1,
+      "source": "Brian Tracy, live talks (2024 to 2025), plan every day in advance",
+      "programs": [
+        "live talks (2024 to 2025)"
+      ]
+    },
+    {
+      "id": "jc-rule-of-5",
+      "version": 1,
+      "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, the Rule of Five",
+      "programs": [
+        "Your Extraordinary Life Program"
+      ]
+    },
+    {
+      "id": "jc-weekly-review",
+      "version": 1,
+      "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 and Module 6 workbooks, Weekly Planning Power Hour",
+      "programs": [
+        "Your Extraordinary Life Program"
+      ]
+    }
+  ],
+  "next": "Frog of the Day for the day's hardest important task; the Ask List when the plan needs other people; Harv Eker Methods, Set up my Six Jars, when the jars were left out",
+  "deeper": "Your Extraordinary Life Program, the One-Day MBA audio program and the Wealth Builder jars series",
+  "money": false,
+  "ask": [
+    "wins",
+    "lessons",
+    "qualities",
+    "expression",
+    "ideal",
+    "purpose",
+    "areas",
+    "breakthrough",
+    "ten_goals",
+    "lead_goal",
+    "active_goals",
+    "obstacle",
+    "skills",
+    "people",
+    "steps",
+    "top_steps",
+    "next_action.do",
+    "next_action.by",
+    "next_action.done_when",
+    "if_then",
+    "jars_income.amount",
+    "jars_income.gross",
+    "jars_income.tax_pct?",
+    "best_hours",
+    "five_actions",
+    "rest_days",
+    "review_slot"
+  ],
+  "ask_event": [
+    "wins",
+    "qualities",
+    "expression",
+    "breakthrough",
+    "obstacle",
+    "next_action.do",
+    "next_action.by",
+    "next_action.done_when",
+    "if_then",
+    "best_hours",
+    "review_slot"
+  ],
+  "answers": {
+    "business": "Ridgeline Home Repair (made up)",
+    "wins": [
+      "I kept Tuesdays free for estimates from March on.",
+      "I hired Maria part time in May to run the office.",
+      "I paid off the white van in October."
+    ],
+    "lessons": [
+      "Quote before I start a job, not after.",
+      "No jobs more than 40 minutes from the shop.",
+      "Send the invoice the same day the job ends."
+    ],
+    "qualities": "Patience and straight talk.",
+    "expression": "Teaching new homeowners what to watch for, and fixing it right the first time.",
+    "ideal": "Families are not scared of their own houses. They know who to call and what it should cost.",
+    "purpose": "I use my patience and straight talk to teach new homeowners what to watch for and to fix it right the first time, so families are not scared of their own houses.",
+    "areas": {
+      "Financial": "$9,000 a month take-home",
+      "Career and Business": "Two crews, and I quote instead of swinging a hammer",
+      "Free Time": "Every other Friday off",
+      "Health": "Walk 30 minutes, five days a week",
+      "Relationships": "Dinner at home four nights a week",
+      "Making a Difference": "One free repair a quarter for a neighbor who cannot pay"
+    },
+    "breakthrough": "I will have two crews working and $40,000 a month in sales by October 31, 2027.",
+    "ten_goals": [
+      "I have two crews working and $40,000 a month in sales by October 31, 2027.",
+      "I take home $9,000 a month by June 30, 2027.",
+      "I take every other Friday off from March 5, 2027.",
+      "I walk 30 minutes five days a week from January 4, 2027.",
+      "I eat dinner at home four nights a week from February 1, 2027.",
+      "I hand every quote under $5,000 to my crew lead by May 31, 2027.",
+      "I send every invoice the day the job ends from January 11, 2027.",
+      "I finish one free repair a quarter for a neighbor who cannot pay, the first by March 31, 2027.",
+      "I own a second van, paid for in cash or on a note under $400 a month, by April 30, 2027.",
+      "I read my profit and loss sheet with my accountant every month from February 10, 2027."
+    ],
+    "lead_goal": "I have two crews working and $40,000 a month in sales by October 31, 2027.",
+    "active_goals": [
+      "I have two crews working and $40,000 a month in sales by October 31, 2027.",
+      "I take every other Friday off from March 5, 2027.",
+      "I walk 30 minutes five days a week from January 4, 2027."
+    ],
+    "obstacle": "I do not trust anyone else to quote. And cash for a second van.",
+    "skills": "Writing a job description. Reading my profit and loss sheet.",
+    "people": "My accountant. Dave at the supply house. My wife Ana, for the Friday plan.",
+    "steps": [
+      "Post the crew lead job ad",
+      "Write the quoting checklist",
+      "Price a used van",
+      "Talk to the bank about a note for the van",
+      "Hire the crew lead and ride along for two weeks"
+    ],
+    "top_steps": [
+      "Post the crew lead job ad",
+      "Write the quoting checklist",
+      "Hire the crew lead and ride along for two weeks"
+    ],
+    "next_action": {
+      "do": "Post the crew lead job ad",
+      "by": "Thursday, January 7 at 7:00",
+      "done_when": "The ad is live and I have the link."
+    },
+    "if_then": "If it is Thursday at 7 and my coffee is poured, then I will open the job site and post the crew lead ad before I look at my phone.",
+    "jars_income": {
+      "amount": "About $7,500 a month",
+      "gross": "Before tax",
+      "tax_pct": "25 percent, my accountant's number"
+    },
+    "best_hours": "6:30 to 8:30, before the phones start",
+    "five_actions": [
+      "Call Dave about who is looking for work",
+      "Draft the ad",
+      "Ask Maria who she knows",
+      "Price one van online",
+      "Block Thursday at 7 on the calendar"
+    ],
+    "rest_days": "Saturday and Sunday",
+    "review_slot": "Sunday at 7 in the evening, at the kitchen table"
+  },
+  "assumed": [],
+  "unresolved": [],
+  "skipped": [
+    "areas.Personal Life"
+  ],
+  "saves": 28,
+  "safety": {
+    "reading": "clear",
+    "date": "2026-12-31",
+    "saves": 28,
+    "screen": [
+      "advise"
+    ]
+  },
+  "draft_review": true,
+  "reviewed": true,
+  "protected_review": {
+    "date": "2026-12-31",
+    "lines": [
+      {
+        "where": "goal",
+        "words": "I have two crews working and $40,000 a month in sales by October 31, 2027.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "first_step",
+        "words": "Post the crew lead job ad",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "if_then",
+        "words": "If it is Thursday at 7 and my coffee is poured, then I will open the job site and post the crew lead ad before I look at my phone.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "steps 1",
+        "words": "Post the crew lead job ad",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "steps 2",
+        "words": "Write the quoting checklist",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "steps 3",
+        "words": "Price a used van",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "steps 4",
+        "words": "Talk to the bank about a note for the van",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "steps 5",
+        "words": "Hire the crew lead and ride along for two weeks",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "business",
+        "words": "Ridgeline Home Repair (made up)",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "wins",
+        "words": "I kept Tuesdays free for estimates from March on. / I hired Maria part time in May to run the office. / I paid off the white van in October.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "lessons",
+        "words": "Quote before I start a job, not after. / No jobs more than 40 minutes from the shop. / Send the invoice the same day the job ends.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "qualities",
+        "words": "Patience and straight talk.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "expression",
+        "words": "Teaching new homeowners what to watch for, and fixing it right the first time.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "ideal",
+        "words": "Families are not scared of their own houses. They know who to call and what it should cost.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "purpose",
+        "words": "I use my patience and straight talk to teach new homeowners what to watch for and to fix it right the first time, so families are not scared of their own houses.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "areas",
+        "words": "$9,000 a month take-home / Two crews, and I quote instead of swinging a hammer / Every other Friday off / Walk 30 minutes, five days a week / Dinner at home four nights a week / One free repair a quarter for a neighbor who cannot pay",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "breakthrough",
+        "words": "I will have two crews working and $40,000 a month in sales by October 31, 2027.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "ten_goals",
+        "words": "I have two crews working and $40,000 a month in sales by October 31, 2027. / I take home $9,000 a month by June 30, 2027. / I take every other Friday off from March 5, 2027. / I walk 30 minutes five days a week from January 4, 2027. / I eat dinner at home four nights a week from February 1, 2027. / I hand every quote under $5,000 to my crew lead by May 31, 2027. / I send every invoice the day the job ends from January 11, 2027. / I finish one free repair a quarter for a neighbor who cannot pay, the first by March 31, 2027. / I own a second van, paid for in cash or on a note under $400 a month, by April 30, 2027. / I read my profit and loss sheet with my accountant every month from February 10, 2027.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "active_goals",
+        "words": "I have two crews working and $40,000 a month in sales by October 31, 2027. / I take every other Friday off from March 5, 2027. / I walk 30 minutes five days a week from January 4, 2027.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "obstacle",
+        "words": "I do not trust anyone else to quote. And cash for a second van.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "skills",
+        "words": "Writing a job description. Reading my profit and loss sheet.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "people",
+        "words": "My accountant. Dave at the supply house. My wife Ana, for the Friday plan.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "top_steps",
+        "words": "Post the crew lead job ad / Write the quoting checklist / Hire the crew lead and ride along for two weeks",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "done_when",
+        "words": "Thursday, January 7 at 7:00 / The ad is live and I have the link.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "jars_income",
+        "words": "About $7,500 a month / Before tax / 25 percent, my accountant's number",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "best_hours",
+        "words": "6:30 to 8:30, before the phones start",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "five_actions",
+        "words": "Call Dave about who is looking for work / Draft the ad / Ask Maria who she knows / Price one van online / Block Thursday at 7 on the calendar",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "rest_days",
+        "words": "Saturday and Sunday",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "review_slot",
+        "words": "Sunday at 7 in the evening, at the kitchen table",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      }
+    ]
+  },
+  "dates": {
+    "Thursday, January 7 at 7:00": "2027-01-07",
+    "I will have two crews working and $40,000 a month in sales by October 31, 2027.": "2027-10-31",
+    "I have two crews working and $40,000 a month in sales by October 31, 2027.": "2027-10-31",
+    "I take home $9,000 a month by June 30, 2027.": "2027-06-30",
+    "I take every other Friday off from March 5, 2027.": "2027-03-05",
+    "I walk 30 minutes five days a week from January 4, 2027.": "2027-01-04",
+    "I eat dinner at home four nights a week from February 1, 2027.": "2027-02-01",
+    "I hand every quote under $5,000 to my crew lead by May 31, 2027.": "2027-05-31",
+    "I send every invoice the day the job ends from January 11, 2027.": "2027-01-11",
+    "I finish one free repair a quarter for a neighbor who cannot pay, the first by March 31, 2027.": "2027-03-31",
+    "I own a second van, paid for in cash or on a note under $400 a month, by April 30, 2027.": "2027-04-30",
+    "I read my profit and loss sheet with my accountant every month from February 10, 2027.": "2027-02-10"
+  },
+  "if_then_page": "",
+  "jars": {
+    "income": 7500,
+    "gross": true,
+    "tax_pct": 25.0,
+    "tax": 1875,
+    "to_split": 5625,
+    "jars": [
+      {
+        "name": "Necessities",
+        "percent": 55,
+        "amount": 3094
+      },
+      {
+        "name": "Financial Freedom Account",
+        "percent": 10,
+        "amount": 563
+      },
+      {
+        "name": "Long Term Savings for Spending",
+        "percent": 10,
+        "amount": 563
+      },
+      {
+        "name": "Education",
+        "percent": 10,
+        "amount": 562
+      },
+      {
+        "name": "Play",
+        "percent": 10,
+        "amount": 562
+      },
+      {
+        "name": "Give",
+        "percent": 5,
+        "amount": 281
+      }
+    ]
+  },
+  "draft_review_date": "2026-12-31"
+}

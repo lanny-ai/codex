@@ -1,0 +1,190 @@
+{
+ "version": 3,
+ "scripts": "1.8",
+ "lang": "es",
+ "skill": "harv-eker",
+ "tool": "habit",
+ "title": "30-day wealth habit",
+ "result": "30-day wealth habit plan and check-in log",
+ "page": "30-day wealth habit plan and check-in log.html",
+ "date": "2027-01-08",
+ "year": 2027,
+ "pass": "full",
+ "fields": [
+  {
+   "key": "daily_practice",
+   "label": "My daily practice",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "harv-habit-1",
+    "harv-declarations-2"
+   ],
+   "parts": [
+    "practice",
+    "declaration",
+    "amount"
+   ]
+  },
+  {
+   "key": "trigger_time",
+   "label": "What triggers it each day",
+   "needed": true,
+   "event": true,
+   "cards": []
+  },
+  {
+   "key": "start_date",
+   "label": "Day 1",
+   "needed": true,
+   "event": true,
+   "cards": []
+  },
+  {
+   "key": "fallback_rule",
+   "label": "My minimum version",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "harv-action-1"
+   ]
+  },
+  {
+   "key": "checkin_log",
+   "label": "The daily check-in log",
+   "needed": false,
+   "event": true,
+   "cards": [],
+   "parts": [
+    "done",
+    "amount",
+    "declaration"
+   ]
+  },
+  {
+   "key": "next_action",
+   "label": "My next action",
+   "needed": true,
+   "event": true,
+   "cards": []
+  }
+ ],
+ "later": [],
+ "later_es": [],
+ "later_page": [],
+ "later_page_es": [],
+ "credits": [
+  {
+   "id": "harv-habit-1",
+   "version": 1,
+   "source": "T. Harv Eker, WWB course, Wealth Wisdom Bootcamp, Clip 25, The Habit of Managing Money"
+  },
+  {
+   "id": "harv-declarations-2",
+   "version": 1,
+   "source": "T. Harv Eker, MDBS course, Web Class, How declarations work"
+  },
+  {
+   "id": "harv-action-1",
+   "version": 1,
+   "source": "T. Harv Eker, SOIP course, Module 2 Lesson 3"
+  }
+ ],
+ "next": "Weekly wealth review",
+ "deeper": "the Wealth Builder jars series",
+ "money": true,
+ "answers": {
+  "business": "Jardinería Robles (inventada)",
+  "daily_practice": {
+   "practice": "Al cerrar la ruta, reparto lo cobrado del día en mis frascos en la app de la Cooperativa del Valle.",
+   "declaration": "Le doy un trabajo a cada dólar que entra por la ruta.",
+   "amount": "Lo que se cobró ese día. En un día sin ruta, cinco dólares de mi bolsa."
+  },
+  "trigger_time": "Al cerrar la ruta, antes de lavar las podadoras.",
+  "start_date": "lunes 11 de enero",
+  "fallback_rule": "Decir la declaración una vez y pasar un dólar al apartado de impuestos.",
+  "next_action": {
+   "do": "Pegar una tarjeta con mi declaración en el tablero de la camioneta",
+   "by": "domingo 10 de enero",
+   "done_when": "La tarjeta está en el tablero, y Chuy ya la vio"
+  },
+  "obstacle": "Al cerrar ya estoy cansado, y me voy a decir que el reparto puede esperar a mañana.",
+  "if_then": "Si ya cerré la ruta, entonces voy a abrir la app de la cooperativa antes de tocar las podadoras."
+ },
+ "assumed": [],
+ "unresolved": [],
+ "skipped": [],
+ "saves": 8,
+ "safety": {
+  "reading": "clear",
+  "date": "2027-01-08",
+  "saves": 8
+ },
+ "draft_review": true,
+ "reviewed": true,
+ "protected_review": {
+  "date": "2027-01-08",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Pegar una tarjeta con mi declaración en el tablero de la camioneta",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "Si ya cerré la ruta, entonces voy a abrir la app de la cooperativa antes de tocar las podadoras.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "business",
+    "words": "Jardinería Robles (inventada)",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "daily_practice",
+    "words": "Al cerrar la ruta, reparto lo cobrado del día en mis frascos en la app de la Cooperativa del Valle. / Le doy un trabajo a cada dólar que entra por la ruta. / Lo que se cobró ese día. En un día sin ruta, cinco dólares de mi bolsa.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "trigger_time",
+    "words": "Al cerrar la ruta, antes de lavar las podadoras.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "start_date",
+    "words": "lunes 11 de enero",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "fallback_rule",
+    "words": "Decir la declaración una vez y pasar un dólar al apartado de impuestos.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "domingo 10 de enero / La tarjeta está en el tablero, y Chuy ya la vio",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "Al cerrar ya estoy cansado, y me voy a decir que el reparto puede esperar a mañana.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   }
+  ]
+ },
+ "dates": {
+  "domingo 10 de enero": "2027-01-10",
+  "lunes 11 de enero": "2027-01-11"
+ },
+ "if_then_page": "",
+ "draft_review_date": "2027-01-08"
+}

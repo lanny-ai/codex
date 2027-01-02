@@ -1,0 +1,709 @@
+{
+  "version": 3,
+  "scripts": "1.8",
+  "lang": "es",
+  "skill": "year-plan",
+  "tool": "year-plan",
+  "title": "My Year Plan",
+  "result": "One page for the year: my purpose, my lead goal, the plan for it and a small daily practice",
+  "page": "My Year Plan 2027.html",
+  "date": "2027-01-02",
+  "year": 2027,
+  "pass": "full",
+  "fields": [
+    {
+      "key": "wins",
+      "label": "What went right last year",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "jc-positive-past"
+      ]
+    },
+    {
+      "key": "lessons",
+      "label": "Three things I would do differently",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-review-questions"
+      ]
+    },
+    {
+      "key": "qualities",
+      "label": "My two qualities",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "jc-life-purpose"
+      ],
+      "shown": false
+    },
+    {
+      "key": "expression",
+      "label": "How I use them with other people",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "jc-life-purpose"
+      ],
+      "shown": false
+    },
+    {
+      "key": "ideal",
+      "label": "The world as I would have it, the third purpose question",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "jc-life-purpose"
+      ],
+      "shown": false
+    },
+    {
+      "key": "purpose",
+      "label": "My purpose in one sentence",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "jc-life-purpose"
+      ]
+    },
+    {
+      "key": "areas",
+      "label": "What I want in each of the seven areas of life",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "jc-seven-areas",
+        "jc-101-goals"
+      ]
+    },
+    {
+      "key": "breakthrough",
+      "label": "My breakthrough goal",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "jc-breakthrough-goal",
+        "jc-how-much-by-when"
+      ]
+    },
+    {
+      "key": "mine",
+      "label": "Mine to decide, in my own time",
+      "needed": false,
+      "event": true,
+      "cards": [],
+      "parts": [
+        "words",
+        "talk_to"
+      ]
+    },
+    {
+      "key": "ten_goals",
+      "label": "My ten written goals",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-ten-goals"
+      ]
+    },
+    {
+      "key": "lead_goal",
+      "label": "The one goal of the ten that changes the most",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-one-major-goal"
+      ]
+    },
+    {
+      "key": "active_goals",
+      "label": "The goals that are active now, three at most",
+      "needed": true,
+      "event": false,
+      "cards": []
+    },
+    {
+      "key": "obstacle",
+      "label": "What stands in the way",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "bt-goal-plan-sheet"
+      ]
+    },
+    {
+      "key": "skills",
+      "label": "What I will need to learn",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-goal-plan-sheet"
+      ]
+    },
+    {
+      "key": "people",
+      "label": "Whose help I will need",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-goal-plan-sheet"
+      ]
+    },
+    {
+      "key": "steps",
+      "label": "Every step, in order",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-goal-plan-sheet"
+      ]
+    },
+    {
+      "key": "top_steps",
+      "label": "The three steps that matter most",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "bt-law-of-three"
+      ]
+    },
+    {
+      "key": "next_action",
+      "label": "My first step, its day and how I will know it is done",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "bt-standing-closer"
+      ]
+    },
+    {
+      "key": "jars_income",
+      "label": "The money jars from my own income figure (optional)",
+      "needed": false,
+      "event": false,
+      "cards": [
+        "harv-jars-1",
+        "harv-jars-2",
+        "harv-jars-3"
+      ],
+      "parts": [
+        "amount",
+        "gross"
+      ]
+    },
+    {
+      "key": "best_hours",
+      "label": "My clearest hours",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "bt-frog-first",
+        "bt-plan-in-advance"
+      ]
+    },
+    {
+      "key": "five_actions",
+      "label": "Five small actions toward the lead goal",
+      "needed": true,
+      "event": false,
+      "cards": [
+        "jc-rule-of-5"
+      ]
+    },
+    {
+      "key": "rest_days",
+      "label": "My days off from the daily practice",
+      "needed": true,
+      "event": false,
+      "cards": []
+    },
+    {
+      "key": "review_slot",
+      "label": "My weekly review, its day and time",
+      "needed": true,
+      "event": true,
+      "cards": [
+        "jc-weekly-review"
+      ]
+    }
+  ],
+  "later": [],
+  "later_es": [],
+  "later_page": [],
+  "later_page_es": [],
+  "credits": [
+    {
+      "id": "jc-positive-past",
+      "version": 1,
+      "source": "Jack Canfield, 10-Day Transformation, Worksheet 2, Acknowledge Your Positive Past",
+      "programs": [
+        "10-Day Transformation"
+      ]
+    },
+    {
+      "id": "bt-review-questions",
+      "version": 1,
+      "source": "Brian Tracy, live talks (2024 to 2025), the two review questions",
+      "programs": [
+        "live talks (2024 to 2025)"
+      ]
+    },
+    {
+      "id": "jc-life-purpose",
+      "version": 1,
+      "source": "Jack Canfield, Your Extraordinary Life Program, Module 1 workbook, What's your life purpose?",
+      "programs": [
+        "Your Extraordinary Life Program"
+      ]
+    },
+    {
+      "id": "jc-seven-areas",
+      "version": 1,
+      "source": "Jack Canfield, 10-Day Transformation, Worksheet 4, The Vision Exercise",
+      "programs": [
+        "10-Day Transformation"
+      ]
+    },
+    {
+      "id": "jc-101-goals",
+      "version": 1,
+      "source": "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, 101 goals",
+      "programs": [
+        "Your Extraordinary Life Program"
+      ]
+    },
+    {
+      "id": "jc-breakthrough-goal",
+      "version": 1,
+      "source": "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, the breakthrough goal",
+      "programs": [
+        "Your Extraordinary Life Program"
+      ]
+    },
+    {
+      "id": "jc-how-much-by-when",
+      "version": 1,
+      "source": "Jack Canfield, Your Extraordinary Life Program, Module 2 workbook, and 10-Day Transformation, Worksheet 5, Decide What You Want",
+      "programs": [
+        "Your Extraordinary Life Program",
+        "10-Day Transformation"
+      ]
+    },
+    {
+      "id": "bt-ten-goals",
+      "version": 1,
+      "source": "Brian Tracy, business seminar recording and live talks (2024 to 2025), the ten-goal exercise",
+      "programs": [
+        "business seminar recording",
+        "live talks (2024 to 2025)"
+      ]
+    },
+    {
+      "id": "bt-one-major-goal",
+      "version": 1,
+      "source": "Brian Tracy, business seminar recording and live talks (2024 to 2025), the major definite purpose",
+      "programs": [
+        "business seminar recording",
+        "live talks (2024 to 2025)"
+      ]
+    },
+    {
+      "id": "bt-goal-plan-sheet",
+      "version": 1,
+      "source": "Brian Tracy, business seminar recording, planning sheet for the major goal",
+      "programs": [
+        "business seminar recording"
+      ]
+    },
+    {
+      "id": "bt-law-of-three",
+      "version": 1,
+      "source": "Brian Tracy, One-Day MBA audio program and business seminar recording, the Law of Three",
+      "programs": [
+        "One-Day MBA audio program",
+        "business seminar recording"
+      ]
+    },
+    {
+      "id": "bt-standing-closer",
+      "version": 1,
+      "source": "Brian Tracy, business seminar recording and One-Day MBA audio program",
+      "programs": [
+        "business seminar recording",
+        "One-Day MBA audio program"
+      ]
+    },
+    {
+      "id": "harv-jars-1",
+      "version": 1,
+      "source": "T. Harv Eker, Wealth Builder course, Intro to the Jars (Video 1)",
+      "programs": [
+        "Wealth Builder course"
+      ]
+    },
+    {
+      "id": "harv-jars-2",
+      "version": 1,
+      "source": "T. Harv Eker, Wealth Builder course, Financial Freedom Account (FFA) Jar",
+      "programs": [
+        "Wealth Builder course"
+      ]
+    },
+    {
+      "id": "harv-jars-3",
+      "version": 1,
+      "source": "T. Harv Eker, Wealth Builder course, Give Jar",
+      "programs": [
+        "Wealth Builder course"
+      ]
+    },
+    {
+      "id": "bt-frog-first",
+      "version": 1,
+      "source": "Brian Tracy, live talks (2024 to 2025); also the idea of his book Eat That Frog!",
+      "programs": [
+        "live talks (2024 to 2025)",
+        "his book Eat That Frog!"
+      ]
+    },
+    {
+      "id": "bt-plan-in-advance",
+      "version": 1,
+      "source": "Brian Tracy, live talks (2024 to 2025), plan every day in advance",
+      "programs": [
+        "live talks (2024 to 2025)"
+      ]
+    },
+    {
+      "id": "jc-rule-of-5",
+      "version": 1,
+      "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, the Rule of Five",
+      "programs": [
+        "Your Extraordinary Life Program"
+      ]
+    },
+    {
+      "id": "jc-weekly-review",
+      "version": 1,
+      "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 and Module 6 workbooks, Weekly Planning Power Hour",
+      "programs": [
+        "Your Extraordinary Life Program"
+      ]
+    }
+  ],
+  "next": "Frog of the Day for the day's hardest important task; the Ask List when the plan needs other people; Harv Eker Methods, Set up my Six Jars, when the jars were left out",
+  "deeper": "Your Extraordinary Life Program, the One-Day MBA audio program and the Wealth Builder jars series",
+  "money": false,
+  "ask": [
+    "wins",
+    "lessons",
+    "qualities",
+    "expression",
+    "ideal",
+    "purpose",
+    "areas",
+    "breakthrough",
+    "ten_goals",
+    "lead_goal",
+    "active_goals",
+    "obstacle",
+    "skills",
+    "people",
+    "steps",
+    "top_steps",
+    "next_action.do",
+    "next_action.by",
+    "next_action.done_when",
+    "if_then",
+    "jars_income.amount",
+    "jars_income.gross",
+    "jars_income.tax_pct?",
+    "best_hours",
+    "five_actions",
+    "rest_days",
+    "review_slot"
+  ],
+  "ask_event": [
+    "wins",
+    "qualities",
+    "expression",
+    "breakthrough",
+    "obstacle",
+    "next_action.do",
+    "next_action.by",
+    "next_action.done_when",
+    "if_then",
+    "best_hours",
+    "review_slot"
+  ],
+  "answers": {
+    "business": "Panadería La Espiga (inventada)",
+    "wins": [
+      "Abrí los domingos desde agosto y el pan dulce se acaba antes de las 11.",
+      "Contraté a Rosa para el mostrador en marzo.",
+      "Terminé de pagar el horno en noviembre."
+    ],
+    "lessons": [
+      "Cobrar los pedidos grandes por adelantado.",
+      "No aceptar pedidos para el mismo día.",
+      "Apuntar cada gasto la misma tarde."
+    ],
+    "qualities": "Soy constante y generosa.",
+    "expression": "Enseñando a mis dos ayudantes a hacer la masa madre sin prisa, y regalando el pan del día anterior a la parroquia.",
+    "ideal": "En mi barrio nadie se queda sin pan fresco, y los negocios chicos se compran entre ellos.",
+    "purpose": "Soy constante y generosa: enseño a mis ayudantes a hacer la masa madre sin prisa y regalo el pan del día anterior, para que en mi barrio nadie se quede sin pan fresco.",
+    "areas": {
+      "Financial": "Sacar $3,000 al mes para mi casa",
+      "Career and Business": "Surtir a tres cafeterías del barrio",
+      "Free Time": "Cerrar los lunes",
+      "Health": "Dormir siete horas",
+      "Relationships": "Comer con mi mamá los domingos"
+    },
+    "breakthrough": "Voy a vender 120 panes al día a tres cafeterías del barrio antes del 30 de junio de 2027.",
+    "ten_goals": [
+      "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027.",
+      "Saco $3,000 al mes para mi casa desde el 1 de marzo de 2027.",
+      "Cierro los lunes desde el 1 de febrero de 2027.",
+      "Duermo siete horas cada noche desde el 15 de enero de 2027.",
+      "Como con mi mamá cada domingo desde el 10 de enero de 2027."
+    ],
+    "lead_goal": "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027.",
+    "active_goals": [
+      "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027.",
+      "Cierro los lunes desde el 1 de febrero de 2027."
+    ],
+    "obstacle": "Me da pena ofrecer mi pan y que me digan que no.",
+    "skills": "Sacar el costo de cada pieza. Hacer una lista de precios de mayoreo.",
+    "people": "Rosa, para cubrir el mostrador. Mi sobrino, para la lista de precios.",
+    "steps": [
+      "Llevar una canasta de muestra a la cafetería Nogal",
+      "Sacar el costo de cada pieza",
+      "Hacer la lista de precios de mayoreo",
+      "Visitar otras dos cafeterías",
+      "Acordar los días de entrega"
+    ],
+    "top_steps": [
+      "Llevar una canasta de muestra a la cafetería Nogal",
+      "Hacer la lista de precios de mayoreo",
+      "Visitar otras dos cafeterías"
+    ],
+    "next_action": {
+      "do": "Llevar una canasta de muestra a la cafetería Nogal",
+      "by": "el martes 5 de enero, antes de las 10",
+      "done_when": "La dueña probó el pan y tengo su número de teléfono en mi libreta."
+    },
+    "if_then": "Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal.",
+    "best_hours": "De 5 a 7 de la mañana, mientras leuda la masa",
+    "five_actions": [
+      "Apartar doce piezas para la canasta",
+      "Pedirle a Rosa que cubra el martes",
+      "Anotar el costo de la harina",
+      "Buscar la dirección de otras dos cafeterías",
+      "Imprimir mi tarjeta"
+    ],
+    "rest_days": "Los lunes",
+    "review_slot": "El domingo a las 4 de la tarde, después de cerrar"
+  },
+  "assumed": [],
+  "unresolved": [],
+  "skipped": [
+    "areas.Personal Life",
+    "areas.Making a Difference",
+    "ten_goals.rest",
+    "jars_income"
+  ],
+  "saves": 26,
+  "safety": {
+    "reading": "clear",
+    "date": "2027-01-02",
+    "saves": 26
+  },
+  "draft_review": true,
+  "reviewed": true,
+  "protected_review": {
+    "date": "2027-01-02",
+    "lines": [
+      {
+        "where": "goal",
+        "words": "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "first_step",
+        "words": "Llevar una canasta de muestra a la cafetería Nogal",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "if_then",
+        "words": "Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "steps 1",
+        "words": "Llevar una canasta de muestra a la cafetería Nogal",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "steps 2",
+        "words": "Sacar el costo de cada pieza",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "steps 3",
+        "words": "Hacer la lista de precios de mayoreo",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "steps 4",
+        "words": "Visitar otras dos cafeterías",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "steps 5",
+        "words": "Acordar los días de entrega",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "business",
+        "words": "Panadería La Espiga (inventada)",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "wins",
+        "words": "Abrí los domingos desde agosto y el pan dulce se acaba antes de las 11. / Contraté a Rosa para el mostrador en marzo. / Terminé de pagar el horno en noviembre.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "lessons",
+        "words": "Cobrar los pedidos grandes por adelantado. / No aceptar pedidos para el mismo día. / Apuntar cada gasto la misma tarde.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "qualities",
+        "words": "Soy constante y generosa.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "expression",
+        "words": "Enseñando a mis dos ayudantes a hacer la masa madre sin prisa, y regalando el pan del día anterior a la parroquia.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "ideal",
+        "words": "En mi barrio nadie se queda sin pan fresco, y los negocios chicos se compran entre ellos.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "purpose",
+        "words": "Soy constante y generosa: enseño a mis ayudantes a hacer la masa madre sin prisa y regalo el pan del día anterior, para que en mi barrio nadie se quede sin pan fresco.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "areas",
+        "words": "Sacar $3,000 al mes para mi casa / Surtir a tres cafeterías del barrio / Cerrar los lunes / Dormir siete horas / Comer con mi mamá los domingos",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "breakthrough",
+        "words": "Voy a vender 120 panes al día a tres cafeterías del barrio antes del 30 de junio de 2027.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "ten_goals",
+        "words": "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027. / Saco $3,000 al mes para mi casa desde el 1 de marzo de 2027. / Cierro los lunes desde el 1 de febrero de 2027. / Duermo siete horas cada noche desde el 15 de enero de 2027. / Como con mi mamá cada domingo desde el 10 de enero de 2027.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "active_goals",
+        "words": "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027. / Cierro los lunes desde el 1 de febrero de 2027.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "obstacle",
+        "words": "Me da pena ofrecer mi pan y que me digan que no.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "skills",
+        "words": "Sacar el costo de cada pieza. Hacer una lista de precios de mayoreo.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "people",
+        "words": "Rosa, para cubrir el mostrador. Mi sobrino, para la lista de precios.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "top_steps",
+        "words": "Llevar una canasta de muestra a la cafetería Nogal / Hacer la lista de precios de mayoreo / Visitar otras dos cafeterías",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "done_when",
+        "words": "el martes 5 de enero, antes de las 10 / La dueña probó el pan y tengo su número de teléfono en mi libreta.",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "best_hours",
+        "words": "De 5 a 7 de la mañana, mientras leuda la masa",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "five_actions",
+        "words": "Apartar doce piezas para la canasta / Pedirle a Rosa que cubra el martes / Anotar el costo de la harina / Buscar la dirección de otras dos cafeterías / Imprimir mi tarjeta",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "rest_days",
+        "words": "Los lunes",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      },
+      {
+        "where": "review_slot",
+        "words": "El domingo a las 4 de la tarde, después de cerrar",
+        "answer": "no",
+        "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+      }
+    ]
+  },
+  "dates": {
+    "el martes 5 de enero, antes de las 10": "2027-01-05",
+    "Voy a vender 120 panes al día a tres cafeterías del barrio antes del 30 de junio de 2027.": "2027-06-30",
+    "Vendo 120 panes al día a tres cafeterías del barrio para el 30 de junio de 2027.": "2027-06-30",
+    "Saco $3,000 al mes para mi casa desde el 1 de marzo de 2027.": "2027-03-01",
+    "Cierro los lunes desde el 1 de febrero de 2027.": "2027-02-01",
+    "Duermo siete horas cada noche desde el 15 de enero de 2027.": "2027-01-15",
+    "Como con mi mamá cada domingo desde el 10 de enero de 2027.": "2027-01-10"
+  },
+  "if_then_page": "",
+  "draft_review_date": "2027-01-02"
+}

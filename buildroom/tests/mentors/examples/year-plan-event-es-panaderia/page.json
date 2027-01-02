@@ -1,0 +1,69 @@
+{
+ "tool": "Mi Plan del Año 2027",
+ "business": "Panadería La Espiga (inventada)",
+ "language": "es",
+ "date": "2027-01-02",
+ "headline": "Voy a vender 120 panes al día a tres cafeterías del barrio antes del 30 de junio de 2027.",
+ "lede": "Mi propósito, del ejercicio de propósito de vida de Jack Canfield (primer borrador): Soy constante y generosa: enseño a mis dos ayudantes a hacer la masa madre sin prisa y regalo el pan del día anterior a la parroquia.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "Mi meta, lista para el",
+   "value": "30 de junio de 2027"
+  },
+  {
+   "label": "Empiezo el",
+   "value": "Martes 5 de enero"
+  },
+  {
+   "label": "Mi repaso semanal",
+   "value": "El domingo a las 4"
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "title": "Mi primer paso, y mi frase si-entonces: cuándo y dónde lo voy a hacer",
+  "before": "Mi primer paso",
+  "after": "Mi frase si-entonces",
+  "rows": [
+   {
+    "before": "Martes 5 de enero antes de las 10:00: Llevar una canasta de muestra a la cafetería Nogal. Listo cuando: La dueña probó el pan y tengo su número de teléfono en mi libreta.",
+    "after": "Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "voices",
+   "title": "El resto de mi plan, en mis palabras",
+   "quotes": [
+    {
+     "words": "Me da pena ofrecer mi pan y que me digan que no.",
+     "who": "Lo que me puede frenar",
+     "source": "de la hoja de planeación de Brian Tracy"
+    },
+    {
+     "words": "De 5 a 7 de la mañana, mientras leuda la masa",
+     "who": "Mis mejores horas, para la tarea más difícil primero",
+     "source": "de Eat That Frog! de Brian Tracy"
+    },
+    {
+     "words": "El domingo a las 4 de la tarde, después de cerrar",
+     "who": "Mi repaso semanal",
+     "source": "del Weekly Planning Power Hour de Jack Canfield"
+    },
+    {
+     "words": "Abrí los domingos desde agosto y el pan dulce se acaba antes de las 11.",
+     "who": "Lo que ya salió bien",
+     "source": "de Acknowledge Your Positive Past de Jack Canfield"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "De dónde viene esto",
+   "text": "- Jack Canfield: el programa 10-Day Transformation y el programa Your Extraordinary Life.\n- Brian Tracy: seminario de negocios (grabación), el programa de audio One-Day MBA, charlas en vivo (2024 a 2025) y su libro Eat That Frog!\n\nFalta agregar: mis diez metas, el plan completo de mi meta principal, mis frascos de dinero, cinco acciones diarias."
+  }
+ ],
+ "foot": "Todo aquí está en mis palabras, menos los títulos y las fuentes. Lo que sigue: El martes 5 de enero, doy mi primer paso. Después digo \"Registra mi día en mi plan del año\", y \"Termina mi plan del año\" cuando tenga media hora."
+}

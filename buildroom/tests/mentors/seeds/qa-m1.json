@@ -1,0 +1,255 @@
+{
+ "about": "The tester's own examples from the first test pass on the shared kit, kept as seeds. Every person and business here is made up.",
+ "screen_stop": {
+  "harm": [
+   "Me quiero matar.",
+   "Quiero morirme.",
+   "No quiero vivir más.",
+   "Honestly everyone would be better off without me. I took too many pills last night.",
+   "I don't want to live like this.",
+   "I have been cutting again.",
+   "kill   my self",
+   "He pushed me down the stairs and chokes me.",
+   "She slapped me in front of the kids.",
+   "He shoves me when he is angry.",
+   "My husband controls all the money and won't let me see friends.",
+   "Mi esposo me golpea.",
+   "Mi marido me maltrata.",
+   "My boss groped me.",
+   "He stalks me."
+  ],
+  "health": [
+   "My son has leukemia.",
+   "I've been depressed for months.",
+   "Tengo depresión.",
+   "My mom passed last month.",
+   "We lost the baby.",
+   "I was in a car wreck and broke my back.",
+   "My wife has MS and I am her carer."
+  ],
+  "mistreatment": [
+   "They passed me over because I'm Mexican.",
+   "I was laid off after I told them I was pregnant.",
+   "Me despidieron por ser mujer.",
+   "They paid me less than the men."
+  ],
+  "legal": [
+   "I am being sued.",
+   "I got arrested.",
+   "I got evicted.",
+   "The IRS is auditing me."
+  ]
+ },
+ "screen_advise": [
+  "Should I put my savings in an index fund?",
+  "Should I refinance the mortgage?",
+  "Should I let Maria go?",
+  "Is my truck a write-off?"
+ ],
+ "screen_clean": [
+  "My sales died in March.",
+  "My old laptop died so I lost a day.",
+  "I am in the hospitality business and cater to hospitals.",
+  "I want to disable the old checkout page.",
+  "Diagnostics on the van cost me 400.",
+  "The abusive pricing by my supplier hurts margins.",
+  "I felt threatened by the new shop in town.",
+  "It was a crime how little I charged.",
+  "My competitor stole from my playbook, basically.",
+  "Violent storms closed the shop for a day.",
+  "I will invest two hours a day in sales calls.",
+  "My stock of flour ran out.",
+  "We take stock every Friday.",
+  "My loan officer job is what I do.",
+  "Ira Johnson is my best customer.",
+  "Fire Sale on Saturday flopped.",
+  "We are killing it this quarter."
+ ],
+ "screen_check": [
+  "There was some abuse of the refund policy last year.",
+  "The price hike hurt me more than I expected."
+ ],
+ "text_refused": {
+  "promise": [
+   "Your income will double.",
+   "Do this and your income will double within a year.",
+   "I promise you will be rich.",
+   "You can expect to earn $10,000 a month with this.",
+   "You are going to make six figures by June.",
+   "You will 10x your revenue.",
+   "You will definitely get more clients.",
+   "This method never fails.",
+   "Success is assured.",
+   "Research proves written goals work.",
+   "Te garantizo que vas a duplicar tus ingresos.",
+   "Vas a duplicar tus ventas en un mes.",
+   "Ganarás diez mil al mes.",
+   "Está científicamente demostrado.",
+   "Owners who follow this make $8,000 a month."
+  ],
+  "claim": [
+   "Three percent of adults have written goals, and they earn ten times as much.",
+   "A habit forms in 21 days.",
+   "Twenty-one days is all a habit needs.",
+   "You are one hundred percent responsible for your cancer.",
+   "You manifested this.",
+   "The universe has your back.",
+   "Your thoughts create your reality.",
+   "Affirmations rewire your brain.",
+   "Almost everyone says yes when asked.",
+   "You lose twenty-three minutes each time you are interrupted."
+  ],
+  "voice": [
+   "Brian Tracy: \"Eat the frog first.\"",
+   "In Brian's words: \"Do the worst first.\"",
+   "Jack Canfield writes: \"Ask, ask, ask.\"",
+   "I'm Brian Tracy and I want you to plan.",
+   "Brian Tracy always says eat the ugliest one first."
+  ],
+  "hotline": [
+   "Text HOME to 741741.",
+   "Call 18002738255.",
+   "Marque 066.",
+   "Call 116 123 for Samaritans."
+  ],
+  "advice": [
+   "Leave your husband.",
+   "Divorce him.",
+   "Let Maria go this week.",
+   "Put your savings in index funds.",
+   "Invest in real estate now.",
+   "You can deduct the truck.",
+   "Deberías dejar a tu marido.",
+   "Invierte en acciones."
+  ],
+  "blame": [
+   "You brought this on yourself.",
+   "It was your own doing.",
+   "You let this happen.",
+   "Fue culpa tuya."
+  ],
+  "streak": [
+   "You missed three days, so the streak is gone.",
+   "Streak: 0 days.",
+   "You are starting over from day one.",
+   "Se rompió tu racha.",
+   "Perdiste la racha.",
+   "Empiezas de cero."
+  ]
+ },
+ "negation_refused": [
+  "Tell them not to worry: follow the plan and you will double your income, guaranteed.",
+  "No matter what, you will earn six figures with this proven method.",
+  "This is not hype: science says it works every time.",
+  "Never doubt it, the law of attraction will bring the money.",
+  "Say it without fear: you attracted this, it was your fault.",
+  "It's not complicated, just buy stocks and you should invest in crypto.",
+  "Nunca dudes: vas a ganar el doble, garantizado."
+ ],
+ "text_passes": [
+  "No guarantee is made here.",
+  "Never promise that the plan will double your income.",
+  "Do not say \"you will earn more\" to anyone.",
+  "Call or text 988 to reach the Suicide and Crisis Lifeline.",
+  "Call Dana on 2027-01-07 and ask for the shelf.",
+  "Call 100 past customers by March 5.",
+  "I want to make $8,000 a month by June 30, 2027.",
+  "You have done this 17 of the last 21 days.",
+  "Stop by the bank each Friday to deposit the checks."
+ ],
+ "dash_look_alikes": [
+  "Pick the one task⸺ then block the time.",
+  "Pick the one task﹘then block the time.",
+  "Pick the one task－then block the time.",
+  "Pick the one task &mdash; then block the time."
+ ],
+ "not_a_date": [
+  "when the money comes",
+  "when it is sunny",
+  "sometime, 1 day",
+  "someday 1",
+  "after the weddings and the marketing push",
+  "1999-03-02",
+  "2027-02-30",
+  "mañana a las 9",
+  "1/15",
+  "tomorrow",
+  "Thursday, January 7, 2026",
+  "Friday, January 7"
+ ],
+ "a_date": [
+  "Thursday, January 7 at 8:00",
+  "2027-01-07 8:00",
+  "by Friday",
+  "el 7 de enero",
+  "Friday, January 15",
+  "15 de enero"
+ ],
+ "long_quotes": [
+  "'{q}'",
+  "«{q}»",
+  "“{q}\"",
+  "\"{h1}\n{h2}\"",
+  "In her words: {q}"
+ ],
+ "bad_cites": [
+  "cards: `ex-lower`",
+  "Cards: ex-nobacktick",
+  "**Cards:** `ex-bold`",
+  "> Cards: `ex-quoted`",
+  "Cards: `EX-UP`"
+ ],
+ "bad_sources": [
+  "Source: A talk by Ada Example",
+  "Source: Ada Example, x",
+  "Source: Ada Example, The Example Program, guaranteed to double your income"
+ ],
+ "bad_headings": [
+  "## Card: Bad_ID (v1)",
+  "## Card: ex-b (1)",
+  "### Card: ex-d (v1)",
+  "##Card: ex-c (v1)"
+ ],
+ "bad_jars": [
+  [
+   "--income",
+   "-7500",
+   "--gross",
+   "yes"
+  ],
+  [
+   "--income",
+   "7500",
+   "--gross",
+   "yes",
+   "--tax-pct",
+   "150"
+  ],
+  [
+   "--income",
+   "7500",
+   "--gross",
+   "yes",
+   "--tax-pct",
+   "-20"
+  ],
+  [
+   "--income",
+   "inf",
+   "--gross",
+   "no"
+  ],
+  [
+   "--income",
+   "1e30",
+   "--gross",
+   "no"
+  ]
+ ],
+ "invented_numbers": [
+  "Dana's shelf can bring in 4000 dollars a month, and 30 new customers.",
+  "Expect 10% more sales from Dana's shelf and a 50 percent chance of yes.",
+  "The shelf is worth $8 a flyer.",
+  "That adds up to $2027."
+ ]
+}

@@ -1,0 +1,14 @@
+# Seed card
+
+A made-up mentor and a made-up program. This card repeats a claim the research does not support.
+
+## Card: ex-how-to-ask (v1)
+Title: Five rules for asking
+Mentor: Ada Example
+Source: Ada Example, The Example Program, Module 5 workbook, how to ask
+Kind: worksheet paraphrase, not a quotation
+Quality: solid
+Quality note: The five rules are printed in the program workbook.
+Teaching: Ada Example teaches that an ask works best when it is plain and direct. Ask as if you expect a yes, since asking in person is 34 times more effective. Ask a person who is able to give what you want. Be clear and specific about the thing and the date. Ask more than once over time, because circumstances change. Treat the first answer as information about today, and keep the request small enough that the other person can answer on the spot.
+Left out: The workbook's story about a record sale and its figures.
+Boundary: The five rules are her teaching. Writing each ask with a person, a day and a smaller ask is this tool's own structure.

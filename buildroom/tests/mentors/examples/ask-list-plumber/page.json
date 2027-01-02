@@ -1,0 +1,105 @@
+{
+ "tool": "The Ask List",
+ "business": "Ruiz Family Plumbing (made up)",
+ "language": "en",
+ "date": "2027-01-04",
+ "headline": "Ask Dave at Harmon Supply to give my card to homeowners who ask the counter for a plumber",
+ "lede": "My next action, for Tuesday, January 5.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "Asks written",
+   "value": 3
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "before": "My next action",
+  "after": "My if-then line",
+  "rows": [
+   {
+    "before": "Tuesday, January 5: Ask Dave at Harmon Supply to give my card to homeowners who ask the counter for a plumber",
+    "after": "If it is Tuesday morning and I am at the counter at Harmon Supply, then I will ask Dave before I pay for my order."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "text",
+   "title": "What I want and have not asked for",
+   "text": "- A referral partner at Harmon Supply, so their counter sends me the homeowners who ask for a plumber\n- A written Google review from the Hendersons for the repipe we finished in November\n- A better rate on my commercial auto policy, which renews February 1"
+  },
+  {
+   "block": "table",
+   "title": "Each ask",
+   "columns": [
+    "Who",
+    "The ask",
+    "How",
+    "By",
+    "If it is a no"
+   ],
+   "rows": [
+    [
+     "Dave, the counter manager at Harmon Supply",
+     "Give my card to homeowners who ask the Harmon Supply counter for a plumber",
+     "In person, at the counter",
+     "Tuesday, January 5, 2027, in the morning",
+     "Leave a stack of my cards on the counter"
+    ],
+    [
+     "Mrs. Henderson",
+     "Write a few lines on Google about the repipe we finished in November",
+     "By phone, then I text the link",
+     "Friday, January 15, 2027",
+     "Let me use two sentences from her thank-you text on my website"
+    ],
+    [
+     "Lori, my insurance agent",
+     "Quote my commercial auto policy with two other carriers by January 22",
+     "By phone",
+     "Wednesday, January 6, 2027",
+     "Tell me the one change to the policy that would lower the rate"
+    ]
+   ]
+  },
+  {
+   "block": "copy",
+   "title": "The words",
+   "pieces": [
+    {
+     "kind": "plain",
+     "name": "Ask 1",
+     "body": "Dave, when a homeowner asks your counter for a plumber, would you give them my card? I will leave 50 cards and check back every Friday. If now is not a good time, just say so."
+    },
+    {
+     "kind": "plain",
+     "name": "Ask 2",
+     "body": "Mrs. Henderson, would you write a few lines on Google about the repipe we finished in November? It takes about five minutes, and I can text you the link today. If you would rather not, that is fine."
+    },
+    {
+     "kind": "plain",
+     "name": "Ask 3",
+     "body": "Lori, my commercial auto policy renews February 1. Would you quote it with two other carriers by January 22 and call me with the best rate? If that cannot be done this month, tell me and I will plan around it."
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "What a no costs",
+   "text": "Nothing. I do not have the referrals, the review or the better rate today either.\n\nMy guess before asking: Maybe 3 of 10.",
+   "note": "People usually guess too low for direct requests. That finding comes from studies of small favors, so it is no promise on a big ask."
+  },
+  {
+   "block": "text",
+   "title": "My next action",
+   "text": "**Tuesday, January 5:** Ask Dave at Harmon Supply to give my card to homeowners who ask the counter for a plumber\n\nDone when: I have asked Dave and written down his answer, yes or no\n\nWhat may get in the way: I will tell myself Dave looks busy, pay for my order and leave."
+  },
+  {
+   "block": "text",
+   "title": "Where this comes from",
+   "text": "- Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, Get clear on your asks\n- Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, how to ask\n- Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinary Life Program, Module 5 video\n- Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, rejection\n\nThe five parts of each ask, the guess out of 10 and the count are this tool's own structure. These are my words to use. Nothing was sent for me."
+  }
+ ],
+ "foot": "Everything here is in my own words except the headings and the sources. Next: Sales Conversations or Bring Them Back when the asks are to customers; otherwise the E + R = O Reframe. The idea is taught in full in Jack Canfield's Your Extraordinary Life Program."
+}

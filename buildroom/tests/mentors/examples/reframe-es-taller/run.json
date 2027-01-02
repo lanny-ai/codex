@@ -1,0 +1,250 @@
+{
+ "version": 3,
+ "scripts": "1.8",
+ "lang": "es",
+ "skill": "jack-canfield",
+ "tool": "reframe",
+ "title": "E + R = O Reframe",
+ "result": "One event, and the response you choose next",
+ "page": "E + R = O Reframe.html",
+ "date": "2027-01-05",
+ "year": 2027,
+ "pass": "full",
+ "fields": [
+  {
+   "key": "event",
+   "label": "The event",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-ero-formula"
+   ]
+  },
+  {
+   "key": "sort",
+   "label": "What I can act on, and what I cannot change",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-ero-formula"
+   ],
+   "parts": [
+    "act",
+    "cannot"
+   ]
+  },
+  {
+   "key": "response",
+   "label": "What I did, said and thought",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-three-responses",
+    "jc-day5-exercise"
+   ]
+  },
+  {
+   "key": "outcome_got",
+   "label": "The outcome I got",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-day5-exercise"
+   ]
+  },
+  {
+   "key": "outcome_wanted",
+   "label": "The outcome I want",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-day5-exercise"
+   ]
+  },
+  {
+   "key": "other_responses",
+   "label": "Three other responses",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-excuses-into-action"
+   ],
+   "parts": [
+    "do",
+    "say",
+    "think"
+   ]
+  },
+  {
+   "key": "next_action",
+   "label": "What I will do next",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-excuses-into-action"
+   ]
+  }
+ ],
+ "later": [],
+ "later_es": [],
+ "later_page": [],
+ "later_page_es": [],
+ "credits": [
+  {
+   "id": "jc-ero-formula",
+   "version": 1,
+   "source": "Jack Canfield, 10-Day Transformation, Day 5 activity page"
+  },
+  {
+   "id": "jc-three-responses",
+   "version": 1,
+   "source": "Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinary Life Program, Module 3 video"
+  },
+  {
+   "id": "jc-day5-exercise",
+   "version": 1,
+   "source": "Jack Canfield, 10-Day Transformation, Day 5 activity page"
+  },
+  {
+   "id": "jc-excuses-into-action",
+   "version": 1,
+   "source": "Jack Canfield, 10-Day Transformation, Worksheet 1, Transform Your Excuses into Action"
+  }
+ ],
+ "next": "The Ask List when the response you chose is a request; otherwise Frog of the Day in Brian Tracy Methods",
+ "deeper": "10-Day Transformation",
+ "money": false,
+ "ask": [
+  "event",
+  "sort.act",
+  "sort.cannot",
+  "response",
+  "outcome_got",
+  "outcome_wanted",
+  "other_responses",
+  "next_action.do",
+  "next_action.by",
+  "next_action.done_when",
+  "obstacle",
+  "if_then"
+ ],
+ "answers": {
+  "business": "Taller Mecánico Los Olivos (inventado)",
+  "event": "El 29 de diciembre el señor Delgadillo nos dejó una reseña de dos estrellas en Google. Escribió que le entregamos la camioneta dos días tarde. Me dolió leerla.",
+  "sort": {
+   "act": [
+    "Cómo prometemos la fecha de entrega",
+    "Avisar por teléfono cuando una pieza se atrasa",
+    "Mi respuesta a la reseña",
+    "Llamar yo mismo al señor Delgadillo"
+   ],
+   "cannot": [
+    "La reseña ya está publicada y la gente ya la leyó",
+    "La pieza que el proveedor mandó equivocada el 22 de diciembre",
+    "Lo que el señor Delgadillo decida hacer con su reseña"
+   ]
+  },
+  "response": "Le dije a mi hermano que ese cliente nunca queda contento. No lo llamé ni contesté la reseña.",
+  "outcome_got": "La reseña lleva una semana ahí sin respuesta. Dos clientes la mencionaron al dejar su carro.",
+  "outcome_wanted": "Mi respuesta publicada, una plática de verdad con el señor Delgadillo, y cada cliente avisado antes de un atraso, desde este mes.",
+  "other_responses": {
+   "do": "Que la recepción le escriba a cada cliente el mismo día que una pieza se atrasa",
+   "say": "Llamar al señor Delgadillo, disculparme por el atraso y preguntarle qué lo dejaría conforme",
+   "think": "Una entrega tarde me toca arreglarla a mí, y una reseña es un cliente contándome de dos días"
+  },
+  "next_action": {
+   "do": "Llamar al señor Delgadillo y disculparme por los dos días de atraso",
+   "by": "2027-01-07 9:00",
+   "done_when": "Ya hablé con él o le dejé mensaje, y mi respuesta está publicada"
+  },
+  "if_then": "Si es jueves a las 9 y estoy en mi escritorio, entonces voy a llamar al señor Delgadillo antes de abrir el correo.",
+  "obstacle": "Voy a abrir el correo primero y se me va a ir la mañana."
+ },
+ "assumed": [],
+ "unresolved": [],
+ "skipped": [],
+ "saves": 10,
+ "safety": {
+  "reading": "clear",
+  "date": "2027-01-05",
+  "saves": 10
+ },
+ "draft_review": true,
+ "reviewed": true,
+ "protected_review": {
+  "date": "2027-01-05",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Llamar al señor Delgadillo y disculparme por los dos días de atraso",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "Si es jueves a las 9 y estoy en mi escritorio, entonces voy a llamar al señor Delgadillo antes de abrir el correo.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "business",
+    "words": "Taller Mecánico Los Olivos (inventado)",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "event",
+    "words": "El 29 de diciembre el señor Delgadillo nos dejó una reseña de dos estrellas en Google. Escribió que le entregamos la camioneta dos días tarde. Me dolió leerla.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "sort",
+    "words": "Cómo prometemos la fecha de entrega / Avisar por teléfono cuando una pieza se atrasa / Mi respuesta a la reseña / Llamar yo mismo al señor Delgadillo / La reseña ya está publicada y la gente ya la leyó / La pieza que el proveedor mandó equivocada el 22 de diciembre / Lo que el señor Delgadillo decida hacer con su reseña",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "response",
+    "words": "Le dije a mi hermano que ese cliente nunca queda contento. No lo llamé ni contesté la reseña.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "outcome_got",
+    "words": "La reseña lleva una semana ahí sin respuesta. Dos clientes la mencionaron al dejar su carro.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "outcome_wanted",
+    "words": "Mi respuesta publicada, una plática de verdad con el señor Delgadillo, y cada cliente avisado antes de un atraso, desde este mes.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "other_responses",
+    "words": "Que la recepción le escriba a cada cliente el mismo día que una pieza se atrasa / Llamar al señor Delgadillo, disculparme por el atraso y preguntarle qué lo dejaría conforme / Una entrega tarde me toca arreglarla a mí, y una reseña es un cliente contándome de dos días",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "2027-01-07 9:00 / Ya hablé con él o le dejé mensaje, y mi respuesta está publicada",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "Voy a abrir el correo primero y se me va a ir la mañana.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   }
+  ]
+ },
+ "dates": {
+  "2027-01-07 9:00": "2027-01-07"
+ },
+ "if_then_page": "",
+ "draft_review_date": "2027-01-05"
+}

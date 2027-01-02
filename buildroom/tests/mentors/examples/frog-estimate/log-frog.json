@@ -1,0 +1,31 @@
+{
+ "version": 1,
+ "practice": "frog",
+ "start": "2027-01-04",
+ "rest": [
+  "sat",
+  "sun"
+ ],
+ "entries": {
+  "2027-01-04": {
+   "note": "Finished the Pruitt bathroom bid before the crew called.",
+   "next": "Walk the Maple Street deck with the framer",
+   "status": "done",
+   "sealed": "6208e44f229faca50590bf35",
+   "judged": "it is an ordinary business step the owner does, not a decision on a protected matter"
+  },
+  "2027-01-05": {
+   "status": "not done",
+   "filled": true,
+   "sealed": "fb99a320eaf60cc73979ae77"
+  },
+  "2027-01-06": {
+   "note": "Walked the deck and wrote the punch list.",
+   "next": "The estimate for Mrs. Alvarez's kitchen",
+   "status": "done",
+   "sealed": "38076dc24d0915435196337b",
+   "judged": "it is an ordinary business step the owner does, not a decision on a protected matter"
+  }
+ },
+ "asks": {}
+}
