@@ -1,11 +1,33 @@
 {
-  "about": "The upgrade a buyer is offered once, right after paying for one of the offers in 'after'. Shown only when BUILDROOM_UPGRADE=on. The page is upgrade.html beside this file; its price wording must match 'cents'. This file and upgrade.html are copied into the Studio build as they are (see 'verbatim' in brand/studio.json), because they name the upgraded program on purpose.",
-  "name": "Build Room OS, 12 months (upgrade from AI Momentum Studio)",
-  "cents": 199700,
-  "currency": "usd",
-  "after": ["studio_trial"],
-  "offer_sku": "buildroom_year_upgrade",
+  "about": "What a buyer is offered once, in this order, right after paying for 5 Minutes to Freedom and before their welcome page. upsells.py explains how an offer is switched on and what it needs. 'after' holds the dashboard labels on the two payment links that count; older, cheaper links carry other labels or none, so their buyers go straight to the welcome page. 'cents' is the price on the page; the price id in the host setting must match it in Stripe. null means not decided: the offer stays off. Copied into the Studio build as it is (see 'verbatim' in brand/studio.json), because it names the other programs on purpose.",
+  "after": ["tag_studio_yearly", "tag_studio_monthly"],
   "hours": 72,
-  "end_trial": true,
-  "price_rise_until": "2027-01-01T00:00:00-08:00"
+  "offers": [
+    {
+      "id": "build_room",
+      "name": "The Build Room, yearly (upgrade from 5 Minutes to Freedom)",
+      "switch": "UPGRADE_BUILD_ROOM",
+      "offer_sku": "build_room_year",
+      "dashboard": "tag_build_room_yearly",
+      "plans": {"one": {"cents": 199700, "price_setting": "UPGRADE_PRICE_BUILD_ROOM"}},
+      "words": "upgrade-first.md",
+      "video": "upgrade",
+      "length": ""
+    },
+    {
+      "id": "platinum",
+      "name": "Platinum, yearly (upgrade from 5 Minutes to Freedom)",
+      "switch": "UPGRADE_PLATINUM",
+      "offer_sku": "platinum_year",
+      "dashboard": "tag_platinum_yearly",
+      "needs": "build_room",
+      "plans": {
+        "with": {"cents": null, "price_setting": "UPGRADE_PRICE_PLATINUM_WITH"},
+        "without": {"cents": null, "price_setting": "UPGRADE_PRICE_PLATINUM_WITHOUT"}
+      },
+      "words": "upgrade-platinum.md",
+      "video": "platinum",
+      "length": ""
+    }
+  ]
 }

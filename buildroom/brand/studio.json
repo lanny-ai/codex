@@ -1053,12 +1053,32 @@
     "why": "Payment to access is for Studio only. The owner does not want it in Build Room, where access is given by hand. Everything it needs lives in this folder: the payments module as a file, and its changes to the connector, the sign-up pages, the image and the connector tests as one patch. Build Room's own files do not contain any of it.",
     "verbatim": [
       {
+        "path": "buildroom/tests/connector/upsell_tests.py",
+        "why": "The checks for those offers. They read the page's own words, which name the other programs."
+      },
+      {
+        "path": "buildroom/tests/connector/fake_stripe.py",
+        "why": "The stand-in for Stripe those checks use. Stripe's own words, none of ours."
+      },
+      {
+        "path": "buildroom/connector/upsells.py",
+        "why": "The offers a buyer sees once, between paying and their welcome page. It names the other programs and Stripe's own words on purpose, and nothing in it is shown to a Studio customer except through the page below."
+      },
+      {
         "path": "buildroom/connector/upgrade.html",
-        "why": "The one-time upgrade page a trial buyer sees before their welcome page. It sells the upgrade to Build Room OS by name, with its live support, at the owner's request (2026-12-19), so the renames and the live-program rules must not touch it."
+        "why": "The page those offers are shown on. It sells the Build Room and Platinum by name, with their live calls, at the owner's request (2027-01-01), so the renames and the live-program rules must not touch it."
       },
       {
         "path": "buildroom/connector/upgrade.json",
-        "why": "The upgrade's name, price and which purchases it follows. The name is what the buyer sees on their card statement and receipt, so it must say Build Room OS."
+        "why": "Each offer's name, price and which purchases it follows. The name is what the buyer sees on their receipt, so it must say the Build Room."
+      },
+      {
+        "path": "buildroom/connector/upgrade-first.md",
+        "why": "The Build Room page's words, approved by the owner on 2027-01-01. They must reach the page exactly as they are."
+      },
+      {
+        "path": "buildroom/connector/upgrade-platinum.md",
+        "why": "The Platinum page's words, for the same reason."
       }
     ]
   }
