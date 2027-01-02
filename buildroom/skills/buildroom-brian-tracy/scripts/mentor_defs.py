@@ -40,6 +40,13 @@ TOOLS = [
      "next": "Frog of the Day for the first step out; SOP Creator or Hiring Kit for a hand off; Cash Check for an expense",
      "deeper": "One-Day MBA audio program"},
 ]
+# A row's label in Spanish. A Spanish page prints an answer its layout has no place for under its own question, so every label here has one (the rest are in mentor_more.py).
+ES = {
+    "Everything on my plate today": "Todo lo que tengo pendiente hoy", "The sort, A to E": "El orden, de la A a la E", "The one task": "La tarea que va primero",
+    "The time block": "El bloque de tiempo", "How I will know it is done": "C\u00f3mo sabr\u00e9 que est\u00e1 hecha", "What I am in right now": "Lo que tengo en marcha ahora",
+    "Would I start this again today": "Si hoy la volver\u00eda a empezar", "My decision": "Mi decisi\u00f3n", "What staying costs": "Lo que cuesta seguir",
+    "The first step out": "El primer paso para salir", "The one action that comes first": "La acci\u00f3n que va primero",
+}
 # card id: (version, the card's Source line, printed word for word as the credit)
 CREDITS = {
     "bt-plan-in-advance": (1, "Brian Tracy, live talks (2024 to 2025), plan every day in advance"),

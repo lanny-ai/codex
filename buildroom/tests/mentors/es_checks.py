@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks for the second release review (builds/mentor-sessions/RELEASE-DECISION-2.md). Called by qa10_checks.py.
+"""Checks for the second and the third release review (builds/mentor-sessions/RELEASE-DECISION-2.md and RELEASE-DECISION-3.md). Called by qa10_checks.py.
 
 The review found that three tools could not finish in Spanish: the page printed its source lines in Spanish and the credit
 check wanted them in English. No test had driven a Spanish run of those tools to a page. So this file drives every kind of
@@ -231,7 +231,7 @@ def long_goal_pages(run, write, tmp):
     return out
 
 
-def checks(check, run, labels, write, tmp):
+def checks(check, run, labels, write, tmp, three=None):
     tmp = Path(tmp) / "es"
     harv = {t["id"]: t for t in defs_of("harv-eker").TOOLS}
     made, laid, failed, stood, gate = {}, {}, {}, [], threading.Semaphore(6)
@@ -321,6 +321,55 @@ def checks(check, run, labels, write, tmp):
     check("R2-8: the first figure of the Six Jars page is labeled a typical month when the owner's own words call the month typical or normal, and 'My monthly income' when they do not",
           label == {"harv-jars-bakery": "My monthly income", "harv-jars-es-jardineria": "Un mes t\u00edpico"} and "normal" in load(EX / "harv-jars-es-jardineria" / "run.json")["answers"]["monthly_take_home"]["amount"]
           and mm.tool_page(usual, defs_of("harv-eker"))["figures"][0]["label"] == "A typical month", label)
+
+    # ---- the third release review (RELEASE-DECISION-3.md): four small defects
+    every = {s_: defs_of(s_) for s_ in SKILLS}
+    words = {s_: dict(mm.ES, **(getattr(d, "ES", None) or {})) for s_, d in every.items()}
+    rows = [(s_, t["id"], f) for s_, d in every.items() for t in d.TOOLS for f in t["fields"]]
+    bare = ["{} {}: {}".format(s_, t, f["label"]) for s_, t, f in rows if not re.search(r"[a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1]", str(f.get("es") or words[s_].get(f["label"]) or ""))
+            or (f.get("es") or words[s_][f["label"]]) == f["label"] or re.search("[\u2013\u2014]", f.get("es") or words[s_][f["label"]])]
+    english = {f["label"] for s_, _, f in rows if words[s_].get(f["label"], f.get("es")) != f["label"]}
+    stray = {"{} ({})".format(title, lang): [b["title"] for b in pg["sections"] if b["title"] in english] for (title, lang), pg in laid.items() if lang == "es" and pg and any(b["title"] in english for b in pg["sections"])}
+    audit = load(EX / "audit-es-floreria" / "run.json")["answers"]
+    kept = next((r_["item"] for r_ in audit["decisions"] if r_["decision"] == "renegotiate"), "")
+    sec = [b["text"] for b in load(EX / "audit-es-floreria" / "page.json")["sections"] if b["title"] == "Ad\u00f3nde va lo liberado"]
+    check("R3-1: every row of the four tools ({} rows) has its label in Spanish, so a Spanish page that prints an answer under its own question prints no English heading; none is printed on the {} Spanish pages made above; "
+          "and the Spanish Audit example has a renegotiated item whose freed time is printed under the Spanish heading, beside the item's name".format(len(rows), sum(lang == "es" for _, lang in laid)),
+          len(rows) >= 90 and not bare and not stray and kept and any(kept == r_["item"] for r_ in audit["freed"]) and len(sec) == 1 and "**{}.**".format(kept) in sec[0], (bare[:6], stray, sec))
+    heads = {}
+    for name in ("audit-studio", "audit-es-floreria"):
+        r = load(EX / name / "run.json")
+        later = r["answers"]["first_step"][1]  # the owner picks the second first step, which is not the earliest
+        r["answers"]["next_action"] = dict(r["answers"]["next_action"], do=later["step"], by=later["by"])
+        pg = mm.tool_page(r, every["brian-tracy"])
+        heads[name] = (pg["headline"], pg["lede"], load(EX / name / "page.json")["headline"])
+    check("R3-2: the Audit headline names the day of the action the owner chose to come first, not the earliest first step, so the headline and the line under it name one day",
+          "is for Wednesday, January 13." in heads["audit-studio"][0] and heads["audit-studio"][1].startswith("Wednesday, January 13:") and "Monday, January 11" in heads["audit-studio"][2]
+          and "es el mi\u00e9rcoles 13 de enero." in heads["audit-es-floreria"][0] and heads["audit-es-floreria"][1].startswith("Mi\u00e9rcoles 13 de enero:") and "lunes 11 de enero" in heads["audit-es-floreria"][2], heads)
+    sort = {lang: next((b for b in (laid.get(("E + R = O Reframe", lang)) or {}).get("sections", []) if b.get("block") == "table" and len(b["columns"]) == 2 and b["columns"][1] in ("I cannot change", mm.ES["I cannot change"])), None) for lang in ("en", "es")}
+    html = {lang: made[("E + R = O Reframe", lang)][1].read_text(encoding="utf-8") if made[("E + R = O Reframe", lang)][1] else "" for lang in ("en", "es")}
+    check("R3-3: on a phone the Reframe's sort is set as two lists, each under its own label, by the mentor tools' own style: the style is for screens up to 700 wide only (print is untouched), it finds the table by its "
+          "second label in English or Spanish, both made pages carry it, and each page's table has that label",
+          all(sort.values()) and mg.SORT_CSS.startswith("@media screen and (max-width:700px){") and mg.SORT_CSS.count("@media") == 1 and "print" not in mg.SORT_CSS
+          and 'td[data-l="I cannot change"]' in mg.SORT and 'td[data-l="{}"]'.format(mm.ES["I cannot change"]) in mg.SORT and all(mg.SORT_CSS in h and 'data-l="{}"'.format(sort[lang]["columns"][1]) in h for lang, h in html.items()),
+          {k: v and v["columns"] for k, v in sort.items()})
+    if three:
+        names = load(HERE / "fixtures" / "finder.json")["names13"]
+        nexts = [(s_, t["id"], n_) for s_, d in every.items() if s_ != "year-plan" for t in d.TOOLS for n_ in (t["next"], words[s_].get(t["next"], ""))]  # a year plan's own Next line names no tool
+        left = {}
+        for s_, t, n_ in nexts:
+            rest = n_
+            for _, name in sorted(names, key=lambda x: -len(x[1])):
+                rest = rest.replace(name, " ")
+            if not n_ or rest == n_ or set(re.findall(r"\b[A-Z\u00c1\u00c9\u00cd\u00d3\u00da]\w*", rest)) - {"The"}:
+                left["{} {}".format(s_, t)] = rest
+        unused = [name for _, name in names if not any(name in n_ for _, _, n_ in nexts)]
+        first = {name: three(name) for _, name in names}
+        wrong = {name: first[name] for tool, name in names if set(first[name]) != {tool}}
+        check("R3-4: every tool or lesson name a page prints after Next (Lo que sigue), in English and in Spanish ({} names in the {} next lines of the Brian Tracy, Jack Canfield and Harv Eker tools), finds its own tool first in the "
+              "connector's finder and on the guide page in both languages; the Spanish Audit has one name on the card and on its pages".format(len(names), len(nexts)),
+              len(names) >= 31 and len(nexts) == 32 and not left and not unused and not wrong and mm.ES["Zero-Based Audit"] == "Auditor\u00eda base cero"
+              and "Auditor\u00eda base cero" in (ROOT / "connector" / "guide.html").read_text(encoding="utf-8") and "desde cero cuando" not in json.dumps(mm.ES, ensure_ascii=False), (left, unused, wrong))
     return made
 
 

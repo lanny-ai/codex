@@ -32,6 +32,11 @@ TOOLS = [
      "next": "Sales Conversations or Bring Them Back when the asks are to customers; otherwise the E + R = O Reframe",
      "deeper": "Your Extraordinary Life Program"},
 ]
+# A row's label in Spanish. A Spanish page prints an answer its layout has no place for under its own question, so every label here has one (the rest are in mentor_more.py).
+ES = {
+    "What I did, said and thought": "Lo que hice, dije y pens\u00e9", "What I will do next": "Lo que voy a hacer ahora", "Who can say yes": "Qui\u00e9n puede decir que s\u00ed",
+    "Each ask, written out": "Cada petici\u00f3n, por escrito", "My guess, out of 10": "Mi c\u00e1lculo, sobre 10", "The plan for each ask": "El plan de cada petici\u00f3n",
+}
 # card id: (version, the card's Source line, printed word for word as the credit)
 CREDITS = {
     "jc-ero-formula": (1, "Jack Canfield, 10-Day Transformation, Day 5 activity page"),

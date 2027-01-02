@@ -1,9 +1,9 @@
 {
- "tool": "Auditoría desde cero",
+ "tool": "Auditoría base cero",
  "business": "Florería Jacaranda (inventada)",
  "language": "es",
  "date": "2027-01-06",
- "headline": "Dos cosas que no volvería a empezar hoy. Mi primer paso para salir es el lunes 11 de enero.",
+ "headline": "Tres cosas que no volvería a empezar hoy. Mi primer paso para salir es el lunes 11 de enero.",
  "lede": "Lunes 11 de enero: Escribirle a Paola, de la revista, para cancelar antes del número de primavera",
  "tone": "calm",
  "figures": [
@@ -12,12 +12,8 @@
    "value": 5
   },
   {
-   "label": "Volvería a empezar",
-   "value": 1
-  },
-  {
    "label": "No volvería",
-   "value": 2
+   "value": 3
   },
   {
    "label": "No lo sé",
@@ -35,7 +31,7 @@
    },
    {
     "before": "El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa",
-    "after": "Sí. La volvería a empezar."
+    "after": "El contrato con Refrigeración Ochoa se queda, pero no a ese precio. Voy a pedir otro trato."
    },
    {
     "before": "El anuncio en la revista de bodas de la región",
@@ -59,6 +55,11 @@
   },
   {
    "block": "text",
+   "title": "Adónde va lo liberado",
+   "text": "- **El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa.** Lo que baje la cuota se va al fondo para la camioneta de reparto"
+  },
+  {
+   "block": "text",
    "title": "A prueba",
    "text": "**El taller de arreglos de los jueves en la noche.** No estoy lista para cerrar el taller de los jueves, así que le doy una temporada más para llenarse.\n\n- Resultado mínimo: 8 alumnas pagadas por semana\n- Para el: 30 de marzo de 2027\n- Si no se logra: Cierro el taller de los jueves y uso esa noche para los pedidos de eventos"
   },
@@ -75,6 +76,11 @@
      "do": "Pedirle a Mensajería Colibrí un precio por la ruta de los sábados",
      "why": "4 horas cada sábado, en la camioneta",
      "by": "miércoles 13 de enero"
+    },
+    {
+     "do": "Llamar a Refrigeración Ochoa para pedir el plan de una visita al mes",
+     "why": "$190 al mes por dos visitas, y solo he necesitado una",
+     "by": "viernes 15 de enero"
     }
    ]
   },

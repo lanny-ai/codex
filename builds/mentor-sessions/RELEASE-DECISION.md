@@ -28,7 +28,7 @@ I followed each tool's `SKILL.md` and method file as the chat guide would, ran t
 | Harv Eker, Prepare a negotiation | Sunrise Taqueria | Two sheets |
 | Guide page | none | 20 plain phrases typed into the search, four cards opened, English and Spanish |
 
-Every page and the guide page were opened in headless Chromium at 1280 and 375 wide and printed to Letter. Screenshots are in `/tmp/claude-0/s/948276015369/scratchpad/judge/shots/`.
+Every page and the guide page were opened in headless Chromium at 1280 and 375 wide and printed to Letter. Screenshots are in the session scratch folder, under `judge/shots/`.
 
 Not done: I did not run the test suites or `build-skills.sh` (told not to). I did not run a live chat model. Where a Definition of Done item depends on those, I say so.
 
@@ -171,14 +171,14 @@ Outside this work, and still a release risk for the weekend: the connector's beh
 
 ## Screenshots
 
-All under `/tmp/claude-0/s/948276015369/scratchpad/judge/shots/`.
+All under the session scratch folder, under `judge/shots/`.
 
 Most impressive:
-- `/tmp/claude-0/s/948276015369/scratchpad/judge/shots/es-event-plan-1280.png` (Spanish short plan, desktop)
-- `/tmp/claude-0/s/948276015369/scratchpad/judge/shots/es-event-plan-375.png` (the same on a phone)
-- `/tmp/claude-0/s/948276015369/scratchpad/judge/shots/harv-negotiation-1280.png` (negotiation prep sheet)
+- `es-event-plan-1280.png` (Spanish short plan, desktop)
+- `es-event-plan-375.png` (the same on a phone)
+- `harv-negotiation-1280.png` (negotiation prep sheet)
 
 Least impressive:
-- `/tmp/claude-0/s/948276015369/scratchpad/judge/shots/pdfsheet-full-plan.png` (full plan as printed on Letter, two sheets)
-- `/tmp/claude-0/s/948276015369/scratchpad/judge/shots/pdfsheet-es-frog.png` (short plan and Frog as printed)
-- `/tmp/claude-0/s/948276015369/scratchpad/judge/shots/guide-card-my-1280-en.png` (search "event mode", copy button says "Plan my year")
+- `pdfsheet-full-plan.png` (full plan as printed on Letter, two sheets)
+- `pdfsheet-es-frog.png` (short plan and Frog as printed)
+- `guide-card-my-1280-en.png` (search "event mode", copy button says "Plan my year")

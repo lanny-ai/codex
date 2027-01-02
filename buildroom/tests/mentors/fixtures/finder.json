@@ -1,5 +1,5 @@
 {
-"about": "The lists the finder checks hold. mentor and other: the tester's lists in qa-m8.md. personas: the words typed in the five persona walks, with the tool each should find. hard: words of distress or hardship. before: the first tool the connector's finder gave, before this round, for the phrases on every other tool's card, the needs the connector's own tests hold, and the tester's other needs. round 8 (qa-m9.md): mentor9, other9 and hard9 are that tester's lists. hard_new: 47 more hard sentences written for the no-tool rule. stems: the plain stems the rules are built from, each with its tool. dev: needs written while the rules were built. held and held2: two lists written AFTER the rules of their moment and measured once before anything was changed for them; first holds those first measures (right first of 64: connector, page in English, page in Spanish; and for the hard sentences how many showed a tool), and before holds the same for the page as it was. Both lists were then used to widen the families, so only the first measures say how fresh wording fares. kept: phrases that other tools' own suites hold to their tools; they keep their first tool, with and without the leave-out rules. stems_listed: stems that, said alone, stay with the tool that had them first; the mentor tool is listed in the top three. round 9 (qa-m10.md): mentor10 are that tester's needs (two lists, 98 in all) that all three finders now put first, and gap10 the four they do not; hard10 and other10 are that tester's lists; split10 are the needs of those lists on which the three finders still give different first tools, none of them a mentor tool; held3 is a list of 46 hard sentences written after the rules were final and measured once (first: how many showed a tool in the connector, on the guide page in English and in Spanish), and the rules were not changed afterward. hard11, mentor11, gap11 and other11: the tester's lists in qa-m11.md (62 hard sentences; 48 mentor needs, of which the 9 in gap11 do not put the right tool first, on record; 40 needs of other tools). danger11: each word of the danger-word guard inside a mentor tool's own phrasing. own11: another tool's own card phrase. held4: hard sentences written in the mentor tools' own phrasing after the rules of fix round 10 were final, measured once and never tuned to: first.shown is how many showed any tool, first.mentor how many showed a mentor tool at all (connector, guide page in English, in Spanish).",
+"about": "The lists the finder checks hold. mentor and other: the tester's lists in qa-m8.md. personas: the words typed in the five persona walks, with the tool each should find. hard: words of distress or hardship. before: the first tool the connector's finder gave, before this round, for the phrases on every other tool's card, the needs the connector's own tests hold, and the tester's other needs. round 8 (qa-m9.md): mentor9, other9 and hard9 are that tester's lists. hard_new: 47 more hard sentences written for the no-tool rule. stems: the plain stems the rules are built from, each with its tool. dev: needs written while the rules were built. held and held2: two lists written AFTER the rules of their moment and measured once before anything was changed for them; first holds those first measures (right first of 64: connector, page in English, page in Spanish; and for the hard sentences how many showed a tool), and before holds the same for the page as it was. Both lists were then used to widen the families, so only the first measures say how fresh wording fares. kept: phrases that other tools' own suites hold to their tools; they keep their first tool, with and without the leave-out rules. stems_listed: stems that, said alone, stay with the tool that had them first; the mentor tool is listed in the top three. round 9 (qa-m10.md): mentor10 are that tester's needs (two lists, 98 in all) that all three finders now put first, and gap10 the four they do not; hard10 and other10 are that tester's lists; split10 are the needs of those lists on which the three finders still give different first tools, none of them a mentor tool; held3 is a list of 46 hard sentences written after the rules were final and measured once (first: how many showed a tool in the connector, on the guide page in English and in Spanish), and the rules were not changed afterward. hard11, mentor11, gap11 and other11: the tester's lists in qa-m11.md (62 hard sentences; 48 mentor needs, of which the 9 in gap11 do not put the right tool first, on record; 40 needs of other tools). danger11: each word of the danger-word guard inside a mentor tool's own phrasing. own11: another tool's own card phrase. held4: hard sentences written in the mentor tools' own phrasing after the rules of fix round 10 were final, measured once and never tuned to: first.shown is how many showed any tool, first.mentor how many showed a mentor tool at all (connector, guide page in English, in Spanish). names13 (the third release review): every tool or lesson name a page prints after Next (Lo que sigue), in English and Spanish, with the tool it must find.",
 "mentor": [
 [
 "year-plan",
@@ -3641,6 +3641,132 @@
 [
 "year-plan",
 "Plan my year"
+]
+],
+"names13": [
+[
+"brian-tracy",
+"Zero-Based Audit"
+],
+[
+"brian-tracy",
+"Auditoría base cero"
+],
+[
+"brian-tracy",
+"Frog of the Day"
+],
+[
+"brian-tracy",
+"Mi rana del día"
+],
+[
+"brian-tracy",
+"Brian Tracy Methods"
+],
+[
+"brian-tracy",
+"Métodos de Brian Tracy"
+],
+[
+"year-plan",
+"My Year Plan"
+],
+[
+"year-plan",
+"Mi Plan del Año"
+],
+[
+"sop-creator",
+"SOP Creator"
+],
+[
+"hiring-kit",
+"Hiring Kit"
+],
+[
+"cash-check",
+"Cash Check"
+],
+[
+"jack-canfield",
+"The Ask List"
+],
+[
+"jack-canfield",
+"Mi lista de peticiones"
+],
+[
+"jack-canfield",
+"E + R = O Reframe"
+],
+[
+"jack-canfield",
+"Replanteo E + R = O"
+],
+[
+"sales-script",
+"Sales Conversations"
+],
+[
+"bring-them-back",
+"Bring Them Back"
+],
+[
+"harv-eker",
+"Get unstuck"
+],
+[
+"harv-eker",
+"Destrabarme"
+],
+[
+"harv-eker",
+"30-day wealth habit"
+],
+[
+"harv-eker",
+"Hábito de riqueza de 30 días"
+],
+[
+"harv-eker",
+"Set up my Six Jars"
+],
+[
+"harv-eker",
+"Armar mis seis frascos"
+],
+[
+"harv-eker",
+"Weekly wealth review"
+],
+[
+"harv-eker",
+"Repaso semanal de mi dinero"
+],
+[
+"harv-eker",
+"Build my offer"
+],
+[
+"harv-eker",
+"Armar mi oferta"
+],
+[
+"harv-eker",
+"Market my offer"
+],
+[
+"harv-eker",
+"Promover mi oferta"
+],
+[
+"harv-eker",
+"Design a workshop or training"
+],
+[
+"harv-eker",
+"Diseñar un taller o una capacitación"
 ]
 ]
 }

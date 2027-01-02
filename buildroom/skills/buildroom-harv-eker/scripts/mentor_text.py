@@ -33,7 +33,7 @@ import argparse, datetime, json, os, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 # Every mentor script carries this same version.
-VERSION = "1.7"
+VERSION = "1.8"
 LAYOUT = 3  # the layout of a run file these scripts write. A run with a higher number was written by newer scripts.
 PY = "py" if os.name == "nt" else "python3"
 SHOWN = 12  # lines printed at once

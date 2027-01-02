@@ -234,8 +234,10 @@ def checks(check, run, labels, write, tmp, skill, three=None, shown=None, node=N
     false = [r["name"] for r in rows if r["sheets"] <= r["meant"] and r["width"] > fits(r)]
     asks = [r for r in rows if r["kind"] == "asks" and r["sheets"] == 3]
     check("M5: against the tester's {} printed pages (narrow words and wide ones added to every example, each printed at Letter and at A4) the LOOK about sheets misses none that went over, the Ask List of 5,085 wide characters among them, "
-          "and warns about {} that fit (it was 7 and one miss): full plans, where one number cannot be right both ways, so it warns too often and says so".format(len(rows), len(false)),
-          len(rows) >= 128 and not missed and len(false) <= 5 and all(r["kind"].startswith("year-plan") for r in rows if r["name"] in false) and len(asks) == 1 and asks[0]["chars"] == 5085, (missed, false))
+          "and warns about {} that fit (it was 7 and one miss): full plans and Reframe pages in Spanish, where one number cannot be right both ways, so it warns too often and says so. "
+          "A Spanish Reframe has its own figure since the third release review, where one that printed on one sheet was warned about".format(len(rows), len(false)),
+          len(rows) >= 164 and not missed and len(false) <= 13 and all(r["kind"].startswith("year-plan") or r["kind"] == "reframe es" for r in rows if r["name"] in false) and len(asks) == 1 and asks[0]["chars"] == 5085
+          and sum(r["kind"] == "reframe es" for r in rows) == 36 and len([r for r in rows if r["kind"].startswith("year-plan") and r["name"] in false]) <= 5, (missed, false))
     example = {p.name: mm.sheets_look(load(p / "run.json"), load(p / "page.json")) for p in sorted(EX.iterdir()) if (p / "run.json").is_file()}
     r = load(EX / "ask-list-plumber" / "run.json")
     look = mm.sheets_look(dict(r, tool="reframe"), load(EX / "year-plan-max-remodeler" / "page.json"))

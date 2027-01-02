@@ -46,7 +46,7 @@ What each printed here:
   It took about 3 seconds.
 - `tests/mentors/run_tests.py`: ends with
   ```
-  849/849 checks passed
+  853/853 checks passed
   ```
   On a busy shared machine it took 4 minutes 44 seconds here. Budget for that.
 
@@ -63,7 +63,7 @@ python3 $SK/scripts/mentor_run.py start --dir Mentors/year-plan --tool year-plan
 Real output:
 
 ```
-1.7
+1.8
 NEXT: Compare this with the version in SKILL.md; when they differ, set up this tool on this computer again.
 Started My Year Plan: Mentors/year-plan/plan-2027.json
 ```

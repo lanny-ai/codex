@@ -1,6 +1,6 @@
 {
  "version": 3,
- "scripts": "1.7",
+ "scripts": "1.8",
  "lang": "es",
  "skill": "brian-tracy",
  "tool": "audit",
@@ -186,7 +186,7 @@
    },
    {
     "item": "El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa",
-    "verdict": "yes"
+    "verdict": "no"
    },
    {
     "item": "El anuncio en la revista de bodas de la región",
@@ -226,6 +226,11 @@
     "item": "Entregar yo misma los pedidos de los sábados",
     "decision": "hand off",
     "words": "Las entregas de los sábados se van con un repartidor. Dejo de manejarlas yo."
+   },
+   {
+    "item": "El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa",
+    "decision": "renegotiate",
+    "words": "El contrato con Refrigeración Ochoa se queda, pero no a ese precio. Voy a pedir otro trato."
    }
   ],
   "cost": [
@@ -236,6 +241,10 @@
    {
     "item": "Entregar yo misma los pedidos de los sábados",
     "cost": "4 horas cada sábado, en la camioneta"
+   },
+   {
+    "item": "El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa",
+    "cost": "$190 al mes por dos visitas, y solo he necesitado una"
    }
   ],
   "first_step": [
@@ -248,6 +257,11 @@
     "item": "Entregar yo misma los pedidos de los sábados",
     "step": "Pedirle a Mensajería Colibrí un precio por la ruta de los sábados",
     "by": "miércoles 2027-01-13"
+   },
+   {
+    "item": "El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa",
+    "step": "Llamar a Refrigeración Ochoa para pedir el plan de una visita al mes",
+    "by": "viernes 2027-01-15"
    }
   ],
   "freed": [
@@ -258,6 +272,10 @@
    {
     "item": "Entregar yo misma los pedidos de los sábados",
     "goes_to": "Los sábados por la tarde se van a los centros de mesa de las bodas de primavera"
+   },
+   {
+    "item": "El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa",
+    "goes_to": "Lo que baje la cuota se va al fondo para la camioneta de reparto"
    }
   ],
   "next_action": {
@@ -307,6 +325,12 @@
     "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    },
    {
+    "where": "steps 3",
+    "words": "Llamar a Refrigeración Ochoa para pedir el plan de una visita al mes",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
     "where": "business",
     "words": "Florería Jacaranda (inventada)",
     "answer": "no",
@@ -326,7 +350,7 @@
    },
    {
     "where": "verdicts",
-    "words": "El taller de arreglos de los jueves en la noche / undecided / El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa / yes / El anuncio en la revista de bodas de la región / no / Entregar yo misma los pedidos de los sábados / no / Los turnos de los domingos de Karla en el mostrador / undecided",
+    "words": "El taller de arreglos de los jueves en la noche / undecided / El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa / no / El anuncio en la revista de bodas de la región / no / Entregar yo misma los pedidos de los sábados / no / Los turnos de los domingos de Karla en el mostrador / undecided",
     "answer": "no",
     "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    },
@@ -338,25 +362,25 @@
    },
    {
     "where": "decisions",
-    "words": "El taller de arreglos de los jueves en la noche / keep on trial / No estoy lista para cerrar el taller de los jueves, así que le doy una temporada más para llenarse. / 8 alumnas pagadas por semana / 2027-03-30 / Cierro el taller de los jueves y uso esa noche para los pedidos de eventos / El anuncio en la revista de bodas de la región / stop / Ya no sigo con el anuncio de la revista de bodas. No sale en el número de primavera. / Entregar yo misma los pedidos de los sábados / hand off / Las entregas de los sábados se van con un repartidor. Dejo de manejarlas yo.",
+    "words": "El taller de arreglos de los jueves en la noche / keep on trial / No estoy lista para cerrar el taller de los jueves, así que le doy una temporada más para llenarse. / 8 alumnas pagadas por semana / 2027-03-30 / Cierro el taller de los jueves y uso esa noche para los pedidos de eventos / El anuncio en la revista de bodas de la región / stop / Ya no sigo con el anuncio de la revista de bodas. No sale en el número de primavera. / Entregar yo misma los pedidos de los sábados / hand off / Las entregas de los sábados se van con un repartidor. Dejo de manejarlas yo. / El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa / renegotiate / El contrato con Refrigeración Ochoa se queda, pero no a ese precio. Voy a pedir otro trato.",
     "answer": "no",
     "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    },
    {
     "where": "cost",
-    "words": "El anuncio en la revista de bodas de la región / $280 al mes, y ni un pedido que pueda rastrear hasta ahí / Entregar yo misma los pedidos de los sábados / 4 horas cada sábado, en la camioneta",
+    "words": "El anuncio en la revista de bodas de la región / $280 al mes, y ni un pedido que pueda rastrear hasta ahí / Entregar yo misma los pedidos de los sábados / 4 horas cada sábado, en la camioneta / El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa / $190 al mes por dos visitas, y solo he necesitado una",
     "answer": "no",
     "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    },
    {
     "where": "first_step",
-    "words": "El anuncio en la revista de bodas de la región / lunes 2027-01-11 / Entregar yo misma los pedidos de los sábados / miércoles 2027-01-13",
+    "words": "El anuncio en la revista de bodas de la región / lunes 2027-01-11 / Entregar yo misma los pedidos de los sábados / miércoles 2027-01-13 / El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa / viernes 2027-01-15",
     "answer": "no",
     "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    },
    {
     "where": "freed",
-    "words": "El anuncio en la revista de bodas de la región / Los $280 se van a fotos nuevas para la ficha de Google / Entregar yo misma los pedidos de los sábados / Los sábados por la tarde se van a los centros de mesa de las bodas de primavera",
+    "words": "El anuncio en la revista de bodas de la región / Los $280 se van a fotos nuevas para la ficha de Google / Entregar yo misma los pedidos de los sábados / Los sábados por la tarde se van a los centros de mesa de las bodas de primavera / El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa / Lo que baje la cuota se va al fondo para la camioneta de reparto",
     "answer": "no",
     "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
    },
@@ -378,7 +402,8 @@
   "2027-01-11 8:00": "2027-01-11",
   "2027-03-30": "2027-03-30",
   "lunes 2027-01-11": "2027-01-11",
-  "miércoles 2027-01-13": "2027-01-13"
+  "miércoles 2027-01-13": "2027-01-13",
+  "viernes 2027-01-15": "2027-01-15"
  },
  "if_then_page": "",
  "draft_review_date": "2027-01-06"

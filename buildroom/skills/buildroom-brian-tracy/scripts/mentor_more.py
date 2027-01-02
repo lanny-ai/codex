@@ -426,7 +426,7 @@ ES = {
     "Where I stand today": "D\u00f3nde estoy hoy", "Yes. I would start it again.": "S\u00ed. La volver\u00eda a empezar.", "Undecided.": "Sin decidir.", "Mine to decide, in my own time.": "M\u00edo para decidir, a mi tiempo.",
     "Stop.": "Parar.", "Hand off.": "Delegar.", "Shrink.": "Reducir.", "Renegotiate.": "Renegociar.", "On trial.": "A prueba.", "My stop-doing list": "Mi lista de cosas que dejo de hacer",
     "On trial": "A prueba", "Minimum result:": "Resultado m\u00ednimo:", "By:": "Para el:", "If it is missed:": "Si no se logra:", "First steps out": "Primeros pasos para salir",
-    "Who I can talk to:": "Con qui\u00e9n puedo hablarlo:", "Parked for another sitting": "En espera para otra sesi\u00f3n",
+    "Who I can talk to:": "Con qui\u00e9n puedo hablarlo:", "Parked for another sitting": "En espera para otra sesi\u00f3n", "Where the freed time or money goes": "Ad\u00f3nde va lo liberado",
     "The choices for a no, the cost of staying, the trial and the if-then line are this tool's own structure.": "Las opciones para un no, el costo de seguir, la prueba y la frase si-entonces son estructura propia de esta herramienta.",
     "{} I would not start again today.": "{} que no volver\u00eda a empezar hoy.", "one thing": "Una cosa", "{} things": "{} cosas", " My first step out is for {}.": " Mi primer paso para salir es el {}.",
     "{} I looked at today, and where I stand on each.": "{} que revis\u00e9 hoy, y d\u00f3nde estoy con cada una.",
@@ -446,14 +446,14 @@ ES = {
     "Jar": "Frasco", "Amount": "Cantidad", "Tax jar, set aside first": "Frasco de impuestos, se aparta primero", "{} percent": "{} por ciento", "before tax": "antes de impuestos", "after tax": "despu\u00e9s de impuestos",
     "The next action and the if-then line are this tool's own structure.": "El siguiente paso y la frase si-entonces son estructura propia de esta herramienta.",
     "The Zero-Based Audit when the list was too long for one day; My Year Plan when there is no goal behind the task":
-        "Auditor\u00eda desde cero cuando la lista era demasiado larga para un d\u00eda; Mi Plan del A\u00f1o cuando no hay una meta detr\u00e1s de la tarea",
+        "Auditor\u00eda base cero cuando la lista era demasiado larga para un d\u00eda; Mi Plan del A\u00f1o cuando no hay una meta detr\u00e1s de la tarea",
     "Frog of the Day for the first step out; SOP Creator or Hiring Kit for a hand off; Cash Check for an expense":
         "Mi rana del d\u00eda para el primer paso de salida; SOP Creator o Hiring Kit para delegar; Cash Check para un gasto",
     "The Ask List when the response you chose is a request; otherwise Frog of the Day in Brian Tracy Methods":
         "Mi lista de peticiones cuando la respuesta que elegiste es una petici\u00f3n; si no, Mi rana del d\u00eda en M\u00e9todos de Brian Tracy",
     "Sales Conversations or Bring Them Back when the asks are to customers; otherwise the E + R = O Reframe":
         "Sales Conversations o Bring Them Back cuando las peticiones son a clientes; si no, el Replanteo E + R = O",
-    "Brian Tracy Methods": "M\u00e9todos de Brian Tracy", "Frog of the Day": "Mi rana del d\u00eda", "Zero-Based Audit": "Auditor\u00eda desde cero", "E + R = O Reframe": "Replanteo E + R = O", "The Ask List": "Mi lista de peticiones",
+    "Brian Tracy Methods": "M\u00e9todos de Brian Tracy", "Frog of the Day": "Mi rana del d\u00eda", "Zero-Based Audit": "Auditor\u00eda base cero", "E + R = O Reframe": "Replanteo E + R = O", "The Ask List": "Mi lista de peticiones",
 }
 MENTORS = {"brian-tracy": "Brian Tracy", "jack-canfield": "Jack Canfield", "harv-eker": "T. Harv Eker"}
 CODES = {"stop": "Stop.", "hand off": "Hand off.", "shrink": "Shrink.", "renegotiate": "Renegotiate.", "keep on trial": "On trial."}
@@ -598,7 +598,7 @@ def tool_page(run, defs=None):
         n = count("no")
         some = (COUNT_ES if es else COUNT_EN)[n] if n < 6 else T("{} things").format(n)
         if n:
-            page["headline"] = T("{} I would not start again today.").format(some) + (T(" My first step out is for {}.").format(mt.plain_date(dated[0], es, False, True)) if dated else "")
+            page["headline"] = T("{} I would not start again today.").format(some) + (T(" My first step out is for {}.").format(mt.plain_date(day or dated[0], es, False, True)) if dated else "")  # the day of the action chosen to come first, so the headline and the line under it agree
         else:
             m = len(verdicts)
             page["headline"] = T("{} I looked at today, and where I stand on each.").format((COUNT_ES if es else COUNT_EN)[m] if m < 6 else T("{} things").format(m))
@@ -612,6 +612,8 @@ def tool_page(run, defs=None):
             page["picture"] = {"block": "shift", "before": T("What I looked at"), "after": T("Where I stand today"), "rows": stand}
         acted = [r for r in mt.rows_in(ans, "decisions") if code(r) in ("stop", "hand off", "shrink") and mt.key(r.get("item")) not in held]
         add({"block": "text", "title": T("My stop-doing list"), "text": "\n".join("- **{}.** {} {}".format(str(r.get("item", "")).rstrip("."), T(CODES[code(r)]), str((freed.get(mt.key(r.get("item"))) or {}).get("goes_to", ""))).rstrip() for r in acted)})
+        rest = [r for r in mt.rows_in(ans, "freed") if mt.key(r.get("item")) not in held | {mt.key(x.get("item")) for x in acted} and not mt.empty(r.get("goes_to"))]  # a renegotiated item frees time too, and is on no stop-doing list
+        add({"block": "text", "title": T("Where the freed time or money goes"), "text": "\n".join("- **{}.** {}".format(str(r.get("item", "")).rstrip("."), r["goes_to"]) for r in rest)})
         trial = [r for r in mt.rows_in(ans, "decisions") if code(r) == "keep on trial" and mt.key(r.get("item")) not in held]
         add({"block": "text", "title": T("On trial"), "text": "\n\n".join("**{}.** {}\n\n".format(str(r.get("item", "")).rstrip("."), r.get("words", "")) + "\n".join(
             "- {} {}".format(T(label), mt.plain_date(mt.run_day(run, r[k])[0], es) if k == "by" and mt.run_day(run, r[k])[0] else r[k])
@@ -745,13 +747,14 @@ def lay(run, defs=None):
 # right both ways (a full plan goes over sooner when the words are added to its seven areas than to one answer), the measure
 # warns too often rather than too seldom: of 24 full plans measured in English it warns about 3 that held two sheets, of 22
 # in Spanish about 2, and it misses none that went to three. The other kinds never went over in the measure, so their figure
-# is the widest page that was printed.
+# is the widest page that was printed. A Reframe in Spanish has its own figure (36 pages measured): its fixed words are longer, and
+# one that printed on one sheet was warned about. It warns about 8 of those that fit, and misses none that went over.
 WIDE = {}
 for _chars, _w in (("ijl.,:;'|!", 0.45), (" tfI/\\()[]-\"", 0.54), ("r*", 0.61), ("ckszvxyJ", 0.89), ("abdeghnopqu0123456789$?L_#", 1.0), ("FTZ+=<>~", 1.09), ("ABEKPSVXY&", 1.2), ("CDHNRU", 1.29),
                    ("GOQ", 1.39), ("wm", 1.43), ("M", 1.5), ("W@%", 1.7)):
     for _c in _chars:
         WIDE[_c] = _w
-FITS = {"year-plan": (2, 4686), "year-plan es": (2, 4832), "year-plan event": (1, 1754), "year-plan event es": (1, 1885), "frog": (1, 1934), "habit": (1, 2430), "reframe": (1, 2234), "asks": (2, 4157), "audit": (2, 4064),
+FITS = {"year-plan": (2, 4686), "year-plan es": (2, 4832), "year-plan event": (1, 1754), "year-plan event es": (1, 1885), "frog": (1, 1934), "habit": (1, 2430), "reframe": (1, 2234), "reframe es": (1, 2411), "asks": (2, 4157), "audit": (2, 4064),
         "jars": (2, 2627), "negotiation": (2, 4094)}
 FITS_OTHER = (2, 4094)  # any other Harv Eker lesson
 

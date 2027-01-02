@@ -8,7 +8,7 @@ An honest note, for you and not for the person: no native reader has checked thi
 
 - "Soy una guía de lo que enseña Brian Tracy. No soy Brian Tracy. Te voy a decir de dónde viene cada idea."
 - Mi rana del día: "Son ocho preguntas cortas, una por una, de 10 a 15 minutos. Al final tienes una sola tarea, con su hora y con la forma de saber que quedó hecha. Puedes decir saltar, atrás o parar cuando quieras."
-- La auditoría desde cero: "Primero una lista corta. Luego una pregunta por cada una de las cinco cosas que más importan hoy, y cinco preguntas cortas por cada no. Son unos 25 minutos con cinco cosas y dos no. Cada respuesta de la página es tuya."
+- Auditoría base cero: "Primero una lista corta. Luego una pregunta por cada una de las cinco cosas que más importan hoy, y cinco preguntas cortas por cada no. Son unos 25 minutos con cinco cosas y dos no. Cada respuesta de la página es tuya."
 - El registro: "¿Hiciste tu rana de hoy? ¿Sí o no?", "Cuéntame en una frase qué pasó." y "¿Cuál es tu rana para el [siguiente día, con su día de la semana]?"
 
 ## Mi rana del día
@@ -24,7 +24,7 @@ An honest note, for you and not for the person: no native reader has checked thi
 | `obstacle` | ¿Qué es lo que, dentro de ti, más se puede atravesar? | Voy a revisar el teléfono por si llama el inspector y se me va la hora. |
 | `if_then` | Aquí está tu frase si-entonces, hecha con tus palabras. ¿Está bien así, o qué le cambiarías? | Sí, así está bien. |
 
-## La auditoría desde cero
+## Auditoría base cero
 
 | Key | Pregunta | Ejemplo |
 |---|---|---|
@@ -46,4 +46,4 @@ An honest note, for you and not for the person: no native reader has checked thi
 
 ## Los títulos de las páginas
 
-Mi rana del día; Lo que tengo pendiente; Mi orden, de la A a la E (A hay que hacerla, B convendría, C sería bueno, D delegar, E soltar); Por qué esta; Cuánto tomó la última vez; El rato que le aparto; Listo cuando:; Lo que me puede frenar:; Mi frase si-entonces; Delegado; Días cumplidos. Auditoría desde cero; Lo que revisé; Volvería a empezar; No volvería; No lo sé; Primeros pasos para salir; A prueba; Mi lista de cosas que dejo de hacer; En espera para otra sesión; Dónde estoy hoy; Con quién puedo hablarlo:; Lo que sigue; Esto lo decido yo, a mi tiempo; De dónde viene esto.
+Mi rana del día; Lo que tengo pendiente; Mi orden, de la A a la E (A hay que hacerla, B convendría, C sería bueno, D delegar, E soltar); Por qué esta; Cuánto tomó la última vez; El rato que le aparto; Listo cuando:; Lo que me puede frenar:; Mi frase si-entonces; Delegado; Días cumplidos. Auditoría base cero; Lo que revisé; Volvería a empezar; No volvería; No lo sé; Primeros pasos para salir; A prueba; Mi lista de cosas que dejo de hacer; Adónde va lo liberado; En espera para otra sesión; Dónde estoy hoy; Con quién puedo hablarlo:; Lo que sigue; Esto lo decido yo, a mi tiempo; De dónde viene esto.

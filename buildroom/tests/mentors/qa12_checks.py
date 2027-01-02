@@ -192,7 +192,7 @@ def checks(check, run, labels, write, tmp, skill, three=None, shown=None, node=N
     jars_es = mm.tool_page(dict(load(EX / "harv-jars-bakery" / "run.json"), lang="es"), harv)
     check("D6: every tool's page laid out in Spanish ({} pages: the thirteen examples, each of the twelve Harv Eker lessons and a check-in log) carries no fixed sentence of its English page: the 'what comes next' line, "
           "the source lines and the jars foot are Spanish, and a title keeps its own language".format(pages + 1), pages >= 25 and not left
-          and "Lo que sigue: Auditor\u00eda desde cero cuando" in frog_es["foot"] and "cap\u00edtulo 2" in json.dumps(frog_es, ensure_ascii=False) and "Eat That Frog!" in json.dumps(frog_es)
+          and "Lo que sigue: Auditor\u00eda base cero cuando" in frog_es["foot"] and "cap\u00edtulo 2" in json.dumps(frog_es, ensure_ascii=False) and "Eat That Frog!" in json.dumps(frog_es)
           and "se apoya en la serie de frascos de Wealth Builder" in jars_es["foot"] and " the " not in jars_es["foot"], left)
     es_run = dict(load(EX / "frog-estimate" / "run.json"), lang="es")
     check("D8: after a Spanish run the page command is offered the page's Spanish name, and an English run keeps its own", mm.page_file(es_run, frog_es) == "Mi rana del d\u00eda.html"

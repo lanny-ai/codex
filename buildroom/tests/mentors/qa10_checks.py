@@ -67,7 +67,7 @@ def put(page, at, value):
 def checks(check, run, labels, write, tmp, skill, three=None, node=None, shown=None):
     qa11_checks.checks(check, run, labels, write, tmp, skill, three=three, shown=shown, node=node)  # the eleventh test pass (qa-m11.md)
     qa12_checks.checks(check, run, labels, write, tmp, skill, three=three, shown=shown, node=node)  # the twelfth test pass and the release review (qa-m12.md, RELEASE-DECISION.md)
-    es_checks.checks(check, run, labels, write, tmp)  # the second release review (RELEASE-DECISION-2.md): every kind of tool to a finished page, in English and in Spanish
+    es_checks.checks(check, run, labels, write, tmp, three=three)  # the second and third release reviews (RELEASE-DECISION-2.md, -3.md): every kind of tool to a finished page, in English and in Spanish
     tmp = tmp / "q10"
     load = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))  # noqa: E731
     text = lambda p: Path(p).read_text(encoding="utf-8")  # noqa: E731

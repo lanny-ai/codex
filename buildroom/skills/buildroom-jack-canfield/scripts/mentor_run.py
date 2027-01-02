@@ -999,7 +999,7 @@ def cmd_page(a):
                 print("NEXT: Fix the page file as the lines above say, then run page again. No page was made.")
                 return 1
         html = Path(tmp).read_text(encoding="utf-8")
-        mg.write_text(out, html.replace("</head>", "<style>" + mg.PRINT_CSS + (mg.HEAD_CSS if long_head else "") + "</style></head>", 1) if "</head>" in html else html)
+        mg.write_text(out, html.replace("</head>", "<style>" + mg.PRINT_CSS + mg.SORT_CSS + (mg.HEAD_CSS if long_head else "") + "</style></head>", 1) if "</head>" in html else html)
     finally:
         for f in (tmp, tmp + ".tmp"):
             if os.path.lexists(f):

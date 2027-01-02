@@ -435,6 +435,12 @@ def why(err):
 # brand colors (backgrounds are printed), every list in its own order (a short one runs two across and reads left to right),
 # and no list, table or card split across two sheets. No type is under 10.5 points. A full plan with every part filled prints on two sheets at Letter and
 # at A4; the short plan has two sections and is set larger, on one sheet.
+# On a phone the page kit stacks a table row by row, under the row's first cell. The Reframe's sort is two lists, not pairs, so there it is
+# set as one list under each column's own label. The table is known by its second label, in English or Spanish. Screen only: print is as it was.
+SORT = '.tb.many:has(td[data-l="I cannot change"],td[data-l="No puedo cambiar"])'
+SORT_CSS = ('@media screen and (max-width:700px){S{display:grid}S thead,S tbody,S tr{display:contents}S th{order:0;display:block;border:0;padding:14px 0 2px;text-align:left;font-size:14px}'
+            'S th:last-child{order:2;margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}S td,S td.l{display:block;order:1;padding:6px 0;font-size:17px;font-weight:500;color:var(--ink)}'
+            'S td:last-child{order:3}S td:before{display:none}}').replace("S", SORT)
 PRINT_CSS = (
     'body{font-variant-numeric:normal}table,.fig b,.ba{font-variant-numeric:tabular-nums}@media (max-width:700px){.tb.many td:empty{display:none!important}}'
     '@media print{@page{margin:.35in}'

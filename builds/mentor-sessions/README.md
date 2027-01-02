@@ -40,7 +40,7 @@ Then [`docs/FUTURE.md`](docs/FUTURE.md) for every open decision and what is left
 ```
 cd buildroom
 python3 shared/mentors/sync_mentors.py --check     # prints nothing when the copies match
-python3 tests/mentors/run_tests.py                 # ends with: 849/849 checks passed
+python3 tests/mentors/run_tests.py                 # ends with: 853/853 checks passed
 bash build-skills.sh dist                          # 57 "built" lines, then "Done."
 ```
 
@@ -73,7 +73,7 @@ Requirements: Python 3.9 or later, standard library only. Node with Playwright f
 | `PLAN.md` | The build plan, ten milestones |
 | `PROGRESS.md` | The dated log of what was built, every decision, and the "Owner decisions" list |
 | `FINDINGS.md` | The test pass and the security, experience, production and speed reviews |
-| `RELEASE-DECISION.md`, `RELEASE-DECISION-2.md` | The two release reviews. The second names the two defects fix round 12 closed. |
+| `RELEASE-DECISION.md`, `RELEASE-DECISION-2.md`, `RELEASE-DECISION-3.md` | The three release reviews. The second names the two defects fix round 12 closed. The third approved the build and lists the four small defects fix round 13 closed. |
 | `PERSONAS.md`, `reports/` | Five simulated owners and the test reports |
 
 ## Where the product is

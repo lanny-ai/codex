@@ -1022,5 +1022,293 @@
 "chars": 6583,
 "sheets": 3,
 "meant": 2
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-narrow-00",
+"width": 2259,
+"chars": 2739,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-narrow-01",
+"width": 2309,
+"chars": 2805,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-narrow-02",
+"width": 2360,
+"chars": 2871,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-narrow-03",
+"width": 2410,
+"chars": 2937,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-narrow-04",
+"width": 2460,
+"chars": 3003,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-narrow-05",
+"width": 2510,
+"chars": 3069,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-narrow-06",
+"width": 2561,
+"chars": 3135,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-narrow-07",
+"width": 2611,
+"chars": 3201,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-narrow-08",
+"width": 2661,
+"chars": 3267,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-wide-00",
+"width": 2259,
+"chars": 2739,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-wide-01",
+"width": 2325,
+"chars": 2796,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-wide-02",
+"width": 2391,
+"chars": 2853,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-wide-03",
+"width": 2457,
+"chars": 2910,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-wide-04",
+"width": 2523,
+"chars": 2967,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-wide-05",
+"width": 2589,
+"chars": 3024,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-wide-06",
+"width": 2655,
+"chars": 3081,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-wide-07",
+"width": 2721,
+"chars": 3138,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-judge-wide-08",
+"width": 2787,
+"chars": 3195,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-narrow-00",
+"width": 2211,
+"chars": 2688,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-narrow-01",
+"width": 2261,
+"chars": 2754,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-narrow-02",
+"width": 2311,
+"chars": 2820,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-narrow-03",
+"width": 2361,
+"chars": 2886,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-narrow-04",
+"width": 2411,
+"chars": 2952,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-narrow-05",
+"width": 2462,
+"chars": 3018,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-narrow-06",
+"width": 2512,
+"chars": 3084,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-narrow-07",
+"width": 2562,
+"chars": 3150,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-narrow-08",
+"width": 2612,
+"chars": 3216,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-wide-00",
+"width": 2211,
+"chars": 2688,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-wide-01",
+"width": 2277,
+"chars": 2745,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-wide-02",
+"width": 2342,
+"chars": 2802,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-wide-03",
+"width": 2408,
+"chars": 2859,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-wide-04",
+"width": 2474,
+"chars": 2916,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-wide-05",
+"width": 2540,
+"chars": 2973,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-wide-06",
+"width": 2606,
+"chars": 3030,
+"sheets": 1,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-wide-07",
+"width": 2672,
+"chars": 3087,
+"sheets": 2,
+"meant": 1
+},
+{
+"kind": "reframe es",
+"name": "p3-taller-wide-08",
+"width": 2738,
+"chars": 3144,
+"sheets": 2,
+"meant": 1
 }
 ]

@@ -157,7 +157,7 @@ How to read it: "Words now" must be at or under the limit. Thirteen rows are kno
 python3 tests/mentors/run_tests.py
 ```
 
-Good: the last line is `849/849 checks passed`. A failure prints a line that starts `FAIL` with the name of the check. Allow up to ten minutes on a busy machine.
+Good: the last line is `853/853 checks passed`. A failure prints a line that starts `FAIL` with the name of the check. Allow up to ten minutes on a busy machine.
 
 If you touched `connector/guide.html` or `connector/usage.py`, also run:
 
@@ -184,7 +184,7 @@ Tick every line. If one is not true, stop.
 - [ ] `python3 sync-look.py --check` exits 0.
 - [ ] `python3 build-brand.py --check` ends with `no leaks`.
 - [ ] `bash build-skills.sh dist` prints 57 `built` lines and no `SKIP`.
-- [ ] `python3 tests/mentors/run_tests.py` ends with `849/849 checks passed` (or the new total, with no FAIL).
+- [ ] `python3 tests/mentors/run_tests.py` ends with `853/853 checks passed` (or the new total, with no FAIL).
 - [ ] `python3 tests/connector/run_tests.py` passes, if registration files changed.
 - [ ] The word-count table shows no new OVER row.
 - [ ] Every card and instruction file you touched passes its check with `0 to fix`.

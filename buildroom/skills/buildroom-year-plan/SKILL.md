@@ -65,9 +65,9 @@ Plain chat is a full path, and the default for the short version: same questions
 
 ## Set up on this computer (once, and again when the scripts change)
 
-Scripts version: **1.7**. Only on the owner's computer, in Claude Code or Codex. Never at a live event or in a room starting together.
+Scripts version: **1.8**. Only on the owner's computer, in Claude Code or Codex. Never at a live event or in a room starting together.
 
-1. Check first: `python3 <skill>/scripts/mentor_run.py version`. If it prints `1.7`, go on.
+1. Check first: `python3 <skill>/scripts/mentor_run.py version`. If it prints `1.8`, go on.
 2. Otherwise, through the Build Room connector: say "This sets up My Year Plan on your computer, once. It takes about a minute, and the app may ask your permission to run a few small commands", then run the one set-up command given at the end of this session's instructions.
 3. Where no set-up command is given, or set-up or a script fails, say so in one sentence and go on in plain chat. Never fetch, paste or copy a script through the chat.
 

@@ -3,7 +3,7 @@
 mentor_run.py start copies these rows into the run file. references/year-plan.md asks for each row in one or more questions
 (a row with parts is asked one part at a time), references/event-pass.md asks for the rows marked "event", and the suite holds
 the three against each other. A row with no cards is this tool's own structure. "shown": False marks an answer that feeds the
-purpose sentence and is not printed on the page by itself. "later" names what the short pass leaves open inside a row it asks. "es" is a row's label in Spanish, for the To finish later list of a Spanish page.
+purpose sentence and is not printed on the page by itself. "later" names what the short pass leaves open inside a row it asks. "es" is a row's label in Spanish: every row has one, and the To finish later list of a Spanish page prints it.
 "ask" and "ask_event" are the keys of the questions in the order the two tables ask them, so that the NEXT line after a save names the true
 next question. A key that ends in "?" is asked only when it applies.
 "later_page" is the short list the short pass's page prints in one line that starts "Still to add:". "mine" holds a goal that is
@@ -20,30 +20,30 @@ TOOLS = [
      "later_page": ["my ten goals", "the full plan for my lead goal", "my money jars", "five daily actions"],
      "later_page_es": ["mis diez metas", "el plan completo de mi meta principal", "mis frascos de dinero", "cinco acciones diarias"],
      "fields": [
-         {"key": "wins", "label": "What went right last year", "needed": True, "event": True, "cards": ["jc-positive-past"]},
+         {"key": "wins", "label": "What went right last year", "es": "Lo que salió bien el año pasado", "needed": True, "event": True, "cards": ["jc-positive-past"]},
          {"key": "lessons", "label": "Three things I would do differently", "es": "Tres cosas que haría distinto", "needed": True, "event": False, "cards": ["bt-review-questions"]},
-         {"key": "qualities", "label": "My two qualities", "needed": True, "event": True, "cards": ["jc-life-purpose"], "shown": False},
-         {"key": "expression", "label": "How I use them with other people", "needed": True, "event": True, "cards": ["jc-life-purpose"], "shown": False},
+         {"key": "qualities", "label": "My two qualities", "es": "Mis dos cualidades", "needed": True, "event": True, "cards": ["jc-life-purpose"], "shown": False},
+         {"key": "expression", "label": "How I use them with other people", "es": "Cómo las uso con otras personas", "needed": True, "event": True, "cards": ["jc-life-purpose"], "shown": False},
          {"key": "ideal", "label": "The world as I would have it, the third purpose question", "es": "El mundo como yo lo quisiera, la tercera pregunta del propósito", "needed": True, "event": False, "cards": ["jc-life-purpose"], "shown": False},
-         {"key": "purpose", "label": "My purpose in one sentence", "needed": True, "event": True, "cards": ["jc-life-purpose"]},
+         {"key": "purpose", "label": "My purpose in one sentence", "es": "Mi propósito en una frase", "needed": True, "event": True, "cards": ["jc-life-purpose"]},
          {"key": "areas", "label": "What I want in each of the seven areas of life", "es": "Lo que quiero en cada una de las siete áreas de la vida", "needed": True, "event": False, "cards": ["jc-seven-areas", "jc-101-goals"]},
-         {"key": "breakthrough", "label": "My breakthrough goal", "needed": True, "event": True, "cards": ["jc-breakthrough-goal", "jc-how-much-by-when"]},
-         {"key": "mine", "label": "Mine to decide, in my own time", "needed": False, "event": True, "cards": [], "parts": ["words", "talk_to"]},
+         {"key": "breakthrough", "label": "My breakthrough goal", "es": "Mi meta decisiva", "needed": True, "event": True, "cards": ["jc-breakthrough-goal", "jc-how-much-by-when"]},
+         {"key": "mine", "label": "Mine to decide, in my own time", "es": "Esto lo decido yo, a mi tiempo", "needed": False, "event": True, "cards": [], "parts": ["words", "talk_to"]},
          {"key": "ten_goals", "label": "My ten written goals", "es": "Mis diez metas escritas", "needed": True, "event": False, "cards": ["bt-ten-goals"]},
          {"key": "lead_goal", "label": "The one goal of the ten that changes the most", "es": "La meta de las diez que más cambia", "needed": True, "event": False, "cards": ["bt-one-major-goal"]},
          {"key": "active_goals", "label": "The goals that are active now, three at most", "es": "Las metas activas ahora, tres como máximo", "needed": True, "event": False, "cards": []},
-         {"key": "obstacle", "label": "What stands in the way", "needed": True, "event": True, "cards": ["bt-goal-plan-sheet"]},
+         {"key": "obstacle", "label": "What stands in the way", "es": "Lo que se interpone", "needed": True, "event": True, "cards": ["bt-goal-plan-sheet"]},
          {"key": "skills", "label": "What I will need to learn", "es": "Lo que voy a necesitar aprender", "needed": True, "event": False, "cards": ["bt-goal-plan-sheet"]},
          {"key": "people", "label": "Whose help I will need", "es": "De quién voy a necesitar ayuda", "needed": True, "event": False, "cards": ["bt-goal-plan-sheet"]},
          {"key": "steps", "label": "Every step, in order", "es": "Todos los pasos, en orden", "needed": True, "event": False, "cards": ["bt-goal-plan-sheet"]},
          {"key": "top_steps", "label": "The three steps that matter most", "es": "Los tres pasos que más importan", "needed": True, "event": False, "cards": ["bt-law-of-three"]},
-         {"key": "next_action", "label": "My first step, its day and how I will know it is done", "needed": True, "event": True, "cards": ["bt-standing-closer"]},
+         {"key": "next_action", "label": "My first step, its day and how I will know it is done", "es": "Mi primer paso, su día y cómo sabré que está hecho", "needed": True, "event": True, "cards": ["bt-standing-closer"]},
          {"key": "jars_income", "label": "The money jars from my own income figure (optional)", "es": "Los frascos de dinero con mi propia cifra de ingresos (opcional)", "needed": False, "event": False,
           "cards": ["harv-jars-1", "harv-jars-2", "harv-jars-3"], "parts": ["amount", "gross"]},
-         {"key": "best_hours", "label": "My clearest hours", "needed": True, "event": True, "cards": ["bt-frog-first", "bt-plan-in-advance"]},
+         {"key": "best_hours", "label": "My clearest hours", "es": "Mis horas más despejadas", "needed": True, "event": True, "cards": ["bt-frog-first", "bt-plan-in-advance"]},
          {"key": "five_actions", "label": "Five small actions toward the lead goal", "es": "Cinco acciones pequeñas hacia la meta principal", "needed": True, "event": False, "cards": ["jc-rule-of-5"]},
          {"key": "rest_days", "label": "My days off from the daily practice", "es": "Mis días libres de la práctica diaria", "needed": True, "event": False, "cards": []},
-         {"key": "review_slot", "label": "My weekly review, its day and time", "needed": True, "event": True, "cards": ["jc-weekly-review"]},
+         {"key": "review_slot", "label": "My weekly review, its day and time", "es": "Mi repaso semanal, su día y su hora", "needed": True, "event": True, "cards": ["jc-weekly-review"]},
      ],
      "next": "Frog of the Day for the day's hardest important task; the Ask List when the plan needs other people; Harv Eker Methods, Set up my Six Jars, when the jars were left out",
      "deeper": "Your Extraordinary Life Program, the One-Day MBA audio program and the Wealth Builder jars series"},

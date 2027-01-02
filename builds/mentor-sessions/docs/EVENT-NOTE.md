@@ -73,5 +73,5 @@ The printable page needs a computer with Claude Code or Codex. Do not try to mak
 6. **Counting the event.** The usage numbers cannot tell the short version from the full plan.
 7. **Stale wording.** The release row still says "about 20 minutes". The Skydive page now says 20 to 25.
 8. **Course names.** Confirm the full course names printed on pages.
-10. **Word limits.** Four paths read more than their limit. Accept or cut.
-11. **Smaller items** are in `FUTURE.md`: page type size and a light screen look, three needs that find other tools, carrying the lead goal into other tools, Spanish for a few new sentences, and a fresh test of the tool finder.
+9. **Word limits.** Four paths read more than their limit. Accept or cut.
+10. **Smaller items** are in `FUTURE.md`: page type size and a light screen look, three needs that find other tools, carrying the lead goal into other tools, Spanish for a few new sentences, and a fresh test of the tool finder.

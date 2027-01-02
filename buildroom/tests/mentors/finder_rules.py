@@ -108,6 +108,8 @@ HE_BROAD = alt(HE_STRONG, near(MONEY, HANDLE, 6), W(r"paycheck to paycheck", r"v
                  r"nothing (?:is )?left (?:over )?at the end of the month", r"no me queda nada", r"(?:dividir|repartir) lo que gano", r"guilty (?:about|for) (?:wanting|making|having|earning|charging)",
                  r"culpable por (?:querer|ganar|tener|cobrar)"), r"^(?:my |mi |a |un )?(?:budget|presupuesto)$")
 HE_OTHER = W(r"courses?", r"cursos?", "online", "outline", r"websites?", r"sitios?", r"firms?", r"ads?", "advertising", r"anuncios?", r"brands?", r"marcas?", r"jobs?", r"trabajos?", r"scripts?", r"guion(?:es)?", r"invoic\w+", r"facturas?", r"bookkeep\w+", "contabilidad", r"insurance", r"shipping", "marketing", "mercadeo", r"track\w*", r"tax(?:es)?", r"impuestos?", r"(?:contract|agreement|contrato) templates?", r"plantillas? de contratos?")
+# A lesson's own name, as a page prints it after "Next:" ("Lo que sigue:"), said alone: the whole need and nothing else, so no other tool's phrase moves.
+HE_NEXT = r"^(?:get unstuck|destrabarme|build my offer|armar mi oferta|market my offer|promover mi oferta|design a workshop or training|disenar un taller o una capacitacion|weekly wealth review|repaso semanal de mi dinero)\W*$"
 NAMES = r"\b(?:mentors?|mentores?|canfield|tracy|eker)\b"
 
 def not_for(broad, other, only=None):
@@ -282,7 +284,7 @@ def built(g):
         new = [[alt(YP_BROAD, YP_STRONG, YP_ONLY), ["year-plan"]], [alt(YP_STRONG, YP_ONLY), ["year-plan"]],
                [BT_BROAD, ["brian-tracy"]], [BT_STRONG, ["brian-tracy"]], [BT_SIGN, ["brian-tracy"]],
                [JC_BROAD, ["jack-canfield"]], [JC_STRONG, ["jack-canfield"]], [JC_SIGN, ["jack-canfield"]],
-               [HE_BROAD, ["harv-eker"]], [HE_STRONG, ["harv-eker"]], [LPA_OWN, ["local-presence-audit"]]]
+               [alt(HE_BROAD, HE_NEXT), ["harv-eker"]], [alt(HE_STRONG, HE_NEXT), ["harv-eker"]], [HE_NEXT, ["harv-eker"]], [LPA_OWN, ["local-presence-audit"]]]
         return rules[:at] + new + rules[at:]
 
     def skips(rules):
@@ -296,7 +298,7 @@ def built(g):
             elif s == ["jack-canfield"]:
                 rx = not_for(JC_BROAD, JC_OTHER)
             elif s == ["harv-eker"]:
-                rx = not_for(HE_BROAD, HE_OTHER)
+                rx = not_for(alt(HE_BROAD, HE_NEXT), HE_OTHER, HE_NEXT)
             elif s == ["youtube-engine"]:  # its own suite allows one rule for it, so that rule carries the hard families too
                 rx = rx.split(MARK)[0] + MARK + HARD + ")"
             elif len(s) > 40:
