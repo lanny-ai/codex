@@ -63,9 +63,9 @@ Add Platinum
 - Tuesday mastermind, live | Bring a real decision to Lanny and a small group of owners.
 - CEO Day, monthly | Step back and set the month ahead.
 - Shiny Objects, monthly | What changed in AI, what matters, and what to ignore.
-- OS Cortex | Your own private AI system, set up one on one.
+- [computer] OS Cortex | Your own private AI system, set up one on one.
+- [no computer] OS Cortex | Your own private AI system, set up one on one. It runs on a Mac mini of your own, which isn't included.
 - [computer] The computer | A Mac mini to run it on, included.
-- [no computer] Your own computer | OS Cortex runs on a Mac mini of your own. It isn't included.
 - [without] The Build Room | Included.
 - The double triple guarantee | You'll double your ROI, or we'll triple your time in the program.
 - 5 Minutes to Freedom | It stays yours, just as you bought it.
