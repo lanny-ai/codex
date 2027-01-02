@@ -185,7 +185,7 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
       <li><h3>Add the connector</h3><p>In the Claude desktop app, open <b>Customize</b>, then <b>Connectors</b> (on some versions: <b>Settings</b>, then <b>Connectors</b>). Click <b>Add custom connector</b>.</p></li>
       <li><h3>Paste your link</h3><p>Name it <b>AI Momentum Studio</b> and paste your link into Claude, not into your browser. If Claude asks how to sign in, choose <b>No sign in</b>, then click <b>Add</b> or <b>Connect</b> and allow it.</p></li>
       <li class="std"><h3>Start your first build</h3><p>Open a new chat, switch <b>AI Momentum Studio</b> on in the tools menu under the message box, and type:</p><span class="say">I'm new here. Help me get started.</span></li>
-      <!--five--><li class="prog" hidden><h3>Check that it works</h3><p>Open a new chat, switch <b>AI Momentum Studio</b> on in the tools menu under the message box, and type:</p><span class="say">Check my AI Momentum Studio status.</span><!--prestart--><p>If it says you're active, you're done. Stop there for now. Your first line comes on Monday, January 11.</p><!--/prestart--></li><!--/five-->
+      <!--five--><li class="prog" hidden><h3>Check that it works</h3><p>Open a new chat, switch <b>AI Momentum Studio</b> on in the tools menu under the message box, and type:</p><span class="say">Check my AI Momentum Studio status.</span><!--prestart--><p>If it says you're active, you're set. Your first line comes on Monday, January 11.</p><!--/prestart--></li><!--/five-->
     </ol>
     </div>
     <div role="tabpanel" id="pane-gpt" aria-labelledby="tab-gpt" hidden>
@@ -193,7 +193,7 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
       <li><h3>Add a custom MCP server</h3><p>In ChatGPT on the web, open <b>Plugins</b> and choose to add a <b>custom MCP server</b>. On some versions this is under <b>Settings</b>, then <b>Apps</b>, then <b>Create</b>.</p></li>
       <li><h3>Paste your link</h3><p>Name it <b>AI Momentum Studio</b> and paste your link as the server URL. For authentication, choose <b>No authentication</b>, accept the notice and create it.</p></li>
       <li class="std"><h3>Start your first build</h3><p>Open a new chat, type <b>@</b> and pick <b>AI Momentum Studio</b>, then type:</p><span class="say">I'm new here. Help me get started.</span></li>
-      <!--five--><li class="prog" hidden><h3>Check that it works</h3><p>Open a new chat, type <b>@</b> and pick <b>AI Momentum Studio</b>, then type:</p><span class="say">Check my AI Momentum Studio status.</span><!--prestart--><p>If it says you're active, you're done. Stop there for now. Your first line comes on Monday, January 11.</p><!--/prestart--></li><!--/five-->
+      <!--five--><li class="prog" hidden><h3>Check that it works</h3><p>Open a new chat, type <b>@</b> and pick <b>AI Momentum Studio</b>, then type:</p><span class="say">Check my AI Momentum Studio status.</span><!--prestart--><p>If it says you're active, you're set. Your first line comes on Monday, January 11.</p><!--/prestart--></li><!--/five-->
     </ol>
     <p class="small">Custom MCP servers depend on your ChatGPT plan and workspace settings, and OpenAI changes these menus from time to time. If you do not see the option, <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt" rel="noopener" target="_blank">OpenAI's guide</a> has the current steps.</p>
     </div>
@@ -224,12 +224,14 @@ footer{text-align:center;color:var(--mute);font-size:14.5px;padding:8px 0 40px}
   </section><!--/bonus-->
 
   <!--event--><section class="card" id="event" hidden aria-labelledby="ev">
-    <h2 id="ev">Were you at the live event? Your plan is already written.</h2>
-    <p class="lead">Your business file holds what you told us and the plan built from it. Studio starts from there, so you do not answer the same questions twice.</p>
+    <!--five--><span class="go prog" hidden>Then add your foundation</span><!--/five-->
+    <h2 id="ev">Were you at the live event? Your foundation is built.</h2>
+    <p class="lead">One file holds who you are, your customer, your message, your offer, your plan and all the research behind it. Drop it into Claude and Studio starts from there.</p>
     <ol class="steps">
-      <li><h3>Get your business file</h3><p>Save it in a new folder on your computer. Keep the name it has.</p><!--five--><!--prestart--><p class="prog" hidden>Then leave it there. You'll use it once we start on January 11.</p><!--/prestart--><!--/five--><p style="margin-top:12px"><a class="btn dark small" id="evl" href="{{EVENT_URL}}" target="_blank" rel="noopener">Get my business file</a></p></li>
-      <li class="std"><h3>Open that folder in Claude</h3><p>In the Claude desktop app, open <b>Cowork</b> and choose the folder. Switch <b>AI Momentum Studio</b> on, as in the steps above.</p></li>
-      <li class="std"><h3>Say three words</h3><p>It drafts who you serve, what you say and what you sell, shows you one page to check, then writes the rest.</p><span class="say">Run my plan</span></li>
+      <li><h3>Get your foundation</h3><p>It's one file. Keep the name it has.</p><p style="margin-top:12px"><a class="btn dark small" id="evl" href="{{EVENT_URL}}" target="_blank" rel="noopener">Get my foundation</a></p></li>
+      <li><h3>Drop it into Claude</h3><p>Open Claude on your computer, with <b>AI Momentum Studio</b> switched on. If you see <b>Cowork</b> by the message box, pick it. Then drag the file in.</p></li>
+      <li><div class="std"><h3>Say three words</h3><p>It asks where to keep your work, drafts everything and shows you one page to check.</p><span class="say">Run my plan</span></div>
+      <!--five--><div class="prog" hidden><h3>Say this</h3><p>It asks where to keep your work, saves your foundation there and shows you what you have.</p><span class="say">Save my foundation and show me what I have.</span><!--prestart--><p style="margin-top:12px">That's all for now. Your first line comes on January 11.</p><!--/prestart--></div><!--/five--></li>
     </ol>
   </section>
 
@@ -298,7 +300,7 @@ async function go(replace){
     step('t2','done');keep.set(sid);$('later').hidden=false;
     if(j.community)program(j.email);
     if(j.bonus&&$('bonus'))$('bonus').hidden=false;
-    if(j.file&&$('evl')){$('evl').href=j.file;$('event').hidden=false;}
+    if(j.file&&$('evl')){$('evl').href=j.file;if(prog&&$('dayone'))$('dayone').before($('event'));$('event').hidden=false;}
     if(j.free_days&&$('ghl'))$('ghl').hidden=false;
     if(j.state==='sent'){step('t3','done');
       note('ok','Your link was already sent or shown','If you set it up in Claude or ChatGPT, you do not need to do anything. A new link switches your old one off, and you would add the new one again.',[btn('Give me a new link','line',()=>go(true))]);return;}
