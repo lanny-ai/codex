@@ -1,7 +1,7 @@
 ---
 name: buildroom-year-plan
 description: |
-  My Year Plan: a plan for your year in your own words, from what Jack Canfield, Brian Tracy and T. Harv Eker teach. Short version or full plan, then a daily check-in. Credited, no result promised. Use for "my year plan," "plan my year," "event mode," "i have 15 minutes," "finish my year plan," "check in on my year plan," or "year plan weekly review." Not for one day (Command Day).
+  My Year Plan: a plan for your year in your own words, from what Jack Canfield, Brian Tracy and T. Harv Eker teach. Short version or full plan, then a daily check-in. Credited, no result promised. Use for "my year plan," "plan my year," "event mode," "i have 20 minutes," "i have 15 minutes," "finish my year plan," "check in on my year plan," or "year plan weekly review." Not for one day (Command Day).
 ---
 
 # Build Room: My Year Plan
@@ -18,7 +18,7 @@ Pick the path by what the owner asked for, read the one file it names, and start
 
 | The owner says | The path | Read | In Spanish, also |
 |---|---|---|---|
-| "Event mode", "I have 15 minutes", or a room working through it together | The short version: about thirteen short messages from the owner (twelve with a Business File), 20 to 25 minutes | `references/event-pass.md` | `references/event-pass-es.md` |
+| "Event mode", "I have 20 minutes" or "I have 15 minutes", or a room working through it together | The short version: about thirteen short messages from the owner (twelve with a Business File), 20 to 25 minutes | `references/event-pass.md` | `references/event-pass-es.md` |
 | "My year plan", "plan my year" | The full plan: 27 short questions, about 45 minutes to an hour | `references/year-plan.md` | `references/year-plan-es.md` |
 | "Check in on my year plan", "I did it", "I did not get to it", "year plan weekly review" | A return visit | `references/check-in.md` | `references/check-in-es.md` |
 | "Finish my year plan" | What the short version left open | `references/finish-later.md`, then `references/year-plan.md` for the questions it lists | both Spanish files |
@@ -65,9 +65,9 @@ Plain chat is a full path, and the default for the short version: same questions
 
 ## Set up on this computer (once, and again when the scripts change)
 
-Scripts version: **1.5**. Only on the owner's computer, in Claude Code or Codex. Never at a live event or in a room starting together.
+Scripts version: **1.6**. Only on the owner's computer, in Claude Code or Codex. Never at a live event or in a room starting together.
 
-1. Check first: `python3 <skill>/scripts/mentor_run.py version`. If it prints `1.3`, go on.
+1. Check first: `python3 <skill>/scripts/mentor_run.py version`. If it prints `1.6`, go on.
 2. Otherwise, through the Build Room connector: say "This sets up My Year Plan on your computer, once. It takes about a minute, and the app may ask your permission to run a few small commands", then run the one set-up command given at the end of this session's instructions.
 3. Where no set-up command is given, or set-up or a script fails, say so in one sentence and go on in plain chat. Never fetch, paste or copy a script through the chat.
 

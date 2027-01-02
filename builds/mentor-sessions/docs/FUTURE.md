@@ -4,13 +4,12 @@ What is left, taken from the deferred items and the "Owner decisions" list in `P
 
 ## Part 1: Owner decisions
 
-These need a person with authority. Code cannot settle them. The numbers are the ones in `PROGRESS.md`.
+These need a person with authority. Code cannot settle them. The numbers are the ones in `PROGRESS.md`. Number 1, written consent from the three teachers, is closed: the owner confirmed it.
 
 ### Blocks a merge or anything public
 
 | # | Decision | In plain words |
 |---|---|---|
-| 1 | Written consent | Is there written consent on file from each teacher's company for their names in a paid product and for paraphrased lessons in a public repository? If one is missing: hold that tool, rename it, or make the repository private first. |
 | 2 | Frog of the Day and the edition check | Four Brian Tracy cards (`bt-frog-first`, `bt-night-before-list`, `bt-abcde`, `bt-after-a-no`) were read only in an unofficial copy of the first edition of his book. Hold Frog of the Day until a licensed copy is checked, or ship it as it is. |
 | 3 | Spanish | Every question of all four tools, the check-in, the weekly review, the blocks and the page labels are in Spanish now. None of it has been read by a native speaker. Get a reader, or do not announce Spanish. |
 | 4 | A live dry run | No live model has run these files. Approve a timed run of the short year plan with a real model and about ten real people, in plain chat and with the scripts, before a live event. |
@@ -25,8 +24,8 @@ These need a person with authority. Code cannot settle them. The numbers are the
 | 8 | Page look | Type size on a phone, what the Copy button says to a screen reader, a light screen look, and fallbacks for older browsers. All four are in the shared page builder, which this work did not edit. |
 | 9 | Course names | Confirm the full course names printed on pages. Abbreviations remain only in the cards' source lines. |
 | 10 | Three needs | "me siento estancado", "annual review" and "procrastinate" still lead to other tools first. Move them to the mentor tools, or leave them. |
-| 11 | Word limits | Five paths read more than their limit: the short version in Spanish, with and without the scripts, the two Harv lesson paths, and finish later in Spanish (12,097 against 12,000, now that it is counted as its file says). Twelve rows were added in the tenth round (six Spanish paths, a pasted block, five paths with a Business File); they had no limit before and are held to what they read now. Accept the ceilings the test holds, or say what to cut. |
-| 12 | The guide page outside the four cards | The set-up steps say a computer is needed. The main My Year Plan button starts the long version. Phrase chips show no "Copied". The search box has no spoken name. Words of distress get "Nothing here matches" with no 988 sentence. |
+| 11 | Word limits | Five paths read more than their limit: the short version in Spanish, with and without the scripts, the two Harv lesson paths, and finish later in Spanish (12,169 against 12,000, now that it is counted as its file says). Round 11 added about 75 words on how a goal's deadline is read, so the full plan in Spanish is held to 10,350 (was 10,300), the full plan with a Business File to 10,900 (was 10,850), the habit visit to 7,410 (was 7,400), and three ceilings rose by 20 to 30 words. The owner ruled that these internal word budgets are not an acceptance criterion. Twelve rows were added in the tenth round (six Spanish paths, a pasted block, five paths with a Business File); they had no limit before and are held to what they read now. Accept the ceilings the test holds, or say what to cut. |
+| 12 | The guide page outside the four cards | The set-up steps say a computer is needed. The main My Year Plan button starts the long version ("Event mode" is the first of its other phrases; the main phrase is held to the Skydive page by the connector's suite). Phrase chips show no "Copied". The search box has no spoken name. |
 | 13 | Stale time | The Skydive page and the release row say "about 20 minutes" for the short version. The card and the tool say 20 to 25. |
 | 14 | Carrying answers between tools | Only the name and the language carry over today. Should a later tool offer the year plan's lead goal and clearest hours? |
 | 15 | Spanish for new sentences | Three sentences added late have no fixed Spanish: the reply to "just tell me what to do", the debt sentence before a money lesson, and what Build Room sees after a stop. |
@@ -64,7 +63,7 @@ Also for the owner, from earlier entries: all 35 T. Harv Eker cards and 6 others
 - **The build warning.** `sync-look.py` line 432 prints `SyntaxWarning: invalid escape sequence '\;'` on every build. Harmless today, an error in a later Python. It is older than this work.
 - **`show_page.py` size.** It is 280,423 bytes. The connector refuses downloads over 300,000, and the suite fails at 290,000. The shared page builder has little room to grow.
 - **Test file size.** `run_tests.py` is 99,974 bytes of its 100,000. New checks go in new files.
-- **Suite time.** It took between 3 minutes 50 seconds and 5 minutes 19 seconds in four runs on a shared machine when it had 768 checks (it has 815 now, and one run took about eight minutes), after three test files were moved into threads of their own. The goal was under two, amended to four.
+- **Suite time.** It took between 3 minutes 50 seconds and 5 minutes 19 seconds in four runs on a shared machine when it had 768 checks (it has 840 now, and one run took about nine minutes beside other suites; the owner ruled in round 11 that run time is not an acceptance criterion), after three test files were moved into threads of their own. The goal was under two, amended to four.
 - **A message for a folder that cannot be written to** was changed late and could not be checked while writing these pages.
 
 ### Wording debt

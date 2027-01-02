@@ -181,6 +181,8 @@ def dated_texts(ans):
         if isinstance(ans.get(k), str):
             out.append((ans[k], False))
     out += [(g, False) for g in (ans.get("ten_goals") if isinstance(ans.get("ten_goals"), list) else []) if isinstance(g, str)]
+    if isinstance(ans.get("start_date"), str):  # the day a 30-day practice starts: "tomorrow" is read as its date when it is said
+        out.append((ans["start_date"], True))
     for v in ans.values():
         out += [(r["by"], True) for r in (v if isinstance(v, list) else []) if isinstance(r, dict) and isinstance(r.get("by"), str)]
     return out
@@ -300,7 +302,8 @@ def year_rules(run, ans):
     mine = mt.rows_in(ans, "mine")
     for where, g in [("breakthrough", text("breakthrough"))] + [("ten_goals {}".format(n), g) for n, g in enumerate(goals, 1)]:
         if not blank(g) and not mt.run_day(run, g, False)[0]:
-            fix.append(("date", mg.in_lang(run, "This goal needs a by-when. {} Ask once: by which day?").format(mt.run_day(run, g, False)[1]), where))
+            fix.append(("date", mg.in_lang(run, "This goal needs a by-when. {} Ask once: by which day?").format(mt.run_day(run, g, False)[1])
+                        + mg.in_lang(run, ' Then save the day they say beside the goal, and it is the date whatever else the sentence names: {{"by_when": {{"{}": "June 30, 2027"}}}}').format(where), where))
     if not blank(text("breakthrough")) and not I_WILL.search(text("breakthrough")):
         fix.append(("form", 'The breakthrough goal is one sentence that starts "I will" ("Voy a" in Spanish), with how much and by when. Ask the person to say it that way, in their own words.', "breakthrough"))
     for n, g in enumerate(goals, 1):
@@ -610,8 +613,12 @@ def cmd_save(a):
         return mt.report([("reading", CLOSED, "closed")], [], "Do not go back to this run. A different, purely business topic gets a new run: run start again.")
     new = mg.clean(new)  # a line break inside one answer is a space, and a character that cannot be printed or that turns the reading order is dropped
     keys = {f["key"] for f in run["fields"]}
-    known = keys | set(EXTRA) | set(STATE) | {"clear_plan"}
+    known = keys | set(EXTRA) | set(STATE) | {"clear_plan", "by_when"}
     fix = [("field", "This tool has no field named {}. Use the keys in the run file. Nothing was saved.".format(mt.one_line(k)[:40]), mt.one_line(k)[:40]) for k in sorted(map(str, new)) if k not in known]
+    said_when = new.pop("by_when", None)  # the person's own answer to "by which day?", kept beside the goal it is for: it always wins over what the goal's sentence reads as
+    if said_when is not None and not (isinstance(said_when, str) or (isinstance(said_when, dict) and all(isinstance(v, str) for v in said_when.values()))):
+        fix.append(("shape", 'The by-when answer is saved as the goal\'s place and the date the person gave: {"by_when": {"breakthrough": "June 30, 2027"}}, or {"by_when": {"ten_goals 3": "March 1"}}. Nothing was saved.', "by_when"))
+        said_when = None
     fix += shape_fix(run, {k: v for k, v in new.items() if k in known}) + mg.name_fix(new)
     if fix:
         return mt.report(fix, [], "Fix the answers file, then save again. Nothing was saved.")
@@ -680,14 +687,30 @@ def cmd_save(a):
     if changed:
         run["protected_review"] = {}  # the recorded answers were for the lines as they stood
     run["skipped"] = [k for k in run.get("skipped") or [] if "." in k or blank(run["answers"].get(k))]  # an answer given later is no longer skipped
-    base, was, run["dates"], es = max(mt.today(), a_date(run["date"])), run.get("dates") if isinstance(run.get("dates"), dict) else {}, {}, run.get("lang") == "es"
+    base, was, run["dates"], es = max(mt.today(), a_date(run["date"])), dict(run.get("dates") if isinstance(run.get("dates"), dict) else {}), {}, run.get("lang") == "es"
+    for where, words in ({"breakthrough": said_when} if isinstance(said_when, str) else said_when or {}).items():
+        goals = run["answers"].get("ten_goals") if isinstance(run["answers"].get("ten_goals"), list) else []
+        n = where.split()[-1]
+        goal = run["answers"].get(where) if where in ("breakthrough", "lead_goal") else goals[int(n) - 1] if where.startswith("ten_goals ") and n.isdigit() and 0 < int(n) <= len(goals) else None
+        day, ask = mt.resolve(words, run["date"], base, False, run.get("year"), es)
+        if not isinstance(goal, str) or not day:
+            return mt.report([("date", "No goal is saved at that place. Name it as the FIX line did: breakthrough, lead_goal or ten_goals 3." if not isinstance(goal, str) else
+                               mg.in_lang(run, "This goal needs a by-when. {} Ask once: by which day?").format(ask), where)], [], "Save the by-when again. Nothing was saved.")
+        if was.get(goal) != day.isoformat():
+            was[goal] = day.isoformat()
+            if not changed:  # a date that changed is a changed answer: it is read again, reviewed again and shown again
+                run.update(saves=run.get("saves", 0) + 1, reviewed=False, draft_review=False, protected_review={})
+            changed.append(where.split()[0])
+            print("Date read: " + mg.in_lang(run, '"{}" is {}. Say that date back to the person with its weekday, and show it that way on the page.').format(mt.one_line(words)[:60], mt.plain_date(day, es, weekday=True)))
+    read = []
     for text, weekdays in dated_texts(run["answers"]):  # a day is read once, when it is said, and kept beside the words it was read from
         when = was.get(text) or (lambda d: d.isoformat() if d else None)(mt.resolve(text, run["date"], base, weekdays, run.get("year"), es)[0])
         if when:
             run["dates"][text] = when
             if text not in was:
                 shown = mt.one_line(text)
-                print("Date read: " + mg.in_lang(run, '"{}" is {}. Say that date back to the person with its weekday, and show it that way on the page.').format(shown if len(shown) <= 60 else shown[:57] + "...", mt.plain_date(when, es, weekday=True)))
+                read.append("Date read: " + mg.in_lang(run, '"{}" is {}. Say that date back to the person with its weekday, and show it that way on the page.').format(shown if len(shown) <= 60 else shown[:57] + "...", mt.plain_date(when, es, weekday=True)))
+    print("\n".join(read if len(read) <= 3 else read[:1] + [mg.in_lang(run, "Dates read: {} more answers in this save name a day, and each was read and is shown on the page with its date. Say back the first one, and any other the person asks about.").format(len(read) - 1)]), end="\n" if read else "")
     line = run["answers"].get("if_then") if isinstance(run["answers"].get("if_then"), str) else ""
     if "if_then" in changed or "if_then_page" not in run:  # a page is read on another day: "tomorrow" is printed as the day it was said for
         printed = mg.dated_line(line, base)
@@ -737,6 +760,10 @@ def said_now(run, changed, new=None):
         out = [x for x in year_rules(run, ans) if x[0] in ("date", "form", "shape", "tense", "days", "area") and x[2].split()[0].rstrip(":") in changed]
     if changed:
         out += [x for x in protected_rules(run, ans) if "mine" in changed or x[2].split(":")[0].split()[0] in set(changed) | {"goal", "first_step", "done_when"}]
+    if set(changed) & {"parked", "items"} and isinstance(ans.get("items"), list):  # a parked item that is not on the list is said at the save, not first at the check
+        out += [x for x in audit_rules(run, ans) if x[0] == "item" and x[1].startswith("A parked item")]
+    if "start_date" in changed and isinstance(ans.get("start_date"), str) and not blank(ans["start_date"]) and not mt.run_day(run, ans["start_date"])[0]:
+        out.append(("date", mg.in_lang(run, "This row needs a day that can be found on a calendar. {} Ask which day.").format(mt.run_day(run, ans["start_date"])[1]), "start_date"))
     if set(changed) & set(mt.GOAL_KEYS):  # a goal to stop something is asked about at once, in the turn it was said
         out += [("stop-goal", "This goal is worded as something to stop. Ask the person to say what they will do in its place, in their own words, and save it that way.", g[:60]) for g in mt.stop_goals(run)]
     if set(changed) & {"next_action", "lead_goal", "breakthrough"}:
@@ -933,7 +960,7 @@ def cmd_page(a):
         return mt.report([("out", "The page is an .html file of its own, such as \"My Year Plan 2027.html\". A run, a log, a page file or a link is never written over.", "--out")], [],
                          "Run page again with --out naming an .html file in that folder. No page was made.")
     if a.run:
-        run = load(a.run)
+        run = mm.with_tally(load(a.run), a.run)
         fix = problems(run, a.run)
         if fix:
             return mt.report(fix, [], "Make no page. Do not go back to this run." if fix[0][2] == "closed" else "Fix each FIX line with the person, save, then run page again. No page was made.")
@@ -960,17 +987,19 @@ def cmd_page(a):
     builder = next((p for p in (HERE / "show_page.py", HERE.parent / "look" / "show_page.py") if p.is_file()), None)
     if not builder:
         return mt.usage("show_page.py is not beside this script.", "Set up this tool on this computer again, then run page again. No page was made.")
+    head = load(a.page).get("headline")
+    long_head = isinstance(head, str) and 95 < len(head) <= mg.HEADLINE_MAX  # set one size down by the page's own style, so the shared builder's line about 95 characters is not passed on
     fd, tmp = tempfile.mkstemp(dir=str(home), prefix=".page-", suffix=".html")  # the builder writes into a fresh file of this run's own; the page is then moved into place whole
     os.close(fd)
     try:
         for step in (["check", a.page], ["build", a.page, tmp]):
             p = subprocess.run([sys.executable, "-B", str(builder)] + step, capture_output=True, text=True)
-            print("\n".join(ln.replace(tmp, str(a.out)) for ln in (p.stdout + p.stderr).splitlines() if ln.strip() and not ln.startswith("NEXT:")))
+            print("\n".join(ln.replace(tmp, str(a.out)) for ln in (p.stdout + p.stderr).splitlines() if ln.strip() and not ln.startswith("NEXT:") and not (long_head and "headline:" in ln and "Under 95" in ln)))
             if p.returncode:
                 print("NEXT: Fix the page file as the lines above say, then run page again. No page was made.")
                 return 1
         html = Path(tmp).read_text(encoding="utf-8")
-        mg.write_text(out, html.replace("</head>", "<style>" + mg.PRINT_CSS + "</style></head>", 1) if "</head>" in html else html)
+        mg.write_text(out, html.replace("</head>", "<style>" + mg.PRINT_CSS + (mg.HEAD_CSS if long_head else "") + "</style></head>", 1) if "</head>" in html else html)
     finally:
         for f in (tmp, tmp + ".tmp"):
             if os.path.lexists(f):
@@ -1015,7 +1044,7 @@ def cmd_finish(a):
 
 def cmd_page_json(a):
     """Lays the page file out from the run: the fixed parts, the answers as saved and the credit lines."""
-    run, out = load(a.run), Path(a.out)
+    run, out = mm.with_tally(load(a.run), a.run), Path(a.out)
     fix = problems(run, a.run)
     if fix and fix[0][2] == "closed":
         return mt.report(fix, [], "Make no page. Do not go back to this run.")
@@ -1029,7 +1058,7 @@ def cmd_page_json(a):
     for n in notes:
         print("LOOK headline: " + n)
     print("NEXT: " + mt.tell("{}Then make the page: python3 mentor_run.py page --run {} --page {} --out \"{}\"".format(
-        "Change nothing in it by hand. ", a.run, out, Path(a.run).parent / run.get("page", "page.html"))))
+        "Change nothing in it by hand. ", a.run, out, Path(a.run).parent / mm.page_file(run, page))))
     return 0
 
 
@@ -1062,7 +1091,9 @@ def cmd_list(a):
             runs.append("{}: {}, {}, {}".format(p.name, r.get("title", r["tool"]), r.get("date", ""), ("reviewed" if r.get("reviewed") is True else "open")
                                                    + (", short pass with {} part(s) to finish later".format(len(r.get("later") or [])) if r.get("pass") == "event" and r.get("later") else "")))
     print("\n".join(runs) if runs else "No runs here yet.")
-    print("NEXT: " + ("Offer to pick up an open run, or start a new one." if any(", open" in r for r in runs) else "No run is open. Start a new one for the tool the person asks for."))
+    print("NEXT: " + ("Offer to pick up an open run, or start a new one." if any(", open" in r for r in runs) else
+                      "No run is open. A short plan here has parts to finish later: when the person asks to finish it, run python3 mentor_run.py finish --run FILE on that plan. "
+                      "For anything else, start a new run for the tool the person asks for." if any("to finish later" in r for r in runs) else "No run is open. Start a new one for the tool the person asks for."))
     return 0
 
 

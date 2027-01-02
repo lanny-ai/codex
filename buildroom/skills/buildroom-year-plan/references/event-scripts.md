@@ -14,7 +14,7 @@ The date is today by the computer's clock. Add `--lang es` for Spanish. Save aft
 python3 <skill>/scripts/mentor_run.py save --run <run file> --answers-file Mentors/year-plan/words/answer.json
 ```
 
-The file holds one answer as JSON: `{"business": "..."}`, `{"wins": ["..."]}`, `{"breakthrough": "I will ..."}`, `{"next_action": {"do": "...", "by": "...", "done_when": "..."}}`, `{"if_then": "..."}`, `{"skipped": ["obstacle"]}`, `{"mine": [{"words": "...", "talk_to": "..."}]}`. A skip adds to the list. A sentence the person wants off the page is taken off by saving `mine` again without it (`{"mine": []}`). When `start` says it read the name from an earlier run, do not ask for it. Each save's `NEXT:` line names the next row of the table. A `Date read:` line is the day the save read: say it back. Settle a `FIX` line with the person before the next question.
+The file holds one answer as JSON: `{"business": "..."}`, `{"wins": ["..."]}`, `{"breakthrough": "I will ..."}`, `{"next_action": {"do": "...", "by": "...", "done_when": "..."}}`, `{"if_then": "..."}`, `{"skipped": ["obstacle"]}`, `{"mine": [{"words": "...", "talk_to": "..."}]}`. A skip adds to the list. A sentence the person wants off the page is taken off by saving `mine` again without it (`{"mine": []}`). When `start` says it read the name from an earlier run, do not ask for it. Each save's `NEXT:` line names the next row of the table. A `Date read:` line is the day the save read: say it back. On `FIX date` for the goal, ask for the day and save it: `{"by_when": {"breakthrough": "June 30, 2027"}}`. Settle a `FIX` line with the person before the next question.
 
 After the first answer and again after the last one, record your reading:
 

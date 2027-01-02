@@ -298,9 +298,9 @@ def checks(check, run, labels, write, tmp, skill):
     check("PERF-5 and N13: the page file is laid out from the run by the script, only once the yes is in, and a day, an if-then line or a credit changed by hand is refused",
           c == 1 and "review" in labels(o) and pg and "Change nothing in it by hand" in o1 and all(c_ == 1 and labels(o_) and "No page was made" in o_ for c_, o_ in tries)
           and not (rf.parent / "alt 2027.html").exists() and c2 == 0, o + o1 + str(tries) + o2)
-    check("UX-13: a mentor page prints on white paper in dark text of 11 points or more, with no dark banner, and the screen look is left as it was",
-          mg.PRINT_CSS in html and "@media print" in mg.PRINT_CSS and "background:#fff!important" in mg.PRINT_CSS and "font-size:11pt!important" in mg.PRINT_CSS
-          and ".hero{background:none!important" in mg.PRINT_CSS and "@media screen" not in mg.PRINT_CSS and "prefers-color-scheme" not in mg.PRINT_CSS
+    check("UX-13, as the owner ruled in round 11: a mentor page prints the way it looks on the screen, with the dark band and the brand colours kept and body type of 10.5 points; the style is the mentor pages' own, and the shared builder is left as it was",
+          mg.PRINT_CSS in html and "@media print" in mg.PRINT_CSS and "print-color-adjust:exact" in mg.PRINT_CSS and "font-size:10.5pt" in mg.PRINT_CSS
+          and "background:#fff!important" not in mg.PRINT_CSS and "@media screen" not in mg.PRINT_CSS and "prefers-color-scheme" not in mg.PRINT_CSS
           and mg.PRINT_CSS not in (ROOT / "shared" / "look" / "show_page.py").read_text(encoding="utf-8"))
     fp = load(EX / "year-plan-full-remodeler" / "page.json")
     titles = [b["title"] for b in fp["sections"]] + [fp["picture"]["title"]]
@@ -325,7 +325,7 @@ def checks(check, run, labels, write, tmp, skill):
           and table.get("note") == "The last twelve weeks are shown. Before January 18: 12 done, 4 not done, 0 rest. Every day is in the log file on this computer." and c2 == 0, o + str(table.get("note")) + o2)
     check("UX-23: the check-in page reads as the owner's record: done or not done in a column of its own, and each count says what it counts",
           table.get("columns") == ["Date", "Done", "What happened", "Note"] and {r_[1] for r_ in table.get("rows", [])} == {"Done", "Not done"}
-          and [b["name"] for b in page["picture"]["bars"]] == ["Done", "Days I was due"] and page["figures"][1]["value"].endswith("of the 7 days I was due"), json.dumps(page)[:600])
+          and [b["name"] for b in page["picture"]["bars"]] == ["Done", "Days I was due"] and page["figures"][0]["value"].endswith("of the 7 days I was due"), json.dumps(page)[:600])
     check("SEC-3 and SEC-5 (N7): the name on a check-in page is the finished plan's own, never one from the command line or from a file named there; and the page file is only ever written beside the log under its own name",
           page.get("business") == load(rf)["answers"]["business"] and nexts(o) == 1 and c1 == 2 and c0 == 2 and not (d / "page-log-other.json").exists() and all(c_ == 1 and labels(o_) == ["out"] for c_, o_ in outs)
           and load(rf)["reviewed"] is True and "--business" not in "".join(docs.values()), o0 + o1 + str(outs))

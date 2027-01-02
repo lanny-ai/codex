@@ -151,7 +151,7 @@ def checks(check, run, labels, write, tmp, rules_text, skills):
     run(blog, "page-json", "--dir", B, "--practice", "frog", "--out", lp, "--today", "2027-02-01")
     c, o = run(bk, "page", "--own", B / "log-frog.json", "--page", lp, "--out", out)
     edited = load(lp)
-    edited["figures"][0]["value"] = 9
+    edited["picture"]["bars"][0]["value"] = 9
     c2, o2 = run(bk, "page", "--own", B / "log-frog.json", "--page", write(B / "page-edited.json", edited), "--out", B / "edited.html")
     done.unlink()
     frog = B / "frog-2027-02-04.json"

@@ -54,7 +54,7 @@ Never write or change the page file by hand: `page` refuses a file that is not t
 
 If a page from an earlier Reframe is there, add its date to its name first ("E + R = O Reframe 2027-01-03.html"), so it is kept.
 
-The page shows the next action as the headline, the next action beside the if-then line, the event, "What I can act on, and what I cannot change", "Then, and next" (the response and the outcome then, the next action and the outcome wanted), "Three other responses" as a plain list, never boxes to tick, "My if-then line" with done-when and what may get in the way, and "Where this comes from". A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for. Nothing about the past is worded as a fault.
+The page shows the next action as the headline, the next action beside the if-then line, the event, "What I can act on, and what I cannot change", "Then, and next" (four rows: "My response then", "The outcome I got", "My next action" and "The outcome I want"), "Three other responses" as a plain list, never boxes to tick, "My next action" with done-when and what may get in the way, and "Where this comes from". A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for. Nothing about the past is worded as a fault.
 
 ### After the page
 
@@ -92,7 +92,7 @@ Never write or change the page file by hand: `page` refuses a file that is not t
 
 If a page from an earlier list is there, add its date to its name first ("My Ask List 2026-12-14.html"), so it is kept.
 
-The page shows the first ask as the headline, "Asks written", what they want, "Each ask" (who, the ask, how, by, and if it is a no), "The words" to copy, "What a no costs" with their guess and the small-favors sentence, "My if-then line" and "Where this comes from". The count of asks made is said in the chat, as `mentor_log.py status` prints it, and is not on the page. A lesson that was not used is not credited. A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for.
+The page shows the first ask as the headline, "Asks written", what they want, "Each ask" (who, the ask, how, by, and if it is a no), "The words" to copy, "What a no costs" with their guess and the small-favors sentence, "My next action" and "Where this comes from". Once an ask has been logged, making the page again shows "Asks made", "Yes", "No" and "Waiting" in place of "Asks written", and an "Answer" column beside each ask (`references/tally.md`). The count is also said in the chat, as `mentor_log.py status` prints it. A lesson that was not used is not credited. A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for.
 
 ### After the page
 

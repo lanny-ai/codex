@@ -197,7 +197,7 @@ def checks(check, run, labels, write, tmp, staged):
             titles = [b.get("title") for b in pg["sections"]]
             credit = pg["sections"][-1]["text"]
             check("example {}: a made-up business, a dated next action, the if-then line and each credit line once".format(name), "(made up)" in pg["business"] and pg["foot"].startswith("Everything here is in my own words except the headings and the sources.")
-                  and re.search(r"\d", erun["answers"]["next_action"]["by"]) and erun["answers"]["if_then"] in json.dumps(pg, ensure_ascii=False) and titles[-2:] == ["My if-then line", "Where this comes from"]
+                  and re.search(r"\d", erun["answers"]["next_action"]["by"]) and erun["answers"]["if_then"] in json.dumps(pg, ensure_ascii=False) and titles[-2:] == ["My next action", "Where this comes from"]
                   and pg["tool"] == erun["title"] and len(pg["headline"]) < 95 and "One-Day MBA audio program" in pg["foot"] and "this tool's own structure" in credit
                   and all(credit.count("- " + src + "\n") == 1 for src in {defs.CREDITS[c_][1] for f in erun["fields"] for c_ in f["cards"]}), titles)
         fp, ap = pages["frog-estimate"], pages["audit-studio"]
@@ -212,7 +212,7 @@ def checks(check, run, labels, write, tmp, staged):
               and fa["block"]["end"] in fp["headline"] and fa["one_task"]["payoff"] in fp["lede"] and list(figs) == ["On my plate", "A tasks"]
               and (figs["On my plate"]["value"], figs["A tasks"]["value"]) == (len(fa["list"]), len(fa["sort_ok"]["A"]))
               and fp["picture"]["rows"] == [{"before": fa["size"], "after": "8:30 to 9:45, " + fa["block"]["guard"]}]
-              and [b["title"] for b in fp["sections"]] == ["My sort, A to E", "Handed off", "My if-then line", "Where this comes from"]
+              and [b["title"] for b in fp["sections"]] == ["My sort, A to E", "Handed off", "My next action", "Where this comes from"]
               and fa["next_action"]["done_when"].lower()[4:] in fp["sections"][2]["text"].lower()
               and fp["sections"][1]["rows"] == [[h["do"], h["who"], h["by"]] for h in fa["sort_ok"]["handed"]]
               and "edition" not in json.dumps(fp).replace("(first edition), chapter", "") and not re.search(r"wake|earl(?:y|ier)|proven|productiv|\d ?(?:percent|%)|An A task", json.dumps(fp), re.I), figs)
@@ -269,7 +269,7 @@ def checks(check, run, labels, write, tmp, staged):
         check("example audit: every item worked has the person's own answer, five at most, the rest parked by name, and the figures are their own counts",
               [x["item"] for x in aa["verdicts"]] == worked and len(worked) == 5 and len(aa["parked"]) == 1 and aa["parked"][0] in sec["Parked for another sitting"]["text"]
               and [(f["label"], f["value"]) for f in ap["figures"]] == [("Looked at", 5), ("Would start again", counts["yes"]), ("Would not", counts["no"]), ("Undecided", counts["undecided"])]
-              and list(sec) == ["My stop-doing list", "On trial", "First steps out", "Mine to decide, in my own time", "Parked for another sitting", "My if-then line", "Where this comes from"]
+              and list(sec) == ["My stop-doing list", "On trial", "First steps out", "Mine to decide, in my own time", "Parked for another sitting", "My next action", "Where this comes from"]
               and not [b for b in ap["sections"] if b["block"] in ("board", "checklist", "table")], counts)
         check("example audit: the picture shows where the person stands on each item in their own words, and each no they act on has a cost, a first step and a date",
               ap["picture"]["block"] == "shift" and (ap["picture"]["before"], ap["picture"]["after"]) == ("What I looked at", "Where I stand today") and list(stand) == worked

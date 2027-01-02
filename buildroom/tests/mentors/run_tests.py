@@ -79,7 +79,7 @@ def main():
     used = {m.split(".")[0] for s in sources.values() for n in ast.walk(ast.parse(s)) if isinstance(n, (ast.Import, ast.ImportFrom))
             for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module])}
     check("scripts: standard library only", used <= {"sys", "contextlib", "errno", "time", "kit", "mentor_guard", "mentor_more", "io", "runpy", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile", "threading",
-                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "qa6_checks", "reg_checks", "yp_checks", "mentor_log", "qa7_checks", "qa8_checks", "qa9_checks", "qa10_checks", "qa11_checks", "unicodedata", "copy", "paths_checks"}, sorted(used))
+                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "qa6_checks", "reg_checks", "yp_checks", "mentor_log", "qa7_checks", "qa8_checks", "qa9_checks", "qa10_checks", "qa11_checks", "qa12_checks", "unicodedata", "copy", "paths_checks"}, sorted(used))
 
     # ---- card checker: each seeded bad card is refused with its own label ----
     for seed, label in (("no-source.md", "source"), ("long-quote.md", "quote"), ("banned-claim.md", "claim"), ("dash.md", "dash"), ("promise.md", "promise"),
@@ -317,7 +317,7 @@ def main():
         check("log page ({}): the page kit builds it, and the text checker passes it".format(lang), c == 0 and (tmp / "log-{}.html".format(lang)).is_file()
               and run(text, "check", out, "--own", D / "log-year-plan.json")[0] == 0, o + run(text, "check", out)[1])
     (D / "plan-2027.json").unlink()
-    check("log page (es): the labels are in Spanish", "D\u00edas cumplidos" in (D / "page-log-es.json").read_text(encoding="utf-8")
+    check("log page (es): the labels are in Spanish", "d\u00edas cumplidos desde" in (D / "page-log-es.json").read_text(encoding="utf-8")
           and "Registro diario" in (D / "page-log-es.json").read_text(encoding="utf-8"))
 
     # ---- the run keeper ----
@@ -640,14 +640,14 @@ def main():
             pg = pages[name] = json.loads((ex / "page.json").read_text(encoding="utf-8"))
             titles = [b.get("title") for b in pg["sections"]]
             check("example {}: a made-up business, a dated next action, the if-then line and the credit section".format(name), "(made up)" in pg["business"] and pg["foot"].startswith("Everything here is in my own words except the headings and the sources.")
-                  and re.search(r"\d", erun["answers"]["next_action"]["by"]) and erun["answers"]["if_then"] in json.dumps(pg) and titles[-2:] == ["My if-then line", "Where this comes from"]
+                  and re.search(r"\d", erun["answers"]["next_action"]["by"]) and erun["answers"]["if_then"] in json.dumps(pg) and titles[-2:] == ["My next action", "Where this comes from"]
                   and pg["tool"] == erun["title"] and len(pg["headline"]) < 95, titles)
         rp, ap = pages["reframe-late-review"], pages["ask-list-plumber"]
         ra = json.loads((EX / "reframe-late-review" / "run.json").read_text(encoding="utf-8"))["answers"]
         check("example reframe: the next action beside the if-then line, the sort as a table, then and next, and three other responses as plain lines", rp["picture"]["block"] == "shift"
               and (rp["picture"]["before"], rp["picture"]["after"]) == ("My next action", "My if-then line") and rp["picture"]["rows"][0]["after"] == ra["if_then"]
               and [b["title"] for b in rp["sections"][:4]] == ["The event", "What I can act on, and what I cannot change", "Then, and next", "Three other responses"]
-              and rp["sections"][2]["rows"] == [["My response", ra["response"], ra["next_action"]["do"]], ["The outcome", ra["outcome_got"], ra["outcome_wanted"]]]
+              and len(rp["sections"][2]["rows"]) == 4 and ["The outcome I want", ra["outcome_wanted"]] in rp["sections"][2]["rows"]
               and rp["sections"][3]["block"] == "text" and all("To {}: {}".format(k, ra["other_responses"][k]) in rp["sections"][3]["text"] for k in ("do", "say", "think"))
               and "this tool's own structure" in rp["sections"][-1]["text"] and not re.search(r"wrong|fault|blame|should have", json.dumps(rp), re.I))
         built = {n_: (tmp / (n_ + ".html")).read_text(encoding="utf-8") for n_ in pages}

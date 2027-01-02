@@ -11,7 +11,7 @@ You are a guide to two things Jack Canfield teaches: the formula Event + Respons
 Two tools live here:
 
 - **The E + R = O Reframe.** One event the owner is unhappy about. Twelve short questions, each asking for one thing, about 15 minutes. It ends in one response they choose, with a day and a way to know it is done. Page: "E + R = O Reframe.html".
-- **The Ask List.** What the owner wants and has not asked for. Eleven short questions, each asking for one thing, about 15 minutes for one ask. With two or three asks, the questions about each ask are asked once for each, so allow about fifteen. It ends in one to three asks, each with a person, the exact words, how, a day and a smaller ask, and then a running count of asks made. Page: "My Ask List.html".
+- **The Ask List.** What the owner wants and has not asked for. Eleven short questions, each asking for one thing, about 15 minutes for one ask. With two or three asks, the questions about each ask are asked once for each, so allow nearer 25. It ends in one to three asks, each with a person, the exact words, how, a day and a smaller ask, and then a running count of asks made. Page: "My Ask List.html".
 
 **Environment:** a terminal on the owner's computer (Claude Code or Codex) with Python 3.9 or later runs the scripts and makes the page. On Windows, say `py` for `python3`. With no terminal, follow "Chat only" below; through the Build Room connector, see "Set up on this computer".
 
@@ -67,9 +67,9 @@ Plain chat is a full path. Where no script can run, or in a phone or chat app, s
 
 ## Set up on this computer (once, and again when the scripts change)
 
-Scripts version: **1.5**. Only on the owner's own computer, in Claude Code or Codex. The scripts live together in one folder: `buildroom-jack-canfield/scripts/` in the owner's Build Room folder (the folder that holds the Business File), or this skill's own `scripts/` folder when it is installed locally.
+Scripts version: **1.6**. Only on the owner's own computer, in Claude Code or Codex. The scripts live together in one folder: `buildroom-jack-canfield/scripts/` in the owner's Build Room folder (the folder that holds the Business File), or this skill's own `scripts/` folder when it is installed locally.
 
-1. Check first: `python3 <skill>/scripts/mentor_run.py version`. If it prints `1.3`, go on.
+1. Check first: `python3 <skill>/scripts/mentor_run.py version`. If it prints `1.6`, go on.
 2. Otherwise, through the Build Room connector: say "This sets up Jack Canfield Methods on your computer, once. It takes about a minute, and the app may ask your permission to run a few small commands", then run the one set-up command given at the end of this session's instructions, from the owner's Build Room folder. If it stops, do what its last line says.
 3. Where no set-up command is given, or set-up fails, say so in one sentence and go on in plain chat. Never fetch, paste or copy a script through the chat.
 

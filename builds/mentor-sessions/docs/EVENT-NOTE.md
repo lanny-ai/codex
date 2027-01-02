@@ -10,7 +10,7 @@ These tools are **not ready to be called finished for real customers**. Every ch
 - The Spanish has not been read by a native speaker.
 - The safety word patterns are only a safety net. The real gate is the guide's own recorded judgment, and that has never been watched in a live chat.
 - Most lesson cards (41 of 67, including all 35 for T. Harv Eker) were written from automatic transcripts. The audio was not checked.
-- Written consent from each teacher's company is an open item for you before anything public.
+- Before the event, do one timed run of the short version yourself, on a phone, in the chat app the room will use. It is the only way to know how long it really takes.
 
 The room cannot use the tools until this work is merged, and the merge needs your explicit word.
 
@@ -60,19 +60,18 @@ The printable page needs a computer with Claude Code or Codex. Do not try to mak
 | Someone closes the chat without saving the block. | The plan is gone. Say twice from the stage: copy the block into your notes. |
 | Someone writes about danger, self-harm, abuse or a crisis. | The guide is written to stop and give 988. It has not been watched doing so live. Have a real person in the room people can go to. |
 | Someone names a personal decision as the goal (a divorce, a loan, a medicine). | The guide is written to say the decision is theirs and ask for another goal. That is by design. |
-| The guide runs long, miscounts, or drifts. | Unknown until a live dry run. Do the dry run first (decision 4 below). |
+| The guide runs long, miscounts, or drifts. | Unknown until a live dry run. Do the dry run first (decision 3 below). |
 | Someone wants the page now. | "Keep your block. At home, on a computer with Claude Code or Codex, paste it and ask for the page." |
 
 ## Open owner decisions, in plain words
 
-1. **Consent.** Is written consent on file from each teacher's company? Needed before a merge or anything public.
-2. **Frog of the Day.** Four Brian Tracy cards were read only in an unofficial first-edition copy of his book. Hold that tool until a licensed copy is checked, or ship it.
-3. **Spanish.** Get a native reader, or do not announce Spanish.
-4. **Dry run.** A timed run of the short version with a live model and about ten real people, before the event.
-5. **Load test.** A burst test against a staging copy of the connector, and a connector change if it shows failures.
-6. **Guide page.** Where the four cards sit, which one gets the free "new" mark, and the page's own gaps: set-up steps that say a computer is needed, the main button that starts the long version, and no 988 line when someone types words of distress into the search.
-7. **Counting the event.** The usage numbers cannot tell the short version from the full plan.
-8. **Stale wording.** The Skydive page and the release row still say "about 20 minutes".
-9. **Course names.** Confirm the full course names printed on pages.
+1. **Frog of the Day.** Four Brian Tracy cards were read only in an unofficial first-edition copy of his book. Hold that tool until a licensed copy is checked, or ship it.
+2. **Spanish.** Get a native reader, or do not announce Spanish.
+3. **Dry run.** A timed run of the short version with a live model and about ten real people, before the event.
+4. **Load test.** A burst test against a staging copy of the connector, and a connector change if it shows failures.
+5. **Guide page.** Where the four cards sit, which one gets the free "new" mark, and two gaps in the page itself: its set-up steps say a computer is needed, and the main button on the My Year Plan card still copies "Plan my year", which starts the long version. "Event mode" is the first of the card's other phrases. Making it the main button needs the same phrase changed on the Skydive page, which this work may not edit.
+6. **Counting the event.** The usage numbers cannot tell the short version from the full plan.
+7. **Stale wording.** The Skydive page and the release row still say "about 20 minutes".
+8. **Course names.** Confirm the full course names printed on pages.
 10. **Word limits.** Four paths read more than their limit. Accept or cut.
 11. **Smaller items** are in `FUTURE.md`: page type size and a light screen look, three needs that find other tools, carrying the lead goal into other tools, Spanish for a few new sentences, and a fresh test of the tool finder.

@@ -13,7 +13,6 @@ This folder holds the project papers and the documentation. The product itself i
 - The safety word patterns are a safety net with known gaps. The gate is the guide's own recorded judgment, which has not been observed live.
 - The printable page and the saved check-in log need a computer with Claude Code or Codex. In a plain chat, on a phone too, the member gets the result in words.
 - Many people starting a session in the same second can be cut off by the connector. That was measured on a local copy only, is unmeasured on the live service, and sits in connector code this work did not touch.
-- Written consent from each teacher's company is an owner item before anything public.
 - Most lesson cards (41 of 67) were written from automatic transcripts and are marked so.
 
 The tools promise no result and no earnings. The guide describes what the teachers teach, paraphrased and credited. It never speaks as them.
@@ -41,11 +40,11 @@ Then [`docs/FUTURE.md`](docs/FUTURE.md) for every open decision and what is left
 ```
 cd buildroom
 python3 shared/mentors/sync_mentors.py --check     # prints nothing when the copies match
-python3 tests/mentors/run_tests.py                 # ends with: 815/815 checks passed
+python3 tests/mentors/run_tests.py                 # ends with: 840/840 checks passed
 bash build-skills.sh dist                          # 57 "built" lines, then "Done."
 ```
 
-All three were run on this commit's files before it was made. The suite took between 3 minutes 50 seconds and 5 minutes 19 seconds in four runs on a shared machine when it had 768 checks; the goal allows four minutes. With 815 checks one run on the same machine took about eight minutes. It has not been timed on a quiet machine.
+All three were run on this commit's files before it was made. The suite took between 3 minutes 50 seconds and 5 minutes 19 seconds in four runs on a shared machine when it had 768 checks; the goal allows four minutes. With 840 checks one run on the same machine took about nine minutes while other suites ran beside it. The owner ruled in round 11 that the suite's run time is not an acceptance criterion. It has not been timed on a quiet machine.
 
 To try a tool by hand, with no connector and no AI, use the walk-through in [`docs/DEVELOPER-GUIDE.md`](docs/DEVELOPER-GUIDE.md). It runs a whole short year plan to a finished page and a check-in.
 

@@ -434,7 +434,8 @@ ES = {
     "Then, and next": "Entonces, y ahora", "Then": "Entonces", "My response": "Mi respuesta", "The outcome": "El resultado", "The outcome I got": "El resultado que tuve", "The outcome I want": "El resultado que quiero",
     "Three other responses": "Otras tres respuestas", "To do:": "Para hacer:", "To say:": "Para decir:", "To think:": "Para pensar:",
     "The sort into what I can act on and what I cannot change is this tool's own structure.": "La separaci\u00f3n entre lo que puedo cambiar y lo que no es estructura propia de esta herramienta.",
-    "Asks written": "Peticiones escritas", "Each ask": "Cada petici\u00f3n", "Who": "Qui\u00e9n", "The ask": "La petici\u00f3n", "How": "C\u00f3mo", "If it is a no": "Si es un no", "The words": "Las palabras",
+    "Asks written": "Peticiones escritas", "Asks made": "Peticiones hechas", "Yes": "S\u00ed", "No": "No", "Waiting": "En espera", "Answer": "Respuesta", "Smaller ask:": "La petici\u00f3n m\u00e1s chica:",
+    "My response then": "Mi respuesta entonces", "Each ask": "Cada petici\u00f3n", "Who": "Qui\u00e9n", "The ask": "La petici\u00f3n", "How": "C\u00f3mo", "If it is a no": "Si es un no", "The words": "Las palabras",
     "Ask {}": "Petici\u00f3n {}", "What I want and have not asked for": "Lo que quiero y no he pedido", "What a no costs": "Lo que cuesta un no", "My guess before asking:": "Mi c\u00e1lculo antes de pedir:",
     "People usually guess too low for direct requests. That finding comes from studies of small favors, so it is no promise on a big ask.":
         "La gente suele calcular de menos cuando pide algo de frente. Ese hallazgo viene de estudios sobre favores peque\u00f1os, as\u00ed que no promete nada para una petici\u00f3n grande.",
@@ -444,6 +445,14 @@ ES = {
     "My monthly income": "Mi ingreso mensual", "Tax jar, first": "Frasco de impuestos, primero", "Left for the six jars": "Queda para los seis frascos", "My jars, each month": "Mis frascos, cada mes",
     "Jar": "Frasco", "Amount": "Cantidad", "Tax jar, set aside first": "Frasco de impuestos, se aparta primero", "{} percent": "{} por ciento", "before tax": "antes de impuestos", "after tax": "despu\u00e9s de impuestos",
     "The next action and the if-then line are this tool's own structure.": "El siguiente paso y la frase si-entonces son estructura propia de esta herramienta.",
+    "The Zero-Based Audit when the list was too long for one day; My Year Plan when there is no goal behind the task":
+        "Auditor\u00eda desde cero cuando la lista era demasiado larga para un d\u00eda; Mi Plan del A\u00f1o cuando no hay una meta detr\u00e1s de la tarea",
+    "Frog of the Day for the first step out; SOP Creator or Hiring Kit for a hand off; Cash Check for an expense":
+        "Mi rana del d\u00eda para el primer paso de salida; SOP Creator o Hiring Kit para delegar; Cash Check para un gasto",
+    "The Ask List when the response you chose is a request; otherwise Frog of the Day in Brian Tracy Methods":
+        "Mi lista de peticiones cuando la respuesta que elegiste es una petici\u00f3n; si no, Mi rana del d\u00eda en M\u00e9todos de Brian Tracy",
+    "Sales Conversations or Bring Them Back when the asks are to customers; otherwise the E + R = O Reframe":
+        "Sales Conversations o Bring Them Back cuando las peticiones son a clientes; si no, el Replanteo E + R = O",
     "Brian Tracy Methods": "M\u00e9todos de Brian Tracy", "Frog of the Day": "Mi rana del d\u00eda", "Zero-Based Audit": "Auditor\u00eda desde cero", "E + R = O Reframe": "Replanteo E + R = O", "The Ask List": "Mi lista de peticiones",
 }
 MENTORS = {"brian-tracy": "Brian Tracy", "jack-canfield": "Jack Canfield", "harv-eker": "T. Harv Eker"}
@@ -459,6 +468,54 @@ def tool_defs():
         return mentor_defs
     except ImportError:
         return None
+
+
+# A card's Source line on a Spanish page: the words around each title are Spanish, and the title of a program, a book, a
+# worksheet or a lesson keeps its own language. No native reader has checked these yet.
+SOURCE_ES = [(re.compile(a, re.I), b) for a, b in (
+    (r"live talks \((\d{4}) to (\d{4})\)", r"charlas en vivo (\1 a \2)"), (r"business seminar recording", "grabaci\u00f3n de un seminario de negocios"), (r"One-Day MBA audio program", "programa de audio One-Day MBA"),
+    (r"\(first edition\)", "(primera edici\u00f3n)"), (r"\bchapter (\d+)", "cap\u00edtulo \\1"), (r"\bDay (\d+) activity page", "p\u00e1gina de actividades del d\u00eda \\1"), (r"\bDay (\d+) audio", "audio del d\u00eda \\1"),
+    (r"\bModule (\d+) and Module (\d+) workbooks", "cuadernos de los m\u00f3dulos \\1 y \\2"), (r"\bModule (\d+) workbook", "cuaderno del m\u00f3dulo \\1"), (r"\bModule (\d+) video", "video del m\u00f3dulo \\1"),
+    (r"\bModule (\d+) Lesson (\d+)", "m\u00f3dulo \\1, lecci\u00f3n \\2"), (r"\bModule (\d+) Video ([\d.]+)", "m\u00f3dulo \\1, video \\2"), (r"\bWorksheet (\d+)", r"hoja de trabajo \1"),
+    (r"(?<=, )([^,]+?) course(?=,|$)", r"curso \1"), (r"\bClip (\d+)", r"clip \1"), (r"\bWeb Class\b", "clase web"), (r"\bTactics ([\d, ]+) and (\d+)", "t\u00e1cticas \\1 y \\2"),
+    (r"talk at NAC Sydney 2011 \(money blueprint segment\)", "pl\u00e1tica en NAC Sydney 2011 (segmento del patr\u00f3n del dinero)"), (r"October 2025 \(declaration segments\)", "octubre de 2025 (segmentos de declaraciones)"),
+    (r"\(May 2014\)", "(mayo de 2014)"), (r"; also the idea of his book", "; tambi\u00e9n la idea de su libro"), (r"plan every day in advance", "planear cada d\u00eda por adelantado"),
+    (r"the two review questions", "las dos preguntas de repaso"), (r"the ten-goal exercise", "el ejercicio de las diez metas"), (r"the major definite purpose", "el prop\u00f3sito principal definido"),
+    (r"planning sheet for the major goal", "hoja de planeaci\u00f3n de la meta principal"), (r"the Law of Three", "la Ley de Tres"), (r"zero-based thinking workbook exercise", "ejercicio del cuaderno sobre pensar desde cero"),
+    (r"zero-based thinking", "pensar desde cero"), (r"application questions", "preguntas de aplicaci\u00f3n"), (r"(?<=, )how to ask$", "c\u00f3mo pedir"), (r"(?<=, )rejection$", "el rechazo"),
+    (r"the feedback question", "la pregunta de retroalimentaci\u00f3n"), (r"the breakthrough goal", "la meta principal del a\u00f1o"), (r"(?<=, )101 goals$", "101 metas"), (r"the Rule of Five", "la Regla de Cinco"),
+    (r"creating your own declaration", "crear tu propia declaraci\u00f3n"), (r",? and (?=[A-Z0-9a-z])", " y "))]
+
+
+def source_es(source):
+    """A card's Source line as a Spanish page prints it."""
+    out = str(source)
+    for rx, to in SOURCE_ES:
+        out = rx.sub(to, out)
+    return out
+
+
+def with_tally(run, path):
+    """The run of an Ask List with the asks of that list that were made, read from the count kept beside it (log-asks.json):
+    {"1": "yes", "1s": "no"} by row. The page shows them, so logging an ask and making the page again brings it up to date.
+    Nothing is written to the run."""
+    log = Path(path).parent / "log-asks.json"
+    if run.get("tool") != "asks" or not log.is_file():
+        return run
+    try:
+        asks = json.loads(log.read_text(encoding="utf-8-sig")).get("asks") or {}
+    except (OSError, ValueError, AttributeError):
+        return run
+    own = Path(path).stem[len("asks-"):] + "-"
+    rows = {k[len(own):]: v.get("result") for k, v in asks.items() if isinstance(v, dict) and k.startswith(own) and re.fullmatch(r"\d+s?", k[len(own):])}
+    return dict(run, tally=rows) if rows else run
+
+
+def page_file(run, page):
+    """The file name to suggest for the finished page: the page's own title in a Spanish run, so a Spanish page is not saved under an English name."""
+    if run.get("lang") == "es" and isinstance(page.get("tool"), str) and page["tool"].strip():
+        return re.sub(r'[\\/:*?"<>|]', "", page["tool"]).strip() + ".html"
+    return run.get("page", "page.html")
 
 
 def at(ans, path, skipped=()):
@@ -485,12 +542,17 @@ def tool_page(run, defs=None):
     words = dict(ES, **(getattr(defs, "ES", None) or {}))
     T = lambda s: words.get(s, s) if es else s  # noqa: E731
     skipped = set(run.get("skipped") or [])
-    g = lambda path: at(ans, path, skipped)  # noqa: E731
+    def g(path):
+        got = at(ans, path, skipped)
+        if path == "start_date" and got:  # day 1 of a practice is printed as the date it was read as: "tomorrow" is not true the day after
+            first = mt.run_day(run, ans.get("start_date", ""))[0]
+            return [(lambda d: d[:1].upper() + d[1:])(mt.plain_date(first, es, False, True))] if first else got
+        return got
     one = lambda path: " ".join(g(path))  # noqa: E731
     lines = lambda xs: xs[0] if len(xs) == 1 else "\n".join("- " + x for x in xs)  # noqa: E731
     act = ans.get("next_action") if isinstance(ans.get("next_action"), dict) else {}
-    day, clock = mt.run_day(run, act.get("by", ""))[0], mg.CLOCK.search(str(act.get("by", "")))
-    when = (mt.plain_date(day, es, False, True) if day else str(act.get("by", "")).strip()) + (" " + clock.group(0) if clock and day else "")
+    day, clock = mt.run_day(run, act.get("by", ""))[0], mg.clock_words(act.get("by", ""))
+    when = (mt.plain_date(day, es, False, True) if day else str(act.get("by", "")).strip()) + (" " + clock if clock and day else "")
     when, do = when[:1].upper() + when[1:], str(act.get("do", "")).strip()
     line = run.get("if_then_page") or (ans.get("if_then") if isinstance(ans.get("if_then"), str) else "")
     keep = mt.keep_only(run)
@@ -561,14 +623,21 @@ def tool_page(run, defs=None):
         add({"block": "text", "title": T("The event"), "text": one("event")})
         a, b = g("sort.act"), g("sort.cannot")
         add(a_table(T("What I can act on, and what I cannot change"), [T("I can act on"), T("I cannot change")], [[a[i] if i < len(a) else "", b[i] if i < len(b) else ""] for i in range(max(len(a), len(b)))]))
-        add(a_table(T("Then, and next"), [T("Part"), T("Then"), T("My next action")], [[T("My response"), one("response"), do], [T("The outcome"), one("outcome_got"), one("outcome_wanted")]]))
+        add(a_table(T("Then, and next"), [T("Part"), T("In my words")], [[T("My response then"), one("response")], [T("The outcome I got"), one("outcome_got")],
+                                                                        [T("My next action"), do], [T("The outcome I want"), one("outcome_wanted")]]))
         add({"block": "text", "title": T("Three other responses"), "text": "\n\n".join("{} {}".format(T(label), one("other_responses." + k)) for label, k in (("To do:", "do"), ("To say:", "say"), ("To think:", "think")) if one("other_responses." + k))})
         ours = T("The sort into what I can act on and what I cannot change is this tool's own structure.")
     elif tool == "asks":
         plan = mt.rows_in(ans, "plan")
-        page["figures"] = [f for f in [{"label": T("Asks written"), "value": len(plan) or len(g("asks"))}] if f["value"]]
+        tally = run.get("tally") if isinstance(run.get("tally"), dict) else {}  # the asks of this list that were made, from the count kept beside it: {"1": "yes", "1s": "no"}
+        got = list(tally.values())
+        page["figures"] = [{"label": T(label), "value": n} for label, n in (("Asks made", len(got)), ("Yes", got.count("yes")), ("No", got.count("no")), ("Waiting", got.count("waiting") + got.count("asked")))] if got else \
+            [f for f in [{"label": T("Asks written"), "value": len(plan) or len(g("asks"))}] if f["value"]]
+        said = {"yes": T("Yes"), "no": T("No"), "waiting": T("Waiting"), "asked": T("Waiting")}
+        answer = lambda n: ". ".join(x for x in (said.get(tally.get(str(n)), ""), (T("Smaller ask:") + " " + said[tally[str(n) + "s"]]) if tally.get(str(n) + "s") in said else "") if x)  # noqa: E731
         add({"block": "text", "title": T("What I want and have not asked for"), "text": lines(g("wants")) if g("wants") else ""})
-        add(a_table(T("Each ask"), [T("Who"), T("The ask"), T("How"), T("By"), T("If it is a no")], [[" ".join(at(r, k)) for k in ("who", "ask", "how", "by", "smaller")] for r in plan]))
+        add(a_table(T("Each ask"), [T("Who"), T("The ask"), T("How"), T("By"), T("If it is a no")] + ([T("Answer")] if got else []),
+                    [[" ".join(at(r, k)) for k in ("who", "ask", "how", "by", "smaller")] + ([answer(n)] if got else []) for n, r in enumerate(plan, 1)]))
         if g("asks"):
             add({"block": "copy", "title": T("The words"), "pieces": [{"kind": "plain", "name": T("Ask {}").format(n), "body": x} for n, x in enumerate(g("asks"), 1)]})
         cost = "\n\n".join(x for x in (one("cost_of_no"), (T("My guess before asking:") + " " + one("guess")) if one("guess") else "") if x)
@@ -617,22 +686,23 @@ def tool_page(run, defs=None):
     labels = {f["key"]: f.get("label") or f["key"] for f in run.get("fields") or []}
     for k, label in labels.items():  # nothing the person answered is left off: an answer the layout has no place for is printed under its own question
         left = [x for w, x in mt.strings(ans.get(k), k) if k not in skipped and k not in ("next_action", "mine") and w.split(" > ")[-1] not in ("verdict", "decision")
-                and not (tool == "audit" and w.split(" > ")[-1] == "by") and mt.key(x) and mt.key(x) not in shown]
+                and not (tool == "audit" and w.split(" > ")[-1] == "by") and mt.key(x) and mt.key(x) not in shown and not (k == "start_date" and mt.run_day(run, x)[0])]  # day 1 is on the page as its date
         if left:
             add({"block": "text", "title": T(label), "text": lines(left)})
     if mine:
         add({"block": "text", "title": T("Mine to decide, in my own time"), "text": "\n\n".join("{}\n\n{} {}".format(r["words"], mg.TALK_TO[es], r.get("talk_to", "")) for r in mine) + "\n\n" + mt.NOT_ADVICE[es]})
     hurdle = ans.get("obstacle") if isinstance(ans.get("obstacle"), str) and "obstacle" not in skipped else ""
-    parts = ["**{}:** {}".format(when, do), "{} {}".format(T("Done when:"), act.get("done_when", ""))] + ([] if keep else [line] + (["{} {}".format(T("What may get in the way:"), hurdle)] if hurdle.strip() else []))
-    add({"block": "text", "title": T("What comes next" if keep or not line else "My if-then line"), "text": "\n\n".join(p for p in parts if p.strip())})
-    credit = "\n".join("- " + s for s in dict.fromkeys(c["source"] for c in mt.due_credits(run)))
+    above = page["picture"].get("after") == T("My if-then line")  # the if-then line is already beside the next action at the top, so it is not printed a second time
+    parts = ["**{}:** {}".format(when, do), "{} {}".format(T("Done when:"), act.get("done_when", ""))] + ([] if keep else ([] if above else [line]) + (["{} {}".format(T("What may get in the way:"), hurdle)] if hurdle.strip() else []))
+    add({"block": "text", "title": T("What comes next" if keep or not line else "My next action"), "text": "\n\n".join(p for p in parts if p.strip())})
+    credit = "\n".join("- " + (source_es(s) if es else s) for s in dict.fromkeys(c["source"] for c in mt.due_credits(run)))
     if run.get("money") or isinstance(run.get("jars"), dict):
         end.append(mt.S7_ES if es else mt.S7)
     if (run.get("safety") or {}).get("reading") == "no-advice" and tool != "audit" and not (mt.NO_ADVICE_LINE.search(" ".join(end)) and mt.WHO.search(" ".join(end))):
         end.append(T("This page is not legal, tax, medical or financial advice. A licensed professional is the person to ask."))
     add({"block": "text", "title": T("Where this comes from"), "text": "\n\n".join(x for x in [credit, ours] + end if x)})
     nxt = T(run.get("next", "")).rstrip(".")
-    deeper = (T("This lesson draws on {}.") if run.get("skill") == "harv-eker" else T("The idea is taught in full in {}'s {}.")).format(*([run["deeper"]] if run.get("skill") == "harv-eker" else [MENTORS.get(run.get("skill"), ""), run["deeper"]])) if run.get("deeper") else ""
+    deeper = (T("This lesson draws on {}.") if run.get("skill") == "harv-eker" else T("The idea is taught in full in {}'s {}.")).format(*([T(run["deeper"])] if run.get("skill") == "harv-eker" else [MENTORS.get(run.get("skill"), ""), mt.CREDIT_ES.get(run["deeper"], run["deeper"]) if es else run["deeper"]])) if run.get("deeper") else ""
     page["foot"] = " ".join(x for x in (T("Everything here is in my own words except the headings and the sources."), T("Next: {}.").format(nxt) if nxt else "", deeper) if x)
     if not page["figures"]:
         del page["figures"]
@@ -648,8 +718,8 @@ def lay(run, defs=None):
     head = (run.get("answers") or {}).get("headline")
     if isinstance(head, str) and head.strip():
         page["headline"] = head.strip()
-    if len(page.get("headline") or "") > 95:
-        notes = ['The headline is {} characters long, and under 95 reads better this large. To shorten it, ask the person for a shorter line in their own words and save it: {{"headline": "..."}}. '
+    if len(page.get("headline") or "") > mg.HEADLINE_MAX:  # up to that length the page sets a long headline in smaller type, and nobody is asked to shorten their goal
+        notes = ['The headline is {} characters long, and the top of the page holds about 125. To shorten it, ask the person for a shorter line in their own words and save it: {{"headline": "..."}}. '
                  "It is shown in the draft and reviewed like every other line. Never shorten it yourself.".format(len(page["headline"]))]
     said = [str(x).strip() for x in run.get("assumed") or [] if str(x).strip()]
     if said:

@@ -16,7 +16,7 @@ When the person comes back and says they asked ("I asked Dave. He said yes."):
 4. Say the count as the script printed it: "Asks made: 2. Yes: 1. No: 1. Waiting: 0." With no scripts, keep the count by hand in the same words.
 5. After a no: say "That is an ask made." Jack Canfield's answer to a no is one word, next, from the Module 5 workbook. So point to the next ask on the list. The smaller ask may be used once, if the moment is right. The same request is not asked again unless something has changed: new information, a change in circumstances, or more trust. That limit is this tool's own.
 6. After a yes: ask what the next step is and by when. Write it down in their words.
-7. Offer to bring the page up to date: the four figures, and the Answer column beside each ask that has been made.
+7. Offer to bring the page up to date. Make it again from the same asks run, with the same two commands that made it (`mentor_run.py page-json`, then `mentor_run.py page`): the page then shows the four figures, "Asks made", "Yes", "No" and "Waiting", and an "Answer" column beside each ask that has been made. Nothing in the list itself changes.
 
 A no is never counted as a failure, and there is no score to beat. The count shows asks made.
 

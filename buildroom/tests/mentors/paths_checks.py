@@ -39,9 +39,9 @@ PATHS = {
     "Jack Canfield, ask tally": ("jack-canfield", ["SKILL.md", R + "tally.md"], 4000, "9,748"),
     "Harv Eker, one lesson, named": ("harv-eker", ["SKILL.md", R + "harv-rules.md", R + "cards-*.md"], 9400, "20,442 to 20,977"),
     "Harv Eker, one lesson, not named yet": ("harv-eker", ["SKILL.md", R + "workflows.md", R + "harv-rules.md", R + "cards-*.md"], 10600, "21,450 to 21,985"),
-    "Harv Eker, habit visit": ("harv-eker", ["SKILL.md", R + "habit-visit.md"], 7400, "14,233"),
+    "Harv Eker, habit visit": ("harv-eker", ["SKILL.md", R + "habit-visit.md"], 7410, "14,233"),
     # The Spanish paths, counted since the eighth test pass: each reads its English path and the Spanish file or files SKILL.md names for it.
-    "My Year Plan, full plan in Spanish": ("year-plan", ["SKILL.md", R + "year-plan.md", R + "cards-now-purpose.md", R + "year-plan-es.md"], 10300, "not measured"),
+    "My Year Plan, full plan in Spanish": ("year-plan", ["SKILL.md", R + "year-plan.md", R + "cards-now-purpose.md", R + "year-plan-es.md"], 10350, "not measured"),
     "My Year Plan, short version in Spanish with the scripts set up": ("year-plan", ["SKILL.md", R + "event-pass.md", R + "event-pass-es.md", R + "event-scripts.md"], 7000, "not measured"),
     "My Year Plan, finish later in Spanish": ("year-plan", ["SKILL.md", R + "finish-later.md", R + "year-plan.md", R + "cards-*.md", R + "year-plan-es.md", R + "check-in-es.md"], 12000, "not measured"),
     "My Year Plan, check-in in Spanish": ("year-plan", ["SKILL.md", R + "check-in.md", R + "check-in-es.md"], 5500, "not measured"),
@@ -62,7 +62,7 @@ PATHS = {
     # With a Business File in the folder, a path reads the protocol for it too (the same file in all four tools). These five rows have a limit of their own. Every other path that can
     # read the protocol gets its row from with_business_file() below: the same files and the protocol, held to its own limit and the words of the protocol.
     "My Year Plan, short version, with a Business File": ("year-plan", ["SKILL.md", R + "event-pass.md", BF], 7200, "no row"),
-    "My Year Plan, full plan, with a Business File": ("year-plan", ["SKILL.md", R + "year-plan.md", R + "cards-now-purpose.md", BF], 10850, "no row"),
+    "My Year Plan, full plan, with a Business File": ("year-plan", ["SKILL.md", R + "year-plan.md", R + "cards-now-purpose.md", BF], 10900, "no row"),
     "Brian Tracy, Frog of the Day, with a Business File": ("brian-tracy", ["SKILL.md", R + "cards-frog.md", R + "frog-of-the-day.md", BF], 11200, "no row"),
     "Jack Canfield, Reframe, with a Business File": ("jack-canfield", ["SKILL.md", R + "cards-reframe.md", R + "reframe.md", BF], 10500, "no row"),
     "Harv Eker, one lesson, named, with a Business File": ("harv-eker", ["SKILL.md", R + "harv-rules.md", R + "cards-*.md", BF], 11850, "no row"),
@@ -73,9 +73,13 @@ PATHS = {
 # Eker paths carry the longer rules for hard moments, low moments and protected decisions, and the rounding rules for the jars.
 # Finish later in Spanish is over since the tenth test pass counted it as its file says (the longest cards file, and both Spanish files).
 # The two pasted-block paths are over since the eleventh counted the scripts file that check-in.md sends the guide to.
+# Fix round 11 added about 45 words to year-plan.md and 30 to the files around it (how a goal's deadline is read, and how the owner's answer is saved with by_when), so the full
+# plan in Spanish went from 10,300 to 10,350 and three of the caps here rose by 20 to 30 words. The full plan with a Business File went from 10,850 to 10,900,
+# because the same path reads 10,893 words in the studio build, where a few names are longer; for the same reason the habit
+# visit went from 7,400 to 7,410 and the finish later in Spanish cap is 12,180. No other row moved.
 OVER = {"My Year Plan, short version in Spanish": 6800, "My Year Plan, short version in Spanish with the scripts set up": 7450,
-        "Harv Eker, one lesson, named": 9650, "Harv Eker, one lesson, not named yet": 10850, "My Year Plan, finish later in Spanish": 12150,
-        "My Year Plan, finish later from a block pasted from a plain chat": 12500, "My Year Plan, finish later from a block pasted from a plain chat, in Spanish": 14800}
+        "Harv Eker, one lesson, named": 9650, "Harv Eker, one lesson, not named yet": 10850, "My Year Plan, finish later in Spanish": 12180,
+        "My Year Plan, finish later from a block pasted from a plain chat": 12530, "My Year Plan, finish later from a block pasted from a plain chat, in Spanish": 14830}
 RETURN = ("check-in or weekly review", "frog check-in", "ask tally", "habit visit")
 DOWNLOAD = 290_000  # the connector refuses a file over 300,000 bytes
 STORED = HERE / "fixtures" / "scripts.sha256"

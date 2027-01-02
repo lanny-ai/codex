@@ -936,3 +936,44 @@ The LOOK line appears for each of the tester's cases that went to a third sheet 
 **How verified.** After the last file change, with `python3 -B`, at most two heavy suites at once. Counts are in the commit's hand-back.
 
 **Deferred.** No live model and no real member has run any of this. No native speaker has read the Spanish. Sheet counts are Chromium PDFs.
+
+## 2027-01-02. Fix round 11, the last one: the twelfth test pass (`reports/qa-m12.md`) and the release review (`RELEASE-DECISION.md`)
+
+**Job.** Every defect D1 to D9 in `reports/qa-m12.md` and the ranked change items 2 to 12 in `RELEASE-DECISION.md`, under the owner's rulings: a business tool for small business owners; where a strict rule blocks a normal owner, loosen it; the protected-decisions gate stays as it is; consent from the three teachers is confirmed. Scripts version 1.6.
+
+**What was built.**
+
+| Item | State | What changed |
+|---|---|---|
+| D1 dates in a goal | Fixed | `mentor_guard.py`: a goal's deadline is what follows "by", "before", "until", "no later than", "para el", "antes de", "a más tardar", or "in 90 days". A month, a season or a holiday named anywhere else is goal wording and is never a second date. A deadline that is truly two days, or no day, is still asked about. `mentor_run.py`: the owner's answer is saved with `{"by_when": {"breakthrough": "June 30, 2027"}}` (also `lead_goal`, `ten_goals 3`); that day is the date whatever else the sentence names, and it is not asked again. The `FIX date` line says how. |
+| D2, D6 (Spanish), D7 | Fixed | The "what comes next" line of the Brian Tracy and Jack Canfield tools, every source line (`source_es` in `mentor_more.py`: chapter, module, worksheet, course, clip and so on; titles keep their language) and the jars foot are Spanish. The `page-json` NEXT line offers the Spanish file name. "Trabajo y negocio" and "Aportar a otros" are accepted as areas. |
+| D3 version line | Fixed | All four `SKILL.md` files say 1.6 twice; a test holds both to what the scripts print. |
+| D4 tally and the page | Fixed | `page-json` and `page` read `log-asks.json` beside an Ask List run. Once an ask is logged the page shows Asks made, Yes, No and Waiting, and an Answer column. Nothing is written to the run. `tally.md` step 7 and `finish.md` say how. |
+| D5 habit | Fixed | `start_date` is read as a day at the save ("tomorrow" prints `Date read`), and the page prints the date with its weekday. A done day dated before day 1 of an empty log is refused (`FIX early`) and the start no longer moves by itself; the NEXT line says how to move it. |
+| Print (D6, release item 2) | Fixed for the look; sheet counts as before except one | `PRINT_CSS` in `mentor_guard.py` is new: the dark band with the goal large, the two-panel card and the brand colors are printed (print-color-adjust), lists keep their order, no table, list or card is split, type is 10.5 points or more. |
+| D8 guide lines | Fixed | `list` after a short version with parts left points to `finish`; `status --practice asks` says to say the count; ten goals print one `Date read` line and one for the rest; a parked item that is not on the list is said at the save. |
+| D9 polish | Partly | Fixed: hyphen gaps in headings, "at 8:" (now "at 8:00:"), the count three times on log pages (the figure is gone), "Five small actions" over fewer than five, empty label rows on a phone, "Log an ask" and "Registra una petición" in the finders. Not done: the audit's cost line has no label, "$5,251" has no rounding note, and Harv course names stay initials (by design in the cards). |
+| Page wording | Fixed | The lower section is "My next action" on Frog, Audit, Reframe, Ask List and Harv pages, and the if-then sentence is on the page once where the top shows it. Reframe: four rows, with "The outcome I want". |
+| Headline | Fixed | Up to 125 characters with no note; over 95 the page's own style sets it one size down (`HEAD_CSS`), and the shared builder's line about 95 is not passed on. |
+| Money warning | Fixed | "Sales tax notice", "1099", "payroll", "invoice", "quarterly filing" raise nothing. A deduction, a write-off, paying less tax, back taxes and where to invest still do. |
+| Guide card | Partly | Done: "I have 20 minutes for my year plan" in place of 15 (the old phrase still starts the tool), and "Event mode" / "Modo evento" is the first of the card's other phrases. Not done: the phrase the main button copies is still "Plan my year". The connector suite holds that phrase to `connector/skydive.html` line for line, and that file may not change in this work. The change was made, failed that one check, and was taken back. |
+| Docs | Fixed | Consent and the finder distress line are off the open lists; the two placeholders are out of `USER-GUIDE.md`; `EVENT-NOTE.md` asks for one timed run on a phone. Counts and version brought up to date. |
+| `Your App.html` | Written | One page for the owner, no outside asset. |
+
+**Print sheets, Letter and A4 (Chromium PDFs, before and after).** ask-list-plumber 2 and 2; audit-studio 2 and 2; frog-estimate 1 and 1; harv-habit-bakery 1 and 1; harv-jars-bakery 2 and 2; harv-negotiation-lease 2 before, 1 now; reframe-late-review 1 and 1; the four short plans 1 and 1; the four full plans (two with every part filled) 2 and 2. The Ask List, the Audit and the jars page run about a fifth of a sheet over one sheet at 10.5 points, so their second sheet is mostly empty; no small adjustment brings them to one. Nothing needed the shared page kit. Screenshots: `reports/shots/print-before-*.png` and `print-after-*.png` for all 13, `headline-125-at-1280.png` and `headline-125-at-375.png`, and the six `year-plan-*-print.png` files made again.
+
+**Word table.** Round 11 added about 75 words (how a deadline is read, `by_when`, the early check-in). The full plan in Spanish is held to 10,350 (was 10,300); the ceilings for finish later in Spanish and the two pasted-block paths rose by 20 to 30 words; the full plan with a Business File is held to 10,900 (was 10,850), because that path reads 10,893 words in the studio build, where a few names are longer. For the same reason the habit visit is held to 7,410 (was 7,400) and the finish later in Spanish ceiling is 12,180. No other row moved.
+
+**Decided differently, and why.**
+1. The scripts version went to 1.6, because shared scripts changed and the suite refuses a changed script under an old version.
+2. The early check-in is refused only when the log is empty. A log with days in it already refused it (`FIX date`), and that is unchanged.
+3. The count on a log page is in the headline and in the picture beside the days due. The "Days done" figure was the third, so it went.
+4. `buildroom-os/references/roadmap.md` still lists "I have 15 minutes for my year plan". That file is outside the mentor tools, so it was not changed; the phrase still works.
+5. "I owe taxes" raises no warning now; "back taxes" and "tax lien" do. The file holding the screen is at its size limit.
+6. Two script files sat at the 100,000 byte limit, so the Spanish source lines and the tally reader live in `mentor_more.py`.
+
+**Tests.** New: `qa12_checks.py` (24 checks) and the list `mentor12` in `fixtures/finder.json`. Changed where the rule changed: the log page figure (`harv_checks.py`, `qa5_checks.py`, `qa7_checks.py`, `yp_checks.py`, `run_tests.py`), the section name and the Reframe rows (`bt_checks.py`, `harv_checks.py`, `run_tests.py`), the print rule UX-13 (`qa7_checks.py`), four rows of `paths_checks.py`, and the examples' `page.json` and version.
+
+**How verified.** After the last file change, with `python3 -B`, one heavy suite at a time. Counts are in the commit's hand-back.
+
+**Deferred.** No live model and no real member has run any of this. No native speaker has read the Spanish. Sheet counts are Chromium PDFs, not paper. Load on the live connector is unmeasured. The owner does one timed run on a phone before the event.

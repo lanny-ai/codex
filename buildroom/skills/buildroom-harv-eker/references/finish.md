@@ -50,7 +50,7 @@ Never write or change the page file by hand: `page` refuses a file that is not t
 
 The page's name is the lesson's result, as the run file gives it under `page`. If a page of that name from an earlier day is there, add its date to its name first, so it is kept.
 
-Every lesson page shows the result in the person's own words as the headline, the lesson's own parts under plain headings, the next action beside the if-then line, "My if-then line" with done-when and what may get in the way, and "Where this comes from", with the money line on a money lesson. The jars page shows the six jars as bars with the amounts the script worked out, the tax jar first when there is one, and the rounding line. The habit plan page shows "Day 1" and no count of days. A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for. Never show a zero.
+Every lesson page shows the result in the person's own words as the headline, the lesson's own parts under plain headings, the next action beside the if-then line, "My next action" with done-when and what may get in the way, and "Where this comes from", with the money line on a money lesson. The jars page shows the six jars as bars with the amounts the script worked out, the tax jar first when there is one, and the rounding line. The habit plan page shows "Day 1" as a date with its weekday ("tomorrow" is read as its date when it is saved) and no count of days. A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for. Never show a zero.
 
 ## The 30-day habit, on its first day
 

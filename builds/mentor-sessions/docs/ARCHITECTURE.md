@@ -141,4 +141,3 @@ A tool is visible to members through: the four cards and finder rules in `buildr
 - There is no tamper protection. A run file edited by hand can be made to look complete. The rules tell the guide never to edit one.
 - The import command reads the short year plan's block only.
 - Four reading paths are over their word limit and held to a ceiling by the test.
-- Written consent from each teacher's company is an owner item before anything public.

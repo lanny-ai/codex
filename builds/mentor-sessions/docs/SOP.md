@@ -18,14 +18,14 @@ Standard operating procedure. Written for a new employee who starts tomorrow and
 4. Run the copy check: `python3 shared/mentors/sync_mentors.py --check`
    - Expected: it prints nothing.
 5. Run the tests: `python3 tests/mentors/run_tests.py`
-   - Expected last line: `815/815 checks passed`. Allow up to ten minutes.
+   - Expected last line: `840/840 checks passed`. Allow up to ten minutes.
    - If two checks about printed sheets or the guide page search fail, Node or Playwright is missing. Tell your lead. Do not install anything without asking.
 6. Run the build: `bash build-skills.sh dist`
    - Expected: 57 lines that start with `built`, then a line that starts `Done.`
    - One line with `SyntaxWarning` is old and harmless.
 7. Read `USER-GUIDE.md` so you know what a member sees, then `ARCHITECTURE.md`.
 
-[Screenshot: a terminal showing the last lines of the test run, ending with "815/815 checks passed"]
+[Screenshot: a terminal showing the last lines of the test run, ending with "840/840 checks passed"]
 
 [Screenshot: a terminal showing the build output ending with the "Done." line]
 

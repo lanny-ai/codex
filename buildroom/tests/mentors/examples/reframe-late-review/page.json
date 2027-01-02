@@ -54,18 +54,23 @@
    "title": "Then, and next",
    "columns": [
     "Part",
-    "Then",
-    "My next action"
+    "In my words"
    ],
    "rows": [
     [
-     "My response",
-     "I told my wife he was impossible to please. I did not call him or answer the review. I thought, people just want free work.",
+     "My response then",
+     "I told my wife he was impossible to please. I did not call him or answer the review. I thought, people just want free work."
+    ],
+    [
+     "The outcome I got",
+     "The review has sat there a week with no reply. Two customers brought it up on service calls."
+    ],
+    [
+     "My next action",
      "Call Mr. Delgado and apologize for the two late arrivals"
     ],
     [
-     "The outcome",
-     "The review has sat there a week with no reply. Two customers brought it up on service calls.",
+     "The outcome I want",
      "My reply posted under the review, a real conversation with Mr. Delgado, and every customer called before a crew runs late, starting this month."
     ]
    ]
@@ -77,8 +82,8 @@
   },
   {
    "block": "text",
-   "title": "My if-then line",
-   "text": "**Thursday, January 7:** Call Mr. Delgado and apologize for the two late arrivals\n\nDone when: I have spoken to him or left a message, and my reply is posted under the review\n\nIf it is Thursday at 9 and I am at my desk, then I will call Mr. Delgado before I open email.\n\nWhat may get in the way: I will open email first and the morning will be gone."
+   "title": "My next action",
+   "text": "**Thursday, January 7:** Call Mr. Delgado and apologize for the two late arrivals\n\nDone when: I have spoken to him or left a message, and my reply is posted under the review\n\nWhat may get in the way: I will open email first and the morning will be gone."
   },
   {
    "block": "text",

@@ -407,7 +407,7 @@ def checks(check, run, labels, write, tmp, staged):
     c1, o1 = run(tool_dir / "mentor_run.py", "page", "--own", L / "log-year-plan.json", "--page", L / "page-log.json", "--out", L / "My Year Plan Check-ins.html", "--today", "2027-01-12")
     lp = json.loads((L / "page-log.json").read_text(encoding="utf-8")) if c == 0 else {}
     check("check-in: the log page is made with the page command from the log, shows 4 days done, lists all nine days and the weekly review",
-          c == 0 and c1 == 0 and "Page made" in o1 and not labels(o1) and lp["tool"] == "My Year Plan Check-ins" and lp["figures"][0]["value"] == 4 and len(lp["sections"][0]["rows"]) == 9
+          c == 0 and c1 == 0 and "Page made" in o1 and not labels(o1) and lp["tool"] == "My Year Plan Check-ins" and lp["headline"].startswith("4 days done since") and lp["picture"]["bars"][0]["value"] == 4 and len(lp["sections"][0]["rows"]) == 9
           and lp["sections"][1]["title"] == "Weekly reviews" and lp["sections"][1]["rows"][0][3] == "Block Friday morning for the checklist.", o + o1)
     ci += md["finish-later.md"]  # finishing a short plan has its own file since the ninth test pass
     check("check-in: the instructions start the log with the agreed days off, use the shared log for the day and the week, and offer restart points without lowering the count", all(

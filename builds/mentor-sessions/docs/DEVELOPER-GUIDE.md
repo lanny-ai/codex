@@ -126,7 +126,7 @@ cd buildroom
 python3 tests/mentors/run_tests.py
 ```
 
-Result here: `815/815 checks passed`. It took between 3 minutes 50 seconds and 5 minutes 19 seconds in four runs on a shared machine when it had 768 checks; the goal allows four minutes. With 815 checks one run on the same machine took about eight minutes. It has not been timed on a quiet machine. `qa8_checks.py`, and `qa9_checks.py` with `qa10_checks.py` and `qa11_checks.py`, each run in a thread of their own beside the file that calls them (`kit.beside`).
+Result here: `840/840 checks passed`. It took between 3 minutes 50 seconds and 5 minutes 19 seconds in four runs on a shared machine when it had 768 checks; the goal allows four minutes. With 840 checks one run on the same machine took about nine minutes while other suites ran beside it. The owner ruled in round 11 that the suite's run time is not an acceptance criterion. It has not been timed on a quiet machine. `qa8_checks.py`, and `qa9_checks.py` with `qa10_checks.py`, `qa11_checks.py` and `qa12_checks.py`, each run in a thread of their own beside the file that calls them (`kit.beside`).
 
 | File | What it checks |
 |---|---|

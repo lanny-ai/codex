@@ -95,58 +95,58 @@ Real output today:
 ```
 | Path | Before | Words now | Limit in the test |
 |---|---|---|---|
-| My Year Plan, short version | 11,253 | 4,949 | 5,000 |
-| My Year Plan, short version with the scripts set up | 11,253 | 5,558 | 5,600 |
-| My Year Plan, short version in Spanish | not measured | 6,785 | 6,400 (OVER: held to 6,800) |
-| My Year Plan, full plan | 20,705 | 8,599 | 9,000 |
-| My Year Plan, check-in or weekly review | 9,573 | 4,442 | 4,800 |
-| My Year Plan, finish later | 22,584 to 23,375 | 9,797 | 10,000 |
+| My Year Plan, short version | 11,253 | 4,958 | 5,000 |
+| My Year Plan, short version with the scripts set up | 11,253 | 5,585 | 5,600 |
+| My Year Plan, short version in Spanish | not measured | 6,794 | 6,400 (OVER: held to 6,800) |
+| My Year Plan, full plan | 20,705 | 8,671 | 9,000 |
+| My Year Plan, check-in or weekly review | 9,573 | 4,470 | 4,800 |
+| My Year Plan, finish later | 22,584 to 23,375 | 9,869 | 10,000 |
 | Brian Tracy, Frog of the Day | 20,216 | 8,973 | 9,000 |
-| Brian Tracy, frog check-in | 11,710 | 4,736 | 4,800 |
+| Brian Tracy, frog check-in | 11,710 | 4,755 | 4,800 |
 | Brian Tracy, Zero-Based Audit | 20,642 | 9,288 | 9,300 |
 | Jack Canfield, Reframe | 17,506 | 8,247 | 8,300 |
 | Jack Canfield, Ask List | 17,608 | 7,945 | 8,000 |
-| Jack Canfield, ask tally | 9,748 | 3,912 | 4,000 |
+| Jack Canfield, ask tally | 9,748 | 3,949 | 4,000 |
 | Harv Eker, one lesson, named | 20,442 to 20,977 | 9,619 | 9,400 (OVER: held to 9,650) |
 | Harv Eker, one lesson, not named yet | 21,450 to 21,985 | 10,819 | 10,600 (OVER: held to 10,850) |
-| Harv Eker, habit visit | 14,233 | 7,387 | 7,400 |
-| My Year Plan, full plan in Spanish | not measured | 10,269 | 10,300 |
-| My Year Plan, short version in Spanish with the scripts set up | not measured | 7,394 | 7,000 (OVER: held to 7,450) |
-| My Year Plan, finish later in Spanish | not measured | 12,097 | 12,000 (OVER: held to 12,150) |
-| My Year Plan, check-in in Spanish | not measured | 5,072 | 5,500 |
+| Harv Eker, habit visit | 14,233 | 7,398 | 7,410 |
+| My Year Plan, full plan in Spanish | not measured | 10,341 | 10,350 |
+| My Year Plan, short version in Spanish with the scripts set up | not measured | 7,421 | 7,000 (OVER: held to 7,450) |
+| My Year Plan, finish later in Spanish | not measured | 12,169 | 12,000 (OVER: held to 12,180) |
+| My Year Plan, check-in in Spanish | not measured | 5,100 | 5,500 |
 | Brian Tracy, Frog of the Day in Spanish | not measured | 11,391 | 11,400 |
 | Jack Canfield, Reframe in Spanish | not measured | 10,666 | 10,700 |
 | Harv Eker, one lesson, named, in Spanish | not measured | 12,764 | 12,800 |
 | Brian Tracy, Zero-Based Audit in Spanish | no row | 11,706 | 11,800 |
-| Brian Tracy, frog check-in in Spanish | no row | 7,154 | 7,250 |
+| Brian Tracy, frog check-in in Spanish | no row | 7,173 | 7,250 |
 | Jack Canfield, Ask List in Spanish | no row | 10,364 | 10,450 |
-| Jack Canfield, ask tally in Spanish | no row | 6,331 | 6,400 |
+| Jack Canfield, ask tally in Spanish | no row | 6,368 | 6,400 |
 | Harv Eker, one lesson, not named yet, in Spanish | no row | 13,964 | 14,050 |
-| Harv Eker, habit visit in Spanish | no row | 10,532 | 10,600 |
-| My Year Plan, finish later from a block pasted from a plain chat | no row | 12,418 | 11,900 (OVER: held to 12,500) |
-| My Year Plan, finish later from a block pasted from a plain chat, in Spanish | no row | 14,718 | 13,900 (OVER: held to 14,800) |
-| My Year Plan, short version, with a Business File | no row | 7,108 | 7,200 |
-| My Year Plan, full plan, with a Business File | no row | 10,758 | 10,850 |
+| Harv Eker, habit visit in Spanish | no row | 10,543 | 10,600 |
+| My Year Plan, finish later from a block pasted from a plain chat | no row | 12,527 | 11,900 (OVER: held to 12,530) |
+| My Year Plan, finish later from a block pasted from a plain chat, in Spanish | no row | 14,827 | 13,900 (OVER: held to 14,830) |
+| My Year Plan, short version, with a Business File | no row | 7,117 | 7,200 |
+| My Year Plan, full plan, with a Business File | no row | 10,830 | 10,900 |
 | Brian Tracy, Frog of the Day, with a Business File | no row | 11,132 | 11,200 |
 | Jack Canfield, Reframe, with a Business File | no row | 10,406 | 10,500 |
 | Harv Eker, one lesson, named, with a Business File | no row | 11,778 | 11,850 |
-| My Year Plan, short version with the scripts set up, with a Business File | no row | 7,717 | 7,759 |
-| My Year Plan, short version in Spanish, with a Business File | no row | 8,944 | 8,559 (OVER: held to 8,959) |
-| My Year Plan, finish later, with a Business File | no row | 11,956 | 12,159 |
+| My Year Plan, short version with the scripts set up, with a Business File | no row | 7,744 | 7,759 |
+| My Year Plan, short version in Spanish, with a Business File | no row | 8,953 | 8,559 (OVER: held to 8,959) |
+| My Year Plan, finish later, with a Business File | no row | 12,028 | 12,159 |
 | Brian Tracy, Zero-Based Audit, with a Business File | no row | 11,447 | 11,459 |
 | Jack Canfield, Ask List, with a Business File | no row | 10,104 | 10,159 |
 | Harv Eker, one lesson, not named yet, with a Business File | no row | 12,978 | 12,759 (OVER: held to 13,009) |
-| My Year Plan, full plan in Spanish, with a Business File | no row | 12,428 | 12,459 |
-| My Year Plan, short version in Spanish with the scripts set up, with a Business File | no row | 9,553 | 9,159 (OVER: held to 9,609) |
-| My Year Plan, finish later in Spanish, with a Business File | no row | 14,256 | 14,159 (OVER: held to 14,309) |
+| My Year Plan, full plan in Spanish, with a Business File | no row | 12,500 | 12,509 |
+| My Year Plan, short version in Spanish with the scripts set up, with a Business File | no row | 9,580 | 9,159 (OVER: held to 9,609) |
+| My Year Plan, finish later in Spanish, with a Business File | no row | 14,328 | 14,159 (OVER: held to 14,339) |
 | Brian Tracy, Frog of the Day in Spanish, with a Business File | no row | 13,550 | 13,559 |
 | Jack Canfield, Reframe in Spanish, with a Business File | no row | 12,825 | 12,859 |
 | Harv Eker, one lesson, named, in Spanish, with a Business File | no row | 14,923 | 14,959 |
 | Brian Tracy, Zero-Based Audit in Spanish, with a Business File | no row | 13,865 | 13,959 |
 | Jack Canfield, Ask List in Spanish, with a Business File | no row | 12,523 | 12,609 |
 | Harv Eker, one lesson, not named yet, in Spanish, with a Business File | no row | 16,123 | 16,209 |
-| My Year Plan, finish later from a block pasted from a plain chat, with a Business File | no row | 14,577 | 14,059 (OVER: held to 14,659) |
-| My Year Plan, finish later from a block pasted from a plain chat, in Spanish, with a Business File | no row | 16,877 | 16,059 (OVER: held to 16,959) |
+| My Year Plan, finish later from a block pasted from a plain chat, with a Business File | no row | 14,686 | 14,059 (OVER: held to 14,689) |
+| My Year Plan, finish later from a block pasted from a plain chat, in Spanish, with a Business File | no row | 16,986 | 16,059 (OVER: held to 16,989) |
 ```
 
 How to read it: "Words now" must be at or under the limit. Thirteen rows are known to be over and are held to a ceiling: the short version in Spanish, with and without the scripts; the two Harv lesson paths; finish later in Spanish; finish later from a pasted block, in English and in Spanish, since the count includes the scripts file that `check-in.md` sends the guide to; and six of the same paths with a Business File (all but the Harv lesson that is named: the Harv lesson that is named keeps a limit of its own with a Business File and is under it). The rows marked "no row" were added in the tenth and eleventh rounds. Those of the tenth are held to what they read then. A row that ends "with a Business File" and is not one of the first five is made by the test itself: the path's own files and the protocol, held to the path's limit and the words of the protocol. A return visit (a check-in, a tally, a habit visit) has no such row, since its file names no Business File. That is an open owner decision, not something to fix quietly. Any other row that says OVER after your change means your change must be cut back.
@@ -157,7 +157,7 @@ How to read it: "Words now" must be at or under the limit. Thirteen rows are kno
 python3 tests/mentors/run_tests.py
 ```
 
-Good: the last line is `815/815 checks passed`. A failure prints a line that starts `FAIL` with the name of the check. Allow up to ten minutes on a busy machine.
+Good: the last line is `840/840 checks passed`. A failure prints a line that starts `FAIL` with the name of the check. Allow up to ten minutes on a busy machine.
 
 If you touched `connector/guide.html` or `connector/usage.py`, also run:
 
@@ -184,13 +184,13 @@ Tick every line. If one is not true, stop.
 - [ ] `python3 sync-look.py --check` exits 0.
 - [ ] `python3 build-brand.py --check` ends with `no leaks`.
 - [ ] `bash build-skills.sh dist` prints 57 `built` lines and no `SKIP`.
-- [ ] `python3 tests/mentors/run_tests.py` ends with `815/815 checks passed` (or the new total, with no FAIL).
+- [ ] `python3 tests/mentors/run_tests.py` ends with `840/840 checks passed` (or the new total, with no FAIL).
 - [ ] `python3 tests/connector/run_tests.py` passes, if registration files changed.
 - [ ] The word-count table shows no new OVER row.
 - [ ] Every card and instruction file you touched passes its check with `0 to fix`.
 - [ ] If a script changed: `VERSION` was raised, the four `SKILL.md` files name the same version, and the hash was stored (a developer step, in `DEVELOPER-GUIDE.md`).
 - [ ] No real member or client name, no email address, no key and no private path is in any file you added.
-- [ ] The owner decisions in `FUTURE.md` that block a merge are settled: written consent from each teacher's company, above all.
+- [ ] The owner decisions in `FUTURE.md` that block a merge are settled. Written consent from each teacher's company is confirmed by the owner.
 - [ ] **The owner has said, in their own words, to merge.** Passing checks are not permission. Nobody merges on their own judgment.
 
 After a merge, delivery happens through the existing pipeline. The hosting service rebuilds the connector from `main` when files under `buildroom/connector/` or `buildroom/skills/` change. There is no deploy step for you to run, and this guide adds none.

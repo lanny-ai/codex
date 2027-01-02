@@ -41,7 +41,7 @@ The habit lesson (`references/cards-habit.md`) has a first sitting and then one 
 python3 <skill>/scripts/mentor_log.py init --dir Mentors/harv-eker --practice habit --start YYYY-MM-DD --days 30 --rest sun
 ```
 
-`--start` is day 1, and `--days 30` makes day 30 the last day. Leave `--rest` out when every day is a practice day.
+`--start` is day 1, and `--days 30` makes day 30 the last day. An earlier check-in is refused: run `init` again with that `--start`. Leave `--rest` out when every day is a practice day.
 
 ### Each daily visit
 

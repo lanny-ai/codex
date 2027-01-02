@@ -257,7 +257,7 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
         pg = pages[name] = json.loads((ex / "page.json").read_text(encoding="utf-8"))
         a, titles, flat = erun["answers"], [b.get("title") for b in pg["sections"]], json.dumps(pg)
         check("example {}: a made-up business, a dated next action, the if-then line, the credit with no rubric, the next lesson and the course by its full name, from six plain blocks".format(name),
-              "(made up)" in pg["business"] and a["if_then"] in flat and titles[-2:] == ["My if-then line", "Where this comes from"]
+              "(made up)" in pg["business"] and a["if_then"] in flat and titles[-2:] == ["My next action", "Where this comes from"]
               and pg["tool"] == erun["title"] and len(pg["headline"]) < 95 and {b["block"] for b in [pg["picture"]] + pg["sections"]} <= blocks_ok
               and pg["picture"]["block"] == ("bars" if tool == "jars" else "shift") and a["next_action"]["do"] in pg["sections"][-2]["text"] and "Done when: " + a["next_action"]["done_when"] in pg["sections"][-2]["text"]
               and "What may get in the way: " + a["obstacle"] in pg["sections"][-2]["text"] and "How to judge" not in json.dumps(pg) and not re.search(r"\b(GRDWYL|SOIP|MDBS|SOMT|TWM|SUAL)\b", pg["foot"])
@@ -337,7 +337,7 @@ def skill_checks(check, run, labels, tmp, skill, md, defs, he):
     lp = json.loads((H / "page-habit-log.json").read_text(encoding="utf-8")) if c == 0 else {}
     check("habit: the log page is made with the page command from the log, shows 22 days done beside 26 written down, and lists all 30 days",
           c == 0 and c2 == 0 and "Page made" in o2 and not labels(o2) and lp["picture"]["block"] == "bars" and [b["value"] for b in lp["picture"]["bars"]] == [22, 26]
-          and len(lp["sections"][0]["rows"]) == 30 and lp["figures"][0] == {"label": "Days done", "value": 22, "note": "since January 11"}, o + o2)
+          and len(lp["sections"][0]["rows"]) == 30 and lp["headline"] == "22 days done since January 11." and not any(f["label"] == "Days done" for f in lp.get("figures", [])), o + o2)
     check("example habit: the plan page is made on day one with no count of days, and carries the owner's own declaration with no claim, and the money sentence",
           [f["label"] for f in hp["figures"]] == ["Day 1"] and hp["date"] == "2027-01-08" and "Do not save the yes yet" not in rules + sm and hp["lede"] == "My declaration: " + hr["answers"]["daily_practice"]["declaration"]
           and hp["sections"][0]["rows"] == [[hr["answers"]["daily_practice"]["practice"], hr["answers"]["fallback_rule"]]] and S7 in hp["sections"][-1]["text"]

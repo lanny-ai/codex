@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your App: the four mentor tools</title>
+<style>
+:root{--bg:#070b16;--ink:#0d1424;--ink2:#3a455c;--line:#dfe5ef;--paper:#f6f8fc;--card:#fff;--cy:#5ad1f0;--cy2:#1f6f8b;--ok:#0f7a55;--warn:#a85b00;--f:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--f);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1020px;margin:0 auto;padding:0 24px}
+header{background:radial-gradient(1200px 500px at 85% -10%,#1f4b63 0,transparent 60%),radial-gradient(900px 500px at 0 0,#20285a 0,transparent 55%),var(--bg);color:#eef3ff;padding:44px 0 40px}
+header .k{font-size:14px;letter-spacing:.04em;color:#a9b6d3;margin:0 0 18px}
+header h1{font-size:clamp(30px,4.6vw,50px);line-height:1.06;letter-spacing:-.025em;margin:0 0 14px;font-weight:720;max-width:20ch}
+header p{font-size:clamp(17px,2vw,20px);color:#c4cee6;max-width:62ch;margin:0}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:30px;border-top:1px solid rgba(255,255,255,.14)}
+.facts div{padding:16px 18px 0 0}
+.facts small{display:block;color:#9fb0d0;font-size:13.5px}
+.facts b{font-size:24px;letter-spacing:-.01em}
+main{padding:34px 0 60px}
+h2{font-size:25px;letter-spacing:-.015em;margin:42px 0 6px;padding-left:12px;border-left:4px solid var(--cy)}
+h2+p.sub{margin:0 0 16px;color:var(--ink2)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.card h3{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.card p{margin:6px 0 0;color:var(--ink2)}
+.say{display:inline-block;margin:10px 8px 0 0;padding:6px 12px;border-radius:999px;background:#eaf7fc;border:1px solid #bfe6f3;color:#0b4a5f;font-weight:600;font-size:15.5px}
+.say.es{background:#f1f0fb;border-color:#d6d3f2;color:#35307a}
+.time{font-size:14.5px;color:var(--ink2);margin-top:10px!important}
+.band{background:linear-gradient(100deg,#0e1730,#173a4f);color:#eef3ff;border-radius:18px;padding:24px 26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px}
+.band h3{margin:0 0 8px;font-size:19px}
+.band ul{margin:0;padding-left:20px;color:#d5def2}
+.band li{margin:5px 0}
+.band .no h3{color:#ffd9a8}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ok h3{color:var(--ok)}.not h3{color:var(--warn)}
+ul.plain{margin:8px 0 0;padding-left:20px;color:var(--ink2)}
+ul.plain li{margin:6px 0}
+ol.todo{counter-reset:n;list-style:none;margin:0;padding:0;display:grid;gap:12px}
+ol.todo li{counter-increment:n;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 62px;position:relative}
+ol.todo li:before{content:counter(n);position:absolute;left:18px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--bg);color:var(--cy);font-weight:700;display:grid;place-items:center}
+ol.todo b{display:block}
+ol.todo span{color:var(--ink2)}
+code{font:500 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef1f7;border-radius:6px;padding:1px 6px}
+footer{color:var(--ink2);font-size:14.5px;border-top:1px solid var(--line);padding:18px 0 40px}
+@media (max-width:760px){.grid,.two,.band{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div{padding-bottom:6px}}
+@media print{body{font-size:10.5pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}header{padding:22pt 0}.card,.band,ol.todo li{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <p class="k">Build Room OS · the mentor tools · fix round 11, the release review</p>
+  <h1>Your app: four mentor tools for small business owners</h1>
+  <p>Each tool is a guide to what one teacher teaches. It asks short questions one at a time, keeps the owner's own words, and ends in one page with a goal, a next step with a day, and a sentence that says when and where they will do it. It never speaks as the teacher and it promises no result.</p>
+  <div class="facts">
+   <div><small>Tools</small><b>4</b></div>
+   <div><small>Checks that pass</small><b>840</b></div>
+   <div><small>Scripts version</small><b>1.6</b></div>
+   <div><small>State</small><b>Not merged</b></div>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+
+<h2>What was built</h2>
+<p class="sub">Four tools. A member starts one by saying a short phrase in the chat where Build Room OS is connected. Each works in English and in Spanish.</p>
+<div class="grid">
+ <div class="card">
+  <h3>My Year Plan</h3>
+  <p>One goal for the year, a first step with its day, an if-then sentence, and a daily check-in. The full plan adds purpose, ten goals, every step in order, the owner's week, and money jars they can skip.</p>
+  <span class="say">Event mode</span><span class="say">Plan my year</span><span class="say es">Modo evento</span>
+  <p class="time">"Event mode" is the short version: about thirteen short answers, 20 to 25 minutes. "Plan my year" is the full plan: 27 questions, 45 minutes to an hour.</p>
+ </div>
+ <div class="card">
+  <h3>Brian Tracy Methods</h3>
+  <p>Frog of the Day: everything on the owner's plate today, sorted, and the one task to start first. Zero-Based Audit: what they would not start again today, and the first step out of each.</p>
+  <span class="say">Frog of the day</span><span class="say">Zero-based audit</span>
+  <p class="time">Frog: eight questions, 10 to 15 minutes. Audit: about 25 minutes for five items.</p>
+ </div>
+ <div class="card">
+  <h3>Jack Canfield Methods</h3>
+  <p>E + R = O Reframe: one thing that went badly, and the one response the owner chooses next. The Ask List: what they want and have not asked for, turned into one to three clear asks, each with a person, the words and a day. Later they log each answer, and a no counts as an ask made.</p>
+  <span class="say">Change my response</span><span class="say">Build my ask list</span><span class="say">Log an ask</span>
+  <p class="time">About 15 minutes each.</p>
+ </div>
+ <div class="card">
+  <h3>Harv Eker Methods</h3>
+  <p>Twelve lessons to pick from. Among them: six money jars, the money blueprint, getting unstuck, preparing a negotiation, and a 30-day wealth habit with a daily check-in. Money numbers come only from the owner.</p>
+  <span class="say">Start a Harv lesson</span><span class="say">Set up my six jars</span><span class="say">Start my 30-day wealth habit</span>
+  <p class="time">One lesson is one sitting. It is not investment, tax or legal advice, and the page says so.</p>
+ </div>
+</div>
+
+<h2>What a member gets</h2>
+<div class="two">
+ <div class="card">
+  <h3>In a plain chat, on a phone too</h3>
+  <p>Nothing to set up. The member answers the questions and leaves with the plan in words, plus one block of text to copy into their notes. Pasting that block later picks the plan back up.</p>
+ </div>
+ <div class="card">
+  <h3>On a computer with Claude Code or Codex</h3>
+  <p>The same questions, then a finished page they can open and print. The printed sheet now looks like the screen: the dark band with the goal in large type, the two-panel card, and the brand colors. The short plan prints on one sheet, the full plan on two.</p>
+ </div>
+</div>
+
+<h2>What to tell the room</h2>
+<div class="band">
+ <div>
+  <h3>Say this</h3>
+  <ul>
+   <li>"Open the chat where Build Room OS is connected and say <b>Event mode</b>." In Spanish: <b>Modo evento</b>.</li>
+   <li>"It is about thirteen short messages and takes 20 to 25 minutes."</li>
+   <li>"Answer each date with the weekday and the date together."</li>
+   <li>"At the end, copy the block it gives you into your notes. That block is your plan."</li>
+   <li>"If it does not start, wait ten seconds and say Event mode again."</li>
+  </ul>
+ </div>
+ <div class="no">
+  <h3>Do not say this</h3>
+  <ul>
+   <li>That any of the three teachers built, approved or endorses the tools, or that a tool speaks in their voice.</li>
+   <li>Any promise of income, results or a habit that sticks.</li>
+   <li>"Plan my year" as the phrase for the room. That starts the long version.</li>
+   <li>That everyone leaves with a printed page. On a phone they leave with the plan in words.</li>
+   <li>That the Spanish was reviewed by a native reader, or that members have tested the tools.</li>
+  </ul>
+ </div>
+</div>
+
+<h2>What is proven, and what is not</h2>
+<div class="two">
+ <div class="card ok">
+  <h3>Proven by tests</h3>
+  <ul class="plain">
+   <li>840 automatic checks pass, all on made-up businesses. They cover every question path, the saved files, the pages, the check-in logs, dates, and the Spanish labels.</li>
+   <li>Ordinary business goals save without an argument about dates. "Month end closing by June 30" and "every Saturday in December, by September 30" are read as one deadline. Thirty such goals are tested.</li>
+   <li>All thirteen example pages were printed at Letter and A4 size and looked at. None splits a table, a list or a card across sheets, and no type is under 10.5 points.</li>
+   <li>The three finders (the connector and the guide page in two languages) send "Event mode", "Plan my year" and "Log an ask" to the right tool.</li>
+   <li>The other Build Room tools still pass their own suites after this change.</li>
+  </ul>
+ </div>
+ <div class="card not">
+  <h3>Not proven</h3>
+  <ul class="plain">
+   <li><b>No live run.</b> No live AI model has run these files and no real person has used them. Every check is of scripts and of the words in the files.</li>
+   <li><b>Load is untested.</b> On one local machine, 50 people starting in the same second cut off 16 starts. The live service has not been measured.</li>
+   <li><b>Timing is a count of messages, not a stopwatch.</b> Nobody has timed the short version with a real person.</li>
+   <li><b>Spanish.</b> Every page sentence is in Spanish now, but no native speaker has read it.</li>
+   <li><b>Lesson cards.</b> 41 of 67 were written from automatic transcripts, and the audio was not checked.</li>
+  </ul>
+ </div>
+</div>
+
+<h2>Your short to-do list before the merge</h2>
+<ol class="todo">
+ <li><b>Do one timed run on a phone.</b><span>Say "Event mode" in the chat app the room will use, answer as yourself, and time it. This is the one thing tests cannot tell you.</span></li>
+ <li><b>Read your own plan and one printed page.</b><span>If anything reads wrong or looks generic, say which line. It is one more small fix, not a new round.</span></li>
+ <li><b>Decide about Frog of the Day.</b><span>Four Brian Tracy cards were read only in an unofficial first-edition copy of his book. Ship it as it is, or hold that one tool until a licensed copy is checked.</span></li>
+ <li><b>Decide about Spanish.</b><span>Get a native reader, or do not announce Spanish from the stage.</span></li>
+ <li><b>Plan the room for load.</b><span>Bring people in by section, not all in one second, and have one helper for people who are not connected.</span></li>
+ <li><b>Know what the main button on the guide card does.</b><span>On the My Year Plan card the main button still copies "Plan my year", the long version. "Event mode" is the first of the smaller phrases under it. Making it the main button needs one phrase changed on the Skydive page too, which this round was not allowed to touch. Ask for that one change if you want it. Until then, have the room type "Event mode".</span></li>
+ <li><b>Give the word to merge.</b><span>The work sits on the branch <code>mentors-work</code>. Nothing is merged, pushed or deployed until you say so.</span></li>
+</ol>
+
+</main>
+<footer><div class="wrap">Written for the owner at the end of fix round 11. Consent from the three teachers is confirmed by the owner. The full list of what is left is in <code>docs/FUTURE.md</code>, the page for the stage is <code>docs/EVENT-NOTE.md</code>, and the round by round log is <code>PROGRESS.md</code>, all in this folder.</div></footer>
+</body>
+</html>

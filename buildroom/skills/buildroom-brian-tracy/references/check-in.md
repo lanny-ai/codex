@@ -12,7 +12,7 @@ Cards: `bt-frog-first`, `bt-plan-in-advance`
 
 For the end of the day, or the next morning. It takes one minute and is this tool's own structure. His teaching behind it is that doing the most important task first is a habit built by repeating it every working day, and that each day is planned in advance.
 
-The first time, start the log. Ask which days are days off, and take their answer: `python3 <skill>/scripts/mentor_log.py init --dir Mentors/brian-tracy --practice frog --start YYYY-MM-DD --rest sat,sun`. Leave `--rest` out if they work every day.
+The first time, start the log. Ask which days are days off, and take their answer: `python3 <skill>/scripts/mentor_log.py init --dir Mentors/brian-tracy --practice frog --start YYYY-MM-DD --rest sat,sun`. Leave `--rest` out if they work every day. A check-in dated before it is refused: to count an early day, run `init` again with the earlier `--start`.
 
 Then, each time they check in, ask three short things, one at a time:
 

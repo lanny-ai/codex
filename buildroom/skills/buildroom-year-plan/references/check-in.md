@@ -16,7 +16,7 @@ The log starts on the day of the first step: nothing is due before it, and the d
 python3 <skill>/scripts/mentor_log.py init --dir Mentors/year-plan --practice year-plan --start YYYY-MM-DD --rest sun,mon
 ```
 
-`--start` is the day of the first step. Leave `--rest` out if they work every day or have not said yet. **The days off can change at any time.** Run the same `init` command again with the new `--rest` (or `--rest none`): the log is kept and the days already written down stay as they are.
+`--start` is the day of the first step. A check-in dated before it is refused: to count an early day, run `init` again with the earlier `--start`. Leave `--rest` out if they work every day or have not said yet. **The days off can change at any time.** Run the same `init` command again with the new `--rest` (or `--rest none`): the log is kept and the days already written down stay as they are.
 
 ## The check-in
 

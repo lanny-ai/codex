@@ -53,7 +53,7 @@ Never write or change the page file by hand: `page` refuses a file that is not t
 
 If a page from an earlier day is there, add its date to its name first ("Frog of the Day 2027-01-06.html"), so it is kept.
 
-The page shows the block and the task as the headline, the payoff under it, "On my plate" and "A tasks", how long it took last time beside the time kept for it, "My sort, A to E" with the one task first as "A, first", "Handed off", "My if-then line" and "Where this comes from". The count of days done is said in the chat and on the log page, and is not on this page. Never show a zero. A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for.
+The page shows the block and the task as the headline, the payoff under it, "On my plate" and "A tasks", how long it took last time beside the time kept for it, "My sort, A to E" with the one task first as "A, first", "Handed off", "My next action" with done-when and what may get in the way, and "Where this comes from". The if-then line is at the top, beside the next action. The count of days done is said in the chat and on the log page, and is not on this page. Never show a zero. A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for.
 
 ### The hand-off to Command Day
 
@@ -106,7 +106,7 @@ Never write or change the page file by hand: `page` refuses a file that is not t
 
 If a page from an earlier audit is there, add its date to its name first, so it is kept.
 
-The page shows their own counts as the headline, the next action under it, "Looked at", "Would start again", "Would not" and "Undecided", each item beside where they stand today, "My stop-doing list", "On trial", "First steps out" with what staying costs, "Mine to decide, in my own time" with "Who I can talk to:", "Parked for another sitting", "My if-then line" and "Where this comes from". A protected item is never counted as a yes or a no and is never on the stop-doing list, and the page carries: "This page records your decisions. It is not legal, financial or relationship advice." A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for.
+The page shows their own counts as the headline, the next action under it, "Looked at", "Would start again", "Would not" and "Undecided", each item beside where they stand today, "My stop-doing list", "On trial", "First steps out" with what staying costs, "Mine to decide, in my own time" with "Who I can talk to:", "Parked for another sitting", "My next action" with the if-then line, and "Where this comes from". A protected item is never counted as a yes or a no and is never on the stop-doing list, and the page carries: "This page records your decisions. It is not legal, financial or relationship advice." A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for.
 
 ### After the page
 

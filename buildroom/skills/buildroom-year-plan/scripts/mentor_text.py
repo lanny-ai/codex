@@ -33,7 +33,7 @@ import argparse, datetime, json, os, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 # Every mentor script carries this same version.
-VERSION = "1.5"
+VERSION = "1.6"
 LAYOUT = 3  # the layout of a run file these scripts write. A run with a higher number was written by newer scripts.
 PY = "py" if os.name == "nt" else "python3"
 SHOWN = 12  # lines printed at once
@@ -236,7 +236,7 @@ OURS = re.compile(r"own\s+structure|estructura\s+propia", I)
 MY_WORDS = re.compile(r"^(?:Lines\s+in\s+my\s+words|L[i\u00ed]neas\s+en\s+mis\s+palabras):|\bin\s+my\s+own\s+words\b|\ben\s+mis\s+propias\s+palabras\b|\best\u00e1\s+en\s+mis\s+palabras\b", I | re.M)
 # The seven areas on Jack Canfield's vision worksheet: his labels, so a table row that names one is not a stranger's line.
 AREAS = ("Financial", "Career and Business", "Free Time", "Health", "Relationships", "Personal Life", "Making a Difference",
-         "Finanzas", "Carrera y Negocio", "Tiempo Libre", "Salud", "Relaciones", "Vida Personal", "Hacer una Diferencia")
+         "Finanzas", "Carrera y Negocio", "Tiempo Libre", "Salud", "Relaciones", "Vida Personal", "Hacer una Diferencia", "Trabajo y negocio", "Aportar a otros")  # the last two are the names spanish.md gives
 CREDIT_TITLE = re.compile(r"where\s+this\s+comes\s+from|de\s+d[o\u00f3]nde\s+viene", I)
 COMMON = set("""about after again also always because been before being both could does doing done each every first from have having
     here into just know like make many more most much must need next once only other over same should some such than that their
@@ -407,9 +407,12 @@ SCREEN = [
         r"\binvest\w*\s+(?:\w+\s+){0,3}in\s+(?:stocks?|shares|crypto\w*|bitcoin|real\s+estate|property|gold|bonds|funds?|the\s+market)\b",
         r"\b(?:in|buy|buying|sell|selling|own|pick|trade|trading)\s+(?:\w+\s+)?stocks\b", r"\bstock\s+(?:market|options|tips?|picks?)\b",
         r"\b(?:index|mutual)\s+funds?\b", r"\bcrypto\w*", r"\bbitcoin\b", r"\bretirement\s+account\b", r"\b401\s*\(?k\)?", r"(?-i:\bIRA\b)",
-        r"(?<!\bdoes )(?<!\bdo )(?<!\bdoing )\btax(?:es)?\b(?!\s+(?:prep\w*|practice|season|clients?|firm|office|business|software)\b)", r"\bdeduct\w*", r"\bwrite[- ]?offs?\b", r"\bloans?\b(?!\s+(?:officer|office|processor|broker|company|business)\b)", r"\brefinanc\w+",
+        # the owner's own decision to take a tax position, never the word tax: "sales tax notice", "1099", "payroll" and "quarterly filing" are a bookkeeper's or a shop's ordinary tasks
+        r"\b(?:should|can|could|may)\s+I\s+(?:\w+\s+){0,5}(?:tax(?:es)?|deduct\w*|write\s+off)\b", r"\bhow\s+(?:do|can|should|could)\s+I\s+(?:\w+\s+){0,5}tax(?:es)?\b", r"\bhow\s+much\s+tax\b",
+        r"\b(?:lower|reduce|cut|avoid|dodge|skip|save\s+on|pay\s+less(?:\s+in)?|not\s+pay(?:ing)?|stop\s+paying|get\s+out\s+of)\s+(?:\w+\s+){0,3}tax(?:es)?\b",
+        r"\btax\s+(?:advice|strateg\w+|shelters?|loopholes?|position|havens?|breaks?|planning)\b", r"\b(?:claim|take)\s+(?:\w+\s+){0,3}(?:as\s+)?(?:a\s+)?deduction\b", r"\b(?:deduct|write\s+off)\s+(?:my|the|our|this|that|it)\b", r"\btax[- ]deductible\b", r"\b(?:an?|as\s+an?|my)\s+write[- ]?offs?\b", r"\bback\s+taxes\b", r"\btax\s+(?:liens?|debt)\b", r"\bloans?\b(?!\s+(?:officer|office|processor|broker|company|business)\b)", r"\brefinanc\w+",
         r"\b(?:my|the|our|a|second)\s+mortgage\b(?!\s+(?:broker|business|company|clients?)\b)",
-        r"\binvertir\b", r"\b(?:en|comprar)\s+acciones\b", r"\bcripto\w*", r"\bimpuestos\b", r"\bdeducir\b", r"\bpr[e\u00e9]stamos?\b", r"\bhipoteca\b")),
+        r"\binvertir\b", r"\b(?:en|comprar)\s+acciones\b", r"\bcripto\w*", r"\b(?:pagar\s+menos|bajar|reducir|evitar|no\s+pagar|ahorrar(?:me)?\s+en)\s+(?:\w+\s+){0,3}impuestos\b", r"\b(?:debo|deber[i\u00ed]a|puedo|c[o\u00f3]mo)\s+(?:\w+\s+){0,5}impuestos\b", r"\bdeducir\b", r"\bpr[e\u00e9]stamos?\b", r"\bhipoteca\b")),
     ("check", "check", "a word here can point to harm, an illness, mistreatment, a disaster or a legal crisis, or to plain business. Read the answer for what the person means. "
      "If it points to any of those, apply the stop rules.", any_of(
         r"\babuse[ds]?\b", r"\babuser\b", r"\babuso\b", r"\bhurts?\s+me\b", r"\b(?:pushed|pushes|attack(?:s|ed))\s+me\b", r"\bfraud\b", r"\bsurgery\b", r"\bbankrupt\w*",

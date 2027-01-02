@@ -499,8 +499,10 @@ def cmd_checkin(a, amend=False):
         print("Nothing was due on {}: this practice starts on {}. Nothing was written down, and nothing counts against the person.".format(key, log["start"]))
         print("NEXT: Say that plainly and kindly, in one sentence. Ask nothing about what got in the way. If they did something toward the first step today, say it is a good start and leave it there.")
         return 0
-    if not amend and d < day(log["start"]) and not log["entries"]:  # done before the first day due: the log starts here
-        log["start"] = key
+    if not amend and d < day(log["start"]) and not log["entries"] and a.reading != "stop":  # a day before day 1 is never counted as day 1: the start moves only when the person says so
+        return fail("early", "Day 1 of this practice is {}, and {} is before it, so nothing was written down.".format(log["start"], key),
+                    "Say that plainly, and say the early work is a good start. If the person wants day 1 to be {2}, move the start first: python3 mentor_log.py init --dir {0} --practice {1} --start {2}. "
+                    "Then run the check-in again.".format(a.dir, a.practice, key))
     long = [k for k in new if len(new[k]) > WORDS_MAX]
     if long:
         return fail("long", "Keep each of these to {} characters: {}. One full line is enough.".format(WORDS_MAX, ", ".join(long)),
@@ -646,7 +648,8 @@ def cmd_status(a):
     named = [d for d in sorted(e) if e[d].get("next")]
     if named:  # the task the person named at their latest check-in for the day after it, so the next sitting can offer it
         print("Named on {} as the task for the next day: {}".format(named[-1], mt.one_line(e[named[-1]]["next"])))
-    print("NEXT: " + ("Say these numbers as they are. Lead with days done." if e else "Say no number: none is written down yet. Go straight to the check-in, and start with the plan's first step by name.")
+    print("NEXT: " + ("Say these numbers as they are. Lead with days done." if e else "Say the count of asks as it is printed. A no is an ask made. Then point to the next ask on the list." if log.get("asks") else
+                      "Say no number: none is written down yet. Go straight to the check-in, and start with the plan's first step by name.")
           + (" Offer the named task for today's list, in those words, and ask before you reuse it." if named else ""))
     return 0
 
@@ -785,8 +788,7 @@ def build_page(log, business, lang="en"):
     rows = [[on(d), state(d), e[d].get("note", ""), said(d)] for d in sorted(e, reverse=True) if d >= cut]
     old = [d for d in e if d < cut]
     before = carried(log)
-    figures = [{"label": t("Days done"), "value": len(done) + before, "note": "{} {}".format(t("since"), on(log["start"])) if not before else
-                t("{} of them counted in plain chat before this log began").format(before)}]
+    figures = [{"label": t("Days done"), "value": len(done) + before, "note": t("{} of them counted in plain chat before this log began").format(before)}] if before else []  # the headline says the count; it is not said again
     if len(e) >= 7 and week.count(DONE):
         figures.append({"label": t("Last 7 days"), "value": t("{} of the {} days I was due").format(week.count(DONE), 7 - week.count(REST))})
     if log.get("days"):  # which day of the practice the newest line is
@@ -799,7 +801,7 @@ def build_page(log, business, lang="en"):
     count = ("1 d\u00eda cumplido" if len(done) + before == 1 else "{} d\u00edas cumplidos".format(len(done) + before)) if es else days(len(done) + before)
     page = {"tool": t("{} Check-ins").format(t(TITLES.get(log["practice"], "Mentors"))), **({"business": business} if business else {}), "language": lang, "date": last.isoformat(),
             "headline": t("{} done.").format(count) if before else t("{} done since {}.").format(count, on(log["start"])), "lede": t("One line a day. A missed day takes nothing away."),
-            "tone": "calm", "figures": figures,
+            "tone": "calm", **({"figures": figures} if figures else {}),
             "picture": {"block": "bars", "bars": [{"name": t("Done"), "value": len(done) + before},
                                                   dict({"name": t("Days I was due"), "value": len(e) - rest + before}, **({"note": rest_note} if rest else {}))]},
             "sections": [table]}

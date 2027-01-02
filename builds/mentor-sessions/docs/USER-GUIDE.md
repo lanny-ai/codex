@@ -34,8 +34,6 @@ You do not need the exact words. You can describe what you need and the guide wi
 
 The guide tells you which one you will get before the first question.
 
-[Screenshot: the short version of My Year Plan in a phone chat, showing the opening message and question 1 of 12]
-
 ## What the page is
 
 On a computer, each tool ends in one page you can open in a browser and print.
@@ -44,8 +42,6 @@ On a computer, each tool ends in one page you can open in a browser and print.
 - Every line on it is in your own words, except the headings and the source credits.
 - It shows your goal, your first step with its day, and your if-then line. That is one sentence such as "If it is Thursday at 7 and my coffee is poured, then I will post the ad."
 - At the bottom it says which program, talk or book each idea came from.
-
-[Screenshot: a finished short year plan page for a made-up business, at desktop width]
 
 The page stays on your computer, in a folder named `Mentors` beside your Business File. Nothing you write is sent to Build Room.
 

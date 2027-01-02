@@ -123,6 +123,10 @@ ASK_ES = {
     "This row needs a day that can be found on a calendar. {} Ask which day.": "Esta fila necesita un d\u00eda que se pueda encontrar en un calendario. {} Pregunta qu\u00e9 d\u00eda.",
     '"{}" is {}. Say that date back to the person with its weekday, and show it that way on the page.': '"{}" es {}. Dile esa fecha a la persona con su d\u00eda de la semana, y mu\u00e9strala as\u00ed en la p\u00e1gina.',
     "{} has passed. Ask for a day from today on.": "El {} ya pas\u00f3. Pide un d\u00eda de hoy en adelante.",
+    "Dates read: {} more answers in this save name a day, and each was read and is shown on the page with its date. Say back the first one, and any other the person asks about.":
+        "Fechas le\u00eddas: {} respuestas m\u00e1s de este guardado nombran un d\u00eda; cada una se ley\u00f3 y sale en la p\u00e1gina con su fecha. Repite la primera, y cualquier otra que la persona pregunte.",
+    ' Then save the day they say beside the goal, and it is the date whatever else the sentence names: {{"by_when": {{"{}": "June 30, 2027"}}}}':
+        ' Luego guarda el d\u00eda que diga junto a la meta, y esa es la fecha, nombre lo que nombre la frase: {{"by_when": {{"{}": "30 de junio de 2027"}}}}',
     " and ": " y "}
 
 
@@ -146,7 +150,37 @@ def resolve(text, since="", base=None, weekdays=True, year=None, es=False):
     return when, ask
 
 
-def read_day(text, since="", base=None, weekdays=True, year=None, es=False, say=lambda s: s):
+# A goal's date is its deadline: what follows "by", "before", "para el", "antes de" and the like. Months and phrases elsewhere
+# in the sentence ("month end closing", "every Saturday in December", "prom season in May", "cada fin de mes") are the goal's
+# own wording and are never a second date.
+DEADLINE = re.compile(r"\b(?:by|before|until|till|no\s+later\s+than|on\s+or\s+before|due(?:\s+on)?|para\s+antes\s+del?|para(?:\s+el|\s+la)?|antes\s+del?|a\s+m[a\u00e1]s\s+tardar(?:\s+el)?|hasta(?:\s+el)?|"
+                      r"(?:in|within|en|dentro\s+de)(?=\s+(?:\d{1,3}|" + "|".join(sorted(COUNT_WORDS, key=len, reverse=True)) + r")\s+(?:days?|weeks?|months?|d[i\u00ed]as?|semanas?|mes(?:es)?)\b))\b", I)
+DATE_START = re.compile(r"\s*(?:(?:the|el|la|this|este)\s+)?(?:(?:very\s+)?(?:end|last\s+day|middle|mid|fin|finales?|mediados)\b|(?:year|month)[- ]?end\b|d[i\u00ed]a\s+\d|\d|" + MONTH_NAME + r"\b|Q[1-4]\b|(?:" + "|".join(ORDINALS[:31]) + r"|primero)\s+(?:of|de)\b|(?:"
+                        + "|".join(sorted(NUMS_ES, key=len, reverse=True)).replace(" ", r"\s+") + r")\s+de\b)", I)
+EITHER = re.compile(r"^(?:or|o|u|maybe|perhaps|quiz[a\u00e1]s?)$", I)
+
+
+def deadline(text, since, base, year, es, say):
+    """(the day, "") for the deadline a goal's sentence names after "by", "before", "para el" and the like; (None, what to
+    ask) when the deadline itself offers two days or two months; (None, "") when the sentence has no such phrase."""
+    for m in reversed(list(DEADLINE.finditer(text))):
+        span = m.group(0).split()[0].lower() in ("in", "within", "en", "dentro")
+        if not span and not DATE_START.match(text, m.end()):
+            continue
+        words = text[m.start():].split()[:9]
+        either = next((k for k, w in enumerate(words) if k and EITHER.match(w.strip(",.;"))), 0)  # "by June 30 or July 15": the deadline itself is open
+        ask = ""
+        for n in range(len(words), len(words) - 1 if either else 1, -1):  # an open deadline is read whole or asked about, never cut down to its first half
+            when, why = read_day(" ".join(words[:n]), since, base, False, year, es, say, whole=True)
+            if when:
+                return when, ""
+            ask = ask or why
+        if either:
+            return None, ask
+    return None, ""
+
+
+def read_day(text, since="", base=None, weekdays=True, year=None, es=False, say=lambda s: s, whole=False):
     """(the day, "") for the day a person's words name, or (None, what to ask, in plain words). It reads a written date,
     a month and a day, "the 30th of June", "the first of March", 6/30/27, 6/30, 6.30.27 and 06-30-2027, "the end of June",
     "mid July", "by June 2027", "the end of the year", "in 90 days", "within six months", "today", "tomorrow", "the day after
@@ -156,9 +190,16 @@ def read_day(text, since="", base=None, weekdays=True, year=None, es=False, say=
     and a weekday by itself count from `base`, the day the answer is saved. `year` is the year of the plan, for "the end of
     the year". Words that can mean two days ("next Friday", "this weekend") are never guessed: the message names both days
     to ask about. A date that is not real, one before the run, and a weekday that is not the weekday of its date are not
-    days, and the message says which. weekdays=False is for a goal, where "Fridays" is part of the goal and not its day."""
+    days, and the message says which. weekdays=False is for a goal, where "Fridays" is part of the goal and not its day, and
+    where the deadline is what follows "by", "before", "para el" or "antes de" (see deadline): a month or "month end"
+    elsewhere in the sentence is the goal's wording. With no such phrase the whole sentence is read, and a written date
+    (June 30, 6/30/27) wins over a loose one (a month by itself, "month end", "in 90 days")."""
     text = re.sub(r"[\s.;,]+$", "", str(text if text is not None else ""))  # a full stop after the date is not part of it
     run_es, names = es, (DAY_NAMES_ES if es else DAY_NAMES)
+    if not weekdays and not whole:  # a goal: the deadline is read by itself, and the rest of the sentence is the goal's wording
+        when, ask = deadline(text, since, base, year, es, say)
+        if when or ask:
+            return when, ask
     m = TWO_MONTHS.search(text)  # in a goal's sentence "and" may join two months that are part of the goal, so there only "or" and "maybe" are asked about
     if m and m.group(1)[:3].lower() != m.group(2)[:3].lower() and (weekdays or not re.search(r"\b(?:and|y|then|luego)\b", m.group(0), I)):
         return None, say('It names two months ("{}"). Ask which one is meant, and do not pick one.').format(m.group(0).strip())
@@ -204,6 +245,7 @@ def read_day(text, since="", base=None, weekdays=True, year=None, es=False, say=
         for a, b, y in US_DATE.findall(rest):
             found.append(numeric(a, b, y))
         rest = US_DATE.sub(" ", rest)
+        exact = [x for x in found if x]
         for m1, y1 in MID_MONTH.findall(rest):
             found.append(datetime.date(int(y1), MONTH_NO[m1[:3].lower()], 15) if y1 else ahead(MONTH_NO[m1[:3].lower()], 15))
         for m1, y1, m2, y2 in MONTH_ONLY.findall(MID_MONTH.sub(" ", rest)):
@@ -225,6 +267,8 @@ def read_day(text, since="", base=None, weekdays=True, year=None, es=False, say=
     except (ValueError, StopIteration, OverflowError):
         return None, say("It names a date that is not on the calendar. Ask which day they mean.")
     found = [d for d in found if d]
+    if not weekdays and not whole and len(set(found)) > 1 and len(set(exact)) == 1:  # in a goal, one written date beside "month end" or a month by itself is the date
+        found = exact[:1]
     days = sorted(n for n, rx in enumerate(WEEKDAY) if rx.search(text))
     named = days if weekdays else []
     known = base > datetime.date.min
@@ -385,31 +429,38 @@ def why(err):
     return None
 
 
-# Print, for the mentor pages only (the shared page kit is not changed): white paper, dark text, no dark band across the
-# top, and no type under 10.5 points anywhere (the bar labels of the Six Jars page and the headings of the Ask List's words
-# are named below for that). A full plan with every part filled prints on two sheets at Letter and at A4:
-# lists of four or more lines run in two columns, and a table of six or more rows is a two-column grid with no header row.
-PRINT_CSS = ("@media print{@page{margin:.45in}html,body{background:#fff!important;color:#111!important}body{font-size:10.5pt!important;line-height:1.27!important;zoom:1!important}"
-             ".hero{background:none!important;color:#111!important;border:0!important;border-bottom:1.5pt solid #111!important;border-radius:0!important;box-shadow:none!important}"
-             ".hero *{color:#111!important;text-shadow:none!important}.hero .in{padding:0 0 3pt!important}.top{padding:0!important}.answer{padding:3pt 0 2pt!important}"
-             ".answer h1,.answer h1.long{font-size:16pt!important;line-height:1.15!important;margin-bottom:2pt!important}.hero .figs{margin-top:3pt!important}"
-             "p,li,td,th,.sub,.note,ul.plain,.fig,.fig *,td small,ol.do li,ol.do li b,ol.do li small,.sh .r1 div,.sh .be,.sh .af,.sh .lbl,.sh .hd1 span,.sh .ab,.mpl li,figcaption,footer,.top,.top *"
-             "{font-size:10.5pt!important;line-height:1.27!important;color:#111!important}"
-             "h2{font-size:12pt!important;margin:6pt 0 2pt!important;color:#111!important;break-after:avoid}.stage{padding-top:0!important}a{color:#111!important;text-decoration:none!important}"
-             "ol.do li,.tk .th{background:none!important;border:.75pt solid #999!important}table,ol.do li,.fig,li,figure{break-inside:avoid}footer{break-before:avoid;margin:3pt 0 0!important;padding:0!important}"
-             ".sec{break-inside:auto!important;margin:0!important;padding:6pt 0 0!important}.sec>h2{display:inline!important;margin:0 5pt 0 0!important}.sec>h2+.sub{display:inline!important}"
-             ".sec>h2+.sub+*,.sec>h2+*{margin-top:2pt!important}.sub{margin:0 0 2pt!important}p{margin:1.5pt 0!important}ul{margin:0!important}li{margin:0!important;padding-top:0!important;padding-bottom:0!important}"
-             ".pr p{margin:0!important}.pr ul,.pr:has(>p:nth-child(4)){columns:2!important;column-gap:18pt!important}.pr p{break-inside:avoid}"
-             "table{margin:2pt 0!important}td,th{padding:1pt 6pt 1pt 0!important}"
-             "table.tb:has(tbody tr:nth-child(6)),table.tb:has(tbody tr:nth-child(6)) tbody{display:block!important}table.tb:has(tbody tr:nth-child(6)) thead{display:none!important}"
-             "table.tb:has(tbody tr:nth-child(6)) tbody{columns:2!important;column-gap:18pt!important}table.tb:has(tbody tr:nth-child(6)) tr{display:flex!important;gap:8pt;break-inside:avoid;border:0!important}"
-             "table.tb:has(tbody tr:nth-child(6)) td{display:block!important;border:0!important;padding:0!important;flex:0 1 auto}table.tb:has(tbody tr:nth-child(6)) td:first-child{font-weight:600;flex:0 0 42%}"
-             "table.tb:has(tbody tr:nth-child(6)) td:last-child{flex:1 1 auto}table.tb:has(tbody tr:nth-child(6)) td:empty{display:none!important}"
-             ".vo{padding-top:1pt!important}.vo blockquote{margin:2pt 0!important}.vo .one{padding:1pt 0 3pt!important}.vo .one blockquote,.vo .one blockquote.m,.vo .one blockquote.xl{font-size:11.5pt!important;line-height:1.22!important}"
-             ".vo .rest{columns:2!important;column-gap:18pt!important}.vo .rest figure{padding:2pt 0 3pt!important}.vo .rest blockquote{font-size:10.5pt!important;line-height:1.27!important}.vo figcaption{margin-top:0!important}"
-             ".ba .nm,.ba .nm small,.ba li,.ba li *,.pc .wh,.pc p,.pc pre,.pc .bd{font-size:10.5pt!important;line-height:1.27!important}.pc h3{font-size:11pt!important;line-height:1.2!important}"
-             ".fig{padding:2pt 10pt 2pt 0!important}.fig+.fig{padding-left:10pt!important}.fig b,.fig b.words{font-size:11pt!important;margin:0!important}.sh .r1 div{padding:3pt 8pt!important}"
-             "}")
+# The mentor pages' own style, added after the shared page kit's (the kit is not changed). On screen it does one thing: the
+# hyphen and the full stop keep their own width in headings and sentences (the kit's even-width numbers stay in tables and
+# figures). In print the sheet keeps the look of the screen: the dark band with the goal large, the two-panel card and the
+# brand colors (backgrounds are printed), every list in its own order (a short one runs two across and reads left to right),
+# and no list, table or card split across two sheets. No type is under 10.5 points. A full plan with every part filled prints on two sheets at Letter and
+# at A4; the short plan has two sections and is set larger, on one sheet.
+PRINT_CSS = (
+    'body{font-variant-numeric:normal}table,.fig b,.ba{font-variant-numeric:tabular-nums}@media (max-width:700px){.tb.many td:empty{display:none!important}}'
+    '@media print{@page{margin:.35in}'
+    'body{font-size:10.5pt!important;line-height:1.21!important;zoom:1!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'
+    '.hero{border-radius:11pt!important;break-inside:avoid}.hero .in{padding:0 15pt!important}'
+    '.top,.top *{font-size:10.5pt!important}.top{padding:6pt 0 0!important}'
+    '.answer{padding:4pt 0 2pt!important}.answer h1{font-size:23pt!important;line-height:1.08!important;margin:0 0 3pt!important}.answer h1.long{font-size:20pt!important}'
+    '.answer p{font-size:10.5pt!important;line-height:1.3!important}'
+    '.ph{font-size:12pt!important;margin:3pt 0 0!important}'
+    '.sh{margin-top:4pt!important}.sh .r1>*{padding:2pt 12pt 3pt!important}.sh .be,.sh .be *,.sh .ab,.sh .lbl{font-size:10.5pt!important;line-height:1.3!important}.sh .af{font-size:11.5pt!important;line-height:1.28!important;padding-left:26px!important}'
+    '.sh .hd1 .be,.sh .hd1 .af{font-size:13pt!important;padding-bottom:1pt!important}'
+    '.hero .figs{margin-top:5pt!important}.fig,.fig+.fig{padding:3pt 10pt 4pt 0!important}.fig+.fig{padding-left:10pt!important}.fig span,.fig small{font-size:10.5pt!important}.fig b{font-size:17pt!important}.fig b.words{font-size:12.5pt!important}'
+    '.stage:last-child{padding-bottom:7pt!important}'
+    'main h2{font-size:12.5pt!important;line-height:1.21!important;margin:0 6pt 0 0!important;break-after:avoid;border-left:3pt solid var(--cyan);padding-left:5pt;display:inline!important}.sec>h2+.sub{display:inline!important}.sec>h2+.sub+*,.sec>h2+*{margin-top:2.5pt!important}'
+    '.sec{margin:0!important;padding:5pt 0 0!important;break-inside:auto!important}.sec>h2+.sub+*,.sec>h2+*{break-before:avoid}'
+    '.sub{margin:0 0 3pt!important;max-width:none!important}'
+    'p,li,td,th,.sub,.note,ul.plain,td small,figcaption,footer,ol.do li,ol.do li b,ol.do li small,.mpl li,.ba .nm,.ba .nm small,.ba li,.ba li *,.pc .wh,.pc p,.pc pre,.pc .bd,.key{font-size:10.5pt!important;line-height:1.21!important}'
+    'table{margin:2pt 0!important;break-inside:avoid}th,td{padding:.4pt 10pt .4pt 0!important;white-space:normal!important;vertical-align:top}'
+    '.vo{padding-top:2pt!important;display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:0 18pt;break-inside:avoid}.vo:not(:has(.rest)){display:block!important}.vo .one{padding:1pt 0 2pt!important}.vo .one blockquote,.vo .one blockquote.m,.vo .one blockquote.xl{font-size:12.5pt!important;line-height:1.2!important;max-width:none!important}'
+    '.vo .rest{columns:auto!important;display:grid!important;grid-template-columns:1fr 1fr;gap:0 18pt}.vo .rest figure{padding:1pt 0 2pt!important;border-top:0!important}.vo .rest blockquote{font-size:11pt!important;line-height:1.25!important}.vo figcaption{margin-top:1pt!important}'
+    '.pr p{margin:0 0 1.5pt!important}.pr ul{margin:0!important;padding-left:1.1em!important}.pr ul:has(>li:nth-child(4)):not(:has(>li:nth-child(6))),.pr:has(>p:nth-child(5)){display:grid;grid-template-columns:1fr 1fr;gap:0 22pt}.sec:last-of-type .pr ul{display:block!important}.pr li{margin:0!important}.pr,ul,ol,figure,.pc,ol.do li{break-inside:avoid}'
+    '.pc h3{font-size:11pt!important}'
+    'footer{padding:5pt 0 0!important;break-inside:avoid}'
+    '.vo .rest{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}'
+    'body:not(:has(main .sec:nth-of-type(3))){line-height:1.36!important}body:not(:has(main .sec:nth-of-type(3))) .answer{padding:10pt 0 5pt!important}body:not(:has(main .sec:nth-of-type(3))) .answer h1{font-size:27pt!important;margin-bottom:7pt!important}body:not(:has(main .sec:nth-of-type(3))) .answer h1.long{font-size:23pt!important}body:not(:has(main .sec:nth-of-type(3))) .answer p{font-size:11.5pt!important;line-height:1.36!important}body:not(:has(main .sec:nth-of-type(3))) .ph{font-size:13.5pt!important;margin-top:9pt!important}body:not(:has(main .sec:nth-of-type(3))) .sh{margin-top:6pt!important}body:not(:has(main .sec:nth-of-type(3))) .sh .r1>*{padding:6pt 14pt 8pt!important}body:not(:has(main .sec:nth-of-type(3))) .sh .be,body:not(:has(main .sec:nth-of-type(3))) .sh .be *{font-size:11pt!important;line-height:1.36!important}body:not(:has(main .sec:nth-of-type(3))) .sh .af{font-size:13pt!important;line-height:1.32!important}body:not(:has(main .sec:nth-of-type(3))) .sh .hd1 .be,body:not(:has(main .sec:nth-of-type(3))) .sh .hd1 .af{font-size:14.5pt!important}body:not(:has(main .sec:nth-of-type(3))) .hero .figs{margin-top:9pt!important}body:not(:has(main .sec:nth-of-type(3))) .fig,body:not(:has(main .sec:nth-of-type(3))) .fig+.fig{padding-top:7pt!important;padding-bottom:9pt!important}body:not(:has(main .sec:nth-of-type(3))) .fig b.words{font-size:14pt!important}body:not(:has(main .sec:nth-of-type(3))) .stage:last-child{padding-bottom:12pt!important}body:not(:has(main .sec:nth-of-type(3))) .sec{padding-top:14pt!important}body:not(:has(main .sec:nth-of-type(3))) main h2{font-size:14pt!important}body:not(:has(main .sec:nth-of-type(3))) p,body:not(:has(main .sec:nth-of-type(3))) li,body:not(:has(main .sec:nth-of-type(3))) td,body:not(:has(main .sec:nth-of-type(3))) th,body:not(:has(main .sec:nth-of-type(3))) .sub,body:not(:has(main .sec:nth-of-type(3))) figcaption,body:not(:has(main .sec:nth-of-type(3))) footer{line-height:1.36!important}body:not(:has(main .sec:nth-of-type(3))) .vo{display:block!important}body:not(:has(main .sec:nth-of-type(3))) .vo .one{padding:5pt 0 9pt!important}body:not(:has(main .sec:nth-of-type(3))) .vo .one blockquote{font-size:17pt!important}body:not(:has(main .sec:nth-of-type(3))) .vo .rest{gap:0 22pt}body:not(:has(main .sec:nth-of-type(3))) .vo .rest blockquote{font-size:12.5pt!important}body:not(:has(main .sec:nth-of-type(3))) .vo .rest figure{padding:4pt 0 6pt!important}body:not(:has(main .sec:nth-of-type(3))) th,body:not(:has(main .sec:nth-of-type(3))) td{padding-top:3pt!important;padding-bottom:3pt!important}body:not(:has(main .sec:nth-of-type(3))) .pr p{margin-bottom:3pt!important}body:not(:has(main .sec:nth-of-type(3))) footer{padding-top:12pt!important}}'
+)
 
 
 # ---- the close of a stop, and the fixed sentences in Spanish
@@ -676,6 +727,9 @@ MOST_LINES = 25
 UNSEEN = re.compile("[\x00-\x08\x0b-\x1f\x7f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]")  # control characters, and marks that turn the reading order
 BREAKS = ("draft_asset",)  # a draft to copy keeps its own paragraphs
 NAME_MAX = 80
+HEADLINE_MAX = 125  # characters at the top of a page; past 95 the page sets the headline one size down (see HEAD_CSS)
+HEAD_CSS = (".answer h1.long{font-size:clamp(25px,3.9vw,43px)!important;line-height:1.08!important}"
+            "@media print{.answer h1.long{font-size:18pt!important}body:not(:has(main .sec:nth-of-type(3))) .answer h1.long{font-size:20pt!important}}")
 
 
 def clean(v, k=""):
@@ -846,7 +900,7 @@ PAGE_WORDS = {
            "way": "What stands in my way", "way_in": "From Brian Tracy's planning sheet.", "learn": "What I will learn", "help": "Whose help I will ask for", "own": "in my words",
            "steps": "Every step, in order", "steps_in": "My top three are in bold, from Brian Tracy's Law of Three: his rule that three of the steps do most of the work.",
            "goals": "My ten goals", "goals_few": "My goals", "goals_in": "From Brian Tracy's ten-goal exercise. The {} I am working on now {} in bold. The first one leads the year.",
-           "day": "My day and my week", "off": "My days off", "five": "Five small actions toward my goal", "five_in": "From Jack Canfield's Rule of Five.", "last": "Last year",
+           "day": "My day and my week", "off": "My days off", "five": "Five small actions toward my goal", "five_few": "Small actions toward my goal", "five_in": "From Jack Canfield's Rule of Five.", "last": "Last year",
            "last_in": "From Jack Canfield's worksheet and Brian Tracy's two review questions.", "went": "What went right", "differ": "What I would do differently",
            "areas": "What I want in each area", "areas_in": "From Jack Canfield's Vision Exercise.", "area": "Area", "want": "What I want", "jars": "My money jars, each month",
            "jar": "Jar", "share": "Share", "each": "Each month", "percent": "{} percent", "jars_note": "T. Harv Eker's six jars. The percentages are his guideline, shown as his example. ",
@@ -865,7 +919,7 @@ PAGE_WORDS = {
            "way": "Lo que se interpone", "way_in": "De la hoja de planeaci\u00f3n de Brian Tracy.", "learn": "Lo que voy a aprender", "help": "A qui\u00e9n le voy a pedir ayuda", "own": "en mis palabras",
            "steps": "Todos los pasos, en orden", "steps_in": "Mis tres principales van en negritas, seg\u00fan la Ley de Tres de Brian Tracy: su regla de que tres de los pasos hacen la mayor parte del trabajo.",
            "goals": "Mis diez metas", "goals_few": "Mis metas", "goals_in": "Del ejercicio de diez metas de Brian Tracy. {} en las que trabajo ahora {} en negritas. La primera gu\u00eda el a\u00f1o.",
-           "day": "Mi d\u00eda y mi semana", "off": "Mis d\u00edas libres", "five": "Cinco acciones peque\u00f1as hacia mi meta", "five_in": "De la Regla de Cinco de Jack Canfield.", "last": "El a\u00f1o pasado",
+           "day": "Mi d\u00eda y mi semana", "off": "Mis d\u00edas libres", "five": "Cinco acciones peque\u00f1as hacia mi meta", "five_few": "Acciones peque\u00f1as hacia mi meta", "five_in": "De la Regla de Cinco de Jack Canfield.", "last": "El a\u00f1o pasado",
            "last_in": "De la hoja de trabajo de Jack Canfield y las dos preguntas de repaso de Brian Tracy.", "went": "Lo que sali\u00f3 bien", "differ": "Lo que har\u00eda distinto",
            "areas": "Lo que quiero en cada \u00e1rea", "areas_in": "Del Ejercicio de Visi\u00f3n de Jack Canfield.", "area": "\u00c1rea", "want": "Lo que quiero", "jars": "Mis frascos de dinero, cada mes",
            "jar": "Frasco", "share": "Parte", "each": "Cada mes", "percent": "{} por ciento", "jars_note": "Los seis frascos de T. Harv Eker. Los porcentajes son su gu\u00eda, mostrados como su ejemplo. ",
@@ -883,6 +937,13 @@ JAR_ROUND = ("Each jar is rounded to a whole dollar, so a jar can be up to one d
 CLOCK = re.compile(r"\b(?:at|a\s+las?|antes\s+de\s+las?|before)\s+\d{1,2}(?::\d{2})?(?:\s*[ap]\.?\s?m\.?)?", I)
 
 
+def clock_words(text):
+    """The clock time said with a day, as a page prints it before the step: "at 8" is written "at 8:00", so the colon that
+    follows it is not read as part of the time. A time with minutes or with am or pm stays as typed."""
+    m = CLOCK.search(str(text))
+    return (m.group(0) + (":00" if re.search(r"\d$", m.group(0)) and ":" not in m.group(0) else "")) if m else ""
+
+
 def year_page(run):
     """(the page file, notes for the guide) for a My Year Plan run: the fixed parts, the person's answers as they are saved
     and the credit lines, laid out from the run. The guide changes only what needs judgment (a headline cut to length) and
@@ -896,8 +957,8 @@ def year_page(run):
     goal = text("lead_goal") or text("breakthrough")
     act = ans.get("next_action") if isinstance(ans.get("next_action"), dict) else {}
     due, day = mt.run_day(run, goal, False)[0], mt.run_day(run, act.get("by", ""))[0]
-    clock = CLOCK.search(str(act.get("by", "")))
-    when = (plain_date(day, es, False, True) if day else str(act.get("by", ""))) + (" " + clock.group(0) if clock and day else "")
+    clock = clock_words(act.get("by", ""))
+    when = (plain_date(day, es, False, True) if day else str(act.get("by", ""))) + (" " + clock if clock and day else "")
     when = when[:1].upper() + when[1:]
     page = {"tool": w["tool"].format(run.get("year", "")), "business": text("business"), "language": "es" if es else "en", "date": run.get("date", ""), "headline": goal,
             "lede": (w["lede"].format(w["draft"] if event else "") + text("purpose")) if has("purpose") else w["no_purpose"].format(run.get("year", "")), "tone": "calm",
@@ -937,7 +998,7 @@ def year_page(run):
         add({"block": "voices", "title": w["day"], "quotes": [q for q in ([quote("best_hours", "hours", "bt_frog")] if has("best_hours") else []) + ([quote("review_slot", "review", "jc_week")] if has("review_slot") else [])
                                                                + ([quote("rest_days", "off", "own")] if has("rest_days") else [])]})
         if has("five_actions"):
-            add({"block": "text", "title": w["five"], "intro": w["five_in"], "text": "\n".join("- " + x for x in items("five_actions"))})
+            add({"block": "text", "title": w["five"] if len(items("five_actions")) == 5 else w["five_few"], "intro": w["five_in"], "text": "\n".join("- " + x for x in items("five_actions"))})
         wins, lessons = items("wins"), items("lessons")
         if wins or lessons:
             add({"block": "table", "title": w["last"], "intro": w["last_in"], "columns": [w["went"], w["differ"]],

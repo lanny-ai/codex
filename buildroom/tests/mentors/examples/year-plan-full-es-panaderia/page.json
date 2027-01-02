@@ -27,7 +27,7 @@
   "after": "Mi frase si-entonces",
   "rows": [
    {
-    "before": "Martes 5 de enero antes de las 10: Llevar una canasta de muestra a la cafetería Nogal. Listo cuando: La dueña probó el pan y tengo su número de teléfono en mi libreta.",
+    "before": "Martes 5 de enero antes de las 10:00: Llevar una canasta de muestra a la cafetería Nogal. Listo cuando: La dueña probó el pan y tengo su número de teléfono en mi libreta.",
     "after": "Si es martes y ya saqué la primera hornada, entonces voy a apartar doce piezas en la canasta y caminar a la cafetería Nogal."
    }
   ]
