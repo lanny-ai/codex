@@ -977,3 +977,18 @@ The LOOK line appears for each of the tester's cases that went to a third sheet 
 **How verified.** After the last file change, with `python3 -B`, one heavy suite at a time. Counts are in the commit's hand-back.
 
 **Deferred.** No live model and no real member has run any of this. No native speaker has read the Spanish. Sheet counts are Chromium PDFs, not paper. Load on the live connector is unmeasured. The owner does one timed run on a phone before the event.
+
+## 2027-01-02. "Event mode" is the main phrase on the My Year Plan card
+
+**Job.** The one item round 11 left open: make "Event mode" the phrase the main button on the My Year Plan guide card copies. This job was allowed to edit `connector/skydive.html` for that phrase.
+
+**What was built.**
+
+- `connector/guide.html`: the card's main phrase is "Event mode" (Spanish "Modo evento"), which starts the short version. "Plan my year" ("Planea mi año") is now the first of the card's other phrases and still starts the full plan. The card's text is unchanged.
+- `connector/skydive.html`: the My Year Plan part gives "Event mode" as the phrase to type, so the two pages agree line for line. Its time for the short version now reads "20 to 25 minutes" (was "about 20 minutes"), and it names "Plan my year" as the phrase for the full plan.
+- `tests/mentors/qa12_checks.py`: the guide card check now holds the new order in both languages, the Skydive phrase and the Skydive time. The finder fixtures needed no change: "Event mode", "Modo evento", "Plan my year" and "planear mi año" were already held to My Year Plan.
+- Docs: `docs/EVENT-NOTE.md`, `docs/FUTURE.md` (rows 12 and 13) and `Your App.html` no longer say this is unfinished.
+
+**How verified.** After the last file change, with `python3 -B`. Counts are in the commit's hand-back.
+
+**Deferred.** The release row in `rollout/releases/README.md` still says "about 20 minutes" (outside this job; `FUTURE.md` row 13). `RELEASE-DECISION.md` is the reviewer's record of what it saw and is left as written. No live model and no real member has run any of this.

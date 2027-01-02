@@ -152,9 +152,12 @@ def checks(check, run, labels, write, tmp, skill, three=None, shown=None, node=N
     card_es = re.search(r'^ "year-plan": \["([^"]+)".*?\n\s*\[("[^\]]+)\]\],?$', guide, re.M)
     more, more_es = (json.loads("[" + m.group(2) + "]") if m else [] for m in (card, card_es))
     yp = text(SKILLS["year-plan"] / "SKILL.md")
-    sky = re.search(r'^ \["year-plan","My Year Plan","([^"]+)",$', text(ROOT / "connector" / "skydive.html"), re.M)
-    check("R guide card: 'Event mode' ('Modo evento') is the first of the card's other phrases and the short version is offered for 20 minutes, which is true of 20 to 25; the older '15 minutes' still starts it. "
-          "The phrase to copy stays the one the Skydive page gives for the tool, which the connector's own suite holds the two pages to", bool(card and card_es and sky) and card.group(1) == sky.group(1) and more[:1] == ["Event mode"] and more_es[:1] == ["Modo evento"]
+    sky_text = text(ROOT / "connector" / "skydive.html")
+    sky = re.search(r'^ \["year-plan","My Year Plan","([^"]+)",$', sky_text, re.M)
+    sky_part = sky_text[sky.start():sky_text.find('\n ["brian-tracy"', sky.start())] if sky else ""
+    check("R guide card: 'Event mode' ('Modo evento') is the phrase the card's main button copies, 'Plan my year' ('Planea mi a\u00f1o') is the first of its other phrases, and the short version is offered for 20 minutes, "
+          "which is true of 20 to 25; the older '15 minutes' still starts it. The Skydive page gives the same main phrase and the same time", bool(card and card_es and sky) and card.group(1) == sky.group(1) == "Event mode" and card_es.group(1) == "Modo evento"
+          and more[:1] == ["Plan my year"] and more_es[:1] == ["Planea mi a\u00f1o"] and 'says \\"Event mode\\") runs in plain chat' in sky_text and "20 to 25 minutes. The full plan (" in sky_text and "about 20 minutes" not in sky_part
           and "I have 20 minutes for my year plan" in more and "Tengo 20 minutos para mi plan del a\u00f1o" in more_es and not any("15" in x for x in more + more_es)
           and '"I have 20 minutes"' in yp and '"I have 15 minutes"' in yp and '"i have 15 minutes,"' in yp, (card and card.group(1), more[:4], more_es[:4]))
     if three:

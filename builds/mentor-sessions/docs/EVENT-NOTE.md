@@ -69,9 +69,9 @@ The printable page needs a computer with Claude Code or Codex. Do not try to mak
 2. **Spanish.** Get a native reader, or do not announce Spanish.
 3. **Dry run.** A timed run of the short version with a live model and about ten real people, before the event.
 4. **Load test.** A burst test against a staging copy of the connector, and a connector change if it shows failures.
-5. **Guide page.** Where the four cards sit, which one gets the free "new" mark, and two gaps in the page itself: its set-up steps say a computer is needed, and the main button on the My Year Plan card still copies "Plan my year", which starts the long version. "Event mode" is the first of the card's other phrases. Making it the main button needs the same phrase changed on the Skydive page, which this work may not edit.
+5. **Guide page.** Where the four cards sit, which one gets the free "new" mark, and one gap in the page itself: its set-up steps say a computer is needed. The main button on the My Year Plan card copies "Event mode" ("Modo evento" in Spanish), the short version. "Plan my year" is the first of the card's other phrases and starts the long version. The Skydive page gives the same phrase.
 6. **Counting the event.** The usage numbers cannot tell the short version from the full plan.
-7. **Stale wording.** The Skydive page and the release row still say "about 20 minutes".
+7. **Stale wording.** The release row still says "about 20 minutes". The Skydive page now says 20 to 25.
 8. **Course names.** Confirm the full course names printed on pages.
 10. **Word limits.** Four paths read more than their limit. Accept or cut.
 11. **Smaller items** are in `FUTURE.md`: page type size and a light screen look, three needs that find other tools, carrying the lead goal into other tools, Spanish for a few new sentences, and a fresh test of the tool finder.
