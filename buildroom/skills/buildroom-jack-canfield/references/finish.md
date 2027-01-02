@@ -54,7 +54,7 @@ Never write or change the page file by hand: `page` refuses a file that is not t
 
 If a page from an earlier Reframe is there, add its date to its name first ("E + R = O Reframe 2027-01-03.html"), so it is kept.
 
-The page shows the next action as the headline, the next action beside the if-then line, the event, "What I can act on, and what I cannot change", "Then, and next" (four rows: "My response then", "The outcome I got", "My next action" and "The outcome I want"), "Three other responses" as a plain list, never boxes to tick, "My next action" with done-when and what may get in the way, and "Where this comes from". A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for. Nothing about the past is worded as a fault.
+The page shows the next action as the headline, the next action beside the if-then line, the event, "What I can act on, and what I cannot change", "Then, and next" (three rows, in order: "My response then", "The outcome I got" and "The outcome I want"), "Three other responses" as a plain list, never boxes to tick, "My next action" with done-when and what may get in the way, and "Where this comes from". A part the person skipped is left out, and an answer with no place of its own is printed under its question. Nothing goes on the page that no question asked for. Nothing about the past is worded as a fault.
 
 ### After the page
 

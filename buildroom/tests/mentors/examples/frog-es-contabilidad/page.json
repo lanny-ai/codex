@@ -1,0 +1,97 @@
+{
+ "tool": "Mi rana del día",
+ "business": "Contabilidad Pastizal (inventada)",
+ "language": "es",
+ "date": "2027-01-07",
+ "headline": "De 9:00 a 10:45: Contestar el aviso de impuesto sobre ventas de Bicicletas Pradera",
+ "lede": "Vence el lunes, y un atraso le cuesta al cliente $350 de multa",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "Lo que tengo pendiente",
+   "value": 7
+  },
+  {
+   "label": "Tareas A",
+   "value": 3
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "before": "Cuánto tomó la última vez",
+  "after": "El rato que le aparto",
+  "rows": [
+   {
+    "before": "El último aviso me llevó unos 90 minutos.",
+    "after": "De 9:00 a 10:45, correo cerrado"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "table",
+   "title": "Mi orden, de la A a la E",
+   "columns": [
+    "Tarea",
+    "Letra"
+   ],
+   "rows": [
+    [
+     "Contestar el aviso de impuesto sobre ventas de Bicicletas Pradera",
+     "A, primero"
+    ],
+    [
+     "Correr la nómina de los tres clientes del viernes",
+     "A hay que hacerla"
+    ],
+    [
+     "Llamar a la señora Ibarra por los recibos que faltan",
+     "A hay que hacerla"
+    ],
+    [
+     "Comida con Raúl, el del despacho de seguros",
+     "B convendría"
+    ],
+    [
+     "Ordenar el archivero de 2025",
+     "C sería bueno"
+    ],
+    [
+     "Pedir tóner para la impresora",
+     "D delegar"
+    ],
+    [
+     "Cambiar la foto del perfil del despacho",
+     "E soltar"
+    ]
+   ]
+  },
+  {
+   "block": "table",
+   "title": "Delegado",
+   "columns": [
+    "Tarea",
+    "A quién",
+    "Para cuándo"
+   ],
+   "rows": [
+    [
+     "Pedir tóner para la impresora",
+     "Jimena",
+     "Jueves 7 de enero a las 3:00"
+    ]
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Mi siguiente paso",
+   "text": "**Jueves 7 de enero:** Contestar y subir la respuesta al aviso de Bicicletas Pradera\n\nListo cuando: La respuesta está subida al portal del estado\n\nSi son las 9:00 y estoy en mi escritorio, entonces voy a cerrar el correo y abrir el reporte de ventas de Bicicletas Pradera.\n\nLo que me puede frenar: Voy a abrir el correo y ponerme a contestar a otros clientes."
+  },
+  {
+   "block": "text",
+   "title": "De dónde viene esto",
+   "text": "- Brian Tracy, charlas en vivo (2024 a 2025), planear cada día por adelantado\n- Brian Tracy, Eat That Frog! (primera edición), capítulo 2\n- Brian Tracy, programa de audio One-Day MBA\n- Brian Tracy, Eat That Frog! (primera edición), capítulo 5\n- Brian Tracy, programa de audio One-Day MBA y grabación de un seminario de negocios, la Ley de Tres\n- Brian Tracy, charlas en vivo (2024 a 2025); también la idea de su libro Eat That Frog!\n- Brian Tracy, grabación de un seminario de negocios y programa de audio One-Day MBA\n\nMis horas más despejadas, el tamaño honesto de la última vez y la frase si-entonces son estructura propia de esta herramienta."
+  }
+ ],
+ "foot": "Todo aquí está en mis palabras, menos los títulos y las fuentes. Lo que sigue: Auditoría desde cero cuando la lista era demasiado larga para un día; Mi Plan del Año cuando no hay una meta detrás de la tarea. La idea se enseña completa en el programa de audio One-Day MBA de Brian Tracy."
+}

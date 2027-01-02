@@ -157,7 +157,7 @@ How to read it: "Words now" must be at or under the limit. Thirteen rows are kno
 python3 tests/mentors/run_tests.py
 ```
 
-Good: the last line is `840/840 checks passed`. A failure prints a line that starts `FAIL` with the name of the check. Allow up to ten minutes on a busy machine.
+Good: the last line is `849/849 checks passed`. A failure prints a line that starts `FAIL` with the name of the check. Allow up to ten minutes on a busy machine.
 
 If you touched `connector/guide.html` or `connector/usage.py`, also run:
 
@@ -184,13 +184,13 @@ Tick every line. If one is not true, stop.
 - [ ] `python3 sync-look.py --check` exits 0.
 - [ ] `python3 build-brand.py --check` ends with `no leaks`.
 - [ ] `bash build-skills.sh dist` prints 57 `built` lines and no `SKIP`.
-- [ ] `python3 tests/mentors/run_tests.py` ends with `840/840 checks passed` (or the new total, with no FAIL).
+- [ ] `python3 tests/mentors/run_tests.py` ends with `849/849 checks passed` (or the new total, with no FAIL).
 - [ ] `python3 tests/connector/run_tests.py` passes, if registration files changed.
 - [ ] The word-count table shows no new OVER row.
 - [ ] Every card and instruction file you touched passes its check with `0 to fix`.
 - [ ] If a script changed: `VERSION` was raised, the four `SKILL.md` files name the same version, and the hash was stored (a developer step, in `DEVELOPER-GUIDE.md`).
 - [ ] No real member or client name, no email address, no key and no private path is in any file you added.
-- [ ] The owner decisions in `FUTURE.md` that block a merge are settled. Written consent from each teacher's company is confirmed by the owner.
+- [ ] The owner decisions in `FUTURE.md` that block a merge are settled.
 - [ ] **The owner has said, in their own words, to merge.** Passing checks are not permission. Nobody merges on their own judgment.
 
 After a merge, delivery happens through the existing pipeline. The hosting service rebuilds the connector from `main` when files under `buildroom/connector/` or `buildroom/skills/` change. There is no deploy step for you to run, and this guide adds none.

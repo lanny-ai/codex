@@ -1,0 +1,103 @@
+{
+ "tool": "Auditoría desde cero",
+ "business": "Florería Jacaranda (inventada)",
+ "language": "es",
+ "date": "2027-01-06",
+ "headline": "Dos cosas que no volvería a empezar hoy. Mi primer paso para salir es el lunes 11 de enero.",
+ "lede": "Lunes 11 de enero: Escribirle a Paola, de la revista, para cancelar antes del número de primavera",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "Lo que revisé",
+   "value": 5
+  },
+  {
+   "label": "Volvería a empezar",
+   "value": 1
+  },
+  {
+   "label": "No volvería",
+   "value": 2
+  },
+  {
+   "label": "No lo sé",
+   "value": 1
+  }
+ ],
+ "picture": {
+  "block": "shift",
+  "before": "Lo que revisé",
+  "after": "Dónde estoy hoy",
+  "rows": [
+   {
+    "before": "El taller de arreglos de los jueves en la noche",
+    "after": "No estoy lista para cerrar el taller de los jueves, así que le doy una temporada más para llenarse."
+   },
+   {
+    "before": "El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa",
+    "after": "Sí. La volvería a empezar."
+   },
+   {
+    "before": "El anuncio en la revista de bodas de la región",
+    "after": "Ya no sigo con el anuncio de la revista de bodas. No sale en el número de primavera."
+   },
+   {
+    "before": "Entregar yo misma los pedidos de los sábados",
+    "after": "Las entregas de los sábados se van con un repartidor. Dejo de manejarlas yo."
+   },
+   {
+    "before": "Los turnos de los domingos de Karla en el mostrador",
+    "after": "Mío para decidir, a mi tiempo."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "text",
+   "title": "Mi lista de cosas que dejo de hacer",
+   "text": "- **El anuncio en la revista de bodas de la región.** Parar. Los $280 se van a fotos nuevas para la ficha de Google\n- **Entregar yo misma los pedidos de los sábados.** Delegar. Los sábados por la tarde se van a los centros de mesa de las bodas de primavera"
+  },
+  {
+   "block": "text",
+   "title": "A prueba",
+   "text": "**El taller de arreglos de los jueves en la noche.** No estoy lista para cerrar el taller de los jueves, así que le doy una temporada más para llenarse.\n\n- Resultado mínimo: 8 alumnas pagadas por semana\n- Para el: 30 de marzo de 2027\n- Si no se logra: Cierro el taller de los jueves y uso esa noche para los pedidos de eventos"
+  },
+  {
+   "block": "moves",
+   "title": "Primeros pasos para salir",
+   "moves": [
+    {
+     "do": "Escribirle a Paola, de la revista, para cancelar antes del número de primavera",
+     "why": "$280 al mes, y ni un pedido que pueda rastrear hasta ahí",
+     "by": "lunes 11 de enero"
+    },
+    {
+     "do": "Pedirle a Mensajería Colibrí un precio por la ruta de los sábados",
+     "why": "4 horas cada sábado, en la camioneta",
+     "by": "miércoles 13 de enero"
+    }
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Esto lo decido yo, a mi tiempo",
+   "text": "**Los turnos de los domingos de Karla en el mostrador.** Los domingos no están funcionando como están armados. No he decidido qué cambia, y todavía no estoy lista.\n\nCon quién puedo hablarlo: un asesor laboral, antes de decirle nada a Karla"
+  },
+  {
+   "block": "text",
+   "title": "En espera para otra sesión",
+   "text": "- La bodega rentada de la calle Morelos"
+  },
+  {
+   "block": "text",
+   "title": "Mi siguiente paso",
+   "text": "**Lunes 11 de enero:** Escribirle a Paola, de la revista, para cancelar antes del número de primavera\n\nListo cuando: Tengo su respuesta de que el número de primavera sale sin mi anuncio\n\nSi es lunes a las 8 y acabo de abrir la florería, entonces voy a escribirle a Paola antes de recibir las flores.\n\nLo que me puede frenar: Me va a dar pena con Paola y voy a dejar el correo para después otra vez."
+  },
+  {
+   "block": "text",
+   "title": "De dónde viene esto",
+   "text": "- Brian Tracy, grabación de un seminario de negocios, pensar desde cero\n- Brian Tracy, grabación de un seminario de negocios, ejercicio del cuaderno sobre pensar desde cero\n- Brian Tracy, grabación de un seminario de negocios y programa de audio One-Day MBA\n- Brian Tracy, programa de audio One-Day MBA, preguntas de aplicación\n\nLas opciones para un no, el costo de seguir, la prueba y la frase si-entonces son estructura propia de esta herramienta.\n\nEsta página registra tus decisiones. No es asesoría legal, financiera ni sobre relaciones personales."
+  }
+ ],
+ "foot": "Todo aquí está en mis palabras, menos los títulos y las fuentes. Lo que sigue: Mi rana del día para el primer paso de salida; SOP Creator o Hiring Kit para delegar; Cash Check para un gasto. La idea se enseña completa en el programa de audio One-Day MBA de Brian Tracy."
+}

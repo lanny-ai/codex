@@ -215,8 +215,8 @@ def checks(check, run, labels, write, tmp, skill, three=None, shown=None, node=N
           all(t[-2] == "My next action" and "My if-then line" not in t for t in titles.values()) and not twice, (titles, twice))
     rp, ra = load(EX / "reframe-late-review" / "page.json"), load(EX / "reframe-late-review" / "run.json")["answers"]
     then = next(b for b in rp["sections"] if b["title"] == "Then, and next")
-    check("R wording: on the Reframe page the outcome the person wants is labeled 'The outcome I want', never 'My next action'", ["The outcome I want", ra["outcome_wanted"]] in then["rows"]
-          and ["My next action", ra["next_action"]["do"]] in then["rows"] and "My next action" not in then["columns"], then)
+    check("R wording: on the Reframe page the outcome the person wants is labeled 'The outcome I want', never 'My next action', and it is the last row (the next action is at the top and in its own section, not in this table)",
+          then["rows"][-1] == ["The outcome I want", ra["outcome_wanted"]] and not [r_ for r_ in then["rows"] if r_[0] == "My next action"] and "My next action" not in then["columns"], then)
     j = tmp / "tally" / "Mentors" / "jack-canfield"
     write(j / "asks-2027-01-04.json", load(EX / "ask-list-plumber" / "run.json"))
     before = mm.lay(mm.with_tally(load(j / "asks-2027-01-04.json"), j / "asks-2027-01-04.json"), defs_of("jack-canfield"))

@@ -1,0 +1,149 @@
+{
+ "tool": "Armar mis seis frascos",
+ "business": "Jardinería Robles (inventada)",
+ "language": "es",
+ "date": "2027-01-04",
+ "headline": "Abrir los seis apartados en la app de la Cooperativa del Valle y ponerle nombre a cada uno",
+ "lede": "Mi siguiente paso, para el viernes 8 de enero.",
+ "tone": "calm",
+ "figures": [
+  {
+   "label": "Un mes típico",
+   "value": "$7,200",
+   "note": "antes de impuestos"
+  },
+  {
+   "label": "Frasco de impuestos, primero",
+   "value": "$1,584",
+   "note": "22 por ciento"
+  },
+  {
+   "label": "Queda para los seis frascos",
+   "value": "$5,616"
+  }
+ ],
+ "picture": {
+  "block": "bars",
+  "unit": "$",
+  "bars": [
+   {
+    "name": "Necessities (Necesidades)",
+    "value": 3089,
+    "note": "55 por ciento"
+   },
+   {
+    "name": "Financial Freedom Account (Cuenta de libertad financiera)",
+    "value": 562,
+    "note": "10 por ciento"
+   },
+   {
+    "name": "Long Term Savings for Spending (Ahorro a largo plazo para gastar)",
+    "value": 562,
+    "note": "10 por ciento"
+   },
+   {
+    "name": "Education (Educación)",
+    "value": 561,
+    "note": "10 por ciento"
+   },
+   {
+    "name": "Play (Diversión)",
+    "value": 561,
+    "note": "10 por ciento"
+   },
+   {
+    "name": "Give (Dar)",
+    "value": 281,
+    "note": "5 por ciento"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "table",
+   "title": "Mis frascos, cada mes",
+   "columns": [
+    "Frasco",
+    "Cantidad"
+   ],
+   "rows": [
+    [
+     "Frasco de impuestos, se aparta primero",
+     "$1,584"
+    ],
+    [
+     "Necessities (Necesidades)",
+     "$3,089"
+    ],
+    [
+     "Financial Freedom Account (Cuenta de libertad financiera)",
+     "$562"
+    ],
+    [
+     "Long Term Savings for Spending (Ahorro a largo plazo para gastar)",
+     "$562"
+    ],
+    [
+     "Education (Educación)",
+     "$561"
+    ],
+    [
+     "Play (Diversión)",
+     "$561"
+    ],
+    [
+     "Give (Dar)",
+     "$281"
+    ]
+   ],
+   "note": "Cada frasco se redondea a dólares enteros, así que puede quedar hasta un dólar arriba o abajo de su parte exacta, y los frascos suman la cantidad repartida."
+  },
+  {
+   "block": "table",
+   "title": "Mis cifras, en mis palabras",
+   "columns": [
+    "Parte",
+    "En mis palabras"
+   ],
+   "rows": [
+    [
+     "Ingreso",
+     "Unos $7,200 en un mes normal de temporada, después de pagarle a Chuy y a Beto."
+    ],
+    [
+     "Antes o después de impuestos",
+     "Bruto. Yo pago mis impuestos cada trimestre."
+    ],
+    [
+     "Parte de impuestos",
+     "22 por ciento. Es la parte que mi contadora me dijo que apartara."
+    ],
+    [
+     "Reparto",
+     "Su reparto de ejemplo, con Dar en 5 por ciento."
+    ]
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Dónde vive cada frasco",
+   "text": "Apartados en la app de la Cooperativa del Valle para el frasco de impuestos y para todos los frascos menos Diversión. Diversión es un bote de café en la repisa de la bodega."
+  },
+  {
+   "block": "text",
+   "title": "Para qué es mi frasco de Ahorro a largo plazo",
+   "text": "Una podadora de asiento. Después, un remolque cerrado."
+  },
+  {
+   "block": "text",
+   "title": "Mi siguiente paso",
+   "text": "**Viernes 8 de enero:** Abrir los seis apartados en la app de la Cooperativa del Valle y ponerle nombre a cada uno\n\nListo cuando: Los seis aparecen en la app con el nombre de su frasco\n\nSi cae el depósito del sábado en la cuenta del negocio, entonces voy a mover primero la parte de impuestos y repartir lo demás antes de cargar gasolina.\n\nLo que me puede frenar: Me voy a decir que espere a la primavera, cuando entra más."
+  },
+  {
+   "block": "text",
+   "title": "De dónde viene esto",
+   "text": "- T. Harv Eker, curso Wealth Builder, Intro to the Jars (Video 1)\n- T. Harv Eker, curso Wealth Builder, Financial Freedom Account (FFA) Jar\n- T. Harv Eker, curso Wealth Builder, Give Jar\n\nLos seis frascos y sus porcentajes son la guía de T. Harv Eker, mostrados como suyos. La parte del frasco de impuestos es la cifra que yo di. Las cantidades en dólares, la tabla, el siguiente paso y la frase si-entonces son estructura propia de esta herramienta.\n\nLos números de dinero vienen solo de ti. Esto no es asesoría de inversión, de impuestos ni legal. Para esas preguntas, habla con un profesional con licencia."
+  }
+ ],
+ "foot": "Todo aquí está en mis palabras, menos los títulos y las fuentes. Lo que sigue: Repaso semanal de mi dinero. Esta lección se apoya en la serie de frascos de Wealth Builder."
+}

@@ -1,0 +1,20 @@
+[
+ {
+  "date": "2027-01-04",
+  "status": "done",
+  "note": "Cerré diciembre de la ferretería antes de que sonara el teléfono.",
+  "next": "Conciliar el banco de la veterinaria"
+ },
+ {
+  "date": "2027-01-06",
+  "status": "done",
+  "note": "Concilié el banco y mandé las dudas por escrito.",
+  "next": "El aviso de Bicicletas Pradera"
+ },
+ {
+  "date": "2027-01-07",
+  "status": "done",
+  "note": "Subí la respuesta al portal a las 10:30.",
+  "next": "Correr la nómina de los tres clientes del viernes"
+ }
+]

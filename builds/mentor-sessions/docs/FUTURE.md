@@ -33,6 +33,7 @@ These need a person with authority. Code cannot settle them. The numbers are the
 | 17 | Dashes in the shared Business File template | `references/business-file-template.md`, the library's shared template that all four tools carry, uses a long dash as its empty mark, so it fails these tools' own text check with 12 `FIX dash` lines. It is not written in this build and was left as it is. Change the shared template, or accept it. |
 | 18 | Two needs the finder cannot reach | "If I were starting over, which of my clients and projects would I take on again" (and its Spanish form) is the Zero-Based Audit's own question, and the word "projects" keeps Brian Tracy Methods out of the answer. Fixing it means changing which words leave that tool out. |
 | 19 | Fifteen needs where the three finders differ | For 15 of the tenth tester's 183 sentences the connector, the English page and the Spanish page give different first tools. None involves a mentor tool or the no-tool rule: each finder scores the other tools' own words in its own way, in `connector/server.py` and the page's script. |
+| 20 | Spanish tool names on the guide page | The Spanish guide page gives the phrases in Spanish ("Modo evento") and the tool names in English ("My Year Plan"). Show "Mi Plan del Año" and the other Spanish names beside them, or keep the English names and say why. Raised as item 9 of the second release review. Not changed in round 12. |
 
 Also for the owner, from earlier entries: all 35 T. Harv Eker cards and 6 others are marked `transcript-only`. Ship them as they are, or have someone who took the courses read them first.
 
@@ -51,7 +52,7 @@ Also for the owner, from earlier entries: all 35 T. Harv Eker cards and 6 others
 - **The final message of the short plan** names "my money jars" under "Still to add" and does not tell the person to save the block in their notes. The path had four words to spare.
 - **The Spanish card** does not explain what Claude Code or Codex are, or what the short version costs a guest.
 - **Pages for the other three tools** were not redesigned. Only My Year Plan's page was.
-- **Harv Eker examples.** Three of the twelve lessons have a saved worked example. The other nine were run once in scratch and not saved.
+- **Harv Eker examples.** Three of the twelve lessons have a saved worked example, and two of those also have one in Spanish. The other nine are run to a finished page in both languages by the suite, on stand-in answers, and have no saved example. The negotiation lesson has no Spanish example and runs in Spanish on stand-in answers too.
 - **A membership gate.** Every member can run every lesson, by the owner's decision. The place a gate could go is known. None is built.
 - **Teachings left out on purpose** because no tool uses them yet: the seven strategic questions as a full exercise and other parts of Brian Tracy's material named in `PLAN.md`.
 
@@ -62,8 +63,8 @@ Also for the owner, from earlier entries: all 35 T. Harv Eker cards and 6 others
 - **Card versions are not tied together.** For Jack Canfield cards, no test compares the version on a card with the version in `mentor_defs.py`. Tried on a scratch copy: a card raised to `v2` still wrote version 1 into a new run, and only a different, pinned check failed. A check for this would be small.
 - **The build warning.** `sync-look.py` line 432 prints `SyntaxWarning: invalid escape sequence '\;'` on every build. Harmless today, an error in a later Python. It is older than this work.
 - **`show_page.py` size.** It is 280,423 bytes. The connector refuses downloads over 300,000, and the suite fails at 290,000. The shared page builder has little room to grow.
-- **Test file size.** `run_tests.py` is 99,974 bytes of its 100,000. New checks go in new files.
-- **Suite time.** It took between 3 minutes 50 seconds and 5 minutes 19 seconds in four runs on a shared machine when it had 768 checks (it has 840 now, and one run took about nine minutes beside other suites; the owner ruled in round 11 that run time is not an acceptance criterion), after three test files were moved into threads of their own. The goal was under two, amended to four.
+- **Test file size.** `run_tests.py` is 99,975 bytes of its 100,000, and `mentor_text.py` is 99,986. New checks go in new files, and new script code goes in `mentor_more.py`.
+- **Suite time.** It took between 3 minutes 50 seconds and 5 minutes 19 seconds in four runs on a shared machine when it had 768 checks (it has 849 now, and one run took about nine minutes beside other suites; the owner ruled in round 11 that run time is not an acceptance criterion), after three test files were moved into threads of their own. The goal was under two, amended to four.
 - **A message for a folder that cannot be written to** was changed late and could not be checked while writing these pages.
 
 ### Wording debt

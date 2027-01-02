@@ -442,7 +442,7 @@ ES = {
     "The five parts of each ask, the guess out of 10 and the count are this tool's own structure. These are my words to use. Nothing was sent for me.":
         "Las cinco partes de cada petici\u00f3n, el c\u00e1lculo sobre 10 y la cuenta son estructura propia de esta herramienta. Estas son mis palabras para usar. No se envi\u00f3 nada por m\u00ed.",
     "This page is not legal, tax, medical or financial advice. A licensed professional is the person to ask.": "Esta p\u00e1gina no es asesor\u00eda legal, fiscal, m\u00e9dica ni financiera. Un profesional con licencia es la persona a quien preguntar.",
-    "My monthly income": "Mi ingreso mensual", "Tax jar, first": "Frasco de impuestos, primero", "Left for the six jars": "Queda para los seis frascos", "My jars, each month": "Mis frascos, cada mes",
+    "My monthly income": "Mi ingreso mensual", "A typical month": "Un mes t\u00edpico", "Tax jar, first": "Frasco de impuestos, primero", "Left for the six jars": "Queda para los seis frascos", "My jars, each month": "Mis frascos, cada mes",
     "Jar": "Frasco", "Amount": "Cantidad", "Tax jar, set aside first": "Frasco de impuestos, se aparta primero", "{} percent": "{} por ciento", "before tax": "antes de impuestos", "after tax": "despu\u00e9s de impuestos",
     "The next action and the if-then line are this tool's own structure.": "El siguiente paso y la frase si-entonces son estructura propia de esta herramienta.",
     "The Zero-Based Audit when the list was too long for one day; My Year Plan when there is no goal behind the task":
@@ -577,7 +577,13 @@ def tool_page(run, defs=None):
         names = {"A": "A must do", "B": "B should do", "C": "C nice to do", "D": "D hand off", "E": "E drop"}
         rows = [[x, T("A, first" if k == "A" and mt.key(x) == mt.key(task) else names[k])] for k in "ABCDE" for x in at(sort, k)]
         add(a_table(T("My sort, A to E"), [T("Task"), T("Letter")], sorted(rows, key=lambda r: r[1] != T("A, first"))))
-        handed = [[" ".join(at(h, k)) for k in ("do", "who", "by")] for h in mt.rows_in(sort, "handed")]
+        def due(by):  # "today at 3:00" is printed as its date, since a page is read on another day; a day already written as a date stays as typed
+            d = mt.run_day(run, by)[0] if by else None
+            if not d or mt.plain_date(d, es, False).lower() in by.lower():
+                return by
+            said = mt.plain_date(d, es, False, True)
+            return said[:1].upper() + said[1:] + (" " + mg.clock_words(by) if mg.clock_words(by) else "")
+        handed = [[" ".join(at(h, k)) for k in ("do", "who")] + [due(" ".join(at(h, "by")))] for h in mt.rows_in(sort, "handed")]
         add(a_table(T("Handed off"), [T("Task"), T("To"), T("By")], handed))
         ours = T("My own clearest hours, the honest size from last time and the if-then line are this tool's own structure." if size else "My own clearest hours and the if-then line are this tool's own structure.")
     elif tool == "audit":
@@ -623,8 +629,7 @@ def tool_page(run, defs=None):
         add({"block": "text", "title": T("The event"), "text": one("event")})
         a, b = g("sort.act"), g("sort.cannot")
         add(a_table(T("What I can act on, and what I cannot change"), [T("I can act on"), T("I cannot change")], [[a[i] if i < len(a) else "", b[i] if i < len(b) else ""] for i in range(max(len(a), len(b)))]))
-        add(a_table(T("Then, and next"), [T("Part"), T("In my words")], [[T("My response then"), one("response")], [T("The outcome I got"), one("outcome_got")],
-                                                                        [T("My next action"), do], [T("The outcome I want"), one("outcome_wanted")]]))
+        add(a_table(T("Then, and next"), [T("Part"), T("In my words")], [[T("My response then"), one("response")], [T("The outcome I got"), one("outcome_got")], [T("The outcome I want"), one("outcome_wanted")]]))
         add({"block": "text", "title": T("Three other responses"), "text": "\n\n".join("{} {}".format(T(label), one("other_responses." + k)) for label, k in (("To do:", "do"), ("To say:", "say"), ("To think:", "think")) if one("other_responses." + k))})
         ours = T("The sort into what I can act on and what I cannot change is this tool's own structure.")
     elif tool == "asks":
@@ -657,7 +662,9 @@ def tool_page(run, defs=None):
         j = run.get("jars") if isinstance(run.get("jars"), dict) else None
         if tool == "jars" and j:
             money = lambda n: "${:,}".format(int(n))  # noqa: E731
-            page["figures"] = [{"label": T("My monthly income"), "value": money(j["income"]), "note": T("before tax" if j.get("gross") else "after tax")}]
+            said = one("monthly_take_home.amount")  # a month the person called typical, normal or average is labeled as one
+            some = mt.TYPICAL.search(said) or re.search(r"\bnormal(?:ly|mente)?\b|\baverage\b|\bpromedio\b", said, I)
+            page["figures"] = [{"label": T("A typical month" if some else "My monthly income"), "value": money(j["income"]), "note": T("before tax" if j.get("gross") else "after tax")}]
             if j.get("gross") and j.get("tax_pct") is not None:
                 page["figures"] += [{"label": T("Tax jar, first"), "value": money(j["tax"]), "note": T("{} percent").format("{:g}".format(j["tax_pct"]))}, {"label": T("Left for the six jars"), "value": money(j["to_split"])}]
             name = lambda x: "{} ({})".format(x["name"], mg.JARS_ES[x["name"]]) if es and x["name"] in mg.JARS_ES else x["name"]  # noqa: E731
@@ -686,7 +693,7 @@ def tool_page(run, defs=None):
     labels = {f["key"]: f.get("label") or f["key"] for f in run.get("fields") or []}
     for k, label in labels.items():  # nothing the person answered is left off: an answer the layout has no place for is printed under its own question
         left = [x for w, x in mt.strings(ans.get(k), k) if k not in skipped and k not in ("next_action", "mine") and w.split(" > ")[-1] not in ("verdict", "decision")
-                and not (tool == "audit" and w.split(" > ")[-1] == "by") and mt.key(x) and mt.key(x) not in shown and not (k == "start_date" and mt.run_day(run, x)[0])]  # day 1 is on the page as its date
+                and not (tool == "audit" and w.split(" > ")[-1] == "by") and mt.key(x) and mt.key(x) not in shown and not ((k == "start_date" or (tool == "frog" and w.split(" > ")[-1] == "by")) and mt.run_day(run, x)[0])]  # day 1, and the day a task was handed off for, are on the page as their dates
         if left:
             add({"block": "text", "title": T(label), "text": lines(left)})
     if mine:

@@ -79,7 +79,7 @@ def main():
     used = {m.split(".")[0] for s in sources.values() for n in ast.walk(ast.parse(s)) if isinstance(n, (ast.Import, ast.ImportFrom))
             for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module])}
     check("scripts: standard library only", used <= {"sys", "contextlib", "errno", "time", "kit", "mentor_guard", "mentor_more", "io", "runpy", "argparse", "ast", "datetime", "hashlib", "importlib", "json", "math", "os", "re", "shutil", "subprocess", "tempfile", "threading",
-                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "qa6_checks", "reg_checks", "yp_checks", "mentor_log", "qa7_checks", "qa8_checks", "qa9_checks", "qa10_checks", "qa11_checks", "qa12_checks", "unicodedata", "copy", "paths_checks"}, sorted(used))
+                                                     "pathlib", "mentor_text", "mentor_cards", "mentor_run", "mentor_defs", "sync_mentors", "bt_checks", "harv_checks", "qa2_checks", "qa3_checks", "qa5_checks", "qa6_checks", "reg_checks", "yp_checks", "mentor_log", "qa7_checks", "qa8_checks", "qa9_checks", "qa10_checks", "qa11_checks", "qa12_checks", "es_checks", "unicodedata", "copy", "paths_checks"}, sorted(used))
 
     # ---- card checker: each seeded bad card is refused with its own label ----
     for seed, label in (("no-source.md", "source"), ("long-quote.md", "quote"), ("banned-claim.md", "claim"), ("dash.md", "dash"), ("promise.md", "promise"),
@@ -647,7 +647,7 @@ def main():
         check("example reframe: the next action beside the if-then line, the sort as a table, then and next, and three other responses as plain lines", rp["picture"]["block"] == "shift"
               and (rp["picture"]["before"], rp["picture"]["after"]) == ("My next action", "My if-then line") and rp["picture"]["rows"][0]["after"] == ra["if_then"]
               and [b["title"] for b in rp["sections"][:4]] == ["The event", "What I can act on, and what I cannot change", "Then, and next", "Three other responses"]
-              and len(rp["sections"][2]["rows"]) == 4 and ["The outcome I want", ra["outcome_wanted"]] in rp["sections"][2]["rows"]
+              and len(rp["sections"][2]["rows"]) == 3 and ["The outcome I want", ra["outcome_wanted"]] in rp["sections"][2]["rows"]
               and rp["sections"][3]["block"] == "text" and all("To {}: {}".format(k, ra["other_responses"][k]) in rp["sections"][3]["text"] for k in ("do", "say", "think"))
               and "this tool's own structure" in rp["sections"][-1]["text"] and not re.search(r"wrong|fault|blame|should have", json.dumps(rp), re.I))
         built = {n_: (tmp / (n_ + ".html")).read_text(encoding="utf-8") for n_ in pages}

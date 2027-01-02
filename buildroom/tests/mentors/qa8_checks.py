@@ -14,7 +14,7 @@ KIT = ROOT / "shared" / "mentors"
 EX = HERE / "examples"
 sys.path.insert(0, str(KIT))
 import mentor_guard as mg, mentor_more as mm, mentor_text as mt  # noqa: E402
-import kit  # noqa: E402
+import es_checks, kit  # noqa: E402
 import qa9_checks  # noqa: E402
 
 D = datetime.date
@@ -123,7 +123,7 @@ def checks(check, run, labels, write, tmp, skill):
           and all("plain chat" in row(s) and "chat normal" in row_es(s) and "Claude Code" in row(s) for s in SKILLS), None)
     check("L8: no card and no finished page speaks of an edition; the edition of a book stays in its source line only",
           not any(re.search(r"\bedition\b|\bedici\u00f3n\b", row(s) + row_es(s), re.I) for s in SKILLS)
-          and not [p.parent.name for p in EX.glob("*/page.json") if re.search(r"\bedition\b|\bedici\u00f3n\b", text(p).replace("(first edition)", ""), re.I)],
+          and not [p.parent.name for p in EX.glob("*/page.json") if re.search(r"\bedition\b|\bedici\u00f3n\b", text(p).replace("(first edition)", "").replace("(primera edici\u00f3n)", ""), re.I)],
           None)
     ep, ci = text(SKILLS["year-plan"] / "references" / "event-pass.md"), text(SKILLS["year-plan"] / "references" / "check-in.md")
     check("B3 and L13: stopping part way in plain chat ends with the block to paste, the finished plan's block holds every answer, and the block says when to paste it",
@@ -277,17 +277,26 @@ def checks(check, run, labels, write, tmp, skill):
             shutil.copy(EX / name / f, d / f)
         c, o = run(k, "page", "--run", d / "run.json", "--page", d / "page.json", "--out", d / "My Year Plan 2027.html", "--today", load(EX / name / "run.json")["date"])
         made[name] = (c, d / "My Year Plan 2027.html", o)
+    long_goal = es_checks.long_goal_pages(run, write, tmp)  # R2-2: the short plan with a goal of 130 characters, in English and in Spanish, made through the real commands
+    for name, (page, said, bad) in long_goal.items():
+        made[name] = (0 if page else 1, page or tmp / "print" / "none.html", str(bad))
     sheets = {}
     if node and all(v[0] == 0 for v in made.values()):
-        p = subprocess.run([node, str(HERE / "print_sheets.js"), *[str(v[1]) for v in made.values()]], capture_output=True, text=True, cwd=str(HERE))
+        p = subprocess.run([node, str(HERE / "print_sheets.js"), "--type", *[str(v[1]) for v in made.values()]], capture_output=True, text=True, cwd=str(HERE))
         try:
             got = json.loads(p.stdout.strip().splitlines()[-1])
             sheets = {name: got.get(str(v[1])) or got.get(v[1].name) for name, v in made.items()}
         except (ValueError, IndexError):
             sheets = {"error": (p.stdout + p.stderr)[:300]}
+    one = lambda name: ((sheets.get(name) or {}).get("letter"), (sheets.get(name) or {}).get("a4")) == (1, 1)  # noqa: E731
     check("P5 and F: the full plan prints on two sheets at most, at Letter and at A4, in English and in Spanish, the short plan on one, and the instructions state that count",
-          node and all(v[0] == 0 for v in made.values()) and all((sheets.get(a) or {}).get(x, 9) <= 2 for a in made for x in ("letter", "a4")) and sheets.get("year-plan-event-salon") == {"letter": 1, "a4": 1}
+          node and all(v[0] == 0 for v in made.values()) and all((sheets.get(a) or {}).get(x, 9) <= 2 for a in made for x in ("letter", "a4")) and one("year-plan-event-salon")
           and "It prints on two sheets of Letter or A4 paper" in docs["year-plan"] and "The short page prints on one sheet" in docs["year-plan"], (sheets, {a: v[2][:200] for a, v in made.items() if v[0]}))
+    check("R2-2: a short plan whose goal is 130 characters long prints on one sheet at Letter and at A4, in English and in Spanish, with no type under 10.5 points",
+          node and len(long_goal) == 2 and all(len(g) == 130 for g in es_checks.GOAL_130.values()) and all(one(a) and (sheets.get(a) or {}).get("min_pt", 0) >= 10.5 for a in long_goal),
+          ({a: sheets.get(a) for a in long_goal}, {a: v[2] for a, v in long_goal.items() if v[2]}))
+    check("R2-4: for that goal the run prints one note about the headline's length, with one number: the top of the page holds about 125 characters. The page builder's own line about 95 is not passed on",
+          all(said.count("holds about 125") >= 1 and "Under 95" not in said and not re.search(r"\b95\b", said) for _, said, _ in long_goal.values()), {a: v[1][-400:] for a, v in long_goal.items()})
     pairs = (("year-plan", "year-plan-event-salon"), ("brian-tracy", "audit-studio"), ("jack-canfield", "reframe-late-review"), ("harv-eker", "harv-jars-bakery"))
     lines = {t: [x.strip() for x in run(SKILLS[t] / "scripts" / "mentor_run.py", "credits", "--run", EX / e / "run.json")[1].split("NEXT:")[0].splitlines() if x.strip() and not x.startswith("Card versions")]
              for t, e in pairs}

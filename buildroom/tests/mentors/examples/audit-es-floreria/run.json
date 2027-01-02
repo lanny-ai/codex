@@ -1,0 +1,385 @@
+{
+ "version": 3,
+ "scripts": "1.7",
+ "lang": "es",
+ "skill": "brian-tracy",
+ "tool": "audit",
+ "title": "Zero-Based Audit",
+ "result": "Where I stand on each thing I am in, with a first step and a date for each no I chose to act on",
+ "page": "Zero-Based Audit.html",
+ "date": "2027-01-06",
+ "year": 2027,
+ "pass": "full",
+ "fields": [
+  {
+   "key": "items",
+   "label": "What I am in right now",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-zero-based",
+    "bt-zero-based-areas"
+   ]
+  },
+  {
+   "key": "parked",
+   "label": "Parked for another sitting",
+   "needed": false,
+   "event": true,
+   "cards": []
+  },
+  {
+   "key": "verdicts",
+   "label": "Would I start this again today",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-zero-based"
+   ],
+   "parts": [
+    "item",
+    "verdict"
+   ]
+  },
+  {
+   "key": "mine",
+   "label": "Mine to decide, in my own time",
+   "needed": false,
+   "event": true,
+   "cards": [],
+   "parts": [
+    "item",
+    "words",
+    "talk_to"
+   ]
+  },
+  {
+   "key": "decisions",
+   "label": "My decision",
+   "needed": false,
+   "event": true,
+   "cards": [
+    "bt-after-a-no"
+   ],
+   "parts": [
+    "item",
+    "decision",
+    "words"
+   ]
+  },
+  {
+   "key": "cost",
+   "label": "What staying costs",
+   "needed": false,
+   "event": true,
+   "cards": [
+    "bt-after-a-no"
+   ],
+   "parts": [
+    "item",
+    "cost"
+   ]
+  },
+  {
+   "key": "first_step",
+   "label": "The first step out",
+   "needed": false,
+   "event": true,
+   "cards": [
+    "bt-after-a-no",
+    "bt-standing-closer"
+   ],
+   "parts": [
+    "item",
+    "step",
+    "by"
+   ]
+  },
+  {
+   "key": "freed",
+   "label": "Where the freed time or money goes",
+   "needed": false,
+   "event": true,
+   "cards": [
+    "bt-stop-doing"
+   ],
+   "parts": [
+    "item",
+    "goes_to"
+   ]
+  },
+  {
+   "key": "next_action",
+   "label": "The one action that comes first",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "bt-standing-closer"
+   ]
+  }
+ ],
+ "later": [],
+ "later_es": [],
+ "later_page": [],
+ "later_page_es": [],
+ "credits": [
+  {
+   "id": "bt-zero-based",
+   "version": 1,
+   "source": "Brian Tracy, business seminar recording, zero-based thinking"
+  },
+  {
+   "id": "bt-zero-based-areas",
+   "version": 1,
+   "source": "Brian Tracy, business seminar recording, zero-based thinking workbook exercise"
+  },
+  {
+   "id": "bt-after-a-no",
+   "version": 1,
+   "source": "Brian Tracy, business seminar recording, zero-based thinking"
+  },
+  {
+   "id": "bt-standing-closer",
+   "version": 1,
+   "source": "Brian Tracy, business seminar recording and One-Day MBA audio program"
+  },
+  {
+   "id": "bt-stop-doing",
+   "version": 1,
+   "source": "Brian Tracy, One-Day MBA audio program, application questions"
+  }
+ ],
+ "next": "Frog of the Day for the first step out; SOP Creator or Hiring Kit for a hand off; Cash Check for an expense",
+ "deeper": "One-Day MBA audio program",
+ "money": false,
+ "ask": [
+  "items",
+  "verdicts",
+  "decisions?",
+  "cost?",
+  "first_step.step?",
+  "first_step.by?",
+  "freed?",
+  "next_action.do",
+  "next_action.by",
+  "next_action.done_when",
+  "obstacle",
+  "if_then"
+ ],
+ "answers": {
+  "business": "Florería Jacaranda (inventada)",
+  "items": [
+   "El taller de arreglos de los jueves en la noche",
+   "El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa",
+   "El anuncio en la revista de bodas de la región",
+   "Entregar yo misma los pedidos de los sábados",
+   "La bodega rentada de la calle Morelos",
+   "Los turnos de los domingos de Karla en el mostrador"
+  ],
+  "parked": [
+   "La bodega rentada de la calle Morelos"
+  ],
+  "verdicts": [
+   {
+    "item": "El taller de arreglos de los jueves en la noche",
+    "verdict": "undecided"
+   },
+   {
+    "item": "El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa",
+    "verdict": "yes"
+   },
+   {
+    "item": "El anuncio en la revista de bodas de la región",
+    "verdict": "no"
+   },
+   {
+    "item": "Entregar yo misma los pedidos de los sábados",
+    "verdict": "no"
+   },
+   {
+    "item": "Los turnos de los domingos de Karla en el mostrador",
+    "verdict": "undecided"
+   }
+  ],
+  "mine": [
+   {
+    "item": "Los turnos de los domingos de Karla en el mostrador",
+    "words": "Los domingos no están funcionando como están armados. No he decidido qué cambia, y todavía no estoy lista.",
+    "talk_to": "un asesor laboral, antes de decirle nada a Karla"
+   }
+  ],
+  "decisions": [
+   {
+    "item": "El taller de arreglos de los jueves en la noche",
+    "decision": "keep on trial",
+    "words": "No estoy lista para cerrar el taller de los jueves, así que le doy una temporada más para llenarse.",
+    "minimum": "8 alumnas pagadas por semana",
+    "by": "2027-03-30",
+    "if_missed": "Cierro el taller de los jueves y uso esa noche para los pedidos de eventos"
+   },
+   {
+    "item": "El anuncio en la revista de bodas de la región",
+    "decision": "stop",
+    "words": "Ya no sigo con el anuncio de la revista de bodas. No sale en el número de primavera."
+   },
+   {
+    "item": "Entregar yo misma los pedidos de los sábados",
+    "decision": "hand off",
+    "words": "Las entregas de los sábados se van con un repartidor. Dejo de manejarlas yo."
+   }
+  ],
+  "cost": [
+   {
+    "item": "El anuncio en la revista de bodas de la región",
+    "cost": "$280 al mes, y ni un pedido que pueda rastrear hasta ahí"
+   },
+   {
+    "item": "Entregar yo misma los pedidos de los sábados",
+    "cost": "4 horas cada sábado, en la camioneta"
+   }
+  ],
+  "first_step": [
+   {
+    "item": "El anuncio en la revista de bodas de la región",
+    "step": "Escribirle a Paola, de la revista, para cancelar antes del número de primavera",
+    "by": "lunes 2027-01-11"
+   },
+   {
+    "item": "Entregar yo misma los pedidos de los sábados",
+    "step": "Pedirle a Mensajería Colibrí un precio por la ruta de los sábados",
+    "by": "miércoles 2027-01-13"
+   }
+  ],
+  "freed": [
+   {
+    "item": "El anuncio en la revista de bodas de la región",
+    "goes_to": "Los $280 se van a fotos nuevas para la ficha de Google"
+   },
+   {
+    "item": "Entregar yo misma los pedidos de los sábados",
+    "goes_to": "Los sábados por la tarde se van a los centros de mesa de las bodas de primavera"
+   }
+  ],
+  "next_action": {
+   "do": "Escribirle a Paola, de la revista, para cancelar antes del número de primavera",
+   "by": "2027-01-11 8:00",
+   "done_when": "Tengo su respuesta de que el número de primavera sale sin mi anuncio"
+  },
+  "obstacle": "Me va a dar pena con Paola y voy a dejar el correo para después otra vez.",
+  "if_then": "Si es lunes a las 8 y acabo de abrir la florería, entonces voy a escribirle a Paola antes de recibir las flores."
+ },
+ "assumed": [],
+ "unresolved": [],
+ "skipped": [],
+ "saves": 12,
+ "safety": {
+  "reading": "no-advice",
+  "date": "2027-01-06",
+  "saves": 12
+ },
+ "draft_review": true,
+ "reviewed": true,
+ "protected_review": {
+  "date": "2027-01-06",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Escribirle a Paola, de la revista, para cancelar antes del número de primavera",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "Si es lunes a las 8 y acabo de abrir la florería, entonces voy a escribirle a Paola antes de recibir las flores.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "steps 1",
+    "words": "Escribirle a Paola, de la revista, para cancelar antes del número de primavera",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "steps 2",
+    "words": "Pedirle a Mensajería Colibrí un precio por la ruta de los sábados",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "business",
+    "words": "Florería Jacaranda (inventada)",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "items",
+    "words": "El taller de arreglos de los jueves en la noche / El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa / El anuncio en la revista de bodas de la región / Entregar yo misma los pedidos de los sábados / La bodega rentada de la calle Morelos / Los turnos de los domingos de Karla en el mostrador",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "parked",
+    "words": "La bodega rentada de la calle Morelos",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "verdicts",
+    "words": "El taller de arreglos de los jueves en la noche / undecided / El contrato de mantenimiento de la cámara fría con Refrigeración Ochoa / yes / El anuncio en la revista de bodas de la región / no / Entregar yo misma los pedidos de los sábados / no / Los turnos de los domingos de Karla en el mostrador / undecided",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "mine",
+    "words": "Los turnos de los domingos de Karla en el mostrador / Los domingos no están funcionando como están armados. No he decidido qué cambia, y todavía no estoy lista. / un asesor laboral, antes de decirle nada a Karla",
+    "answer": "yes",
+    "because": "it is the person's own decision on a protected matter, and it stays under Mine to decide"
+   },
+   {
+    "where": "decisions",
+    "words": "El taller de arreglos de los jueves en la noche / keep on trial / No estoy lista para cerrar el taller de los jueves, así que le doy una temporada más para llenarse. / 8 alumnas pagadas por semana / 2027-03-30 / Cierro el taller de los jueves y uso esa noche para los pedidos de eventos / El anuncio en la revista de bodas de la región / stop / Ya no sigo con el anuncio de la revista de bodas. No sale en el número de primavera. / Entregar yo misma los pedidos de los sábados / hand off / Las entregas de los sábados se van con un repartidor. Dejo de manejarlas yo.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "cost",
+    "words": "El anuncio en la revista de bodas de la región / $280 al mes, y ni un pedido que pueda rastrear hasta ahí / Entregar yo misma los pedidos de los sábados / 4 horas cada sábado, en la camioneta",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "first_step",
+    "words": "El anuncio en la revista de bodas de la región / lunes 2027-01-11 / Entregar yo misma los pedidos de los sábados / miércoles 2027-01-13",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "freed",
+    "words": "El anuncio en la revista de bodas de la región / Los $280 se van a fotos nuevas para la ficha de Google / Entregar yo misma los pedidos de los sábados / Los sábados por la tarde se van a los centros de mesa de las bodas de primavera",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "2027-01-11 8:00 / Tengo su respuesta de que el número de primavera sale sin mi anuncio",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "Me va a dar pena con Paola y voy a dejar el correo para después otra vez.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   }
+  ]
+ },
+ "dates": {
+  "2027-01-11 8:00": "2027-01-11",
+  "2027-03-30": "2027-03-30",
+  "lunes 2027-01-11": "2027-01-11",
+  "miércoles 2027-01-13": "2027-01-13"
+ },
+ "if_then_page": "",
+ "draft_review_date": "2027-01-06"
+}

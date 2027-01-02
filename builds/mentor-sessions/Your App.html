@@ -50,13 +50,13 @@ footer{color:var(--ink2);font-size:14.5px;border-top:1px solid var(--line);paddi
 <body>
 <header>
  <div class="wrap">
-  <p class="k">Build Room OS · the mentor tools · fix round 11, the release review</p>
+  <p class="k">Build Room OS · the mentor tools · fix round 12, after the second release review</p>
   <h1>Your app: four mentor tools for small business owners</h1>
   <p>Each tool is a guide to what one teacher teaches. It asks short questions one at a time, keeps the owner's own words, and ends in one page with a goal, a next step with a day, and a sentence that says when and where they will do it. It never speaks as the teacher and it promises no result.</p>
   <div class="facts">
    <div><small>Tools</small><b>4</b></div>
-   <div><small>Checks that pass</small><b>840</b></div>
-   <div><small>Scripts version</small><b>1.6</b></div>
+   <div><small>Checks that pass</small><b>849</b></div>
+   <div><small>Scripts version</small><b>1.7</b></div>
    <div><small>State</small><b>Not merged</b></div>
   </div>
  </div>
@@ -64,7 +64,7 @@ footer{color:var(--ink2);font-size:14.5px;border-top:1px solid var(--line);paddi
 <main class="wrap">
 
 <h2>What was built</h2>
-<p class="sub">Four tools. A member starts one by saying a short phrase in the chat where Build Room OS is connected. Each works in English and in Spanish.</p>
+<p class="sub">Four tools. A member starts one by saying a short phrase in the chat where Build Room OS is connected. Each works in English and in Spanish: the tests now take every tool, and each of the twelve Harv Eker lessons, from the first question to a finished page in both languages.</p>
 <div class="grid">
  <div class="card">
   <h3>My Year Plan</h3>
@@ -89,6 +89,27 @@ footer{color:var(--ink2);font-size:14.5px;border-top:1px solid var(--line);paddi
   <p>Twelve lessons to pick from. Among them: six money jars, the money blueprint, getting unstuck, preparing a negotiation, and a 30-day wealth habit with a daily check-in. Money numbers come only from the owner.</p>
   <span class="say">Start a Harv lesson</span><span class="say">Set up my six jars</span><span class="say">Start my 30-day wealth habit</span>
   <p class="time">One lesson is one sitting. It is not investment, tax or legal advice, and the page says so.</p>
+ </div>
+</div>
+
+<h2>What changed after the second review</h2>
+<div class="two">
+ <div class="card ok">
+  <h3>The two defects that held the release</h3>
+  <ul class="plain">
+   <li><b>Spanish runs finish.</b> In the review, Frog of the Day, the Reframe and the Six Jars lesson made no page in Spanish: the page printed its source lines in Spanish and the check wanted them in English. The same check stood in the way of the Audit, the Ask List and the other Harv Eker lessons. It now accepts the line the page prints.</li>
+   <li><b>The short plan stays on one sheet.</b> A goal of about 130 characters pushed three lines onto a second sheet. A long goal is now set one size down and the sheet gives back the room.</li>
+   <li><b>One more, found by the new test.</b> The Harv Eker lesson "Get unstuck" could not finish on a computer in either language. Its first question was refused as the wrong shape. It finishes now.</li>
+  </ul>
+ </div>
+ <div class="card">
+  <h3>Smaller fixes</h3>
+  <ul class="plain">
+   <li>The Reframe table reads in order: my response then, the outcome I got, the outcome I want.</li>
+   <li>A long goal gets one note about its length, with one number (125).</li>
+   <li>Under "Handed off" the Frog page prints a date, not "today at 3:00".</li>
+   <li>The Six Jars page labels a typical month as a typical month.</li>
+  </ul>
  </div>
 </div>
 
@@ -133,9 +154,10 @@ footer{color:var(--ink2);font-size:14.5px;border-top:1px solid var(--line);paddi
  <div class="card ok">
   <h3>Proven by tests</h3>
   <ul class="plain">
-   <li>840 automatic checks pass, all on made-up businesses. They cover every question path, the saved files, the pages, the check-in logs, dates, and the Spanish labels.</li>
+   <li>849 automatic checks pass, all on made-up businesses. They cover every question path, the saved files, the pages, the check-in logs, dates, and the Spanish labels.</li>
+   <li>Every kind of tool reaches a finished page in English and in Spanish through the real commands: both versions of My Year Plan, Frog of the Day, the Zero-Based Audit, the Reframe, the Ask List and each of the twelve Harv Eker lessons, with the check-in pages and the Ask List count after them. Six of the Spanish runs are saved worked examples. The Harv Eker lessons with no worked example are run on stand-in answers.</li>
    <li>Ordinary business goals save without an argument about dates. "Month end closing by June 30" and "every Saturday in December, by September 30" are read as one deadline. Thirty such goals are tested.</li>
-   <li>All thirteen example pages were printed at Letter and A4 size and looked at. None splits a table, a list or a card across sheets, and no type is under 10.5 points.</li>
+   <li>Every kind of page, in English and in Spanish, was printed at Letter and A4 size and its sheets counted (44 pages). Each is one or two sheets and no type is under 10.5 points. A short plan with a goal of 130 characters prints on one sheet in both languages. Seven of those pages were looked at by eye in this round. The thirteen example pages of the round before were looked at then.</li>
    <li>The three finders (the connector and the guide page in two languages) send "Event mode", "Plan my year" and "Log an ask" to the right tool.</li>
    <li>The other Build Room tools still pass their own suites after this change.</li>
   </ul>
@@ -158,12 +180,13 @@ footer{color:var(--ink2);font-size:14.5px;border-top:1px solid var(--line);paddi
  <li><b>Read your own plan and one printed page.</b><span>If anything reads wrong or looks generic, say which line. It is one more small fix, not a new round.</span></li>
  <li><b>Decide about Frog of the Day.</b><span>Four Brian Tracy cards were read only in an unofficial first-edition copy of his book. Ship it as it is, or hold that one tool until a licensed copy is checked.</span></li>
  <li><b>Decide about Spanish.</b><span>Get a native reader, or do not announce Spanish from the stage.</span></li>
+ <li><b>Decide the tool names on the Spanish guide page.</b><span>The Spanish guide page shows the phrases in Spanish ("Modo evento") and the tool names in English ("My Year Plan"). Put "Mi Plan del Año" beside it, or keep the English names.</span></li>
  <li><b>Plan the room for load.</b><span>Bring people in by section, not all in one second, and have one helper for people who are not connected.</span></li>
  <li><b>Know what the main button on the guide card does.</b><span>On the My Year Plan card the main button copies "Event mode", the short version ("Modo evento" in Spanish). "Plan my year" is the first of the smaller phrases under it and starts the long version. Have the room use the main button or type "Event mode".</span></li>
  <li><b>Give the word to merge.</b><span>The work sits on the branch <code>mentors-work</code>. Nothing is merged, pushed or deployed until you say so.</span></li>
 </ol>
 
 </main>
-<footer><div class="wrap">Written for the owner at the end of fix round 11. Consent from the three teachers is confirmed by the owner. The full list of what is left is in <code>docs/FUTURE.md</code>, the page for the stage is <code>docs/EVENT-NOTE.md</code>, and the round by round log is <code>PROGRESS.md</code>, all in this folder.</div></footer>
+<footer><div class="wrap">Written for the owner at the end of fix round 12. Consent from the three teachers is confirmed by the owner. The full list of what is left is in <code>docs/FUTURE.md</code>, the page for the stage is <code>docs/EVENT-NOTE.md</code>, and the round by round log is <code>PROGRESS.md</code>, all in this folder.</div></footer>
 </body>
 </html>

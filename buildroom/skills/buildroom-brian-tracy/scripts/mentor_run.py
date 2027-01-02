@@ -988,7 +988,7 @@ def cmd_page(a):
     if not builder:
         return mt.usage("show_page.py is not beside this script.", "Set up this tool on this computer again, then run page again. No page was made.")
     head = load(a.page).get("headline")
-    long_head = isinstance(head, str) and 95 < len(head) <= mg.HEADLINE_MAX  # set one size down by the page's own style, so the shared builder's line about 95 characters is not passed on
+    long_head = isinstance(head, str) and len(head) > 95  # set one size down by the page's own style, so the shared builder's line about 95 characters is not passed on: the one note on length is page-json's, at 125
     fd, tmp = tempfile.mkstemp(dir=str(home), prefix=".page-", suffix=".html")  # the builder writes into a fresh file of this run's own; the page is then moved into place whole
     os.close(fd)
     try:

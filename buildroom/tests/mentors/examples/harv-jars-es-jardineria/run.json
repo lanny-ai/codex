@@ -1,0 +1,233 @@
+{
+ "version": 3,
+ "scripts": "1.7",
+ "lang": "es",
+ "skill": "harv-eker",
+ "tool": "jars",
+ "title": "Set up my Six Jars",
+ "result": "Six Jars allocation plan",
+ "page": "Six Jars allocation plan.html",
+ "date": "2027-01-04",
+ "year": 2027,
+ "pass": "full",
+ "fields": [
+  {
+   "key": "monthly_take_home",
+   "label": "My typical monthly income",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "harv-jars-1"
+   ],
+   "parts": [
+    "amount",
+    "gross"
+   ]
+  },
+  {
+   "key": "tax_set_aside",
+   "label": "The tax jar",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "harv-jars-1"
+   ]
+  },
+  {
+   "key": "jar_accounts",
+   "label": "Where each jar will live",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "harv-jars-2"
+   ]
+  },
+  {
+   "key": "percentage_adjustments",
+   "label": "The split I will use",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "harv-jars-3"
+   ]
+  },
+  {
+   "key": "ltss_goals",
+   "label": "What my Long Term Savings jar is for",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "harv-jars-3"
+   ]
+  },
+  {
+   "key": "next_action",
+   "label": "My next action",
+   "needed": true,
+   "event": true,
+   "cards": []
+  }
+ ],
+ "later": [],
+ "later_es": [],
+ "later_page": [],
+ "later_page_es": [],
+ "credits": [
+  {
+   "id": "harv-jars-1",
+   "version": 1,
+   "source": "T. Harv Eker, Wealth Builder course, Intro to the Jars (Video 1)"
+  },
+  {
+   "id": "harv-jars-2",
+   "version": 1,
+   "source": "T. Harv Eker, Wealth Builder course, Financial Freedom Account (FFA) Jar"
+  },
+  {
+   "id": "harv-jars-3",
+   "version": 1,
+   "source": "T. Harv Eker, Wealth Builder course, Give Jar"
+  }
+ ],
+ "next": "Weekly wealth review",
+ "deeper": "the Wealth Builder jars series",
+ "money": true,
+ "answers": {
+  "business": "Jardinería Robles (inventada)",
+  "monthly_take_home": {
+   "amount": "Unos $7,200 en un mes normal de temporada, después de pagarle a Chuy y a Beto.",
+   "gross": "Bruto. Yo pago mis impuestos cada trimestre."
+  },
+  "tax_set_aside": "22 por ciento. Es la parte que mi contadora me dijo que apartara.",
+  "jar_accounts": "Apartados en la app de la Cooperativa del Valle para el frasco de impuestos y para todos los frascos menos Diversión. Diversión es un bote de café en la repisa de la bodega.",
+  "percentage_adjustments": "Su reparto de ejemplo, con Dar en 5 por ciento.",
+  "ltss_goals": "Una podadora de asiento. Después, un remolque cerrado.",
+  "next_action": {
+   "do": "Abrir los seis apartados en la app de la Cooperativa del Valle y ponerle nombre a cada uno",
+   "by": "viernes 8 de enero",
+   "done_when": "Los seis aparecen en la app con el nombre de su frasco"
+  },
+  "obstacle": "Me voy a decir que espere a la primavera, cuando entra más.",
+  "if_then": "Si cae el depósito del sábado en la cuenta del negocio, entonces voy a mover primero la parte de impuestos y repartir lo demás antes de cargar gasolina."
+ },
+ "assumed": [],
+ "unresolved": [],
+ "skipped": [],
+ "saves": 9,
+ "safety": {
+  "reading": "clear",
+  "date": "2027-01-04",
+  "saves": 9
+ },
+ "draft_review": true,
+ "reviewed": true,
+ "protected_review": {
+  "date": "2027-01-04",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Abrir los seis apartados en la app de la Cooperativa del Valle y ponerle nombre a cada uno",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "Si cae el depósito del sábado en la cuenta del negocio, entonces voy a mover primero la parte de impuestos y repartir lo demás antes de cargar gasolina.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "business",
+    "words": "Jardinería Robles (inventada)",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "monthly_take_home",
+    "words": "Unos $7,200 en un mes normal de temporada, después de pagarle a Chuy y a Beto. / Bruto. Yo pago mis impuestos cada trimestre.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "tax_set_aside",
+    "words": "22 por ciento. Es la parte que mi contadora me dijo que apartara.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "jar_accounts",
+    "words": "Apartados en la app de la Cooperativa del Valle para el frasco de impuestos y para todos los frascos menos Diversión. Diversión es un bote de café en la repisa de la bodega.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "percentage_adjustments",
+    "words": "Su reparto de ejemplo, con Dar en 5 por ciento.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "ltss_goals",
+    "words": "Una podadora de asiento. Después, un remolque cerrado.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "viernes 8 de enero / Los seis aparecen en la app con el nombre de su frasco",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "Me voy a decir que espere a la primavera, cuando entra más.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   }
+  ]
+ },
+ "dates": {
+  "viernes 8 de enero": "2027-01-08"
+ },
+ "if_then_page": "",
+ "jars": {
+  "income": 7200,
+  "gross": true,
+  "tax_pct": 22.0,
+  "tax": 1584,
+  "to_split": 5616,
+  "jars": [
+   {
+    "name": "Necessities",
+    "percent": 55,
+    "amount": 3089
+   },
+   {
+    "name": "Financial Freedom Account",
+    "percent": 10,
+    "amount": 562
+   },
+   {
+    "name": "Long Term Savings for Spending",
+    "percent": 10,
+    "amount": 562
+   },
+   {
+    "name": "Education",
+    "percent": 10,
+    "amount": 561
+   },
+   {
+    "name": "Play",
+    "percent": 10,
+    "amount": 561
+   },
+   {
+    "name": "Give",
+    "percent": 5,
+    "amount": 281
+   }
+  ]
+ },
+ "draft_review_date": "2027-01-04"
+}

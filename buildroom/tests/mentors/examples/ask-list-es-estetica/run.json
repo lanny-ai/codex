@@ -1,0 +1,259 @@
+{
+ "version": 3,
+ "scripts": "1.7",
+ "lang": "es",
+ "skill": "jack-canfield",
+ "tool": "asks",
+ "title": "The Ask List",
+ "result": "Each ask written out, with a person, a day and a smaller ask",
+ "page": "My Ask List.html",
+ "date": "2027-01-04",
+ "year": 2027,
+ "pass": "full",
+ "fields": [
+  {
+   "key": "wants",
+   "label": "What I want and have not asked for",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-ask-exercise"
+   ]
+  },
+  {
+   "key": "who",
+   "label": "Who can say yes",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-how-to-ask"
+   ]
+  },
+  {
+   "key": "asks",
+   "label": "Each ask, written out",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-how-to-ask"
+   ]
+  },
+  {
+   "key": "guess",
+   "label": "My guess, out of 10",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-before-after"
+   ]
+  },
+  {
+   "key": "cost_of_no",
+   "label": "What a no costs",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-before-after",
+    "jc-next"
+   ]
+  },
+  {
+   "key": "plan",
+   "label": "The plan for each ask",
+   "needed": true,
+   "event": true,
+   "cards": [
+    "jc-ask-exercise"
+   ],
+   "parts": [
+    "who",
+    "ask",
+    "how",
+    "by",
+    "smaller"
+   ]
+  }
+ ],
+ "later": [],
+ "later_es": [],
+ "later_page": [],
+ "later_page_es": [],
+ "credits": [
+  {
+   "id": "jc-ask-exercise",
+   "version": 1,
+   "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, Get clear on your asks"
+  },
+  {
+   "id": "jc-how-to-ask",
+   "version": 1,
+   "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, how to ask"
+  },
+  {
+   "id": "jc-before-after",
+   "version": 1,
+   "source": "Jack Canfield, 10-Day Transformation, Day 5 audio, and Your Extraordinary Life Program, Module 5 video"
+  },
+  {
+   "id": "jc-next",
+   "version": 1,
+   "source": "Jack Canfield, Your Extraordinary Life Program, Module 5 workbook, rejection"
+  }
+ ],
+ "next": "Sales Conversations or Bring Them Back when the asks are to customers; otherwise the E + R = O Reframe",
+ "deeper": "Your Extraordinary Life Program",
+ "money": false,
+ "ask": [
+  "wants",
+  "who",
+  "asks",
+  "guess",
+  "cost_of_no",
+  "plan.how",
+  "plan.by",
+  "plan.smaller",
+  "next_action.done_when",
+  "obstacle",
+  "if_then"
+ ],
+ "answers": {
+  "business": "Estética Azucena (inventada)",
+  "wants": [
+   "Que la tienda de novias de la esquina me recomiende con sus clientas para peinado y maquillaje",
+   "Una reseña escrita en Google de la señora Valdivia por el peinado de la boda de su hija en noviembre",
+   "Un mejor precio en el tinte que compro cada mes"
+  ],
+  "who": [
+   "Doña Carmen, la dueña de Novias Alborada",
+   "La señora Valdivia",
+   "Iván, mi proveedor de tintes"
+  ],
+  "asks": [
+   "Doña Carmen, cuando una novia le pregunte por peinado y maquillaje, ¿le daría mi tarjeta? Le dejo 50 tarjetas y paso cada viernes a ver cómo va. Si ahorita no es buen momento, dígamelo con confianza.",
+   "Señora Valdivia, ¿me escribiría unas líneas en Google sobre el peinado de la boda de su hija en noviembre? Le toma unos cinco minutos, y hoy mismo le mando el enlace. Si prefiere no hacerlo, no pasa nada.",
+   "Iván, compro tinte contigo cada mes. ¿Me cotizas el pedido de 24 tubos con precio de mayoreo para el 22 de enero y me llamas con el mejor precio? Si este mes no se puede, dime y me organizo."
+  ],
+  "guess": "Tal vez 3 de 10.",
+  "cost_of_no": "Nada. Hoy tampoco tengo las recomendaciones, la reseña ni el mejor precio.",
+  "plan": [
+   {
+    "who": "Doña Carmen, la dueña de Novias Alborada",
+    "ask": "Dar mi tarjeta a las novias que pregunten por peinado y maquillaje en Novias Alborada",
+    "how": "En persona, en su tienda",
+    "by": "martes 5 de enero de 2027, en la mañana",
+    "smaller": "Dejar un montón de mis tarjetas en su mostrador"
+   },
+   {
+    "who": "La señora Valdivia",
+    "ask": "Escribir unas líneas en Google sobre el peinado de la boda de su hija en noviembre",
+    "how": "Por teléfono, y luego le mando el enlace",
+    "by": "viernes 15 de enero de 2027",
+    "smaller": "Dejarme usar dos frases de su mensaje de agradecimiento en mi página"
+   },
+   {
+    "who": "Iván, mi proveedor de tintes",
+    "ask": "Cotizar mi pedido de 24 tubos de tinte con precio de mayoreo para el 22 de enero",
+    "how": "Por teléfono",
+    "by": "miércoles 6 de enero de 2027",
+    "smaller": "Decirme qué cantidad tendría que pedir para que baje el precio"
+   }
+  ],
+  "next_action": {
+   "do": "Pedirle a doña Carmen que dé mi tarjeta a las novias que pregunten por peinado y maquillaje",
+   "by": "2027-01-05",
+   "done_when": "Ya se lo pedí a doña Carmen y anoté su respuesta, sí o no"
+  },
+  "if_then": "Si es martes en la mañana y estoy en Novias Alborada, entonces voy a pedírselo a doña Carmen antes de hablar de otra cosa.",
+  "obstacle": "Me voy a decir que doña Carmen se ve ocupada, la saludo y me voy."
+ },
+ "assumed": [],
+ "unresolved": [],
+ "skipped": [],
+ "saves": 10,
+ "safety": {
+  "reading": "clear",
+  "date": "2027-01-04",
+  "saves": 10
+ },
+ "draft_review": true,
+ "reviewed": true,
+ "protected_review": {
+  "date": "2027-01-04",
+  "lines": [
+   {
+    "where": "first_step",
+    "words": "Pedirle a doña Carmen que dé mi tarjeta a las novias que pregunten por peinado y maquillaje",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "if_then",
+    "words": "Si es martes en la mañana y estoy en Novias Alborada, entonces voy a pedírselo a doña Carmen antes de hablar de otra cosa.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "business",
+    "words": "Estética Azucena (inventada)",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "wants",
+    "words": "Que la tienda de novias de la esquina me recomiende con sus clientas para peinado y maquillaje / Una reseña escrita en Google de la señora Valdivia por el peinado de la boda de su hija en noviembre / Un mejor precio en el tinte que compro cada mes",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "who",
+    "words": "Doña Carmen, la dueña de Novias Alborada / La señora Valdivia / Iván, mi proveedor de tintes",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "asks",
+    "words": "Doña Carmen, cuando una novia le pregunte por peinado y maquillaje, ¿le daría mi tarjeta? Le dejo 50 tarjetas y paso cada viernes a ver cómo va. Si ahorita no es buen momento, dígamelo con confianza. / Señora Valdivia, ¿me escribiría unas líneas en Google sobre el peinado de la boda de su hija en noviembre? Le toma unos cinco minutos, y hoy mismo le mando el enlace. Si prefiere no hacerlo, no pasa nada. / Iván, compro tinte contigo cada mes. ¿Me cotizas el pedido de 24 tubos con precio de mayoreo para el 22 de enero y me llamas con el mejor precio? Si este mes no se puede, dime y me organizo.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "guess",
+    "words": "Tal vez 3 de 10.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "cost_of_no",
+    "words": "Nada. Hoy tampoco tengo las recomendaciones, la reseña ni el mejor precio.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "plan",
+    "words": "Doña Carmen, la dueña de Novias Alborada / Dar mi tarjeta a las novias que pregunten por peinado y maquillaje en Novias Alborada / En persona, en su tienda / martes 5 de enero de 2027, en la mañana / Dejar un montón de mis tarjetas en su mostrador / La señora Valdivia / Escribir unas líneas en Google sobre el peinado de la boda de su hija en noviembre / Por teléfono, y luego le mando el enlace / viernes 15 de enero de 2027 / Dejarme usar dos frases de su mensaje de agradecimiento en mi página / Iván, mi proveedor de tintes / Cotizar mi pedido de 24 tubos de tinte con precio de mayoreo para el 22 de enero / Por teléfono / miércoles 6 de enero de 2027 / Decirme qué cantidad tendría que pedir para que baje el precio",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "done_when",
+    "words": "2027-01-05 / Ya se lo pedí a doña Carmen y anoté su respuesta, sí o no",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   },
+   {
+    "where": "obstacle",
+    "words": "Me voy a decir que doña Carmen se ve ocupada, la saludo y me voy.",
+    "answer": "no",
+    "because": "it is an ordinary business step the owner does, not a decision on a protected matter"
+   }
+  ]
+ },
+ "dates": {
+  "2027-01-05": "2027-01-05",
+  "martes 5 de enero de 2027, en la mañana": "2027-01-05",
+  "viernes 15 de enero de 2027": "2027-01-15",
+  "miércoles 6 de enero de 2027": "2027-01-06"
+ },
+ "if_then_page": "",
+ "draft_review_date": "2027-01-04"
+}

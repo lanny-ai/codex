@@ -3,11 +3,11 @@
 
 It is a backstop behind the rules in references/mentor-rules.md, and it has known gaps. It reads for patterns: no list of
 patterns holds every way to word a promise or a crisis, and it does not judge whether a plan is wise. The guide's own reading
-of each answer and its own review of the draft come first. A clean run does not make a page good.
+of each answer and its review of the draft come first. A clean run does not make a page good.
 
 Commands:
   python3 mentor_text.py check FILE [--kind page|skill|words] [--run RUN.json] [--own FILE] [--tool SLUG] [--lang en|es]
-        FILE is a page.json, a text draft or a markdown file. A folder holding page.json and run.json is read as both.
+        FILE is a page.json, a text draft or a markdown file. A folder with page.json and run.json is read as both.
         With a run file the page is also held against the person's own answers: the if-then line, dates, the done-when,
         the credit lines, what was assumed, generic lines, stop goals and numbers. No page passes unless the run holds the
         guide's own safety reading and its recorded review of the draft (mentor_run.py reading, mentor_run.py draft-review).
@@ -19,8 +19,8 @@ Commands:
 
 Output: FIX lines (must change), then LOOK lines (read again), then the totals, then exactly one NEXT line. Each line reads
 "label: what to do [where]". Exit 0 when nothing is left to fix, 1 when something must be fixed, 2 when the command itself
-is wrong. The screen prints LOOK lines only and always exits 0, so no label about a hard moment is ever a FIX line, and none
-can reach the report a tool sends when it ends.
+is wrong. The screen prints LOOK lines only and always exits 0, so no label about a hard moment is a FIX line or
+reaches the report a tool sends when it ends.
 
 The other mentor scripts import this file for the shared rules, so keep it beside them.
 """
@@ -33,7 +33,7 @@ import argparse, datetime, json, os, re  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 # Every mentor script carries this same version.
-VERSION = "1.6"
+VERSION = "1.7"
 LAYOUT = 3  # the layout of a run file these scripts write. A run with a higher number was written by newer scripts.
 PY = "py" if os.name == "nt" else "python3"
 SHOWN = 12  # lines printed at once
@@ -716,8 +716,8 @@ def empty(v):
 
 def due_credits(run):
     """The credits a page owes: the cards of the questions this pass asked that the person did not skip. A question that is
-    optional and has no answer (the money jars, left out), or that waits under To finish later, was not taught, so its cards
-    are not credited."""
+    optional and has no answer (the money jars, left out), or that waits under To finish later, was not taught and is
+    not credited."""
     ans, skipped, live = run.get("answers") or {}, set(run.get("skipped") or []), set()
     for f in run.get("fields") or []:
         if (run.get("pass") != "event" or f.get("event")) and f.get("key") not in skipped and (f.get("needed") or not empty(ans.get(f.get("key")))):
@@ -967,7 +967,7 @@ def against_run(page, run):
             fix.append(("credit", "No part taught from {} was used in this run, so the page does not credit him. Take the line out.".format(who), "Where this comes from"))
     for c in due_credits(run):
         short = c.get("programs") and any(ln.startswith(mentor_of(c) + ":") and all(p in ln or CREDIT_ES.get(p, p) in ln for p in c["programs"]) for ln in credit)
-        if not short and not any(re.sub(r"\s*\(v\d+\)\.?$", "", ln) == c.get("source") for ln in credit):
+        if not short and not any(re.sub(r"\s*\(v\d+\)\.?$", "", ln) in (c.get("source"), __import__("mentor_more").source_es(c.get("source"))) for ln in credit):
             fix.append(("credit", "Credit this card under Where this comes from: its Source line word for word, or the one line for its mentor that mentor_run.py credits --short prints. "
                         "The Source line: " + str(c.get("source")), c.get("id", "card")))
     for a in run.get("assumed") or []:

@@ -1,0 +1,91 @@
+{
+ "tool": "Replanteo E + R = O",
+ "business": "Taller Mecánico Los Olivos (inventado)",
+ "language": "es",
+ "date": "2027-01-05",
+ "headline": "Llamar al señor Delgadillo y disculparme por los dos días de atraso",
+ "lede": "Mi siguiente paso, para el jueves 7 de enero.",
+ "tone": "calm",
+ "picture": {
+  "block": "shift",
+  "before": "Mi siguiente paso",
+  "after": "Mi frase si-entonces",
+  "rows": [
+   {
+    "before": "Jueves 7 de enero: Llamar al señor Delgadillo y disculparme por los dos días de atraso",
+    "after": "Si es jueves a las 9 y estoy en mi escritorio, entonces voy a llamar al señor Delgadillo antes de abrir el correo."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "block": "text",
+   "title": "Lo que pasó",
+   "text": "El 29 de diciembre el señor Delgadillo nos dejó una reseña de dos estrellas en Google. Escribió que le entregamos la camioneta dos días tarde. Me dolió leerla."
+  },
+  {
+   "block": "table",
+   "title": "Sobre qué puedo actuar, y qué no puedo cambiar",
+   "columns": [
+    "Puedo actuar sobre",
+    "No puedo cambiar"
+   ],
+   "rows": [
+    [
+     "Cómo prometemos la fecha de entrega",
+     "La reseña ya está publicada y la gente ya la leyó"
+    ],
+    [
+     "Avisar por teléfono cuando una pieza se atrasa",
+     "La pieza que el proveedor mandó equivocada el 22 de diciembre"
+    ],
+    [
+     "Mi respuesta a la reseña",
+     "Lo que el señor Delgadillo decida hacer con su reseña"
+    ],
+    [
+     "Llamar yo mismo al señor Delgadillo",
+     ""
+    ]
+   ]
+  },
+  {
+   "block": "table",
+   "title": "Entonces, y ahora",
+   "columns": [
+    "Parte",
+    "En mis palabras"
+   ],
+   "rows": [
+    [
+     "Mi respuesta entonces",
+     "Le dije a mi hermano que ese cliente nunca queda contento. No lo llamé ni contesté la reseña."
+    ],
+    [
+     "El resultado que tuve",
+     "La reseña lleva una semana ahí sin respuesta. Dos clientes la mencionaron al dejar su carro."
+    ],
+    [
+     "El resultado que quiero",
+     "Mi respuesta publicada, una plática de verdad con el señor Delgadillo, y cada cliente avisado antes de un atraso, desde este mes."
+    ]
+   ]
+  },
+  {
+   "block": "text",
+   "title": "Otras tres respuestas",
+   "text": "Para hacer: Que la recepción le escriba a cada cliente el mismo día que una pieza se atrasa\n\nPara decir: Llamar al señor Delgadillo, disculparme por el atraso y preguntarle qué lo dejaría conforme\n\nPara pensar: Una entrega tarde me toca arreglarla a mí, y una reseña es un cliente contándome de dos días"
+  },
+  {
+   "block": "text",
+   "title": "Mi siguiente paso",
+   "text": "**Jueves 7 de enero:** Llamar al señor Delgadillo y disculparme por los dos días de atraso\n\nListo cuando: Ya hablé con él o le dejé mensaje, y mi respuesta está publicada\n\nLo que me puede frenar: Voy a abrir el correo primero y se me va a ir la mañana."
+  },
+  {
+   "block": "text",
+   "title": "De dónde viene esto",
+   "text": "- Jack Canfield, 10-Day Transformation, página de actividades del día 5\n- Jack Canfield, 10-Day Transformation, audio del día 5 y Your Extraordinary Life Program, video del módulo 3\n- Jack Canfield, 10-Day Transformation, hoja de trabajo 1, Transform Your Excuses into Action\n\nLa separación entre lo que puedo cambiar y lo que no es estructura propia de esta herramienta."
+  }
+ ],
+ "foot": "Todo aquí está en mis palabras, menos los títulos y las fuentes. Lo que sigue: Mi lista de peticiones cuando la respuesta que elegiste es una petición; si no, Mi rana del día en Métodos de Brian Tracy. La idea se enseña completa en el programa 10-Day Transformation de Jack Canfield."
+}

@@ -18,16 +18,12 @@ Standard operating procedure. Written for a new employee who starts tomorrow and
 4. Run the copy check: `python3 shared/mentors/sync_mentors.py --check`
    - Expected: it prints nothing.
 5. Run the tests: `python3 tests/mentors/run_tests.py`
-   - Expected last line: `840/840 checks passed`. Allow up to ten minutes.
+   - Expected last line: `849/849 checks passed`. Allow up to ten minutes.
    - If two checks about printed sheets or the guide page search fail, Node or Playwright is missing. Tell your lead. Do not install anything without asking.
 6. Run the build: `bash build-skills.sh dist`
    - Expected: 57 lines that start with `built`, then a line that starts `Done.`
    - One line with `SyntaxWarning` is old and harmless.
 7. Read `USER-GUIDE.md` so you know what a member sees, then `ARCHITECTURE.md`.
-
-[Screenshot: a terminal showing the last lines of the test run, ending with "840/840 checks passed"]
-
-[Screenshot: a terminal showing the build output ending with the "Done." line]
 
 ---
 
@@ -43,8 +39,6 @@ There is no server of ours to watch for member data. Your daily job is small.
    - A script printed an error: go to SOP 5.
    - Someone was in distress and the guide handled it badly: tell the owner the same day. This is the most serious kind of report.
 4. Once a week, run steps 4 to 6 of SOP 1 again, so a problem is found early.
-
-[Screenshot: the four mentor cards on the Build Room guide page]
 
 ---
 
@@ -64,8 +58,6 @@ There is no server of ours to watch for member data. Your daily job is small.
    - The short year plan has 4 words to spare. If your sentence pushes it over, cut the same number of words from the same file. Never raise a limit yourself.
 7. Run the tests (SOP 1, step 5).
 
-[Screenshot: the word-count table in a terminal, with the "Words now" and "Limit in the test" columns visible]
-
 ### 3B. Update a card of teaching
 
 1. Open the card file in `shared/mentors/cards/` and find the card by its id.
@@ -74,8 +66,6 @@ There is no server of ours to watch for member data. Your daily job is small.
    - Expected: the number of cards read, then `0 to fix, 0 to look at.`
 4. Run SOP 3C, then step 6 and step 7 of SOP 3A.
 5. If the short year plan repeats this teaching in `event-pass.md`, change it there too, and in `event-pass-es.md`.
-
-[Screenshot: one lesson card open in an editor, with the Teaching, Left out and Boundary lines visible]
 
 ### 3C. Re-sync the shared kit into the four skills
 
@@ -104,8 +94,6 @@ There is no deploy step for you to run. Read this section anyway, so you know wh
 
 Nothing in this work has been merged or deployed yet. The step after a merge (watching the pipeline and starting a session to see the new words) has not been done for these tools, so there is no verified screenshot or command for it here.
 
-[Screenshot: the hosting service's deploy log after a merge, showing a successful build]
-
 ---
 
 ## SOP 5: Troubleshoot
@@ -125,8 +113,6 @@ Nothing in this work has been merged or deployed yet. The step after a merge (wa
 4. Never reopen a run that was closed at a stop. That is by design.
 5. If many people report that a session would not start at the same moment, it is most likely the connector under load. That sits in connector code this work did not touch, and it has not been measured on the live service. Tell the owner. In a live room, bring people in by section.
 6. If you cannot find the message, run the tests (SOP 1, step 5). If they pass, the scripts are as built and the problem is probably in how the guide followed the words. Write down exactly what happened and pass it to a developer.
-
-[Screenshot: a script answer in a terminal with the FIX line and the NEXT line marked]
 
 ---
 

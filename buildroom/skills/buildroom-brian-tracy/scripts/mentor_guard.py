@@ -728,8 +728,13 @@ UNSEEN = re.compile("[\x00-\x08\x0b-\x1f\x7f\u200b\u200e\u200f\u202a-\u202e\u206
 BREAKS = ("draft_asset",)  # a draft to copy keeps its own paragraphs
 NAME_MAX = 80
 HEADLINE_MAX = 125  # characters at the top of a page; past 95 the page sets the headline one size down (see HEAD_CSS)
+SHORT = "body:not(:has(main .sec:nth-of-type(3))) "  # a short plan, which the print style sets larger
+# A headline over 95 characters: one size down on screen and in print, and a short plan gives back the room the extra lines
+# take, so it still prints on one sheet at Letter and at A4.
 HEAD_CSS = (".answer h1.long{font-size:clamp(25px,3.9vw,43px)!important;line-height:1.08!important}"
-            "@media print{.answer h1.long{font-size:18pt!important}body:not(:has(main .sec:nth-of-type(3))) .answer h1.long{font-size:20pt!important}}")
+            "@media print{.answer h1.long{font-size:18pt!important}" + "".join(SHORT + r for r in (
+                ".answer h1.long{font-size:20pt!important;margin-bottom:4pt!important}", ".answer{padding:5pt 0 3pt!important}", ".ph{margin-top:4pt!important}", ".sh .r1>*{padding:3pt 14pt 4pt!important}",
+                ".fig,", ".fig+.fig{padding-top:4pt!important;padding-bottom:5pt!important}", ".sec{padding-top:7pt!important}", ".vo .one{padding:2pt 0 4pt!important}", "footer{padding-top:5pt!important}")) + "}")
 
 
 def clean(v, k=""):
@@ -785,7 +790,7 @@ def shape_fix(run, new):
                 bad(k, 'a list, even for one: {{"{}": ["..."]}}'.format(k))
         elif v is None or v == "" or v == []:
             continue  # an answer taken back
-        elif k in ("business", "if_then", "obstacle", "headline") or f.get("shape") == "text":
+        elif k in ("business", "if_then", "headline") or (k == "obstacle" and not f.get("parts")) or f.get("shape") == "text":  # Get unstuck asks for the obstacle as a question of its own, in parts
             if not isinstance(v, str):
                 bad(k, 'one line of words in quotes: {{"{}": "..."}}'.format(k))
         elif k == "next_action":

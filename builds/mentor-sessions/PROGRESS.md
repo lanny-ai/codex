@@ -992,3 +992,33 @@ The LOOK line appears for each of the tester's cases that went to a third sheet 
 **How verified.** After the last file change, with `python3 -B`. Counts are in the commit's hand-back.
 
 **Deferred.** The release row in `rollout/releases/README.md` still says "about 20 minutes" (outside this job; `FUTURE.md` row 13). `RELEASE-DECISION.md` is the reviewer's record of what it saw and is left as written. No live model and no real member has run any of this.
+
+## 2027-01-02. Fix round 12: the second release review (`RELEASE-DECISION-2.md`)
+
+**Job.** Items 1 to 8 of the ranked list in `RELEASE-DECISION-2.md`. Item 9 (Spanish tool names on the guide page) is left as an owner decision, row 20 of `docs/FUTURE.md`.
+
+**What was built.**
+
+1. **Spanish runs finish (blocker).** The page printed each card's source line in Spanish and the credit check compared it with the English line, so a Spanish run of Frog of the Day, the Reframe or a Harv Eker lesson stopped with `FIX credit` and made no page. The check in `mentor_text.py` now accepts the English line or the Spanish line `source_es` gives, and still refuses a missing or reworded one. Six Spanish worked examples were added, each made by the real commands (`es_checks.py --write`): `frog-es-contabilidad`, `audit-es-floreria`, `reframe-es-taller`, `ask-list-es-estetica`, `harv-jars-es-jardineria`, `harv-habit-es-jardineria`. All are made-up businesses and say so.
+2. **A defect the new test found.** The Harv Eker lesson "Get unstuck" could not be saved in either language: its `obstacle` question has two parts (task and when) and the shape check read it as one line of text. `mentor_guard.py` now treats `obstacle` as text only where it has no parts.
+3. **The short plan on one sheet (blocker).** A goal over 95 characters is set in 20 point type in a short plan, and the band, the two-panel card and the sections give back a little padding (`HEAD_CSS` in `mentor_guard.py`). No type goes under 10.5 points. A 130-character goal prints on one sheet in English and in Spanish, at Letter and at A4.
+4. **Reframe rows.** "Then, and next" holds three rows in order: my response then, the outcome I got, the outcome I want. The "My next action" row is gone from the table. The action is still the headline and has its own section. `finish.md` says the same.
+5. **One headline number.** The page builder's "Under 95" line is no longer printed for a mentor page. The only note about length is the one at `page-json`, which says 125.
+6. **`Your App.html`.** The Spanish sentence is true now and says what was tested. Checks count, scripts version, round, and the printing claim were corrected: it named thirteen example pages, and now says what was printed and what was looked at in this round. A card lists what changed after the second review, and the to-do list names the Spanish tool names decision.
+7. **Frog, "Handed off".** A time read as a day prints as a date with its clock time ("Thursday, January 7 at 3:00"), not "today at 3:00". The words the person typed are kept in the run file.
+8. **Docs.** The seven "[Screenshot: ...]" lines are out of `docs/SOP.md`. The consent sentence is out of the pre-merge checklist in `docs/ADMIN-GUIDE.md`.
+9. **Jars figure.** When the person called the month typical, normal or average, the figure is labeled "A typical month" ("Un mes típico"), not "My monthly income".
+
+**Decided differently, and why.**
+1. The scripts version went to 1.7, because shared scripts changed and the suite refuses a changed script under an old version.
+2. `mentor_text.py` sat 14 bytes under the 100,000 byte limit after the credit fix, so a few words were cut from its comments. The Spanish line still comes from `mentor_more.py`.
+3. The every-kind test uses the worked example where one exists. Nine Harv Eker lessons have none, so they run on stand-in answers for one made-up yard care business, in both languages, and so does the negotiation lesson in Spanish (19 of the 36 runs). Those runs prove the path reaches a page. They are not worked examples and are not saved.
+4. On the Spanish Frog page the handed-off time no longer also prints as a leftover answer under an English title.
+5. The Spanish Reframe example was shortened by a few words so it sits inside the one-sheet measure. It printed on one sheet before and after.
+6. No word limit or download budget in `paths_checks.py` was raised.
+
+**Tests.** New: `tests/mentors/es_checks.py`, called from `qa10_checks.py` (7 checks: every kind to a finished page in English and Spanish, 36 runs; the check-in pages and the Ask List tally page in both languages; the six Spanish examples still match what the commands make and credit in Spanish; the credit check; the Reframe rows; the Frog date; the jars label). In `qa8_checks.py`: the 130-character short plan on one sheet in both languages and both paper sizes, and the single headline number. Changed where the rule changed: the Reframe rows (`run_tests.py`, `qa12_checks.py`), the edition words in Spanish (`qa8_checks.py`), the version in the examples and `fixtures/scripts.sha256`. The suite has 849 checks (was 840).
+
+**How verified.** After the last file change, with `python3 -B`, one heavy suite at a time. Counts are in the commit's hand-back. All 44 pages (every kind, both languages, the log and tally pages, and the two 130-character plans) were printed to PDF at Letter and A4 and their sheets counted: each is one or two sheets, none has type under 10.5 points. Seven were looked at as pictures: both 130-character plans, the Spanish Frog, Reframe, Six Jars and Ask List pages, and the English Get unstuck page.
+
+**Deferred.** Item 9 is the owner's (row 20 of `docs/FUTURE.md`). No live model and no real member has run any of this. No native speaker has read the Spanish, and that includes the six new examples and the stand-in answers. Sheet counts are Chromium PDFs, not paper. Load on the live connector is unmeasured.
